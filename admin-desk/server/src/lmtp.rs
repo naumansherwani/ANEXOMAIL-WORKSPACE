@@ -118,7 +118,7 @@ impl Store for PgStore {
 }
 
 // ---------- 4) one message ----------
-pub struct Cfg { pub authserv: String, pub known: Vec<String>, pub clamd: String, pub sign: Arc<dyn Fn(&[u8]) -> (String, String) + Send + Sync>, pub dkim: Option<Arc<mail_auth::MessageAuthenticator>>, pub allowed_uid: Option<u32> }
+pub struct Cfg { pub authserv: String, pub known: Vec<String>, pub clamd: String, pub sign: Arc<dyn Fn(&[u8]) -> (String, String) + Send + Sync>, pub dkim: Option<Arc<mail_auth::MessageAuthenticator>>, pub allowed_uid: Option<u32>, pub sock_gid: Option<u32> }
 
 /// What one message becomes: Err = temporary (451 to every recipient), Ok = the per-recipient results in RCPT order.
 pub async fn handle_message<S: Store>(st: &S, cfg: &Cfg, rcpts: &[String], raw: &[u8]) -> Result<Vec<(String, Ingested)>, String> {
@@ -208,6 +208,7 @@ pub async fn serve_unix(path: &str, cfg: Arc<Cfg>, st: Arc<PgStore>) -> Result<(
     let _ = std::fs::remove_file(path);
     let l = tokio::net::UnixListener::bind(path).map_err(|e| format!("lmtp bind {path}: {e}"))?;
     { use std::os::unix::fs::PermissionsExt; std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o660)).map_err(|e| e.to_string())?; }
+    if let Some(g) = cfg.sock_gid { std::os::unix::fs::chown(path, None, Some(g)).map_err(|e| format!("lmtp chgrp {path}: {e}"))?; }   // the group of the Postfix user may write, nobody else (and the uid check still runs)
     let gate = Arc::new(tokio::sync::Semaphore::new(16));
     eprintln!("desk: LMTP door listening on {path} (unix socket, peer uid {:?})", cfg.allowed_uid);
     loop {
@@ -230,7 +231,7 @@ pub async fn start_from_env() {
     let known = std::env::var("DESK_KNOWN_DOMAINS").unwrap_or_default().split(',').map(|d| d.trim().to_ascii_lowercase()).filter(|d| !d.is_empty()).collect();
     let dkim = mail_auth::MessageAuthenticator::new_system_conf().ok().map(Arc::new);
     if dkim.is_none() { eprintln!("desk: LMTP door: own DKIM check unavailable (system resolver config), border word only"); }
-    let cfg = Arc::new(Cfg { authserv: std::env::var("DESK_AUTHSERV").unwrap_or_default(), known, clamd: std::env::var("DESK_CLAMD").unwrap_or_else(|_| "127.0.0.1:3310".into()), sign: seedless, dkim, allowed_uid: Some(uid) });
+    let cfg = Arc::new(Cfg { authserv: std::env::var("DESK_AUTHSERV").unwrap_or_default(), known, clamd: std::env::var("DESK_CLAMD").unwrap_or_else(|_| "127.0.0.1:3310".into()), sign: seedless, dkim, allowed_uid: Some(uid), sock_gid: std::env::var("DESK_LMTP_GID").ok().and_then(|v| v.trim().parse().ok()) });
     tokio::spawn(async move {
         loop {
             match crate::door::connect().await { Ok(db) => { if let Err(e) = serve_unix(&path, cfg.clone(), Arc::new(PgStore { db })).await { eprintln!("desk: LMTP door stopped: {e}"); } } Err(e) => eprintln!("desk: LMTP door waits for the database: {e}") }
@@ -294,7 +295,7 @@ mod tests {
         async fn payload(&self, _l: &str, _m: &str) -> Result<Option<String>, String> { Ok(None) }
         async fn receipt(&self, _l: &str, _m: &str, _s: &str, _k: &str) -> Result<String, String> { Ok("ok".into()) }
     }
-    fn cfg(clamd: String) -> Cfg { Cfg { authserv: "mx.anexomail.com".into(), known: vec![], clamd, sign: { let sg = sign::Signer::from_seed_hex(&"09".repeat(32)).unwrap(); Arc::new(move |m: &[u8]| (sg.sign_raw(m), sg.kid())) }, dkim: None, allowed_uid: None } }
+    fn cfg(clamd: String) -> Cfg { Cfg { authserv: "mx.anexomail.com".into(), known: vec![], clamd, sign: { let sg = sign::Signer::from_seed_hex(&"09".repeat(32)).unwrap(); Arc::new(move |m: &[u8]| (sg.sign_raw(m), sg.kid())) }, dkim: None, allowed_uid: None, sock_gid: None } }
     async fn run(st: &Mem, c: &Cfg, script: &str) -> String {
         let (mut ci, si) = tokio::io::duplex(1 << 20); let (so, mut co) = tokio::io::duplex(1 << 20);
         ci.write_all(script.as_bytes()).await.unwrap(); drop(ci);
@@ -350,7 +351,7 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
         let uid = std::fs::metadata("/proc/self").unwrap().uid();
         let sg = sign::Signer::from_seed_hex(&"0a".repeat(32)).unwrap(); let pubhex = sg.public_hex();
         let cfg = Arc::new(Cfg { authserv: "mx.test".into(), known: vec!["paypal.com".into()], clamd: fake_clamd().await,
-            sign: { let k = sg; Arc::new(move |m: &[u8]| (k.sign_raw(m), k.kid())) }, dkim: None, allowed_uid: Some(uid) });
+            sign: { let k = sg; Arc::new(move |m: &[u8]| (k.sign_raw(m), k.kid())) }, dkim: None, allowed_uid: Some(uid), sock_gid: None });
         let path = format!("/tmp/lmtp-wired-{tag}.sock");
         let (p2, c2) = (path.clone(), cfg.clone()); let st = Arc::new(PgStore { db: db.clone() });
         tokio::spawn(async move { let _ = serve_unix(&p2, c2, st).await; });
@@ -385,7 +386,7 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
         for k in ["ingested_without_verdict", "no_ledger_line", "receipt_payload_mismatch", "receipt_without_ledger_line"] { assert_eq!(aj[k], 0, "audit {k}: {au}"); }
         assert_eq!(q("select desk.fadm_ledger_verify()::text".into()).await[0].get(0), Some("true"));
         // a peer with another uid is refused before a byte is read
-        let cfg2 = Arc::new(Cfg { authserv: String::new(), known: vec![], clamd: String::new(), sign: Arc::new(|_| (String::new(), String::new())), dkim: None, allowed_uid: Some(uid + 1) });
+        let cfg2 = Arc::new(Cfg { authserv: String::new(), known: vec![], clamd: String::new(), sign: Arc::new(|_| (String::new(), String::new())), dkim: None, allowed_uid: Some(uid + 1), sock_gid: None });
         let path2 = format!("/tmp/lmtp-wired2-{tag}.sock"); let (p3, st2) = (path2.clone(), Arc::new(PgStore { db: db.clone() }));
         tokio::spawn(async move { let _ = serve_unix(&p3, cfg2, st2).await; });
         for _ in 0..50 { if std::path::Path::new(&path2).exists() { break; } tokio::time::sleep(std::time::Duration::from_millis(50)).await; }

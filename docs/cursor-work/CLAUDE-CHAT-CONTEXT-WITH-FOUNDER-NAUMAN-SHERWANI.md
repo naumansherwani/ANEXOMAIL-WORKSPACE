@@ -6202,3 +6202,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
 
 - TESTED: cargo whole suite 242 passed; lmtp_wired real socket to real PG16 pass, receipts verify, audit zero = OK; F2 closed, F3 next
+
+- TESTED: mail-install-sim pass (4 cases), cargo lmtp 10 pass, wire test pass = OK; F3 closed, F4 next

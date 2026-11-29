@@ -553,6 +553,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/desk-h3-enable.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-host-check.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-ledger-look.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-owner.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-restart.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-restore.sh
@@ -730,6 +731,7 @@ docs/claude/anexomail-command-center/admin-desk/state/RESUME.md
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 docs/claude/anexomail-command-center/admin-desk/tests/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
+docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh

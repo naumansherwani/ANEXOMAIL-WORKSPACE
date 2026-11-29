@@ -1,3 +1,14 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11-M F3 THE DESK INBOUND MAIL DOOR, POSTFIX HOOK + INSTALLER (his 00:19 order, one step at a time: R and F1 closed 749c694f, F2 closed e77450b2; this is F3; F4 = his three installs in the order SQL, WEB, MAIL and my live proof; research list docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order)
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 inbound door AD43 (read by the installer: the Desk's own addresses, the AD43 presence check, the final proof row) | docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql | YES (F1) | sim-twice receipt |
+| Rust Tokio LMTP door on a Unix socket with the socket group set for Postfix (DESK_LMTP_GID) and the uid check; installer drop-in sets RuntimeDirectory 0750, SupplementaryGroups postfix, DESK_LMTP_SOCK / UID / GID / AUTHSERV | docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs | YES (F2 + socket group) | cargo test lmtp, 10 pass |
+| Bash installer: preflight (postfix present, lmtp service unchrooted, AD43 installed), backup, transport_maps ONLY for the Desk's own addresses, an address that already has a mailbox or alias is skipped and listed (never hijacked), postfix check, reload, full rollback on any failure, final proof = a test mail becomes a row | docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh | YES (F3) | tests/mail-install-sim.sh |
+| React 19 + TypeScript case card with the verdict (from B11) | founder-web/src/desk/DeskMailGuard.tsx | YES (B11) | bun 7 pass |
+RULE 52 COMBO: S=yes (Unix socket, uid and group of the Postfix user only, no network port is opened; every message gets an Ed25519 signed receipt) M=yes (HYBRID: border Authentication-Results RFC 8601 plus our own DKIM check; the installer reads the border authserv-id from opendmarc / opendkim config so the guard trusts only our own header) L=yes (OWASP logging: the installer and the door print ids, counts and closed words only)
+WIRED TEST: bash tests/mail-install-sim.sh = pass (30 Nov 2026 01:5x PKT): (A) good run writes the drop-in and the map, reloads, a test mail becomes a row in the REAL scratch PG16 and the proof line prints; (B) postfix check fails: main.cf restored byte for byte, drop-in and map removed, exit 6; (C) every address already routed elsewhere: nothing changed, exit 3; (D) chrooted lmtp service refused, exit 2. The Rust door itself was wired in F2 (lmtp_wired, real socket, real PG16).
+HONEST LIMITS: the installer runs on his server only after his MAIL line; the sandbox uses stub postfix and systemd commands (Postfix itself is not in the sandbox), so the first real Postfix delivery is proven by the installer's own last step on his server and then by my live look; his Postfix may already route some Desk addresses (hello@ etc.) to another mailbox, those are skipped and listed, not taken over; the guard's list of known company domains is empty for now.
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11-M F2 THE DESK INBOUND MAIL DOOR, RUST LMTP SERVER (his 00:19 order, one step at a time: R and F1 closed in 749c694f; this is F2; F3 Postfix hook, F4 install + live proof follow; research list docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4545,3 +4556,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
 
 - TESTED: cargo whole suite 242 passed; lmtp_wired real socket to real PG16 pass, receipts verify, audit zero = OK; F2 closed, F3 next
+
+- TESTED: mail-install-sim pass (4 cases), cargo lmtp 10 pass, wire test pass = OK; F3 closed, F4 next

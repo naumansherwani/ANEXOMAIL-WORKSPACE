@@ -209,6 +209,7 @@ admin-desk/scripts/desk-h3-enable.sh
 admin-desk/scripts/desk-host-check.sh
 admin-desk/scripts/desk-install.sh
 admin-desk/scripts/desk-ledger-look.sh
+admin-desk/scripts/desk-mail-install.sh
 admin-desk/scripts/desk-owner.sh
 admin-desk/scripts/desk-restart.sh
 admin-desk/scripts/desk-restore.sh
@@ -385,6 +386,7 @@ admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md
 admin-desk/tests/00-FOUNDER-TECH-RULE.md
 admin-desk/tests/SIM-RECEIPT.txt
+admin-desk/tests/mail-install-sim.sh
 admin-desk/tests/make-editor-sql.sh
 admin-desk/tests/sim-auto.sh
 admin-desk/tests/sim-awam.sh
