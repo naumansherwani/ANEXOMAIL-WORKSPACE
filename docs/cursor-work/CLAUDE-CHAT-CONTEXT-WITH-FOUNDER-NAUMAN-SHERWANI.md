@@ -6218,3 +6218,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
 
 - TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
+
+- TESTED: mail-install-sim 4 cases pass OK, bash -n OK

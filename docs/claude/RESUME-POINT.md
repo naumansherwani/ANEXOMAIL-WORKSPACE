@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- TESTED: mail-install-sim 4 cases pass OK, bash -n OK
 - TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
 - TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
 - TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
