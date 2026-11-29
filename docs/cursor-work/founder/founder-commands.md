@@ -6465,3 +6465,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - 29 Nov 2026 17:2x PKT T4I-6 screen written on top of the T4I-5 doors; research + 3 gate ids + contract told to the gate first. TECH-LAW CHECKED. TESTED: bun test src/desk 174 pass incl. 7 new identifier tests; tsc clean; vite build dist-desk ok; gate json valid.
 
 - 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 installed (his paste bc0d6b962 SAME x3); live look pending. TECH-LAW CHECKED. TESTED: his install paste SAME build; earlier cargo 178, bun 174, scratch PG16 twice.
+
+- 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 GREEN by his order after live Chrome look (identifier/pending 200, screen renders, 44 px, no overflow at 1536). TECH-LAW CHECKED. TESTED: his install paste bc0d6b962 SAME x3; live Chrome network shows POST identifier/pending 200; cargo 178, bun 174, scratch PG16 twice.
