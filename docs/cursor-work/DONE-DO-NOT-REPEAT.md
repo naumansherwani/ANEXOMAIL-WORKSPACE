@@ -5000,3 +5000,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - T3d AD38 SQL reader, Rust door, component. TESTED: cargo test 194 pass, bun test src/desk 187 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD38 run and CHECK OK then skipped).
 
 - T3d installed per his paste; state saved before Chrome look. TESTED: his install proofs SAME x3.
+
+- T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed no_case 404 kernel-sealed, his install pastes SAME x3, docs only.
+
+- T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED (his install paste build f8994f4ae SAME x3, my live Chrome look)

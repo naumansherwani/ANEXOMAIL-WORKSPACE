@@ -4360,3 +4360,8 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - T3d AD38 SQL reader, Rust door, component. TESTED: cargo test 194 pass, bun test src/desk 187 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD38 run and CHECK OK then skipped).
 
 - T3d installed per his paste; state saved before Chrome look. TESTED: his install proofs SAME x3.
+- 29 Nov 2026 18:2x PKT T3d GREEN by his order after live look (WIRED: YES / REAL: YES). TECH-LAW CHECKED. TESTED: his install pastes (build f8994f4ae SAME x3), Chrome live: signed no_case 404 + kernel-sealed answer + plain words, no overflow; card states proved by AD38 selftest + Rust/TS tests. Owed: live card states with real cases, 390/820.
+
+- T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed no_case 404 kernel-sealed, his install pastes SAME x3, docs only.
+
+- T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED (his install paste build f8994f4ae SAME x3, my live Chrome look)
