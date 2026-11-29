@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:39 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:39 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 17:0x PKT B13 T4I-5 WRITTEN + TESTED, NOT INSTALLED: AD36.sql (advance SQL on top of AD34+AD35: fadm_ident_proposal, guard, partial unique indexes, 6 owner-role doors, payload-hash bound confirmation, ONE writer, app role loses direct set/end, identp.* ledger kinds) + AD36-check (15 rows) + ident_proposal.rs (5 doors, actor = session, Control Plane check) + expiry worker sweep. 15 gate features T4I5-F1..F15 ok. cargo 178 pass; sim-auto twice on scratch PG16 ok. NEXT: his ONE SQL line (desk-sql-install), then T4I-6 screen + ONE web install + live Chrome look.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- b648d104 29 Nov 16:39 T4I-5 AD36
 - 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
 - 1d41c69e 29 Nov 16:32 T4I-5 AD36
 - 170f536f 29 Nov 16:27 ledger line d4d3e85c
@@ -75,29 +76,9 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
 - 6bf71e77 29 Nov 16:22 T4f chrome look
 - 0a20f90e 29 Nov 16:19 ledger line 84bc2fde
-- 84bc2fde 29 Nov 16:19 T4f GREEN
 
 ## Uncommitted Desk files
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md
-M  admin-desk/server/src/bind_exception.rs
-A  admin-desk/server/src/ident_proposal.rs
-M  admin-desk/server/src/main.rs
-M  admin-desk/server/src/registry.rs
-A  admin-desk/sql/AD36.sql
-M  admin-desk/sql/checks/AD35-check.sql
-A  admin-desk/sql/checks/AD36-check.sql
-M  admin-desk/sql/editor/AD34-editor.sql
-M  admin-desk/sql/editor/AD35-editor.sql
-A  admin-desk/sql/editor/AD36-editor.sql
-M  admin-desk/tests/make-editor-sql.sh
-M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md
-M  docs/claude/admin-desk/server/src/bind_exception.rs
-A  docs/claude/admin-desk/server/src/ident_proposal.rs
-M  docs/claude/admin-desk/server/src/main.rs
-M  docs/claude/admin-desk/server/src/registry.rs
-A  docs/claude/admin-desk/sql/AD36.sql
+ M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
