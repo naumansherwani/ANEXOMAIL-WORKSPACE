@@ -4323,3 +4323,11 @@ Screen of the T4I-5 flow on Company confirmation: DeskIdentifier.tsx + desk_iden
 - 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 GREEN by his order after live Chrome look (identifier/pending 200, screen renders, 44 px, no overflow at 1536). TECH-LAW CHECKED. TESTED: his install paste bc0d6b962 SAME x3; live Chrome network shows POST identifier/pending 200; cargo 178, bun 174, scratch PG16 twice.
 
 - 29 Nov 2026 17:2x PKT blueprint WHERE WE STAND line + DATES plan updated (T4I-5/6 done). TECH-LAW CHECKED. TESTED: docs only, counts taken from ALL-PHASES file.
+
+## T5 CONTRACT (29 Nov 2026 17:3x PKT, written before any T5 code)
+Phase B13 T5 = dual-approved correction of a wrong case-to-tenant binding. Research + 15 features: docs/claude/admin-desk/D6-B13-T5-CORRECTION-RESEARCH-LIST-29NOV.md (gate ids T5-R, T5-F1..F15).
+Technology: PostgreSQL 16 append-only correction history (bitemporal idea: original binding never edited, later knowledge appended), SECURITY DEFINER doors owned by NOLOGIN desk_proof_owner, forced RLS, advisory + row lock, payload-hash-bound two-person confirm (NIST AC-5, Snowflake multi-party approval), consent clean-up in the same transaction; Rust Tokio + Axum 0.8 doors (HTTP/3 only), RFC 9421 + RFC 9530 signed calls, Rust WASM kernel verifies answers (Rule 52); React 19 + TypeScript screen.
+RULE 52 COMBO: S=yes M=N/A L=yes.
+- 29 Nov 2026 17:3x PKT T5 research + 16 gate ids + contract told to the gate before code. His 17:18 word recorded: 15 Dec 2026 is a health buffer, the locked goal is the Admin Desk finished as fast as possible, Dashboard in about two days. TECH-LAW CHECKED. TESTED: gate json valid.
+
+- T5 research list, 16 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).

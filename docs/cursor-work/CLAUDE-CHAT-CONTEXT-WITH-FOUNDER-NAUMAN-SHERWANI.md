@@ -6052,3 +6052,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 GREEN by his order after live Chrome look (identifier/pending 200, screen renders, 44 px, no overflow at 1536). TECH-LAW CHECKED. TESTED: his install paste bc0d6b962 SAME x3; live Chrome network shows POST identifier/pending 200; cargo 178, bun 174, scratch PG16 twice.
 
 - 29 Nov 2026 17:2x PKT blueprint WHERE WE STAND line + DATES plan updated (T4I-5/6 done). TECH-LAW CHECKED. TESTED: docs only, counts taken from ALL-PHASES file.
+
+- T5 research list, 16 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
