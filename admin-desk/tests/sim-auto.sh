@@ -1,4 +1,4 @@
-cd /home/claude/anexomail-workspace/docs/claude/admin-desk/sql
+cd /home/claude/anexomail-workspace/docs/claude/anexomail-command-center/admin-desk/sql
 Q(){ su postgres -c "psql -X -q -d ad35t $*" 2>&1; }
 okc(){ ! echo "$1" | grep -qE '\| f( |$)|ERROR' && echo "$1" | grep -qE '\| t( |$)'; }
 for f in $(ls AD*.sql | sed 's/\.sql//' | sort -V); do

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { NEVER_LINE, POLICY_SENTENCE, SIX, approvalState, approvalWords, checkedWords, companyOk, doneCount, noPromise, parseRunbooks, parseTicks, sayFilled } from "./desk_runbook_pure";
-const seed = JSON.parse(readFileSync(new URL("../../../docs/claude/admin-desk/runbooks.seed.json", import.meta.url), "utf8")) as { runbooks: { key: string; title: string; parts: Record<string, string>; steps: string[]; say_text: string }[] };
+const seed = JSON.parse(readFileSync(new URL("../../../docs/claude/anexomail-command-center/admin-desk/runbooks.seed.json", import.meta.url), "utf8")) as { runbooks: { key: string; title: string; parts: Record<string, string>; steps: string[]; say_text: string }[] };
 const wire = (r: (typeof seed.runbooks)[number], i: number) => ({ key: r.key, sort: i + 1, title: r.title, version_id: i + 1, version: "1.0.0", parts: r.parts, steps: r.steps, say_text: r.say_text, changelog: "x1", updated_at: "2026-11-23T00:00:00Z", approved_at: null, validated_at: null, stale: true });
 describe("runbook pure logic", () => {
   test("the nine seeded runbooks parse, have six parts, the fixed never line, and no promise word", () => {

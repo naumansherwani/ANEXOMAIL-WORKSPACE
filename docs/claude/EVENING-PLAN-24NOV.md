@@ -1,5 +1,5 @@
 # EVENING PLAN, 24 Nov 2026 (written 14:4x PKT for the founder; Claude resumes HERE tonight)
-Read order tonight: rules-read.py, WORKING-NOW.md, this file, docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md (top state block).
+Read order tonight: rules-read.py, WORKING-NOW.md, this file, docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md (top state block).
 
 ## A. LIVE LOOK RESULT (my Chrome, 14:4x PKT, anexomail.com)
 - /auth = LIVE AND NEW: no loading hang, all 11 lines + 8-tagline dots, sub line "Your enterprise. Your network. Access Your Global Workspace.", HTTP Message Signatures (RFC 9421) wording found in the page text. Screenshot 1536 wide looked right. 390 and 820 on the live site NOT yet looked at (use resize_window).

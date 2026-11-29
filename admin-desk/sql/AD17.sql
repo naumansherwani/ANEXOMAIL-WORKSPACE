@@ -1,7 +1,7 @@
 -- AD17 (phase 1m-7, card B6b Own-domain mail posture, list BL-26), 23 Nov 2026 10:1x PKT. THE ADVANCED VERSION (world-class SQL every time).
 -- SCHEMA-FIRST: AD01 (fadm_owner, fadm_ledger + chain, fadm_ledger_verify), AD02 (fadm_authorize, fadm_unit_id, fadm_audit, right customer.lookup), AD15 (the hourly hash-chained series pattern: sample table, chain trigger under advisory lock, frozen triggers, BRIN, doors with timeouts).
 -- ADVANCE-RESEARCH: [1m] 1m-7 own-domain mail posture as Postmaster Tools / dmarcian / EasyDMARC show it (MX, SPF, DKIM, DMARC, MTA-STS RFC 8461, TLS-RPT RFC 8460, DANE TLSA RFC 7672, DNSSEC): hourly append-only SHA-256 chained series so a record that VANISHES is seen with its time; the door returns which checks changed since the previous hour; same right as the plan lookup; one throttled ledger line per ten minutes; statement/lock timeouts; forced RLS; rolled-back selftest.
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD17-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD17-check.sql
 -- WHAT IT ADDS (nothing older is changed):
 --   1. fadm_mailposture_sample: APPEND-ONLY HOURLY series of the eight own-domain checks (boolean each), own SHA-256 chain gapless under an advisory lock, one row per hour, frozen against UPDATE/DELETE/TRUNCATE, forced RLS, BRIN. desk_app has no right on it.
 --   2. fadm_mailposture_record(actor, d): re-checks the right (customer.lookup on the Desk department), validates the answer the Desk probed (exactly the eight known keys, each ok / missing / bogus), writes this hour once, writes ONE ledger line per ten minutes, returns the 24-hour line of passing checks, the trend and the names of checks that WORSENED since the previous sample.

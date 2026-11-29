@@ -2,7 +2,7 @@
 -- TARGET-DB: AWAM DATABASE (schema cp). NOT the Desk database: scripts/cp-install.sh runs this file on the awam database; ad-auto.sh and ad-sql-run.sh skip every file with this line.
 -- SCHEMA-FIRST: read before writing: sql/phase21_billing_platform.sql (workspace_subscriptions: org_id, plan, state), sql/phase60_org_identity_repair.sql (org_members: org_id, status), the awam public.orgs table (id only).
 -- ADVANCE-RESEARCH: [D5a-3b] a Desk-side lookup must be ONE closed, read-only SECURITY DEFINER door with a fixed search_path, no table right for its role, and answers that say null when the database does not hold a fact (Zendesk / Salesforce account views read through a narrow API, never the tables).
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD21-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD21-check.sql
 -- ANEXOMAIL CONTROL PLANE AD21 (22 Nov 2026, D5a-3b): the ONE read-only door the Control Plane responder uses on the awam database.
 -- Role cp_lookup has EXECUTE on cp.lookup(text) and NOTHING else: no table right, no other schema. The function reads only orgs.id,
 -- workspace_subscriptions(org_id, plan, state) and org_members(org_id, status). It never reads an email, a name or any money column.

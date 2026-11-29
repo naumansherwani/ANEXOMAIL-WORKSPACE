@@ -1,4 +1,4 @@
-# NEXT PHASE: 1m-4 B9 Customers and Plans (written 23 Nov 2026 08:2x PKT; plan = docs/claude/admin-desk/D6-CARDS-LIST-23NOV.md section 1m-4, U1..U12; contract = top block of docs/claude/tech-contracts/CURRENT.md)
+# NEXT PHASE: 1m-4 B9 Customers and Plans (written 23 Nov 2026 08:2x PKT; plan = docs/claude/anexomail-command-center/admin-desk/D6-CARDS-LIST-23NOV.md section 1m-4, U1..U12; contract = top block of docs/claude/tech-contracts/CURRENT.md)
 Laws that bind it: Rule 52 (Ed25519-signed, kernel-verified, fail-closed "Data unavailable"), FUTURE-PROOF (built once for a big business, never "Not measured", zero is data), SQL WORLD-CLASS (schema-first headers, forced RLS, selftest, REVOKE PUBLIC), no money, Desk isolation (nothing from founder/awam code; awam database read ONLY through the Control Plane read-only role), HTTP/3 only, schema-first.
 | Step | What | Advance technology | State |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 -- ==============================================================================================================================
--- AD8 (ADMIN DESK SQL, step 8, 23 Nov 2026 PKT): DEVICE-BOUND SESSIONS (DBSC), the database half. Top list: docs/claude/admin-desk/DBSC-PHASE-LIST-23NOV.md (D7, D8).
+-- AD8 (ADMIN DESK SQL, step 8, 23 Nov 2026 PKT): DEVICE-BOUND SESSIONS (DBSC), the database half. Top list: docs/claude/anexomail-command-center/admin-desk/DBSC-PHASE-LIST-23NOV.md (D7, D8).
 -- BUILT ON (SCHEMA-FIRST LAW, read in full): AD1 (fadm_session with its dbsc_key jsonb column, fadm_ledger hash chain), AD1b (session doors), AD2 (fadm_ledger_kind closed list + guard trigger).
 -- TECHNOLOGY: PostgreSQL 16 forced RLS, a FROZEN key (once a session has a device key it can never change or be removed, only the session can end), a single-use jti table (replay), SECURITY DEFINER doors with fixed
 --   search_path, every decision written to the SHA-256 hash-chained fadm_ledger through the closed kind list, a selftest that rolls back. desk_app gets EXECUTE on the doors and no table right on the new table.

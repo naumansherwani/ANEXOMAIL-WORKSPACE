@@ -1,7 +1,7 @@
 -- AD16 (phase 1m-6, card B10 Reports), 23 Nov 2026 09:2x PKT. THE ADVANCED VERSION (his 09:09 order: world-class SQL every time).
 -- SCHEMA-FIRST: (read in full before writing) AD07 (fadm_case: queue, status, priority, restricted, created_at, first_reply_at, sla_due_at; fadm_case_event: append-only, kind status with detail from/to, kind reply), AD11 (fadm_queue_can: the queue-level read right; restricted cases are never counted in a series, billing is counted whole because the billing queue itself is gated), AD01/AD02 (fadm_authorize, fadm_owner).
 -- ADVANCE-RESEARCH: [1m] support reporting as the best desks define it (Zendesk Explore / Front / Intercom: tickets created, solved, backlog, first reply time, full resolution time, reopens, priority target hit rate; medians and p90, never averages that one slow case can ruin), computed from the append-only event history so a number is always re-derivable, set-based single pass, permission per queue, counts and minutes only (list D6-CARDS-LIST-23NOV.md section B10 V1..V8).
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD16-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD16-check.sql
 -- WHAT IT ADDS (nothing of AD07 or AD11 is changed):
 --   1. Two read indexes (fadm_case(created_at), fadm_case_event(kind, at)) so a 30-day report is an index range scan, never a table scan, when the desk is big.
 --   2. fadm_reports(actor) -> jsonb: ONLY the queues the person may read (fadm_queue_can); a person who may read none gets NULL (the door answers 403, never a fake zero). Restricted cases are left out except in the billing queue, exactly like AD11.

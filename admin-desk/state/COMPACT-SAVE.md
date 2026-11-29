@@ -1,7 +1,7 @@
 # COMPACT SAVE (21 Nov 2026 10:31 PKT) - read this FIRST after any compaction (his 10:33 order)
-1. Run: python3 docs/cursor-work/server/rules-read.py ; then read CLAUDE.md top RESUME line, docs/claude/state/WORKING-NOW.md, docs/claude/admin-desk/state/WORKING-NOW.md, docs/claude/admin-desk/state/PHASES.md, docs/claude/tech-contracts/CURRENT.md.
+1. Run: python3 docs/cursor-work/server/rules-read.py ; then read CLAUDE.md top RESUME line, docs/claude/state/WORKING-NOW.md, docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md, docs/claude/anexomail-command-center/admin-desk/state/PHASES.md, docs/claude/tech-contracts/CURRENT.md.
 2. Address him ONLY as Aap, short Roman Urdu, end with Rule-70 table + "Abhi code mein NAHI". Rule 52: kernel-verified signed calls, no raw fetch. HTTP/1 and HTTP/2 BANNED for Desk (HTTP/3 only, TLS1.3 AES-256-GCM, X25519MLKEM768).
-3. Desk = own security domain (host admindesk.anexomail.com, desk_app, fadm_*, anexo.desk.session). Folder canonical docs/claude/admin-desk/, identical copy root admin-desk/ (desk-copy-sync.py sync).
+3. Desk = own security domain (host admindesk.anexomail.com, desk_app, fadm_*, anexo.desk.session). Folder canonical docs/claude/anexomail-command-center/admin-desk/, identical copy root admin-desk/ (desk-copy-sync.py sync).
 4. STATE (21 Nov 2026 10:56 PKT): AD1 DONE. Owner admindesk@anexomail.com CREATED (his desk-owner.sh run, ARGON2ID). desk-install with auth.rs DONE (health 200). Company addresses are ALIASES (not customer accounts; E28 customer script was WRONG and removed). NEXT: his desk-alias-look.sh paste, then LOGIN DOOR (needs Postgres client + AD1b desk_app login), DBSC, orb, passkey, R3p, R3b-g.
 5. NEXT in order: auth.rs ARGON2ID+constant-time (audience desk, AD1b desk_app login, owner by HIS command) -> DBSC -> orb pulse/zoom -> passkey (optional) -> R3p plans (needs his support terms) -> R3b-g by Mon 23 Nov. His hands: Namecheap AAAA + HTTPS record port 4400.
 6. Commit: lane-sync, git add -A, rec.sh twice, git push -q. Loop: pgrep -f ckpt-loop.sh (restart with nohup bash docs/cursor-work/server/ckpt-loop.sh &).
@@ -10,7 +10,7 @@
 
 8. (21 Nov 2026 20:44 PKT) LOGIN DOOR code pushed. His steps in order: ad-auto.sh (applies AD1b), desk-appdb.sh (desk_app login + app.env), desk-install.sh; then sign in at /adminlogin with admindesk@anexomail.com + the password he typed. Awam login = Supabase GoTrue (Bun auth.ts), do not touch. TODAY target (his 20:38): copy founder phases in order into the Desk (PLAN-DESK-UI-COPY-21NOV.md), Desk gate + /desk/v1 endpoints only.
 
-9. (21 Nov 2026 20:47 PKT) LESSON: edit ONLY docs/claude/admin-desk/ (canonical); desk-copy-sync overwrites root admin-desk/. Rule 52 NOT on Desk API yet (login = plain fetch); Desk imports shared signin/* and kernel: fix in R4-1 (own copies, own kernel RPC audience desk).
+9. (21 Nov 2026 20:47 PKT) LESSON: edit ONLY docs/claude/anexomail-command-center/admin-desk/ (canonical); desk-copy-sync overwrites root admin-desk/. Rule 52 NOT on Desk API yet (login = plain fetch); Desk imports shared signin/* and kernel: fix in R4-1 (own copies, own kernel RPC audience desk).
 
 10. (21 Nov 2026 21:05 PKT) AD1b DONE on his server. desk-install loophole fixed. His order now: desk-install.sh, then desk-appdb.sh, then sign in. Then login page DEMO (no orb, simple passkey button like founder/awam, ANEXOMAIL philosophy).
 
@@ -76,7 +76,7 @@
 
 41. (22 Nov 2026 00:44 PKT) HIS ORDER: 1) Admin Desk complete (so awam problems can be heard live), 2) remaining founder phases, 3) Business Premium/Max in the awam lane, copied from founder tech (AWAM-INHERITS-FOUNDER-TECH-LAW-13NOV, AWAM-MAILBOX-UI-INHERIT-LAW-16NOV), gates per package (E100 plan_catalog + plan_interop_gate_map). I told him: possible, with 3 conditions (never mix = inheritable modules + awam's own doors/keys/tables; every feature carries a gate key from day one; Business/Pro stay untouched). E201 SQL waits.
 
-42. (22 Nov 2026 00:50 PKT) Desk remaining list written: docs/claude/admin-desk/REMAINING-LIST-22NOV.md (12 ordered rows: 1 Alt-Svc h3 (his haan), 2 his first sign-in, 3 Rule 52 Desk kernel RPC, 4 DBSC, 5 orb, 6 R4-1 shell, 7 inboxes, 8 auto mail, 9 assign/SLA, 10 compose..shortcuts, 11 attachments/TLS/PGP, 12 dashboard+audit). His rule: write NEW from remembered founder design, no copy or import. Premium/Max after.
+42. (22 Nov 2026 00:50 PKT) Desk remaining list written: docs/claude/anexomail-command-center/admin-desk/REMAINING-LIST-22NOV.md (12 ordered rows: 1 Alt-Svc h3 (his haan), 2 his first sign-in, 3 Rule 52 Desk kernel RPC, 4 DBSC, 5 orb, 6 R4-1 shell, 7 inboxes, 8 auto mail, 9 assign/SLA, 10 compose..shortcuts, 11 attachments/TLS/PGP, 12 dashboard+audit). His rule: write NEW from remembered founder design, no copy or import. Premium/Max after.
 
 43. (22 Nov 2026 00:52 PKT) HAAN given for Alt-Svc :4400 ("advance only"). WAITS his paste of the read-only line (Caddy admindesk block, ufw 4400, current alt-svc header) before I edit Caddy inside desk-install.sh. Do not guess the Caddyfile layout.
 
@@ -88,7 +88,7 @@
 
 47. (22 Nov 2026 01:20 PKT) HE IS SIGNED IN (row 2 DONE). Dashboard is still the placeholder. His word: build the pages inside. ORDER I TOLD HIM: first R3d Rule 52 plumbing (Desk's own key + own kernel + deskCall, contract written in CURRENT.md), because every page must be built on it; then R4-1 shell with REAL data only (/me, sessions, hash-chained ledger), then inboxes (AD2 SQL fadm_mailbox). Browser h3 still h2 (his Network tab check pending). Eye + Save password UI went live with his 00:58 install (bundle desk-BIgOCq0f to be confirmed in my Chrome).
 
-48. (22 Nov 2026 01:08 PKT) HIS 01:05 ORDER: dashboard then bridge (clean). 50,000-STAFF DESIGN written: docs/claude/admin-desk/SCALE-50K-DESIGN-22NOV.md (S1..S11, Zanzibar-style relations, SCIM, passkeys, routing/SLA, partitions, audit; research sources inside). Reminder file: admin-desk/state/REMINDERS.md. NEXT: R3d code, then dashboard+bridge, inboxes. Nothing in code yet.
+48. (22 Nov 2026 01:08 PKT) HIS 01:05 ORDER: dashboard then bridge (clean). 50,000-STAFF DESIGN written: docs/claude/anexomail-command-center/admin-desk/SCALE-50K-DESIGN-22NOV.md (S1..S11, Zanzibar-style relations, SCIM, passkeys, routing/SLA, partitions, audit; research sources inside). Reminder file: admin-desk/state/REMINDERS.md. NEXT: R3d code, then dashboard+bridge, inboxes. Nothing in code yet.
 
 49. (22 Nov 2026 01:13 PKT) WORLD-ADVANCE target: WORLD-ADVANCE-DESK-22NOV.md W1..W10 (transparent log, policy engine, hybrid PQ sign, MoQ-style fan-out, ZSP, data-view guard). 4 final questions for him at the end of the doc. Blueprint tops updated. Nothing in code.
 
@@ -112,16 +112,16 @@
 AD2 = LIVE (his ad-auto paste 02:23, 20 rows t). desk-install ran OK with DeskShell (his phone screenshot shows rail + original logo). DeskShell.tsx now has groups ANEXOMAIL WORKSPACE / ADMIN DESK / Company, pin/unpin (localStorage anexo.desk.pins), styled scrollbars. Audit + big order = FOUNDER-TO-DESK-AUDIT-22NOV.md: only Finance + Polar stay in founder; People, Managed Move-In, Mail Desk, New customers card MOVE to Desk after Desk copy is live. NEXT: R4-1b (top bar Live+Trusted chips, profile menu, Desk Bridge), R4-2 inboxes, AD2 Rust door. Rule 52, Desk isolation, Rule-70 table + "Abhi code mein NAHI" every reply, real clock via TZ=Asia/Karachi date.
 
 ## 59 (22 Nov 2026 02:51 PKT) Cases in ANEXOMAIL WORKSPACE; world feature list + 24 module folders
-Rail: Dashboard / Pinned / ANEXOMAIL WORKSPACE (Inboxes, Cases) / ADMIN DESK (Managed Move-In) / Company (Team, Audit); bottom name block removed. docs/claude/admin-desk/WORLD-ADMIN-DESK-FEATURES-22NOV.md + modules/01..24 (README each: feature, tables, tech, phase, gate). Next SQL = AD3 (cases, queues, SLA). Next UI = R4-1b top bar + profile menu + Desk Bridge. Module folders are PLAN only.
+Rail: Dashboard / Pinned / ANEXOMAIL WORKSPACE (Inboxes, Cases) / ADMIN DESK (Managed Move-In) / Company (Team, Audit); bottom name block removed. docs/claude/anexomail-command-center/admin-desk/WORLD-ADMIN-DESK-FEATURES-22NOV.md + modules/01..24 (README each: feature, tables, tech, phase, gate). Next SQL = AD3 (cases, queues, SLA). Next UI = R4-1b top bar + profile menu + Desk Bridge. Module folders are PLAN only.
 
 ## 60 (22 Nov 2026 03:02 PKT) his sidebar-sections + 6 loopholes text saved
-File docs/claude/admin-desk/SIDEBAR-SECTIONS-AND-LOOPHOLES-22NOV.md = his text verbatim + my conflict table (support@ banned, Desk cannot write Founder Bridge/Vault, Enterprise price unconfirmed, Merkle later, DBSC unbuilt). Rail rename = R4-1c after his haan. R4-1b step 1 (top bar chip + profile menu) is pushed, not yet installed. NEXT: Desk Bridge, R4-2 inboxes, AD3 SQL.
+File docs/claude/anexomail-command-center/admin-desk/SIDEBAR-SECTIONS-AND-LOOPHOLES-22NOV.md = his text verbatim + my conflict table (support@ banned, Desk cannot write Founder Bridge/Vault, Enterprise price unconfirmed, Merkle later, DBSC unbuilt). Rail rename = R4-1c after his haan. R4-1b step 1 (top bar chip + profile menu) is pushed, not yet installed. NEXT: Desk Bridge, R4-2 inboxes, AD3 SQL.
 
 ## 61 (22 Nov 2026 03:08 PKT) 4-day target + his answers on the loophole table; 3rd desk-install pasted OK (03:08)
 Read FOUR-DAY-PLAN-22NOV.md first: where we stand + Day1..Day4. His answers: alerts stay in the Desk's own bridge, Chairman Escalations inside the Desk (owner-only), Enterprise 20,500 was Business Max price (Enterprise = after Admin Desk). desk-install ran OK at 03:03 (top bar chip + profile menu now on his server, not yet looked at by me on his URL). NEXT: Desk Bridge, AD3 SQL, AD2 Rust door.
 
 ## 62 (22 Nov 2026 03:19 PKT) dashboard plan (Live Command Bar + world cards) and price check
-Read docs/claude/admin-desk/DASHBOARD-LIVE-COMMAND-22NOV.md. His A1/A2/A3 bar; B1-B13 from Google/Microsoft/Zoho/Proton research; C1-C10 Desk-only. Every number real or 'not measured'. PRICE: Business Max = 125,000 pounds in AWAM-PACKAGES-PROPOSAL-07NOV.md; his 21,500 not found anywhere: ask him; my earlier '20,500 = Business Max' was wrong (corrected). NEXT: Day1 Desk Bridge, AD3 SQL, AD2 Rust door.
+Read docs/claude/anexomail-command-center/admin-desk/DASHBOARD-LIVE-COMMAND-22NOV.md. His A1/A2/A3 bar; B1-B13 from Google/Microsoft/Zoho/Proton research; C1-C10 Desk-only. Every number real or 'not measured'. PRICE: Business Max = 125,000 pounds in AWAM-PACKAGES-PROPOSAL-07NOV.md; his 21,500 not found anywhere: ask him; my earlier '20,500 = Business Max' was wrong (corrected). NEXT: Day1 Desk Bridge, AD3 SQL, AD2 Rust door.
 
 ## 63 (22 Nov 2026 03:43 PKT) Bridge plan + AD3 SQL
 His 03:38: Max 125,000 FINAL; Bridge phase: websearch, points, tech, plan, codes now. Done: BRIDGE-PLAN-22NOV.md, sql/AD3.sql, sql/checks/AD3-check.sql (sandbox ok, not on his server). NEXT: his ad-auto for AD3, then Rust probes + doors, React bar. AD4 = cases/queues/SLA.

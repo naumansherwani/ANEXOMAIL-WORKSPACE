@@ -319,7 +319,7 @@
   },
   {
    "id": "D-host-router",
-   "file": "docs/claude/admin-desk/server/src/h3.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
    "must": "admindesk.anexomail.com",
    "status": "ok",
    "deadline": "R3a0",
@@ -328,7 +328,7 @@
   },
   {
    "id": "D-login-door",
-   "file": "docs/claude/admin-desk/server/src/main.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
    "must": "/desk/v1/auth/login",
    "status": "ok",
    "deadline": "R3a2",
@@ -337,7 +337,7 @@
   },
   {
    "id": "D-sql-owner",
-   "file": "docs/claude/admin-desk/sql/AD01.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD01.sql",
    "must": "desk_app",
    "status": "ok",
    "deadline": "R3a2",
@@ -346,7 +346,7 @@
   },
   {
    "id": "D-sql-sla",
-   "file": "docs/claude/admin-desk/sql/AD05.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD05.sql",
    "must": "business",
    "status": "ok",
    "deadline": "R3a2",
@@ -384,7 +384,7 @@
   },
   {
    "id": "D-sla-engine",
-   "file": "docs/claude/admin-desk/sql/AD06b.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD06b.sql",
    "must": "pause",
    "status": "ok",
    "deadline": "R3f",
@@ -502,7 +502,7 @@
   },
   {
    "id": "T3b-rfc9421-path-desk",
-   "file": "docs/claude/admin-desk/server/src/resolve_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/resolve_cp.rs",
    "must": "\"path\": RESOLVE_PATH",
    "status": "ok",
    "deadline": "B13 T3b",
@@ -511,7 +511,7 @@
   },
   {
    "id": "T3b-wimse-workload-signature",
-   "file": "docs/claude/admin-desk/server/src/resolve_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/resolve_cp.rs",
    "must": "accept_resolve",
    "status": "ok",
    "deadline": "B13 T3b",
@@ -538,7 +538,7 @@
   },
   {
    "id": "T3b-rfc7489-alignment-sql",
-   "file": "docs/claude/admin-desk/sql/AD31.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD31.sql",
    "must": "'unaligned'",
    "status": "ok",
    "deadline": "B13 T3b",
@@ -547,7 +547,7 @@
   },
   {
    "id": "T3b-owasp-logging-no-pii",
-   "file": "docs/claude/admin-desk/sql/AD32.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD32.sql",
    "must": "OWASP: the ledger lines hold only the closed keys and never an address",
    "status": "ok",
    "deadline": "B13 T3b",
@@ -556,7 +556,7 @@
   },
   {
    "id": "T3b-owasp-failures-logged",
-   "file": "docs/claude/admin-desk/sql/AD32.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD32.sql",
    "must": "'sender.resolve_failed'",
    "status": "ok",
    "deadline": "B13 T3b",
@@ -565,7 +565,7 @@
   },
   {
    "id": "T3b-no-attempt-without-line",
-   "file": "docs/claude/admin-desk/server/src/resolve_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/resolve_cp.rs",
    "must": "the verdict is not used",
    "status": "ok",
    "deadline": "B13 T3b",
@@ -574,7 +574,7 @@
   },
   {
    "id": "T3c-latest-decision-wins",
-   "file": "docs/claude/admin-desk/sql/AD33.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD33.sql",
    "must": "ORDER BY at DESC",
    "status": "ok",
    "deadline": "B13 T3c",
@@ -583,7 +583,7 @@
   },
   {
    "id": "T3c-only-resolved-binds",
-   "file": "docs/claude/admin-desk/sql/AD33.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD33.sql",
    "must": "a.verdict IS DISTINCT FROM 'resolved'",
    "status": "ok",
    "deadline": "B13 T3c",
@@ -592,7 +592,7 @@
   },
   {
    "id": "T3c-one-writer",
-   "file": "docs/claude/admin-desk/sql/AD33.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD33.sql",
    "must": "desk.fadm_case_bind(p_case, a.tenant_id, 'verified_domain'",
    "status": "ok",
    "deadline": "B13 T3c",
@@ -601,7 +601,7 @@
   },
   {
    "id": "T3c-evidence-request-id",
-   "file": "docs/claude/admin-desk/sql/AD33.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD33.sql",
    "must": "jsonb_build_object('request', a.request_id",
    "status": "ok",
    "deadline": "B13 T3c",
@@ -610,7 +610,7 @@
   },
   {
    "id": "T3c-owasp-closed-word-line",
-   "file": "docs/claude/admin-desk/sql/AD33.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD33.sql",
    "must": "'sender.applied'",
    "status": "ok",
    "deadline": "B13 T3c",
@@ -619,7 +619,7 @@
   },
   {
    "id": "T3c-rust-apply-after-log",
-   "file": "docs/claude/admin-desk/server/src/resolve_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/resolve_cp.rs",
    "must": "apply_sql(case_ref)",
    "status": "ok",
    "deadline": "B13 T3c",
@@ -637,7 +637,7 @@
   },
   {
    "id": "T4-1-sod-db",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "fadm_bind_proposal_two_people",
    "status": "ok",
    "deadline": "B13 T4",
@@ -646,7 +646,7 @@
   },
   {
    "id": "T4-1-sod-rights-in-txn",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "fadm_bind_may(p_actor)",
    "status": "ok",
    "deadline": "B13 T4",
@@ -655,7 +655,7 @@
   },
   {
    "id": "T4-2-race-row-lock",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "FOR UPDATE",
    "status": "ok",
    "deadline": "B13 T4",
@@ -664,7 +664,7 @@
   },
   {
    "id": "T4-3-expiry-at-decision",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "expires_at <= now()",
    "status": "ok",
    "deadline": "B13 T4",
@@ -673,7 +673,7 @@
   },
   {
    "id": "T4-3-expiry-table-check",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "fadm_bind_proposal_no_late_approval",
    "status": "ok",
    "deadline": "B13 T4",
@@ -682,7 +682,7 @@
   },
   {
    "id": "T4-3-expiry-worker",
-   "file": "docs/claude/admin-desk/server/src/bind_exception.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs",
    "must": "expiry_worker",
    "status": "ok",
    "deadline": "B13 T4",
@@ -691,7 +691,7 @@
   },
   {
    "id": "T4-3-expiry-idempotent",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "SKIP LOCKED",
    "status": "ok",
    "deadline": "B13 T4",
@@ -700,7 +700,7 @@
   },
   {
    "id": "T4-4-writer-atomic",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "SET status = 'void'",
    "status": "ok",
    "deadline": "B13 T4",
@@ -709,7 +709,7 @@
   },
   {
    "id": "T4-5-ledger-serialised",
-   "file": "docs/claude/admin-desk/sql/AD01.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD01.sql",
    "must": "pg_advisory_xact_lock(hashtext('desk.fadm_ledger'))",
    "status": "ok",
    "deadline": "B13 T4",
@@ -718,7 +718,7 @@
   },
   {
    "id": "T4-5-signed-checkpoints-offsite",
-   "file": "docs/claude/admin-desk/scripts/audit-export-install.sh",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh",
    "must": "audit",
    "status": "open",
    "deadline": "B13 T4",
@@ -727,7 +727,7 @@
   },
   {
    "id": "T4-6-definer-search-path",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "SET search_path = pg_catalog, desk",
    "status": "ok",
    "deadline": "B13 T4",
@@ -736,7 +736,7 @@
   },
   {
    "id": "T4-6-definer-owner-open",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "REVOKE ALL ON FUNCTION desk.fadm_bind_may",
    "status": "open",
    "deadline": "B13 T4",
@@ -745,7 +745,7 @@
   },
   {
    "id": "T4-7-request-binding",
-   "file": "docs/claude/admin-desk/server/src/signed.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/signed.rs",
    "must": "sign::verify_req",
    "status": "ok",
    "deadline": "B13 T4",
@@ -754,7 +754,7 @@
   },
   {
    "id": "T4-7-rfc9421-header-form-open",
-   "file": "docs/claude/admin-desk/server/src/bind_exception.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs",
    "must": "RULE 52 COMBO",
    "status": "open",
    "deadline": "B13 T4",
@@ -772,7 +772,7 @@
   },
   {
    "id": "T4-F1-propose",
-   "file": "docs/claude/admin-desk/server/src/bind_exception.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs",
    "must": "pub async fn propose",
    "status": "ok",
    "deadline": "B13 T4",
@@ -781,7 +781,7 @@
   },
   {
    "id": "T4-F2-different-person",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "same_person",
    "status": "ok",
    "deadline": "B13 T4",
@@ -790,7 +790,7 @@
   },
   {
    "id": "T4-F3-expiry-withdraw",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "fadm_bind_withdraw",
    "status": "ok",
    "deadline": "B13 T4",
@@ -799,7 +799,7 @@
   },
   {
    "id": "T4-F4-one-open",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "fadm_bind_proposal_one_open",
    "status": "ok",
    "deadline": "B13 T4",
@@ -808,7 +808,7 @@
   },
   {
    "id": "T4-F5-one-writer",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "fadm_case_bind(cref, p.tenant_id, 'manual_exception'",
    "status": "ok",
    "deadline": "B13 T4",
@@ -817,7 +817,7 @@
   },
   {
    "id": "T4-F6-ledger-closed-words",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "'bind.refused'",
    "status": "ok",
    "deadline": "B13 T4",
@@ -835,7 +835,7 @@
   },
   {
    "id": "T4e-tenant-exists",
-   "file": "docs/claude/admin-desk/server/src/bind_exception.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs",
    "must": "tenant_cp::ask",
    "status": "ok",
    "deadline": "B13 T4",
@@ -844,7 +844,7 @@
   },
   {
    "id": "T4f-rfc9421-headers",
-   "file": "docs/claude/admin-desk/server/src/signed.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/signed.rs",
    "must": "content-digest",
    "status": "ok",
    "deadline": "B13 T4",
@@ -853,7 +853,7 @@
   },
   {
    "id": "T4g-definer-owner",
-   "file": "docs/claude/admin-desk/sql/AD34.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "desk_bind_owner",
    "status": "ok",
    "deadline": "B13 T4",
@@ -862,7 +862,7 @@
   },
   {
    "id": "T4h-ledger-checkpoints",
-   "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs",
    "must": "checkpoint",
    "status": "ok",
    "deadline": "B13 T4",
@@ -871,7 +871,7 @@
   },
   {
    "id": "INSTALL-SPLIT-RULE",
-   "file": "docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md",
    "must": "ONE web install carries ALL the advance technology",
    "status": "ok",
    "deadline": "B13 T4",
@@ -889,7 +889,7 @@
   },
   {
    "id": "T4e-plan-written",
-   "file": "docs/claude/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md",
    "must": "RESEARCH (web, how the best systems do it)",
    "status": "ok",
    "deadline": "B13 T4e",
@@ -907,7 +907,7 @@
   },
   {
    "id": "T4e-sql-tenant-info",
-   "file": "docs/claude/admin-desk/sql/AD31.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD31.sql",
    "must": "cp.tenant_info",
    "status": "ok",
    "deadline": "B13 T4e",
@@ -1087,7 +1087,7 @@
   },
   {
    "id": "T4I-R-research",
-   "file": "docs/claude/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md",
    "must": "T4i PICKER RESEARCH",
    "status": "ok",
    "deadline": "B13 T4i",
@@ -1123,7 +1123,7 @@
   },
   {
    "id": "T4I-4-pakistan-shape",
-   "file": "docs/claude/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md",
    "must": "Pakistan number shape STAYS NULL",
    "status": "ok",
    "deadline": "B13 T4i",
@@ -1132,7 +1132,7 @@
   },
   {
    "id": "T4I-5-write-door",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "t4i5_one_writer",
    "status": "ok",
    "deadline": "B13 T4i",
@@ -1141,7 +1141,7 @@
   },
   {
    "id": "T4I5-R-research",
-   "file": "docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md",
    "must": "NIST SP 800-53 AC-5",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1149,7 +1149,7 @@
   },
   {
    "id": "T4I5-F1",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "fadm_ident_proposal",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1158,7 +1158,7 @@
   },
   {
    "id": "T4I5-F2",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "ident_proposal_guard",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1167,7 +1167,7 @@
   },
   {
    "id": "T4I5-F3",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "ident_proposal_one_open_set",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1176,7 +1176,7 @@
   },
   {
    "id": "T4I5-F4",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "company_identifier_propose_set",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1185,7 +1185,7 @@
   },
   {
    "id": "T4I5-F5",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "company_identifier_propose_end",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1194,7 +1194,7 @@
   },
   {
    "id": "T4I5-F6",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "payload_changed",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1203,7 +1203,7 @@
   },
   {
    "id": "T4I5-F7",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "t4i5_one_writer",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1212,7 +1212,7 @@
   },
   {
    "id": "T4I5-F8",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "REVOKE EXECUTE ON FUNCTION desk.company_identifier_set",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1221,7 +1221,7 @@
   },
   {
    "id": "T4I5-F9",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "company_identifier_sweep",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1230,7 +1230,7 @@
   },
   {
    "id": "T4I5-F10",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "company_identifier_pending",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1239,7 +1239,7 @@
   },
   {
    "id": "T4I5-F11",
-   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql",
    "must": "identp.proposed",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1248,7 +1248,7 @@
   },
   {
    "id": "T4I5-F12",
-   "file": "docs/claude/admin-desk/server/src/ident_proposal.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs",
    "must": "t4i5_actor_is_session",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1257,7 +1257,7 @@
   },
   {
    "id": "T4I5-F13",
-   "file": "docs/claude/admin-desk/server/src/ident_proposal.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs",
    "must": "tenant_cp::ask",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1266,7 +1266,7 @@
   },
   {
    "id": "T4I5-F14",
-   "file": "docs/claude/admin-desk/sql/checks/AD36-check.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD36-check.sql",
    "must": "identp",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1275,7 +1275,7 @@
   },
   {
    "id": "T4I5-F15",
-   "file": "docs/claude/admin-desk/server/src/main.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
    "must": "/desk/v1/identifier/decide",
    "status": "ok",
    "deadline": "B13 T4I-5",
@@ -1311,7 +1311,7 @@
   },
   {
    "id": "T4h-R-research",
-   "file": "docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md",
    "must": "C2SP signed-note",
    "status": "ok",
    "deadline": "B13 T4h",
@@ -1319,7 +1319,7 @@
   },
   {
    "id": "T4h-1-signer-rust",
-   "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs",
    "must": "ledger_checkpoint_put",
    "status": "ok",
    "deadline": "B13 T4h (30 Nov)",
@@ -1328,7 +1328,7 @@
   },
   {
    "id": "T4h-2-verifier-rust",
-   "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs",
    "must": "fn verify_note",
    "status": "ok",
    "deadline": "B13 T4h (30 Nov)",
@@ -1337,7 +1337,7 @@
   },
   {
    "id": "T4h-3-timer",
-   "file": "docs/claude/admin-desk/scripts/audit-export-install.sh",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh",
    "must": "ledger-export",
    "status": "ok",
    "deadline": "B13 T4h (30 Nov)",
@@ -1346,7 +1346,7 @@
   },
   {
    "id": "T4f-R-research",
-   "file": "docs/claude/admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md",
    "must": "RFC 9421",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1354,7 +1354,7 @@
   },
   {
    "id": "T4f-1-kernel-builder",
-   "file": "docs/claude/admin-desk/kernel/src/lib.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/lib.rs",
    "must": "Signature-Input",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1363,7 +1363,7 @@
   },
   {
    "id": "T4f-3-replay-cache",
-   "file": "docs/claude/admin-desk/server/src/signed.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/signed.rs",
    "must": "replay",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1372,7 +1372,7 @@
   },
   {
    "id": "T4f-F1-content-digest",
-   "file": "docs/claude/admin-desk/kernel/src/wire.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
    "must": "t4f_content_digest",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1381,7 +1381,7 @@
   },
   {
    "id": "T4f-F2-signature-input",
-   "file": "docs/claude/admin-desk/kernel/src/wire.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
    "must": "t4f_signature_input",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1390,7 +1390,7 @@
   },
   {
    "id": "T4f-F3-nonce-bound",
-   "file": "docs/claude/admin-desk/kernel/src/wire.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
    "must": "t4f_nonce_bound",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1399,7 +1399,7 @@
   },
   {
    "id": "T4f-F4-expires-window",
-   "file": "docs/claude/admin-desk/kernel/src/wire.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
    "must": "t4f_expires_window",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1408,7 +1408,7 @@
   },
   {
    "id": "T4f-F5-sign-hmac-sha256",
-   "file": "docs/claude/admin-desk/kernel/src/wire.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
    "must": "t4f_sign_hmac_sha256",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1426,7 +1426,7 @@
   },
   {
    "id": "T4f-F7-strict-parse",
-   "file": "docs/claude/admin-desk/server/src/http_sig.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
    "must": "t4f_strict_parse",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1435,7 +1435,7 @@
   },
   {
    "id": "T4f-F8-allowed-alg",
-   "file": "docs/claude/admin-desk/server/src/http_sig.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
    "must": "t4f_allowed_alg",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1444,7 +1444,7 @@
   },
   {
    "id": "T4f-F9-digest-recompute",
-   "file": "docs/claude/admin-desk/server/src/http_sig.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
    "must": "t4f_digest_recompute",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1453,7 +1453,7 @@
   },
   {
    "id": "T4f-F10-time-window",
-   "file": "docs/claude/admin-desk/server/src/http_sig.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
    "must": "t4f_time_window",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1462,7 +1462,7 @@
   },
   {
    "id": "T4f-F11-replay-bound",
-   "file": "docs/claude/admin-desk/server/src/signed.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/signed.rs",
    "must": "t4f_replay_bound",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1471,7 +1471,7 @@
   },
   {
    "id": "T4f-F12-closed-words",
-   "file": "docs/claude/admin-desk/server/src/http_sig.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
    "must": "t4f_closed_words",
    "status": "ok",
    "deadline": "B13 T4f",
@@ -1480,7 +1480,7 @@
   },
   {
    "id": "T5-R",
-   "file": "docs/claude/admin-desk/D6-B13-T5-CORRECTION-RESEARCH-LIST-29NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T5-CORRECTION-RESEARCH-LIST-29NOV.md",
    "must": "T5",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1489,7 +1489,7 @@
   },
   {
    "id": "T5-F1",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "fadm_binding_correction",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1498,7 +1498,7 @@
   },
   {
    "id": "T5-F2",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "binding_correction_guard",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1507,7 +1507,7 @@
   },
   {
    "id": "T5-F3",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "binding_correction_one_open",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1516,7 +1516,7 @@
   },
   {
    "id": "T5-F4",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "case_correction_propose",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1525,7 +1525,7 @@
   },
   {
    "id": "T5-F5",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "case_correction_decide",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1534,7 +1534,7 @@
   },
   {
    "id": "T5-F6",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "moved",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1543,7 +1543,7 @@
   },
   {
    "id": "T5-F7",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "fadm_case_tenant",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1552,7 +1552,7 @@
   },
   {
    "id": "T5-F8",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "consent_cleanup",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1561,7 +1561,7 @@
   },
   {
    "id": "T5-F9",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "case_correction_sweep",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1570,7 +1570,7 @@
   },
   {
    "id": "T5-F10",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "case_correction_pending",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1579,7 +1579,7 @@
   },
   {
    "id": "T5-F11",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "case_tenant_as_of",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1588,7 +1588,7 @@
   },
   {
    "id": "T5-F12",
-   "file": "docs/claude/admin-desk/sql/AD37.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql",
    "must": "casecorr.confirmed",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1597,7 +1597,7 @@
   },
   {
    "id": "T5-F13",
-   "file": "docs/claude/admin-desk/sql/checks/AD37-check.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD37-check.sql",
    "must": "AD37",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1606,7 +1606,7 @@
   },
   {
    "id": "T5-F14",
-   "file": "docs/claude/admin-desk/server/src/case_correction.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/case_correction.rs",
    "must": "/desk/v1/case/correction",
    "status": "ok",
    "deadline": "B13 T5",
@@ -1624,7 +1624,7 @@
   },
   {
    "id": "T3D-R",
-   "file": "docs/claude/admin-desk/D6-B13-T3D-CASE-COMPANY-STATE-RESEARCH-LIST-29NOV.md",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T3D-CASE-COMPANY-STATE-RESEARCH-LIST-29NOV.md",
    "must": "T3d",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1633,7 +1633,7 @@
   },
   {
    "id": "T3D-F1",
-   "file": "docs/claude/admin-desk/sql/AD38.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql",
    "must": "case_company_states",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1642,7 +1642,7 @@
   },
   {
    "id": "T3D-F2",
-   "file": "docs/claude/admin-desk/sql/AD38.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql",
    "must": "'corrected'",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1651,7 +1651,7 @@
   },
   {
    "id": "T3D-F3",
-   "file": "docs/claude/admin-desk/sql/AD38.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql",
    "must": "'waiting'",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1660,7 +1660,7 @@
   },
   {
    "id": "T3D-F4",
-   "file": "docs/claude/admin-desk/sql/AD38.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql",
    "must": "not_asked",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1669,7 +1669,7 @@
   },
   {
    "id": "T3D-F5",
-   "file": "docs/claude/admin-desk/sql/AD38.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql",
    "must": "correction_waiting",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1678,7 +1678,7 @@
   },
   {
    "id": "T3D-F6",
-   "file": "docs/claude/admin-desk/sql/checks/AD38-check.sql",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD38-check.sql",
    "must": "AD38",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1687,7 +1687,7 @@
   },
   {
    "id": "T3D-F7",
-   "file": "docs/claude/admin-desk/server/src/case_company.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/case_company.rs",
    "must": "/desk/v1/case/company",
    "status": "ok",
    "deadline": "B13 T3d",
@@ -1696,7 +1696,7 @@
   },
   {
    "id": "T3D-F8",
-   "file": "docs/claude/admin-desk/server/src/case_company.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/case_company.rs",
    "must": "tenant_cp::ask",
    "status": "ok",
    "deadline": "B13 T3d",

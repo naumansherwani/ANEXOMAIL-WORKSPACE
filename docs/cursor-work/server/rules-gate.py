@@ -194,7 +194,7 @@ except ImportError:
 # ADMIN DESK D4 WIRING GATE (his 22 Nov 2026 08:56: "D4 gate banao"): a Desk card may never be dead, and the real Desk never shows phase names or "P1" (his 08:26 word).
 # Also: any admin-desk script that WRITES a row an employee can see (desk-test-alert.sh) may not carry a phase name (D2, R3b ...) or "P1" in that text (his 09:03 Chairman word, after "live.proof.d2" showed on the Alerts page).
 # Runs when a commit touches founder-web/src/desk: (1) the card registry test (route, track, "what it waits for", unique key), (2) no user-facing "Waits for phase" / "phase K" text.
-for _sf in ("docs/claude/admin-desk/scripts/desk-test-alert.sh",):
+for _sf in ("docs/claude/anexomail-command-center/admin-desk/scripts/desk-test-alert.sh",):
     try:
         for _ln in open(_sf, encoding="utf-8").read().splitlines():
             if "fadm_alert_raise" in _ln and __import__("re").search(r"\bD[0-9]+[a-z]?\b|\bR[0-9][a-z0-9-]*\b|[Pp]hase|\bP1\b|\.d[0-9]\b", _ln.split("fadm_alert_raise", 1)[1]):
@@ -215,16 +215,16 @@ if _dstaged:
             fail("DESK WIRING", f"{_f}: user-facing text names a phase or says P1; the real Desk uses plain words (Urgent alerts, Not connected yet)")
 
 
-# DESK NO-MONEY GATE (D5a-1, his 22 Nov 2026 10:10 word: no amounts, invoices, cards, transactions, Polar or webhook names on the Admin Desk; finance stays founder side). Reads docs/claude/admin-desk/gates/DESK-LOOKUP-CONTRACT.json.
+# DESK NO-MONEY GATE (D5a-1, his 22 Nov 2026 10:10 word: no amounts, invoices, cards, transactions, Polar or webhook names on the Admin Desk; finance stays founder side). Reads docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json.
 if "--staged" in sys.argv:
     import re as _rm, json as _jm
     try:
-        _forb = _jm.load(open("docs/claude/admin-desk/gates/DESK-LOOKUP-CONTRACT.json", encoding="utf-8"))["forbidden_identifiers"]
+        _forb = _jm.load(open("docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json", encoding="utf-8"))["forbidden_identifiers"]
     except Exception as _e:
         _forb = []; fail("DESK NO-MONEY", "contract file DESK-LOOKUP-CONTRACT.json is missing or broken: " + str(_e)[:80])
     _rx = _rm.compile(r"(?<![A-Za-z0-9])(" + "|".join(_rm.escape(x) for x in _forb) + r")(?![A-Za-z0-9])", _rm.I) if _forb else None
     for _f in staged:
-        if not _rx or not _f.startswith(("founder-web/src/desk/", "docs/claude/admin-desk/server/", "docs/claude/admin-desk/sql/", "docs/claude/admin-desk/kernel/")): continue
+        if not _rx or not _f.startswith(("founder-web/src/desk/", "docs/claude/anexomail-command-center/admin-desk/server/", "docs/claude/anexomail-command-center/admin-desk/sql/", "docs/claude/anexomail-command-center/admin-desk/kernel/")): continue
         if not _f.endswith((".ts", ".tsx", ".rs", ".sql")) or ".test." in _f or "/sql/checks/" in _f: continue
         try: _t = open(_f, encoding="utf-8").read()
         except OSError: continue
@@ -235,20 +235,20 @@ if "--staged" in sys.argv:
 
 # DESK PHASE START (his 22 Nov 2026 06:41): a commit that changes Desk CODE needs a Desk phase receipt (desk-phase-start.py, also run by rules-read.py) younger than 2 hours: the strict rules, the phase technology and WORKING-NOW were printed to Claude.
 if "--staged" in sys.argv:
-    _desk_code = [f for f in staged if f.startswith(("docs/claude/admin-desk/server/", "docs/claude/admin-desk/kernel/", "founder-web/src/desk/")) and f.endswith((".rs", ".ts", ".tsx", ".sql", ".sh"))]
+    _desk_code = [f for f in staged if f.startswith(("docs/claude/anexomail-command-center/admin-desk/server/", "docs/claude/anexomail-command-center/admin-desk/kernel/", "founder-web/src/desk/")) and f.endswith((".rs", ".ts", ".tsx", ".sql", ".sh"))]
     if _desk_code:
         try:
             import json as _j4, time as _t4
             _rc = _j4.load(open(".git/desk-phase-receipt.json"))
-            _need = ["docs/claude/admin-desk/DESK-PHASES-22NOV.md", "docs/claude/admin-desk/BLUEPRINT-ADMIN-DESK.md", "docs/claude/admin-desk/RULE-BOOK.md", "docs/claude/admin-desk/state/WORKING-NOW.md", "docs/claude/state/WORKING-NOW.md"]
+            _need = ["docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md", "docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md", "docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md", "docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md", "docs/claude/state/WORKING-NOW.md"]
             _miss = [x for x in _need if x not in _rc.get("read", [])]
             if _miss: fail("DESK PHASE START", "receipt does not show the repo was read (his 22 Nov 07:26: no rules + blueprint + working-now read = no commit): missing " + ", ".join(_miss) + "; run desk-phase-start.py <phase> and READ it")
             import hashlib as _h4, re as _r4
-            _cur = _h4.sha256("\n".join(l for l in open("docs/claude/admin-desk/DESK-PHASES-22NOV.md", errors="ignore").read().split("\n") if _r4.match(r"^\d+\. ", l)).encode()).hexdigest()
+            _cur = _h4.sha256("\n".join(l for l in open("docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md", errors="ignore").read().split("\n") if _r4.match(r"^\d+\. ", l)).encode()).hexdigest()
             if _rc.get("rules_sha") != _cur: fail("DESK PHASE START", "the Desk strict rules changed since your last read: run desk-phase-start.py <phase> again and READ the new rules")
             if _t4.time() - _rc["time"] > 7200: fail("DESK PHASE START", "receipt older than 2 hours: run python3 docs/cursor-work/server/desk-phase-start.py <phase> and READ it (strict rules, phase technology, WORKING-NOW)")
         except Exception:
-            fail("DESK PHASE START", "no Desk phase receipt: run python3 docs/cursor-work/server/desk-phase-start.py <phase> and READ it before changing Desk code (docs/claude/admin-desk/DESK-PHASES-22NOV.md)")
+            fail("DESK PHASE START", "no Desk phase receipt: run python3 docs/cursor-work/server/desk-phase-start.py <phase> and READ it before changing Desk code (docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md)")
 
 # CODE BACKUP LAW (his 22 Nov 2026 06:02): backups/<lane>/<stamp>-<commit>/ is APPEND-ONLY. A staged change that modifies or deletes anything under backups/ fails; every backup archive must match its SHA256SUMS. Nothing pulls from backups/ unless he asks. docs/claude/CODE-BACKUP-LAW-22NOV.md
 try:
@@ -261,11 +261,11 @@ try:
 except Exception as _x:
     fail("CODE BACKUP", "code-backup check cannot run: " + str(_x)[:100])
 
-# ADMIN DESK TWO PLACES (his 21 Nov 2026 09:59): canonical docs/claude/admin-desk/ + ONE identical copy at admin-desk/ (server installers fetch it from origin/main). Drift = no commit.
+# ADMIN DESK TWO PLACES (his 21 Nov 2026 09:59): canonical docs/claude/anexomail-command-center/admin-desk/ + ONE identical copy at admin-desk/ (server installers fetch it from origin/main). Drift = no commit.
 try:
     import subprocess as _sp
     _r = _sp.run([sys.executable, "docs/cursor-work/server/desk-copy-sync.py", "check"], capture_output=True, text=True)
-    if _r.returncode != 0: fail("DESK COPY", "docs/claude/admin-desk and admin-desk/ differ (edit only docs/claude/admin-desk, then run: python3 docs/cursor-work/server/desk-copy-sync.py sync): " + " | ".join(_r.stdout.strip().splitlines()[:3]))
+    if _r.returncode != 0: fail("DESK COPY", "docs/claude/anexomail-command-center/admin-desk and admin-desk/ differ (edit only docs/claude/anexomail-command-center/admin-desk, then run: python3 docs/cursor-work/server/desk-copy-sync.py sync): " + " | ".join(_r.stdout.strip().splitlines()[:3]))
 except Exception as _x:
     fail("DESK COPY", "desk-copy-sync.py cannot run: " + str(_x)[:100])
 
@@ -324,7 +324,7 @@ if os.path.exists(cur):
 # a commit that carries Desk CODE is refused unless the NEWEST technology contract block (top of CURRENT.md) has every listed advance technology IN CODE = yes (or n/a) and is not "IN PROGRESS".
 # Half-written phases stay in the working tree; only a finished phase is committed. Contract notes, docs and the ledger are not code and may be committed any time.
 # HOLE CLOSED (his 23 Nov 2026 07:12, "gate ne mistake ki hai"): the Control Plane code and SQL and the Desk installers are Desk code too; a half-built sub-phase can no longer ride in through them.
-_desk_code = [f for f in staged if re.match(r"docs/claude/admin-desk/server/src/.*\.rs$|founder-web/src/desk/|docs/claude/admin-desk/sql/AD[0-9]+[a-z]?\.sql$|control-plane/src/.*\.rs$|docs/claude/admin-desk/sql/CP[0-9]+\.sql$|docs/claude/admin-desk/scripts/.*\.sh$", f)]
+_desk_code = [f for f in staged if re.match(r"docs/claude/anexomail-command-center/admin-desk/server/src/.*\.rs$|founder-web/src/desk/|docs/claude/anexomail-command-center/admin-desk/sql/AD[0-9]+[a-z]?\.sql$|control-plane/src/.*\.rs$|docs/claude/anexomail-command-center/admin-desk/sql/CP[0-9]+\.sql$|docs/claude/anexomail-command-center/admin-desk/scripts/.*\.sh$", f)]
 if _desk_code and os.path.exists(cur):
     _ct = open(cur, errors="ignore").read()
     _parts = _ct.split("# TECH CONTRACT FOR PHASE")
@@ -338,9 +338,9 @@ if _desk_code and os.path.exists(cur):
         if _bad:
             fail("INCOMPLETE ADVANCE", f"Desk code staged but {len(_bad)} advance technolog(y/ies) of the newest phase are not IN CODE yet (incomplete advance technology is banned): {_bad[0].split('|')[1].strip()[:80]}")
 # BILLIONAIRE LIST (his order 23 Nov 2026 09:11 PKT): the Desk copies the setup of the billionaire companies (Zendesk, Salesforce and the rest) and adds an advance level none of them have; the master list is
-# docs/claude/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md (rows BL-xx). Desk code may only be committed when the newest CURRENT.md contract block names the BL id(s) it builds, and each named id must exist in the list.
+# docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md (rows BL-xx). Desk code may only be committed when the newest CURRENT.md contract block names the BL id(s) it builds, and each named id must exist in the list.
 if _desk_code and os.path.exists(cur):
-    _bl = "docs/claude/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md"
+    _bl = "docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md"
     if not os.path.exists(_bl):
         fail("BILLIONAIRE LIST", f"{_bl} is missing: the list of what the billionaire companies have (plus our advance level) must exist before Desk code is committed")
     else:
@@ -369,7 +369,7 @@ if _desk_code and os.path.exists(cur):
                 if _miss:
                     fail("BILLIONAIRE LIST", f"ADVANCE-TECH line missing in BILLIONAIRE-SETUP-LIST-23NOV.md section F for {_miss[:4]} (his 09:36: advance technology next to every phase, world advance, before commit)")
                 _tail = _ord[_ord.index("BL-07"):] if "BL-07" in _ord else []
-                _nlt = open("docs/claude/admin-desk/NOW-LIST-23NOV.md", errors="ignore").read() if os.path.exists("docs/claude/admin-desk/NOW-LIST-23NOV.md") else ""
+                _nlt = open("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md", errors="ignore").read() if os.path.exists("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md") else ""
                 if set(_tail) & _ids and not re.search(r"\b1o (?:GREEN|= GREEN)", _nlt):
                     fail("BILLIONAIRE LIST", "DASHBOARD-FIRST (his 09:33): BL-07 and later start only after the Dashboard order phases 1n and 1o are GREEN in NOW-LIST-23NOV.md")
                 if _next and _next[0] not in _ids and not _is_fix:
@@ -379,7 +379,7 @@ _forever = ["PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
-        fail("GATE FOREVER", f"the check {_k} is missing from rules-gate.py: his law says a commit is impossible without advance SQL, advance code and advance technology; put it back (docs/claude/admin-desk/GATE-FOREVER-LAW-23NOV.md)")
+        fail("GATE FOREVER", f"the check {_k} is missing from rules-gate.py: his law says a commit is impossible without advance SQL, advance code and advance technology; put it back (docs/claude/anexomail-command-center/admin-desk/GATE-FOREVER-LAW-23NOV.md)")
 # PHASE FILES (his 23 Nov 09:55 order): the gate is told ALL the work of the phase. Every code path named in the "Where in code" column of the newest CURRENT.md contract block (a .rs, .sql, .ts or .tsx file name)
 # must EXIST in the repo before a Desk commit; every NEW AD*.sql must carry its CHECK file, and the contract must hold at least one SQL row, one Rust row and one screen row. No advance SQL or no advance code = the commit is stopped.
 if _desk_code and os.path.exists(cur):
@@ -388,7 +388,7 @@ if _desk_code and os.path.exists(cur):
     _names = []
     for _l in _rows:
         _names += re.findall(r"[A-Za-z0-9_./-]+\.(?:rs|sql|tsx|ts)\b", _l.split("|")[2])
-    _have_files = {os.path.basename(f) for root in ("docs/claude/admin-desk", "founder-web/src/desk", "control-plane") for dp, dn, fn in os.walk(root) if "node_modules" not in dp and "target" not in dp for f in fn}
+    _have_files = {os.path.basename(f) for root in ("docs/claude/anexomail-command-center/admin-desk", "founder-web/src/desk", "control-plane") for dp, dn, fn in os.walk(root) if "node_modules" not in dp and "target" not in dp for f in fn}
     _gone = sorted({os.path.basename(n) for n in _names if os.path.basename(n) not in _have_files})
     if _names and _gone:
         fail("PHASE FILES", f"the newest contract names code files that do not exist yet: {_gone[:5]} (advance SQL and advance code of the phase must be written before commit)")
@@ -406,8 +406,8 @@ if _desk_code and os.path.exists(cur):
     _m = re.search(r"\(phase (\d+[a-z])\)", _h2)
     if _m:
         _id = _m.group(1)
-        _lm = re.search(r"LIST: (docs/claude/admin-desk/[A-Za-z0-9_.-]+)", _h2)
-        _bp = "docs/claude/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md"; _nl = "docs/claude/admin-desk/NOW-LIST-23NOV.md"
+        _lm = re.search(r"LIST: (docs/claude/anexomail-command-center/admin-desk/[A-Za-z0-9_.-]+)", _h2)
+        _bp = "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md"; _nl = "docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md"
         _tag = f"ADVANCE-RESEARCH [{_id}]"
         # LOOPHOLE CLOSED (his autofix order 23 Nov 03:13): the contract block must be for the phase that NOW-LIST says is NOW, so code of the next phase can never ride on an older phase's block.
         if os.path.exists(_nl):
@@ -464,7 +464,7 @@ for _sf in _sqlnew:
     if re.search(r"CREATE (OR REPLACE )?FUNCTION [A-Z0-9_.]*(_BIND|_CLAIM|_REGISTER|_GRANT)\b", _up) and not ("IDEMPOTENT" in _up and "ADVISORY_XACT_LOCK" in _up):
         fail("IDEMPOTENT WRITER", f"{_sf}: a bind/claim/register/grant function must be IDEMPOTENT (same answer twice = success) and concurrency-safe (pg_advisory_xact_lock)")
 # GATE AUTHORITY (his 24 Nov 2026 09:29 PKT): the law that the gate is the final authority must sit on top of CLAUDE.md, the three blueprints, both WORKING-NOW files and exist as a law file; a missing marker stops every commit.
-for _gf in ["CLAUDE.md", "docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md", "docs/claude/admin-desk/state/WORKING-NOW.md", "docs/claude/admin-desk/DESK-PHASES-22NOV.md"]:
+for _gf in ["CLAUDE.md", "docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md"]:
     try:
         _gt = open(_gf, errors="ignore").read()
     except OSError:
@@ -483,7 +483,7 @@ except OSError:
 for _src in ["RFC 9421", "WIMSE", "RFC 7489", "OWASP"]:
     if _cl and _src not in _cl:
         fail("RULE 52 COMBO", f"the law file no longer names {_src} (his 24 Nov 11:11 order: none may be left out)")
-for _bf in ["docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/RULE-52-ADVANCE-TECHNOLOGY-FOR-ANEXOMAIL.md"]:
+for _bf in ["docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/RULE-52-ADVANCE-TECHNOLOGY-FOR-ANEXOMAIL.md"]:
     try:
         _bt = open(_bf, errors="ignore").read()
     except OSError:
@@ -495,7 +495,7 @@ if cur in staged and os.path.exists(cur):
     if not re.search(r"RULE 52 COMBO:\s*S=(?:yes|N/A) \([^)]{6,}\)\s+M=(?:yes|N/A) \([^)]{6,}\)\s+L=(?:yes|N/A) \([^)]{6,}\)", _nb):
         fail("RULE 52 COMBO", "the newest contract has no line `RULE 52 COMBO: S=yes|N/A (reason) M=yes|N/A (reason) L=yes|N/A (reason)` (RFC 9421 + WIMSE signed calls, RFC 7489 mail identity, OWASP logging: say yes, or N/A with a real reason)")
 # FUTURE-PROOF (his word 23 Nov 2026 06:42 PKT, STRICT, whole website): the system is built ONCE for when the business is big; "Not measured" is an excuse, a real signal (zero is data) is the work. New lines in Desk source may not say it.
-_fp = [f for f in staged if re.match(r"(founder-web/src/desk/|docs/claude/admin-desk/server/src/).*\.(ts|tsx|rs)$", f)]
+_fp = [f for f in staged if re.match(r"(founder-web/src/desk/|docs/claude/anexomail-command-center/admin-desk/server/src/).*\.(ts|tsx|rs)$", f)]
 for _f in _fp:
     _d = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color", "--", _f], capture_output=True, text=True).stdout
     for _l in _d.splitlines():
@@ -504,29 +504,29 @@ for _f in _fp:
             break
 # FOUNDER INBOX REMINDER (his word 23 Nov 2026 04:29 PKT): the Admin Desk sends escalations to the founder; the founder-side receiver (Founder Escalation Inbox) is a LATER phase that must never be forgotten.
 # The plan file and its tag must stay in the Desk NOW-LIST, the Desk blueprint and the FOUNDER blueprint; once 1o DASHBOARD FINAL is GREEN the plan must say STATUS: STARTED or GREEN or the commit is stopped.
-_fi = "docs/claude/admin-desk/FOUNDER-ESCALATION-INBOX-PLAN-23NOV.md"
-if os.path.exists("docs/claude/admin-desk/NOW-LIST-23NOV.md"):
+_fi = "docs/claude/anexomail-command-center/admin-desk/FOUNDER-ESCALATION-INBOX-PLAN-23NOV.md"
+if os.path.exists("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md"):
     if not os.path.exists(_fi):
         fail("FOUNDER INBOX REMINDER", f"{_fi} is missing: the Founder Escalation Inbox plan (what comes from the Admin Desk to the founder) must stay in the repo")
     else:
-        for _f in ("docs/claude/admin-desk/NOW-LIST-23NOV.md", "docs/claude/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/FINAL-FOUNDER-BLUEPRINT.md"):
+        for _f in ("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/FINAL-FOUNDER-BLUEPRINT.md"):
             if not os.path.exists(_f) or "FOUNDER-ESCALATION-INBOX" not in open(_f, errors="ignore").read():
                 fail("FOUNDER INBOX REMINDER", f"the tag FOUNDER-ESCALATION-INBOX is missing in {_f}: the founder-side receiver of Desk escalations must stay on the list")
-        _nlt = open("docs/claude/admin-desk/NOW-LIST-23NOV.md", errors="ignore").read()
+        _nlt = open("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md", errors="ignore").read()
         if re.search(r"1o DASHBOARD FINAL = GREEN", _nlt) and not re.search(r"STATUS: (STARTED|GREEN)", open(_fi, errors="ignore").read()):
             fail("FOUNDER INBOX REMINDER", "1o DASHBOARD FINAL is GREEN: the Founder Escalation Inbox (what the Admin Desk escalates to the founder) is due now, set its plan STATUS to STARTED and begin its research")
 # OVERVIEW S4 REMINDER (his word 23 Nov 2026 05:10 PKT): the Overview screen (his 22.jpg look) comes LATER, at the end, after 1o DASHBOARD FINAL; the plan and its tag must stay in the Desk NOW-LIST, blueprint and WORKING-NOW.
-_ov = "docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md"
-if os.path.exists("docs/claude/admin-desk/NOW-LIST-23NOV.md"):
+_ov = "docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md"
+if os.path.exists("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md"):
     if not os.path.exists(_ov):
         fail("OVERVIEW S4 REMINDER", f"{_ov} is missing: the Overview (S4) plan must stay in the repo")
     else:
-        for _f in ("docs/claude/admin-desk/NOW-LIST-23NOV.md", "docs/claude/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md"):
+        for _f in ("docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md"):
             if not os.path.exists(_f) or "OVERVIEW-S4-LATER" not in open(_f, errors="ignore").read():
                 fail("OVERVIEW S4 REMINDER", f"the tag OVERVIEW-S4-LATER is missing in {_f}: the Overview (S4) phase must stay on the list")
 # NO PROMISE (his word 22 Nov 2026 10:42 + 10:47, phase 1k D5b-3): the runbook seed says what the employee SAYS; a promise word, a missing part or a missing fixed never-line fails the commit.
 # The SAME word list lives in SQL AD9 (fadm_runbook_clean) and in desk_runbook_pure.ts (noPromise); three layers, one list.
-_seed = "docs/claude/admin-desk/runbooks.seed.json"
+_seed = "docs/claude/anexomail-command-center/admin-desk/runbooks.seed.json"
 if os.path.exists(_seed):
     import json as _json
     _POLICY = "Our published billing policy says payments are not refunded or credited once the service has been used. You can read it on the Billing Policy page."
@@ -554,7 +554,7 @@ for led in ("docs/cursor-work/DONE-DO-NOT-REPEAT.md", "docs/claude/CLOSE-THE-GAP
 
 # NO TEST, NO COMMIT (his 23 Nov 2026 00:46 PKT, in anger: "test live kiye bina commit nahi send kerna, bina test ke pull nahi hoga"): a commit that stages Desk / Control Plane code, Desk SQL or Desk installer scripts must
 # carry a ledger line (docs/claude/RESUME-POINT.md, added by rec.sh) with "TESTED:" followed by WHAT was run and its result (cargo N pass, CHECK n/n, real HTTP/3 or Chrome look). A line without it is refused.
-_codeish = [f for f in staged if re.match(r"(docs/claude/admin-desk/server/src/|admin-desk/server/src/|control-plane/src/|docs/claude/admin-desk/sql/AD[0-9]|admin-desk/sql/AD[0-9]|docs/claude/admin-desk/scripts/.*\.sh$|admin-desk/scripts/.*\.sh$)", f)]
+_codeish = [f for f in staged if re.match(r"(docs/claude/anexomail-command-center/admin-desk/server/src/|admin-desk/server/src/|control-plane/src/|docs/claude/anexomail-command-center/admin-desk/sql/AD[0-9]|admin-desk/sql/AD[0-9]|docs/claude/anexomail-command-center/admin-desk/scripts/.*\.sh$|admin-desk/scripts/.*\.sh$)", f)]
 if _codeish:
     try:
         _d = _sp.run(["git", "diff", "--cached", "-U0", "--", "docs/claude/RESUME-POINT.md"], capture_output=True, text=True).stdout

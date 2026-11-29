@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-/** Anexomail Command Center title (his 23 Nov 2026 11:48 "perfect hain", demo V24 = docs/claude/admin-desk/demo/COMMAND-CENTER-DEMO-23NOV-V24-LIGHT-SOFT-CENTRE.html).
+/** Anexomail Command Center title (his 23 Nov 2026 11:48 "perfect hain", demo V24 = docs/claude/anexomail-command-center/admin-desk/demo/COMMAND-CENTER-DEMO-23NOV-V24-LIGHT-SOFT-CENTRE.html).
  *  Replaces ONLY the big page title: ANEXOMAIL / COMMAND CENTER OS / Resolution Hub (his 29 Nov 15:04: text only, was Senior Executive). Every Desk colour, card, rail and clock stays as it was.
  *  Colours = the original Anexomail logo A (steel #2C4C79, navy #1E3557, silver #E6EBF1 / #C3CCD8). Own file, own CSS; pure CSS + one canvas, no network, no third party.
  *  Back to the old title: restore backups/desk/20261123-1150-before-command-center-title/DeskShell.tsx. Reduced motion = still picture. */

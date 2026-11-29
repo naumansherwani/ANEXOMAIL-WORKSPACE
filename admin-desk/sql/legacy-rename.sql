@@ -1,7 +1,7 @@
 -- LEGACY RENAME (25 Nov 2026 05:5x PKT, his server paste: "AD1 selftest: table desk.registry_kind is not fadm_*"). NOT an AD file: ad-auto never runs it by number; desk-sql-install.sh runs it BEFORE ad-auto, and editor/AD34-editor.sql starts with it.
 -- SCHEMA-FIRST: read before writing: AD01 (law: every table in schema desk is named fadm_*, with RLS enabled and forced; its selftest and CHECK refuse any other table), AD34 (desk.fadm_registry_kind, was registry_kind), AD35 (desk.fadm_ledger_checkpoint, fadm_ledger_checkpoint_witness, fadm_ledger_merkle_root, fadm_company_identifier, were named without the prefix).
 -- ADVANCE-RESEARCH: [1m] B13 T4i (25 Nov 2026): PostgreSQL ALTER TABLE ... RENAME keeps the OID, so rows, indexes, constraints, triggers, row-level-security policies, grants and foreign keys follow the table (nothing is copied, nothing is deleted); a guarded, idempotent DO block with to_regclass checks is the standard zero-downtime way to migrate a name; the selftest proves it on a throw-away table and rolls back.
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/legacy-rename-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 -- WHY: an earlier run of AD34/AD35 created five tables WITHOUT the prefix; after the rename inside AD34/AD35 they would stay behind as orphans and fail AD01 for ever. WHAT: renames each old table to its fadm_ name ONLY when the old one exists and the new one does not. IDEMPOTENT: nothing to rename = nothing happens.
 CREATE FUNCTION pg_temp.legacy_rename(p_names text[]) RETURNS integer LANGUAGE plpgsql AS $f$
 DECLARE nm text; n integer := 0;

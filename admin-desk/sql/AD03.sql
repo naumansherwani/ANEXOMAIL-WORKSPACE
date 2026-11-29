@@ -3,7 +3,7 @@
 -- HIS ORDER (22 Nov 03:38): the Bridge of the Admin Desk is made for the Desk's own needs (it represents the company Anexomail), separate from the Founder Bridge.
 -- BUILT ON (SCHEMA-FIRST LAW, read in full before writing): AD1 (fadm_owner, fadm_ledger + chain + fadm_ledger_verify, fadm_me), AD2 (fadm_alert table + fadm_alert_guard, fadm_audit, fadm_authorize / fadm_need, fadm_action,
 --   fadm_policy, fadm_unit_id, fadm_ledger_kind closed list, RLS pattern p_installer). AD3 EXTENDS fadm_alert (adds source + dedupe_key, severity ladder info < notice < high < critical) and never renames or copies anything.
--- PLAN: docs/claude/admin-desk/BRIDGE-PLAN-22NOV.md. Research: Google Workspace alert center (alert lifecycle, assignee, notes, email rules, ~300 alerts per rule per day cap, 10-year retention),
+-- PLAN: docs/claude/anexomail-command-center/admin-desk/BRIDGE-PLAN-22NOV.md. Research: Google Workspace alert center (alert lifecycle, assignee, notes, email rules, ~300 alerts per rule per day cap, 10-year retention),
 --   Microsoft 365 service health (incident vs advisory, status ladder, update feed, post-incident report, history, notification subscriptions).
 -- TECHNOLOGY: PostgreSQL ROW LEVEL SECURITY (ENABLE + FORCE on every table), append-only event tables with guard triggers, SECURITY DEFINER functions with fixed search_path, deny-by-default authorisation through fadm_authorize (AD2),
 --   de-duplication by key, per-rule flood cap, probe-based service state that says "unknown" when the data is stale (never a guessed green), closed-list SHA-256 hash-chained ledger for every Bridge decision.

@@ -1,6 +1,6 @@
 -- ==============================================================================================================================
 -- AD4b (ADMIN DESK SQL, 23 Nov 2026 PKT): D5a-4 LOOKUP AUDIT PROOF = the proof layer on top of AD4. His order 00:56: "yeh sab se sensitive hai ... duniya ka advance, maximum lines".
--- POINT LIST (written first): docs/claude/admin-desk/D5A4-AUDIT-PROOF-LIST-23NOV.md (P1..P14). Web research: tamper-evident logging, RFC 6962 / RFC 9162 Merkle trees, CloudTrail chained digests, separation of duties, insider-threat signals.
+-- POINT LIST (written first): docs/claude/anexomail-command-center/admin-desk/D5A4-AUDIT-PROOF-LIST-23NOV.md (P1..P14). Web research: tamper-evident logging, RFC 6962 / RFC 9162 Merkle trees, CloudTrail chained digests, separation of duties, insider-threat signals.
 -- BUILT ON (SCHEMA-FIRST LAW, AD1..AD4 read in full): fadm_lookup + its guard + fadm_lookup_begin/finish/history (AD4), fadm_ledger + fadm_audit (AD1/AD2), fadm_need + fadm_action + fadm_policy + fadm_burst_hit (AD2),
 --   fadm_alert_raise + the alert centre (AD3), fadm_append_only_guard (AD3). AD4b ADDS to those: new tables, new closed-list rows, stronger begin / history. It never edits an old row.
 -- WHAT IT ADDS

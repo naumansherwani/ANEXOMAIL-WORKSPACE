@@ -16,7 +16,7 @@ echo "LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP
 echo "DOING: $DOING"
 echo "NEXT STEP: $NEXT"
 echo "HIS LAST WORD: $WORD"
-echo "LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o."
+echo "LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o."
 echo "RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time."
 echo; echo "## LIVE PORTS OF HIS SERVER (docs/claude/state/PORTS-LIVE.md, his fresh ss paste; update it whenever he pastes a new one)"; sed -n '2,3p;8,16p' docs/claude/state/PORTS-LIVE.md 2>/dev/null | cut -c1-240
 echo; echo "## Last 5 commits"; git log -5 --format='- %h %ad %s' --date=format:'%d %b %H:%M' 2>/dev/null
@@ -29,11 +29,11 @@ echo; echo "## Q state"; python3 docs/cursor-work/server/qstate.py brief 2>/dev/
 W="$(git stash create 2>/dev/null)"; [ -n "$W" ] && git update-ref refs/wip/last "$W" && echo "WIP snapshot: refs/wip/last ($W)" >> $F
 
 # ADMIN DESK WORKING-NOW (his 21 Nov 2026 10:04: "mujhe repo updated chahiye admin desk ke andar updated working now"): the same live pointer INSIDE the Desk folder, refreshed every time (and by the 2-minute loop); the root copy is synced in the same step.
-DF=docs/claude/admin-desk/state/WORKING-NOW.md; mkdir -p docs/claude/admin-desk/state
+DF=docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md; mkdir -p docs/claude/anexomail-command-center/admin-desk/state
 # RULE BOOK (his 22 Nov 2026 07:21: "rule book admin desk main rakho, directly connected working now + blueprint"): the copy inside the Desk folder is rebuilt from the strict rules at the top of DESK-PHASES-22NOV.md on every checkpoint, so it can never drift.
-RB=docs/claude/admin-desk/RULE-BOOK.md
-if [ -f "$RB" ] && [ -f docs/claude/admin-desk/DESK-PHASES-22NOV.md ]; then
-  { sed '/^## STRICT RULES/,$d' "$RB"; echo "## STRICT RULES (copy of DESK-PHASES-22NOV.md, top; rebuilt by ckpt.sh)"; grep -E '^[0-9]+\. ' docs/claude/admin-desk/DESK-PHASES-22NOV.md; } > "$RB.new" && mv "$RB.new" "$RB"
+RB=docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md
+if [ -f "$RB" ] && [ -f docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md ]; then
+  { sed '/^## STRICT RULES/,$d' "$RB"; echo "## STRICT RULES (copy of DESK-PHASES-22NOV.md, top; rebuilt by ckpt.sh)"; grep -E '^[0-9]+\. ' docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md; } > "$RB.new" && mv "$RB.new" "$RB"
 fi
 {
 echo "# ADMIN DESK WORKING NOW ($WHY, $NOW) - read this FIRST for the Desk after a compaction"
@@ -41,13 +41,13 @@ echo "LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit hap
 echo "LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md"
 echo "DOING: $DOING"; echo "NEXT STEP: $NEXT"; echo "HIS LAST WORD: $WORD"
 echo "LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'."
-echo "REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named."
-echo "RULE BOOK: docs/claude/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md."; echo "FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admin-desk/ (python3 docs/cursor-work/server/desk-copy-sync.py sync)."
-echo; echo "## RULE BOOK (strict rules, read before every phase)"; grep -E "^[0-9]+\. " docs/claude/admin-desk/RULE-BOOK.md | cut -c1-210
-echo; echo "## Phase table (docs/claude/admin-desk/state/PHASES.md)"; sed -n '4,40p' docs/claude/admin-desk/state/PHASES.md 2>/dev/null
+echo "REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named."
+echo "RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md."; echo "FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) + identical root copy admin-desk/ (python3 docs/cursor-work/server/desk-copy-sync.py sync)."
+echo; echo "## RULE BOOK (strict rules, read before every phase)"; grep -E "^[0-9]+\. " docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md | cut -c1-210
+echo; echo "## Phase table (docs/claude/anexomail-command-center/admin-desk/state/PHASES.md)"; sed -n '4,40p' docs/claude/anexomail-command-center/admin-desk/state/PHASES.md 2>/dev/null
 echo; echo "## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)"
-echo; echo "## Last 8 Desk commits"; git log -8 --format='- %h %ad %s' --date=format:'%d %b %H:%M' -- docs/claude/admin-desk admin-desk founder-web/src/desk 2>/dev/null
-echo; echo "## Uncommitted Desk files"; git status --short -- docs/claude/admin-desk admin-desk founder-web/src/desk 2>/dev/null | head -20
+echo; echo "## Last 8 Desk commits"; git log -8 --format='- %h %ad %s' --date=format:'%d %b %H:%M' -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null
+echo; echo "## Uncommitted Desk files"; git status --short -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null | head -20
 echo; echo "## Gate rows (admin-desk/gates/DESK-FEATURES.json)"; python3 admin-desk/gates/desk_tech_gate.py 2>/dev/null | cut -c1-170 | head -14
 } > $DF
 python3 docs/cursor-work/server/desk-copy-sync.py sync >/dev/null 2>&1

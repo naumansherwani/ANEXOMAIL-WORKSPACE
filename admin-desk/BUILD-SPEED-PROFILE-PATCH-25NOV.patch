@@ -11,10 +11,10 @@ index 23e4af0a..baa11f93 100644
 +lto = "thin"
 +codegen-units = 16
  strip = true
-diff --git a/docs/claude/admin-desk/server/Cargo.toml b/docs/claude/admin-desk/server/Cargo.toml
+diff --git a/docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml b/docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml
 index 65bf86c6..4c04fccf 100644
---- a/docs/claude/admin-desk/server/Cargo.toml
-+++ b/docs/claude/admin-desk/server/Cargo.toml
+--- a/docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml
++++ b/docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml
 @@ -41,8 +41,8 @@ hickory-resolver = { version = "0.25", default-features = false, features = ["to
  
  [profile.release]

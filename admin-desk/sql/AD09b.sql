@@ -1,5 +1,5 @@
 -- ==============================================================================================================================
--- AD9b (ADMIN DESK SQL, step 9b, 23 Nov 2026 PKT): RUNBOOK CHECKLIST TICKS. Phase 1k (D5b-2). List: docs/claude/admin-desk/D5B-RUNBOOKS-LIST-23NOV.md (R8).
+-- AD9b (ADMIN DESK SQL, step 9b, 23 Nov 2026 PKT): RUNBOOK CHECKLIST TICKS. Phase 1k (D5b-2). List: docs/claude/anexomail-command-center/admin-desk/D5B-RUNBOOKS-LIST-23NOV.md (R8).
 -- BUILT ON (SCHEMA-FIRST LAW, read in full): AD9 (fadm_runbook_version, doors pattern, fadm_runbook_frozen), AD1 (fadm_owner staff, forced RLS + p_installer pattern, fadm_ledger).
 -- TECHNOLOGY: append-only tick ledger with its OWN SHA-256 hash chain (like AD4b and AD9), latest row wins (a tick can be undone by a newer row, history stays),
 --   SECURITY DEFINER doors only (desk_app has no table right), forced RLS, rate limit in the database, a selftest that rolls back.

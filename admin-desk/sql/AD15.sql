@@ -1,7 +1,7 @@
 -- AD15 (phase 1m-5, card B6 Deliverability), 23 Nov 2026 08:5x PKT.
 -- SCHEMA-FIRST: AD01 (fadm_owner, fadm_ledger + chain), AD02 (fadm_authorize, fadm_need, fadm_audit, fadm_unit_id, action customer.lookup), AD04 (the plan lookup right), AD13 + AD14 (the hourly hash-chained series pattern: advisory lock, frozen triggers, BRIN, chain verify), CP3 cp.deliverability (the shape this file stores).
 -- ADVANCE-RESEARCH: [1m] hourly append-only SHA-256 chained deliverability series so the card shows a real line from day one, door with the SAME right as the plan lookup, one throttled ledger line per ten minutes, forced RLS, REVOKE PUBLIC, selftest that rolls back (list D6-CARDS-LIST-23NOV.md section B6 U7, U8).
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD15-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD15-check.sql
 -- WHAT IT ADDS:
 --   1. fadm_deliv_sample: APPEND-ONLY HOURLY series of the deliverability totals (own SHA-256 chain gapless under an advisory lock, forced RLS, frozen triggers, BRIN, one row per hour). desk_app has no right on it.
 --   2. fadm_deliv_begin(actor): the first half of the door. Only a person who may open a customer (customer.lookup on the Desk department) gets an answer ('{}'), everyone else NULL. It writes ONE ledger line (kind lookup.company, company "(deliverability)") at most every ten minutes per person.

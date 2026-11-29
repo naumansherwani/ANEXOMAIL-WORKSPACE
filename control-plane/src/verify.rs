@@ -78,7 +78,7 @@ mod t {
         for (key, v) in [("aud", json!("desk-lookup")), ("method", json!("read")), ("request_id", json!("11111111-2222-4333-8444-555555555555")), ("employee_id", json!("emp-1")), ("company_ref", json!("acme-1234")), ("reason", json!("customer says mail is missing")), ("requested_fields", json!(["service_state"])), ("issued_at", json!(1000)), ("expires_at", json!(1060))] { if b.get(key).is_none() { b[key] = v; } }
         let body = b.to_string(); json!({"kid": "x", "body": body, "sig": hex(&k.sign(format!("{domain}\n{body}").as_bytes()).to_bytes())}).to_string()
     }
-    #[test] fn contract_copy_equals_the_gate_file() { assert_eq!(CONTRACT, include_str!("../../docs/claude/admin-desk/gates/DESK-LOOKUP-CONTRACT.json")); assert_eq!(allowed().len(), 18); }
+    #[test] fn contract_copy_equals_the_gate_file() { assert_eq!(CONTRACT, include_str!("../../docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json")); assert_eq!(allowed().len(), 18); }
     #[test] fn good_request_passes_once_and_replay_is_refused() {
         let (k, p) = key(); let s = Seen::new(0); let e = env(&k, json!({}), REQ_DOMAIN);
         let r = verify(&e, &p, &s, 1010).unwrap(); assert_eq!((r.company.as_str(), r.fields), ("acme-1234", vec!["service_state".to_string()]));

@@ -1,11 +1,9 @@
-# ADMIN DESK = a module of the ANEXOMAIL COMMAND CENTER OS (his 24 Nov 2026 08:50 order: folder Claude -> ANEXOMAIL COMMAND CENTER OS -> ADMIN DESK)
-Written 24 Nov 2026 08:5x PKT. Home page of the Desk inside the OS folder. The OS docs are in the folder above this one; the Desk's own working files stay in docs/claude/admin-desk/ (the commit gate, desk-copy-sync, the install scripts and the unit tests read that exact path, so a physical move is its own gate-surgery step: see "Physical move" below).
+# ADMIN DESK (admindesk.anexomail.com): everything for the Desk lives here
+His order 21 Nov 2026 08:19 PKT: the Desk has its OWN folder, installer, SQL series and blueprint, separate from founder and awam, directly connected to Claude.
+- server/  Rust binary anexomail-desk (loopback 4400)       - scripts/  installer + read-only checks (desk-install.sh, desk-host-check.sh)
+- sql/     Desk SQL series AD1, AD2, ... (never the E series)  - gates/   ADVANCED-TECHNOLOGY gate (DESK-FEATURES.json + desk_tech_gate.py), shouts, blocks commit
+- BLUEPRINT-ADMIN-DESK.md  live phases with FEATURE / CODE / TECHNOLOGY / HAAN   - docs/  copy of the main blueprint (read-only context)   - state/  RESUME.md
+- Desk web code stays in founder-web/src/desk (+ desk.html, vite.desk.config.ts) because it builds with the one Vite toolchain; the isolation gate (lanes/lane-sync.py) guards it. Moving it under admin-desk/web is an OPEN item (needs its own package + the shared kernel imports allowed by the gate).
+Install on his server: git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:admin-desk/scripts/desk-install.sh) 2>&1 | tail -15
 
-## Where everything is
-- OS plan: ../COMMAND-CENTER-OS-PHASES-24NOV.md, ../COMMAND-CENTER-OS-SECURITY-PROTOCOL-24NOV.md, ../COMMAND-CENTER-BRAIN-LAW-24NOV.md, ../DECISION-BRIDGE-FINAL-24NOV.md
-- Desk status now: ../../admin-desk/state/WORKING-NOW.md, ../../admin-desk/NOW-LIST-23NOV.md, ../../admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md, ../../admin-desk/COMPACT-RESUME-24NOV.md
-- Desk SQL (ONE series AD): ../../admin-desk/sql/ (checks in sql/checks/); Desk Rust doors: ../../admin-desk/server/src/; Desk UI code: founder-web/src/desk/; install: ../../admin-desk/scripts/desk-install.sh
-- Contract: ../../tech-contracts/CURRENT.md (newest block first)
-
-## Physical move (not done, why)
-Moving docs/claude/admin-desk/ under this folder changes the path that rules-gate.py, ckpt.sh, desk-copy-sync.py, desk-phase-start.py, code-backup.py, TECH-LAW-GATE.json and the Rust/TS comments read. Done blind it makes every commit fail. It is written as a gate-surgery phase: change the path in those files in one commit, git mv, run the gate, run every test. Needs his "haan".
+> 24 Nov 2026 06:4x PKT RULE: edit Desk scripts ONLY in docs/claude/anexomail-command-center/admin-desk/ (source). The root admin-desk/ folder is a mirror: desk-copy-sync deletes anything written only there.

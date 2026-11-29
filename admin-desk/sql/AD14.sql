@@ -1,7 +1,7 @@
 -- AD14 (phase 1m-4, card B9 Customers and Plans), 23 Nov 2026 08:3x PKT.
 -- SCHEMA-FIRST: AD01 (fadm_owner, fadm_ledger + chain), AD02 (fadm_authorize, fadm_need, fadm_audit, fadm_unit_id, fadm_action/fadm_policy customer.lookup), AD04 (fadm_lookup_begin: the plan lookup right = action customer.lookup on the Desk department), AD06 (fadm_pkg_current: the package seat promise), AD13 (the hourly hash-chained series pattern: advisory lock, frozen triggers, BRIN, chain verify), CP2 cp.census (the shape this file stores).
 -- ADVANCE-RESEARCH: [1m] hourly append-only SHA-256 chained census series so the card shows a real growth line from day one, door with the SAME right as the plan lookup, seat promise of each package passed to the Control Plane (counts only), one throttled ledger line per ten minutes instead of one per poll, forced RLS, REVOKE PUBLIC, selftest that rolls back (list D6-CARDS-LIST-23NOV.md U7..U9, U11).
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD14-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD14-check.sql
 -- WHAT IT ADDS:
 --   1. fadm_census_sample: APPEND-ONLY HOURLY series of the census totals (own SHA-256 chain gapless under an advisory lock, forced RLS, frozen triggers, BRIN, one row per hour). desk_app has no right on it.
 --   2. fadm_customers_begin(actor): the first half of the door. Only a person who may open a customer (customer.lookup on the Desk department) gets an answer, everyone else NULL. It returns the seat promise of each package (counts only, from the published package versions) for the Control Plane, and writes ONE ledger line (existing kind lookup.company, company "(census)") at most every ten minutes per person.

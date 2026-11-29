@@ -22,4 +22,4 @@ RULES THAT DO NOT BREAK: Desk isolation law (copy into founder-web/src/desk/, ne
 4. AD2 Rust door (invite, enrol, passkey, recovery) so staff can exist; ON2/ON3.
 5. R4-11 Managed Move-In move; R5a People move; R-CRM; then R4-3..R4-10 mail features; R3p plans; R3b-g SLA; R5b Systems.
 After each MOVE: his haan to remove the founder screen, then one founder-install, then my Chrome look on both sites.
-Mailbox count and rules are in docs/claude/admin-desk/BLUEPRINT-ADMIN-DESK.md and sql/AD1.sql (fadm_mailbox checks).
+Mailbox count and rules are in docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md and sql/AD1.sql (fadm_mailbox checks).

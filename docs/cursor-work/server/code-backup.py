@@ -9,7 +9,7 @@ import hashlib, io, os, subprocess, sys, tarfile, time
 
 ROOT = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip(); os.chdir(ROOT)
 LANES = {
-    "desk": ["docs/claude/admin-desk", "admin-desk", "founder-web/src/desk", "founder-web/dist-desk", "founder-web/vite.desk.config.ts", "founder-web/desk.html"],
+    "desk": ["docs/claude/anexomail-command-center/admin-desk", "admin-desk", "founder-web/src/desk", "founder-web/dist-desk", "founder-web/vite.desk.config.ts", "founder-web/desk.html"],
 }
 SECRET = (".env", ".seed", ".pem", ".key")
 def sha(b): return hashlib.sha256(b).hexdigest()

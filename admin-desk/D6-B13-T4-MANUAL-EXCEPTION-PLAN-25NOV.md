@@ -19,7 +19,7 @@ POINTS TAKEN INTO T4:
 ## SUB-STEPS (each its own step, gate checked, GREEN only with proof)
 | Sub-step | What | Where | State |
 |---|---|---|---|
-| T4a | AD34 SQL: desk.fadm_bind_proposal (+ decisions), fadm_bind_propose, fadm_bind_decide, fadm_bind_withdraw, fadm_bind_pending reader, ledger kinds, selftest, CHECK | docs/claude/admin-desk/sql/AD34.sql + checks/AD34-check.sql | NEXT (scratch PostgreSQL 16 twice) |
-| T4b | Rust staff doors (propose, decide, withdraw, list) + Control Plane tenant existence check + unit tests | docs/claude/admin-desk/server/src (new bind_exception.rs, route in main.rs) | after T4a |
+| T4a | AD34 SQL: desk.fadm_bind_proposal (+ decisions), fadm_bind_propose, fadm_bind_decide, fadm_bind_withdraw, fadm_bind_pending reader, ledger kinds, selftest, CHECK | docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql + checks/AD34-check.sql | NEXT (scratch PostgreSQL 16 twice) |
+| T4b | Rust staff doors (propose, decide, withdraw, list) + Control Plane tenant existence check + unit tests | docs/claude/anexomail-command-center/admin-desk/server/src (new bind_exception.rs, route in main.rs) | after T4a |
 | T4c | Screen: "Company confirmation" panel (propose form, pending list, approve / deny), words file + bun tests | founder-web/src/desk (new DeskBindException.tsx, desk_bind_pure.ts) | after T4b |
 | T4d | install + his desk-install paste + my live Chrome look (desktop + phone 390 / tablet 820) | scripts | after T4c |

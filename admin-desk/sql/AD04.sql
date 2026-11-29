@@ -3,7 +3,7 @@
 -- HIS ORDER (22 Nov 10:10 approved, 10:27 subphases): the Desk shows a company only through a signed read-only lookup to his Control Plane; the employee types a reason; the look is recorded BEFORE any data is shown; no copy of the customer data is kept.
 -- BUILT ON (SCHEMA-FIRST LAW, read in full before writing): AD1 (fadm_owner, fadm_ledger + chain + fadm_ledger_verify), AD2 (fadm_audit, fadm_ledger_kind closed list, fadm_action + fadm_policy, fadm_need, fadm_burst_limit + fadm_burst_hit breaker),
 --   AD3 (fadm_append_only_guard, the p_installer RLS pattern, the schema-wide function re-grant). AD4 adds NOTHING to those tables; it only adds rows to the closed lists and its own tables.
--- CONTRACT: docs/claude/admin-desk/gates/DESK-LOOKUP-CONTRACT.json (allowed fields; money fields are forbidden by name; the commit gate DESK NO-MONEY reads the same file).
+-- CONTRACT: docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json (allowed fields; money fields are forbidden by name; the commit gate DESK NO-MONEY reads the same file).
 -- TECHNOLOGY: PostgreSQL forced ROW LEVEL SECURITY, SECURITY DEFINER doors with fixed search_path, append-only event table with guard triggers, SHA-256 hash-chained ledger line per look, per-person burst breaker (bulk viewing freezes the account),
 --   deny-by-default authorisation (customer.lookup needs the agent relation). The Rust door (D5a-3) calls begin BEFORE it sends the signed request and finish after the answer.
 -- RULES: Desk tables only (fadm_*), no extension, no superuser needed, idempotent, ONE transaction, SELFTEST rolls its own rows back (fail SQLSTATE P0AE4, success exit P0AE5), desk_app gets EXECUTE on the doors and NEVER direct table rights.

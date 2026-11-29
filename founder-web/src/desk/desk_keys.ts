@@ -1,6 +1,6 @@
 // ADMIN DESK 1m-keys (his haan 23 Nov 2026 07:44): ONE key table for every rail folder. Pure (no browser, no network), unit-tested.
 // Families: Ctrl+K palette, Ctrl+D home (desk_cards.ts), Ctrl+/ help, Alt+Shift+letter, Alt+Shift+digit, Alt+Shift+Up/Down. NO "g then" chord here.
-// Keys are read by e.code, so they work on any keyboard layout (Urdu included). Plan + web research: docs/claude/admin-desk/RAIL-KEYS-PLAN-23NOV.md
+// Keys are read by e.code, so they work on any keyboard layout (Urdu included). Plan + web research: docs/claude/anexomail-command-center/admin-desk/RAIL-KEYS-PLAN-23NOV.md
 import { CARDS, HOME_KEY, route } from "./desk_cards";
 
 /** Folders that have no card key. Letters, then digits 1..7 (Audit uses its card key U). */

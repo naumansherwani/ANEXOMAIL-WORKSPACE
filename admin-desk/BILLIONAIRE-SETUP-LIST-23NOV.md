@@ -65,7 +65,7 @@ DASHBOARD-FIRST (23 Nov 2026 09:4x PKT, his 09:33 word 'dashboard ke folder ki t
 | BL-66 | Knowledge base | OPEN (rail: Knowledge) | each article versioned, linked to the runbook that uses it + RULE 52 COMBO [N/A until a service call, mail identity or action line is added; the contract says why] | Knowledge |
 | BL-67 | Quality assurance / conversation review | OPEN (rail: Quality) | review scores chained in the ledger + RULE 52 COMBO [L] | Quality |
 
-## G. COMMAND CENTER OS ROWS OS-13..OS-23 (his 24 Nov 2026 05:30 and 05:46 PKT orders: features of the awam and the founder that help the EMPLOYEES; Desk's own copy, never imported; plan docs/claude/admin-desk/OS-INHERIT-AWAM-FOUNDER-PLAN-24NOV.md)
+## G. COMMAND CENTER OS ROWS OS-13..OS-23 (his 24 Nov 2026 05:30 and 05:46 PKT orders: features of the awam and the founder that help the EMPLOYEES; Desk's own copy, never imported; plan docs/claude/anexomail-command-center/admin-desk/OS-INHERIT-AWAM-FOUNDER-PLAN-24NOV.md)
 | id | What they have | Anexomail Desk today | ADVANCE beyond them | Where |
 |---|---|---|---|---|
 | BL-68 | OS-13 Settings Center + Appearance (cinematic stars toggle): awam Settings Center tabs + awam/founder Appearance (text size, animations, speed, celebration), HIS BIG HAAN 24 Nov 05:46 for Appearance in the awam style | OPEN (OS-13) | Personal, Workspace, Notifications, Privacy and Appearance tabs; ON/OFF toggle for the cinematic stars; the three disabled account-menu items open; Appearance applies at once on the device (no save, no reload), saved per person in the database, OS reduced-motion always wins + RULE 52 COMBO [N/A until a service call, mail identity or action line is added; the contract says why] | Settings |

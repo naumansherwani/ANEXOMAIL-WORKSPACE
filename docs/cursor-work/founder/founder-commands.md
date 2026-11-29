@@ -4976,11 +4976,11 @@ Features ki list (QC4 mein kya banega):
 
 - 21 Nov 2026 10:30 PKT: R3a2 step 1 AD1.sql WRITTEN + TESTED on PostgreSQL 16 (idempotent, selftest, 8/8 CHECK), ad-sql-run.sh written; gate row R3a2-sql code; WIRED: code YES, NOT yet run on his server (needs his db name)
 
-- 21 Nov 2026 09:59 PKT HIS WORD (in anger): "admin desk -> docs -> claude folder ke andar move kero abhi, aur ek copy main pe rakho." Done: docs/claude/admin-desk/ (canonical) + admin-desk/ root copy, desk-copy-sync.py + gate rule DESK COPY.
+- 21 Nov 2026 09:59 PKT HIS WORD (in anger): "admin desk -> docs -> claude folder ke andar move kero abhi, aur ek copy main pe rakho." Done: docs/claude/anexomail-command-center/admin-desk/ (canonical) + admin-desk/ root copy, desk-copy-sync.py + gate rule DESK COPY.
 
-- 21 Nov 2026 10:40 PKT: his word 09:59: Admin Desk folder moved INTO docs/claude/admin-desk (canonical) with ONE identical copy kept at root admin-desk/; desk-copy-sync.py + gate rule DESK COPY; installers unchanged; WIRED: YES
+- 21 Nov 2026 10:40 PKT: his word 09:59: Admin Desk folder moved INTO docs/claude/anexomail-command-center/admin-desk (canonical) with ONE identical copy kept at root admin-desk/; desk-copy-sync.py + gate rule DESK COPY; installers unchanged; WIRED: YES
 
-- 21 Nov 2026 10:40 PKT: his word 09:59: Admin Desk folder moved INTO docs/claude/admin-desk (canonical) with ONE identical copy kept at root admin-desk/; desk-copy-sync.py + gate rule DESK COPY; installers unchanged; WIRED: YES
+- 21 Nov 2026 10:40 PKT: his word 09:59: Admin Desk folder moved INTO docs/claude/anexomail-command-center/admin-desk (canonical) with ONE identical copy kept at root admin-desk/; desk-copy-sync.py + gate rule DESK COPY; installers unchanged; WIRED: YES
 
 - 21 Nov 2026 10:01 PKT: his paste of the db-list line: psql error 'could not translate host name "/var/run/postgresql"' = PGHOST is set WITH quotes in his root shell (a bare psql fails there). Fact only, no guess. Fix: every Desk SQL call clears PG* variables and passes -h /var/run/postgresql; new read-only line given.
 
@@ -4990,9 +4990,9 @@ Features ki list (QC4 mein kya banega):
 
 - 21 Nov 2026 10:04 PKT HIS WORD: pasted db list (anexo_copy, anexo_founder, postgres) + desk-install OK (pid 188411) + "mujhe repo updated chahiye admin desk ke andar updated working now, time and date ke saath." Done: admin-desk/state/WORKING-NOW.md (2-minute loop, loop restarted) + state/PHASES.md; Desk gets its own database anexo_desk; runner tested end to end.
 
-- 21 Nov 2026 10:20 PKT: his word 10:04: Desk WORKING-NOW.md + PHASES.md inside docs/claude/admin-desk/state (2-minute loop restarted, root copy synced); Desk gets its OWN database anexo_desk, runner tested end to end locally; WIRED: code YES, AD1 not yet run on his server
+- 21 Nov 2026 10:20 PKT: his word 10:04: Desk WORKING-NOW.md + PHASES.md inside docs/claude/anexomail-command-center/admin-desk/state (2-minute loop restarted, root copy synced); Desk gets its OWN database anexo_desk, runner tested end to end locally; WIRED: code YES, AD1 not yet run on his server
 
-- 21 Nov 2026 10:20 PKT: his word 10:04: Desk WORKING-NOW.md + PHASES.md inside docs/claude/admin-desk/state (2-minute loop restarted, root copy synced); Desk gets its OWN database anexo_desk, runner tested end to end locally; WIRED: code YES, AD1 not yet run on his server
+- 21 Nov 2026 10:20 PKT: his word 10:04: Desk WORKING-NOW.md + PHASES.md inside docs/claude/anexomail-command-center/admin-desk/state (2-minute loop restarted, root copy synced); Desk gets its OWN database anexo_desk, runner tested end to end locally; WIRED: code YES, AD1 not yet run on his server
 
 - 21 Nov 2026 10:22 PKT: checkpoint (loop refresh of WORKING-NOW and Desk WORKING-NOW); AD1 not yet run on his server (WIRED: NO)
 
@@ -5008,7 +5008,7 @@ Features ki list (QC4 mein kya banega):
 
 - 21 Nov 2026 10:38 PKT: checkpoint (loop refresh of WORKING-NOW files); AD1 not yet run on his server (WIRED: NO)
 
-- 21 Nov 2026 10:26 PKT HIS WORD: "main sql editor main run kerun ga yeh us ke liye banao." Done: docs/claude/admin-desk/sql/AD1-editor.sql (+ root copy), tested as non-superuser.
+- 21 Nov 2026 10:26 PKT HIS WORD: "main sql editor main run kerun ga yeh us ke liye banao." Done: docs/claude/anexomail-command-center/admin-desk/sql/AD1-editor.sql (+ root copy), tested as non-superuser.
 
 - 21 Nov 2026 10:45 PKT: his word 10:26: AD1-editor.sql built for his SQL editor (AD1 + 8-row CHECK last), no superuser, tested twice as non-superuser, gate fails if stale; WIRED: not yet run by him
 
@@ -5226,7 +5226,7 @@ Features ki list (QC4 mein kya banega):
 
 - 21 Nov 2026 21:40 PKT Desk login: motto removed from the login only, landing keeps it; WIRED: NO until his desk-install
 
-[21 Nov 2026 21:42 PKT] HIS WORD (21:41): yeh same kyon aati hai, aaj ke baad sirf ek install ki command hogi jis mein sab kuch hoga jaise founder ki install command thi ya web pull ki, aur ek SQL ki command hogi, is ke ilawa koi command nahi hogi. DONE: desk-appdb folded into desk-install (step 5/5, --ensure), law in CLAUDE.md + docs/claude/admin-desk/TWO-COMMANDS.md.
+[21 Nov 2026 21:42 PKT] HIS WORD (21:41): yeh same kyon aati hai, aaj ke baad sirf ek install ki command hogi jis mein sab kuch hoga jaise founder ki install command thi ya web pull ki, aur ek SQL ki command hogi, is ke ilawa koi command nahi hogi. DONE: desk-appdb folded into desk-install (step 5/5, --ensure), law in CLAUDE.md + docs/claude/anexomail-command-center/admin-desk/TWO-COMMANDS.md.
 
 - 21 Nov 2026 21:42 PKT DESK TWO-COMMAND LAW: install does everything (DB login + CA), SQL = ad-auto; WIRED: NO until his install
 
@@ -5360,7 +5360,7 @@ Features ki list (QC4 mein kya banega):
 
 - 22 Nov 2026 00:44 PKT his order: Desk complete, founder rest, then Premium/Max by copy with per-package gates; WIRED: NO
 
-[22 Nov 2026 00:50 PKT] HIS WORD (00:41): "founder wali technology codes kaise awam main jayegi yeh bhi masla hai, abhi hum founder wale admin desk mein kar rahe hain; copy nahi karna hai to kam se kam yaad kar ke NEW likh do." + "admin desk ka list do, next ka time and date ke saath ledger working now update kero". DONE: docs/claude/admin-desk/REMAINING-LIST-22NOV.md (12 ordered rows). Rule: new code written from remembered founder design, no file copy/import.
+[22 Nov 2026 00:50 PKT] HIS WORD (00:41): "founder wali technology codes kaise awam main jayegi yeh bhi masla hai, abhi hum founder wale admin desk mein kar rahe hain; copy nahi karna hai to kam se kam yaad kar ke NEW likh do." + "admin desk ka list do, next ka time and date ke saath ledger working now update kero". DONE: docs/claude/anexomail-command-center/admin-desk/REMAINING-LIST-22NOV.md (12 ordered rows). Rule: new code written from remembered founder design, no file copy/import.
 
 - 22 Nov 2026 00:50 PKT Admin Desk remaining list (12 rows) written; new-not-copy rule; WIRED: NO
 
@@ -5460,7 +5460,7 @@ Features ki list (QC4 mein kya banega):
 
 - Desk rail item renamed Managed Move-In (his folder name); tests 8/8, WIRED: NO until install
 
-## 22 Nov 2026 02:51 (his 02:50): Cases belongs in ANEXOMAIL WORKSPACE; remove the bottom name (Layout Check was my test name); list what a world-class company Admin Desk contains, web research, write code folders. DONE: Cases moved to Workspace group, bottom name block removed (profile menu comes in R4-1b), WORLD-ADMIN-DESK-FEATURES-22NOV.md + 24 module folders docs/claude/admin-desk/modules/*.
+## 22 Nov 2026 02:51 (his 02:50): Cases belongs in ANEXOMAIL WORKSPACE; remove the bottom name (Layout Check was my test name); list what a world-class company Admin Desk contains, web research, write code folders. DONE: Cases moved to Workspace group, bottom name block removed (profile menu comes in R4-1b), WORLD-ADMIN-DESK-FEATURES-22NOV.md + 24 module folders docs/claude/anexomail-command-center/admin-desk/modules/*.
 
 - Desk rail: Cases in Workspace, bottom name removed; WORLD-ADMIN-DESK-FEATURES + 24 module folders (PLAN), WIRED: NO for UI until install
 
@@ -5656,17 +5656,17 @@ Features ki list (QC4 mein kya banega):
 
 - 22 Nov 2026 09:35 PKT: Desk D5 and D6 revised after web research, plan file PLAN-CONTEXT-AND-RUNBOOKS written, waits his answers
 
-- [22 Nov 2026 09:49 PKT] REPO AUDIT FOR THE DESK written (his 09:46 word): docs/claude/admin-desk/REPO-AUDIT-FOR-DESK-22NOV.md, 4,126 files, every folder has a row, points AU1..AU13 added to BLUEPRINT-ADMIN-DESK.md top with the 4 web research points; founder-only items taken out of the Desk plan (AU10); phase I gets the address list, K the SLA and alert rules, P the Move-In state machine and new price, D5/D5b the final caps. Docs only, no code change. D5 still waits his 3 answers.
+- [22 Nov 2026 09:49 PKT] REPO AUDIT FOR THE DESK written (his 09:46 word): docs/claude/anexomail-command-center/admin-desk/REPO-AUDIT-FOR-DESK-22NOV.md, 4,126 files, every folder has a row, points AU1..AU13 added to BLUEPRINT-ADMIN-DESK.md top with the 4 web research points; founder-only items taken out of the Desk plan (AU10); phase I gets the address list, K the SLA and alert rules, P the Move-In state machine and new price, D5/D5b the final caps. Docs only, no code change. D5 still waits his 3 answers.
 
-- [22 Nov 2026 10:12 PKT] HIS 3 D5 ANSWERS APPROVED (10:10): signed read-only Control Plane lookup with reason + audit, versioned package registry from the landing-page list, Escalate = real case; Billing Portal = awam side; useful points of the outside blueprint extracted into docs/claude/admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md, rest dropped. Docs only, no code change.
+- [22 Nov 2026 10:12 PKT] HIS 3 D5 ANSWERS APPROVED (10:10): signed read-only Control Plane lookup with reason + audit, versioned package registry from the landing-page list, Escalate = real case; Billing Portal = awam side; useful points of the outside blueprint extracted into docs/claude/anexomail-command-center/admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md, rest dropped. Docs only, no code change.
 
-- [22 Nov 2026 10:28 PKT] D5 SUBPHASES written (his 10:27 word, seminar backbone): D5a-1 contract + no-money gate, a2 versioned package registry, a3 signed read-only lookup (Rule 52), a4 audit with reason, a5 fail closed, D5 screen, D5b-1 nine runbooks (six parts), b2 guided checklist, b3 say-this text, D5c Escalate one-way hand-over, D6 card; advance technology per subphase in docs/claude/admin-desk/D5-SUBPHASES-22NOV.md; runbook text discussed (upgrade route = owner, suspension reasons and grace days from him). Plan only, no code. 2-minute checkpoint loop started.
+- [22 Nov 2026 10:28 PKT] D5 SUBPHASES written (his 10:27 word, seminar backbone): D5a-1 contract + no-money gate, a2 versioned package registry, a3 signed read-only lookup (Rule 52), a4 audit with reason, a5 fail closed, D5 screen, D5b-1 nine runbooks (six parts), b2 guided checklist, b3 say-this text, D5c Escalate one-way hand-over, D6 card; advance technology per subphase in docs/claude/anexomail-command-center/admin-desk/D5-SUBPHASES-22NOV.md; runbook text discussed (upgrade route = owner, suspension reasons and grace days from him). Plan only, no code. 2-minute checkpoint loop started.
 
-- [22 Nov 2026 10:35 PKT] SIX MAIN SECTIONS planned (his 10:34 word): Overview, My Work, All Cases, Customers, Incidents, Knowledge; method from web research (Zendesk, Atlassian KCS, Freshservice), original look; steps S1..S6 with advance technology in docs/claude/admin-desk/DESK-SIX-SECTIONS-22NOV.md; found plans module text still names a Polar webhook (to fix with S2). Plan only, no code; S1 UI change waits his haan.
+- [22 Nov 2026 10:35 PKT] SIX MAIN SECTIONS planned (his 10:34 word): Overview, My Work, All Cases, Customers, Incidents, Knowledge; method from web research (Zendesk, Atlassian KCS, Freshservice), original look; steps S1..S6 with advance technology in docs/claude/anexomail-command-center/admin-desk/DESK-SIX-SECTIONS-22NOV.md; found plans module text still names a Polar webhook (to fix with S2). Plan only, no code; S1 UI change waits his haan.
 
 - [22 Nov 2026 10:43 PKT] HIS WORD 10:42: NO PROMISES law (runbook gate for promise words), suspension reason classes SR1..SR8 made by me, nine runbooks drafted with six parts (RUNBOOK-LIBRARY-DRAFT-22NOV.md), original UI/UX stays intact (add data and reorder rail only), updated D-series blueprint file DESK-D-SERIES-BLUEPRINT-22NOV.md. Docs only, no code.
 
-- [22 Nov 2026 10:48 PKT] D5a-1 CODED (his CEO order 10:47): contract docs/claude/admin-desk/gates/DESK-LOOKUP-CONTRACT.json + commit gate DESK NO-MONEY (proved both ways: planted amount field fails, clean Desk passes); plans module text no longer names Polar or a webhook; REFUND LAW written (no refund, fixed policy sentence, /billing-policy). Not green: gate only, no runtime yet; live Chrome look not needed for a commit gate. Next D5a-4, D5a-2, D5a-3.
+- [22 Nov 2026 10:48 PKT] D5a-1 CODED (his CEO order 10:47): contract docs/claude/anexomail-command-center/admin-desk/gates/DESK-LOOKUP-CONTRACT.json + commit gate DESK NO-MONEY (proved both ways: planted amount field fails, clean Desk passes); plans module text no longer names Polar or a webhook; REFUND LAW written (no refund, fixed policy sentence, /billing-policy). Not green: gate only, no runtime yet; live Chrome look not needed for a commit gate. Next D5a-4, D5a-2, D5a-3.
 
 - [22 Nov 2026 10:51 PKT] D5a-4 CODED: AD4.sql + checks/AD4-check.sql (company lookup audit: reason 10..300 chars, closed list of 18 fields with money names refused, request line before any answer, hash-chained ledger line, append-only, outage = unavailable, 30 per minute breaker, three SECURITY DEFINER doors, forced RLS). PROVED on a scratch PostgreSQL 16 here: AD1..AD3 then AD4 twice, selftest ALL RULES PASSED, 18 of 18 check rows true. Not green: not run on his server yet, no Rust door yet. Gate DESK NO-MONEY refined (tag no-money-gate-ok, sql/checks skipped).
 
@@ -5726,7 +5726,7 @@ Features ki list (QC4 mein kya banega):
 
 - 22 Nov 2026 22:2x PKT: his question on throttle answered from the awam blueprint (AW0 FINAL line and the proposal bandwidth rule: pool alerts 70 and 85 percent, at 100 percent big transfers and calls are slowed, email keeps working, nothing deleted); no code, awam not built yet.
 
-- 22 Nov 2026 22:41 PKT (founder, verbatim gist): "yeh sari baatein admin desk ke pass jayegi, auto update aayegi; main ek ek jaa ke feature admin ko nahi bataunga; har new feature ki detail, maqsad, background ek folder mein auto; employee ko banaya banaya account + workspace; admin desk mein naya account banane ki jagah; yeh phase sab se end mein; awam, admin desk, founder side par update karo, yeh common hai". Written as Desk phase R in docs/claude/admin-desk/FEATURE-FEED-AND-EMPLOYEE-ACCOUNTS-PLAN-22NOV.md.
+- 22 Nov 2026 22:41 PKT (founder, verbatim gist): "yeh sari baatein admin desk ke pass jayegi, auto update aayegi; main ek ek jaa ke feature admin ko nahi bataunga; har new feature ki detail, maqsad, background ek folder mein auto; employee ko banaya banaya account + workspace; admin desk mein naya account banane ki jagah; yeh phase sab se end mein; awam, admin desk, founder side par update karo, yeh common hai". Written as Desk phase R in docs/claude/anexomail-command-center/admin-desk/FEATURE-FEED-AND-EMPLOYEE-ACCOUNTS-PLAN-22NOV.md.
 
 - D5a-2 GREEN (22 Nov 2026 22:5x PKT): WIRED: YES / REAL: YES / TECH-LAW CHECKED. His ad-auto ran AD6c and AD6d with CHECK OK, desk-install built the new binary, desk-restart active, door 401; my Chrome: unsigned calls to /desk/v1/packages and /packages/ai_pro refused (sealed). New last phase R (his 22:41): feature release feed and employee accounts, plan written, same line added to awam, founder and Desk blueprints, nothing built.
 
@@ -5962,7 +5962,7 @@ Features ki list (QC4 mein kya banega):
 
 - 1m-9 B9c plan catalogue + live plan updates WRITTEN (AD18 NOTIFY at COMMIT + digest, Rust LISTEN bus + fourth signed track plans, kernel rebuilt, Customers re-reads), NOT GREEN until his install and my Chrome 1 s proof, BL-28, TECH-LAW CHECKED, TESTED: AD18 selftest + CHECK 5/5, desk cargo 109, kernel 9, bun desk 125, tsc, vite build
 
-- Command Center demo code preserved in docs/claude/admin-desk/demo (approved look, colours from DeskShell.tsx, real Desk untouched), TECH-LAW CHECKED, TESTED: docs and demo files only on top of green code, gate 0 fail
+- Command Center demo code preserved in docs/claude/anexomail-command-center/admin-desk/demo (approved look, colours from DeskShell.tsx, real Desk untouched), TECH-LAW CHECKED, TESTED: docs and demo files only on top of green code, gate 0 fail
 
 - 1m-9 B9c INSTALLED (his desk-install 9/9 e7fbb9bb3, AD18 already run) and seen in my Chrome (Live verified = 4 signed tracks incl plans), NOT GREEN (Y6 needs a real release, Y4 Y5 open), wrong SSE fallback text removed (Desk bans HTTP fallback), Command Center demo title made smaller, BL-28, TECH-LAW CHECKED, TESTED: docs and demo only on top of tested code (AD18 CHECK 5/5, cargo 109, kernel 9, bun 125)
 
@@ -6110,7 +6110,7 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 
 - B13 Z4 install: binary SAME 490617d9f, CP5 lines not visible so NOT GREEN; cp5-look.sh read-only script added, TECH-LAW CHECKED, TESTED: his desk-install paste 9/9 SAME, bash -n pass
 
-- B13 Z4: restored cp-install CP5 step 3e + cp5-look.sh in docs/claude/admin-desk/scripts (mirror had deleted them), TECH-LAW CHECKED, TESTED: bash -n pass, grep CP5 4 lines both copies, files exist in origin after push
+- B13 Z4: restored cp-install CP5 step 3e + cp5-look.sh in docs/claude/anexomail-command-center/admin-desk/scripts (mirror had deleted them), TECH-LAW CHECKED, TESTED: bash -n pass, grep CP5 4 lines both copies, files exist in origin after push
 
 - B13 Z4a install proof: CP5 CHECK all true + approvers 7 of 7 on his server, cp5-look contradiction open so not green, cp5-look diagnostic added, TECH-LAW CHECKED, TESTED: his desk-install paste CP5 CHECK rows true binary SAME cc03446db, bash -n pass
 
@@ -6132,9 +6132,9 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 
 - AWL-3 SQL half E201 awam package caps final written: six packages storable, Premium 7,000, Max strict 125,000, 90/95 alert ledger SHA-256 chain, strict seat guard, raise door; TECH-LAW CHECKED; TESTED: scratch PostgreSQL 16 selftest 16 checks twice, CHECK 12 rows, end-to-end real tables + real phase61 chart; NOT on his server, not GREEN
 
-- Desk SQL organised: CP1..CP6 and their checks moved from control-plane/sql into docs/claude/admin-desk/sql (installer reads admin-desk/sql); no SQL logic changed (only the CHECK-FILE path comments); TECH-LAW CHECKED; TESTED: bash -n on the three installers, cargo test control-plane 20 pass, CP6 diff = comment only, rules-gate
+- Desk SQL organised: CP1..CP6 and their checks moved from control-plane/sql into docs/claude/anexomail-command-center/admin-desk/sql (installer reads admin-desk/sql); no SQL logic changed (only the CHECK-FILE path comments); TECH-LAW CHECKED; TESTED: bash -n on the three installers, cargo test control-plane 20 pass, CP6 diff = comment only, rules-gate
 
-- Desk SQL organised: CP1..CP6 and checks moved into docs/claude/admin-desk/sql (installer reads admin-desk/sql); CP1 got the world-class header + rolled-back selftest; CP6 selftest fixed for a FRESH install (empty ledger made the UPDATE test prove nothing); TECH-LAW CHECKED; TESTED: scratch PostgreSQL 16 CP1 CP2 CP4 CP5 CP6 selftests pass on fresh and rerun, CP6 CHECK all true, bash -n installers, cargo test control-plane 20 pass
+- Desk SQL organised: CP1..CP6 and checks moved into docs/claude/anexomail-command-center/admin-desk/sql (installer reads admin-desk/sql); CP1 got the world-class header + rolled-back selftest; CP6 selftest fixed for a FRESH install (empty ledger made the UPDATE test prove nothing); TECH-LAW CHECKED; TESTED: scratch PostgreSQL 16 CP1 CP2 CP4 CP5 CP6 selftests pass on fresh and rerun, CP6 CHECK all true, bash -n installers, cargo test control-plane 20 pass
 
 - Desk SQL one series: CP1..CP6 renamed AD21..AD26 (files, checks, labels, installers, docs); every one carries TARGET-DB AWAM DATABASE and ad-auto.sh / ad-sql-run.sh skip them so they never reach the Desk database; TECH-LAW CHECKED; TESTED: scratch PostgreSQL 16 AD21 AD22 AD24 AD25 AD26 selftests pass twice and CHECK rows true, AD23 only my stub lacked a column, bash -n on four scripts, cargo test control-plane
 
@@ -6495,3 +6495,7 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed no_case 404 kernel-sealed, his install pastes SAME x3, docs only.
 
 - T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED (his install paste build f8994f4ae SAME x3, my live Chrome look)
+
+- Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
+
+- Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers

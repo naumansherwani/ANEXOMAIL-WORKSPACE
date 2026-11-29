@@ -22,8 +22,8 @@ POINTS TAKEN INTO T3, each built in the sub-step named:
 ## SUB-STEPS (each its own step, gate checked, GREEN only with proof)
 | Sub-step | What | Where | State |
 |---|---|---|---|
-| T3a | AD31 (AWAM DATABASE, TARGET-DB marker): cp.resolve_sender(domain, local_part, aligned, at) returning ONE closed verdict word + tenant UUID; membership check against the real member table; selftest + CHECK | docs/claude/admin-desk/sql/AD31.sql | NEXT |
-| T3b | Control Plane method 'resolve' (Rule 52, own audience, 15 s, replay cache, closed shapes) + Desk client in consent_cp-style module + unit tests (replay, wrong key, wrong shape, fail closed) | control-plane/src, docs/claude/admin-desk/server/src | after T3a |
+| T3a | AD31 (AWAM DATABASE, TARGET-DB marker): cp.resolve_sender(domain, local_part, aligned, at) returning ONE closed verdict word + tenant UUID; membership check against the real member table; selftest + CHECK | docs/claude/anexomail-command-center/admin-desk/sql/AD31.sql | NEXT |
+| T3b | Control Plane method 'resolve' (Rule 52, own audience, 15 s, replay cache, closed shapes) + Desk client in consent_cp-style module + unit tests (replay, wrong key, wrong shape, fail closed) | control-plane/src, docs/claude/anexomail-command-center/admin-desk/server/src | after T3a |
 | T3c | Desk side: AD32 adds sender_domain + sender_aligned evidence to the case ingest event and a door that applies a verified verdict through fadm_case_bind; the automatic CALL at case creation waits for the Rust mail door (Folder 2) | AD32 + Rust door | after T3b; the live call = Folder 2 |
 | T3d | screen: case card shows 'Company: confirmed / waiting for confirmation (reason in words)' | DeskConsent / case card | with T3c |
 

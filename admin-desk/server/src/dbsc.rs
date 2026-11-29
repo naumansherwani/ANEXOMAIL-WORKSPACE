@@ -1,4 +1,4 @@
-// ANEXOMAIL ADMIN DESK dbsc.rs (R3a2-dbsc, 23 Nov 2026): DEVICE-BOUND SESSIONS for the Desk. Top list: docs/claude/admin-desk/DBSC-PHASE-LIST-23NOV.md (D1..D23).
+// ANEXOMAIL ADMIN DESK dbsc.rs (R3a2-dbsc, 23 Nov 2026): DEVICE-BOUND SESSIONS for the Desk. Top list: docs/claude/anexomail-command-center/admin-desk/DBSC-PHASE-LIST-23NOV.md (D1..D23).
 // The DBSC protocol (W3C Editor's Draft 9 Nov 2026, Chrome origin trial): at login the browser creates an ES256 key in secure hardware, proves it on every refresh of a short-lived cookie.
 // A stolen cookie or token is useless on another machine. Chromium only today (honest limit, said by the status door). DESK ISOLATION: own cookie, own challenge key, own tables (AD8); copied PATTERN of the
 // founder design, nothing imported. Modes (env DESK_DBSC): off (default: routes 404, nothing emitted) / observe (register, refresh, ledger, would-block logged, never blocks) / enforce (only with his word).

@@ -1,4 +1,4 @@
-# B13 STEP T0 (BL-46): SCHEMA STUDY + THREAT MODEL + ROLLBACK PLAN + ISOLATION TEST LIST (24 Nov 2026 07:3x PKT). Item 10 of docs/claude/admin-desk/TENANT-IDENTITY-CONSENT-DECISION-24NOV.md. Written BEFORE any T1..T6 SQL. Docs only.
+# B13 STEP T0 (BL-46): SCHEMA STUDY + THREAT MODEL + ROLLBACK PLAN + ISOLATION TEST LIST (24 Nov 2026 07:3x PKT). Item 10 of docs/claude/anexomail-command-center/admin-desk/TENANT-IDENTITY-CONSENT-DECISION-24NOV.md. Written BEFORE any T1..T6 SQL. Docs only.
 ADVANCE TECHNOLOGY (the steps this unlocks): PostgreSQL 16 (FK to the tenant registry, partial unique indexes, forced RLS, append-only hash chain, versioned effective-dated history), Rust Ed25519 Rule 52 doors over HTTP/3, passkey-bound consent, fail closed. WEB RESEARCH: the outside advisor review saved verbatim in the decision file (24 Nov 07:16) + Google Access Approval pattern in D6-B13-CONSENT-ACCESS-LIST-24NOV.md.
 
 ## 1. SCHEMA STUDY (what exists, checked in the repo and in his pastes)

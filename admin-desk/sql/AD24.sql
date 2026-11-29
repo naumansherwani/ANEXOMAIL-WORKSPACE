@@ -3,7 +3,7 @@
 -- ANEXOMAIL CONTROL PLANE AD24 (phase 1m-8, card B9b Customers: six packages, No plan yet, plan detail), 23 Nov 2026 PKT. FIX of BL-21: replaces the ONE read-only CENSUS door.
 -- SCHEMA-FIRST: AD22 (cp.census, role cp_lookup, SECURITY DEFINER, counts only), AD21 (cp.lookup), the live awam schema snapshot docs/cursor-work/live-snapshot/sql/schema-public.sql (orgs, workspace_subscriptions, org_members, billing_intents, admin_storage_snapshots), AD06 (package limits).
 -- ADVANCE-RESEARCH: [1m] 1m-8 Zendesk plan view (plan, seats bought vs used, allowances), Salesforce account view: SIX packages (basic, pro, business, business_pro, business_premium, business_max) + a real 'none' bucket (no subscription yet) beside 'unknown' (a plan name nobody knows), and a per-package breakdown (states, intervals, size bands, seats in use, storage at 90 percent) in the SAME single set-based pass, so a plan detail page needs no new door.
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD24-check.sql
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD24-check.sql
 -- WHAT IT CHANGES (nothing else): cp.census gets 'business_premium', 'business_max', 'none' in packages (sum still = companies), and 'by_package' (8 keys, each counts only). A company with NO subscription is 'none' (was wrongly 'unknown' = "Plan not recognised"). p_limits may now name the six packages. Still counts only: no company id, e-mail, name, or a money value.
 create schema if not exists cp;
 do $$ begin if not exists (select 1 from pg_roles where rolname = 'cp_lookup') then create role cp_lookup nologin; end if; end $$;

@@ -2,7 +2,7 @@
 // signed-in person (desk.fadm_bridge_summary / fadm_bridge_services / fadm_alert_list / fadm_alert_act: each runs fadm_need() inside PostgreSQL, so the
 // database, not this file, decides who may see or do what). These doors sit behind signed::guard (Rule 52: Desk-signed answer, request MAC, replay nonce).
 // HIS LAW 22 Nov 04:44: HTTP fallback is BANNED. These doors are the data source the S2 WebTransport stream reads; the browser UI never polls them.
-// NULL stays NULL (not measured), nothing is invented. Desk-only: no founder or awam code.
+// NULL stays NULL (no reading yet), nothing is invented. Desk-only: no founder or awam code.
 use crate::door::{connect, lit, rows, token_of};
 use crate::auth;
 use axum::{body::Bytes, http::{header, HeaderMap, StatusCode}, response::{IntoResponse, Response}};

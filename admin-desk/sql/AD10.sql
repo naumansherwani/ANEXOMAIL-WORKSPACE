@@ -1,5 +1,5 @@
 -- ==============================================================================================================================
--- AD10 (ADMIN DESK SQL, step 10, 23 Nov 2026 PKT): ESCALATION CASES. Phase 1l (D5c). List: docs/claude/admin-desk/D5C-ESCALATE-LIST-23NOV.md (L1..L12).
+-- AD10 (ADMIN DESK SQL, step 10, 23 Nov 2026 PKT): ESCALATION CASES. Phase 1l (D5c). List: docs/claude/anexomail-command-center/admin-desk/D5C-ESCALATE-LIST-23NOV.md (L1..L12).
 -- BUILT ON (SCHEMA-FIRST LAW, read in full): AD1 (fadm_owner, fadm_ledger, forced RLS + p_installer pattern), AD9 (fadm_runbook_staff, version chain pattern), AD9b (tick chain + flood ceiling pattern), AD2/AD3 CHECK rule "no PUBLIC execute".
 -- TECHNOLOGY: a case is a REAL record (L1); its status is the latest of APPEND-ONLY events with their OWN SHA-256 hash chain (L3); an IDEMPOTENT request id (L4);
 --   a TRANSACTIONAL OUTBOX written in the SAME transaction as the case, claimed with FOR UPDATE SKIP LOCKED, retried with back-off, dead-lettered after 8 tries (L5, L9);

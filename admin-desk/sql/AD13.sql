@@ -1,7 +1,7 @@
 -- AD13 (phase 1m-3, card B8 Staff online and shifts), 23 Nov 2026 06:2x PKT.
 -- SCHEMA-FIRST: AD01 (fadm_owner, fadm_session), AD02 (fadm_shift, fadm_in_shift, fadm_rel with source elevation/breakglass, fadm_unit, fadm_elevation, fadm_authorize + staff.read, fadm_access_grant), AD12 (the hourly series pattern: chain trigger, frozen triggers, lazy advisory-lock sampler, BRIN) and the E-series telemetry files. Nothing of those is changed.
--- ADVANCE-RESEARCH: [1m] presence from live sessions once per person, coverage via the person's own shift in his own time zone, JIT elevation and break-glass countdown (zero standing privilege made visible), staff-only view (docs/claude/admin-desk/D6-CARDS-LIST-23NOV.md T1..T7)
--- CHECK-FILE: docs/claude/admin-desk/sql/checks/AD13-check.sql
+-- ADVANCE-RESEARCH: [1m] presence from live sessions once per person, coverage via the person's own shift in his own time zone, JIT elevation and break-glass countdown (zero standing privilege made visible), staff-only view (docs/claude/anexomail-command-center/admin-desk/D6-CARDS-LIST-23NOV.md T1..T7)
+-- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD13-check.sql
 -- WHAT IT ADDS:
 --   1. fadm_staff_counts(): the raw facts (counts only) from the real tables: active staff, ONLINE (a live session: not revoked, not expired; counted once per person), SCHEDULED (has shift rows), ON SHIFT now (fadm_in_shift in his own time zone), COVERED (on shift AND online), GAP (on shift, not online), EXTRA (online while scheduled but outside the shift), live elevations, live break-glass.
 --   2. fadm_staff_sample: an APPEND-ONLY HOURLY series of those counts (own SHA-256 chain gapless under an advisory lock, forced RLS, frozen triggers, BRIN, one row per hour); fadm_staff_sample_take(): the lazy sampler (the first reader of an hour writes it, pg_try_advisory_xact_lock, never two writers).

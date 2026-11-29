@@ -5,7 +5,7 @@
 --   desk.fadm_session (owner_id FK, token_hash, dbsc_key, expires/revoked), desk.fadm_passkey (owner_id FK, cred_id, public_key, sign_count, rp_id), desk.fadm_mailbox, desk.fadm_ledger
 --   (seq, prev_hash, hash chain, trigger fadm_ledger_chain, three freeze triggers, fadm_ledger_verify()), fadm_me(), fadm_login_lookup(); policies p_installer / p_owner_self / p_session_own ...;
 --   AD1b = fadm_session_lookup / fadm_session_create / fadm_session_revoke. NOTHING is renamed or copied: AD2 EXTENDS fadm_owner (staff are owners with role agent) and fadm_passkey, and reuses the ONE ledger.
--- PLAN: docs/claude/admin-desk/SCALE-50K-DESIGN-22NOV.md (S1 org, S2 relations, S3 JIT, S8 team key), WORLD-ADVANCE W2 (policy engine), EMPLOYEE-ACCOUNTS-PLAN ON1 ON4 ON5 ON9 ON10 ON11 ON12.
+-- PLAN: docs/claude/anexomail-command-center/admin-desk/SCALE-50K-DESIGN-22NOV.md (S1 org, S2 relations, S3 JIT, S8 team key), WORLD-ADVANCE W2 (policy engine), EMPLOYEE-ACCOUNTS-PLAN ON1 ON4 ON5 ON9 ON10 ON11 ON12.
 -- TECHNOLOGY: PostgreSQL 14+ ROW LEVEL SECURITY (ENABLE + FORCE on every table), Zanzibar-style relation tuples with consistency token (zookie), deny-by-default policy engine where FORBID beats PERMIT,
 --   zero standing privilege (expiring tuples, two-person approval, loud break-glass), device-bound passkey rules enforced IN THE DATABASE (no synced credential, AAGUID allow-list, two devices), one-transaction leaver,
 --   recovery with two distinct approvers and a cooling period, per-minute burst circuit breaker, closed-list append-only SHA-256 hash-chained ledger.

@@ -77,30 +77,30 @@
 
 Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-RULES.md` (FC1–FC42). After a compaction read `docs/cursor-work/founder/founder-commands.md` and `docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md` before anything else.
 
-> ## >>> RESEARCH-IN-BLUEPRINT LAW (his 23 Nov 03:1x, STRICT, all website SOPs): web-research advance technology goes in the phase LIST + blueprint + NOW-LIST BEFORE commit; gate "RESEARCH IN BLUEPRINT" stops Claude; docs/claude/admin-desk/RESEARCH-IN-BLUEPRINT-LAW-23NOV.md <<<
+> ## >>> RESEARCH-IN-BLUEPRINT LAW (his 23 Nov 03:1x, STRICT, all website SOPs): web-research advance technology goes in the phase LIST + blueprint + NOW-LIST BEFORE commit; gate "RESEARCH IN BLUEPRINT" stops Claude; docs/claude/anexomail-command-center/admin-desk/RESEARCH-IN-BLUEPRINT-LAW-23NOV.md <<<
 > ## >>> SQL WORLD-CLASS LAW (his 23 Nov 06:01, founder + awam + Desk, gate "SQL WORLD-CLASS"): every NEW sql = web research -> list -> ADVANCE-RESEARCH -> CURRENT.md -> read older SQL -> advance SQL with SCHEMA-FIRST / ADVANCE-RESEARCH / CHECK-FILE header, selftest, forced RLS, REVOKE PUBLIC: docs/claude/SQL-WORLD-CLASS-LAW-23NOV.md <<<
 
 > ## >>> FUTURE-PROOF LAW (his 23 Nov 06:42, founder + awam + Desk, gate "FUTURE-PROOF"): we build the system for when the business is big (Zendesk-class and beyond), ONCE. NEVER "Not measured yet": web-search how the best systems do it, design the real signal from the real tables, build it complete; zero is data. docs/claude/FUTURE-PROOF-LAW-23NOV.md <<<
 
 > ## >>> BILLIONAIRE ORDER (his 23 Nov 09:28): follow ORDER-LOCK in admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md, never rebuild a GREEN row <<<
 
-> ## >>> 25 Nov 2026 02:4x PKT RESUME (his 02:03/02:12 orders): B13 T4 is WRITTEN + TESTED, NOT INSTALLED (AD34 + Rust doors + expiry worker + screen); his 8-point acceptance list is in docs/claude/admin-desk/D6-B13-T4-ACCEPTANCE-25NOV.md and in the gate (TECH-LAW-GATE.json ids T4-1..T4-8); next his ONE Desk install, my live look, then T5. Read WORKING-NOW.md + docs/claude/EVENING-PLAN-24NOV.md. RULE 52 COMBO and advance technology next to every phase, updated after every message. <<<
+> ## >>> 25 Nov 2026 02:4x PKT RESUME (his 02:03/02:12 orders): B13 T4 is WRITTEN + TESTED, NOT INSTALLED (AD34 + Rust doors + expiry worker + screen); his 8-point acceptance list is in docs/claude/anexomail-command-center/admin-desk/D6-B13-T4-ACCEPTANCE-25NOV.md and in the gate (TECH-LAW-GATE.json ids T4-1..T4-8); next his ONE Desk install, my live look, then T5. Read WORKING-NOW.md + docs/claude/EVENING-PLAN-24NOV.md. RULE 52 COMBO and advance technology next to every phase, updated after every message. <<<
 
-> ## >>> 25 Nov 2026 02:3x PKT (his 02:23 order): B13 T4 COMPLETE LIST = docs/claude/admin-desk/D6-B13-T4-COMPLETE-LIST-25NOV.md (F1..F7 + 8 acceptance points, all told to the gate). T4 code pushed 7055241c, NOT installed (his desk-install pending). BUILD NEXT, in order: T4e Control Plane tenant-exists + company name, T4f literal RFC 9421 headers, T4g non-login function owner, T4h signed ledger checkpoints outside the DB. Each: research line in blueprint first, code, tests, gate, his install, my live look. RULE 52 COMBO + advance technology next to every phase, WORKING-NOW updated after every message. <<<
+> ## >>> 25 Nov 2026 02:3x PKT (his 02:23 order): B13 T4 COMPLETE LIST = docs/claude/anexomail-command-center/admin-desk/D6-B13-T4-COMPLETE-LIST-25NOV.md (F1..F7 + 8 acceptance points, all told to the gate). T4 code pushed 7055241c, NOT installed (his desk-install pending). BUILD NEXT, in order: T4e Control Plane tenant-exists + company name, T4f literal RFC 9421 headers, T4g non-login function owner, T4h signed ledger checkpoints outside the DB. Each: research line in blueprint first, code, tests, gate, his install, my live look. RULE 52 COMBO + advance technology next to every phase, WORKING-NOW updated after every message. <<<
 
 > ## >>> 25 Nov 2026 02:5x PKT (his 02:40 order): TWO SEPARATE INSTALLS: SQL = admin-desk/scripts/ad-auto.sh, WEB/Rust/page/kernel = admin-desk/scripts/desk-install.sh. B13 T4 code installed (his paste 02:17, AD34 CHECK OK, builds SAME 7055241c7); T4g cf25976d needs his ad-auto; build T4e, T4f, T4h next inside the existing AD34 (no new SQL file); live Chrome look of Company confirmation still OPEN. Read WORKING-NOW.md first. <<<
 
-> ## >>> 25 Nov 2026 02:5x PKT: B13 T4a/b/c + T4g GREEN by his order (installs 02:17 + 02:35, builds SAME cf25976d0). NEXT = T4e. INSTALL SPLIT RULE: SQL = ad-auto.sh, WEB = desk-install.sh, Rule 52 = ONE web install with all the advance technology, seen live in Chrome: docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
+> ## >>> 25 Nov 2026 02:5x PKT: B13 T4a/b/c + T4g GREEN by his order (installs 02:17 + 02:35, builds SAME cf25976d0). NEXT = T4e. INSTALL SPLIT RULE: SQL = ad-auto.sh, WEB = desk-install.sh, Rule 52 = ONE web install with all the advance technology, seen live in Chrome: docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
 
-> ## >>> 25 Nov 2026 03:0x PKT (his 03:02): NO DOUBLE RUN. SQL install = admin-desk/scripts/desk-sql-install.sh (SQL only); WEB install = desk-install.sh (never runs SQL). Give only the install the phase needs. docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
+> ## >>> 25 Nov 2026 03:0x PKT (his 03:02): NO DOUBLE RUN. SQL install = admin-desk/scripts/desk-sql-install.sh (SQL only); WEB install = desk-install.sh (never runs SQL). Give only the install the phase needs. docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
 
-> ## >>> 25 Nov 2026 03:09 PKT (his 03:09): ONE COMMAND PER REPLY. Web = desk-install.sh does EVERYTHING incl. the Desk SQL once; SQL = desk-sql-install.sh ONLY for a SQL-only phase; NEVER both in one reply. docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
+> ## >>> 25 Nov 2026 03:09 PKT (his 03:09): ONE COMMAND PER REPLY. Web = desk-install.sh does EVERYTHING incl. the Desk SQL once; SQL = desk-sql-install.sh ONLY for a SQL-only phase; NEVER both in one reply. docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
 
-> ## >>> 25 Nov 2026 03:2x PKT (his 03:13): NOW = B13 T4e Control Plane tenant-exists + company NAME. Plan docs/claude/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; read WORKING-NOW.md (resume block at the bottom); ONE COMMAND PER REPLY; never use the Monitor tool (foreground wait only); edit docs/claude/admin-desk only. RULE 52 COMBO S=yes M=N/A L=yes. <<<
+> ## >>> 25 Nov 2026 03:2x PKT (his 03:13): NOW = B13 T4e Control Plane tenant-exists + company NAME. Plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; read WORKING-NOW.md (resume block at the bottom); ONE COMMAND PER REPLY; never use the Monitor tool (foreground wait only); edit docs/claude/anexomail-command-center/admin-desk only. RULE 52 COMBO S=yes M=N/A L=yes. <<<
 
 > ## >>> 25 Nov 2026 03:5x PKT: B13 T4e WRITTEN + TESTED, NOT INSTALLED (SQL cp.tenant_info in AD31, Control Plane tenant door, Desk tenant_cp.rs, screen company name). Next his ONE web install (desk-install.sh), my live Chrome look, then T4f, T4h. <<<
 
-> ## >>> 25 Nov 2026 03:21 PKT (his FINAL 03:21): SQL command (desk-sql-install.sh) and WEB command (desk-install.sh) are SEPARATE, never one command for both; the web install never runs the Desk SQL. docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
+> ## >>> 25 Nov 2026 03:21 PKT (his FINAL 03:21): SQL command (desk-sql-install.sh) and WEB command (desk-install.sh) are SEPARATE, never one command for both; the web install never runs the Desk SQL. docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md <<<
 
 > ## >>> 25 Nov 2026 03:58 PKT: B13 T4e GREEN (WIRED: YES / REAL: YES, his install paste TENANT SELFTEST OK, SAME a1a128dfe; Chrome look owed). WEB install carries NO SQL: awam SQL moved to admin-desk/scripts/awam-sql.sh run only by desk-sql-install.sh (SQL first, web second); gate INSTALL-WEB-NO-SQL. Build thin LTO. Next T4f, T4h. <<<
 
@@ -114,18 +114,18 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 
 > ## >>> 25 Nov 2026 04:5x PKT (his 04:53): the install lines are FIXED, copy them letter for letter (SQL: desk-sql-install.sh with `| tail -25`, WEB: desk-install.sh with `| tail -45`); never add grep or change the tail. <<<
 
-> ## >>> 25 Nov 2026 04:5x PKT (his 04:53): INSTALL LINES = run `bash docs/claude/admin-desk/install-line.sh sql|web` and paste the output unchanged (file INSTALL-LINES-FINAL.txt, locked by gate). Never retype, never grep. <<<
+> ## >>> 25 Nov 2026 04:5x PKT (his 04:53): INSTALL LINES = run `bash docs/claude/anexomail-command-center/admin-desk/install-line.sh sql|web` and paste the output unchanged (file INSTALL-LINES-FINAL.txt, locked by gate). Never retype, never grep. <<<
 
-> ## >>> 25 Nov 2026 04:5x PKT (his 04:57): AD35 grown to 832 lines with real parts E/F/G (RFC 9162 Merkle proofs, bitemporal as-of, self-audit), CHECK 26 of 26, NOT INSTALLED. His SQL line = bash docs/claude/admin-desk/install-line.sh sql (paste unchanged). <<<
+> ## >>> 25 Nov 2026 04:5x PKT (his 04:57): AD35 grown to 832 lines with real parts E/F/G (RFC 9162 Merkle proofs, bitemporal as-of, self-audit), CHECK 26 of 26, NOT INSTALLED. His SQL line = bash docs/claude/anexomail-command-center/admin-desk/install-line.sh sql (paste unchanged). <<<
 
-> ## >>> 25 Nov 2026 05:0x PKT (his 05:00): AD35 heading carries AD34 and its advance level (AD34 untouched). SQL line for him = bash docs/claude/admin-desk/install-line.sh sql. NOT INSTALLED. <<<
+> ## >>> 25 Nov 2026 05:0x PKT (his 05:00): AD35 heading carries AD34 and its advance level (AD34 untouched). SQL line for him = bash docs/claude/anexomail-command-center/admin-desk/install-line.sh sql. NOT INSTALLED. <<<
 
-> ## >>> 25 Nov 2026 05:4x PKT (his 05:29 paste): his SQL install stopped at AD01 because every table in schema desk must be named fadm_* (AD01 law). My 5 new tables renamed (fadm_registry_kind, fadm_ledger_checkpoint, fadm_ledger_checkpoint_witness, fadm_ledger_merkle_root, fadm_company_identifier). TEST LAW: run docs/claude/admin-desk/tests/sim-auto.sh TWICE on a fresh scratch DB before handing him any SQL line; pass 2 must skip every file. ALL NEW DESK TABLES ARE NAMED fadm_*. <<<
+> ## >>> 25 Nov 2026 05:4x PKT (his 05:29 paste): his SQL install stopped at AD01 because every table in schema desk must be named fadm_* (AD01 law). My 5 new tables renamed (fadm_registry_kind, fadm_ledger_checkpoint, fadm_ledger_checkpoint_witness, fadm_ledger_merkle_root, fadm_company_identifier). TEST LAW: run docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh TWICE on a fresh scratch DB before handing him any SQL line; pass 2 must skip every file. ALL NEW DESK TABLES ARE NAMED fadm_*. <<<
 
 > ## >>> 25 Nov 2026 05:4x PKT (his 05:46): Supabase editor error 42P01 desk.fadm_registry_kind = AD34 not installed yet (expected). Desk SQL only via desk-sql-install.sh, never by hand in an editor. <<<
 
 > ## >>> 25 Nov 2026 05:5x PKT (his 05:49): AD35 pasted alone into an editor fails with 42P01 by design (needs AD34 and the older files). Never hand-run Desk SQL; only desk-sql-install.sh. <<<
 
-> ## >>> 25 Nov 2026 05:5x PKT (his 05:51): HIS SQL RULE = the SQL is pasted into his SQL EDITOR, the CHECK runs on his server (desk-sql-install.sh). Editor files (CHECK last): docs/claude/admin-desk/sql/editor/AD34-editor.sql then AD35-editor.sql (tests/make-editor-sql.sh). Old non-fadm_ tables are renamed by sql/legacy-rename.sql (inside AD34-editor and before ad-auto). NEVER tell him not to use the editor. <<<
+> ## >>> 25 Nov 2026 05:5x PKT (his 05:51): HIS SQL RULE = the SQL is pasted into his SQL EDITOR, the CHECK runs on his server (desk-sql-install.sh). Editor files (CHECK last): docs/claude/anexomail-command-center/admin-desk/sql/editor/AD34-editor.sql then AD35-editor.sql (tests/make-editor-sql.sh). Old non-fadm_ tables are renamed by sql/legacy-rename.sql (inside AD34-editor and before ad-auto). NEVER tell him not to use the editor. <<<
 
 > ## >>> 25 Nov 2026 05:5x PKT (his 05:57): editor SQL is tested as a TRUE NON-SUPERUSER (role with createrole + bypassrls, password login over 127.0.0.1) before it is handed over; owner-role grants use WITH SET TRUE on PG16+. AD34 + AD35 editor files pass 19/19 and 27/27 that way. <<<
