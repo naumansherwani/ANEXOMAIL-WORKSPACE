@@ -4432,3 +4432,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B13 Z4c: SQL install line issued (lock pending), no code change. TESTED: gate run
 
 - B13 Z4c: SQL install line reissued, no code change. TESTED: gate run
+
+- B13 Z4c: SQL and WEB install lines given together by his explicit order 19:54, no code change. TESTED: gate run

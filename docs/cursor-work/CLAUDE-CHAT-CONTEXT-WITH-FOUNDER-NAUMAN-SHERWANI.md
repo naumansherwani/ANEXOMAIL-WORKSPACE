@@ -6120,3 +6120,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B13 Z4c: SQL install line issued (lock pending), no code change. TESTED: gate run
 
 - B13 Z4c: SQL install line reissued, no code change. TESTED: gate run
+
+- B13 Z4c: SQL and WEB install lines given together by his explicit order 19:54, no code change. TESTED: gate run
