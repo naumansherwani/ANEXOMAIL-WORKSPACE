@@ -1921,17 +1921,17 @@
   },
   {
    "id": "Z4C4-F1",
-   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C4-CUSTOMER-RELAY-RESEARCH-LIST-29NOV.md",
-   "must": "relay_core",
-   "status": "open",
+   "file": "server/customer-relay/src/relay_core.rs",
+   "must": "challenge_matches",
+   "status": "ok",
    "deadline": "B13 Z4c-4",
-   "why": "F1 pure relay core + tests (code owed)",
+   "why": "F1 pure relay core written + tested (7 own tests + round trip against the REAL Control Plane verifier)",
    "fail_after": "2026-12-12"
   },
   {
    "id": "Z4C4-F2",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C4-CUSTOMER-RELAY-RESEARCH-LIST-29NOV.md",
-   "must": "passkey_core",
+   "must": "relay glue",
    "status": "open",
    "deadline": "B13 Z4c-4",
    "why": "F2 relay glue + installer (code owed)",

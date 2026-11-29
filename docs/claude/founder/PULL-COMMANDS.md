@@ -4103,3 +4103,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B13 Z4c: SQL and WEB install lines given together by his explicit order 19:54, no code change. TESTED: gate run
 
 - B13 Z4c: his SQL and web pastes recorded (AD41 CHECK 12 of 12, build 253862f90 SAME); Z4c-4 relay research and gate ids written, no code. TESTED: gate run on a docs-only commit
+
+- B13 Z4c-4 step 1: server/customer-relay pure core, not installed, glue not written, Z4c not complete. TESTED: cargo test customer-relay 22 pass, envelope built by the relay accepted once by the real verify.rs and refused for a replay and for another key
+
+- B13 Z4c-4 step 1: server/customer-relay pure core, not installed, glue not written, Z4c not complete. TESTED: cargo test customer-relay 22 pass, relay envelope accepted once by the real verify.rs, replay and other key refused

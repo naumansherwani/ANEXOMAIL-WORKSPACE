@@ -698,6 +698,12 @@ server/config/READ-FIRST-FOUNDER-LAW.md
 server/config/ai-models.ts
 server/config/billing-products.test.ts
 server/config/billing-products.ts
+server/customer-relay/00-FOUNDER-TECH-RULE.md
+server/customer-relay/Cargo.lock
+server/customer-relay/Cargo.toml
+server/customer-relay/src/00-FOUNDER-TECH-RULE.md
+server/customer-relay/src/main.rs
+server/customer-relay/src/relay_core.rs
 server/deploy-all.sh
 server/deploy-brain.sh
 server/founder-dns/00-FOUNDER-TECH-RULE.md
