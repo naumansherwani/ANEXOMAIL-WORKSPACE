@@ -5,6 +5,8 @@
 | Rust Tokio mail guard: WHATWG URL parse, IDNA + UTS #46, UTS #39 17.0.0 restriction level + mixed-script + skeleton flag, tracking-pixel marking, Authentication-Results (RFC 8601, own authserv-id only) + ARC (RFC 8617) read, no network call on links | server/src/mailguard.rs (Desk server) | WRITTEN + TESTED 29 Nov 2026 (cargo 232 pass), route /desk/v1/case/mailguard; not installed | his web install line owed |
 | React 19 + TypeScript screen: full link address always shown, warning words, remote images blocked by default | founder-web/src/desk/DeskMailGuard.tsx + desk_mailguard_pure.ts | WRITTEN + TESTED 29 Nov 2026 (bun 7 pass, tsc clean), mounted in DeskConsent; not installed | his web install line owed |
 RULE 52 COMBO: S=N/A (no new signed door in this step, the guard reads mail already inside) M=yes (RFC 9989, which obsoletes RFC 7489: aligned DKIM/SPF verdict stored as closed words) L=yes (OWASP logging: ids and closed words only, never body or URL query)
+WIRED TEST: DESK_TEST_DB_URL=<scratch PG16 with AD01..AD42> cargo test mailguard_wired -- --ignored = pass (30 Nov 2026 00:3x PKT): Rust guard_message -> AD42 doors -> reader row shape, 4 messages decided clean / spoof / caution / suspicious, duplicate + reused + unknown case, 4 ledger lines, self-audit zero; plus cargo test 233 pass, bun test src/desk 194 pass, tsc clean.
+HONEST LIMIT: the Desk has NO inbound mail door yet (nothing in the repo calls desk.fadm_case_ingest), so the call from the mail door to guard_message is the Folder 3 mail door; until then the case card shows 'No message of this case has been checked yet'.
 
 # TECH CONTRACT FOR PHASE: ADMIN DESK B13 Z4c (ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next) CUSTOMER APPROVE / DENY / REVOKE with a transaction-bound passkey challenge (RESEARCH WRITTEN 29 Nov 2026 19:3x PKT; F1 SQL AD41 + F2 Rust customer door (control-plane/src/customer.rs) + F3 screen (src/routes/app.consent.tsx) WRITTEN + TESTED; the relay that signs and verifies the assertion is NOT written (WIRED: NO); research list docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md; gate ids Z4C-R, Z4C-F1..F3)
 | Advance technology | Where in code | IN CODE | Proof |
@@ -4511,3 +4513,7 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B11 code written. TESTED: cargo 232 pass OK true, bun pass, sim-twice OK
 
 - ad-proof for SQL install. TESTED: scratch PG16 11 of 11 true OK, negative FAIL true
+
+- wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK
+
+- wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK

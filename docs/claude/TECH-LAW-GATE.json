@@ -1972,6 +1972,15 @@
    "deadline": "1m B11 (BL-49)",
    "why": "F3 screen written + tested (bun test 7 pass, tsc clean): verdict worst first, reasons in plain words, full link address helper; mounted on the case screen; not installed",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "WIRED-RULE",
+   "file": "docs/claude/anexomail-command-center/admin-desk/install-line.sh",
+   "must": "WIRED TEST",
+   "status": "ok",
+   "deadline": "every phase",
+   "why": "Rule 75: no pull line without a real wire test line in the newest contract",
+   "fail_after": "2026-12-12"
   }
  ]
 }

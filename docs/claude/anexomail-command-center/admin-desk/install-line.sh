@@ -5,6 +5,11 @@ HERE="$(dirname "$0")"; F="$HERE/INSTALL-LINES-FINAL.txt"; P="$HERE/state/INSTAL
 pending() { [ -f "$P" ] && awk '{print $1}' "$P"; }
 case "$1" in
   sql|web)
+    # his 30 Nov 2026 rule (AGENTS.md Rule 75): no pull line without a REAL wire test written in the newest contract
+    CUR="$HERE/../../../tech-contracts/CURRENT.md"
+    if [ -r "$CUR" ]; then B="$(awk 'NR==1{print;next} /^# TECH CONTRACT FOR PHASE/{exit} {print}' "$CUR")"
+      if ! echo "$B" | grep -q '^WIRED TEST:' || echo "$B" | grep -q 'WIRED: NO'; then echo "REFUSED (Rule 75): the newest contract has no 'WIRED TEST: <command> = pass (<date>)' line, or says WIRED: NO. Wire it and run the real test first."; exit 3; fi
+    fi
     cur="$(pending)"
     if [ -n "$cur" ] && [ "$cur" != "$1" ]; then echo "REFUSED: ONE COMMAND PER REPLY. The $cur line is still waiting for his paste. Give only the $cur line again, or run: install-line.sh done $cur (after his paste) and give $1 in the NEXT reply." >&2; exit 3; fi
     echo "$1 issued $(date -u +%Y-%m-%dT%H:%MZ) waiting for his paste" > "$P"

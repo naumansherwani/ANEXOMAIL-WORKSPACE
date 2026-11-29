@@ -6190,3 +6190,7 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B11 code written. TESTED: cargo 232 pass OK true, bun pass, sim-twice OK
 
 - ad-proof for SQL install. TESTED: scratch PG16 11 of 11 true OK, negative FAIL true
+
+- wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK
+
+- wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK

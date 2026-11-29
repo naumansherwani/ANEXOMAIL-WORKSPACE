@@ -186,6 +186,12 @@ pub async fn record(c: &tokio_postgres::Client, case_ref: &str, message_id: &str
     if OUTCOMES.contains(&w.as_str()) { Ok(w) } else { Err("bad_outcome".into()) }
 }
 
+/// ONE call for the mail door: header results + From domain + HTML in, one stored verdict out (closed outcome word). `own_authserv` = OUR border MTA's authserv-id (empty = trust nothing). `known` = our own company domains.
+pub async fn guard_message(c: &tokio_postgres::Client, case_ref: &str, message_id: &str, auth_headers: &[String], own_authserv: &str, from_domain: &str, html: &str, known: &[String]) -> Result<String, String> {
+    let facts = facts_for(&parse_auth_results(auth_headers, own_authserv), from_domain, html, known);
+    record(c, case_ref, message_id, &facts).await
+}
+
 // ---------- 6) the READ door for the case card ----------
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct In { case_ref: String }
 fn word_in(v: &serde_json::Value, list: &[&str]) -> bool { v.as_str().map(|s| list.contains(&s)).unwrap_or(false) }
@@ -276,4 +282,51 @@ mod tests {
         let mut b = good.clone(); b["reasons"] = serde_json::json!(["a url https://x"]); assert!(!row_ok(&b)); let mut b = good.clone(); b["links"] = 501.into(); assert!(!row_ok(&b));
     }
     #[test] fn closed_lists_match_the_sql() { assert_eq!(VERDICTS.len(), 4); assert_eq!(REASONS_ALL.len(), REASONS.len() + 1); assert!(REASONS_ALL.contains(&"tracker_images")); assert_eq!(OUTCOMES.len(), 8); }
+}
+
+/// REAL-DATABASE WIRING TEST (his 30 Nov 2026 rule: no phase is wired without a real test). Not run by plain `cargo test` (it needs a scratch PG16 with AD01..AD42);
+/// run it with: DESK_TEST_DB_URL=postgresql://postgres@/ad35t?host=/var/run/postgresql cargo test mailguard_wired -- --ignored
+#[cfg(test)]
+mod wired {
+    use super::*;
+    #[tokio::test] #[ignore]
+    async fn mailguard_wired_rust_to_sql_to_reader() {
+        let url = std::env::var("DESK_TEST_DB_URL").expect("set DESK_TEST_DB_URL to a scratch PG16 with AD01..AD42");
+        let (c, conn) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await.expect("connect"); tokio::spawn(conn);
+        c.batch_execute("begin").await.unwrap();   // everything below is rolled back at the end
+        let sfx = Sha256::digest(format!("{:?}", std::time::SystemTime::now()).as_bytes()).iter().take(4).map(|b| format!("{b:02x}")).collect::<String>();
+        let adr: String = c.query_one("select local_part from desk.fadm_address limit 1", &[]).await.expect("an address").get(0);
+        let actor: String = { let r = c.query_one(&format!("insert into desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, timezone) values ('w{sfx}@selftest.invalid', 'wired', 'agent', null, true, 'UTC') returning id::text"), &[]).await.unwrap(); r.get(0) };
+        c.batch_execute(&format!("insert into desk.fadm_rel (object_type, object_id, relation, subject_type, subject_id, created_by) values ('unit', desk.fadm_unit_id('department','desk'), 'lead', 'owner', '{actor}', '{actor}')")).await.unwrap();
+        let cref: String = c.query_one(&format!("insert into desk.fadm_case (queue, address, thread_id, subject) values ('support', '{adr}', 'thr-wired-{sfx}', 'wired') returning ref"), &[]).await.unwrap().get(0);
+        let known = vec!["paypal.com".to_string(), "anexomail.com".to_string()];
+        let own = "mx.anexomail.com"; let good = vec![format!("{own}; spf=pass; dkim=pass; dmarc=pass")]; let none = vec![format!("{own}; spf=pass; dkim=pass; dmarc=none")];
+        let html_ok = r#"<a href="https://example.org/a">a</a><img src="https://t.example/o.gif" width="1" height="1">"#;
+        // 1 genuine mail (a tracker image alone is not a danger)
+        assert_eq!(guard_message(&c, &cref, "<m1@x>", &good, own, "example.org", html_ok, &known).await.unwrap(), "ok");
+        // 2 a spoof: ASCII lookalike of a customer domain, no DMARC proof
+        assert_eq!(guard_message(&c, &cref, "<m2@x>", &none, own, "paypa1.com", "", &known).await.unwrap(), "ok");
+        // 3 a forged Authentication-Results from another server: nothing is trusted
+        assert_eq!(guard_message(&c, &cref, "<m3@x>", &["evil.example; dmarc=pass; spf=pass; dkim=pass".to_string()], own, "example.org", "", &known).await.unwrap(), "ok");
+        // 4 a user-info link trick
+        assert_eq!(guard_message(&c, &cref, "<m4@x>", &good, own, "example.org", r#"<a href="https://www.paypal.com@evil.example/login">x</a>"#, &known).await.unwrap(), "ok");
+        // 5 the same message again is a duplicate and writes nothing; the same id with other facts is refused
+        assert_eq!(guard_message(&c, &cref, "<m1@x>", &good, own, "example.org", html_ok, &known).await.unwrap(), "duplicate");
+        assert_eq!(guard_message(&c, &cref, "<m1@x>", &none, own, "example.org", html_ok, &known).await.unwrap(), "msg_reused");
+        // 6 an unknown case is refused
+        assert_eq!(guard_message(&c, "C-NOPE99", "<m6@x>", &good, own, "example.org", "", &known).await.unwrap(), "unknown_case");
+        // the READER returns exactly the closed shape for every stored row, and the database decided what the facts say
+        let j: String = c.query_one(&format!("select coalesce(json_agg(t), '[]'::json)::text from (select msg_ref, at, verdict, reasons, trusted, dmarc, spf, dkim, arc, from_level, links, link_wrapped, images_remote, images_tracker from desk.mailguard_for_case('{actor}'::uuid, '{cref}')) t"), &[]).await.unwrap().get(0);
+        let items: Vec<serde_json::Value> = serde_json::from_str(&j).unwrap();
+        assert_eq!(items.len(), 4, "four distinct messages are stored");
+        assert!(items.iter().all(row_ok), "every row the database returns passes the Rust reader shape check");
+        let verdict_of = |id: &str| items.iter().find(|i| i["msg_ref"] == msg_key(id)).map(|i| i["verdict"].as_str().unwrap().to_string()).unwrap();
+        assert_eq!(verdict_of("<m1@x>"), "clean"); assert_eq!(verdict_of("<m2@x>"), "spoof"); assert_eq!(verdict_of("<m3@x>"), "caution"); assert_eq!(verdict_of("<m4@x>"), "suspicious");
+        let m1 = items.iter().find(|i| i["msg_ref"] == msg_key("<m1@x>")).unwrap(); assert_eq!((m1["images_remote"].as_i64(), m1["images_tracker"].as_i64()), (Some(1), Some(1)));
+        // the ledger holds one line per verdict, and the self-audit finds nothing
+        let n: i64 = c.query_one("select count(*) from desk.fadm_ledger where kind = 'mailguard.verdict' and detail ->> 'case' = $1", &[&cref]).await.unwrap().get(0); assert_eq!(n, 4);
+        let au: String = c.query_one("select desk.mailguard_audit()::text", &[]).await.unwrap().get(0); let au: serde_json::Value = serde_json::from_str(&au).unwrap();
+        assert!(au["verdict_mismatch"] == 0 && au["no_ledger_line"] == 0 && au["untrusted_with_claims"] == 0 && au["spoof_without_reason"] == 0, "{au}");
+        c.batch_execute("rollback").await.unwrap();
+    }
 }

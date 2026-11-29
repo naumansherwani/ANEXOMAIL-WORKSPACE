@@ -554,3 +554,5 @@ UPDATE 2 Nov 2026 08:14 PKT (founder): **PERSONAL PACKAGES ARE RETIRED** (Person
 > ## >>> NEW ORDER 11 NOV 03:40 (HIS WORD): K8B HTTP/3 ON (UDP 443) -> K8C ML-KEM PROOF -> K8D KERNEL WEBTRANSPORT RPC -> K7C -> L -> M -> N..V,X; D-SERIES PAUSED; docs/claude/FOUNDER-FILE-AUDIT-11NOV.md <<<
 > ## >>> UI WOW RULES (founder 11 Nov 02:36): before ANY founder UI work read docs/claude/FOUNDER-UI-WOW-RULES-11NOV.md (tech + Apple-beating rules; ring = one hue, no green/yellow arcs; demo artifact first, his pick, then code). <<<
 
+## Rule 75 (STRICT, founder 30 Nov 2026 00:1x PKT) — KOI PULL COMMAND BINA REAL WIRE + REAL GATE + REAL TEST KE NAHI
+Har phase aur sub-phase (founder, awam, Desk): pull command (SQL ya WEB line) us se PEHLE nahi jab tak phase end-to-end WIRED na ho aur sandbox mein REAL test (scratch PG16, cargo/bun/tsc, Rust-SQL ka asli database test) pass na ho. Contract mein `WIRED TEST: <command> = pass (<date>)` line zaroori; `install-line.sh` bina is line ke line nahi deta. Agar koi caller agle folder mein hai to `HONEST LIMIT:` pehle bataya jata hai, phir uska faisla woh karta hai. Law: docs/claude/NO-PULL-WITHOUT-WIRED-REAL-TEST-LAW-30NOV.md

@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 00:05 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 00:14 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B11: ad-proof.sh read-only proof line for the newest Desk SQL file, called last by desk-sql-install.sh (tested scratch PG16: 11 of 11 true, empty db FAIL); honest state written: his paste did not show AD42, B11 not wired to the mail path. TESTED: scratch PG16 proof run true, bash -n OK, gate pass
-NEXT STEP: B11 ad-proof
+DOING: B11 wired test and Rule 75: guard_message plus real PG16 wire test (cargo mailguard_wired pass: 4 messages clean/spoof/caution/suspicious, ledger 4, audit zero); AD42 proven on his server 11 of 11; Rule 75 in CLAUDE.md top, AGENTS.md, law doc, gate id WIRED-RULE, install-line.sh refuses without WIRED TEST (tested both ways); honest limit: no Desk mail door yet. TESTED: cargo test 232 pass true, wired test pass true, install-line refuse and allow OK true, gate pass
+NEXT STEP: B11 wired + Rule 75
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 7c258392 30 Nov 00:05 T4I-5 AD36
 - f99c79b9 29 Nov 23:56 T4I-5 AD36
 - 211e9fa0 29 Nov 23:44 T4I-5 AD36
 - 3d672ba2 29 Nov 23:39 T4I-5 AD36
@@ -75,19 +76,18 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - ff2f361d 29 Nov 23:32 T4I-5 AD36
 - 09246be5 29 Nov 22:21 T4I-5 AD36
 - bd07af5d 29 Nov 22:11 T4I-5 AD36
-- 0224c288 29 Nov 22:08 T4I-5 AD36
 
 ## Uncommitted Desk files
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-A  admin-desk/scripts/ad-proof.sh
-M  admin-desk/scripts/desk-sql-install.sh
-M  admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/install-line.sh
+M  admin-desk/server/src/mailguard.rs
+D  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/scripts/ad-proof.sh
-M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-sql-install.sh
-M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/anexomail-command-center/admin-desk/install-line.sh
+M  docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs
+D  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
