@@ -4285,3 +4285,8 @@ ledger_cp.rs = Rust + Tokio, Ed25519 C2SP signed-note of the AD35 checkpoint bod
 - 29 Nov 2026 15:5x PKT T4h GREEN by his order (install paste c59200251 SAME x3, timer OK). Blueprint ALL-PHASES, DATES plan, TECH-LAW-GATE T4h-ledger-checkpoints + T4h-3-timer set ok. TECH-LAW CHECKED. TESTED: his server install paste SAME build, cargo 9/9 earlier, gate json valid.
 
 - 29 Nov 2026 15:5x PKT T4h GREEN by his order (install paste c59200251 SAME x3, timer OK). Blueprint ALL-PHASES, DATES plan, TECH-LAW-GATE T4h-ledger-checkpoints + T4h-3-timer set ok. TECH-LAW CHECKED. TESTED: his server install paste SAME build, cargo 9/9 earlier, gate json valid.
+
+## T4f CONTRACT (29 Nov 2026 16:1x PKT, written before any code)
+Kernel (Rust WASM) builds RFC 9421 Signature-Input + Signature + RFC 9530 Content-Digest for browser-to-Desk calls; covered: @method @path @query content-type content-digest; params created expires(<=300 s, default 120 s) nonce(16 random bytes) tag=anexo-desk-browser alg=hmac-sha256; Rust Axum verifier: allowed alg set, required components, tag, time window, per-session replay cache, digest recompute, closed refusal words. Old HMAC request MAC stays until both ends are proven. RULE 52 COMBO: S=yes M=N/A L=yes. Naming: "transparency log" / "signed checkpoint" (TRANSPARENCY-LOG-NAMING-29NOV.md).
+
+- 29 Nov 2026 16:1x PKT T4f research list + contract + gate ids written BEFORE code; naming law transparency log. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.

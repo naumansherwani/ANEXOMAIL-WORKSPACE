@@ -1173,6 +1173,32 @@
    "deadline": "B13 T4h (30 Nov)",
    "why": "timer every 10 minutes like the audit export, installed by the web install, fail closed when the Storage Box mount is missing.",
    "fail_after": "2026-12-10"
+  },
+  {
+   "id": "T4f-R-research",
+   "file": "docs/claude/admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md",
+   "must": "RFC 9421",
+   "status": "ok",
+   "deadline": "B13 T4f",
+   "why": "his rule 29 Nov: research to the gate first: RFC 9421, WIMSE draft-08, RFC 9530; decisions and 12-feature list written."
+  },
+  {
+   "id": "T4f-1-kernel-builder",
+   "file": "docs/claude/admin-desk/kernel/src/lib.rs",
+   "must": "Signature-Input",
+   "status": "open",
+   "deadline": "B13 T4f",
+   "why": "kernel (Rust WASM) builds Content-Digest, Signature-Input, Signature for browser-to-Desk calls.",
+   "fail_after": "2026-12-10"
+  },
+  {
+   "id": "T4f-3-replay-cache",
+   "file": "docs/claude/admin-desk/server/src/signed.rs",
+   "must": "replay",
+   "status": "open",
+   "deadline": "B13 T4f",
+   "why": "Desk verifier keeps a per-session nonce replay cache until expires and refuses repeats.",
+   "fail_after": "2026-12-10"
   }
- ]
+]
 }

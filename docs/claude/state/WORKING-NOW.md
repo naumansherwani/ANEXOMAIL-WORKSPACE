@@ -1,9 +1,9 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:52 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 16:03 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 15:5x PKT B13 T4h = GREEN BY HIS ORDER (15:52): installed on his server, DESK BUILD c59200251, binary + page desk-B65phnE2.js + kernel SAME, audit timer OK; WIRED: YES / REAL: YES (build + timer; box notes proof = next timer run). No UI so no Chrome look. Gate T4h checks all ok. Claude saved from compaction: this top line.
-NEXT STEP: T4f literal RFC 9421 headers: research line to the gate FIRST, then code, tests, his ONE web install
-HIS LAST WORD: yeh green, claude md aur working now md top pe batao
+DOING: 29 Nov 2026 16:1x PKT NOW = B13 T4f (RFC 9421 literal headers, Rule 52 order): web research (RFC 9421, WIMSE draft-08, RFC 9530) told to the gate FIRST, 12 planned features, contract in CURRENT.md, gate ids T4f-R-research ok + T4f-1/T4f-3 open. NO CODE YET. His naming order 16:02: new text says TRANSPARENCY LOG + SIGNED CHECKPOINT, not ledger (installed names unchanged). T4h GREEN (his order, c59200251 SAME). RULE 52 COMBO S=yes M=N/A L=yes. COMPACTION NEAR: read WORKING-NOW.md then D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md.
+NEXT STEP: T4f code: kernel lib.rs builder + signed.rs verifier + replay cache + Rust tests, then his ONE web install
+HIS LAST WORD: naam ledger mat use kero, compact se save kero, T4f shuru kero
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,20 +21,37 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 27c02a09 29 Nov 15:52 ledger line 585f78d6
 - 585f78d6 29 Nov 15:52 T4h GREEN
 - c5920025 29 Nov 15:40 ledger line 3d189f3f
 - 3d189f3f 29 Nov 15:40 T4h box fix
 - 33730f0f 29 Nov 15:29 ledger line 516b8943
-- 516b8943 29 Nov 15:29 T4h ledger signer
 
 ## Uncommitted files (half-done work if any)
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md
+M  admin-desk/NOW-LIST-23NOV.md
+A  admin-desk/TRANSPARENCY-LOG-NAMING-29NOV.md
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  docs/claude/admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md
+M  docs/claude/admin-desk/NOW-LIST-23NOV.md
+A  docs/claude/admin-desk/TRANSPARENCY-LOG-NAMING-29NOV.md
  M docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 47 +++-------------------------------------
- 1 file changed, 3 insertions(+), 44 deletions(-)
+ .../claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md |  1 +
+ .../D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md      | 24 +++++++++++++++
+ docs/claude/admin-desk/NOW-LIST-23NOV.md           |  1 +
+ .../admin-desk/TRANSPARENCY-LOG-NAMING-29NOV.md    |  4 +++
+ docs/claude/state/WORKING-NOW.md                   | 34 ++++++++++------------
+ docs/claude/tech-contracts/CURRENT.md              |  3 ++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  8 ++---
+ 12 files changed, 110 insertions(+), 23 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +62,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (f5a3412c97d1ed5bf1faf2e2bab0d5937b7784cb)
+WIP snapshot: refs/wip/last (e4299ebf35ab5574a76d6c6eb9d8857acb40652b)
