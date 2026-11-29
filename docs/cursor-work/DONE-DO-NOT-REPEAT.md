@@ -5172,3 +5172,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 step R research list, compact-safe resume
 
 - chat context checkpoint
+
+- B12 contract and gate ids
+
+- B12 contract and gate ids

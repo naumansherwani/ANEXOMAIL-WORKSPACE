@@ -2049,6 +2049,46 @@
    "status": "ok",
    "why": "postmaster, abuse, dmarc reach the OS under their own name so their label applies",
    "live": "mail-install-sim cases C and F pass"
+  },
+  {
+   "id": "B12-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD45.sql",
+   "must": "fadm_key_log",
+   "status": "open",
+   "deadline": "B12",
+   "why": "key log SQL on AD35 Merkle (BL-48, contract in CURRENT.md)",
+   "fail_after": "2027-02-28",
+   "live": "planned"
+  },
+  {
+   "id": "B12-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs",
+   "must": "openpgpkey",
+   "status": "open",
+   "deadline": "B12",
+   "why": "WKD HTTP/3 door (BL-48, contract in CURRENT.md)",
+   "fail_after": "2027-02-28",
+   "live": "planned"
+  },
+  {
+   "id": "B12-3",
+   "file": "web-wasm/src/lib.rs",
+   "must": "verify_inclusion",
+   "status": "open",
+   "deadline": "B12",
+   "why": "kernel RFC 9162 proof check (BL-48, contract in CURRENT.md)",
+   "fail_after": "2027-02-28",
+   "live": "planned"
+  },
+  {
+   "id": "B12-4",
+   "file": "founder-web/src/desk/DeskKeyLog.tsx",
+   "must": "DeskKeyLog",
+   "status": "open",
+   "deadline": "B12",
+   "why": "key log screen (BL-48, contract in CURRENT.md)",
+   "fail_after": "2027-02-28",
+   "live": "planned"
   }
  ]
 }

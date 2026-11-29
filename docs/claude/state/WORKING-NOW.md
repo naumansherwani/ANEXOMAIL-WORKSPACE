@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 30 Nov 2026 03:30 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 03:32 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: chat context checkpoint 30 Nov 03:3x
-NEXT STEP: his answers a b c
+DOING: B12 step C contract + gate ids, his decisions rule
+NEXT STEP: B12 F1 AD45 SQL
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,26 +21,49 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 6c09ffd6 30 Nov 03:30 T4I-5 AD36
 - e5cbf1bb 30 Nov 03:30 T4I-5 AD36
 - 3838c878 30 Nov 03:25 T4I-5 AD36
 - 6e25f0f8 30 Nov 03:15 T4I-5 AD36
 - 2d7c659a 30 Nov 03:09 T4I-5 AD36
-- 09ca152a 30 Nov 03:04 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/BLUEPRINT-ADMIN-DESK.md
+M  admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/DONE-DO-NOT-REPEAT.md
+M  docs/claude/RESUME-POINT.md
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
+M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/founder/PULL-COMMANDS.md
+M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
 M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
+M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+M  docs/cursor-work/server/PULL-COMMANDS.md
+R  founder-web/dist/assets/index-CKy20NYA.js -> founder-web/dist/assets/index-DpV6242Z.js
+M  founder-web/dist/index.html
+M  founder-web/src/system_brain.json
+M  lanes/ALL-FILES.csv
+M  lanes/founder.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- .../admin-desk/state/WORKING-NOW.md                | 15 +++------
- docs/claude/state/WORKING-NOW.md                   | 37 +++-------------------
- ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  3 ++
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  6 ++--
- 4 files changed, 14 insertions(+), 47 deletions(-)
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 36 +++++++++---------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
+ .../{index-CKy20NYA.js => index-DpV6242Z.js}       |  2 +-
+ founder-web/dist/index.html                        |  2 +-
+ founder-web/src/system_brain.json                  |  4 +-
+ lanes/ALL-FILES.csv                                |  2 +-
+ lanes/founder.txt                                  |  2 +-
+ 24 files changed, 136 insertions(+), 50 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -51,4 +74,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (2356c3bc9a9fbe177bf221a2156070068844a6fd)
+WIP snapshot: refs/wip/last (62d62f503f6d9f1d3cb9854de3f8ae2f4e8b64bd)

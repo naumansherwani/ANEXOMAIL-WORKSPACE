@@ -1,3 +1,16 @@
+# TECH CONTRACT FOR PHASE: ANEXOMAIL COMMAND CENTER OS 1m B12 = BL-48 KEY TRANSPARENCY, STEP C (contract) (30 Nov 2026 03:3x PKT; his 03:31 word: 'technical sawal nahi poochna', 'har old SQL edit nahi hoga, situation ke hisab se'; research list docs/claude/anexomail-command-center/admin-desk/D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md)
+MY DECISIONS (his rule: Claude decides technical choices): (1) WKD domain = anexomail.com by the DIRECT method (/.well-known/openpgpkey/hu/<hash>), no new DNS record needed; the advanced openpgpkey. subdomain is a later step that needs his Namecheap hands. (2) Scope = company addresses only (the ones the OS owns); customers later. (3) KEYTRANS prefix tree (VRF) = a LATER phase, not in B12. (4) SQL = a NEW file AD45 (a new feature on top of AD35, nothing of AD35 or older rewritten; edit only where a fix is needed). 
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 key log (NEW AD45 on top of AD35): key events (publish, rotate, revoke) as leaves of the AD35 Merkle log, RFC 9162 leaf/node hashing 0x00/0x01, WKD hash column (SHA-1 z-base-32 of the lowercased local part), forced RLS, REVOKE PUBLIC, selftest, CHECK file | docs/claude/anexomail-command-center/admin-desk/sql/AD45.sql + docs/claude/anexomail-command-center/admin-desk/sql/checks/AD45-check.sql | NOT YET (planned F1) | sim-twice receipt |
+| Rust Tokio + Axum on HTTP/3: public WKD read path (HEAD + GET, binary key, application/octet-stream, policy file, only the requested User ID), signed key-publish door, signed tree head + inclusion and consistency proof doors | docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs (planned) | NOT YET (planned F2) | cargo wired test |
+| Rust WASM kernel verify: RFC 9162 inclusion + consistency proof and signed tree head checked in the browser (Rule 52), same algorithm as the database | docs/claude/anexomail-command-center/admin-desk/web-wasm (planned) | NOT YET (planned F3) | kernel test |
+| React 19 + TypeScript screen: 'key log verified N of N', no phase name shown to employees | founder-web/src/desk/DeskKeyLog.tsx (planned) | NOT YET (planned F4) | bun test + my Chrome look 390/820/1200+ |
+| OpenPGP RFC 9980 PQC: first published certificate = v6 with ML-KEM-768+X25519 and ML-DSA-65+Ed25519 | key material made by the founder side of HIS hands only for private keys; the directory stores PUBLIC certificates only | NOT YET | import test with a real OpenPGP client, not assumed |
+RULE 52 COMBO: S=yes (RFC 9421 signed publish and tree-head calls, verified in the Rust WASM kernel) M=N/A (key directory serves public keys over HTTPS and is not a mail-identity check) L=yes (OWASP Logging: every publish, rotate, revoke and head signing is a ledger line)
+WIRED TEST: planned, written with F1..F4; nothing is GREEN until sim-twice, cargo, kernel, bun, his ONE install and my live Chrome look.
+HONEST LIMITS: step C only (contract + gate ids). No code yet. Private keys never enter the OS database.
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11-M F1b + F2b THE INBOUND DOOR GROWS UP, SQL AD44 + Rust sender history and loop answer + installer by his address plan (his 01:26 and 01:27 orders; AD43 is installed on his server CHECK 14 of 14 and is not edited; research list docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4619,3 +4632,7 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B12 step R research list, compact-safe resume
 
 - chat context checkpoint
+
+- B12 contract and gate ids
+
+- B12 contract and gate ids

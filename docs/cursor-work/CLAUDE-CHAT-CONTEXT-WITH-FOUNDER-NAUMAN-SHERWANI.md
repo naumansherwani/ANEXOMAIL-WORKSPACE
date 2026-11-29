@@ -6260,3 +6260,7 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 Read the top block "COMPACT-SAFE RESUME" of docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md. Now: B12 (BL-48 Key transparency) step R written (D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md); waiting for his answers a/b/c. AD07 green by his order. No Mailboxes work.
 
 - chat context checkpoint
+
+- B12 contract and gate ids
+
+- B12 contract and gate ids
