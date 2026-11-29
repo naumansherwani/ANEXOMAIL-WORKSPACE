@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 16:27 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:27 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 16:3x PKT T4f WIRE PROOF SEEN LIVE in Chrome (admindesk, bundle desk-BNZGmFW9): real POST /desk/v1/deliverability/board and /desk/v1/mailposture/board carry signature-input (desk=(@method @path @query content-type content-digest ...)), signature, content-digest, nonce and old x-desk-mac; both answered 200, screen renders, so the guard verified them. T4f GREEN: WIRED YES / REAL YES / TECH-LAW CHECKED. No loophole found in this look. Still open by design: old MAC not yet removed, signature not yet required.
@@ -21,22 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- d4d3e85c 29 Nov 16:27 T4f chrome look
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
 - 6bf71e77 29 Nov 16:22 T4f chrome look
 - 0a20f90e 29 Nov 16:19 ledger line 84bc2fde
 - 84bc2fde 29 Nov 16:19 T4f GREEN
-- b44379b8 29 Nov 16:13 ledger line 5c06c719
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md            | 22 +++++-----------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt |  4 ++--
- 2 files changed, 7 insertions(+), 19 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 19 ++-----------------
+ 1 file changed, 2 insertions(+), 17 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -47,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (09b82b40632c9b593cfcd427c59f1065154fde1c)
+WIP snapshot: refs/wip/last (bab82f7e6ba0293e0fe884b54687228b41ec0e46)

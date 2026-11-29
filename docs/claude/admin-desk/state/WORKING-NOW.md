@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:27 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:27 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 16:3x PKT T4f WIRE PROOF SEEN LIVE in Chrome (admindesk, bundle desk-BNZGmFW9): real POST /desk/v1/deliverability/board and /desk/v1/mailposture/board carry signature-input (desk=(@method @path @query content-type content-digest ...)), signature, content-digest, nonce and old x-desk-mac; both answered 200, screen renders, so the guard verified them. T4f GREEN: WIRED YES / REAL YES / TECH-LAW CHECKED. No loophole found in this look. Still open by design: old MAC not yet removed, signature not yet required.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- d4d3e85c 29 Nov 16:27 T4f chrome look
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
 - 6bf71e77 29 Nov 16:22 T4f chrome look
 - 0a20f90e 29 Nov 16:19 ledger line 84bc2fde
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - b44379b8 29 Nov 16:13 ledger line 5c06c719
 - 5c06c719 29 Nov 16:13 T4f gates ok
 - 098af7df 29 Nov 16:13 ledger line e2d6a163
-- e2d6a163 29 Nov 16:13 T4f code
 
 ## Uncommitted Desk files
  M docs/claude/admin-desk/state/WORKING-NOW.md
