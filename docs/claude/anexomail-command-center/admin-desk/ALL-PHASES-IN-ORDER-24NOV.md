@@ -44,9 +44,9 @@ GREEN today: 11 of the 15 Dashboard steps (1b..1l). OPEN: 1a, 1m (inside it card
 
 ### Inside 1m (cards)
 GREEN: B1, B2, B3, B4, B5, B6 step 1, B6b, B8, B9, B9b, B9c Y5, B10, and 1m-L Ledger card + 1m-L2 flood guard + 1m-L3 incremental check (GREEN desktop 24 Nov 09:13).
-OPEN, in his locked order: **B13** (NOW) -> B11 -> B12 -> B6c (rates, needs a delivery log) -> B9c Y4 (what-is-new notice) -> B9c Y6 (one-second timing) -> B7 (blocked by phase P, outside the dashboard).
+OPEN, in his locked order: **B13** (all code steps closed, proof owed) -> **B11 (NEXT)** -> B12 -> B6c (rates, needs a delivery log) -> B9c Y4 (what-is-new notice) -> B9c Y6 (one-second timing) -> B7 (blocked by phase P, outside the dashboard).
 
-### Inside B13 (consent-gated customer data access, BL-46) = 9 sub-steps
+### Inside B13 (consent-gated customer data access, BL-46): ALL CODE STEPS CLOSED (audit 29 Nov 22:1x PKT, states copied from the dated ledger lines at the top of this file); OWED = proof only
 | Sub-step | What | State |
 |---|---|---|
 | Z1..Z3 | SQL AD20, staff doors, staff screen | GREEN earlier |
@@ -54,20 +54,20 @@ OPEN, in his locked order: **B13** (NOW) -> B11 -> B12 -> B6c (rates, needs a de
 | T0 | schema study, threat model, rollback plan | GREEN (document) |
 | T1 | tenant registry + versioned domain ownership (AD26) | GREEN on his server 24 Nov 08:13 |
 | **T2** | case-to-tenant binding (AD30) | GREEN 24 Nov 09:33 PKT by his order (his desk-install ran AD30; Rust word + screen text proven by tests; the live refusal look waits for the first real unbound case) |
-| T3 | automatic company pickup from verified domain + membership (shared domains, two claimants, many memberships = pending) + Rust ingest hook | NEXT |
+| T3 | automatic company pickup from verified domain + membership (shared domains, two claimants, many memberships = pending) + Rust ingest hook | GREEN: T3a, T3b, T3c (24 Nov 14:2x), T3d (29 Nov 18:2x by his order) |
 | T4 | manual exception by authorized staff with a second reviewer. SUB-PHASES, each with its technology: |  |
 | T4a | AD34 state machine (propose/approve/deny/withdraw/expire, FOR UPDATE + advisory lock, CHECK two people, hash-chain ledger). PostgreSQL 16 | CODE INSTALLED 25 Nov 02:17 PKT (his desk-install paste: AD34 run + CHECK OK); live look OPEN |
-| T4b | Rust doors /desk/v1/bind/* + 60 s expiry worker. Rust Tokio + Axum, HTTP/3, passkey + DBSC | INSTALLED (binary 7055241c7 SAME); live look OPEN |
-| T4c | screen Company confirmation. React 19 + TypeScript + Rust WASM kernel verify, 390/820/1200+ | INSTALLED (page + kernel SAME); live look OPEN |
-| T4g | DEFINER-OWNER: six doors owned by NOLOGIN NOBYPASSRLS desk_bind_owner (inside AD34). PostgreSQL 16 roles + RLS | PUSHED cf25976d, NOT installed (needs his ad-auto SQL command) |
+| T4b | Rust doors /desk/v1/bind/* + 60 s expiry worker. Rust Tokio + Axum, HTTP/3, passkey + DBSC | GREEN by his order 25 Nov 02:56 (installs 02:17 + 02:35) |
+| T4c | screen Company confirmation. React 19 + TypeScript + Rust WASM kernel verify, 390/820/1200+ | GREEN by his order 25 Nov 02:56; 390/820 look owed |
+| T4g | DEFINER-OWNER: six doors owned by NOLOGIN NOBYPASSRLS desk_bind_owner (inside AD34). PostgreSQL 16 roles + RLS | GREEN by his order 25 Nov 02:56 (builds SAME cf25976d0) |
 | T4e | Control Plane signed tenant-exists + company NAME on screen (closes F7 name, T4b-2). Rust Control Plane + RFC 9421 signed envelope + WIMSE. Steps: 1 SQL cp.tenant_info (edit AD31), 2 Control Plane tenant.rs, 3 Desk tenant_cp.rs + wiring, 4 screen, 5 his ONE web install + my live look. Plan D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md | WRITTEN + TESTED 25 Nov 03:5x PKT, NOT installed (his ONE web install pending) |
-| T4f | literal RFC 9421 headers (Signature-Input, Content-Digest) browser-to-Desk. Rust WASM kernel + Axum verifier | OPEN |
-| T4h | signed ledger checkpoints outside the database (Ed25519 head file + verifier; Storage Box copy needs his hands). Rust Tokio worker + PostgreSQL head function in AD34 | OPEN |
-| T5 | dual-approved correction of a wrong binding | after T4 |
-| T6 | consent bound to the same case + tenant on both databases + cross-tenant isolation tests | after T5 |
-| Z4b-3 | wire consent_cp.rs to the Desk door | after T3 (needs a bound tenant) |
-| Z4c | customer approve / deny / revoke screen (ONE new awam route file, awam files frozen: needs his haan) | after Z4b-3 |
-Then B13 GREEN only when a real request is approved by a customer admin and opened inside its window.
+| T4f | literal RFC 9421 headers (Signature-Input, Content-Digest) browser-to-Desk. Rust WASM kernel + Axum verifier | GREEN by his order 29 Nov 16:19 |
+| T4h | signed ledger checkpoints outside the database (Ed25519 head file + verifier; Storage Box copy needs his hands). Rust Tokio worker + PostgreSQL head function in AD34 | GREEN by his order 29 Nov 15:52 |
+| T5 | dual-approved correction of a wrong binding (AD37) | GREEN 29 Nov 18:0x by his order; two-person live round trip OWED |
+| T6 | consent bound to the same case + tenant on both databases + cross-tenant isolation tests (AD39) | GREEN 29 Nov 19:0x by his order |
+| Z4b-3 | wire consent_cp.rs to the Desk door (AD40 outbox + workers) | GREEN 29 Nov 19:1x by his order |
+| Z4c | customer approve / deny / revoke screen (AD41 + customer door + relay + Caddy route + ONE new awam route file) | GREEN 29 Nov 21:48 by his order; real decision with his passkey + Chrome look OWED |
+Then B13 is whole only when a real request is approved by a customer admin and opened inside its window (OWED, needs his passkey); until then BL-46 stays OPEN in the billionaire list.
 
 ## AFTER FOLDER 1 (his order): phone/tablet test, Founder Escalation Inbox, Overview, then the folders below
 ## FOLDERS 2..9 (frozen, rail order) + END

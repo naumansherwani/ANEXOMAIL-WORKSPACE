@@ -3373,3 +3373,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - Z4c closed by his order. TESTED: his pastes OK, relay 401 true, Caddy route 401 true, cargo test 44 pass, AD41 CHECK 12 of 12 true. Owed: Chrome look and one real decision.
 
 - Compact-safe resume written. TESTED: ALL-PHASES ledger lines for T3d, T5, T6, Z4b-3, Z4c cross-read, gate pass 0 fail. Correction: my 21:55 claim that T5 and T3d were open was wrong.
+
+- Deep audit fix: blueprint tables aligned with the dated ledger lines. TESTED: 12 of 12 anchors matched, BL-46 row updated, gate pass 0 fail.

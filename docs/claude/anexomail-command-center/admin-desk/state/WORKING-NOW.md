@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 22:05 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 22:08 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: COMPACT-SAFE RESUME 22:1x PKT: B13 has NO open code step (T3d, T5, T6, Z4b-3, Z4c all closed); B13 owes only proof (one real customer approval with his passkey, Chrome looks 390/820/1200+, T4I two-person round trip). NEXT per his locked order = B11 (BL-49 spoof + link guard, RULE 52 COMBO M=yes RFC 7489, L=yes OWASP Logging) then B12, B6c, B9c Y4, B9c Y6. Laws: research to gates first, advance SQL (sim-twice, selftest 15+, CHECK 8+), ONE install line, my Chrome look, no stamp commits, awam Bun held, Aap only. State on his server: AD41, relay 4420, customer door ON, Caddy /api/consent live, Desk build 07b631167. TESTED: ledger lines for T3d, T5, T6, Z4b-3, Z4c cross-read in ALL-PHASES, gate pass
-NEXT STEP: B11 research list + gate ids + contract (BL-49), then advance SQL
+DOING: DEEP AUDIT 22:1x PKT (his order): ledger vs blueprint LOOPHOLES FOUND + FIXED: ALL-PHASES 'Inside B13' table was stale (T3 NEXT, T4a..T4h OPEN or INSTALLED, T5, T6, Z4b-3, Z4c 'after ...') while the dated lines at the top say all of them closed; table rewritten from the dated ledger lines, header says all code steps closed, proof owed; 1m order line now says B13 proof owed -> B11 NEXT; BL-46 row in the billionaire list now says every code step closed, only the real customer approval with his passkey is owed. TESTED: every state copied from a dated ledger line, python replace found all 12 anchors (missing list empty), gate pass
+NEXT STEP: B11 research list + gate ids + contract (BL-49)
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 37764af7 29 Nov 22:05 T4I-5 AD36
 - d1a02479 29 Nov 21:48 T4I-5 AD36
 - 0fe45be4 29 Nov 21:43 T4I-5 AD36
 - 376725ed 29 Nov 21:36 T4I-5 AD36
@@ -75,13 +76,12 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 07b63116 29 Nov 20:51 T4I-5 AD36
 - b9bd5538 29 Nov 20:26 T4I-5 AD36
 - e6b02e2b 29 Nov 20:15 T4I-5 AD36
-- 7862f0eb 29 Nov 20:11 T4I-5 AD36
 
 ## Uncommitted Desk files
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
+M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

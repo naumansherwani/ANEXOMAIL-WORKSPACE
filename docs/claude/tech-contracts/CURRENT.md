@@ -4471,3 +4471,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - Compact-safe resume written. TESTED: ALL-PHASES GREEN lines for T3d, T5, T6, Z4b-3, Z4c present and cross-read, gate pass 0 fail. Correction: my 21:55 claim that T5 and T3d were open was wrong.
 
 - Compact-safe resume written. TESTED: ALL-PHASES ledger lines for T3d, T5, T6, Z4b-3, Z4c cross-read, gate pass 0 fail. Correction: my 21:55 claim that T5 and T3d were open was wrong.
+
+- Deep audit fix: blueprint tables aligned with the dated ledger lines. TESTED: 12 of 12 anchors matched, BL-46 row updated, gate pass 0 fail.
