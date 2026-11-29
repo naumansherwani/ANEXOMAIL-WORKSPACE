@@ -376,6 +376,7 @@ docs/claude/anexomail-command-center/admin-desk/D5A5-FAIL-CLOSED-LIST-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5B-RUNBOOKS-LIST-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5C-ESCALATE-LIST-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B11-SPOOF-LINK-GUARD-RESEARCH-LIST-29NOV.md
+docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-AD35-RESEARCH-LIST-25NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-ADVISOR-COVERAGE-24NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-CONSENT-ACCESS-LIST-24NOV.md
@@ -653,6 +654,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD41.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD42.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -704,6 +706,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD39-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD40-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD41-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD42-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD43-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md

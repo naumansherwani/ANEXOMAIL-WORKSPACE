@@ -1,3 +1,13 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11-M F1 THE DESK INBOUND MAIL DOOR, SQL AD43 (his 00:19 order, one step at a time: R research, F1 SQL, then F2 Rust lmtp.rs, F3 Postfix hook, F4 install; research list docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order)
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 one-transaction inbound door (route + case + guard verdict + inbound row + ledger line), idempotent, quarantine without backscatter, flood limit (constants), signed-receipt table bound to the stored text by SHA-256, day statistics, hybrid word auth_disagree in the AD42 guard, append-only, forced RLS deny-all, REVOKE PUBLIC, self-audit | docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql + sql/checks/AD43-check.sql | WRITTEN + TESTED 30 Nov 2026 01:0x PKT (selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK, pass 2 skipped); NOT INSTALLED | tests/SIM-RECEIPT.txt |
+| Rust Tokio guard that builds the closed facts AD43 stores (mailguard.rs, B11, in code; it is the caller of the AD42 door and the LMTP step will add the auth_disagree key) | docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs | YES (B11, 232 cargo tests pass) | cargo test mailguard_wired |
+| React 19 + TypeScript case card with the verdict (DeskMailGuard from B11, already in code) | founder-web/src/desk/DeskMailGuard.tsx | YES (B11) | bun 7 pass |
+RULE 52 COMBO: S=yes (Unix socket + SO_PEERCRED + Ed25519 signed receipt stored by AD43, signing is the next step) M=yes (HYBRID, RFC 9989 words from our border MTA's Authentication-Results RFC 8601 AND our own DKIM check; a clash = auth_disagree, at least caution; AD43 stores the word) L=yes (OWASP logging: ledger lines carry ids, counts and closed words, never an address, subject or body)
+WIRED TEST: sim-twice.sh AD43 on scratch PG16 = pass (30 Nov 2026 01:0x PKT): selftest covers ingest, duplicate, same-thread join, quarantine, refusals, rollback, flood rate_limited, receipt text + hash, stats, append-only, grants, audit zero. The Rust call into this door is the next step (F2) and has its own WIRED TEST line.
+HONEST LIMIT: nothing calls desk.mail_ingest yet, so no real mail reaches the Desk until the Rust door (F2), the Postfix hook (F3) and his install.
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11 (BL-49) INBOUND SPOOF AND LINK GUARD (RESEARCH WRITTEN 29 Nov 2026 23:5x PKT, his 23:42 order; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order; research list docs/claude/anexomail-command-center/admin-desk/D6-B11-SPOOF-LINK-GUARD-RESEARCH-LIST-29NOV.md; gate ids B11-R, B11-F1..F3; RULE 52 COMBO S=N/A M=yes (RFC 9989, which obsoletes RFC 7489) L=yes (OWASP Logging)). SCHEMA-FIRST: older mail tables are in AD01 / AD05 / AD17, read before AD42.
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4517,3 +4527,9 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK
 
 - wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK
+
+- TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
+
+- TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
+
+- TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next

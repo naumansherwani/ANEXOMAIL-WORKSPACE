@@ -3189,3 +3189,9 @@
 - wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK
 
 - wire test + rule. TESTED: cargo pass OK true, wired test pass, install-line both ways OK
+
+- TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
+
+- TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
+
+- TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next

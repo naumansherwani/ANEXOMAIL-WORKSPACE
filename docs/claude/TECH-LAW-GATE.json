@@ -1981,6 +1981,42 @@
    "deadline": "every phase",
    "why": "Rule 75: no pull line without a real wire test line in the newest contract",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11M-R",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md",
+   "must": "RFC 2033",
+   "status": "ok",
+   "deadline": "1m B11-M",
+   "why": "research told to the gate first: LMTP RFC 2033, Postfix lmtp transport, mail-parser, clamd INSTREAM, own border Authentication-Results",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11M-F1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql",
+   "must": "fadm_inbound_message",
+   "status": "ok",
+   "deadline": "1m B11-M",
+   "why": "F1 SQL AD43 mail_ingest door",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11M-F2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs",
+   "must": "LHLO",
+   "status": "open",
+   "deadline": "1m B11-M",
+   "why": "F2 Rust LMTP server + real-client wire test",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11M-F3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh",
+   "must": "transport_maps",
+   "status": "open",
+   "deadline": "1m B11-M",
+   "why": "F3 installer + Postfix hook with rollback",
+   "fail_after": "2026-12-12"
   }
  ]
 }

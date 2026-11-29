@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 30 Nov 2026 00:14 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 01:00 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B11 wired test and Rule 75: guard_message plus real PG16 wire test (cargo mailguard_wired pass: 4 messages clean/spoof/caution/suspicious, ledger 4, audit zero); AD42 proven on his server 11 of 11; Rule 75 in CLAUDE.md top, AGENTS.md, law doc, gate id WIRED-RULE, install-line.sh refuses without WIRED TEST (tested both ways); honest limit: no Desk mail door yet. TESTED: cargo test 232 pass true, wired test pass true, install-line refuse and allow OK true, gate pass
-NEXT STEP: B11 wired + Rule 75
+DOING: 30 Nov 2026 01:1x PKT B11-M R + F1 closed: AD43 SQL tested on scratch PG16; F2 lmtp.rs next, not installed
+NEXT STEP: B11-M F2 lmtp.rs tests, main.rs start, real PG wire test, then F3 Postfix hook
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,30 +21,29 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- e70c6545 30 Nov 00:14 T4I-5 AD36
 - 7c258392 30 Nov 00:05 T4I-5 AD36
 - f99c79b9 29 Nov 23:56 T4I-5 AD36
 - 211e9fa0 29 Nov 23:44 T4I-5 AD36
 - 3d672ba2 29 Nov 23:39 T4I-5 AD36
-- fad7a69e 29 Nov 23:39 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  AGENTS.md
-M  CLAUDE.md
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-M  admin-desk/install-line.sh
-M  admin-desk/server/src/mailguard.rs
-D  admin-desk/state/INSTALL-PENDING.txt
+A  admin-desk/sql/AD43.sql
+A  admin-desk/sql/checks/AD43-check.sql
+M  admin-desk/tests/SIM-RECEIPT.txt
 M  docs/claude/DONE-DO-NOT-REPEAT.md
-A  docs/claude/NO-PULL-WITHOUT-WIRED-REAL-TEST-LAW-30NOV.md
 M  docs/claude/RESUME-POINT.md
 M  docs/claude/TECH-LAW-GATE.json
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/install-line.sh
-M  docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs
-D  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+A  docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql
+A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD43-check.sql
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
 M  docs/claude/founder/PULL-COMMANDS.md
 M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
@@ -54,7 +53,7 @@ M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
 M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-CxwbwWfT.js -> founder-web/dist/assets/index-Dw7RQhoD.js
+R  founder-web/dist/assets/index-WpgPfiTJ.js -> founder-web/dist/assets/index-DsQcdyz5.js
 M  founder-web/dist/index.html
 M  founder-web/src/system_brain.json
 M  lanes/ALL-FILES.csv
@@ -66,14 +65,14 @@ M  lovable-gold/README.md
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/system_brain.json                  |  6 +--
- lanes/ALL-FILES.csv                                |  5 +-
- lanes/docs.txt                                     |  2 +-
- lanes/founder.txt                                  |  2 +-
- lanes/shared.txt                                   |  1 -
- lovable-gold/README.md                             |  2 +-
- 34 files changed, 231 insertions(+), 78 deletions(-)
+ founder-web/dist/index.html                        |   2 +-
+ founder-web/src/system_brain.json                  |   6 +-
+ lanes/ALL-FILES.csv                                |   8 +-
+ lanes/docs.txt                                     |   3 +
+ lanes/founder.txt                                  |   2 +-
+ lanes/shared.txt                                   |   3 +
+ lovable-gold/README.md                             |   2 +-
+ 33 files changed, 1005 insertions(+), 75 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -84,4 +83,4 @@ M  lovable-gold/README.md
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (ae6ee9ccb9ee583b54e268dd9b991c2f6f289ec2)
+WIP snapshot: refs/wip/last (ad98207ea2a1f60482b5d5790de856e0dbf78331)
