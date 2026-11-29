@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 17:12 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:12 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 17:2x PKT WHERE WE STAND counted: top level 24 steps GREEN 11 OPEN 13; 1m 22 rows GREEN 15 OPEN 7; B13 GREEN 20 sub-steps, OPEN 5 (T3d, T5, T6, Z4b-3, Z4c). T4I-5 + T4I-6 GREEN 29 Nov 17:1x. NOW = T5 dual-approved correction. Final date 15 DEC 2026.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- e2d72cf9 29 Nov 17:12 T4I-5 AD36
 - e2141038 29 Nov 17:07 ledger line eb66ac2f
 - eb66ac2f 29 Nov 17:07 T4I-5 AD36
 - c33cf6a1 29 Nov 17:06 ledger line ff700178
@@ -75,13 +76,8 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - bc0d6b96 29 Nov 16:55 ledger line 8340d932
 - 8340d932 29 Nov 16:55 T4I-5 AD36
 - b9938865 29 Nov 16:39 ledger line b648d104
-- b648d104 29 Nov 16:39 T4I-5 AD36
 
 ## Uncommitted Desk files
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/DATES-15DEC-PLAN-29NOV.md
-M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
