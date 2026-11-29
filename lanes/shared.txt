@@ -192,6 +192,7 @@ admin-desk/scripts/ad-legacy-rename.sh
 admin-desk/scripts/ad-sql-run.sh
 admin-desk/scripts/audit-export-install.sh
 admin-desk/scripts/awam-sql.sh
+admin-desk/scripts/caddy-consent.sh
 admin-desk/scripts/cp-install.sh
 admin-desk/scripts/cp5-look.sh
 admin-desk/scripts/cr-install.sh

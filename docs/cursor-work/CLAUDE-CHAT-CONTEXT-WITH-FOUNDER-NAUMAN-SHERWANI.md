@@ -6148,3 +6148,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.
 
 - Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.
+
+- Z4c-4 Caddy route script written from his Caddyfile paste. TESTED: bash -n OK, diff on a replica OK (inserted before /api/chat, only in the anexomail.com block), rerun reports SAME pass. NOT run on his server yet.

@@ -535,6 +535,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/ad-legacy-rename.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/ad-sql-run.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/caddy-consent.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/cp-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/cp5-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/cr-install.sh
