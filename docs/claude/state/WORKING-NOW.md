@@ -1,8 +1,8 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:55 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 17:06 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 17:2x PKT B13 T4I-5 AD36 INSTALLED (his paste: web build b99388653 SAME x3). NOW T4I-6 SCREEN WRITTEN + TESTED, NOT INSTALLED: DeskIdentifier.tsx + desk_identifier_pure.ts mounted on Company confirmation (propose a registry number, numbers on record with propose-to-end, waiting list with Confirm / Decline / Take back; the confirmation carries the payload hash the checker saw). bun 174 pass, tsc clean, dist-desk rebuilt (desk-rwxBSH-E.js). Gate ids T4I6-F1..F3 ok. NEXT: his ONE web install, my live Chrome look 390/820/1200 incl. the AD36 doors live; GREEN only then.
-NEXT STEP: his ONE web install line; my live Chrome look; then GREEN T4I-5 + T4I-6
+DOING: 29 Nov 2026 17:1x PKT B13 T4I-5 (AD36 SQL + ident_proposal.rs doors) + T4I-6 (DeskIdentifier screen) INSTALLED on his server: web paste build bc0d6b962, binary + page desk-rwxBSH-E.js + kernel SAME. Tech: PostgreSQL 16 forced RLS + NOLOGIN owner doors, two-person state machine (NIST AC-5), payload-hash bound single-use confirm, Rust Axum on RFC 9421 sealed router, React 19 + TS kernel-verified. SQL paste tail did not show the AD36 check line: proven live only by the pending door answering. NOW = my live Chrome look (390/820/1200) incl. the pending door; GREEN only after it. If compacted: read this line, then look live, fix any loophole, then GREEN.
+NEXT STEP: live Chrome look of Company confirmation (pending door 200 = AD36 is in the database), 390/820/1200; then GREEN T4I-5 + T4I-6
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,20 +21,22 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- bc0d6b96 29 Nov 16:55 ledger line 8340d932
 - 8340d932 29 Nov 16:55 T4I-5 AD36
 - b9938865 29 Nov 16:39 ledger line b648d104
 - b648d104 29 Nov 16:39 T4I-5 AD36
 - 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
-- 1d41c69e 29 Nov 16:32 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 41 ++--------------------------------------
- 1 file changed, 2 insertions(+), 39 deletions(-)
+ docs/claude/state/WORKING-NOW.md            | 22 +++++-----------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt |  4 ++--
+ 2 files changed, 7 insertions(+), 19 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +47,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (97f86252e3faaee2e1f67a2f1e78e6e6d156475b)
+WIP snapshot: refs/wip/last (e6f66e9622af652de54d5720b9e3beefc5b715f1)

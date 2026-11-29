@@ -4317,3 +4317,5 @@ Research + 15 features: docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEAR
 Screen of the T4I-5 flow on Company confirmation: DeskIdentifier.tsx + desk_identifier_pure.ts (React 19 + TypeScript, kernel-verified answers, Rule 52). The checker sees the exact sentence he confirms and sends the 12-character payload hash of that item; a denial needs none. Mounted after the finder; the finder gained only an optional onSelect prop. Gate ids T4I6-F1..F3. Seen live at 390 / 820 / 1200+ before GREEN.
 
 - 29 Nov 2026 17:2x PKT T4I-6 screen written on top of the T4I-5 doors; research + 3 gate ids + contract told to the gate first. TECH-LAW CHECKED. TESTED: bun test src/desk 174 pass incl. 7 new identifier tests; tsc clean; vite build dist-desk ok; gate json valid.
+
+- 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 installed (his paste bc0d6b962 SAME x3); live look pending. TECH-LAW CHECKED. TESTED: his install paste SAME build; earlier cargo 178, bun 174, scratch PG16 twice.
