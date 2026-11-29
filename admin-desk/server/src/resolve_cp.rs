@@ -189,7 +189,7 @@ mod tests {
     #[test] fn bad_input_never_leaves_the_desk_and_the_shapes_match_the_control_plane() {
         assert!(domain_ok("acme.example") && !domain_ok("Acme.example") && !domain_ok("localhost") && !domain_ok("a b.example"));
         assert!(local_ok("ann") && local_ok("a.b+tag") && !local_ok("Ann") && !local_ok("a@b") && !local_ok(""));
-        let cp = include_str!("../../../../../control-plane/src/resolve.rs");
+        let cp = include_str!("../../../../../../control-plane/src/resolve.rs");
         for needle in ["b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'", "matches!(b, b'.' | b'_' | b'+' | b'-')", "(1..=63).contains(&l.len())", "(1..=64).contains(&s.len())", "AUD_RESOLVE: &str = \"desk-resolve\"", "SIGNED_PATH: &str = \"/control/v1/resolve\""] { assert!(cp.contains(needle), "the Control Plane door must keep the same rule: {needle}"); }
     }
     #[test] fn the_ledger_report_has_no_place_for_an_address_and_maps_every_outcome() {

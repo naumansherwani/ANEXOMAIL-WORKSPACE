@@ -292,6 +292,7 @@ admin-desk/sql/AD35.sql
 admin-desk/sql/AD36.sql
 admin-desk/sql/AD37.sql
 admin-desk/sql/AD38.sql
+admin-desk/sql/AD39.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -339,6 +340,7 @@ admin-desk/sql/checks/AD35-check.sql
 admin-desk/sql/checks/AD36-check.sql
 admin-desk/sql/checks/AD37-check.sql
 admin-desk/sql/checks/AD38-check.sql
+admin-desk/sql/checks/AD39-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
@@ -347,6 +349,7 @@ admin-desk/sql/editor/AD35-editor.sql
 admin-desk/sql/editor/AD36-editor.sql
 admin-desk/sql/editor/AD37-editor.sql
 admin-desk/sql/editor/AD38-editor.sql
+admin-desk/sql/editor/AD39-editor.sql
 admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md

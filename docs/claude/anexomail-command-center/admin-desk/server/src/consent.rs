@@ -92,3 +92,43 @@ mod bind_tests {
         assert!(include_str!("consent.rs").contains("\"not bound to a company yet\""));
     }
 }
+
+/// B13 T6 (AD39): what the Desk sends to the Control Plane for a requested consent. The company (tenant) is read from the database
+/// door desk.fadm_consent_push_args(actor, consent) and parsed strictly here; a company is NEVER taken from a caller body (RequestIn and OpenIn deny unknown fields).
+#[derive(Debug, PartialEq)]
+pub struct PushArgs { pub case_ref: String, pub tenant: String, pub scope: String, pub reason: String }
+/// One database row `case_ref|tenant|scope|reason` (the reason is last, so a pipe inside it stays inside it). Anything odd = None = nothing is pushed.
+pub fn parse_push_args(row: &str) -> Option<PushArgs> {
+    let mut it = row.trim_end_matches('\n').splitn(4, '|');
+    let (c, t, sc, r) = (it.next()?, it.next()?, it.next()?, it.next()?);
+    if !valid_case(c) || !uuid_ok(t) || t == "00000000-0000-0000-0000-000000000000" || !SCOPES.contains(&sc) || !valid_reason(r) { return None; }
+    Some(PushArgs { case_ref: c.into(), tenant: t.to_ascii_lowercase(), scope: sc.into(), reason: r.into() })
+}
+
+#[cfg(test)]
+mod t6_tests {
+    use super::*;
+    const T: &str = "3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e10";
+    #[test] fn a_company_in_a_caller_body_is_refused_not_ignored() {
+        assert!(serde_json::from_str::<RequestIn>(&format!(r#"{{"case_ref":"CASE-1","scope":"metadata","reason":"customer asked us to look at it","tenant_id":"{T}"}}"#)).is_err());
+        assert!(serde_json::from_str::<RequestIn>(&format!(r#"{{"case_ref":"CASE-1","scope":"metadata","reason":"customer asked us to look at it","company":"{T}"}}"#)).is_err());
+        assert!(serde_json::from_str::<OpenIn>(&format!(r#"{{"consent_id":"{T}","tenant_id":"{T}"}}"#)).is_err());
+    }
+    #[test] fn push_args_come_from_one_strict_database_row() {
+        let p = parse_push_args(&format!("CASE-231123-00001|{T}|metadata|customer asked us to look at the delay\n")).expect("good row");
+        assert_eq!(p.tenant, T); assert_eq!(p.scope, "metadata");
+        assert!(parse_push_args(&format!("CASE-1|{T}|metadata|customer asked us | to look, pipe kept")).is_some(), "a pipe inside the reason is data");
+    }
+    #[test] fn odd_rows_push_nothing() {
+        for bad in ["", "CASE-1", &format!("CASE-1|{T}|metadata"), &format!("CASE-1|not-a-uuid|metadata|customer asked us to look at it"),
+            "CASE-1|00000000-0000-0000-0000-000000000000|metadata|customer asked us to look at it", &format!("CASE-1|{T}|everything|customer asked us to look at it"),
+            &format!("CASE 1|{T}|metadata|customer asked us to look at it"), &format!("CASE-1|{T}|metadata|too short")] {
+            assert!(parse_push_args(bad).is_none(), "{bad}");
+        }
+    }
+    #[test] fn the_sql_door_has_no_company_argument() {
+        let sql = include_str!("../../sql/AD39.sql");
+        assert!(sql.contains("fadm_consent_push_args(p_actor uuid, p_consent uuid)"));
+        assert!(sql.contains("moved") && sql.contains("case_mismatch") && sql.contains("no_snapshot"));
+    }
+}

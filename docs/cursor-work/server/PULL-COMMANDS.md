@@ -3079,3 +3079,9 @@
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
 
 - T6 research list, gate ids T6-R/T6-F1..F6 and contract written before code; NOW-LIST and ALL-PHASES updated
+
+- T6 code written + tested (scratch PG16 twice, cargo 198, bun 187), NOT installed, no GREEN
+
+- T6 SQL AD39 + Rust parse_push_args, NOT installed, waits his SQL paste. TESTED: scratch PG16 twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass, bun test 187 pass, tsc clean
+
+- T6 SQL AD39 + Rust parse_push_args, NOT installed, waits his SQL paste. TESTED: scratch PG16 twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass, bun test 187 pass, tsc clean
