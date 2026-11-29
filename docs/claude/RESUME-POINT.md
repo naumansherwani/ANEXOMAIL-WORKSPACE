@@ -1,5 +1,9 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- T5 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed call 404 no_history kernel-verified, his install pastes SAME x3, docs only.
+- T5 GREEN written; docs only. TESTED: live Chrome look recorded.
+- CLAUDE.md top line. TESTED: docs only.
+- T5 GREEN written. TESTED: live Chrome signed call + page checks, his install proofs SAME x3.
 - T5 installed per his paste; state saved before Chrome look. TESTED: his install proofs SAME x3.
 - T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).
 - T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).
