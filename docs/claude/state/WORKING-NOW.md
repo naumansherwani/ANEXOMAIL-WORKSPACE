@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 30 Nov 2026 01:51 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 01:56 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B11-M 30 Nov 02:1x: AD44 SQL + WEB installed, MAIL rolled back at proof, installer now prints the why
-NEXT STEP: his MAIL line again
+DOING: B11-M 30 Nov 02:2x: AD44 SQL + WEB GREEN, MAIL permission fix (dir group + postfix write check)
+NEXT STEP: his WEB then MAIL line
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,36 +21,40 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 66e4a83b 30 Nov 01:51 T4I-5 AD36
 - 81782e82 30 Nov 01:35 T4I-5 AD36
 - 9c6f4211 30 Nov 01:23 T4I-5 AD36
 - 4dff3b30 30 Nov 01:17 T4I-5 AD36
 - 91ad61d5 30 Nov 01:08 T4I-5 AD36
-- e77450b2 30 Nov 01:06 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
 M  admin-desk/scripts/desk-mail-install.sh
+M  admin-desk/server/src/lmtp.rs
 M  admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/tests/mail-install-sim.sh
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh
+M  docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs
 M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
 MM docs/claude/state/WORKING-NOW.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- .../admin-desk/ALL-PHASES-IN-ORDER-24NOV.md        |  1 +
- .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
- .../admin-desk/scripts/desk-mail-install.sh        |  2 +-
+ .../admin-desk/scripts/desk-mail-install.sh        |  2 ++
+ .../admin-desk/server/src/lmtp.rs                  |  4 ++-
  .../admin-desk/state/INSTALL-PENDING.txt           |  2 +-
- .../admin-desk/state/WORKING-NOW.md                | 25 ++------
- docs/claude/state/WORKING-NOW.md                   | 66 ++++------------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +-
- 11 files changed, 24 insertions(+), 83 deletions(-)
+ .../admin-desk/state/WORKING-NOW.md                | 15 +++--------
+ .../admin-desk/tests/mail-install-sim.sh           |  4 ++-
+ docs/claude/state/WORKING-NOW.md                   | 31 ++++++----------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +--
+ 15 files changed, 36 insertions(+), 42 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -61,4 +65,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (c19efacd4d4d53517fe115e61ddff8b5f8d1c51d)
+WIP snapshot: refs/wip/last (871ad007a36f7671c2c6a3fa789f749453d506c3)

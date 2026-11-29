@@ -56,6 +56,8 @@ up=0; for i in 1 2 3 4 5 6 7 8 9 10; do sleep 1; journalctl -u $SVC -n 40 --no-p
 [ $up = 1 ] || { journalctl -u $SVC -n 8 --no-pager 2>/dev/null | grep -i lmtp | sed 's/^/   /'; fail "the Desk did not start its LMTP door" 4; }
 [ -S "$SOCK" ] || fail "socket $SOCK missing" 4
 say "   $(stat -c '%U:%G %a' "$SOCK") $SOCK"
+[ "$(stat -c %g "$(dirname "$SOCK")")" = "$PGID" ] || chgrp "$PGID" "$(dirname "$SOCK")"
+runuser -u postfix -- test -w "$SOCK" 2>/dev/null || fail "the postfix user cannot write the LMTP socket $SOCK (directory or socket rights): $(ls -ldn "$(dirname "$SOCK")" "$SOCK" | tr '\n' ' ')" 7
 say "== 5/7 transport map for the Desk addresses only"
 : >"$MAP"; for a in $TAKE; do printf '%s\tlmtp:unix:%s\n' "$a" "$SOCK" >>"$MAP"; done
 postmap "$MAP" || fail "postmap" 5; chmod 644 "$MAP" "$MAP.db"

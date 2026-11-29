@@ -215,7 +215,9 @@ pub async fn serve_unix(path: &str, cfg: Arc<Cfg>, st: Arc<PgStore>) -> Result<(
     let _ = std::fs::remove_file(path);
     let l = tokio::net::UnixListener::bind(path).map_err(|e| format!("lmtp bind {path}: {e}"))?;
     { use std::os::unix::fs::PermissionsExt; std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o660)).map_err(|e| e.to_string())?; }
-    if let Some(g) = cfg.sock_gid { std::os::unix::fs::chown(path, None, Some(g)).map_err(|e| format!("lmtp chgrp {path}: {e}"))?; }   // the group of the Postfix user may write, nobody else (and the uid check still runs)
+    if let Some(g) = cfg.sock_gid { std::os::unix::fs::chown(path, None, Some(g)).map_err(|e| format!("lmtp chgrp {path}: {e}"))?; }
+    // his first real run (30 Nov): the directory kept the service's own group (mode 0750) so Postfix got Permission denied; the directory gets the same group, the service is a member of it (SupplementaryGroups), so no root is needed
+    if let (Some(g), Some(dir)) = (cfg.sock_gid, std::path::Path::new(path).parent()) { std::os::unix::fs::chown(dir, None, Some(g)).map_err(|e| format!("lmtp chgrp dir {}: {e}", dir.display()))?; }   // the group of the Postfix user may write, nobody else (and the uid check still runs)
     let gate = Arc::new(tokio::sync::Semaphore::new(16));
     eprintln!("desk: LMTP door listening on {path} (unix socket, peer uid {:?})", cfg.allowed_uid);
     loop {

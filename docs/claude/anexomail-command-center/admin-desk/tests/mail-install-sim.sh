@@ -34,6 +34,7 @@ cat >"$W/bin/psql" <<'S'
 #!/usr/bin/env bash
 export PGPASSWORD=wtest-local-only; exec /usr/bin/psql "$@"
 S
+printf '#!/usr/bin/env bash\n[ -z "$SIM_NO_WRITE" ]\n' >"$W/bin/runuser"
 chmod +x "$W"/bin/*; command -v /usr/bin/psql >/dev/null || sed -i "s|/usr/bin/psql|$(command -v psql | grep -v $W)|" "$W/bin/psql"
 ok=0; bad() { echo "SIM FAIL: $1"; exit 1; }
 cp "$W/pf/main.cf" "$W/main.orig"
@@ -47,4 +48,5 @@ echo "== C addresses that already have a Postfix mapping are HANDED OVER and pri
 TAKEN_MAP="hash:/x" TAKEN_ALL=1 bash "$HERE/scripts/desk-mail-install.sh" >"$W/c.out" 2>&1; rc=$?; [ $rc = 0 ] || { cat "$W/c.out"; bad "C rc=$rc"; }
 grep -q "HAND OVER  resolved@anexomail.com   (until now: hash:/x" "$W/c.out" || bad "C no printed old map"; ! grep -q "leo@\|naumansherwani\|noreply@" "$W/pf/desk-transport" || bad "C touched leo, founder or noreply"; [ "$(wc -l <"$W/pf/desk-transport")" = 4 ] || bad "C want 4 addresses, got $(wc -l <"$W/pf/desk-transport")"
 echo "== D chrooted lmtp refused"; rm -rf "$W/bk/b"; PCH=y bash "$HERE/scripts/desk-mail-install.sh" >"$W/d.out" 2>&1; [ $? = 2 ] && grep -q chrooted "$W/d.out" || bad "D"
-echo "SIM OK: good run proves a row, failed check rolls back, the 4 Desk mailboxes are handed over with their old map printed and leo, founder, noreply never touched, chroot refused"
+echo "== E postfix user cannot write the socket (his real failure 30 Nov) -> refuse and roll back"; rm -rf "$W/bk/b"; SIM_NO_WRITE=1 bash "$HERE/scripts/desk-mail-install.sh" >"$W/e.out" 2>&1; rc=$?; [ $rc = 7 ] && grep -q "cannot write the LMTP socket" "$W/e.out" && grep -q ROLLBACK "$W/e.out" || { cat "$W/e.out"; bad "E rc=$rc"; }
+echo "SIM OK: good run proves a row, failed check rolls back, the 4 Desk mailboxes are handed over with their old map printed and leo, founder, noreply never touched, chroot refused, a socket Postfix cannot write is refused and rolled back"
