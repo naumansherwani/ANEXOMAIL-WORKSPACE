@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:13 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:13 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 16:5x PKT B13 T4f: all 12 gate checks T4f-F1..F12 + T4f-1/3 + T4f-rfc9421-headers now OK (markers verified in the code files). Code pushed 098af7df, WRITTEN + TESTED, NOT INSTALLED. Waiting for his ONE web install (install-line.sh web) paste, then my live look; GREEN only after his paste (WIRED/REAL). RULE 52 COMBO S=yes M=N/A L=yes. Naming: transparency log / signed checkpoint.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 5c06c719 29 Nov 16:13 T4f gates ok
 - 098af7df 29 Nov 16:13 ledger line e2d6a163
 - e2d6a163 29 Nov 16:13 T4f code
 - 60c8c801 29 Nov 16:09 ledger line d15d8cc0
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 8247858c 29 Nov 16:03 ledger line 590ce3af
 - 590ce3af 29 Nov 16:03 T4f research to gate
 - 27c02a09 29 Nov 15:52 ledger line 585f78d6
-- 585f78d6 29 Nov 15:52 T4h GREEN
 
 ## Uncommitted Desk files
  M docs/claude/admin-desk/state/WORKING-NOW.md

@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 16:13 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:13 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 16:5x PKT B13 T4f: all 12 gate checks T4f-F1..F12 + T4f-1/3 + T4f-rfc9421-headers now OK (markers verified in the code files). Code pushed 098af7df, WRITTEN + TESTED, NOT INSTALLED. Waiting for his ONE web install (install-line.sh web) paste, then my live look; GREEN only after his paste (WIRED/REAL). RULE 52 COMBO S=yes M=N/A L=yes. Naming: transparency log / signed checkpoint.
@@ -21,24 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 5c06c719 29 Nov 16:13 T4f gates ok
 - 098af7df 29 Nov 16:13 ledger line e2d6a163
 - e2d6a163 29 Nov 16:13 T4f code
 - 60c8c801 29 Nov 16:09 ledger line d15d8cc0
 - d15d8cc0 29 Nov 16:09 T4f gate checks
-- 8247858c 29 Nov 16:03 ledger line 590ce3af
 
 ## Uncommitted files (half-done work if any)
-M  docs/claude/TECH-LAW-GATE.json
  M docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/TECH-LAW-GATE.json              | 30 ++++++++++++++---------------
- docs/claude/state/WORKING-NOW.md            | 25 +++++++-----------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt |  6 +++---
- 3 files changed, 25 insertions(+), 36 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 21 ++-------------------
+ 1 file changed, 2 insertions(+), 19 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -49,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (5b67006216d74c6231c598aff4e4d6c492f01752)
+WIP snapshot: refs/wip/last (77a75436ab7d1f8e9ac19013afc6ce757ca28c87)
