@@ -1,7 +1,7 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 19:49 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 19:52 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Z4c install line issued, waiting for his SQL paste
+DOING: stamp after SQL line reissued
 NEXT STEP: his SQL paste, then web line
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 302cc881 29 Nov 19:49 T4I-5 AD36
 - 90793ee3 29 Nov 19:45 T4I-5 AD36
 - 894ac625 29 Nov 19:34 T4I-5 AD36
 - 74294a40 29 Nov 19:25 T4I-5 AD36
@@ -75,11 +76,10 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 2ad87b4b 29 Nov 19:20 T4I-5 AD36
 - ca2ea7f5 29 Nov 19:12 WORKING-NOW stamp after Z4b-3 GREEN (rules read 19:12 PKT)
 - 2b43424d 29 Nov 19:10 T4I-5 AD36
-- b28d91ed 29 Nov 18:55 working-now stamp
 
 ## Uncommitted Desk files
-A  admin-desk/state/INSTALL-PENDING.txt
-A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

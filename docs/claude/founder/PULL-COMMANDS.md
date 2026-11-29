@@ -4097,3 +4097,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B13 Z4c: AD41 SQL, control-plane customer door, awam consent route written and tested; not installed, not wired, Z4c-4 relay open. TESTED: sim-twice AD41 awam harness receipt, cargo test control-plane 35 pass, gate run
 
 - B13 Z4c: SQL install line issued (lock pending), no code change. TESTED: gate run
+
+- B13 Z4c: SQL install line reissued, no code change. TESTED: gate run

@@ -1,7 +1,7 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 19:49 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 19:52 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Z4c install line issued, waiting for his SQL paste
+DOING: stamp after SQL line reissued
 NEXT STEP: his SQL paste, then web line
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,15 +21,15 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 302cc881 29 Nov 19:49 T4I-5 AD36
 - 90793ee3 29 Nov 19:45 T4I-5 AD36
 - 894ac625 29 Nov 19:34 T4I-5 AD36
 - 74294a40 29 Nov 19:25 T4I-5 AD36
 - 2ae7b770 29 Nov 19:20 WORKING-NOW stamp after audit
-- 2ad87b4b 29 Nov 19:20 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-A  admin-desk/state/INSTALL-PENDING.txt
-A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 MM docs/claude/state/WORKING-NOW.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
@@ -37,12 +37,12 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- admin-desk/state/INSTALL-PENDING.txt               |  1 +
- .../admin-desk/state/INSTALL-PENDING.txt           |  1 +
- .../admin-desk/state/WORKING-NOW.md                | 25 +-------
- docs/claude/state/WORKING-NOW.md                   | 66 ++--------------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +-
- 5 files changed, 13 insertions(+), 84 deletions(-)
+ admin-desk/state/INSTALL-PENDING.txt               |  2 +-
+ .../admin-desk/state/INSTALL-PENDING.txt           |  2 +-
+ .../admin-desk/state/WORKING-NOW.md                |  8 +++----
+ docs/claude/state/WORKING-NOW.md                   | 27 ++++------------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 ++--
+ 5 files changed, 12 insertions(+), 31 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -53,4 +53,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (79068b4ca042f1b1dbe541949d53bc8a15421039)
+WIP snapshot: refs/wip/last (6a6ee64097c59dcfb9c63a5c00f3ce0ec5c9efd6)
