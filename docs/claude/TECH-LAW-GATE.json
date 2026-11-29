@@ -1,5 +1,5 @@
 {
- "_why": "HIS LAST WARNING 11 NOV 2026: FOUNDER TECHNOLOGY = ONLY SUPER ADVANCED LATEST AS LISTED. These are MACHINE CHECKS run by rules-gate.py on EVERY commit. status ok = must hold forever (a commit that breaks it FAILS). status open = a KNOWN gap with a deadline (printed as a warning on every commit until closed; closing it = change status to ok in the same commit). Add a line here whenever a phase lists a technology.",
+ "_why": "HIS LAST WARNING 11 NOV 2026: FOUNDER TECHNOLOGY = ONLY SUPER ADVANCED LATEST AS LISTED. These are MACHINE CHECKS run by rules-gate.py on EVERY commit. status ok = must hold forever (a commit that breaks it FAILS). status open = a KNOWN gap with a deadline (printed as a warning on every commit until closed; closing it = change status to ok in the same commit). Add a line here whenever a phase lists a technology. || 29 Nov 2026 15:04 PKT, HIS ORDER: the founder-side dates that fell before 2027 are moved to 31 Jan 2027 and the work completes by Feb 2027 (his health, hospital). The gate itself is unchanged; only these dates moved, by his word.",
  "checks": [
   {
    "id": "K8b-h3-crate",
@@ -96,7 +96,8 @@
    "status": "open",
    "deadline": "M phase",
    "why": "Media over QUIC relay listed for M",
-   "fail_after": "2026-11-30"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-11-30 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "Q-pq-sign",
@@ -129,7 +130,8 @@
    "status": "open",
    "deadline": "before attachments (N..V)",
    "why": "ClamAV virus scanning listed in the DATA & FILES line; no scanner call in founder server code (audit 11 Nov 20:40)",
-   "fail_after": "2026-11-26"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-11-26 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "D-hetzner-storagebox",
@@ -138,7 +140,8 @@
    "status": "open",
    "deadline": "before attachments (N..V)",
    "why": "Hetzner Storage Box for attachments listed; not in founder server code (audit 11 Nov 20:40)",
-   "fail_after": "2026-11-26"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-11-26 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "A-tanstack-start",
@@ -197,7 +200,8 @@
    "status": "open",
    "deadline": "Q3",
    "why": "attachments over Tokio + Rust + WebTransport, chunked sealed streams",
-   "fail_after": "2026-11-26"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-11-26 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "Q-pqmail",
@@ -206,7 +210,8 @@
    "status": "open",
    "deadline": "Q4",
    "why": "OpenPGP RFC 9980 in the one WASM kernel",
-   "fail_after": "2026-11-29"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-11-29 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "Q-live-wt",
@@ -215,7 +220,8 @@
    "status": "open",
    "deadline": "Q3",
    "why": "the mail live channel runs over the kernel WebTransport session (same frames as the SSE fallback fmail_ep::stream_ep); found by the 13 Nov audit: mail live is SSE only",
-   "fail_after": "2026-11-26"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-11-26 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "Q-clamd",
@@ -354,7 +360,8 @@
    "status": "open",
    "deadline": "R3b",
    "why": "R3b: virtualised inbox list (huge inbox stays fast) | new date: his word 24 Nov 2026 01:5x PKT (chose: dates with the phases); nothing removed, only the date moved",
-   "fail_after": "2026-12-20"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-12-20 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "D-auto-submitted",
@@ -363,7 +370,8 @@
    "status": "open",
    "deadline": "R3c",
    "why": "R3c: RFC 3834 Auto-Submitted header + 7-day per-sender gate on auto mail | new date: his word 24 Nov 2026 01:5x PKT (chose: dates with the phases); nothing removed, only the date moved",
-   "fail_after": "2026-12-16"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-12-16 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "D-kernel-rpc",
@@ -390,7 +398,8 @@
    "status": "open",
    "deadline": "R4c",
    "why": "R4c: Rust async IMAP migrator for Managed Move-In",
-   "fail_after": "2026-12-12"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-12-12 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "D-attachments-shared",
@@ -399,7 +408,8 @@
    "status": "open",
    "deadline": "ATT",
    "why": "ATTACHMENTS phase (after R4): Tokio + Rust + WebTransport, one core shared by founder, Desk and awam",
-   "fail_after": "2026-12-20"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-12-20 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "D-passkey-door",
@@ -408,7 +418,8 @@
    "status": "open",
    "deadline": "R3a2",
    "why": "R3a2: Desk PASSKEY-ONLY sign-in door (discoverable credential, rp_id admindesk.anexomail.com, reuses passkey.rs verify_assertion) | new date: his word 24 Nov 2026 01:5x PKT (chose: dates with the phases); nothing removed, only the date moved",
-   "fail_after": "2026-12-08"
+   "fail_after": "2027-01-31",
+   "extended": "his 29 Nov 2026 15:04 PKT order (health: diabetes diagnosed, in hospital): date moved from 2026-12-08 to 2027-01-31, work complete by February 2027"
   },
   {
    "id": "D-three-scene",
