@@ -4298,3 +4298,5 @@ Kernel (Rust WASM) builds RFC 9421 Signature-Input + Signature + RFC 9530 Conten
 - 29 Nov 2026 16:5x PKT T4f gate checks flipped to ok after marker verification in code. TECH-LAW CHECKED. TESTED: marker scan of every T4f gate file passed, gate json valid; code tests as in 098af7df.
 
 - 29 Nov 2026 16:2x PKT T4f GREEN by his order (install paste b44379b87 SAME x3). Blueprint ALL-PHASES + DATES plan updated. TECH-LAW CHECKED. TESTED: his install paste SAME build; cargo 169, kernel 11, bun 167 earlier.
+
+- 29 Nov 2026 16:4x PKT T4f Chrome look written honestly (bundle live, header proof open). TECH-LAW CHECKED. TESTED: live Chrome load of the new bundle on admindesk, no header capture possible.
