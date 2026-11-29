@@ -3161,3 +3161,5 @@
 - Autofix probes: ClamAV TCP 3310 + mail_in/mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows Not measured yet until his web install.
 
 - Autofix probes: ClamAV TCP 3310 + mail_in and mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows no mail or ClamAV reading until his web install.
+
+- Systems audit fix closed after his install. TESTED: his install paste SAME x3 (09246be5b), my live Chrome look: mail in and out Operational, ClamAV Operational, everything we measure is working. Owed: 390/820 look.
