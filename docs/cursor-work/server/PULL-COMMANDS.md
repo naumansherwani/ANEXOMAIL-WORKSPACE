@@ -3243,3 +3243,5 @@
 - TESTED: his pastes: mail door PROOF ingested 1 receipts 2 audit zero OK, AD44 CHECK 16 of 16 true OK
 
 - TESTED: his paste: DESK BUILD 2d7c659a0 LOOKUP RESOLVE TENANT SELFTEST OK, binary page kernel SAME OK
+
+- AD07 green by his order; sandbox-proven, server CHECK line not seen

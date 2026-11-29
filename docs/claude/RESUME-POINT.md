@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- AD07 green by his order; sandbox-proven, server CHECK line not seen
 - TESTED: his paste: DESK BUILD 2d7c659a0 LOOKUP RESOLVE TENANT SELFTEST OK, binary page kernel SAME OK
 - TESTED: his pastes: mail door PROOF ingested 1 receipts 2 audit zero OK, AD44 CHECK 16 of 16 true OK
 - TESTED: his pastes: AD44 CHECK 16 of 16 true OK, mail door PROOF ingested 1 receipts 2 audit zero OK
