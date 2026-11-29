@@ -6028,3 +6028,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - 29 Nov 2026 15:5x PKT T4h GREEN by his order (install paste c59200251 SAME x3, timer OK). Blueprint ALL-PHASES, DATES plan, TECH-LAW-GATE T4h-ledger-checkpoints + T4h-3-timer set ok. TECH-LAW CHECKED. TESTED: his server install paste SAME build, cargo 9/9 earlier, gate json valid.
 
 - 29 Nov 2026 16:1x PKT T4f research list + contract + gate ids written BEFORE code; naming law transparency log. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.
+
+- 29 Nov 2026 16:2x PKT T4f: 12 feature gate checks T4f-F1..F12 registered open before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only.

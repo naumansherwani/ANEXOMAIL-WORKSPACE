@@ -1,9 +1,9 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:03 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:09 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 16:1x PKT NOW = B13 T4f (RFC 9421 literal headers, Rule 52 order): web research (RFC 9421, WIMSE draft-08, RFC 9530) told to the gate FIRST, 12 planned features, contract in CURRENT.md, gate ids T4f-R-research ok + T4f-1/T4f-3 open. NO CODE YET. His naming order 16:02: new text says TRANSPARENCY LOG + SIGNED CHECKPOINT, not ledger (installed names unchanged). T4h GREEN (his order, c59200251 SAME). RULE 52 COMBO S=yes M=N/A L=yes. COMPACTION NEAR: read WORKING-NOW.md then D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md.
-NEXT STEP: T4f code: kernel lib.rs builder + signed.rs verifier + replay cache + Rust tests, then his ONE web install
-HIS LAST WORD: naam ledger mat use kero, compact se save kero, T4f shuru kero
+DOING: 29 Nov 2026 16:2x PKT B13 T4f: rules-read done (receipt valid 2 h). The 12 T4f features are now 12 GATE CHECKS (T4f-F1..F12, all open, each with a file + marker) BEFORE code (his order 16:08). Code starts now: kernel wire.rs builder (F1-F5), server http_sig.rs verifier (F7-F10, F12), signed.rs replay (F11), desk_kernel.ts keeps old MAC (F6). RULE 52 COMBO S=yes M=N/A L=yes. COMPACTION NEAR: read WORKING-NOW.md then D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md.
+NEXT STEP: T4f code: wire.rs t4f_* builder, http_sig.rs verifier, signed.rs replay, tests, wasm rebuild, then his ONE web install
+HIS LAST WORD: 12 features gates ko do, phase shuru kero, rules read
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 8247858c 29 Nov 16:03 ledger line 590ce3af
 - 590ce3af 29 Nov 16:03 T4f research to gate
 - 27c02a09 29 Nov 15:52 ledger line 585f78d6
 - 585f78d6 29 Nov 15:52 T4h GREEN
@@ -75,9 +76,10 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 3d189f3f 29 Nov 15:40 T4h box fix
 - 33730f0f 29 Nov 15:29 ledger line 516b8943
 - 516b8943 29 Nov 15:29 T4h ledger signer
-- 8f948619 29 Nov 15:22 ledger line c4cbf7c6
 
 ## Uncommitted Desk files
+M  admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md
+M  docs/claude/admin-desk/D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
