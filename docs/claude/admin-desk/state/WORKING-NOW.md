@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 15:05 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:05 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: HIS 29 NOV 2026 15:04 PKT ORDERS (he is in hospital, diabetes diagnosed; work context was left Wednesday 25 Nov morning): 1) title line Senior Executive now reads Resolution Hub (text only, DeskTitle.tsx; not Workplace HUB); 2) the 11 founder-side tech dates before 2027 (M-moq, D-clamav, D-hetzner-storagebox, Q-att-wt, Q-pqmail, Q-live-wt, D-virtual-list, D-auto-submitted, D-imap-migrator, D-attachments-shared, D-passkey-door) moved to 31 Jan 2027, work completes Feb 2027, gate code unchanged; 3) Desk final date 5 Dec NOT yet re-confirmed by him; 4) his install 25 Nov 03:07 of 18b22d412 SAME; my live look of the open dropdown still owed (his session ended, he must sign in)
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 0912adb0 29 Nov 15:05 Desk: Resolution Hub text; dates moved by his order
 - 18b22d41 25 Nov 08:07 ledger line 0580c7fc
 - 0580c7fc 25 Nov 08:07 Desk: cinematic searchable dropdown + banned note
 - fc6c3041 25 Nov 08:05 ledger line 1a48e266
@@ -75,11 +76,9 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 183d78c4 25 Nov 08:00 ledger line a5a5d9ff
 - a5a5d9ff 25 Nov 08:00 Desk: cinematic searchable dropdown + banned note
 - cb88d46d 25 Nov 07:53 ledger line 44808d60
-- 44808d60 25 Nov 07:53 Desk: cinematic searchable dropdown + banned note
 
 ## Uncommitted Desk files
-MM docs/claude/admin-desk/state/WORKING-NOW.md
-M  founder-web/src/desk/DeskTitle.tsx
+ M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

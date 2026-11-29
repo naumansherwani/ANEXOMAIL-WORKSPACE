@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 15:05 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:05 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: HIS 29 NOV 2026 15:04 PKT ORDERS (he is in hospital, diabetes diagnosed; work context was left Wednesday 25 Nov morning): 1) title line Senior Executive now reads Resolution Hub (text only, DeskTitle.tsx; not Workplace HUB); 2) the 11 founder-side tech dates before 2027 (M-moq, D-clamav, D-hetzner-storagebox, Q-att-wt, Q-pqmail, Q-live-wt, D-virtual-list, D-auto-submitted, D-imap-migrator, D-attachments-shared, D-passkey-door) moved to 31 Jan 2027, work completes Feb 2027, gate code unchanged; 3) Desk final date 5 Dec NOT yet re-confirmed by him; 4) his install 25 Nov 03:07 of 18b22d412 SAME; my live look of the open dropdown still owed (his session ended, he must sign in)
@@ -21,46 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 0912adb0 29 Nov 15:05 Desk: Resolution Hub text; dates moved by his order
 - 18b22d41 25 Nov 08:07 ledger line 0580c7fc
 - 0580c7fc 25 Nov 08:07 Desk: cinematic searchable dropdown + banned note
 - fc6c3041 25 Nov 08:05 ledger line 1a48e266
 - 1a48e266 25 Nov 08:05 Desk: cinematic searchable dropdown + banned note
-- 183d78c4 25 Nov 08:00 ledger line a5a5d9ff
 
 ## Uncommitted files (half-done work if any)
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/admin-desk/state/WORKING-NOW.md
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
-MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist-desk/assets/desk-CwIeCDcu.js -> founder-web/dist-desk/assets/desk-DuoOijPp.js
-M  founder-web/dist-desk/desk.html
-R  founder-web/dist/assets/index-CzY-R8Q3.js -> founder-web/dist/assets/index-BQp5CewV.js
-M  founder-web/dist/index.html
-M  founder-web/src/desk/DeskTitle.tsx
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/founder.txt
+ M docs/claude/state/WORKING-NOW.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/dist-desk/desk.html                    |  2 +-
- .../{index-CzY-R8Q3.js => index-BQp5CewV.js}       |  2 +-
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/desk/DeskTitle.tsx                 |  4 +-
- founder-web/src/system_brain.json                  |  6 +--
- lanes/ALL-FILES.csv                                |  4 +-
- lanes/founder.txt                                  |  4 +-
- 21 files changed, 118 insertions(+), 69 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 45 +++-------------------------------------
+ 1 file changed, 3 insertions(+), 42 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -71,4 +45,4 @@ M  lanes/founder.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (5db82b64f89105069de654671c10bc3df365adee)
+WIP snapshot: refs/wip/last (708b16042319edcee844eb3a7f572cf864f9846e)
