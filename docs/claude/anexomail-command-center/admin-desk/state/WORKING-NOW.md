@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 01:00 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 01:06 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 30 Nov 2026 01:1x PKT B11-M R + F1 closed: AD43 SQL tested on scratch PG16; F2 lmtp.rs next, not installed
-NEXT STEP: B11-M F2 lmtp.rs tests, main.rs start, real PG wire test, then F3 Postfix hook
+DOING: 30 Nov 2026 01:3x PKT B11-M F2 Rust LMTP door written and wire-tested on a real socket + real PG16 (3 signed receipts verify); F3 Postfix hook next, nothing installed
+NEXT STEP: B11-M F3 Postfix hook script, then his SQL line (AD43) and web install, my live look
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 749c694f 30 Nov 01:00 T4I-5 AD36
 - e70c6545 30 Nov 00:14 T4I-5 AD36
 - 7c258392 30 Nov 00:05 T4I-5 AD36
 - f99c79b9 29 Nov 23:56 T4I-5 AD36
@@ -75,22 +76,19 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 3d672ba2 29 Nov 23:39 T4I-5 AD36
 - fad7a69e 29 Nov 23:39 T4I-5 AD36
 - ff2f361d 29 Nov 23:32 T4I-5 AD36
-- 09246be5 29 Nov 22:21 T4I-5 AD36
 
 ## Uncommitted Desk files
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-A  admin-desk/sql/AD43.sql
-A  admin-desk/sql/checks/AD43-check.sql
-M  admin-desk/tests/SIM-RECEIPT.txt
-M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD43-check.sql
+M  admin-desk/server/Cargo.lock
+M  admin-desk/server/Cargo.toml
+A  admin-desk/server/src/lmtp.rs
+M  admin-desk/server/src/main.rs
+A  admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/anexomail-command-center/admin-desk/server/Cargo.lock
+M  docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml
+A  docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs
+M  docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
+A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

@@ -6617,3 +6617,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
 
 - TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
+
+- TESTED: cargo whole suite 242 passed; lmtp_wired real socket to real PG16 pass, receipts verify, audit zero = OK; F2 closed, F3 next

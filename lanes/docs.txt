@@ -585,6 +585,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/lookup.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/mailposture.rs
@@ -722,6 +723,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
 docs/claude/anexomail-command-center/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/state/COMPACT-SAVE.md
 docs/claude/anexomail-command-center/admin-desk/state/HANDOFF-22NOV.md
+docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 docs/claude/anexomail-command-center/admin-desk/state/PHASES.md
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md
 docs/claude/anexomail-command-center/admin-desk/state/RESUME.md

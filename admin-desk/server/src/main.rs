@@ -24,7 +24,8 @@ mod lookup;
 mod packages;
 mod runbooks;
 mod bind_exception; mod ident_proposal;
-mod case_correction; mod case_company; mod mailguard; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
+mod case_correction; mod case_company; mod mailguard;
+mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
 mod escalations;
 mod pressure;
 mod security;
@@ -199,6 +200,7 @@ async fn main() {
             tokio::spawn(h3::serve(ep, app.clone(), HOST.to_string(), Some(std::sync::Arc::new(wt::Cfg { host: HOST.to_string(), fetch }))));
         }
     }
+    lmtp::start_from_env().await;   // B11-M: the inbound mail door, off unless DESK_LMTP_SOCK is set
     let listener = tokio::net::TcpListener::bind(BIND).await.expect("bind 127.0.0.1:4400");
     eprintln!("desk: listening on {BIND} (loopback only)");
     axum::serve(listener, app).await.expect("serve");

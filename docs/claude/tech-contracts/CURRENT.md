@@ -1,3 +1,13 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11-M F2 THE DESK INBOUND MAIL DOOR, RUST LMTP SERVER (his 00:19 order, one step at a time: R and F1 closed in 749c694f; this is F2; F3 Postfix hook, F4 install + live proof follow; research list docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order)
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 inbound door AD43 (the database side of this step, F1) | docs/claude/anexomail-command-center/admin-desk/sql/AD43.sql | YES (F1, committed 749c694f; his SQL install pending) | sim-twice receipt |
+| Rust Tokio LMTP server (RFC 2033) on a UNIX SOCKET (no TCP port), SO_PEERCRED peer-uid check, one reply per accepted recipient after DATA, 250 only after the database commit, 451 on any doubt, 552 over 25 MiB, clamd INSTREAM over loopback, mail-parser, own DKIM verification with mail-auth 0.12.0 (system resolver only), Ed25519 signed receipt per message, closed outcome words | docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs (+ main.rs start, off unless DESK_LMTP_SOCK and DESK_LMTP_UID are set) | YES (F2, 10 unit tests + 1 real-socket wire test) | cargo test lmtp, cargo test lmtp_wired -- --ignored |
+| React 19 + TypeScript case card that shows the verdict of each message (already in code from B11) | founder-web/src/desk/DeskMailGuard.tsx | YES (B11) | bun 7 pass |
+RULE 52 COMBO: S=yes (Unix socket + SO_PEERCRED uid check + an Ed25519 signed receipt per message, verified in the wired test with the Desk public key) M=yes (HYBRID: RFC 9989 words from our border MTA's Authentication-Results RFC 8601 AND our own DKIM check with mail-auth; a clash = auth_disagree) L=yes (OWASP logging: ledger lines carry ids, counts and closed words, never an address, subject or body)
+WIRED TEST: DESK_TEST_DB_URL=<scratch PG16 with AD01..AD43> cargo test lmtp_wired -- --ignored = pass (30 Nov 2026 01:2x PKT): a real LMTP client on a real Unix socket sends a genuine mail (clean), a lookalike plus userinfo-link mail (spoof), an EICAR mail (quarantined, no case), the first mail again (duplicate, nothing stored) and an unknown address (550); rows, verdicts, three signed receipts that VERIFY with the Desk public key, ledger lines, audit zero, chain verifies, and a peer with another uid gets no greeting. Whole cargo suite 242 passed.
+HONEST LIMITS: the Postfix hook (F3) and his install are not done, so no real internet mail reaches the Desk yet; the DKIM cross-check needs the border MTA to say pass or fail first, SPF stays the border MTA's word (no client IP at the LMTP hop); attachments are not stored (reminder for the mailbox phase).
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11-M F1 THE DESK INBOUND MAIL DOOR, SQL AD43 (his 00:19 order, one step at a time: R research, F1 SQL, then F2 Rust lmtp.rs, F3 Postfix hook, F4 install; research list docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4533,3 +4543,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
 
 - TESTED: AD43 selftest ALL RULES PASSED, sim-twice pass 1 run and CHECK OK pass 2 skipped = OK; research and F1 closed one by one, F2 next
+
+- TESTED: cargo whole suite 242 passed; lmtp_wired real socket to real PG16 pass, receipts verify, audit zero = OK; F2 closed, F3 next

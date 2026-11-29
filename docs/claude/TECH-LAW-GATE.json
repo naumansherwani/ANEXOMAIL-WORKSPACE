@@ -2004,7 +2004,7 @@
    "id": "B11M-F2",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs",
    "must": "LHLO",
-   "status": "open",
+   "status": "ok",
    "deadline": "1m B11-M",
    "why": "F2 Rust LMTP server + real-client wire test",
    "fail_after": "2026-12-12"

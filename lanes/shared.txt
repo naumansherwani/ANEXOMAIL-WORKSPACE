@@ -241,6 +241,7 @@ admin-desk/server/src/http_sig.rs
 admin-desk/server/src/ident_proposal.rs
 admin-desk/server/src/ledger.rs
 admin-desk/server/src/ledger_cp.rs
+admin-desk/server/src/lmtp.rs
 admin-desk/server/src/lookup.rs
 admin-desk/server/src/mailguard.rs
 admin-desk/server/src/mailposture.rs
@@ -378,6 +379,7 @@ admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
 admin-desk/state/HANDOFF-22NOV.md
+admin-desk/state/INSTALL-PENDING.txt
 admin-desk/state/PHASES.md
 admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md
