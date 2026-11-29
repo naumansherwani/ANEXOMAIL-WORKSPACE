@@ -9,3 +9,6 @@ His words: no phase, no sub-phase gets a pull command unless it is really wired,
 5. The gate stays the final authority (GATE-FINAL-AUTHORITY-LAW-24NOV.md): Claude never loosens a gate to pass.
 
 ## Gates told (TECH-LAW-GATE.json id WIRED-RULE): scripts/install-line.sh must contain the WIRED TEST refusal.
+
+## 75b (his 30 Nov 2026 01:17 PKT)
+All install lines of a phase whose parts all passed their real sandbox tests are sent TOGETHER in one reply, numbered in order: 1 SQL, 2 WEB, 3 MAIL (only those the phase needs). `bash install-line.sh all` prints them. The earlier one-command-per-reply rule is replaced for this case by his word. Rule 75 itself (no line without a WIRED TEST line) is unchanged.

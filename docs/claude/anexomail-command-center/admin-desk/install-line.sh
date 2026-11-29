@@ -14,6 +14,10 @@ case "$1" in
     if [ -n "$cur" ] && [ "$cur" != "$1" ]; then echo "REFUSED: ONE COMMAND PER REPLY. The $cur line is still waiting for his paste. Give only the $cur line again, or run: install-line.sh done $cur (after his paste) and give $1 in the NEXT reply." >&2; exit 3; fi
     echo "$1 issued $(date -u +%Y-%m-%dT%H:%MZ) waiting for his paste" > "$P"
     if [ "$1" = sql ]; then sed -n 2p "$F"; elif [ "$1" = mail ]; then sed -n 6p "$F"; else sed -n 4p "$F"; fi;;
-  done) [ "$2" = sql ] || [ "$2" = web ] || [ "$2" = mail ] || { echo "usage: install-line.sh done sql|web|mail"; exit 2; }; [ "$(pending)" = "$2" ] && rm -f "$P"; echo "done $2: nothing is pending now";;
+  all)
+    # his 30 Nov 2026 01:17 rule (Rule 75b): ALL install lines of a tested phase in ONE reply, in order SQL, WEB, MAIL
+    bash "$0" sql >/dev/null || exit $?
+    echo "1 SQL:"; sed -n 2p "$F"; echo "2 WEB:"; sed -n 4p "$F"; echo "3 MAIL:"; sed -n 6p "$F"; echo "all issued $(date -u +%Y-%m-%dT%H:%MZ) waiting for his pastes" > "$P";;
+  done) [ "$2" = sql ] || [ "$2" = web ] || [ "$2" = mail ] || [ "$2" = all ] || { echo "usage: install-line.sh done sql|web|mail"; exit 2; }; [ "$(pending)" = "$2" ] && rm -f "$P"; echo "done $2: nothing is pending now";;
   *) echo "usage: install-line.sh sql|web|mail|done sql|done web|done mail"; exit 2;;
 esac

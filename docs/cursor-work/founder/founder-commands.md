@@ -6621,3 +6621,7 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - TESTED: cargo whole suite 242 passed; lmtp_wired real socket to real PG16 pass, receipts verify, audit zero = OK; F2 closed, F3 next
 
 - TESTED: mail-install-sim pass (4 cases), cargo lmtp 10 pass, wire test pass = OK; F3 closed, F4 next
+
+- TESTED: install-line.sh all prints the three lines, syntax ok, gate run = OK; rule update only
+
+- TESTED: install-line.sh all prints the three lines, syntax ok, gate run = OK; rule update only
