@@ -50,6 +50,21 @@ echo "== CP 3h/7 database: AD41.sql (B13 Z4c-1: one-time step-up challenge bound
 S="$(mktemp)"; show admin-desk/sql/AD41.sql >"$S"; C8="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C8" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD41-check.sql >"$S"; CH8="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH8" | sed 's/^/   /'
 if echo "$CH8" | grep -q '|f$' || echo "$CH8" | grep -qi error || echo "$C8" | grep -qi "error"; then echo "WARN: AD41 did not install cleanly: the customer step-up stays closed until it is fixed; the rest of the install continues"; else echo "OK: AD41 customer step-up challenge installed and CHECKed"; fi
+# Z4c-2 (his 29 Nov 2026 20:20): the customer door of the Control Plane connects with its OWN login role cp_customer_door, a member of cp_consent_customer only (it can issue, decide_bound, revoke_bound, inbox and audit, nothing else). Its URL is stored root-only and never printed. The door stays OFF until this file AND the relay public key exist.
+if echo "$CH8" | grep -q '|f$' || echo "$CH8" | grep -qi error; then echo "WARN: AD41 not clean: the customer door login is NOT created"
+else
+PW2="$(openssl rand -hex 24)"
+printf "do \$\$ begin if not exists (select 1 from pg_roles where rolname='cp_customer_door') then create role cp_customer_door login nosuperuser nocreatedb nocreaterole noinherit; end if; end \$\$;\nalter role cp_customer_door login inherit password :'pw';\ngrant cp_consent_customer to cp_customer_door;\n" | psqla -v pw="$PW2" 2>&1 | tail -2; [ "${PIPESTATUS[1]}" = 0 ] || { echo "FAIL: customer door login role"; exit 4; }
+URL2="$(ADMIN_URL="$ADMIN" CPW="$PW2" python3 - <<'P2'
+import os,urllib.parse as u
+a=u.urlsplit(os.environ["ADMIN_URL"]); user=u.unquote(a.username or "postgres")
+nu="cp_customer_door"+("."+user.split(".",1)[1] if "." in user else "")
+host=a.hostname+(":"+str(a.port) if a.port else ""); q=dict(u.parse_qsl(a.query)); q.setdefault("sslmode","require")
+print(u.urlunsplit((a.scheme,nu+":"+os.environ["CPW"]+"@"+host,a.path,u.urlencode(q),"")))
+P2
+)" || { echo "FAIL: customer door url"; exit 4; }
+unset PW2; mkdir -p -m 700 "$ETC"; ( umask 077; printf %s "$URL2" >"$ETC/db-customer.url" ); unset URL2; chmod 600 "$ETC/db-customer.url"; echo "   customer door login stored root-only (never printed)"
+fi
 mkdir -p -m 700 "$ETC"; ( umask 077; printf %s "$URL" >"$ETC/db.url" ); unset URL; chmod 600 "$ETC/db.url"; echo "   read-only login URL stored root-only (never printed)"
 echo "== AWAM SQL PROOFS"
 show(){ git -C "$REPO" show "origin/main:$1"; }

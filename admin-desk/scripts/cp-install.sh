@@ -39,6 +39,8 @@ DESKPUB="$(curl -s -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk
 case "$DESKPUB" in [0-9a-f][0-9a-f]*) [ ${#DESKPUB} = 64 ] || DESKPUB="";; *) DESKPUB="";; esac
 [ -n "$DESKPUB" ] || { echo "FAIL: could not read the Desk public key from 127.0.0.1:4400 (is the Desk up?)"; exit 5; }
 ( umask 077; printf 'CP_DB_URL=%s\nCP_DESK_PUBKEY=%s\nCP_LISTEN=%s\n' "$URL" "$DESKPUB" "$LISTEN" >"$ETC/cp.env" ); unset URL; chmod 600 "$ETC/cp.env"
+# Z4c-2: the customer door turns on ONLY when both its login URL (SQL step) and the relay public key (relay installer) exist; otherwise it stays off and answers 503.
+if [ -s "$ETC/db-customer.url" ] && [ -s "$ETC/customer.pub" ] && [ "$(wc -c <"$ETC/customer.pub")" -ge 64 ]; then ( umask 077; printf 'CP_CUSTOMER_DB_URL=%s\nCP_CUSTOMER_PUBKEY=%s\n' "$(cat "$ETC/db-customer.url")" "$(tr -d ' \n' <"$ETC/customer.pub")" >>"$ETC/cp.env" ); echo "   customer door: ON (login + relay key present)"; else echo "   customer door: OFF (needs the SQL login and the relay public key; the relay is not installed yet)"; fi
 CA=""; [ -s /etc/anexomail-desk/db-ca.pem ] && CA="LoadCredential=db-ca.pem:/etc/anexomail-desk/db-ca.pem
 Environment=CP_DB_CA=%d/db-ca.pem"
 echo "== CP 5/7 binary + unit"

@@ -6132,3 +6132,9 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B13 Z4c-4: stamp only, no code change. TESTED: gate run
 
 - B13 Z4c-4: stamp only, no code change. TESTED: gate run
+
+- Z4c-2 env path written. TESTED: bash -n both scripts; scratch PG16 role cp_customer_door can execute stepup_issue, cannot execute old decide, cannot select ledger or stepup tables. NOT installed, door still off.
+
+- Z4c-2 env path written. TESTED: bash -n both scripts; scratch PG16 role cp_customer_door executes stepup_issue only, no old decide, no table select. NOT installed, door still off.
+
+- Z4c-2 env path written. TESTED: bash -n both scripts OK; scratch PG16 4 of 4 role checks true (stepup_issue yes, old decide no, ledger select no, stepup select no). NOT installed, door still off.
