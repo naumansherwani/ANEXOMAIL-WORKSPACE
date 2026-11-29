@@ -862,9 +862,9 @@
   },
   {
    "id": "T4h-ledger-checkpoints",
-   "file": "docs/claude/admin-desk/server/src/ledger.rs",
+   "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
    "must": "checkpoint",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4",
    "why": "his 25 Nov 2026 02:23 list, line T4h: signed ledger head written outside the database + verifier.",
    "fail_after": "2027-01-09"
@@ -1169,7 +1169,7 @@
    "id": "T4h-3-timer",
    "file": "docs/claude/admin-desk/scripts/audit-export-install.sh",
    "must": "ledger-export",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4h (30 Nov)",
    "why": "timer every 10 minutes like the audit export, installed by the web install, fail closed when the Storage Box mount is missing.",
    "fail_after": "2026-12-10"

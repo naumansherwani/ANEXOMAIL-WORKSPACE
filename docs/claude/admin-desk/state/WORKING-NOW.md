@@ -1,9 +1,9 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:40 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 15:52 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 15:4x PKT T4h install paste: signer RAN on his server (LEDGER EXPORT OK, 1 new note, kid e92a4cb169d466a2, checkpoint 44602) but the Storage Box line failed: install -d -o chown is refused on the sshfs mount. FIXED (no -o). NOT GREEN until his re-install paste shows box notes. No new SQL in T4h (AD35 doors already GREEN).
-NEXT STEP: his web install again (install-line.sh web), then my live look
-HIS LAST WORD: is main sql kidhar hai?
+DOING: 29 Nov 2026 15:5x PKT B13 T4h = GREEN BY HIS ORDER (15:52): installed on his server, DESK BUILD c59200251, binary + page desk-B65phnE2.js + kernel SAME, audit timer OK; WIRED: YES / REAL: YES (build + timer; box notes proof = next timer run). No UI so no Chrome look. Gate T4h checks all ok. Claude saved from compaction: this top line.
+NEXT STEP: T4f literal RFC 9421 headers: research line to the gate FIRST, then code, tests, his ONE web install
+HIS LAST WORD: yeh green, claude md aur working now md top pe batao
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- c5920025 29 Nov 15:40 ledger line 3d189f3f
 - 3d189f3f 29 Nov 15:40 T4h box fix
 - 33730f0f 29 Nov 15:29 ledger line 516b8943
 - 516b8943 29 Nov 15:29 T4h ledger signer
@@ -75,10 +76,13 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - c4cbf7c6 29 Nov 15:22 Desk: T4i green by order; T4h research to the gate
 - 8b4f46c9 29 Nov 15:17 ledger line 31b7ac3c
 - 31b7ac3c 29 Nov 15:17 Desk: T4i seen live at 1536; footer one line
-- dfd6abf6 29 Nov 15:11 ledger line bfbb3e4d
 
 ## Uncommitted Desk files
- M docs/claude/admin-desk/state/WORKING-NOW.md
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/DATES-15DEC-PLAN-29NOV.md
+M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
+MM docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
