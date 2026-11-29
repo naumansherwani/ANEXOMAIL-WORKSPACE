@@ -6485,3 +6485,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - T5 GREEN written; docs only. TESTED: live Chrome look recorded.
 
 - T5 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed call 404 no_history kernel-verified, his install pastes SAME x3, docs only.
+
+- T3d research list, 12 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).

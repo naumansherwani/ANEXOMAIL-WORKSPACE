@@ -4347,3 +4347,11 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - T5 GREEN written; docs only. TESTED: live Chrome look recorded.
 
 - T5 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed call 404 no_history kernel-verified, his install pastes SAME x3, docs only.
+
+## T3d CONTRACT (29 Nov 2026 18:1x PKT, written before any T3d code)
+Phase B13 T3d = the case card says which company a case belongs to (confirmed / waiting / not confirmed + reason in words). Research + 11 features: docs/claude/admin-desk/D6-B13-T3D-CASE-COMPANY-STATE-RESEARCH-LIST-29NOV.md (gate ids T3D-R, T3D-F1..F11). The case SCREEN is Folder 3; T3d delivers reader + door + words + component, mounted on Customer data access.
+Technology: PostgreSQL 16 read-only SECURITY DEFINER reader over AD30 / AD32 / AD34 / AD37 facts, closed state words, least privilege (active staff only), no person ids; Rust Tokio + Axum 0.8 door (HTTP/3 only), RFC 9421 + RFC 9530 signed call, Control Plane name (T4e), Rust WASM kernel verifies the answer (Rule 52); React 19 + TypeScript read-only component.
+RULE 52 COMBO: S=yes M=N/A L=yes.
+- 29 Nov 2026 18:1x PKT T3d research + 12 gate ids + contract told to the gate before code. TECH-LAW CHECKED. TESTED: gate json valid (docs only).
+
+- T3d research list, 12 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
