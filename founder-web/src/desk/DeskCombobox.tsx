@@ -21,7 +21,7 @@ export const COMBO_CSS = `
 .dcb .dcb-o[aria-selected=true]{background:rgba(120,170,255,.16);border-color:rgba(160,200,255,.5);color:inherit;box-shadow:0 0 18px rgba(120,170,255,.22)}
 .dcb-n{flex:1;min-width:0}.dcb-n small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4}.dcb-a{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;flex:none;margin-left:10px}
 .dcb-o mark{background:none;color:#8FB8FF;font-weight:700;text-shadow:0 0 10px rgba(143,184,255,.55)}.dcb-e{padding:22px 14px;text-align:center;color:var(--mute);font-size:13px}
-.dcb-f{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--mute)}
+.dcb-f{display:flex;justify-content:space-between;gap:8px;flex-wrap:nowrap;white-space:nowrap;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--mute)}
 `;
 
 export function DeskCombobox({ label, items, value, onPick, placeholder, emptyWords, searchWords, disabled = false }: { label: string; items: readonly ComboItem[]; value: string | null; onPick: (key: string) => void; placeholder: string; emptyWords: string; searchWords: string; disabled?: boolean }) {
@@ -70,7 +70,7 @@ export function DeskCombobox({ label, items, value, onPick, placeholder, emptyWo
               {i.key === value && <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#8FB8FF" strokeWidth="2.4" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>}
             </div>)}
         </div>
-        <div className="dcb-f"><span>Type to search · ↑ ↓ to move · Enter to choose</span><span>{list.length} of {items.length}</span></div>
+        <div className="dcb-f"><span>↑ ↓ move · Enter choose</span><span>{list.length} of {items.length}</span></div>
       </div>}
     </div>
   );

@@ -4939,3 +4939,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 29 Nov 2026 15:1x PKT his orders (hospital, diabetes): Resolution Hub title text (text only); gate dates of 11 founder-side items moved to 2027-01-31 by his word (TECH-LAW-GATE.json fail_after + extended note), complete Feb 2027; gate code unchanged. TESTED: bun desk 167 pass, tsc clean, bundle rebuilt. His web install needed for the text. RULE 52 COMBO S=yes M=N/A L=yes.
 
 - 29 Nov 2026 15:2x PKT his order: Admin Desk LAST DAY = 15 DEC 2026 (health), awam after it; dates plan DATES-15DEC-PLAN-29NOV.md with a date per phase; his install SAME a66189206. NEXT = T4h ledger signer. RULE 52 COMBO S=yes M=N/A L=yes.
+
+- 29 Nov 2026 15:2x PKT live Chrome look of the T4i dropdown + Resolution Hub at 1536 (bundle = repo, search, Enter, registers SECP + FBR, 231 countries, banned absent); footer one-line fix in code; 390/820 owed; not green yet. RULE 52 COMBO S=yes M=N/A L=yes.

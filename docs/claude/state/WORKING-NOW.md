@@ -1,9 +1,9 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:11 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 15:16 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: HIS 29 NOV 2026 15:11 PKT: FINAL DATE FOR THE ADMIN DESK = 15 DEC 2026 (replaces 5 Dec; health: diabetes, hospital; he works 12 hours a day); AFTER the Admin Desk comes AWAM. Plan with a date per phase: docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md. His install 29 Nov 10:09 UTC of a66189206 = SAME (Resolution Hub text + dropdown installed). Founder-side tech dates were moved to 31 Jan 2027 by his word. NEXT PHASE = T4h ledger signer (research line to the gate FIRST), then T4f, T3d, T4I-5 write door. My live look owed: he must sign in
-NEXT STEP: T4h research line to the gate, then Rust ledger signer (Storage Box mount exists)
-HIS LAST WORD: his 29 Nov 15:11: Desk last day 15 Dec, awam after; installs SAME a66189206
+DOING: 29 Nov 2026 15:2x PKT, his order CHROME LIVE DEKHO: my live Chrome on admindesk (signed in, bundle desk-DuoOijPp = repo a66189206): title reads Resolution Hub, picker is the approved glass dropdown, search box works (typed pak = Pakistan lit), Enter chose it, Register shows SECP + FBR from the real database with honest number shape not proven, 231 countries, AF IL KP SY absent, Palestine present. Seen at 1536 only; 390/820 owed (his phone). Footer wrapped to two lines: fixed in code (one line), carried by the NEXT web install. T4i = installed + seen live, NOT green until 390/820
+NEXT STEP: T4h research line to the gate, then Rust ledger signer
+HIS LAST WORD: his 29 Nov 15:2x: live Chrome look done at 1536, T4i not green until 390/820
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,20 +21,28 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- dfd6abf6 29 Nov 15:11 ledger line bfbb3e4d
 - bfbb3e4d 29 Nov 15:11 Desk: final date 15 Dec plan; installs SAME
 - a6618920 29 Nov 15:05 ledger line 0912adb0
 - 0912adb0 29 Nov 15:05 Desk: Resolution Hub text; dates moved by his order
 - 18b22d41 25 Nov 08:07 ledger line 0580c7fc
-- 0580c7fc 25 Nov 08:07 Desk: cinematic searchable dropdown + banned note
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+R  founder-web/dist-desk/assets/desk-DuoOijPp.js -> founder-web/dist-desk/assets/desk-B65phnE2.js
+M  founder-web/dist-desk/desk.html
+M  founder-web/src/desk/DeskCombobox.tsx
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 27 ++-------------------------
- 1 file changed, 2 insertions(+), 25 deletions(-)
+ docs/claude/state/WORKING-NOW.md                   | 27 ++++++++--------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 ++--
+ .../assets/{desk-DuoOijPp.js => desk-B65phnE2.js}  |  4 ++--
+ founder-web/dist-desk/desk.html                    |  2 +-
+ founder-web/src/desk/DeskCombobox.tsx              |  4 ++--
+ 5 files changed, 16 insertions(+), 25 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +53,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (28557bbb31130c9e2b9694264423119a24ab036b)
+WIP snapshot: refs/wip/last (28a8c06cf5955e64667169d5ed049401149b6b64)
