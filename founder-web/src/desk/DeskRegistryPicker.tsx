@@ -8,7 +8,7 @@ import { bannedNote, buildNumber, checkWords, lookupWords, numberOk, parseCheck,
 /** ADMIN DESK B13 T4i (25 Nov 2026): find a company by its REGISTRATION NUMBER. Staff choose the country and the register from the GLEIF list the database holds (the Desk searchable list, DeskCombobox: WAI-ARIA APG combobox with listbox),
  *  type the number, and the Desk answers which company holds it. Read only: nothing is written here. A number shape is only checked when the database has proven one for that register; otherwise the screen says so and uses what was typed.
  *  The company name comes from the Control Plane (signed); a register website is shown as text, never as a link. Every answer is kernel-verified (Rule 52); one that cannot be trusted shows "Data unavailable". Same code on 390 / 820 / 1200+. */
-export function DeskRegistryPicker({ onCompany }: { onCompany: (tenantId: string) => void }) {
+export function DeskRegistryPicker({ onCompany, onSelect }: { onCompany: (tenantId: string) => void; onSelect?: (s: { regId: number | null; register: string; number: string }) => void }) {
   const [countries, setCountries] = useState<Country[] | null>(null), [bad, setBad] = useState(false);
   const [country, setCountry] = useState(""), [registers, setRegisters] = useState<Register[] | null>(null), [regId, setRegId] = useState<number | null>(null), [num, setNum] = useState("");
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [found, setFound] = useState<Lookup | null>(null);
@@ -28,6 +28,7 @@ export function DeskRegistryPicker({ onCompany }: { onCompany: (tenantId: string
   const countryItems = useMemo<ComboItem[]>(() => (countries ?? []).map((c) => ({ key: c.code, label: c.country, hint: c.code, note: undefined })), [countries]);
   const registerItems = useMemo<ComboItem[]>(() => (registers ?? []).map((r) => ({ key: String(r.id), label: r.name || r.authority || r.raCode, hint: undefined, note: `${r.authority && r.authority !== r.name ? r.authority + " · " : ""}${r.raCode}${r.shapeKnown ? "" : " · number shape not proven"}` })), [registers]);
   const body = buildNumber(regId, num), chosen = registers?.find((r) => r.id === regId) ?? null;
+  useEffect(() => { onSelect?.({ regId, register: chosen ? chosen.name || chosen.authority || chosen.raCode : "", number: num }); }, [regId, num, chosen?.id]);   // T4I-6: the identifier section reads the chosen register and number
   async function run(path: string, then: (j: unknown, status: number) => void) {
     if (!body) return; setBusy(true); setMsg(""); setFound(null);
     try { const r = await deskCall("POST", path, body); then(r.json, r.status); } catch (e) { fail(e); }

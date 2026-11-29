@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:39 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:55 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 17:0x PKT B13 T4I-5 WRITTEN + TESTED, NOT INSTALLED: AD36.sql (advance SQL on top of AD34+AD35: fadm_ident_proposal, guard, partial unique indexes, 6 owner-role doors, payload-hash bound confirmation, ONE writer, app role loses direct set/end, identp.* ledger kinds) + AD36-check (15 rows) + ident_proposal.rs (5 doors, actor = session, Control Plane check) + expiry worker sweep. 15 gate features T4I5-F1..F15 ok. cargo 178 pass; sim-auto twice on scratch PG16 ok. NEXT: his ONE SQL line (desk-sql-install), then T4I-6 screen + ONE web install + live Chrome look.
-NEXT STEP: his SQL line (install-line.sh sql); then T4I-6 screen (React) + web install + live look 390/820/1200
+DOING: 29 Nov 2026 17:2x PKT B13 T4I-5 AD36 INSTALLED (his paste: web build b99388653 SAME x3). NOW T4I-6 SCREEN WRITTEN + TESTED, NOT INSTALLED: DeskIdentifier.tsx + desk_identifier_pure.ts mounted on Company confirmation (propose a registry number, numbers on record with propose-to-end, waiting list with Confirm / Decline / Take back; the confirmation carries the payload hash the checker saw). bun 174 pass, tsc clean, dist-desk rebuilt (desk-rwxBSH-E.js). Gate ids T4I6-F1..F3 ok. NEXT: his ONE web install, my live Chrome look 390/820/1200 incl. the AD36 doors live; GREEN only then.
+NEXT STEP: his ONE web install line; my live Chrome look; then GREEN T4I-5 + T4I-6
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- b9938865 29 Nov 16:39 ledger line b648d104
 - b648d104 29 Nov 16:39 T4I-5 AD36
 - 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
 - 1d41c69e 29 Nov 16:32 T4I-5 AD36
@@ -75,10 +76,18 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - d4d3e85c 29 Nov 16:27 T4f chrome look
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
 - 6bf71e77 29 Nov 16:22 T4f chrome look
-- 0a20f90e 29 Nov 16:19 ledger line 84bc2fde
 
 ## Uncommitted Desk files
+M  admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
+M  admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
+M  docs/claude/admin-desk/NOW-LIST-23NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
+M  founder-web/src/desk/DeskBindException.tsx
+A  founder-web/src/desk/DeskIdentifier.tsx
+M  founder-web/src/desk/DeskRegistryPicker.tsx
+A  founder-web/src/desk/desk_identifier_pure.test.ts
+A  founder-web/src/desk/desk_identifier_pure.ts
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

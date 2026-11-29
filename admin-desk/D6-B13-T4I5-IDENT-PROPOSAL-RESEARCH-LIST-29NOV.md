@@ -34,3 +34,7 @@ F12 Rust doors (propose set, propose end, decide, withdraw, pending): actor = se
 F13 Control Plane confirms the company exists before a proposal (T4e)
 F14 selftest (rolls back) + CHECK file + scratch-database run twice
 F15 Rule 52: routes on the sealed router (RFC 9421 signed + MAC + live session + DBSC), answers kernel-verified; tests for every closed word
+
+## T4I-6 SCREEN (29 Nov 2026 17:1x PKT, same research, told to the gate before the screen code)
+The checker's screen shows him the exact sentence he confirms (register, number, company, whether it is a record or an end), and the confirmation carries the 12-character payload hash of that item (Snowflake multi-party approval: bound to the exact request; maker-checker: the checker must see the payload). W3C WAI-ARIA native controls and 44 px touch targets are reused from the finder; the company NAME comes from the Control Plane, never guessed. No new advance technology beyond T4I-5; it is the screen of the same flow.
+Features (gate ids T4I6-F1..F3): F1 pure logic desk_identifier_pure.ts + 7 bun tests (hash only on confirm, closed words, fail-closed parsing, sentence built from the item only); F2 screen DeskIdentifier.tsx (propose, numbers on record with propose-to-end, waiting list with Confirm / Decline / Take back, kernel-verified answers, "Data unavailable" on a bad answer); F3 mounted on Company confirmation after the finder (additive; the finder only gained an optional onSelect prop, nothing of his look changed).

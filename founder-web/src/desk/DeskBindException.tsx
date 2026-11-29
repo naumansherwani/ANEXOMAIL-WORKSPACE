@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DeskRefused, deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { DeskRegistryPicker } from "./DeskRegistryPicker";
+import { DeskIdentifier } from "./DeskIdentifier";
 import { companyWords, NOTE_MAX, UNVERIFIED_TEXT, REASONS, buildDecide, buildPropose, caseRefOk, leftWords, noteProblem, outcomeOf, outcomeWords, parsePending, reasonWords, tenantOk, type Pending } from "./desk_bind_pure";
 
 /** ADMIN DESK B13 T4 (BL-46, 25 Nov 2026): Company confirmation. When a case cannot be tied to its customer company automatically, one staff person proposes the company and a DIFFERENT staff person confirms or declines it.
@@ -20,6 +21,7 @@ const CSS = `
 
 export function DeskBindException() {
   const [caseRef, setCaseRef] = useState(""), [tenantId, setTenantId] = useState(""), [reason, setReason] = useState<string>(REASONS[0][0]), [note, setNote] = useState("");
+  const [sel, setSel] = useState<{ regId: number | null; register: string; number: string }>({ regId: null, register: "", number: "" });
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [items, setItems] = useState<Pending[] | null>(null), [bad, setBad] = useState(false), [tick, setTick] = useState(0), [now, setNow] = useState(Date.now());
   const asked = useRef(0);
   const np = noteProblem(reason, note), ok = caseRefOk(caseRef) && tenantOk(tenantId) && np === null;
@@ -43,7 +45,7 @@ export function DeskBindException() {
   const withdraw = (id: string) => { const b = buildDecide(id, false); if (b) void call("/desk/v1/bind/withdraw", { proposal_id: b.proposal_id }, () => undefined); };
   return (
     <div className="dbx"><style>{CSS}</style>
-      <DeskRegistryPicker onCompany={(id) => setTenantId(id)} />
+      <DeskRegistryPicker onCompany={(id) => setTenantId(id)} onSelect={setSel} />
       <section className="dbx-box"><h3>Propose a company for one case</h3>
         <div className="dbx-grid">
           <label>Case reference <input value={caseRef} onChange={(e) => setCaseRef(e.target.value)} autoComplete="off" spellCheck={false} /></label>
@@ -56,6 +58,7 @@ export function DeskBindException() {
         <div style={{ marginTop: 12 }}><button type="button" className="dbx-btn" disabled={busy || !ok} onClick={send}>Send for confirmation</button></div>
         {msg && <p role="status">{msg}</p>}
       </section>
+      <DeskIdentifier tenantId={tenantId} regId={sel.regId} register={sel.register} number={sel.number} />
       <section className="dbx-box"><h3>Waiting for confirmation</h3>
         {bad && <p role="status"><b>{UNAVAILABLE_TEXT}</b> The open proposals could not be verified, so none are shown.</p>}
         {!bad && items === null && <small>Loading…</small>}

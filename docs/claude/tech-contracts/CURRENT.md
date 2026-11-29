@@ -4312,3 +4312,8 @@ Research + 15 features: docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEAR
 - 29 Nov 2026 16:4x PKT T4I-5 research list + contract + 15 gate ids registered before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.
 
 - 29 Nov 2026 17:0x PKT T4I-5 AD36 + ident_proposal.rs written on top of AD34/AD35, gate ids ok. TECH-LAW CHECKED. TESTED: AD36 selftest passes; sim-auto run twice on fresh scratch PostgreSQL 16 (pass 1 AD36 run and CHECK OK, pass 2 all skipped, AD35-check 0 false); cargo test 178 pass incl. 9 new ident_proposal tests; gate json valid.
+
+## T4I-6 CONTRACT (29 Nov 2026 17:1x PKT, written before the screen code)
+Screen of the T4I-5 flow on Company confirmation: DeskIdentifier.tsx + desk_identifier_pure.ts (React 19 + TypeScript, kernel-verified answers, Rule 52). The checker sees the exact sentence he confirms and sends the 12-character payload hash of that item; a denial needs none. Mounted after the finder; the finder gained only an optional onSelect prop. Gate ids T4I6-F1..F3. Seen live at 390 / 820 / 1200+ before GREEN.
+
+- 29 Nov 2026 17:2x PKT T4I-6 screen written on top of the T4I-5 doors; research + 3 gate ids + contract told to the gate first. TECH-LAW CHECKED. TESTED: bun test src/desk 174 pass incl. 7 new identifier tests; tsc clean; vite build dist-desk ok; gate json valid.

@@ -1283,6 +1283,33 @@
    "fail_after": "2026-12-12"
   },
   {
+   "id": "T4I6-F1",
+   "file": "founder-web/src/desk/desk_identifier_pure.ts",
+   "must": "buildDecideIdent",
+   "status": "ok",
+   "deadline": "B13 T4I-6",
+   "why": "pure logic: hash only on confirm, closed words, fail-closed parsing",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I6-F2",
+   "file": "founder-web/src/desk/DeskIdentifier.tsx",
+   "must": "/desk/v1/identifier/decide",
+   "status": "ok",
+   "deadline": "B13 T4I-6",
+   "why": "screen: propose, numbers on record, waiting list with confirm / decline / take back",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I6-F3",
+   "file": "founder-web/src/desk/DeskBindException.tsx",
+   "must": "DeskIdentifier",
+   "status": "ok",
+   "deadline": "B13 T4I-6",
+   "why": "screen mounted on Company confirmation after the finder",
+   "fail_after": "2026-12-12"
+  },
+  {
    "id": "T4h-R-research",
    "file": "docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md",
    "must": "C2SP signed-note",
