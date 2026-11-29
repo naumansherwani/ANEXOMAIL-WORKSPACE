@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 18:11 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 18:11 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: Admin Desk folder moved INTO anexomail-command-center (Claude -> ANEXOMAIL Command Center -> Admin Desk); every path updated
@@ -21,65 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- e22f0169 29 Nov 18:11 T4I-5 AD36
 - 31bea71f 29 Nov 18:10 ledger line bcd4f753
 - bcd4f753 29 Nov 18:10 T4I-5 AD36
 - b769b005 29 Nov 18:07 ledger line 31c48430
 - 31c48430 29 Nov 18:07 T4I-5 AD36
-- f8994f4a 29 Nov 17:58 ledger line 0d414d46
 
 ## Uncommitted files (half-done work if any)
-M  CLAUDE.md
-M  DESK-D-SERIES-BLUEPRINT-22NOV.md
-R  docs/claude/admin-desk/00-FOUNDER-TECH-RULE.md -> admin-desk/00-FOUNDER-TECH-RULE-CC.md
-M  admin-desk/AFTER-COMPACTION-POINTS-23NOV.md
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  admin-desk/BLUEPRINT-ADMIN-DESK.md
-M  admin-desk/BRIDGE-TRANSPORT-DECISION-22NOV.md
-M  admin-desk/BUILD-SPEED-PROFILE-PATCH-25NOV.patch
-M  admin-desk/D6-B13-AD35-RESEARCH-LIST-25NOV.md
-M  admin-desk/D6-B13-T0-SCHEMA-THREAT-ROLLBACK-24NOV.md
-M  admin-desk/D6-B13-T1-GATE-CHECKLIST-24NOV.md
-M  admin-desk/D6-B13-T3-RESOLUTION-LIST-24NOV.md
-M  admin-desk/D6-B13-T4-MANUAL-EXCEPTION-PLAN-25NOV.md
-M  admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md
-M  admin-desk/D6-CARDS-LIST-23NOV.md
-M  admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md
-M  admin-desk/DESK-PHASES-22NOV.md
-M  admin-desk/FOUNDER-TO-DESK-AUDIT-22NOV.md
-M  admin-desk/NEXT-PHASE-B9-23NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-A  admin-desk/README-COMMAND-CENTER-LINK.md
-M  admin-desk/README.md
-M  admin-desk/REPO-AUDIT-FOR-DESK-22NOV.md
-M  admin-desk/RULE-BOOK.md
-M  admin-desk/TWO-COMMANDS.md
-M  admin-desk/scripts/gen-pkg-seed.py
-M  admin-desk/server/src/bridge.rs
-M  admin-desk/server/src/dbsc.rs
-M  admin-desk/sql/AD02.sql
-M  admin-desk/sql/AD03.sql
-M  admin-desk/sql/AD04.sql
-M  admin-desk/sql/AD04b.sql
-M  admin-desk/sql/AD08.sql
-M  admin-desk/sql/AD09.sql
-M  admin-desk/sql/AD09b.sql
-M  admin-desk/sql/AD10.sql
-M  admin-desk/sql/AD13.sql
-M  admin-desk/sql/AD14.sql
-M  admin-desk/sql/AD15.sql
+ M docs/claude/state/WORKING-NOW.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/src/desk/desk_runbook_pure.test.ts     |   2 +-
- founder-web/src/system_brain.json                  |   6 +-
- lanes/ALL-FILES.csv                                | 706 +++++++++++----------
- lanes/docs.txt                                     | 702 ++++++++++----------
- lanes/founder.txt                                  |   2 +-
- lanes/shared.txt                                   |   2 +
- lovable-gold/README.md                             |   2 +-
- 469 files changed, 1743 insertions(+), 1663 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 64 ++--------------------------------------
+ 1 file changed, 3 insertions(+), 61 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -90,4 +45,4 @@ M  admin-desk/sql/AD15.sql
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (a0e21aa28d6cee87097ca30672378064b36618e6)
+WIP snapshot: refs/wip/last (b38b1204c9addb88ed8a8e426e9c4a44075d891a)
