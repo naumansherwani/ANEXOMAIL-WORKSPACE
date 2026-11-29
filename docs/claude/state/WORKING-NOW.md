@@ -1,8 +1,8 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:27 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 16:32 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 16:3x PKT T4f WIRE PROOF SEEN LIVE in Chrome (admindesk, bundle desk-BNZGmFW9): real POST /desk/v1/deliverability/board and /desk/v1/mailposture/board carry signature-input (desk=(@method @path @query content-type content-digest ...)), signature, content-digest, nonce and old x-desk-mac; both answered 200, screen renders, so the guard verified them. T4f GREEN: WIRED YES / REAL YES / TECH-LAW CHECKED. No loophole found in this look. Still open by design: old MAC not yet removed, signature not yet required.
-NEXT STEP: T4I-5 write door (AD36 proposal+confirm): research line to the gate first; then make signature required and drop old MAC once both ends proven
+DOING: 29 Nov 2026 16:4x PKT NOW = B13 T4I-5 (company identifier write door as proposal + confirm, SQL AD36 + Rust ident_proposal.rs). Research (AC-5, ASVS V4, Snowflake multi-party approval, maker-checker) + 15 features + contract told to the gate BEFORE code: gate ids T4I5-R, T4I5-F1..F15 (open). T4f GREEN with live wire proof (170f536f).
+NEXT STEP: AD36.sql + AD36-check + Rust doors + tests, then ONE SQL line for him (desk-sql-install), then web install, then screen T4I-6
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,20 +21,33 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 170f536f 29 Nov 16:27 ledger line d4d3e85c
 - d4d3e85c 29 Nov 16:27 T4f chrome look
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
 - 6bf71e77 29 Nov 16:22 T4f chrome look
 - 0a20f90e 29 Nov 16:19 ledger line 84bc2fde
-- 84bc2fde 29 Nov 16:19 T4f GREEN
 
 ## Uncommitted files (half-done work if any)
+A  admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
+M  admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/TECH-LAW-GATE.json
+A  docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
+M  docs/claude/admin-desk/NOW-LIST-23NOV.md
  M docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 19 ++-----------------
- 1 file changed, 2 insertions(+), 17 deletions(-)
+ admin-desk/NOW-LIST-23NOV.md                       |   2 +
+ docs/claude/TECH-LAW-GATE.json                     | 143 +++++++++++++++++++++
+ ...-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md |  36 ++++++
+ docs/claude/admin-desk/NOW-LIST-23NOV.md           |   2 +
+ docs/claude/state/WORKING-NOW.md                   |  28 ++--
+ docs/claude/tech-contracts/CURRENT.md              |   6 +
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |   8 +-
+ 8 files changed, 240 insertions(+), 21 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +58,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (bab82f7e6ba0293e0fe884b54687228b41ec0e46)
+WIP snapshot: refs/wip/last (88689a3b0e591b262836ade0168d1e4341b86298)

@@ -3035,3 +3035,5 @@
 - 29 Nov 2026 16:4x PKT T4f Chrome look written honestly (bundle live, header proof open). TECH-LAW CHECKED. TESTED: live Chrome load of the new bundle on admindesk, no header capture possible.
 
 - 29 Nov 2026 16:3x PKT T4f wire proof captured live in Chrome (RFC 9421 headers on real signed POSTs, 200). TECH-LAW CHECKED. TESTED: live Chrome window.fetch hook on 2 real calls, both 200 with signature-input, signature, content-digest.
+
+- 29 Nov 2026 16:4x PKT T4I-5 research list + contract + 15 gate ids registered before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.

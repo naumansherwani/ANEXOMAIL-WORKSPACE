@@ -4302,3 +4302,11 @@ Kernel (Rust WASM) builds RFC 9421 Signature-Input + Signature + RFC 9530 Conten
 - 29 Nov 2026 16:4x PKT T4f Chrome look written honestly (bundle live, header proof open). TECH-LAW CHECKED. TESTED: live Chrome load of the new bundle on admindesk, no header capture possible.
 
 - 29 Nov 2026 16:3x PKT T4f wire proof captured live in Chrome (RFC 9421 headers on real signed POSTs, 200). TECH-LAW CHECKED. TESTED: live Chrome window.fetch hook on 2 real calls, both 200 with signature-input, signature, content-digest.
+
+## T4I-5 CONTRACT (29 Nov 2026 16:4x PKT, written before any code)
+Phase B13 T4I-5 = company identifier WRITE door as proposal + confirm (SQL AD36, Rust ident_proposal.rs). RULE 52 COMBO: S=yes M=N/A L=yes.
+SQL (PostgreSQL 16): desk.fadm_ident_proposal (kind set|end, bound payload hash, proposer <> decider CHECK, 24 h window, forced RLS, closed to clients, append-only guard), doors company_identifier_propose_set / propose_end / decide / withdraw / pending / sweep owned by NOLOGIN desk_proof_owner; decide calls the ONE writer company_identifier_set / _end; the app role loses direct execute on set / end; ledger kinds identp.* with closed keys, never the number.
+Rust (Tokio + Axum 0.8): 5 doors on the sealed router (RFC 9421 + MAC + live session + DBSC), actor is the session, deny_unknown_fields, Control Plane (signed) confirms the company before a proposal, expiry worker also sweeps identifier proposals.
+Research + 15 features: docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md (gate ids T4I5-R, T4I5-F1..F15). Screen = T4I-6 (next).
+
+- 29 Nov 2026 16:4x PKT T4I-5 research list + contract + 15 gate ids registered before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.

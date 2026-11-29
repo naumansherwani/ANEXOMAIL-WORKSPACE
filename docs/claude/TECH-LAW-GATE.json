@@ -1140,6 +1140,149 @@
    "fail_after": "2027-01-09"
   },
   {
+   "id": "T4I5-R-research",
+   "file": "docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md",
+   "must": "NIST SP 800-53 AC-5",
+   "status": "ok",
+   "deadline": "B13 T4I-5",
+   "why": "his rule 29 Nov: research to the gate first: AC-5, ASVS V4, Snowflake multi-party approval, maker-checker; 15 features written."
+  },
+  {
+   "id": "T4I5-F1",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "fadm_ident_proposal",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "table with payload CHECKs, two people, window",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F2",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "ident_proposal_guard",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "append-only guard, one end state",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F3",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "ident_proposal_one_open_set",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "partial unique indexes: one open proposal per company+register, number, identifier",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F4",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "company_identifier_propose_set",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "propose with shape check, taken/already early",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F5",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "company_identifier_propose_end",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "propose the end of a number",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F6",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "payload_changed",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "decide bound to the payload hash the checker saw",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F7",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "t4i5_one_writer",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "decide calls the ONE writer, a refusing writer voids",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F8",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "REVOKE EXECUTE ON FUNCTION desk.company_identifier_set",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "app role loses direct set/end: the loophole closes",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F9",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "company_identifier_sweep",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "withdraw + sweep, expiry only moves pending to expired",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F10",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "company_identifier_pending",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "pending reader shows the exact payload to the checker",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F11",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "identp.proposed",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "closed ledger kinds, never the number",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F12",
+   "file": "docs/claude/admin-desk/server/src/ident_proposal.rs",
+   "must": "t4i5_actor_is_session",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "Rust doors: actor is the session, closed words",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F13",
+   "file": "docs/claude/admin-desk/server/src/ident_proposal.rs",
+   "must": "tenant_cp::ask",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "Control Plane confirms the company exists before a proposal",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F14",
+   "file": "docs/claude/admin-desk/sql/checks/AD36-check.sql",
+   "must": "identp",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "CHECK file for AD36",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T4I5-F15",
+   "file": "docs/claude/admin-desk/server/src/main.rs",
+   "must": "/desk/v1/identifier/decide",
+   "status": "open",
+   "deadline": "B13 T4I-5",
+   "why": "routes on the sealed router (Rule 52)",
+   "fail_after": "2026-12-12"
+  },
+  {
    "id": "T4h-R-research",
    "file": "docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md",
    "must": "C2SP signed-note",
