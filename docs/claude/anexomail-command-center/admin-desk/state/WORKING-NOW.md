@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 22:11 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 22:21 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: DEEP AUDIT 2 (22:2x PKT, his order: every ledger, blueprint, phase, sub-phase): machine cross-check found 7 STALE gate ids still open though the code exists and his ledger closed them (T4-5 offsite checkpoints = T4h, T4-6 definer owner = T4g, T4-7 RFC 9421 headers = T4f, T4i plan, AD35 preflight / naming law / definer report); all 7 set ok with the evidence in the why text. PHASES.json S5 had in_code NO while GREEN with a live proof: now YES (SPA, Router only, his 16 Nov decision). 197 of 218 gate ids ok before, 204 after; the 14 still open are founder or other-lane items with dated deadlines (M-moq, ClamAV, Storage Box attachments, OpenPGP, live WebTransport mail, IMAP migrator, passkey door, virtual list, auto-submitted, premium/max live). SQL: AD39..AD41 have sim receipts; AD01..AD38 predate that law and have none. TESTED: python cross-check of gate json, PHASES.json and every AD sql vs CHECK file and root copy: all 45 AD files have a CHECK file and an identical root copy, json valid, gate pass
-NEXT STEP: per-file audit continues: live Chrome look, receipts for old AD files, BL rows vs ledger
+DOING: AUTOFIX from LIVE CHROME (22:2x PKT, his 1% rule): Systems page on admindesk showed no reading for mail in/out and ClamAV although his ss paste proves Postfix on 25/587 and clamd on 127.0.0.1:3310 (FUTURE-PROOF law). probes.rs: ClamAV now pings 127.0.0.1:3310 when no socket variable is set; new real probes mail_in (greeting 220 on 127.0.0.1:25) and mail_out (127.0.0.1:587), every 60 s, read-only, no mail sent. Other live findings: signed in, bundle desk-DcpOH_bQ.js = repo, no sideways scroll, Plans screen OK, framing blocked (clickjacking guard); 1 old NOTICE alert lookup.after_hours (hour 3 PKT) unacknowledged 163 h, his to review. TESTED: cargo test 205 pass, 3 new probe tests pass (fake SMTP server, fake clamd, exact words)
+NEXT STEP: his ONE web install (desk-install.sh) then my Chrome look at Systems
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- bd07af5d 29 Nov 22:11 T4I-5 AD36
 - 0224c288 29 Nov 22:08 T4I-5 AD36
 - 37764af7 29 Nov 22:05 T4I-5 AD36
 - d1a02479 29 Nov 21:48 T4I-5 AD36
@@ -75,9 +76,10 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 376725ed 29 Nov 21:36 T4I-5 AD36
 - 07b912c7 29 Nov 21:32 T4I-5 AD36
 - 07b63116 29 Nov 20:51 T4I-5 AD36
-- b9bd5538 29 Nov 20:26 T4I-5 AD36
 
 ## Uncommitted Desk files
+M  admin-desk/server/src/probes.rs
+M  docs/claude/anexomail-command-center/admin-desk/server/src/probes.rs
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

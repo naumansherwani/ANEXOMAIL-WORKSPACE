@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 22:11 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 22:21 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: DEEP AUDIT 2 (22:2x PKT, his order: every ledger, blueprint, phase, sub-phase): machine cross-check found 7 STALE gate ids still open though the code exists and his ledger closed them (T4-5 offsite checkpoints = T4h, T4-6 definer owner = T4g, T4-7 RFC 9421 headers = T4f, T4i plan, AD35 preflight / naming law / definer report); all 7 set ok with the evidence in the why text. PHASES.json S5 had in_code NO while GREEN with a live proof: now YES (SPA, Router only, his 16 Nov decision). 197 of 218 gate ids ok before, 204 after; the 14 still open are founder or other-lane items with dated deadlines (M-moq, ClamAV, Storage Box attachments, OpenPGP, live WebTransport mail, IMAP migrator, passkey door, virtual list, auto-submitted, premium/max live). SQL: AD39..AD41 have sim receipts; AD01..AD38 predate that law and have none. TESTED: python cross-check of gate json, PHASES.json and every AD sql vs CHECK file and root copy: all 45 AD files have a CHECK file and an identical root copy, json valid, gate pass
-NEXT STEP: per-file audit continues: live Chrome look, receipts for old AD files, BL rows vs ledger
+DOING: AUTOFIX from LIVE CHROME (22:2x PKT, his 1% rule): Systems page on admindesk showed no reading for mail in/out and ClamAV although his ss paste proves Postfix on 25/587 and clamd on 127.0.0.1:3310 (FUTURE-PROOF law). probes.rs: ClamAV now pings 127.0.0.1:3310 when no socket variable is set; new real probes mail_in (greeting 220 on 127.0.0.1:25) and mail_out (127.0.0.1:587), every 60 s, read-only, no mail sent. Other live findings: signed in, bundle desk-DcpOH_bQ.js = repo, no sideways scroll, Plans screen OK, framing blocked (clickjacking guard); 1 old NOTICE alert lookup.after_hours (hour 3 PKT) unacknowledged 163 h, his to review. TESTED: cargo test 205 pass, 3 new probe tests pass (fake SMTP server, fake clamd, exact words)
+NEXT STEP: his ONE web install (desk-install.sh) then my Chrome look at Systems
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,28 +21,44 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- bd07af5d 29 Nov 22:11 T4I-5 AD36
 - 0224c288 29 Nov 22:08 T4I-5 AD36
 - 37764af7 29 Nov 22:05 T4I-5 AD36
 - d1a02479 29 Nov 21:48 T4I-5 AD36
 - 0fe45be4 29 Nov 21:43 T4I-5 AD36
-- 376725ed 29 Nov 21:36 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  docs/claude/TECH-LAW-GATE.json
+M  admin-desk/server/src/probes.rs
+M  docs/claude/DONE-DO-NOT-REPEAT.md
+M  docs/claude/RESUME-POINT.md
+M  docs/claude/anexomail-command-center/admin-desk/server/src/probes.rs
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/state/PHASES.json
+M  docs/claude/founder/PULL-COMMANDS.md
+M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
+M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+M  docs/cursor-work/server/PULL-COMMANDS.md
+R  founder-web/dist/assets/index-B5jsr7wX.js -> founder-web/dist/assets/index-D_iAE1CL.js
+M  founder-web/dist/index.html
+M  founder-web/src/system_brain.json
+M  lanes/ALL-FILES.csv
+M  lanes/founder.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/TECH-LAW-GATE.json                     | 28 +++++++++---------
- .../admin-desk/state/WORKING-NOW.md                | 10 ++-----
- docs/claude/state/PHASES.json                      |  2 +-
- docs/claude/state/WORKING-NOW.md                   | 33 ++++------------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  6 ++--
- 5 files changed, 27 insertions(+), 52 deletions(-)
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 30 ++++++------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
+ .../{index-B5jsr7wX.js => index-D_iAE1CL.js}       |  2 +-
+ founder-web/dist/index.html                        |  2 +-
+ founder-web/src/system_brain.json                  |  4 +-
+ lanes/ALL-FILES.csv                                |  2 +-
+ lanes/founder.txt                                  |  2 +-
+ 19 files changed, 157 insertions(+), 72 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -53,4 +69,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b5433da3c0cbfda444098537c6cfaccba2a809ed)
+WIP snapshot: refs/wip/last (ec5c2912b08be94b8f2422de3e234fbe1af76894)

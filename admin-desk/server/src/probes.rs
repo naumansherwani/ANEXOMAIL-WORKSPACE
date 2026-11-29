@@ -1,8 +1,7 @@
 // ANEXOMAIL ADMIN DESK probes.rs (R4-1b step 2, 22 Nov 2026): the Desk Bridge heartbeat. HIS RULE (22 Nov 03:52 + 03:57): 100% HONEST TELEMETRY.
 // Four real probes every 4 seconds (database, signer, HTTP/3 edge, TLS handshake) and two every 60 seconds (ledger chain, ClamAV). The database (AD3 fadm_service_state)
 // shows a service UNKNOWN once its last probe is older than 3 intervals (12 s for the 4 s probes): never a cached green.
-// A service with no probe in this file (mail_in, mail_out, dns, storage_box) stays UNKNOWN on purpose until its own probe exists. ClamAV is probed only when DESK_CLAMD_SOCK
-// names the clamd socket (0.1% doubt about his server = no guess): no variable, no probe, UNKNOWN.
+// A service with no probe in this file (dns, storage_box) stays UNKNOWN on purpose until its own probe exists. ClamAV, mail_in and mail_out are probed on the loopback ports his own ss paste proved (3310, 25, 587) (audit fix 29 Nov 2026 22:2x).
 // Talks to PostgreSQL ONLY as desk_app, only through desk.fadm_probe_record (AD3). Tech: Rust, Tokio, QUIC self-handshake (h3::selfcheck), Ed25519 sign+verify round trip.
 use crate::{door, h3, signed};
 use std::time::{Duration, Instant};
@@ -65,26 +64,46 @@ async fn probe_ledger() {
     };
     record("ledger", ok, Some(t.elapsed().as_millis()), if ok { "SHA-256 chain verifies" } else { &note }).await;
 }
-// clamd answers PONG to PING on its unix socket. Only when the socket path is given.
-async fn probe_clamav() {
-    let Ok(sock) = std::env::var("DESK_CLAMD_SOCK") else { return };
+/// clamd answers PONG to PING. His own `ss -tlnp` paste (29 Nov 2026 21:2x PKT) proved clamd listens on TCP 127.0.0.1:3310, so with no DESK_CLAMD_SOCK the probe asks that loopback port (audit fix 29 Nov 22:2x: Systems showed no reading for virus scanning although clamd was running). A socket path in DESK_CLAMD_SOCK still wins.
+pub fn is_pong(b: &[u8]) -> bool { b.starts_with(b"PONG") }
+async fn clamd_ping<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(mut s: S) -> Result<bool, String> {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    s.write_all(b"zPING\0").await.map_err(|e| e.to_string())?;
+    let mut b = [0u8; 16]; let n = s.read(&mut b).await.map_err(|e| e.to_string())?; Ok(is_pong(&b[..n]))
+}
+async fn probe_clamav() {
     let t = Instant::now();
     let r = tokio::time::timeout(Duration::from_secs(3), async {
-        let mut s = tokio::net::UnixStream::connect(&sock).await.map_err(|e| e.to_string())?;
-        s.write_all(b"zPING\0").await.map_err(|e| e.to_string())?;
-        let mut b = [0u8; 16]; let n = s.read(&mut b).await.map_err(|e| e.to_string())?;
-        Ok::<bool, String>(b[..n].starts_with(b"PONG"))
+        match std::env::var("DESK_CLAMD_SOCK") {
+            Ok(sock) => clamd_ping(tokio::net::UnixStream::connect(&sock).await.map_err(|e| e.to_string())?).await,
+            Err(_) => clamd_ping(tokio::net::TcpStream::connect("127.0.0.1:3310").await.map_err(|e| e.to_string())?).await,
+        }
     }).await;
     let (ok, note) = match r { Ok(Ok(true)) => (true, "PONG".to_string()), Ok(Ok(false)) => (false, "unexpected answer".to_string()), Ok(Err(e)) => (false, e), Err(_) => (false, "timeout 3 s".to_string()) };
     record("clamav", ok, Some(t.elapsed().as_millis()), &note).await;
 }
 
+/// A real mail server greets with "220 " the moment the connection opens (RFC 5321 section 4.2). Mail in = the receiving port (25) and mail out = the submission port (587), both proven by his `ss -tlnp` paste (Postfix master). The probe only reads the greeting and says QUIT; it sends no mail and touches no data (audit fix 29 Nov 22:2x: Systems showed no reading for mail).
+pub fn is_smtp_greeting(b: &[u8]) -> bool { b.starts_with(b"220 ") || b.starts_with(b"220-") }
+async fn smtp_greeting(addr: &str) -> Result<bool, String> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let mut s = tokio::net::TcpStream::connect(addr).await.map_err(|e| e.to_string())?;
+    let mut b = [0u8; 64]; let n = s.read(&mut b).await.map_err(|e| e.to_string())?; let _ = s.write_all(b"QUIT\r\n").await; Ok(is_smtp_greeting(&b[..n]))
+}
+async fn probe_mail(service: &'static str, addr: &'static str) {
+    let t = Instant::now();
+    let r = tokio::time::timeout(Duration::from_secs(5), smtp_greeting(addr)).await;
+    let (ok, note) = match r { Ok(Ok(true)) => (true, format!("greeting 220 on {addr}")), Ok(Ok(false)) => (false, "no 220 greeting".to_string()), Ok(Err(e)) => (false, e), Err(_) => (false, "timeout 5 s".to_string()) };
+    record(service, ok, Some(t.elapsed().as_millis()), &note).await;
+}
+async fn probe_mail_in() { probe_mail("mail_in", "127.0.0.1:25").await }
+async fn probe_mail_out() { probe_mail("mail_out", "127.0.0.1:587").await }
+
 /// Started once from main. Each probe runs in its own task so one slow probe never delays another.
 pub fn spawn_all() {
     macro_rules! every { ($d:expr, $f:ident) => { tokio::spawn(async move { let mut i = tokio::time::interval($d); i.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip); loop { i.tick().await; $f().await; } }); }; }
-    every!(FAST, probe_db); every!(FAST, probe_signer); every!(FAST, probe_edge); every!(SLOW, probe_ledger); every!(SLOW, probe_clamav);
-    eprintln!("desk: Bridge probes running (db, signer, h3_edge, tls every 4 s; ledger, clamav every 60 s)");
+    every!(FAST, probe_db); every!(FAST, probe_signer); every!(FAST, probe_edge); every!(SLOW, probe_ledger); every!(SLOW, probe_clamav); every!(SLOW, probe_mail_in); every!(SLOW, probe_mail_out);
+    eprintln!("desk: Bridge probes running (db, signer, h3_edge, tls every 4 s; ledger, clamav, mail_in, mail_out every 60 s)");
 }
 
 #[cfg(test)]
@@ -104,5 +123,21 @@ mod tests {
     }
     #[test] fn latency_is_capped_to_the_column_limit() { assert!(probe_sql("db", true, Some(9_999_999), "").contains(", true, 600000, ")); }
     #[test] fn detail_is_cut_to_200_chars() { let q = probe_sql("db", true, Some(1), &"a".repeat(500)); assert!(q.len() < 330); }
+    #[test] fn smtp_greeting_and_pong_words_are_exact() {
+        assert!(is_smtp_greeting(b"220 mail.example ESMTP Postfix")); assert!(is_smtp_greeting(b"220-first line")); assert!(!is_smtp_greeting(b"421 busy")); assert!(!is_smtp_greeting(b"SSH-2.0-OpenSSH"));
+        assert!(is_pong(b"PONG\0")); assert!(!is_pong(b"ERROR")); assert!(!is_pong(b""));
+    }
+    #[tokio::test] async fn a_local_fake_mail_server_is_read_and_a_dead_port_fails() {
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap(); let a = l.local_addr().unwrap().to_string();
+        tokio::spawn(async move { use tokio::io::AsyncWriteExt; let (mut c, _) = l.accept().await.unwrap(); let _ = c.write_all(b"220 test ESMTP\r\n").await; });
+        assert_eq!(smtp_greeting(&a).await, Ok(true));
+        let l2 = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap(); let dead = l2.local_addr().unwrap().to_string(); drop(l2);
+        assert!(smtp_greeting(&dead).await.is_err());
+    }
+    #[tokio::test] async fn a_local_fake_clamd_answers_pong() {
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap(); let a = l.local_addr().unwrap();
+        tokio::spawn(async move { use tokio::io::{AsyncReadExt, AsyncWriteExt}; let (mut c, _) = l.accept().await.unwrap(); let mut b = [0u8; 8]; let _ = c.read(&mut b).await; let _ = c.write_all(b"PONG\0").await; });
+        assert_eq!(clamd_ping(tokio::net::TcpStream::connect(a).await.unwrap()).await, Ok(true));
+    }
     #[test] fn probe_intervals_match_his_12_second_rule() { assert_eq!(FAST.as_secs() * 3, 12); }
 }

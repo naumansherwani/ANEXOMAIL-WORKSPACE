@@ -3157,3 +3157,7 @@
 - Deep audit fix: blueprint tables aligned with the dated ledger lines. TESTED: 12 of 12 anchors matched, BL-46 row updated, gate pass 0 fail.
 
 - Deep audit 2 fixes: 7 stale gate ids closed, PHASES S5 in_code fixed. TESTED: all 45 SQL files have CHECK files and identical root copies, both json files valid, gate pass 0 fail. Still owed: sim receipts for AD01..AD38, live Chrome pass over the Desk screens.
+
+- Autofix probes: ClamAV TCP 3310 + mail_in/mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows Not measured yet until his web install.
+
+- Autofix probes: ClamAV TCP 3310 + mail_in and mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows no mail or ClamAV reading until his web install.
