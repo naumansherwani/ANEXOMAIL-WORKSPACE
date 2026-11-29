@@ -4071,3 +4071,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - T6 SQL AD39 + Rust parse_push_args, NOT installed, waits his SQL paste. TESTED: scratch PG16 twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass, bun test 187 pass, tsc clean
 
 - AD39 advance edit: composite FK, bitemporal backfill, FOR SHARE, isolation self-audit; NOT installed. TESTED: scratch PG16 fresh db twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass
+
+- gate SQL ADVANCE DEPTH + law file. TESTED: a thin AD98 file was refused (CARRIED FORWARD missing, 0 of 9 markers), an AD39 copy passed, gate python syntax OK

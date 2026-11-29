@@ -439,6 +439,7 @@ docs/claude/anexomail-command-center/admin-desk/RUNBOOK-LIBRARY-DRAFT-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/SANDBOX-LIVE-TEST-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/SCALE-50K-DESIGN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/SIDEBAR-SECTIONS-AND-LOOPHOLES-22NOV.md
+docs/claude/anexomail-command-center/admin-desk/SQL-ADVANCE-DEPTH-LAW-29NOV.md
 docs/claude/anexomail-command-center/admin-desk/STATUS-23NOV-0805.md
 docs/claude/anexomail-command-center/admin-desk/STATUS-GREEN-TABLE-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/STATUS-REAL-22NOV.md

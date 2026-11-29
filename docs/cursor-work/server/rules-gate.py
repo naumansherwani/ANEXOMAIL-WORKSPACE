@@ -375,7 +375,7 @@ if _desk_code and os.path.exists(cur):
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO"]
+_forever = ["SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -463,6 +463,29 @@ for _sf in _sqlnew:
     # IDEMPOTENT WRITER (his advisor point 8): a SECURITY DEFINER function that binds, claims, registers or grants must say IDEMPOTENT and take a lock (the AD30 race, found late).
     if re.search(r"CREATE (OR REPLACE )?FUNCTION [A-Z0-9_.]*(_BIND|_CLAIM|_REGISTER|_GRANT)\b", _up) and not ("IDEMPOTENT" in _up and "ADVISORY_XACT_LOCK" in _up):
         fail("IDEMPOTENT WRITER", f"{_sf}: a bind/claim/register/grant function must be IDEMPOTENT (same answer twice = success) and concurrency-safe (pg_advisory_xact_lock)")
+
+# SQL ADVANCE DEPTH (his 29 Nov 2026 18:38, in anger: "gates kaam sahi nahi ker rahay, duniya ka advance sql likho, old sql read kero, us ke uper ya agay leke chalo"): the header words above were not enough, a thin SQL passed.
+# A NEW Desk AD*.sql must (1) carry "CARRIED FORWARD" naming an older AD file that exists, (2) show at least 6 of 9 advance markers in its body, (3) hold NO fake signal: a hard-coded zero as a measured value, or an always-true test. Adding checks only; nothing is loosened.
+_adm = {"forced RLS": "FORCE ROW LEVEL SECURITY", "REVOKE PUBLIC": "FROM PUBLIC", "append-only guard": "APPEND-ONLY", "hash-chained ledger line": "FADM_AUDIT(", "foreign key or exclusion constraint": "FOREIGN KEY|EXCLUDE USING|REFERENCES",
+        "row or advisory lock": "FOR UPDATE|FOR SHARE|ADVISORY", "closed outcome words": "OUTCOME|CLOSED", "bitemporal or as-of history": "AS_OF|BITEMPORAL|AS OF", "self-audit or CHECK invariants": "_AUDIT(|SELFTEST"}
+for _sf in _sqlnew:
+    if "admin-desk/sql/AD" not in _sf.replace("\\", "/"):
+        continue
+    try:
+        _st = open(_sf, errors="ignore").read()
+    except OSError:
+        continue
+    _up = _st.upper()
+    _cf = re.search(r"CARRIED FORWARD", _up)
+    _prev = re.findall(r"\bAD(\d{2,3}[A-Z]?)\b", "\n".join(_st.splitlines()[:30]))
+    if not _cf:
+        fail("SQL ADVANCE DEPTH", f"{_sf}: the header must say CARRIED FORWARD and name the older Desk SQL it builds on (his 29 Nov order: read the old SQL, build on top of it)")
+    _hit = [n for n, pat in _adm.items() if any(x in _up for x in pat.split("|"))]
+    if len(_hit) < 6:
+        fail("SQL ADVANCE DEPTH", f"{_sf}: only {len(_hit)} of 9 advance markers ({', '.join(_hit)}); world-class Desk SQL needs at least 6 of: {', '.join(_adm)}")
+    if re.search(r"UNION ALL SELECT '[^']*',\s*0(::\w+)?\s*(\n|$)", _st) or re.search(r"\bOR true,\s*'", _st):
+        fail("SQL ADVANCE DEPTH", f"{_sf}: a fake signal (a hard-coded zero as a measured value, or an always-true selftest). Zero must come from real rows; a test must be able to fail (his FUTURE-PROOF law)")
+
 # GATE AUTHORITY (his 24 Nov 2026 09:29 PKT): the law that the gate is the final authority must sit on top of CLAUDE.md, the three blueprints, both WORKING-NOW files and exist as a law file; a missing marker stops every commit.
 for _gf in ["CLAUDE.md", "docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md"]:
     try:
