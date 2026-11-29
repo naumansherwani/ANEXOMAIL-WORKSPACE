@@ -3067,3 +3067,5 @@
 - T3d research list, 12 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
 
 - T3d AD38 SQL reader, Rust door, component. TESTED: cargo test 194 pass, bun test src/desk 187 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD38 run and CHECK OK then skipped).
+
+- T3d installed per his paste; state saved before Chrome look. TESTED: his install proofs SAME x3.
