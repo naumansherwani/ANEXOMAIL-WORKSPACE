@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 18:53 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 18:53 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: Z4b-3 AD40 outbox + Rust workers written and tested, not installed; gates SQL RECEIPT + TEST QUALITY added
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 36b327b1 29 Nov 18:53 T4I-5 AD36
 - 16201097 29 Nov 18:46 T4I-5 AD36
 - 21e47a4d 29 Nov 18:40 working-now stamp
 - ba2938de 29 Nov 18:39 T4I-5 AD36
@@ -75,28 +76,9 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 60a75183 29 Nov 18:24 working-now stamp after T6
 - 31ab2e41 29 Nov 18:24 T4I-5 AD36
 - a758aae5 29 Nov 18:19 T4I-5 AD36
-- 61698e19 29 Nov 18:12 working-now stamp
 
 ## Uncommitted Desk files
-A  admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
-M  admin-desk/server/src/consent_cp.rs
-M  admin-desk/server/src/main.rs
-A  admin-desk/sql/AD40.sql
-A  admin-desk/sql/checks/AD40-check.sql
-A  admin-desk/sql/editor/AD40-editor.sql
-A  admin-desk/tests/SIM-RECEIPT.txt
-M  admin-desk/tests/make-editor-sql.sh
-A  admin-desk/tests/sim-twice.sh
-A  docs/claude/anexomail-command-center/admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/server/src/consent_cp.rs
-M  docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
-A  docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD40-check.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/editor/AD40-editor.sql
-MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-A  docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
-M  docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
-A  docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh
+ M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
