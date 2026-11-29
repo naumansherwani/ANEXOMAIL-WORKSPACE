@@ -5024,3 +5024,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B13 Z4b-3 AD40 + consent_cp workers, NOT installed. TESTED: sim-twice receipt (fresh PG16 pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED) for AD39 and AD40, cargo test 202 pass, gates SQL RECEIPT and SQL TEST QUALITY added and exercised
 
 - B13 Z4b-3 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his order after his SQL and WEB install pastes (build b28d91ed5 SAME) and my live Chrome look (consent board real signed call 200 sealed). Install-line lock one command per reply added. TESTED: install-line.sh refused web while sql pending, done sql cleared it; gate ids INSTALL-ONE-AT-A-TIME ok
+
+- Repo audit and live Chrome match after compaction: served bundle desk-DcpOH_bQ.js = repo build; his haan for Z4c recorded; h2 browser gap recorded as open row R3a0-stage2. TESTED: cargo 202 pass, grep no OR true or 0::bigint in AD39/AD40, live Chrome bundle compare
