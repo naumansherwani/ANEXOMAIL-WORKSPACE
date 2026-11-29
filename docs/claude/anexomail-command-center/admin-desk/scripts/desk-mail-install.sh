@@ -32,11 +32,11 @@ psql "$DESK_DB_URL" -Atc "select to_regprocedure('desk.mail_ingest(text,text,tex
 LOOK="$(postconf -h virtual_alias_maps virtual_mailbox_maps alias_maps local_recipient_maps 2>/dev/null | tr ',' ' ' | tr -s ' ')"
 TAKE=""; SKIP=""
 for a in $ADDRS; do
-  taken=0; for m in $LOOK; do case "$m" in *:*) postmap -q "$a" "$m" >/dev/null 2>&1 && { taken=1; break; } ;; esac; done
-  [ $taken = 1 ] && SKIP="$SKIP $a" || TAKE="$TAKE $a"
+  taken=0; why=""; for m in $LOOK; do case "$m" in *:*) r=$(postmap -q "$a" "$m" 2>/dev/null) && [ -n "$r" ] && { taken=1; why="$m -> $(echo "$r" | head -c 60)"; break; } ;; esac; done
+  if [ $taken = 1 ]; then SKIP="$SKIP $a"; say "   TAKEN  $a  via $why"; else TAKE="$TAKE $a"; fi
 done
-say "   Desk addresses to hand to the Desk:${TAKE:- (none)}"; [ -n "$SKIP" ] && say "   SKIPPED, they already have a mailbox or alias in Postfix (not touched):$SKIP"
-[ -n "$TAKE" ] || fail "every Desk address is already routed elsewhere; nothing to do (no change made)" 3
+say "   Desk addresses to hand to the Desk:${TAKE:- (none)}"; [ -n "$SKIP" ] && say "   SKIPPED (not touched), each already has a mailbox or alias in Postfix, the line above names the map that answered:$SKIP"
+[ -n "$TAKE" ] || fail "every Desk address is already routed elsewhere (see the TAKEN lines); handing one to the Desk means its existing mailbox stops receiving, that is HIS decision, so nothing was changed" 3
 AUTH=$(grep -hiE '^[[:space:]]*AuthservID' /etc/opendmarc.conf /etc/opendkim.conf 2>/dev/null | awk '{print $2}' | head -1); AUTH=${AUTH:-$(postconf -h myhostname)}
 case "$AUTH" in HOSTNAME|hostname) AUTH=$(postconf -h myhostname);; esac
 say "   postfix uid $PUID gid $PGID, border authserv-id: $AUTH"

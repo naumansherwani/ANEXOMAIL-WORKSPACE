@@ -18,7 +18,7 @@ case "$1" in -M) echo "lmtp unix - - ${PCH:-n} - - lmtp";; -h) shift; for k in "
 S
 cat >"$W/bin/postmap" <<'S'
 #!/usr/bin/env bash
-if [ "$1" = -q ]; then case "$3" in hash:*desk-transport) grep -q "^$2" "${3#hash:}" && echo "lmtp:unix:x";; *) [ -n "${TAKEN_ALL:-}" ] && echo hit;; esac; exit 0; fi; touch "$1.db"
+if [ "$1" = -q ]; then case "$3" in hash:*desk-transport) grep -q "^$2" "${3#hash:}" && echo "lmtp:unix:x";; *) [ -n "${TAKEN_ALL:-}" ] && echo hit-value;; esac; exit 0; fi; touch "$1.db"
 S
 cat >"$W/bin/postfix" <<'S'
 #!/usr/bin/env bash

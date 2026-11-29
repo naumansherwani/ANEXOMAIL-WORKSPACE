@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 30 Nov 2026 01:17 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 01:23 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 30 Nov 2026 02:2x PKT Rule 75b: all install lines of a tested phase in ONE reply (SQL, WEB, MAIL) via install-line.sh all; law doc, AGENTS.md, CLAUDE.md line 2 updated
-NEXT STEP: B11-M F4: his web then mail pastes, my live look
+DOING: 30 Nov 2026 02:3x PKT B11-M F3 on his server: preflight correctly refused (all 9 Desk addresses already have a Postfix mailbox or alias, nothing changed); installer now prints which map answered for each address
+NEXT STEP: his MAIL line again to see the maps, then his decision which address goes to the Desk
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,49 +21,32 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 4dff3b30 30 Nov 01:17 T4I-5 AD36
 - 91ad61d5 30 Nov 01:08 T4I-5 AD36
 - e77450b2 30 Nov 01:06 T4I-5 AD36
 - 749c694f 30 Nov 01:00 T4I-5 AD36
 - e70c6545 30 Nov 00:14 T4I-5 AD36
-- 7c258392 30 Nov 00:05 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  AGENTS.md
-M  CLAUDE.md
-M  admin-desk/install-line.sh
-M  admin-desk/state/INSTALL-PENDING.txt
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/NO-PULL-WITHOUT-WIRED-REAL-TEST-LAW-30NOV.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/anexomail-command-center/admin-desk/install-line.sh
-M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/scripts/desk-mail-install.sh
+M  admin-desk/tests/mail-install-sim.sh
+M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
+M  docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
 MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-6D-nw6Bv.js -> founder-web/dist/assets/index-DHMhqhrS.js
-M  founder-web/dist/index.html
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/founder.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 34 +++++++-------
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
- .../{index-6D-nw6Bv.js => index-DHMhqhrS.js}       |  2 +-
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/system_brain.json                  |  4 +-
- lanes/ALL-FILES.csv                                |  2 +-
- lanes/founder.txt                                  |  2 +-
- 24 files changed, 86 insertions(+), 73 deletions(-)
+ admin-desk/scripts/desk-mail-install.sh            |  8 ++--
+ admin-desk/tests/mail-install-sim.sh               |  2 +-
+ .../admin-desk/scripts/desk-mail-install.sh        |  8 ++--
+ .../admin-desk/state/WORKING-NOW.md                | 10 ++---
+ .../admin-desk/tests/mail-install-sim.sh           |  2 +-
+ docs/claude/state/WORKING-NOW.md                   | 52 ++++------------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +-
+ 7 files changed, 23 insertions(+), 63 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -74,4 +57,4 @@ M  lanes/founder.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (a7d61b84d297d4b0e2b411e94fa64ad5dd36b97f)
+WIP snapshot: refs/wip/last (aec3490f998f4b38a100fcfdf079853ef47d5027)
