@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- f5c518ef 29 Nov 18:53 working-now stamp after Z4b-3
 - 36b327b1 29 Nov 18:53 T4I-5 AD36
 - 16201097 29 Nov 18:46 T4I-5 AD36
 - 21e47a4d 29 Nov 18:40 working-now stamp
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - e22b0448 29 Nov 18:39 T4I-5 AD36
 - 60a75183 29 Nov 18:24 working-now stamp after T6
 - 31ab2e41 29 Nov 18:24 T4I-5 AD36
-- a758aae5 29 Nov 18:19 T4I-5 AD36
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
