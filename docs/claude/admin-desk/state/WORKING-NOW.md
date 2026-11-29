@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 15:22 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:22 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 15:3x PKT HIS ORDER: B13 T4i = GREEN BY HIS ORDER (installed SAME a66189206, my live Chrome look at 1536 OK; 390/820 he will look at later on his phone: still owed, written honestly). NEXT PHASE STARTED = T4h ledger signer: web research told to the gate FIRST (D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md, NOW-LIST, CURRENT.md contract, gate checks T4h-R ok + T4h-1/2/3 open to 10 Dec), code next (ledger_cp.rs)
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- c4cbf7c6 29 Nov 15:22 Desk: T4i green by order; T4h research to the gate
 - 8b4f46c9 29 Nov 15:17 ledger line 31b7ac3c
 - 31b7ac3c 29 Nov 15:17 Desk: T4i seen live at 1536; footer one line
 - dfd6abf6 29 Nov 15:11 ledger line bfbb3e4d
@@ -75,13 +76,8 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - a6618920 29 Nov 15:05 ledger line 0912adb0
 - 0912adb0 29 Nov 15:05 Desk: Resolution Hub text; dates moved by his order
 - 18b22d41 25 Nov 08:07 ledger line 0580c7fc
-- 0580c7fc 25 Nov 08:07 Desk: cinematic searchable dropdown + banned note
 
 ## Uncommitted Desk files
-A  admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-A  docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md
-M  docs/claude/admin-desk/NOW-LIST-23NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

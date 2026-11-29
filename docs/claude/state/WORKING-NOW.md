@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 15:22 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:22 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 15:3x PKT HIS ORDER: B13 T4i = GREEN BY HIS ORDER (installed SAME a66189206, my live Chrome look at 1536 OK; 390/820 he will look at later on his phone: still owed, written honestly). NEXT PHASE STARTED = T4h ledger signer: web research told to the gate FIRST (D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md, NOW-LIST, CURRENT.md contract, gate checks T4h-R ok + T4h-1/2/3 open to 10 Dec), code next (ledger_cp.rs)
@@ -21,33 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- c4cbf7c6 29 Nov 15:22 Desk: T4i green by order; T4h research to the gate
 - 8b4f46c9 29 Nov 15:17 ledger line 31b7ac3c
 - 31b7ac3c 29 Nov 15:17 Desk: T4i seen live at 1536; footer one line
 - dfd6abf6 29 Nov 15:11 ledger line bfbb3e4d
 - bfbb3e4d 29 Nov 15:11 Desk: final date 15 Dec plan; installs SAME
-- a6618920 29 Nov 15:05 ledger line 0912adb0
 
 ## Uncommitted files (half-done work if any)
-A  admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/TECH-LAW-GATE.json
-A  docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md
-M  docs/claude/admin-desk/NOW-LIST-23NOV.md
  M docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- admin-desk/NOW-LIST-23NOV.md                       |  1 +
- docs/claude/TECH-LAW-GATE.json                     | 35 ++++++++++++++++++++++
- .../D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md       | 10 +++++++
- docs/claude/admin-desk/NOW-LIST-23NOV.md           |  1 +
- docs/claude/state/WORKING-NOW.md                   | 30 ++++++++-----------
- docs/claude/tech-contracts/CURRENT.md              |  1 +
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  8 ++---
- 8 files changed, 74 insertions(+), 22 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 30 ++----------------------------
+ 1 file changed, 2 insertions(+), 28 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -58,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (5d9ffc5cbbc33b4a51c29618d9f112ee2a24d119)
+WIP snapshot: refs/wip/last (864f2dd7f316446677c2541262e6c0d197b8c242)
