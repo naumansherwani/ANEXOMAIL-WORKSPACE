@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 16:19 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:19 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 16:2x PKT B13 T4f = GREEN BY HIS ORDER (16:19): installed on his server, DESK BUILD b44379b87, binary + page desk-BNZGmFW9.js + kernel bcaea280cf6e SAME; WIRED: YES; REAL: YES for build + selftests; my Chrome look of a real signed call is being done now and will be written. 12 gates ok. RULE 52 COMBO S=yes M=N/A L=yes.
@@ -21,30 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 84bc2fde 29 Nov 16:19 T4f GREEN
 - b44379b8 29 Nov 16:13 ledger line 5c06c719
 - 5c06c719 29 Nov 16:13 T4f gates ok
 - 098af7df 29 Nov 16:13 ledger line e2d6a163
 - e2d6a163 29 Nov 16:13 T4f code
-- 60c8c801 29 Nov 16:09 ledger line d15d8cc0
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/DATES-15DEC-PLAN-29NOV.md
-M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
  M docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- admin-desk/ALL-PHASES-IN-ORDER-24NOV.md            |  1 +
- admin-desk/DATES-15DEC-PLAN-29NOV.md               |  2 +-
- .../claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md |  1 +
- docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md   |  2 +-
- docs/claude/state/WORKING-NOW.md                   | 28 ++++++++--------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 ++--
- 6 files changed, 16 insertions(+), 22 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 27 ++-------------------------
+ 1 file changed, 2 insertions(+), 25 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -55,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (8fa5d4d276f6ec8f8c0776d2222c3fefd3b2b6c7)
+WIP snapshot: refs/wip/last (018582a34bbdd49932855d068cbdab4bfe1b104e)
