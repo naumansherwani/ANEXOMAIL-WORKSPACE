@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 18:24 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 18:24 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: T6 AD39 + Rust parse_push_args written and tested, not installed; folder move include path fixed
@@ -21,60 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 31ab2e41 29 Nov 18:24 T4I-5 AD36
 - a758aae5 29 Nov 18:19 T4I-5 AD36
 - 61698e19 29 Nov 18:12 working-now stamp
 - 8531296a 29 Nov 18:12 working-now stamp after folder move
 - e22f0169 29 Nov 18:11 T4I-5 AD36
-- 31bea71f 29 Nov 18:10 ledger line bcd4f753
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/NOW-LIST-23NOV.md
-M  admin-desk/server/src/consent.rs
-M  admin-desk/server/src/resolve_cp.rs
-A  admin-desk/sql/AD39.sql
-A  admin-desk/sql/checks/AD39-check.sql
-A  admin-desk/sql/editor/AD39-editor.sql
-M  admin-desk/tests/make-editor-sql.sh
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/server/src/consent.rs
-M  docs/claude/anexomail-command-center/admin-desk/server/src/resolve_cp.rs
-A  docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD39-check.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/editor/AD39-editor.sql
-M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
-MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-B4vTF2hM.js -> founder-web/dist/assets/index-DQ85hhPl.js
-M  founder-web/dist/index.html
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/docs.txt
-M  lanes/founder.txt
-M  lanes/shared.txt
-M  lovable-gold/README.md
+ M docs/claude/state/WORKING-NOW.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/dist/index.html                        |   2 +-
- founder-web/src/system_brain.json                  |   8 +-
- lanes/ALL-FILES.csv                                |   8 +-
- lanes/docs.txt                                     |   3 +
- lanes/founder.txt                                  |   2 +-
- lanes/shared.txt                                   |   3 +
- lovable-gold/README.md                             |   2 +-
- 35 files changed, 1034 insertions(+), 80 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 59 ++--------------------------------------
+ 1 file changed, 3 insertions(+), 56 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -85,4 +45,4 @@ M  lovable-gold/README.md
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (ef4fe090a1e0692c252612065b0149e095d6bafc)
+WIP snapshot: refs/wip/last (b3b7694991270d50cbb997d27272222b8743e5d9)
