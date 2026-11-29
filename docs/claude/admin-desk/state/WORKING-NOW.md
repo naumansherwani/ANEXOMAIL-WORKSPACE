@@ -1,9 +1,9 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:09 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:13 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 16:2x PKT B13 T4f: rules-read done (receipt valid 2 h). The 12 T4f features are now 12 GATE CHECKS (T4f-F1..F12, all open, each with a file + marker) BEFORE code (his order 16:08). Code starts now: kernel wire.rs builder (F1-F5), server http_sig.rs verifier (F7-F10, F12), signed.rs replay (F11), desk_kernel.ts keeps old MAC (F6). RULE 52 COMBO S=yes M=N/A L=yes. COMPACTION NEAR: read WORKING-NOW.md then D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md.
-NEXT STEP: T4f code: wire.rs t4f_* builder, http_sig.rs verifier, signed.rs replay, tests, wasm rebuild, then his ONE web install
-HIS LAST WORD: 12 features gates ko do, phase shuru kero, rules read
+DOING: 29 Nov 2026 16:4x PKT B13 T4f CODE WRITTEN + TESTED, NOT INSTALLED: kernel wire.rs signature_headers (RFC 9421 + RFC 9530, F1-F5), server http_sig.rs verifier (F7-F10, F12), signed.rs guard + replay-bound (F11), desk_kernel.ts sends the headers and keeps x-desk-mac (F6), wasm rebuilt, bundle desk-BNZGmFW9.js. Tests: kernel 11, server 169, bun desk 167, tsc clean, kernel-vs-server vector byte-equal. RULE 52 COMBO S=yes M=N/A L=yes. NEXT: his ONE web install, then my live look; T4f GREEN only after his paste.
+NEXT STEP: his ONE web install (install-line.sh web), my live Chrome look, then T4f GREEN, then T4I-5
+HIS LAST WORD: T4f phase shuru kero codes advance likho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 60c8c801 29 Nov 16:09 ledger line d15d8cc0
 - d15d8cc0 29 Nov 16:09 T4f gate checks
 - 8247858c 29 Nov 16:03 ledger line 590ce3af
 - 590ce3af 29 Nov 16:03 T4f research to gate
@@ -75,10 +76,28 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 585f78d6 29 Nov 15:52 T4h GREEN
 - c5920025 29 Nov 15:40 ledger line 3d189f3f
 - 3d189f3f 29 Nov 15:40 T4h box fix
-- 33730f0f 29 Nov 15:29 ledger line 516b8943
 
 ## Uncommitted Desk files
+M  admin-desk/kernel/Cargo.lock
+M  admin-desk/kernel/Cargo.toml
+M  admin-desk/kernel/src/lib.rs
+M  admin-desk/kernel/src/wire.rs
+A  admin-desk/server/src/http_sig.rs
+M  admin-desk/server/src/main.rs
+M  admin-desk/server/src/signed.rs
+M  docs/claude/admin-desk/kernel/Cargo.lock
+M  docs/claude/admin-desk/kernel/Cargo.toml
+M  docs/claude/admin-desk/kernel/src/lib.rs
+M  docs/claude/admin-desk/kernel/src/wire.rs
+A  docs/claude/admin-desk/server/src/http_sig.rs
+M  docs/claude/admin-desk/server/src/main.rs
+M  docs/claude/admin-desk/server/src/signed.rs
  M docs/claude/admin-desk/state/WORKING-NOW.md
+M  founder-web/src/desk/desk_kernel.ts
+M  founder-web/src/desk/kernel/anexomail_desk_kernel.d.ts
+M  founder-web/src/desk/kernel/anexomail_desk_kernel.js
+M  founder-web/src/desk/kernel/anexomail_desk_kernel_bg.wasm
+M  founder-web/src/desk/kernel/anexomail_desk_kernel_bg.wasm.d.ts
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

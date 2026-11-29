@@ -3,7 +3,7 @@
 // bound to this call's method + path + nonce, fresh clock. After sign-in every request carries the HKDF/HMAC request MAC made in the kernel.
 // An answer that fails is THROWN (DeskRefused), never shown. Transport = the shared pre-session helper realDeps().fetch (no new raw fetch);
 // the browser rides HTTP/3 to the Desk when Alt-Svc is taken. Nothing from the founder kernel or founder keys is used here.
-import init, { lookup_view, request_headers, verify_answer } from "./kernel/anexomail_desk_kernel.js";
+import init, { lookup_view, request_headers, signature_headers, verify_answer } from "./kernel/anexomail_desk_kernel.js";
 import { realDeps } from "../signin_passkey";
 import { DESK_SESSION_KEY } from "./desk_pure";
 import { LOOKUP_PATH, parseLookupView, UNAVAILABLE, type LookupState } from "./desk_lookup_pure";
@@ -42,6 +42,9 @@ async function sealedFetch(method: "GET" | "POST", path: string, body?: unknown)
   if (token) {
     const h = JSON.parse(request_headers(token, method, path, nonce, ts, b)) as { ts: number; mac: string };
     headers["x-desk-ts"] = String(h.ts); headers["x-desk-mac"] = h.mac; headers.authorization = `Bearer ${token}`;
+    // B13 T4f: the literal RFC 9421 headers (Content-Digest, Signature-Input, Signature) built by the kernel; the old MAC above STAYS until both ends are proven
+    const s = JSON.parse(signature_headers(token, method, path, "application/json", nonce, ts, b)) as Record<string, string>;
+    headers["signature-input"] = s["signature-input"]; headers["signature"] = s["signature"]; if (s["content-digest"]) headers["content-digest"] = s["content-digest"];
   }
   if (b) headers["content-type"] = "application/json";
   const r = await realDeps().fetch(path, { method, headers, body: b || undefined, cache: "no-store", credentials: "same-origin" });

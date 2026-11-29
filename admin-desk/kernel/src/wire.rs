@@ -114,6 +114,44 @@ pub fn lookup_view(pinned_pub_hex: &str, nonce: &str, now: i64, request_id: &str
     LookupView::Data(body)
 }
 
+// ---- B13 T4f (29 Nov 2026): LITERAL RFC 9421 request signature + RFC 9530 Content-Digest, built by this kernel and verified by server/src/http_sig.rs (byte for byte the same layout).
+// Covered "@method" "@path" "@query" + (with a body) "content-type" "content-digest". Not @authority (Caddy fronts the Desk). alg hmac-sha256 with its OWN HKDF key (info "http-sig-9421", separate from the old MAC key).
+pub const SIG_LABEL: &str = "desk";
+pub const SIG_TAG: &str = "anexo-desk-browser";
+/// t4f_expires_window: 120 s lifetime (the Desk refuses anything above 300 s).
+pub const SIG_LIFE_SECS: i64 = 120;
+const COV_BODY: &str = "(\"@method\" \"@path\" \"@query\" \"content-type\" \"content-digest\")";
+const COV_NOBODY: &str = "(\"@method\" \"@path\" \"@query\")";
+fn sig_key(token: &str) -> [u8; 32] { let mut k = [0u8; 32]; Hkdf::<Sha256>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421", &mut k).expect("32 bytes"); k }
+/// t4f_content_digest: RFC 9530 value sha-256=:base64:
+pub fn content_digest(body: &[u8]) -> String { use base64::{engine::general_purpose::STANDARD, Engine}; format!("sha-256=:{}:", STANDARD.encode(Sha256::digest(body))) }
+fn sig_keyid(token: &str) -> String { hex(&Sha256::digest(token.as_bytes()))[..16].to_string() }
+/// JSON {"content-digest" (only with a body), "signature-input", "signature"} for those three request headers.
+/// t4f_nonce_bound: nonce_hex is the 128-bit x-desk-nonce (crypto.getRandomValues in the browser) and goes into the signed params.
+pub fn signature_headers(token: &str, method: &str, path: &str, content_type: &str, nonce_hex: &str, created: i64, body: &[u8]) -> Result<String, &'static str> {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    if !method_ok(method) { return Err("bad_method"); }
+    if !path_ok(path) { return Err("bad_path"); }
+    if !nonce_ok(nonce_hex) { return Err("bad_nonce"); }
+    if token.len() != 64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) { return Err("no_session"); }
+    if created < 1 { return Err("bad_time"); }
+    let has_body = !body.is_empty();
+    if has_body && (content_type.is_empty() || content_type.len() > 100 || !content_type.bytes().all(|b| b.is_ascii_graphic() || b == b' ')) { return Err("bad_content_type"); }
+    // t4f_signature_input
+    let params = format!("{};created={created};expires={};nonce=\"{nonce_hex}\";tag=\"{SIG_TAG}\";alg=\"hmac-sha256\";keyid=\"{}\"", if has_body { COV_BODY } else { COV_NOBODY }, created + SIG_LIFE_SECS, sig_keyid(token));
+    let digest = content_digest(body);
+    let mut base = format!("\"@method\": {method}\n\"@path\": {path}\n\"@query\": ?\n");
+    if has_body { base.push_str(&format!("\"content-type\": {content_type}\n\"content-digest\": {digest}\n")); }
+    base.push_str(&format!("\"@signature-params\": {params}"));
+    // t4f_sign_hmac_sha256
+    let mut m = <Hmac<Sha256> as Mac>::new_from_slice(&sig_key(token)).map_err(|_| "bad_key")?;
+    m.update(base.as_bytes());
+    let sig = format!("{SIG_LABEL}=:{}:", STANDARD.encode(m.finalize().into_bytes()));
+    let mut o = serde_json::json!({"signature-input": format!("{SIG_LABEL}={params}"), "signature": sig});
+    if has_body { o["content-digest"] = serde_json::Value::String(digest); }
+    Ok(o.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -223,5 +261,23 @@ mod tests {
         assert_eq!(lookup_view(&pk, NONCE, 1005, RID, "acme-1234", 403, &lk(&sk, 1005, &r)), LookupView::Refused);
         assert_eq!(lookup_view(&pk, NONCE, 1005, "99999999-2222-4333-8444-555555555555", "acme-1234", 403, &lk(&sk, 1005, &r)), LookupView::Unavailable, "refusal of another request");
         assert_eq!(lookup_view(&pk, NONCE, 1005, RID, "acme-1234", 403, &lk(&sk, 1000, "{\"error\":\"not_allowed\"}")), LookupView::Unavailable);
+    }
+    #[test] fn t4f_signature_vector_for_the_server() {
+        let tok = "ab".repeat(32); let h: serde_json::Value = serde_json::from_str(&signature_headers(&tok, "POST", "/desk/v1/x", "application/json", "00112233445566778899aabbccddeeff", 1000, b"{\"a\":1}").unwrap()).unwrap();
+        assert_eq!(h["content-digest"], content_digest(b"{\"a\":1}"));
+        assert!(h["signature-input"].as_str().unwrap().starts_with("desk=(\"@method\" \"@path\" \"@query\" \"content-type\" \"content-digest\");created=1000;expires=1120;nonce=\"00112233445566778899aabbccddeeff\";tag=\"anexo-desk-browser\";alg=\"hmac-sha256\";keyid=\""));
+        println!("VECTOR {}", h["signature"].as_str().unwrap());
+        assert_eq!(h["signature"], "desk=:Maup5Bqf57lsnksf4hPe9v45O0ghIL/Z/JNkZUOtfuE=:");
+    }
+    #[test] fn t4f_headers_validate_inputs_and_skip_the_digest_without_a_body() {
+        let tok = "ab".repeat(32); let n = "00112233445566778899aabbccddeeff";
+        let g: serde_json::Value = serde_json::from_str(&signature_headers(&tok, "GET", "/desk/v1/y", "", n, 5, b"").unwrap()).unwrap();
+        assert!(g.get("content-digest").is_none()); assert!(g["signature-input"].as_str().unwrap().contains("(\"@method\" \"@path\" \"@query\");created=5;expires=125;"));
+        assert_eq!(signature_headers(&tok, "POST", "/x", "application/json", n, 5, b"a"), Err("bad_path"));
+        assert_eq!(signature_headers(&tok, "TRACE", "/desk/v1/y", "", n, 5, b""), Err("bad_method"));
+        assert_eq!(signature_headers(&tok, "POST", "/desk/v1/y", "application/json", "zz", 5, b"a"), Err("bad_nonce"));
+        assert_eq!(signature_headers("short", "POST", "/desk/v1/y", "application/json", n, 5, b"a"), Err("no_session"));
+        assert_eq!(signature_headers(&tok, "POST", "/desk/v1/y", "", n, 5, b"a"), Err("bad_content_type"));
+        assert_eq!(signature_headers(&tok, "POST", "/desk/v1/y", "application/json", n, 0, b"a"), Err("bad_time"));
     }
 }

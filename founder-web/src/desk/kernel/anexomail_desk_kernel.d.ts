@@ -18,6 +18,11 @@ export function lookup_view(pinned_pub_hex: string, nonce_hex: string, now: numb
 export function request_headers(token: string, method: string, path: string, nonce_hex: string, ts: number, body: string): string;
 
 /**
+ * B13 T4f: the literal RFC 9421 headers (Content-Digest, Signature-Input, Signature) as JSON for one request; the old MAC headers stay (request_headers above).
+ */
+export function signature_headers(token: string, method: string, path: string, content_type: string, nonce_hex: string, created: number, body: string): string;
+
+/**
  * Phase C2: the hello line of the live stream (nonce_hex = 16 random bytes from crypto.getRandomValues, ts = unix seconds).
  */
 export function stream_hello(token: string, nonce_hex: string, ts: number): string;
@@ -39,6 +44,7 @@ export interface InitOutput {
     readonly frame_is_stale: (a: number, b: number) => number;
     readonly lookup_view: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
     readonly request_headers: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;
+    readonly signature_headers: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number) => void;
     readonly stream_hello: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly verify_answer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;
     readonly verify_frame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;

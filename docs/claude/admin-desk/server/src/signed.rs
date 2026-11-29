@@ -2,6 +2,7 @@
 // Desk's OWN Ed25519 key (sign.rs) and bound to the caller's nonce + method + path; every call after sign-in must carry the HKDF/HMAC request MAC.
 // The Desk kernel in the browser (admin-desk/kernel) refuses any answer that is not signed this way. Key file: DESK_SIGN_SEED_FILE (default
 // /etc/anexomail-desk/sign.seed, 64 hex, written once by desk-install, owner anexomail-desk, mode 400). No key = 503, never an unsigned answer.
+use crate::http_sig;
 use crate::{door, sign};
 use axum::{body::{to_bytes, Body}, extract::Request, http::{header, HeaderValue, StatusCode}, middleware::Next, response::{IntoResponse, Response}};
 use std::sync::{Mutex, OnceLock};
@@ -71,11 +72,19 @@ pub async fn guard(req: Request, next: Next) -> Response {
     let mac = hdr(&req, "x-desk-mac").map(str::to_string);
     let ts = hdr(&req, "x-desk-ts").and_then(|t| t.parse::<i64>().ok());
     let token = door::token_of(req.headers());
+    // B13 T4f: literal RFC 9421 headers (built by the kernel); verified IN ADDITION to the old MAC whenever present
+    let (sig_in, sig_val) = (hdr(&req, "signature-input").map(str::to_string), hdr(&req, "signature").map(str::to_string));
+    let (dig, ctype) = (hdr(&req, "content-digest").map(str::to_string), hdr(&req, "content-type").map(str::to_string));
     let (parts, body) = req.into_parts();
     let Ok(bytes) = to_bytes(body, MAX_REQ).await else { return sealed(StatusCode::PAYLOAD_TOO_LARGE, serde_json::json!({"error":"too_large"}).to_string()) };
     if !pre_session(&path) {
         let (Some(t), Some(m), Some(ts)) = (token.as_deref(), mac.as_deref(), ts) else { return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"unsigned_request"}).to_string()) };
         if let Err(e) = sign::verify_req(t, &method, &path, &nonce, ts, &bytes, m, now()) { return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error": e}).to_string()); }
+        // t4f_replay_bound: when a signature is present its nonce must equal x-desk-nonce (checked in http_sig::verify) and that nonce is accepted ONCE by the per-session replay cache below
+        if sig_in.is_some() || sig_val.is_some() {
+            let (Some(si), Some(sv)) = (sig_in.as_deref(), sig_val.as_deref()) else { eprintln!("desk http-sig refused: sig_bad_input"); return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"sig_bad_input"}).to_string()) };
+            if let Err(w) = http_sig::verify(t, &method, &path, ctype.as_deref(), dig.as_deref(), &bytes, &nonce, si, sv, now()) { eprintln!("desk http-sig refused: {w}"); return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error": w}).to_string()); }
+        }
         let who = sign::sha256_hex(t.as_bytes());
         let fresh = NONCES.lock().map(|mut g| g.get_or_insert_with(Default::default).fresh(&who, &nonce, now())).unwrap_or(false);
         if !fresh { return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"replayed_request"}).to_string()); }
@@ -130,5 +139,27 @@ mod tests {
         let (st, body) = call(a.clone(), Some(NONCE), Some(&t), Some(mac), ts).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, NONCE).unwrap().contains("replayed_request"));
         let n2 = "ffeeddccbbaa99887766554433221100"; let bad = sign::req_mac(&"aa".repeat(32), "GET", "/desk/v1/sig/ping", n2, ts, b"");
         let (st, body) = call(a, Some(n2), Some(&t), Some(bad), ts).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, n2).unwrap().contains("bad_mac"));
+    }
+    async fn call_sig(a: Router, nonce: &str, tok: &str, mac: String, ts: i64, sig_in: Option<String>, sig: Option<String>) -> (StatusCode, String) {
+        let mut b = Request::builder().uri("/desk/v1/sig/ping").header("x-desk-nonce", nonce).header("authorization", format!("Bearer {tok}")).header("x-desk-mac", mac).header("x-desk-ts", ts.to_string());
+        if let Some(i) = sig_in { b = b.header("signature-input", i); }
+        if let Some(s) = sig { b = b.header("signature", s); }
+        let r = a.oneshot(b.body(Body::empty()).unwrap()).await.unwrap();
+        let st = r.status(); (st, String::from_utf8(to_bytes(r.into_body(), 1 << 20).await.unwrap().to_vec()).unwrap())
+    }
+    // B13 T4f: the guard verifies the literal RFC 9421 signature IN ADDITION to the old MAC: good passes, bad is refused with a closed word, and a signed nonce is still accepted once
+    #[tokio::test] async fn rfc9421_signature_is_verified_by_the_guard_and_bad_ones_are_refused() {
+        let a = app(); let t = "12".repeat(32); let ts = now(); let p = "/desk/v1/sig/ping";
+        let mk = |n: &str| (sign::req_mac(&t, "GET", p, n, ts, b""), http_sig::test_headers_no_body(&t, "GET", p, n, ts));
+        let (m, (i, s)) = mk(NONCE);
+        let (st, body) = call_sig(a.clone(), NONCE, &t, m.clone(), ts, Some(i.clone()), Some(s.clone())).await; assert_eq!(st, StatusCode::OK); assert!(verify(&body, NONCE).unwrap().contains("pong"));
+        let (st, body) = call_sig(a.clone(), NONCE, &t, m, ts, Some(i), Some(s)).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, NONCE).unwrap().contains("replayed_request"), "the same signed call twice is a replay");
+        let n2 = "ffeeddccbbaa99887766554433221100"; let (m2, (i2, s2)) = mk(n2);
+        let (st, body) = call_sig(a.clone(), n2, &t, m2.clone(), ts, Some(i2.clone()), Some(s2.replace("desk=:", "desk=:A"))).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, n2).unwrap().contains("sig_bad_signature_header"));
+        let n3 = "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"; let (m3, (i3, s3)) = mk(n3); let (_, (_, other)) = mk("1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e");
+        let (st, body) = call_sig(a.clone(), n3, &t, m3.clone(), ts, Some(i3.clone()), Some(other)).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, n3).unwrap().contains("sig_mismatch"));
+        let (st, body) = call_sig(a.clone(), n3, &t, m3.clone(), ts, Some(i3.clone()), None).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, n3).unwrap().contains("sig_bad_input"), "Signature-Input without Signature is refused");
+        let n4 = "abababababababababababababababab"; let (m4, (i4, s4)) = mk(n4);
+        let (st, body) = call_sig(a, n3, &t, m3, ts, Some(i4), Some(s4)).await; assert_eq!(st, StatusCode::UNAUTHORIZED); assert!(verify(&body, n3).unwrap().contains("sig_nonce_mismatch"), "signed nonce must equal x-desk-nonce"); let _ = (n4, m4, s3);
     }
 }

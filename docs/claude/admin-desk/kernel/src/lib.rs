@@ -9,6 +9,12 @@ pub fn request_headers(token: &str, method: &str, path: &str, nonce_hex: &str, t
     wire::request_headers(token, method, path, nonce_hex, ts as i64, body.as_bytes()).map_err(|e| JsError::new(e))
 }
 
+/// B13 T4f: the literal RFC 9421 headers (Content-Digest, Signature-Input, Signature) as JSON for one request; the old MAC headers stay (request_headers above).
+#[wasm_bindgen]
+pub fn signature_headers(token: &str, method: &str, path: &str, content_type: &str, nonce_hex: &str, created: f64, body: &str) -> Result<String, JsError> {
+    wire::signature_headers(token, method, path, content_type, nonce_hex, created as i64, body.as_bytes()).map_err(|e| JsError::new(e))
+}
+
 /// Verify a Desk answer envelope against the pinned public key. Returns the BODY string only when the signature, path, method, nonce and clock all match.
 #[wasm_bindgen]
 pub fn verify_answer(pinned_pub_hex: &str, method: &str, path: &str, nonce_hex: &str, now: f64, envelope: &str) -> Result<String, JsError> {

@@ -216,6 +216,7 @@ admin-desk/server/src/deliverability.rs
 admin-desk/server/src/door.rs
 admin-desk/server/src/escalations.rs
 admin-desk/server/src/h3.rs
+admin-desk/server/src/http_sig.rs
 admin-desk/server/src/ledger.rs
 admin-desk/server/src/ledger_cp.rs
 admin-desk/server/src/lookup.rs

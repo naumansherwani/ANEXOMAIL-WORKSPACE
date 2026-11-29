@@ -6447,3 +6447,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - 29 Nov 2026 16:1x PKT T4f research list + contract + gate ids written BEFORE code; naming law transparency log. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.
 
 - 29 Nov 2026 16:2x PKT T4f: 12 feature gate checks T4f-F1..F12 registered open before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only.
+
+- 29 Nov 2026 16:4x PKT T4f code: http_sig.rs + wire.rs signature_headers + guard + desk_kernel.ts + wasm + dist-desk. TECH-LAW CHECKED. TESTED: cargo test server 169 pass incl. guard round trip with good/bad/replay/nonce-mismatch; kernel cargo 11 pass incl. vector equal to server; bun desk 167 pass; tsc clean; vite build desk ok. NOT INSTALLED.

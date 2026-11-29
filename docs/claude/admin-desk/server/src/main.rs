@@ -15,6 +15,7 @@ mod audit;
 mod ledger_cp;
 mod auth;
 mod door;
+mod http_sig;
 mod h3;
 mod probes;
 mod bridge;
