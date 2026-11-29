@@ -1,9 +1,9 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:13 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:19 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 16:5x PKT B13 T4f: all 12 gate checks T4f-F1..F12 + T4f-1/3 + T4f-rfc9421-headers now OK (markers verified in the code files). Code pushed 098af7df, WRITTEN + TESTED, NOT INSTALLED. Waiting for his ONE web install (install-line.sh web) paste, then my live look; GREEN only after his paste (WIRED/REAL). RULE 52 COMBO S=yes M=N/A L=yes. Naming: transparency log / signed checkpoint.
-NEXT STEP: his web install paste, my live look, T4f GREEN, then T4I-5 write door (AD36 proposal+confirm)
-HIS LAST WORD: T4f gates ok, install line do
+DOING: 29 Nov 2026 16:2x PKT B13 T4f = GREEN BY HIS ORDER (16:19): installed on his server, DESK BUILD b44379b87, binary + page desk-BNZGmFW9.js + kernel bcaea280cf6e SAME; WIRED: YES; REAL: YES for build + selftests; my Chrome look of a real signed call is being done now and will be written. 12 gates ok. RULE 52 COMBO S=yes M=N/A L=yes.
+NEXT STEP: Chrome live look of T4f (real call carries Signature-Input), then T4I-5 write door (AD36), research line to the gate first
+HIS LAST WORD: T4f green likho, chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- b44379b8 29 Nov 16:13 ledger line 5c06c719
 - 5c06c719 29 Nov 16:13 T4f gates ok
 - 098af7df 29 Nov 16:13 ledger line e2d6a163
 - e2d6a163 29 Nov 16:13 T4f code
@@ -75,9 +76,12 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - d15d8cc0 29 Nov 16:09 T4f gate checks
 - 8247858c 29 Nov 16:03 ledger line 590ce3af
 - 590ce3af 29 Nov 16:03 T4f research to gate
-- 27c02a09 29 Nov 15:52 ledger line 585f78d6
 
 ## Uncommitted Desk files
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/DATES-15DEC-PLAN-29NOV.md
+M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

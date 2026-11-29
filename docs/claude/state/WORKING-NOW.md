@@ -1,9 +1,9 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:13 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 16:19 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 16:5x PKT B13 T4f: all 12 gate checks T4f-F1..F12 + T4f-1/3 + T4f-rfc9421-headers now OK (markers verified in the code files). Code pushed 098af7df, WRITTEN + TESTED, NOT INSTALLED. Waiting for his ONE web install (install-line.sh web) paste, then my live look; GREEN only after his paste (WIRED/REAL). RULE 52 COMBO S=yes M=N/A L=yes. Naming: transparency log / signed checkpoint.
-NEXT STEP: his web install paste, my live look, T4f GREEN, then T4I-5 write door (AD36 proposal+confirm)
-HIS LAST WORD: T4f gates ok, install line do
+DOING: 29 Nov 2026 16:2x PKT B13 T4f = GREEN BY HIS ORDER (16:19): installed on his server, DESK BUILD b44379b87, binary + page desk-BNZGmFW9.js + kernel bcaea280cf6e SAME; WIRED: YES; REAL: YES for build + selftests; my Chrome look of a real signed call is being done now and will be written. 12 gates ok. RULE 52 COMBO S=yes M=N/A L=yes.
+NEXT STEP: Chrome live look of T4f (real call carries Signature-Input), then T4I-5 write door (AD36), research line to the gate first
+HIS LAST WORD: T4f green likho, chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,20 +21,30 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- b44379b8 29 Nov 16:13 ledger line 5c06c719
 - 5c06c719 29 Nov 16:13 T4f gates ok
 - 098af7df 29 Nov 16:13 ledger line e2d6a163
 - e2d6a163 29 Nov 16:13 T4f code
 - 60c8c801 29 Nov 16:09 ledger line d15d8cc0
-- d15d8cc0 29 Nov 16:09 T4f gate checks
 
 ## Uncommitted files (half-done work if any)
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/DATES-15DEC-PLAN-29NOV.md
+M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
  M docs/claude/state/WORKING-NOW.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 21 ++-------------------
- 1 file changed, 2 insertions(+), 19 deletions(-)
+ admin-desk/ALL-PHASES-IN-ORDER-24NOV.md            |  1 +
+ admin-desk/DATES-15DEC-PLAN-29NOV.md               |  2 +-
+ .../claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md |  1 +
+ docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md   |  2 +-
+ docs/claude/state/WORKING-NOW.md                   | 28 ++++++++--------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 ++--
+ 6 files changed, 16 insertions(+), 22 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +55,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (77a75436ab7d1f8e9ac19013afc6ce757ca28c87)
+WIP snapshot: refs/wip/last (8fa5d4d276f6ec8f8c0776d2222c3fefd3b2b6c7)
