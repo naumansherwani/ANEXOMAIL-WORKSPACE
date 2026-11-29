@@ -3239,3 +3239,5 @@
 - TESTED: his pastes: AD44 CHECK 16 of 16 true OK, mail door PROOF ingested 1 receipts 2 audit zero OK
 
 - TESTED: his pastes: AD44 CHECK 16 of 16 true OK, mail door PROOF ingested 1 receipts 2 audit zero OK
+
+- TESTED: his pastes: mail door PROOF ingested 1 receipts 2 audit zero OK, AD44 CHECK 16 of 16 true OK
