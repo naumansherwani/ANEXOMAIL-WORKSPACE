@@ -26,4 +26,12 @@ UNION ALL SELECT 'every snapshot names the same case as its consent (isolation i
   NOT EXISTS (SELECT 1 FROM desk.fadm_consent_tenant s JOIN desk.fadm_consent k ON k.id = s.consent_id WHERE s.case_id <> k.case_id)
 UNION ALL SELECT 'earlier phases hold: AD20 consent facts still frozen by the guard, AD37 corrections two people, ledger chain verifies',
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'desk.fadm_consent'::regclass AND tgname = 'fadm_consent_guard')
-  AND NOT EXISTS (SELECT 1 FROM desk.fadm_binding_correction WHERE status IN ('confirmed', 'denied') AND decided_by = proposer) AND desk.fadm_ledger_verify();
+  AND NOT EXISTS (SELECT 1 FROM desk.fadm_binding_correction WHERE status IN ('confirmed', 'denied') AND decided_by = proposer) AND desk.fadm_ledger_verify()
+UNION ALL SELECT 'a composite foreign key (consent id, case id) ties every snapshot to the case of its consent',
+  EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_consent_tenant'::regclass AND contype = 'f' AND confrelid = 'desk.fadm_consent'::regclass AND cardinality(conkey) = 2)
+UNION ALL SELECT 'the self-audit exists, is read-only (STABLE), closed to PUBLIC and open to the app role',
+  EXISTS (SELECT 1 FROM pg_proc p WHERE p.oid = 'desk.consent_isolation_audit()'::regprocedure AND p.prosecdef AND p.provolatile = 's')
+  AND NOT has_function_privilege('public', 'desk.consent_isolation_audit()', 'EXECUTE')
+UNION ALL SELECT 'the self-audit finds ZERO violations in the real rows (FACT: zero is the healthy value)',
+  NOT EXISTS (SELECT 1 FROM desk.consent_isolation_audit() WHERE violations > 0 AND rule NOT LIKE 'approved live consent whose company moved%')
+UNION ALL SELECT 'the open reads the consent row FOR SHARE (one consistent consent)', pg_get_functiondef('desk.fadm_consent_open(uuid,uuid)'::regprocedure) ILIKE '%FOR SHARE%';

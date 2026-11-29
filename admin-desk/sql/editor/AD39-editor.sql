@@ -7,7 +7,10 @@
 --   1) SNAPSHOT (Google Access Approval anatomy: a request names its resource scope + expiry): desk.fadm_consent_tenant stores consent -> case -> company at request time in the SAME transaction; append-only, forced RLS, REVOKE PUBLIC, guard trigger.
 --   2) OPEN IS FAIL-CLOSED ON FOUR FACTS: approved + window live (AD20), the consent case = the snapshot case, the snapshot company = the EFFECTIVE company now (AD37). No snapshot (a row from before AD39 that could not be backfilled) = refused. The refusal writes a ledger line with a closed reason word (no_snapshot, case_mismatch, moved).
 --   3) PUSH ARGUMENTS COME FROM THE DATABASE (cross-tenant test pattern: a spoofed tenant id must not change scope): consent_push_args(actor, consent) returns case ref, scope, reason and the company; the caller passes only the consent id; a requested consent whose company is no longer effective returns nothing.
---   4) BACKFILL: consents that exist now get their snapshot from the effective company of their case (a consent can only exist for a bound case, AD30); a case whose company cannot be read is left without a snapshot, so its open stays closed.
+--   4) BACKFILL IS BITEMPORAL: consents that exist now get the company their case had AT REQUEST TIME (AD37 case_tenant_as_of), not today's; one the history cannot answer stays without a snapshot, so its open stays closed.
+--   5) STRUCTURAL ISOLATION: a composite foreign key (consent id, case id) -> fadm_consent makes a snapshot of another case impossible in the database itself, not only in a function.
+--   6) CONSISTENT OPEN: the consent row is read FOR SHARE, so a concurrent revoke or cleanup waits for the open to finish and the open sees one consistent consent.
+--   7) SELF-AUDIT: desk.consent_isolation_audit() counts violations of every invariant from the real rows (zero is data); read-only, counts only, for the CHECK and for any health page.
 -- ADVANCE TECHNOLOGY BASE: PostgreSQL 16 append-only table, forced RLS, SECURITY DEFINER with pinned search_path, closed reason words, hash-chained ledger lines, selftest that rolls back (P0BB3 fail / P0BB4 pass).
 -- SCHEMA-FIRST: read before writing: AD20 (fadm_consent facts frozen by guard, fadm_consent_request / decide / revoke / open / sweep, status flow requested -> approved -> revoked | expired), AD25 (cp.consent_inbox: org id validated in cp.consent_push, cp_lookup can push but never decide), AD30 (fadm_case_binding frozen, fadm_consent_request refuses an unbound case), AD37 (fadm_case_tenant = effective company, consent_cleanup closes consents of the wrong company).
 -- ADVANCE-RESEARCH: [1m] B13 T6 (29 Nov 2026 web search; docs/claude/anexomail-command-center/admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md): (1) cross-tenant data-leak test patterns (spoofed tenant ids, FORCE RLS, BYPASSRLS roles, missing WITH CHECK, definer functions tested directly); (2) Google Access Approval anatomy of a request (resource scope + justification + expiry; expired at the expiry time).
@@ -34,12 +37,15 @@ INSERT INTO desk.fadm_ledger_kind (kind, severity, note) VALUES
 ON CONFLICT (kind) DO NOTHING;
 
 -- B) the snapshot (append-only) ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+CREATE UNIQUE INDEX IF NOT EXISTS fadm_consent_id_case ON desk.fadm_consent (id, case_id);      -- target of the composite foreign key below
 CREATE TABLE IF NOT EXISTS desk.fadm_consent_tenant (
-  consent_id uuid PRIMARY KEY REFERENCES desk.fadm_consent(id),
+  consent_id uuid PRIMARY KEY,
   case_id    uuid NOT NULL REFERENCES desk.fadm_case(id),
+  FOREIGN KEY (consent_id, case_id) REFERENCES desk.fadm_consent (id, case_id),      -- composite FK (tenant-isolation pattern): a snapshot can NEVER name another case than its consent, the database refuses it
   tenant_id  uuid NOT NULL CHECK (tenant_id <> '00000000-0000-0000-0000-000000000000'),
   bound_at   timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS fadm_consent_tenant_case ON desk.fadm_consent_tenant (case_id, tenant_id);
 COMMENT ON TABLE desk.fadm_consent_tenant IS 'AD39: the case and the company a consent was asked for, frozen at request time (append-only). Open and push compare against it.';
 CREATE OR REPLACE FUNCTION desk.fadm_consent_tenant_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, desk AS $f$
 BEGIN RAISE EXCEPTION 'desk.fadm_consent_tenant is append-only (% refused)', TG_OP USING ERRCODE = 'insufficient_privilege'; END $f$;
@@ -52,10 +58,10 @@ ALTER TABLE desk.fadm_consent_tenant FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON desk.fadm_consent_tenant FROM PUBLIC;
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') THEN REVOKE ALL ON desk.fadm_consent_tenant FROM desk_app; END IF; END $$;
 
--- C) backfill: consents that exist now get their snapshot from the effective company of their case ------------------------------------------------------------------------------------
+-- C) backfill (BITEMPORAL, AD37 case_tenant_as_of): a consent that exists now gets the company its case had AT THE MOMENT IT WAS ASKED, never today's company (a later correction must not rewrite what was asked) ------------------------------------------------------------------------------------
 INSERT INTO desk.fadm_consent_tenant (consent_id, case_id, tenant_id)
-  SELECT k.id, k.case_id, desk.fadm_case_tenant(c.ref) FROM desk.fadm_consent k JOIN desk.fadm_case c ON c.id = k.case_id
-  WHERE desk.fadm_case_tenant(c.ref) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM desk.fadm_consent_tenant s WHERE s.consent_id = k.id);
+  SELECT k.id, k.case_id, desk.case_tenant_as_of(c.ref, k.requested_at) FROM desk.fadm_consent k JOIN desk.fadm_case c ON c.id = k.case_id
+  WHERE desk.case_tenant_as_of(c.ref, k.requested_at) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM desk.fadm_consent_tenant s WHERE s.consent_id = k.id);
 
 -- D) the request now writes the snapshot (replaced in place, AD30 body + one INSERT) ----------------------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION desk.fadm_consent_request(p_actor uuid, p_case text, p_scope text, p_reason text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' AS $f$
@@ -79,7 +85,7 @@ CREATE OR REPLACE FUNCTION desk.fadm_consent_open(p_actor uuid, p_consent uuid) 
 DECLARE r desk.fadm_consent; s desk.fadm_consent_tenant; cref text; w text;
 BEGIN
   PERFORM desk.fadm_consent_sweep();
-  SELECT * INTO r FROM desk.fadm_consent WHERE id = p_consent;
+  SELECT * INTO r FROM desk.fadm_consent WHERE id = p_consent FOR SHARE;      -- one consistent consent while the open decides
   IF NOT FOUND OR r.requested_by <> p_actor OR r.status <> 'approved' OR NOT (now() <@ r.access_window)
      OR NOT EXISTS (SELECT 1 FROM desk.fadm_owner o WHERE o.id = p_actor AND o.status = 'active') THEN
     PERFORM desk.fadm_audit(p_actor, 'consent.refused', jsonb_build_object('consent', p_consent));
@@ -106,11 +112,21 @@ CREATE OR REPLACE FUNCTION desk.fadm_consent_push_args(p_actor uuid, p_consent u
 $f$;
 COMMENT ON FUNCTION desk.fadm_consent_push_args(uuid, uuid) IS 'AD39: what the Desk sends to the Control Plane for a requested consent. The caller passes only the consent id; the company is the frozen snapshot and must still be the effective company, else nothing is returned.';
 
+-- F2) self-audit: every invariant counted from the real rows (read-only, counts only, no ids) ------------------------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION desk.consent_isolation_audit() RETURNS TABLE (rule text, violations bigint) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '10s' AS $f$
+  SELECT 'consent without a snapshot while its case company is readable', count(*) FROM desk.fadm_consent k JOIN desk.fadm_case c ON c.id = k.case_id
+    WHERE NOT EXISTS (SELECT 1 FROM desk.fadm_consent_tenant s WHERE s.consent_id = k.id) AND desk.case_tenant_as_of(c.ref, k.requested_at) IS NOT NULL
+  UNION ALL SELECT 'snapshot names another case than its consent', count(*) FROM desk.fadm_consent_tenant s JOIN desk.fadm_consent k ON k.id = s.consent_id WHERE s.case_id <> k.case_id
+  UNION ALL SELECT 'approved live consent whose company moved (it can not open)', count(*) FROM desk.fadm_consent k JOIN desk.fadm_consent_tenant s ON s.consent_id = k.id JOIN desk.fadm_case c ON c.id = k.case_id
+    WHERE k.status = 'approved' AND now() <@ k.access_window AND desk.fadm_case_tenant(c.ref) IS DISTINCT FROM s.tenant_id
+$f$;
+COMMENT ON FUNCTION desk.consent_isolation_audit() IS 'AD39: counts of violated isolation invariants (read-only, counts only). Zero is the healthy value.';
+
 -- G) grants ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-REVOKE ALL ON FUNCTION desk.fadm_consent_tenant_guard(), desk.fadm_consent_push_args(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION desk.fadm_consent_tenant_guard(), desk.fadm_consent_push_args(uuid, uuid), desk.consent_isolation_audit() FROM PUBLIC;
 DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') THEN
   REVOKE EXECUTE ON FUNCTION desk.fadm_consent_tenant_guard() FROM desk_app;
-  GRANT EXECUTE ON FUNCTION desk.fadm_consent_push_args(uuid, uuid) TO desk_app;
+  GRANT EXECUTE ON FUNCTION desk.fadm_consent_push_args(uuid, uuid), desk.consent_isolation_audit() TO desk_app;
 END IF; END $g$;
 
 -- SELFTEST (rolls back; success is the exception P0BB4) ----------------------------------------------------------------------------------------------------------------------------------------
@@ -137,6 +153,11 @@ BEGIN
   PERFORM pg_temp.ad39_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_consent_push_args(a2, kA)), 'another person gets no push arguments of consent A');
   PERFORM pg_temp.ad39_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_consent_push_args(a1, gen_random_uuid())), 'an unknown consent id returns nothing');
   PERFORM pg_temp.ad39_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_consent_push_args(a1, kB)), 'push arguments of consent B are not given to the person who asked for A (no cross-person leak)');
+  -- structural: a snapshot naming another case than its consent is refused by the database itself (composite foreign key)
+  INSERT INTO desk.fadm_consent (case_id, requested_by, scope, reason) VALUES (cBid, a2, 'headers', 'AD39 selftest consent row for the foreign-key proof') RETURNING id INTO kC;
+  BEGIN INSERT INTO desk.fadm_consent_tenant (consent_id, case_id, tenant_id) VALUES (kC, cAid, t1); RAISE EXCEPTION 'no refusal' USING ERRCODE = 'P0BB1';
+  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+  PERFORM pg_temp.ad39_ok((SELECT violations FROM desk.consent_isolation_audit() WHERE rule LIKE 'snapshot names another case%') = 0, 'the self-audit finds no snapshot of another case');
   -- the snapshot is append-only
   BEGIN UPDATE desk.fadm_consent_tenant SET tenant_id = t2 WHERE consent_id = kA; RAISE EXCEPTION 'no refusal' USING ERRCODE = 'P0BB1'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN DELETE FROM desk.fadm_consent_tenant WHERE consent_id = kA; RAISE EXCEPTION 'no refusal' USING ERRCODE = 'P0BB1'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
@@ -158,10 +179,10 @@ BEGIN
   RESET ROLE;
   PERFORM pg_temp.ad39_ok(desk.fadm_case_tenant(cA) = t2, 'the effective company of case A is now company 2');
   PERFORM pg_temp.ad39_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_consent_open(a1, kA)), 'consent A no longer opens: its company moved');
+  PERFORM pg_temp.ad39_ok((SELECT violations FROM desk.consent_isolation_audit() WHERE rule LIKE 'approved live consent whose company moved%') >= 1, 'the self-audit counts the live consent whose company moved');
   PERFORM pg_temp.ad39_ok(EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'consent.refused_company' AND l.detail->>'why' = 'moved' AND l.detail->>'consent' = kA::text), 'the moved refusal has a ledger line with a closed word');
   -- no snapshot = closed (a consent row that skipped the request door)
   SET LOCAL ROLE desk_proof_owner; RESET ROLE;
-  INSERT INTO desk.fadm_consent (case_id, requested_by, scope, reason) VALUES (cBid, a2, 'headers', 'AD39 selftest consent row without a snapshot') RETURNING id INTO kC;
   PERFORM desk.fadm_consent_decide(kC, 'approved', 'ad39-refc-' || sfx, 'ad39-approver');
   PERFORM pg_temp.ad39_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_consent_open(a2, kC)), 'a consent without a snapshot never opens');
   PERFORM pg_temp.ad39_ok(EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'consent.refused_company' AND l.detail->>'why' = 'no_snapshot'), 'the no-snapshot refusal has a ledger line');
@@ -204,4 +225,12 @@ UNION ALL SELECT 'every snapshot names the same case as its consent (isolation i
   NOT EXISTS (SELECT 1 FROM desk.fadm_consent_tenant s JOIN desk.fadm_consent k ON k.id = s.consent_id WHERE s.case_id <> k.case_id)
 UNION ALL SELECT 'earlier phases hold: AD20 consent facts still frozen by the guard, AD37 corrections two people, ledger chain verifies',
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'desk.fadm_consent'::regclass AND tgname = 'fadm_consent_guard')
-  AND NOT EXISTS (SELECT 1 FROM desk.fadm_binding_correction WHERE status IN ('confirmed', 'denied') AND decided_by = proposer) AND desk.fadm_ledger_verify();
+  AND NOT EXISTS (SELECT 1 FROM desk.fadm_binding_correction WHERE status IN ('confirmed', 'denied') AND decided_by = proposer) AND desk.fadm_ledger_verify()
+UNION ALL SELECT 'a composite foreign key (consent id, case id) ties every snapshot to the case of its consent',
+  EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_consent_tenant'::regclass AND contype = 'f' AND confrelid = 'desk.fadm_consent'::regclass AND cardinality(conkey) = 2)
+UNION ALL SELECT 'the self-audit exists, is read-only (STABLE), closed to PUBLIC and open to the app role',
+  EXISTS (SELECT 1 FROM pg_proc p WHERE p.oid = 'desk.consent_isolation_audit()'::regprocedure AND p.prosecdef AND p.provolatile = 's')
+  AND NOT has_function_privilege('public', 'desk.consent_isolation_audit()', 'EXECUTE')
+UNION ALL SELECT 'the self-audit finds ZERO violations in the real rows (FACT: zero is the healthy value)',
+  NOT EXISTS (SELECT 1 FROM desk.consent_isolation_audit() WHERE violations > 0 AND rule NOT LIKE 'approved live consent whose company moved%')
+UNION ALL SELECT 'the open reads the consent row FOR SHARE (one consistent consent)', pg_get_functiondef('desk.fadm_consent_open(uuid,uuid)'::regprocedure) ILIKE '%FOR SHARE%';
