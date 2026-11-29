@@ -6253,3 +6253,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - TESTED: his paste: DESK BUILD 2d7c659a0 LOOKUP RESOLVE TENANT SELFTEST OK, binary page kernel SAME OK
 
 - AD07 green by his order; sandbox-proven, server CHECK line not seen
+
+- B12 step R research list, compact-safe resume

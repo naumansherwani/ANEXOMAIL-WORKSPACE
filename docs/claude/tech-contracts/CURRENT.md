@@ -4615,3 +4615,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - TESTED: his paste: DESK BUILD 2d7c659a0 LOOKUP RESOLVE TENANT SELFTEST OK, binary page kernel SAME OK
 
 - AD07 green by his order; sandbox-proven, server CHECK line not seen
+
+- B12 step R research list, compact-safe resume
