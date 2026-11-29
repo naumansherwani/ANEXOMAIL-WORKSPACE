@@ -1,3 +1,12 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK B13 Z4c (ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next) CUSTOMER APPROVE / DENY / REVOKE with a transaction-bound passkey challenge (RESEARCH WRITTEN 29 Nov 2026 19:3x PKT, CODE NOT STARTED; research list docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md; gate ids Z4C-R, Z4C-F1..F3)
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 one-time step-up challenge bound to consent + case + company + window (hash of the full payload + nonce, 120 s, consume once), decide / revoke doors for role cp_consent_customer only, forced RLS, append-only guard, closed words, hash-chained ledger, selftest, CARRIED FORWARD from AD20, AD25, AD39, AD40 | docs/claude/anexomail-command-center/admin-desk/sql/AD41.sql | NO (open, F1) | gate id Z4C-F1 open |
+| Rust Tokio + Axum 0.8 HTTP/3 customer route, WebAuthn assertion verified (webauthn-rs), fail closed | one NEW route file, no existing awam file edited | NO (open, F2) | gate id Z4C-F2 open |
+| React 19 + TypeScript customer screen approve / deny / revoke, 390 / 820 / 1200+ | one NEW route file | NO (open, F3) | gate id Z4C-F3 open |
+
+RULE 52 COMBO: S=yes (decision bound to consent + case + company by a signed transaction-bound challenge) M=N/A (no mail identity in this step) L=yes (OWASP logging: ledger lines carry ids and closed words only)
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK B13 Z4b-3 (ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next) CONSENT PUSH + APPLY OVER HTTP/3, transactional outbox (SQL AD40 + Rust workers INSTALLED 29 Nov 2026 19:08 (his pastes, build b28d91ed5 SAME), GREEN by his order after my live Chrome look (WIRED: YES / REAL: YES, TECH-LAW CHECKED; live Control Plane round trip owed); research list docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md; gate ids Z4B3-R, Z4B3-F1..F6)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4407,3 +4416,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B13 Z4b-3 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his order after his SQL and WEB install pastes (build b28d91ed5 SAME) and my live Chrome look (consent board real signed call 200 sealed). Install-line lock one command per reply added. TESTED: install-line.sh refused web while sql pending, done sql cleared it; gate ids INSTALL-ONE-AT-A-TIME ok
 
 - Repo audit and live Chrome match after compaction: served bundle desk-DcpOH_bQ.js = repo build; his haan for Z4c recorded; h2 browser gap recorded as open row R3a0-stage2. TESTED: cargo 202 pass, grep no OR true or 0::bigint in AD39/AD40, live Chrome bundle compare
+
+- B13 Z4c research told to the gates first (transaction-bound passkey challenge, Customer Lockbox, Access Approval); gate ids Z4C-R ok, F1..F3 open; NOT GREEN. TESTED: gate run 0 fail on the research commit

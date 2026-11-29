@@ -1873,6 +1873,42 @@
    "deadline": "forever",
    "why": "the rule text says one command per reply",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "Z4C-R",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
+   "must": "Z4c",
+   "status": "ok",
+   "deadline": "B13 Z4c",
+   "why": "research told to the gate first: transaction-bound passkey challenge, Lockbox approver rules, Access Approval request anatomy",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4C-F1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
+   "must": "step-up challenge",
+   "status": "open",
+   "deadline": "B13 Z4c",
+   "why": "F1 SQL AD41 step-up table + decide/revoke doors (code owed)",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4C-F2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
+   "must": "webauthn-rs",
+   "status": "open",
+   "deadline": "B13 Z4c",
+   "why": "F2 Rust customer-side route, assertion verified (code owed)",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4C-F3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
+   "must": "revoke",
+   "status": "open",
+   "deadline": "B13 Z4c",
+   "why": "F3 React screen approve / deny / revoke (code owed)",
+   "fail_after": "2026-12-12"
   }
  ]
 }

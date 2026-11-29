@@ -6519,3 +6519,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B13 Z4b-3 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his order after his SQL and WEB install pastes (build b28d91ed5 SAME) and my live Chrome look (consent board real signed call 200 sealed). Install-line lock one command per reply added. TESTED: install-line.sh refused web while sql pending, done sql cleared it; gate ids INSTALL-ONE-AT-A-TIME ok
 
 - Repo audit and live Chrome match after compaction: served bundle desk-DcpOH_bQ.js = repo build; his haan for Z4c recorded; h2 browser gap recorded as open row R3a0-stage2. TESTED: cargo 202 pass, grep no OR true or 0::bigint in AD39/AD40, live Chrome bundle compare
+
+- B13 Z4c research told to the gates first (transaction-bound passkey challenge, Customer Lockbox, Access Approval); gate ids Z4C-R ok, F1..F3 open; NOT GREEN. TESTED: gate run 0 fail on the research commit
