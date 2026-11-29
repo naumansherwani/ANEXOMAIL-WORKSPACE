@@ -1132,11 +1132,11 @@
   },
   {
    "id": "T4I-5-write-door",
-   "file": "docs/claude/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md",
-   "must": "no browser write door in this phase",
-   "status": "open",
+   "file": "docs/claude/admin-desk/sql/AD36.sql",
+   "must": "t4i5_one_writer",
+   "status": "ok",
    "deadline": "B13 T4i",
-   "why": "record/end identifier needs a proposal + confirm flow (a later SQL file) so the second person is in their own session.",
+   "why": "AD36 proposal + confirm flow built: the second person confirms in his OWN session, the app role can not run set / end directly.",
    "fail_after": "2027-01-09"
   },
   {
@@ -1151,7 +1151,7 @@
    "id": "T4I5-F1",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "fadm_ident_proposal",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "table with payload CHECKs, two people, window",
    "fail_after": "2026-12-12"
@@ -1160,7 +1160,7 @@
    "id": "T4I5-F2",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "ident_proposal_guard",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "append-only guard, one end state",
    "fail_after": "2026-12-12"
@@ -1169,7 +1169,7 @@
    "id": "T4I5-F3",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "ident_proposal_one_open_set",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "partial unique indexes: one open proposal per company+register, number, identifier",
    "fail_after": "2026-12-12"
@@ -1178,7 +1178,7 @@
    "id": "T4I5-F4",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "company_identifier_propose_set",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "propose with shape check, taken/already early",
    "fail_after": "2026-12-12"
@@ -1187,7 +1187,7 @@
    "id": "T4I5-F5",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "company_identifier_propose_end",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "propose the end of a number",
    "fail_after": "2026-12-12"
@@ -1196,7 +1196,7 @@
    "id": "T4I5-F6",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "payload_changed",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "decide bound to the payload hash the checker saw",
    "fail_after": "2026-12-12"
@@ -1205,7 +1205,7 @@
    "id": "T4I5-F7",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "t4i5_one_writer",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "decide calls the ONE writer, a refusing writer voids",
    "fail_after": "2026-12-12"
@@ -1214,7 +1214,7 @@
    "id": "T4I5-F8",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "REVOKE EXECUTE ON FUNCTION desk.company_identifier_set",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "app role loses direct set/end: the loophole closes",
    "fail_after": "2026-12-12"
@@ -1223,7 +1223,7 @@
    "id": "T4I5-F9",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "company_identifier_sweep",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "withdraw + sweep, expiry only moves pending to expired",
    "fail_after": "2026-12-12"
@@ -1232,7 +1232,7 @@
    "id": "T4I5-F10",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "company_identifier_pending",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "pending reader shows the exact payload to the checker",
    "fail_after": "2026-12-12"
@@ -1241,7 +1241,7 @@
    "id": "T4I5-F11",
    "file": "docs/claude/admin-desk/sql/AD36.sql",
    "must": "identp.proposed",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "closed ledger kinds, never the number",
    "fail_after": "2026-12-12"
@@ -1250,7 +1250,7 @@
    "id": "T4I5-F12",
    "file": "docs/claude/admin-desk/server/src/ident_proposal.rs",
    "must": "t4i5_actor_is_session",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "Rust doors: actor is the session, closed words",
    "fail_after": "2026-12-12"
@@ -1259,7 +1259,7 @@
    "id": "T4I5-F13",
    "file": "docs/claude/admin-desk/server/src/ident_proposal.rs",
    "must": "tenant_cp::ask",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "Control Plane confirms the company exists before a proposal",
    "fail_after": "2026-12-12"
@@ -1268,7 +1268,7 @@
    "id": "T4I5-F14",
    "file": "docs/claude/admin-desk/sql/checks/AD36-check.sql",
    "must": "identp",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "CHECK file for AD36",
    "fail_after": "2026-12-12"
@@ -1277,7 +1277,7 @@
    "id": "T4I5-F15",
    "file": "docs/claude/admin-desk/server/src/main.rs",
    "must": "/desk/v1/identifier/decide",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4I-5",
    "why": "routes on the sealed router (Rule 52)",
    "fail_after": "2026-12-12"

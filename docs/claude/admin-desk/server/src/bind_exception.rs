@@ -122,10 +122,17 @@ pub async fn expiry_worker() {
     loop {
         tick.tick().await;
         match crate::door::connect().await {
-            Ok(c) => match rows(&c, "select desk.fadm_bind_sweep()::text").await {
-                Ok(v) => { let n = v.first().and_then(|r| r.get(0)).and_then(|x| x.parse::<i64>().ok()).unwrap_or(0); if n > 0 { eprintln!("desk bind: {n} proposal(s) ran out"); } }
-                Err(e) => eprintln!("desk bind: sweep failed: {e}"),
-            },
+            Ok(c) => {
+                match rows(&c, "select desk.fadm_bind_sweep()::text").await {
+                    Ok(v) => { let n = v.first().and_then(|r| r.get(0)).and_then(|x| x.parse::<i64>().ok()).unwrap_or(0); if n > 0 { eprintln!("desk bind: {n} proposal(s) ran out"); } }
+                    Err(e) => eprintln!("desk bind: sweep failed: {e}"),
+                }
+                // T4I-5: the identifier proposals run out the same way (the database refuses a late confirmation by itself; this only moves pending -> expired and writes the ledger line)
+                match rows(&c, "select desk.company_identifier_sweep()::text").await {
+                    Ok(v) => { let n = v.first().and_then(|r| r.get(0)).and_then(|x| x.parse::<i64>().ok()).unwrap_or(0); if n > 0 { eprintln!("desk identifier: {n} proposal(s) ran out"); } }
+                    Err(e) => eprintln!("desk identifier: sweep failed: {e}"),
+                }
+            }
             Err(e) => eprintln!("desk bind: sweep waits for the database: {e}"),
         }
     }

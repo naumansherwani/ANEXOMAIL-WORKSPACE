@@ -1,8 +1,8 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:32 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 16:39 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 29 Nov 2026 16:4x PKT NOW = B13 T4I-5 (company identifier write door as proposal + confirm, SQL AD36 + Rust ident_proposal.rs). Research (AC-5, ASVS V4, Snowflake multi-party approval, maker-checker) + 15 features + contract told to the gate BEFORE code: gate ids T4I5-R, T4I5-F1..F15 (open). T4f GREEN with live wire proof (170f536f).
-NEXT STEP: AD36.sql + AD36-check + Rust doors + tests, then ONE SQL line for him (desk-sql-install), then web install, then screen T4I-6
+DOING: 29 Nov 2026 17:0x PKT B13 T4I-5 WRITTEN + TESTED, NOT INSTALLED: AD36.sql (advance SQL on top of AD34+AD35: fadm_ident_proposal, guard, partial unique indexes, 6 owner-role doors, payload-hash bound confirmation, ONE writer, app role loses direct set/end, identp.* ledger kinds) + AD36-check (15 rows) + ident_proposal.rs (5 doors, actor = session, Control Plane check) + expiry worker sweep. 15 gate features T4I5-F1..F15 ok. cargo 178 pass; sim-auto twice on scratch PG16 ok. NEXT: his ONE SQL line (desk-sql-install), then T4I-6 screen + ONE web install + live Chrome look.
+NEXT STEP: his SQL line (install-line.sh sql); then T4I-6 screen (React) + web install + live look 390/820/1200
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,20 +21,54 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
 - 1d41c69e 29 Nov 16:32 T4I-5 AD36
 - 170f536f 29 Nov 16:27 ledger line d4d3e85c
 - d4d3e85c 29 Nov 16:27 T4f chrome look
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
-- 6bf71e77 29 Nov 16:22 T4f chrome look
 
 ## Uncommitted files (half-done work if any)
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md
+M  admin-desk/server/src/bind_exception.rs
+A  admin-desk/server/src/ident_proposal.rs
+M  admin-desk/server/src/main.rs
+M  admin-desk/server/src/registry.rs
+A  admin-desk/sql/AD36.sql
+M  admin-desk/sql/checks/AD35-check.sql
+A  admin-desk/sql/checks/AD36-check.sql
+M  admin-desk/sql/editor/AD34-editor.sql
+M  admin-desk/sql/editor/AD35-editor.sql
+A  admin-desk/sql/editor/AD36-editor.sql
+M  admin-desk/tests/make-editor-sql.sh
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md
+M  docs/claude/admin-desk/server/src/bind_exception.rs
+A  docs/claude/admin-desk/server/src/ident_proposal.rs
+M  docs/claude/admin-desk/server/src/main.rs
+M  docs/claude/admin-desk/server/src/registry.rs
+A  docs/claude/admin-desk/sql/AD36.sql
+M  docs/claude/admin-desk/sql/checks/AD35-check.sql
+A  docs/claude/admin-desk/sql/checks/AD36-check.sql
+M  docs/claude/admin-desk/sql/editor/AD34-editor.sql
+M  docs/claude/admin-desk/sql/editor/AD35-editor.sql
+A  docs/claude/admin-desk/sql/editor/AD36-editor.sql
+M  docs/claude/admin-desk/tests/make-editor-sql.sh
  M docs/claude/state/WORKING-NOW.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 30 ++----------------------------
- 1 file changed, 2 insertions(+), 28 deletions(-)
+ docs/claude/admin-desk/sql/checks/AD36-check.sql   |  29 ++
+ docs/claude/admin-desk/sql/editor/AD34-editor.sql  |   2 +-
+ docs/claude/admin-desk/sql/editor/AD35-editor.sql  |   4 +-
+ docs/claude/admin-desk/sql/editor/AD36-editor.sql  | 425 +++++++++++++++++++++
+ docs/claude/admin-desk/tests/make-editor-sql.sh    |   4 +-
+ docs/claude/state/WORKING-NOW.md                   |  49 ++-
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |   6 +-
+ 29 files changed, 2200 insertions(+), 63 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +79,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (7252d3f7464ec9e8bce0401792ea30de5a31923c)
+WIP snapshot: refs/wip/last (7e12327cd22eb695b753665c56915afab7a4e705)

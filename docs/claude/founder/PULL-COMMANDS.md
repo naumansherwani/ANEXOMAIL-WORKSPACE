@@ -4021,3 +4021,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 29 Nov 2026 16:3x PKT T4f wire proof captured live in Chrome (RFC 9421 headers on real signed POSTs, 200). TECH-LAW CHECKED. TESTED: live Chrome window.fetch hook on 2 real calls, both 200 with signature-input, signature, content-digest.
 
 - 29 Nov 2026 16:4x PKT T4I-5 research list + contract + 15 gate ids registered before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.
+
+- 29 Nov 2026 17:0x PKT T4I-5 AD36 + ident_proposal.rs written on top of AD34/AD35, gate ids ok. TECH-LAW CHECKED. TESTED: AD36 selftest passes; sim-auto run twice on fresh scratch PostgreSQL 16 (pass 1 AD36 run and CHECK OK, pass 2 all skipped, AD35-check 0 false); cargo test 178 pass incl. 9 new ident_proposal tests; gate json valid.

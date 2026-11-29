@@ -4310,3 +4310,5 @@ Rust (Tokio + Axum 0.8): 5 doors on the sealed router (RFC 9421 + MAC + live ses
 Research + 15 features: docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md (gate ids T4I5-R, T4I5-F1..F15). Screen = T4I-6 (next).
 
 - 29 Nov 2026 16:4x PKT T4I-5 research list + contract + 15 gate ids registered before code. TECH-LAW CHECKED. TESTED: gate json valid, docs only, no code changed.
+
+- 29 Nov 2026 17:0x PKT T4I-5 AD36 + ident_proposal.rs written on top of AD34/AD35, gate ids ok. TECH-LAW CHECKED. TESTED: AD36 selftest passes; sim-auto run twice on fresh scratch PostgreSQL 16 (pass 1 AD36 run and CHECK OK, pass 2 all skipped, AD35-check 0 false); cargo test 178 pass incl. 9 new ident_proposal tests; gate json valid.

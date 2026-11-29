@@ -218,6 +218,7 @@ admin-desk/server/src/door.rs
 admin-desk/server/src/escalations.rs
 admin-desk/server/src/h3.rs
 admin-desk/server/src/http_sig.rs
+admin-desk/server/src/ident_proposal.rs
 admin-desk/server/src/ledger.rs
 admin-desk/server/src/ledger_cp.rs
 admin-desk/server/src/lookup.rs
@@ -281,6 +282,7 @@ admin-desk/sql/AD32.sql
 admin-desk/sql/AD33.sql
 admin-desk/sql/AD34.sql
 admin-desk/sql/AD35.sql
+admin-desk/sql/AD36.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -325,11 +327,13 @@ admin-desk/sql/checks/AD32-check.sql
 admin-desk/sql/checks/AD33-check.sql
 admin-desk/sql/checks/AD34-check.sql
 admin-desk/sql/checks/AD35-check.sql
+admin-desk/sql/checks/AD36-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/editor/AD34-editor.sql
 admin-desk/sql/editor/AD35-editor.sql
+admin-desk/sql/editor/AD36-editor.sql
 admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
