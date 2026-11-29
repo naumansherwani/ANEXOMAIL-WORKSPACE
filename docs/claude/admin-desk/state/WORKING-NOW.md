@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 17:58 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:58 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: T3d code written: AD38 + case_company.rs + DeskCaseCompany.tsx; gate ids T3D-F1..F11 ok, NOT installed
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 0d414d46 29 Nov 17:58 T4I-5 AD36
 - 9be60e66 29 Nov 17:54 ledger line a21393d7
 - a21393d7 29 Nov 17:54 T4I-5 AD36
 - b1dcdf27 29 Nov 17:50 ledger line 197ba3bf
@@ -75,26 +76,9 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - f9b9fbcb 29 Nov 17:49 ledger line 4df61e88
 - 4df61e88 29 Nov 17:49 T4I-5 AD36
 - e3eabca0 29 Nov 17:30 ledger line b7944fdb
-- b7944fdb 29 Nov 17:30 T4I-5 AD36
 
 ## Uncommitted Desk files
-A  admin-desk/server/src/case_company.rs
-M  admin-desk/server/src/main.rs
-A  admin-desk/sql/AD38.sql
-A  admin-desk/sql/checks/AD38-check.sql
-A  admin-desk/sql/editor/AD38-editor.sql
-M  admin-desk/tests/make-editor-sql.sh
-A  docs/claude/admin-desk/server/src/case_company.rs
-M  docs/claude/admin-desk/server/src/main.rs
-A  docs/claude/admin-desk/sql/AD38.sql
-A  docs/claude/admin-desk/sql/checks/AD38-check.sql
-A  docs/claude/admin-desk/sql/editor/AD38-editor.sql
  M docs/claude/admin-desk/state/WORKING-NOW.md
-M  docs/claude/admin-desk/tests/make-editor-sql.sh
-A  founder-web/src/desk/DeskCaseCompany.tsx
-M  founder-web/src/desk/DeskConsent.tsx
-A  founder-web/src/desk/desk_case_company_pure.test.ts
-A  founder-web/src/desk/desk_case_company_pure.ts
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

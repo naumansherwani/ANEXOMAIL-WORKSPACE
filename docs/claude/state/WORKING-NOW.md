@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 17:58 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:58 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: T3d code written: AD38 + case_company.rs + DeskCaseCompany.tsx; gate ids T3D-F1..F11 ok, NOT installed
@@ -21,47 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 0d414d46 29 Nov 17:58 T4I-5 AD36
 - 9be60e66 29 Nov 17:54 ledger line a21393d7
 - a21393d7 29 Nov 17:54 T4I-5 AD36
 - b1dcdf27 29 Nov 17:50 ledger line 197ba3bf
 - 197ba3bf 29 Nov 17:50 T4I-5 AD36
-- f9b9fbcb 29 Nov 17:49 ledger line 4df61e88
 
 ## Uncommitted files (half-done work if any)
-A  admin-desk/server/src/case_company.rs
-M  admin-desk/server/src/main.rs
-A  admin-desk/sql/AD38.sql
-A  admin-desk/sql/checks/AD38-check.sql
-A  admin-desk/sql/editor/AD38-editor.sql
-M  admin-desk/tests/make-editor-sql.sh
-M  docs/claude/TECH-LAW-GATE.json
-A  docs/claude/admin-desk/server/src/case_company.rs
-M  docs/claude/admin-desk/server/src/main.rs
-A  docs/claude/admin-desk/sql/AD38.sql
-A  docs/claude/admin-desk/sql/checks/AD38-check.sql
-A  docs/claude/admin-desk/sql/editor/AD38-editor.sql
-M  docs/claude/admin-desk/tests/make-editor-sql.sh
  M docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-R  founder-web/dist-desk/assets/desk-BCz-uLXf.js -> founder-web/dist-desk/assets/desk-DcpOH_bQ.js
-M  founder-web/dist-desk/desk.html
-A  founder-web/src/desk/DeskCaseCompany.tsx
-M  founder-web/src/desk/DeskConsent.tsx
-A  founder-web/src/desk/desk_case_company_pure.test.ts
-A  founder-web/src/desk/desk_case_company_pure.ts
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |   8 +-
- .../assets/{desk-BCz-uLXf.js => desk-DcpOH_bQ.js}  |  30 ++--
- founder-web/dist-desk/desk.html                    |   2 +-
- founder-web/src/desk/DeskCaseCompany.tsx           |  36 +++++
- founder-web/src/desk/DeskConsent.tsx               |   2 +
- .../src/desk/desk_case_company_pure.test.ts        |  30 ++++
- founder-web/src/desk/desk_case_company_pure.ts     |  67 +++++++++
- 22 files changed, 1026 insertions(+), 52 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 44 ++--------------------------------------
+ 1 file changed, 2 insertions(+), 42 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -72,4 +45,4 @@ A  founder-web/src/desk/desk_case_company_pure.ts
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (9a2680f8ab69e61daee49b4ad6e564a6457d1ab6)
+WIP snapshot: refs/wip/last (51efc0a07d9d53b463df68e453b972489829de01)
