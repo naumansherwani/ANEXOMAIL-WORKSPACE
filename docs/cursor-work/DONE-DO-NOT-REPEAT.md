@@ -5096,3 +5096,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B13 closed by his order. TESTED: gate pass OK true
 
 - stamp. TESTED: gate pass OK true
+
+- B11 research written. TESTED: gate pass OK true
+
+- B11 research written. TESTED: gate pass OK true

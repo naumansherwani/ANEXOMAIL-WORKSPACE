@@ -6178,3 +6178,7 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B13 closed by his order. TESTED: gate pass OK true
 
 - stamp. TESTED: gate pass OK true
+
+- B11 research written. TESTED: gate pass OK true
+
+- B11 research written. TESTED: gate pass OK true

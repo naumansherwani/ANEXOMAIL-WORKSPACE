@@ -1936,6 +1936,42 @@
    "deadline": "B13 Z4c-4",
    "why": "F2 relay glue (assertion.rs + glue.rs + main.rs, cargo 44 pass) + installer cr-install.sh WRITTEN; not installed on his server",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11-R",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B11-SPOOF-LINK-GUARD-RESEARCH-LIST-29NOV.md",
+   "must": "RFC 9989",
+   "status": "ok",
+   "deadline": "1m B11 (BL-49)",
+   "why": "research told to the gate first: RFC 9989 obsoletes RFC 7489, RFC 8601 trust rule, RFC 8617 ARC, UTS #39 17.0.0 skeleton + restriction levels, tracker and link guard",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11-F1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD42.sql",
+   "must": "spoof_link_verdict",
+   "status": "open",
+   "deadline": "1m B11 (BL-49)",
+   "why": "F1 advance SQL AD42 (schema-first on AD01/AD05/AD17): closed-word hash-chained verdict ledger, forced RLS, selftest 15+, CHECK 8+",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11-F2",
+   "file": "server/src/mailguard.rs",
+   "must": "authserv",
+   "status": "open",
+   "deadline": "1m B11 (BL-49)",
+   "why": "F2 Rust guard: WHATWG URL, IDNA/UTS #46, UTS #39 checks, pixel marking, Authentication-Results + ARC read, closed words",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "B11-F3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/customer-screen/app.mailguard.tsx",
+   "must": "full address",
+   "status": "open",
+   "deadline": "1m B11 (BL-49)",
+   "why": "F3 screen: full link address always shown, warning words, 390/820/1200+",
+   "fail_after": "2026-12-12"
   }
  ]
 }

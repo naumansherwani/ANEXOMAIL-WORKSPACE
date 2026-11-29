@@ -1,3 +1,11 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK 1m B11 (BL-49) INBOUND SPOOF AND LINK GUARD (RESEARCH WRITTEN 29 Nov 2026 23:5x PKT, his 23:42 order; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 closed by his order; research list docs/claude/anexomail-command-center/admin-desk/D6-B11-SPOOF-LINK-GUARD-RESEARCH-LIST-29NOV.md; gate ids B11-R, B11-F1..F3; RULE 52 COMBO S=N/A M=yes (RFC 9989, which obsoletes RFC 7489) L=yes (OWASP Logging)). SCHEMA-FIRST: older mail tables are in AD01 / AD05 / AD17, read before AD42.
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 closed-word spoof and link verdict ledger (dmarc aligned_pass/aligned_fail/none, spf, dkim, arc words, link flags), hash-chained, append-only, forced RLS, REVOKE PUBLIC, door fn, selftest 15+, CHECK 8+ | sql/AD42.sql | planned in F1..F3, written next, not yet in code | owed |
+| Rust Tokio mail guard: WHATWG URL parse, IDNA + UTS #46, UTS #39 17.0.0 restriction level + mixed-script + skeleton flag, tracking-pixel marking, Authentication-Results (RFC 8601, own authserv-id only) + ARC (RFC 8617) read, no network call on links | server/src/mailguard.rs | planned in F1..F3, written next, not yet in code | owed |
+| React 19 + TypeScript screen: full link address always shown, warning words, remote images blocked by default | customer-screen/app.mailguard.tsx | planned in F1..F3, written next, not yet in code | owed |
+RULE 52 COMBO: S=N/A (no new signed door in this step, the guard reads mail already inside) M=yes (RFC 9989, which obsoletes RFC 7489: aligned DKIM/SPF verdict stored as closed words) L=yes (OWASP logging: ids and closed words only, never body or URL query)
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK B13 Z4c (ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next) CUSTOMER APPROVE / DENY / REVOKE with a transaction-bound passkey challenge (RESEARCH WRITTEN 29 Nov 2026 19:3x PKT; F1 SQL AD41 + F2 Rust customer door (control-plane/src/customer.rs) + F3 screen (src/routes/app.consent.tsx) WRITTEN + TESTED; the relay that signs and verifies the assertion is NOT written (WIRED: NO); research list docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md; gate ids Z4C-R, Z4C-F1..F3)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4491,3 +4499,7 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B13 closed by his order. TESTED: gate pass OK true
 
 - stamp. TESTED: gate pass OK true
+
+- B11 research written. TESTED: gate pass OK true
+
+- B11 research written. TESTED: gate pass OK true
