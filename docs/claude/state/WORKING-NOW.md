@@ -1,8 +1,8 @@
 # WORKING NOW (manual checkpoint, 30 Nov 2026 03:30 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 research list + compact-safe resume block
-NEXT STEP: his answers a b c then B12 contract
+DOING: chat context checkpoint 30 Nov 03:3x
+NEXT STEP: his answers a b c
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,39 +21,26 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- e5cbf1bb 30 Nov 03:30 T4I-5 AD36
 - 3838c878 30 Nov 03:25 T4I-5 AD36
 - 6e25f0f8 30 Nov 03:15 T4I-5 AD36
 - 2d7c659a 30 Nov 03:09 T4I-5 AD36
 - 09ca152a 30 Nov 03:04 T4I-5 AD36
-- a7703a45 30 Nov 02:51 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/BLUEPRINT-ADMIN-DESK.md
-A  admin-desk/D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
-A  docs/claude/anexomail-command-center/admin-desk/D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 MM docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/founder/founder-commands.md
+M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- .../admin-desk/BLUEPRINT-ADMIN-DESK.md             |  1 +
- .../D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md | 15 ++++++++++
- .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
- .../admin-desk/state/WORKING-NOW.md                | 11 +++-----
- docs/claude/state/WORKING-NOW.md                   | 32 ++++++----------------
- docs/cursor-work/founder/founder-commands.md       |  1 +
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 14 +++++-----
- 14 files changed, 59 insertions(+), 37 deletions(-)
+ .../admin-desk/state/WORKING-NOW.md                | 15 +++------
+ docs/claude/state/WORKING-NOW.md                   | 37 +++-------------------
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  3 ++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  6 ++--
+ 4 files changed, 14 insertions(+), 47 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -64,4 +51,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (9a7c4ecbaa56f16173542a7d9a072b3becd765ab)
+WIP snapshot: refs/wip/last (2356c3bc9a9fbe177bf221a2156070068844a6fd)

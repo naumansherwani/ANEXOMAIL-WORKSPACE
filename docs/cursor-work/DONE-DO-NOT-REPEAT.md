@@ -5170,3 +5170,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - AD07 green by his order; sandbox-proven, server CHECK line not seen
 
 - B12 step R research list, compact-safe resume
+
+- chat context checkpoint
