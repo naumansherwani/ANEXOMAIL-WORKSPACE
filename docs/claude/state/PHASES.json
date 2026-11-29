@@ -308,7 +308,7 @@
    "id": "S5",
    "what": "TanStack Start in SPA mode (decided 13 Nov)",
    "tech": "React 19 + TanStack Router (static SPA), Rust axum backend, Rust WASM kernel",
-   "in_code": "NO",
+   "in_code": "YES (SPA mode: TanStack Router only, Start dropped by his 16 Nov 03:46 decision)",
    "status": "GREEN",
    "proof": "WIRED: YES / REAL: YES / TECH-LAW CHECKED. 16 Nov 07:25 my live Chrome proof: bundle index-BvXt11Li = repo dist, TanStack Router signatures present (__root__, tsr-, hashchange), zero Start/SSR strings, zero WebSocket; router.tsx createRouter + createHashHistory; his decision 16 Nov 03:46 docs/claude/DECISION-TANSTACK-ROUTER-ONLY-16NOV.md [16 Nov 07:07]",
    "target": "23 Nov (target)"

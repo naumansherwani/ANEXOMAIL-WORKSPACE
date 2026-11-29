@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- Deep audit 2 fixes: 7 stale gate ids closed, PHASES S5 in_code fixed. TESTED: all 45 SQL files have CHECK files and identical root copies, both json files valid, gate pass 0 fail. Still owed: sim receipts for AD01..AD38, live Chrome pass over the Desk screens.
 - Deep audit fix: blueprint tables aligned with the dated ledger lines. TESTED: 12 of 12 anchors matched, BL-46 row updated, gate pass 0 fail.
 - Compact-safe resume written. TESTED: ALL-PHASES ledger lines for T3d, T5, T6, Z4b-3, Z4c cross-read, gate pass 0 fail. Correction: my 21:55 claim that T5 and T3d were open was wrong.
 - Compact-safe resume written. TESTED: ALL-PHASES GREEN lines for T3d, T5, T6, Z4b-3, Z4c present and cross-read, gate pass 0 fail. Correction: my 21:55 claim that T5 and T3d were open was wrong.

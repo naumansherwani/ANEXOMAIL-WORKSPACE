@@ -720,9 +720,9 @@
    "id": "T4-5-signed-checkpoints-offsite",
    "file": "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh",
    "must": "audit",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4",
-   "why": "his 25 Nov 2026 02:12 acceptance list: (5) periodic signed ledger checkpoints preserved OUTSIDE the database: the existing audit export is the base; a signed head of the WHOLE ledger kept off-box is OPEN until it is its own step.",
+   "why": "CLOSED by audit 29 Nov 22:1x: T4h GREEN 15:52 (ledger_cp.rs + ledger-export/verify + timer) | his 25 Nov 2026 02:12 acceptance list: (5) periodic signed ledger checkpoints preserved OUTSIDE the database: the existing audit export is the base; a signed head of the WHOLE ledger kept off-box is OPEN until it is its own step.",
    "fail_after": "2027-01-09"
   },
   {
@@ -738,9 +738,9 @@
    "id": "T4-6-definer-owner-open",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD34.sql",
    "must": "REVOKE ALL ON FUNCTION desk.fadm_bind_may",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4",
-   "why": "his 25 Nov 2026 02:12 acceptance list: (6) a NON-LOGIN least-privilege function OWNER with its own RLS policies is OPEN: today the installer role owns the Desk functions (design of AD01..AD34); changing the owner needs policies on every table the doors read, so it is its own phase (DEFINER-OWNER) and is not done in T4.",
+   "why": "CLOSED by audit 29 Nov 22:1x: T4g GREEN 25 Nov 02:56 (desk_bind_owner in AD34) | his 25 Nov 2026 02:12 acceptance list: (6) a NON-LOGIN least-privilege function OWNER with its own RLS policies is OPEN: today the installer role owns the Desk functions (design of AD01..AD34); changing the owner needs policies on every table the doors read, so it is its own phase (DEFINER-OWNER) and is not done in T4.",
    "fail_after": "2027-01-09"
   },
   {
@@ -756,9 +756,9 @@
    "id": "T4-7-rfc9421-header-form-open",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs",
    "must": "RULE 52 COMBO",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4",
-   "why": "his 25 Nov 2026 02:12 acceptance list: (7) the literal RFC 9421 header form (Signature-Input + Content-Digest) for browser-to-Desk calls is OPEN: today the same components are bound by the HMAC request MAC; Control Plane calls already use the signed envelope.",
+   "why": "CLOSED by audit 29 Nov 22:1x: T4f GREEN 16:19 (http_sig.rs verifier, kernel builder) | his 25 Nov 2026 02:12 acceptance list: (7) the literal RFC 9421 header form (Signature-Input + Content-Digest) for browser-to-Desk calls is OPEN: today the same components are bound by the HMAC request MAC; Control Plane calls already use the signed envelope.",
    "fail_after": "2027-01-09"
   },
   {
@@ -945,9 +945,9 @@
    "id": "T4i-plan-written",
    "file": "admin-desk/D6-B13-T4I-REGISTRATION-NUMBERS-PLAN-25NOV.md",
    "must": "GLEIF Registration Authorities List",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4i",
-   "why": "his 25 Nov 04:21 order: registration numbers for every country incl. Pakistan; research line written first (RESEARCH-IN-BLUEPRINT law), code later.",
+   "why": "CLOSED by audit 29 Nov 22:1x: plan written, AD35 + AD36 installed, T4I-5 and T4I-6 closed | his 25 Nov 04:21 order: registration numbers for every country incl. Pakistan; research line written first (RESEARCH-IN-BLUEPRINT law), code later.",
    "fail_after": "2027-01-09"
   },
   {
@@ -1008,27 +1008,27 @@
    "id": "AD35-preflight",
    "file": "admin-desk/sql/AD35.sql",
    "must": "ad35_preflight",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4h",
-   "why": "AD35 rewrite: fail-fast preflight (P0AX0 naming the missing AD34 objects) + read door ad35_preflight.",
+   "why": "CLOSED by audit 29 Nov 22:1x: desk.ad35_preflight exists in AD35.sql, installed on his server | AD35 rewrite: fail-fast preflight (P0AX0 naming the missing AD34 objects) + read door ad35_preflight.",
    "fail_after": "2027-01-09"
   },
   {
    "id": "AD35-naming-law",
    "file": "admin-desk/sql/AD35.sql",
    "must": "ad35_naming_law",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4h",
-   "why": "AD35 rewrite: the fadm_ naming law as a living read door.",
+   "why": "CLOSED by audit 29 Nov 22:1x: desk.ad35_naming_law exists in AD35.sql, installed | AD35 rewrite: the fadm_ naming law as a living read door.",
    "fail_after": "2027-01-09"
   },
   {
    "id": "AD35-definer-report",
    "file": "admin-desk/sql/AD35.sql",
    "must": "ad35_definer_report",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4h",
-   "why": "AD35 rewrite: SECURITY DEFINER hygiene report (CVE-2018-1058 guide, CIS PostgreSQL 17 4.5).",
+   "why": "CLOSED by audit 29 Nov 22:1x: desk.ad35_definer_report exists in AD35.sql, installed | AD35 rewrite: SECURITY DEFINER hygiene report (CVE-2018-1058 guide, CIS PostgreSQL 17 4.5).",
    "fail_after": "2027-01-09"
   },
   {

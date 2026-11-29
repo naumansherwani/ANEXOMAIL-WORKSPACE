@@ -3155,3 +3155,5 @@
 - Compact-safe resume written. TESTED: ALL-PHASES ledger lines for T3d, T5, T6, Z4b-3, Z4c cross-read, gate pass 0 fail. Correction: my 21:55 claim that T5 and T3d were open was wrong.
 
 - Deep audit fix: blueprint tables aligned with the dated ledger lines. TESTED: 12 of 12 anchors matched, BL-46 row updated, gate pass 0 fail.
+
+- Deep audit 2 fixes: 7 stale gate ids closed, PHASES S5 in_code fixed. TESTED: all 45 SQL files have CHECK files and identical root copies, both json files valid, gate pass 0 fail. Still owed: sim receipts for AD01..AD38, live Chrome pass over the Desk screens.

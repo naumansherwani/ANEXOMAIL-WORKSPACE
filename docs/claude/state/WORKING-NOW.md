@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 22:08 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 22:11 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: DEEP AUDIT 22:1x PKT (his order): ledger vs blueprint LOOPHOLES FOUND + FIXED: ALL-PHASES 'Inside B13' table was stale (T3 NEXT, T4a..T4h OPEN or INSTALLED, T5, T6, Z4b-3, Z4c 'after ...') while the dated lines at the top say all of them closed; table rewritten from the dated ledger lines, header says all code steps closed, proof owed; 1m order line now says B13 proof owed -> B11 NEXT; BL-46 row in the billionaire list now says every code step closed, only the real customer approval with his passkey is owed. TESTED: every state copied from a dated ledger line, python replace found all 12 anchors (missing list empty), gate pass
-NEXT STEP: B11 research list + gate ids + contract (BL-49)
+DOING: DEEP AUDIT 2 (22:2x PKT, his order: every ledger, blueprint, phase, sub-phase): machine cross-check found 7 STALE gate ids still open though the code exists and his ledger closed them (T4-5 offsite checkpoints = T4h, T4-6 definer owner = T4g, T4-7 RFC 9421 headers = T4f, T4i plan, AD35 preflight / naming law / definer report); all 7 set ok with the evidence in the why text. PHASES.json S5 had in_code NO while GREEN with a live proof: now YES (SPA, Router only, his 16 Nov decision). 197 of 218 gate ids ok before, 204 after; the 14 still open are founder or other-lane items with dated deadlines (M-moq, ClamAV, Storage Box attachments, OpenPGP, live WebTransport mail, IMAP migrator, passkey door, virtual list, auto-submitted, premium/max live). SQL: AD39..AD41 have sim receipts; AD01..AD38 predate that law and have none. TESTED: python cross-check of gate json, PHASES.json and every AD sql vs CHECK file and root copy: all 45 AD files have a CHECK file and an identical root copy, json valid, gate pass
+NEXT STEP: per-file audit continues: live Chrome look, receipts for old AD files, BL rows vs ledger
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,32 +21,28 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 0224c288 29 Nov 22:08 T4I-5 AD36
 - 37764af7 29 Nov 22:05 T4I-5 AD36
 - d1a02479 29 Nov 21:48 T4I-5 AD36
 - 0fe45be4 29 Nov 21:43 T4I-5 AD36
 - 376725ed 29 Nov 21:36 T4I-5 AD36
-- 07b912c7 29 Nov 21:32 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
+M  docs/claude/TECH-LAW-GATE.json
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/state/PHASES.json
 MM docs/claude/state/WORKING-NOW.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- admin-desk/ALL-PHASES-IN-ORDER-24NOV.md            | 26 ++++++-------
- admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md         |  2 +-
- .../admin-desk/ALL-PHASES-IN-ORDER-24NOV.md        | 26 ++++++-------
- .../admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md     |  2 +-
- .../admin-desk/state/WORKING-NOW.md                | 10 ++---
- docs/claude/state/WORKING-NOW.md                   | 45 +++-------------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +-
- 7 files changed, 39 insertions(+), 76 deletions(-)
+ docs/claude/TECH-LAW-GATE.json                     | 28 +++++++++---------
+ .../admin-desk/state/WORKING-NOW.md                | 10 ++-----
+ docs/claude/state/PHASES.json                      |  2 +-
+ docs/claude/state/WORKING-NOW.md                   | 33 ++++------------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  6 ++--
+ 5 files changed, 27 insertions(+), 52 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -57,4 +53,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (7a9e60ba873899472f74d7ea9814330f34770b37)
+WIP snapshot: refs/wip/last (b5433da3c0cbfda444098537c6cfaccba2a809ed)
