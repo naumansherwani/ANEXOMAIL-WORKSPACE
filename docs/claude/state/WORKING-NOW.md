@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 15:52 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:52 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 15:5x PKT B13 T4h = GREEN BY HIS ORDER (15:52): installed on his server, DESK BUILD c59200251, binary + page desk-B65phnE2.js + kernel SAME, audit timer OK; WIRED: YES / REAL: YES (build + timer; box notes proof = next timer run). No UI so no Chrome look. Gate T4h checks all ok. Claude saved from compaction: this top line.
@@ -21,48 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 585f78d6 29 Nov 15:52 T4h GREEN
 - c5920025 29 Nov 15:40 ledger line 3d189f3f
 - 3d189f3f 29 Nov 15:40 T4h box fix
 - 33730f0f 29 Nov 15:29 ledger line 516b8943
 - 516b8943 29 Nov 15:29 T4h ledger signer
-- 8f948619 29 Nov 15:22 ledger line c4cbf7c6
 
 ## Uncommitted files (half-done work if any)
-M  CLAUDE.md
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  admin-desk/DATES-15DEC-PLAN-29NOV.md
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-M  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
-M  docs/claude/admin-desk/state/WORKING-NOW.md
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
-MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-yEjAJgop.js -> founder-web/dist/assets/index-Bz_3W5xZ.js
-M  founder-web/dist/index.html
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/founder.txt
+ M docs/claude/state/WORKING-NOW.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 34 ++++++++--------
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
- .../{index-yEjAJgop.js => index-Bz_3W5xZ.js}       |  2 +-
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/system_brain.json                  |  8 ++--
- lanes/ALL-FILES.csv                                |  2 +-
- lanes/founder.txt                                  |  2 +-
- 23 files changed, 89 insertions(+), 59 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 47 +++-------------------------------------
+ 1 file changed, 3 insertions(+), 44 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -73,4 +45,4 @@ M  lanes/founder.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (2359426874c160cf6f4b8b528b39c6a54ddfe905)
+WIP snapshot: refs/wip/last (f5a3412c97d1ed5bf1faf2e2bab0d5937b7784cb)
