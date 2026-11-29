@@ -375,7 +375,7 @@ if _desk_code and os.path.exists(cur):
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -485,6 +485,32 @@ for _sf in _sqlnew:
         fail("SQL ADVANCE DEPTH", f"{_sf}: only {len(_hit)} of 9 advance markers ({', '.join(_hit)}); world-class Desk SQL needs at least 6 of: {', '.join(_adm)}")
     if re.search(r"UNION ALL SELECT '[^']*',\s*0(::\w+)?\s*(\n|$)", _st) or re.search(r"\bOR true,\s*'", _st):
         fail("SQL ADVANCE DEPTH", f"{_sf}: a fake signal (a hard-coded zero as a measured value, or an always-true selftest). Zero must come from real rows; a test must be able to fail (his FUTURE-PROOF law)")
+
+# SQL RECEIPT + TEST QUALITY (his 29 Nov 2026 18:50, in anger: "fake test jhoota kaam cheating nahi chalay ga ... jab tak gate approve na kare ke yeh duniya ka advance sql hai tab tak no commit"): list = docs/claude/anexomail-command-center/admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
+# Every ADDED or CHANGED canonical Desk AD*.sql needs (1) a receipt line in tests/SIM-RECEIPT.txt with the SHA-256 of the file as it is now (written only by tests/sim-twice.sh from a real fresh-PG16 run twice + selftest), (2) a selftest with at least 15 asserted facts and at least one refusal,
+# (3) no tautology / always-true test, (4) a CHECK file with at least 8 rows. Added checks only; nothing loosened.
+import hashlib
+_rc = "docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt"
+_rct = open(_rc, errors="ignore").read() if os.path.exists(_rc) else ""
+_chg = [f for f in sh("git", "diff", "--cached", "--name-only", "--diff-filter=AM").splitlines() if re.search(r"claude/anexomail-command-center/admin-desk/sql/AD\d+[a-z]?\.sql$", f)]
+for _sf in _chg:
+    try:
+        _b = open(_sf, "rb").read(); _st = _b.decode("utf-8", "ignore")
+    except OSError:
+        continue
+    _nm = os.path.basename(_sf)[:-4]; _sha = hashlib.sha256(_b).hexdigest()
+    if not re.search(rf"^{_nm} {_sha} pass1=run\+check pass2=skipped selftest=passed", _rct, re.M):
+        fail("SQL RECEIPT", f"{_sf}: no valid test receipt for THIS content. Run: bash docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh {_nm}  (fresh PG16 twice + selftest; a later edit makes the receipt stale)")
+    _asserts = len(re.findall(r"pg_temp\.ad\d+[a-z]?_ok\(", _st)) - 1
+    if "_ok(" in _st and _asserts < 15:
+        fail("SQL TEST QUALITY", f"{_sf}: the selftest asserts only {_asserts} facts, at least 15 are needed (list: SQL-WORLD-CLASS-LIST-29NOV.md)")
+    if "_ok(" in _st and not re.search(r"RAISE EXCEPTION 'no refusal'", _st):
+        fail("SQL TEST QUALITY", f"{_sf}: the selftest has no REFUSAL test (a statement that must be refused, then RAISE EXCEPTION 'no refusal' when it is not)")
+    if re.search(r"\bOR true\b|\b1\s*=\s*1\b|\bAND true\b,\s*'", _st, re.I):
+        fail("SQL TEST QUALITY", f"{_sf}: an always-true test (OR true / 1 = 1). A test must be able to fail")
+    _ck = os.path.join(os.path.dirname(_sf), "checks", _nm + "-check.sql")
+    if os.path.exists(_ck) and open(_ck, errors="ignore").read().upper().count("SELECT '") < 8:
+        fail("SQL TEST QUALITY", f"{_ck}: the CHECK file has fewer than 8 rows")
 
 # GATE AUTHORITY (his 24 Nov 2026 09:29 PKT): the law that the gate is the final authority must sit on top of CLAUDE.md, the three blueprints, both WORKING-NOW files and exist as a law file; a missing marker stops every commit.
 for _gf in ["CLAUDE.md", "docs/claude/BLUEPRINT-ABC-01NOV.md", "docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md", "docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md", "docs/claude/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md", "docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md"]:

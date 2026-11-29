@@ -85,6 +85,86 @@ pub fn check_poll(r: &Value, asked: &[String]) -> Result<Vec<(String, Act)>, Rej
     Ok(out)
 }
 
+// ---- Z4b-3 (29 Nov 2026): THE WORKERS. SQL AD40 is the outbox; these two loops are its relay. Rust + Tokio + HTTP/3, Rule 52 (every request signed, every answer verified before it is read).
+// One tick = claim a few outbox rows (the database re-reads the company, a moved company is never handed out), send each ONE signed request, mark it with a closed word; then poll the Control Plane for the consents that were pushed and apply
+// each VERIFIED decision through the database door desk.fadm_consent_apply (which compares the case and the company again). The Control Plane not configured or not answering = nothing happens: requests stay requested, nothing is approved (fail closed).
+#[derive(Debug, PartialEq)]
+pub struct Claim { pub outbox: i64, pub kind: String, pub consent: String, pub employee: String, pub push: Option<crate::consent::PushArgs> }
+/// One database row `outbox_id|kind|consent|employee|case_ref|tenant|scope|reason` (reason last). A push must carry a full strict argument set; a cancel carries none. Anything odd = None = the row is not sent.
+pub fn parse_claim(row: &str) -> Option<Claim> {
+    let mut it = row.trim_end_matches('\n').splitn(8, '|');
+    let (id, kind, consent, employee, case, tenant, scope, reason) = (it.next()?, it.next()?, it.next()?, it.next()?, it.next()?, it.next()?, it.next()?, it.next()?);
+    let outbox = id.parse::<i64>().ok().filter(|n| *n > 0)?;
+    if !uuid_ok(consent) || !uuid_ok(employee) { return None; }
+    match kind {
+        "push" => Some(Claim { outbox, kind: kind.into(), consent: consent.into(), employee: employee.into(), push: Some(crate::consent::parse_push_args(&format!("{case}|{tenant}|{scope}|{reason}"))?) }),
+        "cancel" if case.is_empty() && tenant.is_empty() && scope.is_empty() && reason.is_empty() => Some(Claim { outbox, kind: kind.into(), consent: consent.into(), employee: employee.into(), push: None }),
+        _ => None,
+    }
+}
+/// What the database door needs for one verified customer decision: (act word, decision ref or empty, window end in seconds or 0). Wait and Cancelled are not applied at all.
+pub fn apply_args(a: &Act) -> Option<(&'static str, String, i64)> {
+    match a {
+        Act::Wait | Act::Cancelled => None,
+        Act::Approve { window_end, decision_ref } => Some(("approve", decision_ref.clone(), *window_end)),
+        Act::Deny { decision_ref } => Some(("deny", decision_ref.clone(), 0)),
+        Act::Revoke { window_end } => Some(("revoke", String::new(), *window_end)),
+        Act::Expire => Some(("expire", String::new(), 0)),
+    }
+}
+/// The closed word the outbox is marked with after ONE signed request: sent, refused (the Control Plane database said no: never retried) or unavailable (retried with a backoff).
+pub fn outbox_word(r: Result<String, Reject>) -> &'static str { match r { Ok(_) => "sent", Err(Reject::Refused) => "refused", Err(Reject::Unavailable) => "unavailable" } }
+
+async fn send_one(p: &crate::lookup::Plane, s: &Signer, cp_pub: &str, c: &Claim, now: i64) -> &'static str {
+    let rid = crate::lookup::uuid4();
+    let (env, method) = match &c.push {
+        Some(a) => (build_push(s, &rid, &c.employee, &c.consent, &a.tenant, &a.case_ref, &a.scope, &a.reason, now), "push"),
+        None => (build_cancel(s, &rid, &c.employee, &c.consent, now), "cancel"),
+    };
+    let Some(ans) = p.ask_path(CONSENT_PATH, &env).await else { return "unavailable" };
+    outbox_word(accept(&ans, cp_pub, &rid, method, now, crate::signed::now_secs()).and_then(|r| check_status(&r, &c.consent)))
+}
+
+/// The relay loop. Every 5 s: send what the outbox hands out, then poll and apply. One failing step never stops the loop.
+pub async fn outbox_worker() {
+    use crate::door::{connect, lit, rows};
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(5));
+    tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    loop {
+        tick.tick().await;
+        let p = crate::lookup::plane(); if matches!(p, crate::lookup::Plane::Off) { continue; }
+        let Some(s) = crate::signed::signer() else { continue };
+        let cp = crate::lookup::cp_pub();
+        let Ok(c) = connect().await else { continue };
+        // 1) push and cancel
+        let q = "select outbox_id::text || '|' || kind || '|' || consent_id::text || '|' || employee::text || '|' || coalesce(case_ref, '') || '|' || coalesce(tenant_id::text, '') || '|' || coalesce(scope, '') || '|' || coalesce(reason, '') from desk.consent_outbox_claim(5)";
+        if let Ok(v) = rows(&c, q).await {
+            for r in v {
+                let Some(line) = r.get(0) else { continue };
+                let Some(cl) = parse_claim(line) else { eprintln!("desk consent outbox: a claimed row had an odd shape and was not sent"); continue };
+                let w = send_one(&p, s, &cp, &cl, crate::signed::now_secs()).await;
+                if let Err(e) = rows(&c, &format!("select desk.consent_outbox_done({}::bigint, {})", cl.outbox, lit(w))).await { eprintln!("desk consent outbox: marking failed: {e}"); }
+            }
+        }
+        // 2) poll and apply
+        let Ok(v) = rows(&c, "select consent_id::text || '|' || employee::text from desk.consent_poll_list()").await else { continue };
+        let mut by_emp: std::collections::BTreeMap<String, Vec<String>> = std::collections::BTreeMap::new();
+        for r in v { if let Some((cid, emp)) = r.get(0).and_then(|l| l.split_once('|')) { if uuid_ok(cid) && uuid_ok(emp) { by_emp.entry(emp.to_string()).or_default().push(cid.to_string()); } } }
+        for (emp, ids) in by_emp {
+            let rid = crate::lookup::uuid4(); let now = crate::signed::now_secs();
+            let env = build_poll(s, &rid, &emp, &ids, now);
+            let Some(ans) = p.ask_path(CONSENT_PATH, &env).await else { continue };
+            let Ok(res) = accept(&ans, &cp, &rid, "poll", now, crate::signed::now_secs()) else { continue };
+            let Ok(acts) = check_poll(&res, &ids) else { continue };
+            for (id, act) in acts {
+                let Some((word, dref, we)) = apply_args(&act) else { continue };
+                let q = format!("select desk.fadm_consent_apply({}::uuid, {}, nullif({}, ''), to_timestamp(nullif({}, 0)))::text", lit(&id), lit(word), lit(&dref), we);
+                match rows(&c, &q).await { Ok(v) => { if let Some(w) = v.first().and_then(|r| r.get(0)) { if w != "noop" { eprintln!("desk consent: applied {word} -> {w}"); } } } Err(e) => eprintln!("desk consent: apply failed: {e}") }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*; use crate::sign::hex; use ed25519_dalek::{Signer as _, SigningKey};
@@ -149,5 +229,35 @@ mod tests {
         no(json!([row(U1, "requested", Value::Null, Value::Null, Value::Null), row(U1, "requested", Value::Null, Value::Null, Value::Null)])); // repeated id
         no(json!([{"consent": U1, "status": "requested", "window_start": null, "window_end": null, "decision_ref": null, "approve": true}])); // extra field
         no(json!({"consent": U1}));                                                                       // not an array
+    }
+
+    #[test] fn a_claim_row_is_read_strictly() {
+        let c = "7|push|3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e10|4a2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e11|CASE-231123-00001|3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e12|metadata|customer asked us to look at the delay";
+        let k = parse_claim(c).expect("good push"); assert_eq!(k.outbox, 7); assert_eq!(k.kind, "push"); assert_eq!(k.push.unwrap().scope, "metadata");
+        let x = parse_claim("8|cancel|3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e10|4a2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e11||||").expect("good cancel"); assert!(x.push.is_none());
+        for bad in ["", "0|push|a|b|c|d|e|f", "7|push|3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e10|4a2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e11|CASE-1||metadata|customer asked us to look at it",
+            "7|dance|3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e10|4a2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e11||||", "8|cancel|3f2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e10|4a2b8c1e-5a77-4c0d-9a41-0d6a3c9b7e11|CASE-1|||"] {
+            assert!(parse_claim(bad).is_none(), "{bad}");
+        }
+    }
+    #[test] fn a_verified_decision_becomes_exactly_one_door_call() {
+        let d = "ab".repeat(32);
+        assert_eq!(apply_args(&Act::Approve { window_end: 1700000600, decision_ref: d.clone() }), Some(("approve", d.clone(), 1700000600)));
+        assert_eq!(apply_args(&Act::Deny { decision_ref: d.clone() }), Some(("deny", d, 0)));
+        assert_eq!(apply_args(&Act::Revoke { window_end: 5 }), Some(("revoke", String::new(), 5)));
+        assert_eq!(apply_args(&Act::Expire), Some(("expire", String::new(), 0)));
+        assert!(apply_args(&Act::Wait).is_none() && apply_args(&Act::Cancelled).is_none(), "waiting and cancelled are never applied");
+    }
+    #[test] fn the_outbox_word_is_closed_and_refused_is_never_retried() {
+        assert_eq!(outbox_word(Ok("requested".into())), "sent");
+        assert_eq!(outbox_word(Err(Reject::Refused)), "refused");
+        assert_eq!(outbox_word(Err(Reject::Unavailable)), "unavailable");
+    }
+    #[test] fn the_workers_use_only_the_database_doors_and_never_decide() {
+        let src = include_str!("consent_cp.rs");
+        assert!(src.contains("consent_outbox_claim") && src.contains("consent_outbox_done") && src.contains("fadm_consent_apply") && src.contains("consent_poll_list"));
+        let needle = ["fadm_consent", "_decide("].concat();      // built in two pieces so this test does not find itself
+        assert!(!src.contains(&needle), "the Rust side never calls decide itself: only the apply door does, after it compares the company");
+        assert!(include_str!("../../sql/AD40.sql").contains("SKIP LOCKED"));
     }
 }

@@ -24,7 +24,7 @@ mod lookup;
 mod packages;
 mod runbooks;
 mod bind_exception; mod ident_proposal;
-mod case_correction; mod case_company; mod registry; mod tenant_cp; mod consent; #[allow(dead_code)] mod consent_cp; mod resolve_cp;
+mod case_correction; mod case_company; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
 mod escalations;
 mod pressure;
 mod security;
@@ -110,6 +110,7 @@ async fn main() {
     tokio::spawn(door::warm());
     tokio::spawn(door::listen_plans());
     tokio::spawn(bind_exception::expiry_worker());
+    tokio::spawn(consent_cp::outbox_worker());      // Z4b-3: push the requested consents to the Control Plane and apply the verified answers (needs the Control Plane configured; else it idles)
     let index = format!("{DIST}/desk.html");
     let files = ServeDir::new(DIST).fallback(ServeFile::new(index));
     signed::init();

@@ -6513,3 +6513,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - gate SQL ADVANCE DEPTH + law file. TESTED: a thin AD98 file was refused (CARRIED FORWARD missing, 0 of 9 markers), an AD39 copy passed, gate python syntax OK
 
 - B13 T6 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his explicit order after his SQL install paste (AD39). Z4b-3 research list, gate ids Z4B3-R/F1..F6 and contract written before code. TESTED: docs only on top of AD39 scratch PG16 twice + cargo 198 pass
+
+- B13 Z4b-3 AD40 + consent_cp workers, NOT installed. TESTED: sim-twice receipt (fresh PG16 pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED) for AD39 and AD40, cargo test 202 pass, gates SQL RECEIPT and SQL TEST QUALITY added and exercised

@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 18:46 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 18:53 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: T6 GREEN by his order; Z4b-3 research + gate ids + contract written, code next (AD40 outbox)
-NEXT STEP: Z4b-3 code: AD40 (read AD20, AD25, AD39), Rust workers; then his SQL line + WEB line
+DOING: Z4b-3 AD40 outbox + Rust workers written and tested, not installed; gates SQL RECEIPT + TEST QUALITY added
+NEXT STEP: his SQL line then WEB line, my live look; then Z4c needs his haan
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 16201097 29 Nov 18:46 T4I-5 AD36
 - 21e47a4d 29 Nov 18:40 working-now stamp
 - ba2938de 29 Nov 18:39 T4I-5 AD36
 - e22b0448 29 Nov 18:39 T4I-5 AD36
@@ -75,16 +76,27 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 31ab2e41 29 Nov 18:24 T4I-5 AD36
 - a758aae5 29 Nov 18:19 T4I-5 AD36
 - 61698e19 29 Nov 18:12 working-now stamp
-- 8531296a 29 Nov 18:12 working-now stamp after folder move
 
 ## Uncommitted Desk files
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
+A  admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
+M  admin-desk/server/src/consent_cp.rs
+M  admin-desk/server/src/main.rs
+A  admin-desk/sql/AD40.sql
+A  admin-desk/sql/checks/AD40-check.sql
+A  admin-desk/sql/editor/AD40-editor.sql
+A  admin-desk/tests/SIM-RECEIPT.txt
+M  admin-desk/tests/make-editor-sql.sh
+A  admin-desk/tests/sim-twice.sh
+A  docs/claude/anexomail-command-center/admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/server/src/consent_cp.rs
+M  docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
+A  docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql
+A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD40-check.sql
+A  docs/claude/anexomail-command-center/admin-desk/sql/editor/AD40-editor.sql
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+A  docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
+M  docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
+A  docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

@@ -98,6 +98,7 @@ admin-desk/SANDBOX-LIVE-TEST-22NOV.md
 admin-desk/SCALE-50K-DESIGN-22NOV.md
 admin-desk/SIDEBAR-SECTIONS-AND-LOOPHOLES-22NOV.md
 admin-desk/SQL-ADVANCE-DEPTH-LAW-29NOV.md
+admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
 admin-desk/STATUS-23NOV-0805.md
 admin-desk/STATUS-GREEN-TABLE-22NOV.md
 admin-desk/STATUS-REAL-22NOV.md
@@ -295,6 +296,7 @@ admin-desk/sql/AD36.sql
 admin-desk/sql/AD37.sql
 admin-desk/sql/AD38.sql
 admin-desk/sql/AD39.sql
+admin-desk/sql/AD40.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -343,6 +345,7 @@ admin-desk/sql/checks/AD36-check.sql
 admin-desk/sql/checks/AD37-check.sql
 admin-desk/sql/checks/AD38-check.sql
 admin-desk/sql/checks/AD39-check.sql
+admin-desk/sql/checks/AD40-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
@@ -352,6 +355,7 @@ admin-desk/sql/editor/AD36-editor.sql
 admin-desk/sql/editor/AD37-editor.sql
 admin-desk/sql/editor/AD38-editor.sql
 admin-desk/sql/editor/AD39-editor.sql
+admin-desk/sql/editor/AD40-editor.sql
 admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
@@ -360,8 +364,10 @@ admin-desk/state/PHASES.md
 admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md
 admin-desk/tests/00-FOUNDER-TECH-RULE.md
+admin-desk/tests/SIM-RECEIPT.txt
 admin-desk/tests/make-editor-sql.sh
 admin-desk/tests/sim-auto.sh
+admin-desk/tests/sim-twice.sh
 admin-desk/tools/00-FOUNDER-TECH-RULE.md
 admin-desk/tools/AD9.template.sql
 admin-desk/tools/gen-ad9.py

@@ -441,6 +441,7 @@ docs/claude/anexomail-command-center/admin-desk/SANDBOX-LIVE-TEST-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/SCALE-50K-DESIGN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/SIDEBAR-SECTIONS-AND-LOOPHOLES-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/SQL-ADVANCE-DEPTH-LAW-29NOV.md
+docs/claude/anexomail-command-center/admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
 docs/claude/anexomail-command-center/admin-desk/STATUS-23NOV-0805.md
 docs/claude/anexomail-command-center/admin-desk/STATUS-GREEN-TABLE-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/STATUS-REAL-22NOV.md
@@ -638,6 +639,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD36.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD37.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -686,6 +688,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD36-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD37-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD38-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD39-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD40-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
@@ -695,6 +698,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/editor/AD36-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD37-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD38-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD39-editor.sql
+docs/claude/anexomail-command-center/admin-desk/sql/editor/AD40-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
 docs/claude/anexomail-command-center/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/state/COMPACT-SAVE.md
@@ -704,8 +708,10 @@ docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md
 docs/claude/anexomail-command-center/admin-desk/state/RESUME.md
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 docs/claude/anexomail-command-center/admin-desk/tests/00-FOUNDER-TECH-RULE.md
+docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
 docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
+docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh
 docs/claude/anexomail-command-center/admin-desk/tools/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/tools/AD9.template.sql
 docs/claude/anexomail-command-center/admin-desk/tools/gen-ad9.py
