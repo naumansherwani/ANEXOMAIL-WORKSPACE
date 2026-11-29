@@ -3125,3 +3125,5 @@
 - B13 Z4c-4 step 1: server/customer-relay pure core, not installed, glue not written, Z4c not complete. TESTED: cargo test customer-relay 22 pass, relay envelope accepted once by the real verify.rs, replay and other key refused
 
 - B13 Z4c-4: stamp only, no code change. TESTED: gate run
+
+- B13 Z4c-4: stamp only, no code change. TESTED: gate run
