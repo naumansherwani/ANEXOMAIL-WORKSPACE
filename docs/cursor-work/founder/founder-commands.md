@@ -6651,3 +6651,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - TESTED: mail-install-sim 6 cases pass OK, bash -n OK
 
 - TESTED: mail-install-sim 6 cases pass OK, bash -n OK
+
+- TESTED: gate 0 fail, docs only, no code change, mail-install-sim pass OK
