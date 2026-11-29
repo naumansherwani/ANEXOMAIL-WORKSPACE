@@ -97,8 +97,9 @@ pub trait Store: Send + Sync {
 pub struct PgStore { pub db: Arc<tokio_postgres::Client> }
 const OUTCOMES: [&str; 8] = ["ingested", "duplicate", "quarantined", "suppressed", "no_such_address", "rate_limited", "bad_shape", "tempfail"];
 impl Store for PgStore {
+    // only the granted door (the Desk login has no table right); a system address passes here and mail_ingest (AD44) answers no_such_address for it, per recipient after DATA
     async fn route_ok(&self, local: &str) -> Result<bool, String> {
-        let r = rows(&self.db, &format!("select count(*) from desk.fadm_route_inbound({0}) r join desk.fadm_address a on a.local_part = {0} where a.kind <> 'system'", lit(local))).await.map_err(|e| e.to_string())?;
+        let r = rows(&self.db, &format!("select count(*) from desk.fadm_route_inbound({0})", lit(local))).await.map_err(|e| e.to_string())?;
         Ok(r.first().and_then(|x| x.get(0)).unwrap_or("0") != "0")
     }
     async fn ingest(&self, local: &str, msg: &str, thread: &str, subject: &str, size: usize, scan: &str, facts: Option<&serde_json::Value>) -> Result<Ingested, String> {
@@ -350,13 +351,16 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
     }
 
     /// THE WIRED TEST (Rule 75): a real LMTP client on a real Unix socket (peer uid checked) -> lmtp.rs -> fake clamd on loopback -> REAL PG16 with AD01..AD43 (AD43 doors) -> rows, verdicts, receipts, ledger.
-    /// run: DESK_TEST_DB_URL=postgresql://wtest:wtest-local-only@127.0.0.1/ad35t cargo test lmtp_wired -- --ignored
+    /// run: DESK_TEST_ADMIN_URL=postgresql://wtest:wtest-local-only@127.0.0.1/ad35t DESK_TEST_DB_URL=postgresql://desk_app:deskapp-local-only@127.0.0.1/ad35t cargo test lmtp_wired -- --ignored
     #[tokio::test] #[ignore] async fn lmtp_wired_socket_to_sql_to_receipt() {
         use std::os::unix::fs::MetadataExt;
-        let url = std::env::var("DESK_TEST_DB_URL").expect("set DESK_TEST_DB_URL to a scratch PG16 with AD01..AD43");
+        let url = std::env::var("DESK_TEST_DB_URL").expect("set DESK_TEST_DB_URL to a scratch PG16 with AD01..AD44, logged in as the REAL desk_app role (no table rights), never a superuser: his first real run on 30 Nov failed because the old test ran as superuser");
         let (db, conn) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await.expect("connect"); tokio::spawn(conn); let db = Arc::new(db);
-        let q = |sql: String| { let db = db.clone(); async move { rows(&db, &sql).await.unwrap() } };
-        let adr = q("select a.local_part from desk.fadm_address a, lateral desk.fadm_route_inbound(a.local_part) r where a.kind <> 'send_only' order by 1 limit 1".into()).await[0].get(0).unwrap().to_string();
+        let aurl = std::env::var("DESK_TEST_ADMIN_URL").unwrap_or_else(|_| url.clone());
+        let (adb, aconn) = tokio_postgres::connect(&aurl, tokio_postgres::NoTls).await.expect("admin connect"); tokio::spawn(aconn); let adb = Arc::new(adb);
+        // the door under test uses `db` (the real desk_app login); only the assertions read tables, through the admin login
+        let q = |sql: String| { let db = adb.clone(); async move { rows(&db, &sql).await.unwrap() } };
+        let adr = q("select v.l from (values ('hello'),('resolved'),('billing'),('moveyourbusiness')) v(l), lateral desk.fadm_route_inbound(v.l) r order by 1 limit 1".into()).await[0].get(0).unwrap().to_string();
         let tag = format!("{}{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
         let uid = std::fs::metadata("/proc/self").unwrap().uid();
         let sg = sign::Signer::from_seed_hex(&"0a".repeat(32)).unwrap(); let pubhex = sg.public_hex();

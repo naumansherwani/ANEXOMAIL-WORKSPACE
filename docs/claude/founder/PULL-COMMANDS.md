@@ -4201,3 +4201,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - TESTED: mail-install-sim 4 cases pass OK, bash -n OK
 
 - TESTED: cargo test all pass OK, mail-install-sim 5 cases pass OK
+
+- TESTED: cargo test all pass OK, lmtp_wired as desk_app role pass OK
