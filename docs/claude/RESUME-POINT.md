@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- 29 Nov 2026 17:2x PKT blueprint WHERE WE STAND line + DATES plan updated (T4I-5/6 done). TECH-LAW CHECKED. TESTED: docs only, counts taken from ALL-PHASES file.
 - 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 GREEN by his order after live Chrome look (identifier/pending 200, screen renders, 44 px, no overflow at 1536). TECH-LAW CHECKED. TESTED: his install paste bc0d6b962 SAME x3; live Chrome network shows POST identifier/pending 200; cargo 178, bun 174, scratch PG16 twice.
 - 29 Nov 2026 17:1x PKT T4I-5 + T4I-6 installed (his paste bc0d6b962 SAME x3); live look pending. TECH-LAW CHECKED. TESTED: his install paste SAME build; earlier cargo 178, bun 174, scratch PG16 twice.
 - 29 Nov 2026 17:2x PKT T4I-6 screen written on top of the T4I-5 doors; research + 3 gate ids + contract told to the gate first. TECH-LAW CHECKED. TESTED: bun test src/desk 174 pass incl. 7 new identifier tests; tsc clean; vite build dist-desk ok; gate json valid.

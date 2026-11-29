@@ -6,7 +6,7 @@ STATE 29 Nov 15:15: T4i dropdown + Resolution Hub title text INSTALLED (his past
 |---|---|---|
 | 29 Nov | T4i live look of the open dropdown (390/820/1200+); T4h research line to the gate, then T4h Rust ledger signer (Ed25519 checkpoint file, Storage Box mount already exists) | his sign-in for my look |
 | 30 Nov | T4h GREEN 29 Nov 15:5x (his order, install SAME c59200251); T4f GREEN 29 Nov 16:2x (his order, install SAME b44379b87) | his ONE web install |
-| 1 Dec | T3d; T4I-5 company identifier write door = proposal + confirm SQL (AD36) | his SQL line, then web install |
+| 1 Dec | T3d; (T4I-5 + T4I-6 company identifier proposal + confirm: DONE and GREEN 29 Nov 17:1x, his installs SAME bc0d6b962) | - |
 | 2 Dec | T5 dual-approved correction | his web install |
 | 3 Dec | T6 consent bound to case + tenant, cross-tenant tests | his web install |
 | 4 Dec | Z4b-3 consent_cp.rs to Desk door; Z4c customer approve/deny/revoke screen | his haan for ONE new awam route file |
