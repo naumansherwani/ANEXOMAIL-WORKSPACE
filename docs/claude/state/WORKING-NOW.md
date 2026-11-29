@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 16:55 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:55 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 17:2x PKT B13 T4I-5 AD36 INSTALLED (his paste: web build b99388653 SAME x3). NOW T4I-6 SCREEN WRITTEN + TESTED, NOT INSTALLED: DeskIdentifier.tsx + desk_identifier_pure.ts mounted on Company confirmation (propose a registry number, numbers on record with propose-to-end, waiting list with Confirm / Decline / Take back; the confirmation carries the payload hash the checker saw). bun 174 pass, tsc clean, dist-desk rebuilt (desk-rwxBSH-E.js). Gate ids T4I6-F1..F3 ok. NEXT: his ONE web install, my live Chrome look 390/820/1200 incl. the AD36 doors live; GREEN only then.
@@ -21,44 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 8340d932 29 Nov 16:55 T4I-5 AD36
 - b9938865 29 Nov 16:39 ledger line b648d104
 - b648d104 29 Nov 16:39 T4I-5 AD36
 - 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
 - 1d41c69e 29 Nov 16:32 T4I-5 AD36
-- 170f536f 29 Nov 16:27 ledger line d4d3e85c
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
-M  docs/claude/admin-desk/NOW-LIST-23NOV.md
  M docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-D  founder-web/dist-desk/assets/desk-BNZGmFW9.js
-A  founder-web/dist-desk/assets/desk-rwxBSH-E.js
-M  founder-web/dist-desk/desk.html
-M  founder-web/src/desk/DeskBindException.tsx
-A  founder-web/src/desk/DeskIdentifier.tsx
-M  founder-web/src/desk/DeskRegistryPicker.tsx
-A  founder-web/src/desk/desk_identifier_pure.test.ts
-A  founder-web/src/desk/desk_identifier_pure.ts
-M  lanes/ALL-FILES.csv
-M  lanes/founder.txt
-M  lovable-gold/README.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/src/desk/DeskIdentifier.tsx            |  73 ++++++
- founder-web/src/desk/DeskRegistryPicker.tsx        |   3 +-
- founder-web/src/desk/desk_identifier_pure.test.ts  |  43 ++++
- founder-web/src/desk/desk_identifier_pure.ts       |  84 +++++++
- lanes/ALL-FILES.csv                                |   1 -
- lanes/founder.txt                                  |   1 -
- lovable-gold/README.md                             |   2 +-
- 19 files changed, 538 insertions(+), 291 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 41 ++--------------------------------------
+ 1 file changed, 2 insertions(+), 39 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -69,4 +45,4 @@ M  lovable-gold/README.md
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (c8a13326e2b862585161ec49ab73359213cb43c0)
+WIP snapshot: refs/wip/last (97f86252e3faaee2e1f67a2f1e78e6e6d156475b)

@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 16:55 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 16:55 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 17:2x PKT B13 T4I-5 AD36 INSTALLED (his paste: web build b99388653 SAME x3). NOW T4I-6 SCREEN WRITTEN + TESTED, NOT INSTALLED: DeskIdentifier.tsx + desk_identifier_pure.ts mounted on Company confirmation (propose a registry number, numbers on record with propose-to-end, waiting list with Confirm / Decline / Take back; the confirmation carries the payload hash the checker saw). bun 174 pass, tsc clean, dist-desk rebuilt (desk-rwxBSH-E.js). Gate ids T4I6-F1..F3 ok. NEXT: his ONE web install, my live Chrome look 390/820/1200 incl. the AD36 doors live; GREEN only then.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 8340d932 29 Nov 16:55 T4I-5 AD36
 - b9938865 29 Nov 16:39 ledger line b648d104
 - b648d104 29 Nov 16:39 T4I-5 AD36
 - 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
@@ -75,19 +76,9 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 170f536f 29 Nov 16:27 ledger line d4d3e85c
 - d4d3e85c 29 Nov 16:27 T4f chrome look
 - c2a12344 29 Nov 16:22 ledger line 6bf71e77
-- 6bf71e77 29 Nov 16:22 T4f chrome look
 
 ## Uncommitted Desk files
-M  admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/admin-desk/D6-B13-T4I5-IDENT-PROPOSAL-RESEARCH-LIST-29NOV.md
-M  docs/claude/admin-desk/NOW-LIST-23NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
-M  founder-web/src/desk/DeskBindException.tsx
-A  founder-web/src/desk/DeskIdentifier.tsx
-M  founder-web/src/desk/DeskRegistryPicker.tsx
-A  founder-web/src/desk/desk_identifier_pure.test.ts
-A  founder-web/src/desk/desk_identifier_pure.ts
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
