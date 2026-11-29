@@ -6128,3 +6128,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B13 Z4c-4 step 1: server/customer-relay pure core, not installed, glue not written, Z4c not complete. TESTED: cargo test customer-relay 22 pass, envelope built by the relay accepted once by the real verify.rs and refused for a replay and for another key
 
 - B13 Z4c-4 step 1: server/customer-relay pure core, not installed, glue not written, Z4c not complete. TESTED: cargo test customer-relay 22 pass, relay envelope accepted once by the real verify.rs, replay and other key refused
+
+- B13 Z4c-4: stamp only, no code change. TESTED: gate run

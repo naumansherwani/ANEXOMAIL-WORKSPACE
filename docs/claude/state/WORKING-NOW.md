@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 20:09 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 20:11 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Z4c-4 step 1: relay_core.rs pure core written and tested
-NEXT STEP: Z4c-4 step 2: relay glue + installer
+DOING: stamp after Z4c-4 step 1
+NEXT STEP: Z4c-4 step 2 relay glue
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,51 +21,24 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 663fbc17 29 Nov 20:09 T4I-5 AD36
 - 293579d2 29 Nov 20:04 T4I-5 AD36
 - 253862f9 29 Nov 19:54 T4I-5 AD36
 - 9954c2a8 29 Nov 19:52 T4I-5 AD36
 - 302cc881 29 Nov 19:49 T4I-5 AD36
-- 90793ee3 29 Nov 19:45 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/TECH-LAW-GATE.json
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-Ua_Hj-EG.js -> founder-web/dist/assets/index-BQNCgqjv.js
-M  founder-web/dist/index.html
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/awam.txt
-M  lanes/founder.txt
-M  lovable-gold/README.md
-A  server/customer-relay/00-FOUNDER-TECH-RULE.md
-A  server/customer-relay/Cargo.lock
-A  server/customer-relay/Cargo.toml
-A  server/customer-relay/src/00-FOUNDER-TECH-RULE.md
-A  server/customer-relay/src/main.rs
-A  server/customer-relay/src/relay_core.rs
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- lovable-gold/README.md                             |   2 +-
- server/customer-relay/00-FOUNDER-TECH-RULE.md      |   5 +
- server/customer-relay/Cargo.lock                   | 363 +++++++++++++++++++++
- server/customer-relay/Cargo.toml                   |  15 +
- server/customer-relay/src/00-FOUNDER-TECH-RULE.md  |   5 +
- server/customer-relay/src/main.rs                  |   8 +
- server/customer-relay/src/relay_core.rs            | 163 +++++++++
- 26 files changed, 650 insertions(+), 73 deletions(-)
+ .../admin-desk/state/WORKING-NOW.md                |  6 +--
+ docs/claude/state/WORKING-NOW.md                   | 50 ++--------------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +-
+ 3 files changed, 9 insertions(+), 51 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -76,4 +49,4 @@ A  server/customer-relay/src/relay_core.rs
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (bb64ed6a4af7237a4a2859b9c39c65ad613140d5)
+WIP snapshot: refs/wip/last (732dfd383078257b737c278ac0506e90cf83c300)
