@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 20:26 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 20:51 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Z4c-2 customer door login role cp_customer_door + cp-install env lines; door OFF until relay pub key exists. TESTED: bash -n OK, scratch PG16 role checks pass
-NEXT STEP: Z4c-4 step 2 relay glue + cr-install.sh
+DOING: Z4c-4 relay glue + cr-install.sh: relay turns the Control Plane customer door ON (two env values); desk-install step 7b. TESTED: cargo test 44 pass, release build OK, print-pub OK, missing env exits 2, bash -n OK
+NEXT STEP: his web install, Caddy route (his ss paste), live Chrome look
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,19 +21,22 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- b9bd5538 29 Nov 20:26 T4I-5 AD36
 - e6b02e2b 29 Nov 20:15 T4I-5 AD36
 - 7862f0eb 29 Nov 20:11 T4I-5 AD36
 - 663fbc17 29 Nov 20:09 T4I-5 AD36
 - 293579d2 29 Nov 20:04 T4I-5 AD36
-- 253862f9 29 Nov 19:54 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/scripts/awam-sql.sh
-M  admin-desk/scripts/cp-install.sh
+A  admin-desk/scripts/cr-install.sh
+M  admin-desk/scripts/desk-install.sh
+A  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/DONE-DO-NOT-REPEAT.md
 M  docs/claude/RESUME-POINT.md
-M  docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh
-M  docs/claude/anexomail-command-center/admin-desk/scripts/cp-install.sh
+M  docs/claude/TECH-LAW-GATE.json
+A  docs/claude/anexomail-command-center/admin-desk/scripts/cr-install.sh
+M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-install.sh
+A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 M  docs/claude/founder/PULL-COMMANDS.md
 M  docs/claude/state/HEARTBEAT.json
@@ -44,23 +47,32 @@ M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
 M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-DZLDw7WZ.js -> founder-web/dist/assets/index-a-nGwukn.js
+R  founder-web/dist/assets/index-BwejBKlb.js -> founder-web/dist/assets/index-Bt9fy0hR.js
 M  founder-web/dist/index.html
 M  founder-web/src/system_brain.json
 M  lanes/ALL-FILES.csv
+M  lanes/awam.txt
+M  lanes/docs.txt
 M  lanes/founder.txt
+M  lanes/shared.txt
+M  lovable-gold/README.md
+M  server/customer-relay/Cargo.lock
+M  server/customer-relay/Cargo.toml
+A  server/customer-relay/src/assertion.rs
+A  server/customer-relay/src/glue.rs
+M  server/customer-relay/src/main.rs
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 30 ++++++++--------
- docs/cursor-work/server/PULL-COMMANDS.md           |  4 +++
- .../{index-DZLDw7WZ.js => index-a-nGwukn.js}       |  2 +-
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/system_brain.json                  |  4 +--
- lanes/ALL-FILES.csv                                |  2 +-
- lanes/founder.txt                                  |  2 +-
- 21 files changed, 117 insertions(+), 46 deletions(-)
+ lanes/shared.txt                                   |    2 +
+ lovable-gold/README.md                             |    2 +-
+ server/customer-relay/Cargo.lock                   | 1701 ++++++++++++++++++--
+ server/customer-relay/Cargo.toml                   |   14 +-
+ server/customer-relay/src/assertion.rs             |   86 +
+ server/customer-relay/src/glue.rs                  |  137 ++
+ server/customer-relay/src/main.rs                  |   36 +-
+ 33 files changed, 2117 insertions(+), 190 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -71,4 +83,4 @@ M  lanes/founder.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b5854ddad8408f774ab96233d8818eeca7bf3d5e)
+WIP snapshot: refs/wip/last (1ef0cc1fb7999875878579dba14092d76f361c63)

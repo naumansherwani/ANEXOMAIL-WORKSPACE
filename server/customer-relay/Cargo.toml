@@ -1,11 +1,23 @@
 # ANEXOMAIL customer relay (B13 Z4c-4, 29 Nov 2026): its OWN Rust binary, never part of awam, founder or Desk. Browser (session + passkey) -> relay -> Control Plane customer door (HTTP/3, Ed25519).
 [package]
 name = "anexomail-customer-relay"
-version = "0.0.1"
+version = "0.0.2"
 edition = "2024"
 
 [dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
 serde_json = "1"
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls-post-quantum = "0.2"
+rustls-pemfile = "2"
+quinn = { version = "0.11", default-features = false, features = ["ring", "rustls-ring", "runtime-tokio"] }
+h3 = { version = "0.0.8", features = ["i-implement-a-third-party-backend-and-opt-into-breaking-changes"] }
+h3-quinn = "0.0.10"
+bytes = "1"
+http = "1"
 ed25519-dalek = { version = "2", default-features = false, features = ["std", "rand_core"] }
 sha2 = "0.10"
 

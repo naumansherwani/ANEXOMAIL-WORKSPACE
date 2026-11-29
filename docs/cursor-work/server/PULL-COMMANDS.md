@@ -3133,3 +3133,7 @@
 - Z4c-2 env path written. TESTED: bash -n both scripts; scratch PG16 role cp_customer_door executes stepup_issue only, no old decide, no table select. NOT installed, door still off.
 
 - Z4c-2 env path written. TESTED: bash -n both scripts OK; scratch PG16 4 of 4 role checks true (stepup_issue yes, old decide no, ledger select no, stepup select no). NOT installed, door still off.
+
+- Z4c-4 relay glue written. TESTED: cargo test 44 pass (assertion 4, core 7, real-verifier round trip), release build OK, print-pub and fail-closed start checked, bash -n OK. NOT installed, not live: HTTP/3 round trip, Caddy route and Chrome look owed.
+
+- Z4c-4 relay glue written. TESTED: cargo test 44 pass (assertion 4, core 7, real-verifier round trip), release build OK, print-pub and fail-closed start checked, bash -n OK. NOT installed, not live: HTTP/3 round trip, Caddy route and Chrome look owed.

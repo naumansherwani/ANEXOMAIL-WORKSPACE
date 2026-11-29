@@ -1932,9 +1932,9 @@
    "id": "Z4C4-F2",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C4-CUSTOMER-RELAY-RESEARCH-LIST-29NOV.md",
    "must": "relay glue",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 Z4c-4",
-   "why": "F2 relay glue + installer (code owed)",
+   "why": "F2 relay glue (assertion.rs + glue.rs + main.rs, cargo 44 pass) + installer cr-install.sh WRITTEN; not installed on his server",
    "fail_after": "2026-12-12"
   }
  ]

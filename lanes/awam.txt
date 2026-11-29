@@ -702,6 +702,8 @@ server/customer-relay/00-FOUNDER-TECH-RULE.md
 server/customer-relay/Cargo.lock
 server/customer-relay/Cargo.toml
 server/customer-relay/src/00-FOUNDER-TECH-RULE.md
+server/customer-relay/src/assertion.rs
+server/customer-relay/src/glue.rs
 server/customer-relay/src/main.rs
 server/customer-relay/src/relay_core.rs
 server/deploy-all.sh
