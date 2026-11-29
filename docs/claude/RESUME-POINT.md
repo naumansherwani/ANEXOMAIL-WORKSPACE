@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- B13 Z4c: his SQL and web pastes recorded (AD41 CHECK 12 of 12, build 253862f90 SAME); Z4c-4 relay research and gate ids written, no code. TESTED: gate run on a docs-only commit
 - B13 Z4c: SQL and WEB install lines given together by his explicit order 19:54, no code change. TESTED: gate run
 - B13 Z4c: SQL install line reissued, no code change. TESTED: gate run
 - B13 Z4c: SQL install line issued (lock pending), no code change. TESTED: gate run

@@ -1909,6 +1909,33 @@
    "deadline": "B13 Z4c",
    "why": "F3 customer screen: approve / deny / revoke with passkey over the AD41 challenge (relay not yet written)",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4C4-R",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C4-CUSTOMER-RELAY-RESEARCH-LIST-29NOV.md",
+   "must": "Z4c-4",
+   "status": "ok",
+   "deadline": "B13 Z4c-4",
+   "why": "research told to the gate first: WebAuthn 7.2 deferred state update, transaction-bound challenge, reuse of awam passkey_core",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4C4-F1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C4-CUSTOMER-RELAY-RESEARCH-LIST-29NOV.md",
+   "must": "relay_core",
+   "status": "open",
+   "deadline": "B13 Z4c-4",
+   "why": "F1 pure relay core + tests (code owed)",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4C4-F2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C4-CUSTOMER-RELAY-RESEARCH-LIST-29NOV.md",
+   "must": "passkey_core",
+   "status": "open",
+   "deadline": "B13 Z4c-4",
+   "why": "F2 relay glue + installer (code owed)",
+   "fail_after": "2026-12-12"
   }
  ]
 }

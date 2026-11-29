@@ -4434,3 +4434,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B13 Z4c: SQL install line reissued, no code change. TESTED: gate run
 
 - B13 Z4c: SQL and WEB install lines given together by his explicit order 19:54, no code change. TESTED: gate run
+
+- B13 Z4c: his SQL and web pastes recorded (AD41 CHECK 12 of 12, build 253862f90 SAME); Z4c-4 relay research and gate ids written, no code. TESTED: gate run on a docs-only commit
