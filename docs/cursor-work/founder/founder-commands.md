@@ -6567,3 +6567,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.
 
 - Z4c-4 Caddy route script written from his Caddyfile paste. TESTED: bash -n OK, diff on a replica OK (inserted before /api/chat, only in the anexomail.com block), rerun reports SAME pass. NOT run on his server yet.
+
+- Z4c Caddy route live. TESTED: his paste OK, live probe 401 not_signed_in true, relay 401 true, builds SAME. Not done: Chrome look, real decision round trip. Awam Bun untouched (held for Rule 52).
