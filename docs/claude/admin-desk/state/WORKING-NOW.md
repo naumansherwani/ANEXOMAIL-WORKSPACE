@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:54 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 17:58 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: T3d research + gate ids + contract committed first; NOW = T3d code (AD38 reader, Rust door, component)
-NEXT STEP: write AD38 + case_company.rs + DeskCaseCompany.tsx
+DOING: T3d code written: AD38 + case_company.rs + DeskCaseCompany.tsx; gate ids T3D-F1..F11 ok, NOT installed
+NEXT STEP: his SQL line then WEB line, then my live Chrome look
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 9be60e66 29 Nov 17:54 ledger line a21393d7
 - a21393d7 29 Nov 17:54 T4I-5 AD36
 - b1dcdf27 29 Nov 17:50 ledger line 197ba3bf
 - 197ba3bf 29 Nov 17:50 T4I-5 AD36
@@ -75,10 +76,25 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 4df61e88 29 Nov 17:49 T4I-5 AD36
 - e3eabca0 29 Nov 17:30 ledger line b7944fdb
 - b7944fdb 29 Nov 17:30 T4I-5 AD36
-- c6f58a00 29 Nov 17:21 ledger line 8f8888f1
 
 ## Uncommitted Desk files
+A  admin-desk/server/src/case_company.rs
+M  admin-desk/server/src/main.rs
+A  admin-desk/sql/AD38.sql
+A  admin-desk/sql/checks/AD38-check.sql
+A  admin-desk/sql/editor/AD38-editor.sql
+M  admin-desk/tests/make-editor-sql.sh
+A  docs/claude/admin-desk/server/src/case_company.rs
+M  docs/claude/admin-desk/server/src/main.rs
+A  docs/claude/admin-desk/sql/AD38.sql
+A  docs/claude/admin-desk/sql/checks/AD38-check.sql
+A  docs/claude/admin-desk/sql/editor/AD38-editor.sql
  M docs/claude/admin-desk/state/WORKING-NOW.md
+M  docs/claude/admin-desk/tests/make-editor-sql.sh
+A  founder-web/src/desk/DeskCaseCompany.tsx
+M  founder-web/src/desk/DeskConsent.tsx
+A  founder-web/src/desk/desk_case_company_pure.test.ts
+A  founder-web/src/desk/desk_case_company_pure.ts
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
+import { DeskCaseCompany } from "./DeskCaseCompany";
 import { REASON_MAX, SCOPES, buildRequest, leftWords, parseBoard, parseOpened, parseRequested, refusalWords, reasonProblem, statusWords, caseRefOk, type Board, type Scope } from "./desk_consent_pure";
 
 /** ADMIN DESK B13 (BL-46, 24 Nov 2026): Customer data access. Staff ask to look at ONE case; the customer's Company Admin / Security Admin must approve; then a short window opens (metadata 60, headers 30, content 15 minutes).
@@ -52,6 +53,7 @@ export function DeskConsent() {
           <label>Case reference <input value={caseRef} onChange={(e) => setCaseRef(e.target.value)} autoComplete="off" spellCheck={false} /></label>
           <label>What you need to see <select value={scope} onChange={(e) => setScope(e.target.value as Scope)}>{SCOPES.map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select></label>
         </div>
+        <DeskCaseCompany caseRef={caseRef} />
         <label style={{ marginTop: 12 }}>Why ({[...reason].length}/{REASON_MAX}) <textarea rows={3} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} /></label>
         <p style={{ margin: "8px 0 0" }}><small>The customer's Company Admin must say yes first. You see nothing until then, and only for the time shown.</small></p>
         {reason && rp && <p role="status"><small>{rp}</small></p>}

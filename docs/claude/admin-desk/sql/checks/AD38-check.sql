@@ -1,0 +1,14 @@
+-- AD38 CHECK (B13 T3d: the case card company state): every row must be true
+SELECT 'the reader exists: SECURITY DEFINER, STABLE, search_path pinned, 5 s timeout, commented' AS rule,
+  EXISTS (SELECT 1 FROM pg_proc p WHERE p.oid = 'desk.case_company_states(uuid,text[])'::regprocedure AND p.prosecdef AND p.provolatile = 's' AND p.proconfig::text LIKE '%search_path%' AND p.proconfig::text LIKE '%statement_timeout%' AND obj_description(p.oid, 'pg_proc') IS NOT NULL) AS ok
+UNION ALL SELECT 'the reader is closed to PUBLIC and open to the app role',
+  NOT has_function_privilege('public', 'desk.case_company_states(uuid,text[])', 'EXECUTE') AND (NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') OR has_function_privilege('desk_app', 'desk.case_company_states(uuid,text[])', 'EXECUTE'))
+UNION ALL SELECT 'the answer holds no person id, note, reason or evidence column',
+  NOT EXISTS (SELECT 1 FROM pg_proc p, unnest(p.proargnames) WITH ORDINALITY n(name, i) WHERE p.oid = 'desk.case_company_states(uuid,text[])'::regprocedure AND p.proargmodes[n.i] = 't' AND n.name IN ('proposer', 'reason', 'note', 'evidence', 'decided_by', 'reviewer', 'actor', 'owner_id'))
+UNION ALL SELECT 'the answer has exactly the eight closed columns',
+  (SELECT array_agg(n.name ORDER BY n.i) FROM pg_proc p, unnest(p.proargnames) WITH ORDINALITY n(name, i) WHERE p.oid = 'desk.case_company_states(uuid,text[])'::regprocedure AND p.proargmodes[n.i] = 't') = ARRAY['case_ref', 'state', 'how', 'waiting_kind', 'why', 'tenant_id', 'seconds_left', 'correction_waiting']
+UNION ALL SELECT 'the reader reads the AD37 effective company (not the frozen binding alone)', pg_get_functiondef('desk.case_company_states(uuid,text[])'::regprocedure) ILIKE '%fadm_case_tenant%'
+UNION ALL SELECT 'the reader never writes (no INSERT / UPDATE / DELETE in its body)', pg_get_functiondef('desk.case_company_states(uuid,text[])'::regprocedure) !~* '(insert into|update desk|delete from|fadm_audit)'
+UNION ALL SELECT 'a confirmed case in the data always has a company and a source word (FACT)', NOT EXISTS (SELECT 1 FROM desk.fadm_case c JOIN desk.case_company_states((SELECT id FROM desk.fadm_owner WHERE status = 'active' LIMIT 1), ARRAY[c.ref]) s ON true WHERE s.state = 'confirmed' AND (s.tenant_id IS NULL OR s.how IS NULL))
+UNION ALL SELECT 'a not-confirmed case in the data always has a reason word (FACT)', NOT EXISTS (SELECT 1 FROM desk.fadm_case c JOIN desk.case_company_states((SELECT id FROM desk.fadm_owner WHERE status = 'active' LIMIT 1), ARRAY[c.ref]) s ON true WHERE s.state = 'not_confirmed' AND (s.why IS NULL OR s.tenant_id IS NOT NULL))
+UNION ALL SELECT 'AD37 still holds: corrections two-people and the ledger chain verifies', NOT EXISTS (SELECT 1 FROM desk.fadm_binding_correction WHERE status IN ('confirmed', 'denied') AND decided_by = proposer) AND desk.fadm_ledger_verify();

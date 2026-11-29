@@ -1635,7 +1635,7 @@
    "id": "T3D-F1",
    "file": "docs/claude/admin-desk/sql/AD38.sql",
    "must": "case_company_states",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "SQL reader, closed states, max 50",
    "fail_after": "2026-12-12"
@@ -1644,7 +1644,7 @@
    "id": "T3D-F2",
    "file": "docs/claude/admin-desk/sql/AD38.sql",
    "must": "'corrected'",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "confirmed with how, corrected when the effective company differs",
    "fail_after": "2026-12-12"
@@ -1653,7 +1653,7 @@
    "id": "T3D-F3",
    "file": "docs/claude/admin-desk/sql/AD38.sql",
    "must": "'waiting'",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "waiting with kind and seconds left",
    "fail_after": "2026-12-12"
@@ -1662,7 +1662,7 @@
    "id": "T3D-F4",
    "file": "docs/claude/admin-desk/sql/AD38.sql",
    "must": "not_asked",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "not confirmed with why from the latest resolve attempt",
    "fail_after": "2026-12-12"
@@ -1671,7 +1671,7 @@
    "id": "T3D-F5",
    "file": "docs/claude/admin-desk/sql/AD38.sql",
    "must": "correction_waiting",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "no person ids, no reason text; correction flag",
    "fail_after": "2026-12-12"
@@ -1680,7 +1680,7 @@
    "id": "T3D-F6",
    "file": "docs/claude/admin-desk/sql/checks/AD38-check.sql",
    "must": "AD38",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "selftest + CHECK file",
    "fail_after": "2026-12-12"
@@ -1689,7 +1689,7 @@
    "id": "T3D-F7",
    "file": "docs/claude/admin-desk/server/src/case_company.rs",
    "must": "/desk/v1/case/company",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "Rust door",
    "fail_after": "2026-12-12"
@@ -1698,7 +1698,7 @@
    "id": "T3D-F8",
    "file": "docs/claude/admin-desk/server/src/case_company.rs",
    "must": "tenant_cp::ask",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "company name via the Control Plane",
    "fail_after": "2026-12-12"
@@ -1707,7 +1707,7 @@
    "id": "T3D-F9",
    "file": "founder-web/src/desk/desk_case_company_pure.ts",
    "must": "parseCaseCompany",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "pure parser + plain words",
    "fail_after": "2026-12-12"
@@ -1716,7 +1716,7 @@
    "id": "T3D-F10",
    "file": "founder-web/src/desk/DeskCaseCompany.tsx",
    "must": "/desk/v1/case/company",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "read-only component",
    "fail_after": "2026-12-12"
@@ -1725,7 +1725,7 @@
    "id": "T3D-F11",
    "file": "founder-web/src/desk/DeskConsent.tsx",
    "must": "DeskCaseCompany",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T3d",
    "why": "mounted on Customer data access",
    "fail_after": "2026-12-12"

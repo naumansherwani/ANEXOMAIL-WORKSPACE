@@ -24,7 +24,7 @@ mod lookup;
 mod packages;
 mod runbooks;
 mod bind_exception; mod ident_proposal;
-mod case_correction; mod registry; mod tenant_cp; mod consent; #[allow(dead_code)] mod consent_cp; mod resolve_cp;
+mod case_correction; mod case_company; mod registry; mod tenant_cp; mod consent; #[allow(dead_code)] mod consent_cp; mod resolve_cp;
 mod escalations;
 mod pressure;
 mod security;
@@ -158,6 +158,7 @@ async fn main() {
         .route("/desk/v1/case/correction/withdraw", post(case_correction::withdraw))
         .route("/desk/v1/case/correction/pending", post(case_correction::pending))
         .route("/desk/v1/case/correction/history", post(case_correction::history))
+        .route("/desk/v1/case/company", post(case_company::company))
         .route("/desk/v1/escalations", post(escalations::create))
         .route("/desk/v1/escalations/list", post(escalations::list))
         .route("/desk/v1/queues/pressure", post(pressure::queues))

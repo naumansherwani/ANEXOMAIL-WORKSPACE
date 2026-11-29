@@ -4355,3 +4355,6 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - 29 Nov 2026 18:1x PKT T3d research + 12 gate ids + contract told to the gate before code. TECH-LAW CHECKED. TESTED: gate json valid (docs only).
 
 - T3d research list, 12 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
+- 29 Nov 2026 18:3x PKT T3d code written on top of the contract: SQL AD38 (read-only reader case_company_states, 10-row CHECK, selftest; scratch PG16 twice: run and CHECK OK then skipped), Rust case_company.rs (route /desk/v1/case/company, strict row shape, Control Plane names), React DeskCaseCompany.tsx + desk_case_company_pure.ts mounted on Customer data access. TECH-LAW CHECKED. TESTED: cargo test 194 pass (5 new); bun test src/desk 187 pass (4 new); tsc clean; vite build desk-DcpOH_bQ.js; sim-auto twice.
+
+- T3d AD38 SQL reader, Rust door, component. TESTED: cargo test 194 pass, bun test src/desk 187 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD38 run and CHECK OK then skipped).

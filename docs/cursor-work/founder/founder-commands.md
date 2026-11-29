@@ -6487,3 +6487,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - T5 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED. TESTED: live Chrome signed call 404 no_history kernel-verified, his install pastes SAME x3, docs only.
 
 - T3d research list, 12 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
+
+- T3d AD38 SQL reader, Rust door, component. TESTED: cargo test 194 pass, bun test src/desk 187 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD38 run and CHECK OK then skipped).
