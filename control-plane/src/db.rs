@@ -67,6 +67,22 @@ impl Pg {
         };
         tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout".to_string())?
     }
+    /// Phase 1m B13 Z4c-2: ONE of the AD41 customer doors (cp.consent_inbox_for / cp.consent_stepup_issue / cp.consent_decide_bound / cp.consent_revoke_bound), run as role cp_consent_customer (the Pg of this struct is built with that role's url). Ok(None) = the database refused (null); Err = database unavailable (503).
+    pub async fn customer(&self, call: &crate::customer::Call) -> Result<Option<Value>, String> {
+        use crate::customer::Call;
+        let work = async {
+            let c = self.client().await?;
+            let r = match call {
+                Call::Inbox { org, user } => c.query_one("select cp.consent_inbox_for($1::text::uuid, $2::text::uuid)::text", &[org, user]).await,
+                Call::Issue { consent, user, purpose, nonce } => c.query_one("select cp.consent_stepup_issue($1::text::uuid, $2::text::uuid, $3::text, decode($4::text, 'hex'))::text", &[consent, user, purpose, nonce]).await,
+                Call::Decide { stepup, user, decision, digest } => c.query_one("select cp.consent_decide_bound($1::text::uuid, $2::text::uuid, $3::text, $4::text)::text", &[stepup, user, decision, digest]).await,
+                Call::Revoke { stepup, user, digest } => c.query_one("select cp.consent_revoke_bound($1::text::uuid, $2::text::uuid, $3::text)::text", &[stepup, user, digest]).await,
+            }.map_err(|e| e.to_string())?;
+            let t: Option<String> = r.get(0);
+            match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
+        };
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout".to_string())?
+    }
     /// Phase 1m B13 T4e: `select cp.tenant_info($1)::text` (AD31): {exists, name}. Never cached: a deleted company must show at once. Err = database unavailable (503, never a made-up name).
     pub async fn tenant(&self, tenant: &str) -> Result<Option<Value>, String> {
         let work = async {

@@ -737,6 +737,7 @@ src/routes/app.billing.state.tsx
 src/routes/app.billing.tsx
 src/routes/app.calendar.tsx
 src/routes/app.chat.tsx
+src/routes/app.consent.tsx
 src/routes/app.crm.accounts.tsx
 src/routes/app.crm.activity.tsx
 src/routes/app.crm.collab.tsx

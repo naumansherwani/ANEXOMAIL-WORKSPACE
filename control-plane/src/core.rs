@@ -4,13 +4,13 @@ use crate::{answer::Signer, db::Pg, verify::{verify, Seen}};
 use std::{collections::HashMap, sync::Mutex};
 
 pub enum Source { Pg(Pg), #[cfg(test)] Fixed(Option<Value>), #[cfg(test)] Down }
-pub struct Core { pub desk_pub: String, pub signer: Signer, pub seen: Seen, pub src: Source, rate: Mutex<(i64, u32)>, census_cache: Mutex<HashMap<String, (i64, serde_json::Value)>> }
+pub struct Core { pub customer: Option<(String, Source)>, pub desk_pub: String, pub signer: Signer, pub seen: Seen, pub src: Source, rate: Mutex<(i64, u32)>, census_cache: Mutex<HashMap<String, (i64, serde_json::Value)>> }
 pub const CENSUS_CACHE_SECS: i64 = 60;
 const CENSUS_CACHE_CAP: usize = 16;
 const PER_SECOND: u32 = 50;
 
 impl Core {
-    pub fn new(desk_pub: String, signer: Signer, src: Source, boot: i64) -> Core { Core { desk_pub, signer, seen: Seen::new(boot), src, rate: Mutex::new((0, 0)), census_cache: Mutex::new(HashMap::new()) } }
+    pub fn new(desk_pub: String, signer: Signer, src: Source, boot: i64) -> Core { Core { customer: None, desk_pub, signer, seen: Seen::new(boot), src, rate: Mutex::new((0, 0)), census_cache: Mutex::new(HashMap::new()) } }
     fn allow(&self, now: i64) -> bool { let mut r = self.rate.lock().unwrap_or_else(|e| e.into_inner()); if r.0 != now { *r = (now, 0); } r.1 += 1; r.1 <= PER_SECOND }
     /// (HTTP status, body). 200 signed answer (refused:true inside for an unknown company) / 403 bad request (no reason given back) / 429 too many / 503 database down.
     pub async fn handle(&self, body: &str, now: i64) -> (u16, String) {
@@ -54,6 +54,20 @@ impl Core {
             #[cfg(test)] Source::Down => Err("down".to_string()),
         };
         match found { Ok(v) => (200, self.signer.consent_answer(&req.request_id, method, v.as_ref(), now)), Err(e) => { eprintln!("control plane: database unavailable ({e})"); (503, String::new()) } }
+    }
+    /// The customer door is OFF until the customer-side key and the cp_consent_customer database are both configured (fail closed: 503, never a guess).
+    pub fn with_customer(mut self, customer_pub: String, src: Source) -> Core { self.customer = Some((customer_pub, src)); self }
+    /// Phase 1m Z4c-2: customer decision door. Order: rate, configured?, verify (own audience customer-consent, own key, closed methods inbox|issue|decide|revoke), ONE AD41 database door (never cached), signed answer. 200 signed / 403 / 429 / 503.
+    pub async fn handle_customer(&self, body: &str, now: i64) -> (u16, String) {
+        if !self.allow(now) { return (429, String::new()); }
+        let Some((cpub, src)) = &self.customer else { return (503, String::new()) };
+        let req = match crate::customer::verify_customer(body, cpub, &self.seen, now) { Ok(r) => r, Err(why) => { eprintln!("control plane: customer request refused ({why})"); return (403, String::new()); } };
+        let found = match src {
+            Source::Pg(p) => p.customer(&req.call).await,
+            #[cfg(test)] Source::Fixed(v) => Ok(v.clone()),
+            #[cfg(test)] Source::Down => Err("down".to_string()),
+        };
+        match found { Ok(v) => (200, self.signer.customer_answer(&req.request_id, req.method, v.as_ref(), now)), Err(e) => { eprintln!("control plane: database unavailable ({e})"); (503, String::new()) } }
     }
     /// Phase 1m B13 T3b: sender resolve. Order: rate, verify (own audience desk-resolve, one closed method), ONE read-only database function (never cached: a membership change must show at once), signed answer. 200 signed / 403 / 429 / 503.
     pub async fn handle_resolve(&self, body: &str, now: i64) -> (u16, String) {
@@ -238,5 +252,34 @@ mod tenant_t {
         let (c2, d2) = core(Source::Fixed(None)); let (s, a) = c2.handle_tenant(&env(&d2, "aaaaaaaa-0000-4000-8000-000000000034", "desk-tenant", "tenant"), 1010).await; assert_eq!(s, 200); assert_eq!(body(&a)["refused"], true);
         let (c3, d3) = core(Source::Down); assert_eq!(c3.handle_tenant(&env(&d3, "aaaaaaaa-0000-4000-8000-000000000035", "desk-tenant", "tenant"), 1010).await.0, 503, "database down: no name is guessed");
         let (c4, _) = core(Source::Down); let mut last = 0; for _ in 0..60 { last = c4.handle_tenant("x", 1010).await.0; } assert_eq!(last, 429);
+    }
+}
+
+#[cfg(test)]
+mod customer_t {
+    use super::*; use crate::verify::{hex, REQ_DOMAIN}; use ed25519_dalek::{Signer as _, SigningKey}; use serde_json::json;
+    fn core(src: Option<Source>) -> (Core, SigningKey, SigningKey) {
+        let desk = SigningKey::from_bytes(&[3u8; 32]); let cust = SigningKey::from_bytes(&[5u8; 32]);
+        let c = Core::new(hex(desk.verifying_key().as_bytes()), Signer::from_seed_hex(&"07".repeat(32)).unwrap(), Source::Down, 0);
+        (match src { Some(s) => c.with_customer(hex(cust.verifying_key().as_bytes()), s), None => c }, desk, cust)
+    }
+    fn env(k: &SigningKey, rid: &str, aud: &str) -> String {
+        let body = json!({"aud": aud, "method": "inbox", "request_id": rid, "org": "bbbbbbbb-0000-4000-8000-000000000002", "user": "aaaaaaaa-0000-4000-8000-000000000001", "issued_at": 1000, "expires_at": 1060}).to_string();
+        json!({"kid": "x", "body": body, "sig": hex(&k.sign(format!("{REQ_DOMAIN}\n{body}").as_bytes()).to_bytes())}).to_string()
+    }
+    #[tokio::test] async fn customer_door_good_replay_wrong_key_wrong_audience_down_and_off() {
+        let (c, desk, cust) = core(Some(Source::Fixed(Some(json!({"outcome": "ok"})))));
+        let (s, a) = c.handle_customer(&env(&cust, "aaaaaaaa-0000-4000-8000-000000000031", "customer-consent"), 1010).await; assert_eq!(s, 200);
+        let b: Value = serde_json::from_str(&a).unwrap(); let inner: Value = serde_json::from_str(b["body"].as_str().unwrap()).unwrap();
+        assert_eq!((inner["kind"].as_str(), inner["method"].as_str(), inner["refused"].as_bool(), inner["result"]["outcome"].as_str()), (Some("customer"), Some("inbox"), Some(false), Some("ok")));
+        assert_eq!(c.handle_customer(&env(&cust, "aaaaaaaa-0000-4000-8000-000000000031", "customer-consent"), 1010).await.0, 403, "replay");
+        assert_eq!(c.handle_customer(&env(&desk, "aaaaaaaa-0000-4000-8000-000000000032", "customer-consent"), 1010).await.0, 403, "the Desk key is not the customer key");
+        assert_eq!(c.handle_customer(&env(&cust, "aaaaaaaa-0000-4000-8000-000000000033", "desk-consent"), 1010).await.0, 403, "wrong audience");
+        assert_eq!(c.handle_customer("garbage", 1010).await.0, 403);
+        let (c2, _, k2) = core(Some(Source::Fixed(None))); let (s, a) = c2.handle_customer(&env(&k2, "aaaaaaaa-0000-4000-8000-000000000034", "customer-consent"), 1010).await; assert_eq!(s, 200);
+        let b: Value = serde_json::from_str(&a).unwrap(); let inner: Value = serde_json::from_str(b["body"].as_str().unwrap()).unwrap(); assert_eq!(inner["refused"], true, "a database refusal is told as refused, never as success");
+        let (c3, _, k3) = core(Some(Source::Down)); assert_eq!(c3.handle_customer(&env(&k3, "aaaaaaaa-0000-4000-8000-000000000035", "customer-consent"), 1010).await.0, 503, "database down: nothing is decided");
+        let (c4, _, k4) = core(None); assert_eq!(c4.handle_customer(&env(&k4, "aaaaaaaa-0000-4000-8000-000000000036", "customer-consent"), 1010).await.0, 503, "door not configured: closed");
+        let (c5, _, _) = core(None); let mut last = 0; for _ in 0..60 { last = c5.handle_customer("x", 1010).await.0; } assert_eq!(last, 429);
     }
 }

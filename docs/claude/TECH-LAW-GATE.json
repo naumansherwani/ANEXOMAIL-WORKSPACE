@@ -1887,27 +1887,27 @@
    "id": "Z4C-F1",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD41.sql",
    "must": "consent_stepup_challenge",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 Z4c",
-   "why": "F1 SQL AD41 written + tested but held back by the gate until F2 and F3 exist (stash + backup /tmp/claude-0/z4c-backup/z4c-f1.tgz)",
+   "why": "F1 SQL AD41 written + tested (awam harness receipt)",
    "fail_after": "2026-12-12"
   },
   {
    "id": "Z4C-F2",
-   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
-   "must": "webauthn-rs",
-   "status": "open",
+   "file": "control-plane/src/customer.rs",
+   "must": "customer-consent",
+   "status": "ok",
    "deadline": "B13 Z4c",
-   "why": "F2 Rust customer-side route, assertion verified (code owed)",
+   "why": "F2 customer decision door: own audience, own key, four closed methods, no company from the caller",
    "fail_after": "2026-12-12"
   },
   {
    "id": "Z4C-F3",
-   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
-   "must": "revoke",
-   "status": "open",
+   "file": "docs/claude/anexomail-command-center/admin-desk/customer-screen/app.consent.tsx",
+   "must": "navigator.credentials.get",
+   "status": "ok",
    "deadline": "B13 Z4c",
-   "why": "F3 React screen approve / deny / revoke (code owed)",
+   "why": "F3 customer screen: approve / deny / revoke with passkey over the AD41 challenge (relay not yet written)",
    "fail_after": "2026-12-12"
   }
  ]

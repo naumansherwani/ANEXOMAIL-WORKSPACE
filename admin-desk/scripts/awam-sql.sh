@@ -46,6 +46,10 @@ echo "== CP 3g/7 database: AD31.sql (B13 T3a: cp.resolve_sender, sender to tenan
 S="$(mktemp)"; show admin-desk/sql/AD31.sql >"$S"; C7="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C7" | sed 's/^/   /'
 S="$(mktemp)"; show admin-desk/sql/checks/AD31-check.sql >"$S"; CH7="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH7" | sed 's/^/   /'
 if echo "$CH7" | grep -q '|f$' || echo "$CH7" | grep -qi error || echo "$C7" | grep -qi "error"; then echo "WARN: AD31 did not install cleanly: the sender verdict stays closed (every sender is unknown) until it is fixed; the rest of the install continues"; else echo "OK: AD31 sender-to-tenant verdict installed and CHECKed"; fi
+echo "== CP 3h/7 database: AD41.sql (B13 Z4c-1: one-time step-up challenge bound to the request; the customer decides only through the bound doors) + selftest + CHECK (runs AFTER AD25, which is re-run on every install)"
+S="$(mktemp)"; show admin-desk/sql/AD41.sql >"$S"; C8="$(psqla -f "$S" 2>&1 | tail -4)"; rm -f "$S"; echo "$C8" | sed 's/^/   /'
+S="$(mktemp)"; show admin-desk/sql/checks/AD41-check.sql >"$S"; CH8="$(psqla -f "$S" 2>&1)"; rm -f "$S"; echo "$CH8" | sed 's/^/   /'
+if echo "$CH8" | grep -q '|f$' || echo "$CH8" | grep -qi error || echo "$C8" | grep -qi "error"; then echo "WARN: AD41 did not install cleanly: the customer step-up stays closed until it is fixed; the rest of the install continues"; else echo "OK: AD41 customer step-up challenge installed and CHECKed"; fi
 mkdir -p -m 700 "$ETC"; ( umask 077; printf %s "$URL" >"$ETC/db.url" ); unset URL; chmod 600 "$ETC/db.url"; echo "   read-only login URL stored root-only (never printed)"
 echo "== AWAM SQL PROOFS"
 show(){ git -C "$REPO" show "origin/main:$1"; }

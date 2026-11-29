@@ -113,6 +113,8 @@ admin-desk/WORLD-CLASS-DESK-MODULES-22NOV.md
 admin-desk/codes/00-FOUNDER-TECH-RULE.md
 admin-desk/codes/DESK-PALETTE-PREMIUM-MAX.md
 admin-desk/codes/REAL-ACCOUNT-METHOD.md
+admin-desk/customer-screen/00-FOUNDER-TECH-RULE.md
+admin-desk/customer-screen/app.consent.tsx
 admin-desk/data/00-FOUNDER-TECH-RULE.md
 admin-desk/data/gleif-ra-list-v1.9-2026-09-30.csv
 admin-desk/demo/00-FOUNDER-TECH-RULE.md
@@ -191,6 +193,7 @@ admin-desk/scripts/audit-export-install.sh
 admin-desk/scripts/awam-sql.sh
 admin-desk/scripts/cp-install.sh
 admin-desk/scripts/cp5-look.sh
+admin-desk/scripts/customer-screen-sync.sh
 admin-desk/scripts/desk-alias-look.sh
 admin-desk/scripts/desk-appdb.sh
 admin-desk/scripts/desk-cert-sync.sh
@@ -298,6 +301,7 @@ admin-desk/sql/AD37.sql
 admin-desk/sql/AD38.sql
 admin-desk/sql/AD39.sql
 admin-desk/sql/AD40.sql
+admin-desk/sql/AD41.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -347,6 +351,7 @@ admin-desk/sql/checks/AD37-check.sql
 admin-desk/sql/checks/AD38-check.sql
 admin-desk/sql/checks/AD39-check.sql
 admin-desk/sql/checks/AD40-check.sql
+admin-desk/sql/checks/AD41-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
@@ -368,6 +373,7 @@ admin-desk/tests/00-FOUNDER-TECH-RULE.md
 admin-desk/tests/SIM-RECEIPT.txt
 admin-desk/tests/make-editor-sql.sh
 admin-desk/tests/sim-auto.sh
+admin-desk/tests/sim-awam.sh
 admin-desk/tests/sim-twice.sh
 admin-desk/tools/00-FOUNDER-TECH-RULE.md
 admin-desk/tools/AD9.template.sql
@@ -462,6 +468,7 @@ control-plane/src/answer.rs
 control-plane/src/census.rs
 control-plane/src/consent.rs
 control-plane/src/core.rs
+control-plane/src/customer.rs
 control-plane/src/db.rs
 control-plane/src/h3srv.rs
 control-plane/src/main.rs

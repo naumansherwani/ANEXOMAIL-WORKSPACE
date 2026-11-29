@@ -6110,3 +6110,9 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B13 Z4c research table and resume notes only; AD41 SQL written and tested but held back (gate PHASE FILES), stash plus backup /tmp/claude-0/z4c-backup/z4c-f1.tgz. TESTED: gate run on docs-only commit
 
 - B13 Z4c research table and resume notes only; AD41 SQL written and tested but held back by gate PHASE FILES, stash plus backup /tmp/claude-0/z4c-backup/z4c-f1.tgz. TESTED: gate run on docs-only commit
+
+- B13 Z4c: AD41 SQL, control-plane customer door, awam consent route written and tested; not installed, not wired, Z4c-4 relay open. TESTED: sim-twice AD41 awam harness receipt, cargo test control-plane 35 pass, gate run
+
+- B13 Z4c: AD41 SQL, control-plane customer door, awam consent route written and tested; not installed, not wired, Z4c-4 relay open. TESTED: sim-twice AD41 awam harness receipt, cargo test control-plane 35 pass, gate run
+
+- B13 Z4c: AD41 SQL, control-plane customer door, awam consent route written and tested; not installed, not wired, Z4c-4 relay open. TESTED: sim-twice AD41 awam harness receipt, cargo test control-plane 35 pass, gate run

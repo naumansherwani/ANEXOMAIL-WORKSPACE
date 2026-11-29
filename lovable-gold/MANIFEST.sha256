@@ -757,6 +757,7 @@ b213b58a324b9a1a57662b6fa93df01cc34bdff4a999c41988a7db14d9dd41c2  awam/src/route
 03cc4dd361e4d9f16b7502f056ca6053270b61bbce468d5cf33b6b5ce061cc91  awam/src/routes/app.billing.tsx
 0ae61ddbdb0dd946331d295d8ce1898cc2a56d5ee5adcdf006432ac71968b419  awam/src/routes/app.calendar.tsx
 4b2408c36df267849cb99d744766d63badd03f05db73a7b4070e3c79672bdd17  awam/src/routes/app.chat.tsx
+f80d9e172297b53e8d27fdec1f02dd50a9bb3db8edb8050186d4e763a7df2b2b  awam/src/routes/app.consent.tsx
 12bf5c11a8b49bdadc1a736e134faab82d1b43036a218d7c2ae2c25f9c8768c9  awam/src/routes/app.crm.accounts.tsx
 0b64cfacab7ac435f77ac79343b8a8691d6889143c1d4dc76864e2f81d6c4f25  awam/src/routes/app.crm.activity.tsx
 c8ace0e92c734a60bf89214c3e529f4ad99bba3214ea22ad8f0a709ebfd3009e  awam/src/routes/app.crm.collab.tsx

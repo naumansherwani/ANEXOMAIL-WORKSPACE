@@ -10,10 +10,11 @@ pub const DELIV_PATH: &str = "/control/v1/deliverability";
 pub const CONSENT_PATH: &str = "/control/v1/consent";
 pub const RESOLVE_PATH: &str = "/control/v1/resolve";
 pub const TENANT_PATH: &str = "/control/v1/tenant";
+pub const CUSTOMER_PATH: &str = "/control/v1/customer";
 const MAX_BODY: usize = 16 * 1024;
 
 /// The ONE list of doors this server answers (T4e fix, 25 Nov 2026: the tenant door was added to the dispatcher but not to this list, so the live proof got a 404). A test below proves every path constant is here.
-pub fn known_path(p: &str) -> bool { [PATH, CENSUS_PATH, DELIV_PATH, CONSENT_PATH, RESOLVE_PATH, TENANT_PATH].contains(&p) }
+pub fn known_path(p: &str) -> bool { [PATH, CENSUS_PATH, DELIV_PATH, CONSENT_PATH, RESOLVE_PATH, TENANT_PATH, CUSTOMER_PATH].contains(&p) }
 
 pub fn provider() -> Arc<rustls::crypto::CryptoProvider> {
     let mut p = rp::default_provider();
@@ -61,7 +62,7 @@ pub async fn serve(ep: quinn::Endpoint, core: Arc<Core>) {
                     let read = tokio::time::timeout(Duration::from_secs(5), async { while let Ok(Some(mut b)) = st.recv_data().await { let n = b.remaining(); got.extend_from_slice(&b.copy_to_bytes(n)); if got.len() > MAX_BODY { return false; } } true }).await;
                     if !matches!(read, Ok(true)) { let _ = st.send_response(reply(413)).await; let _ = st.finish().await; return; }
                     let Ok(body) = String::from_utf8(got) else { let _ = st.send_response(reply(400)).await; let _ = st.finish().await; return };
-                    let (code, out) = if path == CENSUS_PATH { core.handle_census(&body, now_secs()).await } else if path == DELIV_PATH { core.handle_deliv(&body, now_secs()).await } else if path == CONSENT_PATH { core.handle_consent(&body, now_secs()).await } else if path == RESOLVE_PATH { core.handle_resolve(&body, now_secs()).await } else if path == TENANT_PATH { core.handle_tenant(&body, now_secs()).await } else { core.handle(&body, now_secs()).await };
+                    let (code, out) = if path == CENSUS_PATH { core.handle_census(&body, now_secs()).await } else if path == DELIV_PATH { core.handle_deliv(&body, now_secs()).await } else if path == CONSENT_PATH { core.handle_consent(&body, now_secs()).await } else if path == RESOLVE_PATH { core.handle_resolve(&body, now_secs()).await } else if path == TENANT_PATH { core.handle_tenant(&body, now_secs()).await } else if path == CUSTOMER_PATH { core.handle_customer(&body, now_secs()).await } else { core.handle(&body, now_secs()).await };
                     let _ = st.send_response(reply(code)).await; if !out.is_empty() { let _ = st.send_data(Bytes::from(out)).await; } let _ = st.finish().await;
                 });
             }
@@ -73,7 +74,7 @@ pub async fn serve(ep: quinn::Endpoint, core: Arc<Core>) {
 mod route_t {
     use super::*;
     #[test] fn every_door_path_is_in_the_known_list_and_nothing_else_is() {
-        for p in [PATH, CENSUS_PATH, DELIV_PATH, CONSENT_PATH, RESOLVE_PATH, TENANT_PATH] { assert!(known_path(p), "{p}"); }
+        for p in [PATH, CENSUS_PATH, DELIV_PATH, CONSENT_PATH, RESOLVE_PATH, TENANT_PATH, CUSTOMER_PATH] { assert!(known_path(p), "{p}"); }
         for p in ["/", "/control/v1", "/control/v1/tenant/", "/control/v1/bind", "/control/v1/TENANT"] { assert!(!known_path(p), "{p}"); }
     }
 }
