@@ -1,8 +1,8 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 18:12 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 18:19 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Admin Desk folder moved INTO anexomail-command-center (Claude -> ANEXOMAIL Command Center -> Admin Desk); every path updated
-NEXT STEP: T6 consent bound to case + company
+DOING: T6 research + gate ids + contract written; Admin Desk folder is docs/claude/anexomail-command-center/admin-desk
+NEXT STEP: T6 code: AD39 (read AD20, AD25, AD30, AD37 first), then Rust, then his SQL+WEB install
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,20 +21,36 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 61698e19 29 Nov 18:12 working-now stamp
 - 8531296a 29 Nov 18:12 working-now stamp after folder move
 - e22f0169 29 Nov 18:11 T4I-5 AD36
 - 31bea71f 29 Nov 18:10 ledger line bcd4f753
 - bcd4f753 29 Nov 18:10 T4I-5 AD36
-- b769b005 29 Nov 18:07 ledger line 31c48430
 
 ## Uncommitted files (half-done work if any)
- M docs/claude/state/WORKING-NOW.md
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md
+M  admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  docs/claude/anexomail-command-center/admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+MM docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 17 ++---------------
- 1 file changed, 2 insertions(+), 15 deletions(-)
+ .../admin-desk/ALL-PHASES-IN-ORDER-24NOV.md        |  1 +
+ ...-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md | 15 +++++
+ .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
+ .../admin-desk/state/WORKING-NOW.md                |  2 +-
+ docs/claude/state/WORKING-NOW.md                   | 33 +++++------
+ docs/claude/tech-contracts/CURRENT.md              |  8 +++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  8 +--
+ 11 files changed, 127 insertions(+), 25 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +61,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (2337c82f67e8fc65c65fa6af65164c7aa920a49c)
+WIP snapshot: refs/wip/last (fde5fa1241a2dfbb3e4a3126441928fef86b3880)

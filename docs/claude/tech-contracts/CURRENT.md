@@ -1,3 +1,11 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK B13 T6 CONSENT BOUND TO THE SAME CASE + SAME COMPANY, cross-tenant isolation tests (RESEARCH + PLAN WRITTEN 29 Nov 2026 18:3x PKT, CODE NOT STARTED; his 18:18 order; research list docs/claude/anexomail-command-center/admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md; gate ids T6-R, T6-F1..F6)
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 append-only snapshot desk.fadm_consent_tenant written in the same transaction as the request, forced RLS, guard trigger, REVOKE PUBLIC, open check with closed words (case_mismatch, moved, expired, not_approved), push-arguments door that reads the company from the database only, selftest of the 12 T0 isolation items as the real desk_app role | docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql (+ checks/AD39-check.sql, editor/AD39-editor.sql) | NO (planned) | gate ids T6-F1..F6 open |
+| Rust Tokio + Axum 0.8 HTTP/3 consent door: company never taken from the caller; cargo test with a spoofed company | docs/claude/anexomail-command-center/admin-desk/server/src/consent.rs | NO (planned) | T6-F5 open |
+
+RULE 52 COMBO: S=yes (push to the Control Plane stays RFC 9421 / Ed25519 signed; company id from the database) M=N/A (no mail identity in this step) L=yes (OWASP logging: refusals and opens write a hash-chained ledger line, no person text, no case content).
+
 # TECH CONTRACT FOR PHASE: 1m B13 T4 MANUAL COMPANY EXCEPTION WITH A SECOND REVIEWER (T4a SQL + T4b Rust doors + T4c screen WRITTEN + TESTED, NOT INSTALLED; ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next; his 25 Nov 2026 01:54 order and his 02:12 acceptance list of 8 points, told to the gate as ids T4-1..T4-8 in TECH-LAW-GATE.json; acceptance docs/claude/anexomail-command-center/admin-desk/D6-B13-T4-ACCEPTANCE-25NOV.md; plan D6-B13-T4-MANUAL-EXCEPTION-PLAN-25NOV.md)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4369,3 +4377,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
 
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
+
+- T6 research list, gate ids T6-R/T6-F1..F6 and contract written before code; NOW-LIST and ALL-PHASES updated

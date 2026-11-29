@@ -1729,6 +1729,69 @@
    "deadline": "B13 T3d",
    "why": "mounted on Customer data access",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-R",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md",
+   "must": "T6",
+   "status": "ok",
+   "deadline": "B13 T6",
+   "why": "research told to the gate first: isolation test patterns, Google Access Approval scope+expiry, own installed facts",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-F1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql",
+   "must": "fadm_consent_tenant",
+   "status": "open",
+   "deadline": "B13 T6",
+   "why": "SQL snapshot of the company a consent was asked for",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-F2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql",
+   "must": "case_mismatch",
+   "status": "open",
+   "deadline": "B13 T6",
+   "why": "open refuses another case or a moved company",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-F3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql",
+   "must": "fadm_consent_push_args",
+   "status": "open",
+   "deadline": "B13 T6",
+   "why": "push arguments come from the database only",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-F4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD39-check.sql",
+   "must": "isolation",
+   "status": "open",
+   "deadline": "B13 T6",
+   "why": "CHECK file for the 12 isolation items",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-F5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/consent.rs",
+   "must": "tenant",
+   "status": "open",
+   "deadline": "B13 T6",
+   "why": "Rust door never takes a company from the caller",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "T6-F6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql",
+   "must": "P0BB3",
+   "status": "open",
+   "deadline": "B13 T6",
+   "why": "selftest of the 12 isolation items as desk_app",
+   "fail_after": "2026-12-12"
   }
-]
+ ]
 }

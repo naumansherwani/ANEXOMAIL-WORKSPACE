@@ -3077,3 +3077,5 @@
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
 
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
+
+- T6 research list, gate ids T6-R/T6-F1..F6 and contract written before code; NOW-LIST and ALL-PHASES updated

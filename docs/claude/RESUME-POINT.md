@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- T6 research list, gate ids T6-R/T6-F1..F6 and contract written before code; NOW-LIST and ALL-PHASES updated
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
 - Admin Desk folder move into anexomail-command-center, paths updated everywhere, root admin-desk copy kept for installers
 - T3d GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED (his install paste build f8994f4ae SAME x3, my live Chrome look)
