@@ -5154,3 +5154,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - TESTED: mail-install-sim 6 cases pass OK, bash -n OK
 
 - TESTED: gate 0 fail, docs only, no code change, mail-install-sim pass OK
+
+- TESTED: sim-twice AD07 pass OK, cargo 242 pass OK, mail-install-sim pass OK
+
+- TESTED: sim-twice AD07 pass OK, cargo 242 pass OK, mail-install-sim pass OK

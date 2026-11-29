@@ -1,3 +1,5 @@
+> ## >>> 30 Nov 2026 02:5x PKT (his 02:50): GATES TOLD. Law file COMMAND-CENTER-OS-LAW-30NOV.md + gate ids OS-OWN-1..4 (TECH-LAW-GATE.json). His word: 'FOUNDER SE AB SAB KUCH ALAG HO CHUKA HAI IS LIYE YEH SYSTEM OS BANYA HAI KE YAHAN SAB KUCH HOGA'. His 02:49 order: NEW SQL NAHI HOGA, SIRF EDIT: so the dmarc filter was done as an EDIT of AD07 (fadm_case_list hides label dmarc-filter from every support list, view = queue word 'dmarc'), selftest + CHECK row added, sim-twice AD07 pass, cargo 242 pass. Installed only after his next SQL line (AD07 sha changed, the installer re-runs it). Everything else in the roles (labels, restricted abuse, billing restricted, leo/noreply/founder refused) was ALREADY in AD05/AD07 and matches his plan. <<<
+> ## >>> 30 Nov 2026 02:5x PKT HIS ORDER, ROLES + OWNERSHIP: HIS WORDS, VERBATIM (02:35): "EMAIL ADDRESS SAB KE SAB DESK MAIN JAYE GAY SAMJHA ITNI BAAT SAMJH AYE HAI". (02:43): "SIRF FOUNDER AUR LEO KO CHOD KE BAKI SAB KUCH ANEXOMAIL COMMMAND CENTER OS KA HAI ... YEH DESK NAAM NAHI HAI ... MERE SE SAWAL POOCH AUR YEH KAAM MAILBOX KI BARI KA THA TUNE ABHI KAHAN SE UTHAYA HAI". (02:48): "SIRF MERA FOUNDER WALA AUR LEO ANEXOMAIL COMMAND CENTER OS SE BAHAR HAI AB YEH SAWAL DOBARA NAHI POOCHNA HAI MAINAY HER EMAIL ADDRESS KA KAAM DETAIL MAIN ROLE BATYA HAI TUJHE ROLE PATA HAI YA NAHI. SQL MAIN AGAR MASLA HAI EDIT KERO, CODES EDIT KERO JAHAN EDIT KERNA HAI KERO LEKIN JO BATYA HAI SAME TO SAME WOHI WORKING NOW MD TIME AND DATE KE SAATH LEDGER KE SAATH BLUEPRINT KE SAMNE LIKHO UPDATE KERO MERE WORDS" (repeated letters shortened, nothing else changed). MEANING WRITTEN: every address role stays EXACTLY as in MAILBOX-ROLES-PLAN-22NOV.md (his 10 addresses, 8 points); only the founder address and leo@ are outside the Anexomail Command Center OS; the question about them is CLOSED, never ask it again; edit SQL and code wherever needed to match his roles, nothing invented. <<<
 
 - 1 Nov 10:30: E113 (step 6 SQL) written + local 14/14. Do not rewrite; server run pending. MoQ = own relay, no Cloudflare.
 
@@ -3450,3 +3452,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - TESTED: mail-install-sim 6 cases pass OK, bash -n OK
 
 - TESTED: gate 0 fail, docs only, no code change, mail-install-sim pass OK
+
+- TESTED: sim-twice AD07 pass OK, cargo 242 pass OK, mail-install-sim pass OK
+
+- TESTED: sim-twice AD07 pass OK, cargo 242 pass OK, mail-install-sim pass OK

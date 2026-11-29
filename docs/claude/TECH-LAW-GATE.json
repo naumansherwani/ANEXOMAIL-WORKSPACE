@@ -2017,6 +2017,38 @@
    "deadline": "1m B11-M",
    "why": "F3 installer + Postfix hook with rollback",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "OS-OWN-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/COMMAND-CENTER-OS-LAW-30NOV.md",
+   "must": "FOUNDER SE AB SAB KUCH ALAG HO CHUKA HAI IS LIYE YEH SYSTEM OS BANYA HAI KE YAHAN SAB KUCH HOGA",
+   "status": "ok",
+   "why": "his 30 Nov 02:50 word: the Command Center OS is its own world, everything lives there",
+   "live": "law file written, gate reads it"
+  },
+  {
+   "id": "OS-OWN-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/MAILBOX-ROLES-PLAN-22NOV.md",
+   "must": "SIRF FOUNDER AUR LEO KO CHOD KE BAKI SAB KUCH ANEXOMAIL COMMMAND CENTER OS KA HAI",
+   "status": "ok",
+   "why": "every address except founder and leo@ belongs to the OS (his words in the role plan)",
+   "live": "written verbatim 30 Nov 02:5x"
+  },
+  {
+   "id": "OS-OWN-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD07.sql",
+   "must": "p_queue = 'dmarc' AND c.label = 'dmarc-filter'",
+   "status": "ok",
+   "why": "his point 10: dmarc reports auto-filtered out of the support lists; EDIT of the existing AD07, no new SQL",
+   "live": "selftest + CHECK row, sim-twice AD07 pass"
+  },
+  {
+   "id": "OS-OWN-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh",
+   "must": "FORWARD kept as itself",
+   "status": "ok",
+   "why": "postmaster, abuse, dmarc reach the OS under their own name so their label applies",
+   "live": "mail-install-sim cases C and F pass"
   }
  ]
 }

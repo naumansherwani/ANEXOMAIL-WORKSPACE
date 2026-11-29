@@ -127,7 +127,7 @@ BEGIN
   RETURN QUERY SELECT c.id, c.ref, c.queue, c.address, c.subject, c.label, c.restricted, c.priority, c.status, c.assignee, c.created_at, c.sla_due_at, c.first_reply_at,
       (c.sla_due_at IS NOT NULL AND c.first_reply_at IS NULL AND c.sla_due_at < now())
     FROM desk.fadm_case c
-   WHERE (p_queue IS NULL OR c.queue = p_queue) AND (p_status IS NULL OR c.status = p_status) AND desk.fadm_case_can(p_actor, c, 'case.read', p_ip)
+   WHERE ((p_queue = 'dmarc' AND c.label = 'dmarc-filter') OR (p_queue IS DISTINCT FROM 'dmarc' AND c.label IS DISTINCT FROM 'dmarc-filter' AND (p_queue IS NULL OR c.queue = p_queue))) AND (p_status IS NULL OR c.status = p_status) AND desk.fadm_case_can(p_actor, c, 'case.read', p_ip)
    ORDER BY (c.sla_due_at IS NOT NULL AND c.first_reply_at IS NULL) DESC, c.sla_due_at NULLS LAST, c.created_at DESC LIMIT least(greatest(p_limit, 1), 200);
 END $f$;
 -- ASSIGN: a lead (case.assign) gives a case to an active agent who may work that queue; take = assign to yourself (case.reply is enough)
@@ -187,7 +187,7 @@ GRANT EXECUTE ON FUNCTION desk.fadm_case_ingest(text,text,text,text,boolean), de
 CREATE FUNCTION pg_temp.ad7_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'AD7 selftest: %', msg USING ERRCODE = 'P0AH1'; END IF; END $f$;
 DO $$
 DECLARE o uuid; a1 uuid; a2 uuid; m1 uuid; l uuid; f uuid; sfx text := substr(md5(random()::text), 1, 8); sup uuid := desk.fadm_unit_id('team','support'); mig uuid := desk.fadm_unit_id('team','migration'); dept uuid := desk.fadm_unit_id('department','desk');
-  h text := '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RoYXNo'; cs uuid; cp uuid; cm uuid; cb uuid; ca uuid; cg uuid; r text; n int; ts timestamptz;
+  h text := '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RoYXNo'; cs uuid; cp uuid; cm uuid; cb uuid; ca uuid; cg uuid; cd uuid; r text; n int; ts timestamptz;
 BEGIN
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash) VALUES ('o7-' || sfx || '@selftest.invalid', 'Selftest Owner', 'owner', h) RETURNING id INTO o;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('a1-' || sfx || '@selftest.invalid', 'Agent One', 'agent', NULL, true, 'active', true) RETURNING id INTO a1;
@@ -211,11 +211,16 @@ BEGIN
   PERFORM pg_temp.ad7_ok((SELECT queue = 'billing' AND restricted FROM desk.fadm_case WHERE id = cb), 'billing is a restricted case');
   ca := desk.fadm_case_ingest('abuse', 'thread-abuse-1', 'Phishing report');
   PERFORM pg_temp.ad7_ok((SELECT queue = 'support' AND label = 'security' AND restricted FROM desk.fadm_case WHERE id = ca), 'abuse@ lands in support with the restricted security label');
+  cd := desk.fadm_case_ingest('dmarc', 'thread-dmarc-1', 'DMARC aggregate report');
+  PERFORM pg_temp.ad7_ok((SELECT queue = 'support' AND label = 'dmarc-filter' FROM desk.fadm_case WHERE id = cd), 'dmarc@ lands in support with the dmarc-filter label (his 22 Nov plan, point 10)');
   cg := desk.fadm_case_ingest('hello', 'thread-hello-1', 'Hello, a question');
   PERFORM pg_temp.ad7_ok((SELECT queue = 'general' FROM desk.fadm_case WHERE id = cg), 'hello@ is the general queue');
   BEGIN PERFORM desk.fadm_case_ingest('noreply', 'thread-nr-1', 'x'); RAISE EXCEPTION 'no refusal 1' USING ERRCODE = 'P0AH1'; EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN PERFORM desk.fadm_case_ingest('naumansherwani.founder', 'thread-f-1', 'x'); RAISE EXCEPTION 'no refusal 2' USING ERRCODE = 'P0AH1'; EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN PERFORM desk.fadm_case_ingest('noreply', 'thread-nr-2', 'a report sent to the send-only address'); RAISE EXCEPTION 'no refusal' USING ERRCODE = 'P0AH1'; EXCEPTION WHEN check_violation THEN NULL; END;
   -- who sees what
+  PERFORM pg_temp.ad7_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_case_list(a1) WHERE id = cd) AND NOT EXISTS (SELECT 1 FROM desk.fadm_case_list(a1, 'support') WHERE id = cd) AND NOT EXISTS (SELECT 1 FROM desk.fadm_case_list(l) WHERE id = cd), 'dmarc reports are auto-filtered out of every support list, never mixed with customer support');
+  PERFORM pg_temp.ad7_ok(EXISTS (SELECT 1 FROM desk.fadm_case_list(a1, 'dmarc') WHERE id = cd) AND NOT EXISTS (SELECT 1 FROM desk.fadm_case_list(a1, 'dmarc') WHERE id = cs), 'the dmarc view (queue word dmarc) shows only the dmarc reports');
   PERFORM pg_temp.ad7_ok((SELECT count(*) FROM desk.fadm_case_list(a1)) = 3 AND NOT EXISTS (SELECT 1 FROM desk.fadm_case_list(a1) WHERE id IN (cm, cb, ca)), 'a support agent sees support and general only (no move-in, billing or security)');
   PERFORM pg_temp.ad7_ok((SELECT count(*) FROM desk.fadm_case_list(m1)) = 1 AND EXISTS (SELECT 1 FROM desk.fadm_case_list(m1) WHERE id = cm), 'a move-in agent sees only the move-in queue');
   PERFORM pg_temp.ad7_ok(EXISTS (SELECT 1 FROM desk.fadm_case_list(l) WHERE id = ca), 'a team lead sees the restricted security case');
