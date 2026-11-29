@@ -4189,3 +4189,11 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - TESTED: install-line.sh all prints the three lines, syntax ok, gate run = OK; rule update only
 
 - TESTED: mail-install-sim pass 4 cases after the TAKEN-line change = OK; his real run refused safely, nothing changed
+
+- TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite pass = OK
+
+- TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
+
+- TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK
+
+- TESTED: AD44 selftest ALL RULES PASSED sim-twice pass 1 run CHECK OK pass 2 skipped; lmtp_wired real socket real PG16 pass; mail-install-sim pass 4 cases; cargo suite 242 pass = OK

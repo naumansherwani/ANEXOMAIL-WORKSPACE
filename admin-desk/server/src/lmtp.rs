@@ -52,7 +52,8 @@ pub async fn read_data_lim<R: AsyncBufReadExt + Unpin>(r: &mut R, max: usize) ->
 pub fn thread_and_key(msg: &mail_parser::Message, raw: &[u8]) -> (String, String) {
     let own = msg.message_id().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("noid:{}", sign::sha256_hex(raw)));
     let first = |v: &mail_parser::HeaderValue| -> Option<String> { match v { mail_parser::HeaderValue::Text(t) => Some(t.to_string()), mail_parser::HeaderValue::TextList(l) => l.first().map(|s| s.to_string()), _ => None } };
-    let parent = first(msg.in_reply_to()).or_else(|| first(msg.references())).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    // the ROOT of the conversation (RFC 5322 3.6.4: References lists the thread from its first message), so a long reply chain stays ONE case and one loop counter
+    let parent = first(msg.references()).or_else(|| first(msg.in_reply_to())).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     (mailguard::msg_key(&own), sign::sha256_hex(parent.unwrap_or(own).as_bytes()))
 }
 fn unfold(raw: &[u8]) -> String { String::from_utf8_lossy(raw).replace("\r\n", "").replace('\n', "").trim().to_string() }
@@ -91,12 +92,13 @@ pub trait Store: Send + Sync {
     fn ingest(&self, local: &str, msg: &str, thread: &str, subject: &str, size: usize, scan: &str, facts: Option<&serde_json::Value>) -> impl std::future::Future<Output = Result<Ingested, String>> + Send;
     fn payload(&self, local: &str, msg: &str) -> impl std::future::Future<Output = Result<Option<String>, String>> + Send;
     fn receipt(&self, local: &str, msg: &str, sig: &str, kid: &str) -> impl std::future::Future<Output = Result<String, String>> + Send;
+    fn sender_note(&self, local: &str, msg: &str, domain: &str) -> impl std::future::Future<Output = Result<String, String>> + Send;
 }
 pub struct PgStore { pub db: Arc<tokio_postgres::Client> }
-const OUTCOMES: [&str; 7] = ["ingested", "duplicate", "quarantined", "no_such_address", "rate_limited", "bad_shape", "tempfail"];
+const OUTCOMES: [&str; 8] = ["ingested", "duplicate", "quarantined", "suppressed", "no_such_address", "rate_limited", "bad_shape", "tempfail"];
 impl Store for PgStore {
     async fn route_ok(&self, local: &str) -> Result<bool, String> {
-        let r = rows(&self.db, &format!("select count(*) from desk.fadm_route_inbound({})", lit(local))).await.map_err(|e| e.to_string())?;
+        let r = rows(&self.db, &format!("select count(*) from desk.fadm_route_inbound({0}) r join desk.fadm_address a on a.local_part = {0} where a.kind <> 'system'", lit(local))).await.map_err(|e| e.to_string())?;
         Ok(r.first().and_then(|x| x.get(0)).unwrap_or("0") != "0")
     }
     async fn ingest(&self, local: &str, msg: &str, thread: &str, subject: &str, size: usize, scan: &str, facts: Option<&serde_json::Value>) -> Result<Ingested, String> {
@@ -115,6 +117,10 @@ impl Store for PgStore {
         let r = rows(&self.db, &format!("select desk.mail_receipt_store({}, {}, {}, {})", lit(local), lit(msg), lit(sig), lit(kid))).await.map_err(|e| e.to_string())?;
         Ok(r.first().and_then(|x| x.get(0)).unwrap_or("").to_string())
     }
+    async fn sender_note(&self, local: &str, msg: &str, domain: &str) -> Result<String, String> {
+        let r = rows(&self.db, &format!("select desk.mail_sender_note({}, {}, {})", lit(local), lit(msg), lit(domain))).await.map_err(|e| e.to_string())?;
+        Ok(r.first().and_then(|x| x.get(0)).unwrap_or("").to_string())
+    }
 }
 
 // ---------- 4) one message ----------
@@ -124,7 +130,7 @@ pub struct Cfg { pub authserv: String, pub known: Vec<String>, pub clamd: String
 pub async fn handle_message<S: Store>(st: &S, cfg: &Cfg, rcpts: &[String], raw: &[u8]) -> Result<Vec<(String, Ingested)>, String> {
     let scan = clamd_scan(&cfg.clamd, raw).await?;
     let parsed = mail_parser::MessageParser::default().parse(raw);
-    let (key, thread, subject, facts) = match &parsed {
+    let (key, thread, subject, facts, sender_domain) = match &parsed {
         Some(m) => {
             let (key, thread) = thread_and_key(m, raw);
             let subject = m.subject().unwrap_or("(no subject)").to_string();
@@ -137,12 +143,12 @@ pub async fn handle_message<S: Store>(st: &S, cfg: &Cfg, rcpts: &[String], raw: 
                 if let (Some(d), Some(am)) = (&cfg.dkim, mail_auth::AuthenticatedMessage::parse(raw)) { dis = disagree(auth.dkim, dkim_word(&d.verify_dkim(&am).await)); }
             }
             facts["auth_disagree"] = serde_json::Value::Bool(dis);
-            (key, thread, subject, facts)
+            (key, thread, subject, facts, from_domain)
         }
         None => {   // unreadable mail is still kept (no mail is lost): a case with the fallback key and no claims
             let k = mailguard::msg_key(&format!("noid:{}", sign::sha256_hex(raw)));
             let facts = mailguard::facts_for(&mailguard::parse_auth_results(&[], ""), "", "", &cfg.known);
-            (k.clone(), k, "(unreadable message)".to_string(), facts)
+            (k.clone(), k, "(unreadable message)".to_string(), facts, String::new())
         }
     };
     let mut out = Vec::new();
@@ -152,13 +158,14 @@ pub async fn handle_message<S: Store>(st: &S, cfg: &Cfg, rcpts: &[String], raw: 
             // the signed receipt (Rule 52 S): the text is built by the database from the stored rows, signed here, stored back; a failure here never undoes the commit (the audit counts a missing receipt)
             if let Ok(Some(p)) = st.payload(r, &key).await { let (sig, kid) = (cfg.sign)(p.as_bytes()); let _ = st.receipt(r, &key, &sig, &kid).await; }
         }
+        if i.outcome == "ingested" && !sender_domain.is_empty() { let _ = st.sender_note(r, &key, &sender_domain).await; }   // the sender history (AD44); a failure never undoes the commit, the audit shows it
         out.push((r.clone(), i));
     }
     Ok(out)
 }
 pub fn reply_for(i: &Ingested) -> &'static str {
     match i.outcome.as_str() {
-        "ingested" | "duplicate" | "quarantined" => "250 2.0.0 Ok: delivered",   // a quarantined message is accepted and dropped silently (no backscatter to a forged sender)
+        "ingested" | "duplicate" | "quarantined" | "suppressed" => "250 2.0.0 Ok: delivered",   // suppressed = a mail loop dropped by the database (AD44): nothing to retry   // a quarantined message is accepted and dropped silently (no backscatter to a forged sender)
         "no_such_address" => "550 5.1.1 No such address",
         _ => "451 4.3.0 Try again later",   // rate_limited, bad_shape, tempfail: any doubt is a retry
     }
@@ -258,14 +265,14 @@ mod tests {
     #[test] fn key_thread_and_headers() {
         let raw = b"Authentication-Results: mx.anexomail.com;\r\n dkim=pass; spf=pass\r\nAuthentication-Results: evil.example; dkim=pass\r\nMessage-ID: <a@x>\r\nIn-Reply-To: <p@x>\r\nFrom: A <a@x.com>\r\nSubject: hi\r\n\r\nbody\r\n";
         let m = mail_parser::MessageParser::default().parse(&raw[..]).unwrap();
-        let (k, t) = thread_and_key(&m, raw); assert_eq!(k, mailguard::msg_key("a@x")); assert_eq!(t, sign::sha256_hex(b"p@x"));   /* mail-parser removes the angle brackets */ assert_ne!(k, t);
+        let (k, t) = thread_and_key(&m, raw); assert_eq!(k, mailguard::msg_key("a@x")); assert_eq!(t, sign::sha256_hex(b"p@x")); let raw3 = b"Message-ID: <c@x>\r\nReferences: <root@x> <b@x>\r\nIn-Reply-To: <b@x>\r\nFrom: a@x\r\n\r\nx\r\n"; let m3 = mail_parser::MessageParser::default().parse(&raw3[..]).unwrap(); assert_eq!(thread_and_key(&m3, raw3).1, sign::sha256_hex(b"root@x"));   /* mail-parser removes the angle brackets */ assert_ne!(k, t);
         let h = auth_headers(&m); assert_eq!(h.len(), 2); assert!(h[0].starts_with("mx.anexomail.com;")); assert!(h[0].contains("dkim=pass"));
         assert!(mailguard::parse_auth_results(&h, "mx.anexomail.com").trusted); assert!(!mailguard::parse_auth_results(&h, "other").trusted);
         let raw2 = b"From: a@x\r\n\r\nno id\r\n"; let m2 = mail_parser::MessageParser::default().parse(&raw2[..]).unwrap(); let (k2, t2) = thread_and_key(&m2, raw2); assert_eq!(k2, mailguard::msg_key(&format!("noid:{}", sign::sha256_hex(raw2)))); assert_ne!(k2, k); assert_eq!(k2, t2);   /* a root message starts its own thread */
     }
     #[test] fn replies_are_closed() {
         let i = |o: &str| Ingested { outcome: o.into(), case_ref: None, verdict: None };
-        assert!(reply_for(&i("ingested")).starts_with("250") && reply_for(&i("duplicate")).starts_with("250") && reply_for(&i("quarantined")).starts_with("250"));
+        assert!(reply_for(&i("suppressed")).starts_with("250") && reply_for(&i("ingested")).starts_with("250") && reply_for(&i("duplicate")).starts_with("250") && reply_for(&i("quarantined")).starts_with("250"));
         assert!(reply_for(&i("no_such_address")).starts_with("550")); for o in ["rate_limited", "bad_shape", "tempfail", "weird"] { assert!(reply_for(&i(o)).starts_with("451"), "{o}"); }
     }
     // a fake clamd on loopback: replies OK, or FOUND when the stream contains EICAR
@@ -283,7 +290,7 @@ mod tests {
         assert_eq!(clamd_scan(&a, &vec![b'a'; 200_000]).await.unwrap(), Scan::Clean);   // several 64 KiB chunks
         assert!(clamd_scan("127.0.0.1:1", b"x").await.is_err());
     }
-    #[derive(Default)] struct Mem { seen: Mutex<Vec<(String, String)>>, calls: Mutex<Vec<(String, String, String, bool)>> }
+    #[derive(Default)] struct Mem { notes: Mutex<Vec<String>>, seen: Mutex<Vec<(String, String)>>, calls: Mutex<Vec<(String, String, String, bool)>> }
     impl Store for Mem {
         async fn route_ok(&self, l: &str) -> Result<bool, String> { Ok(l == "support" || l == "sales") }
         async fn ingest(&self, l: &str, m: &str, _t: &str, s: &str, _n: usize, scan: &str, f: Option<&serde_json::Value>) -> Result<Ingested, String> {
@@ -294,6 +301,7 @@ mod tests {
         }
         async fn payload(&self, _l: &str, _m: &str) -> Result<Option<String>, String> { Ok(None) }
         async fn receipt(&self, _l: &str, _m: &str, _s: &str, _k: &str) -> Result<String, String> { Ok("ok".into()) }
+        async fn sender_note(&self, _l: &str, _m: &str, d: &str) -> Result<String, String> { self.notes.lock().unwrap().push(d.to_string()); Ok("first_seen".into()) }
     }
     fn cfg(clamd: String) -> Cfg { Cfg { authserv: "mx.anexomail.com".into(), known: vec![], clamd, sign: { let sg = sign::Signer::from_seed_hex(&"09".repeat(32)).unwrap(); Arc::new(move |m: &[u8]| (sg.sign_raw(m), sg.kid())) }, dkim: None, allowed_uid: None, sock_gid: None } }
     async fn run(st: &Mem, c: &Cfg, script: &str) -> String {
@@ -320,7 +328,7 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
         let calls = st.calls.lock().unwrap().clone();
         assert!(calls.iter().any(|c| c.2 == "infected" && !c.3), "{calls:?}"); assert!(calls.iter().filter(|c| c.2 == "clean" && c.3).count() >= 3);
         assert!(o.contains("500 5.5.1 LHLO required") && o.contains("554 5.5.1 No valid recipients") && o.trim_end().ends_with("221 2.0.0 Bye"), "{o}");
-        assert!(calls.iter().any(|c| c.1 == "Hello"));
+        assert!(calls.iter().any(|c| c.1 == "Hello")); let notes = st.notes.lock().unwrap().clone(); assert!(notes.iter().all(|d| d == "b.c") && !notes.is_empty(), "{notes:?}");   // the sender domain goes to the history for ingested mail only
     }
     #[tokio::test] async fn scanner_down_is_451_never_250() {
         let c = cfg("127.0.0.1:1".into()); let st = Mem::default();
@@ -375,6 +383,13 @@ MAIL FROM:<a@b.c>\r\nRCPT TO:<support@anexomail.com>\r\nDATA\r\nMessage-ID: <v@x
         assert_eq!(n(format!("select count(*) from desk.fadm_inbound_message where msg_ref = '{}' and outcome = 'quarantined' and case_id is null", key("v"))).await, 1);
         assert_eq!(n(format!("select count(*) from desk.fadm_inbound_receipt r join desk.fadm_inbound_message m on m.id = r.inbound_id where m.msg_ref in ('{}','{}','{}')", key("g"), key("s"), key("v"))).await, 3, "one signed receipt per message");
         assert_eq!(n(format!("select count(*) from desk.fadm_ledger where kind in ('mail.ingested','mail.quarantined') and detail->>'msg' in ('{}','{}','{}')", key("g"), key("s"), key("v"))).await, 3);
+        // AD44: the sender history got one event per ingested message (never for the quarantined one), under a salted hash, and the stronger audit is clean
+        assert_eq!(n(format!("select count(*) from desk.fadm_inbound_sender_event e join desk.fadm_inbound_message m on m.id = e.inbound_id where m.msg_ref in ('{}','{}')", key("g"), key("s"))).await, 2, "one sender event per ingested message");
+        assert_eq!(n(format!("select count(*) from desk.fadm_inbound_sender_event e join desk.fadm_inbound_message m on m.id = e.inbound_id where m.msg_ref = '{}'", key("v"))).await, 0, "the infected message teaches the history nothing");
+        assert_eq!(n("select count(*) from desk.fadm_ledger where kind = 'mail.sender' and detail::text ilike '%paypa1%'".into()).await, 0, "the sender domain never reaches the ledger");
+        let a2: serde_json::Value = serde_json::from_str(q("select desk.mail_inbound_audit2()::text".into()).await[0].get(0).unwrap()).unwrap();
+        for k in ["system_address_with_row", "suppressed_with_case", "sender_event_without_verdict", "sender_event_no_ledger_line", "standing_disagrees_with_history"] { assert_eq!(a2[k], 0, "audit2 {k}: {a2}"); }
+        let hl: serde_json::Value = serde_json::from_str(q("select desk.mail_inbound_health(24)::text".into()).await[0].get(0).unwrap()).unwrap(); assert!(hl["standing"]["first_seen"].as_i64().unwrap() >= 0 && hl["hours"] == 24, "{hl}");
         // the receipt signature verifies with the Desk's public key over the text the database builds
         use ed25519_dalek::{Signature, Verifier, VerifyingKey};
         let r = q(format!("select r.signature, desk.mail_receipt_payload(m.local_part, m.msg_ref) from desk.fadm_inbound_receipt r join desk.fadm_inbound_message m on m.id = r.inbound_id where m.msg_ref = '{}'", key("g"))).await;

@@ -1,0 +1,29 @@
+-- AD44 CHECK (B11-M F1b: system address refused in the database, mail-loop guard, sender history, health, stronger audit): every row must be true
+SELECT 'the ingest door refuses a system address and guards loops (its source says so)' AS rule,
+  pg_get_functiondef('desk.mail_ingest(text,text,text,text,integer,text,jsonb)'::regprocedure) ILIKE '%kind = ''system''%' AND pg_get_functiondef('desk.mail_ingest(text,text,text,text,integer,text,jsonb)'::regprocedure) ILIKE '%fadm_inbound_suppressed%' AS ok
+UNION ALL SELECT 'the ingest door is SECURITY DEFINER with a pinned search_path, closed to PUBLIC, open to the app role',
+  (SELECT prosecdef AND proconfig::text LIKE '%search_path%' FROM pg_proc WHERE oid = 'desk.mail_ingest(text,text,text,text,integer,text,jsonb)'::regprocedure) AND NOT has_function_privilege('public', 'desk.mail_ingest(text,text,text,text,integer,text,jsonb)', 'EXECUTE') AND (NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') OR has_function_privilege('desk_app', 'desk.mail_ingest(text,text,text,text,integer,text,jsonb)', 'EXECUTE'))
+UNION ALL SELECT 'three new tables exist with forced RLS and a deny-all policy',
+  (SELECT bool_and(c.relrowsecurity AND c.relforcerowsecurity) FROM pg_class c WHERE c.oid IN ('desk.fadm_inbound_salt'::regclass, 'desk.fadm_inbound_suppressed'::regclass, 'desk.fadm_inbound_sender_event'::regclass))
+  AND (SELECT count(*) FROM pg_policies WHERE schemaname = 'desk' AND tablename IN ('fadm_inbound_salt', 'fadm_inbound_suppressed', 'fadm_inbound_sender_event') AND policyname = 'p_inbound_none') = 3
+UNION ALL SELECT 'PUBLIC and the app role have no direct right on the three tables',
+  NOT has_table_privilege('public', 'desk.fadm_inbound_salt', 'SELECT') AND NOT has_table_privilege('public', 'desk.fadm_inbound_suppressed', 'SELECT') AND NOT has_table_privilege('public', 'desk.fadm_inbound_sender_event', 'SELECT')
+  AND (NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') OR (NOT has_table_privilege('desk_app', 'desk.fadm_inbound_salt', 'SELECT') AND NOT has_table_privilege('desk_app', 'desk.fadm_inbound_suppressed', 'SELECT') AND NOT has_table_privilege('desk_app', 'desk.fadm_inbound_sender_event', 'SELECT')))
+UNION ALL SELECT 'append-only guards on all three tables (update / delete and truncate)',
+  (SELECT count(*) FROM pg_trigger WHERE tgrelid IN ('desk.fadm_inbound_salt'::regclass, 'desk.fadm_inbound_suppressed'::regclass, 'desk.fadm_inbound_sender_event'::regclass) AND NOT tgisinternal AND tgname LIKE 'fadm_inbound_%_frozen%') = 6
+UNION ALL SELECT 'exactly one salt row of 64+ characters', (SELECT count(*) = 1 AND bool_and(length(salt) >= 64) FROM desk.fadm_inbound_salt)
+UNION ALL SELECT 'the standing function answers all six words and refuses an impossible history',
+  desk.mail_sender_standing(0,0,0,'clean') = 'first_seen' AND desk.mail_sender_standing(3,3,0,'clean') = 'seen' AND desk.mail_sender_standing(5,5,0,'clean') = 'trusted_history' AND desk.mail_sender_standing(4,4,0,'spoof') = 'first_bad'
+  AND desk.mail_sender_standing(6,5,1,'spoof') = 'repeat_bad' AND desk.mail_sender_standing(5,5,0,'spoof') = 'flipped' AND desk.mail_sender_standing(1,1,1,'clean') IS NULL
+UNION ALL SELECT 'the loop limit is the constant 40 and the domain hash is salted and case-blind',
+  desk.mail_thread_limit() = 40 AND desk.mail_domain_hash('Example.COM') = desk.mail_domain_hash('example.com') AND desk.mail_domain_hash('example.com') <> encode(sha256(convert_to('example.com', 'UTF8')), 'hex') AND desk.mail_domain_hash('not a domain') IS NULL
+UNION ALL SELECT 'the sender, health, audit and summary doors are SECURITY DEFINER with a pinned search_path and closed to PUBLIC',
+  (SELECT count(*) FROM pg_proc p WHERE p.oid IN ('desk.mail_sender_note(text,text,text)'::regprocedure, 'desk.mail_inbound_health(integer)'::regprocedure, 'desk.mail_inbound_audit2()'::regprocedure, 'desk.mail_case_inbound_summary(text)'::regprocedure) AND p.prosecdef AND p.proconfig::text LIKE '%search_path%') = 4
+  AND NOT has_function_privilege('public', 'desk.mail_sender_note(text,text,text)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.mail_inbound_health(integer)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.mail_inbound_audit2()', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.mail_case_inbound_summary(text)', 'EXECUTE')
+UNION ALL SELECT 'the two new ledger words are on the closed list', (SELECT count(*) FROM desk.fadm_ledger_kind WHERE kind IN ('mail.suppressed', 'mail.sender')) = 2
+UNION ALL SELECT 'no system address has an inbound or suppressed row (FACT)', (desk.mail_inbound_audit2() ->> 'system_address_with_row')::int = 0
+UNION ALL SELECT 'no suppressed message also has a case, and every suppression has its ledger line (FACT)', (desk.mail_inbound_audit2() ->> 'suppressed_with_case')::int = 0 AND (desk.mail_inbound_audit2() ->> 'suppressed_no_ledger_line')::int = 0
+UNION ALL SELECT 'every sender event has its verdict and its ledger line, and its standing word agrees with the history before it (FACT)', (desk.mail_inbound_audit2() ->> 'sender_event_without_verdict')::int = 0 AND (desk.mail_inbound_audit2() ->> 'sender_event_no_ledger_line')::int = 0 AND (desk.mail_inbound_audit2() ->> 'standing_disagrees_with_history')::int = 0
+UNION ALL SELECT 'the AD43 audit and the guard audit are still clean', (desk.mail_inbound_audit() ->> 'ingested_without_verdict')::int = 0 AND (desk.mail_inbound_audit() ->> 'receipt_payload_mismatch')::int = 0 AND (desk.mailguard_audit() ->> 'verdict_mismatch')::int = 0
+UNION ALL SELECT 'the health door answers a real shape for 24 hours', (desk.mail_inbound_health(24) ->> 'hours')::int = 24 AND jsonb_typeof(desk.mail_inbound_health(24) -> 'series') = 'array' AND jsonb_typeof(desk.mail_inbound_health(24) -> 'standing') = 'object'
+UNION ALL SELECT 'the ledger chain verifies', desk.fadm_ledger_verify();

@@ -43,7 +43,8 @@ grep -q "lmtp:unix:$SOCK_PATH" "$W/pf/desk-transport" || bad "A map content"; gr
 echo "== B postfix check fails -> rollback"; rm -rf "$W/bk/b"; cp "$W/main.orig" "$W/pf/main.cf"; rm -f "$W/pf/desk-transport"*; rm -f "$W/sd/anexomail-desk.service.d/lmtp.conf"
 CHECK_FAIL=1 bash "$HERE/scripts/desk-mail-install.sh" >"$W/b.out" 2>&1; rc=$?; [ $rc = 6 ] || { cat "$W/b.out"; bad "B rc=$rc (want 6)"; }
 cmp -s "$W/pf/main.cf" "$W/main.orig" || bad "B main.cf not restored"; [ ! -e "$W/sd/anexomail-desk.service.d/lmtp.conf" ] || bad "B drop-in left"; [ ! -e "$W/pf/desk-transport" ] || bad "B map left"; grep -q "ROLLBACK" "$W/b.out" || bad "B no rollback line"
-echo "== C every address taken -> nothing changed"; rm -rf "$W/bk/b"; TAKEN_MAP="hash:/x" TAKEN_ALL=1 bash "$HERE/scripts/desk-mail-install.sh" >"$W/c.out" 2>&1; rc=$?; [ $rc = 3 ] || { cat "$W/c.out"; bad "C rc=$rc (want 3)"; }
-cmp -s "$W/pf/main.cf" "$W/main.orig" || bad "C changed main.cf"; grep -q "nothing had been changed" "$W/c.out" || bad "C message"; [ ! -e "$W/sd/anexomail-desk.service.d/lmtp.conf" ] || bad "C drop-in"
+echo "== C addresses that already have a Postfix mapping are HANDED OVER and printed (his address plan)"; rm -rf "$W/bk/b"; cp "$W/main.orig" "$W/pf/main.cf"; rm -f "$W/pf/desk-transport"* "$W/sd/anexomail-desk.service.d/lmtp.conf"
+TAKEN_MAP="hash:/x" TAKEN_ALL=1 bash "$HERE/scripts/desk-mail-install.sh" >"$W/c.out" 2>&1; rc=$?; [ $rc = 0 ] || { cat "$W/c.out"; bad "C rc=$rc"; }
+grep -q "HAND OVER  resolved@anexomail.com   (until now: hash:/x" "$W/c.out" || bad "C no printed old map"; ! grep -q "leo@\|naumansherwani\|noreply@" "$W/pf/desk-transport" || bad "C touched leo, founder or noreply"; [ "$(wc -l <"$W/pf/desk-transport")" = 4 ] || bad "C want 4 addresses, got $(wc -l <"$W/pf/desk-transport")"
 echo "== D chrooted lmtp refused"; rm -rf "$W/bk/b"; PCH=y bash "$HERE/scripts/desk-mail-install.sh" >"$W/d.out" 2>&1; [ $? = 2 ] && grep -q chrooted "$W/d.out" || bad "D"
-echo "SIM OK: good run proves a row, failed check rolls back, taken addresses are never touched, chroot refused"
+echo "SIM OK: good run proves a row, failed check rolls back, the 4 Desk mailboxes are handed over with their old map printed and leo, founder, noreply never touched, chroot refused"

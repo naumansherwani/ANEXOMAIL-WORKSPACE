@@ -2,7 +2,7 @@
 # ANEXOMAIL ADMIN DESK B11-M F3 (30 Nov 2026): connect the Desk's inbound mail door (lmtp.rs, F2) to Postfix. ONE command, root, safe to run twice.
 # WHAT IT DOES: (1) preflight, nothing changed on failure; (2) backs up main.cf + master.cf; (3) systemd drop-in for anexomail-desk: socket directory /run/anexomail-desk (owner desk, group postfix, 0750),
 # DESK_LMTP_SOCK / UID / GID / AUTHSERV; (4) restarts the Desk and waits for the line "LMTP door listening"; (5) a transport map ONLY for the Desk's own addresses (read from the Desk database), NEVER the whole domain,
-# and NEVER an address that already has a mailbox or alias somewhere else (that address is skipped and listed: no mail is hijacked); (6) postfix check + reload; (7) the real proof: a test mail through Postfix shows as a row in
+# per his address plan (MAILBOX-ROLES-PLAN-22NOV.md): the 4 Desk mailboxes (hello, moveyourbusiness, resolved, billing) move to the Desk, each printed with the Postfix map that answered until now; leo@, the founder address and noreply@ are never touched; (6) postfix check + reload; (7) the real proof: a test mail through Postfix shows as a row in
 # desk.fadm_inbound_message. ANY failure after step 2 rolls everything back (main.cf restored, drop-in removed, Desk restarted).
 # Rule 52: unix socket + SO_PEERCRED (uid of postfix) + signed receipt; the Desk talks to nothing outside this machine. Port red line: this opens NO port at all.
 set -uo pipefail
@@ -26,17 +26,21 @@ id $SVC >/dev/null 2>&1 || fail "user $SVC missing (run desk-install.sh first)" 
 CH=$(postconf -M lmtp/unix 2>/dev/null | awk '{print $5}'); [ "$CH" = n ] || fail "the Postfix lmtp service is chrooted or missing (chroot column = '$CH', need n): a unix socket outside the chroot would not be reachable" 2
 [ -r "$DBENV" ] || fail "$DBENV not readable (run ad-db-env.sh)" 2
 . "$DBENV"; [ -n "${DESK_DB_URL:-}" ] || fail "no DESK_DB_URL" 2
-ADDRS=$(psql "$DESK_DB_URL" -Atc "select local_part || '@' || domain from desk.fadm_address a where a.kind <> 'send_only' order by 1" 2>/dev/null) || fail "cannot read desk.fadm_address (is AD05 installed?)" 2
+ADDRS=$(psql "$DESK_DB_URL" -Atc "select local_part || '@' || domain from desk.fadm_address a where a.kind = 'mailbox' and a.visibility <> 'private' order by 1" 2>/dev/null) || fail "cannot read desk.fadm_address (is AD05 installed?)" 2
 [ -n "$ADDRS" ] || fail "the Desk has no inbound address" 2
 psql "$DESK_DB_URL" -Atc "select to_regprocedure('desk.mail_ingest(text,text,text,text,integer,text,jsonb)') is not null" 2>/dev/null | grep -q '^t$' || fail "AD43 is not installed yet: run the Desk SQL line first" 2
+psql "$DESK_DB_URL" -Atc "select pg_get_functiondef('desk.mail_ingest(text,text,text,text,integer,text,jsonb)'::regprocedure) like '%kind = ''system''%'" 2>/dev/null | grep -q '^t$' || fail "AD44 is not installed yet (system addresses must be refused inside the database): run the Desk SQL line first" 2
 LOOK="$(postconf -h virtual_alias_maps virtual_mailbox_maps alias_maps local_recipient_maps 2>/dev/null | tr ',' ' ' | tr -s ' ')"
-TAKE=""; SKIP=""
+# HIS PLAN (MAILBOX-ROLES-PLAN-22NOV.md, AD05): hello@ moveyourbusiness@ resolved@ billing@ ARE the Desk's mailboxes; postmaster@ abuse@ dmarc@ are FORWARDS to resolved@ (Postfix expands an alias before delivery, so the Desk sees the final address resolved@ and cannot tell which alias was used: honest limit, the label comes later); leo@ (system), the founder address (private) and noreply@ (send-only) are never touched.
+# Each address is printed with the Postfix map that answers for it today. Postfix expands virtual aliases FIRST and routes each final address after that, so an existing alias line like hello@ -> hello@, founder copy keeps sending the founder copy; only the final recipient hello@ itself goes to the Desk (the old mailbox keeps what it already holds; the backup has main.cf).
+TAKE=""
 for a in $ADDRS; do
-  taken=0; why=""; for m in $LOOK; do case "$m" in *:*) r=$(postmap -q "$a" "$m" 2>/dev/null) && [ -n "$r" ] && { taken=1; why="$m -> $(echo "$r" | head -c 60)"; break; } ;; esac; done
-  if [ $taken = 1 ]; then SKIP="$SKIP $a"; say "   TAKEN  $a  via $why"; else TAKE="$TAKE $a"; fi
+  why="no Postfix map answered (it was undeliverable or caught by a domain-wide rule)"
+  for m in $LOOK; do case "$m" in *:*) r=$(postmap -q "$a" "$m" 2>/dev/null) && [ -n "$r" ] && { why="$m -> $(echo "$r" | head -c 60)"; break; } ;; esac; done
+  say "   HAND OVER  $a   (until now: $why)"; TAKE="$TAKE $a"
 done
-say "   Desk addresses to hand to the Desk:${TAKE:- (none)}"; [ -n "$SKIP" ] && say "   SKIPPED (not touched), each already has a mailbox or alias in Postfix, the line above names the map that answered:$SKIP"
-[ -n "$TAKE" ] || fail "every Desk address is already routed elsewhere (see the TAKEN lines); handing one to the Desk means its existing mailbox stops receiving, that is HIS decision, so nothing was changed" 3
+say "   Desk addresses to hand to the Desk:$TAKE"
+[ -n "$TAKE" ] || fail "the Desk has no addressable mailbox" 3
 AUTH=$(grep -hiE '^[[:space:]]*AuthservID' /etc/opendmarc.conf /etc/opendkim.conf 2>/dev/null | awk '{print $2}' | head -1); AUTH=${AUTH:-$(postconf -h myhostname)}
 case "$AUTH" in HOSTNAME|hostname) AUTH=$(postconf -h myhostname);; esac
 say "   postfix uid $PUID gid $PGID, border authserv-id: $AUTH"

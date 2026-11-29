@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 01:23 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 01:35 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: 30 Nov 2026 02:3x PKT B11-M F3 on his server: preflight correctly refused (all 9 Desk addresses already have a Postfix mailbox or alias, nothing changed); installer now prints which map answered for each address
-NEXT STEP: his MAIL line again to see the maps, then his decision which address goes to the Desk
+DOING: 30 Nov 2026 03:1x PKT B11-M AD44 (system address refused in the database, mail-loop guard, sender history, health, summary, audit) + Rust sender note and thread root + installer by his address plan, tested; not installed
+NEXT STEP: his SQL line (AD44) then WEB then MAIL, my live look
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 9c6f4211 30 Nov 01:23 T4I-5 AD36
 - 4dff3b30 30 Nov 01:17 T4I-5 AD36
 - 91ad61d5 30 Nov 01:08 T4I-5 AD36
 - e77450b2 30 Nov 01:06 T4I-5 AD36
@@ -75,14 +76,27 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - e70c6545 30 Nov 00:14 T4I-5 AD36
 - 7c258392 30 Nov 00:05 T4I-5 AD36
 - f99c79b9 29 Nov 23:56 T4I-5 AD36
-- 211e9fa0 29 Nov 23:44 T4I-5 AD36
 
 ## Uncommitted Desk files
 M  admin-desk/scripts/desk-mail-install.sh
+M  admin-desk/server/src/lmtp.rs
+A  admin-desk/sql/AD44.sql
+A  admin-desk/sql/checks/AD44-check.sql
+A  admin-desk/sql/editor/AD43-editor.sql
+A  admin-desk/sql/editor/AD44-editor.sql
+M  admin-desk/tests/SIM-RECEIPT.txt
 M  admin-desk/tests/mail-install-sim.sh
+M  admin-desk/tests/make-editor-sql.sh
 M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh
+M  docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs
+A  docs/claude/anexomail-command-center/admin-desk/sql/AD44.sql
+A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD44-check.sql
+A  docs/claude/anexomail-command-center/admin-desk/sql/editor/AD43-editor.sql
+A  docs/claude/anexomail-command-center/admin-desk/sql/editor/AD44-editor.sql
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
 M  docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
+M  docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
