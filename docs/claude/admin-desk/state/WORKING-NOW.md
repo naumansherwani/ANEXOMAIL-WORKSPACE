@@ -1,9 +1,9 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:05 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 15:11 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: HIS 29 NOV 2026 15:04 PKT ORDERS (he is in hospital, diabetes diagnosed; work context was left Wednesday 25 Nov morning): 1) title line Senior Executive now reads Resolution Hub (text only, DeskTitle.tsx; not Workplace HUB); 2) the 11 founder-side tech dates before 2027 (M-moq, D-clamav, D-hetzner-storagebox, Q-att-wt, Q-pqmail, Q-live-wt, D-virtual-list, D-auto-submitted, D-imap-migrator, D-attachments-shared, D-passkey-door) moved to 31 Jan 2027, work completes Feb 2027, gate code unchanged; 3) Desk final date 5 Dec NOT yet re-confirmed by him; 4) his install 25 Nov 03:07 of 18b22d412 SAME; my live look of the open dropdown still owed (his session ended, he must sign in)
-NEXT STEP: his web install of the Resolution Hub text, his sign-in, my live look of the dropdown, then T4h ledger signer
-HIS LAST WORD: his 29 Nov 15:04: Resolution Hub text, dates moved to Jan/Feb 2027, health
+DOING: HIS 29 NOV 2026 15:11 PKT: FINAL DATE FOR THE ADMIN DESK = 15 DEC 2026 (replaces 5 Dec; health: diabetes, hospital; he works 12 hours a day); AFTER the Admin Desk comes AWAM. Plan with a date per phase: docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md. His install 29 Nov 10:09 UTC of a66189206 = SAME (Resolution Hub text + dropdown installed). Founder-side tech dates were moved to 31 Jan 2027 by his word. NEXT PHASE = T4h ledger signer (research line to the gate FIRST), then T4f, T3d, T4I-5 write door. My live look owed: he must sign in
+NEXT STEP: T4h research line to the gate, then Rust ledger signer (Storage Box mount exists)
+HIS LAST WORD: his 29 Nov 15:11: Desk last day 15 Dec, awam after; installs SAME a66189206
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- a6618920 29 Nov 15:05 ledger line 0912adb0
 - 0912adb0 29 Nov 15:05 Desk: Resolution Hub text; dates moved by his order
 - 18b22d41 25 Nov 08:07 ledger line 0580c7fc
 - 0580c7fc 25 Nov 08:07 Desk: cinematic searchable dropdown + banned note
@@ -75,9 +76,12 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - 1a48e266 25 Nov 08:05 Desk: cinematic searchable dropdown + banned note
 - 183d78c4 25 Nov 08:00 ledger line a5a5d9ff
 - a5a5d9ff 25 Nov 08:00 Desk: cinematic searchable dropdown + banned note
-- cb88d46d 25 Nov 07:53 ledger line 44808d60
 
 ## Uncommitted Desk files
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  admin-desk/DATES-15DEC-PLAN-29NOV.md
+M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
