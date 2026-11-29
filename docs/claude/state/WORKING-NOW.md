@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 15:29 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:29 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 15:4x PKT T4h CODE WRITTEN + TESTED, NOT INSTALLED: ledger_cp.rs (ledger-export, ledger-verify), timer lines in audit-export-install.sh, 9 Rust tests incl. real PostgreSQL scratch db; research points 8-10 told to the gate first. RULE 52 COMBO S=yes M=N/A L=yes.
@@ -21,39 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 516b8943 29 Nov 15:29 T4h ledger signer
 - 8f948619 29 Nov 15:22 ledger line c4cbf7c6
 - c4cbf7c6 29 Nov 15:22 Desk: T4i green by order; T4h research to the gate
 - 8b4f46c9 29 Nov 15:17 ledger line 31b7ac3c
 - 31b7ac3c 29 Nov 15:17 Desk: T4i seen live at 1536; footer one line
-- dfd6abf6 29 Nov 15:11 ledger line bfbb3e4d
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md
-M  admin-desk/NOW-LIST-23NOV.md
-M  admin-desk/scripts/audit-export-install.sh
-A  admin-desk/server/src/ledger_cp.rs
-M  admin-desk/server/src/main.rs
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md
-M  docs/claude/admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/admin-desk/scripts/audit-export-install.sh
-A  docs/claude/admin-desk/server/src/ledger_cp.rs
-M  docs/claude/admin-desk/server/src/main.rs
  M docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/admin-desk/NOW-LIST-23NOV.md           |   1 +
- .../admin-desk/scripts/audit-export-install.sh     |   8 +-
- docs/claude/admin-desk/server/src/ledger_cp.rs     | 273 +++++++++++++++++++++
- docs/claude/admin-desk/server/src/main.rs          |   3 +
- docs/claude/state/WORKING-NOW.md                   |  36 +--
- docs/claude/tech-contracts/CURRENT.md              |   3 +
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        |   8 +-
- 14 files changed, 606 insertions(+), 29 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 36 ++----------------------------------
+ 1 file changed, 2 insertions(+), 34 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -64,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (0bf7b6a0800c5395426675b44859b25c4a54e9d6)
+WIP snapshot: refs/wip/last (69f7af802a1732263e9cbccbb6a02598cc2e006f)
