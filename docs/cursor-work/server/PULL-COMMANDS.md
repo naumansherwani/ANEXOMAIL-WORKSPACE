@@ -3053,3 +3053,5 @@
 - T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).
 
 - T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).
+
+- T5 installed per his paste; state saved before Chrome look. TESTED: his install proofs SAME x3.

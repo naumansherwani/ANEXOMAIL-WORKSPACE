@@ -1,8 +1,8 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:30 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 17:49 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: T5 code written: AD37 + case_correction.rs + DeskCaseCorrection.tsx; gate ids T5-F1..F15 ok, NOT installed
-NEXT STEP: his SQL line then WEB line, then my live Chrome look
+DOING: T5 INSTALLED on his server (build e3eabca0a SAME x3, bundle desk-BCz-uLXf.js); live Chrome look next
+NEXT STEP: Chrome live look of Correct a wrong company, then GREEN, then T6
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,20 +21,24 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- e3eabca0 29 Nov 17:30 ledger line b7944fdb
 - b7944fdb 29 Nov 17:30 T4I-5 AD36
 - c6f58a00 29 Nov 17:21 ledger line 8f8888f1
 - 8f8888f1 29 Nov 17:21 T4I-5 AD36
 - 6c10b312 29 Nov 17:12 ledger line e2d72cf9
-- e2d72cf9 29 Nov 17:12 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
+M  docs/claude/admin-desk/state/WORKING-NOW.md
  M docs/claude/state/WORKING-NOW.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 61 ++--------------------------------------
- 1 file changed, 3 insertions(+), 58 deletions(-)
+ docs/claude/admin-desk/state/WORKING-NOW.md |  1 +
+ docs/claude/state/WORKING-NOW.md            | 23 ++++++-----------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt |  4 ++--
+ 3 files changed, 9 insertions(+), 19 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +49,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (55f9abc56e5d63816bbad76a5179b1615e69a534)
+WIP snapshot: refs/wip/last (620700bd853ec6f4d6d9623886ede58ec6e0d5d1)
