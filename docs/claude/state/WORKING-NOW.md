@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 21:43 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 21:48 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Z4c: relay + Caddy route /api/consent/* INSTALLED (his pastes 21:2x + 21:4x: build 07b631167 SAME, relay 401, route live 401 not_signed_in, backup Caddyfile.consent.20261129-163700). Owed: my Chrome look 390/820/1200+ and one real approve + end-access. Awam Bun HELD for Rule 52 (his 21:40), untouched. TESTED: his live paste OK, route 401 proof true
-NEXT STEP: my live Chrome look at /app/consent 390/820/1200+, then real decision round trip
+DOING: B13 Z4c closed as GREEN by his order 21:48 (WIRED: YES / REAL: YES, TECH-LAW CHECKED: installs + 401 proofs + Caddy route live; owed: Chrome look 390/820/1200+ and one real decision with his passkey; secondary option kept for future users). TESTED: his live pastes OK, relay 401 true, route 401 true, cargo 44 pass
+NEXT STEP: next row of the ORDER-LOCK: B13 T5 / T3d; Z4c owed proofs on the list
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,38 +21,32 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 0fe45be4 29 Nov 21:43 T4I-5 AD36
 - 376725ed 29 Nov 21:36 T4I-5 AD36
 - 07b912c7 29 Nov 21:32 T4I-5 AD36
 - 07b63116 29 Nov 20:51 T4I-5 AD36
 - b9bd5538 29 Nov 20:26 T4I-5 AD36
-- e6b02e2b 29 Nov 20:15 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-D  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-D  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  lanes/ALL-FILES.csv
-M  lanes/docs.txt
-M  lovable-gold/README.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- .../admin-desk/state/WORKING-NOW.md                |  8 ++---
- docs/claude/state/WORKING-NOW.md                   | 36 +++++++---------------
- docs/claude/tech-contracts/CURRENT.md              |  2 +-
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 12 ++++----
- lanes/ALL-FILES.csv                                |  1 -
- lanes/docs.txt                                     |  1 -
- lovable-gold/README.md                             |  2 +-
- 13 files changed, 26 insertions(+), 42 deletions(-)
+ admin-desk/ALL-PHASES-IN-ORDER-24NOV.md            |  1 +
+ admin-desk/NOW-LIST-23NOV.md                       |  1 +
+ .../admin-desk/ALL-PHASES-IN-ORDER-24NOV.md        |  1 +
+ .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
+ .../admin-desk/state/WORKING-NOW.md                | 12 ++------
+ docs/claude/state/WORKING-NOW.md                   | 33 +++-------------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  4 +--
+ 7 files changed, 13 insertions(+), 40 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -63,4 +57,4 @@ M  lovable-gold/README.md
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b6437c9ffb234e755b08f82c9bd2065167391de4)
+WIP snapshot: refs/wip/last (62629f2384ef6e627151ca55a8054a1d42e9032a)

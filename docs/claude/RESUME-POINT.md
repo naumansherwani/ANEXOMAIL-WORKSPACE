@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- Z4c closed by his order. TESTED: his pastes OK, relay 401 true, Caddy route 401 true, cargo test 44 pass, AD41 CHECK 12 of 12 true. Owed: Chrome look and one real decision.
 - Z4c Caddy route live. TESTED: his paste OK, live probe 401 not_signed_in true, relay 401 true, builds SAME. Not done: Chrome look, real decision round trip. Awam Bun untouched (held for Rule 52).
 - Z4c-4 Caddy route script written from his Caddyfile paste. TESTED: bash -n OK, diff on a replica OK (inserted before /api/chat, only in the anexomail.com block), rerun reports SAME pass. NOT run on his server yet.
 - Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.

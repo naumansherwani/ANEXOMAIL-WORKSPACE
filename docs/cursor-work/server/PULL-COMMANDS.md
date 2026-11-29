@@ -3147,3 +3147,5 @@
 - Z4c-4 Caddy route script written from his Caddyfile paste. TESTED: bash -n OK, diff on a replica OK (inserted before /api/chat, only in the anexomail.com block), rerun reports SAME pass. NOT run on his server yet.
 
 - Z4c Caddy route live. TESTED: his paste OK, live probe 401 not_signed_in true, relay 401 true, builds SAME. Not done: Chrome look, real decision round trip. Awam Bun untouched (held for Rule 52).
+
+- Z4c closed by his order. TESTED: his pastes OK, relay 401 true, Caddy route 401 true, cargo test 44 pass, AD41 CHECK 12 of 12 true. Owed: Chrome look and one real decision.
