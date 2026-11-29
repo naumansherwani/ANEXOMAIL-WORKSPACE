@@ -1792,6 +1792,69 @@
    "deadline": "B13 T6",
    "why": "selftest of the 12 isolation items as desk_app",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-R",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md",
+   "must": "Z4b-3",
+   "status": "ok",
+   "deadline": "B13 Z4b-3",
+   "why": "research told to the gate first: transactional outbox, own installed facts, fail-closed decision",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-F1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql",
+   "must": "fadm_consent_outbox",
+   "status": "open",
+   "deadline": "B13 Z4b-3",
+   "why": "SQL outbox row written in the request transaction",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-F2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql",
+   "must": "SKIP LOCKED",
+   "status": "open",
+   "deadline": "B13 Z4b-3",
+   "why": "claim door, no double claim",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-F3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql",
+   "must": "fadm_consent_apply",
+   "status": "open",
+   "deadline": "B13 Z4b-3",
+   "why": "apply door: verified decision applied only while the company still matches",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-F4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD40-check.sql",
+   "must": "outbox",
+   "status": "open",
+   "deadline": "B13 Z4b-3",
+   "why": "CHECK file",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-F5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/consent_cp.rs",
+   "must": "outbox",
+   "status": "open",
+   "deadline": "B13 Z4b-3",
+   "why": "Rust workers push and poll over HTTP/3",
+   "fail_after": "2026-12-12"
+  },
+  {
+   "id": "Z4B3-F6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql",
+   "must": "P0BC3",
+   "status": "open",
+   "deadline": "B13 Z4b-3",
+   "why": "selftest",
+   "fail_after": "2026-12-12"
   }
  ]
 }

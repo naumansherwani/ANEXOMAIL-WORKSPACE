@@ -1,5 +1,6 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- B13 T6 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his explicit order after his SQL install paste (AD39). Z4b-3 research list, gate ids Z4B3-R/F1..F6 and contract written before code. TESTED: docs only on top of AD39 scratch PG16 twice + cargo 198 pass
 - gate SQL ADVANCE DEPTH + law file. TESTED: a thin AD98 file was refused (CARRIED FORWARD missing, 0 of 9 markers), an AD39 copy passed, gate python syntax OK
 - AD39 advance edit: composite FK, bitemporal backfill, FOR SHARE, isolation self-audit; NOT installed. TESTED: scratch PG16 fresh db twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass
 - T6 SQL AD39 + Rust parse_push_args, NOT installed, waits his SQL paste. TESTED: scratch PG16 twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass, bun test 187 pass, tsc clean

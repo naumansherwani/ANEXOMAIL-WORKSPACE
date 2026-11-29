@@ -1,3 +1,12 @@
+# TECH CONTRACT FOR PHASE: ADMIN DESK B13 Z4b-3 (ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next) CONSENT PUSH + APPLY OVER HTTP/3, transactional outbox (RESEARCH + PLAN WRITTEN 29 Nov 2026 19:0x PKT, CODE NOT STARTED; his 18:45 order; research list docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md; gate ids Z4B3-R, Z4B3-F1..F6)
+| Advance technology | Where in code | IN CODE | Proof |
+|---|---|---|---|
+| PostgreSQL 16 transactional outbox written in the request transaction, claim door with FOR UPDATE SKIP LOCKED + backoff ceiling, apply door that applies a verified customer decision only while the snapshot company still matches (AD39), forced RLS, append-only guard, closed outcome words, hash-chained ledger lines, selftest, CARRIED FORWARD from AD39 | docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql (+ checks/AD40-check.sql, editor/AD40-editor.sql) | NO (planned) | gate ids Z4B3-F1..F6 open |
+| Rust Tokio + Axum 0.8 HTTP/3 outbox worker (push) and poll worker (apply), RFC 9421 / Ed25519 signed requests to the Control Plane (audience desk-consent), fail closed, flag DESK_TENANT_BIND | docs/claude/anexomail-command-center/admin-desk/server/src/consent_cp.rs, docs/claude/anexomail-command-center/admin-desk/server/src/consent.rs | NO (planned) | Z4B3-F5 open |
+| React 19 + TypeScript screen Customer data access, kernel-verified (shows closed words: waiting for the customer, approved, denied) | founder-web/src/desk/DeskConsent.tsx | YES (existing; wording check in this phase) | bun src/desk 187 pass |
+
+RULE 52 COMBO: S=yes (push, cancel, poll RFC 9421 / Ed25519 signed, answers signed by the Control Plane) M=N/A (no mail identity in this step) L=yes (OWASP logging: each attempt and applied decision is a hash-chained ledger line, ids and counts only).
+
 # TECH CONTRACT FOR PHASE: ADMIN DESK B13 T6 (ORDER-LOCK: BL-28 B9c Y4 open, BL-46 B13 stays next) CONSENT BOUND TO THE SAME CASE + SAME COMPANY, cross-tenant isolation tests (SQL AD39 + Rust parse_push_args WRITTEN + TESTED 29 Nov 2026 19:0x PKT (scratch PG16 twice, cargo 198, bun 187, tsc clean), NOT INSTALLED: his SQL line only; his 18:18 order; research list docs/claude/anexomail-command-center/admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md; gate ids T6-R, T6-F1..F6)
 | Advance technology | Where in code | IN CODE | Proof |
 |---|---|---|---|
@@ -4390,3 +4399,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - AD39 advance edit: composite FK, bitemporal backfill, FOR SHARE, isolation self-audit; NOT installed. TESTED: scratch PG16 fresh db twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass
 
 - gate SQL ADVANCE DEPTH + law file. TESTED: a thin AD98 file was refused (CARRIED FORWARD missing, 0 of 9 markers), an AD39 copy passed, gate python syntax OK
+
+- B13 T6 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his explicit order after his SQL install paste (AD39). Z4b-3 research list, gate ids Z4B3-R/F1..F6 and contract written before code. TESTED: docs only on top of AD39 scratch PG16 twice + cargo 198 pass

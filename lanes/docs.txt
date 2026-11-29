@@ -393,6 +393,7 @@ docs/claude/anexomail-command-center/admin-desk/D6-B13-T5-CORRECTION-RESEARCH-LI
 docs/claude/anexomail-command-center/admin-desk/D6-B13-T6-CONSENT-TENANT-BOUND-RESEARCH-LIST-29NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4-CUSTOMER-APPROVAL-PLAN-24NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4-GATE-CHECKLIST-24NOV.md
+docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-CARDS-LIST-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/DASHBOARD-CARDS-CLICK-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DASHBOARD-FOLDER-AUDIT-23NOV.md

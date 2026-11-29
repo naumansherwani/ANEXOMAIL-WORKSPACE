@@ -5018,3 +5018,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - AD39 advance edit: composite FK, bitemporal backfill, FOR SHARE, isolation self-audit; NOT installed. TESTED: scratch PG16 fresh db twice (pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED), cargo test 198 pass
 
 - gate SQL ADVANCE DEPTH + law file. TESTED: a thin AD98 file was refused (CARRIED FORWARD missing, 0 of 9 markers), an AD39 copy passed, gate python syntax OK
+
+- B13 T6 GREEN: WIRED: YES / REAL: YES, TECH-LAW CHECKED, by his explicit order after his SQL install paste (AD39). Z4b-3 research list, gate ids Z4B3-R/F1..F6 and contract written before code. TESTED: docs only on top of AD39 scratch PG16 twice + cargo 198 pass

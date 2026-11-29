@@ -1,8 +1,8 @@
-# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 18:39 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 18:46 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: gate SQL ADVANCE DEPTH added: new Desk SQL must carry CARRIED FORWARD, 6 of 9 advance markers, no fake signal
-NEXT STEP: his AD39 SQL line, my live look, then Z4b-3
+DOING: T6 GREEN by his order; Z4b-3 research + gate ids + contract written, code next (AD40 outbox)
+NEXT STEP: Z4b-3 code: AD40 (read AD20, AD25, AD39), Rust workers; then his SQL line + WEB line
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,20 +21,36 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- 21e47a4d 29 Nov 18:40 working-now stamp
 - ba2938de 29 Nov 18:39 T4I-5 AD36
 - e22b0448 29 Nov 18:39 T4I-5 AD36
 - 60a75183 29 Nov 18:24 working-now stamp after T6
 - 31ab2e41 29 Nov 18:24 T4I-5 AD36
-- a758aae5 29 Nov 18:19 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
- M docs/claude/state/WORKING-NOW.md
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md
+M  admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+A  docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+MM docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 29 +++--------------------------
- 1 file changed, 3 insertions(+), 26 deletions(-)
+ .../admin-desk/ALL-PHASES-IN-ORDER-24NOV.md        |  1 +
+ ...-B13-Z4B3-CONSENT-OUTBOX-RESEARCH-LIST-29NOV.md | 17 ++++++
+ .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
+ .../admin-desk/state/WORKING-NOW.md                |  4 +-
+ docs/claude/state/WORKING-NOW.md                   | 33 ++++++------
+ docs/claude/tech-contracts/CURRENT.md              |  9 ++++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        |  8 +--
+ 11 files changed, 131 insertions(+), 24 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +61,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (8d396221d541c6696ee9bfd86cc3aeefec3be789)
+WIP snapshot: refs/wip/last (ffb94ac19a425e4165fea83571077b8832eb4378)
