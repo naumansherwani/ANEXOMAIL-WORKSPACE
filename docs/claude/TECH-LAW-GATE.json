@@ -1855,6 +1855,24 @@
    "deadline": "B13 Z4b-3",
    "why": "selftest",
    "fail_after": "2026-12-12"
+  },
+  {
+   "id": "INSTALL-ONE-AT-A-TIME-LOCK",
+   "file": "docs/claude/anexomail-command-center/admin-desk/install-line.sh",
+   "must": "INSTALL-PENDING",
+   "status": "ok",
+   "deadline": "forever",
+   "why": "the install line printer refuses the other kind until the first is done (one command per reply)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "INSTALL-ONE-AT-A-TIME-RULE",
+   "file": "docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md",
+   "must": "ONE COMMAND PER REPLY, NEVER TWO",
+   "status": "ok",
+   "deadline": "forever",
+   "why": "the rule text says one command per reply",
+   "fail_after": "2099-01-01"
   }
  ]
 }
