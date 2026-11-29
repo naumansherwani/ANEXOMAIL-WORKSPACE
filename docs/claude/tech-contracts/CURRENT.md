@@ -4275,3 +4275,9 @@ Desk-own (no founder import). Advance technology: React 19 + TS, kernel-verified
 ledger_cp.rs = Rust + Tokio, Ed25519 C2SP signed-note of the AD35 checkpoint body, files ledger-<12 digit size>.note, create_new only, local folder + Storage Box folder, byte-equal read-back before desk.ledger_checkpoint_witnessed, no new signing when the ledger is only its own ckpt line longer, database checkpoint without a note = ERROR, any edited or foreign-key note = TAMPER exit 3. ledger-verify works without the database. RULE 52 COMBO: S=yes M=N/A L=yes. Honest limit: Desk key reused; a separate ledger key + second-server witness is the next hardening step.
 
 - 29 Nov 2026 15:4x PKT T4h ledger signer code: ledger_cp.rs + main.rs dispatch + timer lines; research points 8-10 and CURRENT.md contract written BEFORE commit. TECH-LAW CHECKED. TESTED: cargo 9/9 ledger_cp incl. real PostgreSQL. NOT INSTALLED.
+
+- 29 Nov 2026 15:4x PKT T4h: Storage Box install line fixed (no chown on sshfs); signer proven on his server. TECH-LAW CHECKED. NOT GREEN.
+
+- 29 Nov 2026 15:4x PKT T4h: Storage Box install line fixed (no chown on sshfs); signer proven on his server. TECH-LAW CHECKED. NOT GREEN.
+
+- 29 Nov 2026 15:4x PKT T4h: Storage Box install line fixed (no chown on sshfs); signer proven on his server. TECH-LAW CHECKED. TESTED: bash -n installer ok, the exact install -d -m 750 line ran ok on a scratch dir, no -o chown left (grep 0); the signer itself ran OK on his server (his paste) and cargo 9/9 incl. two-folder PostgreSQL test. NOT GREEN.

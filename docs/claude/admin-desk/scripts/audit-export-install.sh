@@ -26,7 +26,7 @@ StateDirectory=$AU anexomail-desk-ledger
 ExecStart=$ROOT/anexomail-desk audit-export $LOCAL
 # T4h (29 Nov 2026): the signed LEDGER checkpoint notes (C2SP signed-note), local folder first; the Storage Box folder is added below only when it is mounted (fail closed otherwise)
 ExecStartPost=/bin/sh -c 'exec $ROOT/anexomail-desk ledger-export $LLOCAL'
-ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 -o $SVC $BOX/desk-ledger && exec $ROOT/anexomail-desk ledger-export $LLOCAL $BOX/desk-ledger; else echo "LEDGER EXPORT: Storage Box not mounted, local notes only"; fi'
+ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-ledger && exec $ROOT/anexomail-desk ledger-export $LLOCAL $BOX/desk-ledger; else echo "LEDGER EXPORT: Storage Box not mounted, local notes only"; fi'
 # the Storage Box copy runs with the mount's rights (the + prefix); skipped, with a clear line, when the box is not mounted
 ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-audit && exec $ROOT/anexomail-desk audit-export $BOX/desk-audit; else echo "AUDIT EXPORT: Storage Box not mounted, local copy only"; fi'
 NoNewPrivileges=true

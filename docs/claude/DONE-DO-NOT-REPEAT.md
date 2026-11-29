@@ -3241,3 +3241,9 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 29 Nov 2026 15:3x PKT T4i GREEN by his order (390/820 owed on his phone); T4h signer research told to the gate first (research list, NOW-LIST, CURRENT.md contract, gate checks). Code next. RULE 52 COMBO S=yes M=N/A L=yes. TECH-LAW CHECKED. TESTED: docs and gate json only.
 
 - 29 Nov 2026 15:4x PKT T4h ledger signer code: ledger_cp.rs + main.rs dispatch + timer lines; research points 8-10 and CURRENT.md contract written BEFORE commit. TECH-LAW CHECKED. TESTED: cargo 9/9 ledger_cp incl. real PostgreSQL. NOT INSTALLED.
+
+- 29 Nov 2026 15:4x PKT T4h: Storage Box install line fixed (no chown on sshfs); signer proven on his server. TECH-LAW CHECKED. NOT GREEN.
+
+- 29 Nov 2026 15:4x PKT T4h: Storage Box install line fixed (no chown on sshfs); signer proven on his server. TECH-LAW CHECKED. NOT GREEN.
+
+- 29 Nov 2026 15:4x PKT T4h: Storage Box install line fixed (no chown on sshfs); signer proven on his server. TECH-LAW CHECKED. TESTED: bash -n installer ok, the exact install -d -m 750 line ran ok on a scratch dir, no -o chown left (grep 0); the signer itself ran OK on his server (his paste) and cargo 9/9 incl. two-folder PostgreSQL test. NOT GREEN.
