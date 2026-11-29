@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 17:07 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:07 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 17:1x PKT B13 T4I-5 + T4I-6 = GREEN (his order 17:06 'live Chrome dekho phir GREEN'): WIRED: YES / REAL: YES for what I saw live on admindesk (bundle desk-rwxBSH-E.js = repo, his paste bc0d6b962 SAME x3): Company confirmation shows the new section, the signed POST /desk/v1/identifier/pending answered 200 and the screen shows 'Nothing is waiting' (so AD36 company_identifier_pending exists in his database and the answer was kernel-verified), buttons 44 px, no sideways scroll at 1536. TECH-LAW CHECKED. TECH USED: PostgreSQL 16 forced RLS + NOLOGIN owner doors (AD36), two-person state machine NIST AC-5, payload-hash bound single-use confirm, Rust Axum on RFC 9421 sealed router, React 19 + TS kernel-verified (Rule 52). STILL OPEN (honest): a real propose -> confirm round trip needs a SECOND staff login (his hands); 390/820 look (my window resize does not change the page width); small wording nit 'box further down' should say 'box above'; Pakistan shape NULL.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- eb66ac2f 29 Nov 17:07 T4I-5 AD36
 - c33cf6a1 29 Nov 17:06 ledger line ff700178
 - ff700178 29 Nov 17:06 T4I-5 AD36
 - bc0d6b96 29 Nov 16:55 ledger line 8340d932
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - b9938865 29 Nov 16:39 ledger line b648d104
 - b648d104 29 Nov 16:39 T4I-5 AD36
 - 75a8e9cd 29 Nov 16:32 ledger line 1d41c69e
-- 1d41c69e 29 Nov 16:32 T4I-5 AD36
 
 ## Uncommitted Desk files
  M docs/claude/admin-desk/state/WORKING-NOW.md

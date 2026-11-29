@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 17:07 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 17:07 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: 29 Nov 2026 17:1x PKT B13 T4I-5 + T4I-6 = GREEN (his order 17:06 'live Chrome dekho phir GREEN'): WIRED: YES / REAL: YES for what I saw live on admindesk (bundle desk-rwxBSH-E.js = repo, his paste bc0d6b962 SAME x3): Company confirmation shows the new section, the signed POST /desk/v1/identifier/pending answered 200 and the screen shows 'Nothing is waiting' (so AD36 company_identifier_pending exists in his database and the answer was kernel-verified), buttons 44 px, no sideways scroll at 1536. TECH-LAW CHECKED. TECH USED: PostgreSQL 16 forced RLS + NOLOGIN owner doors (AD36), two-person state machine NIST AC-5, payload-hash bound single-use confirm, Rust Axum on RFC 9421 sealed router, React 19 + TS kernel-verified (Rule 52). STILL OPEN (honest): a real propose -> confirm round trip needs a SECOND staff login (his hands); 390/820 look (my window resize does not change the page width); small wording nit 'box further down' should say 'box above'; Pakistan shape NULL.
@@ -21,22 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## RESERVED BY HIS WORD 21 Nov 2026 07:5x PKT: TCP 127.0.0.1:4400 = ADMIN DESK (own Rust process `anexomail-desk`, loopback only; Caddy has the admindesk block since 21 Nov 07:51 PKT: reverse_proxy 127.0.0.1:4400, validated + reloaded; noth
 
 ## Last 5 commits
+- eb66ac2f 29 Nov 17:07 T4I-5 AD36
 - c33cf6a1 29 Nov 17:06 ledger line ff700178
 - ff700178 29 Nov 17:06 T4I-5 AD36
 - bc0d6b96 29 Nov 16:55 ledger line 8340d932
 - 8340d932 29 Nov 16:55 T4I-5 AD36
-- b9938865 29 Nov 16:39 ledger line b648d104
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md            | 22 +++++-----------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt |  4 ++--
- 2 files changed, 7 insertions(+), 19 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 19 ++-----------------
+ 1 file changed, 2 insertions(+), 17 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -47,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (7f8c235b18f26c80304c8db575b1311624a82593)
+WIP snapshot: refs/wip/last (6884091f9774c6ef1f06d8d4d39efbe34b38fca3)
