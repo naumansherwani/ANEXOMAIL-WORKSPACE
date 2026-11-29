@@ -583,6 +583,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/lookup.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/mailposture.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/packages.rs
@@ -649,6 +650,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD38.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD39.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD40.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD41.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD42.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -699,6 +701,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD38-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD39-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD40-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD41-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD42-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
@@ -709,6 +712,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/editor/AD37-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD38-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD39-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD40-editor.sql
+docs/claude/anexomail-command-center/admin-desk/sql/editor/AD42-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
 docs/claude/anexomail-command-center/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/state/COMPACT-SAVE.md

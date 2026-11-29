@@ -6182,3 +6182,9 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - B11 research written. TESTED: gate pass OK true
 
 - B11 research written. TESTED: gate pass OK true
+
+- AD42 verdict ledger. TESTED: sim-twice OK true, selftest passed, CHECK true
+
+- AD42 verdict ledger. TESTED: sim-twice OK true, selftest passed, CHECK true
+
+- B11 code written. TESTED: cargo 232 pass OK true, bun pass, sim-twice OK
