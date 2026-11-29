@@ -3137,3 +3137,9 @@
 - Z4c-4 relay glue written. TESTED: cargo test 44 pass (assertion 4, core 7, real-verifier round trip), release build OK, print-pub and fail-closed start checked, bash -n OK. NOT installed, not live: HTTP/3 round trip, Caddy route and Chrome look owed.
 
 - Z4c-4 relay glue written. TESTED: cargo test 44 pass (assertion 4, core 7, real-verifier round trip), release build OK, print-pub and fail-closed start checked, bash -n OK. NOT installed, not live: HTTP/3 round trip, Caddy route and Chrome look owed.
+
+- Z4c status: AD41 100%, login role 100%, relay installed and live (401 proof), customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. NOT done: Caddy route, real-session round trip, Chrome look. Not GREEN.
+
+- Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.
+
+- Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.

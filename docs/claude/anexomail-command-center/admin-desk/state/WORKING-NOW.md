@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 20:51 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 21:32 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Z4c-4 relay glue + cr-install.sh: relay turns the Control Plane customer door ON (two env values); desk-install step 7b. TESTED: cargo test 44 pass, release build OK, print-pub OK, missing env exits 2, bash -n OK
-NEXT STEP: his web install, Caddy route (his ss paste), live Chrome look
+DOING: Z4c-4 relay INSTALLED on his server (his paste: desk-install 7b, build 07b631167 SAME, relay 401 on 127.0.0.1:4420, customer door ON). Z4c-1 100%, Z4c-4 installed, screen waits for the Caddy route. TESTED: his live install paste OK, relay 401 proof true
+NEXT STEP: Caddy route /api/consent/* (his Caddyfile view), live Chrome look
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 07b63116 29 Nov 20:51 T4I-5 AD36
 - b9bd5538 29 Nov 20:26 T4I-5 AD36
 - e6b02e2b 29 Nov 20:15 T4I-5 AD36
 - 7862f0eb 29 Nov 20:11 T4I-5 AD36
@@ -75,15 +76,10 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 293579d2 29 Nov 20:04 T4I-5 AD36
 - 253862f9 29 Nov 19:54 T4I-5 AD36
 - 9954c2a8 29 Nov 19:52 T4I-5 AD36
-- 302cc881 29 Nov 19:49 T4I-5 AD36
 
 ## Uncommitted Desk files
-A  admin-desk/scripts/cr-install.sh
-M  admin-desk/scripts/desk-install.sh
-A  admin-desk/state/INSTALL-PENDING.txt
-A  docs/claude/anexomail-command-center/admin-desk/scripts/cr-install.sh
-M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-install.sh
-A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

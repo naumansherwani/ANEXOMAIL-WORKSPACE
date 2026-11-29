@@ -3,6 +3,9 @@ Source = HIS fresh paste: `ss -tulnp | head -40` and `ss -tlnp | grep anexomail-
 UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date in the same step (rec.sh), and append one line to docs/claude/SERVER-PORTS-RED-LINE-08NOV.md. Never guess a port: no fresh paste = ask for a read-only command.
 Full law + older history: docs/claude/SERVER-PORTS-RED-LINE-08NOV.md. QC1e D4A (company emoji) adds NO port: its procs live inside the existing /rpc/* on TCP 3200.
 
+## HIS FRESH `ss -tlnp | head -40` PASTE 29 Nov 2026 21:2x PKT (after his web install, build 07b631167): TCP listeners seen = anexomail-desk 127.0.0.1:4400; anexomail-rust 3200/3500/3600/3601; anexomail-found 127.0.0.1:3210 + 18025 + 0.0.0.0:8443; bun 3100/3300; polar 3400; caddy 127.0.0.1:2019; redis 6379; mail ports 25/465/587/143/993; sshd 22. The list was cut by head -40, so TCP 4420 is not in it; the relay on 127.0.0.1:4420 (own unit anexomail-customer-relay, loopback only) is proven by his install line 'relay answers on 127.0.0.1:4420 and refuses a call with no session (401)'. TCP 4420 = CUSTOMER RELAY (Z4c-4), RESERVED, never reuse.
+
+
 ## HIS FRESH `ss -ulnp | head -60` PASTE 22 Nov 2026 21:20 PKT (real clock 20:59 PKT): UDP listeners = turnserver 3478/5349; anexomail-rust 3501 + 3443; founder-dns 53 (62.238.98.98 + IPv6); axon_core 9200/9300; caddy 18443; anexomail-desk *:4400 (pid 536885); anexomail-found *:443; chronyd 323; systemd-resolve 53. NOT in the list: UDP 4410. D5a-3b Control Plane responder = UDP 127.0.0.1:4410 (loopback only, never public), RESERVED by this step.
 
 ## AWAM Rust engine = process `anexomail-rust` (pid 3145875 at 20 Nov 03:30)

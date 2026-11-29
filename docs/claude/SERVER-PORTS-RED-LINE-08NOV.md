@@ -34,3 +34,5 @@ HTTPS 18443, HTTP 18080, admin 127.0.0.1:12019. They stay a proposal until his f
 
 - 21 Nov 2026 09:33 PKT (his paste): AnexoChat UDP proven = 3443 (anexomail-rust WebTransport) + 3501 internal; TURN 3478/5349, relay 49152-49500. Desk HTTP/3 = UDP 4400, no clash.
 - 22 Nov 2026 21:20 PKT (his fresh `ss -ulnp | head -60` paste, 20:59 PKT): nothing new listening; anexomail-desk UDP *:4400 confirmed. UDP 4410 is free and absent from this file: RESERVED, loopback 127.0.0.1 only, for the Desk's Control Plane lookup responder (D5a-3b, own Rust binary).
+
+- 29 Nov 2026 21:2x PKT (his web install paste + fresh ss -tlnp | head -40): TCP 127.0.0.1:4420 = anexomail-customer-relay (Z4c-4), loopback only, proven by the 401 line of cr-install.sh. Never reuse. Caddy route /api/consent/* still owed (needs his Caddyfile view).
