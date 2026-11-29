@@ -6605,3 +6605,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - AD42 verdict ledger. TESTED: sim-twice OK true, selftest passed, CHECK true
 
 - B11 code written. TESTED: cargo 232 pass OK true, bun pass, sim-twice OK
+
+- ad-proof for SQL install. TESTED: scratch PG16 11 of 11 true OK, negative FAIL true

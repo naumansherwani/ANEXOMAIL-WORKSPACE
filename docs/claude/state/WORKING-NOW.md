@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 23:55 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 00:05 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B11 F1+F2+F3 written and tested, not installed: AD42 SQL (sim-twice receipt), Rust mailguard.rs (cargo 232 pass), DeskMailGuard screen (bun 7 pass, tsc clean); ASCII lookalike loophole fixed; gate ids B11-F1..F3 ok. TESTED: cargo 232 pass true, bun pass, sim-twice OK true, gate pass
-NEXT STEP: B11 F1-F3
+DOING: B11: ad-proof.sh read-only proof line for the newest Desk SQL file, called last by desk-sql-install.sh (tested scratch PG16: 11 of 11 true, empty db FAIL); honest state written: his paste did not show AD42, B11 not wired to the mail path. TESTED: scratch PG16 proof run true, bash -n OK, gate pass
+NEXT STEP: B11 ad-proof
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,65 +21,42 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- f99c79b9 29 Nov 23:56 T4I-5 AD36
 - 211e9fa0 29 Nov 23:44 T4I-5 AD36
 - 3d672ba2 29 Nov 23:39 T4I-5 AD36
 - fad7a69e 29 Nov 23:39 T4I-5 AD36
 - ff2f361d 29 Nov 23:32 T4I-5 AD36
-- 09246be5 29 Nov 22:21 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-M  admin-desk/server/Cargo.lock
-M  admin-desk/server/Cargo.toml
-A  admin-desk/server/src/mailguard.rs
-M  admin-desk/server/src/main.rs
-A  admin-desk/sql/AD42.sql
-A  admin-desk/sql/checks/AD42-check.sql
-A  admin-desk/sql/editor/AD42-editor.sql
-M  admin-desk/tests/SIM-RECEIPT.txt
-M  admin-desk/tests/make-editor-sql.sh
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/TECH-LAW-GATE.json
+A  admin-desk/scripts/ad-proof.sh
+M  admin-desk/scripts/desk-sql-install.sh
+M  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/server/Cargo.lock
-M  docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml
-A  docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs
-M  docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
-A  docs/claude/anexomail-command-center/admin-desk/sql/AD42.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/checks/AD42-check.sql
-A  docs/claude/anexomail-command-center/admin-desk/sql/editor/AD42-editor.sql
+A  docs/claude/anexomail-command-center/admin-desk/scripts/ad-proof.sh
+M  docs/claude/anexomail-command-center/admin-desk/scripts/desk-sql-install.sh
+M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
-M  docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-BGkhoYI6.js -> founder-web/dist/assets/index-BQzxcTuu.js
-M  founder-web/dist/index.html
-M  founder-web/src/desk/DeskConsent.tsx
-A  founder-web/src/desk/DeskMailGuard.tsx
-A  founder-web/src/desk/desk_mailguard_pure.test.ts
+M  lanes/ALL-FILES.csv
+M  lanes/docs.txt
+M  lanes/shared.txt
+M  lovable-gold/README.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/src/desk/desk_mailguard_pure.ts        |  75 +++++
- founder-web/src/system_brain.json                  |   6 +-
- lanes/ALL-FILES.csv                                |  12 +-
- lanes/docs.txt                                     |   4 +
- lanes/founder.txt                                  |   5 +-
- lanes/shared.txt                                   |   3 +
- lovable-gold/README.md                             |   2 +-
- 47 files changed, 2173 insertions(+), 90 deletions(-)
+ .../admin-desk/state/WORKING-NOW.md                | 38 ++++--------
+ docs/claude/state/WORKING-NOW.md                   | 70 +++++-----------------
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 12 ++--
+ lanes/ALL-FILES.csv                                |  2 +
+ lanes/docs.txt                                     |  1 +
+ lanes/shared.txt                                   |  1 +
+ lovable-gold/README.md                             |  2 +-
+ 17 files changed, 76 insertions(+), 90 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -90,4 +67,4 @@ A  founder-web/src/desk/desk_mailguard_pure.test.ts
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (820b8f750d53122a3ad581be7a901cc7c6150597)
+WIP snapshot: refs/wip/last (841258f0ed4b05768414afe8465b02486fec8d9f)

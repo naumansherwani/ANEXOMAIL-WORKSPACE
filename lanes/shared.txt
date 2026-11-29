@@ -190,6 +190,7 @@ admin-desk/scripts/ad-auto.sh
 admin-desk/scripts/ad-check.sh
 admin-desk/scripts/ad-db-env.sh
 admin-desk/scripts/ad-legacy-rename.sh
+admin-desk/scripts/ad-proof.sh
 admin-desk/scripts/ad-sql-run.sh
 admin-desk/scripts/audit-export-install.sh
 admin-desk/scripts/awam-sql.sh

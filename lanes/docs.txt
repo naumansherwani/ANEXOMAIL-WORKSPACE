@@ -533,6 +533,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/ad-auto.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/ad-check.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/ad-db-env.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/ad-legacy-rename.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/ad-proof.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/ad-sql-run.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh
