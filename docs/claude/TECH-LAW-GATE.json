@@ -1138,6 +1138,41 @@
    "deadline": "B13 T4i",
    "why": "record/end identifier needs a proposal + confirm flow (a later SQL file) so the second person is in their own session.",
    "fail_after": "2027-01-09"
+  },
+  {
+   "id": "T4h-R-research",
+   "file": "docs/claude/admin-desk/D6-B13-T4H-SIGNER-RESEARCH-LIST-29NOV.md",
+   "must": "C2SP signed-note",
+   "status": "ok",
+   "deadline": "B13 T4h",
+   "why": "his rule 29 Nov: web research goes to the gate FIRST: signed-note format, tlog-checkpoint, witnessing, fail closed, verifier."
+  },
+  {
+   "id": "T4h-1-signer-rust",
+   "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
+   "must": "ledger_checkpoint_put",
+   "status": "open",
+   "deadline": "B13 T4h (30 Nov)",
+   "why": "Rust signer: signs desk.ledger_checkpoint_head() with the Desk key, stores it, writes the C2SP signed-note file to local + Storage Box (create_new), reports witnessed after read-back.",
+   "fail_after": "2026-12-10"
+  },
+  {
+   "id": "T4h-2-verifier-rust",
+   "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
+   "must": "fn verify_note",
+   "status": "open",
+   "deadline": "B13 T4h (30 Nov)",
+   "why": "ledger-verify needs no database: signature, key ID, one size one root, no gap.",
+   "fail_after": "2026-12-10"
+  },
+  {
+   "id": "T4h-3-timer",
+   "file": "docs/claude/admin-desk/scripts/desk-install.sh",
+   "must": "ledger-export",
+   "status": "open",
+   "deadline": "B13 T4h (30 Nov)",
+   "why": "timer every 10 minutes like the audit export, installed by the web install, fail closed when the Storage Box mount is missing.",
+   "fail_after": "2026-12-10"
   }
  ]
 }

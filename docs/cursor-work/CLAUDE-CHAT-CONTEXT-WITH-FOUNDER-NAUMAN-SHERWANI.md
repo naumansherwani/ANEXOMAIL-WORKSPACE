@@ -6012,3 +6012,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - 29 Nov 2026 15:2x PKT his order: Admin Desk LAST DAY = 15 DEC 2026 (health), awam after it; dates plan DATES-15DEC-PLAN-29NOV.md with a date per phase; his install SAME a66189206. NEXT = T4h ledger signer. RULE 52 COMBO S=yes M=N/A L=yes.
 
 - 29 Nov 2026 15:2x PKT live Chrome look of the T4i dropdown + Resolution Hub at 1536 (bundle = repo, search, Enter, registers SECP + FBR, 231 countries, banned absent); footer one-line fix in code; 390/820 owed; not green yet. RULE 52 COMBO S=yes M=N/A L=yes.
+
+- 29 Nov 2026 15:3x PKT T4i GREEN by his order (390/820 owed on his phone); T4h signer research told to the gate first (research list, NOW-LIST, CURRENT.md contract, gate checks). Code next. RULE 52 COMBO S=yes M=N/A L=yes. TECH-LAW CHECKED. TESTED: docs and gate json only.
