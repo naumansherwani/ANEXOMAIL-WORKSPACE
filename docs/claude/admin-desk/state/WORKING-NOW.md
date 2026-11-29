@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 15:11 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, 29 Nov 2026 15:11 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: HIS 29 NOV 2026 15:11 PKT: FINAL DATE FOR THE ADMIN DESK = 15 DEC 2026 (replaces 5 Dec; health: diabetes, hospital; he works 12 hours a day); AFTER the Admin Desk comes AWAM. Plan with a date per phase: docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md. His install 29 Nov 10:09 UTC of a66189206 = SAME (Resolution Hub text + dropdown installed). Founder-side tech dates were moved to 31 Jan 2027 by his word. NEXT PHASE = T4h ledger signer (research line to the gate FIRST), then T4f, T3d, T4I-5 write door. My live look owed: he must sign in
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- bfbb3e4d 29 Nov 15:11 Desk: final date 15 Dec plan; installs SAME
 - a6618920 29 Nov 15:05 ledger line 0912adb0
 - 0912adb0 29 Nov 15:05 Desk: Resolution Hub text; dates moved by his order
 - 18b22d41 25 Nov 08:07 ledger line 0580c7fc
@@ -75,13 +76,8 @@ FOLDER: canonical docs/claude/admin-desk/ (edit here) + identical root copy admi
 - fc6c3041 25 Nov 08:05 ledger line 1a48e266
 - 1a48e266 25 Nov 08:05 Desk: cinematic searchable dropdown + banned note
 - 183d78c4 25 Nov 08:00 ledger line a5a5d9ff
-- a5a5d9ff 25 Nov 08:00 Desk: cinematic searchable dropdown + banned note
 
 ## Uncommitted Desk files
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  admin-desk/DATES-15DEC-PLAN-29NOV.md
-M  docs/claude/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  docs/claude/admin-desk/DATES-15DEC-PLAN-29NOV.md
  M docs/claude/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
