@@ -1305,7 +1305,7 @@ src/routes/app.org.tsx c3a1f12a640bb274
 src/routes/app.org.emoji.tsx 4cb6c978d9fb4e5e
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md ab447059a98a8681
 docs/claude/QC2-PLAN-20NOV.md 963486e05ceb310e
-docs/claude/state/WORKING-NOW.md afc0a9be522cf056
+docs/claude/state/WORKING-NOW.md 06c3a596b256144c
 docs/claude/PHASE-NOW.md 54798ad777c387dc
 docs/cursor-work/sql/E194_founder_mail_signatures_snippets.sql 77d359c553335cc3
 docs/cursor-work/sql/CHECK_E194.sql 677ed0aa9fed057f
@@ -1318,7 +1318,7 @@ founder-web/dist/kernel/anexo-kernel-0.21.0.wasm d50ddc6aca9c4726
 founder-web/public/kernel/anexo-kernel-0.21.0.wasm d50ddc6aca9c4726
 lanes/lovable-awam.txt 6bfabee22c73390d
 lanes/lovable-founder.txt fed4cf55e1a215b6
-docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md e7b6f8d3b59e9978
+docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 42e5d9b886e7cd80
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
 READ-FIRST-FOUNDER-LAW.md 5b690c2bdfa5c7e8
 admin-desk/BLUEPRINT-ADMIN-DESK.md b2bc7a665301559a
