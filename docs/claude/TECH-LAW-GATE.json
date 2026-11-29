@@ -1491,7 +1491,7 @@
    "id": "T5-F1",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "fadm_binding_correction",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "append-only correction table with CHECKs, two people, window",
    "fail_after": "2026-12-12"
@@ -1500,7 +1500,7 @@
    "id": "T5-F2",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "binding_correction_guard",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "guard trigger: pending -> one end state",
    "fail_after": "2026-12-12"
@@ -1509,7 +1509,7 @@
    "id": "T5-F3",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "binding_correction_one_open",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "one open proposal per case",
    "fail_after": "2026-12-12"
@@ -1518,7 +1518,7 @@
    "id": "T5-F4",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "case_correction_propose",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "propose door",
    "fail_after": "2026-12-12"
@@ -1527,7 +1527,7 @@
    "id": "T5-F5",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "case_correction_decide",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "decide bound to payload hash, different person",
    "fail_after": "2026-12-12"
@@ -1536,7 +1536,7 @@
    "id": "T5-F6",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "moved",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "from = effective re-check under lock",
    "fail_after": "2026-12-12"
@@ -1545,7 +1545,7 @@
    "id": "T5-F7",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "fadm_case_tenant",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "effective tenant reads corrections",
    "fail_after": "2026-12-12"
@@ -1554,7 +1554,7 @@
    "id": "T5-F8",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "consent_cleanup",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "consents of the wrong company closed in the same transaction",
    "fail_after": "2026-12-12"
@@ -1563,7 +1563,7 @@
    "id": "T5-F9",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "case_correction_sweep",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "withdraw + sweep + expiry worker",
    "fail_after": "2026-12-12"
@@ -1572,7 +1572,7 @@
    "id": "T5-F10",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "case_correction_pending",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "pending reader with exact payload",
    "fail_after": "2026-12-12"
@@ -1581,7 +1581,7 @@
    "id": "T5-F11",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "case_tenant_as_of",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "as-of reader + history",
    "fail_after": "2026-12-12"
@@ -1590,7 +1590,7 @@
    "id": "T5-F12",
    "file": "docs/claude/admin-desk/sql/AD37.sql",
    "must": "casecorr.confirmed",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "ledger kinds with closed keys",
    "fail_after": "2026-12-12"
@@ -1599,7 +1599,7 @@
    "id": "T5-F13",
    "file": "docs/claude/admin-desk/sql/checks/AD37-check.sql",
    "must": "AD37",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "CHECK file + selftest",
    "fail_after": "2026-12-12"
@@ -1608,7 +1608,7 @@
    "id": "T5-F14",
    "file": "docs/claude/admin-desk/server/src/case_correction.rs",
    "must": "/desk/v1/case/correction",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "Rust doors",
    "fail_after": "2026-12-12"
@@ -1617,7 +1617,7 @@
    "id": "T5-F15",
    "file": "founder-web/src/desk/DeskCaseCorrection.tsx",
    "must": "/desk/v1/case/correction/decide",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T5",
    "why": "screen: propose, waiting list confirm/decline/take back",
    "fail_after": "2026-12-12"

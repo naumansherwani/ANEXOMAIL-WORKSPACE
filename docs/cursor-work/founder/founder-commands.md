@@ -6471,3 +6471,7 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - 29 Nov 2026 17:2x PKT blueprint WHERE WE STAND line + DATES plan updated (T4I-5/6 done). TECH-LAW CHECKED. TESTED: docs only, counts taken from ALL-PHASES file.
 
 - T5 research list, 16 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
+
+- T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).
+
+- T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).

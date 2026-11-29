@@ -132,6 +132,11 @@ pub async fn expiry_worker() {
                     Ok(v) => { let n = v.first().and_then(|r| r.get(0)).and_then(|x| x.parse::<i64>().ok()).unwrap_or(0); if n > 0 { eprintln!("desk identifier: {n} proposal(s) ran out"); } }
                     Err(e) => eprintln!("desk identifier: sweep failed: {e}"),
                 }
+                // T5: the case-correction proposals run out the same way
+                match rows(&c, "select desk.case_correction_sweep()::text").await {
+                    Ok(v) => { let n = v.first().and_then(|r| r.get(0)).and_then(|x| x.parse::<i64>().ok()).unwrap_or(0); if n > 0 { eprintln!("desk case correction: {n} proposal(s) ran out"); } }
+                    Err(e) => eprintln!("desk case correction: sweep failed: {e}"),
+                }
             }
             Err(e) => eprintln!("desk bind: sweep waits for the database: {e}"),
         }

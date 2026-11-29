@@ -544,6 +544,7 @@ docs/claude/admin-desk/server/src/audit.rs
 docs/claude/admin-desk/server/src/auth.rs
 docs/claude/admin-desk/server/src/bind_exception.rs
 docs/claude/admin-desk/server/src/bridge.rs
+docs/claude/admin-desk/server/src/case_correction.rs
 docs/claude/admin-desk/server/src/consent.rs
 docs/claude/admin-desk/server/src/consent_cp.rs
 docs/claude/admin-desk/server/src/customers.rs
@@ -618,6 +619,7 @@ docs/claude/admin-desk/sql/AD33.sql
 docs/claude/admin-desk/sql/AD34.sql
 docs/claude/admin-desk/sql/AD35.sql
 docs/claude/admin-desk/sql/AD36.sql
+docs/claude/admin-desk/sql/AD37.sql
 docs/claude/admin-desk/sql/README.md
 docs/claude/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/admin-desk/sql/checks/AD01-check.sql
@@ -663,12 +665,14 @@ docs/claude/admin-desk/sql/checks/AD33-check.sql
 docs/claude/admin-desk/sql/checks/AD34-check.sql
 docs/claude/admin-desk/sql/checks/AD35-check.sql
 docs/claude/admin-desk/sql/checks/AD36-check.sql
+docs/claude/admin-desk/sql/checks/AD37-check.sql
 docs/claude/admin-desk/sql/checks/README.md
 docs/claude/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
 docs/claude/admin-desk/sql/editor/AD34-editor.sql
 docs/claude/admin-desk/sql/editor/AD35-editor.sql
 docs/claude/admin-desk/sql/editor/AD36-editor.sql
+docs/claude/admin-desk/sql/editor/AD37-editor.sql
 docs/claude/admin-desk/sql/legacy-rename.sql
 docs/claude/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/admin-desk/state/COMPACT-SAVE.md

@@ -3,6 +3,7 @@ import { DeskRefused, deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { DeskRegistryPicker } from "./DeskRegistryPicker";
 import { DeskIdentifier } from "./DeskIdentifier";
+import { DeskCaseCorrection } from "./DeskCaseCorrection";
 import { companyWords, NOTE_MAX, UNVERIFIED_TEXT, REASONS, buildDecide, buildPropose, caseRefOk, leftWords, noteProblem, outcomeOf, outcomeWords, parsePending, reasonWords, tenantOk, type Pending } from "./desk_bind_pure";
 
 /** ADMIN DESK B13 T4 (BL-46, 25 Nov 2026): Company confirmation. When a case cannot be tied to its customer company automatically, one staff person proposes the company and a DIFFERENT staff person confirms or declines it.
@@ -59,6 +60,7 @@ export function DeskBindException() {
         {msg && <p role="status">{msg}</p>}
       </section>
       <DeskIdentifier tenantId={tenantId} regId={sel.regId} register={sel.register} number={sel.number} />
+      <DeskCaseCorrection />
       <section className="dbx-box"><h3>Waiting for confirmation</h3>
         {bad && <p role="status"><b>{UNAVAILABLE_TEXT}</b> The open proposals could not be verified, so none are shown.</p>}
         {!bad && items === null && <small>Loading…</small>}

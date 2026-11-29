@@ -4331,3 +4331,8 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - 29 Nov 2026 17:3x PKT T5 research + 16 gate ids + contract told to the gate before code. His 17:18 word recorded: 15 Dec 2026 is a health buffer, the locked goal is the Admin Desk finished as fast as possible, Dashboard in about two days. TECH-LAW CHECKED. TESTED: gate json valid.
 
 - T5 research list, 16 gate ids, contract, NOW-LIST. TESTED: gate json valid (docs only, no code).
+- 29 Nov 2026 17:5x PKT T5 code written on top of the contract: SQL AD37 (fadm_binding_correction + guard + effective-company fadm_case_tenant + consent_cleanup + 5 doors + as-of/history readers + selftest + 15-row CHECK, scratch DB run twice: pass 1 run and CHECK OK, pass 2 skipped), Rust case_correction.rs (5 routes /desk/v1/case/correction/*, expiry worker sweep), React DeskCaseCorrection.tsx + desk_correction_pure.ts. TECH-LAW CHECKED. TESTED: cargo test 189 pass (11 new); bun test src/desk 183 pass (9 new); tsc clean; vite build dist-desk desk-BCz-uLXf.js; sim-auto twice on a fresh scratch PG16.
+
+- T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).
+
+- T5 AD37 SQL, 5 Rust doors, screen. TESTED: cargo test 189 pass, bun test src/desk 183 pass, tsc clean, vite build ok, sim-auto twice on scratch PG16 (AD37 run and CHECK OK then skipped).

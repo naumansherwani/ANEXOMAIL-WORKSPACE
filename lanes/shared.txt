@@ -210,6 +210,7 @@ admin-desk/server/src/audit.rs
 admin-desk/server/src/auth.rs
 admin-desk/server/src/bind_exception.rs
 admin-desk/server/src/bridge.rs
+admin-desk/server/src/case_correction.rs
 admin-desk/server/src/consent.rs
 admin-desk/server/src/consent_cp.rs
 admin-desk/server/src/customers.rs
@@ -284,6 +285,7 @@ admin-desk/sql/AD33.sql
 admin-desk/sql/AD34.sql
 admin-desk/sql/AD35.sql
 admin-desk/sql/AD36.sql
+admin-desk/sql/AD37.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -329,12 +331,14 @@ admin-desk/sql/checks/AD33-check.sql
 admin-desk/sql/checks/AD34-check.sql
 admin-desk/sql/checks/AD35-check.sql
 admin-desk/sql/checks/AD36-check.sql
+admin-desk/sql/checks/AD37-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/editor/AD34-editor.sql
 admin-desk/sql/editor/AD35-editor.sql
 admin-desk/sql/editor/AD36-editor.sql
+admin-desk/sql/editor/AD37-editor.sql
 admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
