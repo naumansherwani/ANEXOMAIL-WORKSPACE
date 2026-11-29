@@ -14,6 +14,7 @@ rollback() {
   [ "$STATE" = none ] && { say "   (nothing had been changed)"; return; }
   say "== ROLLBACK"
   [ -f "$BK/main.cf" ] && cp -p "$BK/main.cf" "$PF/main.cf"; [ -f "$BK/master.cf" ] && cp -p "$BK/master.cf" "$PF/master.cf"
+  [ -f "$BK/maps.list" ] && while IFS="$(printf '\t')" read -r f c; do [ -n "$f" ] && cp -p "$c" "$f" && postmap "$f"; done <"$BK/maps.list"
   rm -f "$DROP" "$MAP" "$MAP.db"; systemctl daemon-reload; systemctl restart $SVC; postfix reload >/dev/null 2>&1
   say "   main.cf + master.cf restored from $BK, drop-in and map removed, Desk restarted"
 }
@@ -26,18 +27,25 @@ id $SVC >/dev/null 2>&1 || fail "user $SVC missing (run desk-install.sh first)" 
 CH=$(postconf -M lmtp/unix 2>/dev/null | awk '{print $5}'); [ "$CH" = n ] || fail "the Postfix lmtp service is chrooted or missing (chroot column = '$CH', need n): a unix socket outside the chroot would not be reachable" 2
 [ -r "$DBENV" ] || fail "$DBENV not readable (run ad-db-env.sh)" 2
 . "$DBENV"; [ -n "${DESK_DB_URL:-}" ] || fail "no DESK_DB_URL" 2
-ADDRS=$(psql "$DESK_DB_URL" -Atc "select local_part || '@' || domain from desk.fadm_address a where a.kind = 'mailbox' and a.visibility <> 'private' order by 1" 2>/dev/null) || fail "cannot read desk.fadm_address (is AD05 installed?)" 2
+ADDRS=$(psql "$DESK_DB_URL" -Atc "select local_part || '@' || domain || ':' || kind from desk.fadm_address a where a.kind in ('mailbox', 'forward') and a.visibility <> 'private' order by 1" 2>/dev/null) || fail "cannot read desk.fadm_address (is AD05 installed?)" 2
 [ -n "$ADDRS" ] || fail "the Desk has no inbound address" 2
 psql "$DESK_DB_URL" -Atc "select to_regprocedure('desk.mail_ingest(text,text,text,text,integer,text,jsonb)') is not null" 2>/dev/null | grep -q '^t$' || fail "AD43 is not installed yet: run the Desk SQL line first" 2
 psql "$DESK_DB_URL" -Atc "select pg_get_functiondef('desk.mail_ingest(text,text,text,text,integer,text,jsonb)'::regprocedure) like '%kind = ''system''%'" 2>/dev/null | grep -q '^t$' || fail "AD44 is not installed yet (system addresses must be refused inside the database): run the Desk SQL line first" 2
+VAM="$(postconf -h virtual_alias_maps 2>/dev/null | tr ',' ' ' | tr -s ' ')"
 LOOK="$(postconf -h virtual_alias_maps virtual_mailbox_maps alias_maps local_recipient_maps 2>/dev/null | tr ',' ' ' | tr -s ' ')"
 # HIS PLAN (MAILBOX-ROLES-PLAN-22NOV.md, AD05): hello@ moveyourbusiness@ resolved@ billing@ ARE the Desk's mailboxes; postmaster@ abuse@ dmarc@ are FORWARDS to resolved@ (Postfix expands an alias before delivery, so the Desk sees the final address resolved@ and cannot tell which alias was used: honest limit, the label comes later); leo@ (system), the founder address (private) and noreply@ (send-only) are never touched.
 # Each address is printed with the Postfix map that answers for it today. Postfix expands virtual aliases FIRST and routes each final address after that, so an existing alias line like hello@ -> hello@, founder copy keeps sending the founder copy; only the final recipient hello@ itself goes to the Desk (the old mailbox keeps what it already holds; the backup has main.cf).
-TAKE=""
-for a in $ADDRS; do
-  why="no Postfix map answered (it was undeliverable or caught by a domain-wide rule)"
-  for m in $LOOK; do case "$m" in *:*) r=$(postmap -q "$a" "$m" 2>/dev/null) && [ -n "$r" ] && { why="$m -> $(echo "$r" | head -c 60)"; break; } ;; esac; done
-  say "   HAND OVER  $a   (until now: $why)"; TAKE="$TAKE $a"
+TAKE=""; FWD=""
+# HIS ORDER 30 Nov 02:35 ("sab ke sab Desk mein jaye"): the three FORWARD addresses (postmaster, abuse, dmarc) also go to the Desk AS THEMSELVES, so the Desk sees which one was used and applies its label (technical, security, dmarc-filter; AD05). Their old alias line (-> resolved@) is rewritten to point at itself; the backup keeps the old file and the rollback puts it back.
+for ak in $ADDRS; do
+  a=${ak%:*}; k=${ak##*:}
+  why="no Postfix map answered (it was undeliverable or caught by a domain-wide rule)"; mf=""
+  for m in $LOOK; do case "$m" in *:*) r=$(postmap -q "$a" "$m" 2>/dev/null) && [ -n "$r" ] && { why="$m -> $(echo "$r" | head -c 60)"; case " $VAM " in *" $m "*) mf="${m#*:}";; esac; break; } ;; esac; done
+  if [ "$k" = forward ]; then
+    say "   HAND OVER  $a   (FORWARD kept as itself so the Desk can label it; until now: $why)"
+    [ -n "$mf" ] && FWD="$FWD $a=$mf"
+  else say "   HAND OVER  $a   (until now: $why)"; fi
+  TAKE="$TAKE $a"
 done
 say "   Desk addresses to hand to the Desk:$TAKE"
 [ -n "$TAKE" ] || fail "the Desk has no addressable mailbox" 3
@@ -47,6 +55,13 @@ say "   postfix uid $PUID gid $PGID, border authserv-id: $AUTH"
 say "== 2/7 backup -> $BK"
 mkdir -p "$BK" && cp -p "$PF/main.cf" "$PF/master.cf" "$BK/" || fail "backup failed" 2
 STATE=changed
+: >"$BK/maps.list"; n=0
+for pair in $FWD; do
+  a=${pair%%=*}; mf=${pair#*=}; n=$((n+1))
+  [ -f "$mf" ] && [ -w "$mf" ] || fail "the alias file $mf for $a is not a writable file" 5
+  grep -q "^$mf	" "$BK/maps.list" || { cp -p "$mf" "$BK/map-$n" && printf '%s\t%s\n' "$mf" "$BK/map-$n" >>"$BK/maps.list" || fail "backup of $mf" 5; }   # one backup per file, taken BEFORE its first rewrite
+  sed -i "\#^$a[[:space:]]#d" "$mf" && printf '%s\t%s\n' "$a" "$a" >>"$mf" && postmap "$mf" || fail "rewrite of $a in $mf" 5
+done
 say "== 3/7 systemd drop-in for $SVC"
 mkdir -p "$SD/$SVC.service.d"
 printf '[Service]\nRuntimeDirectory=anexomail-desk\nRuntimeDirectoryMode=0750\nRuntimeDirectoryPreserve=no\nSupplementaryGroups=postfix\nExecStartPre=+/bin/chgrp postfix /run/anexomail-desk\nEnvironment=DESK_LMTP_SOCK=%s\nEnvironment=DESK_LMTP_UID=%s\nEnvironment=DESK_LMTP_GID=%s\nEnvironment=DESK_AUTHSERV=%s\n' "$SOCK" "$PUID" "$PGID" "$AUTH" >"$DROP" || fail "drop-in" 2

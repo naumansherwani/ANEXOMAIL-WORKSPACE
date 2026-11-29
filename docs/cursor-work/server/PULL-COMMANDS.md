@@ -3225,3 +3225,7 @@
 - TESTED: his server paste PROOF desk mail door ingested 1 OK, cargo 242 pass OK
 
 - TESTED: his server paste PROOF desk mail door ingested 1 OK, cargo 242 pass OK
+
+- TESTED: mail-install-sim 6 cases pass OK, bash -n OK
+
+- TESTED: mail-install-sim 6 cases pass OK, bash -n OK
