@@ -846,7 +846,7 @@
    "id": "T4f-rfc9421-headers",
    "file": "docs/claude/admin-desk/server/src/signed.rs",
    "must": "content-digest",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4",
    "why": "his 25 Nov 2026 02:23 list, line T4f: literal RFC 9421 Signature-Input + Content-Digest for browser-to-Desk calls.",
    "fail_after": "2027-01-09"
@@ -1186,7 +1186,7 @@
    "id": "T4f-1-kernel-builder",
    "file": "docs/claude/admin-desk/kernel/src/lib.rs",
    "must": "Signature-Input",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "kernel (Rust WASM) builds Content-Digest, Signature-Input, Signature for browser-to-Desk calls.",
    "fail_after": "2026-12-10"
@@ -1195,7 +1195,7 @@
    "id": "T4f-3-replay-cache",
    "file": "docs/claude/admin-desk/server/src/signed.rs",
    "must": "replay",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "Desk verifier keeps a per-session nonce replay cache until expires and refuses repeats.",
    "fail_after": "2026-12-10"
@@ -1204,7 +1204,7 @@
    "id": "T4f-F1-content-digest",
    "file": "docs/claude/admin-desk/kernel/src/wire.rs",
    "must": "t4f_content_digest",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F1: kernel builds RFC 9530 Content-Digest sha-256 over the request body (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1213,7 +1213,7 @@
    "id": "T4f-F2-signature-input",
    "file": "docs/claude/admin-desk/kernel/src/wire.rs",
    "must": "t4f_signature_input",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F2: kernel builds RFC 9421 Signature-Input with covered @method @path @query content-type content-digest (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1222,7 +1222,7 @@
    "id": "T4f-F3-nonce-bound",
    "file": "docs/claude/admin-desk/kernel/src/wire.rs",
    "must": "t4f_nonce_bound",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F3: signature nonce = the 128-bit x-desk-nonce (secure RNG in the browser), bound into the signature params (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1231,7 +1231,7 @@
    "id": "T4f-F4-expires-window",
    "file": "docs/claude/admin-desk/kernel/src/wire.rs",
    "must": "t4f_expires_window",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F4: created + expires window 120 s, never above 300 s (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1240,7 +1240,7 @@
    "id": "T4f-F5-sign-hmac-sha256",
    "file": "docs/claude/admin-desk/kernel/src/wire.rs",
    "must": "t4f_sign_hmac_sha256",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F5: Signature = HMAC-SHA256 (RFC 9421 alg hmac-sha256) with an HKDF key of its own (domain separated from the old MAC key) (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1249,7 +1249,7 @@
    "id": "T4f-F6-old-mac-kept",
    "file": "founder-web/src/desk/desk_kernel.ts",
    "must": "x-desk-mac",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F6: the old HMAC request MAC header stays until both ends are proven (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1258,7 +1258,7 @@
    "id": "T4f-F7-strict-parse",
    "file": "docs/claude/admin-desk/server/src/http_sig.rs",
    "must": "t4f_strict_parse",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F7: Desk parses Signature-Input and Signature as Structured Field dictionaries strictly; duplicates, non-ASCII, unknown params refused (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1267,7 +1267,7 @@
    "id": "T4f-F8-allowed-alg",
    "file": "docs/claude/admin-desk/server/src/http_sig.rs",
    "must": "t4f_allowed_alg",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F8: Desk allowed algorithm set is hmac-sha256 only; required components, tag and keyid checked (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1276,7 +1276,7 @@
    "id": "T4f-F9-digest-recompute",
    "file": "docs/claude/admin-desk/server/src/http_sig.rs",
    "must": "t4f_digest_recompute",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F9: Desk recomputes Content-Digest over the body and compares in constant time (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1285,7 +1285,7 @@
    "id": "T4f-F10-time-window",
    "file": "docs/claude/admin-desk/server/src/http_sig.rs",
    "must": "t4f_time_window",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F10: Desk: created not more than 30 s in the future, not past expires, expires-created at most 300 s (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1294,7 +1294,7 @@
    "id": "T4f-F11-replay-bound",
    "file": "docs/claude/admin-desk/server/src/signed.rs",
    "must": "t4f_replay_bound",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F11: per-session replay cache: a signature nonce is accepted once until expires; nonce must equal x-desk-nonce (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
@@ -1303,7 +1303,7 @@
    "id": "T4f-F12-closed-words",
    "file": "docs/claude/admin-desk/server/src/http_sig.rs",
    "must": "t4f_closed_words",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4f",
    "why": "T4f feature F12: every refusal is a closed word, logged without the signature, key or token (OWASP Logging) (research D6-B13-T4F-RFC9421-RESEARCH-LIST-29NOV.md, RFC 9421 + RFC 9530 + WIMSE draft-08).",
    "fail_after": "2026-12-10"
