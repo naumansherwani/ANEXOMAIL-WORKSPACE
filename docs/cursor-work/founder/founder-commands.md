@@ -6593,3 +6593,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B13 green by his order. TESTED: gate pass OK
 
 - B13 closed by his order. TESTED: gate pass OK true
+
+- stamp. TESTED: gate pass OK true

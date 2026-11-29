@@ -4489,3 +4489,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B13 green by his order. TESTED: gate pass OK
 
 - B13 closed by his order. TESTED: gate pass OK true
+
+- stamp. TESTED: gate pass OK true
