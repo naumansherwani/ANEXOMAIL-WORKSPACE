@@ -6521,3 +6521,9 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - Repo audit and live Chrome match after compaction: served bundle desk-DcpOH_bQ.js = repo build; his haan for Z4c recorded; h2 browser gap recorded as open row R3a0-stage2. TESTED: cargo 202 pass, grep no OR true or 0::bigint in AD39/AD40, live Chrome bundle compare
 
 - B13 Z4c research told to the gates first (transaction-bound passkey challenge, Customer Lockbox, Access Approval); gate ids Z4C-R ok, F1..F3 open; NOT GREEN. TESTED: gate run 0 fail on the research commit
+
+- B13 Z4c F1: AD41 step-up challenge SQL, awam harness receipt, awam-sql.sh block 3h/7; NOT GREEN, F2 and F3 open. TESTED: sim-twice AD41 awam harness pass 1 and 2, selftest ALL RULES PASSED, mutation proof failed as it must
+
+- B13 Z4c research table and resume notes only; AD41 SQL written and tested but held back (gate PHASE FILES), stash plus backup /tmp/claude-0/z4c-backup/z4c-f1.tgz. TESTED: gate run on docs-only commit
+
+- B13 Z4c research table and resume notes only; AD41 SQL written and tested but held back by gate PHASE FILES, stash plus backup /tmp/claude-0/z4c-backup/z4c-f1.tgz. TESTED: gate run on docs-only commit

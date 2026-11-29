@@ -1885,11 +1885,11 @@
   },
   {
    "id": "Z4C-F1",
-   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B13-Z4C-CUSTOMER-DECISION-RESEARCH-LIST-29NOV.md",
-   "must": "step-up challenge",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD41.sql",
+   "must": "consent_stepup_challenge",
    "status": "open",
    "deadline": "B13 Z4c",
-   "why": "F1 SQL AD41 step-up table + decide/revoke doors (code owed)",
+   "why": "F1 SQL AD41 written + tested but held back by the gate until F2 and F3 exist (stash + backup /tmp/claude-0/z4c-backup/z4c-f1.tgz)",
    "fail_after": "2026-12-12"
   },
   {

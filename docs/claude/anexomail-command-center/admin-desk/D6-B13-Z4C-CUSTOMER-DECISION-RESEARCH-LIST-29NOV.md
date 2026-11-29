@@ -17,3 +17,18 @@ F3 React 19 + TypeScript screen (one new route file): inbox, approve, deny, revo
 F4 Ledger and logging (OWASP): ids and closed words only.
 F5 Rollback: additive only; flag off = requests stay requested (safe).
 RULE: gates must approve the research and the code BEFORE any commit of code; the pull command comes last, ONE command per reply.
+
+## ADVANCE TECHNOLOGY -> ADVANCE CODE (his 29 Nov 19:29 rule: every advance technology is converted into advance code; the gate reads this table, 29 Nov 2026 19:3x PKT)
+| Advance technology (researched) | Becomes this code | Where | Status |
+|---|---|---|---|
+| Transaction-bound passkey challenge (hash of the full request + nonce, one writer function) | cp.consent_stepup_challenge(), cp.consent_stepup_issue() | sql/AD41.sql | WRITTEN + TESTED (fresh scratch PG16, AD25 first, twice, selftest 33 asserts, CHECK 12 rows, receipt) |
+| One-time, 120 s, consume-once under a row lock, keyed by challenge id | table cp.consent_stepup (CHECK 120 s, guard trigger, forced RLS) + cp.consent_stepup_consume() | sql/AD41.sql | WRITTEN + TESTED |
+| Recompute, never trust the body | consume() rebuilds the hash from the stored request row, closed word mismatch | sql/AD41.sql | WRITTEN + TESTED (mutation proof: removing a check makes the selftest FAIL) |
+| Customer Lockbox: only designated approvers, expiry, auto-end, audit | cp.consent_is_approver (AD25, carried forward), windows 60/30/15, ledger lines stepup_issued / stepup_used / approved / denied / revoked | sql/AD41.sql + AD25 | WRITTEN + TESTED |
+| Access Approval: customer sees scope + reason + expiry | issue door returns case_ref, scope, reason, minutes from the database row | sql/AD41.sql, then screen | SQL done, screen F3 open |
+| Composite foreign key + xid8 transaction proof (old doors refuse without a consumed step-up in the same transaction) | consent_decide / consent_revoke replaced IN PLACE (CARRIED FORWARD from AD25) | sql/AD41.sql | WRITTEN + TESTED |
+| HTTP/3 (quinn + h3) + WebAuthn assertion verified (webauthn-rs) | customer-side Rust route file | F2 | OPEN |
+| React 19 + TypeScript, kernel-verified, 390 / 820 / 1200+ | customer screen route file | F3 | OPEN |
+
+## RULE 52 IN THIS PHASE (what applies, what does not)
+S = YES, three parts: (1) every call from the customer's browser to the customer-side Rust is an RFC 9421 HTTP Message Signature with RFC 9530 Content-Digest (Rule 52 browser-to-server: HMAC-SHA256 + HKDF from the session); (2) every answer (inbox, challenge, outcome word) is sealed Ed25519 server-to-browser and verified by the Rust WASM kernel before the screen shows it; (3) the approval itself is a passkey assertion over the transaction-bound challenge (AD41), so a stolen session alone cannot approve. M = N/A (RFC 7489: no mail identity is read or written in this step). L = YES (OWASP Logging: hash-chained ledger lines with ids and closed words only, never the reason text, never the assertion, never a name).

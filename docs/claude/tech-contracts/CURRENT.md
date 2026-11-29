@@ -4418,3 +4418,7 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - Repo audit and live Chrome match after compaction: served bundle desk-DcpOH_bQ.js = repo build; his haan for Z4c recorded; h2 browser gap recorded as open row R3a0-stage2. TESTED: cargo 202 pass, grep no OR true or 0::bigint in AD39/AD40, live Chrome bundle compare
 
 - B13 Z4c research told to the gates first (transaction-bound passkey challenge, Customer Lockbox, Access Approval); gate ids Z4C-R ok, F1..F3 open; NOT GREEN. TESTED: gate run 0 fail on the research commit
+
+- B13 Z4c research table and resume notes only; AD41 SQL written and tested but held back (gate PHASE FILES), stash plus backup /tmp/claude-0/z4c-backup/z4c-f1.tgz. TESTED: gate run on docs-only commit
+
+- B13 Z4c research table and resume notes only; AD41 SQL written and tested but held back by gate PHASE FILES, stash plus backup /tmp/claude-0/z4c-backup/z4c-f1.tgz. TESTED: gate run on docs-only commit
