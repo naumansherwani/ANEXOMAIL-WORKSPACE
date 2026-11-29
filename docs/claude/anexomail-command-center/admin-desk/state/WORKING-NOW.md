@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 02:10 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 30 Nov 2026 02:21 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B11-M 30 Nov 02:3x: MAIL 451 root cause = route_ok table right; fixed + wire test as real desk_app
-NEXT STEP: his WEB then MAIL line
+DOING: B11-M MAIL DOOR GREEN 30 Nov 02:2x (his paste PROOF desk mail door ingested 1 receipts 1 audit zero)
+NEXT STEP: case card sender standing + live Chrome look
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 629da66f 30 Nov 02:10 T4I-5 AD36
 - 79cc43aa 30 Nov 01:56 T4I-5 AD36
 - 66e4a83b 30 Nov 01:51 T4I-5 AD36
 - 81782e82 30 Nov 01:35 T4I-5 AD36
@@ -75,17 +76,16 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 4dff3b30 30 Nov 01:17 T4I-5 AD36
 - 91ad61d5 30 Nov 01:08 T4I-5 AD36
 - e77450b2 30 Nov 01:06 T4I-5 AD36
-- 749c694f 30 Nov 01:00 T4I-5 AD36
 
 ## Uncommitted Desk files
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
+M  admin-desk/COMPACT-RESUME-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-M  admin-desk/server/src/lmtp.rs
-M  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/COMPACT-RESUME-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs
-M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

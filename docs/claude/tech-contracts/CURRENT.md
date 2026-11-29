@@ -4589,3 +4589,9 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - TESTED: cargo test all pass OK, mail-install-sim 5 cases pass OK
 
 - TESTED: cargo test all pass OK, lmtp_wired as desk_app role pass OK
+
+- TESTED: his server paste PROOF desk mail door ingested 1 OK, cargo 242 pass OK
+
+- TESTED: his server paste PROOF desk mail door ingested 1 OK, cargo 242 pass OK
+
+- TESTED: his server paste PROOF desk mail door ingested 1 OK, cargo 242 pass OK
