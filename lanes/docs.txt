@@ -549,6 +549,7 @@ docs/claude/admin-desk/server/src/door.rs
 docs/claude/admin-desk/server/src/escalations.rs
 docs/claude/admin-desk/server/src/h3.rs
 docs/claude/admin-desk/server/src/ledger.rs
+docs/claude/admin-desk/server/src/ledger_cp.rs
 docs/claude/admin-desk/server/src/lookup.rs
 docs/claude/admin-desk/server/src/mailposture.rs
 docs/claude/admin-desk/server/src/main.rs

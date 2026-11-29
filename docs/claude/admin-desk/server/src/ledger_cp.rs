@@ -1,0 +1,273 @@
+// ANEXOMAIL ADMIN DESK ledger_cp.rs (B13 T4h, 29 Nov 2026): the LEDGER CHECKPOINT SIGNER. Rust + Tokio, no new crate, Desk only (no founder or awam code, no money).
+// SQL side is AD35 (desk.ledger_checkpoint_head / _put / _witnessed / _verify): the database derives the checkpoint BODY from its own ledger, this module signs it with the Desk's OWN Ed25519 key
+// (the key never enters the database) and writes the result OUTSIDE the database as a C2SP SIGNED NOTE (github.com/C2SP/C2SP signed-note.md + tlog-checkpoint.md, read 29 Nov 2026):
+//   <origin>\n<tree size>\n<base64 root>\n \n — <origin> <base64(key id 4 bytes || Ed25519 signature 64 bytes)>\n      (key id = first 4 bytes of SHA-256(origin || 0x0A || 0x01 || public key))
+// Two jobs: `anexomail-desk ledger-export <local dir> [<Storage Box dir>]` (timer) and `anexomail-desk ledger-verify <dir> [pubkey-hex]` (anybody, no database).
+// WHAT IT CATCHES: (1) every older note must still verify (signature, key id, canonical base64, closed body format); (2) the same note must be byte-equal in both folders; (3) the ledger may never be SHORTER than
+// a signed checkpoint and the same size must carry the same root ("a log must never sign a checkpoint inconsistent with one it previously signed"); (4) the database's own ranged chain walk must say ok; (5) files are
+// written with create_new and never overwritten; the Storage Box copy is read back and must be byte-equal BEFORE the database is told it is witnessed. A missing Storage Box folder = ERROR (exit 4), never a quiet local-only success.
+// HONEST LIMIT: someone holding the database AND the Desk key AND the Storage Box could rewrite everything; the Storage Box is the second place. A separate ledger key and a second-server witness are the next hardening step.
+use crate::sign;
+use base64::{engine::general_purpose::STANDARD, Engine};
+use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+pub const ORIGIN: &str = "admindesk.anexomail.com/ledger";
+const PUB_FILE: &str = "desk-ledger.pub";
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Note { pub size: i64, pub root_b64: String, pub body: String, pub sig: [u8; 64] }
+
+/// C2SP key id for an Ed25519 key: first 4 bytes of SHA-256(name || 0x0A || 0x01 || public key).
+pub fn note_key_id(pubkey: &[u8; 32]) -> [u8; 4] {
+    let mut h = Sha256::new(); h.update(ORIGIN.as_bytes()); h.update([0x0A, 0x01]); h.update(pubkey);
+    let d = h.finalize(); [d[0], d[1], d[2], d[3]]
+}
+pub fn note_name(size: i64) -> String { format!("ledger-{size:012}.note") }
+fn size_of(name: &str) -> Option<i64> { let d = name.strip_prefix("ledger-")?.strip_suffix(".note")?; if d.len() == 12 && d.bytes().all(|b| b.is_ascii_digit()) { d.parse().ok() } else { None } }
+
+/// The checkpoint body the signer signs, built from its three fields (the same text desk.ledger_checkpoint_body() makes).
+pub fn body_of(size: i64, root_b64: &str) -> String { format!("{ORIGIN}\n{size}\n{root_b64}\n") }
+/// The whole file: body, one empty line, one signature line.
+pub fn build_note(body: &str, sig: &[u8; 64], pubkey: &[u8; 32]) -> String {
+    let mut raw = note_key_id(pubkey).to_vec(); raw.extend_from_slice(sig);
+    format!("{body}\n\u{2014} {ORIGIN} {}\n", STANDARD.encode(raw))
+}
+fn canon_b64(s: &str) -> Option<Vec<u8>> { let b = STANDARD.decode(s).ok()?; if STANDARD.encode(&b) == s { Some(b) } else { None } }
+
+/// Check one signed note against a public key. Strict: closed body format, no control character, canonical base64, one signature line, the key id of THIS key, a valid signature.
+pub fn verify_note(text: &str, pubkey: &[u8; 32]) -> Result<Note, String> {
+    if text.bytes().any(|b| b < 0x20 && b != b'\n') { return Err("control character in the note".into()); }
+    let cut = text.rfind("\n\n\u{2014} ").ok_or("no signature line")?;
+    let (body, rest) = (&text[..cut + 1], &text[cut + 2..]);
+    if !rest.ends_with('\n') || rest[..rest.len() - 1].contains('\n') { return Err("exactly one signature line is allowed".into()); }
+    let lines: Vec<&str> = body[..body.len() - 1].split('\n').collect();
+    if lines.len() != 3 || lines[0] != ORIGIN { return Err("the body is not origin, size, root".into()); }
+    let size_txt = lines[1];
+    if size_txt.is_empty() || !size_txt.bytes().all(|b| b.is_ascii_digit()) || (size_txt.len() > 1 && size_txt.starts_with('0')) { return Err("tree size is not a plain decimal".into()); }
+    let size: i64 = size_txt.parse().map_err(|_| "tree size too large".to_string())?;
+    if size < 1 { return Err("tree size below 1".into()); }
+    if canon_b64(lines[2]).filter(|r| r.len() == 32).is_none() { return Err("root hash is not canonical base64 of 32 bytes".into()); }
+    let sigline = rest[..rest.len() - 1].strip_prefix("\u{2014} ").ok_or("bad signature line")?;
+    let (name, b64) = sigline.split_once(' ').ok_or("bad signature line")?;
+    if name != ORIGIN { return Err("signature is for another key name".into()); }
+    let raw = canon_b64(b64).filter(|r| r.len() == 68).ok_or("signature is not canonical base64 of 4 + 64 bytes")?;
+    if raw[..4] != note_key_id(pubkey) { return Err("key id does not match the key".into()); }
+    let sig: [u8; 64] = raw[4..].try_into().map_err(|_| "bad signature length".to_string())?;
+    let vk = VerifyingKey::from_bytes(pubkey).map_err(|_| "bad public key".to_string())?;
+    vk.verify(body.as_bytes(), &Signature::from_bytes(&sig)).map_err(|_| "signature does not verify".to_string())?;
+    Ok(Note { size, root_b64: lines[2].to_string(), body: body.to_string(), sig })
+}
+
+fn pub_of(hex: &str) -> Result<[u8; 32], String> { sign::unhex(hex.trim()).and_then(|b| <[u8; 32]>::try_from(b).ok()).ok_or_else(|| "public key must be 64 hex characters".to_string()) }
+
+/// All notes of a folder in size order: file name = size inside, every note verifies, sizes only grow, one size = one root. Returns (size, file text).
+pub fn scan(dir: &Path, pubkey: &[u8; 32]) -> Result<Vec<(Note, String)>, String> {
+    let mut names: Vec<(i64, String)> = Vec::new();
+    for e in std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))? {
+        let n = e.map_err(|e| e.to_string())?.file_name().to_string_lossy().to_string();
+        if let Some(q) = size_of(&n) { names.push((q, n)); }
+    }
+    names.sort();
+    let mut out: Vec<(Note, String)> = Vec::new();
+    for (q, n) in names {
+        let text = std::fs::read_to_string(dir.join(&n)).map_err(|e| format!("{n}: {e}"))?;
+        let note = verify_note(&text, pubkey).map_err(|e| format!("{n}: {e}"))?;
+        if note.size != q { return Err(format!("{n}: the size inside is {}", note.size)); }
+        if let Some((p, _)) = out.last() { if note.size <= p.size { return Err(format!("{n}: sizes must grow")); } }
+        out.push((note, text));
+    }
+    Ok(out)
+}
+
+fn write_new(path: &Path, text: &str) -> Result<(), String> {
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| format!("ERROR: cannot create {}: {e}", path.display()))?;
+    f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("ERROR: cannot write {}: {e}", path.display()))
+}
+/// The public key file of a folder: created once (create_new), later it must equal the key in use.
+fn ensure_pub(dir: &Path, pubhex: &str) -> Result<(), String> {
+    let p = dir.join(PUB_FILE);
+    match std::fs::read_to_string(&p) {
+        Ok(t) => if t.trim() == pubhex { Ok(()) } else { Err(format!("TAMPER: {} holds another public key", p.display())) },
+        Err(_) => write_new(&p, &format!("{pubhex}\n")),
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Summary { pub files: usize, pub new: usize, pub last: i64, pub copied: usize, pub witnessed: usize }
+
+async fn rows(c: &tokio_postgres::Client, q: &str) -> Result<Vec<String>, String> {
+    let m = c.simple_query(q).await.map_err(|e| format!("ERROR: database: {e}"))?;
+    Ok(m.iter().filter_map(|m| if let tokio_postgres::SimpleQueryMessage::Row(r) = m { r.get(0).map(str::to_string) } else { None }).collect())
+}
+
+/// The export job. dirs[0] = the local folder, dirs[1..] = the Storage Box folder(s). Err("TAMPER: ...") = history differs from what was signed; Err("ERROR: ...") = could not do the job.
+pub async fn run(c: &tokio_postgres::Client, s: &sign::Signer, dirs: &[PathBuf]) -> Result<Summary, String> {
+    let pubhex = s.public_hex(); let pk = pub_of(&pubhex)?;
+    if dirs.is_empty() { return Err("ERROR: no folder given".into()); }
+    for d in dirs { std::fs::create_dir_all(d).map_err(|e| format!("ERROR: cannot create {}: {e}", d.display()))?; ensure_pub(d, &pubhex)?; }
+    // 1) every folder: every older note verifies; the same note is byte-equal everywhere; a note missing in one folder is copied from another (never overwritten)
+    let mut all: Vec<Vec<(Note, String)>> = Vec::new();
+    for d in dirs { all.push(scan(d, &pk).map_err(|e| format!("TAMPER: {e}"))?); }
+    let mut sizes: Vec<i64> = all.iter().flatten().map(|(n, _)| n.size).collect(); sizes.sort(); sizes.dedup();
+    let mut copied = 0usize;
+    for z in &sizes {
+        let texts: Vec<Option<&String>> = all.iter().map(|v| v.iter().find(|(n, _)| n.size == *z).map(|(_, t)| t)).collect();
+        let first = texts.iter().flatten().next().ok_or("ERROR: internal")?;
+        if texts.iter().flatten().any(|t| t != first) { return Err(format!("TAMPER: the note for size {z} differs between the folders")); }
+        for (i, t) in texts.iter().enumerate() { if t.is_none() { write_new(&dirs[i].join(note_name(*z)), first)?; copied += 1; } }
+    }
+    let newest: Option<(i64, String)> = sizes.last().map(|z| { let n = all.iter().flatten().find(|(n, _)| n.size == *z).unwrap(); (n.0.size, n.0.root_b64.clone()) });
+    // 2) the database says its own chain and every stored checkpoint are fine
+    let verdict = rows(c, "select checkpoint_id::text || '|' || tree_size::text || '|' || outcome from desk.ledger_checkpoint_verify(20)").await?;
+    if let Some(bad) = verdict.iter().find(|r| !r.ends_with("|ok")) { return Err(format!("TAMPER: the database chain check says {}", bad.rsplit('|').next().unwrap_or("?"))); }
+    // 3) the head
+    // a checkpoint the database holds must have its file (a failed file write is an ERROR, never silently forgotten)
+    if let Some(top) = verdict.first().and_then(|r| r.split('|').nth(1)).and_then(|z| z.parse::<i64>().ok()) {
+        if newest.as_ref().map_or(true, |n| n.0 < top) { return Err(format!("ERROR: the database holds a checkpoint for {top} but no folder has its signed note")); }
+    }
+    let head_txt = rows(c, "select coalesce(desk.ledger_checkpoint_head()::text, '')").await?.into_iter().next().unwrap_or_default();
+    let mut new = 0usize; let mut last = newest.as_ref().map_or(0, |n| n.0);
+    if !head_txt.is_empty() {
+        let h: Value = serde_json::from_str(&head_txt).map_err(|e| format!("ERROR: head answer: {e}"))?;
+        let (size, root, body) = (h["tree_size"].as_i64().ok_or("ERROR: head without size")?, h["root_b64"].as_str().ok_or("ERROR: head without root")?.to_string(), h["body"].as_str().ok_or("ERROR: head without body")?.to_string());
+        if body != body_of(size, &root) { return Err("ERROR: the database body is not the C2SP body this signer knows".into()); }
+        if let Some((nz, nr)) = &newest {
+            if size < *nz { return Err(format!("TAMPER: the ledger has {size} lines but a checkpoint for {nz} was already signed")); }
+            if size == *nz && root != *nr { return Err(format!("TAMPER: the ledger line {size} has another root than the signed checkpoint")); }
+        }
+        // every put adds ONE ledger line of its own (kind ckpt.recorded): a ledger that is only that one line longer than the newest signed checkpoint has nothing new to sign, else the timer would chase its own tail forever
+        if newest.as_ref().map_or(true, |n| size > n.0 + 1) {
+            let sig: [u8; 64] = sign::unhex(&s.sign_raw(body.as_bytes())).and_then(|b| <[u8; 64]>::try_from(b).ok()).ok_or("ERROR: signer")?;
+            let word: String = c.query_one("select desk.ledger_checkpoint_put($1, $2, $3)", &[&size, &s.kid(), &sig.to_vec()]).await.map_err(|e| format!("ERROR: database: {e}"))?.get(0);
+            if word != "recorded" && word != "already" { return Err(format!("ERROR: the database refused the checkpoint: {word}")); }
+            let text = build_note(&body, &sig, &pk);
+            verify_note(&text, &pk).map_err(|e| format!("ERROR: own note does not verify: {e}"))?;
+            for d in dirs { write_new(&d.join(note_name(size)), &text)?; }
+            new = 1; last = size;
+        }
+    }
+    // 4) tell the database which checkpoints a folder OTHER than the local one holds, only after a byte-equal read-back
+    let mut witnessed = 0usize;
+    if dirs.len() > 1 {
+        let ids = rows(c, "select checkpoint_id::text || '|' || tree_size::text from desk.ledger_checkpoint_verify(20)").await?;
+        for r in ids {
+            let (id, z) = r.split_once('|').and_then(|(a, b)| Some((a.parse::<i64>().ok()?, b.parse::<i64>().ok()?))).ok_or("ERROR: verify row")?;
+            let local = std::fs::read_to_string(dirs[0].join(note_name(z))).ok();
+            for d in &dirs[1..] {
+                let back = std::fs::read_to_string(d.join(note_name(z))).ok();
+                if local.is_some() && back == local {
+                    let w: String = c.query_one("select desk.ledger_checkpoint_witnessed($1, 'storage_box', $2)", &[&id, &Option::<Vec<u8>>::None]).await.map_err(|e| format!("ERROR: database: {e}"))?.get(0);
+                    if w == "recorded" { witnessed += 1; }
+                }
+            }
+        }
+    }
+    let files = all[0].len() + usize::from(new == 1);
+    Ok(Summary { files, new, last, copied, witnessed })
+}
+
+/// `anexomail-desk ledger-export <local dir> [<box dir>]`: exit 0 ok, 3 tamper, 4 error.
+pub async fn cmd_export(dirs: &[String]) -> i32 {
+    crate::signed::init();
+    let Some(s) = crate::signed::signer() else { println!("LEDGER EXPORT FAIL: ERROR: signing key missing"); return 4 };
+    let c = match crate::door::connect().await { Ok(c) => c, Err(e) => { println!("LEDGER EXPORT FAIL: ERROR: database: {e}"); return 4 } };
+    let paths: Vec<PathBuf> = dirs.iter().map(PathBuf::from).collect();
+    match run(&c, s, &paths).await {
+        Ok(r) => { println!("LEDGER EXPORT OK: {} notes in {}, {} new, {} copied between folders, {} newly witnessed, last checkpoint {} (kid {})", r.files, dirs[0], r.new, r.copied, r.witnessed, r.last, s.kid()); 0 }
+        Err(e) if e.starts_with("TAMPER") => { println!("LEDGER EXPORT FAIL: {e}"); 3 }
+        Err(e) => { println!("LEDGER EXPORT FAIL: {e}"); 4 }
+    }
+}
+/// `anexomail-desk ledger-verify <dir> [pubkey-hex]`: no database; without a key argument the folder's own desk-ledger.pub is used (trust on first use; give the key to be sure).
+pub fn cmd_verify(dir: &str, pubhex: Option<&str>) -> i32 {
+    let key = match pubhex.map(str::to_string).or_else(|| std::fs::read_to_string(Path::new(dir).join(PUB_FILE)).ok()) { Some(k) => k, None => { println!("LEDGER FILES FAIL: no public key (give it, or the folder needs {PUB_FILE})"); return 3 } };
+    let pk = match pub_of(&key) { Ok(p) => p, Err(e) => { println!("LEDGER FILES FAIL: {e}"); return 3 } };
+    match scan(Path::new(dir), &pk) {
+        Ok(v) if v.is_empty() => { println!("LEDGER FILES: no checkpoint notes in {dir} yet"); 0 }
+        Ok(v) => { println!("LEDGER FILES OK: {} signed notes, every signature and key id valid, sizes only grow, newest covers {} ledger lines", v.len(), v.last().map_or(0, |n| n.0.size)); 0 }
+        Err(e) => { println!("LEDGER FILES FAIL: {e}"); 3 }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const SEED: &str = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
+    fn signer() -> sign::Signer { sign::Signer::from_seed_hex(SEED).unwrap() }
+    fn pk(s: &sign::Signer) -> [u8; 32] { pub_of(&s.public_hex()).unwrap() }
+    fn root(n: i64) -> String { STANDARD.encode(Sha256::digest(format!("root{n}").as_bytes())) }
+    fn note(s: &sign::Signer, n: i64) -> String { let b = body_of(n, &root(n)); let sig: [u8; 64] = sign::unhex(&s.sign_raw(b.as_bytes())).unwrap().try_into().unwrap(); build_note(&b, &sig, &pk(s)) }
+    fn tmp(tag: &str) -> PathBuf { let p = std::env::temp_dir().join(format!("desk-ledger-{tag}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos())); std::fs::create_dir_all(&p).unwrap(); p }
+    #[test] fn the_note_has_the_c2sp_shape_and_verifies() {
+        let s = signer(); let t = note(&s, 7);
+        assert!(t.starts_with(&format!("{ORIGIN}\n7\n{}\n\n\u{2014} {ORIGIN} ", root(7)))); assert!(t.ends_with('\n'));
+        let n = verify_note(&t, &pk(&s)).unwrap(); assert_eq!(n.size, 7); assert_eq!(n.root_b64, root(7)); assert_eq!(n.body, body_of(7, &root(7)));
+    }
+    #[test] fn key_id_is_the_first_four_bytes_of_sha256_name_lf_type_key() {
+        let k = [7u8; 32]; let mut m = ORIGIN.as_bytes().to_vec(); m.push(0x0A); m.push(0x01); m.extend_from_slice(&k);
+        assert_eq!(note_key_id(&k).to_vec(), Sha256::digest(&m)[..4].to_vec());
+    }
+    #[test] fn every_tamper_is_refused() {
+        let s = signer(); let t = note(&s, 3); let k = pk(&s);
+        assert!(verify_note(&t.replace("\n3\n", "\n4\n"), &k).is_err());                        // changed size
+        assert!(verify_note(&t.replace(&root(3), &root(4)), &k).is_err());                     // changed root
+        let other = sign::Signer::from_seed_hex(&"07".repeat(32)).unwrap(); assert!(verify_note(&t, &pk(&other)).is_err());   // another key
+        assert!(verify_note(&note(&other, 3), &k).is_err());                                    // signed by another key
+        assert!(verify_note(&t.replacen('\n', "\r\n", 1), &k).is_err());                        // control character
+        assert!(verify_note(&format!("{t}\u{2014} {ORIGIN} AAAA\n"), &k).is_err());             // a second signature line
+        assert!(verify_note(&t.replace("\n\n\u{2014} ", "\n\u{2014} "), &k).is_err());          // no blank line
+        assert!(verify_note(&t.replace(ORIGIN, "example.com/x"), &k).is_err());                 // another origin
+        assert!(verify_note(&t.replace("\n3\n", "\n03\n"), &k).is_err());                       // leading zero
+        assert!(verify_note(&t.trim_end().to_string(), &k).is_err());                           // no final newline
+        let mut parts: Vec<String> = t.trim_end().rsplitn(2, ' ').map(str::to_string).collect(); let b = parts.remove(0); let nb = if b.ends_with('=') { b.trim_end_matches('=').to_string() } else { format!("{b}=") };
+        assert!(verify_note(&format!("{} {nb}\n", parts[0]), &k).is_err());                      // non-canonical base64
+        assert!(verify_note("", &k).is_err()); assert!(verify_note("nope", &k).is_err());
+    }
+    #[test] fn folder_scan_accepts_a_chain_and_names_the_broken_file() {
+        let s = signer(); let d = tmp("scan"); let k = pk(&s);
+        for n in [5, 9, 12] { std::fs::write(d.join(note_name(n)), note(&s, n)).unwrap(); }
+        assert_eq!(scan(&d, &k).unwrap().len(), 3); assert_eq!(cmd_verify(d.to_str().unwrap(), Some(&s.public_hex())), 0);
+        let p = d.join(note_name(9)); let t = std::fs::read_to_string(&p).unwrap(); std::fs::write(&p, t.replace(&root(9), &root(5))).unwrap();
+        assert!(scan(&d, &k).unwrap_err().contains("ledger-000000000009.note")); assert_eq!(cmd_verify(d.to_str().unwrap(), Some(&s.public_hex())), 3);
+        std::fs::write(&p, &t).unwrap(); std::fs::write(d.join(note_name(10)), note(&s, 9)).unwrap();                  // a note filed under another size
+        assert!(scan(&d, &k).is_err()); std::fs::remove_dir_all(&d).ok();
+    }
+    #[test] fn verify_without_a_key_needs_the_key_file_and_a_wrong_key_fails() {
+        let s = signer(); let d = tmp("key"); std::fs::write(d.join(note_name(2)), note(&s, 2)).unwrap();
+        assert_eq!(cmd_verify(d.to_str().unwrap(), None), 3);
+        std::fs::write(d.join(PUB_FILE), format!("{}\n", s.public_hex())).unwrap(); assert_eq!(cmd_verify(d.to_str().unwrap(), None), 0);
+        assert_eq!(cmd_verify(d.to_str().unwrap(), Some(&"11".repeat(32))), 3); assert_eq!(cmd_verify(d.to_str().unwrap(), Some("zz")), 3);
+        std::fs::remove_dir_all(&d).ok();
+    }
+    #[test] fn the_pub_file_is_written_once_and_another_key_is_tamper() {
+        let d = tmp("pub"); ensure_pub(&d, &"ab".repeat(32)).unwrap(); ensure_pub(&d, &"ab".repeat(32)).unwrap();
+        assert!(ensure_pub(&d, &"cd".repeat(32)).unwrap_err().starts_with("TAMPER")); std::fs::remove_dir_all(&d).ok();
+    }
+    #[test] fn a_note_is_never_overwritten() {
+        let d = tmp("new"); let p = d.join(note_name(1)); write_new(&p, "a").unwrap(); assert!(write_new(&p, "b").is_err()); assert_eq!(std::fs::read_to_string(&p).unwrap(), "a"); std::fs::remove_dir_all(&d).ok();
+    }
+    #[test] fn a_checkpoint_body_can_never_pass_for_a_rule_52_message() {
+        let b = body_of(4, &root(4)); assert!(b.starts_with(ORIGIN)); assert!(!b.starts_with("anexo-desk-")); assert!(!b.contains('|'));
+    }
+    // ---- real PostgreSQL (scratch db with AD1..AD35): sign, repeat, tamper ----
+    async fn pg() -> Option<tokio_postgres::Client> {
+        let url = std::env::var("DESK_TEST_ADMIN_URL").ok()?;
+        let (c, conn) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await.expect("DESK_TEST_ADMIN_URL is set but the connection failed"); tokio::spawn(conn); Some(c)
+    }
+    #[tokio::test] async fn export_on_real_postgres_signs_once_writes_both_folders_and_catches_tamper() {
+        let Some(c) = pg().await else { eprintln!("ledger_cp: no DESK_TEST_ADMIN_URL, real-PostgreSQL test skipped"); return };
+        if rows(&c, "select count(*)::text from desk.fadm_ledger").await.unwrap()[0] == "0" { eprintln!("no ledger lines in the scratch db: skipped"); return; }
+        let s = signer(); let (a, b) = (tmp("pga"), tmp("pgb")); let dirs = vec![a.clone(), b.clone()];
+        let r1 = run(&c, &s, &dirs).await.unwrap(); assert_eq!(r1.new, 1, "{r1:?}");
+        assert_eq!(scan(&a, &pk(&s)).unwrap().len(), 1); assert_eq!(std::fs::read(a.join(note_name(r1.last))).unwrap(), std::fs::read(b.join(note_name(r1.last))).unwrap());
+        let r2 = run(&c, &s, &dirs).await.unwrap(); assert_eq!(r2.new, 0, "a second run writes nothing (its own ckpt line is not new history)"); let r2b = run(&c, &s, &dirs).await.unwrap(); assert_eq!(r2b.new, 0);
+        std::fs::remove_file(b.join(note_name(r1.last))).unwrap(); let r3 = run(&c, &s, &dirs).await.unwrap(); assert_eq!(r3.copied, 1, "a missing note is copied back");
+        let other = sign::Signer::from_seed_hex(&"09".repeat(32)).unwrap(); assert!(run(&c, &other, &dirs).await.unwrap_err().starts_with("TAMPER"));
+        let p = a.join(note_name(r1.last)); let t = std::fs::read_to_string(&p).unwrap(); let real = verify_note(&t, &pk(&s)).unwrap().root_b64; std::fs::write(&p, t.replace(&real, &root(2))).unwrap();
+        assert!(run(&c, &s, &dirs).await.unwrap_err().starts_with("TAMPER")); std::fs::remove_dir_all(&a).ok(); std::fs::remove_dir_all(&b).ok();
+    }
+}

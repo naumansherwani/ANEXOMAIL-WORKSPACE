@@ -215,6 +215,7 @@ admin-desk/server/src/door.rs
 admin-desk/server/src/escalations.rs
 admin-desk/server/src/h3.rs
 admin-desk/server/src/ledger.rs
+admin-desk/server/src/ledger_cp.rs
 admin-desk/server/src/lookup.rs
 admin-desk/server/src/mailposture.rs
 admin-desk/server/src/main.rs

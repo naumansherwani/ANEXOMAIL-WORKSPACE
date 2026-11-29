@@ -1151,7 +1151,7 @@
    "id": "T4h-1-signer-rust",
    "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
    "must": "ledger_checkpoint_put",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4h (30 Nov)",
    "why": "Rust signer: signs desk.ledger_checkpoint_head() with the Desk key, stores it, writes the C2SP signed-note file to local + Storage Box (create_new), reports witnessed after read-back.",
    "fail_after": "2026-12-10"
@@ -1160,14 +1160,14 @@
    "id": "T4h-2-verifier-rust",
    "file": "docs/claude/admin-desk/server/src/ledger_cp.rs",
    "must": "fn verify_note",
-   "status": "open",
+   "status": "ok",
    "deadline": "B13 T4h (30 Nov)",
    "why": "ledger-verify needs no database: signature, key ID, one size one root, no gap.",
    "fail_after": "2026-12-10"
   },
   {
    "id": "T4h-3-timer",
-   "file": "docs/claude/admin-desk/scripts/desk-install.sh",
+   "file": "docs/claude/admin-desk/scripts/audit-export-install.sh",
    "must": "ledger-export",
    "status": "open",
    "deadline": "B13 T4h (30 Nov)",

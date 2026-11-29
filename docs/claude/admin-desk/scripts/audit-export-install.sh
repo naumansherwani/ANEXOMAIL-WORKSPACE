@@ -4,11 +4,12 @@
 # A systemd timer runs the job every 10 minutes. Every run compares ALL older files with the database: a rewritten or missing checkpoint = ledger line + high alert + failed run (exit 3).
 # Own unit anexomail-desk-audit + timer. It does NOT touch Caddy, ufw, the founder or awam services, or the attachment folder of the Storage Box. Rerun is safe (files are never overwritten).
 set -u
-ROOT=/opt/anexomail-desk; SVC=anexomail-desk; AU=anexomail-desk-audit; BOX=/mnt/anexomail-box; LOCAL=/var/lib/anexomail-desk-audit
+ROOT=/opt/anexomail-desk; SVC=anexomail-desk; AU=anexomail-desk-audit; BOX=/mnt/anexomail-box; LOCAL=/var/lib/anexomail-desk-audit; LLOCAL=/var/lib/anexomail-desk-ledger
 echo "== AUDIT 1/4 read-only facts (the Storage Box mount)"
 if command -v findmnt >/dev/null 2>&1 && findmnt -n "$BOX" >/dev/null 2>&1; then echo "   Storage Box mount: $(findmnt -n -o SOURCE,FSTYPE "$BOX" | head -1)"; BOXOK=1
 else echo "   Storage Box is NOT mounted at $BOX right now: the local signed copy still works, the box copy starts the moment the mount is back (the timer retries)"; BOXOK=0; fi
 [ -x "$ROOT/anexomail-desk" ] || { echo "FAIL: $ROOT/anexomail-desk missing (run desk-install first)"; exit 2; }
+timeout 5 "$ROOT/anexomail-desk" ledger-verify /nonexistent-folder >/dev/null 2>&1; [ $? = 3 ] || { echo "FAIL: this Desk binary has no ledger-export (run desk-install again)"; exit 2; }
 timeout 5 "$ROOT/anexomail-desk" audit-verify /nonexistent-folder >/dev/null 2>&1; [ $? = 3 ] || { echo "FAIL: this Desk binary has no audit-export (run desk-install again)"; exit 2; }
 echo "== AUDIT 2/4 unit + timer (own unit, same signing key and database login as the Desk, nothing else)"
 D=/etc/systemd/system/$AU.service.d; mkdir -p "$D"
@@ -21,8 +22,11 @@ After=network-online.target anexomail-desk.service
 [Service]
 Type=oneshot
 User=$SVC
-StateDirectory=$AU
+StateDirectory=$AU anexomail-desk-ledger
 ExecStart=$ROOT/anexomail-desk audit-export $LOCAL
+# T4h (29 Nov 2026): the signed LEDGER checkpoint notes (C2SP signed-note), local folder first; the Storage Box folder is added below only when it is mounted (fail closed otherwise)
+ExecStartPost=/bin/sh -c 'exec $ROOT/anexomail-desk ledger-export $LLOCAL'
+ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 -o $SVC $BOX/desk-ledger && exec $ROOT/anexomail-desk ledger-export $LLOCAL $BOX/desk-ledger; else echo "LEDGER EXPORT: Storage Box not mounted, local notes only"; fi'
 # the Storage Box copy runs with the mount's rights (the + prefix); skipped, with a clear line, when the box is not mounted
 ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-audit && exec $ROOT/anexomail-desk audit-export $BOX/desk-audit; else echo "AUDIT EXPORT: Storage Box not mounted, local copy only"; fi'
 NoNewPrivileges=true

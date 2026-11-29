@@ -6014,3 +6014,5 @@ S4 written (E164 + Rust + browser). Install order: 1 sql-run (auto E164, then CH
 - 29 Nov 2026 15:2x PKT live Chrome look of the T4i dropdown + Resolution Hub at 1536 (bundle = repo, search, Enter, registers SECP + FBR, 231 countries, banned absent); footer one-line fix in code; 390/820 owed; not green yet. RULE 52 COMBO S=yes M=N/A L=yes.
 
 - 29 Nov 2026 15:3x PKT T4i GREEN by his order (390/820 owed on his phone); T4h signer research told to the gate first (research list, NOW-LIST, CURRENT.md contract, gate checks). Code next. RULE 52 COMBO S=yes M=N/A L=yes. TECH-LAW CHECKED. TESTED: docs and gate json only.
+
+- 29 Nov 2026 15:4x PKT T4h ledger signer code: ledger_cp.rs + main.rs dispatch + timer lines; research points 8-10 and CURRENT.md contract written BEFORE commit. TECH-LAW CHECKED. TESTED: cargo 9/9 ledger_cp incl. real PostgreSQL. NOT INSTALLED.

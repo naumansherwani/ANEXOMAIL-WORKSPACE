@@ -12,6 +12,7 @@ use axum::{
 use tower_http::services::{ServeDir, ServeFile};
 
 mod audit;
+mod ledger_cp;
 mod auth;
 mod door;
 mod h3;
@@ -97,6 +98,8 @@ async fn main() {
         match resolve_cp::selftest().await { Ok(o) => { println!("{o}"); return; } Err(e) => { println!("RESOLVE SELFTEST FAIL: {e}"); std::process::exit(4); } }
     }
     if a.get(1).map(String::as_str) == Some("audit-export") && a.len() == 3 { std::process::exit(audit::cmd_export(&a[2]).await); }
+    if a.get(1).map(String::as_str) == Some("ledger-export") && a.len() >= 3 { std::process::exit(ledger_cp::cmd_export(&a[2..]).await); }
+    if a.get(1).map(String::as_str) == Some("ledger-verify") && (a.len() == 3 || a.len() == 4) { std::process::exit(ledger_cp::cmd_verify(&a[2], a.get(3).map(String::as_str))); }
     if a.get(1).map(String::as_str) == Some("audit-verify") && (a.len() == 3 || a.len() == 4) { std::process::exit(audit::cmd_verify(&a[2], a.get(3).map(String::as_str))); }
     if a.get(1).map(String::as_str) == Some("h3check") && a.len() == 5 {
         let cert = std::fs::read(&a[4]).expect("cert file");
