@@ -6455,3 +6455,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - 29 Nov 2026 16:2x PKT T4f GREEN by his order (install paste b44379b87 SAME x3). Blueprint ALL-PHASES + DATES plan updated. TECH-LAW CHECKED. TESTED: his install paste SAME build; cargo 169, kernel 11, bun 167 earlier.
 
 - 29 Nov 2026 16:4x PKT T4f Chrome look written honestly (bundle live, header proof open). TECH-LAW CHECKED. TESTED: live Chrome load of the new bundle on admindesk, no header capture possible.
+
+- 29 Nov 2026 16:3x PKT T4f wire proof captured live in Chrome (RFC 9421 headers on real signed POSTs, 200). TECH-LAW CHECKED. TESTED: live Chrome window.fetch hook on 2 real calls, both 200 with signature-input, signature, content-digest.
