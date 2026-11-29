@@ -5087,3 +5087,10 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - Autofix probes: ClamAV TCP 3310 + mail_in and mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows no mail or ClamAV reading until his web install.
 
 - Systems audit fix closed after his install. TESTED: his install paste SAME x3 (09246be5b), my live Chrome look: mail in and out Operational, ClamAV Operational, everything we measure is working. Owed: 390/820 look.
+
+
+- B13 green by his order. TESTED: gate pass OK
+
+- B13 green by his order. TESTED: gate pass OK
+
+- B13 closed by his order. TESTED: gate pass OK true

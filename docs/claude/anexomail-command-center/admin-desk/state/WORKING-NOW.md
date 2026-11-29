@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 23:31 PKT) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, 29 Nov 2026 23:39 PKT) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: GREEN REGISTER 23:3x PKT + Systems audit fix closed by my live Chrome look after his install paste (build 09246be5b SAME x3; Systems: Everything we measure is working, mail in/out Operational 1 ms, ClamAV Operational, no sideways scroll 1536; 390/820 look owed). Register written once in ALL-PHASES + NOW-LIST (Folder 1 1b..1l, cards 15 of 22, B13 all code steps closed, proof owed). NEXT = B11 (BL-49), RULE 52 COMBO M=RFC 7489, L=OWASP Logging. TESTED: live Chrome Systems page read after his install, cargo 205 pass, gate pass
-NEXT STEP: B11 research list + gate ids + contract (BL-49)
+DOING: B13 whole incl T4I and T5 closed by his order 29 Nov 23:38 PKT; next phase B11 BL-49 written, Rule 52 M=RFC 7489 L=OWASP Logging. TESTED: gate pass, ledger lines OK true
+NEXT STEP: B11 next
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- ff2f361d 29 Nov 23:32 T4I-5 AD36
 - 09246be5 29 Nov 22:21 T4I-5 AD36
 - bd07af5d 29 Nov 22:11 T4I-5 AD36
 - 0224c288 29 Nov 22:08 T4I-5 AD36
@@ -75,15 +76,12 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - d1a02479 29 Nov 21:48 T4I-5 AD36
 - 0fe45be4 29 Nov 21:43 T4I-5 AD36
 - 376725ed 29 Nov 21:36 T4I-5 AD36
-- 07b912c7 29 Nov 21:32 T4I-5 AD36
 
 ## Uncommitted Desk files
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-A  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

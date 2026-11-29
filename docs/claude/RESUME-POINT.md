@@ -1,5 +1,9 @@
 RESUME 25 Nov 2026 03:2x PKT: NOW = B13 T4e (Control Plane tenant-exists + company name), plan docs/claude/anexomail-command-center/admin-desk/D6-B13-T4E-TENANT-EXISTS-PLAN-25NOV.md; one command per reply; see docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md.
 RESUME 25 Nov 2026 02:5x PKT: B13 T4a/b/c+T4g GREEN by his order (builds SAME cf25976d0); NEXT T4e then T4f, T4h; install split rule docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md.
+- B13 closed by his order. TESTED: gate pass OK true
+- B13 green by his order. TESTED: gate pass OK
+- B13 green by his order. TESTED: gate pass OK
+- B13 GREEN final by his order. TESTED: grep true, gate pass
 - Systems audit fix closed after his install. TESTED: his install paste SAME x3 (09246be5b), my live Chrome look: mail in and out Operational, ClamAV Operational, everything we measure is working. Owed: 390/820 look.
 - Autofix probes: ClamAV TCP 3310 + mail_in and mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows no mail or ClamAV reading until his web install.
 - Autofix probes: ClamAV TCP 3310 + mail_in/mail_out probes. TESTED: cargo test 205 pass incl. 3 new probe tests. NOT installed: Systems page still shows Not measured yet until his web install.

@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 29 Nov 2026 23:31 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 29 Nov 2026 23:39 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: GREEN REGISTER 23:3x PKT + Systems audit fix closed by my live Chrome look after his install paste (build 09246be5b SAME x3; Systems: Everything we measure is working, mail in/out Operational 1 ms, ClamAV Operational, no sideways scroll 1536; 390/820 look owed). Register written once in ALL-PHASES + NOW-LIST (Folder 1 1b..1l, cards 15 of 22, B13 all code steps closed, proof owed). NEXT = B11 (BL-49), RULE 52 COMBO M=RFC 7489, L=OWASP Logging. TESTED: live Chrome Systems page read after his install, cargo 205 pass, gate pass
-NEXT STEP: B11 research list + gate ids + contract (BL-49)
+DOING: B13 whole incl T4I and T5 closed by his order 29 Nov 23:38 PKT; next phase B11 BL-49 written, Rule 52 M=RFC 7489 L=OWASP Logging. TESTED: gate pass, ledger lines OK true
+NEXT STEP: B11 next
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,37 +21,46 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- ff2f361d 29 Nov 23:32 T4I-5 AD36
 - 09246be5 29 Nov 22:21 T4I-5 AD36
 - bd07af5d 29 Nov 22:11 T4I-5 AD36
 - 0224c288 29 Nov 22:08 T4I-5 AD36
 - 37764af7 29 Nov 22:05 T4I-5 AD36
-- d1a02479 29 Nov 21:48 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
 M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/NOW-LIST-23NOV.md
-A  admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/DONE-DO-NOT-REPEAT.md
+M  docs/claude/RESUME-POINT.md
 M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/founder/PULL-COMMANDS.md
+M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
+M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+M  docs/cursor-work/server/PULL-COMMANDS.md
+R  founder-web/dist/assets/index-DF_tFkOQ.js -> founder-web/dist/assets/index-DPcAa6rl.js
+M  founder-web/dist/index.html
+M  founder-web/src/system_brain.json
 M  lanes/ALL-FILES.csv
-M  lanes/docs.txt
-M  lovable-gold/README.md
+M  lanes/founder.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- .../admin-desk/state/INSTALL-PENDING.txt           |  1 +
- .../admin-desk/state/WORKING-NOW.md                |  8 ++--
- docs/claude/state/WORKING-NOW.md                   | 50 ++++++----------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 10 ++---
- lanes/ALL-FILES.csv                                |  1 +
- lanes/docs.txt                                     |  1 +
- lovable-gold/README.md                             |  2 +-
- 12 files changed, 29 insertions(+), 49 deletions(-)
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 30 +++++++--------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  6 +++
+ .../{index-DF_tFkOQ.js => index-DPcAa6rl.js}       |  2 +-
+ founder-web/dist/index.html                        |  2 +-
+ founder-web/src/system_brain.json                  |  4 +-
+ lanes/ALL-FILES.csv                                |  2 +-
+ lanes/founder.txt                                  |  2 +-
+ 21 files changed, 97 insertions(+), 62 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -62,4 +71,4 @@ M  lovable-gold/README.md
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (9cb1ae352ed20f581e54f3ef26afe624e7eb839d)
+WIP snapshot: refs/wip/last (d0362f3c6a9853f04fff82a719efb886fe611077)
