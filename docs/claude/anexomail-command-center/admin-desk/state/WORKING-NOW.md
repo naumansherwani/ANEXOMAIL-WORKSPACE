@@ -1,8 +1,8 @@
-# ADMIN DESK WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 step E: AD47 GREEN on his server, web line next
-NEXT STEP: his web install, then step F Caddy route, G RFC 9980 import, H Chrome look
+DOING: B12 step F Caddy route, ONE BY ONE order F then G then H then BL-28 (admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md)
+NEXT STEP: his read-only paste: grep -rn openpgpkey /etc/caddy/ ; caddy version, then write scripts/wkd-caddy.sh
 HIS LAST WORD: chrome live dekho
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- c6527760 B12 NOW step F, blueprint updated 15:39
 - 32110dc9 B12 step E recorded with his PQ key proof
 - dc526640 B12 step E web install recorded, PQ key line awaited
 - 730802a5 T4I-5 AD36
@@ -75,10 +76,11 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 4e0b9f87 T4I-5 AD36
 - 8ce692e3 T4I-5 AD36
 - d1b24856 T4I-5 AD36
-- c81741e9 T4I-5 AD36
 
 ## Uncommitted Desk files
+ M docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+?? docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

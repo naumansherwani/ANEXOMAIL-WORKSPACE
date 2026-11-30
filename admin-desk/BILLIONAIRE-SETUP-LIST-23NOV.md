@@ -193,4 +193,4 @@ Phase name: B12 (blueprint row BL-48). Everything below belongs to it; nothing e
 | F | Caddy route for /.well-known/openpgpkey/ on the mail domain | NOW (next, one by one): waits for his read-only paste (grep -rn openpgpkey /etc/caddy/ ; caddy version), then scripts/wkd-caddy.sh with backup, validate, reload, rollback (gate id B12-9) | S: RFC 9530 Content-Digest on the key answer; L: Caddy access log |
 | G | RFC 9980 OpenPGP post-quantum certificate: a real client imports it through the directory | OPEN | M: N/A, L: ledger |
 | H | My live Chrome look at 390 / 820 / 1200+ | OPEN, after his web install | - |
-B12 is complete only when E (web installed), F, G and H are done. Then BL-28.
+B12 is complete only when F, G and H are done (E is closed). Then BL-28. THE ONE BY ONE ORDER (his 30 Nov 15:44 PKT, followed after every compaction): docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md

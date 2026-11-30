@@ -2133,5 +2133,13 @@
    "fail_after": "2027-02-28",
    "live": "planned"
   }
+  ,{
+   "id": "B12-11",
+   "file": "docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md",
+   "must": "THE ONE BY ONE ORDER",
+   "status": "ok",
+   "why": "B12 order F then G then H then BL-28, one by one, kept after every compaction (his 30 Nov 15:44 order)",
+   "live": "file in the repo"
+  }
  ]
 }

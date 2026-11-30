@@ -4277,3 +4277,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 step E GREEN BY HIS ORDER: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His web install paste (build 730802a57 binary SAME, bundle desk-DiN94DYz.js SAME, wasm SAME) plus his grep: post-quantum key offered to the browser 69ffbc4cf95976cb; my Chrome: key door offers ml-dsa-65 (3904 hex). Honest limit: key card seen signed-in not yet (passkey), no company key published so the card is empty. TESTED: his server paste, my Chrome probe.
 
 - B12 NOW = step F (Caddy route for the key directory), one by one; step E already recorded. Blueprint block updated 30 Nov 2026 15:39 PKT with Rule 52 technology per step; gate id B12-9 (wkd-caddy.sh must contain openpgpkey) is the open check for F, B12-10 (gpg import test) for G. TESTED: gate run, no code change.
+
+- B12 ONE BY ONE ORDER written (F Caddy route, G gpg import, H Chrome look, then BL-28) in admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md, gate id B12-11, blueprint block, WORKING-NOW, CLAUDE.md line 1. TESTED: gate run, no code change.
