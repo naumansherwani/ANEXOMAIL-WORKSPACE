@@ -36,3 +36,5 @@ UPDATE (30 Nov 2026, his web paste): Rust doors INSTALLED (anexomail-desk binary
 UPDATE (30 Nov 2026, all six at once): WRITTEN and tested, NOT installed: kernel keygen + PRF wrap (cargo 35, real Chromium wasm run ok), AD51 + publish door (sim-twice OK, cargo 265), ceremony + open screen DeskVault.tsx (bun 208, tsc clean, vite build). Gate B12-25 ok; B12-26..29 stay open until the live Chrome saboot. His ONE SQL line (AD51) then ONE web line follow.
 
 UPDATE (30 Nov 2026): a real Chromium (virtual CTAP2.1 authenticator with PRF, rpId admindesk.anexomail.com) made a registration and two assertions; passkey.rs verifies them byte for byte (fixture passkey_chromium_fixture.json); PRF output is 32 bytes and the same each time. Install lines next: SQL (AD51) first, web second.
+
+UPDATE (30 Nov 2026, his AD51 paste): AD51 SQL GREEN (WIRED: YES in the database / REAL: YES, his paste PROOF desk SQL (AD51): CHECK 10 of 10 true / TECH-LAW CHECKED). The VAULT AS A WHOLE IS NOT GREEN: web install owed (publish door, DeskVault screen, kernel), then my live Chrome at 390 / 820 / 1200+, WKD from outside, his signed-in screenshot. Gates B12-26..29 stay open.

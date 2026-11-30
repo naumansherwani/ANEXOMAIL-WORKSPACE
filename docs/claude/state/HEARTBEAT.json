@@ -1,7 +1,7 @@
 {
- "generated": "30 Nov 2026 21:50 +0500",
- "head": "8beacb71",
- "head_subject": "B12 vault: kernel keygen + PRF wrap, AD51 publish door, ceremony and open screen (written, tested, not installed)",
+ "generated": "30 Nov 2026 23:03 +0500",
+ "head": "ad0a2464",
+ "head_subject": "B12 vault: server accepts a real Chromium WebAuthn PRF registration and assertions (fixture test)",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,

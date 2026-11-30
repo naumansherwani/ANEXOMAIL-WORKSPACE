@@ -6776,3 +6776,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B12 vault: kernel keygen + PRF wrap/unwrap (rPGP pqc, AES-256-GCM, AAD from the database), AD51 publish door, Rust /vault/publish, ceremony and open screen WRITTEN and tested, NOT installed. TESTED: kernel cargo 35 pass, real Chromium wasm run ok (make, seal, open each key, wrong PRF refused), server cargo 265 pass, sim-twice AD51 ok, bun 208 pass, tsc clean, vite build ok
 
 - B12 vault: real Chromium WebAuthn PRF vector verified by passkey.rs. TESTED: server cargo 270 pass incl. real_chromium_registration_and_assertions_verify (virtual CTAP2.1 authenticator with PRF)
+
+- B12 vault AD51 SQL GREEN: WIRED: YES / REAL: YES (his paste PROOF desk SQL (AD51): CHECK 10 of 10 true) / TECH-LAW CHECKED for the publish touch door, publish record and orphan audit. The vault as a whole is NOT green: web install, live Chrome, WKD, his screenshot owed. TESTED: his server CHECK 10 of 10
