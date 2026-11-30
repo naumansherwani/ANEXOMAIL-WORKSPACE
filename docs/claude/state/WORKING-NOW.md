@@ -1,9 +1,9 @@
-# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: FV: FV1+FV3+FV10 green, FV2 doors + FV4 screen installed (real use owed), carbon copy map + VAULT MATCH + TECH FLOW gates live
-NEXT STEP: his first passkey on #/security then my live look 390/820/1200+; then FV7 recovery; Desk door gets AAD/rollback/pin
-HIS LAST WORD: TUMEN CARBON COPY BANA RAHAY HO ... GREEN LIKHO
+DOING: FV4a green; founder-install fast path; next = copy-system tool (Desk file -> founder file generator + gate)
+NEXT STEP: write docs/cursor-work/server/carbon-copy.py with a rename table, generate the vault layers, gate compares output
+HIS LAST WORD: NEXT SHURU KERO
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,20 +21,48 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- fff69cda FH founder heartbeat plan, gate FH-1 (open until 6 Dec)
 - 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
 - 0262de12 FV4: vault screen CSS isolated from founder globals
 - 76b47a57 FV: working-now, CLAUDE.md, manifest after carbon copy map
 - e011b7a7 FV carbon copy map, blueprints, gates, status
-- dc70302c FV4: founder Security screen matched to the Desk vault card
 
 ## Uncommitted files (half-done work if any)
- M docs/claude/state/WORKING-NOW.md
+M  CLAUDE.md
+M  admin-desk/BLUEPRINT-ADMIN-DESK.md
+M  docs/claude/BLUEPRINT-ABC-01NOV.md
+M  docs/claude/DONE-DO-NOT-REPEAT.md
+M  docs/claude/RESUME-POINT.md
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
+M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+M  docs/claude/founder/PULL-COMMANDS.md
+M  docs/claude/state/HEARTBEAT.json
+MM docs/claude/state/WORKING-NOW.md
+M  docs/claude/tech-contracts/CURRENT.md
+M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
+M  docs/cursor-work/founder/founder-commands.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+M  docs/cursor-work/server/PULL-COMMANDS.md
+M  docs/cursor-work/server/founder-install.sh
+R  founder-web/dist/assets/index-CUu4Gp4x.js -> founder-web/dist/assets/index-DvGMz5gX.js
+M  founder-web/dist/index.html
+M  founder-web/src/system_brain.json
+M  lanes/ALL-FILES.csv
+M  lanes/founder.txt
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 15 +--------------
- 1 file changed, 1 insertion(+), 14 deletions(-)
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
+ docs/cursor-work/server/founder-install.sh         |  8 ++++
+ .../{index-CUu4Gp4x.js => index-DvGMz5gX.js}       |  2 +-
+ founder-web/dist/index.html                        |  2 +-
+ founder-web/src/system_brain.json                  |  6 +--
+ lanes/ALL-FILES.csv                                |  2 +-
+ lanes/founder.txt                                  |  2 +-
+ 23 files changed, 95 insertions(+), 54 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +73,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (c9b7c5072292149290701459aef3c241c17e91dd)
+WIP snapshot: refs/wip/last (679c470b449f3908da4d9773ad58baea1ba0f132)

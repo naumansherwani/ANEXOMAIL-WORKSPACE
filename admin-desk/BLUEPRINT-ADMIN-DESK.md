@@ -197,3 +197,6 @@ GREEN: FV1 (SQL E203, his server), FV3 (kernel vault@1, real Chromium), FV10 (VA
 
 ### FH founder heartbeat (1 Dec 2026 01:4x PKT, his 01:39 order)
 Plan docs/claude/FOUNDER-HEARTBEAT-PLAN-01DEC.md: the Desk's Mail and QUIC pipeline heartbeat (probe worker, signed door, kernel-verified frame, stale after 12 s, dot rows) built for the founder with founder tables and doors; gate FH-1 open until 6 Dec. TECH-LAW CHECKED.
+
+### FV4a GREEN (1 Dec 2026 01:5x PKT)
+FV4a = Security folder in the founder sidebar + screen rendered live on his device from the live state door (his screenshots 01:35, installs 01:50): WIRED: YES / REAL: YES. FV2 state door REAL: YES. FV4b OPEN = his first passkey, unlock, make + seal, open, prove, lock.  TECH-LAW CHECKED.

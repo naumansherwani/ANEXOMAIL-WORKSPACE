@@ -2318,7 +2318,7 @@
    "status": "ok",
    "why": "FV-2 RUST DOORS: server/founder/src/vault.rs under /founder/v1/vault/, founder passkey verify reused, signed answers, cargo tests. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:4x PKT: doors INSTALLED (his founder-install pastes: service alive, doors closed 401). WIRED: YES / REAL: the first live door call happens with his first passkey on the Security screen (owed). TECH-LAW CHECKED."
+   "live": "1 Dec 2026 01:5x PKT: doors INSTALLED and the state door answered LIVE: his phone screenshots 01:35 show the Security screen with the register steps, which only render after /founder/v1/vault/state returned its signed answer through the kernel RPC. WIRED: YES / REAL: YES for the state door; the other doors are proven by his first passkey (FV4b). TECH-LAW CHECKED."
   },
   {
    "id": "FV-3",
@@ -2336,7 +2336,7 @@
    "status": "open",
    "why": "FV-4 UI SECURITY FOLDER: founder-web security folder, locked by default, fresh passkey touch with user verification, auto lock, 390/820/1200, zero raw fetch. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:2x PKT: live Chrome look found 2 faults: (1) no Security folder in the sidebar, (2) the screen printed a false line 'only for the founder' for every failure. FIXED: sidebar group Security + shield icon, screen now prints the REAL reason with a Try again button. In the tool Chrome the shell poll itself got 403 (not a founder account), so the doors could not be proven there; needs his own browser. WIRED: install YES / REAL: owed. TECH-LAW CHECKED."
+   "live": "1 Dec 2026 01:5x PKT: FV4a GREEN (WIRED: YES / REAL: YES): the Security folder is in his sidebar, the screen renders on his device from the live state door (his screenshots 01:35), look matched to the Desk after the CSS fix (second install, his paste 01:50: service alive, SPA 200). FV4b OPEN: his first passkey registered, folder unlock, make + seal, open, prove, lock; then my look at 390/820/1200+. TECH-LAW CHECKED."
   },
   {
    "id": "FV-9",
