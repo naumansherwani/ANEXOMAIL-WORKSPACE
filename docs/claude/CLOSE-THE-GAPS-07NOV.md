@@ -395,3 +395,5 @@ G2 is now the open item in progress.
 ## OPEN (30 Nov 2026, B12 sealed vault, parked by his word 23:2x): the vault ceremony with two REAL PRF hardware keys (register, make, seal, publish, open), WKD from outside, his signed-in screenshot, B12-26..29 gate lines. Code, SQL AD45..AD51, doors and screen are INSTALLED and the card is seen live; nothing was run with real keys. Not needed for the awam launch; picked up when he has two PRF hardware keys (YubiKey).
 
 - UPDATE (30 Nov 2026 23:36 PKT): vault web install SAME d693ae0ac with phone-QR and this-computer register buttons (no USB key needed). Still open: his real registration of 2 passkeys, ceremony, publish, WKD from outside, his screenshot.
+
+- UPDATE (30 Nov 2026 23:5x PKT): vault web SAME d770f85cd; first passkey registered (seen in Chrome). Open: second key, make + seal, open, publish, WKD from outside, his screenshot.

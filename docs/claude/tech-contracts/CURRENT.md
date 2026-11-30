@@ -4815,3 +4815,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 B12 G3v-V6 CONTRACT (30 Nov 2026 PKT): vault card wording matches the two register buttons (phone QR, this computer, or a hardware key); the PRF limits are stated on the card. React/TS only, no door or SQL change. RULE 52 COMBO: S=yes M=N/A L=yes. Not installed yet.
 
 - B12 VAULT CARD LOOK + WORDING (30 Nov 2026 23:4x PKT): my signed-in Chrome shows the live bundle desk-B-ztErd0.js = repo, two register buttons 44 px high, no sideways scroll; card text fixed to say phone passkey / PRF limits (repo only, NOT installed). Vault not green: no real registration yet. TECH-LAW CHECKED. TESTED: Chrome look, tsc, bun 208
+
+- B12 VAULT WEB INSTALL 2 (30 Nov 2026 23:5x PKT): his paste, builds SAME d770f85cd (binary f4d12f17cbd4, page desk-DJvtNZfv.js, kernel 077e9f70a0f5); my Chrome: new card text, first passkey registered (step 1 ticked, key 2 of 2 next), 44 px buttons, no sideways scroll. WIRED: YES / REAL: YES for install and first registration. NOT proven: second key, seal, open, publish, WKD, screenshot. TECH-LAW CHECKED. TESTED: his paste, Chrome look
