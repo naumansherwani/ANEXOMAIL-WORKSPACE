@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: B12 step E: AD47 GREEN on his server, web line next
@@ -21,33 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 730802a5 T4I-5 AD36
 - 70f7974f T4I-5 AD36
 - 4e0b9f87 T4I-5 AD36
 - 8ce692e3 T4I-5 AD36
 - d1b24856 T4I-5 AD36
-- c81741e9 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  CLAUDE.md
-M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-MM docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+ M docs/claude/state/WORKING-NOW.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md         | 14 +++++
- docs/claude/DONE-DO-NOT-REPEAT.md                  |  1 +
- docs/claude/TECH-LAW-GATE.json                     |  2 +-
- .../admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md     | 14 +++++
- .../admin-desk/state/WORKING-NOW.md                | 25 ++-------
- docs/claude/state/WORKING-NOW.md                   | 61 ++--------------------
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 10 ++--
- 8 files changed, 44 insertions(+), 85 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 32 +++-----------------------------
+ 1 file changed, 3 insertions(+), 29 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -58,4 +45,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (028f4f1b2ad7607a0747e322def295d5eafbbcec)
+WIP snapshot: refs/wip/last (2d38c27120a357d26f5e84f91265596bf83bc671)

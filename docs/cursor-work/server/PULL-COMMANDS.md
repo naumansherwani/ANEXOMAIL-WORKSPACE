@@ -3287,3 +3287,5 @@
 - B12 step E ML-DSA + Ed25519 hybrid tree head: AD47 (new, on AD45/AD46), pq.rs signer, kernel verify (both must pass, no downgrade), key card words. TESTED: AD47 sim-twice receipt (selftest ALL RULES PASSED, CHECK OK), cargo server 253 pass, kernel 29 pass, wired keylog_wired with the real hybrid head, bun 202 pass, vite desk build OK. Not installed on his server
 
 - B12 step E SQL AD47 GREEN: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server paste: PROOF desk SQL (AD47): CHECK 13 of 13 true. TESTED: sim-twice receipt (selftest ALL RULES PASSED), his server CHECK 13 of 13. B12 phase map written in the blueprint (steps 1 to 4, E, F, G, H with Rule 52 technology per step). Web install and my Chrome look still owed
+
+- B12 step E web install recorded on his server (his paste: DESK BUILD 730802a57, binary SAME, bundle desk-DiN94DYz.js SAME, wasm 1a7b3bda23db SAME). Not confirmed yet: the post-quantum key line is missing from the install summary, one read-only grep of his install log comes next, then my Chrome look. TESTED: gate run, blueprint row E updated, no code change.

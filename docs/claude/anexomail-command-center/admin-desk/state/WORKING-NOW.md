@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: B12 step E: AD47 GREEN on his server, web line next
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 730802a5 T4I-5 AD36
 - 70f7974f T4I-5 AD36
 - 4e0b9f87 T4I-5 AD36
 - 8ce692e3 T4I-5 AD36
@@ -75,12 +76,9 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - c81741e9 T4I-5 AD36
 - 82ca1b8e T4I-5 AD36
 - bbeed104 T4I-5 AD36
-- 553c4218 T4I-5 AD36
 
 ## Uncommitted Desk files
-M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
