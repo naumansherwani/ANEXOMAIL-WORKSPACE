@@ -2260,7 +2260,7 @@
    "status": "open",
    "why": "B12-26 CEREMONY SCREEN (strict, all points): (1) Desk screen DeskVault.tsx mounted in the Keys area; (2) steps: register passkey 1, register passkey 2 (each PRF-checked, no PRF = refused with a plain word), make key in the tab, publish certificate, seal and put, then verify by opening; (3) every call goes through the kernel signed doors (sha512), no raw fetch; (4) the revocation certificate is sealed with the key and offered once; (5) seen live at 390, 820 and 1200+ with 44 px targets and no sideways scroll; (6) pure-TS tests for the step logic; no secret in logs, storage or the DOM",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN and mounted in the Security card; NOT installed, NOT seen live at 390/820/1200+"
+   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN, mounted in the Security card and INSTALLED (his paste, bundle desk-D9w4lDWJ.js = repo); NOT seen live at 390/820/1200+"
   },{
    "id": "B12-27",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
@@ -2284,7 +2284,7 @@
    "status": "open",
    "why": "B12-29 INSTALLED AND LIVE (strict, all points): (1) his ONE SQL line if any SQL changed and his ONE web line, pastes show CHECK OK and binary/page/kernel SAME; (2) my live Chrome: ceremony run end to end with a virtual authenticator that supports PRF where possible, otherwise honest limits written; (3) 390 / 820 / 1200+ seen; (4) ledger line WIRED: YES / REAL: YES / TECH-LAW CHECKED; until all hold no part of the vault is called green",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: AD49 installed (his paste), the rest NOT installed"
+   "live": "30 Nov 2026: INSTALLED (his pastes): AD49, AD50, AD51 CHECK true; web build cf2cede40 binary, page desk-D9w4lDWJ.js and kernel anexomail_desk_kernel_bg-DfpNlRSS.wasm = repo SAME; my Chrome saw the live bundle = repo and the sign-in page; the vault screen sits behind his sign-in (password and passkey touch are his), NOT seen yet at 390/820/1200+, ceremony NOT run with real keys"
   }
  ]
 }

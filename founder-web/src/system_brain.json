@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 23:03 +0500",
-  "head": "ad0a2464",
-  "head_subject": "B12 vault: server accepts a real Chromium WebAuthn PRF registration and assertions (fixture test)",
+  "generated": "30 Nov 2026 23:13 +0500",
+  "head": "cf2cede4",
+  "head_subject": "B12 vault: AD51 recorded installed (his paste CHECK 10 of 10); vault as a whole not green",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
