@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 4dc09a74 FV: CLAUDE.md line 1 short, manifest
 - ebdc74a2 FV: B12 installed on his server and seen live in Chrome (Security folder, key log card, keys/state over h3); gates, blueprint, checklist, working-now
 - 3bbe39d9 FV9: E204 E205 E206 GREEN on his server (his sql-run paste), gate FV-12, blueprints, audit re-match
 - ee2d7e7c FV9: founder key log SQL E204 E205 E206 generated from the Desk files (copy system)
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 9a7d343b COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate
 - da6ba2da Fast founder-install: skip Rust tests+build when Rust inputs unchanged
 - 9f7ea585 FV4a green recorded, working-now, blueprints
-- fff69cda FH founder heartbeat plan, gate FH-1 (open until 6 Dec)
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md

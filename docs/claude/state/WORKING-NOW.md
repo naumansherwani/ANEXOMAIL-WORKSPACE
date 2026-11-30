@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 05655096 FV: status and strict order
+- 4dc09a74 FV: CLAUDE.md line 1 short, manifest
 - 81aa3fbe FV: founder Security frame fix
 - ebdc74a2 FV: B12 installed on his server and seen live in Chrome (Security folder, key log card, keys/state over h3); gates, blueprint, checklist, working-now
 - 25c22af3 FV: B12 master checklist of his whole list + open gates FV-14 recovery, FV-15 SHA-512 doors, FV-16 WebTransport, FV-17 WKD
-- b5c2b36d FV9: founder make-key flow publishes the public certificate (Desk step copied), real kernel certificate proven through the SQL door
-- 9d854d22 FV9: founder key log doors, keys, browser Security card (copy system layers), kernel 0.23.0, wired test on real data
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b01b87a7d3583a593f07bb675775eec5633af995)
+WIP snapshot: refs/wip/last (fa4f8f5458fb51d178ca7455b11c2d74f6c0ac4a)
