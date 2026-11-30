@@ -2113,7 +2113,7 @@
    "must": "fadm_key_head_pq",
    "status": "ok",
    "why": "post-quantum half of the key log head stored beside the Ed25519 half (BL-48 step E)",
-   "live": "sim-twice receipt AD47"
+   "live": "sim-twice receipt AD47; his server: PROOF desk SQL (AD47): CHECK 13 of 13 true"
   }
   ,{
    "id": "B12-9",
