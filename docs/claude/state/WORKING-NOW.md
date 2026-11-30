@@ -1,9 +1,9 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 step F auto-fix (abuse guard) installed and seen live: burst 4 x 404 and 36 x 429, policy 200, Desk key door 200; step F closed
-NEXT STEP: B12 step G: research line in the blueprint first (RFC 9980, gpg version, gpg locate-keys), then tests/wkd-gpg-sim.sh (gate B12-10), then guide him to make the key on his own device
-HIS LAST WORD: WORKING NOW, CLAUDE MD, BLUEPRINT sab update karo, gates ko batao
+DOING: B12 step G started: research written (GnuPG cannot read RFC 9980, so G1 gpg classical cert + G2 sq RFC 9980 cert + G3 his key); sim tests next
+NEXT STEP: B12 step G: write tests/wkd-gpg-sim.sh (G1) then build sq 1.5.1 and write tests/wkd-sq-sim.sh (G2), run both, then his address answer and key-add (G3)
+HIS LAST WORD: G SHURU KERO, WORKING NOW CLAUDE MD GATES BLUEPRINT SPECIAL UPDATE
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,27 +21,32 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 2b3a2fe3 B12 order file: step F written as GREEN with WIRED REAL TECH-LAW CHECKED
+- e47b073f B12 step F auto-fix installed and seen live
 - 9528571a B12 step F auto-fix: abuse guard on the public key directory
 - 3d44b789 B12 step F recorded, step G is next
 - 35cbc844 B12 step F Caddy key directory route written and tested
-- 06149821 B12 one by one order written
-- c6527760 B12 NOW step F, blueprint updated 15:39
 
 ## Uncommitted files (half-done work if any)
+ M CLAUDE.md
  M docs/claude/TECH-LAW-GATE.json
+ M docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md
  M docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/state/WORKING-NOW.md
-?? docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+ M docs/claude/tech-contracts/CURRENT.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/TECH-LAW-GATE.json                     |  2 +-
- .../admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md     |  2 +-
- .../admin-desk/state/WORKING-NOW.md                |  6 ++---
- docs/claude/state/WORKING-NOW.md                   | 29 ++++------------------
- 4 files changed, 9 insertions(+), 30 deletions(-)
+ CLAUDE.md                                          |  2 +-
+ docs/claude/TECH-LAW-GATE.json                     | 11 +++++++-
+ .../admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md       |  2 +-
+ .../admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md     |  4 ++-
+ .../admin-desk/state/WORKING-NOW.md                |  8 +++---
+ docs/claude/state/WORKING-NOW.md                   | 30 ++++++----------------
+ docs/claude/tech-contracts/CURRENT.md              | 11 ++++++++
+ 7 files changed, 37 insertions(+), 31 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -52,4 +57,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (a09443431f66c94445dc96abd21c708332e1a8b5)
+WIP snapshot: refs/wip/last (8c4814d92c8bf259d4a31f8880d6240017fd2ebb)

@@ -2131,7 +2131,7 @@
    "status": "open",
    "why": "a real OpenPGP client fetches a published certificate through the directory (RFC 9980 certificate import proof, BL-48 step G)",
    "fail_after": "2027-02-28",
-   "live": "planned"
+   "live": "30 Nov 2026 16:55 PKT: research written in the blueprint; gpg 2.4.4 reads a classical cert only, RFC 9980 is read by sq (B12-13); test not written yet"
   }
   ,{
    "id": "B12-11",
@@ -2148,6 +2148,15 @@
    "status": "ok",
    "why": "the public key directory shares one database connection with sign-in: bounded miss cache + 20 lookups per second + 4 in flight, 429 with Retry-After (BL-48 step F auto-fix)",
    "live": "30 Nov 2026 16:35 PKT: cargo test --release 254 passed; his install paste (build 9528571a5, binary/page/kernel SAME); my live burst from Chrome: 40 parallel lookups gave 4 x 404 and 36 x 429, repeat of one hash fell back to 404, policy 200 after 2.5 s, Desk key door 200"
+  }
+  ,{
+   "id": "B12-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/tests/wkd-sq-sim.sh",
+   "must": "sq",
+   "status": "open",
+   "why": "Sequoia sq (an RFC 9980 client) reads a v6 ML-DSA-65+Ed25519 / ML-KEM-768+X25519 certificate through the directory (BL-48 step G2); GnuPG cannot read RFC 9980",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 16:55 PKT: planned, sq 1.5.1 to be built in the sandbox"
   }
  ]
 }
