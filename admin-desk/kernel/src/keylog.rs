@@ -11,6 +11,14 @@ pub const ORIGIN: &str = "admindesk.anexomail.com/keylog";
 /// Most leaves one screen asks proofs for (the server door allows 20000; a path is at most 64 hashes).
 pub const MAX_LEAVES: u64 = 20000;
 const MAX_PATH: usize = 64;
+/// FIPS 204 context of the key log head signature: the same text as the server (pq.rs CTX) and the database (desk.key_pq_context()).
+pub const PQ_CTX: &str = "anexo-desk-keylog-v1";
+/// ML-DSA-65 verify with the key-log context. False for any malformed key, malformed signature or wrong signature.
+pub fn verify_pq(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+    use fips204::ml_dsa_65 as m; use fips204::traits::{SerDes, Verifier};
+    let (Ok(pk), Ok(sig)): (Result<[u8; m::PK_LEN], _>, Result<[u8; m::SIG_LEN], _>) = (pk.try_into(), sig.try_into()) else { return false };
+    m::PublicKey::try_from_bytes(pk).is_ok_and(|k| k.verify(msg, &sig, PQ_CTX.as_bytes()))
+}
 
 pub type Hash = [u8; 32];
 
@@ -18,6 +26,7 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
     if s.len() % 2 != 0 { return None; }
     (0..s.len() / 2).map(|i| u8::from_str_radix(s.get(2 * i..2 * i + 2)?, 16).ok()).collect()
 }
+fn pq_kid_of(pk: &[u8]) -> String { Sha256::digest(pk).iter().take(8).map(|x| format!("{x:02x}")).collect() }
 fn kid_of(pub_bytes: &[u8]) -> String { Sha256::digest(pub_bytes).iter().take(8).map(|x| format!("{x:02x}")).collect() }
 /// PostgreSQL encode(..., 'base64') breaks its output into lines of 76 characters (found by the wired test: a real 88-character signature arrived with a newline). Only LF / CR are dropped, nothing else is tolerated.
 fn b64(s: &str) -> Option<Vec<u8>> { let c: String = s.chars().filter(|x| *x != '\n' && *x != '\r').collect(); STANDARD.decode(c).ok() }
@@ -109,12 +118,13 @@ pub fn parse_leaf(data: &[u8]) -> Option<(String, String, String, String)> {
 }
 
 /// The ONLY door from the key log answers to a screen. Inputs are the Desk answers ALREADY verified by verify_answer:
-///  `signed` = the `signed` object of /desk/v1/keys/state (AD46 keylog_signed_head), `inclusions` = a JSON array of /desk/v1/keys/inclusion answers (AD45 keylog_inclusion),
+///  `pinned_pq_pub_hex` = the ML-DSA-65 key this browser pinned from /desk/v1/key ("" when the Desk has none): once pinned, EVERY head must carry a valid post-quantum half too (no downgrade), and both signatures must verify.
+///  `signed` = the `signed` object of /desk/v1/keys/state (AD47 keylog_signed_head_hybrid, or AD46 before AD47), `inclusions` = a JSON array of /desk/v1/keys/inclusion answers (AD45 keylog_inclusion),
 ///  `prev` = the head this browser saw last time ("" when none; JSON {"size","root_b64"}), `cons` = the /desk/v1/keys/consistency answer from prev.size to the new size ("" when not needed).
 /// Returns JSON. {"state":"verified","size":N,"checked":K,"of":N,"all":true|false,"root_b64":...,"leaves":[{no,kind,local,algo,fp}...]} only when: the head signature + canonical body pass,
 /// every proof leads to the SIGNED root (never to a root the server merely claims), and the log did not shrink, fork or rewrite its past since `prev`.
 /// {"state":"refused","why":word} = a proof or the signature failed (show nothing, tell the owner). {"state":"unavailable"} = nothing to check yet or malformed input.
-pub fn key_log_view(pinned_pub_hex: &str, signed: &str, inclusions: &str, prev: &str, cons: &str) -> String {
+pub fn key_log_view(pinned_pub_hex: &str, pinned_pq_pub_hex: &str, signed: &str, inclusions: &str, prev: &str, cons: &str) -> String {
     use serde_json::{json, Value};
     let refused = |w: &str| json!({"state": "refused", "why": w}).to_string();
     let unavailable = || "{\"state\":\"unavailable\"}".to_string();
@@ -123,6 +133,17 @@ pub fn key_log_view(pinned_pub_hex: &str, signed: &str, inclusions: &str, prev: 
     if sg["state"] != "ok" { return unavailable(); }
     let (Some(body), Some(kid), Some(sig)) = (sg["body"].as_str(), sg["key_id"].as_str(), sg["sig_b64"].as_str()) else { return unavailable() };
     let head = match verify_head(pinned_pub_hex, body, kid, sig) { Ok(h) => h, Err(w) => return refused(w) };
+    // the post-quantum half (AND-composition): with a pinned ML-DSA key the head MUST carry a half that verifies over the SAME body, with the pinned key's id and the key-log context
+    let hybrid = if pinned_pq_pub_hex.is_empty() { false } else {
+        let Some(pqpk) = unhex(pinned_pq_pub_hex) else { return refused("bad_pinned_pq_key") };
+        let pq = &sg["pq"];
+        let Some(o) = pq.as_object() else { return refused("pq_missing") };
+        if o.get("alg").and_then(|x| x.as_str()) != Some("ml-dsa-65") || o.get("ctx").and_then(|x| x.as_str()) != Some(PQ_CTX) { return refused("pq_other_algorithm"); }
+        if o.get("key_id").and_then(|x| x.as_str()) != Some(pq_kid_of(&pqpk).as_str()) { return refused("pq_other_key"); }
+        let Some(ps) = o.get("sig_b64").and_then(|x| x.as_str()).and_then(b64) else { return refused("bad_pq_signature") };
+        if !verify_pq(&pqpk, body.as_bytes(), &ps) { return refused("bad_pq_signature"); }
+        true
+    };
     // the fields next to the signed body must say the same thing as the body (a server cannot show one head and sign another)
     if sg["tree_size"].as_u64() != Some(head.size) || sg["root_b64"].as_str().and_then(b64_hash) != Some(head.root) { return refused("head_fields_differ"); }
     // the past: the log must never shrink, fork or rewrite
@@ -158,7 +179,7 @@ pub fn key_log_view(pinned_pub_hex: &str, signed: &str, inclusions: &str, prev: 
     }
     leaves.sort_by_key(|l| l.0);
     let checked = leaves.len() as u64;
-    json!({"state": "verified", "size": head.size, "checked": checked, "of": head.size, "all": checked == head.size, "root_b64": STANDARD.encode(head.root),
+    json!({"state": "verified", "size": head.size, "checked": checked, "of": head.size, "all": checked == head.size, "hybrid": hybrid, "root_b64": STANDARD.encode(head.root),
         "leaves": leaves.iter().map(|(no, k, l, a, f)| json!({"no": no, "kind": k, "local": l, "algo": a, "fp": f})).collect::<Vec<_>>()}).to_string()
 }
 
@@ -239,7 +260,7 @@ mod tests {
     fn cons(l: &[Vec<u8>], old: usize) -> String {
         json!({"state": "ok", "old_size": old, "new_size": l.len(), "path_b64": sub(old, l, true).iter().map(|h| STANDARD.encode(h)).collect::<Vec<_>>(), "old_root_b64": STANDARD.encode(mth(&l[..old])), "new_root_b64": STANDARD.encode(mth(l))}).to_string()
     }
-    fn view(k: &SigningKey, signed: &str, incs: &str, prev: &str, c: &str) -> Value { serde_json::from_str(&key_log_view(&pubhex(k), signed, incs, prev, c)).unwrap() }
+    fn view(k: &SigningKey, signed: &str, incs: &str, prev: &str, c: &str) -> Value { serde_json::from_str(&key_log_view(&pubhex(k), "", signed, incs, prev, c)).unwrap() }
 
     #[test] fn origin_is_the_same_text_the_server_and_database_sign() {
         assert_eq!(ORIGIN, "admindesk.anexomail.com/keylog");
@@ -318,7 +339,7 @@ mod tests {
         assert_eq!(view(&k, &s, "not json", "", "")["state"], "unavailable");
         let mut notok = inc(&l, 1); notok["state"] = json!("no_leaf");
         assert_eq!(view(&k, &s, &Value::Array(vec![notok]).to_string(), "", "")["state"], "unavailable");
-        assert_eq!(key_log_view("zz", &s, "[]", "", ""), "{\"state\":\"refused\",\"why\":\"bad_pinned_key\"}");
+        assert_eq!(key_log_view("zz", "", &s, "[]", "", ""), "{\"state\":\"refused\",\"why\":\"bad_pinned_key\"}");
     }
     #[test] fn postgres_wrapped_base64_is_accepted_and_junk_is_not() {
         let long = vec![7u8; 100]; let enc = STANDARD.encode(&long);
@@ -367,9 +388,10 @@ mod tests {
         let d: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         let pubhex = d["pub"].as_str().unwrap().to_string(); let n = d["signed"]["tree_size"].as_u64().unwrap();
         let (sg, incs, prev_signed) = (d["signed"].to_string(), d["inclusions"].to_string(), &d["prev_signed"]);
-        let run = |s: &str, i: &str, p: &str, c: &str| -> Value { serde_json::from_str(&key_log_view(&pubhex, s, i, p, c)).unwrap() };
+        let pqhex = d["pq_pub"].as_str().unwrap().to_string();
+        let run = |s: &str, i: &str, p: &str, c: &str| -> Value { serde_json::from_str(&key_log_view(&pubhex, &pqhex, s, i, p, c)).unwrap() };
         // 1) first sight: N of N
-        let v = run(&sg, &incs, "", ""); assert_eq!(v["state"], "verified", "{v}"); assert_eq!((v["checked"].as_u64(), v["of"].as_u64(), v["all"].as_bool()), (Some(n), Some(n), Some(true)));
+        let v = run(&sg, &incs, "", ""); assert_eq!(v["state"], "verified", "{v}"); assert_eq!((v["checked"].as_u64(), v["of"].as_u64(), v["all"].as_bool(), v["hybrid"].as_bool()), (Some(n), Some(n), Some(true), Some(true)), "both the Ed25519 and the ML-DSA-65 half of the REAL head verify");
         // 2) the browser saw the earlier head: growth with a consistency proof is accepted
         let prev = json!({"size": prev_signed["tree_size"], "root_b64": prev_signed["root_b64"]}).to_string();
         if !d["cons"].is_null() { let v2 = run(&sg, &incs, &prev, &d["cons"].to_string()); assert_eq!(v2["state"], "verified", "{v2}");
@@ -382,9 +404,55 @@ mod tests {
         let mut s2 = d["signed"].clone(); s2["sig_b64"] = json!(STANDARD.encode([1u8; 64])); assert_eq!(run(&s2.to_string(), &incs, "", "")["why"], "bad_head_signature");
         let mut i2 = d["inclusions"].clone(); let leaf = i2[0]["leaf_data_b64"].as_str().unwrap().to_string(); let mut raw = b64(&leaf).unwrap(); let last = raw.len() - 1; raw[last] = if raw[last] == b'0' { b'1' } else { b'0' };
         i2[0]["leaf_data_b64"] = json!(STANDARD.encode(raw)); assert_eq!(run(&sg, &i2.to_string(), "", "")["why"], "proof_failed");
-        let other = hex_other_key(); assert_eq!(serde_json::from_str::<Value>(&key_log_view(&other, &sg, &incs, "", "")).unwrap()["why"], "head_other_key");
+        let other = hex_other_key(); assert_eq!(serde_json::from_str::<Value>(&key_log_view(&other, &pqhex, &sg, &incs, "", "")).unwrap()["why"], "head_other_key");
+        // the post-quantum half of the REAL head: a flipped bit, a dropped half and a pin that is not this signer's key are all refused
+        let mut p2 = d["signed"].clone(); let mut praw = b64(p2["pq"]["sig_b64"].as_str().unwrap()).unwrap(); praw[11] ^= 1; p2["pq"]["sig_b64"] = json!(STANDARD.encode(praw)); assert_eq!(run(&p2.to_string(), &incs, "", "")["why"], "bad_pq_signature");
+        let mut p3 = d["signed"].clone(); p3["pq"] = json!("none"); assert_eq!(run(&p3.to_string(), &incs, "", "")["why"], "pq_missing");
+        let (otherpk, _) = pqpair(); assert_eq!(serde_json::from_str::<Value>(&key_log_view(&pubhex, &hex(&otherpk), &sg, &incs, "", "")).unwrap()["why"], "pq_other_key");
+        // not pinned yet = classical only, said plainly
+        assert_eq!(serde_json::from_str::<Value>(&key_log_view(&pubhex, "", &sg, &incs, "", "")).unwrap()["hybrid"], false);
         // 4) the leaves are real company addresses and each carries its kind
         assert!(v["leaves"].as_array().unwrap().iter().all(|l| l["local"].as_str().unwrap().len() > 1 && ["publish", "rotate", "revoke"].contains(&l["kind"].as_str().unwrap())));
     }
     fn hex_other_key() -> String { pubhex(&SigningKey::from_bytes(&[3u8; 32])) }
+
+    // ---- the post-quantum half: BOTH signatures must verify, a pinned ML-DSA key can never be silently dropped ----
+    fn pqpair() -> (Vec<u8>, fips204::ml_dsa_65::PrivateKey) { use fips204::traits::{KeyGen, SerDes}; let (pk, sk) = fips204::ml_dsa_65::KG::try_keygen().unwrap(); (pk.into_bytes().to_vec(), sk) }
+    fn pq_sign(sk: &fips204::ml_dsa_65::PrivateKey, ctx: &[u8], body: &str) -> Vec<u8> { use fips204::traits::Signer; sk.try_sign(body.as_bytes(), ctx).unwrap().to_vec() }
+    fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
+    fn with_pq(signed: &str, pk: &[u8], sk: &fips204::ml_dsa_65::PrivateKey, ctx: &[u8]) -> String {
+        let mut j: Value = serde_json::from_str(signed).unwrap(); let body = j["body"].as_str().unwrap().to_string(); let s = STANDARD.encode(pq_sign(sk, ctx, &body));
+        // PostgreSQL-style: the database in AD47 returns one line, but a wrapped one must be tolerated too
+        j["pq"] = json!({"alg": "ml-dsa-65", "key_id": pq_kid_of(pk), "ctx": PQ_CTX, "sig_b64": s}); j.to_string()
+    }
+    fn viewq(k: &SigningKey, pq: &str, signed: &str, incs: &str) -> Value { serde_json::from_str(&key_log_view(&pubhex(k), pq, signed, incs, "", "")).unwrap() }
+    #[test] fn a_hybrid_head_verifies_only_when_both_signatures_pass() {
+        let k = sk(); let l = leaves(5); let (pk, psk) = pqpair(); let base = signed_head(&k, &l);
+        let good = with_pq(&base, &pk, &psk, PQ_CTX.as_bytes());
+        let v = viewq(&k, &hex(&pk), &good, &all_inc(&l)); assert_eq!((v["state"].as_str(), v["hybrid"].as_bool()), (Some("verified"), Some(true)), "{v}");
+        // no pinned post-quantum key = honest classical only
+        let c = viewq(&k, "", &base, &all_inc(&l)); assert_eq!((c["state"].as_str(), c["hybrid"].as_bool()), (Some("verified"), Some(false)));
+        // downgrade: a pinned key and a head with no half (or "none") is refused, never shown as fine
+        assert_eq!(viewq(&k, &hex(&pk), &base, &all_inc(&l))["why"], "pq_missing");
+        let mut none: Value = serde_json::from_str(&base).unwrap(); none["pq"] = json!("none"); assert_eq!(viewq(&k, &hex(&pk), &none.to_string(), &all_inc(&l))["why"], "pq_missing");
+        // a forged post-quantum half with a perfect Ed25519 half is refused, and so is the reverse
+        let mut forged: Value = serde_json::from_str(&good).unwrap(); let mut raw = STANDARD.decode(forged["pq"]["sig_b64"].as_str().unwrap()).unwrap(); raw[5] ^= 1; forged["pq"]["sig_b64"] = json!(STANDARD.encode(raw));
+        assert_eq!(viewq(&k, &hex(&pk), &forged.to_string(), &all_inc(&l))["why"], "bad_pq_signature");
+        let mut edbad: Value = serde_json::from_str(&good).unwrap(); edbad["sig_b64"] = json!(STANDARD.encode([1u8; 64]));
+        assert_eq!(viewq(&k, &hex(&pk), &edbad.to_string(), &all_inc(&l))["why"], "bad_head_signature");
+        // another context (a signature made for another purpose), another key, another algorithm word
+        let wrongctx = with_pq(&base, &pk, &psk, b"anexo-founder-device-proof-v1"); assert_eq!(viewq(&k, &hex(&pk), &wrongctx, &all_inc(&l))["why"], "bad_pq_signature");
+        let (pk2, psk2) = pqpair(); let other = with_pq(&base, &pk2, &psk2, PQ_CTX.as_bytes()); assert_eq!(viewq(&k, &hex(&pk), &other, &all_inc(&l))["why"], "pq_other_key");
+        let mut alg: Value = serde_json::from_str(&good).unwrap(); alg["pq"]["alg"] = json!("slh-dsa"); assert_eq!(viewq(&k, &hex(&pk), &alg.to_string(), &all_inc(&l))["why"], "pq_other_algorithm");
+        let mut ctx: Value = serde_json::from_str(&good).unwrap(); ctx["pq"]["ctx"] = json!("x"); assert_eq!(viewq(&k, &hex(&pk), &ctx.to_string(), &all_inc(&l))["why"], "pq_other_algorithm");
+        // a pinned key that is not hex is refused, a body signed by the pq key alone for ANOTHER body is refused
+        assert_eq!(viewq(&k, "zz", &good, &all_inc(&l))["why"], "bad_pinned_pq_key");
+        let l2 = leaves(6); let other_body = signed_head(&k, &l2); let mix: Value = { let mut j: Value = serde_json::from_str(&other_body).unwrap(); j["pq"] = serde_json::from_str::<Value>(&good).unwrap()["pq"].clone(); j };
+        assert_eq!(viewq(&k, &hex(&pk), &mix.to_string(), &all_inc(&l2))["why"], "bad_pq_signature", "a half made for another head");
+    }
+    #[test] fn pq_verify_is_strict_about_lengths_and_context() {
+        let (pk, sk2) = pqpair(); let sig = pq_sign(&sk2, PQ_CTX.as_bytes(), "b");
+        assert_eq!((pk.len(), sig.len()), (1952, 3309)); assert!(verify_pq(&pk, b"b", &sig));
+        assert!(!verify_pq(&pk[..10], b"b", &sig) && !verify_pq(&pk, b"b", &sig[..10]) && !verify_pq(&pk, b"c", &sig));
+    }
 }

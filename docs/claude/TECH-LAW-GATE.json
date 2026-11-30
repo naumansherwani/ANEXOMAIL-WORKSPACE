@@ -2102,9 +2102,34 @@
    "id": "B12-7",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs",
    "must": "ML-DSA",
-   "status": "open",
+   "status": "ok",
    "deadline": "B12",
-   "why": "BL-48 advance technology lists ML-DSA + Ed25519 hybrid signature on the tree head; the head is Ed25519 only today (OPEN GAP, never green)",
+   "why": "BL-48 advance technology lists ML-DSA + Ed25519 hybrid signature on the tree head; the head now carries both halves (AD47, pq.rs, kernel keylog.rs)",
+   "fail_after": "2027-02-28",
+   "live": "ML-DSA-65 + Ed25519 hybrid head: AD47 sim-twice receipt, cargo 253 pass, kernel 29 pass, keylog_wired verifies the REAL head with both signatures and refuses every tamper; NOT installed on his server yet"
+  }  ,{
+   "id": "B12-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD47.sql",
+   "must": "fadm_key_head_pq",
+   "status": "ok",
+   "why": "post-quantum half of the key log head stored beside the Ed25519 half (BL-48 step E)",
+   "live": "sim-twice receipt AD47"
+  }
+  ,{
+   "id": "B12-9",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/wkd-caddy.sh",
+   "must": "openpgpkey",
+   "status": "open",
+   "why": "Caddy route for the mail-domain Web Key Directory path (BL-48 step F, his server, read-only look first)",
+   "fail_after": "2027-02-28",
+   "live": "planned"
+  }
+  ,{
+   "id": "B12-10",
+   "file": "docs/claude/anexomail-command-center/admin-desk/tests/wkd-gpg-sim.sh",
+   "must": "gpg",
+   "status": "open",
+   "why": "a real OpenPGP client fetches a published certificate through the directory (RFC 9980 certificate import proof, BL-48 step G)",
    "fail_after": "2027-02-28",
    "live": "planned"
   }

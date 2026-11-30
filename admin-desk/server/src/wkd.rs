@@ -79,7 +79,8 @@ async fn json_of(c: &tokio_postgres::Client, sql: &str) -> Option<Value> {
 pub async fn state(h: HeaderMap, body: Bytes) -> Response {
     if body.len() > 64 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
     let (c, _who) = match tokio::time::timeout(Duration::from_secs(6), owner(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
-    let (hd, au, sg) = (json_of(&c, "select desk.keylog_head()::text").await, json_of(&c, "select desk.keylog_audit()::text").await, json_of(&c, "select desk.keylog_signed_head()::text").await);
+    let (hd, au, sg) = (json_of(&c, "select desk.keylog_head()::text").await, json_of(&c, "select desk.keylog_audit()::text").await, json_of(&c, "select desk.keylog_signed_head_hybrid()::text").await);
+    let sg = match sg { Some(v) => Some(v), None => json_of(&c, "select desk.keylog_signed_head()::text").await }; // before AD47 is installed the head is classical only; the kernel then says so
     match (hd, au, sg) { (Some(a), Some(b), Some(s)) => out(StatusCode::OK, json!({"head": a, "audit": b, "signed": s}).to_string()), _ => err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") }
 }
 fn two_ints(body: &Bytes, a: &str, b: &str) -> Option<(i64, i64)> {
@@ -117,18 +118,45 @@ pub async fn head_with(c: &tokio_postgres::Client, s: &crate::sign::Signer) -> R
     let r = rows(c, &format!("select desk.key_head_put({size}, {}, '\\x{sig}'::bytea)", lit(&s.kid()))).await.map_err(|e| e.to_string())?;
     r.first().and_then(|x| x.get(0)).map(str::to_string).ok_or_else(|| "no answer".to_string())
 }
+/// B12 step E: the post-quantum half of the newest head: register the ML-DSA-65 public key (append-only list), sign the SAME C2SP body with the key-log context, store it. Ok(word) = what key_head_pq_put answered.
+pub async fn pq_with(c: &tokio_postgres::Client, s: &crate::sign::Signer, q: &crate::pq::PqSigner) -> Result<String, String> {
+    let h = json_of(c, "select desk.keylog_head()::text").await.ok_or("no head")?;
+    if h["state"] != "ok" { return Err(format!("the key log is {}", h["state"].as_str().unwrap_or("not ready"))); }
+    let (size, root) = (h["tree_size"].as_i64().ok_or("no size")?, h["root_b64"].as_str().ok_or("no root")?.to_string());
+    let reg = rows(c, &format!("select desk.key_pq_signer_register('\\x{}'::bytea)", crate::sign::hex(q.public_bytes()))).await.map_err(|e| e.to_string())?;
+    let w = reg.first().and_then(|x| x.get(0)).ok_or("no answer from register")?; if w != "recorded" && w != "already" { return Err(format!("register refused: {w}")); }
+    let body = head_body(size, &root); let sig = q.sign(body.as_bytes())?;
+    if !crate::pq::verify(q.public_bytes(), body.as_bytes(), &sig) { return Err("self-check of the post-quantum signature failed".into()); }
+    let r = rows(c, &format!("select desk.key_head_pq_put({size}, {}, {}, '\\x{}'::bytea)", lit(&s.kid()), lit(&q.kid()), crate::sign::hex(&sig))).await.map_err(|e| e.to_string())?;
+    r.first().and_then(|x| x.get(0)).map(str::to_string).ok_or_else(|| "no answer".to_string())
+}
 /// `anexomail-desk key-add <local> <kind> <algo> <fingerprint> <cert file>`: exit 0 ok, 3 refused, 4 error.
 pub async fn cmd_add(a: &[String]) -> i32 {
     let Ok(cert) = std::fs::read(&a[4]) else { println!("KEY-ADD FAIL: cannot read the certificate file"); return 4 };
     let c = match crate::door::connect().await { Ok(c) => c, Err(e) => { println!("KEY-ADD FAIL: database: {e}"); return 4 } };
-    match add_with(&c, &a[0], &a[1], &a[2], &a[3], &cert).await { Ok(w) if w == "ok" => { println!("KEY-ADD OK: {} {} for {}", a[1], a[3], a[0]); 0 } Ok(w) => { println!("KEY-ADD REFUSED: {w}"); 3 } Err(e) => { println!("KEY-ADD FAIL: {e}"); 4 } }
+    match add_with(&c, &a[0], &a[1], &a[2], &a[3], &cert).await { Ok(w) if w == "ok" => {
+        println!("KEY-ADD OK: {} {} for {}", a[1], a[3], a[0]);
+        crate::signed::init(); crate::pq::init();
+        match crate::signed::signer() { Some(s) => { let (line, code) = head_both(&c, s).await; println!("KEY-HEAD {line}"); code } None => { println!("KEY-HEAD FAIL: signing key missing"); 4 } }
+    } Ok(w) => { println!("KEY-ADD REFUSED: {w}"); 3 } Err(e) => { println!("KEY-ADD FAIL: {e}"); 4 } }
+}
+/// Sign the head with the classical key and, when a post-quantum key is configured, with ML-DSA-65 too. Returns the line to print and the exit code (0 ok, 3 refused, 4 error).
+async fn head_both(c: &tokio_postgres::Client, s: &crate::sign::Signer) -> (String, i32) {
+    let w = match head_with(c, s).await { Ok(w) if w == "recorded" || w == "already" => w, Ok(w) => return (format!("REFUSED: {w}"), 3), Err(e) => return (format!("FAIL: {e}"), 4) };
+    match crate::pq::signer() {
+        None => (format!("OK: {w} (kid {}), classical only: no post-quantum key is configured", s.kid()), 0),
+        Some(q) => match pq_with(c, s, q).await {
+            Ok(p) if p == "recorded" || p == "already" => (format!("OK: {w} (kid {}) + post-quantum {p} (kid {})", s.kid(), q.kid()), 0),
+            Ok(p) => (format!("REFUSED: post-quantum half {p}"), 3), Err(e) => (format!("FAIL: post-quantum half: {e}"), 4),
+        },
+    }
 }
 /// `anexomail-desk key-head`: exit 0 recorded or already, 3 refused, 4 error.
 pub async fn cmd_head() -> i32 {
-    crate::signed::init();
+    crate::signed::init(); crate::pq::init();
     let Some(s) = crate::signed::signer() else { println!("KEY-HEAD FAIL: signing key missing"); return 4 };
     let c = match crate::door::connect().await { Ok(c) => c, Err(e) => { println!("KEY-HEAD FAIL: database: {e}"); return 4 } };
-    match head_with(&c, s).await { Ok(w) if w == "recorded" || w == "already" => { println!("KEY-HEAD OK: {w} (kid {})", s.kid()); 0 } Ok(w) => { println!("KEY-HEAD REFUSED: {w}"); 3 } Err(e) => { println!("KEY-HEAD FAIL: {e}"); 4 } }
+    let (line, code) = head_both(&c, s).await; println!("KEY-HEAD {line}"); code
 }
 
 #[cfg(test)]
@@ -182,6 +210,10 @@ mod tests {
         assert_eq!(lookup(&c, "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy").await.unwrap(), None);
         let s = crate::sign::Signer::from_seed_hex(&"0b".repeat(32)).unwrap();
         let r = head_with(&c, &s).await.unwrap(); assert!(r == "recorded" || r == "already", "{r}");
+        let q = crate::pq::PqSigner::from_seed_hex(&"0c".repeat(32)).unwrap();
+        let pr = pq_with(&c, &s, &q).await.unwrap(); assert!(pr == "recorded" || pr == "already", "post-quantum half: {pr}");
+        assert_eq!(pq_with(&c, &s, &q).await.unwrap(), "already", "the same half twice is already");
+        let hy: Value = serde_json::from_str(rows(&a, "select desk.keylog_signed_head_hybrid()::text").await.unwrap()[0].get(0).unwrap()).unwrap(); assert_eq!(hy["pq"]["key_id"], q.kid());
         // KERNEL VECTORS (B12 part 3): with DESK_KEYLOG_DUMP=<file> the REAL doors' answers are written for the kernel's wired test (kernel/src/keylog.rs keylog_wired): the head after the first event (what a browser saw
         // earlier), then more events, a new signed head, every inclusion answer and the consistency answer, exactly the JSON the three signed doors return.
         if let Ok(path) = std::env::var("DESK_KEYLOG_DUMP") {
@@ -191,10 +223,11 @@ mod tests {
             for (i, r) in more.iter().enumerate() { let l = r.get(0).unwrap().to_string(); let c2: Vec<u8> = (0..180u32).map(|x| ((x + i as u32 * 13) * 5 % 253) as u8).collect(); let w = add_with(&c, &l, "publish", "v6_pqc", &format!("{:02x}", i + 1).repeat(20), &c2).await.unwrap(); assert!(w == "ok" || w == "already_published", "{w}"); }
             let w = add_with(&c, &loc, "rotate", "v6_pqc", &"cd".repeat(20), &cert.iter().map(|b| b ^ 0x5a).collect::<Vec<u8>>()).await.unwrap(); assert!(w == "ok" || w == "already_published" || w == "refused", "{w}");
             let r = head_with(&c, &s).await.unwrap(); assert!(r == "recorded" || r == "already", "{r}");
-            let sg = one("select desk.keylog_signed_head()::text".into()).await; let size = sg["tree_size"].as_i64().unwrap(); let ps = prev["tree_size"].as_i64().unwrap();
+            let pr = pq_with(&c, &s, &q).await.unwrap(); assert!(pr == "recorded" || pr == "already", "{pr}");
+            let sg = one("select desk.keylog_signed_head_hybrid()::text".into()).await; let size = sg["tree_size"].as_i64().unwrap(); let ps = prev["tree_size"].as_i64().unwrap();
             let mut incs = vec![]; for n in 1..=size { incs.push(one(format!("select desk.keylog_inclusion({n}, {size})::text")).await); }
             let cons = if ps < size { one(format!("select desk.keylog_consistency({ps}, {size})::text")).await } else { Value::Null };
-            std::fs::write(path, json!({"pub": s.public_hex(), "prev_signed": prev, "signed": sg, "inclusions": incs, "cons": cons}).to_string()).unwrap();
+            std::fs::write(path, json!({"pub": s.public_hex(), "pq_pub": q.public_hex(), "prev_signed": prev, "signed": sg, "inclusions": incs, "cons": cons}).to_string()).unwrap();
         }
         let au: Value = serde_json::from_str(rows(&a, "select desk.keylog_audit()::text").await.unwrap()[0].get(0).unwrap()).unwrap();
         for k in ["wkd_hash_or_cert_mismatch", "leaf_mismatch", "key_on_wrong_address", "addresses_with_two_active_keys", "heads_not_matching_tree", "heads_not_consistent"] { assert_eq!(au[k], 0, "{k}"); }

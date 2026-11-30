@@ -50,7 +50,7 @@ fn hdr<'a>(r: &'a Request, k: &str) -> Option<&'a str> { r.headers().get(k).and_
 // The public half, unsigned by nature (it is what the kernel pins on first sight; a later change of kid is refused by the kernel).
 pub async fn key() -> Response {
     match signer() {
-        Some(s) => (StatusCode::OK, [(header::CONTENT_TYPE, "application/json")], serde_json::json!({"v":1,"alg":"ed25519","kid":s.kid(),"pub":s.public_hex(),"aud":"desk"}).to_string()).into_response(),
+        Some(s) => (StatusCode::OK, [(header::CONTENT_TYPE, "application/json")], { let mut j = serde_json::json!({"v":1,"alg":"ed25519","kid":s.kid(),"pub":s.public_hex(),"aud":"desk"}); if let Some(q) = crate::pq::signer() { j["pq"] = serde_json::json!({"alg":"ml-dsa-65","kid":q.kid(),"pub":q.public_hex(),"ctx":String::from_utf8_lossy(crate::pq::CTX)}); } j.to_string() }).into_response(),
         None => plain(StatusCode::SERVICE_UNAVAILABLE, "signing_not_configured"),
     }
 }

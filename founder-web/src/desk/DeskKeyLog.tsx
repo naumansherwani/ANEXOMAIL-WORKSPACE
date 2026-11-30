@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { deskKeyLog } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
-import { addressOf, headline, newestFirst, NOT_YOURS, NOTE, REFUSED_FALLBACK, WHAT, WHY, type KeyLogView } from "./desk_keylog_pure";
+import { addressOf, headline, newestFirst, NOT_YOURS, NOTE, REFUSED_FALLBACK, SIGNED_ONCE, SIGNED_TWICE, WHAT, WHY, type KeyLogView } from "./desk_keylog_pure";
 
 /** ADMIN DESK company keys (BL-48 Key Transparency, part 4), inside the Security health card. Read-only. The Desk's own Rust WebAssembly kernel checks the signed key log HERE in the browser (signature, every entry, and that the log only grows);
  *  this card shows only what passed. Nothing passed = "Data unavailable" or a plain refusal sentence, never a count. Ice-blue marks, no red. 390 / 820 / 1200+: one column that wraps, 44 px rows. */
@@ -27,7 +27,7 @@ export function DeskKeyLog() {
       {v?.state === "empty" && <section className="dkl-box"><h3>Company keys</h3><p style={{ margin: 0 }}>No company key has been published yet.</p></section>}
       {v?.state === "verified" && (
         <section className="dkl-box"><h3>Company keys</h3>
-          <p role="status" style={{ margin: 0 }}><b>{headline(v)}</b></p>
+          <p role="status" style={{ margin: 0 }}><b>{headline(v)}</b><br /><small>{v.hybrid ? SIGNED_TWICE : SIGNED_ONCE}</small></p>
           <ul className="dkl-list">{newestFirst(v).map((l) => (
             <li key={l.no} className="dkl-r" data-k={l.kind}><span><b>{addressOf(l)}</b><br /><small>Key {l.fp}</small></span><span><small>{WHAT[l.kind]}</small></span></li>
           ))}</ul>

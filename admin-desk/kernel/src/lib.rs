@@ -47,6 +47,6 @@ pub fn lookup_view(pinned_pub_hex: &str, nonce_hex: &str, now: f64, request_id: 
 
 /// B12 part 3 (Key Transparency): the ONLY door from the company key log answers to a screen. Inputs are Desk answers already verified by verify_answer:
 /// `signed` = the signed head object, `inclusions` = JSON array of inclusion answers, `prev` = the head this browser saw last ("" if none), `cons` = consistency answer ("" if not needed).
-/// RFC 9162 inclusion + consistency proofs and the Ed25519 signed C2SP head body are checked here, in the browser. Returns JSON {"state":"verified"|"refused"|"unavailable"|"empty",...}.
+/// RFC 9162 inclusion + consistency proofs and the Ed25519 AND ML-DSA-65 signed C2SP head body are checked here, in the browser (pinned_pq_pub_hex "" = the Desk has no post-quantum key yet; once pinned, a head without a valid post-quantum half is refused). Returns JSON {"state":"verified"|"refused"|"unavailable"|"empty",...}.
 #[wasm_bindgen]
-pub fn key_log_view(pinned_pub_hex: &str, signed: &str, inclusions: &str, prev: &str, cons: &str) -> String { keylog::key_log_view(pinned_pub_hex, signed, inclusions, prev, cons) }
+pub fn key_log_view(pinned_pub_hex: &str, pinned_pq_pub_hex: &str, signed: &str, inclusions: &str, prev: &str, cons: &str) -> String { keylog::key_log_view(pinned_pub_hex, pinned_pq_pub_hex, signed, inclusions, prev, cons) }

@@ -35,6 +35,7 @@ admin-desk/D5C-ESCALATE-LIST-23NOV.md
 admin-desk/D6-B11-SPOOF-LINK-GUARD-RESEARCH-LIST-29NOV.md
 admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEARCH-LIST-30NOV.md
 admin-desk/D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md
+admin-desk/D6-B12-STEP-E-MLDSA-HYBRID-RESEARCH-LIST-30NOV.md
 admin-desk/D6-B13-AD35-RESEARCH-LIST-25NOV.md
 admin-desk/D6-B13-ADVISOR-COVERAGE-24NOV.md
 admin-desk/D6-B13-CONSENT-ACCESS-LIST-24NOV.md
@@ -251,6 +252,7 @@ admin-desk/server/src/mailguard.rs
 admin-desk/server/src/mailposture.rs
 admin-desk/server/src/main.rs
 admin-desk/server/src/packages.rs
+admin-desk/server/src/pq.rs
 admin-desk/server/src/pressure.rs
 admin-desk/server/src/probes.rs
 admin-desk/server/src/registry.rs
@@ -320,6 +322,7 @@ admin-desk/sql/AD43.sql
 admin-desk/sql/AD44.sql
 admin-desk/sql/AD45.sql
 admin-desk/sql/AD46.sql
+admin-desk/sql/AD47.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -375,6 +378,7 @@ admin-desk/sql/checks/AD43-check.sql
 admin-desk/sql/checks/AD44-check.sql
 admin-desk/sql/checks/AD45-check.sql
 admin-desk/sql/checks/AD46-check.sql
+admin-desk/sql/checks/AD47-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
@@ -392,7 +396,6 @@ admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
 admin-desk/state/HANDOFF-22NOV.md
-admin-desk/state/INSTALL-PENDING.txt
 admin-desk/state/PHASES.md
 admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md

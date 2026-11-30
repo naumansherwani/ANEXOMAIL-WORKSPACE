@@ -54,6 +54,11 @@ SEED=/etc/anexomail-desk/sign.seed; mkdir -p -m 700 /etc/anexomail-desk
 if [ -s "$SEED" ]; then echo "   Rule 52 signing key: kept (existing)"; else ( umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$SEED" ); echo "   Rule 52 signing key: created (32 random bytes, root-only)"; fi
 chown root:root "$SEED"; chmod 600 "$SEED"
 mkdir -p /etc/systemd/system/$SVC.service.d; printf '[Service]\nLoadCredential=sign.seed:%s\nEnvironment=DESK_SIGN_SEED_FILE=%%d/sign.seed\n' "$SEED" >/etc/systemd/system/$SVC.service.d/sign.conf
+# B12 step E (30 Nov 2026): the Desk's OWN post-quantum signing key (ML-DSA-65, FIPS 204) for the key log head. Same pattern as the Ed25519 key above: 32 random bytes, root-only 0600, made ONCE, never printed, never replaced on rerun, reaches the service as a systemd credential.
+PQSEED=/etc/anexomail-desk/pq.seed
+if [ -s "$PQSEED" ]; then echo "   post-quantum signing key: kept (existing)"; else ( umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$PQSEED" ); echo "   post-quantum signing key: created (32 random bytes, root-only)"; fi
+chown root:root "$PQSEED"; chmod 600 "$PQSEED"
+printf '[Service]\nLoadCredential=pq.seed:%s\nEnvironment=DESK_MLDSA_SEED_FILE=%%d/pq.seed\n' "$PQSEED" >/etc/systemd/system/$SVC.service.d/pq.conf
 # R3a2-dbsc (23 Nov 2026): device-bound sessions in OBSERVE mode (register, refresh, ledger; never blocks). Written ONCE: if the file exists (e.g. he later set enforce) it is never overwritten. Rollback = DESK_DBSC=off in that file.
 [ -f /etc/systemd/system/$SVC.service.d/dbsc.conf ] && echo "   DBSC mode: kept ($(grep -o 'DESK_DBSC=[a-z]*' /etc/systemd/system/$SVC.service.d/dbsc.conf))" || { printf '[Service]\nEnvironment=DESK_DBSC=observe\n' >/etc/systemd/system/$SVC.service.d/dbsc.conf; echo "   DBSC mode: observe (set now)"; }
 # the awam AES-256 edge serves only names whose certificate it has copied; run the existing sync so a new Desk host is not refused for up to a day
@@ -66,6 +71,7 @@ K="$(curl -s -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk/v1/ke
 S="$(curl -s -H 'Host: admindesk.anexomail.com' -H 'x-desk-nonce: 00112233445566778899aabbccddeeff' http://127.0.0.1:4400/desk/v1/sig/ping)"
 case "$S" in *'"sig":"'*'unsigned_request'*|*'unsigned_request'*'"sig":"'*) SG=signed;; *) SG=NOT-signed;; esac
 echo "   health with the Desk host: $H (want 200); wrong host: $W (want 404)"
+PQK="$(printf %s "$K" | grep -o '"pq":{[^}]*}' | grep -o '"kid":"[0-9a-f]*"' | cut -d'"' -f4)"; echo "   post-quantum key offered to the browser: ${PQK:-NONE} (want a 16-hex id)"
 echo "   Rule 52: key $KC (want 200) kid=$(printf %s "$K" | grep -o '"kid":"[0-9a-f]*"' | cut -d'"' -f4); call without a session = refused and $SG (want signed)"
 echo "   listener:"; ss -ltnp | grep ':4400' | sed 's/^/     /'
 if [ "$H" != 200 ] || [ "$W" != 404 ] || [ "$KC" != 200 ] || [ "$SG" != signed ]; then echo "FAIL: rollback"; systemctl stop $SVC; B="$(ls -t $ROOT/anexomail-desk.bak.* 2>/dev/null | head -1)"; [ -n "$B" ] && cp "$B" "$ROOT/anexomail-desk"; [ -d "$ROOT/dist-desk.old" ] && rm -rf "$ROOT/dist-desk" && mv "$ROOT/dist-desk.old" "$ROOT/dist-desk"; systemctl start $SVC; journalctl -u $SVC -n 15 --no-pager; exit 4; fi

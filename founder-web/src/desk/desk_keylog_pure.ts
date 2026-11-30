@@ -2,7 +2,7 @@
 // Rust WebAssembly kernel (kernel key_log_view); this file only turns the kernel's closed answer into plain words. Anything that is not exactly the agreed shape is "unavailable". No phase name on screen.
 export type KeyLeaf = { no: number; kind: "publish" | "rotate" | "revoke"; local: string; algo: string; fp: string };
 export type KeyLogView =
-  | { state: "verified"; size: number; checked: number; of: number; all: boolean; root_b64: string; leaves: KeyLeaf[] }
+  | { state: "verified"; size: number; checked: number; of: number; all: boolean; hybrid: boolean; root_b64: string; leaves: KeyLeaf[] }
   | { state: "empty" } | { state: "refused"; why: string } | { state: "unavailable" } | { state: "forbidden" };
 export const UNAVAILABLE: KeyLogView = { state: "unavailable" };
 /** Most proofs one screen asks for; with a longer log the newest ones are checked and the line says so. */
@@ -19,7 +19,7 @@ export function parseKeyView(text: string): KeyLogView {
   if (o.state === "refused") return typeof o.why === "string" && /^[a-z_]{3,40}$/.test(o.why) ? { state: "refused", why: o.why } : UNAVAILABLE;
   if (o.state !== "verified") return UNAVAILABLE;
   const size = int(o.size), checked = int(o.checked), of = int(o.of);
-  if (size === null || checked === null || of === null || of !== size || checked > of || !Array.isArray(o.leaves) || o.leaves.length !== checked || o.all !== (checked === of)) return UNAVAILABLE;
+  if (size === null || checked === null || of === null || of !== size || checked > of || !Array.isArray(o.leaves) || o.leaves.length !== checked || o.all !== (checked === of) || typeof o.hybrid !== "boolean") return UNAVAILABLE;
   if (typeof o.root_b64 !== "string" || !/^[A-Za-z0-9+/]{43}=$/.test(o.root_b64)) return UNAVAILABLE;
   const leaves: KeyLeaf[] = [];
   for (const l of o.leaves) {
@@ -29,7 +29,7 @@ export function parseKeyView(text: string): KeyLogView {
     if (typeof r.local !== "string" || typeof r.algo !== "string" || typeof r.fp !== "string" || !WORD.test(r.local) || !WORD.test(r.algo) || !WORD.test(r.fp)) return UNAVAILABLE;
     leaves.push({ no, kind: r.kind, local: r.local, algo: r.algo, fp: r.fp });
   }
-  return { state: "verified", size, checked, of, all: checked === of, root_b64: o.root_b64, leaves };
+  return { state: "verified", size, checked, of, all: checked === of, hybrid: o.hybrid, root_b64: o.root_b64, leaves };
 }
 /** The first line of the card. */
 export function headline(v: Extract<KeyLogView, { state: "verified" }>): string {
@@ -41,7 +41,12 @@ export const WHY: Record<string, string> = {
   proof_for_another_head: "A proof belongs to another version of the log.", proof_root_differs: "A proof leads to a different log than the signed one.", leaf_twice: "The log answered twice for the same entry.",
   leaf_not_canonical: "A key log entry is malformed.", log_shrank: "The key log is shorter than this browser saw before.", log_forked: "The key log changed without growing.",
   past_rewritten: "The key log changed an entry this browser saw before.", bad_pinned_key: "The Desk key in this browser is unusable.",
+  pq_missing: "The key log lost its post-quantum signature, which this browser has relied on before.", bad_pq_signature: "The post-quantum signature on the key log is wrong.",
+  pq_other_key: "The post-quantum signature comes from a key this browser does not trust.", pq_other_algorithm: "The post-quantum signature is of another kind than agreed.", bad_pinned_pq_key: "The post-quantum Desk key in this browser is unusable.",
 };
+/** The second line of the card: what kind of signature the head carries. */
+export const SIGNED_TWICE = "Signed twice, with a classical and a post-quantum signature, and both were checked here.";
+export const SIGNED_ONCE = "Classical signature only so far; the post-quantum signature is not switched on yet.";
 export const REFUSED_FALLBACK = "The key log could not be trusted.";
 export const WHAT = { publish: "published", rotate: "replaced", revoke: "withdrawn" } as const;
 export const NOT_YOURS = "This is for the owner of the Desk.";

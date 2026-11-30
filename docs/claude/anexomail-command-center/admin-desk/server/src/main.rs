@@ -38,7 +38,7 @@ mod reports;
 mod sign;
 mod wt;
 mod signed;
-mod wkd;
+mod wkd; mod pq;
 
 pub const HOST: &str = "admindesk.anexomail.com";
 const BIND: &str = "127.0.0.1:4400";
@@ -117,7 +117,7 @@ async fn main() {
     tokio::spawn(consent_cp::outbox_worker());      // Z4b-3: push the requested consents to the Control Plane and apply the verified answers (needs the Control Plane configured; else it idles)
     let index = format!("{DIST}/desk.html");
     let files = ServeDir::new(DIST).fallback(ServeFile::new(index));
-    signed::init();
+    signed::init(); pq::init();
     probes::spawn_all();   // after the key is loaded, so the first signer probe is a real one
     // R3d (Rule 52): every door below `sealed` answers ONLY as a Desk-signed envelope; calls after sign-in must carry the request MAC (signed.rs).
     let sealed = Router::new()

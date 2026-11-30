@@ -10,11 +10,13 @@ import { LOOKUP_PATH, parseLookupView, UNAVAILABLE, type LookupState } from "./d
 import { parseKeyView, parsePrev, UNAVAILABLE as KEYLOG_UNAVAILABLE, wanted, type KeyLogView } from "./desk_keylog_pure";
 
 export const DESK_PIN_KEY = "anexo.desk.kernelpin";
+export const DESK_PQ_PIN_KEY = "anexo.desk.kernelpin.pq";
 export class DeskRefused extends Error {}
 export type DeskAnswer = { status: number; json: unknown };
 
 let ready: Promise<unknown> | null = null;
 let pinned: string | null = null;
+let pinnedPq = "";
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 const nowS = () => Math.floor(Date.now() / 1000);
 const read = (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } };
@@ -24,11 +26,19 @@ async function pin(): Promise<string> {
   if (pinned) return pinned;
   const r = await realDeps().fetch("/desk/v1/key", { method: "GET", cache: "no-store", credentials: "same-origin" });
   if (r.status !== 200) throw new DeskRefused("desk_key_unavailable");
-  const k = (await r.json()) as { pub?: string; alg?: string; aud?: string };
+  const k = (await r.json()) as { pub?: string; alg?: string; aud?: string; pq?: { alg?: string; pub?: string } };
   if (k.alg !== "ed25519" || k.aud !== "desk" || typeof k.pub !== "string" || !/^[0-9a-f]{64}$/.test(k.pub)) throw new DeskRefused("desk_key_bad");
   const old = read(DESK_PIN_KEY);
   if (old && old !== k.pub) throw new DeskRefused("desk_key_changed");
   if (!old) { try { window.localStorage.setItem(DESK_PIN_KEY, k.pub); } catch { /* storage blocked: pinned for this tab only */ } }
+  // B12 step E: the post-quantum (ML-DSA-65) key is pinned the same way: first sight is kept, a different key later is REFUSED. A Desk that stops offering it keeps the old pin,
+  // so the key log check then demands the post-quantum half and refuses a head without it (no silent downgrade).
+  const oldQ = read(DESK_PQ_PIN_KEY) ?? "";
+  if (k.pq && k.pq.alg === "ml-dsa-65" && typeof k.pq.pub === "string" && /^[0-9a-f]{3904}$/.test(k.pq.pub)) {
+    if (oldQ && oldQ !== k.pq.pub) throw new DeskRefused("desk_key_changed");
+    if (!oldQ) { try { window.localStorage.setItem(DESK_PQ_PIN_KEY, k.pq.pub); } catch { /* storage blocked: pinned for this tab only */ } }
+    pinnedPq = k.pq.pub;
+  } else pinnedPq = oldQ;
   pinned = k.pub; return pinned;
 }
 
@@ -80,7 +90,7 @@ export async function deskKeyLog(): Promise<KeyLogView> {
     if (st.status === 403) return { state: "forbidden" };
     const sg = (st.json as { signed?: { state?: string; tree_size?: number } } | null)?.signed;
     if (st.status !== 200 || !sg) return KEYLOG_UNAVAILABLE;
-    if (sg.state === "none") return parseKeyView(key_log_view(pub, JSON.stringify(sg), "[]", "", ""));
+    if (sg.state === "none") return parseKeyView(key_log_view(pub, pinnedPq, JSON.stringify(sg), "[]", "", ""));
     const size = typeof sg.tree_size === "number" ? sg.tree_size : 0;
     const nos = wanted(size); if (!nos.length) return KEYLOG_UNAVAILABLE;
     const incs: unknown[] = [];
@@ -91,7 +101,7 @@ export async function deskKeyLog(): Promise<KeyLogView> {
     let saved: string | null = null; try { saved = window.localStorage.getItem(KEYLOG_PREV_KEY); } catch { /* storage blocked: no past to compare */ }
     const prev = parsePrev(saved); let cons = "";
     if (prev) { const ps = (JSON.parse(prev) as { size: number }).size; if (ps < size) { const c = await deskCall("POST", "/desk/v1/keys/consistency", { old: ps, new: size }); if (c.status !== 200) return KEYLOG_UNAVAILABLE; cons = JSON.stringify(c.json); } }
-    const v = parseKeyView(key_log_view(pub, JSON.stringify(sg), JSON.stringify(incs), prev, cons));
+    const v = parseKeyView(key_log_view(pub, pinnedPq, JSON.stringify(sg), JSON.stringify(incs), prev, cons));
     if (v.state === "verified") { try { window.localStorage.setItem(KEYLOG_PREV_KEY, JSON.stringify({ size: v.size, root_b64: v.root_b64 })); } catch { /* storage blocked */ } }
     return v;
   } catch { return KEYLOG_UNAVAILABLE; }
