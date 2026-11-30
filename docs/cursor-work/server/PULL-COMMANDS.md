@@ -3275,3 +3275,5 @@
 - PULL LINE LAW (his 30 Nov 14:19) at the top of CLAUDE.md. TESTED: gate pass, install line printed by install-line.sh
 
 - PULL LINE LAW (his 30 Nov 14:19) in CLAUDE.md line 2. TESTED: gate pass; install line printed by install-line.sh
+
+- B12 part 2 GREEN BY HIS ORDER; AD46 WIRED: YES / REAL: YES / TECH-LAW CHECKED on his server, Rust door not installed yet. TESTED: his paste PROOF desk SQL (AD46): CHECK 10 of 10 true; cargo 249 pass; sim-twice receipt a23a2d0a727c

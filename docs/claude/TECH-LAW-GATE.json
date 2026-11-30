@@ -2064,7 +2064,7 @@
    "must": "openpgpkey",
    "status": "ok",
    "why": "WKD HTTP/3 door (BL-48, contract in CURRENT.md)",
-   "live": "cargo 249 pass; wired test wkd_wired on scratch PG16 as desk_app: real certificate in, directory serves it, head signed and stored, audit 0"
+   "live": "cargo 249 pass; wired test wkd_wired on scratch PG16 as desk_app: real certificate in, directory serves it, head signed and stored, audit 0; AD46 on his server 30 Nov 14:3x PKT: PROOF desk SQL (AD46): CHECK 10 of 10 true (the Rust binary itself is NOT installed yet, web line owed)"
   },
   {
    "id": "B12-3",
@@ -2101,6 +2101,16 @@
    "status": "ok",
    "why": "the newest signed head can be read by the signed door (fix on AD45)",
    "live": "sim-twice receipt a23a2d0a727c"
+  },
+  {
+   "id": "B12-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs",
+   "must": "ML-DSA",
+   "status": "open",
+   "deadline": "B12",
+   "why": "BL-48 advance technology lists ML-DSA + Ed25519 hybrid signature on the tree head; the head is Ed25519 only today (OPEN GAP, never green)",
+   "fail_after": "2027-02-28",
+   "live": "planned"
   }
  ]
 }

@@ -1,7 +1,7 @@
-# WORKING NOW (manual checkpoint, 30 Nov 2026 14:20 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 14:28 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: pull line law in CLAUDE.md line 2
+DOING: B12 part 2 GREEN BY HIS ORDER (AD46 on his server)
 NEXT STEP: B12 part 3 kernel check
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,48 +21,42 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- c81741e9 30 Nov 14:20 T4I-5 AD36
 - 82ca1b8e 30 Nov 14:17 T4I-5 AD36
 - bbeed104 30 Nov 14:07 T4I-5 AD36
 - 553c4218 30 Nov 13:57 T4I-5 AD36
 - 82db5a8c 30 Nov 03:32 T4I-5 AD36
-- 6c09ffd6 30 Nov 03:30 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  CLAUDE.md
-A  admin-desk/state/INSTALL-PENDING.txt
+M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
+M  admin-desk/BLUEPRINT-ADMIN-DESK.md
+M  admin-desk/NOW-LIST-23NOV.md
+D  admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/DONE-DO-NOT-REPEAT.md
 M  docs/claude/RESUME-POINT.md
-A  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/TECH-LAW-GATE.json
+M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
+M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
+M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
+D  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
 MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
 M  docs/cursor-work/founder/founder-commands.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-R  founder-web/dist/assets/index-IGuTkt4T.js -> founder-web/dist/assets/index-DYv7xlZB.js
-M  founder-web/dist/index.html
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/docs.txt
-M  lanes/founder.txt
-M  lanes/shared.txt
-M  lovable-gold/README.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/system_brain.json                  |  4 +-
- lanes/ALL-FILES.csv                                |  4 +-
- lanes/docs.txt                                     |  1 +
- lanes/founder.txt                                  |  2 +-
- lanes/shared.txt                                   |  1 +
- lovable-gold/README.md                             |  2 +-
- 23 files changed, 77 insertions(+), 88 deletions(-)
+ .../admin-desk/BLUEPRINT-ADMIN-DESK.md             |  1 +
+ .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
+ .../admin-desk/state/INSTALL-PENDING.txt           |  1 -
+ .../admin-desk/state/WORKING-NOW.md                |  9 ++--
+ docs/claude/state/WORKING-NOW.md                   | 53 ++++++----------------
+ docs/cursor-work/founder/founder-commands.md       |  1 +
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 16 +++----
+ 17 files changed, 48 insertions(+), 57 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -73,4 +67,4 @@ M  lovable-gold/README.md
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (8a49214d6232e99a83cc1bde7a5b9d70ff12f8f3)
+WIP snapshot: refs/wip/last (b52426a80945b5a5068babb39cf98a191dc439b2)
