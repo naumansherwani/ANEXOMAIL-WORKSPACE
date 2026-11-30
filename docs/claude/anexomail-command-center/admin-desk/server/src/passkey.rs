@@ -114,4 +114,18 @@ pub(crate) mod tests {
         assert_eq!(hex_dec("00ff"), Some(vec![0, 255])); assert_eq!(hex_dec("00FF"), None); assert_eq!(hex_dec("0"), None); assert_eq!(hex_dec("zz"), None);
         assert_eq!(b64u("AAEC"), Some(vec![0, 1, 2])); assert_eq!(b64u("AAEC="), None); assert_eq!(b64u("AA+C"), None);
     }
+    /// A REAL Chromium (Playwright, virtual CTAP2.1 authenticator with PRF) made this registration and these two assertions for admindesk.anexomail.com; the server verifiers must accept them byte for byte, and refuse them when changed.
+    #[test] fn real_chromium_registration_and_assertions_verify() {
+        let f: serde_json::Value = serde_json::from_str(include_str!("passkey_chromium_fixture.json")).unwrap();
+        let r = &f["reg"]; let g = |v: &serde_json::Value, k: &str| b64u(v[k].as_str().unwrap()).unwrap();
+        let ch = r["challenge"].as_str().unwrap();
+        let point = verify_registration(RP_ID, ORIGIN, ch, &g(r, "client_data_json"), &g(r, "authenticator_data"), &g(r, "public_key_spki"), &g(r, "credential_id")).unwrap();
+        assert_eq!(point[0], 4);
+        for a in f["asserts"].as_array().unwrap() {
+            verify_assertion(&point, RP_ID, ORIGIN, a["challenge"].as_str().unwrap(), &g(a, "client_data_json"), &g(a, "authenticator_data"), &g(a, "signature")).unwrap();
+            let mut bad = g(a, "signature"); let n = bad.len() - 1; bad[n] ^= 1;
+            assert!(verify_assertion(&point, RP_ID, ORIGIN, a["challenge"].as_str().unwrap(), &g(a, "client_data_json"), &g(a, "authenticator_data"), &bad).is_err());
+            assert!(verify_assertion(&point, RP_ID, "https://evil.example", a["challenge"].as_str().unwrap(), &g(a, "client_data_json"), &g(a, "authenticator_data"), &g(a, "signature")).is_err());
+        }
+    }
 }

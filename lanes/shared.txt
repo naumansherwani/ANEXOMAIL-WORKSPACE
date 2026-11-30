@@ -263,6 +263,7 @@ admin-desk/server/src/mailposture.rs
 admin-desk/server/src/main.rs
 admin-desk/server/src/packages.rs
 admin-desk/server/src/passkey.rs
+admin-desk/server/src/passkey_chromium_fixture.json
 admin-desk/server/src/pq.rs
 admin-desk/server/src/pressure.rs
 admin-desk/server/src/probes.rs

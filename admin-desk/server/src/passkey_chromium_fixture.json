@@ -1,0 +1,28 @@
+{
+ "reg": {
+  "challenge": "93a234fa99fbbb1f1b8e63f50fa0aaa9787a9b91b720848bafd54769f9977c6b",
+  "credential_id": "-fjCmM-eLsrd4MFndcPTI_43N_xpSOwuhwzrBHO59So",
+  "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiazZJMC1wbjd1eDhiam1QMUQ2Q3FxWGg2bTVHM0lJU0xyOVZIYWZtWGZHcyIsIm9yaWdpbiI6Imh0dHBzOi8vYWRtaW5kZXNrLmFuZXhvbWFpbC5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+  "authenticator_data": "ErFh18JNtPQEMt6kpa-mbFINl7MWaH3PMYJIGdA0TbJFAAAAAQAAAAAAAAAAAAAAAAAAAAAAIPn4wpjPni7K3eDBZ3XD0yP-Nzf8aUjsLocM6wRzufUqpQECAyYgASFYIBmxHeTAoc8joJLFNADWre0uVIGX4btkltW1kuD3utvLIlggmbF3jOhDSKSRp6pIj4LdXXs2utruaI2dnSvLck40Dlo",
+  "public_key_spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGbEd5MChzyOgksU0ANat7S5UgZfhu2SW1bWS4Pe628uZsXeM6ENIpJGnqkiPgt1deza62u5ojZ2dK8tyTjQOWg",
+  "prf": true
+ },
+ "asserts": [
+  {
+   "challenge": "b70ae199f95790eb5adfecd2c41f7219a15fe9a7e89f8f36458bf8b9ffd23fb8",
+   "credential_id": "-fjCmM-eLsrd4MFndcPTI_43N_xpSOwuhwzrBHO59So",
+   "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoidHdyaG1mbFhrT3RhMy16U3hCOXlHYUZmNmFmb240ODJSWXY0dWZfU1A3ZyIsIm9yaWdpbiI6Imh0dHBzOi8vYWRtaW5kZXNrLmFuZXhvbWFpbC5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2UsIm90aGVyX2tleXNfY2FuX2JlX2FkZGVkX2hlcmUiOiJkbyBub3QgY29tcGFyZSBjbGllbnREYXRhSlNPTiBhZ2FpbnN0IGEgdGVtcGxhdGUuIFNlZSBodHRwczovL2dvby5nbC95YWJQZXgifQ",
+   "authenticator_data": "ErFh18JNtPQEMt6kpa-mbFINl7MWaH3PMYJIGdA0TbIFAAAAAg",
+   "signature": "MEUCIHIDNC67FG-K4DbjsMRYDjbbFptmxL35A-QRwiazQVQAAiEAkBRQ7i-b41CJkxRdd-rpxmnHnnHGdo0-lD5CyDyuz40",
+   "prf_len": 32
+  },
+  {
+   "challenge": "ecad6ade54e360f068005cc5db9de1ca47a78fb08644483de7ee1102aef5c1d2",
+   "credential_id": "-fjCmM-eLsrd4MFndcPTI_43N_xpSOwuhwzrBHO59So",
+   "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiN0sxcTNsVGpZUEJvQUZ6RjI1M2h5a2VuajdDR1JFZzk1LTRSQXE3MXdkSSIsIm9yaWdpbiI6Imh0dHBzOi8vYWRtaW5kZXNrLmFuZXhvbWFpbC5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+   "authenticator_data": "ErFh18JNtPQEMt6kpa-mbFINl7MWaH3PMYJIGdA0TbIFAAAAAw",
+   "signature": "MEUCIQDZhhIOgFbKMVClx03g0Fr1yXlUplguhBVT2sUlsMHlRwIgerm-yqborO-I7LcUtHAICRYaU1-TMo5Uqm0hwnIfFyw",
+   "prf_len": 32
+  }
+ ]
+}

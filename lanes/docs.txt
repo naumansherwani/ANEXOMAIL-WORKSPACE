@@ -607,6 +607,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/mailposture.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/packages.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/passkey_chromium_fixture.json
 docs/claude/anexomail-command-center/admin-desk/server/src/pq.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/pressure.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/probes.rs

@@ -4325,3 +4325,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 vault: Rust doors (passkey.rs, vault.rs, sha512 guard) INSTALLED on his server (his paste: binary 4ab60920828a = repo commit ce5538fad SAME, page + kernel SAME); a live signed door call is still owed. Building the six remaining parts at once. TESTED: his server install proofs SAME.
 
 - B12 vault: kernel keygen + PRF wrap/unwrap (rPGP pqc, AES-256-GCM, AAD from the database), AD51 publish door, Rust /vault/publish, ceremony and open screen WRITTEN and tested, NOT installed. TESTED: kernel cargo 35 pass, real Chromium wasm run ok (make, seal, open each key, wrong PRF refused), server cargo 265 pass, sim-twice AD51 ok, bun 208 pass, tsc clean, vite build ok
+
+- B12 vault: real Chromium WebAuthn PRF vector verified by passkey.rs. TESTED: server cargo 270 pass incl. real_chromium_registration_and_assertions_verify (virtual CTAP2.1 authenticator with PRF)
