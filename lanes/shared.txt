@@ -261,6 +261,7 @@ admin-desk/server/src/mailguard.rs
 admin-desk/server/src/mailposture.rs
 admin-desk/server/src/main.rs
 admin-desk/server/src/packages.rs
+admin-desk/server/src/passkey.rs
 admin-desk/server/src/pq.rs
 admin-desk/server/src/pressure.rs
 admin-desk/server/src/probes.rs
@@ -273,6 +274,7 @@ admin-desk/server/src/sign.rs
 admin-desk/server/src/signed.rs
 admin-desk/server/src/staff.rs
 admin-desk/server/src/tenant_cp.rs
+admin-desk/server/src/vault.rs
 admin-desk/server/src/wkd.rs
 admin-desk/server/src/wt.rs
 admin-desk/sql/00-FOUNDER-TECH-RULE.md
@@ -334,6 +336,7 @@ admin-desk/sql/AD46.sql
 admin-desk/sql/AD47.sql
 admin-desk/sql/AD48.sql
 admin-desk/sql/AD49.sql
+admin-desk/sql/AD50.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -392,6 +395,7 @@ admin-desk/sql/checks/AD46-check.sql
 admin-desk/sql/checks/AD47-check.sql
 admin-desk/sql/checks/AD48-check.sql
 admin-desk/sql/checks/AD49-check.sql
+admin-desk/sql/checks/AD50-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md

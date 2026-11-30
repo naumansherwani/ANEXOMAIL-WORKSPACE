@@ -23,3 +23,7 @@ UPDATE 30 Nov 2026 19:44 PKT: his word: no time for device steps; the key must l
 UPDATE (30 Nov 2026 PKT, his 19:49 order): G3v-V1 AD49 (sealed vault tables + doors) WRITTEN + sim-twice OK (sha 7da46f9337b6), NOT installed. Added defence layers: DBSC outer, HMAC-SHA-512 per request inner (http_sig.rs change in V3, today hmac-sha256 only), passkey PRF touch. NEXT: his SQL line (AD49), then V2 kernel, V3 doors, V4 screen, V5 decrypt.
 
 UPDATE (30 Nov 2026): AD49 INSTALLED (his paste CHECK 13 of 13). HMAC-SHA-512 code written (http_sig.rs, kernel wire.rs, guard). He will NOT run any command until the WHOLE vault phase is green (his 20:20 word). STILL TO BUILD: AD50 passkey tables, WebAuthn assertion verify + ticket door in Rust, vault doors, kernel rPGP keygen + PRF wrap/unwrap, ceremony screen, key log publish. His two hardware keys are needed once for the ceremony.
+
+UPDATE (30 Nov 2026): AD50 (passkey touch gate) + passkey.rs + vault.rs (6 doors) WRITTEN and tested, NOT installed. He pulls NOTHING until the whole vault is gate-approved (his 21:06 word). NEXT: kernel rPGP keygen + PRF wrap/unwrap, ceremony screen, key log publish.
+
+UPDATE (30 Nov 2026): AD50 + passkey.rs + vault.rs WRITTEN and tested, NOT installed. Gates B12-25..29 are OPEN and strict (kernel keygen, ceremony screen, browser decrypt, key log publish, installed and live). He pulls NOTHING until the whole vault is approved (his 21:06 word). NEXT: kernel rPGP keygen + PRF wrap/unwrap.

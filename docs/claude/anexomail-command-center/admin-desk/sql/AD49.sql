@@ -242,9 +242,8 @@ REVOKE ALL ON FUNCTION desk.key_vault_ticket_guard() FROM PUBLIC;
 REVOKE ALL ON FUNCTION desk.key_vault_state(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION desk.key_vault_audit() FROM PUBLIC;
 DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') THEN
-  GRANT EXECUTE ON FUNCTION desk.key_vault_put(text, bytea, bytea, bytea, jsonb) TO desk_app;
   GRANT EXECUTE ON FUNCTION desk.key_vault_get(text, text) TO desk_app;
-  GRANT EXECUTE ON FUNCTION desk.key_vault_ticket(text) TO desk_app;
+  -- key_vault_put and key_vault_ticket are NOT granted to the app role: AD50 gives it the touch doors that call them (an installed first AD49 had the grants; AD50 revokes them)
   GRANT EXECUTE ON FUNCTION desk.key_vault_state(text) TO desk_app;
   GRANT EXECUTE ON FUNCTION desk.key_vault_audit() TO desk_app;
 END IF; END $g$;

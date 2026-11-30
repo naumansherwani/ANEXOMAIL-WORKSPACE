@@ -1,7 +1,7 @@
 {
- "generated": "30 Nov 2026 20:22 +0500",
- "head": "4037d026",
- "head_subject": "B12 vault: pending install record for the AD49 upgrade",
+ "generated": "30 Nov 2026 21:09 +0500",
+ "head": "63dbffea",
+ "head_subject": "B12 vault: HMAC-SHA-512 request signing (server + kernel + guard), AD49 recorded installed",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,
@@ -11,7 +11,7 @@
  },
  "q_done": 40,
  "q_open": 5,
- "checks_ok": 233,
+ "checks_ok": 236,
  "checks_open": [
   "M-moq",
   "D-clamav",

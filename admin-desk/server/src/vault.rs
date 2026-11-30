@@ -1,0 +1,109 @@
+// ANEXOMAIL ADMIN DESK vault.rs (B12 sealed vault, 30 Nov 2026): the doors of the SEALED VAULT of a restricted mailbox (security@). Rust + Axum + Tokio, Rule 52 (sealed router, live Desk session, DBSC).
+// SQL: AD49 (ciphertext tables) + AD50 (passkey challenge, touch, doors). Every path is under /desk/v1/vault/, so the guard (signed.rs) REQUIRES the literal RFC 9421 signature with hmac-sha512 (http_sig.rs).
+// WHAT THE SERVER NEVER SEES: the private key, the data key, the PRF output. It stores and returns CIPHERTEXT and public passkey data only. The open ticket never leaves this process: `open` burns a fresh passkey touch,
+// gets the ticket from the database and uses it in the same call.
+// RULE 52 COMBO: S = sha512 signed requests + sealed answers; M = no mail path; L = the database writes ids and counts only (this file writes nothing secret to the log).
+use crate::bridge::owner;
+use crate::door::{lit, rows};
+use crate::passkey::{self, hex_dec, hex_enc, b64u};
+use axum::{body::Bytes, http::{header, HeaderMap, StatusCode}, response::{IntoResponse, Response}};
+use serde::Deserialize;
+
+fn out(status: StatusCode, body: String) -> Response { (status, [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response() }
+fn err(status: StatusCode, e: &str) -> Response { out(status, serde_json::json!({"error": e}).to_string()) }
+fn local_ok(s: &str) -> bool { (1..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'-')) }
+fn bytea(b: &[u8]) -> String { format!("'\\x{}'::bytea", hex_enc(b)) }
+const PUT_WORDS: [&str; 11] = ["ok", "bad_input", "no_such_address", "not_restricted", "no_matching_key", "needs_two_credentials", "duplicate_credential", "no_fresh_touch", "bad_ticket", "rate_limited", "refused"];
+pub fn word(raw: Option<&str>) -> &'static str { raw.and_then(|w| PUT_WORDS.iter().find(|x| **x == w).copied()).unwrap_or("refused") }
+async fn one(c: &tokio_postgres::Client, q: &str) -> Option<String> { rows(c, q).await.ok().and_then(|v| v.first().and_then(|r| r.get(0)).map(str::to_string)) }
+fn parse(body: &Bytes) -> Option<serde_json::Value> { if body.len() > 60 * 1024 { None } else { serde_json::from_slice(body).ok() } }
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct ChallengeIn { purpose: String }
+/// POST /desk/v1/vault/challenge {purpose: register|assert} -> {challenge: hex}
+pub async fn challenge(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let Ok(b) = serde_json::from_slice::<ChallengeIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if !matches!(b.purpose.as_str(), "register" | "assert") { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let Some(j) = one(&c, &format!("select desk.passkey_challenge('{o}'::uuid, {})::text", lit(&b.purpose))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
+    if v["why"] == "ok" { out(StatusCode::OK, serde_json::json!({"challenge": v["challenge"]}).to_string()) } else { out(StatusCode::CONFLICT, serde_json::json!({"outcome": v["why"].as_str().filter(|w| matches!(*w, "rate_limited" | "not_owner" | "bad_input")).unwrap_or("refused")}).to_string()) }
+}
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct RegisterIn { challenge: String, credential_id: String, client_data_json: String, authenticator_data: String, public_key_spki: String, prf: bool, label: String }
+/// POST /desk/v1/vault/passkey-register: checks the create ceremony here (WebAuthn 7.1), the database stores the key.
+pub async fn register(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 16 * 1024 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<RegisterIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let (Some(cred), Some(cd), Some(ad), Some(spki)) = (b64u(&b.credential_id), b64u(&b.client_data_json), b64u(&b.authenticator_data), b64u(&b.public_key_spki)) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let point = match passkey::verify_registration(passkey::RP_ID, passkey::ORIGIN, &b.challenge, &cd, &ad, &spki, &cred) { Ok(p) => p, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
+    let q = format!("select desk.passkey_register('{o}'::uuid, {}, {}, {}, {}, {})", bytea(&cred), bytea(&point), b.prf, lit(&b.label), lit(&b.challenge));
+    let w = one(&c, &q).await;
+    let w = match w.as_deref() { Some("ok") => "ok", Some("duplicate") => "duplicate", Some("too_many") => "too_many", Some("bad_challenge") => "bad_challenge", Some("bad_input") => "bad_input", Some("not_owner") => "not_owner", _ => "refused" };
+    out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w}).to_string())
+}
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct TouchIn { challenge: String, credential_id: String, client_data_json: String, authenticator_data: String, signature: String }
+/// POST /desk/v1/vault/touch: verifies the assertion (WebAuthn 7.2, ES256) against the stored key, then the database records ONE fresh touch (55 s, once). -> {touch: id}
+pub async fn touch(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 16 * 1024 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<TouchIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let (Some(cred), Some(cd), Some(ad), Some(sig)) = (b64u(&b.credential_id), b64u(&b.client_data_json), b64u(&b.authenticator_data), b64u(&b.signature)) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let Some(j) = one(&c, &format!("select desk.passkey_credential('{o}'::uuid, {})::text", bytea(&cred))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
+    let Some(point) = v["public_key"].as_str().and_then(hex_dec) else { return out(StatusCode::FORBIDDEN, r#"{"outcome":"no_credential"}"#.into()) };
+    let count = match passkey::verify_assertion(&point, passkey::RP_ID, passkey::ORIGIN, &b.challenge, &cd, &ad, &sig) { Ok(n) => n, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
+    let Some(j) = one(&c, &format!("select desk.passkey_assert('{o}'::uuid, {}, {count}, {})::text", bytea(&cred), lit(&b.challenge))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
+    match v["touch"].as_i64() { Some(t) if v["why"] == "ok" => out(StatusCode::OK, serde_json::json!({"touch": t}).to_string()), _ => out(StatusCode::CONFLICT, serde_json::json!({"outcome": v["why"].as_str().filter(|w| matches!(*w, "bad_challenge" | "no_credential" | "counter_back" | "bad_input")).unwrap_or("refused")}).to_string()) }
+}
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct StateIn { local: String }
+/// POST /desk/v1/vault/state {local}: the vault state (none | active, version, number of passkeys, AAD) + this owner's passkeys (credential id, PRF flag, label) so the browser can ask the right authenticators.
+pub async fn state(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let Ok(b) = serde_json::from_slice::<StateIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if !local_ok(&b.local) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let (Some(v), Some(p)) = (one(&c, &format!("select desk.key_vault_state({})::text", lit(&b.local))).await, one(&c, &format!("select desk.passkey_list('{o}'::uuid)::text")).await) else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    out(StatusCode::OK, format!("{{\"vault\":{v},\"passkeys\":{p}}}"))
+}
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct PutIn { touch: i64, local: String, cert_sha256: String, secret_iv: String, secret_ct: String, wraps: serde_json::Value }
+/// POST /desk/v1/vault/put: the browser's sealed vault (ciphertext + one wrapped data key per passkey). Needs one fresh touch. The server cannot open what it stores.
+pub async fn put(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let Some(v) = parse(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let Ok(b) = serde_json::from_value::<PutIn>(v) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let (Some(sha), Some(iv), Some(ct)) = (hex_dec(&b.cert_sha256), hex_dec(&b.secret_iv), b64u(&b.secret_ct)) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if b.touch < 1 || !local_ok(&b.local) || !b.wraps.is_array() { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let q = format!("select desk.key_vault_put_touch('{o}'::uuid, {}, {}, {}, {}, {}, {}::jsonb)", b.touch, lit(&b.local), bytea(&sha), bytea(&iv), bytea(&ct), lit(&b.wraps.to_string()));
+    let w = word(one(&c, &q).await.as_deref());
+    out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w}).to_string())
+}
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct OpenIn { touch: i64, local: String }
+/// POST /desk/v1/vault/open: burns one fresh touch, gets the single-use ticket from the database and reads the vault with it in the same call. The ticket is never sent to the browser.
+pub async fn open(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let Ok(b) = serde_json::from_slice::<OpenIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if b.touch < 1 || !local_ok(&b.local) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let Some(j) = one(&c, &format!("select desk.key_vault_open_ticket('{o}'::uuid, {}, {})::text", b.touch, lit(&b.local))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
+    let Some(t) = v["ticket"].as_str().filter(|t| t.len() == 64 && t.bytes().all(|b| b.is_ascii_hexdigit())) else {
+        return out(StatusCode::CONFLICT, serde_json::json!({"outcome": word(v["why"].as_str())}).to_string());
+    };
+    match one(&c, &format!("select desk.key_vault_get({}, {})::text", lit(&b.local), lit(t))).await {
+        Some(g) => out(StatusCode::OK, g),
+        None => err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn local_part_shape_blocks_sql_and_paths() { assert!(local_ok("security")); assert!(!local_ok("Security")); assert!(!local_ok("a'; drop")); assert!(!local_ok("")); assert!(!local_ok(&"a".repeat(41))); }
+    #[test] fn bytea_literals_are_hex_only() { assert_eq!(bytea(&[0, 255]), "'\\x00ff'::bytea"); }
+    #[test] fn answer_words_are_closed() { assert_eq!(word(Some("ok")), "ok"); assert_eq!(word(Some("no_fresh_touch")), "no_fresh_touch"); assert_eq!(word(Some("select 1")), "refused"); assert_eq!(word(None), "refused"); }
+    #[test] fn unknown_fields_are_refused() { assert!(serde_json::from_str::<OpenIn>(r#"{"touch":1,"local":"security","x":1}"#).is_err()); assert!(serde_json::from_str::<OpenIn>(r#"{"touch":1,"local":"security"}"#).is_ok()); }
+}

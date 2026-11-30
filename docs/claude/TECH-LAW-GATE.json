@@ -2221,6 +2221,70 @@
    "why": "B12 vault: ONE GREEN only when AD49 installed, kernel key + PRF wrap, Rust doors behind DBSC + HMAC-SHA-512, ceremony screen, browser decrypt, public cert in the key log and his signed-in screenshot are ALL real; no partial green, no sub-versions",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: only the SQL (AD49) is written and sim-proven; everything else open"
+  },{
+   "id": "B12-22",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD50.sql",
+   "must": "key_vault_open_ticket",
+   "status": "ok",
+   "why": "B12 vault: passkey challenge + touch tables and doors; the app role reaches the vault ONLY through a fresh verified passkey touch",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: sandbox sim-twice ALL RULES PASSED (sha d6a6ac2977e5); NOT installed"
+  },{
+   "id": "B12-23",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs",
+   "must": "verify_assertion",
+   "status": "ok",
+   "why": "B12 vault: WebAuthn L3 ES256 assertion + registration verification in Rust with closed refusal words",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: cargo test passkey tests ok with a software authenticator; NOT installed"
+  },{
+   "id": "B12-24",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
+   "must": "passkey-register",
+   "status": "ok",
+   "why": "B12 vault: six doors under /desk/v1/vault/ behind sha512 signatures; the ticket never leaves the server",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: server cargo test 263 passed; routes mounted; NOT installed"
+  },{
+   "id": "B12-25",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "KERNEL KEYGEN",
+   "status": "open",
+   "why": "B12 vault feature: the kernel makes the ML-DSA-65+Ed25519 / ML-KEM-768+X25519 key in the browser (rPGP pqc+wasm) and wraps it per passkey with PRF + HKDF + AES-256-GCM using the database AAD",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: NOT built"
+  },{
+   "id": "B12-26",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "CEREMONY SCREEN",
+   "status": "open",
+   "why": "B12 vault feature: the create-key ceremony screen (two passkeys, PRF check, revocation certificate wrapped too) seen live at 390 / 820 / 1200+",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: NOT built"
+  },{
+   "id": "B12-27",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "BROWSER DECRYPT",
+   "status": "open",
+   "why": "B12 vault feature: open the vault in the browser with a passkey touch, key only in tab memory, wiped on close; sign / decrypt proof with a software authenticator in Chrome",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: NOT built"
+  },{
+   "id": "B12-28",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "KEY LOG PUBLISH",
+   "status": "open",
+   "why": "B12 vault feature: the public certificate of security@ published through the key log, WKD answer checked from outside, his signed-in screenshot",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: NOT done"
+  },{
+   "id": "B12-29",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "INSTALLED AND LIVE",
+   "status": "open",
+   "why": "B12 vault: AD50 + web build installed on his server (his paste), the same build seen live in Chrome at 390 / 820 / 1200+ with WIRED: YES / REAL: YES; until then nothing of the vault is called finished",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: AD49 installed (his paste), the rest NOT installed"
   }
  ]
 }

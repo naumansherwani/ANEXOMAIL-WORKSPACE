@@ -11,6 +11,8 @@ use axum::{
 };
 use tower_http::services::{ServeDir, ServeFile};
 
+mod passkey;
+mod vault;
 mod audit;
 mod ledger_cp;
 mod auth;
@@ -144,6 +146,12 @@ async fn main() {
         .route("/desk/v1/consent/request", post(consent::request))
         .route("/desk/v1/consent/board", post(consent::board))
         .route("/desk/v1/consent/open", post(consent::open))
+        .route("/desk/v1/vault/challenge", post(vault::challenge))
+        .route("/desk/v1/vault/passkey-register", post(vault::register))
+        .route("/desk/v1/vault/touch", post(vault::touch))
+        .route("/desk/v1/vault/state", post(vault::state))
+        .route("/desk/v1/vault/put", post(vault::put))
+        .route("/desk/v1/vault/open", post(vault::open))
         .route("/desk/v1/bind/propose", post(bind_exception::propose))
         .route("/desk/v1/bind/decide", post(bind_exception::decide))
         .route("/desk/v1/bind/withdraw", post(bind_exception::withdraw))
