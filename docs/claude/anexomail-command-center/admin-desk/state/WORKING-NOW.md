@@ -1,4 +1,4 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: FV4a green; founder-install fast path; next = copy-system tool (Desk file -> founder file generator + gate)
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 9f7ea585 FV4a green recorded, working-now, blueprints
 - fff69cda FH founder heartbeat plan, gate FH-1 (open until 6 Dec)
 - 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
 - 0262de12 FV4: vault screen CSS isolated from founder globals
@@ -75,12 +76,9 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - e011b7a7 FV carbon copy map, blueprints, gates, status
 - dc70302c FV4: founder Security screen matched to the Desk vault card
 - b0be3ef6 FV4: Security folder in the sidebar, real error reason
-- 256d0fe9 VAULT MATCH + TECH FLOW gates, Desk core loophole fix, FV4 installed
 
 ## Uncommitted Desk files
-M  admin-desk/BLUEPRINT-ADMIN-DESK.md
-M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
-MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

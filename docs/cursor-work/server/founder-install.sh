@@ -35,8 +35,16 @@ show server/rust/g5d_bundle_vector.json >"$ROOT/rust/g5d_bundle_vector.json" || 
 # QLIVE-c: stream_tier.rs test include_str!("../../rust/e187_tier_rows.sql") (the 7 package rows of E187; a repo-side test keeps it equal to the SQL)
 show server/rust/e187_tier_rows.sql >"$ROOT/rust/e187_tier_rows.sql" || { echo "FAIL: e187_tier_rows.sql nahi"; exit 2; }
 # main.rs ka path src/ se ../../rust/jwt_core.rs = $ROOT/rust/jwt_core.rs (src/src -> ../../ = src/..)
+# SPEED (his 1 Dec 2026 01:5x word: the install got slow): the Rust tests + release build run ONLY when the Rust inputs differ from the last GOOD build (hash of every .rs/.toml/.lock/.json/.sql input); a screen-only change skips both and goes straight to the SPA. Never skipped when the binary or the stamp is missing.
+RSRC="$(cd "$ROOT" && find src rust -type f \( -name '*.rs' -o -name 'Cargo.*' -o -name '*.json' -o -name '*.sql' \) -not -path '*/target/*' 2>/dev/null | sort | xargs cat 2>/dev/null | sha256sum | cut -d' ' -f1)"
+NEW="$ROOT/target/release/anexomail-founder"
+if [ -x "$NEW" ] && [ -f "$ROOT/.last-good-rust" ] && [ "$(cat "$ROOT/.last-good-rust")" = "$RSRC" ]; then
+  echo "== 1/4 + 2/4 Rust unchanged since the last good build: tests and build skipped (binary $(basename "$NEW") kept, its build id stays that of the last Rust build)"
+else
 echo "== 1/4 tests"; TOK=0; for TRY in 1 2 3; do (cd "$ROOT/src" && cargo test --profile itest >/tmp/founder-test.$$ 2>&1); RC=$?; grep -E "test result|FAILED|^error|panicked" /tmp/founder-test.$$ | head -8; if [ $RC -eq 0 ]; then TOK=1; break; fi; echo "tests try $TRY failed (exit $RC), dobara"; sleep 2; done; [ $TOK -eq 1 ] || { echo "FAIL: tests 3 baar — kuch nahi badla"; exit 3; }; rm -f /tmp/founder-test.$$
 echo "== 2/4 build"; export ANX_BUILD="$(git -C "$REPO" rev-parse --short origin/main)" ANX_BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; (cd "$ROOT/src" && nice cargo build --release 2>&1 | tail -3) ; NEW="$ROOT/target/release/anexomail-founder"; [ -x "$NEW" ] || { echo "FAIL: build"; exit 3; }
+  echo "$RSRC" >"$ROOT/.last-good-rust"
+fi
 [ -x "$ROOT/anexomail-founder" ] && cp "$ROOT/anexomail-founder" "$ROOT/anexomail-founder.bak.$STAMP"
 echo "== 2b/4 SPA (founder-web/dist, sandbox mein bana; server par npm/Node NAHI)"
 NEWWEB="$ROOT/web.new.$STAMP"; mkdir -p "$NEWWEB"

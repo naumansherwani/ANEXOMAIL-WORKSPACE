@@ -1,4 +1,4 @@
-# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: FV4a green; founder-install fast path; next = copy-system tool (Desk file -> founder file generator + gate)
@@ -21,48 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 9f7ea585 FV4a green recorded, working-now, blueprints
 - fff69cda FH founder heartbeat plan, gate FH-1 (open until 6 Dec)
 - 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
 - 0262de12 FV4: vault screen CSS isolated from founder globals
 - 76b47a57 FV: working-now, CLAUDE.md, manifest after carbon copy map
-- e011b7a7 FV carbon copy map, blueprints, gates, status
 
 ## Uncommitted files (half-done work if any)
-M  CLAUDE.md
-M  admin-desk/BLUEPRINT-ADMIN-DESK.md
-M  docs/claude/BLUEPRINT-ABC-01NOV.md
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
-M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
-M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-M  docs/claude/founder/PULL-COMMANDS.md
-M  docs/claude/state/HEARTBEAT.json
-MM docs/claude/state/WORKING-NOW.md
-M  docs/claude/tech-contracts/CURRENT.md
-M  docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
-M  docs/cursor-work/DONE-DO-NOT-REPEAT.md
-M  docs/cursor-work/founder/founder-commands.md
-M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
-M  docs/cursor-work/server/PULL-COMMANDS.md
-M  docs/cursor-work/server/founder-install.sh
-R  founder-web/dist/assets/index-CUu4Gp4x.js -> founder-web/dist/assets/index-DvGMz5gX.js
-M  founder-web/dist/index.html
-M  founder-web/src/system_brain.json
-M  lanes/ALL-FILES.csv
-M  lanes/founder.txt
+ M docs/claude/state/WORKING-NOW.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
- docs/cursor-work/server/founder-install.sh         |  8 ++++
- .../{index-CUu4Gp4x.js => index-DvGMz5gX.js}       |  2 +-
- founder-web/dist/index.html                        |  2 +-
- founder-web/src/system_brain.json                  |  6 +--
- lanes/ALL-FILES.csv                                |  2 +-
- lanes/founder.txt                                  |  2 +-
- 23 files changed, 95 insertions(+), 54 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 47 +++-------------------------------------
+ 1 file changed, 3 insertions(+), 44 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -73,4 +45,4 @@ M  lanes/founder.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (679c470b449f3908da4d9773ad58baea1ba0f132)
+WIP snapshot: refs/wip/last (169f80e2b0918a524abc63eb390265fb2386c335)
