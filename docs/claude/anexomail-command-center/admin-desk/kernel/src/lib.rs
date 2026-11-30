@@ -1,6 +1,7 @@
 // ANEXOMAIL ADMIN DESK KERNEL lib.rs (R3d): the browser side of Rule 52 for the Desk. Pure Rust in wire.rs; the WASM exports below are thin.
 // The page NEVER trusts a Desk answer by itself: verify_answer() must return the body, or the call is refused.
 pub mod wire;
+pub mod keylog;
 use wasm_bindgen::prelude::*;
 
 /// Build the three request headers (nonce, ts, mac). nonce_hex = 16 random bytes from crypto.getRandomValues (JS), ts = unix seconds.
@@ -43,3 +44,9 @@ pub fn lookup_view(pinned_pub_hex: &str, nonce_hex: &str, now: f64, request_id: 
         wire::LookupView::Unavailable => "{\"state\":\"unavailable\"}".to_string(),
     }
 }
+
+/// B12 part 3 (Key Transparency): the ONLY door from the company key log answers to a screen. Inputs are Desk answers already verified by verify_answer:
+/// `signed` = the signed head object, `inclusions` = JSON array of inclusion answers, `prev` = the head this browser saw last ("" if none), `cons` = consistency answer ("" if not needed).
+/// RFC 9162 inclusion + consistency proofs and the Ed25519 signed C2SP head body are checked here, in the browser. Returns JSON {"state":"verified"|"refused"|"unavailable"|"empty",...}.
+#[wasm_bindgen]
+pub fn key_log_view(pinned_pub_hex: &str, signed: &str, inclusions: &str, prev: &str, cons: &str) -> String { keylog::key_log_view(pinned_pub_hex, signed, inclusions, prev, cons) }

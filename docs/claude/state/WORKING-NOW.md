@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, 30 Nov 2026 14:28 PKT) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, 30 Nov 2026 14:44 PKT) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 part 2 GREEN BY HIS ORDER (AD46 on his server)
-NEXT STEP: B12 part 3 kernel check
+DOING: B12 part 3 kernel key log check + part 4 screen written and tested, not installed
+NEXT STEP: his one web install then my live Chrome look
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,42 +21,55 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- d1b24856 30 Nov 14:28 T4I-5 AD36
 - c81741e9 30 Nov 14:20 T4I-5 AD36
 - 82ca1b8e 30 Nov 14:17 T4I-5 AD36
 - bbeed104 30 Nov 14:07 T4I-5 AD36
 - 553c4218 30 Nov 13:57 T4I-5 AD36
-- 82db5a8c 30 Nov 03:32 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  admin-desk/BLUEPRINT-ADMIN-DESK.md
-M  admin-desk/NOW-LIST-23NOV.md
-D  admin-desk/state/INSTALL-PENDING.txt
-M  docs/claude/DONE-DO-NOT-REPEAT.md
-M  docs/claude/RESUME-POINT.md
+A  admin-desk/kernel/src/keylog.rs
+M  admin-desk/kernel/src/lib.rs
+M  admin-desk/server/src/wkd.rs
 M  docs/claude/TECH-LAW-GATE.json
-M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
 M  docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
-M  docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
-M  docs/claude/anexomail-command-center/admin-desk/NOW-LIST-23NOV.md
-D  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+A  docs/claude/anexomail-command-center/admin-desk/kernel/src/keylog.rs
+M  docs/claude/anexomail-command-center/admin-desk/kernel/src/lib.rs
+M  docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs
 M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 MM docs/claude/state/WORKING-NOW.md
-M  docs/cursor-work/founder/founder-commands.md
+M  docs/claude/tech-contracts/CURRENT.md
 M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+D  founder-web/dist-desk/00-FOUNDER-TECH-RULE.md
+D  founder-web/dist-desk/assets/00-FOUNDER-TECH-RULE.md
+D  founder-web/dist-desk/assets/anexomail_desk_kernel_bg-BimDy0vH.wasm
+A  founder-web/dist-desk/assets/anexomail_desk_kernel_bg-DEs-tPXc.wasm
+D  founder-web/dist-desk/assets/desk-DcpOH_bQ.js
+A  founder-web/dist-desk/assets/desk-DtKPK1yZ.js
+M  founder-web/dist-desk/desk.html
+D  founder-web/dist-desk/kernel/00-FOUNDER-TECH-RULE.md
+M  founder-web/src/desk/DeskCards.tsx
+A  founder-web/src/desk/DeskKeyLog.tsx
+M  founder-web/src/desk/desk_kernel.ts
+A  founder-web/src/desk/desk_keylog_pure.test.ts
+A  founder-web/src/desk/desk_keylog_pure.ts
+M  founder-web/src/desk/kernel/anexomail_desk_kernel.d.ts
+M  founder-web/src/desk/kernel/anexomail_desk_kernel.js
+M  founder-web/src/desk/kernel/anexomail_desk_kernel_bg.wasm
+M  founder-web/src/desk/kernel/anexomail_desk_kernel_bg.wasm.d.ts
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- .../admin-desk/BLUEPRINT-ADMIN-DESK.md             |  1 +
- .../admin-desk/NOW-LIST-23NOV.md                   |  1 +
- .../admin-desk/state/INSTALL-PENDING.txt           |  1 -
- .../admin-desk/state/WORKING-NOW.md                |  9 ++--
- docs/claude/state/WORKING-NOW.md                   | 53 ++++++----------------
- docs/cursor-work/founder/founder-commands.md       |  1 +
- docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 16 +++----
- 17 files changed, 48 insertions(+), 57 deletions(-)
+ founder-web/src/desk/desk_kernel.ts                |  31 +-
+ founder-web/src/desk/desk_keylog_pure.test.ts      |  30 ++
+ founder-web/src/desk/desk_keylog_pure.ts           |  63 ++++
+ .../src/desk/kernel/anexomail_desk_kernel.d.ts     |   8 +
+ .../src/desk/kernel/anexomail_desk_kernel.js       |  48 +++
+ .../src/desk/kernel/anexomail_desk_kernel_bg.wasm  | Bin 132648 -> 163619 bytes
+ .../desk/kernel/anexomail_desk_kernel_bg.wasm.d.ts |   1 +
+ 30 files changed, 1355 insertions(+), 344 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -67,4 +80,4 @@ M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b52426a80945b5a5068babb39cf98a191dc439b2)
+WIP snapshot: refs/wip/last (542e7793ed89f6d8c865cdae8dbc223781437812)

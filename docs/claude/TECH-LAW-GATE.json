@@ -2068,23 +2068,19 @@
   },
   {
    "id": "B12-3",
-   "file": "web-wasm/src/lib.rs",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/keylog.rs",
    "must": "verify_inclusion",
-   "status": "open",
-   "deadline": "B12",
+   "status": "ok",
    "why": "kernel RFC 9162 proof check (BL-48, contract in CURRENT.md)",
-   "fail_after": "2027-02-28",
-   "live": "planned"
+   "live": "cargo test keylog 27 pass; keylog_wired on the REAL doors answers (5 key events, head signed by the real Rust signer): verified 5 of 5, growth accepted, forged signature / changed leaf / other key / rewritten past refused; golden vectors from the real database AD35"
   },
   {
    "id": "B12-4",
    "file": "founder-web/src/desk/DeskKeyLog.tsx",
    "must": "DeskKeyLog",
-   "status": "open",
-   "deadline": "B12",
+   "status": "ok",
    "why": "key log screen (BL-48, contract in CURRENT.md)",
-   "fail_after": "2027-02-28",
-   "live": "planned"
+   "live": "bun desk_keylog_pure 7 pass, whole desk suite 201 pass, vite desk build OK; live Chrome look owed after his web install"
   },
   {
    "id": "B12-5",

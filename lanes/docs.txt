@@ -529,6 +529,7 @@ docs/claude/anexomail-command-center/admin-desk/kernel/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/kernel/Cargo.lock
 docs/claude/anexomail-command-center/admin-desk/kernel/Cargo.toml
 docs/claude/anexomail-command-center/admin-desk/kernel/src/00-FOUNDER-TECH-RULE.md
+docs/claude/anexomail-command-center/admin-desk/kernel/src/keylog.rs
 docs/claude/anexomail-command-center/admin-desk/kernel/src/lib.rs
 docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs
 docs/claude/anexomail-command-center/admin-desk/runbooks.seed.json

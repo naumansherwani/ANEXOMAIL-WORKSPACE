@@ -3,10 +3,11 @@
 // bound to this call's method + path + nonce, fresh clock. After sign-in every request carries the HKDF/HMAC request MAC made in the kernel.
 // An answer that fails is THROWN (DeskRefused), never shown. Transport = the shared pre-session helper realDeps().fetch (no new raw fetch);
 // the browser rides HTTP/3 to the Desk when Alt-Svc is taken. Nothing from the founder kernel or founder keys is used here.
-import init, { lookup_view, request_headers, signature_headers, verify_answer } from "./kernel/anexomail_desk_kernel.js";
+import init, { key_log_view, lookup_view, request_headers, signature_headers, verify_answer } from "./kernel/anexomail_desk_kernel.js";
 import { realDeps } from "../signin_passkey";
 import { DESK_SESSION_KEY } from "./desk_pure";
 import { LOOKUP_PATH, parseLookupView, UNAVAILABLE, type LookupState } from "./desk_lookup_pure";
+import { parseKeyView, parsePrev, UNAVAILABLE as KEYLOG_UNAVAILABLE, wanted, type KeyLogView } from "./desk_keylog_pure";
 
 export const DESK_PIN_KEY = "anexo.desk.kernelpin";
 export class DeskRefused extends Error {}
@@ -66,6 +67,34 @@ export async function deskLookup(company: string, reason: string, fields: string
     const { status, text, nonce, pub } = await sealedFetch("POST", LOOKUP_PATH, { company_ref: company, reason, fields });
     return parseLookupView(lookup_view(pub, nonce, nowS(), requestId, company, status, text));
   } catch { return UNAVAILABLE; }
+}
+
+export const KEYLOG_PREV_KEY = "anexo.desk.keylog.head";
+/** B12 part 3 (BL-48 Key Transparency): check the company key log IN THIS BROWSER. Every answer of the three signed doors is first verified by the kernel (deskCall), then the kernel's key_log_view checks the Ed25519 signed head,
+ *  every RFC 9162 inclusion proof against the SIGNED root, and (against the head this browser saw last) the consistency proof, so the log can grow but never shrink, fork or rewrite. Any doubt = unavailable; nothing is kept unless verified. */
+export async function deskKeyLog(): Promise<KeyLogView> {
+  try {
+    await (ready ??= init());
+    const pub = await pin();
+    const st = await deskCall("POST", "/desk/v1/keys/state");
+    if (st.status === 403) return { state: "forbidden" };
+    const sg = (st.json as { signed?: { state?: string; tree_size?: number } } | null)?.signed;
+    if (st.status !== 200 || !sg) return KEYLOG_UNAVAILABLE;
+    if (sg.state === "none") return parseKeyView(key_log_view(pub, JSON.stringify(sg), "[]", "", ""));
+    const size = typeof sg.tree_size === "number" ? sg.tree_size : 0;
+    const nos = wanted(size); if (!nos.length) return KEYLOG_UNAVAILABLE;
+    const incs: unknown[] = [];
+    for (let i = 0; i < nos.length; i += 8) {
+      const part = await Promise.all(nos.slice(i, i + 8).map((n) => deskCall("POST", "/desk/v1/keys/inclusion", { leaf_no: n, size })));
+      for (const r of part) { if (r.status !== 200) return KEYLOG_UNAVAILABLE; incs.push(r.json); }
+    }
+    let saved: string | null = null; try { saved = window.localStorage.getItem(KEYLOG_PREV_KEY); } catch { /* storage blocked: no past to compare */ }
+    const prev = parsePrev(saved); let cons = "";
+    if (prev) { const ps = (JSON.parse(prev) as { size: number }).size; if (ps < size) { const c = await deskCall("POST", "/desk/v1/keys/consistency", { old: ps, new: size }); if (c.status !== 200) return KEYLOG_UNAVAILABLE; cons = JSON.stringify(c.json); } }
+    const v = parseKeyView(key_log_view(pub, JSON.stringify(sg), JSON.stringify(incs), prev, cons));
+    if (v.state === "verified") { try { window.localStorage.setItem(KEYLOG_PREV_KEY, JSON.stringify({ size: v.size, root_b64: v.root_b64 })); } catch { /* storage blocked */ } }
+    return v;
+  } catch { return KEYLOG_UNAVAILABLE; }
 }
 
 /** Plain words for a refused answer (no technology words on screen). */

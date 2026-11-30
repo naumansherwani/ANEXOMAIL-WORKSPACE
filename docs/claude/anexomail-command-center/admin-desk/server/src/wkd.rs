@@ -182,6 +182,20 @@ mod tests {
         assert_eq!(lookup(&c, "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy").await.unwrap(), None);
         let s = crate::sign::Signer::from_seed_hex(&"0b".repeat(32)).unwrap();
         let r = head_with(&c, &s).await.unwrap(); assert!(r == "recorded" || r == "already", "{r}");
+        // KERNEL VECTORS (B12 part 3): with DESK_KEYLOG_DUMP=<file> the REAL doors' answers are written for the kernel's wired test (kernel/src/keylog.rs keylog_wired): the head after the first event (what a browser saw
+        // earlier), then more events, a new signed head, every inclusion answer and the consistency answer, exactly the JSON the three signed doors return.
+        if let Ok(path) = std::env::var("DESK_KEYLOG_DUMP") {
+            let one = |sql: String| { let a = &a; async move { serde_json::from_str::<Value>(rows(a, &sql).await.unwrap()[0].get(0).unwrap()).unwrap() } };
+            let prev = one("select desk.keylog_signed_head()::text".into()).await; assert_eq!(prev["state"], "ok");
+            let more = rows(&a, &format!("select local_part from desk.fadm_address where kind = 'mailbox' and visibility <> 'private' and local_part <> {} order by local_part limit 3", lit(&loc))).await.unwrap();
+            for (i, r) in more.iter().enumerate() { let l = r.get(0).unwrap().to_string(); let c2: Vec<u8> = (0..180u32).map(|x| ((x + i as u32 * 13) * 5 % 253) as u8).collect(); let w = add_with(&c, &l, "publish", "v6_pqc", &format!("{:02x}", i + 1).repeat(20), &c2).await.unwrap(); assert!(w == "ok" || w == "already_published", "{w}"); }
+            let w = add_with(&c, &loc, "rotate", "v6_pqc", &"cd".repeat(20), &cert.iter().map(|b| b ^ 0x5a).collect::<Vec<u8>>()).await.unwrap(); assert!(w == "ok" || w == "already_published" || w == "refused", "{w}");
+            let r = head_with(&c, &s).await.unwrap(); assert!(r == "recorded" || r == "already", "{r}");
+            let sg = one("select desk.keylog_signed_head()::text".into()).await; let size = sg["tree_size"].as_i64().unwrap(); let ps = prev["tree_size"].as_i64().unwrap();
+            let mut incs = vec![]; for n in 1..=size { incs.push(one(format!("select desk.keylog_inclusion({n}, {size})::text")).await); }
+            let cons = if ps < size { one(format!("select desk.keylog_consistency({ps}, {size})::text")).await } else { Value::Null };
+            std::fs::write(path, json!({"pub": s.public_hex(), "prev_signed": prev, "signed": sg, "inclusions": incs, "cons": cons}).to_string()).unwrap();
+        }
         let au: Value = serde_json::from_str(rows(&a, "select desk.keylog_audit()::text").await.unwrap()[0].get(0).unwrap()).unwrap();
         for k in ["wkd_hash_or_cert_mismatch", "leaf_mismatch", "key_on_wrong_address", "addresses_with_two_active_keys", "heads_not_matching_tree", "heads_not_consistent"] { assert_eq!(au[k], 0, "{k}"); }
     }

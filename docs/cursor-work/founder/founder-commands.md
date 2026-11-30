@@ -6710,3 +6710,7 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - PULL LINE LAW (his 30 Nov 14:19) in CLAUDE.md line 2. TESTED: gate pass; install line printed by install-line.sh
 
 - B12 part 2 GREEN BY HIS ORDER; AD46 WIRED: YES / REAL: YES / TECH-LAW CHECKED on his server, Rust door not installed yet. TESTED: his paste PROOF desk SQL (AD46): CHECK 10 of 10 true; cargo 249 pass; sim-twice receipt a23a2d0a727c
+
+- B12 part 3 kernel keylog.rs (RFC 9162 + signed head, TESTED: cargo 27 pass, keylog_wired on real door answers, bun 201 pass, vite build OK) + part 4 DeskKeyLog screen, gate ids B12-3 and B12-4 ok; not installed
+
+- B12 part 3 kernel keylog.rs (RFC 9162 inclusion + consistency + Ed25519 signed head, in the Desk's own kernel) + part 4 DeskKeyLog screen; gate ids B12-3 B12-4 ok. TESTED: cargo 27 pass, keylog_wired on the real door answers (found+fixed PostgreSQL base64 line break), bun 201 pass, vite desk build OK; WIRED: YES in sandbox, NOT installed on his server, live Chrome look owed
