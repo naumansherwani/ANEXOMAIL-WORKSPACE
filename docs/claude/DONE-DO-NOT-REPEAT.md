@@ -3500,3 +3500,9 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 part 2 written and tested, NOT installed (not green). TESTED: cargo 249 pass, wired test wkd_wired on scratch PG16 as desk_app, AD46 sim-twice receipt a23a2d0a727c
 
 - B12 part 2 written and tested, NOT installed (not green). TESTED: cargo 249 pass, wired test wkd_wired on scratch PG16 as desk_app, AD46 sim-twice receipt a23a2d0a727c
+
+- PULL COMMAND LAW (his 30 Nov 14:19) written at the top of CLAUDE.md. TESTED: gate pass on this commit, install line printed by install-line.sh
+
+- PULL LINE LAW (his 30 Nov 14:19) at the top of CLAUDE.md. TESTED: gate pass, install line printed by install-line.sh
+
+- PULL LINE LAW (his 30 Nov 14:19) in CLAUDE.md line 2. TESTED: gate pass; install line printed by install-line.sh

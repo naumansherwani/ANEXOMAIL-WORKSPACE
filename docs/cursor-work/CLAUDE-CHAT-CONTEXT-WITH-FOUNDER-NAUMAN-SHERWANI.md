@@ -6283,3 +6283,9 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - B12 part 2 written and tested, NOT installed (not green). TESTED: cargo 249 pass, wired test wkd_wired on scratch PG16 as desk_app, AD46 sim-twice receipt a5ac2f14748e
 
 - B12 part 2 written and tested, NOT installed (not green). TESTED: cargo 249 pass, wired test wkd_wired on scratch PG16 as desk_app, AD46 sim-twice receipt a23a2d0a727c
+
+- PULL COMMAND LAW (his 30 Nov 14:19) written at the top of CLAUDE.md. TESTED: gate pass on this commit, install line printed by install-line.sh
+
+- PULL LINE LAW (his 30 Nov 14:19) at the top of CLAUDE.md. TESTED: gate pass, install line printed by install-line.sh
+
+- PULL LINE LAW (his 30 Nov 14:19) in CLAUDE.md line 2. TESTED: gate pass; install line printed by install-line.sh
