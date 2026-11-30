@@ -4878,3 +4878,7 @@ FV9 key log (1 Dec 2026 PKT): server doors /founder/v1/keys/state, inclusion, co
 FV9 publish step (1 Dec 2026 PKT): the founder make-key flow (vault_api.ts, copy of the Desk desk_vault.ts step) now publishes the PUBLIC certificate behind the first touch through POST /founder/v1/vault/publish {touch, local, fingerprint, cert} (server keylog.rs, SQL E205 scan + E206 touch door). Real proof: a certificate made by the REAL founder kernel (13,631 bytes, v6 PQC) was accepted by the SQL door ('ok') and became a key log entry. Written + tested, NOT installed. RULE 52 COMBO: S=yes M=N/A L=yes. TECH-LAW CHECKED.
 
 - FV9 (1 Dec 2026 PKT): the founder make-key flow now PUBLISHES the public certificate (copy of the Desk step) through /founder/v1/vault/publish; the REAL kernel certificate (13631 bytes) was accepted by the SQL door and became a key log entry; server cargo 595, bun 14. Security folder UI = vault card + key log card (both copies of the Desk files). NOT installed: his ONE founder-install next.
+
+- B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
+
+- B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open

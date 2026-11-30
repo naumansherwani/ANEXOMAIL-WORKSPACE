@@ -2427,6 +2427,42 @@
    "why": "FV-13 his 1 Dec 02:43/02:45 order: the Desk kernel keylog.rs is copied to the founder kernel by carbon-copy.py (layer kernel-keylog), same RFC 9162 + Ed25519 + ML-DSA-65 checks in the browser, founder origin and context. Then his ONE web install and my live look. UI is a carbon copy of the Desk Security UI only. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-06",
    "live": "1 Dec 2026 PKT: WRITTEN + WIRED-TESTED, NOT installed: kernel 0.23.0 keylog@1, server keylog.rs doors (state, inclusion, consistency, publish) + keylog_pq.rs (copy), installer makes the 2 key-log keys, browser keylog_pure + FounderKeyLog (copies) + keylog_api, mounted in the Security folder. Real-data proof: real database answers (PG16 scratch) -> real signer -> real kernel: 5 of 5 verified, hybrid, growth proven, tampers refused. GREEN only after his web install + my live look."
+  },
+  {
+   "id": "FV-14",
+   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
+   "must": "recovery",
+   "status": "open",
+   "why": "FV-14 his 1 Dec 03:11 list: recovery = 2-of-3 passkeys (third in a safe), email only starts a 72 h time-lock with hourly alerts and one-click cancel, never opens the vault (FV7). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026: NOT BUILT, no code."
+  },
+  {
+   "id": "FV-15",
+   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
+   "must": "HMAC-SHA-512",
+   "status": "open",
+   "why": "FV-15 his list: RFC 9421 HMAC-SHA-512 signed doors. Founder doors sign HMAC-SHA256 today; build the SHA-512 literal RFC 9421 form for the vault and keys doors or tell him in writing why not. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026: GAP found by audit, not built."
+  },
+  {
+   "id": "FV-16",
+   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
+   "must": "WebTransport",
+   "status": "open",
+   "why": "FV-16 his list: vault and keys doors travel over WebTransport/HTTP3 through the kernel; prove it live in Chrome network view. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026: to be proven at the live look."
+  },
+  {
+   "id": "FV-17",
+   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
+   "must": "WKD",
+   "status": "open",
+   "why": "FV-17 WKD public key route; needs his read-only Caddy paste (server-first law). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026: not built."
   }
  ]
 }

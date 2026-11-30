@@ -5319,3 +5319,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - FV9 (1 Dec 2026 PKT): founder key log WRITTEN + WIRED-TESTED, NOT installed: server doors keys/state + inclusion + consistency + publish (keylog.rs) + keylog_pq.rs (copy), installer makes 2 key-log keys, kernel 0.23.0 keylog@1, browser keylog_pure + FounderKeyLog (copies) + keylog_api in the Security folder. Real proof: PG16 real door answers -> real signer -> real kernel 5 of 5 hybrid verified, growth + tampers. cargo server 597, kernel 174, bun 14. His ONE web install next (founder-install.sh), then my live look.
 
 - FV9 (1 Dec 2026 PKT): the founder make-key flow now PUBLISHES the public certificate (copy of the Desk step) through /founder/v1/vault/publish; the REAL kernel certificate (13631 bytes) was accepted by the SQL door and became a key log entry; server cargo 595, bun 14. Security folder UI = vault card + key log card (both copies of the Desk files). NOT installed: his ONE founder-install next.
+
+- B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
+
+- B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
