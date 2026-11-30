@@ -2189,7 +2189,16 @@
    "why": "B12 step G3b: the script that makes the private key of security@ on the founder device only (no network call, refuses cloud-synced folders, passphrase asked twice, public file proven free of secret packets, encrypt/decrypt proof, prints the one key-add line)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:38 PKT: tests/key-make-sim.sh KEY MAKE SIM: ALL OK twice on a fresh scratch DB (real sq 1.5.1 on OpenSSL 3.6.3: ML-DSA-65+Ed25519 key made, public.bin clean, secret refused by the AD48 door, public accepted, rolled back); NOT yet run on his device"
+  },{
+   "id": "B12-18",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "WebAuthn PRF",
+   "status": "open",
+   "why": "B12 step G3v: the security@ key is generated inside his browser, wrapped with keys derived from his passkeys (WebAuthn PRF + HKDF + AES-256-GCM), the server stores only ciphertext; the key log keeps refusing secret packets (AD48)",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 19:44 PKT: PLAN + RESEARCH written; spike: rPGP pgp 0.21.1 features pqc+wasm compiles for wasm32 (KeyType MlDsa65Ed25519, MlKem768X25519); V1..V5 NOT built"
   }
+
 
 
 

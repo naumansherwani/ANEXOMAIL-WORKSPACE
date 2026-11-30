@@ -1,7 +1,7 @@
 {
- "generated": "30 Nov 2026 19:38 +0500",
- "head": "b1113aec",
- "head_subject": "B12 step G3b: key custody plan (private key only on the founder device, offline, passphrase), web research",
+ "generated": "30 Nov 2026 19:44 +0500",
+ "head": "9b1ca965",
+ "head_subject": "B12 step G3b: key-make.sh (private key made on his device only) + wired sim ALL OK",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,
