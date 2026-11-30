@@ -27,3 +27,6 @@ UPDATE (30 Nov 2026): AD49 INSTALLED (his paste CHECK 13 of 13). HMAC-SHA-512 co
 UPDATE (30 Nov 2026): AD50 (passkey touch gate) + passkey.rs + vault.rs (6 doors) WRITTEN and tested, NOT installed. He pulls NOTHING until the whole vault is gate-approved (his 21:06 word). NEXT: kernel rPGP keygen + PRF wrap/unwrap, ceremony screen, key log publish.
 
 UPDATE (30 Nov 2026): AD50 + passkey.rs + vault.rs WRITTEN and tested, NOT installed. Gates B12-25..29 are OPEN and strict (kernel keygen, ceremony screen, browser decrypt, key log publish, installed and live). He pulls NOTHING until the whole vault is approved (his 21:06 word). NEXT: kernel rPGP keygen + PRF wrap/unwrap.
+
+UPDATE (30 Nov 2026, his AD50 paste): AD50 SQL part GREEN (WIRED: YES in the database / REAL: YES, his paste PROOF desk SQL (AD50): CHECK 10 of 10 true / TECH-LAW CHECKED). AD49 + AD50 are both on his server. The VAULT AS A WHOLE IS NOT GREEN. Rust doors (passkey.rs, vault.rs, sha512 guard) are written and tested but their WEB install is still to come.
+NOT BUILT YET (6): kernel keygen, PRF wrap, ceremony screen, browser decrypt, key log publish, live Chrome saboot (gates B12-25..29 stay open).

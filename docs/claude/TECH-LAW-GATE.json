@@ -2228,7 +2228,7 @@
    "status": "ok",
    "why": "B12 vault: passkey challenge + touch tables and doors; the app role reaches the vault ONLY through a fresh verified passkey touch",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: sandbox sim-twice ALL RULES PASSED (sha d6a6ac2977e5); NOT installed"
+   "live": "30 Nov 2026: INSTALLED on his server (his paste: PROOF desk SQL (AD50): CHECK 10 of 10 true); sandbox sim-twice ALL RULES PASSED (sha d6a6ac2977e5); the Rust doors that call it are NOT installed yet"
   },{
    "id": "B12-23",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs",
