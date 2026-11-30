@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 81aa3fbe FV: founder Security frame fix
+- ebdc74a2 FV: B12 installed on his server and seen live in Chrome (Security folder, key log card, keys/state over h3); gates, blueprint, checklist, working-now
 - 25c22af3 FV: B12 master checklist of his whole list + open gates FV-14 recovery, FV-15 SHA-512 doors, FV-16 WebTransport, FV-17 WKD
 - b5c2b36d FV9: founder make-key flow publishes the public certificate (Desk step copied), real kernel certificate proven through the SQL door
 - 9d854d22 FV9: founder key log doors, keys, browser Security card (copy system layers), kernel 0.23.0, wired test on real data
-- f6bba32c FV9: founder kernel 0.23.0 keylog@1 copied from the Desk keylog.rs (copy system layer kernel-keylog)
-- 3bbe39d9 FV9: E204 E205 E206 GREEN on his server (his sql-run paste), gate FV-12, blueprints, audit re-match
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -33,8 +33,8 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 23 +++++------------------
- 1 file changed, 5 insertions(+), 18 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 17 ++---------------
+ 1 file changed, 2 insertions(+), 15 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (8e0ba0b3a01c66d264ac1b5837b91baa6c343c81)
+WIP snapshot: refs/wip/last (b01b87a7d3583a593f07bb675775eec5633af995)
