@@ -4398,3 +4398,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 1 Dec 2026 FV-15: RFC 9421 hmac-sha512 vault doors (server http_sig.rs copy, kernel 0.24.0 httpsig@1, api.ts). Install = founder-install.sh
 
 - FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm
+
+- 1 Dec 2026 FV-14: E207 vault recovery SQL (sql-run first), then founder-install (Rust doors recovery-*, flare tick, card). Order: SQL line, then install line, never both in one reply.
+
+- FV-14 vault recovery: E207 72h time lock SQL + CHECK, Rust recovery doors, push alerts, browser card, wired tests

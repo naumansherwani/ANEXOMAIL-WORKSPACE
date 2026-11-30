@@ -153,6 +153,7 @@ docs/cursor-work/sql/E203_founder_security_vault.sql
 docs/cursor-work/sql/E204_founder_key_log.sql
 docs/cursor-work/sql/E205_founder_key_log_guard.sql
 docs/cursor-work/sql/E206_founder_key_publish.sql
+docs/cursor-work/sql/E207_founder_vault_recovery.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -205,8 +206,8 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-CtzdHGoE.js
-founder-web/dist/assets/index-D39EFD22.css
+founder-web/dist/assets/index-4RTwLewG.js
+founder-web/dist/assets/index-BpNSU_jm.css
 founder-web/dist/assets/kernel.worker-CJc0PEm3.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/three.core-BkCwB-2w.js
@@ -701,11 +702,15 @@ founder-web/src/ui.css
 founder-web/src/ui_class_guard.test.ts
 founder-web/src/vault/00-FOUNDER-TECH-RULE.md
 founder-web/src/vault/FounderKeyLog.tsx
+founder-web/src/vault/FounderRecovery.tsx
 founder-web/src/vault/FounderVault.tsx
+founder-web/src/vault/founder_recovery.css
 founder-web/src/vault/founder_security.css
 founder-web/src/vault/keylog_api.ts
 founder-web/src/vault/keylog_pure.test.ts
 founder-web/src/vault/keylog_pure.ts
+founder-web/src/vault/recovery_pure.test.ts
+founder-web/src/vault/recovery_pure.ts
 founder-web/src/vault/vault_api.ts
 founder-web/src/vault/vault_pure.test.ts
 founder-web/src/vault/vault_pure.ts

@@ -2430,12 +2430,12 @@
   },
   {
    "id": "FV-14",
-   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
-   "must": "recovery",
-   "status": "open",
+   "file": "docs/cursor-work/sql/E207_founder_vault_recovery.sql",
+   "must": "fvault_recovery_start",
+   "status": "ok",
    "why": "ORDER 4 (after FV-15) of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-14 his 1 Dec 03:11 list: recovery = 2-of-3 passkeys (third in a safe), email only starts a 72 h time-lock with hourly alerts and one-click cancel, never opens the vault (FV7). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 4 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
    "fail_after": "2026-12-05",
-   "live": "1 Dec 2026: NOT BUILT, no code."
+   "live": "1 Dec 2026: WRITTEN + WIRED-TESTED, NOT installed: SQL E207 (selftest + CHECK 9 of 9 on scratch PG16, twice, also with live data present), Rust doors recovery-* (closed words), flare tick + 4 alert kinds, browser card. Not GREEN until his sql-run + install + my live look. The old key is NOT recovered by design (any one passkey opens it); recovery retires the old passkeys so a NEW key can be made."
   },
   {
    "id": "FV-15",

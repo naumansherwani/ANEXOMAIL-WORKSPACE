@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 2a6d456b FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side
 - b08c63a8 FV: B12 goal status table (6 done, 4 built not tried, 4 not done) and STRICT ORDER of what is left; gates FV-ORDER, FV-14..17 dated; WORKING-NOW, blueprint
 - 55e3eb89 FV: CLAUDE.md line 1 short
 - 4dc09a74 FV: CLAUDE.md line 1 short, manifest
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 3bbe39d9 FV9: E204 E205 E206 GREEN on his server (his sql-run paste), gate FV-12, blueprints, audit re-match
 - ee2d7e7c FV9: founder key log SQL E204 E205 E206 generated from the Desk files (copy system)
 - 82652d81 B12 founder copy audit from real line counts
-- 9a7d343b COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md

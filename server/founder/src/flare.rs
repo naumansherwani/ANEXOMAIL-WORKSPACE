@@ -123,12 +123,16 @@ pub fn payload(kind: &str, reference: Option<&str>, token: Option<&str>, ack: Op
         "t3_begun" => ("Protected action started", "A two-key action was started. If it was not you, cancel it now.", true),
         "t3_approved" => ("Protected action approved", "The second key approved it. Check it now.", true),
         "t3_cancelled" => ("Protected action cancelled", "A protected action was cancelled.", false),
+        "vr_started" => ("Vault recovery started", "A 72-hour recovery of the security vault keys was started. If it was not you, cancel it now.", true),
+        "vr_hourly" => ("Vault recovery is still running", "The 72-hour recovery of the security vault keys is running. If it was not you, cancel it now.", true),
+        "vr_cancelled" => ("Vault recovery cancelled", "The recovery of the security vault keys was cancelled.", false),
+        "vr_ready" => ("Vault recovery can be finished", "The 72 hours are over. Open the Security folder to finish it or cancel it.", true),
         "t3_reminder" => ("Reminder: protected action waiting", "Not yet acknowledged on this phone. If it was not you, cancel it now.", true),
         _ => return None,
     };
     let mut v = json!({
         "web_push": 8030,
-        "notification": {"title": title, "body": body, "navigate": format!("{origin}/#/settings"), "silent": false, "lang": "en", "dir": "ltr", "tag": format!("anexo-{kind}"), "requireInteraction": urgent},
+        "notification": {"title": title, "body": body, "navigate": format!("{origin}/#/{}", if kind.starts_with("vr_") { "security" } else { "settings" }), "silent": false, "lang": "en", "dir": "ltr", "tag": format!("anexo-{kind}"), "requireInteraction": urgent},
         "k": kind,
     });
     if let Some(r) = reference { v["r"] = json!(r); }
@@ -197,6 +201,7 @@ async fn send_one(http: &reqwest::Client, cfg: &Cfg, row: &Value) -> (i32, Optio
 
 /// One pass: claim, send, report. Returns how many rows were handled (None = the E140 doors are not installed or the database did not answer).
 pub async fn tick(sb: &crate::data::Sb, http: &reqwest::Client, cfg: &Cfg) -> Option<usize> {
+    let _ = sb.rpc("fvault_recovery_tick", json!({})).await;                          // FV-14 (E207): the hourly vault recovery alerts and the ready alert (advice only, errors ignored)
     let _ = sb.rpc("founder_push_escalate", json!({})).await;                         // E141: one reminder when a sent alert got no receipt for 90 s
     let got = sb.rpc("founder_push_claim", json!({"p_limit": 10})).await?;
     let rows = got.get("rows").and_then(|r| r.as_array()).cloned().unwrap_or_default();

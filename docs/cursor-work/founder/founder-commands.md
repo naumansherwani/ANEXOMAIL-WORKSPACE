@@ -6840,3 +6840,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - FV status + strict order of the rest written in the checklist and the gates
 
 - FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm
+
+- FV-14 vault recovery: E207 72h time lock SQL + CHECK, Rust recovery doors, push alerts, browser card, wired tests

@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 2a6d456b FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side
 - b08c63a8 FV: B12 goal status table (6 done, 4 built not tried, 4 not done) and STRICT ORDER of what is left; gates FV-ORDER, FV-14..17 dated; WORKING-NOW, blueprint
 - 55e3eb89 FV: CLAUDE.md line 1 short
 - 05655096 FV: status and strict order
 - 4dc09a74 FV: CLAUDE.md line 1 short, manifest
-- 81aa3fbe FV: founder Security frame fix
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -33,8 +33,8 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 18 +-----------------
- 1 file changed, 1 insertion(+), 17 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 15 +--------------
+ 1 file changed, 1 insertion(+), 14 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (7eeecb468a390baa038136203d82d20d65cfedde)
+WIP snapshot: refs/wip/last (aba6a6b2968c6594a19fbf47ff78cfef1178bf47)

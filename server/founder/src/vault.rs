@@ -146,3 +146,47 @@ mod tests {
     }
     #[test] fn every_vault_path_is_under_the_signed_prefix() { for p in ["challenge", "passkey-register", "touch", "unlock", "lock", "state", "cert", "put", "open"] { assert!(format!("/founder/v1/vault/{p}").starts_with("/founder/v1/vault/")); } }
 }
+
+// ---- FV-14 recovery doors (SQL E207). All four sit under /founder/v1/vault/ (RFC 9421 hmac-sha512 shield) and are signed writes. The answer is rebuilt from closed words and numbers only.
+const RWORDS: [&str; 7] = ["ok", "bad_input", "not_founder", "nothing_to_recover", "already_open", "no_open_recovery", "not_ready"];
+fn recovery_body(v: &Value) -> (StatusCode, Value) {
+    let why = v.get("why").and_then(|x| x.as_str()).filter(|w| RWORDS.contains(w)).unwrap_or("refused");
+    let mut o = json!({"why": why});
+    if why == "ok" || why == "not_ready" {
+        if let Some(x) = v.get("state").and_then(|x| x.as_str()).filter(|x| ["none", "open", "cancelled", "completed"].contains(x)) { o["state"] = json!(x); }
+        for k in ["hours_left", "alerts_sent", "passkeys_revoked"] { if let Some(n) = v.get(k).and_then(|x| x.as_i64()).filter(|n| (0..=100_000).contains(n)) { o[k] = json!(n); } }
+        if let Some(b) = v.get("can_complete").and_then(|x| x.as_bool()) { o["can_complete"] = json!(b); }
+        for k in ["started_at", "ready_at"] { if let Some(t) = v.get(k).and_then(|x| x.as_str()).filter(|t| t.len() <= 40 && t.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'-' | b':' | b'T' | b'+' | b'.' | b'Z' | b' '))) { o[k] = json!(t); } }
+    }
+    (if why == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, o)
+}
+fn recovery_out(st: &crate::St, v: Value) -> Response { let (c, o) = recovery_body(&v); out(st, c, o) }
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct NoArgs {}
+async fn recovery_door(st: S, h: HeaderMap, body: axum::body::Bytes, path: &'static str, rpc: &'static str) -> Response {
+    let (uid, _e, _d) = match pk::ctx(&st, &h, path, &body, true).await { Ok(x) => x, Err(r) => return r };
+    let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
+    if serde_json::from_slice::<NoArgs>(&body).is_err() { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
+    match sb.rpc_msg(rpc, json!({"p_uid": uid})).await { Ok(v) => recovery_out(&st, v), Err(e) => pk::sql_err(e) }
+}
+/// POST /founder/v1/vault/recovery-start {}: starts the 72 hour time lock (phone alert at once, then one every hour).
+pub async fn recovery_start(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response { recovery_door(st, h, body, "/founder/v1/vault/recovery-start", "fvault_recovery_start").await }
+/// POST /founder/v1/vault/recovery-cancel {}: one click, at any time while it is open.
+pub async fn recovery_cancel(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response { recovery_door(st, h, body, "/founder/v1/vault/recovery-cancel", "fvault_recovery_cancel").await }
+/// POST /founder/v1/vault/recovery-state {}: none | open (hours left) | cancelled | completed.
+pub async fn recovery_state(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response { recovery_door(st, h, body, "/founder/v1/vault/recovery-state", "fvault_recovery_state").await }
+/// POST /founder/v1/vault/recovery-complete {}: only after the 72 hours; revokes the old vault passkeys. It never opens the vault.
+pub async fn recovery_complete(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response { recovery_door(st, h, body, "/founder/v1/vault/recovery-complete", "fvault_recovery_complete").await }
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+    #[test] fn only_closed_words_and_numbers_leave_the_server() {
+        let (c, o) = recovery_body(&json!({"why": "ok", "state": "open", "hours_left": 71, "can_complete": false, "alerts_sent": 1, "secret": "x", "started_at": "2026-12-01T03:00:00+00:00", "ready_at": "<script>"}));
+        assert_eq!(c, StatusCode::OK);
+        assert_eq!(o["hours_left"], 71); assert!(o.get("secret").is_none() && o.get("ready_at").is_none() && o["started_at"] == "2026-12-01T03:00:00+00:00");
+        let (c2, o2) = recovery_body(&json!({"why": "drop table", "state": "open"}));
+        assert_eq!(c2, StatusCode::CONFLICT); assert_eq!(o2, json!({"why": "refused"}));
+        let (c3, o3) = recovery_body(&json!({"why": "not_ready", "hours_left": 5}));
+        assert_eq!(c3, StatusCode::CONFLICT); assert_eq!(o3["hours_left"], 5);
+    }
+}

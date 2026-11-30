@@ -6421,3 +6421,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - FV status + strict order of the rest written in the checklist and the gates
 
 - FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm
+
+- FV-14 vault recovery: E207 72h time lock SQL + CHECK, Rust recovery doors, push alerts, browser card, wired tests

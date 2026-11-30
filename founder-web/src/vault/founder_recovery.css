@@ -1,0 +1,4 @@
+/* FV-14 recovery card: founder-native, a small file on purpose (the founder CSP is style-src 'self', so no inline style). Frame, glass and buttons come from founder_security.css (.fsv, .fsv-box, .fsv-btn, .fsv-row). */
+.fsv .frc p { margin: 0 0 8px; }
+.fsv .frc small { display: block; margin: 8px 0; line-height: 1.5; }
+.fsv .frc-danger { border-color: #ff9f8f; background: rgba(255, 159, 143, 0.12); }

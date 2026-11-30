@@ -31,7 +31,7 @@ Status words: BUILT = in repo code and tested on scratch; GREEN = proven on his 
 | Sealed key stays, only ciphertext moves | NOT DONE: Desk ciphertext not in founder; founder makes its own key once passkeys exist (passkeys are domain-bound, so the Desk seal cannot be opened on the founder domain: his decision at step 5) |
 | Passkeys re-registered on founder domain | NOT DONE: his hands |
 | User verification required | BUILT |
-| Recovery 2-of-3, 72 h time-lock, hourly alert, one-click cancel, never opens vault | NOT BUILT (FV-14) |
+| Recovery 2-of-3, 72 h time-lock, hourly alert, one-click cancel, never opens vault | BUILT + WIRED-TESTED, not installed (FV-14): E207 + doors + phone alerts + card. Honest limit: the old key itself cannot be recovered (any ONE passkey opens it); recovery retires old passkeys so a NEW key can be made |
 | Hybrid ML-DSA-65 + Ed25519 | LIVE on key log |
 | ML-KEM-768 + X25519, AES-256-GCM + HKDF seal | Desk copy installed, not tried with a real key |
 | RFC 9421 HMAC-SHA-512 doors | BUILT + WIRED-TESTED, not installed (FV-15): server http_sig.rs + guard, kernel 0.24.0 httpsig@1, browser signs vault paths |
@@ -44,7 +44,7 @@ Count: 6 done, 4 built but not tried live, 4 not done.
 1. His founder-install (frame fix), then my live Chrome look at the frame (computed border and glass, not text).
 2. His two passkeys on the founder domain, make the key, publish the certificate. Then my live look: touch, 5 min lock, lock on hide, vault doors over h3 (closes FV-16 and the 'not tried' lines).
 3. FV-15 (WRITTEN, waits for his install): RFC 9421 HMAC-SHA-512 signed doors (before recovery, because recovery doors must use them).
-4. FV-14: recovery. SQL first (schema-first on E203), then Rust doors, kernel, screen: 2-of-3 passkeys, email starts only a 72 h time-lock, hourly alerts, one-click cancel, never opens the vault.
+4. FV-14 (WRITTEN, waits for his sql-run + install): recovery. SQL first (schema-first on E203), then Rust doors, kernel, screen: 2-of-3 passkeys, email starts only a 72 h time-lock, hourly alerts, one-click cancel, never opens the vault.
 5. His decision: move of the Desk ciphertext into the founder (needs the Desk passkeys on the Desk domain once).
 6. FV-17: WKD route, after his read-only Caddy paste.
 7. FH-1: founder heartbeat (gate open until 6 Dec).

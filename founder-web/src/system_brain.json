@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "01 Dec 2026 03:37 +0500",
-  "head": "b08c63a8",
-  "head_subject": "FV: B12 goal status table (6 done, 4 built not tried, 4 not done) and STRICT ORDER of what is left; gates FV-ORDER, FV-14..17 dated; WORKING-NOW, blueprint",
+  "generated": "01 Dec 2026 03:44 +0500",
+  "head": "2a6d456b",
+  "head_subject": "FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
@@ -12,7 +12,7 @@
   },
   "q_done": 40,
   "q_open": 5,
-  "checks_ok": 244,
+  "checks_ok": 245,
   "checks_open": [
    "M-moq",
    "D-clamav",
