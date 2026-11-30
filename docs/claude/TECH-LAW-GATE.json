@@ -2169,10 +2169,10 @@
    "id": "B12-15",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD48.sql",
    "must": "openpgp_scan",
-   "status": "open",
+   "status": "ok",
    "why": "B12 step G3a: security@ exists and a private (secret key / secret subkey) OpenPGP packet or armored text can never enter the key log; the private key stays only on the founder device",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 19:00 PKT: WRITTEN + TESTED (fresh scratch PG16 twice, selftest ALL RULES PASSED, real sq ML-DSA secret key refused), NOT INSTALLED on his server: his ONE SQL line is next"
+   "live": "30 Nov 2026 19:15 PKT: INSTALLED on his server, his desk-sql-install paste: PROOF desk SQL (AD48): CHECK 9 of 9 true (WIRED: YES / REAL: YES / TECH-LAW CHECKED); security@ exists as a restricted mailbox, the key log refuses secret key packets and armor. Same install paste showed AD41 WARN (lock wait on pg_proc, 2 CHECK rows false): OPEN, see CLOSE-THE-GAPS"
   }
 
  ]

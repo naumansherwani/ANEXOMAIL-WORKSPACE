@@ -1,3 +1,5 @@
+B12 G3a INSTALLED (30 Nov 2026 19:15 PKT): AD48 CHECK 9 of 9 true on his server (his paste). OPEN beside it: AD41 WARN (lock wait, 2 CHECK rows false) until a clean re-run. NEXT G3b his key on his device, G3c key-add public cert only (private key NEVER in this OS), G3d my check, then H.
+
 B12 STEP G3a CONTRACT (30 Nov 2026 19:00 PKT): AD48 = security@ restricted mailbox + desk.openpgp_scan + trigger key_event_00nosecret + door key_event_add closed words secret_key/armored + desk.key_custody_audit. RULE 52 COMBO: S=yes (a secret key can never enter the key log, public cert hash only) M=N/A L=yes (key.custody ledger line, counts only). WIRED TEST: sim-twice AD05 AD48 (fresh PG16, twice, selftest ALL RULES PASSED) + tests/wkd-sq-sim.sh (real sq secret key refused). Rows: IN CODE. NOT INSTALLED on his server.
 
 B12 G3 DECISION (his 30 Nov 2026 18:55 PKT): first real key address = security@anexomail.com; the PRIVATE KEY STAYS ONLY ON THE FOUNDER DEVICE (never in the Command Center OS, never on a server, a hacker on the server finds nothing to steal); only the public certificate goes in through key-add. security@ must first exist in desk.fadm_address (G3a SQL, wired test first). RULE 52 COMBO: S=yes (no secret ever stored, public cert hash in the log) M=N/A L=yes (key_event is append-only).
@@ -4757,3 +4759,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B12 G3 DECISION (his 30 Nov 2026 18:55 PKT): first real key = security@anexomail.com, private key ONLY on the founder device, never in this OS; security@ must be added by SQL first (G3a). Docs only. TESTED: docs only, gate 0 fail. NEXT: G3a SQL.
 
 - B12 step G3a: AD48 + AD05 seed (security@ restricted mailbox, secret key and armor refused by a pure-SQL OpenPGP packet scanner, key_event_add closed words, custody audit); E key document seen live in Chrome. TESTED: sim-twice AD05 AD48 fresh PG16 twice ALL RULES PASSED, wkd-sq-sim ALL OK incl. real sq secret key refused, wkd-gpg-sim ALL OK. NOT installed on his server. NEXT: his SQL line.
+
+- B12 step G3a GREEN on his server (WIRED: YES / REAL: YES / TECH-LAW CHECKED, 30 Nov 2026 19:15 PKT): his desk-sql-install paste PROOF desk SQL (AD48): CHECK 9 of 9 true. OPEN: AD41 WARN in the same paste (lock wait, 2 CHECK rows false). TESTED: his server CHECK 9 of 9 true, earlier sim-twice AD05 AD48. NEXT: SQL re-run, G3b.

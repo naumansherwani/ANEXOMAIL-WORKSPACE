@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 19:00 +0500",
-  "head": "60310197",
-  "head_subject": "B12 G3 decision: security@anexomail.com, private key only on the founder device",
+  "generated": "30 Nov 2026 19:15 +0500",
+  "head": "42edbcd2",
+  "head_subject": "B12: SQL install pending (AD48), web install marked done after his 18:26 paste",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
@@ -12,7 +12,7 @@
   },
   "q_done": 40,
   "q_open": 5,
-  "checks_ok": 230,
+  "checks_ok": 231,
   "checks_open": [
    "M-moq",
    "D-clamav",

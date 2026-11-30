@@ -387,3 +387,5 @@ G2 is now the open item in progress.
 - GAP b4 star direction: live look showed "Star changed" because the server answers after 900 ms; fixed in code (waits up to 5 s for the mark to change), waits his founder-install + my live re-look.
 - GAP b5 real Windows High Contrast: only emulated in the sandbox.
 - GAP E199 + E200 on his DB but NOT wired (Rust signed door + keys_store.ts).
+
+- OPEN (30 Nov 2026 19:15 PKT, B12 side): AD41 customer step-up printed WARN in his desk-sql-install paste (lock wait on pg_proc while another session held a lock; CHECK rows "customer role has NO direct right on the old decide and revoke doors" and "the old doors demand the proof (their source names the step-up table)" were false; customer door login not created). He ran the rest in the Supabase editor. Closed only by a clean desk-sql-install paste (AD41 CHECK OK, login created).
