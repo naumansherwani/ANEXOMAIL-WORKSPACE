@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 16:15 +0500",
-  "head": "3d44b789",
-  "head_subject": "B12 step F recorded, step G is next",
+  "generated": "30 Nov 2026 16:29 +0500",
+  "head": "9528571a",
+  "head_subject": "B12 step F auto-fix: abuse guard on the public key directory",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,

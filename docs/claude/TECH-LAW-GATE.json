@@ -2147,7 +2147,7 @@
    "must": "abuse guard for the PUBLIC directory",
    "status": "ok",
    "why": "the public key directory shares one database connection with sign-in: bounded miss cache + 20 lookups per second + 4 in flight, 429 with Retry-After (BL-48 step F auto-fix)",
-   "live": "30 Nov 2026 16:15 PKT: cargo test --release 254 passed; his install and my burst test pending"
+   "live": "30 Nov 2026 16:35 PKT: cargo test --release 254 passed; his install paste (build 9528571a5, binary/page/kernel SAME); my live burst from Chrome: 40 parallel lookups gave 4 x 404 and 36 x 429, repeat of one hash fell back to 404, policy 200 after 2.5 s, Desk key door 200"
   }
  ]
 }
