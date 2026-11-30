@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 23:13 +0500",
-  "head": "cf2cede4",
-  "head_subject": "B12 vault: AD51 recorded installed (his paste CHECK 10 of 10); vault as a whole not green",
+  "generated": "30 Nov 2026 23:17 +0500",
+  "head": "3ec53da4",
+  "head_subject": "B12 vault: web install recorded (builds SAME cf2cede40), Rule 52 and technology list updated, vault not green",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,

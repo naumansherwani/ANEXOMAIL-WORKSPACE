@@ -2260,7 +2260,7 @@
    "status": "open",
    "why": "B12-26 CEREMONY SCREEN (strict, all points): (1) Desk screen DeskVault.tsx mounted in the Keys area; (2) steps: register passkey 1, register passkey 2 (each PRF-checked, no PRF = refused with a plain word), make key in the tab, publish certificate, seal and put, then verify by opening; (3) every call goes through the kernel signed doors (sha512), no raw fetch; (4) the revocation certificate is sealed with the key and offered once; (5) seen live at 390, 820 and 1200+ with 44 px targets and no sideways scroll; (6) pure-TS tests for the step logic; no secret in logs, storage or the DOM",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN, mounted in the Security card and INSTALLED (his paste, bundle desk-D9w4lDWJ.js = repo); NOT seen live at 390/820/1200+"
+   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN, mounted in the Security card and INSTALLED (his paste, bundle desk-D9w4lDWJ.js = repo); SEEN LIVE in Chrome 30 Nov 23:1x signed in (Security health > Security key vault card, state door answered, steps and Register key 1 of 2 button), 1536 px real, 390/820/1200 by container-width measure (buttons 44 px, no overflow; the Desk refuses framing so no iframe); touch and ceremony with real keys NOT run at 390/820/1200+"
   },{
    "id": "B12-27",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
