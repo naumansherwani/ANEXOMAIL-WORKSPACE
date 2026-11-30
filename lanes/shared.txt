@@ -40,6 +40,7 @@ admin-desk/D6-B12-STEP-E-MLDSA-HYBRID-RESEARCH-LIST-30NOV.md
 admin-desk/D6-B12-STEP-G3A-RESEARCH-LIST-30NOV.md
 admin-desk/D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md
 admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md
+admin-desk/D6-B12-STEP-G3V-V1-RESEARCH-LIST-30NOV.md
 admin-desk/D6-B13-AD35-RESEARCH-LIST-25NOV.md
 admin-desk/D6-B13-ADVISOR-COVERAGE-24NOV.md
 admin-desk/D6-B13-CONSENT-ACCESS-LIST-24NOV.md
@@ -332,6 +333,7 @@ admin-desk/sql/AD45.sql
 admin-desk/sql/AD46.sql
 admin-desk/sql/AD47.sql
 admin-desk/sql/AD48.sql
+admin-desk/sql/AD49.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -389,6 +391,7 @@ admin-desk/sql/checks/AD45-check.sql
 admin-desk/sql/checks/AD46-check.sql
 admin-desk/sql/checks/AD47-check.sql
 admin-desk/sql/checks/AD48-check.sql
+admin-desk/sql/checks/AD49-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md

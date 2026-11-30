@@ -1,3 +1,5 @@
+B12 G3v-V1 CONTRACT (30 Nov 2026 PKT): AD49 = fadm_key_vault + fadm_key_vault_wrap (ciphertext only, AXV1 magic, 2 passkeys minimum, bound to the active public cert, append-only, forced RLS) + doors key_vault_put/get/state/audit; then V3 doors behind DBSC + RFC 9421 HMAC-SHA-512 per request. RULE 52 COMBO: S=yes M=N/A L=yes. AD49 sim-twice OK, NOT installed.
+
 B12 G3v CONTRACT (30 Nov 2026 19:44 PKT): SEALED VAULT for the security@ key: generated in his browser (Rust WASM kernel, rPGP pqc+wasm), wrapped per passkey (WebAuthn PRF, HKDF-SHA-256, AES-256-GCM, at least two authenticators), server holds ciphertext only, key log keeps refusing secret packets (AD48). RULE 52 COMBO: S=yes (RFC 9421 signed vault doors) M=N/A L=yes (append-only vault ledger). Rows NOT in code yet: V1 SQL AD49, V2 kernel, V3 doors, V4 screen, V5 decrypt. Only the wasm compile spike is done. Plan D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md.
 
 B12 G3b CODE (30 Nov 2026 19:38 PKT): key-custody/key-make.sh (his device only, no network call, refuses synced folders) + tests/key-make-sim.sh ALL OK; RULE 52 COMBO: S=yes M=N/A L=yes. Rows IN CODE. Not yet run on his device.
@@ -4777,3 +4779,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B12 step G3b code (30 Nov 2026 19:38 PKT): key-custody/key-make.sh makes the security@ key on his device only (no network call, synced folders refused, passphrase, public file proven free of secret packets, encrypt/decrypt proof); his correction: network need not be off. TESTED: tests/key-make-sim.sh KEY MAKE SIM ALL OK twice on fresh scratch DB with real sq 1.5.1 on OpenSSL 3.6.3, secret refused by the AD48 door, public accepted. NEXT: he runs it on his device.
 
 - B12 step G3v plan (30 Nov 2026 19:44 PKT): SEALED VAULT for the security@ key (generated in his browser, wrapped per passkey with WebAuthn PRF, server holds ciphertext only); web research + rPGP pqc+wasm compile spike done; V1..V5 not built. TESTED: cargo check wasm32 of pgp 0.21.1 pqc+wasm Finished; docs only, gate 0 fail. NEXT: V1 SQL AD49.
+
+- B12 G3v-V1 (30 Nov 2026 PKT): AD49 sealed vault tables + doors written, sim-twice ALL RULES PASSED (sha b7e3e449ed19), TESTED: sim-twice on fresh PG16 twice + CHECK 11 rows + selftest ALL RULES PASSED, defence layers DBSC + HMAC-SHA-512 + PRF in the plan; NOT installed (WIRED: NO / REAL: NO yet).

@@ -2197,10 +2197,22 @@
    "why": "B12 step G3v: the security@ key is generated inside his browser, wrapped with keys derived from his passkeys (WebAuthn PRF + HKDF + AES-256-GCM), the server stores only ciphertext; the key log keeps refusing secret packets (AD48)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:44 PKT: PLAN + RESEARCH written; spike: rPGP pgp 0.21.1 features pqc+wasm compiles for wasm32 (KeyType MlDsa65Ed25519, MlKem768X25519); V1..V5 NOT built"
+  },{
+   "id": "B12-19",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD49.sql",
+   "must": "key_vault_put",
+   "status": "ok",
+   "why": "B12 step G3v-V1: sealed vault tables (ciphertext only, AXV1 magic, two passkeys minimum by a deferred constraint trigger, bound to the active public certificate, append-only, forced RLS) and the doors key_vault_put/get/state/audit",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 PKT: sandbox sim-twice ALL RULES PASSED (sha 7da46f9337b6), CHECK 11 rows; NOT yet installed on his server"
+  },{
+   "id": "B12-20",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "HMAC-SHA-512",
+   "status": "open",
+   "why": "B12 step G3v-V3: vault doors behind DBSC (outer) and per-request HMAC-SHA-512 RFC 9421 signing from the kernel (inner); http_sig.rs is hmac-sha256 only today and refuses hmac-sha512, so this is a real change still to build",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 PKT: PLAN written (defence layers); http_sig.rs NOT changed yet"
   }
-
-
-
-
  ]
 }

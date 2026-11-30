@@ -19,3 +19,10 @@ His word (30 Nov 2026 19:42): he has no time for device steps; everything must s
 - OpenPGP Cards / YubiKey cannot hold ML-DSA keys yet, so the key itself lives wrapped, not inside the token.
 ## Steps
 V1 research + contract + SQL AD49 (fadm_key_vault, append-only, closed header, no OpenPGP packets in the blob, forced RLS, ledger, CHECK, selftest). V2 kernel: keygen + PRF wrap/unwrap + test with a software authenticator. V3 signed doors (RFC 9421) for put / get wrapped blobs. V4 the Create-key ceremony screen (390/820/1200+). V5 decrypt / sign in the browser; Chrome look; his hands: only the passkey touches.
+
+## DEFENCE LAYERS (his 19:49 order, 30 Nov 2026): ONLY THE FOUNDER CAN REACH THE VAULT
+1. OUTER SHIELD = DBSC: the Desk session is bound to a key kept in the device (TPM / secure hardware where the device has it). A stolen session cookie fails the DBSC challenge on another computer. Already in the Desk (auth.rs, bind_exception.rs, AD01, AD08).
+2. INNER SHIELD = every vault call (put, get) and every WebTransport frame is signed per request (RFC 9421). TODAY http_sig.rs accepts hmac-sha256 ONLY and a test REFUSES hmac-sha512: moving the vault doors to HMAC-SHA-512 is a REAL change (V3), not yet done. Ed25519 (and the ML-DSA hybrid) stays the server-to-browser direction.
+3. INNER-INNER = the passkey PRF touch: even with DBSC and the signature, the ciphertext opens only with the PRF value of one of his passkeys, which never leaves the authenticator and never reaches the server.
+4. SERVER SIDE (AD49, written): ciphertext only, bound to the active public certificate, two passkeys minimum, append-only, forced RLS, ledger holds counts only.
+HONEST LIMITS: DBSC is Chrome-only today and TPM-backed only where the hardware exists (it is NOT 100%; a device without secure hardware falls back to software keys). A signing key held in browser memory does NOT protect against XSS or a memory dump: the Trusted Types + CSP of the Desk and the PRF touch carry that risk. Signing proves the request was not changed; it does not hide it.

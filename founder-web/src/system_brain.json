@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 19:44 +0500",
-  "head": "9b1ca965",
-  "head_subject": "B12 step G3b: key-make.sh (private key made on his device only) + wired sim ALL OK",
+  "generated": "30 Nov 2026 19:55 +0500",
+  "head": "e018cf7e",
+  "head_subject": "B12 step G3v: sealed vault plan (security@ key generated in his browser, wrapped per passkey), wasm spike",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
@@ -12,7 +12,7 @@
   },
   "q_done": 40,
   "q_open": 5,
-  "checks_ok": 232,
+  "checks_ok": 233,
   "checks_open": [
    "M-moq",
    "D-clamav",
