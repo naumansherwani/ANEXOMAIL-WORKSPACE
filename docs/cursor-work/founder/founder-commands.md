@@ -6806,3 +6806,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - FV4 live look 1 Dec 2026 01:2x: two faults fixed (Security folder now in the sidebar with shield icon; screen prints the real reason instead of a false 'only for the founder' line). Tool Chrome got 403 on the shell poll so doors not proven there. WIRED: YES install / REAL: owed (his browser). TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
 
 - FV4 UI MATCH (1 Dec 2026 01:3x): founder Security screen set to the Desk vault card's live measured look and wording (read from admindesk.anexomail.com). WIRED: YES build / REAL: owed (his install + first passkey). TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
+
+- FV CARBON COPY MAP + status (1 Dec 2026 01:4x): VAULT-CARBON-COPY-MAP.md lists Desk and founder vault files side by side for the gates (6 layers, hashes), gate fails when stale or core drifts. GREEN: FV1 (SQL), FV3 (kernel, real Chromium), FV10 (gates). INSTALLED, real use owed: FV2 doors, FV4 screen. WIRED: YES / REAL: YES for FV1, FV3, FV10. TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes

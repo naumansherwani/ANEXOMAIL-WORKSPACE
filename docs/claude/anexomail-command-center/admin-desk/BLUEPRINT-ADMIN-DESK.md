@@ -191,3 +191,6 @@ R3b inboxes (Sun 06:00) / R3c auto mail RFC 3834 + Polar signed webhook (12:00) 
 
 ### FV status update (1 Dec 2026 01:1x PKT)
 FV1 SQL E203 GREEN; FV2 Rust doors INSTALLED; FV3 kernel vault@1 GREEN (kernel 0.22.0, real Chromium test); FV4 Security folder UI INSTALLED, live look owed (WIRED: YES install / REAL: owed). FV-5 carbon copy: VAULT MATCH gate live, 11 core Rust + 7 browser functions byte-identical Desk <-> founder; Desk code stays. TECH FLOW LAW (docs/claude/TECH-FLOW-LAW-01DEC.md): new technology goes founder, then OS, then awam. TECH-LAW CHECKED.
+
+### FV status (1 Dec 2026 01:4x PKT, his 01:35 order)
+GREEN: FV1 (SQL E203, his server), FV3 (kernel vault@1, real Chromium), FV10 (VAULT MATCH + TECH FLOW gates). INSTALLED, real use owed (WIRED: YES / REAL: his first passkey on the Security screen): FV2 doors, FV4 screen (matched to the Desk vault card look). Carbon copy: docs/claude/VAULT-CARBON-COPY-MAP.md puts both sides' vault files (kernel, helpers, doors, screen, server doors, SQL) side by side for the gates; core byte-identical. NEXT: FV6 his first passkey + my live look 390/820/1200+, FV7 time-locked recovery, Desk door carries AAD/rollback/pin. TECH-LAW CHECKED.

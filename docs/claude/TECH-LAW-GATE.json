@@ -2318,7 +2318,7 @@
    "status": "ok",
    "why": "FV-2 RUST DOORS: server/founder/src/vault.rs under /founder/v1/vault/, founder passkey verify reused, signed answers, cargo tests. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:0x PKT: his founder-install paste: service alive, SPA 200, signed writes ENFORCED, healthz 200, me/bridge without token 401 (doors closed). FV2 doors INSTALLED, WIRED: YES at server start / REAL: door calls are proven live when FV4 UI calls them. TECH-LAW CHECKED."
+   "live": "1 Dec 2026 01:4x PKT: doors INSTALLED (his founder-install pastes: service alive, doors closed 401). WIRED: YES / REAL: the first live door call happens with his first passkey on the Security screen (owed). TECH-LAW CHECKED."
   },
   {
    "id": "FV-3",
@@ -2363,7 +2363,7 @@
    "status": "open",
    "why": "FV-5 (his word 1 Dec 00:22): the OS (Admin Desk) vault code is NOT deleted; the founder code is the master and the Desk copy is matched to it as a carbon copy by the copy system (desk-copy-sync). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:1x PKT: carbon copy STARTED and enforced: vault-match.py in the commit gate (VAULT MATCH): 11 core Rust fns + 7 browser fns byte-identical Desk <-> founder; distinct-passkeys fix carried to the Desk core (6 Desk vault tests pass). Founder-ahead list declared (seed + clock, kernel-built AAD, rollback, pin); carrying those to the Desk door is queued (TECH-FLOW-REGISTRY vault-hardening, until 5 Dec). Desk code NOT deleted."
+   "live": "1 Dec 2026 01:4x PKT: carbon copy MAP written and enforced: docs/claude/VAULT-CARBON-COPY-MAP.md lists all 6 layers side by side (kernel, browser helpers, browser doors, screen, server doors, SQL) with line counts and hashes; gate VAULT MATCH fails when core functions drift or the map is stale. Core kernel 11 fns + browser 7 fns byte-identical. Desk code NOT deleted. Carrying the founder-ahead items (kernel-built AAD, rollback, pin) to the Desk door is queued (TECH-FLOW-REGISTRY vault-hardening, until 5 Dec)."
   },
   {
    "id": "FV-6",

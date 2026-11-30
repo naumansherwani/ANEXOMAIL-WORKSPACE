@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- dc70302c FV4: founder Security screen matched to the Desk vault card
 - b0be3ef6 FV4: Security folder in the sidebar, real error reason
 - 256d0fe9 VAULT MATCH + TECH FLOW gates, Desk core loophole fix, FV4 installed
 - 44e8c384 FV4 founder Security folder UI + kernel 0.22.0 pin, FV3 green
 - 2705d856 FV2 founder vault doors installed, recorded
-- a6c9c579 FV3 founder kernel vault (vault@1, kernel 0.22.0), loopholes fixed
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (58f1ef0b3b8c1e3ab43feab6a06cac0dd2278691)
+WIP snapshot: refs/wip/last (b9fd79303cc04394cc45dcf8d61f2e3683321b8d)
