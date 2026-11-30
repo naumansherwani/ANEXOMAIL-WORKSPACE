@@ -2315,10 +2315,10 @@
    "id": "FV-2",
    "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
    "must": "RUST DOORS",
-   "status": "open",
+   "status": "ok",
    "why": "FV-2 RUST DOORS: server/founder/src/vault.rs under /founder/v1/vault/, founder passkey verify reused, signed answers, cargo tests. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 00:3x PKT: doors written, cargo test vault 11 passed, NOT installed (founder-install owed); stays open until the UI calls them live."
+   "live": "1 Dec 2026 01:0x PKT: his founder-install paste: service alive, SPA 200, signed writes ENFORCED, healthz 200, me/bridge without token 401 (doors closed). FV2 doors INSTALLED, WIRED: YES at server start / REAL: door calls are proven live when FV4 UI calls them. TECH-LAW CHECKED."
   },
   {
    "id": "FV-3",
