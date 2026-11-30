@@ -947,7 +947,7 @@ founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
 docs/cursor-work/server/rules-gate.py 4fa0150a37e1b220
-CLAUDE.md 84a94ce5ca4956fc
+CLAUDE.md e240d1817f775e0d
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 312474c073e9860d
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1188,12 +1188,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 28b7e52ec90ad563
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv 899a07ecf6d27f9f
+lanes/ALL-FILES.csv 9d129f0f442a34fe
 lanes/awam.txt 7bc362f8159f4505
-lanes/docs.txt e8a617997539cc8c
+lanes/docs.txt f38ede98088203ce
 lanes/founder.txt 87b1c9dc801ca45a
-lanes/shared.txt 443c02e05bd991ab
-lovable-gold/README.md a569e6d153239056
+lanes/shared.txt 294f131dd4ac2bd7
+lovable-gold/README.md 8ff024b5c196da2a
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1256,10 +1256,10 @@ docs/cursor-work/sql/E162_founder_dbsc_hybrid_pq.sql 33cb2dc2244947e1
 docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
-docs/claude/tech-contracts/CURRENT.md 3683b07db6052e02
+docs/claude/tech-contracts/CURRENT.md 10f24fef1d6aca73
 docs/claude/RESUME-POINT.md 44f0f66aec3becc2
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 6bdd7aa7d70b9ff0
+docs/claude/TECH-LAW-GATE.json bbf98ace49add3ce
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1305,7 +1305,7 @@ src/routes/app.org.tsx c3a1f12a640bb274
 src/routes/app.org.emoji.tsx 4cb6c978d9fb4e5e
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md ab447059a98a8681
 docs/claude/QC2-PLAN-20NOV.md 963486e05ceb310e
-docs/claude/state/WORKING-NOW.md 0eba7cf6f6c78610
+docs/claude/state/WORKING-NOW.md fd775b6d67eb24ea
 docs/claude/PHASE-NOW.md 54798ad777c387dc
 docs/cursor-work/sql/E194_founder_mail_signatures_snippets.sql 77d359c553335cc3
 docs/cursor-work/sql/CHECK_E194.sql 677ed0aa9fed057f
@@ -1318,7 +1318,7 @@ founder-web/dist/kernel/anexo-kernel-0.21.0.wasm d50ddc6aca9c4726
 founder-web/public/kernel/anexo-kernel-0.21.0.wasm d50ddc6aca9c4726
 lanes/lovable-awam.txt ee002ae2a4da8c25
 lanes/lovable-founder.txt fed4cf55e1a215b6
-docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 1bccaaff01ae09b5
+docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 1a116b1959f59ad7
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
 READ-FIRST-FOUNDER-LAW.md 5b690c2bdfa5c7e8
 admin-desk/BLUEPRINT-ADMIN-DESK.md c5107393a472442d

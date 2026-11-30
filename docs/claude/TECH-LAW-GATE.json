@@ -2128,10 +2128,10 @@
    "id": "B12-10",
    "file": "docs/claude/anexomail-command-center/admin-desk/tests/wkd-gpg-sim.sh",
    "must": "gpg",
-   "status": "open",
+   "status": "ok",
    "why": "a real OpenPGP client fetches a published certificate through the directory (RFC 9980 certificate import proof, BL-48 step G)",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 16:55 PKT: research written in the blueprint; gpg 2.4.4 reads a classical cert only, RFC 9980 is read by sq (B12-13); test not written yet"
+   "live": "30 Nov 2026 17:25 PKT: tests/wkd-gpg-sim.sh WKD GPG SIM: ALL OK (real gpg 2.4.4 --locate-keys through HTTPS, classical cert, name agrees with AD45, Content-Digest = leaf cert_sha256, 404 for no key, nothing after revoke); HTTPS front is a python stand-in for the Rust door; RFC 9980 cert is B12-13 (sq)"
   }
   ,{
    "id": "B12-11",

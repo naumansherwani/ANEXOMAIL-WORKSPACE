@@ -409,6 +409,7 @@ admin-desk/tests/sim-auto.sh
 admin-desk/tests/sim-awam.sh
 admin-desk/tests/sim-twice.sh
 admin-desk/tests/wkd-caddy-sim.sh
+admin-desk/tests/wkd-gpg-sim.sh
 admin-desk/tools/00-FOUNDER-TECH-RULE.md
 admin-desk/tools/AD9.template.sql
 admin-desk/tools/gen-ad9.py

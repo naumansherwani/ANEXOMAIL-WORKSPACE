@@ -754,6 +754,7 @@ docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh
 docs/claude/anexomail-command-center/admin-desk/tests/wkd-caddy-sim.sh
+docs/claude/anexomail-command-center/admin-desk/tests/wkd-gpg-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tools/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/tools/AD9.template.sql
 docs/claude/anexomail-command-center/admin-desk/tools/gen-ad9.py
