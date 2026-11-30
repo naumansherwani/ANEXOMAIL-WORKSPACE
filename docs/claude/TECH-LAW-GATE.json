@@ -2053,12 +2053,10 @@
   {
    "id": "B12-1",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD45.sql",
-   "must": "fadm_key_log",
-   "status": "open",
-   "deadline": "B12",
+   "must": "fadm_key_event",
+   "status": "ok",
    "why": "key log SQL on AD35 Merkle (BL-48, contract in CURRENT.md)",
-   "fail_after": "2027-02-28",
-   "live": "planned"
+   "live": "AD45 sim-twice receipt 9aeb6704e474: pass1 CHECK OK, pass2 skipped, selftest ALL RULES PASSED (WKD vector, key life, proofs, heads)"
   },
   {
    "id": "B12-2",

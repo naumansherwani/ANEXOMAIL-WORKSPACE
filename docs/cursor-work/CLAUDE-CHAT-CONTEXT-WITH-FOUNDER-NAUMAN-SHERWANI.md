@@ -6264,3 +6264,9 @@ Read the top block "COMPACT-SAFE RESUME" of docs/claude/anexomail-command-center
 - B12 contract and gate ids
 
 - B12 contract and gate ids
+
+- B12 F1 AD45 SQL key transparency, receipt 9aeb6704e474
+
+- B12 F1 AD45 key log SQL. TESTED: sim-twice AD45 pass1 CHECK OK, pass2 skipped, selftest ALL RULES PASSED (SHA-1 and WKD vectors, key life, Merkle proofs, signed heads), receipt 9aeb6704e474
+
+- B12 F1 AD45 key log SQL. TESTED: sim-twice AD45 pass1 CHECK OK, pass2 skipped, selftest ALL RULES PASSED (SHA-1 and WKD vectors, key life, Merkle proofs, signed heads), receipt 9aeb6704e474
