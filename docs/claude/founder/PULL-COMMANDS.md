@@ -4249,3 +4249,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 part 1 (AD45 SQL) GREEN WIRED: YES / REAL: YES / TECH-LAW CHECKED on his server. TESTED: his paste PROOF desk SQL (AD45): CHECK 10 of 10 true; sandbox sim-twice receipt 9aeb6704e474
 
 - B12 part 1 AD45 verified on his server, WIRED: YES / REAL: YES / TECH-LAW CHECKED. TESTED: his paste CHECK 10 of 10 true
+
+- B12 part 2 written and tested, NOT installed (not green). TESTED: cargo 249 pass, wired test wkd_wired on scratch PG16 as desk_app, AD46 sim-twice receipt a5ac2f14748e
+
+- B12 part 2 written and tested, NOT installed (not green). TESTED: cargo 249 pass, wired test wkd_wired on scratch PG16 as desk_app, AD46 sim-twice receipt a23a2d0a727c

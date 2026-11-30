@@ -261,6 +261,7 @@ admin-desk/server/src/sign.rs
 admin-desk/server/src/signed.rs
 admin-desk/server/src/staff.rs
 admin-desk/server/src/tenant_cp.rs
+admin-desk/server/src/wkd.rs
 admin-desk/server/src/wt.rs
 admin-desk/sql/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/AD01.sql
@@ -317,6 +318,7 @@ admin-desk/sql/AD42.sql
 admin-desk/sql/AD43.sql
 admin-desk/sql/AD44.sql
 admin-desk/sql/AD45.sql
+admin-desk/sql/AD46.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -371,6 +373,7 @@ admin-desk/sql/checks/AD42-check.sql
 admin-desk/sql/checks/AD43-check.sql
 admin-desk/sql/checks/AD44-check.sql
 admin-desk/sql/checks/AD45-check.sql
+admin-desk/sql/checks/AD46-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md

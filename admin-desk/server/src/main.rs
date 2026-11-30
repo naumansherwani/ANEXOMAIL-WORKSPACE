@@ -38,6 +38,7 @@ mod reports;
 mod sign;
 mod wt;
 mod signed;
+mod wkd;
 
 pub const HOST: &str = "admindesk.anexomail.com";
 const BIND: &str = "127.0.0.1:4400";
@@ -49,7 +50,7 @@ async fn host_gate(req: Request, next: Next) -> Response {
         .headers()
         .get(header::HOST)
         .and_then(|h| h.to_str().ok())
-        .map(|h| h.split(':').next().unwrap_or("").eq_ignore_ascii_case(HOST))
+        .map(|h| h.split(':').next().unwrap_or("").eq_ignore_ascii_case(HOST) || wkd::host_ok(h, req.uri().path(), &wkd::mail_domain()))   // B12: ONLY the public key-directory path is open for the mail domain
         .unwrap_or(false);
     if !ok {
         eprintln!("desk: wrong host refused: {:?}", req.headers().get(header::HOST));
@@ -100,6 +101,8 @@ async fn main() {
     if a.get(1).map(String::as_str) == Some("resolve-selftest") && a.len() == 2 {
         match resolve_cp::selftest().await { Ok(o) => { println!("{o}"); return; } Err(e) => { println!("RESOLVE SELFTEST FAIL: {e}"); std::process::exit(4); } }
     }
+    if a.get(1).map(String::as_str) == Some("key-add") && a.len() == 7 { std::process::exit(wkd::cmd_add(&a[2..]).await); }
+    if a.get(1).map(String::as_str) == Some("key-head") && a.len() == 2 { std::process::exit(wkd::cmd_head().await); }
     if a.get(1).map(String::as_str) == Some("audit-export") && a.len() == 3 { std::process::exit(audit::cmd_export(&a[2]).await); }
     if a.get(1).map(String::as_str) == Some("ledger-export") && a.len() >= 3 { std::process::exit(ledger_cp::cmd_export(&a[2..]).await); }
     if a.get(1).map(String::as_str) == Some("ledger-verify") && (a.len() == 3 || a.len() == 4) { std::process::exit(ledger_cp::cmd_verify(&a[2], a.get(3).map(String::as_str))); }
@@ -173,10 +176,14 @@ async fn main() {
         .route("/desk/v1/reports/summary", post(reports::summary))
         .route("/desk/v1/ledger/board", post(ledger::board))
         .route("/desk/v1/mailposture/board", post(mailposture::board))
+        .route("/desk/v1/keys/state", post(wkd::state))
+        .route("/desk/v1/keys/inclusion", post(wkd::inclusion))
+        .route("/desk/v1/keys/consistency", post(wkd::consistency))
         .layer(middleware::from_fn(signed::guard));
     let app = Router::new()
         .route("/desk/v1/health", get(health))
         .route("/desk/v1/key", get(signed::key))
+        .route("/.well-known/openpgpkey/{*rest}", get(wkd::serve))   // B12: public Web Key Directory (GET and HEAD), answers only what the key log holds
         // R3a2-dbsc: the BROWSER calls these itself (no kernel MAC possible), protected by the signed challenge + device key; 404 while DESK_DBSC is off
         .route("/desk/v1/dbsc/start", post(dbsc::start))
         .route("/desk/v1/dbsc/refresh", post(dbsc::refresh))
