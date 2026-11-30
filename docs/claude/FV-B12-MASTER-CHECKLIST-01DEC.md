@@ -62,3 +62,5 @@ Counted from git and from the test logs, nothing from memory.
 | 7 FH-1 heartbeat | E208 SQL + CHECK_E208 (scratch PG16 twice, 7 of 7 true), server probes.rs + signed door /founder/v1/heartbeat + worker + h3 flag (cargo probes 2 of 2 pass); NOT committed at this line | SQL + Rust only | NOT installed | none |
 FH-1 still open: browser card + top-bar dot, kernel-verified frame, HEARTBEAT MATCH gate, install. Nothing of FH-1 is GREEN.
 E207 on his server: my scratch ran as a superuser; his database is Supabase. The real error text from his paste decides the fix; no guess (founder law 3: 0.1% doubt = one read-only command, his paste, then the fact).
+
+AUDIT FILE (his 1 Dec 04:07 order): docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md = every B12 Desk file against its founder file with line counts and the live look. Real gaps: Security health of the Desk (3 files), WKD, heartbeat rest, E207 error text, his passkeys.

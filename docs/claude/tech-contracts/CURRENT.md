@@ -4898,3 +4898,5 @@ FV-14 (1 Dec 2026): vault recovery, 72 hour time lock. SQL E207 (+ CHECK_E207): 
 - FV-14 vault recovery: E207 72h time lock SQL + CHECK, Rust recovery doors, push alerts, browser card, wired tests
 
 - FH-1 (1 Dec 2026 PKT) WRITTEN + TESTED, NOT INSTALLED, NOT GREEN: E208 founder heartbeat SQL + CHECK_E208 (scratch PG16 twice, 7 of 7 true), server probes.rs worker (db, signer, h3_edge; others stay unknown) + signed door /founder/v1/heartbeat (cargo probes 2 of 2). His 03:50 order: audit written in FV-B12-MASTER-CHECKLIST; E207 sql-run FAILED on his server, error text owed. UI card, dot, kernel frame, HEARTBEAT MATCH gate, install still OPEN.
+
+- B12 AUDIT Desk vs founder written (1 Dec 2026 PKT, his 04:07 order): docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md, every layer with real line counts and the live look. Founder HAS key log, vault, passkey, RFC 9421, kernel; MISSING: Security health card + door, WKD, heartbeat probes + UI. Live: new build index-Camd45Zv, kernel 0.24.0 sha equal, frame 0.8px/14px/14px computed. Nothing deleted. E207 failed on his server, error text owed.

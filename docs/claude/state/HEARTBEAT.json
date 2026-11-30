@@ -1,7 +1,7 @@
 {
- "generated": "01 Dec 2026 03:51 +0500",
- "head": "8a1bbabf",
- "head_subject": "FV-14: vault recovery: E207 72 hour time lock (SQL + CHECK), signed Rust doors, hourly phone alerts, Security card; never opens the vault",
+ "generated": "01 Dec 2026 04:09 +0500",
+ "head": "cd49ba9f",
+ "head_subject": "FH-1: E208 founder heartbeat SQL + CHECK, probes.rs worker + signed door (not installed); audit in the B12 checklist",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,

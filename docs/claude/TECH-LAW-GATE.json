@@ -2469,7 +2469,7 @@
    "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
    "must": "STRICT ORDER OF WHAT IS LEFT",
    "status": "open",
-   "why": "His 1 Dec 03:26 order: the remaining B12 steps run in the strict order written in the checklist (install look, his passkeys + live look, FV-15, FV-14, ciphertext decision, WKD, FH-1); no step starts before the one above is proven live. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "why": "AUDIT 1 Dec 04:07 (B12-FOUNDER-VS-DESK-AUDIT-01DEC.md): missing on the founder side = Security health of the Desk card + door, WKD, heartbeat probes + card. His 1 Dec 03:26 order: the remaining B12 steps run in the strict order written in the checklist (install look, his passkeys + live look, FV-15, FV-14, ciphertext decision, WKD, FH-1); no step starts before the one above is proven live. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-06",
    "live": "1 Dec 2026: order written, step 1 waits for his install."
   }
