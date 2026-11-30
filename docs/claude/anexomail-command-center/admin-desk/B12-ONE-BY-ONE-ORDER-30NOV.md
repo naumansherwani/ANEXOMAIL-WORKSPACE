@@ -32,3 +32,5 @@ UPDATE (30 Nov 2026, his AD50 paste): AD50 SQL part GREEN (WIRED: YES in the dat
 NOT BUILT YET (6): kernel keygen, PRF wrap, ceremony screen, browser decrypt, key log publish, live Chrome saboot (gates B12-25..29 stay open).
 
 UPDATE (30 Nov 2026, his web paste): Rust doors INSTALLED (anexomail-desk binary 4ab60920828a = repo commit ce5538fad SAME; page bundle and kernel SAME). A live signed vault door call is still owed (needs the ceremony). NOW BUILDING ALL SIX AT ONCE (his word): kernel keygen, PRF wrap, ceremony screen, browser decrypt, key log publish, live Chrome saboot. Gates B12-25..29 stay open until each proof is real.
+
+UPDATE (30 Nov 2026, all six at once): WRITTEN and tested, NOT installed: kernel keygen + PRF wrap (cargo 35, real Chromium wasm run ok), AD51 + publish door (sim-twice OK, cargo 265), ceremony + open screen DeskVault.tsx (bun 208, tsc clean, vite build). Gate B12-25 ok; B12-26..29 stay open until the live Chrome saboot. His ONE SQL line (AD51) then ONE web line follow.

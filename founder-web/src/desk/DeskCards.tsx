@@ -20,6 +20,7 @@ import { DeskReports } from "./DeskReports";
 import { DeskLedger } from "./DeskLedger";
 import { DeskMailPosture } from "./DeskMailPosture";
 import { DeskKeyLog } from "./DeskKeyLog";
+import { DeskVault } from "./DeskVault";
 import { DeskRunbooks } from "./DeskRunbooks";
 
 /** ADMIN DESK D1..D4 (22 Nov 2026): the clickable cards below the Command Bar and the pages they open. Every number comes from the kernel-verified stream (Rule 52);
@@ -112,7 +113,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "deliverability") return <Shell title="Deliverability" back nav={nav}><p>{card.what}.</p><DeskDeliverability /><DeskMailPosture /></Shell>;
   if (card.id === "customers") return <Shell title="Customers and plans" back nav={nav}><p>{card.what}.</p><DeskCustomers plansFrame={snap.data.plans} /></Shell>;
   if (card.id === "staff") return <Shell title="Staff online and shifts" back nav={nav}><p>{card.what}.</p><DeskStaff /></Shell>;
-  if (card.id === "security") return <Shell title="Security health" back nav={nav}><p>{card.what}.</p><DeskSecurity /><DeskKeyLog /></Shell>;
+  if (card.id === "security") return <Shell title="Security health" back nav={nav}><p>{card.what}.</p><DeskSecurity /><DeskKeyLog /><DeskVault /></Shell>;
   if (card.id === "queue") return <Shell title="Queue pressure" back nav={nav}><p>{card.what}.</p><DeskQueuePressure /></Shell>;
   if (card.id === "sla") return <Shell title="Live SLA clock" back nav={nav}><p>{card.what}.</p><DeskSlaRisk /></Shell>;
   if (card.id === "bind") return <Shell title="Company confirmation" back nav={nav}><p>{card.what}.</p><DeskBindException /></Shell>;

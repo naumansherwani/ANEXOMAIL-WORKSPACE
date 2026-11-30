@@ -193,6 +193,7 @@ admin-desk/kernel/Cargo.toml
 admin-desk/kernel/src/00-FOUNDER-TECH-RULE.md
 admin-desk/kernel/src/keylog.rs
 admin-desk/kernel/src/lib.rs
+admin-desk/kernel/src/vault.rs
 admin-desk/kernel/src/wire.rs
 admin-desk/key-custody/00-FOUNDER-TECH-RULE.md
 admin-desk/key-custody/README-HIS-DEVICE.md
@@ -337,6 +338,7 @@ admin-desk/sql/AD47.sql
 admin-desk/sql/AD48.sql
 admin-desk/sql/AD49.sql
 admin-desk/sql/AD50.sql
+admin-desk/sql/AD51.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -396,6 +398,7 @@ admin-desk/sql/checks/AD47-check.sql
 admin-desk/sql/checks/AD48-check.sql
 admin-desk/sql/checks/AD49-check.sql
 admin-desk/sql/checks/AD50-check.sql
+admin-desk/sql/checks/AD51-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md

@@ -152,6 +152,7 @@ async fn main() {
         .route("/desk/v1/vault/state", post(vault::state))
         .route("/desk/v1/vault/put", post(vault::put))
         .route("/desk/v1/vault/open", post(vault::open))
+        .route("/desk/v1/vault/publish", post(vault::publish))
         .route("/desk/v1/bind/propose", post(bind_exception::propose))
         .route("/desk/v1/bind/decide", post(bind_exception::decide))
         .route("/desk/v1/bind/withdraw", post(bind_exception::withdraw))

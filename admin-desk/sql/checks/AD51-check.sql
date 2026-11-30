@@ -1,0 +1,14 @@
+-- AD51 CHECK (sealed vault: publish the public certificate behind a touch): every row must be true
+SELECT 'the publish door exists, is SECURITY DEFINER with a pinned search_path and is closed to PUBLIC' AS rule,
+  (SELECT count(*) FROM pg_proc WHERE oid IN ('desk.key_vault_publish_touch(uuid,bigint,text,text,bytea)'::regprocedure, 'desk.key_vault_orphans()'::regprocedure) AND prosecdef AND proconfig::text LIKE '%search_path%') = 2
+  AND NOT has_function_privilege('public', 'desk.key_vault_publish_touch(uuid,bigint,text,text,bytea)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.key_vault_orphans()', 'EXECUTE')
+UNION ALL SELECT 'the app role can run the touch door and the orphan audit', NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') OR (has_function_privilege('desk_app', 'desk.key_vault_publish_touch(uuid,bigint,text,text,bytea)', 'EXECUTE') AND has_function_privilege('desk_app', 'desk.key_vault_orphans()', 'EXECUTE'))
+UNION ALL SELECT 'the publish record has forced row security, a deny-all policy and no right for PUBLIC', (SELECT count(*) FROM pg_class WHERE oid = 'desk.fadm_vault_publish'::regclass AND relrowsecurity AND relforcerowsecurity) = 1
+  AND (SELECT count(*) FROM pg_policies WHERE schemaname = 'desk' AND tablename = 'fadm_vault_publish' AND policyname = 'p_vp_none') = 1 AND NOT has_table_privilege('public', 'desk.fadm_vault_publish', 'SELECT')
+UNION ALL SELECT 'the publish record is append-only: no update, delete or truncate trigger is missing', (SELECT count(*) FROM pg_trigger WHERE tgrelid = 'desk.fadm_vault_publish'::regclass AND tgname IN ('vp_noupdate', 'vp_nodelete', 'vp_notrunc') AND NOT tgisinternal) = 3
+UNION ALL SELECT 'every publish record points to a real owner and a real touch (FACT from the real rows)', NOT EXISTS (SELECT 1 FROM desk.fadm_vault_publish p WHERE NOT EXISTS (SELECT 1 FROM desk.fadm_owner o WHERE o.id = p.owner_id) OR NOT EXISTS (SELECT 1 FROM desk.fadm_passkey_touch t WHERE t.id = p.touch_id AND t.owner_id = p.owner_id))
+UNION ALL SELECT 'every published fingerprint in the record is a key log event of that address (FACT from the real rows)', NOT EXISTS (SELECT 1 FROM desk.fadm_vault_publish p WHERE NOT EXISTS (SELECT 1 FROM desk.fadm_key_event e WHERE e.local_part = p.local_part AND e.fingerprint = p.fingerprint AND e.kind IN ('publish', 'rotate')))
+UNION ALL SELECT 'the ledger words are on the closed list', (SELECT count(*) FROM desk.fadm_ledger_kind WHERE kind IN ('key.vault.publish', 'ad51.selftest')) = 2
+UNION ALL SELECT 'no secret key packet is in the key log (FACT from the real rows)', (desk.key_custody_audit() ->> 'secret')::int = 0
+UNION ALL SELECT 'the orphan audit answers', desk.key_vault_orphans() ? 'count'
+UNION ALL SELECT 'the ledger chain verifies', desk.fadm_ledger_verify();

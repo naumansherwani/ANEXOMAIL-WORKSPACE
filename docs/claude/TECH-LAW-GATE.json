@@ -2249,24 +2249,24 @@
    "id": "B12-25",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "KERNEL KEYGEN",
-   "status": "open",
-   "why": "B12 vault feature: the kernel makes the ML-DSA-65+Ed25519 / ML-KEM-768+X25519 key in the browser (rPGP pqc+wasm) and wraps it per passkey with PRF + HKDF + AES-256-GCM using the database AAD",
+   "status": "ok",
+   "why": "B12-25 KERNEL KEYGEN (strict, all points): (1) kernel/src/vault.rs makes the ML-DSA-65+Ed25519 primary and ML-KEM-768+X25519 subkey, OpenPGP v6, in the browser (rPGP pgp 0.21.1 pqc+wasm); (2) a signed REVOCATION certificate is made in the same call; (3) random data key + AES-256-GCM seal with the database AAD = SHA-256(AXV1|local|0|version|0|cert_sha256); (4) one KEK per passkey = HKDF-SHA-256(PRF output, salt, info) wraps the data key, at least TWO passkeys; (5) output equals the AD49 put shape (iv 12, ct with AXV1, wrap 48 bytes); (6) cargo test with a software authenticator: seal, open with each passkey alone, wrong PRF refused, wrong AAD refused, tampered byte refused, one passkey refused; (7) the wasm exports exist in lib.rs and the built kernel carries them",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: NOT built"
+   "live": "30 Nov 2026 22:0x: kernel/src/vault.rs + wasm exports vault_make/seal/open/prove_held/wipe; cargo test 35 passed (seal, open with each passkey alone, wrong PRF / AAD / tampered / one passkey refused, PQC v6 key + signed revocation); REAL Chromium (Playwright) ran the built wasm: key made in 87 ms, sealed for 2 passkeys, opened with each, encrypt+decrypt+sign+verify proof, wrong PRF refused, wipe locks; web build not installed yet"
   },{
    "id": "B12-26",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "CEREMONY SCREEN",
    "status": "open",
-   "why": "B12 vault feature: the create-key ceremony screen (two passkeys, PRF check, revocation certificate wrapped too) seen live at 390 / 820 / 1200+",
+   "why": "B12-26 CEREMONY SCREEN (strict, all points): (1) Desk screen DeskVault.tsx mounted in the Keys area; (2) steps: register passkey 1, register passkey 2 (each PRF-checked, no PRF = refused with a plain word), make key in the tab, publish certificate, seal and put, then verify by opening; (3) every call goes through the kernel signed doors (sha512), no raw fetch; (4) the revocation certificate is sealed with the key and offered once; (5) seen live at 390, 820 and 1200+ with 44 px targets and no sideways scroll; (6) pure-TS tests for the step logic; no secret in logs, storage or the DOM",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: NOT built"
+   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN and mounted in the Security card; NOT installed, NOT seen live at 390/820/1200+"
   },{
    "id": "B12-27",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "BROWSER DECRYPT",
    "status": "open",
-   "why": "B12 vault feature: open the vault in the browser with a passkey touch, key only in tab memory, wiped on close; sign / decrypt proof with a software authenticator in Chrome",
+   "why": "B12-27 BROWSER DECRYPT (strict, all points): (1) a touch (/vault/touch) then /vault/open returns the sealed vault; the open ticket never reaches the browser; (2) the kernel unwraps with the PRF of the touched passkey, opens the secret, proves its fingerprint equals the published one; (3) the key lives only in kernel memory of the tab, is zeroed on close, tab hide and after 5 minutes; (4) a wrong or second passkey works, a tampered ciphertext is refused with a plain word; (5) a sign and decrypt proof with a software authenticator in Chrome",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: NOT built"
   },{
@@ -2274,15 +2274,15 @@
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "KEY LOG PUBLISH",
    "status": "open",
-   "why": "B12 vault feature: the public certificate of security@ published through the key log, WKD answer checked from outside, his signed-in screenshot",
+   "why": "B12-28 KEY LOG PUBLISH (strict, all points): (1) a touch-gated Rust door /desk/v1/vault/publish adds the PUBLIC certificate for security@ through key_event_add (AD48 refuses any secret packet), signs the key log head (classic + ML-DSA); (2) the vault put refuses unless that certificate hash is active; (3) WKD answer for security@ checked from outside the Desk (curl on the hash path) equals the certificate; (4) the Desk Key log screen shows the new leaf with inclusion proof verified in the kernel; (5) his signed-in screenshot",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: NOT done"
+   "live": "30 Nov 2026: AD51 key_vault_publish_touch + Rust door /desk/v1/vault/publish WRITTEN and tested (sim-twice OK, cargo 265 pass); NOT installed, WKD from outside NOT checked, his screenshot NOT yet"
   },{
    "id": "B12-29",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "INSTALLED AND LIVE",
    "status": "open",
-   "why": "B12 vault: AD50 + web build installed on his server (his paste), the same build seen live in Chrome at 390 / 820 / 1200+ with WIRED: YES / REAL: YES; until then nothing of the vault is called finished",
+   "why": "B12-29 INSTALLED AND LIVE (strict, all points): (1) his ONE SQL line if any SQL changed and his ONE web line, pastes show CHECK OK and binary/page/kernel SAME; (2) my live Chrome: ceremony run end to end with a virtual authenticator that supports PRF where possible, otherwise honest limits written; (3) 390 / 820 / 1200+ seen; (4) ledger line WIRED: YES / REAL: YES / TECH-LAW CHECKED; until all hold no part of the vault is called green",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: AD49 installed (his paste), the rest NOT installed"
   }

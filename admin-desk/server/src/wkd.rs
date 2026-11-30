@@ -173,7 +173,7 @@ pub async fn cmd_add(a: &[String]) -> i32 {
     } Ok(w) => { println!("KEY-ADD REFUSED: {w}"); 3 } Err(e) => { println!("KEY-ADD FAIL: {e}"); 4 } }
 }
 /// Sign the head with the classical key and, when a post-quantum key is configured, with ML-DSA-65 too. Returns the line to print and the exit code (0 ok, 3 refused, 4 error).
-async fn head_both(c: &tokio_postgres::Client, s: &crate::sign::Signer) -> (String, i32) {
+pub(crate) async fn head_both(c: &tokio_postgres::Client, s: &crate::sign::Signer) -> (String, i32) {
     let w = match head_with(c, s).await { Ok(w) if w == "recorded" || w == "already" => w, Ok(w) => return (format!("REFUSED: {w}"), 3), Err(e) => return (format!("FAIL: {e}"), 4) };
     match crate::pq::signer() {
         None => (format!("OK: {w} (kid {}), classical only: no post-quantum key is configured", s.kid()), 0),

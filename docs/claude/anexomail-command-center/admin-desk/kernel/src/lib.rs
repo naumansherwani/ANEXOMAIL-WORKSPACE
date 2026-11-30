@@ -2,6 +2,7 @@
 // The page NEVER trusts a Desk answer by itself: verify_answer() must return the body, or the call is refused.
 pub mod wire;
 pub mod keylog;
+pub mod vault;
 use wasm_bindgen::prelude::*;
 
 /// Build the three request headers (nonce, ts, mac). nonce_hex = 16 random bytes from crypto.getRandomValues (JS), ts = unix seconds.
@@ -50,3 +51,59 @@ pub fn lookup_view(pinned_pub_hex: &str, nonce_hex: &str, now: f64, request_id: 
 /// RFC 9162 inclusion + consistency proofs and the Ed25519 AND ML-DSA-65 signed C2SP head body are checked here, in the browser (pinned_pq_pub_hex "" = the Desk has no post-quantum key yet; once pinned, a head without a valid post-quantum half is refused). Returns JSON {"state":"verified"|"refused"|"unavailable"|"empty",...}.
 #[wasm_bindgen]
 pub fn key_log_view(pinned_pub_hex: &str, pinned_pq_pub_hex: &str, signed: &str, inclusions: &str, prev: &str, cons: &str) -> String { keylog::key_log_view(pinned_pub_hex, pinned_pq_pub_hex, signed, inclusions, prev, cons) }
+
+// ---- B12 G3v SEALED VAULT (Rule 52): the secret key lives ONLY in this thread-local while the tab is unlocked; JS never receives it.
+use std::cell::RefCell;
+thread_local! { static HELD: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) }; static MADE: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) }; }
+fn wipe(c: &RefCell<Option<Vec<u8>>>) { if let Some(v) = c.borrow_mut().as_mut() { for b in v.iter_mut() { *b = 0; } } *c.borrow_mut() = None; }
+// The doors take base64url without padding; the database hands the ciphertext back as standard base64 (with line breaks), the PRF output comes from JS as base64url: unb64 reads all of them.
+fn b64(b: &[u8]) -> String { use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine}; URL_SAFE_NO_PAD.encode(b) }
+fn unb64(s: &str) -> Result<Vec<u8>, JsError> {
+    use base64::{engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD}, Engine};
+    let t: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    STANDARD.decode(&t).or_else(|_| URL_SAFE_NO_PAD.decode(t.trim_end_matches('='))).map_err(|_| JsError::new("vault_bad_base64"))
+}
+
+/// Make the security key in this tab. Returns {fingerprint, cert_b64, cert_sha256} (PUBLIC data only); the secret stays inside the kernel until vault_seal.
+#[wasm_bindgen]
+pub fn vault_make(user_id: &str) -> Result<String, JsError> {
+    let m = vault::make_key(user_id).map_err(JsError::new)?;
+    MADE.with(|c| { wipe(c); *c.borrow_mut() = Some(vault::pack(&m.secret, &m.revocation_cert)); });
+    Ok(serde_json::json!({"fingerprint": m.fingerprint, "cert_b64": b64(&m.cert), "cert_sha256": vault::hex(&m.cert_sha256)}).to_string())
+}
+/// Seal the made key for the passkeys. creds_json = [{"cred": hex, "prf": b64 (32 bytes), "salt": hex (32 bytes)}, ...], at least two. Returns the exact body of /desk/v1/vault/put (without touch).
+#[wasm_bindgen]
+pub fn vault_seal(local: &str, version: f64, cert_sha256_hex: &str, creds_json: &str) -> Result<String, JsError> {
+    let sha: [u8; 32] = vault::unhex(cert_sha256_hex).map_err(JsError::new)?.try_into().map_err(|_| JsError::new("vault_bad_hash"))?;
+    let v: Vec<serde_json::Value> = serde_json::from_str(creds_json).map_err(|_| JsError::new("vault_bad_creds"))?;
+    let mut creds = Vec::new();
+    for c in &v {
+        let salt: [u8; 32] = vault::unhex(c["salt"].as_str().unwrap_or("")).map_err(JsError::new)?.try_into().map_err(|_| JsError::new("vault_bad_prf"))?;
+        creds.push((c["cred"].as_str().unwrap_or("").to_string(), unb64(c["prf"].as_str().unwrap_or(""))?, salt));
+    }
+    let aad = vault::aad(local, version as u32, &sha);
+    let payload = MADE.with(|c| c.borrow().clone()).ok_or_else(|| JsError::new("vault_nothing_made"))?;
+    let (iv, ct, wraps) = vault::seal_all(&payload, &aad, &creds).map_err(JsError::new)?;
+    let w: Vec<_> = wraps.iter().map(|x| serde_json::json!({"cred": x.cred, "salt": vault::hex(&x.salt), "iv": vault::hex(&x.iv), "wrapped": vault::hex(&x.wrapped)})).collect();
+    Ok(serde_json::json!({"local": local, "cert_sha256": cert_sha256_hex, "secret_iv": vault::hex(&iv), "secret_ct": b64(&ct), "wraps": w}).to_string())
+}
+/// Open the vault with ONE passkey's PRF output (b64, 32 bytes). vault_json = the /vault/open answer; wrap = the entry of that passkey. Returns the fingerprint after the key was proven live; the secret stays in the kernel.
+#[wasm_bindgen]
+pub fn vault_open(vault_json: &str, cred_hex: &str, prf_b64: &str) -> Result<String, JsError> {
+    let v: serde_json::Value = serde_json::from_str(vault_json).map_err(|_| JsError::new("vault_bad_json"))?;
+    let w = v["wraps"].as_array().and_then(|a| a.iter().find(|x| x["cred"] == cred_hex)).ok_or_else(|| JsError::new("vault_no_wrap_for_passkey"))?;
+    let h = |x: &serde_json::Value| vault::unhex(x.as_str().unwrap_or("")).map_err(JsError::new);
+    let aad: [u8; 32] = h(&v["aad"])?.try_into().map_err(|_| JsError::new("vault_bad_aad"))?;
+    let ct = unb64(v["secret_ct"].as_str().unwrap_or(""))?;
+    let payload = vault::open_with(&h(&v["secret_iv"])?, &ct, &aad, &unb64(prf_b64)?, &h(&w["salt"])?, &h(&w["iv"])?, &h(&w["wrapped"])?).map_err(JsError::new)?;
+    let (secret, _rev) = vault::unpack(&payload).map_err(JsError::new)?;
+    let fp = vault::prove(secret).map_err(JsError::new)?;
+    HELD.with(|c| { wipe(c); *c.borrow_mut() = Some(secret.to_vec()); });
+    Ok(fp)
+}
+/// Is a key unlocked in this tab, and prove again that it works (encrypt + decrypt + sign + verify). Empty string = locked.
+#[wasm_bindgen]
+pub fn vault_prove_held() -> Result<String, JsError> { match HELD.with(|c| c.borrow().clone()) { Some(s) => vault::prove(&s).map_err(JsError::new), None => Ok(String::new()) } }
+/// Drop every secret this tab holds (made or opened). Called on lock, hide, close and after 5 minutes.
+#[wasm_bindgen]
+pub fn vault_wipe() { HELD.with(wipe); MADE.with(wipe); }

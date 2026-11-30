@@ -30,25 +30,25 @@ export function key_log_view(pinned_pub_hex, pinned_pq_pub_hex, signed, inclusio
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5;
         try {
-            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(pinned_pq_pub_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(pinned_pq_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(signed, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr2 = passStringToWasm0(signed, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len2 = WASM_VECTOR_LEN;
-            ptr3 = passStringToWasm0(inclusions, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr3 = passStringToWasm0(inclusions, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len3 = WASM_VECTOR_LEN;
-            ptr4 = passStringToWasm0(prev, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr4 = passStringToWasm0(prev, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len4 = WASM_VECTOR_LEN;
-            ptr5 = passStringToWasm0(cons, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr5 = passStringToWasm0(cons, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len5 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr5) { wasm.__wbindgen_export3(ptr5, len5 * 1, 1); }
-            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr5) { wasm.__wbindgen_export5(ptr5, len5 * 1, 1); }
+            if (ptr4) { wasm.__wbindgen_export5(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export5(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.key_log_view(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
@@ -59,7 +59,7 @@ export function key_log_view(pinned_pub_hex, pinned_pq_pub_hex, signed, inclusio
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred7_0, deferred7_1, 1);
+        wasm.__wbindgen_export5(deferred7_0, deferred7_1, 1);
     }
 }
 
@@ -84,22 +84,22 @@ export function lookup_view(pinned_pub_hex, nonce_hex, now, request_id, company,
         const val7 = +status;
         let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
         try {
-            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(request_id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr2 = passStringToWasm0(request_id, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len2 = WASM_VECTOR_LEN;
-            ptr3 = passStringToWasm0(company, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr3 = passStringToWasm0(company, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len3 = WASM_VECTOR_LEN;
-            ptr4 = passStringToWasm0(envelope, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr4 = passStringToWasm0(envelope, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len4 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr4) { wasm.__wbindgen_export5(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export5(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.lookup_view(retptr, ptr0, len0, ptr1, len1, val6, ptr2, len2, ptr3, len3, val7, ptr4, len4);
@@ -110,7 +110,7 @@ export function lookup_view(pinned_pub_hex, nonce_hex, now, request_id, company,
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_export5(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -132,22 +132,22 @@ export function request_headers(token, method, path, nonce_hex, ts, body) {
         const val6 = +ts;
         let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
         try {
-            ptr0 = passStringToWasm0(token, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(token, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(method, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(method, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(path, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr2 = passStringToWasm0(path, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len2 = WASM_VECTOR_LEN;
-            ptr3 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr3 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len3 = WASM_VECTOR_LEN;
-            ptr4 = passStringToWasm0(body, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr4 = passStringToWasm0(body, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len4 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr4) { wasm.__wbindgen_export5(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export5(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.request_headers(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, val6, ptr4, len4);
@@ -166,7 +166,7 @@ export function request_headers(token, method, path, nonce_hex, ts, body) {
         return getStringFromWasm0(ptr7, len7);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_export5(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -189,25 +189,25 @@ export function signature_headers(token, method, path, content_type, nonce_hex, 
         const val7 = +created;
         let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5;
         try {
-            ptr0 = passStringToWasm0(token, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(token, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(method, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(method, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(path, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr2 = passStringToWasm0(path, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len2 = WASM_VECTOR_LEN;
-            ptr3 = passStringToWasm0(content_type, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr3 = passStringToWasm0(content_type, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len3 = WASM_VECTOR_LEN;
-            ptr4 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr4 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len4 = WASM_VECTOR_LEN;
-            ptr5 = passStringToWasm0(body, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr5 = passStringToWasm0(body, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len5 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr5) { wasm.__wbindgen_export3(ptr5, len5 * 1, 1); }
-            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr5) { wasm.__wbindgen_export5(ptr5, len5 * 1, 1); }
+            if (ptr4) { wasm.__wbindgen_export5(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export5(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.signature_headers(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, val7, ptr5, len5);
@@ -226,7 +226,7 @@ export function signature_headers(token, method, path, content_type, nonce_hex, 
         return getStringFromWasm0(ptr8, len8);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred9_0, deferred9_1, 1);
+        wasm.__wbindgen_export5(deferred9_0, deferred9_1, 1);
     }
 }
 
@@ -245,13 +245,13 @@ export function stream_hello(token, nonce_hex, ts) {
         const val3 = +ts;
         let ptr0, len0, ptr1, len1;
         try {
-            ptr0 = passStringToWasm0(token, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(token, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.stream_hello(retptr, ptr0, len0, ptr1, len1, val3);
@@ -270,8 +270,170 @@ export function stream_hello(token, nonce_hex, ts) {
         return getStringFromWasm0(ptr4, len4);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred5_0, deferred5_1, 1);
+        wasm.__wbindgen_export5(deferred5_0, deferred5_1, 1);
     }
+}
+
+/**
+ * Make the security key in this tab. Returns {fingerprint, cert_b64, cert_sha256} (PUBLIC data only); the secret stays inside the kernel until vault_seal.
+ * @param {string} user_id
+ * @returns {string}
+ */
+export function vault_make(user_id) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const ptr0 = passStringToWasm0(user_id, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.vault_make(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr2 = r0;
+        var len2 = r1;
+        if (r3) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Open the vault with ONE passkey's PRF output (b64, 32 bytes). vault_json = the /vault/open answer; wrap = the entry of that passkey. Returns the fingerprint after the key was proven live; the secret stays in the kernel.
+ * @param {string} vault_json
+ * @param {string} cred_hex
+ * @param {string} prf_b64
+ * @returns {string}
+ */
+export function vault_open(vault_json, cred_hex, prf_b64) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(vault_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(cred_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(prf_b64, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.vault_open(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr4 = r0;
+        var len4 = r1;
+        if (r3) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * Is a key unlocked in this tab, and prove again that it works (encrypt + decrypt + sign + verify). Empty string = locked.
+ * @returns {string}
+ */
+export function vault_prove_held() {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.vault_prove_held(retptr);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr1 = r0;
+        var len1 = r1;
+        if (r3) {
+            ptr1 = 0; len1 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred2_0 = ptr1;
+        deferred2_1 = len1;
+        return getStringFromWasm0(ptr1, len1);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * Seal the made key for the passkeys. creds_json = [{"cred": hex, "prf": b64 (32 bytes), "salt": hex (32 bytes)}, ...], at least two. Returns the exact body of /desk/v1/vault/put (without touch).
+ * @param {string} local
+ * @param {number} version
+ * @param {string} cert_sha256_hex
+ * @param {string} creds_json
+ * @returns {string}
+ */
+export function vault_seal(local, version, cert_sha256_hex, creds_json) {
+    let deferred6_0;
+    let deferred6_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +version;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(local, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(cert_sha256_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(creds_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.vault_seal(retptr, ptr0, len0, val4, ptr1, len1, ptr2, len2);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr5 = r0;
+        var len5 = r1;
+        if (r3) {
+            ptr5 = 0; len5 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred6_0 = ptr5;
+        deferred6_1 = len5;
+        return getStringFromWasm0(ptr5, len5);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred6_0, deferred6_1, 1);
+    }
+}
+
+/**
+ * Drop every secret this tab holds (made or opened). Called on lock, hide, close and after 5 minutes.
+ */
+export function vault_wipe() {
+    wasm.vault_wipe();
 }
 
 /**
@@ -292,22 +454,22 @@ export function verify_answer(pinned_pub_hex, method, path, nonce_hex, now, enve
         const val6 = +now;
         let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
         try {
-            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(method, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(method, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(path, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr2 = passStringToWasm0(path, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len2 = WASM_VECTOR_LEN;
-            ptr3 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr3 = passStringToWasm0(nonce_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len3 = WASM_VECTOR_LEN;
-            ptr4 = passStringToWasm0(envelope, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr4 = passStringToWasm0(envelope, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len4 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr4) { wasm.__wbindgen_export5(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export5(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.verify_answer(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, val6, ptr4, len4);
@@ -326,7 +488,7 @@ export function verify_answer(pinned_pub_hex, method, path, nonce_hex, now, enve
         return getStringFromWasm0(ptr7, len7);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_export5(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -347,13 +509,13 @@ export function verify_frame(pinned_pub_hex, now, last_seq, line) {
         const val4 = +last_seq;
         let ptr0, len0, ptr1, len1;
         try {
-            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr0 = passStringToWasm0(pinned_pub_hex, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(line, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            ptr1 = passStringToWasm0(line, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
             len1 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
             throw e;
         }
         wasm.verify_frame(retptr, ptr0, len0, val3, val4, ptr1, len1);
@@ -372,7 +534,7 @@ export function verify_frame(pinned_pub_hex, now, last_seq, line) {
         return getStringFromWasm0(ptr5, len5);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred6_0, deferred6_1, 1);
+        wasm.__wbindgen_export5(deferred6_0, deferred6_1, 1);
     }
 }
 function __wbg_get_imports() {
@@ -380,6 +542,105 @@ function __wbg_get_imports() {
         __proto__: null,
         __wbg_Error_208446807d0d1e30: function(arg0, arg1) {
             const ret = Error(getStringFromWasm0(arg0, arg1));
+            return ret;
+        },
+        __wbg___wbindgen_is_function_741ff2bb612836f5: function(arg0) {
+            const ret = typeof(arg0) === 'function';
+            return ret;
+        },
+        __wbg___wbindgen_is_object_8b968c3ab8e96595: function(arg0) {
+            const val = arg0;
+            const ret = typeof(val) === 'object' && val !== null;
+            return ret;
+        },
+        __wbg___wbindgen_is_string_fc456fee5d3317de: function(arg0) {
+            const ret = typeof(arg0) === 'string';
+            return ret;
+        },
+        __wbg___wbindgen_is_undefined_be5b34249ff1fc15: function(arg0) {
+            const ret = arg0 === undefined;
+            return ret;
+        },
+        __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
+            throw new Error(getStringFromWasm0(arg0, arg1));
+        },
+        __wbg_call_a410eb4b59ed5965: function() { return handleError(function (arg0, arg1, arg2) {
+            const ret = arg0.call(arg1, arg2);
+            return ret;
+        }, arguments); },
+        __wbg_crypto_23f565a907d30078: function(arg0) {
+            const ret = arg0.crypto;
+            return ret;
+        },
+        __wbg_getRandomValues_d2908e0b99612b91: function() { return handleError(function (arg0, arg1) {
+            arg0.getRandomValues(arg1);
+        }, arguments); },
+        __wbg_length_186163212ffe79c3: function(arg0) {
+            const ret = arg0.length;
+            return ret;
+        },
+        __wbg_msCrypto_d5f06fad6bf1409b: function(arg0) {
+            const ret = arg0.msCrypto;
+            return ret;
+        },
+        __wbg_new_with_length_01b143a7e5dd5a3e: function(arg0) {
+            const ret = new Uint8Array(arg0 >>> 0);
+            return ret;
+        },
+        __wbg_node_86166ff8ce1f2002: function(arg0) {
+            const ret = arg0.node;
+            return ret;
+        },
+        __wbg_now_463ac581d2fc7ea3: function() {
+            const ret = Date.now();
+            return ret;
+        },
+        __wbg_process_91f425a63f58e399: function(arg0) {
+            const ret = arg0.process;
+            return ret;
+        },
+        __wbg_prototypesetcall_13162965d1fe7aa3: function(arg0, arg1, arg2) {
+            Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
+        },
+        __wbg_randomFillSync_34b023059e3363de: function() { return handleError(function (arg0, arg1) {
+            arg0.randomFillSync(arg1);
+        }, arguments); },
+        __wbg_require_9a7d8cc2e1d275c0: function() { return handleError(function () {
+            const ret = module.require;
+            return ret;
+        }, arguments); },
+        __wbg_static_accessor_GLOBAL_THIS_003ee833af9699fc: function() {
+            const ret = typeof globalThis === 'undefined' ? undefined : globalThis;
+            return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_static_accessor_GLOBAL_e4293fb22cbe77da: function() {
+            const ret = typeof global === 'undefined' ? undefined : global;
+            return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_static_accessor_SELF_53bb20457401453d: function() {
+            const ret = typeof self === 'undefined' ? undefined : self;
+            return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_static_accessor_WINDOW_b5e0810bfecb7feb: function() {
+            const ret = typeof window === 'undefined' ? undefined : window;
+            return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_subarray_58f388a9247ac0bb: function(arg0, arg1, arg2) {
+            const ret = arg0.subarray(arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        },
+        __wbg_versions_6e128a981b0df859: function(arg0) {
+            const ret = arg0.versions;
+            return ret;
+        },
+        __wbindgen_generic_0000000000000001: function(arg0, arg1) {
+            // Cast intrinsic for `Ref(Slice(U8)) -> NamedExternref("Uint8Array")`.
+            const ret = getArrayU8FromWasm0(arg0, arg1);
+            return ret;
+        },
+        __wbindgen_generic_0000000000000002: function(arg0, arg1) {
+            // Cast intrinsic for `Ref(String) -> Externref`.
+            const ret = getStringFromWasm0(arg0, arg1);
             return ret;
         },
         __wbindgen_init_externref_table: function() {
@@ -395,6 +656,17 @@ function __wbg_get_imports() {
         __proto__: null,
         "./anexomail_desk_kernel_bg.js": import0,
     };
+}
+
+function addToExternrefTable0(obj) {
+    const idx = wasm.__wbindgen_export2();
+    wasm.__wbindgen_externrefs.set(idx, obj);
+    return idx;
+}
+
+function getArrayU8FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
 }
 
 let cachedDataViewMemory0 = null;
@@ -416,6 +688,19 @@ function getUint8ArrayMemory0() {
         cachedUint8ArrayMemory0 = new Uint8Array(wasm.memory.buffer);
     }
     return cachedUint8ArrayMemory0;
+}
+
+function handleError(f, args) {
+    try {
+        return f.apply(this, args);
+    } catch (e) {
+        const idx = addToExternrefTable0(e);
+        wasm.__wbindgen_export(idx);
+    }
+}
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
 }
 
 function passStringToWasm0(arg, malloc, realloc) {
@@ -457,7 +742,7 @@ function passStringToWasm0(arg, malloc, realloc) {
 
 function takeFromExternrefTable0(idx) {
     const value = wasm.__wbindgen_externrefs.get(idx);
-    wasm.__wbindgen_export4(idx);
+    wasm.__wbindgen_export6(idx);
     return value;
 }
 

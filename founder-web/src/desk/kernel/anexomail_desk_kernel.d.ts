@@ -35,6 +35,31 @@ export function signature_headers(token: string, method: string, path: string, c
 export function stream_hello(token: string, nonce_hex: string, ts: number): string;
 
 /**
+ * Make the security key in this tab. Returns {fingerprint, cert_b64, cert_sha256} (PUBLIC data only); the secret stays inside the kernel until vault_seal.
+ */
+export function vault_make(user_id: string): string;
+
+/**
+ * Open the vault with ONE passkey's PRF output (b64, 32 bytes). vault_json = the /vault/open answer; wrap = the entry of that passkey. Returns the fingerprint after the key was proven live; the secret stays in the kernel.
+ */
+export function vault_open(vault_json: string, cred_hex: string, prf_b64: string): string;
+
+/**
+ * Is a key unlocked in this tab, and prove again that it works (encrypt + decrypt + sign + verify). Empty string = locked.
+ */
+export function vault_prove_held(): string;
+
+/**
+ * Seal the made key for the passkeys. creds_json = [{"cred": hex, "prf": b64 (32 bytes), "salt": hex (32 bytes)}, ...], at least two. Returns the exact body of /desk/v1/vault/put (without touch).
+ */
+export function vault_seal(local: string, version: number, cert_sha256_hex: string, creds_json: string): string;
+
+/**
+ * Drop every secret this tab holds (made or opened). Called on lock, hide, close and after 5 minutes.
+ */
+export function vault_wipe(): void;
+
+/**
  * Verify a Desk answer envelope against the pinned public key. Returns the BODY string only when the signature, path, method, nonce and clock all match.
  */
 export function verify_answer(pinned_pub_hex: string, method: string, path: string, nonce_hex: string, now: number, envelope: string): string;
@@ -54,14 +79,21 @@ export interface InitOutput {
     readonly request_headers: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;
     readonly signature_headers: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number) => void;
     readonly stream_hello: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly vault_make: (a: number, b: number, c: number) => void;
+    readonly vault_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly vault_prove_held: (a: number) => void;
+    readonly vault_seal: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+    readonly vault_wipe: () => void;
     readonly verify_answer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;
     readonly verify_frame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly __wbindgen_export: (a: number) => void;
+    readonly __wbindgen_export2: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export: (a: number, b: number) => number;
-    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_export4: (a: number) => void;
+    readonly __wbindgen_export3: (a: number, b: number) => number;
+    readonly __wbindgen_export4: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export5: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export6: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 
