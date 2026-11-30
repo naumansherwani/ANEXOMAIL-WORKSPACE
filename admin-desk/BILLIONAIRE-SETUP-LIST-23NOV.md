@@ -181,7 +181,7 @@ ADVANCE-TECH BL-76 (OS-21): WebAuthn user verification per sensitive act (webaut
 ADVANCE-TECH BL-77 (OS-22): SHA-256 hash chain plus Merkle consistency proofs (RFC 9162 style), Ed25519 signed checkpoints verified in the Rust WASM kernel in the browser, portable proof file, copies on the Storage Box already installed (D5a-4), React 19 seal gauge
 ADVANCE-TECH BL-78 (OS-23): CSS custom properties with prefers-color-scheme and reduced-motion, Framer Motion, per-person row in the OS-13 settings table, pixel-equal proof before any default changes, React 19 at 390 / 820 / 1200+
 
-## B12 = BL-48 KEY TRANSPARENCY: ONE PHASE, ITS STEPS, WHAT IS DONE (updated 30 Nov 2026 15:15 PKT; this block is the answer to "which phase is this")
+## B12 = BL-48 KEY TRANSPARENCY: ONE PHASE, ITS STEPS, WHAT IS DONE (updated 30 Nov 2026 15:39 PKT; this block is the answer to "which phase is this")
 Phase name: B12 (blueprint row BL-48). Everything below belongs to it; nothing else is started until it is complete (his word 30 Nov).
 | Step | What | State | Rule 52 advance technology in it |
 |---|---|---|---|
@@ -189,8 +189,8 @@ Phase name: B12 (blueprint row BL-48). Everything below belongs to it; nothing e
 | 2 | Rust public WKD door + signed doors + SQL AD46 | AD46 GREEN on his server (CHECK 10 of 10); Rust door installed with his web install of 30 Nov 2026 | S: RFC 9421 + WIMSE signed doors, RFC 9530 Content-Digest |
 | 3 | Desk kernel check (keylog.rs): RFC 9162 inclusion + consistency + signed head, in the browser | GREEN BY HIS ORDER, installed (his paste: wasm SAME as repo) | S: kernel verifies, Rule 52 |
 | 4 | Screen: "Key log verified N of N" in Security health | GREEN BY HIS ORDER, installed; my live Chrome look owed | S, L |
-| E | ML-DSA-65 + Ed25519 hybrid head: SQL AD47 | SQL GREEN on his server: PROOF desk SQL (AD47): CHECK 13 of 13 true (30 Nov 2026 15:15 PKT). WEB INSTALLED 30 Nov 2026 15:2x PKT (his paste: DESK BUILD 730802a57, binary SAME, bundle desk-DiN94DYz.js SAME, wasm 1a7b3bda23db SAME). NOT GREEN YET: the installer summary does not print the line 'post-quantum key offered to the browser: <16 hex>', so the proof is one read-only grep of his install log; GREEN only after that line shows a 16-hex id, then my Chrome look | S: Ed25519 AND ML-DSA-65 both verified in the kernel, no downgrade |
-| F | Caddy route for /.well-known/openpgpkey/ on the mail domain | OPEN: needs his read-only paste first | S: RFC 9530 digest on the key answer |
+| E | ML-DSA-65 + Ed25519 hybrid head: SQL AD47 + Rust signer + kernel + screen | GREEN BY HIS ORDER (30 Nov 2026 15:39 PKT): SQL AD47 CHECK 13 of 13; web installed (build 730802a57 SAME); his grep: post-quantum key offered 69ffbc4cf95976cb; WIRED: YES / REAL: YES / TECH-LAW CHECKED. Limit: key card seen signed-in not yet, directory empty | S: Ed25519 AND ML-DSA-65 both verified in the kernel, no downgrade; L: key.headpq ledger word |
+| F | Caddy route for /.well-known/openpgpkey/ on the mail domain | NOW (next, one by one): waits for his read-only paste (grep -rn openpgpkey /etc/caddy/ ; caddy version), then scripts/wkd-caddy.sh with backup, validate, reload, rollback (gate id B12-9) | S: RFC 9530 Content-Digest on the key answer; L: Caddy access log |
 | G | RFC 9980 OpenPGP post-quantum certificate: a real client imports it through the directory | OPEN | M: N/A, L: ledger |
 | H | My live Chrome look at 390 / 820 / 1200+ | OPEN, after his web install | - |
 B12 is complete only when E (web installed), F, G and H are done. Then BL-28.

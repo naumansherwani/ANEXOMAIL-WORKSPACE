@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 32110dc9 B12 step E recorded with his PQ key proof
 - dc526640 B12 step E web install recorded, PQ key line awaited
 - 730802a5 T4I-5 AD36
 - 70f7974f T4I-5 AD36
 - 4e0b9f87 T4I-5 AD36
-- 8ce692e3 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (e1b10033e3080a24fc9e6ec5308b42fb9ef31e91)
+WIP snapshot: refs/wip/last (a328f78c40e2654eedcc06d0f2509220d4c62c3f)
