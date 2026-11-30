@@ -2,7 +2,7 @@
 // The secret key is made, sealed, opened and held ONLY inside the founder kernel (vault@1); this file only moves ciphertext, public data and PRF outputs.
 import { post } from "../api";
 import { vaultCall, vaultSeed } from "../kernel";
-import { b64u, fromHex, LOCAL, parseState, rpId, saltFor, USER_ID, type Folder, type Pk } from "./vault_pure";
+import { b64u, fromHex, LOCAL, parseState, rpId, saltFor, say, USER_ID, type Folder, type Pk } from "./vault_pure";
 
 export class VaultWord extends Error { constructor(public word: string) { super(word); } }
 async function door(path: string, body: unknown): Promise<Record<string, unknown>> {
@@ -15,7 +15,11 @@ async function door(path: string, body: unknown): Promise<Record<string, unknown
 const kern = async (op: Record<string, unknown>) => { const r = await vaultCall(op); if (!r.ok) throw new VaultWord(r.word); return r.data; };
 const seeded = async (op: Record<string, unknown>) => { const s = await vaultSeed(); if (!s.ok) throw new VaultWord(s.word); return kern(op); };
 
-export async function loadFolder(): Promise<Folder | null> { try { return parseState(await door("state", { label: LOCAL })); } catch { return null; } }
+/** The folder state, or the REAL reason it could not be read (never a guess about the account). */
+export async function loadFolder(): Promise<{ ok: true; folder: Folder } | { ok: false; why: string }> {
+  try { const f = parseState(await door("state", { label: LOCAL })); return f ? { ok: true, folder: f } : { ok: false, why: "The server answered something this screen does not understand." }; }
+  catch (e) { return { ok: false, why: e instanceof VaultWord ? say(e.word) : e instanceof Error && e.message ? e.message : "The request failed." }; }
+}
 async function challenge(purpose: "register" | "assert"): Promise<string> { return String((await door("challenge", { purpose })).challenge); }
 
 export type Where = "phone" | "computer" | "any";

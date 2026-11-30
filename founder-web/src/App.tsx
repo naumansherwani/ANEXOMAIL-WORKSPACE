@@ -171,6 +171,8 @@ export default function App() {
           {CC.slice(0, 2).map(([k, n], i) => nvBtn(k, n, i))}
           <div className="grp" role="presentation">Founder Workspace</div>
           {CC.slice(2).map(([k, n], i) => nvBtn(k, n, i + 2))}
+          <div className="grp" role="presentation">Security</div>
+          {nvBtn("security", "Security", CC.length)}
         </div>
         <div className="sbfoot">
           <button className="nv" onClick={toggleSlim} aria-label={slim ? "Expand sidebar" : "Collapse sidebar"} title={slim ? "Expand" : "Collapse"}><Icon k="collapse" /><span className="lbl">Collapse</span></button>

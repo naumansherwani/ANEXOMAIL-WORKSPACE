@@ -14,11 +14,11 @@ const CSS = `
 function save(name: string, bytes: BlobPart, type: string) { const u = URL.createObjectURL(new Blob([bytes], { type })); const a = document.createElement("a"); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
 
 export function FounderVault() {
-  const [st, setSt] = useState<Folder | null | "loading">("loading");
+  const [st, setSt] = useState<Folder | { why: string } | "loading">("loading");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<{ fp: string } | null>(null); const [saved, setSaved] = useState<Ctx | null>(null);
   const ctx = useRef<Ctx>({}); const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reload = useCallback(async () => setSt(await loadFolder()), []);
+  const reload = useCallback(async () => { const r = await loadFolder(); setSt(r.ok ? r.folder : { why: r.why }); }, []);
   useEffect(() => { void reload(); }, [reload]);
   const doLock = useCallback(async () => { if (timer.current) clearTimeout(timer.current); setOpen(null); await closeFolder(); void reload(); }, [reload]);
   useEffect(() => {
@@ -28,7 +28,7 @@ export function FounderVault() {
   }, [doLock]);
   const run = async (f: () => Promise<void>) => { setBusy(true); setMsg(""); try { await f(); } catch (e) { setMsg(say(e instanceof VaultWord ? e.word : "refused")); } finally { setBusy(false); void reload(); } };
   if (st === "loading") return <div className="fsv"><style>{CSS}</style><section className="fsv-box"><small>Checking the Security folder…</small></section></div>;
-  if (st === null) return <div className="fsv"><style>{CSS}</style><section className="fsv-box"><p role="status" style={{ margin: 0 }}><b>Data unavailable.</b> The Security folder is only for the founder.</p></section></div>;
+  if ("why" in st) return <div className="fsv"><style>{CSS}</style><section className="fsv-box"><h3>Security</h3><p role="alert" style={{ margin: 0 }}><b>The Security folder could not be read.</b> {st.why}</p><div className="fsv-row"><button className="fsv-btn" onClick={() => { setSt("loading"); void reload(); }}>Try again</button></div></section></div>;
 
   const arm = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => void doLock(), AUTO_LOCK_MS); };
   const reg = (w: "phone" | "computer", n: number) => run(async () => { setMsg(w === "phone" ? "Scan the QR code with your phone and approve." : "Approve with this computer (Windows Hello / Touch ID)."); await registerPasskey("Security key " + n + " " + w, st.passkeys, w); });

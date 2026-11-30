@@ -2336,7 +2336,7 @@
    "status": "open",
    "why": "FV-4 UI SECURITY FOLDER: founder-web security folder, locked by default, fresh passkey touch with user verification, auto lock, 390/820/1200, zero raw fetch. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:1x PKT: web install done (his paste: service alive, SPA 200, signed writes enforced, doors closed 401, kernel 0.22.0 + Security screen in the build). WIRED: YES in the install / REAL: owed, needs his first passkey and my live look 390/820/1200+. TECH-LAW CHECKED."
+   "live": "1 Dec 2026 01:2x PKT: live Chrome look found 2 faults: (1) no Security folder in the sidebar, (2) the screen printed a false line 'only for the founder' for every failure. FIXED: sidebar group Security + shield icon, screen now prints the REAL reason with a Try again button. In the tool Chrome the shell poll itself got 403 (not a founder account), so the doors could not be proven there; needs his own browser. WIRED: install YES / REAL: owed. TECH-LAW CHECKED."
   },
   {
    "id": "FV-9",

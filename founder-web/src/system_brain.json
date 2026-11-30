@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "01 Dec 2026 01:13 +0500",
-  "head": "44e8c384",
-  "head_subject": "FV4 founder Security folder UI + kernel 0.22.0 pin, FV3 green",
+  "generated": "01 Dec 2026 01:16 +0500",
+  "head": "256d0fe9",
+  "head_subject": "VAULT MATCH + TECH FLOW gates, Desk core loophole fix, FV4 installed",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
