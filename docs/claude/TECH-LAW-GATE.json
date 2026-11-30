@@ -2345,7 +2345,7 @@
    "status": "open",
    "why": "FV-9 his 1 Dec 00:46/00:49 order: the 8 B12 features must match in the founder copy, loopholes fixed on the founder side: (1) key log with two signatures per entry checked by the browser, (2) WKD /.well-known/openpgpkey/ with abuse guard, (3) security@ restricted mailbox + secret-key scan, (4) key made in the kernel ML-DSA-65+Ed25519 / ML-KEM-768+X25519 with signed revocation, private key never in JavaScript, (5) sealed vault per passkey WebAuthn PRF + AES-256-GCM, (6) publish public part only, (7) vault card register / make+seal / open / backup / lock, (8) SQL. Done: 4, 5, 7 (UI written), 8 (E203 + CHECK). OPEN: 1, 2, 3, 6 are public-key-log items that stay on the OS; the founder copy only exports the public certificate by his hands. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:2x PKT: features 4, 5, 7, 8 built on the founder side; 1, 2, 3, 6 are the OS key log and WKD (not copied: his isolation order), matched later by the copy system."
+   "live": "1 Dec 2026 01:2x PKT: features 4, 5, 7, 8 built on the founder side; 1, 2, 3, 6 are the OS key log and WKD (not copied: his isolation order), matched later by the copy system. 1 Dec 02:2x PKT: SQL part of 1, 3, 6 and 8 now WRITTEN as E204/E205/E206 (copy system, scratch PG16 twice, CHECK 46 of 46 t), NOT installed; kernel keylog, WKD door, browser key log still open."
   },
   {
    "id": "FV-10",
@@ -2409,6 +2409,15 @@
    "why": "FV-11 his 1 Dec 01:40 order: the founder vault browser files are generated from the Desk files by carbon-copy.py (Desk file + patch table); gate COPY SYSTEM fails a hand-edited founder file, a patch that no longer fits, or a Desk import. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
    "live": "1 Dec 2026 PKT: 3 layers generated and checked; negative tests (hand edit, Desk change in a patched region, Desk import) all fail as designed; a Desk change outside patches carries over with write. WIRED: YES in the commit gate / REAL: YES. TECH-LAW CHECKED."
+  },
+  {
+   "id": "FV-12",
+   "file": "docs/claude/B12-FOUNDER-COPY-AUDIT-01DEC.md",
+   "must": "E204",
+   "status": "open",
+   "why": "FV-12 his 1 Dec 02:05 order: the Desk B12 SQL (AD45, AD46, AD47, AD48, AD51) is renamed to the founder and written as E204/E205/E206 by carbon-copy.py, then installed by his ONE sql-run line, CHECK rows all t on his server. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026 PKT: written + tested on scratch PG16 (selftests twice, CHECK 46 of 46 t); NOT installed. GREEN only with his sql-run paste."
   }
  ]
 }

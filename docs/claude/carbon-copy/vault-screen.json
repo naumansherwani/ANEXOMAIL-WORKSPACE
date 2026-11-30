@@ -1,6 +1,8 @@
 {
  "layer": "vault-screen",
- "desk": "founder-web/src/desk/DeskVault.tsx",
+ "desk": [
+  "founder-web/src/desk/DeskVault.tsx"
+ ],
  "founder": "founder-web/src/vault/FounderVault.tsx",
  "ops": [
   {

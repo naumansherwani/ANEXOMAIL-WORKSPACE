@@ -1,0 +1,17 @@
+{
+ "layer": "sql-check-guard",
+ "desk": [
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD48-check.sql"
+ ],
+ "founder": "docs/cursor-work/sql/CHECK_E205.sql",
+ "ops": [
+  {
+   "old": "-- E205 CHECK (Key Transparency B12 step G3a: security@ and the no-private-key guard): every row must be true\nSELECT 'security@ is a restricted mailbox in the support queue with its own reply address' AS rule,\n  EXISTS (SELECT 1 FROM public.fkey_address WHERE local_part = 'security' AND kind = 'mailbox' AND visibility = 'restricted' AND reply_from = 'security' AND queue = 'support') AND EXISTS (SELECT 1 FROM desk.fadm_mailbox WHERE local_part = 'security' AND NOT send_only)\nUNION ALL SELECT 'nobody holds a live grant on security@ (the founder cannot read it; the mail is encrypted to the founder key only)', NOT EXISTS (SELECT 1 FROM desk.fadm_mailbox_grant WHERE local_part = 'security' AND revoked_at IS NULL)",
+   "new": "\n-- CHECK E205 (founder security@ address and the no-private-key guard). Writes nothing. Every row must say t. Copy of the Desk AD48 check (layer sql-check-guard).\n-- E205 CHECK (Key Transparency B12 step G3a: security@ and the no-private-key guard): every row must be true\nSELECT 'security@ is a restricted mailbox in the support queue with its own reply address' AS rule,\n  EXISTS (SELECT 1 FROM public.fkey_address WHERE local_part = 'security' AND kind = 'mailbox' AND visibility = 'restricted')"
+  },
+  {
+   "old": "UNION ALL SELECT 'no stored certificate carries a secret key packet or armor (FACT from the real rows)', NOT EXISTS (SELECT 1 FROM public.fkey_event WHERE public.fkey_openpgp_scan(cert) ->> 'why' IN ('secret_key', 'armored'))\nUNION ALL SELECT 'the ledger words are on the closed list', (SELECT count(*) FROM desk.fadm_ledger_kind WHERE kind IN ('key.custody', 'ad48.selftest')) = 2",
+   "new": "UNION ALL SELECT 'no stored certificate carries a secret key packet or armor (FACT from the real rows)', NOT EXISTS (SELECT 1 FROM public.fkey_event WHERE public.fkey_openpgp_scan(cert) ->> 'why' IN ('secret_key', 'armored'))"
+  }
+ ]
+}

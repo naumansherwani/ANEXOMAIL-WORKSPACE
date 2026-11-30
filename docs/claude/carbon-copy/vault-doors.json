@@ -1,6 +1,8 @@
 {
  "layer": "vault-doors",
- "desk": "founder-web/src/desk/desk_vault.ts",
+ "desk": [
+  "founder-web/src/desk/desk_vault.ts"
+ ],
  "founder": "founder-web/src/vault/vault_api.ts",
  "ops": [
   {

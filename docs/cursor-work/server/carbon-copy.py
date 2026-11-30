@@ -8,13 +8,39 @@ every difference is a visible (old -> new) pair, and every old text must occur e
 Isolation: the generated founder file may not import anything from src/desk (DESK ISOLATION LAW); checked here too."""
 import difflib, json, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-LAYERS = {  # layer -> (Desk file, founder file)
-    "vault-pure": ("founder-web/src/desk/desk_vault_pure.ts", "founder-web/src/vault/vault_pure.ts"),
-    "vault-doors": ("founder-web/src/desk/desk_vault.ts", "founder-web/src/vault/vault_api.ts"),
-    "vault-screen": ("founder-web/src/desk/DeskVault.tsx", "founder-web/src/vault/FounderVault.tsx"),
+def _ts(d, f): return {"desk": [d], "founder": f, "renames": []}
+AD = "docs/claude/anexomail-command-center/admin-desk/sql/"
+FS = "docs/cursor-work/sql/"
+# SQL rename table (his 1 Dec 02:05 order: "SQL EDIT KERO RENAME KERO AUR FOUNDER KE MUTABIQ LIKH DO"): Desk names -> founder names, applied in this order to the Desk text before the patch table.
+SQL_RENAMES = [
+    (r"desk\.fadm_key_", "public.fkey_"), (r"\bfadm_key_", "fkey_"), (r"desk\.fadm_address\b", "public.fkey_address"), (r"desk\.fadm_audit\(", "public.fkey_note("),
+    (r"desk\.ledger_checkpoint_frozen", "public.fkey_frozen"), (r"desk\.merkle_", "public.fkey_merkle_"), (r"desk\.wkd_", "public.fkey_wkd_"), (r"desk\.keylog_", "public.fkeylog_"),
+    (r"desk\.openpgp_scan", "public.fkey_openpgp_scan"), (r"desk\.key_", "public.fkey_"), (r"desk\.(?=[a-z_]+\()", "public."), (r"\bdesk_app\b", "service_role"),
+    (r"pg_catalog, desk\b", "pg_catalog, public"), (r"admindesk\.anexomail\.com/keylog", "founderworkspace.anexomail.com/keylog"),
+    (r"desk\.fadm_vault_", "public.fkey_vault_"), (r"\bfadm_vault_publish", "fkey_vault_publish"), (r"desk\.%I", "public.%I"), (r"schemaname = 'desk'", "schemaname = 'public'"),
+    (r"public\.fadm_ledger_verify\(\)", "(public.founder_audit_verify() IS NULL)"), (r"desk\.fadm_ledger WHERE kind =", "public.founder_audit WHERE action ="), (r"detail::text", "meta::text"), (r"desk-sql-install\.sh", "sql-run.sh"), (r"Desk app role", "founder service role"), (r"\bDesk\b", "founder"),
+]
+LAYERS = {  # layer -> {desk: [file or (file, first line, last line)], founder: file, renames: [(regex, replacement)]}
+    "vault-pure": _ts("founder-web/src/desk/desk_vault_pure.ts", "founder-web/src/vault/vault_pure.ts"),
+    "vault-doors": _ts("founder-web/src/desk/desk_vault.ts", "founder-web/src/vault/vault_api.ts"),
+    "vault-screen": _ts("founder-web/src/desk/DeskVault.tsx", "founder-web/src/vault/FounderVault.tsx"),
+    "sql-keylog": {"desk": [(AD + "AD35.sql", 427, 522), AD + "AD45.sql", AD + "AD46.sql", AD + "AD47.sql"], "founder": FS + "E204_founder_key_log.sql", "renames": SQL_RENAMES + [(r"\bAD4[5-7]\b", "E204")]},
+    "sql-keylog-guard": {"desk": [AD + "AD48.sql"], "founder": FS + "E205_founder_key_log_guard.sql", "renames": SQL_RENAMES + [(r"\bAD48\b", "E205")]},
+    "sql-keylog-publish": {"desk": [AD + "AD51.sql"], "founder": FS + "E206_founder_key_publish.sql", "renames": SQL_RENAMES + [(r"\bAD51\b", "E206")]},
+    "sql-check-keylog": {"desk": [AD + "checks/AD45-check.sql", AD + "checks/AD46-check.sql", AD + "checks/AD47-check.sql"], "founder": FS + "CHECK_E204.sql", "renames": SQL_RENAMES + [(r"\bAD4[5-7]\b", "E204")]},
+    "sql-check-guard": {"desk": [AD + "checks/AD48-check.sql"], "founder": FS + "CHECK_E205.sql", "renames": SQL_RENAMES + [(r"\bAD48\b", "E205")]},
+    "sql-check-publish": {"desk": [AD + "checks/AD51-check.sql"], "founder": FS + "CHECK_E206.sql", "renames": SQL_RENAMES + [(r"\bAD51\b", "E206")]},
 }
 TAB = R + "/docs/claude/carbon-copy/"
 def rd(p): return open(R + "/" + p, encoding="utf-8").read()
+def desk_text(spec):
+    parts = []
+    for src in spec["desk"]:
+        if isinstance(src, tuple): parts.append("\n".join(rd(src[0]).split("\n")[src[1] - 1:src[2]]))
+        else: parts.append(rd(src))
+    t = "\n".join(parts)
+    for rx, rep in spec["renames"]: t = re.sub(rx, rep, t)
+    return t
 def build(desk, founder):
     a, b = desk.split("\n"), founder.split("\n"); raw = difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes(); codes = []
     for c in raw:  # changes separated by a short equal block are ONE change (so no two patches ever overlap)
@@ -29,7 +55,7 @@ def build(desk, founder):
         lo, hi = (i1 - 1 if i1 == i2 and i1 > 0 else i1), i2   # a pure insert needs one anchor line
         while True:
             old = "\n".join(a[lo:hi])
-            if old and desk.count(old) == 1: break
+            if old and desk.count(old) == 1 and (j2 > j1 or lo < i1 or hi > i2): break   # a pure deletion keeps one context line, so the newlines stay right
             if lo > lo_lim: lo -= 1
             elif hi < hi_lim: hi += 1
             else: sys.exit("cannot anchor a change uniquely near Desk line %d" % (i1 + 1))
@@ -53,12 +79,14 @@ def isolation(layer, text):
     return ["%s imports Desk code: %s" % (layer, bad[0])] if bad else []
 def main(mode, layer=None):
     errs = []
-    for name, (dp, fp) in LAYERS.items():
+    for name, spec in LAYERS.items():
+        fp = spec["founder"]
         if mode == "init" and name != layer: continue
-        desk = rd(dp)
+        if mode in ("check", "write") and not os.path.exists(TAB + name + ".json"): continue   # a layer joins the gate when its table exists
+        desk = desk_text(spec)
         if mode == "init":
             os.makedirs(TAB, exist_ok=True)
-            json.dump({"layer": name, "desk": dp, "founder": fp, "ops": build(desk, rd(fp))}, open(TAB + name + ".json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); print("table written", name); continue
+            json.dump({"layer": name, "desk": [str(x) for x in spec["desk"]], "founder": fp, "ops": build(desk, rd(fp))}, open(TAB + name + ".json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); print("table written", name); continue
         try: out, err = apply(desk, table(name))
         except OSError: errs.append(name + ": patch table missing"); continue
         if err: errs.append(name + ": " + err); continue
@@ -66,8 +94,12 @@ def main(mode, layer=None):
         if mode == "write": open(R + "/" + fp, "w", encoding="utf-8").write(out)
         elif out != rd(fp): errs.append(name + ": founder file differs from Desk file + patch table (hand-edited, or the Desk changed): run carbon-copy.py write")
     if errs: print("COPY SYSTEM FAIL: " + "; ".join(errs)); sys.exit(1)
-    if mode != "init": print("COPY SYSTEM OK: %d founder files = Desk file + patch table (%s)" % (len(LAYERS), ", ".join(LAYERS)))
+    if mode == "base":
+        pass
+    elif mode != "init":
+        live = [n for n in LAYERS if os.path.exists(TAB + n + ".json")]; print("COPY SYSTEM OK: %d founder files = Desk file + patch table (%s)" % (len(live), ", ".join(live)))
 if __name__ == "__main__":
     m = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if m == "base" and len(sys.argv) > 2: sys.stdout.write(desk_text(LAYERS[sys.argv[2]])); sys.exit(0)   # base <layer>: the renamed Desk text (the starting point of a new founder file)
     if m not in ("check", "write", "init") or (m == "init" and len(sys.argv) < 3): sys.exit(__doc__)
     main(m, sys.argv[2] if len(sys.argv) > 2 else None)

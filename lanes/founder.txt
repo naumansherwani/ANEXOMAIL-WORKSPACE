@@ -150,6 +150,9 @@ docs/cursor-work/sql/E196_founder_mail_followups.sql
 docs/cursor-work/sql/E199_founder_keys_setting_sync.sql
 docs/cursor-work/sql/E200_founder_keys_audit_log.sql
 docs/cursor-work/sql/E203_founder_security_vault.sql
+docs/cursor-work/sql/E204_founder_key_log.sql
+docs/cursor-work/sql/E205_founder_key_log_guard.sql
+docs/cursor-work/sql/E206_founder_key_publish.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -202,7 +205,7 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-DJvdQXv4.js
+founder-web/dist/assets/index-Bny61ybw.js
 founder-web/dist/assets/index-taNtCYNU.css
 founder-web/dist/assets/kernel.worker-DrVcIr5Y.js
 founder-web/dist/assets/messages-DJ_oHCt2.js

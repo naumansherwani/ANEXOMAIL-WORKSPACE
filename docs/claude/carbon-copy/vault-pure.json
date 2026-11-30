@@ -1,6 +1,8 @@
 {
  "layer": "vault-pure",
- "desk": "founder-web/src/desk/desk_vault_pure.ts",
+ "desk": [
+  "founder-web/src/desk/desk_vault_pure.ts"
+ ],
  "founder": "founder-web/src/vault/vault_pure.ts",
  "ops": [
   {

@@ -800,6 +800,12 @@ docs/claude/awam-passkey-reference/passkey_pure.ts.txt
 docs/claude/awam-passkey-reference/signin.rs.txt
 docs/claude/awam-passkey-reference/signin_passkey.ts.txt
 docs/claude/carbon-copy/00-FOUNDER-TECH-RULE.md
+docs/claude/carbon-copy/sql-check-guard.json
+docs/claude/carbon-copy/sql-check-keylog.json
+docs/claude/carbon-copy/sql-check-publish.json
+docs/claude/carbon-copy/sql-keylog-guard.json
+docs/claude/carbon-copy/sql-keylog-publish.json
+docs/claude/carbon-copy/sql-keylog.json
 docs/claude/carbon-copy/vault-doors.json
 docs/claude/carbon-copy/vault-pure.json
 docs/claude/carbon-copy/vault-screen.json

@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 82652d81 B12 founder copy audit from real line counts
 - 9a7d343b COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate
 - da6ba2da Fast founder-install: skip Rust tests+build when Rust inputs unchanged
 - 9f7ea585 FV4a green recorded, working-now, blueprints
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
 - 0262de12 FV4: vault screen CSS isolated from founder globals
 - 76b47a57 FV: working-now, CLAUDE.md, manifest after carbon copy map
-- e011b7a7 FV carbon copy map, blueprints, gates, status
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
