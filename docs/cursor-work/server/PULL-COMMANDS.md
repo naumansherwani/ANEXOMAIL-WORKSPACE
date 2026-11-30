@@ -3375,3 +3375,5 @@
 - FV4 UI MATCH (1 Dec 2026 01:3x): founder Security screen set to the Desk vault card's live measured look and wording (read from admindesk.anexomail.com). WIRED: YES build / REAL: owed (his install + first passkey). TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
 
 - FV CARBON COPY MAP + status (1 Dec 2026 01:4x): VAULT-CARBON-COPY-MAP.md lists Desk and founder vault files side by side for the gates (6 layers, hashes), gate fails when stale or core drifts. GREEN: FV1 (SQL), FV3 (kernel, real Chromium), FV10 (gates). INSTALLED, real use owed: FV2 doors, FV4 screen. WIRED: YES / REAL: YES for FV1, FV3, FV10. TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
+
+- FV4 UI FIX (1 Dec 2026 01:4x, his phone screenshots): founder global li/button CSS overrode the vault screen (rows right-aligned, solid blue buttons); fixed by .fsv specificity resets, sandbox render with real styles.css = Desk computed values. WIRED: YES build / REAL: owed (his install + look). TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes

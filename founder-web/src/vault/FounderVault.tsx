@@ -6,11 +6,14 @@ import { backupText, closeFolder, loadFolder, openFolder, proveHeld, publicCert,
  *  The folder is LOCKED until a fresh passkey touch (user verification); it locks again by itself after 5 minutes, on hide and on close. The key lives only in kernel memory and is wiped on lock.
  *  390 / 820 / 1200+: one column, 44 px buttons. Founder only: the awam site and the Command Center OS never carry this screen. */
 const CSS = `
-.fsv{display:grid;gap:14px;margin-top:14px;max-width:992px}.fsv-box{padding:14px 16px;border:1px solid rgba(160,200,255,.16);border-radius:14px;background:rgba(12,22,46,.62);color:rgb(232,238,249);min-width:0;overflow-wrap:anywhere}
-.fsv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgb(159,179,214);font-weight:600}.fsv small{color:rgb(159,179,214)}
-.fsv-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.fsv-list li{padding:10px 14px;min-height:44px;border:1px solid rgba(160,200,255,.16);border-radius:12px;display:flex;align-items:center;gap:10px;min-width:0}
-.fsv-list li[data-done=true]{border-color:#8FB8FF}.fsv-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer;max-width:100%}
-.fsv-btn:disabled{opacity:.5;cursor:default}.fsv-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.fsv-fp{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}`;
+.fsv{display:grid;gap:14px;margin-top:14px;max-width:992px;text-align:left}.fsv .fsv-box{padding:14px 16px;border:1px solid rgba(160,200,255,.16);border-radius:14px;background:rgba(12,22,46,.62);color:rgb(232,238,249);min-width:0;overflow-wrap:anywhere}
+.fsv .fsv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgb(159,179,214);font-weight:600}.fsv small{color:rgb(159,179,214)}
+.fsv .fsv-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.fsv .fsv-list li{display:flex;grid-template-columns:none;align-items:center;justify-content:flex-start;gap:10px;min-height:44px;padding:10px 14px;border:1px solid rgba(160,200,255,.16);border-radius:12px;font-size:14px;min-width:0;text-align:left}
+.fsv .fsv-list li[data-done=true]{border-color:#8FB8FF}
+.fsv .fsv-btn,.fsv .fsv-btn:hover{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer;max-width:100%}
+.fsv .fsv-btn:hover{background:rgba(143,184,255,.22)}.fsv .fsv-btn:disabled{opacity:.5;cursor:default}
+.fsv .fsv-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.fsv .fsv-fp{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}`;
 function save(name: string, bytes: BlobPart, type: string) { const u = URL.createObjectURL(new Blob([bytes], { type })); const a = document.createElement("a"); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
 
 export function FounderVault() {
