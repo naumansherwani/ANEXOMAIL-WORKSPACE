@@ -1,3 +1,5 @@
+B12 G3b CONTRACT (30 Nov 2026 19:29 PKT): the private key of security@anexomail.com is made offline on the founder device (sq, OpenSSL backend, ML-DSA-65+Ed25519 / ML-KEM-768+X25519, passphrase, revocation cert apart); only the public certificate enters by key-add (AD48 refuses secret packets and armor). RULE 52 COMBO: S=yes M=N/A L=yes. Rows IN CODE: AD48 guard (installed). Plan D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md.
+
 B12 (30 Nov 2026 19:23 PKT): AD41 CLOSED (his clean re-run). NEXT G3b his key on his device (private key never in this OS; only the public cert, via key-add G3c). RULE 52 COMBO: S=yes M=N/A L=yes.
 
 B12 G3a INSTALLED (30 Nov 2026 19:15 PKT): AD48 CHECK 9 of 9 true on his server (his paste). OPEN beside it: AD41 WARN (lock wait, 2 CHECK rows false) until a clean re-run. NEXT G3b his key on his device, G3c key-add public cert only (private key NEVER in this OS), G3d my check, then H.
@@ -4765,3 +4767,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B12 step G3a GREEN on his server (WIRED: YES / REAL: YES / TECH-LAW CHECKED, 30 Nov 2026 19:15 PKT): his desk-sql-install paste PROOF desk SQL (AD48): CHECK 9 of 9 true. OPEN: AD41 WARN in the same paste (lock wait, 2 CHECK rows false). TESTED: his server CHECK 9 of 9 true, earlier sim-twice AD05 AD48. NEXT: SQL re-run, G3b.
 
 - B12: AD41 CLOSED on his server (30 Nov 2026 19:23 PKT, his clean re-run paste: AD41 selftest ALL RULES PASSED, every CHECK row t, customer door login stored, AD48 CHECK 9 of 9). G3a stays closed (WIRED: YES / REAL: YES / TECH-LAW CHECKED). TESTED: his server paste. NEXT: G3b his key on his device.
+
+- B12 step G3b plan (30 Nov 2026 19:29 PKT): the private key of security@ only on the founder device, made offline with an OpenSSL-backend sq, passphrase, revocation cert apart, only the public cert by key-add; web research in the plan (no OpenPGP card holds ML-DSA yet). TESTED: docs only, gate 0 fail; AD48 guard already proven on his server. NEXT: his device answer.

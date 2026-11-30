@@ -13,3 +13,5 @@ Not started and not to be started inside B12: HMAC-SHA-512 phase, Mailboxes fold
 NEXT (after 30 Nov 2026 19:15 PKT): (1) re-run the SQL line once so AD41 shows a clean CHECK (his install paste had a lock-wait WARN on AD41, two CHECK rows false, AD48 was clean); (2) G3b his key on his own device (sq, only the public cert leaves it); (3) G3c key-add; (4) G3d my check; (5) H.
 
 UPDATE 30 Nov 2026 19:23 PKT: AD41 WARN CLOSED (his clean re-run paste, every CHECK row true, customer door login stored). G3a stays GREEN. NOW = G3b: his key on his own device. Waiting for ONE answer from him: which device (Windows / Mac / Linux) so the exact sq steps fit. Private key stays ONLY on that device; only the public cert comes back (G3c key-add, then G3d my check, then H).
+
+UPDATE 30 Nov 2026 19:29 PKT: his word: the most advanced key, held by nobody else in the world. Plan D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md (offline generation, passphrase, revocation cert apart, encrypted offline copies, public cert only; no OpenPGP card can hold ML-DSA yet). Waiting for ONE answer: his device (Windows / Mac / Linux) for the exact sq steps.

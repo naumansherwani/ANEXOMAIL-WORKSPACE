@@ -6750,3 +6750,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B12 step G3a GREEN on his server (WIRED: YES / REAL: YES / TECH-LAW CHECKED, 30 Nov 2026 19:15 PKT): his desk-sql-install paste PROOF desk SQL (AD48): CHECK 9 of 9 true. OPEN: AD41 WARN in the same paste (lock wait, 2 CHECK rows false). TESTED: his server CHECK 9 of 9 true, earlier sim-twice AD05 AD48. NEXT: SQL re-run, G3b.
 
 - B12: AD41 CLOSED on his server (30 Nov 2026 19:23 PKT, his clean re-run paste: AD41 selftest ALL RULES PASSED, every CHECK row t, customer door login stored, AD48 CHECK 9 of 9). G3a stays closed (WIRED: YES / REAL: YES / TECH-LAW CHECKED). TESTED: his server paste. NEXT: G3b his key on his device.
+
+- B12 step G3b plan (30 Nov 2026 19:29 PKT): the private key of security@ only on the founder device, made offline with an OpenSSL-backend sq, passphrase, revocation cert apart, only the public cert by key-add; web research in the plan (no OpenPGP card holds ML-DSA yet). TESTED: docs only, gate 0 fail; AD48 guard already proven on his server. NEXT: his device answer.

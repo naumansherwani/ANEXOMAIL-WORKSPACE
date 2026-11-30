@@ -2173,7 +2173,16 @@
    "why": "B12 step G3a: security@ exists and a private (secret key / secret subkey) OpenPGP packet or armored text can never enter the key log; the private key stays only on the founder device",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:15 PKT: INSTALLED on his server, his desk-sql-install paste: PROOF desk SQL (AD48): CHECK 9 of 9 true (WIRED: YES / REAL: YES / TECH-LAW CHECKED); security@ exists as a restricted mailbox, the key log refuses secret key packets and armor. AD41 is CLOSED too: his re-run paste (30 Nov 2026 19:23 PKT) shows AD41 selftest ALL RULES PASSED, every CHECK row true, OK: AD41 customer step-up challenge installed and CHECKed, customer door login stored"
+  },{
+   "id": "B12-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md",
+   "must": "OpenSSL backend",
+   "status": "open",
+   "why": "B12 step G3b: the private key of security@anexomail.com exists only on the founder device, made offline with an OpenSSL-backend sq, passphrase protected, only the public certificate goes in by key-add; no OpenPGP card supports ML-DSA yet (honest limit)",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 19:29 PKT: plan written with web research; waits for his device answer, then G3b-1 to G3b-4"
   }
+
 
  ]
 }

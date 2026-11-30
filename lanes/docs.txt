@@ -382,6 +382,7 @@ docs/claude/anexomail-command-center/admin-desk/D6-B11M-INBOUND-MAIL-DOOR-RESEAR
 docs/claude/anexomail-command-center/admin-desk/D6-B12-KEY-TRANSPARENCY-RESEARCH-LIST-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-E-MLDSA-HYBRID-RESEARCH-LIST-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3A-RESEARCH-LIST-30NOV.md
+docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-AD35-RESEARCH-LIST-25NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-ADVISOR-COVERAGE-24NOV.md
 docs/claude/anexomail-command-center/admin-desk/D6-B13-CONSENT-ACCESS-LIST-24NOV.md
