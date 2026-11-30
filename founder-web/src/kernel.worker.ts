@@ -20,7 +20,7 @@ function load(): Promise<Ex> {
   return ex;
 }
 
-self.onmessage = async (ev: MessageEvent<{ id: number; flive?: { op: "start" | "token" | "stop"; url?: string; token?: string; h?: number }; body: ArrayBuffer; now: number; skew: number; warm?: boolean; merkle?: { row: string; path: string; root: string }; portable?: { text: string; sha: string }; lease?: { op: "check" | "key"; input: string }; mldsa?: { op: "public" | "sign"; seed: Uint8Array; rnd?: Uint8Array; msg?: Uint8Array }; action?: { input: string }; mailledger?: { input: string }; anchorproof?: { input: string }; contacts?: { input: string }; kemopen?: { input: string }; kemkeygen?: { input: string }; kemseal?: { input: string }; mailparse?: { raw: Uint8Array }; consistency?: { first: number; second: number; fr: string; sr: string; proof: string }; checkpoint?: { note: string; name: string; pub: string; size: string; root: string }; anchor?: { kind: number; ev: string; digest: string } }>) => {
+self.onmessage = async (ev: MessageEvent<{ id: number; flive?: { op: "start" | "token" | "stop"; url?: string; token?: string; h?: number }; body: ArrayBuffer; now: number; skew: number; warm?: boolean; merkle?: { row: string; path: string; root: string }; portable?: { text: string; sha: string }; lease?: { op: "check" | "key"; input: string }; vault?: { input: string }; mldsa?: { op: "public" | "sign"; seed: Uint8Array; rnd?: Uint8Array; msg?: Uint8Array }; action?: { input: string }; mailledger?: { input: string }; anchorproof?: { input: string }; contacts?: { input: string }; kemopen?: { input: string }; kemkeygen?: { input: string }; kemseal?: { input: string }; mailparse?: { raw: Uint8Array }; consistency?: { first: number; second: number; fr: string; sr: string; proof: string }; checkpoint?: { note: string; name: string; pub: string; size: string; root: string }; anchor?: { kind: number; ev: string; digest: string } }>) => {
   if (ev.data.flive) { // K6.3: live over WebTransport, run by the kernel (flive@1, Rust/Tokio); this only starts/stops it and forwards its emits
     const { id, flive: a } = ev.data;
     try {
@@ -73,6 +73,19 @@ self.onmessage = async (ev: MessageEvent<{ id: number; flive?: { op: "start" | "
       const a = [put(c.note), put(c.name), put(c.pub), put(c.size), put(c.root)], code = k.checkpoint_verify(a[0][0], a[0][1], a[1][0], a[1][1], a[2][0], a[2][1], a[3][0], a[3][1], a[4][0], a[4][1]);
       for (const x of a) k.kernel_free(x[0], Math.max(x[1], 1));
       (self as unknown as Worker).postMessage({ id, code: code === 1 ? 0 : 1, data: code === 1 ? "1" : "0" });
+    } catch (e) { (self as unknown as Worker).postMessage({ id, code: 100, error: String(e) }); }
+    return;
+  }
+  if (ev.data.vault) { // FV3: the founder security vault (vault@1). ONE door, JSON in / JSON out. The secret key is held in this kernel instance only; the answer never contains it.
+    const { id, vault: a } = ev.data;
+    try {
+      const k = (await load()) as unknown as { memory: WebAssembly.Memory; kernel_alloc(n: number): number; kernel_free(p: number, n: number): void; kernel_out_ptr(): number; kernel_out_len(): number; vault_call(p: number, l: number): number };
+      const x = new TextEncoder().encode(a.input), p = k.kernel_alloc(Math.max(x.length, 1));
+      new Uint8Array(k.memory.buffer, p, x.length).set(x);
+      const ok = k.vault_call(p, x.length);
+      new Uint8Array(k.memory.buffer, p, x.length).fill(0); k.kernel_free(p, Math.max(x.length, 1));   // the input (it can hold PRF output) never lingers
+      const out = new TextDecoder().decode(new Uint8Array(k.memory.buffer, k.kernel_out_ptr(), k.kernel_out_len()).slice());
+      (self as unknown as Worker).postMessage({ id, code: ok === 1 ? 0 : 1, data: out });
     } catch (e) { (self as unknown as Worker).postMessage({ id, code: 100, error: String(e) }); }
     return;
   }

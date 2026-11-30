@@ -202,9 +202,9 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-Cw2cItXJ.js
+founder-web/dist/assets/index-BEKGYxSf.js
 founder-web/dist/assets/index-taNtCYNU.css
-founder-web/dist/assets/kernel.worker-DY4WQ2it.js
+founder-web/dist/assets/kernel.worker-DrVcIr5Y.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/three.core-BkCwB-2w.js
 founder-web/dist/assets/three.module-9T9CILLm.js
@@ -218,7 +218,7 @@ founder-web/dist/icon-180.png
 founder-web/dist/icon-192.png
 founder-web/dist/icon-512.png
 founder-web/dist/index.html
-founder-web/dist/kernel/anexo-kernel-0.21.0.wasm
+founder-web/dist/kernel/anexo-kernel-0.22.0.wasm
 founder-web/dist/manifest.webmanifest
 founder-web/forced.png
 founder-web/index.html
@@ -234,7 +234,7 @@ founder-web/public/flare-sw.js
 founder-web/public/icon-180.png
 founder-web/public/icon-192.png
 founder-web/public/icon-512.png
-founder-web/public/kernel/anexo-kernel-0.21.0.wasm
+founder-web/public/kernel/anexo-kernel-0.22.0.wasm
 founder-web/public/manifest.webmanifest
 founder-web/s1280.png
 founder-web/s390.png
@@ -696,6 +696,11 @@ founder-web/src/trust_pure.ts
 founder-web/src/types.ts
 founder-web/src/ui.css
 founder-web/src/ui_class_guard.test.ts
+founder-web/src/vault/00-FOUNDER-TECH-RULE.md
+founder-web/src/vault/FounderVault.tsx
+founder-web/src/vault/vault_api.ts
+founder-web/src/vault/vault_pure.test.ts
+founder-web/src/vault/vault_pure.ts
 founder-web/tsconfig.json
 founder-web/vite.config.ts
 founder-web/vite.desk.config.ts

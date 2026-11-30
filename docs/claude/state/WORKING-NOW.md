@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 2705d856 FV2 founder vault doors installed, recorded
 - a6c9c579 FV3 founder kernel vault (vault@1, kernel 0.22.0), loopholes fixed
 - 7e348bf0 FV1: founder vault SQL E203 installed on his server, recorded in founder and OS blueprints, gates, ledger
 - 9339c225 FV founder security vault: SQL E203 + Rust doors written (not installed)
 - 53591291 B12 vault: web SAME d770f85cd recorded, first passkey registered (seen in Chrome)
-- d770f85c B12 vault: card wording matches phone/computer passkeys, Chrome look recorded
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -33,8 +33,8 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 17 +----------------
- 1 file changed, 1 insertion(+), 16 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 15 +--------------
+ 1 file changed, 1 insertion(+), 14 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (7869aedd1cf53f41495e060fff4fd9a5459a5f7b)
+WIP snapshot: refs/wip/last (33f6e007afdfd8a7d0ba0f7fe60ebf4d6961bfa1)

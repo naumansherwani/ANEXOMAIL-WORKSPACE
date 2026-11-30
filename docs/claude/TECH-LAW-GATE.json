@@ -2324,10 +2324,10 @@
    "id": "FV-3",
    "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
    "must": "KERNEL VAULT",
-   "status": "open",
+   "status": "ok",
    "why": "FV-3 KERNEL VAULT: web-wasm/src/vault.rs + vault_* exports in the ONE founder kernel, pinned, tested in real Chromium. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+   "live": "1 Dec 2026 01:2x PKT: founder kernel 0.22.0 vault@1 pushed (a6c9c579) and pinned in founder-web (sha 4de8088c); REAL Chromium test through the built kernel worker: make 48 ms, seal, open with 2nd key, prove, wipe, no-seed refused; imports env.host_* only; 155 cargo tests. Loopholes fixed: distinct passkeys, kernel-built AAD, rollback, cert pin. WIRED: YES / REAL: YES in the kernel. TECH-LAW CHECKED."
   },
   {
    "id": "FV-4",
@@ -2336,7 +2336,16 @@
    "status": "open",
    "why": "FV-4 UI SECURITY FOLDER: founder-web security folder, locked by default, fresh passkey touch with user verification, auto lock, 390/820/1200, zero raw fetch. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+   "live": "1 Dec 2026 01:2x PKT: Security folder UI WRITTEN + built (founder-web/src/vault/*, view security, locked until a fresh passkey touch, kernel vaultCall only, 6 bun tests); NOT installed; stays open until his founder-install + my live look at 390/820/1200+."
+  },
+  {
+   "id": "FV-9",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "B12 FEATURE MATCH",
+   "status": "open",
+   "why": "FV-9 his 1 Dec 00:46/00:49 order: the 8 B12 features must match in the founder copy, loopholes fixed on the founder side: (1) key log with two signatures per entry checked by the browser, (2) WKD /.well-known/openpgpkey/ with abuse guard, (3) security@ restricted mailbox + secret-key scan, (4) key made in the kernel ML-DSA-65+Ed25519 / ML-KEM-768+X25519 with signed revocation, private key never in JavaScript, (5) sealed vault per passkey WebAuthn PRF + AES-256-GCM, (6) publish public part only, (7) vault card register / make+seal / open / backup / lock, (8) SQL. Done: 4, 5, 7 (UI written), 8 (E203 + CHECK). OPEN: 1, 2, 3, 6 are public-key-log items that stay on the OS; the founder copy only exports the public certificate by his hands. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026 01:2x PKT: features 4, 5, 7, 8 built on the founder side; 1, 2, 3, 6 are the OS key log and WKD (not copied: his isolation order), matched later by the copy system."
   },
   {
    "id": "FV-5",

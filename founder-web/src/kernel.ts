@@ -240,6 +240,21 @@ export function leaseVaultKey(localHalf: string, serverHalf: string, deviceId: s
   });
 }
 
+/* ---- FV3: the founder security vault in the kernel (vault@1). The kernel has no randomness and no clock: every call that makes or seals gets a fresh seed + the browser clock first. ---- */
+export type VaultAnswer = { ok: true; data: Record<string, unknown> } | { ok: false; word: string };
+export function vaultCall(op: Record<string, unknown>): Promise<VaultAnswer> {
+  return new Promise((resolve) => {
+    const id = ++seq;
+    waiting.set(id, (m) => {
+      if (m.code === 0 && typeof m.data === "string") { try { resolve({ ok: true, data: JSON.parse(m.data) as Record<string, unknown> }); } catch { resolve({ ok: false, word: "vault_bad_answer" }); } }
+      else resolve({ ok: false, word: m.code === 1 && typeof m.data === "string" ? m.data : "vault_no_kernel" });
+    });
+    w().postMessage({ id, vault: { input: JSON.stringify(op) } });
+  });
+}
+/** Fresh browser randomness (64 bytes) + the browser clock, given to the kernel before any make / seal. */
+export async function vaultSeed(): Promise<VaultAnswer> { const s = crypto.getRandomValues(new Uint8Array(64)); const r = await vaultCall({ op: "seed", seed: Array.from(s, (b) => b.toString(16).padStart(2, "0")).join(""), now: Math.floor(Date.now() / 1000) }); s.fill(0); return r; }
+
 /* ---- K7 GAP 2 / S3b: ML-DSA-65 in the kernel (mldsa@1) for browsers without WebCrypto ML-DSA. Seed (32 bytes) is the whole private key; undefined = no kernel / refused. ---- */
 const unhex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (x) => parseInt(x, 16));
 function mldsaCall(m: { op: "public" | "sign"; seed: Uint8Array; rnd?: Uint8Array; msg?: Uint8Array }): Promise<Uint8Array | undefined> {

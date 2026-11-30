@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 2705d856 FV2 founder vault doors installed, recorded
 - a6c9c579 FV3 founder kernel vault (vault@1, kernel 0.22.0), loopholes fixed
 - 7e348bf0 FV1: founder vault SQL E203 installed on his server, recorded in founder and OS blueprints, gates, ledger
 - 9339c225 FV founder security vault: SQL E203 + Rust doors written (not installed)
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - d770f85c B12 vault: card wording matches phone/computer passkeys, Chrome look recorded
 - c52afe9b B12 vault: web install recorded (builds SAME d693ae0ac), phone QR register live, still not proven with a real registration
 - d693ae0a B12 vault: register keys with the phone (QR) or this computer, no USB key needed; closure by his word
-- bc222c7a B12 vault: card seen live in Chrome, first signed vault door call answered (ceremony not run, not green)
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
