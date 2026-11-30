@@ -30,3 +30,5 @@ UPDATE (30 Nov 2026): AD50 + passkey.rs + vault.rs WRITTEN and tested, NOT insta
 
 UPDATE (30 Nov 2026, his AD50 paste): AD50 SQL part GREEN (WIRED: YES in the database / REAL: YES, his paste PROOF desk SQL (AD50): CHECK 10 of 10 true / TECH-LAW CHECKED). AD49 + AD50 are both on his server. The VAULT AS A WHOLE IS NOT GREEN. Rust doors (passkey.rs, vault.rs, sha512 guard) are written and tested but their WEB install is still to come.
 NOT BUILT YET (6): kernel keygen, PRF wrap, ceremony screen, browser decrypt, key log publish, live Chrome saboot (gates B12-25..29 stay open).
+
+UPDATE (30 Nov 2026, his web paste): Rust doors INSTALLED (anexomail-desk binary 4ab60920828a = repo commit ce5538fad SAME; page bundle and kernel SAME). A live signed vault door call is still owed (needs the ceremony). NOW BUILDING ALL SIX AT ONCE (his word): kernel keygen, PRF wrap, ceremony screen, browser decrypt, key log publish, live Chrome saboot. Gates B12-25..29 stay open until each proof is real.

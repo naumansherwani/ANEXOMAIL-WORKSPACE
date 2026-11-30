@@ -2236,7 +2236,7 @@
    "status": "ok",
    "why": "B12 vault: WebAuthn L3 ES256 assertion + registration verification in Rust with closed refusal words",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: cargo test passkey tests ok with a software authenticator; NOT installed"
+   "live": "30 Nov 2026: cargo test passkey tests ok with a software authenticator; INSTALLED on his server (his paste: binary 4ab60920828a = repo commit ce5538fad SAME); a live door call is still owed"
   },{
    "id": "B12-24",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
@@ -2244,7 +2244,7 @@
    "status": "ok",
    "why": "B12 vault: six doors under /desk/v1/vault/ behind sha512 signatures; the ticket never leaves the server",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: server cargo test 263 passed; routes mounted; NOT installed"
+   "live": "30 Nov 2026: server cargo test 263 passed; routes mounted; INSTALLED on his server (his paste: binary = repo commit ce5538fad SAME, page and kernel SAME); a live signed door call is still owed"
   },{
    "id": "B12-25",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",

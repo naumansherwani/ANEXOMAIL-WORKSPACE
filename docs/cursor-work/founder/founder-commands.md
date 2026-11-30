@@ -6770,3 +6770,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B12 vault: AD50 passkey touch gate (SQL), passkey.rs WebAuthn verify and vault.rs six doors written; strict open gates B12-25..29 added for kernel keygen, ceremony screen, browser decrypt, key log publish, installed and live; TESTED: sim-twice AD49 + AD50 selftests ALL RULES PASSED (AD50 sha d6a6ac2977e5), server cargo test 263 passed; NOT installed (WIRED: NO / REAL: NO yet).
 
 - B12 vault: AD50 SQL part GREEN (WIRED: YES in the database / REAL: YES, his paste PROOF desk SQL (AD50): CHECK 10 of 10 true / TECH-LAW CHECKED); AD49 + AD50 on his server; the whole vault is NOT green. NOT built yet (6): kernel keygen, PRF wrap, ceremony screen, browser decrypt, key log publish, live Chrome saboot. TESTED: his server CHECK 10 of 10 true, sandbox sim-twice selftest ALL RULES PASSED.
+
+- B12 vault: Rust doors (passkey.rs, vault.rs, sha512 guard) INSTALLED on his server (his paste: binary 4ab60920828a = repo commit ce5538fad SAME, page + kernel SAME); a live signed door call is still owed. Building the six remaining parts at once. TESTED: his server install proofs SAME.
