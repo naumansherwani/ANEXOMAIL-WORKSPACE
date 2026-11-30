@@ -4882,3 +4882,7 @@ FV9 publish step (1 Dec 2026 PKT): the founder make-key flow (vault_api.ts, copy
 - B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
 
 - B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
+
+FV CSS LAW (1 Dec 2026): the founder CSP is style-src 'self', so an inline style tag is blocked and the card loses its frame. Desk inline CSS lives in founder-web/src/vault/founder_security.css (copy system layers vault-screen and ui-keylog-screen keep the file equal to the Desk file minus the inline tag). Security folder order = Company keys first, vault second, like the Desk. RULE 52 COMBO: S=yes M=N/A L=yes.
+
+- FV CSS fix: Desk inline CSS blocked by founder CSP, moved to founder_security.css, copy layers re-based

@@ -6415,3 +6415,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
 
 - B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
+
+- FV CSS fix: Desk inline CSS blocked by founder CSP, moved to founder_security.css, copy layers re-based

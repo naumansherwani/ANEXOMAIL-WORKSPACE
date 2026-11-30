@@ -1,0 +1,13 @@
+/* Founder Security folder styles. CSP is style-src 'self': inline <style> is blocked, so the Desk's inline CSS lives in this file (carbon copy minus the inline tag). */
+.fsv{display:grid;gap:14px;margin-top:14px;max-width:992px;text-align:left}.fsv .fsv-box{padding:14px 16px;border:1px solid rgba(160,200,255,.16);border-radius:14px;background:rgba(12,22,46,.62);color:rgb(232,238,249);min-width:0;overflow-wrap:anywhere}
+.fsv .fsv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgb(159,179,214);font-weight:600}.fsv small{color:rgb(159,179,214)}
+.fsv .fsv-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.fsv .fsv-list li{display:flex;grid-template-columns:none;align-items:center;justify-content:flex-start;gap:10px;min-height:44px;padding:10px 14px;border:1px solid rgba(160,200,255,.16);border-radius:12px;font-size:14px;min-width:0;text-align:left}
+.fsv .fsv-list li[data-done=true]{border-color:#8FB8FF}
+.fsv .fsv-btn,.fsv .fsv-btn:hover{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer;max-width:100%}
+.fsv .fsv-btn:hover{background:rgba(143,184,255,.22)}.fsv .fsv-btn:disabled{opacity:.5;cursor:default}
+.fsv .fsv-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.fsv .fsv-fp{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+.dkl{display:grid;gap:14px;margin-top:14px}.dkl-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0;overflow-wrap:anywhere}
+.dkl-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}.dkl small{color:var(--dim)}
+.dkl-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.dkl-r{padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:12px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.dkl-r[data-k=revoke]{opacity:.8}.dkl-bad{border-color:#8FB8FF;box-shadow:0 0 0 1px rgba(143,184,255,.55),0 0 18px rgba(143,184,255,.22)}

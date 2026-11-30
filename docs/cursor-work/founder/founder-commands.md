@@ -6834,3 +6834,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
 
 - B12 his 1 Dec 03:11 list written line by line, gates FV-14..17 open
+
+- FV CSS fix: Desk inline CSS blocked by founder CSP, moved to founder_security.css, copy layers re-based
