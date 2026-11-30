@@ -2260,7 +2260,7 @@
    "status": "open",
    "why": "B12-26 CEREMONY SCREEN (strict, all points): (1) Desk screen DeskVault.tsx mounted in the Keys area; (2) steps: register passkey 1, register passkey 2 (each PRF-checked, no PRF = refused with a plain word), make key in the tab, publish certificate, seal and put, then verify by opening; (3) every call goes through the kernel signed doors (sha512), no raw fetch; (4) the revocation certificate is sealed with the key and offered once; (5) seen live at 390, 820 and 1200+ with 44 px targets and no sideways scroll; (6) pure-TS tests for the step logic; no secret in logs, storage or the DOM",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN, mounted in the Security card and INSTALLED (his paste, bundle desk-D9w4lDWJ.js = repo); SEEN LIVE in Chrome 30 Nov 23:1x signed in (Security health > Security key vault card, state door answered, steps and Register key 1 of 2 button), 1536 px real, 390/820/1200 by container-width measure (buttons 44 px, no overflow; the Desk refuses framing so no iframe); touch and ceremony with real keys NOT run at 390/820/1200+"
+   "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN, mounted in the Security card and INSTALLED (his paste, bundle desk-D9w4lDWJ.js = repo); SEEN LIVE in Chrome 30 Nov 23:1x signed in (Security health > Security key vault card, state door answered, steps and Register key 1 of 2 button), 1536 px real, 390/820/1200 by container-width measure (buttons 44 px, no overflow; the Desk refuses framing so no iframe); touch and ceremony with real keys NOT run at 390/820/1200+ || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md."
   },{
    "id": "B12-27",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
@@ -2268,7 +2268,7 @@
    "status": "open",
    "why": "B12-27 BROWSER DECRYPT (strict, all points): (1) a touch (/vault/touch) then /vault/open returns the sealed vault; the open ticket never reaches the browser; (2) the kernel unwraps with the PRF of the touched passkey, opens the secret, proves its fingerprint equals the published one; (3) the key lives only in kernel memory of the tab, is zeroed on close, tab hide and after 5 minutes; (4) a wrong or second passkey works, a tampered ciphertext is refused with a plain word; (5) a sign and decrypt proof with a software authenticator in Chrome",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: NOT built"
+   "live": "30 Nov 2026: NOT built || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md."
   },{
    "id": "B12-28",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
@@ -2276,7 +2276,7 @@
    "status": "open",
    "why": "B12-28 KEY LOG PUBLISH (strict, all points): (1) a touch-gated Rust door /desk/v1/vault/publish adds the PUBLIC certificate for security@ through key_event_add (AD48 refuses any secret packet), signs the key log head (classic + ML-DSA); (2) the vault put refuses unless that certificate hash is active; (3) WKD answer for security@ checked from outside the Desk (curl on the hash path) equals the certificate; (4) the Desk Key log screen shows the new leaf with inclusion proof verified in the kernel; (5) his signed-in screenshot",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: AD51 key_vault_publish_touch + Rust door /desk/v1/vault/publish WRITTEN and tested (sim-twice OK, cargo 270 pass, incl. a REAL Chromium registration + two PRF assertions (fixture) verified by passkey.rs); AD51 SQL INSTALLED on his server (his paste: PROOF desk SQL (AD51): CHECK 10 of 10 true); the Rust door is NOT installed (web line owed), WKD from outside NOT checked, his screenshot NOT yet"
+   "live": "30 Nov 2026: AD51 key_vault_publish_touch + Rust door /desk/v1/vault/publish WRITTEN and tested (sim-twice OK, cargo 270 pass, incl. a REAL Chromium registration + two PRF assertions (fixture) verified by passkey.rs); AD51 SQL INSTALLED on his server (his paste: PROOF desk SQL (AD51): CHECK 10 of 10 true); the Rust door is NOT installed (web line owed), WKD from outside NOT checked, his screenshot NOT yet || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md."
   },{
    "id": "B12-29",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
@@ -2284,7 +2284,7 @@
    "status": "open",
    "why": "B12-29 INSTALLED AND LIVE (strict, all points): (1) his ONE SQL line if any SQL changed and his ONE web line, pastes show CHECK OK and binary/page/kernel SAME; (2) my live Chrome: ceremony run end to end with a virtual authenticator that supports PRF where possible, otherwise honest limits written; (3) 390 / 820 / 1200+ seen; (4) ledger line WIRED: YES / REAL: YES / TECH-LAW CHECKED; until all hold no part of the vault is called green",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026: INSTALLED (his pastes): AD49, AD50, AD51 CHECK true; web build cf2cede40 binary, page desk-D9w4lDWJ.js and kernel anexomail_desk_kernel_bg-DfpNlRSS.wasm = repo SAME; my Chrome saw the live bundle = repo and the sign-in page; the vault screen sits behind his sign-in (password and passkey touch are his), NOT seen yet at 390/820/1200+, ceremony NOT run with real keys"
+   "live": "30 Nov 2026: INSTALLED (his pastes): AD49, AD50, AD51 CHECK true; web build cf2cede40 binary, page desk-D9w4lDWJ.js and kernel anexomail_desk_kernel_bg-DfpNlRSS.wasm = repo SAME; my Chrome saw the live bundle = repo and the sign-in page; the vault screen sits behind his sign-in (password and passkey touch are his), NOT seen yet at 390/820/1200+, ceremony NOT run with real keys || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md."
   }
  ]
 }

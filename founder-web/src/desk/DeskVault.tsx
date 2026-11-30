@@ -35,7 +35,7 @@ export function DeskVault() {
           <p style={{ margin: 0 }}>The key of security@anexomail.com is made in this browser and locked with two hardware keys. The server keeps only ciphertext.</p>
           <ul className="dkv-list">{stepList(st.passkeys, st.vault).map((s) => <li key={s.id} data-done={s.done}><span aria-hidden="true">{s.done ? "✓" : "○"}</span><span>{s.text}</span></li>)}</ul>
           <div className="dkv-row">
-            {step === "passkeys" && <button className="dkv-btn" disabled={busy} onClick={() => run(async () => { setMsg("Touch the key you want to register."); await registerPasskey(nextLabel, st.passkeys); })}>Register key {prfKeys.length + 1} of 2</button>}
+            {step === "passkeys" && (["phone", "computer"] as const).map((w) => <button key={w} className="dkv-btn" disabled={busy} onClick={() => run(async () => { setMsg(w === "phone" ? "Scan the QR code with your phone and approve." : "Approve with this computer (Windows Hello / Touch ID)."); await registerPasskey(nextLabel + " " + w, st.passkeys, w); })}>Register key {prfKeys.length + 1} of 2: {w === "phone" ? "my phone (QR)" : "this computer"}</button>)}
             {step === "make" && <button className="dkv-btn" disabled={busy} onClick={() => run(async () => { const done = await runCeremony(st.passkeys, 1, ctx.current, setMsg); setSaved(done); ctx.current = {}; setMsg("The vault is sealed and saved. Keep the offline copy."); })}>{ctx.current.fingerprint ? "Continue" : "Make the key and seal it"}</button>}
           </div>
         </>}

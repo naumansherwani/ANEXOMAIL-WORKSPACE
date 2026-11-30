@@ -12,12 +12,14 @@ async function door(path: string, body: unknown): Promise<Record<string, unknown
 export async function loadState(): Promise<{ passkeys: Pk[]; vault: VaultState } | null> { try { return parseState(await door("state", { local: LOCAL })); } catch { return null; } }
 async function challenge(purpose: "register" | "assert"): Promise<string> { const j = await door("challenge", { purpose }); return String(j.challenge); }
 
-export async function registerPasskey(label: string, existing: Pk[]): Promise<void> {
+export type Where = "phone" | "computer" | "any";
+export async function registerPasskey(label: string, existing: Pk[], where: Where = "any"): Promise<void> {
   const ch = await challenge("register");
   let c: PublicKeyCredential | null;
   try {
     c = (await navigator.credentials.create({ publicKey: { rp: { id: RP_ID, name: "Anexomail Admin Desk" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "owner@" + RP_ID, displayName: "Desk owner" }, challenge: fromHex(ch),
-      pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { userVerification: "required", residentKey: "discouraged" }, attestation: "none", timeout: 60000,
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { userVerification: "required", residentKey: "preferred" }, attestation: "none", timeout: 120000,
+      ...(where === "any" ? {} : { hints: where === "phone" ? ["hybrid"] : ["client-device"] }),
       excludeCredentials: existing.map((p) => ({ type: "public-key" as const, id: fromHex(p.cred) })), extensions: { prf: {} } as AuthenticationExtensionsClientInputs } })) as PublicKeyCredential | null;
   } catch { throw new VaultWord("cancelled"); }
   if (!c) throw new VaultWord("cancelled");

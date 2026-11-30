@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 23:17 +0500",
-  "head": "3ec53da4",
-  "head_subject": "B12 vault: web install recorded (builds SAME cf2cede40), Rule 52 and technology list updated, vault not green",
+  "generated": "30 Nov 2026 23:24 +0500",
+  "head": "bc222c7a",
+  "head_subject": "B12 vault: card seen live in Chrome, first signed vault door call answered (ceremony not run, not green)",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
