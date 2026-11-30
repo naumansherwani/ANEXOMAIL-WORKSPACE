@@ -2119,10 +2119,10 @@
    "id": "B12-9",
    "file": "docs/claude/anexomail-command-center/admin-desk/scripts/wkd-caddy.sh",
    "must": "openpgpkey",
-   "status": "open",
+   "status": "ok",
    "why": "Caddy route for the mail-domain Web Key Directory path (BL-48 step F, his server, read-only look first)",
    "fail_after": "2027-02-28",
-   "live": "planned"
+   "live": "tests/wkd-caddy-sim.sh ALL OK in the sandbox; his server proof pending (desk-install step 8b)"
   }
   ,{
    "id": "B12-10",

@@ -6309,3 +6309,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - B12 NOW = step F (Caddy route for the key directory), one by one; step E already recorded. Blueprint block updated 30 Nov 2026 15:39 PKT with Rule 52 technology per step; gate id B12-9 (wkd-caddy.sh must contain openpgpkey) is the open check for F, B12-10 (gpg import test) for G. TESTED: gate run, no code change.
 
 - B12 ONE BY ONE ORDER written (F Caddy route, G gpg import, H Chrome look, then BL-28) in admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md, gate id B12-11, blueprint block, WORKING-NOW, CLAUDE.md line 1. TESTED: gate run, no code change.
+
+- B12 step F WRITTEN + TESTED, NOT INSTALLED: scripts/wkd-caddy.sh (one insert in the anexomail.com Caddy block, backup, validate, reload, live probe, rollback) carried by desk-install.sh step 8b; install summary now prints the post-quantum lines; his paste: Caddy v2.11.4 and no openpgpkey line; research draft-koch-openpgp-webkey-service-22 July 2026. TESTED: tests/wkd-caddy-sim.sh ALL OK, bash -n desk-install.sh, gate.

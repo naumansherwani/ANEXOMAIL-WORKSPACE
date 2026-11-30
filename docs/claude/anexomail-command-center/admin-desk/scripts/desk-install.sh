@@ -8,7 +8,7 @@ if [ -z "${DESK_REEXEC:-}" ]; then R0="${REPO:-/opt/anexomail-web}"; git -C "$R0
 LOGDIR=/var/log/anexomail-desk-install; mkdir -p "$LOGDIR" 2>/dev/null; LOG="$LOGDIR/install-$(date +%Y%m%d-%H%M%S).log"; ls -t "$LOGDIR"/install-*.log 2>/dev/null | tail -n +11 | xargs -r rm -f
 exec 3>&1; exec >"$LOG" 2>&1
 summary() { RC=$1; set +e; { echo "== DESK INSTALL: $([ "$RC" = 0 ] && echo finished || echo "STOPPED (code $RC)"), full log: $LOG"
-  grep -E '^(OK|FAIL|WARN|FACT|AD[0-9]+[a-z]*:|SUMMARY|DONE)|^   (PROOF|DESK BUILD|RESOLVE SELFTEST|TENANT SELFTEST|LOOKUP SELFTEST|AUDIT FILES OK|control plane ready|WARN|FAIL|note)' "$LOG" | tail -16
+  grep -E '^(OK|FAIL|WARN|FACT|AD[0-9]+[a-z]*:|SUMMARY|DONE)|^   (PROOF|DESK BUILD|RESOLVE SELFTEST|TENANT SELFTEST|LOOKUP SELFTEST|AUDIT FILES OK|control plane ready|post-quantum signing key|post-quantum key offered|WARN|FAIL|note)' "$LOG" | tail -20
   if [ "$RC" != 0 ]; then echo "-- last 20 lines of the log:"; tail -20 "$LOG"; fi; } >&3; }
 trap 'summary $?' EXIT
 REPO="${REPO:-/opt/anexomail-web}"; ROOT=/opt/anexomail-desk; SVC=anexomail-desk; export CARGO_TARGET_DIR="$ROOT/target"
@@ -102,6 +102,9 @@ bash <(show admin-desk/scripts/cr-install.sh) || exit $?
 # 8/8 (his 23 Nov 2026 01:18: the Storage Box copy of the lookup-audit checkpoints, signed with the Desk key, timer every 10 minutes)
 echo "== 8/8 audit outside copy (D5a-4)"
 bash <(show admin-desk/scripts/audit-export-install.sh) || exit $?
+# 8b/9 (B12 step F, his 30 Nov 2026 order): the company key directory route in Caddy (one insert in the anexomail.com block, backup + validate + reload + live test + rollback). A failure here never takes the Desk down: it is a WARN and the Caddyfile is restored by the script.
+echo "== 8b/9 key directory route (B12 step F)"
+bash <(show admin-desk/scripts/wkd-caddy.sh) || echo "WARN: key directory route not installed (exit $?), the Caddyfile was left as it was"
 # his 25 Nov 2026 03:21 order (FINAL, STRICT): SQL command and WEB command are SEPARATE. This web install NEVER runs the Desk-database SQL (ad-auto); that is desk-sql-install.sh. (The awam-database files AD21..AD31 still run inside cp-install.sh above, as they always did: they belong to the Control Plane install.)
 # 9/9 (his 23 Nov 2026 02:38: "the last 15 lines must PROVE the new code is the one running"): printed LAST so `tail -15` always shows it. Read-only.
 echo "== 9/9 PROOF: the running binary and the live page are the NEW build"

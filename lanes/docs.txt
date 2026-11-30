@@ -567,6 +567,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/desk-schema-look2.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-sql-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-test-alert.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/gen-pkg-seed.py
+docs/claude/anexomail-command-center/admin-desk/scripts/wkd-caddy.sh
 docs/claude/anexomail-command-center/admin-desk/server/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/server/Cargo.lock
 docs/claude/anexomail-command-center/admin-desk/server/Cargo.toml
@@ -752,6 +753,7 @@ docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh
+docs/claude/anexomail-command-center/admin-desk/tests/wkd-caddy-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tools/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/tools/AD9.template.sql
 docs/claude/anexomail-command-center/admin-desk/tools/gen-ad9.py
