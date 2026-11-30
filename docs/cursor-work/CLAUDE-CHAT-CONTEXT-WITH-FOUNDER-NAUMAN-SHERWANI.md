@@ -6270,3 +6270,12 @@ Read the top block "COMPACT-SAFE RESUME" of docs/claude/anexomail-command-center
 - B12 F1 AD45 key log SQL. TESTED: sim-twice AD45 pass1 CHECK OK, pass2 skipped, selftest ALL RULES PASSED (SHA-1 and WKD vectors, key life, Merkle proofs, signed heads), receipt 9aeb6704e474
 
 - B12 F1 AD45 key log SQL. TESTED: sim-twice AD45 pass1 CHECK OK, pass2 skipped, selftest ALL RULES PASSED (SHA-1 and WKD vectors, key life, Merkle proofs, signed heads), receipt 9aeb6704e474
+
+## CHECKPOINT 30 Nov 2026 14:0x PKT
+Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Next: F2 Rust WKD door, F3 kernel check, F4 screen, then ONE web line. Order: 23 Nov Dashboard order first, gate BL order after. Read WORKING-NOW top block.
+
+- B12 part 1 (AD45 SQL) GREEN on his server. TESTED: his paste PROOF desk SQL (AD45): CHECK 10 of 10 true; sandbox sim-twice receipt 9aeb6704e474
+
+- B12 part 1 (AD45 SQL) GREEN WIRED: YES / REAL: YES / TECH-LAW CHECKED on his server. TESTED: his paste PROOF desk SQL (AD45): CHECK 10 of 10 true; sandbox sim-twice receipt 9aeb6704e474
+
+- B12 part 1 AD45 verified on his server, WIRED: YES / REAL: YES / TECH-LAW CHECKED. TESTED: his paste CHECK 10 of 10 true

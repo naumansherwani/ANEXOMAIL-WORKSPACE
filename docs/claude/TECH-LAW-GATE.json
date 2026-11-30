@@ -2056,7 +2056,7 @@
    "must": "fadm_key_event",
    "status": "ok",
    "why": "key log SQL on AD35 Merkle (BL-48, contract in CURRENT.md)",
-   "live": "AD45 sim-twice receipt 9aeb6704e474: pass1 CHECK OK, pass2 skipped, selftest ALL RULES PASSED (WKD vector, key life, proofs, heads)"
+   "live": "his server 30 Nov 14:06 PKT: PROOF desk SQL (AD45): CHECK 10 of 10 true; sandbox receipt 9aeb6704e474"
   },
   {
    "id": "B12-2",
