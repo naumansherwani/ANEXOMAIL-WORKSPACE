@@ -23,3 +23,17 @@ Status words: BUILT = in repo code and tested on scratch; GREEN = proven on his 
 
 ## LIVE STATE (1 Dec 2026, no clock time)
 Installed on his server (2 pastes OK). My Chrome look: Security folder shows vault card + Company keys card, keys/state over h3. Not yet: his two passkeys, key make + publish, 390/820 screenshots, rows 5, 7, 10, 16, 17.
+
+## STATUS UPDATE (1 Dec 2026, after install + frame fix 4dc09a74)
+BUILT + ON HIS SERVER: Security folder (vault card + Company keys), server lock E203, UV required, key log ML-DSA-65 + Ed25519, no Bridge, plan in blueprint.
+BUILT, NOT YET PROVEN LIVE: touch + 5 min auto-lock, ML-KEM/AES seal, vault doors over h3, frame fix (install pending).
+NOT BUILT: recovery, SHA-512 RFC 9421 doors, WKD, FH heartbeat, ciphertext move, his passkeys on the founder domain.
+
+## STRICT ORDER (never skipped, one step closes with proof before the next)
+1. His install (frame fix) -> my live Chrome look at the frame (border + glass computed style) + his 390/820/1200 screenshots.
+2. FV4b/FV6 his hands: two passkeys on the founder domain, make key, seal, publish -> my live look: touch, auto-lock 5 min + hide, key log entry verified, vault doors on h3. Closes FV-16 and rows 2, 5, 9.
+3. FV-15 RFC 9421 HMAC-SHA-512 doors (every founder door, one signing form; research line in blueprint first, then CURRENT.md, code, tests, gate, his ONE install, live look). Before recovery, so recovery is built on the final signing.
+4. FV-14 recovery (FV7): research line + plan in blueprint, SQL (schema-first), Rust doors, kernel, UI; 2-of-3 passkeys, 72 h time-lock, hourly alerts, one-click cancel, never opens the vault; his third passkey (safe). His install, live look.
+5. FV-17 WKD route: after his read-only Caddy paste (server-first law).
+6. FH-1 founder heartbeat (gate fail_after 6 Dec).
+7. Ciphertext move from the Desk: needs his decision, because the passkeys differ per domain, the Desk key cannot be opened with founder passkeys; default = a new key on the founder side.

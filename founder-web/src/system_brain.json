@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "01 Dec 2026 03:21 +0500",
-  "head": "ebdc74a2",
-  "head_subject": "FV: B12 installed on his server and seen live in Chrome (Security folder, key log card, keys/state over h3); gates, blueprint, checklist, working-now",
+  "generated": "01 Dec 2026 03:26 +0500",
+  "head": "4dc09a74",
+  "head_subject": "FV: CLAUDE.md line 1 short, manifest",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,

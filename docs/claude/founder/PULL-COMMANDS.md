@@ -4390,3 +4390,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 1 Dec 2026 FV: founder Security cards got no frame because CSP style-src self blocks inline style; CSS moved to founder_security.css, Company keys first. Install = founder-install.sh
 
 - FV CSS fix: Desk inline CSS blocked by founder CSP, moved to founder_security.css, copy layers re-based
+
+- 1 Dec 2026 FV: status + STRICT ORDER written in FV-B12-MASTER-CHECKLIST-01DEC.md (install, passkeys, SHA-512 doors, recovery, WKD, FH)
+
+- FV status + strict order of the rest written in the checklist and the gates
