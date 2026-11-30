@@ -6385,3 +6385,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - FV4 INSTALLED (his web install paste 1 Dec 2026 01:10: service alive, SPA 200, doors closed 401). VAULT MATCH gate + TECH FLOW gate written and passing: Desk and founder vault share a byte-identical crypto core (11 Rust + 7 browser fns); distinct-passkeys loophole fixed in the Desk core too (6 Desk vault tests pass). WIRED: YES in the install and the gate / REAL: live look owed. TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
 
 - FV4 live look 1 Dec 2026 01:2x: two faults fixed (Security folder now in the sidebar with shield icon; screen prints the real reason instead of a false 'only for the founder' line). Tool Chrome got 403 on the shell poll so doors not proven there. WIRED: YES install / REAL: owed (his browser). TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
+
+- FV4 UI MATCH (1 Dec 2026 01:3x): founder Security screen set to the Desk vault card's live measured look and wording (read from admindesk.anexomail.com). WIRED: YES build / REAL: owed (his install + first passkey). TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes

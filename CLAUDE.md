@@ -1,4 +1,4 @@
-> ## >>> RESUME: FV4 sidebar folder fixed; next his install + first passkey (RESUME-POINT.md line 3) <<<
+> ## >>> RESUME: FV4 UI matched to Desk look; next his first passkey (RESUME-POINT.md line 3) <<<
 > ## >>> RULE 75: WIRED TEST first, ALL lines in ONE reply; PULL LINE (his 14:19): reply ENDS WITH install-line.sh line; WORKING-NOW: NO TIME STAMPS (his 14:5x) <<<
 > ## >>> FRONTEND=CADDY, HETZNER=BACKEND; DNS=Caddy IP (his 21 Nov 23:35): docs/claude/FRONTEND-CADDY-BACKEND-HETZNER-LAW-21NOV.md <<<
 > ## >>> DESK 3 CMDS: desk-install, ad-auto, desk-restart (admin-desk/TWO-COMMANDS.md) <<<

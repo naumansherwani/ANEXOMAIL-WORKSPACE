@@ -6,9 +6,9 @@ import { backupText, closeFolder, loadFolder, openFolder, proveHeld, publicCert,
  *  The folder is LOCKED until a fresh passkey touch (user verification); it locks again by itself after 5 minutes, on hide and on close. The key lives only in kernel memory and is wiped on lock.
  *  390 / 820 / 1200+: one column, 44 px buttons. Founder only: the awam site and the Command Center OS never carry this screen. */
 const CSS = `
-.fsv{display:grid;gap:14px;margin:14px auto;max-width:880px;padding:0 4px}.fsv-box{padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.04);min-width:0;overflow-wrap:anywhere}
-.fsv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;font-weight:600}.fsv small{opacity:.7}
-.fsv-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.fsv-list li{padding:10px 14px;min-height:44px;border:1px solid rgba(255,255,255,.14);border-radius:12px;display:flex;align-items:center;gap:10px;min-width:0}
+.fsv{display:grid;gap:14px;margin-top:14px;max-width:992px}.fsv-box{padding:14px 16px;border:1px solid rgba(160,200,255,.16);border-radius:14px;background:rgba(12,22,46,.62);color:rgb(232,238,249);min-width:0;overflow-wrap:anywhere}
+.fsv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgb(159,179,214);font-weight:600}.fsv small{color:rgb(159,179,214)}
+.fsv-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.fsv-list li{padding:10px 14px;min-height:44px;border:1px solid rgba(160,200,255,.16);border-radius:12px;display:flex;align-items:center;gap:10px;min-width:0}
 .fsv-list li[data-done=true]{border-color:#8FB8FF}.fsv-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer;max-width:100%}
 .fsv-btn:disabled{opacity:.5;cursor:default}.fsv-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.fsv-fp{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}`;
 function save(name: string, bytes: BlobPart, type: string) { const u = URL.createObjectURL(new Blob([bytes], { type })); const a = document.createElement("a"); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
@@ -28,13 +28,13 @@ export function FounderVault() {
   }, [doLock]);
   const run = async (f: () => Promise<void>) => { setBusy(true); setMsg(""); try { await f(); } catch (e) { setMsg(say(e instanceof VaultWord ? e.word : "refused")); } finally { setBusy(false); void reload(); } };
   if (st === "loading") return <div className="fsv"><style>{CSS}</style><section className="fsv-box"><small>Checking the Security folder…</small></section></div>;
-  if ("why" in st) return <div className="fsv"><style>{CSS}</style><section className="fsv-box"><h3>Security</h3><p role="alert" style={{ margin: 0 }}><b>The Security folder could not be read.</b> {st.why}</p><div className="fsv-row"><button className="fsv-btn" onClick={() => { setSt("loading"); void reload(); }}>Try again</button></div></section></div>;
+  if ("why" in st) return <div className="fsv"><style>{CSS}</style><section className="fsv-box"><h3>Security key vault</h3><p role="alert" style={{ margin: 0 }}><b>The Security folder could not be read.</b> {st.why}</p><div className="fsv-row"><button className="fsv-btn" onClick={() => { setSt("loading"); void reload(); }}>Try again</button></div></section></div>;
 
   const arm = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => void doLock(), AUTO_LOCK_MS); };
   const reg = (w: "phone" | "computer", n: number) => run(async () => { setMsg(w === "phone" ? "Scan the QR code with your phone and approve." : "Approve with this computer (Windows Hello / Touch ID)."); await registerPasskey("Security key " + n + " " + w, st.passkeys, w); });
 
   if (st.gate === "locked" || (st.gate === "no_passkeys" && false)) return (
-    <div className="fsv"><style>{CSS}</style><section className="fsv-box"><h3>Security</h3>
+    <div className="fsv"><style>{CSS}</style><section className="fsv-box"><h3>Security key vault</h3>
       <p style={{ margin: 0 }}><b>Locked.</b> Touch your passkey (fingerprint, face or device PIN) to open this folder. It closes by itself after 5 minutes.</p>
       <div className="fsv-row"><button className="fsv-btn" disabled={busy} onClick={() => run(async () => { await openFolder(); arm(); setMsg("Opened for 5 minutes."); })}>Unlock with my passkey</button></div>
       {msg && <p role="status" style={{ margin: "10px 0 0" }}>{msg}</p>}</section></div>);
@@ -42,7 +42,7 @@ export function FounderVault() {
   const prfKeys = st.passkeys.filter((p) => p.prf); const step = st.gate === "no_passkeys" ? "passkeys" : nextStep(st.passkeys, st.vault);
   return (
     <div className="fsv"><style>{CSS}</style>
-      <section className="fsv-box"><h3>Security</h3>
+      <section className="fsv-box"><h3>Security key vault</h3>
         {st.gate === "open" && <div className="fsv-row" style={{ marginTop: 0 }}><button className="fsv-btn" onClick={() => { void doLock(); setMsg("Locked."); }}>Lock the folder now</button></div>}
         {step !== "done" && <>
           <p style={{ margin: "10px 0 0" }}>The key of security@anexomail.com is made in this browser and locked with two of your passkeys (your phone by QR code, this computer, or a hardware key). The server keeps only ciphertext.</p>
