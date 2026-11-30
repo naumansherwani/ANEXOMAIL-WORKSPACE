@@ -2178,10 +2178,19 @@
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md",
    "must": "OpenSSL backend",
    "status": "open",
-   "why": "B12 step G3b: the private key of security@anexomail.com exists only on the founder device, made offline with an OpenSSL-backend sq, passphrase protected, only the public certificate goes in by key-add; no OpenPGP card supports ML-DSA yet (honest limit)",
+   "why": "B12 step G3b: the private key of security@anexomail.com exists only on the founder device, made locally with an OpenSSL-backend sq, passphrase protected, only the public certificate goes in by key-add; no OpenPGP card supports ML-DSA yet (honest limit)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:29 PKT: plan written with web research; waits for his device answer, then G3b-1 to G3b-4"
+  },{
+   "id": "B12-17",
+   "file": "docs/claude/anexomail-command-center/admin-desk/key-custody/key-make.sh",
+   "must": "umask 077",
+   "status": "ok",
+   "why": "B12 step G3b: the script that makes the private key of security@ on the founder device only (no network call, refuses cloud-synced folders, passphrase asked twice, public file proven free of secret packets, encrypt/decrypt proof, prints the one key-add line)",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 19:38 PKT: tests/key-make-sim.sh KEY MAKE SIM: ALL OK twice on a fresh scratch DB (real sq 1.5.1 on OpenSSL 3.6.3: ML-DSA-65+Ed25519 key made, public.bin clean, secret refused by the AD48 door, public accepted, rolled back); NOT yet run on his device"
   }
+
 
 
  ]

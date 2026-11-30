@@ -1,4 +1,6 @@
-B12 G3b CONTRACT (30 Nov 2026 19:29 PKT): the private key of security@anexomail.com is made offline on the founder device (sq, OpenSSL backend, ML-DSA-65+Ed25519 / ML-KEM-768+X25519, passphrase, revocation cert apart); only the public certificate enters by key-add (AD48 refuses secret packets and armor). RULE 52 COMBO: S=yes M=N/A L=yes. Rows IN CODE: AD48 guard (installed). Plan D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md.
+B12 G3b CODE (30 Nov 2026 19:38 PKT): key-custody/key-make.sh (his device only, no network call, refuses synced folders) + tests/key-make-sim.sh ALL OK; RULE 52 COMBO: S=yes M=N/A L=yes. Rows IN CODE. Not yet run on his device.
+
+B12 G3b CONTRACT (30 Nov 2026 19:29 PKT): the private key of security@anexomail.com is made locally on the founder device by key-custody/key-make.sh (no network call, never uploaded) (sq, OpenSSL backend, ML-DSA-65+Ed25519 / ML-KEM-768+X25519, passphrase, revocation cert apart); only the public certificate enters by key-add (AD48 refuses secret packets and armor). RULE 52 COMBO: S=yes M=N/A L=yes. Rows IN CODE: AD48 guard (installed). Plan D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md.
 
 B12 (30 Nov 2026 19:23 PKT): AD41 CLOSED (his clean re-run). NEXT G3b his key on his device (private key never in this OS; only the public cert, via key-add G3c). RULE 52 COMBO: S=yes M=N/A L=yes.
 
@@ -4769,3 +4771,5 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - B12: AD41 CLOSED on his server (30 Nov 2026 19:23 PKT, his clean re-run paste: AD41 selftest ALL RULES PASSED, every CHECK row t, customer door login stored, AD48 CHECK 9 of 9). G3a stays closed (WIRED: YES / REAL: YES / TECH-LAW CHECKED). TESTED: his server paste. NEXT: G3b his key on his device.
 
 - B12 step G3b plan (30 Nov 2026 19:29 PKT): the private key of security@ only on the founder device, made offline with an OpenSSL-backend sq, passphrase, revocation cert apart, only the public cert by key-add; web research in the plan (no OpenPGP card holds ML-DSA yet). TESTED: docs only, gate 0 fail; AD48 guard already proven on his server. NEXT: his device answer.
+
+- B12 step G3b code (30 Nov 2026 19:38 PKT): key-custody/key-make.sh makes the security@ key on his device only (no network call, synced folders refused, passphrase, public file proven free of secret packets, encrypt/decrypt proof); his correction: network need not be off. TESTED: tests/key-make-sim.sh KEY MAKE SIM ALL OK twice on fresh scratch DB with real sq 1.5.1 on OpenSSL 3.6.3, secret refused by the AD48 door, public accepted. NEXT: he runs it on his device.

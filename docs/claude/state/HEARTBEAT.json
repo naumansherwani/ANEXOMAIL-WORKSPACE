@@ -1,7 +1,7 @@
 {
- "generated": "30 Nov 2026 19:29 +0500",
- "head": "2ee4bb27",
- "head_subject": "B12: AD41 closed on his server (clean re-run); G3b his key on his device is next",
+ "generated": "30 Nov 2026 19:38 +0500",
+ "head": "b1113aec",
+ "head_subject": "B12 step G3b: key custody plan (private key only on the founder device, offline, passphrase), web research",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,
@@ -11,7 +11,7 @@
  },
  "q_done": 40,
  "q_open": 5,
- "checks_ok": 231,
+ "checks_ok": 232,
  "checks_open": [
   "M-moq",
   "D-clamav",

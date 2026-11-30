@@ -192,6 +192,9 @@ admin-desk/kernel/src/00-FOUNDER-TECH-RULE.md
 admin-desk/kernel/src/keylog.rs
 admin-desk/kernel/src/lib.rs
 admin-desk/kernel/src/wire.rs
+admin-desk/key-custody/00-FOUNDER-TECH-RULE.md
+admin-desk/key-custody/README-HIS-DEVICE.md
+admin-desk/key-custody/key-make.sh
 admin-desk/runbooks.seed.json
 admin-desk/scripts/00-FOUNDER-TECH-RULE.md
 admin-desk/scripts/ad-auto.sh
@@ -407,6 +410,7 @@ admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md
 admin-desk/tests/00-FOUNDER-TECH-RULE.md
 admin-desk/tests/SIM-RECEIPT.txt
+admin-desk/tests/key-make-sim.sh
 admin-desk/tests/mail-install-sim.sh
 admin-desk/tests/make-editor-sql.sh
 admin-desk/tests/sim-auto.sh
