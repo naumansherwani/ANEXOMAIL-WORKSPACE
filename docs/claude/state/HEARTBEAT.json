@@ -1,7 +1,7 @@
 {
- "generated": "01 Dec 2026 01:54 +0500",
- "head": "9f7ea585",
- "head_subject": "FV4a green recorded, working-now, blueprints",
+ "generated": "01 Dec 2026 02:04 +0500",
+ "head": "9a7d343b",
+ "head_subject": "COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,
@@ -11,7 +11,7 @@
  },
  "q_done": 40,
  "q_open": 5,
- "checks_ok": 241,
+ "checks_ok": 242,
  "checks_open": [
   "M-moq",
   "D-clamav",

@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 9a7d343b COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate
 - da6ba2da Fast founder-install: skip Rust tests+build when Rust inputs unchanged
 - 9f7ea585 FV4a green recorded, working-now, blueprints
 - fff69cda FH founder heartbeat plan, gate FH-1 (open until 6 Dec)
 - 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
-- 0262de12 FV4: vault screen CSS isolated from founder globals
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b8e250e0c7389b82567feb11dfd0aaf6a08a671e)
+WIP snapshot: refs/wip/last (2a2070d8cb52a72faceef3832fb61a95e7d58ce5)
