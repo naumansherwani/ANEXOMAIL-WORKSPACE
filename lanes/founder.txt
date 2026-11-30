@@ -205,9 +205,9 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-6PSgNM0P.js
+founder-web/dist/assets/index-DPCXlCAF.js
 founder-web/dist/assets/index-taNtCYNU.css
-founder-web/dist/assets/kernel.worker-LJbfgaht.js
+founder-web/dist/assets/kernel.worker-BXs5j2tJ.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/three.core-BkCwB-2w.js
 founder-web/dist/assets/three.module-9T9CILLm.js
@@ -700,7 +700,11 @@ founder-web/src/types.ts
 founder-web/src/ui.css
 founder-web/src/ui_class_guard.test.ts
 founder-web/src/vault/00-FOUNDER-TECH-RULE.md
+founder-web/src/vault/FounderKeyLog.tsx
 founder-web/src/vault/FounderVault.tsx
+founder-web/src/vault/keylog_api.ts
+founder-web/src/vault/keylog_pure.test.ts
+founder-web/src/vault/keylog_pure.ts
 founder-web/src/vault/vault_api.ts
 founder-web/src/vault/vault_pure.test.ts
 founder-web/src/vault/vault_pure.ts
@@ -752,6 +756,8 @@ server/founder/src/gate.rs
 server/founder/src/h3.rs
 server/founder/src/hostproof.rs
 server/founder/src/inbox.rs
+server/founder/src/keylog.rs
+server/founder/src/keylog_pq.rs
 server/founder/src/lease.rs
 server/founder/src/ledger.rs
 server/founder/src/live.rs

@@ -1,0 +1,8 @@
+{
+ "layer": "server-pq",
+ "desk": [
+  "docs/claude/anexomail-command-center/admin-desk/server/src/pq.rs"
+ ],
+ "founder": "server/founder/src/keylog_pq.rs",
+ "ops": []
+}

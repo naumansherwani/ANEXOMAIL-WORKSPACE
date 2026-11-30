@@ -255,6 +255,15 @@ export function vaultCall(op: Record<string, unknown>): Promise<VaultAnswer> {
 /** Fresh browser randomness (64 bytes) + the browser clock, given to the kernel before any make / seal. */
 export async function vaultSeed(): Promise<VaultAnswer> { const s = crypto.getRandomValues(new Uint8Array(64)); const r = await vaultCall({ op: "seed", seed: Array.from(s, (b) => b.toString(16).padStart(2, "0")).join(""), now: Math.floor(Date.now() / 1000) }); s.fill(0); return r; }
 
+/* ---- FV9: the founder key log checked in the browser by the kernel (keylog@1, a copy of the Desk keylog.rs). Any doubt = the kernel answers a closed state, never a count. ---- */
+export function keylogView(a: { pub: string; pq_pub: string; signed: string; inclusions: string; prev: string; cons: string }): Promise<string> {
+  return new Promise((resolve) => {
+    const id = ++seq;
+    waiting.set(id, (m) => resolve(m.code === 0 && typeof m.data === "string" ? m.data : '{"state":"unavailable"}'));
+    w().postMessage({ id, keylog: { input: JSON.stringify(a) } });
+  });
+}
+
 /* ---- K7 GAP 2 / S3b: ML-DSA-65 in the kernel (mldsa@1) for browsers without WebCrypto ML-DSA. Seed (32 bytes) is the whole private key; undefined = no kernel / refused. ---- */
 const unhex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (x) => parseInt(x, 16));
 function mldsaCall(m: { op: "public" | "sign"; seed: Uint8Array; rnd?: Uint8Array; msg?: Uint8Array }): Promise<Uint8Array | undefined> {

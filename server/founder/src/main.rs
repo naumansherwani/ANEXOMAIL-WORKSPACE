@@ -49,6 +49,8 @@ mod signin;
 mod sessions;
 mod policy_step;
 mod vault;
+mod keylog;
+mod keylog_pq;
 mod vault_wa;
 mod tls_step;
 mod h3;
@@ -912,6 +914,10 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/vault/cert", axum::routing::post(vault::cert))
         .route("/founder/v1/vault/put", axum::routing::post(vault::put))
         .route("/founder/v1/vault/open", axum::routing::post(vault::open))
+        .route("/founder/v1/keys/state", axum::routing::post(keylog::state))
+        .route("/founder/v1/keys/inclusion", axum::routing::post(keylog::inclusion))
+        .route("/founder/v1/keys/consistency", axum::routing::post(keylog::consistency))
+        .route("/founder/v1/keys/publish", axum::routing::post(keylog::publish))
         .route("/founder/v1/bridge", get(bridge_ep))
         .route("/founder/v1/system/pulse", get(pulse_ep))
         .route("/founder/v1/settings", get(settings_ep).put(settings_put))
@@ -1106,6 +1112,7 @@ async fn main() {
     let ed = std::fs::read(std::env::var("FOUNDER_SIGN_KEY_FILE").unwrap_or_else(|_| "/etc/anexomail/founder-sign.p8".into())).ok().and_then(|d| sign::EdKeys::from_pkcs8(&d));
     let reqsig = std::env::var("FOUNDER_REQSIG").map(|v| v != "off").unwrap_or(true);
     eprintln!("founder: Ed25519 signing {} · write-request signature {}", match &ed { Some(e) => format!("ON kid {} pub {}", sign::ED_KID, e.public_b64()), None => "OFF (no key file)".into() }, if reqsig { "ENFORCED" } else { "off" });
+    keylog::init();
     let key = std::env::var("FOUNDER_HMAC_KEY").expect("FOUNDER_HMAC_KEY lazmi (kam az kam 32 bytes)");
     assert!(key.len() >= 32, "FOUNDER_HMAC_KEY chhoti hai");
     let jwks = match &sb { Some(s) => s.jwks().await, None => vec![] };

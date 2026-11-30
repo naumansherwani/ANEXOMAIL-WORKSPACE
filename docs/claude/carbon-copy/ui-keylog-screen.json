@@ -1,0 +1,21 @@
+{
+ "layer": "ui-keylog-screen",
+ "desk": [
+  "founder-web/src/desk/DeskKeyLog.tsx"
+ ],
+ "founder": "founder-web/src/vault/FounderKeyLog.tsx",
+ "ops": [
+  {
+   "old": "import { deskKeyLog } from \"./desk_kernel\";\nimport { UNAVAILABLE_TEXT } from \"./desk_lookup_pure\";",
+   "new": "import { keyLog, UNAVAILABLE_TEXT } from \"./keylog_api\";"
+  },
+  {
+   "old": ".dkl{display:grid;gap:14px;margin-top:14px}.dkl-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0;overflow-wrap:anywhere}\n.dkl-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}.dkl small{color:var(--mute)}",
+   "new": ".dkl{display:grid;gap:14px;margin-top:14px}.dkl-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0;overflow-wrap:anywhere}\n.dkl-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}.dkl small{color:var(--dim)}"
+  },
+  {
+   "old": "    const go = () => deskKeyLog().then((x) => { if (live) setV(x); });",
+   "new": "    const go = () => keyLog().then((x) => { if (live) setV(x); });"
+  }
+ ]
+}

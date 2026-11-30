@@ -2421,12 +2421,12 @@
   },
   {
    "id": "FV-13",
-   "file": "web-wasm/src/keylog.rs",
-   "must": "keylog_view",
+   "file": "server/founder/src/keylog.rs",
+   "must": "keys/state",
    "status": "open",
    "why": "FV-13 his 1 Dec 02:43/02:45 order: the Desk kernel keylog.rs is copied to the founder kernel by carbon-copy.py (layer kernel-keylog), same RFC 9162 + Ed25519 + ML-DSA-65 checks in the browser, founder origin and context. Then his ONE web install and my live look. UI is a carbon copy of the Desk Security UI only. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-06",
-   "live": "1 Dec 2026 PKT: kernel 0.23.0 built (keylog@1, export keylog_view), 173 cargo tests pass (18 keylog), wasm smoke test ok; NOT installed on his server. GREEN only after his web install and my live look."
+   "live": "1 Dec 2026 PKT: WRITTEN + WIRED-TESTED, NOT installed: kernel 0.23.0 keylog@1, server keylog.rs doors (state, inclusion, consistency, publish) + keylog_pq.rs (copy), installer makes the 2 key-log keys, browser keylog_pure + FounderKeyLog (copies) + keylog_api, mounted in the Security folder. Real-data proof: real database answers (PG16 scratch) -> real signer -> real kernel: 5 of 5 verified, hybrid, growth proven, tampers refused. GREEN only after his web install + my live look."
   }
  ]
 }

@@ -87,6 +87,13 @@ genkey --gen-vapid-key "$VAPIDF" "vapid key"; chown anexomail-founder:anexomail-
 VMASTER=/etc/anexomail/founder-vault-master.key
 genkey --gen-vault-master "$VMASTER" "vault master"; chown anexomail-founder:anexomail-founder "$VMASTER"; chmod 400 "$VMASTER"
 grep -q '^FOUNDER_VAULT_MASTER_FILE=' "$ENVF" || echo "FOUNDER_VAULT_MASTER_FILE=$VMASTER" >>"$ENVF"
+# FV9 (1 Dec 2026): the founder KEY LOG signs its head with its OWN two keys, created ONCE (never the token, response or audit key): Ed25519 (0400) and an ML-DSA-65 seed (32 bytes hex, 0400). Lose them and the browser pins a new pair.
+KLK=/etc/anexomail/founder-keylog.p8
+genkey --gen-sign-key "$KLK" "key log Ed25519 key"; chown anexomail-founder:anexomail-founder "$KLK"; chmod 400 "$KLK"
+grep -q '^FOUNDER_KEYLOG_KEY_FILE=' "$ENVF" || echo "FOUNDER_KEYLOG_KEY_FILE=$KLK" >>"$ENVF"
+KLQ=/etc/anexomail/founder-keylog-pq.seed
+genkey --gen-vault-master "$KLQ" "key log ML-DSA-65 seed"; chown anexomail-founder:anexomail-founder "$KLQ"; chmod 400 "$KLQ"
+grep -q '^FOUNDER_MLDSA_SEED_FILE=' "$ENVF" || echo "FOUNDER_MLDSA_SEED_FILE=$KLQ" >>"$ENVF"
 # K4.2: the own TLS terminator hands /founderlogin /app /api to Caddy (the old app). Today Caddy answers the host on 127.0.0.1:443; after the K4.5 switch this line moves to the internal port. Only affects the :8443 terminator.
 # 10 Nov 2026 02:50 (his site broke after an install): this line used to be RE-ADDED here, which undid the G-MIX 2d legacy cut. Since K4.5 127.0.0.1:443 is the Rust front itself, so the old-path proxy
 # forwarded to itself in a loop (500, resets, ERR_INVALID_RESPONSE). The installer now NEVER adds it, and removes a loop line that points at the front. A real old-app upstream is set only by hand.

@@ -1,0 +1,8 @@
+{
+ "layer": "ui-keylog-test",
+ "desk": [
+  "founder-web/src/desk/desk_keylog_pure.test.ts"
+ ],
+ "founder": "founder-web/src/vault/keylog_pure.test.ts",
+ "ops": []
+}
