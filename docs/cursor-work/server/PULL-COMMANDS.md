@@ -3305,3 +3305,5 @@
 - B12 step F auto-fix (abuse guard) installed on his server (build 9528571a5, all three proofs SAME) and seen live in my Chrome: burst of 40 lookups gave 4 x 404 and 36 x 429, policy 200 after, Desk key door 200. NEXT: step G (research line first).
 
 - B12 side fix written, NOT installed: Control Plane connect budget (control-plane/src/db.rs) and installer retry (cp-install.sh) after his paste 17:11 PKT and journal 18:10 PKT (database timeout). TESTED: cargo test --release in control-plane 35 passed 0 failed, bash -n scripts/cp-install.sh ok; real proof = his web paste must show LOOKUP SELFTEST OK.
+
+- B12 side fix GREEN (WIRED: YES / REAL: YES / TECH-LAW CHECKED, 30 Nov 2026 18:26 PKT): his web install paste shows LOOKUP SELFTEST OK, RESOLVE and TENANT SELFTEST OK, DESK BUILD 8dda8fdd6, binary + page + kernel SAME; passed on the first try so the retry did not run; cause stays the best reading, not proven. TESTED: cargo test --release control-plane 35 passed, his server install paste. NEXT: B12 G2 sq, G3 his key.

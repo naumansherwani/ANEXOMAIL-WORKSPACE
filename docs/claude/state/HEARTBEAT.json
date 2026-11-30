@@ -1,7 +1,7 @@
 {
- "generated": "30 Nov 2026 18:19 +0500",
- "head": "fde96f28",
- "head_subject": "B12 step G1: tests/wkd-gpg-sim.sh ALL OK, real gpg locates a key through the directory",
+ "generated": "30 Nov 2026 18:26 +0500",
+ "head": "8dda8fdd",
+ "head_subject": "B12 side fix: Control Plane connect budget and installer retry",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,

@@ -2164,7 +2164,7 @@
    "must": "database timeout (connect)",
    "status": "ok",
    "why": "the Control Plane connection has its own budget, outside the query budget, so a cold first connection after a restart does not fail the install selftest (B12 side fix, his AUTOFIX order)",
-   "live": "30 Nov 2026 17:55 PKT: cargo test 35 passed; his install paste after the fix pending"
+   "live": "30 Nov 2026 18:26 PKT: cargo test 35 passed; his install paste: LOOKUP SELFTEST OK, DESK BUILD 8dda8fdd6, binary 7ad68721a159 + page desk-DiN94DYz.js + kernel wasm 1a7b3bda23db all SAME; the selftest passed on the first try, so the 3-try retry was not needed this time"
   }
  ]
 }
