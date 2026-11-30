@@ -675,6 +675,7 @@ web-wasm/src/host.rs
 web-wasm/src/htmltext.rs
 web-wasm/src/intent.rs
 web-wasm/src/kemopen.rs
+web-wasm/src/keylog.rs
 web-wasm/src/lease.rs
 web-wasm/src/lib.rs
 web-wasm/src/live.rs

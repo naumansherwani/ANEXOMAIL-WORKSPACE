@@ -20,6 +20,12 @@ SQL_RENAMES = [
     (r"desk\.fadm_vault_", "public.fkey_vault_"), (r"\bfadm_vault_publish", "fkey_vault_publish"), (r"desk\.%I", "public.%I"), (r"schemaname = 'desk'", "schemaname = 'public'"),
     (r"public\.fadm_ledger_verify\(\)", "(public.founder_audit_verify() IS NULL)"), (r"desk\.fadm_ledger WHERE kind =", "public.founder_audit WHERE action ="), (r"detail::text", "meta::text"), (r"desk-sql-install\.sh", "sql-run.sh"), (r"Desk app role", "founder service role"), (r"\bDesk\b", "founder"),
 ]
+KERNEL = "docs/claude/anexomail-command-center/admin-desk/kernel/src/"
+KERNEL_RENAMES = [
+    (r"ANEXOMAIL ADMIN DESK KERNEL keylog\.rs", "ANEXOMAIL FOUNDER KERNEL keylog.rs"), (r"admindesk\.anexomail\.com/keylog", "founderworkspace.anexomail.com/keylog"), (r"anexo-desk-keylog-v1", "anexo-founder-keylog-v1"),
+    (r"desk\.key_origin\(\)", "public.fkey_origin()"), (r"desk\.key_pq_context\(\)", "public.fkey_pq_context()"), (r"desk\.key_head_body\(\)", "public.fkey_head_body()"), (r"sql/AD35\.sql", "sql/E204"), (r"\bAD4[5-7]\b", "E204"), (r"DESK_KEYLOG_", "FOUNDER_KEYLOG_"),
+    (r"/desk/v1/", "/founder/v1/"), (r"\bthe Desk\b", "the founder"), (r"\bDesk\b", "founder"),
+]
 LAYERS = {  # layer -> {desk: [file or (file, first line, last line)], founder: file, renames: [(regex, replacement)]}
     "vault-pure": _ts("founder-web/src/desk/desk_vault_pure.ts", "founder-web/src/vault/vault_pure.ts"),
     "vault-doors": _ts("founder-web/src/desk/desk_vault.ts", "founder-web/src/vault/vault_api.ts"),
@@ -29,6 +35,7 @@ LAYERS = {  # layer -> {desk: [file or (file, first line, last line)], founder: 
     "sql-keylog-publish": {"desk": [AD + "AD51.sql"], "founder": FS + "E206_founder_key_publish.sql", "renames": SQL_RENAMES + [(r"\bAD51\b", "E206")]},
     "sql-check-keylog": {"desk": [AD + "checks/AD45-check.sql", AD + "checks/AD46-check.sql", AD + "checks/AD47-check.sql"], "founder": FS + "CHECK_E204.sql", "renames": SQL_RENAMES + [(r"\bAD4[5-7]\b", "E204")]},
     "sql-check-guard": {"desk": [AD + "checks/AD48-check.sql"], "founder": FS + "CHECK_E205.sql", "renames": SQL_RENAMES + [(r"\bAD48\b", "E205")]},
+    "kernel-keylog": {"desk": [KERNEL + "keylog.rs"], "founder": "web-wasm/src/keylog.rs", "renames": KERNEL_RENAMES},
     "sql-check-publish": {"desk": [AD + "checks/AD51-check.sql"], "founder": FS + "CHECK_E206.sql", "renames": SQL_RENAMES + [(r"\bAD51\b", "E206")]},
 }
 TAB = R + "/docs/claude/carbon-copy/"

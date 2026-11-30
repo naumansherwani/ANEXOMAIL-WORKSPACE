@@ -39,15 +39,16 @@ pub mod rpc;
 pub mod sniff;
 pub mod sys;
 pub mod vault;
+pub mod keylog;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 22, 0);
+pub const VERSION: (u32, u32, u32) = (0, 23, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -250,6 +251,17 @@ pub extern "C" fn vault_call(ptr: u32, len: u32) -> u32 {
     let (ok, out) = vault::call(unsafe { text(ptr, len) });
     set_out(out);
     ok as u32
+}
+
+/* ------------------------------------------------------- keylog@1 (FV9, founder key transparency, copy of the Desk keylog.rs) */
+/// FV9: the browser CHECKS the founder key log itself: RFC 9162 inclusion + consistency proofs and the Ed25519 AND ML-DSA-65 signed C2SP head. Input JSON {pub, pq_pub, signed, inclusions, prev, cons} (all strings, pq_pub "" = no post-quantum key pinned yet); the JSON verdict is in the out buffer, 1 = a verdict was made, 0 = bad input.
+#[unsafe(no_mangle)]
+pub extern "C" fn keylog_view(ptr: u32, len: u32) -> u32 {
+    let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
+    if !v.is_object() { set_out(Vec::new()); return 0; }
+    let g = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("");
+    set_out(keylog::key_log_view(g("pub"), g("pq_pub"), g("signed"), g("inclusions"), g("prev"), g("cons")).into_bytes());
+    1
 }
 
 /* ------------------------------------------------------- kemopen@1 (DK-a) */

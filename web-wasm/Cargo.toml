@@ -3,7 +3,7 @@
 # (wasm-bindgen ke bina: sandbox mein CLI nahi, aur ABI chhota/auditable rehta hai). Version har naye module ke saath badhta hai.
 [package]
 name = "anexo-kernel"
-version = "0.22.0"
+version = "0.23.0"
 edition = "2024"
 publish = false
 
@@ -35,6 +35,7 @@ zeroize = { version = "1", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 fips203 = { version = "0.4", default-features = false, features = ["ml-kem-768", "default-rng"] }
+fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "default-rng"] }
 base64 = "0.22"
 ring = "0.17"
 tokio = { version = "1", features = ["rt", "macros", "time"] }

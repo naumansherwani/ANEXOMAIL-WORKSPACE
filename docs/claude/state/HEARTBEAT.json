@@ -1,7 +1,7 @@
 {
- "generated": "01 Dec 2026 02:42 +0500",
- "head": "735eca10",
- "head_subject": "FV9: harden E204 E205 E206 against Supabase default grants, fix E206 selftest on the real founder_accounts",
+ "generated": "01 Dec 2026 02:50 +0500",
+ "head": "3bbe39d9",
+ "head_subject": "FV9: E204 E205 E206 GREEN on his server (his sql-run paste), gate FV-12, blueprints, audit re-match",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,

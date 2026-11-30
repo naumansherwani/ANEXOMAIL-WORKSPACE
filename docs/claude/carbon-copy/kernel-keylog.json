@@ -1,0 +1,8 @@
+{
+ "layer": "kernel-keylog",
+ "desk": [
+  "docs/claude/anexomail-command-center/admin-desk/kernel/src/keylog.rs"
+ ],
+ "founder": "web-wasm/src/keylog.rs",
+ "ops": []
+}

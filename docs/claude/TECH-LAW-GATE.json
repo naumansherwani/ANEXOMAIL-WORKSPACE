@@ -2418,6 +2418,15 @@
    "why": "FV-12 his 1 Dec 02:05 order: the Desk B12 SQL (AD45, AD46, AD47, AD48, AD51) is renamed to the founder and written as E204/E205/E206 by carbon-copy.py, then installed by his ONE sql-run line, CHECK rows all t on his server. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-06",
    "live": "1 Dec 2026 PKT: INSTALLED on his server, his sql-run paste: E204 + E205 + E206 'OK - ledger mein likh diya', CHECK_E204/E205/E206 all OK, E65 sweep OK, DONE sab theek. WIRED: YES / REAL: YES / TECH-LAW CHECKED."
+  },
+  {
+   "id": "FV-13",
+   "file": "web-wasm/src/keylog.rs",
+   "must": "keylog_view",
+   "status": "open",
+   "why": "FV-13 his 1 Dec 02:43/02:45 order: the Desk kernel keylog.rs is copied to the founder kernel by carbon-copy.py (layer kernel-keylog), same RFC 9162 + Ed25519 + ML-DSA-65 checks in the browser, founder origin and context. Then his ONE web install and my live look. UI is a carbon copy of the Desk Security UI only. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026 PKT: kernel 0.23.0 built (keylog@1, export keylog_view), 173 cargo tests pass (18 keylog), wasm smoke test ok; NOT installed on his server. GREEN only after his web install and my live look."
   }
  ]
 }
