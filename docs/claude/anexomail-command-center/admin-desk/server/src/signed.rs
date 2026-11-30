@@ -81,6 +81,8 @@ pub async fn guard(req: Request, next: Next) -> Response {
         let (Some(t), Some(m), Some(ts)) = (token.as_deref(), mac.as_deref(), ts) else { return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"unsigned_request"}).to_string()) };
         if let Err(e) = sign::verify_req(t, &method, &path, &nonce, ts, &bytes, m, now()) { return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error": e}).to_string()); }
         // t4f_replay_bound: when a signature is present its nonce must equal x-desk-nonce (checked in http_sig::verify) and that nonce is accepted ONCE by the per-session replay cache below
+        // vault_sig_required: a request under the vault prefix without the literal RFC 9421 signature is refused (the old MAC alone is never enough there)
+        if path.starts_with(http_sig::VAULT_PREFIX) && (sig_in.is_none() || sig_val.is_none()) { eprintln!("desk http-sig refused: sig_required"); return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"sig_required"}).to_string()); }
         if sig_in.is_some() || sig_val.is_some() {
             let (Some(si), Some(sv)) = (sig_in.as_deref(), sig_val.as_deref()) else { eprintln!("desk http-sig refused: sig_bad_input"); return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"sig_bad_input"}).to_string()) };
             if let Err(w) = http_sig::verify(t, &method, &path, ctype.as_deref(), dig.as_deref(), &bytes, &nonce, si, sv, now()) { eprintln!("desk http-sig refused: {w}"); return sealed(StatusCode::UNAUTHORIZED, serde_json::json!({"error": w}).to_string()); }

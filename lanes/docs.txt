@@ -753,7 +753,6 @@ docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
 docs/claude/anexomail-command-center/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/state/COMPACT-SAVE.md
 docs/claude/anexomail-command-center/admin-desk/state/HANDOFF-22NOV.md
-docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 docs/claude/anexomail-command-center/admin-desk/state/PHASES.md
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md
 docs/claude/anexomail-command-center/admin-desk/state/RESUME.md

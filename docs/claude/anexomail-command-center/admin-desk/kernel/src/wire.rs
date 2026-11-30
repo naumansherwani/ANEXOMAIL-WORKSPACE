@@ -2,7 +2,7 @@
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use hkdf::Hkdf;
 use hmac::{Hmac, Mac};
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha512};
 
 pub const DOMAIN: &str = "anexo-desk-v1";
 pub const SKEW_SECS: i64 = 120;
@@ -122,6 +122,8 @@ pub const SIG_TAG: &str = "anexo-desk-browser";
 pub const SIG_LIFE_SECS: i64 = 120;
 const COV_BODY: &str = "(\"@method\" \"@path\" \"@query\" \"content-type\" \"content-digest\")";
 const COV_NOBODY: &str = "(\"@method\" \"@path\" \"@query\")";
+pub const VAULT_PREFIX: &str = "/desk/v1/vault/";
+fn sig_key512(token: &str) -> [u8; 64] { let mut k = [0u8; 64]; Hkdf::<Sha512>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421-512", &mut k).expect("64 bytes"); k }
 fn sig_key(token: &str) -> [u8; 32] { let mut k = [0u8; 32]; Hkdf::<Sha256>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421", &mut k).expect("32 bytes"); k }
 /// t4f_content_digest: RFC 9530 value sha-256=:base64:
 pub fn content_digest(body: &[u8]) -> String { use base64::{engine::general_purpose::STANDARD, Engine}; format!("sha-256=:{}:", STANDARD.encode(Sha256::digest(body))) }
@@ -137,16 +139,22 @@ pub fn signature_headers(token: &str, method: &str, path: &str, content_type: &s
     if created < 1 { return Err("bad_time"); }
     let has_body = !body.is_empty();
     if has_body && (content_type.is_empty() || content_type.len() > 100 || !content_type.bytes().all(|b| b.is_ascii_graphic() || b == b' ')) { return Err("bad_content_type"); }
-    // t4f_signature_input
-    let params = format!("{};created={created};expires={};nonce=\"{nonce_hex}\";tag=\"{SIG_TAG}\";alg=\"hmac-sha256\";keyid=\"{}\"", if has_body { COV_BODY } else { COV_NOBODY }, created + SIG_LIFE_SECS, sig_keyid(token));
+    // t4f_signature_input; vault_alg_by_path: every path under the vault prefix is signed with hmac-sha512, everything else keeps hmac-sha256
+    let sha512 = path.starts_with(VAULT_PREFIX); let alg = if sha512 { "hmac-sha512" } else { "hmac-sha256" };
+    let params = format!("{};created={created};expires={};nonce=\"{nonce_hex}\";tag=\"{SIG_TAG}\";alg=\"{alg}\";keyid=\"{}\"", if has_body { COV_BODY } else { COV_NOBODY }, created + SIG_LIFE_SECS, sig_keyid(token));
     let digest = content_digest(body);
     let mut base = format!("\"@method\": {method}\n\"@path\": {path}\n\"@query\": ?\n");
     if has_body { base.push_str(&format!("\"content-type\": {content_type}\n\"content-digest\": {digest}\n")); }
     base.push_str(&format!("\"@signature-params\": {params}"));
-    // t4f_sign_hmac_sha256
-    let mut m = <Hmac<Sha256> as Mac>::new_from_slice(&sig_key(token)).map_err(|_| "bad_key")?;
-    m.update(base.as_bytes());
-    let sig = format!("{SIG_LABEL}=:{}:", STANDARD.encode(m.finalize().into_bytes()));
+    // t4f_sign_hmac_sha256 / vault_sign_hmac_sha512: the vault doors take ONLY hmac-sha512 (own HKDF-SHA512 key)
+    let tag_bytes: Vec<u8> = if sha512 {
+        let mut m = <Hmac<Sha512> as Mac>::new_from_slice(&sig_key512(token)).map_err(|_| "bad_key")?;
+        m.update(base.as_bytes()); m.finalize().into_bytes().to_vec()
+    } else {
+        let mut m = <Hmac<Sha256> as Mac>::new_from_slice(&sig_key(token)).map_err(|_| "bad_key")?;
+        m.update(base.as_bytes()); m.finalize().into_bytes().to_vec()
+    };
+    let sig = format!("{SIG_LABEL}=:{}:", STANDARD.encode(tag_bytes));
     let mut o = serde_json::json!({"signature-input": format!("{SIG_LABEL}={params}"), "signature": sig});
     if has_body { o["content-digest"] = serde_json::Value::String(digest); }
     Ok(o.to_string())
@@ -279,5 +287,15 @@ mod tests {
         assert_eq!(signature_headers("short", "POST", "/desk/v1/y", "application/json", n, 5, b"a"), Err("no_session"));
         assert_eq!(signature_headers(&tok, "POST", "/desk/v1/y", "", n, 5, b"a"), Err("bad_content_type"));
         assert_eq!(signature_headers(&tok, "POST", "/desk/v1/y", "application/json", n, 0, b"a"), Err("bad_time"));
+    }
+    const VAULT_SIG512: &str = "NbVHf1CBO/2zQaOHjSYheNJwfALL9mbxMRl9G22HFrBHjCvxbF5xUekknkkY8y7Zre+jnF6In6b1k6lsfKQeXg==";
+    // same fixed inputs as the server test vault_paths_demand_hmac_sha512_and_it_matches_the_kernel (server/src/http_sig.rs): a drift on either side fails a test
+    #[test] fn vault_requests_are_signed_with_hmac_sha512() {
+        let tok = "ab".repeat(32);
+        let h: serde_json::Value = serde_json::from_str(&signature_headers(&tok, "POST", "/desk/v1/vault/open", "application/json", "00112233445566778899aabbccddeeff", 1000, b"{\"a\":1}").unwrap()).unwrap();
+        assert!(h["signature-input"].as_str().unwrap().contains("alg=\"hmac-sha512\""));
+        assert_eq!(h["signature"].as_str().unwrap(), format!("desk=:{VAULT_SIG512}:"));
+        let o: serde_json::Value = serde_json::from_str(&signature_headers(&tok, "POST", "/desk/v1/x", "application/json", "00112233445566778899aabbccddeeff", 1000, b"{\"a\":1}").unwrap()).unwrap();
+        assert!(o["signature-input"].as_str().unwrap().contains("alg=\"hmac-sha256\""));   // outside the vault prefix nothing changes
     }
 }

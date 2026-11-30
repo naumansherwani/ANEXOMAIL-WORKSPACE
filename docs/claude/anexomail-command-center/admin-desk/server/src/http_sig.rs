@@ -5,12 +5,15 @@
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use hkdf::Hkdf;
 use hmac::{Hmac, Mac};
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha512};
 use subtle::ConstantTimeEq;
 
 pub const LABEL: &str = "desk";
 pub const TAG: &str = "anexo-desk-browser";
 pub const ALG: &str = "hmac-sha256";
+/// B12 vault (30 Nov 2026): the inner shield of the sealed vault. Every request under VAULT_PREFIX MUST carry hmac-sha512 (own HKDF-SHA512 key, info "http-sig-9421-512"); hmac-sha256 is refused there (sig_unknown_alg).
+pub const ALG512: &str = "hmac-sha512";
+pub const VAULT_PREFIX: &str = "/desk/v1/vault/";
 pub const MAX_LIFE: i64 = 300;
 pub const FUTURE_SKEW: i64 = 30;
 const DOMAIN: &str = "anexo-desk-v1";
@@ -20,18 +23,22 @@ const COV_NOBODY: &str = "(\"@method\" \"@path\" \"@query\")";
 fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 // t4f_sign_hmac_sha256 (mirror of the kernel): key = HKDF-SHA256(token, salt DOMAIN, info "http-sig-9421")
 fn key(token: &str) -> [u8; 32] { let mut k = [0u8; 32]; Hkdf::<Sha256>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421", &mut k).expect("32 bytes"); k }
+fn key512(token: &str) -> [u8; 64] { let mut k = [0u8; 64]; Hkdf::<Sha512>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421-512", &mut k).expect("64 bytes"); k }
 pub fn keyid(token: &str) -> String { hex(&Sha256::digest(token.as_bytes()))[..16].to_string() }
 /// RFC 9530 Content-Digest value (t4f_digest_recompute: the Desk recomputes this over the bytes it received).
 pub fn content_digest(body: &[u8]) -> String { format!("sha-256=:{}:", B64.encode(Sha256::digest(body))) }
-fn params(has_body: bool, created: i64, expires: i64, nonce: &str, token: &str) -> String {
-    format!("{};created={created};expires={expires};nonce=\"{nonce}\";tag=\"{TAG}\";alg=\"{ALG}\";keyid=\"{}\"", if has_body { COV_BODY } else { COV_NOBODY }, keyid(token))
+fn params(has_body: bool, created: i64, expires: i64, nonce: &str, token: &str, alg: &str) -> String {
+    format!("{};created={created};expires={expires};nonce=\"{nonce}\";tag=\"{TAG}\";alg=\"{alg}\";keyid=\"{}\"", if has_body { COV_BODY } else { COV_NOBODY }, keyid(token))
 }
 fn base(method: &str, path: &str, ct_digest: Option<(&str, &str)>, params: &str) -> String {
     let mut b = format!("\"@method\": {method}\n\"@path\": {path}\n\"@query\": ?\n");
     if let Some((ct, d)) = ct_digest { b.push_str(&format!("\"content-type\": {ct}\n\"content-digest\": {d}\n")); }
     b.push_str(&format!("\"@signature-params\": {params}")); b
 }
-fn mac(token: &str, base: &str) -> Vec<u8> { let mut m = <Hmac<Sha256> as Mac>::new_from_slice(&key(token)).expect("hmac key"); m.update(base.as_bytes()); m.finalize().into_bytes().to_vec() }
+fn mac(token: &str, base: &str, alg: &str) -> Vec<u8> {
+    if alg == ALG512 { let mut m = <Hmac<Sha512> as Mac>::new_from_slice(&key512(token)).expect("hmac key"); m.update(base.as_bytes()); m.finalize().into_bytes().to_vec() }
+    else { let mut m = <Hmac<Sha256> as Mac>::new_from_slice(&key(token)).expect("hmac key"); m.update(base.as_bytes()); m.finalize().into_bytes().to_vec() }
+}
 
 // t4f_strict_parse: only the exact shape the kernel builds is accepted; anything else (extra, duplicate, reordered, non-ASCII, quoted wrong) is refused.
 struct Parsed { has_body: bool, created: i64, expires: i64, nonce: String, tag: String, alg: String, keyid: String }
@@ -51,20 +58,21 @@ fn parse_input(h: &str) -> Result<(Parsed, String), &'static str> {
     let keyid = quoted(parts[5], "keyid").ok_or("sig_bad_input")?.to_string();
     Ok((Parsed { has_body, created, expires, nonce, tag, alg, keyid }, p.to_string()))
 }
-fn parse_signature(h: &str) -> Result<Vec<u8>, &'static str> {
+fn parse_signature(h: &str, want_len: usize) -> Result<Vec<u8>, &'static str> {
     let v = h.strip_prefix(&format!("{LABEL}=:")).and_then(|r| r.strip_suffix(':')).ok_or("sig_bad_signature_header")?;
     let b = B64.decode(v).map_err(|_| "sig_bad_signature_header")?;
-    if b.len() != 32 || B64.encode(&b) != v { return Err("sig_bad_signature_header"); }
+    if b.len() != want_len || B64.encode(&b) != v { return Err("sig_bad_signature_header"); }
     Ok(b)
 }
 
 /// Verify one request. x_nonce = the x-desk-nonce header (t4f_replay_bound: the signature nonce MUST equal it, and the guard's per-session replay cache accepts that nonce once).
-/// Returns a CLOSED WORD on refusal (t4f_closed_words): sig_bad_input, sig_bad_signature_header, sig_unknown_alg, sig_bad_tag, sig_bad_keyid, sig_nonce_mismatch, sig_missing_digest, sig_bad_digest, sig_bad_content_type, sig_future, sig_expired, sig_too_long, sig_mismatch.
+/// Returns a CLOSED WORD on refusal (t4f_closed_words): sig_bad_input, sig_bad_signature_header, sig_unknown_alg, sig_bad_tag, sig_bad_keyid, sig_nonce_mismatch, sig_missing_digest, sig_bad_digest, sig_bad_content_type, sig_future, sig_expired, sig_too_long, sig_mismatch (the guard in signed.rs adds sig_required under the vault prefix).
 pub fn verify(token: &str, method: &str, path: &str, content_type: Option<&str>, digest_hdr: Option<&str>, body: &[u8], x_nonce: &str, sig_input: &str, sig: &str, now: i64) -> Result<(), &'static str> {
     let (p, params_str) = parse_input(sig_input)?;
-    let given = parse_signature(sig)?;
-    // t4f_allowed_alg: the allowed set is {hmac-sha256}; tag and key id are ours only
-    if p.alg != ALG { return Err("sig_unknown_alg"); }
+    // t4f_allowed_alg: the allowed set is {hmac-sha256, hmac-sha512}; under the vault prefix ONLY hmac-sha512 (vault_alg_sha512_only); tag and key id are ours only
+    if p.alg != ALG && p.alg != ALG512 { return Err("sig_unknown_alg"); }
+    if path.starts_with(VAULT_PREFIX) && p.alg != ALG512 { return Err("sig_unknown_alg"); }
+    let given = parse_signature(sig, if p.alg == ALG512 { 64 } else { 32 })?;
     if p.tag != TAG { return Err("sig_bad_tag"); }
     if p.keyid != keyid(token) { return Err("sig_bad_keyid"); }
     if p.nonce != x_nonce { return Err("sig_nonce_mismatch"); }
@@ -81,15 +89,15 @@ pub fn verify(token: &str, method: &str, path: &str, content_type: Option<&str>,
         if d.len() != want.len() || !bool::from(d.as_bytes().ct_eq(want.as_bytes())) { return Err("sig_bad_digest"); }
         Some((ct, d))
     } else { if digest_hdr.is_some() { return Err("sig_bad_digest"); } None };
-    let want = mac(token, &base(method, path, ct_digest, &params_str));
+    let want = mac(token, &base(method, path, ct_digest, &params_str), &p.alg);
     if bool::from(want.ct_eq(&given)) { Ok(()) } else { Err("sig_mismatch") }
 }
 
 /// test helper for the guard tests: the signature headers of an empty (GET) request, built exactly as the kernel builds them.
 #[cfg(test)]
 pub(crate) fn test_headers_no_body(token: &str, method: &str, path: &str, nonce: &str, created: i64) -> (String, String) {
-    let p = params(false, created, created + 120, nonce, token);
-    (format!("{LABEL}={p}"), format!("{LABEL}=:{}:", B64.encode(mac(token, &base(method, path, None, &p)))))
+    let p = params(false, created, created + 120, nonce, token, ALG);
+    (format!("{LABEL}={p}"), format!("{LABEL}=:{}:", B64.encode(mac(token, &base(method, path, None, &p), ALG))))
 }
 
 #[cfg(test)]
@@ -99,11 +107,12 @@ mod tests {
     const NONCE: &str = "00112233445566778899aabbccddeeff";
     // the kernel (kernel/src/wire.rs) produces exactly this for the same inputs: created 1000, expires 1120, POST /desk/v1/x, application/json, body {"a":1}
     const KERNEL_SIG: &str = "Maup5Bqf57lsnksf4hPe9v45O0ghIL/Z/JNkZUOtfuE=";
-    fn make(method: &str, path: &str, ct: Option<&str>, body: &[u8], nonce: &str, created: i64, expires: i64, tok: &str) -> (String, String, Option<String>) {
-        let has = !body.is_empty(); let p = params(has, created, expires, nonce, tok);
+    fn make(method: &str, path: &str, ct: Option<&str>, body: &[u8], nonce: &str, created: i64, expires: i64, tok: &str) -> (String, String, Option<String>) { make_alg(method, path, ct, body, nonce, created, expires, tok, ALG) }
+    fn make_alg(method: &str, path: &str, ct: Option<&str>, body: &[u8], nonce: &str, created: i64, expires: i64, tok: &str, alg: &str) -> (String, String, Option<String>) {
+        let has = !body.is_empty(); let p = params(has, created, expires, nonce, tok, alg);
         let d = if has { Some(content_digest(body)) } else { None };
         let b = base(method, path, if has { Some((ct.unwrap(), d.as_deref().unwrap())) } else { None }, &p);
-        (format!("{LABEL}={p}"), format!("{LABEL}=:{}:", B64.encode(mac(tok, &b))), d)
+        (format!("{LABEL}={p}"), format!("{LABEL}=:{}:", B64.encode(mac(tok, &b, alg))), d)
     }
     fn ok_req() -> (String, String, Option<String>) { make("POST", "/desk/v1/x", Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK) }
     #[test] fn a_good_signed_request_with_a_body_and_without_passes() {
@@ -137,7 +146,8 @@ mod tests {
         let (i, s, d) = make("POST", "/desk/v1/x", Some("application/json"), b"x", NONCE, 1000, 1000, TOK); assert_eq!(verify(TOK, "POST", "/desk/v1/x", Some("application/json"), d.as_deref(), b"x", NONCE, &i, &s, 1000), Err("sig_too_long"));
         let (i, s, d) = make("POST", "/desk/v1/x", Some("application/json"), b"x", NONCE, 1000, 1100, TOK);
         let go = |i: &str, s: &str| verify(TOK, "POST", "/desk/v1/x", Some("application/json"), d.as_deref(), b"x", NONCE, i, s, 1010);
-        assert_eq!(go(&i.replace("hmac-sha256", "hmac-sha512"), &s), Err("sig_unknown_alg"));
+        assert_eq!(go(&i.replace("hmac-sha256", "hmac-sha512"), &s), Err("sig_bad_signature_header"));   // a sha512 header needs a 64-byte signature
+        assert_eq!(go(&i.replace("hmac-sha256", "hmac-sha384"), &s), Err("sig_unknown_alg"));
         assert_eq!(go(&i.replace(TAG, "other"), &s), Err("sig_bad_tag"));
         assert_eq!(go(&format!("{i};extra=1"), &s), Err("sig_bad_input"));
         assert_eq!(go(&i.replace("desk=", "sig1="), &s), Err("sig_bad_input"));
@@ -149,6 +159,21 @@ mod tests {
         assert_eq!(go(&i, &format!("sig1={}", &s[5..])), Err("sig_bad_signature_header"));
         assert_eq!(go(&i, &s.replace("desk=:", "desk=: ")), Err("sig_bad_signature_header"));
         assert_eq!(go(&i, &s), Ok(()));
+    }
+    const KERNEL_SIG512: &str = "NbVHf1CBO/2zQaOHjSYheNJwfALL9mbxMRl9G22HFrBHjCvxbF5xUekknkkY8y7Zre+jnF6In6b1k6lsfKQeXg==";
+    #[test] fn vault_paths_demand_hmac_sha512_and_it_matches_the_kernel() {
+        let vp = "/desk/v1/vault/open";
+        let (i, s, d) = make_alg("POST", vp, Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG512);
+        assert_eq!(s, format!("{LABEL}=:{KERNEL_SIG512}:"));                                                                       // byte for byte what the kernel builds
+        assert_eq!(verify(TOK, "POST", vp, Some("application/json"), d.as_deref(), b"{\"a\":1}", NONCE, &i, &s, 1010), Ok(()));
+        assert_eq!(verify(TOK, "POST", vp, Some("application/json"), d.as_deref(), b"{\"a\":2}", NONCE, &i, &s, 1010), Err("sig_bad_digest"));
+        let (i2, s2, d2) = make_alg("POST", vp, Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG);               // sha256 on a vault path
+        assert_eq!(verify(TOK, "POST", vp, Some("application/json"), d2.as_deref(), b"{\"a\":1}", NONCE, &i2, &s2, 1010), Err("sig_unknown_alg"));
+        let (i3, s3, d3) = make_alg("POST", "/desk/v1/other", Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG512);     // sha512 elsewhere is allowed (stronger)
+        assert_eq!(verify(TOK, "POST", "/desk/v1/other", Some("application/json"), d3.as_deref(), b"{\"a\":1}", NONCE, &i3, &s3, 1010), Ok(()));
+        let (i4, s4, d4) = make_alg("POST", vp, Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG512);              // a sha512 signature moved to another path
+        assert_eq!(verify(TOK, "POST", "/desk/v1/vault/put", Some("application/json"), d4.as_deref(), b"{\"a\":1}", NONCE, &i4, &s4, 1010), Err("sig_mismatch"));
+        assert_eq!(verify(TOK, "POST", vp, Some("application/json"), d4.as_deref(), b"{\"a\":1}", NONCE, &i4, &format!("{LABEL}=:{}:", B64.encode([7u8; 32])), 1010), Err("sig_bad_signature_header"));
     }
     #[test] fn a_refusal_word_never_carries_a_secret() {
         for w in ["sig_bad_input", "sig_bad_signature_header", "sig_unknown_alg", "sig_bad_tag", "sig_bad_keyid", "sig_nonce_mismatch", "sig_missing_digest", "sig_bad_digest", "sig_bad_content_type", "sig_future", "sig_expired", "sig_too_long", "sig_mismatch"] { assert!(w.starts_with("sig_") && !w.contains(TOK)); }

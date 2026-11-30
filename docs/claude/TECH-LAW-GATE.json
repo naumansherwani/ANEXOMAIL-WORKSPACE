@@ -2212,7 +2212,7 @@
    "status": "open",
    "why": "B12 step G3v-V3: vault doors behind DBSC (outer) and per-request HMAC-SHA-512 RFC 9421 signing from the kernel (inner); http_sig.rs is hmac-sha256 only today and refuses hmac-sha512, so this is a real change still to build",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 PKT: PLAN written (defence layers); http_sig.rs NOT changed yet"
+   "live": "30 Nov 2026: http_sig.rs accepts hmac-sha512 (HKDF-SHA512 key) and REQUIRES it under /desk/v1/vault/, kernel wire.rs signs it, byte-for-byte vector test both sides (kernel 30 tests, server http_sig 6 tests ok); guard refuses a vault call without the signature (sig_required); vault doors themselves NOT built; NOT installed"
   },{
    "id": "B12-21",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",

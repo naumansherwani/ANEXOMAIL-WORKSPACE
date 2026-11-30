@@ -6762,3 +6762,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B12 G3v-V1 AD49 level 2: hash chain, database AAD, single-use open ticket; sim-twice sha d76bfc97fb58, TESTED: fresh PG16 twice + CHECK 13 rows + selftest ALL RULES PASSED; NOT installed (WIRED: NO / REAL: NO yet).
 
 - B12 vault: AD49 upgrade path for a server that ran the first AD49 (his editor error 42703 v.aad), one-phase gate B12-21; TESTED: tests/ad49-upgrade-sim.sh ALL OK + sim-twice AD49 sha 3d3497a19dcc ALL RULES PASSED; NOT installed (WIRED: NO / REAL: NO yet).
+
+- B12 vault: AD49 INSTALLED on his server (his paste: PROOF desk SQL (AD49): CHECK 13 of 13 true). HMAC-SHA-512 per-request signing written in server http_sig.rs + kernel wire.rs + guard (vault prefix needs it); TESTED: kernel cargo test 30 passed, server http_sig 6 + signed 15 passed, byte-for-byte vector; NOT installed (WIRED: NO / REAL: NO yet).
