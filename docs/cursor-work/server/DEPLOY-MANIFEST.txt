@@ -947,7 +947,7 @@ founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
 docs/cursor-work/server/rules-gate.py 6fbea4ea072b8859
-CLAUDE.md 217481e8f5d03898
+CLAUDE.md d6373c3e781be0aa
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 312474c073e9860d
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1064,7 +1064,7 @@ docs/cursor-work/sql/CHECK_E119.sql 8a79e357ded727d0
 src/components/app/CommandPalette.tsx 12a0fd1cf3105c1a
 src/lib/dashboard.ts 66e8a7d64fa8e599
 src/routes/app.admin.addresses.tsx cb8efe1f397d00f0
-docs/claude/BLUEPRINT-ABC-01NOV.md 020b2430f04ae8be
+docs/claude/BLUEPRINT-ABC-01NOV.md ab1d3c844af29ecf
 docs/cursor-work/sql/E122_founder_seal_interval.sql be0edb2538f82051
 docs/cursor-work/sql/CHECK_E122.sql d10212a8dfda8472
 founder-web/src/routes.test.ts caf72623a1376094
@@ -1259,7 +1259,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 5d018f4c224ca87e
 docs/claude/RESUME-POINT.md ca3dd604b01c439b
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 2609d3721e77db4e
+docs/claude/TECH-LAW-GATE.json a09c818e7947fab2
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1305,7 +1305,7 @@ src/routes/app.org.tsx c3a1f12a640bb274
 src/routes/app.org.emoji.tsx 4cb6c978d9fb4e5e
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md ab447059a98a8681
 docs/claude/QC2-PLAN-20NOV.md 963486e05ceb310e
-docs/claude/state/WORKING-NOW.md 06a3613be5981f73
+docs/claude/state/WORKING-NOW.md 1b03651e674acb09
 docs/claude/PHASE-NOW.md 54798ad777c387dc
 docs/cursor-work/sql/E194_founder_mail_signatures_snippets.sql 77d359c553335cc3
 docs/cursor-work/sql/CHECK_E194.sql 677ed0aa9fed057f
@@ -1316,7 +1316,7 @@ docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
 lanes/lovable-awam.txt ee002ae2a4da8c25
 lanes/lovable-founder.txt fed4cf55e1a215b6
-docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 45da52a387d71ce4
+docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 69e4986a9247403c
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
 READ-FIRST-FOUNDER-LAW.md 5b690c2bdfa5c7e8
 admin-desk/BLUEPRINT-ADMIN-DESK.md ebcf45143f1c7767

@@ -20,3 +20,6 @@ Status words: BUILT = in repo code and tested on scratch; GREEN = proven on his 
 | 15 | Desk vault removal | SUPERSEDED by his later order: Desk code is NOT deleted, carbon copy keeps it matched | FV-5 |
 | 16 | Founder Mail/QUIC heartbeat (FH) | OPEN, not built | FH-1 |
 | 17 | WKD public key route | OPEN: needs his read-only Caddy paste first | FV-17 |
+
+## LIVE STATE (1 Dec 2026, no clock time)
+Installed on his server (2 pastes OK). My Chrome look: Security folder shows vault card + Company keys card, keys/state over h3. Not yet: his two passkeys, key make + publish, 390/820 screenshots, rows 5, 7, 10, 16, 17.

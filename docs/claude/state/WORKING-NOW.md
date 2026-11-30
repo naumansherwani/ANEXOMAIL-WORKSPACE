@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
-- 82652d81 B12 founder copy audit from real line counts
-- 9a7d343b COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate
-- da6ba2da Fast founder-install: skip Rust tests+build when Rust inputs unchanged
-- 9f7ea585 FV4a green recorded, working-now, blueprints
-- fff69cda FH founder heartbeat plan, gate FH-1 (open until 6 Dec)
+- 25c22af3 FV: B12 master checklist of his whole list + open gates FV-14 recovery, FV-15 SHA-512 doors, FV-16 WebTransport, FV-17 WKD
+- b5c2b36d FV9: founder make-key flow publishes the public certificate (Desk step copied), real kernel certificate proven through the SQL door
+- 9d854d22 FV9: founder key log doors, keys, browser Security card (copy system layers), kernel 0.23.0, wired test on real data
+- f6bba32c FV9: founder kernel 0.23.0 keylog@1 copied from the Desk keylog.rs (copy system layer kernel-keylog)
+- 3bbe39d9 FV9: E204 E205 E206 GREEN on his server (his sql-run paste), gate FV-12, blueprints, audit re-match
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -33,8 +33,8 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 15 +--------------
- 1 file changed, 1 insertion(+), 14 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 23 +++++------------------
+ 1 file changed, 5 insertions(+), 18 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (956f424a9ba001ca44c84a327ec8f56a8932483c)
+WIP snapshot: refs/wip/last (8e0ba0b3a01c66d264ac1b5837b91baa6c343c81)
