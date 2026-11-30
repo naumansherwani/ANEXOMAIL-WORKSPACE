@@ -188,3 +188,6 @@ R3b inboxes (Sun 06:00) / R3c auto mail RFC 3834 + Polar signed webhook (12:00) 
 > [22 Nov 2026 01:55 PKT] R-CRM added to the Desk plan (his 01:54): CRM as much as the awam user gets, company style, built NEW. MASTER-PLAN-22NOV.md. Not in code.
 
 - [22 Nov 2026 01:59 PKT] SANDBOX LIVE TEST done (real binary + real Postgres AD1/AD1b + real Chrome 390/820/1280): all pass after 2 UI fixes. SANDBOX-LIVE-TEST-22NOV.md. His rerun of desk-install is next, then my Chrome look on his real URL.
+
+### FV status update (1 Dec 2026 01:1x PKT)
+FV1 SQL E203 GREEN; FV2 Rust doors INSTALLED; FV3 kernel vault@1 GREEN (kernel 0.22.0, real Chromium test); FV4 Security folder UI INSTALLED, live look owed (WIRED: YES install / REAL: owed). FV-5 carbon copy: VAULT MATCH gate live, 11 core Rust + 7 browser functions byte-identical Desk <-> founder; Desk code stays. TECH FLOW LAW (docs/claude/TECH-FLOW-LAW-01DEC.md): new technology goes founder, then OS, then awam. TECH-LAW CHECKED.

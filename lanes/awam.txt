@@ -315,6 +315,7 @@ docs/cursor-work/server/tests/events/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/server/tests/events/wt_probe.rs
 docs/cursor-work/server/tests/membership_guard_test.py
 docs/cursor-work/server/tier-sweep.sh
+docs/cursor-work/server/vault-match.py
 docs/cursor-work/server/workspace-api-check.sh
 docs/cursor-work/server/wsx-live-test.sh
 docs/cursor-work/server/wt-n7-fix.sh

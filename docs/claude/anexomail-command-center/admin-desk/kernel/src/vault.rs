@@ -46,6 +46,8 @@ pub struct Wrap { pub cred: String, pub salt: [u8; 32], pub iv: [u8; 12], pub wr
 /// Seal `secret` for every passkey: returns (secret_iv, secret_ct with magic, wraps). `creds` = (credential id hex, PRF output, PRF salt).
 pub fn seal_all(secret: &[u8], aad: &[u8; 32], creds: &[(String, Vec<u8>, [u8; 32])]) -> Result<([u8; 12], Vec<u8>, Vec<Wrap>), &'static str> {
     if creds.len() < 2 { return Err("vault_needs_two"); }
+    // LOOPHOLE FIX (founder copy): two "passkeys" that are really one (same credential id or same PRF output) would be a single point of loss.
+    for (i, a) in creds.iter().enumerate() { for b in &creds[i + 1..] { if a.0 == b.0 || a.1 == b.1 || a.2 == b.2 { return Err("vault_passkeys_not_distinct"); } } }
     let dek: [u8; 32] = rnd()?; let iv: [u8; 12] = rnd()?;
     let mut ct = MAGIC.to_vec(); ct.extend(seal(&dek, &iv, secret, aad)?);
     let mut wraps = Vec::new();

@@ -335,6 +335,8 @@ docs/claude/SYS-LIVE-HEARTBEAT-PLAN-16NOV.md
 docs/claude/T-SERIES-BLUEPRINT.md
 docs/claude/TECH-CHART-01NOV.md
 docs/claude/TECH-FIRST-PROTOCOL.md
+docs/claude/TECH-FLOW-LAW-01DEC.md
+docs/claude/TECH-FLOW-REGISTRY.json
 docs/claude/TECH-LAW-GATE.json
 docs/claude/TECH-RATCHET.json
 docs/claude/TECH-STACK-BEAST.md

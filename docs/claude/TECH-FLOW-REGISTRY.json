@@ -1,0 +1,8 @@
+{
+ "law": "docs/claude/TECH-FLOW-LAW-01DEC.md",
+ "rows": [
+  {"id": "vault@1", "what": "sealed vault in the kernel: ML-DSA-65+Ed25519 / ML-KEM-768+X25519 key, AES-256-GCM per passkey (WebAuthn PRF), browser seed + clock", "founder": "done", "os": "done", "awam": "na", "note": "awam has no vault; founder kernel 0.22.0, Desk kernel crypto core identical (vault-match.py). Founder UI installed 1 Dec 2026, live look owed."},
+  {"id": "vault-hardening", "what": "distinct passkeys (done in both), kernel-built AAD, rollback guard, certificate pin", "founder": "done", "os": "queued", "awam": "na", "queued_until": "2026-12-05", "note": "distinct-passkeys carried to the Desk core on 1 Dec; AAD / rollback / pin need the Desk kernel door changed (FV-5 carbon copy)"},
+  {"id": "x25519mlkem768-tls", "what": "hybrid post-quantum key exchange on every TLS/QUIC listener", "founder": "done", "os": "done", "awam": "queued", "queued_until": "2026-12-16", "note": "awam K5b"}
+ ]
+}

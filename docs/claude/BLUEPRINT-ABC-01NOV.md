@@ -465,3 +465,6 @@ TECHNOLOGY PER LAYER: UI = React 19 + TS in founder-web, kernel RPC only; Rust =
 STATE (1 Dec 2026 00:2x PKT): PLAN WRITTEN, NOTHING BUILT. Gates FV-1..FV-8 are open on purpose.
 
 FV STATUS (1 Dec 2026 00:3x PKT, his sql-run paste): FV1 SQL E203 GREEN on his server (selftest ALL RULES PASSED, CHECK_E203 10 of 10 OK). FV2 Rust doors written, cargo 11 passed, not installed. FV3 kernel, FV4 UI, FV6 live look, FV7 recovery OPEN. The OS Desk vault code is kept and will be matched to the founder code as a carbon copy.
+
+### FV status update (1 Dec 2026 01:1x PKT)
+FV1 SQL E203 GREEN; FV2 Rust doors INSTALLED; FV3 kernel vault@1 GREEN (kernel 0.22.0, real Chromium test); FV4 Security folder UI INSTALLED, live look owed (WIRED: YES install / REAL: owed). FV-5 carbon copy: VAULT MATCH gate live, 11 core Rust + 7 browser functions byte-identical Desk <-> founder; Desk code stays. TECH FLOW LAW (docs/claude/TECH-FLOW-LAW-01DEC.md): new technology goes founder, then OS, then awam. TECH-LAW CHECKED.

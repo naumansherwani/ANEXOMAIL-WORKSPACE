@@ -2336,7 +2336,7 @@
    "status": "open",
    "why": "FV-4 UI SECURITY FOLDER: founder-web security folder, locked by default, fresh passkey touch with user verification, auto lock, 390/820/1200, zero raw fetch. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026 01:2x PKT: Security folder UI WRITTEN + built (founder-web/src/vault/*, view security, locked until a fresh passkey touch, kernel vaultCall only, 6 bun tests); NOT installed; stays open until his founder-install + my live look at 390/820/1200+."
+   "live": "1 Dec 2026 01:1x PKT: web install done (his paste: service alive, SPA 200, signed writes enforced, doors closed 401, kernel 0.22.0 + Security screen in the build). WIRED: YES in the install / REAL: owed, needs his first passkey and my live look 390/820/1200+. TECH-LAW CHECKED."
   },
   {
    "id": "FV-9",
@@ -2348,13 +2348,22 @@
    "live": "1 Dec 2026 01:2x PKT: features 4, 5, 7, 8 built on the founder side; 1, 2, 3, 6 are the OS key log and WKD (not copied: his isolation order), matched later by the copy system."
   },
   {
+   "id": "FV-10",
+   "file": "docs/claude/TECH-FLOW-LAW-01DEC.md",
+   "must": "TECH FLOW LAW",
+   "status": "ok",
+   "why": "FV-10 his 1 Dec 01:10 order: (a) every advance technology reaches founder first, then OS, then awam (TECH-FLOW-REGISTRY.json, gate TECH FLOW); (b) the Desk and founder vault share one byte-identical crypto core (vault-match.py, gate VAULT MATCH); no cheating, no loosening. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026 01:1x PKT: both gate checks written in rules-gate.py and passing on the repo (VAULT MATCH OK 11+7 functions; registry valid). WIRED: YES in the commit gate / REAL: YES. TECH-LAW CHECKED."
+  },
+  {
    "id": "FV-5",
    "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
    "must": "DESK COPY STAYS, CARBON COPY",
    "status": "open",
    "why": "FV-5 (his word 1 Dec 00:22): the OS (Admin Desk) vault code is NOT deleted; the founder code is the master and the Desk copy is matched to it as a carbon copy by the copy system (desk-copy-sync). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+   "live": "1 Dec 2026 01:1x PKT: carbon copy STARTED and enforced: vault-match.py in the commit gate (VAULT MATCH): 11 core Rust fns + 7 browser fns byte-identical Desk <-> founder; distinct-passkeys fix carried to the Desk core (6 Desk vault tests pass). Founder-ahead list declared (seed + clock, kernel-built AAD, rollback, pin); carrying those to the Desk door is queued (TECH-FLOW-REGISTRY vault-hardening, until 5 Dec). Desk code NOT deleted."
   },
   {
    "id": "FV-6",

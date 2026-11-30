@@ -261,6 +261,27 @@ try:
 except Exception as _x:
     fail("CODE BACKUP", "code-backup check cannot run: " + str(_x)[:100])
 
+# VAULT MATCH (his 1 Dec 2026 00:4x + 01:10 orders, STRICT: 'ek ek dot word match', no cheating): the Desk vault and the founder vault share one crypto core; any drift in the core fails the commit. The founder side may only be AHEAD through the declared list in vault-match.py.
+try:
+    import subprocess as _sp2
+    _v = _sp2.run([sys.executable, "docs/cursor-work/server/vault-match.py"], capture_output=True, text=True)
+    if _v.returncode != 0: fail("VAULT MATCH", (_v.stdout.strip() or _v.stderr.strip())[:300])
+except Exception as _x2:
+    fail("VAULT MATCH", "vault-match.py cannot run: " + str(_x2)[:100])
+
+# TECH FLOW (his 1 Dec 2026 01:10 order): every advance technology reaches the founder lane first, then the OS, then awam; the registry must be valid and no lane may run ahead of the one before it.
+try:
+    import json as _j3
+    _reg = _j3.load(open("docs/claude/TECH-FLOW-REGISTRY.json", encoding="utf-8"))
+    for _row in _reg["rows"]:
+        _f, _o, _a = _row.get("founder"), _row.get("os"), _row.get("awam")
+        if any(x not in ("done", "queued", "na") for x in (_f, _o, _a)): fail("TECH FLOW", _row.get("id", "?") + ": a lane must be done, queued or na")
+        if _o == "done" and _f != "done": fail("TECH FLOW", _row["id"] + ": the OS lane is done before the founder lane")
+        if _a == "done" and _o not in ("done", "na"): fail("TECH FLOW", _row["id"] + ": the awam lane is done before the OS lane")
+        if "queued" in (_f, _o, _a) and not _row.get("queued_until"): fail("TECH FLOW", _row["id"] + ": a queued lane needs a queued_until date")
+except Exception as _x3:
+    fail("TECH FLOW", "TECH-FLOW-REGISTRY.json cannot be read: " + str(_x3)[:100])
+
 # ADMIN DESK TWO PLACES (his 21 Nov 2026 09:59): canonical docs/claude/anexomail-command-center/admin-desk/ + ONE identical copy at admin-desk/ (server installers fetch it from origin/main). Drift = no commit.
 try:
     import subprocess as _sp
