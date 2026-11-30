@@ -436,6 +436,38 @@ DO $g$ DECLARE fn text; BEGIN
 END $g$;
 
 -- I) SELFTEST (rolled back): the SHA-1 and z-base-32 vectors, the full life of a key, every refusal, the proofs, the heads
+-- HARDENING (found on his real Supabase database 1 Dec 2026): Supabase gives anon, authenticated and service_role rights on every NEW table and function by default. This helper takes them all away from the key log objects and gives service_role the doors only. It is run again at the end of each of E204, E205 and E206, so a later file can never leave a default right behind.
+CREATE OR REPLACE FUNCTION public.fkey_harden() RETURNS integer LANGUAGE plpgsql SET search_path = pg_catalog, public AS $f$
+DECLARE r record; n integer := 0;
+  doors oid[] := ARRAY(SELECT to_regprocedure(d)::oid FROM unnest(ARRAY['public.fkey_event_add(text,text,text,text,bytea)', 'public.fkey_wkd_lookup(text)', 'public.fkey_current(text)', 'public.fkeylog_head()', 'public.fkeylog_inclusion(bigint,bigint)', 'public.fkeylog_consistency(bigint,bigint)', 'public.fkey_head_put(bigint,text,bytea)', 'public.fkeylog_audit()', 'public.fkeylog_signed_head()', 'public.fkeylog_heads(integer)', 'public.fkeylog_as_of(timestamptz)', 'public.fkeylog_head_audit()', 'public.fkey_pq_context()', 'public.fkey_pq_signer_register(bytea)', 'public.fkey_pq_signers()', 'public.fkey_head_pq_put(bigint,text,text,bytea)', 'public.fkeylog_signed_head_hybrid()', 'public.fkeylog_pq_audit()', 'public.fkey_custody_audit()', 'public.fkey_openpgp_scan(bytea)', 'public.fkey_vault_publish_touch(uuid,bigint,text,text,bytea)', 'public.fkey_vault_orphans()']) AS d WHERE to_regprocedure(d) IS NOT NULL);
+BEGIN
+  FOR r IN SELECT c.relname, c.relkind FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'S', 'v', 'm', 'p') AND (c.relname LIKE 'fkey\_%' OR c.relname LIKE 'fkeylog\_%') LOOP
+    IF r.relkind = 'S' THEN EXECUTE format('REVOKE ALL ON SEQUENCE public.%I FROM PUBLIC', r.relname);
+    ELSE EXECUTE format('REVOKE ALL ON TABLE public.%I FROM PUBLIC', r.relname); END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN EXECUTE format('REVOKE ALL ON %s public.%I FROM anon', CASE WHEN r.relkind = 'S' THEN 'SEQUENCE' ELSE 'TABLE' END, r.relname); END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN EXECUTE format('REVOKE ALL ON %s public.%I FROM authenticated', CASE WHEN r.relkind = 'S' THEN 'SEQUENCE' ELSE 'TABLE' END, r.relname); END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN EXECUTE format('REVOKE ALL ON %s public.%I FROM service_role', CASE WHEN r.relkind = 'S' THEN 'SEQUENCE' ELSE 'TABLE' END, r.relname); END IF;
+    n := n + 1;
+  END LOOP;
+  FOR r IN SELECT p.oid AS oid, p.oid::regprocedure::text AS sig FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.prokind = 'f' AND (p.proname LIKE 'fkey\_%' OR p.proname LIKE 'fkeylog\_%') LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', r.sig);
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN EXECUTE format('REVOKE ALL ON FUNCTION %s FROM anon', r.sig); END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN EXECUTE format('REVOKE ALL ON FUNCTION %s FROM authenticated', r.sig); END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM service_role', r.sig);
+      IF r.oid = ANY (doors) THEN EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.sig); END IF;
+    END IF;
+    n := n + 1;
+  END LOOP;
+  RETURN n;
+END $f$;
+REVOKE ALL ON FUNCTION public.fkey_harden() FROM PUBLIC;
+DO $h$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN REVOKE ALL ON FUNCTION public.fkey_harden() FROM anon; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN REVOKE ALL ON FUNCTION public.fkey_harden() FROM authenticated; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN REVOKE ALL ON FUNCTION public.fkey_harden() FROM service_role; END IF;
+END $h$;
+SELECT public.fkey_harden();
 CREATE FUNCTION pg_temp.ad45_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'E204 selftest: %', msg; END IF; END $f$;
 DO $t$
 DECLARE r text; ok boolean; hd jsonb; inc jsonb; cons jsonb; p bytea[]; s1 text; cert1 bytea := decode(repeat('ab', 100), 'hex'); cert2 bytea := decode(repeat('cd', 100), 'hex'); cert3 bytea := decode(repeat('ef', 100), 'hex');
@@ -580,6 +612,7 @@ DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') T
 END IF; END $g$;
 
 -- SELFTEST (rolled back)
+SELECT public.fkey_harden();
 CREATE FUNCTION pg_temp.ad46_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'E204 selftest: %', msg; END IF; END $f$;
 DO $t$
 DECLARE loc text; j jsonb; ok boolean; hd jsonb; t0 timestamptz := clock_timestamp(); t1 timestamptz; t2 timestamptz; n0 bigint; a jsonb; lines0 bigint; fp1 text := repeat('1', 40); fp2 text := repeat('2', 40);
@@ -763,6 +796,7 @@ DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') T
 END IF; END $g$;
 
 -- SELFTEST (rolled back)
+SELECT public.fkey_harden();
 CREATE FUNCTION pg_temp.ad47_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'E204 selftest: %', msg; END IF; END $f$;
 DO $t$
 DECLARE loc text; hd jsonb; j jsonb; a jsonb; ok boolean; sig bytea := decode(repeat('7a', 3309), 'hex'); kid text := repeat('d', 16); pub1 bytea := decode(repeat('11', 1952), 'hex'); pub2 bytea := decode(repeat('22', 1952), 'hex'); pid text; pid2 text; lines0 bigint; size0 bigint;
@@ -812,3 +846,5 @@ BEGIN
   RAISE EXCEPTION 'E204 selftest passed, rolling back' USING ERRCODE = 'P0BD7';
 EXCEPTION WHEN SQLSTATE 'P0BD7' THEN RAISE NOTICE 'E204 selftest: ALL RULES PASSED (rows rolled back)';
 END $t$;
+
+SELECT public.fkey_harden();

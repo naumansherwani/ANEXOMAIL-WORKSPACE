@@ -151,6 +151,7 @@ DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') T
 END IF; END $g$;
 
 -- 6) SELFTEST (rolled back; P0BE2 = success) ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+SELECT public.fkey_harden();
 CREATE FUNCTION pg_temp.ad48_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'E205 selftest: %', msg; END IF; END $f$;
 DO $t$
 DECLARE loc text; pub bytea; sec bytea; secsub bytea; oldsec bytea; two bytea; five bytea; part bytea; arm bytea; junk bytea; fp text := repeat('4', 40); a jsonb; w text; trig boolean := false; n0 bigint;
@@ -197,3 +198,4 @@ BEGIN
 EXCEPTION WHEN SQLSTATE 'P0BE2' THEN RAISE NOTICE 'E205 selftest: ALL RULES PASSED (rows rolled back)';
 END $t$;
 
+SELECT public.fkey_harden();

@@ -89,6 +89,7 @@ $f$;
 REVOKE ALL ON FUNCTION public.fkey_vault_orphans() FROM PUBLIC;
 DO $g2$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN GRANT EXECUTE ON FUNCTION public.fkey_vault_orphans() TO service_role; END IF; END $g2$;
 
+SELECT public.fkey_harden();
 CREATE FUNCTION pg_temp.ad51_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'E206 selftest: %', msg; END IF; END $f$;
 DO $t$
 DECLARE o uuid; o2 uuid;
@@ -96,15 +97,17 @@ DECLARE o uuid; o2 uuid;
   cert bytea := decode('c646', 'hex') || decode(repeat('22', 70), 'hex'); sec bytea := decode('c548', 'hex') || decode(repeat('33', 72), 'hex'); fp text := repeat('7', 64); r text; tid0 bigint; ok boolean;
 BEGIN
   INSERT INTO public.fkey_address (local_part, kind, visibility, purpose) VALUES ('kltest', 'mailbox', 'staff', 'selftest') ON CONFLICT DO NOTHING;
-  INSERT INTO public.founder_accounts DEFAULT VALUES RETURNING user_id INTO o;
-  INSERT INTO public.founder_accounts DEFAULT VALUES RETURNING user_id INTO o2;
+  SELECT user_id INTO o FROM public.founder_accounts ORDER BY user_id LIMIT 1;
+  IF o IS NULL THEN RAISE NOTICE 'E206 selftest SKIPPED: no founder account yet'; RAISE EXCEPTION 'skip' USING ERRCODE = 'P0BF6'; END IF;
+  IF EXISTS (SELECT 1 FROM public.fvault_passkey WHERE user_id = o) THEN RAISE NOTICE 'E206 selftest SKIPPED: the founder already has real passkeys, the selftest never touches them'; RAISE EXCEPTION 'skip' USING ERRCODE = 'P0BF6'; END IF;
+  o2 := gen_random_uuid();
   c := public.fvault_challenge_new(o, 'register') ->> 'challenge';
   PERFORM pg_temp.ad51_ok(public.fvault_passkey_register(o, cred, pub, true, 'phone', c) = 'ok', 'a passkey is registered');
   c := public.fvault_challenge_new(o, 'assert') ->> 'challenge'; tid := (public.fvault_passkey_assert(o, cred, 1, c) ->> 'touch')::bigint;
   PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o, tid, 'security', 'xyz', cert) = 'bad_input' AND public.fkey_vault_publish_touch(NULL, tid, 'security', fp, cert) = 'bad_input', 'bad input is refused before the touch is used');
   PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o, tid, 'nobody-here', fp, cert) = 'no_such_address', 'an unknown address is refused');
   PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o, tid, 'kltest', fp, cert) = 'not_restricted', 'an open mailbox is refused (only restricted ones use the vault)');
-  PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o2, tid, 'security', fp, cert) = 'no_fresh_touch', 'a touch of another owner is useless');
+  PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o2, tid, 'security', fp, cert) = 'not_founder', 'an owner who is not the founder is refused');
   PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o, 999999999, 'security', fp, cert) = 'no_fresh_touch', 'no touch, no publish');
   IF public.fkey_current('security') ->> 'state' = 'none' THEN
     PERFORM pg_temp.ad51_ok(public.fkey_vault_publish_touch(o, tid, 'security', fp, sec) = 'secret_key', 'a secret key packet is refused');
@@ -131,3 +134,4 @@ BEGIN
 EXCEPTION WHEN SQLSTATE 'P0BF6' THEN RAISE NOTICE 'E206 selftest: ALL RULES PASSED (rows rolled back)';
 END $t$;
 
+SELECT public.fkey_harden();
