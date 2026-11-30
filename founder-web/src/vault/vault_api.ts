@@ -62,14 +62,20 @@ export async function openFolder(): Promise<void> { const t = await tap(); await
 export async function closeFolder(): Promise<void> { try { await kern({ op: "wipe" }); } catch { /* kernel not running: nothing held */ } try { await door("lock", {}); } catch { /* already locked */ } }
 
 /** The create ceremony as a resumable machine: the made key stays INSIDE the kernel between taps; a retry never makes a second key. */
-export type Ctx = { fingerprint?: string; certB64?: string; certSha?: string; a?: { cred: string; prf: string }; body?: Record<string, unknown> };
+export type Ctx = { fingerprint?: string; certB64?: string; certSha?: string; a?: { cred: string; prf: string }; published?: boolean; body?: Record<string, unknown> };
 const pinKey = "anexo.fvault.pin.v1";
 const note = (o: { sha?: string; version?: number }) => { try { const p = JSON.parse(window.localStorage.getItem(pinKey) || "{}"); window.localStorage.setItem(pinKey, JSON.stringify({ ...p, ...o })); } catch { /* per-viewer convenience only */ } };
 const noted = (): { sha?: string; version?: number } => { try { return JSON.parse(window.localStorage.getItem(pinKey) || "{}"); } catch { return {}; } };
 export async function runCeremony(pks: Pk[], version: number, ctx: Ctx, say: (t: string) => void): Promise<Ctx> {
   const two = pks.filter((p) => p.prf).slice(0, 2); if (two.length < 2) throw new VaultWord("needs_two_credentials");
   if (!ctx.fingerprint) { say("Making the key in this browser (a few seconds)…"); const m = (await seeded({ op: "make", user_id: USER_ID })) as { fingerprint: string; cert_b64: string; cert_sha256: string }; ctx.fingerprint = m.fingerprint; ctx.certB64 = m.cert_b64; ctx.certSha = m.cert_sha256; }
-  if (!ctx.a) { say("Touch the first key."); const t = await tap(two[0].cred); ctx.a = { cred: two[0].cred, prf: t.prf }; }
+  if (!ctx.published) {   // FV9 (copy of the Desk step): the PUBLIC certificate goes into the key log behind the first touch; a retry never publishes twice, and a key already published for this address is refused with its own word
+    say("Touch the first key.");
+    const t = await tap(two[0].cred); ctx.a = { cred: two[0].cred, prf: t.prf };
+    say("Publishing the public certificate…");
+    try { await door("publish", { touch: t.touch, local: LOCAL, fingerprint: ctx.fingerprint, cert: ctx.certB64 }); } catch (e) { if (!(e instanceof VaultWord) || e.word !== "already_published") throw e; throw new VaultWord("already_published"); }
+    ctx.published = true;
+  }
   if (!ctx.body) {
     say("Touch the second key.");
     const t = await tap(two[1].cred); const a = ctx.a;

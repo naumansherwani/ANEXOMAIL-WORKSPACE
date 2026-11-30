@@ -917,7 +917,7 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/keys/state", axum::routing::post(keylog::state))
         .route("/founder/v1/keys/inclusion", axum::routing::post(keylog::inclusion))
         .route("/founder/v1/keys/consistency", axum::routing::post(keylog::consistency))
-        .route("/founder/v1/keys/publish", axum::routing::post(keylog::publish))
+        .route("/founder/v1/vault/publish", axum::routing::post(keylog::publish))
         .route("/founder/v1/bridge", get(bridge_ep))
         .route("/founder/v1/system/pulse", get(pulse_ep))
         .route("/founder/v1/settings", get(settings_ep).put(settings_put))

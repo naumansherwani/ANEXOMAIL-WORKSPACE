@@ -89,13 +89,13 @@ pub async fn consistency(State(st): State<S>, h: HeaderMap, body: axum::body::By
     let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
     match sb.rpc_msg("fkeylog_consistency", json!({"p_old": n, "p_new": m})).await { Ok(v) => out(&st, StatusCode::OK, v), Err(e) => pk::sql_err(e) }
 }
-/// POST /founder/v1/keys/publish {touch, local_part, fingerprint, cert_hex}: puts the PUBLIC certificate of the sealed vault in the log, behind ONE fresh passkey touch of this founder (SQL E206 decides; E205 refuses secret packets). The head is signed again right after.
+/// POST /founder/v1/vault/publish {touch, local, fingerprint, cert (base64)} (same body as the Desk door): puts the PUBLIC certificate of the sealed vault in the log, behind ONE fresh passkey touch of this founder (SQL E206 decides; E205 refuses secret packets). The head is signed again right after.
 pub async fn publish(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
-    let (uid, _e, _d) = match pk::ctx(&st, &h, "/founder/v1/keys/publish", &body, true).await { Ok(x) => x, Err(r) => return r };
+    let (uid, _e, _d) = match pk::ctx(&st, &h, "/founder/v1/vault/publish", &body, true).await { Ok(x) => x, Err(r) => return r };
     if body.len() > 400 * 1024 { return refuse(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
     let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
     let Ok(v) = serde_json::from_slice::<Value>(&body) else { return refuse(StatusCode::BAD_REQUEST, "bad_body") };
-    let (Some(touch), Some(local), Some(fp), Some(cert)) = (v["touch"].as_i64(), v["local_part"].as_str(), v["fingerprint"].as_str(), v["cert_hex"].as_str().and_then(|c| hex::decode(c).ok())) else { return refuse(StatusCode::BAD_REQUEST, "bad_body") };
+    let (Some(touch), Some(local), Some(fp), Some(cert)) = (v["touch"].as_i64(), v["local"].as_str(), v["fingerprint"].as_str(), v["cert"].as_str().and_then(|c| { use base64::{engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD}, Engine}; let t: String = c.chars().filter(|x| !x.is_whitespace()).collect(); STANDARD.decode(&t).or_else(|_| URL_SAFE_NO_PAD.decode(&t)).ok() })) else { return refuse(StatusCode::BAD_REQUEST, "bad_body") };
     if local.is_empty() || local.len() > 64 || !local.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'-')) || fp.len() != 64 || !fp.bytes().all(|b| b.is_ascii_hexdigit()) { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
     let w = match sb.rpc_msg("fkey_vault_publish_touch", json!({"p_owner": uid, "p_touch": touch, "p_local": local, "p_fingerprint": fp.to_ascii_lowercase(), "p_cert": bytea(&cert)})).await { Ok(v) => word(v.as_str()), Err(e) => return pk::sql_err(e) };
     if w == "ok" { let _ = ensure_head(sb).await; }
