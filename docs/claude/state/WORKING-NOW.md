@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
 - 0262de12 FV4: vault screen CSS isolated from founder globals
 - 76b47a57 FV: working-now, CLAUDE.md, manifest after carbon copy map
 - e011b7a7 FV carbon copy map, blueprints, gates, status
 - dc70302c FV4: founder Security screen matched to the Desk vault card
-- b0be3ef6 FV4: Security folder in the sidebar, real error reason
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (857adf6bdda67576b75a1596b174b028a1ed7607)
+WIP snapshot: refs/wip/last (c9b7c5072292149290701459aef3c241c17e91dd)

@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 22a5cf6b FV4: vault screen CSS isolated from founder globals, Desk look
 - 0262de12 FV4: vault screen CSS isolated from founder globals
 - 76b47a57 FV: working-now, CLAUDE.md, manifest after carbon copy map
 - e011b7a7 FV carbon copy map, blueprints, gates, status
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - b0be3ef6 FV4: Security folder in the sidebar, real error reason
 - 256d0fe9 VAULT MATCH + TECH FLOW gates, Desk core loophole fix, FV4 installed
 - 44e8c384 FV4 founder Security folder UI + kernel 0.22.0 pin, FV3 green
-- 2705d856 FV2 founder vault doors installed, recorded
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md

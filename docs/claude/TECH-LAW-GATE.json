@@ -2357,6 +2357,15 @@
    "live": "1 Dec 2026 01:1x PKT: both gate checks written in rules-gate.py and passing on the repo (VAULT MATCH OK 11+7 functions; registry valid). WIRED: YES in the commit gate / REAL: YES. TECH-LAW CHECKED."
   },
   {
+   "id": "FH-1",
+   "file": "docs/claude/FOUNDER-HEARTBEAT-PLAN-01DEC.md",
+   "must": "FOUNDER HEARTBEAT",
+   "status": "open",
+   "why": "FH-1 his 1 Dec 01:39 order: the founder gets the Desk's Mail and QUIC pipeline heartbeat (probe worker, signed door, kernel-verified stream frame, stale after 12 s, dot rows, top-bar dot), founder names and tables, no mixing with the Desk. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026 01:4x PKT: plan written, nothing built yet."
+  },
+  {
    "id": "FV-5",
    "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
    "must": "DESK COPY STAYS, CARBON COPY",

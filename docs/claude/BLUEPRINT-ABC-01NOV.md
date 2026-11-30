@@ -471,3 +471,6 @@ FV1 SQL E203 GREEN; FV2 Rust doors INSTALLED; FV3 kernel vault@1 GREEN (kernel 0
 
 ### FV status (1 Dec 2026 01:4x PKT, his 01:35 order)
 GREEN: FV1 (SQL E203, his server), FV3 (kernel vault@1, real Chromium), FV10 (VAULT MATCH + TECH FLOW gates). INSTALLED, real use owed (WIRED: YES / REAL: his first passkey on the Security screen): FV2 doors, FV4 screen (matched to the Desk vault card look). Carbon copy: docs/claude/VAULT-CARBON-COPY-MAP.md puts both sides' vault files (kernel, helpers, doors, screen, server doors, SQL) side by side for the gates; core byte-identical. NEXT: FV6 his first passkey + my live look 390/820/1200+, FV7 time-locked recovery, Desk door carries AAD/rollback/pin. TECH-LAW CHECKED.
+
+### FH founder heartbeat (1 Dec 2026 01:4x PKT, his 01:39 order)
+Plan docs/claude/FOUNDER-HEARTBEAT-PLAN-01DEC.md: the Desk's Mail and QUIC pipeline heartbeat (probe worker, signed door, kernel-verified frame, stale after 12 s, dot rows) built for the founder with founder tables and doors; gate FH-1 open until 6 Dec. TECH-LAW CHECKED.
