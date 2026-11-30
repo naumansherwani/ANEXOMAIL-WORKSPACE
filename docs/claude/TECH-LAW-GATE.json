@@ -2153,10 +2153,10 @@
    "id": "B12-13",
    "file": "docs/claude/anexomail-command-center/admin-desk/tests/wkd-sq-sim.sh",
    "must": "sq",
-   "status": "open",
+   "status": "ok",
    "why": "Sequoia sq (an RFC 9980 client) reads a v6 ML-DSA-65+Ed25519 / ML-KEM-768+X25519 certificate through the directory (BL-48 step G2); GnuPG cannot read RFC 9980",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 16:55 PKT: planned, sq 1.5.1 to be built in the sandbox"
+   "live": "30 Nov 2026 18:50 PKT: tests/wkd-sq-sim.sh WKD SQ SIM: ALL OK (sq 1.5.1 built against OpenSSL 3.6.3 makes a v6 ML-DSA-65+Ed25519 + ML-KEM-768+X25519 cert, published as v6_pqc, sq network wkd search finds it over TLS, encrypt/decrypt and sign/verify work on the FETCHED cert, 404 after revoke); HTTPS front is a python stand-in for the Rust door"
   }
   ,{
    "id": "B12-14",

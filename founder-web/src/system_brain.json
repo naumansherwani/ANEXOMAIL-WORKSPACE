@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 18:26 +0500",
-  "head": "8dda8fdd",
-  "head_subject": "B12 side fix: Control Plane connect budget and installer retry",
+  "generated": "30 Nov 2026 18:40 +0500",
+  "head": "c31e802d",
+  "head_subject": "B12 side fix GREEN on his server: LOOKUP SELFTEST OK, build 8dda8fdd6 SAME",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
@@ -12,7 +12,7 @@
   },
   "q_done": 40,
   "q_open": 5,
-  "checks_ok": 229,
+  "checks_ok": 230,
   "checks_open": [
    "M-moq",
    "D-clamav",
