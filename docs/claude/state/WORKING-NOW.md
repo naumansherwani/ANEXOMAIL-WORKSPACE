@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- dc526640 B12 step E web install recorded, PQ key line awaited
 - 730802a5 T4I-5 AD36
 - 70f7974f T4I-5 AD36
 - 4e0b9f87 T4I-5 AD36
 - 8ce692e3 T4I-5 AD36
-- d1b24856 T4I-5 AD36
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -33,8 +33,8 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 32 +++-----------------------------
- 1 file changed, 3 insertions(+), 29 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 15 +--------------
+ 1 file changed, 1 insertion(+), 14 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (2d38c27120a357d26f5e84f91265596bf83bc671)
+WIP snapshot: refs/wip/last (e1b10033e3080a24fc9e6ec5308b42fb9ef31e91)
