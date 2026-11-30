@@ -3559,3 +3559,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 step G3v plan (30 Nov 2026 19:44 PKT): SEALED VAULT for the security@ key (generated in his browser, wrapped per passkey with WebAuthn PRF, server holds ciphertext only); web research + rPGP pqc+wasm compile spike done; V1..V5 not built. TESTED: cargo check wasm32 of pgp 0.21.1 pqc+wasm Finished; docs only, gate 0 fail. NEXT: V1 SQL AD49.
 
 - B12 G3v-V1 (30 Nov 2026 PKT): AD49 sealed vault tables + doors written, sim-twice ALL RULES PASSED (sha b7e3e449ed19), TESTED: sim-twice on fresh PG16 twice + CHECK 11 rows + selftest ALL RULES PASSED, defence layers DBSC + HMAC-SHA-512 + PRF in the plan; NOT installed (WIRED: NO / REAL: NO yet).
+
+- B12 G3v-V1 AD49 level 2: hash chain, database AAD, single-use open ticket; sim-twice sha d76bfc97fb58, TESTED: fresh PG16 twice + CHECK 13 rows + selftest ALL RULES PASSED; NOT installed (WIRED: NO / REAL: NO yet).

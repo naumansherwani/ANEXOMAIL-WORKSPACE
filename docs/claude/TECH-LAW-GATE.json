@@ -2202,9 +2202,9 @@
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD49.sql",
    "must": "key_vault_put",
    "status": "ok",
-   "why": "B12 step G3v-V1: sealed vault tables (ciphertext only, AXV1 magic, two passkeys minimum by a deferred constraint trigger, bound to the active public certificate, append-only, forced RLS) and the doors key_vault_put/get/state/audit",
+   "why": "B12 step G3v-V1: sealed vault tables (ciphertext only, AXV1 magic, two passkeys minimum by a deferred constraint trigger, bound to the active public certificate, append-only, forced RLS) and the doors key_vault_put/ticket/get/state/audit; level 2: SHA-256 hash chain per address, database-computed AES-GCM AAD, single-use 60 s open ticket (max 5 per hour)",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 PKT: sandbox sim-twice ALL RULES PASSED (sha 7da46f9337b6), CHECK 11 rows; NOT yet installed on his server"
+   "live": "30 Nov 2026 PKT: sandbox sim-twice ALL RULES PASSED (sha d76bfc97fb58), CHECK 13 rows; NOT yet installed on his server"
   },{
    "id": "B12-20",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
