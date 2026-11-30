@@ -2122,7 +2122,7 @@
    "status": "ok",
    "why": "Caddy route for the mail-domain Web Key Directory path (BL-48 step F, his server, read-only look first)",
    "fail_after": "2027-02-28",
-   "live": "tests/wkd-caddy-sim.sh ALL OK in the sandbox; his server proof pending (desk-install step 8b)"
+   "live": "tests/wkd-caddy-sim.sh ALL OK in the sandbox; his server paste 30 Nov: OK policy 200 unknown key 404 other path 404, build 35cbc8448 SAME; my Chrome on anexomail.com same answers"
   }
   ,{
    "id": "B12-10",
