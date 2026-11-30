@@ -1,7 +1,7 @@
 {
- "generated": "01 Dec 2026 00:24 +0500",
- "head": "53591291",
- "head_subject": "B12 vault: web SAME d770f85cd recorded, first passkey registered (seen in Chrome)",
+ "generated": "01 Dec 2026 00:34 +0500",
+ "head": "9339c225",
+ "head_subject": "FV founder security vault: SQL E203 + Rust doors written (not installed)",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,
@@ -11,7 +11,7 @@
  },
  "q_done": 40,
  "q_open": 5,
- "checks_ok": 237,
+ "checks_ok": 238,
  "checks_open": [
   "M-moq",
   "D-clamav",

@@ -24,3 +24,5 @@ FV1 SQL E203 + CHECK (scratch PG16 twice, non-superuser) / FV2 Rust doors + carg
 STATE: FV1..FV8 WRITTEN AS PLAN ONLY, NOTHING BUILT YET (1 Dec 2026 00:2x PKT). Not green.
 
 UPDATE 1 Dec 00:2x PKT: FV1 SQL E203 DONE (scratch PG16, selftest passes, CHECK_E203 10 of 10 t, run twice); FV2 Rust doors vault.rs + vault_wa.rs wired in main.rs, cargo test vault 11 passed (not installed). NEXT: FV3 kernel, FV4 UI. Endpoints are /founder/v1/vault/*.
+
+UPDATE 1 Dec 2026 00:3x PKT (his sql-run paste): FV1 = GREEN in the database: E203 selftest ALL RULES PASSED, CHECK_E203 10 of 10 OK, E65 sweep OK. WIRED: YES / REAL: YES for the SQL only; the vault as a whole is NOT green (FV2 doors not installed, FV3 kernel, FV4 UI, FV6 live open). NEXT: FV3 kernel (custom getrandom to the host ABI), FV4 UI.

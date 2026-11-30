@@ -399,3 +399,5 @@ G2 is now the open item in progress.
 - UPDATE (30 Nov 2026 23:5x PKT): vault web SAME d770f85cd; first passkey registered (seen in Chrome). Open: second key, make + seal, open, publish, WKD from outside, his screenshot.
 
 - MOVED (1 Dec 2026 00:2x PKT, his word): the sealed vault leaves the OS and is rebuilt in the founder lane as phase FV (plan docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md, gates FV-1..FV-8). The OS vault items above are replaced by FV-6.
+
+- UPDATE (1 Dec 2026 00:3x PKT): FV1 SQL E203 installed and CHECK 10 of 10 OK on his server. Open: FV2 install, FV3 kernel, FV4 UI, FV6 live look with his two passkeys, FV7 recovery, Desk carbon copy.

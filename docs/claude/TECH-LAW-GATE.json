@@ -2306,10 +2306,10 @@
    "id": "FV-1",
    "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
    "must": "SQL E203",
-   "status": "open",
+   "status": "ok",
    "why": "FV-1 SQL E203: founder_security_vault tables fvault_*, founder owner, passkey challenge + touch, tickets, two-passkey rule, forced RLS, selftest, CHECK_E203, sim twice. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+   "live": "1 Dec 2026 00:3x PKT: his sql-run paste: E203 selftest ALL RULES PASSED, CHECK_E203 10 of 10 OK, E65 sweep OK. WIRED: YES in the database / REAL: YES / TECH-LAW CHECKED."
   },
   {
    "id": "FV-2",
@@ -2318,7 +2318,7 @@
    "status": "open",
    "why": "FV-2 RUST DOORS: server/founder/src/vault.rs under /founder/v1/vault/, founder passkey verify reused, signed answers, cargo tests. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
-   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+   "live": "1 Dec 2026 00:3x PKT: doors written, cargo test vault 11 passed, NOT installed (founder-install owed); stays open until the UI calls them live."
   },
   {
    "id": "FV-3",

@@ -3359,3 +3359,5 @@
 - B12 VAULT WEB INSTALL 2 (30 Nov 2026 23:5x PKT): his paste, builds SAME d770f85cd (binary f4d12f17cbd4, page desk-DJvtNZfv.js, kernel 077e9f70a0f5); my Chrome: new card text, first passkey registered (step 1 ticked, key 2 of 2 next), 44 px buttons, no sideways scroll. WIRED: YES / REAL: YES for install and first registration. NOT proven: second key, seal, open, publish, WKD, screenshot. TECH-LAW CHECKED. TESTED: his paste, Chrome look
 
 - FV FOUNDER SECURITY VAULT, FV1 + FV2 WRITTEN (1 Dec 2026 PKT): SQL E203 + CHECK_E203 (scratch PG16, twice, selftest, 10 of 10 t) and Rust doors vault.rs + vault_wa.rs under /founder/v1/vault/ (cargo test vault 11 passed). NOT INSTALLED, NOT GREEN (kernel FV3, UI FV4, install FV6 open). TESTED: scratch PG16, cargo
+
+- FV1 FOUNDER SECURITY VAULT SQL E203 (1 Dec 2026 00:3x PKT): GREEN for the SQL by his sql-run paste: E203 selftest ALL RULES PASSED, CHECK_E203 10 of 10 OK, E65 sweep OK. WIRED: YES / REAL: YES for the database only. TECH-LAW CHECKED. The vault as a whole is not green: Rust doors not installed, kernel FV3, UI FV4 open. TESTED: his server paste
