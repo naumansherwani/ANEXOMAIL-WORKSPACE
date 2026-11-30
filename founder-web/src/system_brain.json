@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 19:15 +0500",
-  "head": "42edbcd2",
-  "head_subject": "B12: SQL install pending (AD48), web install marked done after his 18:26 paste",
+  "generated": "30 Nov 2026 19:23 +0500",
+  "head": "839b30d9",
+  "head_subject": "B12 step G3a GREEN on his server (AD48 CHECK 9 of 9); AD41 WARN recorded as open",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,

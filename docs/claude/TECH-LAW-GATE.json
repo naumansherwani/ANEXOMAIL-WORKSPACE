@@ -2172,7 +2172,7 @@
    "status": "ok",
    "why": "B12 step G3a: security@ exists and a private (secret key / secret subkey) OpenPGP packet or armored text can never enter the key log; the private key stays only on the founder device",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 19:15 PKT: INSTALLED on his server, his desk-sql-install paste: PROOF desk SQL (AD48): CHECK 9 of 9 true (WIRED: YES / REAL: YES / TECH-LAW CHECKED); security@ exists as a restricted mailbox, the key log refuses secret key packets and armor. Same install paste showed AD41 WARN (lock wait on pg_proc, 2 CHECK rows false): OPEN, see CLOSE-THE-GAPS"
+   "live": "30 Nov 2026 19:15 PKT: INSTALLED on his server, his desk-sql-install paste: PROOF desk SQL (AD48): CHECK 9 of 9 true (WIRED: YES / REAL: YES / TECH-LAW CHECKED); security@ exists as a restricted mailbox, the key log refuses secret key packets and armor. AD41 is CLOSED too: his re-run paste (30 Nov 2026 19:23 PKT) shows AD41 selftest ALL RULES PASSED, every CHECK row true, OK: AD41 customer step-up challenge installed and CHECKed, customer door login stored"
   }
 
  ]

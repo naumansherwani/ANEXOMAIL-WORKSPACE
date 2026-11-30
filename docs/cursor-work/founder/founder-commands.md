@@ -6748,3 +6748,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - B12 step G3a: AD48 + AD05 seed (security@ restricted mailbox, secret key and armor refused by a pure-SQL OpenPGP packet scanner, key_event_add closed words, custody audit); E key document seen live in Chrome. TESTED: sim-twice AD05 AD48 fresh PG16 twice ALL RULES PASSED, wkd-sq-sim ALL OK incl. real sq secret key refused, wkd-gpg-sim ALL OK. NOT installed on his server. NEXT: his SQL line.
 
 - B12 step G3a GREEN on his server (WIRED: YES / REAL: YES / TECH-LAW CHECKED, 30 Nov 2026 19:15 PKT): his desk-sql-install paste PROOF desk SQL (AD48): CHECK 9 of 9 true. OPEN: AD41 WARN in the same paste (lock wait, 2 CHECK rows false). TESTED: his server CHECK 9 of 9 true, earlier sim-twice AD05 AD48. NEXT: SQL re-run, G3b.
+
+- B12: AD41 CLOSED on his server (30 Nov 2026 19:23 PKT, his clean re-run paste: AD41 selftest ALL RULES PASSED, every CHECK row t, customer door login stored, AD48 CHECK 9 of 9). G3a stays closed (WIRED: YES / REAL: YES / TECH-LAW CHECKED). TESTED: his server paste. NEXT: G3b his key on his device.

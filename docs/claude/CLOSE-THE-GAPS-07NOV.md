@@ -389,3 +389,5 @@ G2 is now the open item in progress.
 - GAP E199 + E200 on his DB but NOT wired (Rust signed door + keys_store.ts).
 
 - OPEN (30 Nov 2026 19:15 PKT, B12 side): AD41 customer step-up printed WARN in his desk-sql-install paste (lock wait on pg_proc while another session held a lock; CHECK rows "customer role has NO direct right on the old decide and revoke doors" and "the old doors demand the proof (their source names the step-up table)" were false; customer door login not created). He ran the rest in the Supabase editor. Closed only by a clean desk-sql-install paste (AD41 CHECK OK, login created).
+
+- CLOSED (30 Nov 2026 19:23 PKT): AD41 customer step-up. His clean desk-sql-install re-run paste: AD41 selftest ALL RULES PASSED, all CHECK rows t (incl. the two that were false), OK: AD41 installed and CHECKed, customer door login stored root-only, AD22/24/31/23 proofs true, PROOF desk SQL (AD48) CHECK 9 of 9 true.
