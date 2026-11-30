@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 23:24 +0500",
-  "head": "bc222c7a",
-  "head_subject": "B12 vault: card seen live in Chrome, first signed vault door call answered (ceremony not run, not green)",
+  "generated": "30 Nov 2026 23:36 +0500",
+  "head": "d693ae0a",
+  "head_subject": "B12 vault: register keys with the phone (QR) or this computer, no USB key needed; closure by his word",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,

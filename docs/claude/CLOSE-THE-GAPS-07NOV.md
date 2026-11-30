@@ -393,3 +393,5 @@ G2 is now the open item in progress.
 - CLOSED (30 Nov 2026 19:23 PKT): AD41 customer step-up. His clean desk-sql-install re-run paste: AD41 selftest ALL RULES PASSED, all CHECK rows t (incl. the two that were false), OK: AD41 installed and CHECKed, customer door login stored root-only, AD22/24/31/23 proofs true, PROOF desk SQL (AD48) CHECK 9 of 9 true.
 
 ## OPEN (30 Nov 2026, B12 sealed vault, parked by his word 23:2x): the vault ceremony with two REAL PRF hardware keys (register, make, seal, publish, open), WKD from outside, his signed-in screenshot, B12-26..29 gate lines. Code, SQL AD45..AD51, doors and screen are INSTALLED and the card is seen live; nothing was run with real keys. Not needed for the awam launch; picked up when he has two PRF hardware keys (YubiKey).
+
+- UPDATE (30 Nov 2026 23:36 PKT): vault web install SAME d693ae0ac with phone-QR and this-computer register buttons (no USB key needed). Still open: his real registration of 2 passkeys, ceremony, publish, WKD from outside, his screenshot.
