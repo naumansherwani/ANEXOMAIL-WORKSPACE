@@ -2141,5 +2141,13 @@
    "why": "B12 order F then G then H then BL-28, one by one, kept after every compaction (his 30 Nov 15:44 order)",
    "live": "file in the repo"
   }
+  ,{
+   "id": "B12-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs",
+   "must": "abuse guard for the PUBLIC directory",
+   "status": "ok",
+   "why": "the public key directory shares one database connection with sign-in: bounded miss cache + 20 lookups per second + 4 in flight, 429 with Retry-After (BL-48 step F auto-fix)",
+   "live": "30 Nov 2026 16:15 PKT: cargo test --release 254 passed; his install and my burst test pending"
+  }
  ]
 }

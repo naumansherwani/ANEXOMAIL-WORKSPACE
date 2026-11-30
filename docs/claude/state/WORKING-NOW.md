@@ -1,8 +1,8 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 step F closed GREEN BY HIS ORDER (his paste + my Chrome look); NOW step G RFC 9980 gpg import
-NEXT STEP: research line for G in the blueprint first, then tests/wkd-gpg-sim.sh, then ask him for the first company key (public part only)
+DOING: B12 step F auto-fix: abuse guard on the public key directory written and tested, his web line next, then step G gpg import
+NEXT STEP: his web paste, then my burst test from Chrome, then step G research line + tests/wkd-gpg-sim.sh
 HIS LAST WORD: chrome live dekho
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,28 +21,30 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 3d44b789 B12 step F recorded, step G is next
 - 35cbc844 B12 step F Caddy key directory route written and tested
 - 06149821 B12 one by one order written
 - c6527760 B12 NOW step F, blueprint updated 15:39
 - 32110dc9 B12 step E recorded with his PQ key proof
-- dc526640 B12 step E web install recorded, PQ key line awaited
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/TECH-LAW-GATE.json
- M docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md
  M docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
+ M docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/state/WORKING-NOW.md
+ M docs/claude/tech-contracts/CURRENT.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/TECH-LAW-GATE.json                     |  2 +-
- .../admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md       |  4 +--
- .../admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md     |  6 ++---
- .../admin-desk/state/WORKING-NOW.md                |  8 ++----
- docs/claude/state/WORKING-NOW.md                   | 29 +++-------------------
- 5 files changed, 12 insertions(+), 37 deletions(-)
+ docs/claude/TECH-LAW-GATE.json                     |  8 ++++
+ .../admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md     |  2 +-
+ .../admin-desk/server/src/wkd.rs                   | 47 +++++++++++++++++++++-
+ .../admin-desk/state/WORKING-NOW.md                |  6 +--
+ docs/claude/state/WORKING-NOW.md                   | 26 +++---------
+ docs/claude/tech-contracts/CURRENT.md              | 11 +++++
+ 6 files changed, 72 insertions(+), 28 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -53,4 +55,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (581888f0eed63d7e889178b57ba59b46a005d3da)
+WIP snapshot: refs/wip/last (1df467c7efe658cad628c68ad2d4ac7be04e524b)

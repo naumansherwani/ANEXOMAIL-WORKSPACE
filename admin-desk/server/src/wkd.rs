@@ -10,7 +10,10 @@ use crate::bridge::owner;
 use crate::door::{lit, rows};
 use axum::{body::Bytes, extract::Request, http::{header, HeaderMap, Method, StatusCode}, response::{IntoResponse, Response}};
 use serde_json::{json, Value};
-use std::time::Duration;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
+use tokio::sync::Semaphore;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use sha2::{Digest, Sha256};
 
@@ -52,16 +55,45 @@ pub async fn lookup(c: &tokio_postgres::Client, hash: &str) -> Result<Option<Vec
     match r.first().and_then(|x| x.get(0)) { None => Ok(None), Some(h) => crate::sign::unhex(h).map(Some).ok_or_else(|| "bad hex from database".to_string()) }
 }
 
+
+// ---------- abuse guard for the PUBLIC directory (B12 step F auto-fix, 30 Nov 2026) ----------
+// The directory is public and unsigned, and every lookup goes through the ONE shared database connection (the same one the sign-in and the signed doors use). Without a limit a flood of well-formed
+// hashes would queue ahead of the sign-in. So: (1) a hash the database already said "no key" for is answered from memory for 30 s (bounded, 4096 entries), (2) at most 20 database lookups per second
+// in total, (3) at most 4 lookups in flight. Over the limit = 429 + Retry-After (a mail client simply tries again); sign-in is never starved.
+pub const MAX_PER_SEC: u32 = 20; pub const MAX_INFLIGHT: usize = 4; const MISS_TTL: Duration = Duration::from_secs(30); const MISS_MAX: usize = 4096;
+#[derive(Debug, PartialEq, Eq)] pub enum Admit { Cached, Busy, Go }
+pub struct Gate { sec: Instant, n: u32, miss: HashMap<String, Instant> }
+impl Gate {
+    pub fn new(now: Instant) -> Self { Gate { sec: now, n: 0, miss: HashMap::new() } }
+    pub fn admit(&mut self, hash: &str, now: Instant) -> Admit {
+        if let Some(t) = self.miss.get(hash) { if now.duration_since(*t) < MISS_TTL { return Admit::Cached; } self.miss.remove(hash); }
+        if now.duration_since(self.sec) >= Duration::from_secs(1) { self.sec = now; self.n = 0; }
+        if self.n >= MAX_PER_SEC { return Admit::Busy; }
+        self.n += 1; Admit::Go
+    }
+    pub fn note_miss(&mut self, hash: &str, now: Instant) {
+        if self.miss.len() >= MISS_MAX { self.miss.retain(|_, t| now.duration_since(*t) < MISS_TTL); if self.miss.len() >= MISS_MAX { return; } }
+        self.miss.insert(hash.to_string(), now);
+    }
+}
+static GATE: OnceLock<Mutex<Gate>> = OnceLock::new();
+static SLOTS: OnceLock<Arc<Semaphore>> = OnceLock::new();
+fn gate() -> &'static Mutex<Gate> { GATE.get_or_init(|| Mutex::new(Gate::new(Instant::now()))) }
+fn slots() -> Arc<Semaphore> { SLOTS.get_or_init(|| Arc::new(Semaphore::new(MAX_INFLIGHT))).clone() }
+fn busy() -> Response { let mut r = pub_headers(StatusCode::TOO_MANY_REQUESTS, "text/plain; charset=utf-8", "no-store", vec![]); r.headers_mut().insert(header::RETRY_AFTER, header::HeaderValue::from_static("2")); r }
+
 /// GET / HEAD /.well-known/openpgpkey/...   (axum drops the body for HEAD)
 pub async fn serve(req: Request) -> Response {
     if req.method() != Method::GET && req.method() != Method::HEAD { return pub_headers(StatusCode::METHOD_NOT_ALLOWED, "text/plain; charset=utf-8", "no-store", vec![]); }
     match parse(req.uri().path(), &mail_domain()) {
         Target::Policy => pub_headers(StatusCode::OK, "text/plain; charset=utf-8", "public, max-age=3600", vec![]),
         Target::Key(h) => {
+            match gate().lock().unwrap().admit(&h, Instant::now()) { Admit::Cached => return nothing(), Admit::Busy => return busy(), Admit::Go => {} }
+            let Ok(_permit) = slots().try_acquire_owned() else { return busy() };
             let Ok(Ok(c)) = tokio::time::timeout(Duration::from_secs(3), crate::door::connect()).await else { return pub_headers(StatusCode::SERVICE_UNAVAILABLE, "text/plain; charset=utf-8", "no-store", vec![]) };
             match tokio::time::timeout(Duration::from_secs(3), lookup(&c, &h)).await {
                 Ok(Ok(Some(cert))) => { let d = content_digest(&cert); let mut r = pub_headers(StatusCode::OK, "application/octet-stream", "no-cache", cert); if let Ok(v) = header::HeaderValue::from_str(&d) { r.headers_mut().insert(header::HeaderName::from_static("content-digest"), v); } r }
-                Ok(Ok(None)) => nothing(),
+                Ok(Ok(None)) => { gate().lock().unwrap().note_miss(&h, Instant::now()); nothing() }
                 _ => pub_headers(StatusCode::SERVICE_UNAVAILABLE, "text/plain; charset=utf-8", "no-store", vec![]),
             }
         }
@@ -162,6 +194,17 @@ pub async fn cmd_head() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn abuse_guard_limits_and_caches() {
+        let t0 = Instant::now(); let mut g = Gate::new(t0);
+        for i in 0..MAX_PER_SEC { assert_eq!(g.admit(&format!("h{i}"), t0), Admit::Go); }
+        assert_eq!(g.admit("another", t0), Admit::Busy, "the 21st lookup in one second is refused");
+        assert_eq!(g.admit("another", t0 + Duration::from_millis(1100)), Admit::Go, "a new second opens a new budget");
+        g.note_miss("gone", t0); assert_eq!(g.admit("gone", t0 + Duration::from_secs(5)), Admit::Cached, "a known miss never reaches the database");
+        assert_eq!(g.admit("gone", t0 + Duration::from_secs(31)), Admit::Go, "the miss is forgotten after 30 s");
+        let mut f = Gate::new(t0); for i in 0..(MISS_MAX + 50) { f.note_miss(&format!("k{i}"), t0); } assert!(f.miss.len() <= MISS_MAX, "memory stays bounded");
+        let sl = Arc::new(Semaphore::new(MAX_INFLIGHT)); let held: Vec<_> = (0..MAX_INFLIGHT).map(|_| sl.clone().try_acquire_owned().unwrap()).collect();
+        assert!(sl.clone().try_acquire_owned().is_err(), "the 5th lookup in flight is refused"); drop(held); assert!(sl.try_acquire_owned().is_ok());
+    }
     const D: &str = "anexomail.com";
     #[test] fn paths_direct_and_advanced() {
         let h = "iy9q119eutrkn8s1mk4r39qejnbu3n5q";

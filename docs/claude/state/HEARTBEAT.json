@@ -1,7 +1,7 @@
 {
- "generated": "30 Nov 2026 15:59 +0500",
- "head": "35cbc844",
- "head_subject": "B12 step F Caddy key directory route written and tested",
+ "generated": "30 Nov 2026 16:15 +0500",
+ "head": "3d44b789",
+ "head_subject": "B12 step F recorded, step G is next",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,
@@ -11,7 +11,7 @@
  },
  "q_done": 40,
  "q_open": 5,
- "checks_ok": 226,
+ "checks_ok": 227,
  "checks_open": [
   "M-moq",
   "D-clamav",
