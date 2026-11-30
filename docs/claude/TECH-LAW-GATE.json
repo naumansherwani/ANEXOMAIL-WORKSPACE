@@ -2165,6 +2165,15 @@
    "status": "ok",
    "why": "the Control Plane connection has its own budget, outside the query budget, so a cold first connection after a restart does not fail the install selftest (B12 side fix, his AUTOFIX order)",
    "live": "30 Nov 2026 18:26 PKT: cargo test 35 passed; his install paste: LOOKUP SELFTEST OK, DESK BUILD 8dda8fdd6, binary 7ad68721a159 + page desk-DiN94DYz.js + kernel wasm 1a7b3bda23db all SAME; the selftest passed on the first try, so the 3-try retry was not needed this time"
+  },{
+   "id": "B12-15",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD48.sql",
+   "must": "openpgp_scan",
+   "status": "open",
+   "why": "B12 step G3a: security@ exists and a private (secret key / secret subkey) OpenPGP packet or armored text can never enter the key log; the private key stays only on the founder device",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026 19:00 PKT: WRITTEN + TESTED (fresh scratch PG16 twice, selftest ALL RULES PASSED, real sq ML-DSA secret key refused), NOT INSTALLED on his server: his ONE SQL line is next"
   }
+
  ]
 }

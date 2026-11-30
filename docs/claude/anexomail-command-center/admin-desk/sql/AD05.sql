@@ -56,7 +56,9 @@ INSERT INTO desk.fadm_address (local_part, purpose, queue, kind, visibility, rep
   ('noreply','Automatic system mail only; nothing is received','system','send_only','system',NULL,NULL,NULL,NULL),
   ('postmaster','Mail server technical notices, forwarded to resolved with a label','support','forward','staff',NULL,'resolved','technical',NULL),
   ('abuse','Abuse and security reports, forwarded to resolved with a restricted security label','support','forward','restricted',NULL,'resolved','security',NULL),
-  ('dmarc','Domain mail security reports, auto-filtered away from customer support','support','forward','staff',NULL,'resolved','dmarc-filter',NULL)
+  ('dmarc','Domain mail security reports, auto-filtered away from customer support','support','forward','staff',NULL,'resolved','dmarc-filter',NULL),
+  -- his word 30 Nov 2026 18:55 PKT (B12 step G3a): security@ is the first real key address; restricted mailbox, nobody holds a grant, the private key lives only on the founder device (AD48 adds the same row on a database that already ran AD05)
+  ('security','Security reports and the public security contact (RFC 9116); the key is held only by the founder and the mail is encrypted to it','support','mailbox','restricted','security',NULL,NULL,NULL)
 ON CONFLICT (local_part) DO NOTHING;
 -- the founder address is a private row, never a staff mailbox: the Desk mailbox table may never carry a private or system address
 CREATE OR REPLACE FUNCTION desk.fadm_mailbox_private_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
@@ -70,7 +72,7 @@ END $f$;
 DROP TRIGGER IF EXISTS fadm_mailbox_00private ON desk.fadm_mailbox;
 CREATE TRIGGER fadm_mailbox_00private BEFORE INSERT OR UPDATE OF local_part ON desk.fadm_mailbox FOR EACH ROW EXECUTE FUNCTION desk.fadm_mailbox_private_guard();
 -- the staff mailboxes that exist in the Desk (billing included, restricted below); noreply stays send-only
-INSERT INTO desk.fadm_mailbox (local_part, send_only) VALUES ('hello', false), ('moveyourbusiness', false), ('resolved', false), ('billing', false), ('noreply', true) ON CONFLICT DO NOTHING;
+INSERT INTO desk.fadm_mailbox (local_part, send_only) VALUES ('hello', false), ('moveyourbusiness', false), ('resolved', false), ('billing', false), ('security', false), ('noreply', true) ON CONFLICT DO NOTHING;
 
 -- 4) THE RESTRICTED MAILBOX: only people with an explicit grant (billing@ = authorized finance staff) -------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS desk.fadm_mailbox_grant (
@@ -138,7 +140,8 @@ BEGIN
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('a-' || sfx || '@selftest.invalid', 'Selftest Agent', 'agent', NULL, true, 'active', true) RETURNING id INTO a;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('f-' || sfx || '@selftest.invalid', 'Selftest Finance', 'agent', NULL, true, 'active', true) RETURNING id INTO f;
   PERFORM desk.fadm_access_grant(o, a, sup, 'agent'); PERFORM desk.fadm_access_grant(o, f, sup, 'agent');
-  PERFORM pg_temp.ad5_ok((SELECT count(*) FROM desk.fadm_address) = 10, 'ten addresses are in the table');
+  PERFORM pg_temp.ad5_ok((SELECT count(*) FROM desk.fadm_address) = 11, 'eleven addresses are in the table (the ten of 22 Nov and security@ of 30 Nov)');
+  BEGIN INSERT INTO desk.fadm_address (local_part, purpose, queue, kind, visibility, reply_from) VALUES ('securitytwo', 'a mailbox that replies from another address', 'support', 'mailbox', 'restricted', 'hello'); RAISE EXCEPTION 'no refusal' USING ERRCODE = 'P0AF3'; EXCEPTION WHEN check_violation THEN NULL; END;
   -- the loophole: billing is no longer send-only; noreply still is
   PERFORM pg_temp.ad5_ok((SELECT send_only FROM desk.fadm_mailbox WHERE local_part = 'billing') = false, 'billing can receive');
   BEGIN UPDATE desk.fadm_mailbox SET send_only = false WHERE local_part = 'noreply'; RAISE EXCEPTION 'no refusal 1' USING ERRCODE = 'P0AF1'; EXCEPTION WHEN check_violation THEN NULL; END;

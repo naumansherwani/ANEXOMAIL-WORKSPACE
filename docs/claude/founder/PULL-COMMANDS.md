@@ -4295,3 +4295,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 step G2 GREEN in the sandbox (WIRED: YES / REAL: YES / TECH-LAW CHECKED, 30 Nov 2026 18:50 PKT): tests/wkd-sq-sim.sh WKD SQ SIM: ALL OK, sq 1.5.1 on OpenSSL 3.6.3 reads an RFC 9980 ML-DSA-65+Ed25519 / ML-KEM-768+X25519 cert through the directory, encrypt, decrypt, sign, verify work on the fetched cert; HTTPS front is a python stand-in for the Rust door. TESTED: wkd-sq-sim.sh ALL OK, wkd-gpg-sim.sh ALL OK. NEXT: G3 his key.
 
 - B12 G3 DECISION (his 30 Nov 2026 18:55 PKT): first real key = security@anexomail.com, private key ONLY on the founder device, never in this OS; security@ must be added by SQL first (G3a). Docs only. TESTED: docs only, gate 0 fail. NEXT: G3a SQL.
+
+- B12 step G3a: AD48 + AD05 seed (security@ restricted mailbox, secret key and armor refused by a pure-SQL OpenPGP packet scanner, key_event_add closed words, custody audit); E key document seen live in Chrome. TESTED: sim-twice AD05 AD48 fresh PG16 twice ALL RULES PASSED, wkd-sq-sim ALL OK incl. real sq secret key refused, wkd-gpg-sim ALL OK. NOT installed on his server. NEXT: his SQL line.

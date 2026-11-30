@@ -44,6 +44,12 @@ echo "$INS" | grep -qi "Secret key" && bad "the published file still holds a sec
 # 2) publish into the real key log
 R="$(Q "select desk.key_event_add('$LOC','publish','v6_pqc','$FPR','\\x$(od -An -v -tx1 "$W/cert.bin" | tr -d " \n")'::bytea)")"
 [ "$R" = ok ] && ok "key log: publish accepted (algo v6_pqc, desk.key_event_add = ok)" || { bad "key log refused: $R"; exit 1; }
+# AD48: the PRIVATE key of the same address must never get into the log (his law 30 Nov 2026: the secret stays on the founder device)
+head -c 5 "$W/secret.pgp" | grep -q -- "-----" && "$SQ" packet dearmor "$W/secret.pgp" --output "$W/secret.bin" >/dev/null 2>&1 || cp "$W/secret.pgp" "$W/secret.bin"
+R="$(Q "select desk.key_event_add('$LOC','rotate','v6_pqc','$(printf 'e%.0s' $(seq 1 64))','\\x$(od -An -v -tx1 "$W/secret.bin" | tr -d " \n")'::bytea)")"
+[ "$R" = secret_key ] && ok "AD48: the real SECRET key file is refused by the door (secret_key)" || bad "AD48: the secret key was not refused: $R"
+R="$(Q "select desk.key_event_add('$LOC','rotate','v6_pqc','$(printf 'e%.0s' $(seq 1 64))','\\x$(od -An -v -tx1 "$W/secret.pgp" | tr -d " \n")'::bytea)")"
+case "$R" in secret_key|armored) ok "AD48: the armored secret key file is refused too ($R)";; *) bad "AD48: armored secret not refused: $R";; esac
 LEAF="$(Q "select encode(cert_sha256,'hex') from desk.fadm_key_event where local_part='$LOC' and kind='publish' order by seq desc limit 1")"
 GH="$(Q "select desk.wkd_hash('$LOC')")"
 
