@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 16:29 +0500",
-  "head": "9528571a",
-  "head_subject": "B12 step F auto-fix: abuse guard on the public key directory",
+  "generated": "30 Nov 2026 18:19 +0500",
+  "head": "fde96f28",
+  "head_subject": "B12 step G1: tests/wkd-gpg-sim.sh ALL OK, real gpg locates a key through the directory",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
@@ -12,7 +12,7 @@
   },
   "q_done": 40,
   "q_open": 5,
-  "checks_ok": 227,
+  "checks_ok": 229,
   "checks_open": [
    "M-moq",
    "D-clamav",

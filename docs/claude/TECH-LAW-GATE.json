@@ -2158,5 +2158,13 @@
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 16:55 PKT: planned, sq 1.5.1 to be built in the sandbox"
   }
+  ,{
+   "id": "B12-14",
+   "file": "control-plane/src/db.rs",
+   "must": "database timeout (connect)",
+   "status": "ok",
+   "why": "the Control Plane connection has its own budget, outside the query budget, so a cold first connection after a restart does not fail the install selftest (B12 side fix, his AUTOFIX order)",
+   "live": "30 Nov 2026 17:55 PKT: cargo test 35 passed; his install paste after the fix pending"
+  }
  ]
 }

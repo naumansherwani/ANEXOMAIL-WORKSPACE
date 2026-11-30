@@ -3,6 +3,8 @@ use serde_json::Value;
 use std::{sync::Arc, time::Duration};
 use tokio_postgres::{config::SslMode, Client, Config, NoTls};
 
+/// B12 side fix (30 Nov 2026): the connection (TLS to the database) has its OWN 8 s budget, outside the 5-8 s query budget. Before, a cold first connection after a restart shared the 5 s of the query and the install selftest failed with a database timeout.
+const CONNECT_S: u64 = 8;
 pub struct Pg { url: String, ca: Option<String>, c: tokio::sync::Mutex<Option<Arc<Client>>> }
 impl Pg {
     pub fn new(url: String, ca: Option<String>) -> Pg { Pg { url, ca, c: tokio::sync::Mutex::new(None) } }
@@ -23,40 +25,40 @@ impl Pg {
     }
     /// Ok(None) = no such company; Err = database unavailable (the caller answers 503, never a made-up value).
     pub async fn lookup(&self, company: &str) -> Result<Option<Value>, String> {
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = c.query_one("select cp.lookup($1::text)::text", &[&company]).await.map_err(|e| e.to_string())?;
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(5), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(5), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
     /// Phase 1m-5 B6: `select cp.deliverability()::text` (counts only). Err = database unavailable (503).
     pub async fn deliverability(&self) -> Result<Option<Value>, String> {
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = c.query_one("select cp.deliverability()::text", &[]).await.map_err(|e| e.to_string())?;
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
     /// Phase 1m-4 B9: `select cp.census($1)::text` (counts only). Ok(None) = the function refused the limits (null); Err = database unavailable (503, never a made-up number).
     pub async fn census(&self, limits: &Value) -> Result<Option<Value>, String> {
         let arg = limits.to_string();
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = c.query_one("select cp.census($1::text::jsonb)::text", &[&arg]).await.map_err(|e| e.to_string())?;
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
     /// Phase 1m Z4b B13: ONE of cp.consent_push / cp.consent_cancel / cp.consent_poll (the only consent doors cp_lookup may run; it has no right to decide). Ok(None) = the database refused (null); Err = database unavailable (503).
     pub async fn consent(&self, call: &crate::consent::Call) -> Result<Option<Value>, String> {
         use crate::consent::Call;
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = match call {
                 Call::Push { consent, company, case_ref, scope, reason } => c.query_one("select cp.consent_push($1::text::uuid, $2::text, $3::text, $4::text, $5::text)::text", &[consent, company, case_ref, scope, reason]).await,
                 Call::Cancel { consent } => c.query_one("select cp.consent_cancel($1::text::uuid)::text", &[consent]).await,
@@ -65,13 +67,13 @@ impl Pg {
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
     /// Phase 1m B13 Z4c-2: ONE of the AD41 customer doors (cp.consent_inbox_for / cp.consent_stepup_issue / cp.consent_decide_bound / cp.consent_revoke_bound), run as role cp_consent_customer (the Pg of this struct is built with that role's url). Ok(None) = the database refused (null); Err = database unavailable (503).
     pub async fn customer(&self, call: &crate::customer::Call) -> Result<Option<Value>, String> {
         use crate::customer::Call;
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = match call {
                 Call::Inbox { org, user } => c.query_one("select cp.consent_inbox_for($1::text::uuid, $2::text::uuid)::text", &[org, user]).await,
                 Call::Issue { consent, user, purpose, nonce } => c.query_one("select cp.consent_stepup_issue($1::text::uuid, $2::text::uuid, $3::text, decode($4::text, 'hex'))::text", &[consent, user, purpose, nonce]).await,
@@ -81,26 +83,26 @@ impl Pg {
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
     /// Phase 1m B13 T4e: `select cp.tenant_info($1)::text` (AD31): {exists, name}. Never cached: a deleted company must show at once. Err = database unavailable (503, never a made-up name).
     pub async fn tenant(&self, tenant: &str) -> Result<Option<Value>, String> {
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = c.query_one("select cp.tenant_info($1::text::uuid)::text", &[&tenant]).await.map_err(|e| e.to_string())?;
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(5), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(5), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
     /// Phase 1m B13 T3b: `select cp.resolve_sender($1,$2,$3)::text` (AD31): a verdict word and, only for "resolved", a tenant UUID. Ok(None) = the function refused (null); Err = database unavailable (503, never a made-up verdict).
     pub async fn resolve(&self, domain: &str, local: &str, aligned: bool) -> Result<Option<Value>, String> {
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
         let work = async {
-            let c = self.client().await?;
             let r = c.query_one("select cp.resolve_sender($1::text, $2::text, $3::boolean)::text", &[&domain, &local, &aligned]).await.map_err(|e| e.to_string())?;
             let t: Option<String> = r.get(0);
             match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
         };
-        tokio::time::timeout(Duration::from_secs(5), work).await.map_err(|_| "database timeout".to_string())?
+        tokio::time::timeout(Duration::from_secs(5), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
 }

@@ -6317,3 +6317,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - B12 step F AUTO-FIX 30 Nov 2026 16:15 PKT: abuse guard on the public key directory (found by my own review: the public door shares one database connection with sign-in). Bounded miss cache 30 s, 20 lookups per second, 4 in flight, 429 with Retry-After. WRITTEN + TESTED, NOT INSTALLED. TESTED: cargo test --release server suite 254 passed 0 failed, abuse_guard_limits_and_caches ok, gate.
 
 - B12 step F auto-fix (abuse guard) installed on his server (build 9528571a5, all three proofs SAME) and seen live in my Chrome: burst of 40 lookups gave 4 x 404 and 36 x 429, policy 200 after, Desk key door 200. NEXT: step G (research line first).
+
+- B12 side fix written, NOT installed: Control Plane connect budget (control-plane/src/db.rs) and installer retry (cp-install.sh) after his paste 17:11 PKT and journal 18:10 PKT (database timeout). TESTED: cargo test --release in control-plane 35 passed 0 failed, bash -n scripts/cp-install.sh ok; real proof = his web paste must show LOOKUP SELFTEST OK.

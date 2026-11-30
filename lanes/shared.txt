@@ -398,6 +398,7 @@ admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
 admin-desk/state/HANDOFF-22NOV.md
+admin-desk/state/INSTALL-PENDING.txt
 admin-desk/state/PHASES.md
 admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md
@@ -594,6 +595,8 @@ docs/cursor-work/server/sql-editor-lint.py
 docs/cursor-work/server/sql-run.sh
 ecosystem.config.cjs
 eslint.config.js
+jinja2-3.1.6-py3-none-any.whl
+markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
 package.json
 portal/public/index.html
 public/READ-FIRST-FOUNDER-LAW.md
@@ -606,6 +609,7 @@ public/kernel/anexo-kernel-0.17.0.wasm
 public/manifest.webmanifest
 public/robots.txt
 public/sw.js
+pycapnp-2.2.4-cp313-cp313-manylinux_2_28_x86_64.whl
 roadmap.md
 scripts/00-FOUNDER-TECH-RULE.md
 scripts/READ-FIRST-FOUNDER-LAW.md

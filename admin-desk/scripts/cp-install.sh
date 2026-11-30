@@ -85,7 +85,12 @@ systemctl daemon-reload; systemctl restart $DESKSVC; sleep 3
 echo "== CP 7/7 end-to-end proof (Desk -> HTTP/3 -> Control Plane -> read-only database -> signed answer -> Desk verifies)"
 ORG="$(psqla -c "select id from public.orgs order by created_at limit 1" 2>/dev/null)"
 if [ -z "$ORG" ]; then echo "   note: no company row to look up; end-to-end proof skipped (the Control Plane is up)"; exit 0; fi
-R="$(env DESK_SIGN_SEED_FILE=/etc/anexomail-desk/sign.seed DESK_CONTROL_PLANE_ADDR=$LISTEN DESK_CONTROL_PLANE_HOST=$HOST DESK_CONTROL_PLANE_CA=$ETC/cert.pem DESK_CONTROL_PLANE_PUBKEY=$CPPUB "$DESKROOT/anexomail-desk" lookup-selftest "$ORG" 2>&1 | tail -1)"
+# B12 side fix (30 Nov 2026): a cold first connection to the database may be slow right after a restart: up to 3 tries, 5 s apart; a real failure still stops the install with code 7
+for TRY in 1 2 3; do
+  R="$(env DESK_SIGN_SEED_FILE=/etc/anexomail-desk/sign.seed DESK_CONTROL_PLANE_ADDR=$LISTEN DESK_CONTROL_PLANE_HOST=$HOST DESK_CONTROL_PLANE_CA=$ETC/cert.pem DESK_CONTROL_PLANE_PUBKEY=$CPPUB "$DESKROOT/anexomail-desk" lookup-selftest "$ORG" 2>&1 | tail -1)"
+  case "$R" in "LOOKUP SELFTEST OK"*) break;; esac
+  if [ "$TRY" -lt 3 ]; then echo "   try $TRY did not pass ($R), waiting 5 s"; sleep 5; fi
+done
 echo "   $R"
 case "$R" in "LOOKUP SELFTEST OK"*) echo "OK: Control Plane live on UDP 4410; the Desk can now ask it (D5a-3b)";; *) echo "FAIL: end-to-end proof did not pass (paste these lines); the Desk stays fail-closed"; exit 7;; esac
 R2="$(env DESK_SIGN_SEED_FILE=/etc/anexomail-desk/sign.seed DESK_CONTROL_PLANE_ADDR=$LISTEN DESK_CONTROL_PLANE_HOST=$HOST DESK_CONTROL_PLANE_CA=$ETC/cert.pem DESK_CONTROL_PLANE_PUBKEY=$CPPUB "$DESKROOT/anexomail-desk" resolve-selftest 2>&1 | tail -1)"
