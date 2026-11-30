@@ -6341,3 +6341,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - B12 G3v-V1 (30 Nov 2026 PKT): AD49 sealed vault tables + doors written, sim-twice ALL RULES PASSED (sha b7e3e449ed19), TESTED: sim-twice on fresh PG16 twice + CHECK 11 rows + selftest ALL RULES PASSED, defence layers DBSC + HMAC-SHA-512 + PRF in the plan; NOT installed (WIRED: NO / REAL: NO yet).
 
 - B12 G3v-V1 AD49 level 2: hash chain, database AAD, single-use open ticket; sim-twice sha d76bfc97fb58, TESTED: fresh PG16 twice + CHECK 13 rows + selftest ALL RULES PASSED; NOT installed (WIRED: NO / REAL: NO yet).
+
+- B12 vault: AD49 upgrade path for a server that ran the first AD49 (his editor error 42703 v.aad), one-phase gate B12-21; TESTED: tests/ad49-upgrade-sim.sh ALL OK + sim-twice AD49 sha 3d3497a19dcc ALL RULES PASSED; NOT installed (WIRED: NO / REAL: NO yet).

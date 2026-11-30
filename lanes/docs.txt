@@ -760,6 +760,7 @@ docs/claude/anexomail-command-center/admin-desk/state/RESUME.md
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 docs/claude/anexomail-command-center/admin-desk/tests/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
+docs/claude/anexomail-command-center/admin-desk/tests/ad49-upgrade-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/key-make-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh

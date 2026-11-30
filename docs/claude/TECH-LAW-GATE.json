@@ -2204,7 +2204,7 @@
    "status": "ok",
    "why": "B12 step G3v-V1: sealed vault tables (ciphertext only, AXV1 magic, two passkeys minimum by a deferred constraint trigger, bound to the active public certificate, append-only, forced RLS) and the doors key_vault_put/ticket/get/state/audit; level 2: SHA-256 hash chain per address, database-computed AES-GCM AAD, single-use 60 s open ticket (max 5 per hour)",
    "fail_after": "2027-02-28",
-   "live": "30 Nov 2026 PKT: sandbox sim-twice ALL RULES PASSED (sha d76bfc97fb58), CHECK 13 rows; NOT yet installed on his server"
+   "live": "30 Nov 2026 PKT: sandbox sim-twice ALL RULES PASSED (sha 3d3497a19dcc), CHECK 13 rows, upgrade from the first AD49 proven by tests/ad49-upgrade-sim.sh; NOT yet installed on his server"
   },{
    "id": "B12-20",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
@@ -2213,6 +2213,14 @@
    "why": "B12 step G3v-V3: vault doors behind DBSC (outer) and per-request HMAC-SHA-512 RFC 9421 signing from the kernel (inner); http_sig.rs is hmac-sha256 only today and refuses hmac-sha512, so this is a real change still to build",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 PKT: PLAN written (defence layers); http_sig.rs NOT changed yet"
+  },{
+   "id": "B12-21",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
+   "must": "ONE GREEN FOR THE WHOLE VAULT",
+   "status": "open",
+   "why": "B12 vault: ONE GREEN only when AD49 installed, kernel key + PRF wrap, Rust doors behind DBSC + HMAC-SHA-512, ceremony screen, browser decrypt, public cert in the key log and his signed-in screenshot are ALL real; no partial green, no sub-versions",
+   "fail_after": "2027-02-28",
+   "live": "30 Nov 2026: only the SQL (AD49) is written and sim-proven; everything else open"
   }
  ]
 }

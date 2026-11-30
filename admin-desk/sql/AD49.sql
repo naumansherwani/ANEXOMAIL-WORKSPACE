@@ -63,6 +63,21 @@ CREATE TABLE IF NOT EXISTS desk.fadm_key_vault_wrap (
 );
 CREATE INDEX IF NOT EXISTS fadm_key_vault_wrap_vault ON desk.fadm_key_vault_wrap (vault_id);
 
+-- UPGRADE PATH (the first AD49 may already be on a server): add the level-2 columns to an existing table. An old table is empty (the first version had no door that could be reached before it was replaced); if rows exist the upgrade refuses instead of guessing.
+ALTER TABLE desk.fadm_key_vault ADD COLUMN IF NOT EXISTS aad bytea;
+ALTER TABLE desk.fadm_key_vault ADD COLUMN IF NOT EXISTS prev_hash bytea;
+ALTER TABLE desk.fadm_key_vault ADD COLUMN IF NOT EXISTS row_hash bytea;
+DO $u$ BEGIN
+  IF EXISTS (SELECT 1 FROM desk.fadm_key_vault WHERE aad IS NULL OR prev_hash IS NULL OR row_hash IS NULL) THEN
+    RAISE EXCEPTION 'AD49 upgrade: a vault row without the chain columns exists; stop and ask the founder' USING ERRCODE = 'P0BF1';
+  END IF;
+  ALTER TABLE desk.fadm_key_vault ALTER COLUMN aad SET NOT NULL, ALTER COLUMN prev_hash SET NOT NULL, ALTER COLUMN row_hash SET NOT NULL;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_key_vault'::regclass AND conname = 'fadm_key_vault_hash_len') THEN
+    ALTER TABLE desk.fadm_key_vault ADD CONSTRAINT fadm_key_vault_hash_len CHECK (octet_length(aad) = 32 AND octet_length(prev_hash) = 32 AND octet_length(row_hash) = 32);
+  END IF;
+END $u$;
+DROP FUNCTION IF EXISTS desk.key_vault_get(text);
+
 CREATE TABLE IF NOT EXISTS desk.fadm_key_vault_ticket (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   local_part  text   NOT NULL REFERENCES desk.fadm_address(local_part),
