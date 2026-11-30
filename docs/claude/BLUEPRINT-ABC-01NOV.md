@@ -475,6 +475,8 @@ GREEN: FV1 (SQL E203, his server), FV3 (kernel vault@1, real Chromium), FV10 (VA
 ### FH founder heartbeat (1 Dec 2026 01:4x PKT, his 01:39 order)
 Plan docs/claude/FOUNDER-HEARTBEAT-PLAN-01DEC.md: the Desk's Mail and QUIC pipeline heartbeat (probe worker, signed door, kernel-verified frame, stale after 12 s, dot rows) built for the founder with founder tables and doors; gate FH-1 open until 6 Dec. TECH-LAW CHECKED.
 
+### FV9 STRICT ORDER LEFT (his 1 Dec 2026 order): 1 install + frame look, 2 his passkeys + live touch/lock/h3, 3 FV-15 SHA-512 doors, 4 FV-14 recovery, 5 ciphertext decision, 6 WKD, 7 FH-1. Status table of his 14 lines: docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
+
 ### FV9 INSTALLED + SEEN LIVE (1 Dec 2026): kernel 0.23.0 keylog, key log doors, publish door, Security UI on his server; my Chrome sees vault card + Company keys, keys/state over h3. Open: his passkeys, key publish, FV-14 recovery, FV-15 SHA-512 doors, FH, WKD. Full list docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
 
 ### FV9 B12 SQL COPY (1 Dec 2026 PKT) GREEN: E204 + E205 + E206 on his server

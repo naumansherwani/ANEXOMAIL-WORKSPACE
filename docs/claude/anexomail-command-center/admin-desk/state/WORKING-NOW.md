@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 55e3eb89 FV: CLAUDE.md line 1 short
 - 4dc09a74 FV: CLAUDE.md line 1 short, manifest
 - ebdc74a2 FV: B12 installed on his server and seen live in Chrome (Security folder, key log card, keys/state over h3); gates, blueprint, checklist, working-now
 - 3bbe39d9 FV9: E204 E205 E206 GREEN on his server (his sql-run paste), gate FV-12, blueprints, audit re-match
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 82652d81 B12 founder copy audit from real line counts
 - 9a7d343b COPY SYSTEM: founder vault browser files generated from Desk files (carbon-copy.py + patch tables), gate
 - da6ba2da Fast founder-install: skip Rust tests+build when Rust inputs unchanged
-- 9f7ea585 FV4a green recorded, working-now, blueprints
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
@@ -88,3 +88,5 @@ warn ADMIN DESK OPEN until 2026-12-05: QUIC-datagram [R3a0-s2+] QUIC DATAGRAM (R
 warn ADMIN DESK OPEN until 2026-12-20: QUIC-moq [R3a0-s2+] Media over QUIC (MoQ) for Desk voice notes / live updates, later phase -> needs Media over QUIC (MoQ) for Desk 
 warn ADMIN DESK OPEN until 2027-01-10: QUIC-v2 [R3a0-s2+] QUIC version 2 (RFC 9369) when quinn ships it -> needs QUIC version 2 (RFC 9369) when quinn ships it in admin-de
 warn ADMIN DESK OPEN until 2027-01-10: QUIC-ech [R3a0-s2+] Encrypted Client Hello (ECH) on the Desk host with the DNS HTTPS record, when rustls server ECH is stable -> ne
+
+B12 founder goal: see docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md (Desk code stays, carbon copy).

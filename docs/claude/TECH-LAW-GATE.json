@@ -2433,8 +2433,8 @@
    "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
    "must": "recovery",
    "status": "open",
-   "why": "FV-14 his 1 Dec 03:11 list: recovery = 2-of-3 passkeys (third in a safe), email only starts a 72 h time-lock with hourly alerts and one-click cancel, never opens the vault (FV7). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 4 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
-   "fail_after": "2026-12-06",
+   "why": "ORDER 4 (after FV-15) of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-14 his 1 Dec 03:11 list: recovery = 2-of-3 passkeys (third in a safe), email only starts a 72 h time-lock with hourly alerts and one-click cancel, never opens the vault (FV7). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 4 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
+   "fail_after": "2026-12-05",
    "live": "1 Dec 2026: NOT BUILT, no code."
   },
   {
@@ -2442,8 +2442,8 @@
    "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
    "must": "HMAC-SHA-512",
    "status": "open",
-   "why": "FV-15 his list: RFC 9421 HMAC-SHA-512 signed doors. Founder doors sign HMAC-SHA256 today; build the SHA-512 literal RFC 9421 form for the vault and keys doors or tell him in writing why not. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 3 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
-   "fail_after": "2026-12-06",
+   "why": "ORDER 3 of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-15 his list: RFC 9421 HMAC-SHA-512 signed doors. Founder doors sign HMAC-SHA256 today; build the SHA-512 literal RFC 9421 form for the vault and keys doors or tell him in writing why not. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 3 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
+   "fail_after": "2026-12-03",
    "live": "1 Dec 2026: GAP found by audit, not built."
   },
   {
@@ -2451,8 +2451,8 @@
    "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
    "must": "WebTransport",
    "status": "open",
-   "why": "FV-16 his list: vault and keys doors travel over WebTransport/HTTP3 through the kernel; prove it live in Chrome network view. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 2 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
-   "fail_after": "2026-12-06",
+   "why": "ORDER 2 of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-16 his list: vault and keys doors travel over WebTransport/HTTP3 through the kernel; prove it live in Chrome network view. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 2 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
+   "fail_after": "2026-12-02",
    "live": "1 Dec 2026: keys/state door seen live over h3 in my Chrome. vault doors still to be shown after his first passkey."
   },
   {
@@ -2460,9 +2460,18 @@
    "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
    "must": "WKD",
    "status": "open",
-   "why": "FV-17 WKD public key route; needs his read-only Caddy paste (server-first law). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 5 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
+   "why": "ORDER 6 of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-17 WKD public key route; needs his read-only Caddy paste (server-first law). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 5 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
    "fail_after": "2026-12-06",
    "live": "1 Dec 2026: not built."
+  },
+  {
+   "id": "FV-ORDER",
+   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
+   "must": "STRICT ORDER OF WHAT IS LEFT",
+   "status": "open",
+   "why": "His 1 Dec 03:26 order: the remaining B12 steps run in the strict order written in the checklist (install look, his passkeys + live look, FV-15, FV-14, ciphertext decision, WKD, FH-1); no step starts before the one above is proven live. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-06",
+   "live": "1 Dec 2026: order written, step 1 waits for his install."
   }
  ]
 }
