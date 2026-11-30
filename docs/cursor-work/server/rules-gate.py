@@ -269,6 +269,13 @@ try:
 except Exception as _x2:
     fail("VAULT MATCH", "vault-match.py cannot run: " + str(_x2)[:100])
 
+# COPY SYSTEM (his 1 Dec 2026 01:40 order): the founder vault browser files must equal Desk file + patch table (carbon-copy.py); hand edits, broken patches and Desk imports fail.
+try:
+    _c = _sp2.run([sys.executable, "docs/cursor-work/server/carbon-copy.py", "check"], capture_output=True, text=True)
+    if _c.returncode != 0: fail("COPY SYSTEM", (_c.stdout.strip() or _c.stderr.strip())[:300])
+except Exception as _x3:
+    fail("COPY SYSTEM", "carbon-copy.py cannot run: " + str(_x3)[:100])
+
 # TECH FLOW (his 1 Dec 2026 01:10 order): every advance technology reaches the founder lane first, then the OS, then awam; the registry must be valid and no lane may run ahead of the one before it.
 try:
     import json as _j3

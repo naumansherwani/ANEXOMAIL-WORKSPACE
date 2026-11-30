@@ -157,6 +157,7 @@ docs/claude/CODE-BACKUP-LAW-22NOV.md
 docs/claude/CODES-WRITTEN-LEDGER-27OCT.md
 docs/claude/COMPACTION-SURVIVAL.md
 docs/claude/COMPOSE-RESEARCH-17NOV.md
+docs/claude/COPY-SYSTEM-LAW-01DEC.md
 docs/claude/CORE-FREEZE.json
 docs/claude/CORE-UNFREEZE-OK.txt
 docs/claude/DECISION-REGISTRY.json
@@ -797,6 +798,10 @@ docs/claude/awam-passkey-reference/passkey.rs.txt
 docs/claude/awam-passkey-reference/passkey_pure.ts.txt
 docs/claude/awam-passkey-reference/signin.rs.txt
 docs/claude/awam-passkey-reference/signin_passkey.ts.txt
+docs/claude/carbon-copy/00-FOUNDER-TECH-RULE.md
+docs/claude/carbon-copy/vault-doors.json
+docs/claude/carbon-copy/vault-pure.json
+docs/claude/carbon-copy/vault-screen.json
 docs/claude/demos/00-FOUNDER-TECH-RULE.md
 docs/claude/demos/F8-5-tls-loosen-demo.html
 docs/claude/endpoint-package-map.py

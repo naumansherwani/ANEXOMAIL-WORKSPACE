@@ -1,0 +1,23 @@
+{
+ "layer": "vault-pure",
+ "desk": "founder-web/src/desk/desk_vault_pure.ts",
+ "founder": "founder-web/src/vault/vault_pure.ts",
+ "ops": [
+  {
+   "old": "// B12 SEALED VAULT, pure part (no browser APIs here, tested with bun): words, salts, base64url, step list. The secret key never passes through this file.\nexport const LOCAL = \"security\";\nexport const USER_ID = \"security <security@anexomail.com>\";\nexport const RP_ID = \"admindesk.anexomail.com\";",
+   "new": "// FV4 FOUNDER SECURITY VAULT, pure part (copied from the Desk B12 vault, founder names; the Desk copy stays and is matched later).  (no browser APIs here, tested with bun): words, salts, base64url, step list. The secret key never passes through this file.\nexport const LOCAL = \"security\";\nexport const USER_ID = \"security <security@anexomail.com>\";\n/** The relying party is the founder host the page is served from (the server checks it against founder_webauthn_policy). */\nexport const rpId = (): string => (typeof location !== \"undefined\" && location.hostname ? location.hostname : \"founderworkspace.anexomail.com\");"
+  },
+  {
+   "old": "export type VaultState = { state: \"none\" | \"active\"; version?: number; passkeys?: number };",
+   "new": "export type VaultState = { state: \"none\" | \"active\"; version?: number; passkeys?: number };\nexport type Folder = { gate: \"locked\" | \"no_passkeys\" | \"open\"; passkeys: Pk[]; vault: VaultState; seconds: number };"
+  },
+  {
+   "old": "export function parseState(text: unknown): { passkeys: Pk[]; vault: VaultState } | null {\n  const o = text as { vault?: VaultState; passkeys?: unknown };\n  if (!o || typeof o !== \"object\" || !o.vault || !Array.isArray(o.passkeys)) return null;\n  const pk = (o.passkeys as Array<Record<string, unknown>>).filter((p) => typeof p.cred === \"string\" && /^[0-9a-f]+$/.test(p.cred as string)).map((p) => ({ cred: p.cred as string, prf: p.prf === true, label: String(p.label ?? \"\").slice(0, 60) }));\n  return { passkeys: pk, vault: o.vault };",
+   "new": "export function parseState(text: unknown): Folder | null {\n  const o = text as { state?: string; vault?: VaultState; passkeys?: unknown; seconds_left?: number };\n  if (!o || typeof o !== \"object\") return null;\n  if (o.state === \"locked\") return { gate: \"locked\", passkeys: [], vault: { state: \"none\" }, seconds: 0 };\n  if (o.state === \"no_passkeys\") return { gate: \"no_passkeys\", passkeys: [], vault: { state: \"none\" }, seconds: 0 };\n  if (o.state !== \"open\" || !o.vault || !Array.isArray(o.passkeys)) return null;\n  const pk = (o.passkeys as Array<Record<string, unknown>>).filter((p) => typeof p.cred === \"string\" && /^[0-9a-f]+$/.test(p.cred as string)).map((p) => ({ cred: p.cred as string, prf: p.prf === true, label: String(p.label ?? \"\").slice(0, 60) }));\n  return { gate: \"open\", passkeys: pk, vault: o.vault, seconds: Number(o.seconds_left) > 0 ? Number(o.seconds_left) : 0 };"
+  },
+  {
+   "old": "  pk_bad_key: \"This key could not be read.\", prf_missing: \"This key does not support the secret feature (PRF). Use your phone passkey (QR) or a hardware key such as a YubiKey; older Windows Hello cannot.\",",
+   "new": "  pk_bad_key: \"This key could not be read.\", prf_missing: \"This key does not support the secret feature (PRF). Use your phone passkey (QR) or a hardware key such as a YubiKey; older Windows Hello cannot.\",\n  locked: \"The Security folder is locked. Touch your key to open it.\", not_founder: \"Only the founder can do this.\", bad_ticket: \"That open request expired. Try again.\", bad_cert: \"The certificate was refused.\", duplicate_credential: \"This key is already registered.\", unknown_credential: \"This key is not registered.\", no_passkeys: \"Register your first key.\", bad_input: \"Refused.\",\n  vault_rollback: \"An older vault version was served. Refused.\", vault_cert_not_pinned: \"The certificate is not the one you made. Refused.\", vault_bad_aad: \"The vault data does not match its record. Refused.\", vault_open_failed: \"This key could not open the vault.\", vault_passkeys_not_distinct: \"The two keys must be different keys.\", vault_no_random: \"The browser gave no randomness. Try again.\", vault_no_kernel: \"The browser kernel is not ready.\", vault_nothing_made: \"Make the key first.\","
+  }
+ ]
+}

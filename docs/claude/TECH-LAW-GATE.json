@@ -2400,6 +2400,15 @@
    "why": "FV-8 RETIRE OLD DESK VAULT: only after FV-6 is proven and his word: old Desk vault tables retired. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-31",
    "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-11",
+   "file": "docs/claude/COPY-SYSTEM-LAW-01DEC.md",
+   "must": "COPY SYSTEM",
+   "status": "ok",
+   "why": "FV-11 his 1 Dec 01:40 order: the founder vault browser files are generated from the Desk files by carbon-copy.py (Desk file + patch table); gate COPY SYSTEM fails a hand-edited founder file, a patch that no longer fits, or a Desk import. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026 PKT: 3 layers generated and checked; negative tests (hand edit, Desk change in a patched region, Desk import) all fail as designed; a Desk change outside patches carries over with write. WIRED: YES in the commit gate / REAL: YES. TECH-LAW CHECKED."
   }
  ]
 }
