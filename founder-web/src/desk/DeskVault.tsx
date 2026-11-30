@@ -32,7 +32,7 @@ export function DeskVault() {
     <div className="dkv"><style>{CSS}</style>
       <section className="dkv-box"><h3>Security key vault</h3>
         {step !== "done" && <>
-          <p style={{ margin: 0 }}>The key of security@anexomail.com is made in this browser and locked with two hardware keys. The server keeps only ciphertext.</p>
+          <p style={{ margin: 0 }}>The key of security@anexomail.com is made in this browser and locked with two of your passkeys (your phone by QR code, this computer, or a hardware key). The server keeps only ciphertext.</p>
           <ul className="dkv-list">{stepList(st.passkeys, st.vault).map((s) => <li key={s.id} data-done={s.done}><span aria-hidden="true">{s.done ? "✓" : "○"}</span><span>{s.text}</span></li>)}</ul>
           <div className="dkv-row">
             {step === "passkeys" && (["phone", "computer"] as const).map((w) => <button key={w} className="dkv-btn" disabled={busy} onClick={() => run(async () => { setMsg(w === "phone" ? "Scan the QR code with your phone and approve." : "Approve with this computer (Windows Hello / Touch ID)."); await registerPasskey(nextLabel + " " + w, st.passkeys, w); })}>Register key {prfKeys.length + 1} of 2: {w === "phone" ? "my phone (QR)" : "this computer"}</button>)}
@@ -48,7 +48,7 @@ export function DeskVault() {
         </>}
         {saved && <div className="dkv-row"><button className="dkv-btn" onClick={() => { const u = URL.createObjectURL(new Blob([backupText(saved)], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "security-vault-sealed.json"; a.click(); URL.revokeObjectURL(u); }}>Download the sealed copy</button></div>}
         {msg && <p role="status" style={{ margin: "10px 0 0" }}>{msg}</p>}
-        <p style={{ margin: "10px 0 0" }}><small>If both keys are lost the key is lost. Windows Hello cannot be used here; hardware keys (YubiKey) can.</small></p>
+        <p style={{ margin: "10px 0 0" }}><small>If both keys are lost the key is lost. A passkey must support the secret feature (PRF): Android and iPhone passkeys do, Windows Hello only on an updated Windows 11 with a new Chrome.</small></p>
       </section>
     </div>
   );

@@ -33,15 +33,15 @@ export const WORDS: Record<string, string> = {
   needs_two_credentials: "Two keys with PRF are needed.", no_matching_key: "The public key is not in the key log yet.", already_published: "A key for this address is already published.",
   secret_key: "A secret key was refused by the key log. Nothing was stored.", armored: "The certificate had the wrong format and was refused.", not_restricted: "This address does not use the vault.",
   sig_required: "The request signature was missing.", refused: "Refused.", data_unavailable: "Data unavailable.",
-  pk_bad_key: "This key could not be read.", prf_missing: "This key does not support the secret feature (PRF). Use a hardware key such as a YubiKey. Windows Hello cannot.",
+  pk_bad_key: "This key could not be read.", prf_missing: "This key does not support the secret feature (PRF). Use your phone passkey (QR) or a hardware key such as a YubiKey; older Windows Hello cannot.",
   nokey: "Make the key first.", cancelled: "Cancelled on the key.",
 };
 export function say(word: string): string { return WORDS[word] ?? "Refused."; }
 export function stepList(passkeys: Pk[], vault: VaultState): { id: string; text: string; done: boolean }[] {
   const n = passkeys.filter((p) => p.prf).length;
   return [
-    { id: "pk1", text: "Register the first key (touch it)", done: n >= 1 },
-    { id: "pk2", text: "Register the second key (touch it)", done: n >= 2 },
+    { id: "pk1", text: "Register the first key (phone, computer or hardware key)", done: n >= 1 },
+    { id: "pk2", text: "Register the second key (a different one)", done: n >= 2 },
     { id: "make", text: "Make the security key in this browser, seal it with both keys", done: vault.state === "active" },
   ];
 }

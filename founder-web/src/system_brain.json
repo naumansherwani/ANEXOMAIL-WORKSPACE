@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 23:36 +0500",
-  "head": "d693ae0a",
-  "head_subject": "B12 vault: register keys with the phone (QR) or this computer, no USB key needed; closure by his word",
+  "generated": "30 Nov 2026 23:38 +0500",
+  "head": "c52afe9b",
+  "head_subject": "B12 vault: web install recorded (builds SAME d693ae0ac), phone QR register live, still not proven with a real registration",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,
