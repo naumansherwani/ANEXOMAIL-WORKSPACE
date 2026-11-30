@@ -1,7 +1,7 @@
 {
- "generated": "01 Dec 2026 03:44 +0500",
- "head": "2a6d456b",
- "head_subject": "FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side",
+ "generated": "01 Dec 2026 03:51 +0500",
+ "head": "8a1bbabf",
+ "head_subject": "FV-14: vault recovery: E207 72 hour time lock (SQL + CHECK), signed Rust doors, hourly phone alerts, Security card; never opens the vault",
  "now": "QCONNECT",
  "phases": {
   "GREEN": 28,

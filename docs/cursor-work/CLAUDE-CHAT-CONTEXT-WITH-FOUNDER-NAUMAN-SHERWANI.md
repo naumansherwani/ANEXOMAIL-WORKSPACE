@@ -6423,3 +6423,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm
 
 - FV-14 vault recovery: E207 72h time lock SQL + CHECK, Rust recovery doors, push alerts, browser card, wired tests
+
+- FH-1 (1 Dec 2026 PKT) WRITTEN + TESTED, NOT INSTALLED, still open: E208 founder heartbeat SQL + CHECK_E208 (scratch PG16 twice, 7 of 7 true), server probes.rs worker (db, signer, h3_edge; others stay unknown) + signed door /founder/v1/heartbeat (cargo probes 2 of 2). His 03:50 order: audit written in FV-B12-MASTER-CHECKLIST; E207 sql-run FAILED on his server, error text owed. UI card, dot, kernel frame, HEARTBEAT MATCH gate, install still OPEN.

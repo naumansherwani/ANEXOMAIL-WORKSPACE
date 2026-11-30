@@ -48,3 +48,17 @@ Count: 6 done, 4 built but not tried live, 4 not done.
 5. His decision: move of the Desk ciphertext into the founder (needs the Desk passkeys on the Desk domain once).
 6. FV-17: WKD route, after his read-only Caddy paste.
 7. FH-1: founder heartbeat (gate open until 6 Dec).
+
+## AUDIT (his 1 Dec 03:50 order: "jitna kaam hua hai repo mein update kero, kitna hua hai audit kero")
+Counted from git and from the test logs, nothing from memory.
+| Step of the strict order | In the repo | Tested | On his server | Seen live in Chrome |
+|---|---|---|---|---|
+| 1 frame fix | pushed (81aa3fbe) | build + CSS file | his install ran, frame look owed | owed |
+| 2 his passkeys + make key + publish | code ready | wired tests | NOT done (his hands) | owed |
+| 3 FV-15 RFC 9421 sha512 doors | pushed (2a6d456b) | cargo 603 pass, wasm vectors equal server | NOT installed | owed |
+| 4 FV-14 recovery E207 | pushed (8a1bbabf) | scratch PG16 twice, CHECK 9 of 9 | his sql-run FAILED (his 03:50 word): reason owed, his paste needed | owed |
+| 5 ciphertext move | his decision | none | none | none |
+| 6 FV-17 WKD | not built | none | needs his Caddy paste | none |
+| 7 FH-1 heartbeat | E208 SQL + CHECK_E208 (scratch PG16 twice, 7 of 7 true), server probes.rs + signed door /founder/v1/heartbeat + worker + h3 flag (cargo probes 2 of 2 pass); NOT committed at this line | SQL + Rust only | NOT installed | none |
+FH-1 still open: browser card + top-bar dot, kernel-verified frame, HEARTBEAT MATCH gate, install. Nothing of FH-1 is GREEN.
+E207 on his server: my scratch ran as a superuser; his database is Supabase. The real error text from his paste decides the fix; no guess (founder law 3: 0.1% doubt = one read-only command, his paste, then the fact).

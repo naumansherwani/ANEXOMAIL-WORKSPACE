@@ -4,6 +4,7 @@
 mod jwt_core;
 mod mldsa;
 mod audit;
+mod probes;
 mod pulse;
 mod gate;
 mod sign;
@@ -934,6 +935,7 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/vault/recovery-start", axum::routing::post(vault::recovery_start))
         .route("/founder/v1/vault/recovery-cancel", axum::routing::post(vault::recovery_cancel))
         .route("/founder/v1/vault/recovery-state", axum::routing::post(vault::recovery_state))
+        .route("/founder/v1/heartbeat", axum::routing::post(probes::heartbeat))
         .route("/founder/v1/vault/recovery-complete", axum::routing::post(vault::recovery_complete))
         .route("/founder/v1/keys/state", axum::routing::post(keylog::state))
         .route("/founder/v1/keys/inclusion", axum::routing::post(keylog::inclusion))
@@ -1162,6 +1164,7 @@ async fn main() {
     match (&sb, flare::Cfg::from_env()) { (Some(s), Some(c)) => flare::spawn(s.clone(), c), (_, None) => eprintln!("founder: flare sender OFF (FOUNDER_FLARE=off or no usable VAPID key)"), _ => {} }
     if let Some(s) = &sb { live::start(s.clone()); fmail_live::start(s.clone()); } // 4b-2: the one process-wide live tick; QLIVE: the one live-mail watcher
     let st = Arc::new(St { sb, hmac_key: key.into_bytes(), jwks: RwLock::new(jwks), lim: Default::default(), ft, legacy, polar, hook: Default::default(), ed, reqsig, gate: authcache::AuthCache::new(std::time::Duration::from_secs(5)), dbsc: dbsc::Mode::parse(&std::env::var("FOUNDER_DBSC").unwrap_or_default()) });
+    tokio::spawn(probes::worker(st.clone()));   // FH-1: the founder heartbeat (E208), every 4 s
     fproxy::init_from_env(std::env::var("FOUNDER_TLS256_ADDR").ok().as_deref());
     match tls256::from_env() { // T256-1: own TLS 1.3 terminator, AES-256-GCM only, on its own port (default OFF); the main port above is never touched
         None => eprintln!("founder: TLS-256 terminator OFF (no FOUNDER_TLS256_ADDR)"),
@@ -1188,7 +1191,8 @@ async fn main() {
                         eprintln!("founder: WebTransport ON the HTTP/3 endpoint (same UDP port, same origin): {} and {}", wt::PATH, wt::RPC_PATH);
                         Some(Arc::new(wt::Cfg { host: host.clone(), handler, rpc: Some(app(st.clone()).layer(axum::middleware::from_fn(fproxy::layer))) }))
                     } else { eprintln!("founder: WebTransport on the HTTP/3 endpoint is OFF (FOUNDER_H3_WT=off)"); None };
-                    tokio::spawn(h3::serve(ep, store.clone(), rt.clone(), host, wtc));
+                    probes::h3_mark(true);
+                    tokio::spawn(async move { h3::serve(ep, store.clone(), rt.clone(), host, wtc).await; probes::h3_mark(false); });
                 }
                 tokio::spawn(tls256::tcp_closed(l)); }   // K8e: tcp 443 closed on purpose, HTTP/3 only
             Err(e) => eprintln!("founder: TLS-256 terminator NOT started: bind {a}: {e}"),

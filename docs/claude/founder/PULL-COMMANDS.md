@@ -4402,3 +4402,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 1 Dec 2026 FV-14: E207 vault recovery SQL (sql-run first), then founder-install (Rust doors recovery-*, flare tick, card). Order: SQL line, then install line, never both in one reply.
 
 - FV-14 vault recovery: E207 72h time lock SQL + CHECK, Rust recovery doors, push alerts, browser card, wired tests
+
+- FH-1 (1 Dec 2026 PKT) WRITTEN + TESTED, NOT INSTALLED, NOT GREEN: E208 founder heartbeat SQL + CHECK_E208 (scratch PG16 twice, 7 of 7 true), server probes.rs worker (db, signer, h3_edge; others stay unknown) + signed door /founder/v1/heartbeat (cargo probes 2 of 2). His 03:50 order: audit written in FV-B12-MASTER-CHECKLIST; E207 sql-run FAILED on his server, error text owed. UI card, dot, kernel frame, HEARTBEAT MATCH gate, install still OPEN.
