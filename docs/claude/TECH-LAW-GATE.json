@@ -2072,7 +2072,7 @@
    "must": "verify_inclusion",
    "status": "ok",
    "why": "kernel RFC 9162 proof check (BL-48, contract in CURRENT.md)",
-   "live": "cargo test keylog 27 pass; keylog_wired on the REAL doors answers (5 key events, head signed by the real Rust signer): verified 5 of 5, growth accepted, forged signature / changed leaf / other key / rewritten past refused; golden vectors from the real database AD35"
+   "live": "cargo test keylog 27 pass; keylog_wired on the REAL doors answers (5 key events, head signed by the real Rust signer): verified 5 of 5, growth accepted, forged signature / changed leaf / other key / rewritten past refused; golden vectors from the real database AD35; INSTALLED on his server (his web paste: kernel wasm anexomail_desk_kernel_bg-DEs-tPXc sha 7785abf301e2 = repo SAME, build 8ce692e36)"
   },
   {
    "id": "B12-4",
@@ -2080,7 +2080,7 @@
    "must": "DeskKeyLog",
    "status": "ok",
    "why": "key log screen (BL-48, contract in CURRENT.md)",
-   "live": "bun desk_keylog_pure 7 pass, whole desk suite 201 pass, vite desk build OK; live Chrome look owed after his web install"
+   "live": "bun desk_keylog_pure 7 pass, whole desk suite 201 pass, vite desk build OK; INSTALLED on his server (his web paste: page bundle desk-DtKPK1yZ.js = repo build SAME); my live Chrome look owed"
   },
   {
    "id": "B12-5",

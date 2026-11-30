@@ -10,7 +10,7 @@ if [ "${1:-}" = "--auto" ]; then
   DOING="$(sed -n 's/^DOING: //p' $F 2>/dev/null | head -1)"; NEXT="$(sed -n 's/^NEXT STEP: //p' $F 2>/dev/null | head -1)"; WORD="$(sed -n 's/^HIS LAST WORD: //p' $F 2>/dev/null | head -1)"; WHY="auto snapshot before a compaction"
 else DOING="${1:-}"; NEXT="${2:-}"; WORD="${3:-$(sed -n 's/^HIS LAST WORD: //p' $F 2>/dev/null | head -1)}"; WHY="manual checkpoint"; fi
 {
-echo "# WORKING NOW ($WHY, $NOW) - read this FIRST after a compaction; it is where the work stopped"
+echo "# WORKING NOW ($WHY, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped"
 echo "LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md"
 echo "LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md"
 echo "DOING: $DOING"
@@ -19,7 +19,7 @@ echo "HIS LAST WORD: $WORD"
 echo "LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o."
 echo "RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time."
 echo; echo "## LIVE PORTS OF HIS SERVER (docs/claude/state/PORTS-LIVE.md, his fresh ss paste; update it whenever he pastes a new one)"; sed -n '2,3p;8,16p' docs/claude/state/PORTS-LIVE.md 2>/dev/null | cut -c1-240
-echo; echo "## Last 5 commits"; git log -5 --format='- %h %ad %s' --date=format:'%d %b %H:%M' 2>/dev/null
+echo; echo "## Last 5 commits"; git log -5 --format='- %h %s' 2>/dev/null
 echo; echo "## Uncommitted files (half-done work if any)"; git status --short 2>/dev/null | head -40
 echo; echo "## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)"; cat docs/claude/state/EDIT-INTENT.md 2>/dev/null | head -20
 echo; echo "## Uncommitted size"; git diff --stat HEAD 2>/dev/null | tail -8
@@ -36,7 +36,7 @@ if [ -f "$RB" ] && [ -f docs/claude/anexomail-command-center/admin-desk/DESK-PHA
   { sed '/^## STRICT RULES/,$d' "$RB"; echo "## STRICT RULES (copy of DESK-PHASES-22NOV.md, top; rebuilt by ckpt.sh)"; grep -E '^[0-9]+\. ' docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md; } > "$RB.new" && mv "$RB.new" "$RB"
 fi
 {
-echo "# ADMIN DESK WORKING NOW ($WHY, $NOW) - read this FIRST for the Desk after a compaction"
+echo "# ADMIN DESK WORKING NOW ($WHY, no time stamp: his order) - read this FIRST for the Desk after a compaction"
 echo "LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md"
 echo "LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md"
 echo "DOING: $DOING"; echo "NEXT STEP: $NEXT"; echo "HIS LAST WORD: $WORD"
@@ -46,9 +46,9 @@ echo "RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (s
 echo; echo "## RULE BOOK (strict rules, read before every phase)"; grep -E "^[0-9]+\. " docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md | cut -c1-210
 echo; echo "## Phase table (docs/claude/anexomail-command-center/admin-desk/state/PHASES.md)"; sed -n '4,40p' docs/claude/anexomail-command-center/admin-desk/state/PHASES.md 2>/dev/null
 echo; echo "## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)"
-echo; echo "## Last 8 Desk commits"; git log -8 --format='- %h %ad %s' --date=format:'%d %b %H:%M' -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null
+echo; echo "## Last 8 Desk commits"; git log -8 --format='- %h %s' -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null
 echo; echo "## Uncommitted Desk files"; git status --short -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null | head -20
 echo; echo "## Gate rows (admin-desk/gates/DESK-FEATURES.json)"; python3 admin-desk/gates/desk_tech_gate.py 2>/dev/null | cut -c1-170 | head -14
 } > $DF
 python3 docs/cursor-work/server/desk-copy-sync.py sync >/dev/null 2>&1
-echo "checkpoint written: $F ($NOW)"
+echo "checkpoint written: $F"
