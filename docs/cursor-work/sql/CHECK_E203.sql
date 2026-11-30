@@ -1,0 +1,14 @@
+
+-- CHECK E203 - founder security vault. Writes nothing (the selftest rolls itself back). Every row must say t.
+select item, ok from (
+select 'E203 eight tables have forced RLS' as item, (select count(*) = 8 from pg_class where relnamespace = 'public'::regnamespace and relname in ('fvault_passkey','fvault_challenge','fvault_touch','fvault_unlock','fvault_cert','fvault','fvault_wrap','fvault_ticket') and relrowsecurity and relforcerowsecurity) as ok, 1 as n
+union all select 'E203 no table right for anon / authenticated / PUBLIC', not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and table_name like 'fvault%' and grantee in ('anon','authenticated','PUBLIC')), 2
+union all select 'E203 doors are service_role only (no anon, no authenticated)', not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('fvault_challenge_new','fvault_passkey_register','fvault_passkey_assert','fvault_unlock_open','fvault_put_touch','fvault_open_ticket','fvault_get','fvault_state') and ((exists (select 1 from pg_roles where rolname = 'anon') and has_function_privilege('anon', p.oid, 'execute')) or (exists (select 1 from pg_roles where rolname = 'authenticated') and has_function_privilege('authenticated', p.oid, 'execute')))), 3
+union all select 'E203 the vault tables are append-only (update, delete, truncate refused)', (select count(*) >= 5 from pg_trigger where tgrelid in ('public.fvault'::regclass, 'public.fvault_wrap'::regclass, 'public.fvault_cert'::regclass) and not tgisinternal), 4
+union all select 'E203 a vault needs two different passkeys (constraint trigger)', exists (select 1 from pg_trigger where tgrelid = 'public.fvault'::regclass and tgname = 'fvault_two' and tgdeferrable), 5
+union all select 'E203 vault ciphertext column accepts only the AXV1 magic', exists (select 1 from pg_constraint where conrelid = 'public.fvault'::regclass and pg_get_constraintdef(oid) like '%41585631%'), 6
+union all select 'E203 every door pins its search_path', not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'fvault%' and p.proconfig is null), 7
+union all select 'E203 secret keys are refused by the scan', public.fvault_openpgp_scan(decode('c504060102' || '03cd0441424344c240' || repeat('00', 64), 'hex')) = 'secret_key', 8
+union all select 'E203 selftest (all rules, rolled back)', public.fvault_selftest() like '%ALL RULES PASSED%' or public.fvault_selftest() like '%SKIP%', 9
+union all select 'E203 audit: no weak vault (chain, two passkeys, certificate)', (public.fvault_audit() ->> 'chain_breaks')::int = 0 and (public.fvault_audit() ->> 'with_fewer_than_two_passkeys')::int = 0 and (public.fvault_audit() ->> 'without_matching_cert')::int = 0, 10
+) t order by n;

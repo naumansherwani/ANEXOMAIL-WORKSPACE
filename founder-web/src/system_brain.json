@@ -1,8 +1,8 @@
 {
  "heartbeat": {
-  "generated": "30 Nov 2026 23:47 +0500",
-  "head": "d770f85c",
-  "head_subject": "B12 vault: card wording matches phone/computer passkeys, Chrome look recorded",
+  "generated": "01 Dec 2026 00:24 +0500",
+  "head": "53591291",
+  "head_subject": "B12 vault: web SAME d770f85cd recorded, first passkey registered (seen in Chrome)",
   "now": "QCONNECT",
   "phases": {
    "GREEN": 28,

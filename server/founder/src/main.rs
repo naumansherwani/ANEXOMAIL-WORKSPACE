@@ -48,6 +48,8 @@ mod auth;
 mod signin;
 mod sessions;
 mod policy_step;
+mod vault;
+mod vault_wa;
 mod tls_step;
 mod h3;
 mod wtrpc;
@@ -901,6 +903,15 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/sessions/revoke-others", axum::routing::post(sess_revoke_others_ep))
         .route("/founder/v1/sessions/policy/begin", axum::routing::post(policy_step::begin_ep))
         .route("/founder/v1/sessions/policy/finish", axum::routing::post(policy_step::finish_ep))
+        .route("/founder/v1/vault/challenge", axum::routing::post(vault::challenge))
+        .route("/founder/v1/vault/passkey-register", axum::routing::post(vault::register))
+        .route("/founder/v1/vault/touch", axum::routing::post(vault::touch))
+        .route("/founder/v1/vault/unlock", axum::routing::post(vault::unlock))
+        .route("/founder/v1/vault/lock", axum::routing::post(vault::lock))
+        .route("/founder/v1/vault/state", axum::routing::post(vault::state))
+        .route("/founder/v1/vault/cert", axum::routing::post(vault::cert))
+        .route("/founder/v1/vault/put", axum::routing::post(vault::put))
+        .route("/founder/v1/vault/open", axum::routing::post(vault::open))
         .route("/founder/v1/bridge", get(bridge_ep))
         .route("/founder/v1/system/pulse", get(pulse_ep))
         .route("/founder/v1/settings", get(settings_ep).put(settings_put))

@@ -397,3 +397,5 @@ G2 is now the open item in progress.
 - UPDATE (30 Nov 2026 23:36 PKT): vault web install SAME d693ae0ac with phone-QR and this-computer register buttons (no USB key needed). Still open: his real registration of 2 passkeys, ceremony, publish, WKD from outside, his screenshot.
 
 - UPDATE (30 Nov 2026 23:5x PKT): vault web SAME d770f85cd; first passkey registered (seen in Chrome). Open: second key, make + seal, open, publish, WKD from outside, his screenshot.
+
+- MOVED (1 Dec 2026 00:2x PKT, his word): the sealed vault leaves the OS and is rebuilt in the founder lane as phase FV (plan docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md, gates FV-1..FV-8). The OS vault items above are replaced by FV-6.

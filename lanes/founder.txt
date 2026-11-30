@@ -149,6 +149,7 @@ docs/cursor-work/sql/E195_founder_mail_delivery_timeline.sql
 docs/cursor-work/sql/E196_founder_mail_followups.sql
 docs/cursor-work/sql/E199_founder_keys_setting_sync.sql
 docs/cursor-work/sql/E200_founder_keys_audit_log.sql
+docs/cursor-work/sql/E203_founder_security_vault.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -201,7 +202,7 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-BOXcIzBQ.js
+founder-web/dist/assets/index-C0vUP42_.js
 founder-web/dist/assets/index-taNtCYNU.css
 founder-web/dist/assets/kernel.worker-DY4WQ2it.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -766,6 +767,8 @@ server/founder/src/signin.rs
 server/founder/src/stream_tier.rs
 server/founder/src/tls256.rs
 server/founder/src/tls_step.rs
+server/founder/src/vault.rs
+server/founder/src/vault_wa.rs
 server/founder/src/wt.rs
 server/founder/src/wtrpc.rs
 server/founder/tests/00-FOUNDER-TECH-RULE.md

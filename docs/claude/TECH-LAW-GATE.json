@@ -2107,15 +2107,16 @@
    "why": "BL-48 advance technology lists ML-DSA + Ed25519 hybrid signature on the tree head; the head now carries both halves (AD47, pq.rs, kernel keylog.rs)",
    "fail_after": "2027-02-28",
    "live": "ML-DSA-65 + Ed25519 hybrid head: AD47 sim-twice receipt, cargo 253 pass, kernel 29 pass, keylog_wired verifies the REAL head with both signatures and refuses every tamper; NOT installed on his server yet"
-  }  ,{
+  },
+  {
    "id": "B12-8",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD47.sql",
    "must": "fadm_key_head_pq",
    "status": "ok",
    "why": "post-quantum half of the key log head stored beside the Ed25519 half (BL-48 step E)",
    "live": "sim-twice receipt AD47; his server: PROOF desk SQL (AD47): CHECK 13 of 13 true"
-  }
-  ,{
+  },
+  {
    "id": "B12-9",
    "file": "docs/claude/anexomail-command-center/admin-desk/scripts/wkd-caddy.sh",
    "must": "openpgpkey",
@@ -2123,8 +2124,8 @@
    "why": "Caddy route for the mail-domain Web Key Directory path (BL-48 step F, his server, read-only look first)",
    "fail_after": "2027-02-28",
    "live": "tests/wkd-caddy-sim.sh ALL OK in the sandbox; his server paste 30 Nov: OK policy 200 unknown key 404 other path 404, build 35cbc8448 SAME; my Chrome on anexomail.com same answers"
-  }
-  ,{
+  },
+  {
    "id": "B12-10",
    "file": "docs/claude/anexomail-command-center/admin-desk/tests/wkd-gpg-sim.sh",
    "must": "gpg",
@@ -2132,24 +2133,24 @@
    "why": "a real OpenPGP client fetches a published certificate through the directory (RFC 9980 certificate import proof, BL-48 step G)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 17:25 PKT: tests/wkd-gpg-sim.sh WKD GPG SIM: ALL OK (real gpg 2.4.4 --locate-keys through HTTPS, classical cert, name agrees with AD45, Content-Digest = leaf cert_sha256, 404 for no key, nothing after revoke); HTTPS front is a python stand-in for the Rust door; RFC 9980 cert is B12-13 (sq)"
-  }
-  ,{
+  },
+  {
    "id": "B12-11",
    "file": "docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md",
    "must": "THE ONE BY ONE ORDER",
    "status": "ok",
    "why": "B12 order F then G then H then BL-28, one by one, kept after every compaction (his 30 Nov 15:44 order)",
    "live": "file in the repo"
-  }
-  ,{
+  },
+  {
    "id": "B12-12",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs",
    "must": "abuse guard for the PUBLIC directory",
    "status": "ok",
    "why": "the public key directory shares one database connection with sign-in: bounded miss cache + 20 lookups per second + 4 in flight, 429 with Retry-After (BL-48 step F auto-fix)",
    "live": "30 Nov 2026 16:35 PKT: cargo test --release 254 passed; his install paste (build 9528571a5, binary/page/kernel SAME); my live burst from Chrome: 40 parallel lookups gave 4 x 404 and 36 x 429, repeat of one hash fell back to 404, policy 200 after 2.5 s, Desk key door 200"
-  }
-  ,{
+  },
+  {
    "id": "B12-13",
    "file": "docs/claude/anexomail-command-center/admin-desk/tests/wkd-sq-sim.sh",
    "must": "sq",
@@ -2157,15 +2158,16 @@
    "why": "Sequoia sq (an RFC 9980 client) reads a v6 ML-DSA-65+Ed25519 / ML-KEM-768+X25519 certificate through the directory (BL-48 step G2); GnuPG cannot read RFC 9980",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 18:50 PKT: tests/wkd-sq-sim.sh WKD SQ SIM: ALL OK (sq 1.5.1 built against OpenSSL 3.6.3 makes a v6 ML-DSA-65+Ed25519 + ML-KEM-768+X25519 cert, published as v6_pqc, sq network wkd search finds it over TLS, encrypt/decrypt and sign/verify work on the FETCHED cert, 404 after revoke); HTTPS front is a python stand-in for the Rust door"
-  }
-  ,{
+  },
+  {
    "id": "B12-14",
    "file": "control-plane/src/db.rs",
    "must": "database timeout (connect)",
    "status": "ok",
    "why": "the Control Plane connection has its own budget, outside the query budget, so a cold first connection after a restart does not fail the install selftest (B12 side fix, his AUTOFIX order)",
    "live": "30 Nov 2026 18:26 PKT: cargo test 35 passed; his install paste: LOOKUP SELFTEST OK, DESK BUILD 8dda8fdd6, binary 7ad68721a159 + page desk-DiN94DYz.js + kernel wasm 1a7b3bda23db all SAME; the selftest passed on the first try, so the 3-try retry was not needed this time"
-  },{
+  },
+  {
    "id": "B12-15",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD48.sql",
    "must": "openpgp_scan",
@@ -2173,7 +2175,8 @@
    "why": "B12 step G3a: security@ exists and a private (secret key / secret subkey) OpenPGP packet or armored text can never enter the key log; the private key stays only on the founder device",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:15 PKT: INSTALLED on his server, his desk-sql-install paste: PROOF desk SQL (AD48): CHECK 9 of 9 true (WIRED: YES / REAL: YES / TECH-LAW CHECKED); security@ exists as a restricted mailbox, the key log refuses secret key packets and armor. AD41 is CLOSED too: his re-run paste (30 Nov 2026 19:23 PKT) shows AD41 selftest ALL RULES PASSED, every CHECK row true, OK: AD41 customer step-up challenge installed and CHECKed, customer door login stored"
-  },{
+  },
+  {
    "id": "B12-16",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3B-KEY-CUSTODY-PLAN-30NOV.md",
    "must": "OpenSSL backend",
@@ -2181,7 +2184,8 @@
    "why": "B12 step G3b: the private key of security@anexomail.com exists only on the founder device, made locally with an OpenSSL-backend sq, passphrase protected, only the public certificate goes in by key-add; no OpenPGP card supports ML-DSA yet (honest limit)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:29 PKT: plan written with web research; waits for his device answer, then G3b-1 to G3b-4"
-  },{
+  },
+  {
    "id": "B12-17",
    "file": "docs/claude/anexomail-command-center/admin-desk/key-custody/key-make.sh",
    "must": "umask 077",
@@ -2189,7 +2193,8 @@
    "why": "B12 step G3b: the script that makes the private key of security@ on the founder device only (no network call, refuses cloud-synced folders, passphrase asked twice, public file proven free of secret packets, encrypt/decrypt proof, prints the one key-add line)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:38 PKT: tests/key-make-sim.sh KEY MAKE SIM: ALL OK twice on a fresh scratch DB (real sq 1.5.1 on OpenSSL 3.6.3: ML-DSA-65+Ed25519 key made, public.bin clean, secret refused by the AD48 door, public accepted, rolled back); NOT yet run on his device"
-  },{
+  },
+  {
    "id": "B12-18",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "WebAuthn PRF",
@@ -2197,7 +2202,8 @@
    "why": "B12 step G3v: the security@ key is generated inside his browser, wrapped with keys derived from his passkeys (WebAuthn PRF + HKDF + AES-256-GCM), the server stores only ciphertext; the key log keeps refusing secret packets (AD48)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 19:44 PKT: PLAN + RESEARCH written; spike: rPGP pgp 0.21.1 features pqc+wasm compiles for wasm32 (KeyType MlDsa65Ed25519, MlKem768X25519); V1..V5 NOT built"
-  },{
+  },
+  {
    "id": "B12-19",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD49.sql",
    "must": "key_vault_put",
@@ -2205,7 +2211,8 @@
    "why": "B12 step G3v-V1: sealed vault tables (ciphertext only, AXV1 magic, two passkeys minimum by a deferred constraint trigger, bound to the active public certificate, append-only, forced RLS) and the doors key_vault_put/ticket/get/state/audit; level 2: SHA-256 hash chain per address, database-computed AES-GCM AAD, single-use 60 s open ticket (max 5 per hour)",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 PKT: sandbox sim-twice ALL RULES PASSED (sha 3d3497a19dcc), CHECK 13 rows, upgrade from the first AD49 proven by tests/ad49-upgrade-sim.sh; NOT yet installed on his server"
-  },{
+  },
+  {
    "id": "B12-20",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "HMAC-SHA-512",
@@ -2213,7 +2220,8 @@
    "why": "B12 step G3v-V3: vault doors behind DBSC (outer) and per-request HMAC-SHA-512 RFC 9421 signing from the kernel (inner); http_sig.rs is hmac-sha256 only today and refuses hmac-sha512, so this is a real change still to build",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: http_sig.rs accepts hmac-sha512 (HKDF-SHA512 key) and REQUIRES it under /desk/v1/vault/, kernel wire.rs signs it, byte-for-byte vector test both sides (kernel 30 tests, server http_sig 6 tests ok); guard refuses a vault call without the signature (sig_required); vault doors themselves NOT built; NOT installed"
-  },{
+  },
+  {
    "id": "B12-21",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "ONE GREEN FOR THE WHOLE VAULT",
@@ -2221,7 +2229,8 @@
    "why": "B12 vault: ONE GREEN only when AD49 installed, kernel key + PRF wrap, Rust doors behind DBSC + HMAC-SHA-512, ceremony screen, browser decrypt, public cert in the key log and his signed-in screenshot are ALL real; no partial green, no sub-versions",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: only the SQL (AD49) is written and sim-proven; everything else open"
-  },{
+  },
+  {
    "id": "B12-22",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD50.sql",
    "must": "key_vault_open_ticket",
@@ -2229,7 +2238,8 @@
    "why": "B12 vault: passkey challenge + touch tables and doors; the app role reaches the vault ONLY through a fresh verified passkey touch",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: INSTALLED on his server (his paste: PROOF desk SQL (AD50): CHECK 10 of 10 true); sandbox sim-twice ALL RULES PASSED (sha d6a6ac2977e5); the Rust doors that call it are NOT installed yet"
-  },{
+  },
+  {
    "id": "B12-23",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs",
    "must": "verify_assertion",
@@ -2237,7 +2247,8 @@
    "why": "B12 vault: WebAuthn L3 ES256 assertion + registration verification in Rust with closed refusal words",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: cargo test passkey tests ok with a software authenticator; INSTALLED on his server (his paste: binary 4ab60920828a = repo commit ce5538fad SAME); a live door call is still owed"
-  },{
+  },
+  {
    "id": "B12-24",
    "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
    "must": "passkey-register",
@@ -2245,7 +2256,8 @@
    "why": "B12 vault: six doors under /desk/v1/vault/ behind sha512 signatures; the ticket never leaves the server",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: server cargo test 263 passed; routes mounted; INSTALLED on his server (his paste: binary = repo commit ce5538fad SAME, page and kernel SAME); a live signed door call is still owed"
-  },{
+  },
+  {
    "id": "B12-25",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "KERNEL KEYGEN",
@@ -2253,7 +2265,8 @@
    "why": "B12-25 KERNEL KEYGEN (strict, all points): (1) kernel/src/vault.rs makes the ML-DSA-65+Ed25519 primary and ML-KEM-768+X25519 subkey, OpenPGP v6, in the browser (rPGP pgp 0.21.1 pqc+wasm); (2) a signed REVOCATION certificate is made in the same call; (3) random data key + AES-256-GCM seal with the database AAD = SHA-256(AXV1|local|0|version|0|cert_sha256); (4) one KEK per passkey = HKDF-SHA-256(PRF output, salt, info) wraps the data key, at least TWO passkeys; (5) output equals the AD49 put shape (iv 12, ct with AXV1, wrap 48 bytes); (6) cargo test with a software authenticator: seal, open with each passkey alone, wrong PRF refused, wrong AAD refused, tampered byte refused, one passkey refused; (7) the wasm exports exist in lib.rs and the built kernel carries them",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026 22:0x: kernel/src/vault.rs + wasm exports vault_make/seal/open/prove_held/wipe; cargo test 35 passed (seal, open with each passkey alone, wrong PRF / AAD / tampered / one passkey refused, PQC v6 key + signed revocation); REAL Chromium (Playwright) ran the built wasm: key made in 87 ms, sealed for 2 passkeys, opened with each, encrypt+decrypt+sign+verify proof, wrong PRF refused, wipe locks; web build not installed yet"
-  },{
+  },
+  {
    "id": "B12-26",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "CEREMONY SCREEN",
@@ -2261,7 +2274,8 @@
    "why": "B12-26 CEREMONY SCREEN (strict, all points): (1) Desk screen DeskVault.tsx mounted in the Keys area; (2) steps: register passkey 1, register passkey 2 (each PRF-checked, no PRF = refused with a plain word), make key in the tab, publish certificate, seal and put, then verify by opening; (3) every call goes through the kernel signed doors (sha512), no raw fetch; (4) the revocation certificate is sealed with the key and offered once; (5) seen live at 390, 820 and 1200+ with 44 px targets and no sideways scroll; (6) pure-TS tests for the step logic; no secret in logs, storage or the DOM",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: DeskVault.tsx + desk_vault.ts + pure tests (bun 208 pass, tsc clean) WRITTEN, mounted in the Security card and INSTALLED (his paste, bundle desk-D9w4lDWJ.js = repo); SEEN LIVE in Chrome 30 Nov 23:1x signed in (Security health > Security key vault card, state door answered, steps and Register key 1 of 2 button), 1536 px real, 390/820/1200 by container-width measure (buttons 44 px, no overflow; the Desk refuses framing so no iframe); touch and ceremony with real keys NOT run at 390/820/1200+ || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md. || 30 Nov 2026 23:36 PKT: web installed SAME d693ae0ac (phone QR + this-computer register buttons); still no real registration, so this line stays OPEN. || 30 Nov 2026 23:5x PKT: web SAME d770f85cd; first passkey registered (card shows step 1 done, key 2 of 2 next). Second key, seal, open, publish still open."
-  },{
+  },
+  {
    "id": "B12-27",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "BROWSER DECRYPT",
@@ -2269,7 +2283,8 @@
    "why": "B12-27 BROWSER DECRYPT (strict, all points): (1) a touch (/vault/touch) then /vault/open returns the sealed vault; the open ticket never reaches the browser; (2) the kernel unwraps with the PRF of the touched passkey, opens the secret, proves its fingerprint equals the published one; (3) the key lives only in kernel memory of the tab, is zeroed on close, tab hide and after 5 minutes; (4) a wrong or second passkey works, a tampered ciphertext is refused with a plain word; (5) a sign and decrypt proof with a software authenticator in Chrome",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: NOT built || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md. || 30 Nov 2026 23:36 PKT: web installed SAME d693ae0ac (phone QR + this-computer register buttons); still no real registration, so this line stays OPEN. || 30 Nov 2026 23:5x PKT: web SAME d770f85cd; first passkey registered (card shows step 1 done, key 2 of 2 next). Second key, seal, open, publish still open."
-  },{
+  },
+  {
    "id": "B12-28",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "KEY LOG PUBLISH",
@@ -2277,7 +2292,8 @@
    "why": "B12-28 KEY LOG PUBLISH (strict, all points): (1) a touch-gated Rust door /desk/v1/vault/publish adds the PUBLIC certificate for security@ through key_event_add (AD48 refuses any secret packet), signs the key log head (classic + ML-DSA); (2) the vault put refuses unless that certificate hash is active; (3) WKD answer for security@ checked from outside the Desk (curl on the hash path) equals the certificate; (4) the Desk Key log screen shows the new leaf with inclusion proof verified in the kernel; (5) his signed-in screenshot",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: AD51 key_vault_publish_touch + Rust door /desk/v1/vault/publish WRITTEN and tested (sim-twice OK, cargo 270 pass, incl. a REAL Chromium registration + two PRF assertions (fixture) verified by passkey.rs); AD51 SQL INSTALLED on his server (his paste: PROOF desk SQL (AD51): CHECK 10 of 10 true); the Rust door is NOT installed (web line owed), WKD from outside NOT checked, his screenshot NOT yet || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md. || 30 Nov 2026 23:36 PKT: web installed SAME d693ae0ac (phone QR + this-computer register buttons); still no real registration, so this line stays OPEN. || 30 Nov 2026 23:5x PKT: web SAME d770f85cd; first passkey registered (card shows step 1 done, key 2 of 2 next). Second key, seal, open, publish still open."
-  },{
+  },
+  {
    "id": "B12-29",
    "file": "docs/claude/anexomail-command-center/admin-desk/D6-B12-STEP-G3V-SEALED-VAULT-PLAN-30NOV.md",
    "must": "INSTALLED AND LIVE",
@@ -2285,6 +2301,78 @@
    "why": "B12-29 INSTALLED AND LIVE (strict, all points): (1) his ONE SQL line if any SQL changed and his ONE web line, pastes show CHECK OK and binary/page/kernel SAME; (2) my live Chrome: ceremony run end to end with a virtual authenticator that supports PRF where possible, otherwise honest limits written; (3) 390 / 820 / 1200+ seen; (4) ledger line WIRED: YES / REAL: YES / TECH-LAW CHECKED; until all hold no part of the vault is called green",
    "fail_after": "2027-02-28",
    "live": "30 Nov 2026: INSTALLED (his pastes): AD49, AD50, AD51 CHECK true; web build cf2cede40 binary, page desk-D9w4lDWJ.js and kernel anexomail_desk_kernel_bg-DfpNlRSS.wasm = repo SAME; my Chrome saw the live bundle = repo and the sign-in page; the vault screen sits behind his sign-in (password and passkey touch are his), NOT seen yet at 390/820/1200+, ceremony NOT run with real keys || 30 Nov 2026 23:2x: B12 CLOSED BY HIS WORD (he has no hardware keys; the vault is for the future). This gate line stays OPEN on purpose and is NOT proven with real keys; it is on the open list in CLOSE-THE-GAPS-07NOV.md. || 30 Nov 2026 23:36 PKT: web installed SAME d693ae0ac (phone QR + this-computer register buttons); still no real registration, so this line stays OPEN. || 30 Nov 2026 23:5x PKT: web SAME d770f85cd; first passkey registered (card shows step 1 done, key 2 of 2 next). Second key, seal, open, publish still open."
+  },
+  {
+   "id": "FV-1",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "SQL E203",
+   "status": "open",
+   "why": "FV-1 SQL E203: founder_security_vault tables fvault_*, founder owner, passkey challenge + touch, tickets, two-passkey rule, forced RLS, selftest, CHECK_E203, sim twice. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-2",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "RUST DOORS",
+   "status": "open",
+   "why": "FV-2 RUST DOORS: server/founder/src/vault.rs under /founder/v1/vault/, founder passkey verify reused, signed answers, cargo tests. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-3",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "KERNEL VAULT",
+   "status": "open",
+   "why": "FV-3 KERNEL VAULT: web-wasm/src/vault.rs + vault_* exports in the ONE founder kernel, pinned, tested in real Chromium. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-4",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "UI SECURITY FOLDER",
+   "status": "open",
+   "why": "FV-4 UI SECURITY FOLDER: founder-web security folder, locked by default, fresh passkey touch with user verification, auto lock, 390/820/1200, zero raw fetch. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-5",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "DESK COPY STAYS, CARBON COPY",
+   "status": "open",
+   "why": "FV-5 (his word 1 Dec 00:22): the OS (Admin Desk) vault code is NOT deleted; the founder code is the master and the Desk copy is matched to it as a carbon copy by the copy system (desk-copy-sync). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-6",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "INSTALLED + LIVE",
+   "status": "open",
+   "why": "FV-6 INSTALLED + LIVE: his founder-install and sql-run pastes SAME, my live Chrome, his two passkeys registered on the founder host, seal done. RULE 52 COMBO: S=yes M=N/A L=yes. Rule 75: WIRED test first, all lines in one reply, the reply ends with the install-line.sh line.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-7",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "TIME-LOCKED RECOVERY",
+   "status": "open",
+   "why": "FV-7 TIME-LOCKED RECOVERY: email starts a 72 hour recovery, hourly alerts, one-click cancel, new passkey and new vault, never opens the old key. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
+  },
+  {
+   "id": "FV-8",
+   "file": "docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md",
+   "must": "RETIRE OLD DESK VAULT",
+   "status": "open",
+   "why": "FV-8 RETIRE OLD DESK VAULT: only after FV-6 is proven and his word: old Desk vault tables retired. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-31",
+   "live": "1 Dec 2026: planned only, his word 00:13 PKT."
   }
  ]
 }
