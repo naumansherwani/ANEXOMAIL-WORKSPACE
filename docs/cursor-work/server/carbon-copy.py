@@ -35,6 +35,10 @@ SERVER_PQ_RENAMES = [
     (r"crate::sign::sha256_hex\(&self\.pk\)\[\.\.16\]\.to_string\(\)", "hex::encode(Sha256::digest(&self.pk))[..16].to_string()"), (r"crate::sign::sha256_hex\(s\.public_bytes\(\)\)\[\.\.16\]", "hex::encode(Sha256::digest(s.public_bytes()))[..16]"),
     (r"eprintln!\(\"desk:", "eprintln!(\"founder:"), (r"\bDesk-own\b", "founder-own"), (r"\bthe Desk\b", "the founder"), (r"\bDesk\b", "founder"), (r"desk\.key_", "public.fkey_"),
 ]
+SERVER_SIG_RENAMES = [
+    (r"ANEXOMAIL ADMIN DESK http_sig\.rs", "ANEXOMAIL FOUNDER http_sig.rs"), (r"/desk/v1/", "/founder/v1/"), (r"anexo-desk-browser", "anexo-founder-browser"), (r"anexo-desk-v1", "anexo-founder-v1"),
+    (r'LABEL: &str = "desk"', 'LABEL: &str = "founder"'), (r"\bdesk=", "founder="), (r"x-desk-nonce", "x-fo-nonce"), (r"x-desk-mac", "x-fo-sig"), (r"\bthe Desk\b", "the founder"), (r"\bDesk\b", "founder"),
+]
 UI = "founder-web/src/desk/"
 UI_RENAMES = [(r"DeskKeyLog", "FounderKeyLog"), (r"desk_keylog_pure", "keylog_pure"), (r"ADMIN DESK key directory screen", "FOUNDER key directory screen"), (r"ADMIN DESK company keys", "FOUNDER company keys"),
     (r"This is for the owner of the Desk\.", "This is for the founder."), (r"\bthe Desk's\b", "the founder's"), (r"\bthe Desk\b", "the founder"), (r"\bDesk\b", "founder")]
@@ -48,6 +52,7 @@ LAYERS = {  # layer -> {desk: [file or (file, first line, last line)], founder: 
     "sql-check-keylog": {"desk": [AD + "checks/AD45-check.sql", AD + "checks/AD46-check.sql", AD + "checks/AD47-check.sql"], "founder": FS + "CHECK_E204.sql", "renames": SQL_RENAMES + [(r"\bAD4[5-7]\b", "E204")]},
     "sql-check-guard": {"desk": [AD + "checks/AD48-check.sql"], "founder": FS + "CHECK_E205.sql", "renames": SQL_RENAMES + [(r"\bAD48\b", "E205")]},
     "kernel-keylog": {"desk": [KERNEL + "keylog.rs"], "founder": "web-wasm/src/keylog.rs", "renames": KERNEL_RENAMES},
+    "server-httpsig": {"desk": [SERVER + "http_sig.rs"], "founder": "server/founder/src/http_sig.rs", "renames": SERVER_SIG_RENAMES},
     "server-pq": {"desk": [SERVER + "pq.rs"], "founder": "server/founder/src/keylog_pq.rs", "renames": SERVER_PQ_RENAMES},
     "ui-keylog-pure": {"desk": [UI + "desk_keylog_pure.ts"], "founder": "founder-web/src/vault/keylog_pure.ts", "renames": UI_RENAMES},
     "ui-keylog-test": {"desk": [UI + "desk_keylog_pure.test.ts"], "founder": "founder-web/src/vault/keylog_pure.test.ts", "renames": UI_RENAMES},

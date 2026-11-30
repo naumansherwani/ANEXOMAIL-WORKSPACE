@@ -40,15 +40,16 @@ pub mod sniff;
 pub mod sys;
 pub mod vault;
 pub mod keylog;
+pub mod httpsig;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 23, 0);
+pub const VERSION: (u32, u32, u32) = (0, 24, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -262,6 +263,19 @@ pub extern "C" fn keylog_view(ptr: u32, len: u32) -> u32 {
     let g = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("");
     set_out(keylog::key_log_view(g("pub"), g("pq_pub"), g("signed"), g("inclusions"), g("prev"), g("cons")).into_bytes());
     1
+}
+
+/* ------------------------------------------------------- httpsig@1 (FV-15, RFC 9421 hmac-sha512 for the founder vault doors, copy of the Desk wire.rs signer) */
+/// FV-15: JSON in {token (64 hex), method, path, ct, nonce (32 hex), created (secs), body_hex}; JSON out {content-digest?, signature-input, signature}. 1 = JSON in the out buffer, 0 = a closed word.
+#[unsafe(no_mangle)]
+pub extern "C" fn httpsig_headers(ptr: u32, len: u32) -> u32 {
+    let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
+    let g = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("");
+    let body: Vec<u8> = { let h = g("body_hex"); if h.len() % 2 != 0 || h.len() > 2_000_000 || !h.bytes().all(|b| b.is_ascii_hexdigit()) { set_out(b"bad_body".to_vec()); return 0; } (0..h.len() / 2).map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap_or(0)).collect() };
+    match httpsig::signature_headers(g("token"), g("method"), g("path"), g("ct"), g("nonce"), v.get("created").and_then(|x| x.as_i64()).unwrap_or(0), &body) {
+        Ok(j) => { set_out(j.into_bytes()); 1 }
+        Err(w) => { set_out(w.as_bytes().to_vec()); 0 }
+    }
 }
 
 /* ------------------------------------------------------- kemopen@1 (DK-a) */

@@ -4888,3 +4888,7 @@ FV CSS LAW (1 Dec 2026): the founder CSP is style-src 'self', so an inline style
 - FV CSS fix: Desk inline CSS blocked by founder CSP, moved to founder_security.css, copy layers re-based
 
 - FV status + strict order of the rest written in the checklist and the gates
+
+FV-15 (1 Dec 2026): RFC 9421 HMAC-SHA-512 for the founder vault doors. Server: server/founder/src/http_sig.rs is the copy-system copy (layer server-httpsig) of the Desk http_sig.rs; write_ok in main.rs demands the literal signature under /founder/v1/vault/ (hmac-sha512, own HKDF-SHA512 key from the per-token request key, nonce accepted once, replay set bounded, independent of the FOUNDER_REQSIG switch). Kernel 0.24.0 httpsig@1 (web-wasm/src/httpsig.rs, export httpsig_headers) makes the headers in the browser; api.ts writeHeaders adds them for every vault path and refuses to send without. Vectors: kernel and server produce the same bytes (tests on both sides + the shipped wasm run under bun). RULE 52 COMBO: S=RFC 9421 + RFC 9530 + IETF WIMSE HTTP signature draft, M=N/A, L=closed refusal words only. TECH-LAW CHECKED.
+
+- FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm

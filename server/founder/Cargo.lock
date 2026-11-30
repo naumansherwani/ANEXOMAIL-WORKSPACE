@@ -41,6 +41,7 @@ dependencies = [
  "h3-webtransport",
  "hex",
  "hickory-resolver 0.25.2",
+ "hkdf",
  "hmac 0.12.1",
  "http-body-util",
  "hyper",
@@ -59,6 +60,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "subtle",
  "tokio",
  "tokio-postgres",
  "tokio-rustls",
@@ -1241,6 +1243,15 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tracing",
+]
+
+[[package]]
+name = "hkdf"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+dependencies = [
+ "hmac 0.12.1",
 ]
 
 [[package]]

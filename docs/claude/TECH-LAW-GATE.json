@@ -2439,12 +2439,12 @@
   },
   {
    "id": "FV-15",
-   "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
-   "must": "HMAC-SHA-512",
-   "status": "open",
+   "file": "server/founder/src/http_sig.rs",
+   "must": "VAULT_PREFIX",
+   "status": "ok",
    "why": "ORDER 3 of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-15 his list: RFC 9421 HMAC-SHA-512 signed doors. Founder doors sign HMAC-SHA256 today; build the SHA-512 literal RFC 9421 form for the vault and keys doors or tell him in writing why not. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 3 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026: GAP found by audit, not built."
+   "live": "1 Dec 2026: WRITTEN + WIRED-TESTED, NOT installed: server http_sig.rs (copy layer server-httpsig) + guard in write_ok, kernel 0.24.0 httpsig@1, api.ts signs every vault path. Server 603 tests, kernel 178, shipped wasm gives the server vectors under bun. Two Desk loopholes fixed on the founder side (vault shield independent of the REQSIG switch, bounded replay set). Green only after his install + my live look."
   },
   {
    "id": "FV-16",

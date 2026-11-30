@@ -1,7 +1,7 @@
 // Founder API (same origin). The existing sign-in is the ONLY login (Rule 68); this file never stores or copies its token.
 // F1a: the session token is exchanged ONCE per 15 minutes for a founder token (aud=anexo-founder, device-bound) which lives in MEMORY only.
 // If the server has no token service yet (install pending), calls fall back to the session token and the page says so plainly.
-import { verifyBody, kernelRpc, rpcAvailable, kernelRpcStart } from "./kernel";
+import { verifyBody, kernelRpc, rpcAvailable, kernelRpcStart, httpsigHeaders } from "./kernel";
 import { KERNEL } from "./kernel.pin";
 // D2b: the kernel build this browser runs travels with every founder request, so Devices & Sessions can see a build change inside one session (a claim, never proof).
 const KV = { "x-founder-kernel": KERNEL.version } as const;
@@ -144,6 +144,13 @@ async function writeHeaders(method: string, path: string, bodyStr: string, token
   const bh = hex(await crypto.subtle.digest("SHA-256", enc.encode(bodyStr)));
   const key = await crypto.subtle.importKey("raw", b64u(rk), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   h["x-fo-ts"] = String(ts); h["x-fo-sig"] = hex(await crypto.subtle.sign("HMAC", key, enc.encode(`${method}\n${path}\n${ts}\n${bh}`)));
+  // FV-15 (RFC 9421, hmac-sha512): every vault door ALSO carries a literal HTTP message signature made by the kernel. No signature = no request (the server refuses it as sig_required anyway).
+  if (path.startsWith("/founder/v1/vault/")) {
+    const nonce = hex(crypto.getRandomValues(new Uint8Array(16)).buffer as ArrayBuffer);
+    const sig = await httpsigHeaders({ token: hex(b64u(rk).buffer as ArrayBuffer), method, path, ct: "application/json", nonce, created: ts, body_hex: hex(enc.encode(bodyStr).buffer as ArrayBuffer) });
+    if (!sig) throw new Error("vault_sig_unavailable");
+    h["x-fo-nonce"] = nonce; h["signature-input"] = sig["signature-input"]; h["signature"] = sig["signature"]; if (sig["content-digest"]) h["content-digest"] = sig["content-digest"];
+  }
   return h;
 }
 

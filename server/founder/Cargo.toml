@@ -19,6 +19,8 @@ sha2 = "0.10"
 p384 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa", "sha384"] }
 ecdsa = { version = "0.16", default-features = false, features = ["verifying", "der"] }
 hmac = "0.12"
+hkdf = "0.12"
+subtle = "2"
 hex = "0.4"
 # F8-3 (19 Nov 2026): TLS-RPT reports are gzip (RFC 8460); pure Rust backend (miniz_oxide), no C code
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

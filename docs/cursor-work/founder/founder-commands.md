@@ -6838,3 +6838,5 @@ FINAL: 21 Nov Desk Isolation Law and Gate never break. Company OS (Command Cente
 - FV CSS fix: Desk inline CSS blocked by founder CSP, moved to founder_security.css, copy layers re-based
 
 - FV status + strict order of the rest written in the checklist and the gates
+
+- FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm

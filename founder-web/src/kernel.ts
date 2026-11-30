@@ -264,6 +264,15 @@ export function keylogView(a: { pub: string; pq_pub: string; signed: string; inc
   });
 }
 
+/* ---- FV-15: literal RFC 9421 hmac-sha512 signature headers for the vault doors, made by the kernel (httpsig@1, copy of the Desk signer). null = the kernel refused (closed word) or is not there: the caller must NOT send the request. ---- */
+export function httpsigHeaders(a: { token: string; method: string; path: string; ct: string; nonce: string; created: number; body_hex: string }): Promise<Record<string, string> | null> {
+  return new Promise((resolve) => {
+    const id = ++seq;
+    waiting.set(id, (m) => { try { resolve(m.code === 0 && typeof m.data === "string" ? (JSON.parse(m.data) as Record<string, string>) : null); } catch { resolve(null); } });
+    w().postMessage({ id, httpsig: { input: JSON.stringify(a) } });
+  });
+}
+
 /* ---- K7 GAP 2 / S3b: ML-DSA-65 in the kernel (mldsa@1) for browsers without WebCrypto ML-DSA. Seed (32 bytes) is the whole private key; undefined = no kernel / refused. ---- */
 const unhex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (x) => parseInt(x, 16));
 function mldsaCall(m: { op: "public" | "sign"; seed: Uint8Array; rnd?: Uint8Array; msg?: Uint8Array }): Promise<Uint8Array | undefined> {

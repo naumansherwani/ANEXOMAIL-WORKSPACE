@@ -4394,3 +4394,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - 1 Dec 2026 FV: status + STRICT ORDER written in FV-B12-MASTER-CHECKLIST-01DEC.md (install, passkeys, SHA-512 doors, recovery, WKD, FH)
 
 - FV status + strict order of the rest written in the checklist and the gates
+
+- 1 Dec 2026 FV-15: RFC 9421 hmac-sha512 vault doors (server http_sig.rs copy, kernel 0.24.0 httpsig@1, api.ts). Install = founder-install.sh
+
+- FV-15 RFC 9421 hmac-sha512 vault doors: server http_sig.rs copy layer + guard, kernel 0.24.0 httpsig@1, browser signs, wired test vs shipped wasm

@@ -35,6 +35,7 @@ mod anchors;
 mod portable;
 mod tls256;
 mod wt;
+mod http_sig;
 mod front;
 mod fproxy;
 #[path = "../../rust/passkey_core.rs"]
@@ -123,17 +124,33 @@ async fn keys_ep(State(st): State<S>) -> axum::response::Response {
     }
 }
 
+/// FV-15 (his 1 Dec order, RFC 9421 HMAC-SHA-512): every request under the vault prefix must ALSO carry a literal RFC 9421 signature made with hmac-sha512 (http_sig.rs is the copy-system copy of the Desk module).
+/// The key material is the per-token request key (hex). The signature nonce is accepted once (replay set below).
+fn vault_sig_refuse(w: &str) -> axum::response::Response { eprintln!("founder http-sig refused: {w}"); (StatusCode::UNAUTHORIZED, Json(json!({"error": w}))).into_response() }
+static SIG_NONCES: std::sync::Mutex<Vec<(String, i64)>> = std::sync::Mutex::new(Vec::new());
+fn vault_sig_ok(h: &HeaderMap, method: &str, path: &str, body: &[u8], key: &[u8; 32]) -> Result<(), axum::response::Response> {
+    let g = |n: &str| h.get(n).and_then(|v| v.to_str().ok());
+    let (Some(si), Some(sv), Some(nonce)) = (g("signature-input"), g("signature"), g("x-fo-nonce")) else { return Err(vault_sig_refuse("sig_required")) };
+    let now = now_s();
+    http_sig::verify(&hex::encode(key), method, path, g("content-type"), g("content-digest"), body, nonce, si, sv, now).map_err(vault_sig_refuse)?;
+    let mut seen = SIG_NONCES.lock().unwrap_or_else(|e| e.into_inner());
+    seen.retain(|(_, t)| now - *t <= 400);
+    if seen.len() >= 20_000 { return Err(vault_sig_refuse("sig_busy")); } // FV-15 autofix: the replay set is bounded, full = closed
+    if seen.iter().any(|(n, _)| n == nonce) { return Err(vault_sig_refuse("sig_replay")); }
+    seen.push((nonce.to_string(), now));
+    Ok(())
+}
 /// Write requests (POST/PUT) must carry x-fo-ts + x-fo-sig made with the per-token key from the exchange answer.
 /// Legacy session tokens (grace) have no such key and are only accepted while FOUNDER_LEGACY_TOKEN != 0 (authed() already decided that).
 fn write_ok(st: &St, h: &HeaderMap, method: &str, path: &str, body: &[u8]) -> Result<(), axum::response::Response> {
-    if !st.reqsig { return Ok(()); }
+    if !st.reqsig && !path.starts_with(http_sig::VAULT_PREFIX) { return Ok(()); } // FV-15 autofix: the vault shield does not depend on the FOUNDER_REQSIG switch
     let Some(tok) = gate::bearer(h.get("authorization").and_then(|v| v.to_str().ok())) else { return Err(StatusCode::UNAUTHORIZED.into_response()) };
-    if !ftoken::looks_founder(tok) { return Ok(()); }
+    if !ftoken::looks_founder(tok) { return if path.starts_with(http_sig::VAULT_PREFIX) { Err(vault_sig_refuse("sig_required")) } else { Ok(()) }; }
     let ts = h.get("x-fo-ts").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<i64>().ok());
     let sig = h.get("x-fo-sig").and_then(|v| v.to_str().ok());
     let key = sign::req_key(&st.hmac_key, tok);
     match (ts, sig) {
-        (Some(ts), Some(sig)) if sign::req_verify(&key, method, path, ts, body, sig, now_s()) => Ok(()),
+        (Some(ts), Some(sig)) if sign::req_verify(&key, method, path, ts, body, sig, now_s()) => if path.starts_with(http_sig::VAULT_PREFIX) { vault_sig_ok(h, method, path, body, &key) } else { Ok(()) },
         _ => {
             // D2b L6: a bad signature counts against this session's failure streak (fire and forget; ten in a row end the session)
             if let (Some(sb), Some(k)) = (&st.sb, &st.ft) {
@@ -1336,5 +1353,21 @@ mod tests {
     async fn action_post_needs_bearer() {
         let r = app(st_with_sb()).oneshot(Request::post("/founder/v1/action").header("content-type", "application/json").body(Body::from(r#"{"key":"release.pull_web","reason":"test wajah"}"#)).unwrap()).await.unwrap();
         assert_eq!(r.status(), 401);
+    }
+}
+
+#[cfg(test)]
+mod vault_sig_guard_tests {
+    use super::*;
+    fn hm(pairs: &[(&str, &str)]) -> HeaderMap { let mut h = HeaderMap::new(); for (k, v) in pairs { h.insert(axum::http::HeaderName::from_bytes(k.as_bytes()).unwrap(), v.parse().unwrap()); } h }
+    #[test] fn a_vault_request_without_the_rfc9421_headers_is_refused() {
+        let k = [0xabu8; 32];
+        assert!(vault_sig_ok(&hm(&[]), "POST", "/founder/v1/vault/open", b"{}", &k).is_err());
+        assert!(vault_sig_ok(&hm(&[("signature-input", "founder=()"), ("signature", "founder=:AA==:")]), "POST", "/founder/v1/vault/open", b"{}", &k).is_err()); // no x-fo-nonce
+    }
+    #[test] fn a_vault_request_with_a_forged_signature_is_refused() {
+        let k = [0xabu8; 32];
+        let h = hm(&[("signature-input", "founder=(\"@method\" \"@path\" \"@query\");created=1000;expires=1120;nonce=\"00112233445566778899aabbccddeeff\";tag=\"anexo-founder-browser\";alg=\"hmac-sha512\";keyid=\"0000000000000000\""), ("signature", "founder=:AAAA:"), ("x-fo-nonce", "00112233445566778899aabbccddeeff")]);
+        assert!(vault_sig_ok(&h, "POST", "/founder/v1/vault/open", b"", &k).is_err());
     }
 }

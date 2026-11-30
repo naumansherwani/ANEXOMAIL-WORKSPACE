@@ -802,6 +802,7 @@ docs/claude/awam-passkey-reference/signin.rs.txt
 docs/claude/awam-passkey-reference/signin_passkey.ts.txt
 docs/claude/carbon-copy/00-FOUNDER-TECH-RULE.md
 docs/claude/carbon-copy/kernel-keylog.json
+docs/claude/carbon-copy/server-httpsig.json
 docs/claude/carbon-copy/server-pq.json
 docs/claude/carbon-copy/sql-check-guard.json
 docs/claude/carbon-copy/sql-check-keylog.json
