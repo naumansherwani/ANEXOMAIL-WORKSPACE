@@ -38,15 +38,16 @@ pub mod contacts;
 pub mod rpc;
 pub mod sniff;
 pub mod sys;
+pub mod vault;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 19, 0);
+pub const VERSION: (u32, u32, u32) = (0, 22, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -239,6 +240,15 @@ pub extern "C" fn action_check(ptr: u32, len: u32) -> u32 {
 pub extern "C" fn mail_ledger_check(ptr: u32, len: u32) -> u32 {
     let (ok, rep) = mailledger::check(unsafe { text(ptr, len) });
     set_out(rep.into_bytes());
+    ok as u32
+}
+
+/* ------------------------------------------------------- vault@1 (FV3, founder security vault) */
+/// FV3: the founder SECURITY VAULT in the one kernel. JSON in (see vault.rs `call`): seed, make, seal, open, prove, wipe. 1 = JSON answer in the out buffer; 0 = a closed reason word. The secret key never leaves the kernel.
+#[unsafe(no_mangle)]
+pub extern "C" fn vault_call(ptr: u32, len: u32) -> u32 {
+    let (ok, out) = vault::call(unsafe { text(ptr, len) });
+    set_out(out);
     ok as u32
 }
 

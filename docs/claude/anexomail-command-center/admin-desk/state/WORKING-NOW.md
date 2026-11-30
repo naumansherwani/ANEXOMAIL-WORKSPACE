@@ -1,9 +1,9 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 step G started: research written (GnuPG cannot read RFC 9980, so G1 gpg classical cert + G2 sq RFC 9980 cert + G3 his key); sim tests next
-NEXT STEP: B12 step G: write tests/wkd-gpg-sim.sh (G1) then build sq 1.5.1 and write tests/wkd-sq-sim.sh (G2), run both, then his address answer and key-add (G3)
-HIS LAST WORD: G SHURU KERO, WORKING NOW CLAUDE MD GATES BLUEPRINT SPECIAL UPDATE
+DOING: 
+NEXT STEP: 
+HIS LAST WORD: AD50 output pasted: GREEN for that part; update CLAUDE.md, WORKING-NOW, blueprint
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,18 +68,16 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
-- 2b3a2fe3 B12 order file: step F written as GREEN with WIRED REAL TECH-LAW CHECKED
-- e47b073f B12 step F auto-fix installed and seen live
-- 9528571a B12 step F auto-fix: abuse guard on the public key directory
-- 3d44b789 B12 step F recorded, step G is next
-- 35cbc844 B12 step F Caddy key directory route written and tested
-- 06149821 B12 one by one order written
-- c6527760 B12 NOW step F, blueprint updated 15:39
-- 32110dc9 B12 step E recorded with his PQ key proof
+- 7e348bf0 FV1: founder vault SQL E203 installed on his server, recorded in founder and OS blueprints, gates, ledger
+- 9339c225 FV founder security vault: SQL E203 + Rust doors written (not installed)
+- 53591291 B12 vault: web SAME d770f85cd recorded, first passkey registered (seen in Chrome)
+- d770f85c B12 vault: card wording matches phone/computer passkeys, Chrome look recorded
+- c52afe9b B12 vault: web install recorded (builds SAME d693ae0ac), phone QR register live, still not proven with a real registration
+- d693ae0a B12 vault: register keys with the phone (QR) or this computer, no USB key needed; closure by his word
+- bc222c7a B12 vault: card seen live in Chrome, first signed vault door call answered (ceremony not run, not green)
+- 3ec53da4 B12 vault: web install recorded (builds SAME cf2cede40), Rule 52 and technology list updated, vault not green
 
 ## Uncommitted Desk files
- M docs/claude/anexomail-command-center/admin-desk/B12-ONE-BY-ONE-ORDER-30NOV.md
- M docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)

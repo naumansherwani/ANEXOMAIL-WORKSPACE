@@ -4827,3 +4827,5 @@ FV2 CONTRACT UPDATE (1 Dec 2026 PKT): FV1 = SQL E203 + CHECK_E203 (founder_secur
 FV1 INSTALLED (1 Dec 2026 00:3x PKT): E203 on his server, his sql-run paste: selftest ALL RULES PASSED, CHECK_E203 10 of 10 OK. Rows FV2 doors, FV3 kernel, FV4 UI stay NOT IN CODE as installed. RULE 52 COMBO: S=yes M=N/A L=yes. STATE: IN PROGRESS.
 
 - FV1 FOUNDER SECURITY VAULT SQL E203 (1 Dec 2026 00:3x PKT): GREEN for the SQL by his sql-run paste: E203 selftest ALL RULES PASSED, CHECK_E203 10 of 10 OK, E65 sweep OK. WIRED: YES / REAL: YES for the database only. TECH-LAW CHECKED. The vault as a whole is not green: Rust doors not installed, kernel FV3, UI FV4 open. TESTED: his server paste
+
+- FV3 founder kernel vault@1 WRITTEN + TESTED, NOT INSTALLED (1 Dec 2026): web-wasm/src/vault.rs one door vault_call, kernel 0.22.0, ML-DSA-65+Ed25519 / ML-KEM-768+X25519, AES-256-GCM per passkey, browser seed only, patched pgp clock; loopholes fixed (distinct passkeys, kernel-built AAD, rollback, cert pin); 155/155 tests + real wasm run OK. WIRED: NO / REAL: NO until FV4 UI + Chromium + install. TECH-LAW CHECKED, RULE 52 COMBO S=yes M=N/A L=yes
