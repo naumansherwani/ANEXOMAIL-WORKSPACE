@@ -229,7 +229,7 @@ BEGIN
 END $f$;
 
 -- UNLOCK (HYBRID AND): owner + live session + not rate limited + two passkeys + a registered ML-DSA key + the Rust door verified BOTH the WebAuthn assertion (touch) and the ML-DSA-65 signature (p_pq_ok) + ONE fresh touch (burned) -> a new open row, 5 minutes, bound to this session. Closed words.
-DROP FUNCTION IF EXISTS desk.fadm_vault_unlock(uuid, bigint, bytea, boolean, boolean);   -- the old 4-argument form is replaced by the 5-argument one (keep option)
+DROP FUNCTION IF EXISTS desk.fadm_vault_unlock(uuid, bigint, bytea, boolean);   -- the old 4-argument form is replaced by the 5-argument one (keep option)
 CREATE OR REPLACE FUNCTION desk.fadm_vault_unlock(p_owner uuid, p_touch bigint, p_th bytea, p_pq_ok boolean, p_keep boolean DEFAULT false) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' AS $f$
 DECLARE keys integer; w text; bound boolean; t0 timestamptz; keep boolean := coalesce(p_keep, false); span interval;
 BEGIN
