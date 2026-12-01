@@ -2010,3 +2010,5 @@ Contract = last block of tech-contracts/CURRENT.md. QC1a has NO SQL and NO backe
 - SIDE RULE (his 19:02 order): every phase names its SIDE FOUNDER / AWAM / ADMIN DESK; a next-phase answer = ONE phase only. Law item 11, gate BP-SOT-8, CLAUDE.md line 1 and end, ckpt.sh pointer.
 
 - BL-29 CC1 subphases written (his 19:10 order): ADMIN DESK CC1-D1..D5 in ALL-PHASES, FOUNDER CC1-F1..F6 in BLUEPRINT-ABC-01NOV.md; one at a time; NO code and NO web search until he says; founder UI only after his approved demo; he starts each subphase.
+
+- Subphase ids are BL-29CC1-D1..D5 (ADMIN DESK) and BL-29CC1-F1..F6 (FOUNDER), work order D1, F1, D2, F2, D3, F3, D4, F4, D5, F5, F6 (his 19:16 order). First = BL-29CC1-D1 (closed contract), not started.

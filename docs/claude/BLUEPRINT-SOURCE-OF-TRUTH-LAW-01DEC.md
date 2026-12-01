@@ -19,3 +19,5 @@ BLUEPRINT SOURCE OF TRUTH = the ordered phase tables (ALL-PHASES-IN-ORDER-24NOV.
 10. (his 1 Dec 18:23) The letters S, M, L are NOT written in blueprint rows any more; only the Rule 52 advance technology is named. The older contract line in CURRENT.md stays only because the existing gate RULE 52 COMBO reads it; removing that gate needs his separate word.
 
 11. (his 1 Dec 2026 19:02 order, STANDING) SIDE RULE: every phase is written and announced with its SIDE: FOUNDER, AWAM or ADMIN DESK (in the blueprint row, in WORKING-NOW.md, in the ledger line and in every "next phase" answer to him). When he asks what comes next, Claude answers with ONE phase only: side, row id, REASON, features, Rule 52 advance technology; no extra talk. A phase that needs another side is written in that side's blueprint with the REASON in this one.
+
+12. (his 1 Dec 2026 19:16 order) SUBPHASE ID FORMAT: a subphase is written BL-29CC1-D1 (BL row + phase + side letter D=Admin Desk, F=Founder, A=Awam + number) in the blueprints, WORKING-NOW, CLAUDE.md, the ledger and the gates. Work order of a two-sided phase alternates D1, F1, D2, F2 ... one at a time, he says start.
