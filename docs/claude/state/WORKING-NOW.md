@@ -1,8 +1,8 @@
-# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: B12 FINAL PLAN written (docs/claude/B12-FINAL-PLAN-01DEC.md): DONE items are DO NOT TOUCH (SQL E203-E206, doors, kernel 0.24.0, Security folder, frame, copy system, audit); FH-1 E208 + probes written, E207 + FV-15 installed but not proven live with real passkeys
-NEXT STEP: P1: give him ONE read-only server command (git fetch + log origin/main) because sql-run said no new SQL; then P2 his passkeys, P3 live proof, P4 heartbeat rest, P5 Security health card, P6 WKD, P7 ciphertext decision. Read ONLY B12-FINAL-PLAN-01DEC.md, never re-plan, never touch DONE items, Desk code never edited
+NEXT STEP: follow ONLY the FINAL ORDER in docs/claude/B12-FINAL-PLAN-01DEC.md (his 03:26 order, steps 1..8; step 2 = his passkeys, then 7 FH-1, 8 Security health); never re-plan, never touch DONE items
 HIS LAST WORD: AB EK PLAN BANAO PHASES FINAL, SIRF STRICTLY US KO FOLLOW KERO, JITNA KAAM HUA LIKHO DO NOT TOUCH AGAIN, GREEN LIKHO (1 Dec 10:59); carbon copy = Desk code MOULDED to the founder, not a link
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
@@ -21,33 +21,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- c9693b3e B12 FINAL PLAN: done list (do not touch), strict phases P1..P7, pointers in CLAUDE.md, WORKING-NOW, blueprint, gate FV-ORDER, E208 in sql index
 - 73c0a35b B12 audit: deep SQL comparison Desk AD35/AD45-AD51 against founder E203-E207
 - d1f42e12 B12 audit: every Desk B12 file against its founder file with live look; missing list recorded in checklist, gate FV-ORDER, ledgers
 - cd49ba9f FH-1: E208 founder heartbeat SQL + CHECK, probes.rs worker + signed door (not installed); audit in the B12 checklist
 - 8a1bbabf FV-14: vault recovery: E207 72 hour time lock (SQL + CHECK), signed Rust doors, hourly phone alerts, Security card; never opens the vault
-- 2a6d456b FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side
 
 ## Uncommitted files (half-done work if any)
- M CLAUDE.md
- M docs/claude/BLUEPRINT-ABC-01NOV.md
- M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
- M docs/claude/TECH-LAW-GATE.json
- M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/state/WORKING-NOW.md
- M docs/cursor-work/sql/index.md
-?? docs/claude/B12-FINAL-PLAN-01DEC.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- CLAUDE.md                                          |  2 +-
- docs/claude/BLUEPRINT-ABC-01NOV.md                 |  1 +
- docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md       |  2 ++
- docs/claude/TECH-LAW-GATE.json                     |  2 +-
- .../admin-desk/state/WORKING-NOW.md                |  2 +-
- docs/claude/state/WORKING-NOW.md                   | 32 +++++++++-------------
- docs/cursor-work/sql/index.md                      |  1 +
- 7 files changed, 20 insertions(+), 22 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 30 ++----------------------------
+ 1 file changed, 2 insertions(+), 28 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -58,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (292078f712050d2750f5ffb2635b25506ab26830)
+WIP snapshot: refs/wip/last (1c25f4193aaa1991d2e163fb6d107464e332759f)

@@ -12,12 +12,13 @@ D6 Audit: docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md (every Desk B12 file ag
 D7 Code written, tested, pushed, NOT yet proven live with real passkeys: FV-14 recovery card + E207, FV-15 signed vault doors, FH-1 E208 + probes.rs + /founder/v1/heartbeat.
 Honest limit kept on record: the vault with real passkeys, the recovery card with real data and the live signed vault door call have not been seen working live (my Chrome session expired; he has not registered passkeys). Those are phases P2 and P3 below, not "done".
 
-## PHASES IN STRICT ORDER (one at a time; nothing starts before the one above is proven)
-P1 SERVER SYNC (now). His last sql-run said "AUTO: koi nayi SQL nahi" although E208 (and maybe E207) is in origin/main. ONE read-only command for him, then his paste, then the fact (founder law 3): git -C /opt/anexomail-web fetch origin main 2>&1 | tail -3 ; git -C /opt/anexomail-web log origin/main --oneline | head -3 . If the server is behind, the fetch error is the cause; if not, the ledger already holds them. Then sql-run (SQL), in a SEPARATE reply the web install (founder-install.sh). One command per reply.
-P2 HIS HANDS: two passkeys on the founder domain (phone QR + this computer), make the key, seal with both, publish the certificate. Then my live look: the page equals the target look (Company keys published, vault "Sealed, 2 keys"), touch, 5 minute lock, lock on hide, signed vault doors over HTTP/3 (closes FV-16).
-P3 LIVE PROOF of recovery (E207) and FV-15 doors (a real signed call refused without the headers, accepted with them), seen live. Only then FV-14 and FV-15 turn GREEN.
-P4 FH-1 HEARTBEAT rest: E208 into the database (P1), browser pipeline card in Systems + top-bar dot, probes tls / mail / clamav / ledger, kernel-verified frame, HEARTBEAT MATCH gate, install, live look.
-P5 SECURITY HEALTH card of the Desk, moulded to the founder (score, checks, 24 h line): founder SQL door (new E number, SCHEMA-FIRST on E203), Rust door, browser card + pure file + tests. Same rules as every founder phase.
-P6 FV-17 WKD public key route: after his read-only Caddy paste. Host gate, binary key, policy file.
-P7 HIS DECISION: move of the Desk ciphertext (needs the Desk passkeys once on the Desk domain). Default: no move, the founder makes its own key (P2).
-RULES FOR EVERY PHASE: 390 / 820 / 1200 look (his screenshots), RULE 52 COMBO, research line in the blueprint first, gate 0 fail, ONE install command per reply, update CLAUDE.md line 1 + WORKING-NOW + blueprint + gates after every phase, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.
+## FINAL ORDER = HIS 03:26 ORDER (same as gate FV-ORDER), nothing else. One step at a time, nothing starts before the one above is proven.
+1 His install of the frame fix + my live computed-style look. STATE: DONE (his web install ran, live frame 0.8 px border, 14 px radius, 14 px padding).
+2 His two passkeys on the founder domain, make key, publish certificate; then my live look (touch, 5 minute lock, lock on hide, vault doors over h3, FV-16). STATE: OPEN, his hands. (Before it: one read-only server command, git fetch + log origin/main, because sql-run said no new SQL.)
+3 FV-15 RFC 9421 HMAC-SHA-512 signed doors. STATE: BUILT + INSTALLED, live signed-call proof comes with step 2.
+4 FV-14 recovery (E207). STATE: BUILT + INSTALLED, live proof comes with step 2.
+5 His decision: move of the Desk ciphertext. STATE: OPEN, his word. Default: no move.
+6 FV-17 WKD, after his read-only Caddy paste. STATE: OPEN.
+7 FH-1 founder heartbeat. STATE: E208 SQL + probes.rs + door written; UI card, top-bar dot, remaining probes, HEARTBEAT MATCH gate, install OPEN.
+8 (added by the Desk audit) Security health card moulded to the founder. STATE: OPEN, after 7.
+RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blueprint first, gate 0 fail, ONE install command per reply, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.
