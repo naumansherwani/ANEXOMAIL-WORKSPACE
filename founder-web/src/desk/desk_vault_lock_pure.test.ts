@@ -7,8 +7,9 @@ test("a non-owner (404) sees nothing, an error is not a lock", () => {
   expect(parseStatus(200, { owner: false }).kind).toBe("error");
 });
 test("the owner status: seconds are clamped to 5 minutes and only count while open", () => {
-  expect(parseStatus(200, { owner: true, open: true, seconds_left: 99999, keys: 2, needs_keys: 2, pq_key: true })).toEqual({ kind: "ok", open: true, secondsLeft: 300, keys: 2, needsKeys: 2, pqKey: true, dbsc: false, dbscRequired: false });
-  expect(parseStatus(200, { owner: true, open: false, seconds_left: 200, keys: 1 })).toEqual({ kind: "ok", open: false, secondsLeft: 0, keys: 1, needsKeys: 2, pqKey: false, dbsc: false, dbscRequired: false });
+  expect(parseStatus(200, { owner: true, open: true, seconds_left: 99999, keys: 2, needs_keys: 2, pq_key: true })).toEqual({ kind: "ok", open: true, secondsLeft: 300, keys: 2, needsKeys: 2, pqKey: true, dbsc: false, dbscRequired: false, keepOpen: false });
+  expect(parseStatus(200, { owner: true, open: true, seconds_left: 99999, keep_open: true, keys: 2, needs_keys: 2, pq_key: true })).toMatchObject({ secondsLeft: 43200, keepOpen: true });   // the keep-open option: capped at 12 hours
+  expect(parseStatus(200, { owner: true, open: false, seconds_left: 200, keys: 1 })).toEqual({ kind: "ok", open: false, secondsLeft: 0, keys: 1, needsKeys: 2, pqKey: false, dbsc: false, dbscRequired: false, keepOpen: false });
   expect(clampLeft(-5)).toBe(0); expect(clampLeft("x")).toBe(0); expect(clampLeft(42.9)).toBe(42);
 });
 test("words are closed and plain, and mmss counts", () => {

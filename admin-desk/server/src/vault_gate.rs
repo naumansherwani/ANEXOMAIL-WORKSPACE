@@ -69,7 +69,7 @@ pub async fn pq_register(h: HeaderMap, body: Bytes) -> Response {
     out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w}).to_string())
 }
 
-#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct UnlockIn { challenge: String, credential_id: String, client_data_json: String, authenticator_data: String, signature: String, pq_sig: String }
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct UnlockIn { challenge: String, credential_id: String, client_data_json: String, authenticator_data: String, signature: String, pq_sig: String, #[serde(default)] keep: bool }
 /// POST /desk/v1/vault/unlock: WebAuthn assertion AND ML-DSA-65 signature over the same challenge. Both must be valid; the database decides the rest (two keys, rate limit, session, one fresh touch).
 pub async fn unlock(h: HeaderMap, body: Bytes) -> Response {
     let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
@@ -91,12 +91,12 @@ pub async fn unlock(h: HeaderMap, body: Bytes) -> Response {
     let Some(j) = one(&c, &format!("select desk.passkey_assert('{o}'::uuid, {}, {count}, {})::text", bytea(&cred), lit(&b.challenge))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
     let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
     let Some(touch) = v["touch"].as_i64().filter(|_| v["why"] == "ok") else { return out(StatusCode::CONFLICT, serde_json::json!({"outcome": v["why"].as_str().filter(|w| matches!(*w, "bad_challenge" | "no_credential" | "counter_back" | "bad_input")).unwrap_or("refused")}).to_string()) };
-    let q = format!("select desk.fadm_vault_unlock('{o}'::uuid, {touch}, '\\x{th}'::bytea, {pq_ok})::text");
+    let q = format!("select desk.fadm_vault_unlock('{o}'::uuid, {touch}, '\\x{th}'::bytea, {pq_ok}, {})::text", b.keep);
     let Some(r) = one(&c, &q).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
     let r: serde_json::Value = serde_json::from_str(&r).unwrap_or_default();
     let w = word(r["why"].as_str());
     if w == "not_owner" { return hidden(); }
-    let left = if w == "ok" { r["seconds_left"].as_i64().unwrap_or(300).clamp(0, 300) } else { 0 };
+    let left = if w == "ok" { r["seconds_left"].as_i64().unwrap_or(300).clamp(0, 43200) } else { 0 };
     out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w, "seconds_left": left}).to_string())
 }
 

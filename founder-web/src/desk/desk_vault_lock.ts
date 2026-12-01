@@ -17,8 +17,8 @@ export async function registerPq(credHex: string): Promise<void> {
   const r = await call("pq-register", { touch: t.touch, pq_public: pub, pop });
   if (r.status !== 200) throw new VaultWord(String(r.j.outcome ?? r.j.error ?? "refused"));
 }
-/** Unlock: one touch, two signatures. Returns the seconds left (<= 300). */
-export async function unlockVault(credHex: string): Promise<number> {
+/** Unlock: one touch, two signatures. Returns the seconds left (<= 300, or <= 43200 with keep = the option that stops the 5 minute timer). */
+export async function unlockVault(credHex: string, keep = false): Promise<number> {
   const k = await vaultKernel(); const salt = await saltFor(credHex);
   const c = await call("challenge", { purpose: "assert" }); if (c.status !== 200) throw new VaultWord(String(c.j.outcome ?? "refused"));
   const ch = String(c.j.challenge); let cr: PublicKeyCredential | null;
@@ -28,9 +28,9 @@ export async function unlockVault(credHex: string): Promise<number> {
   const r = cr.response as AuthenticatorAssertionResponse;
   const prf = (cr.getClientExtensionResults() as { prf?: { results?: { first?: ArrayBuffer } } }).prf?.results?.first; if (!prf || prf.byteLength !== 32) throw new VaultWord("prf_missing");
   const pq_sig = k.vault_pq_sign_unlock(b64u(prf), salt, ch);
-  const u = await call("unlock", { challenge: ch, credential_id: b64u(cr.rawId), client_data_json: b64u(r.clientDataJSON), authenticator_data: b64u(r.authenticatorData), signature: b64u(r.signature), pq_sig });
+  const u = await call("unlock", { challenge: ch, credential_id: b64u(cr.rawId), client_data_json: b64u(r.clientDataJSON), authenticator_data: b64u(r.authenticatorData), signature: b64u(r.signature), pq_sig, keep });
   if (u.status !== 200) throw new VaultWord(String(u.j.outcome ?? u.j.error ?? "refused"));
-  return clampLeft(u.j.seconds_left);
+  return clampLeft(u.j.seconds_left, keep ? 43200 : 300);
 }
 /** Switch "a device-bound (DBSC) session is required to open the vault" on or off: one touch. */
 export async function setDbscRule(credHex: string, require: boolean): Promise<void> {

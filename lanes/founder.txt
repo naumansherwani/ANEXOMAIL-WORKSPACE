@@ -186,6 +186,7 @@ founder-web/dist-desk/assets/anexomail_desk_kernel_bg-DfpNlRSS.wasm
 founder-web/dist-desk/assets/desk-BS-D4DZg.js
 founder-web/dist-desk/assets/desk-Bmwai1Ui.js
 founder-web/dist-desk/assets/desk-CJc12oIC.js
+founder-web/dist-desk/assets/desk-D4hOQzFT.js
 founder-web/dist-desk/assets/desk-DP3TVKDj.js
 founder-web/dist-desk/assets/desk-DV2JO7BF.js
 founder-web/dist-desk/assets/desk-hFhWP5iS.js
