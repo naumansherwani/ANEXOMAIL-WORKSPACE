@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 4fdacb72 Blueprint law: Rule 52 + advance technology + features in every phase row, CLAUDE.md top line
 - 81ebd08c WORKING-NOW records after blueprint source-of-truth law
 - b4ffb4f9 Blueprint = source of truth law, REASON table, gate BP-SOT-1..3
 - 0c96b745 B12 + SV-3 complete: R7 no move, FH-1 closed, verify_ctx stays, employee 404 moves to the mailbox phase
 - e30c3195 390/820 looks closed by his word (records only), remaining list narrowed
-- 8900f70f Founder live match: outbound mail signal Working, bundle = repo
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (734ee739f963a3939593172dcfc84b9ea5297e23)
+WIP snapshot: refs/wip/last (ed8b97dffe02fe6d1a170a6dbef2ac28263eb672)
