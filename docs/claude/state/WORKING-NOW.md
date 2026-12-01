@@ -1,10 +1,10 @@
-# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: BLUEPRINT SOURCE OF TRUTH (his 1 Dec 2026 18:11 PKT): the blueprint (docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, ALL-PHASES-IN-ORDER-24NOV.md REASON + PHASE CARD TABLE, ORDER-LOCK) wins over this file and CLAUDE.md; every phase row carries REASON, Rule 52 advance technology, web-research technology and FEATURES; gates BP-SOT-1..6. Read the blueprint row BEFORE saying what is next.
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B9c Y6 (BL-28): real timing check on test package timing_check; script y6-timing.sh pushed, he said haan 18:39; next his one server line, then my Chrome measurement
-NEXT STEP: his server line for y6-timing.sh, then my Chrome measurement
-HIS LAST WORD: Y6 HAAN HAI REAL BANAO
+DOING: B9c Y6 (BL-28): measured on his server with test package timing_check: screen showed it 1756 ms after the script returned, target under 1 s NOT met; B9c open
+NEXT STEP: find where the time goes (LISTEN to bus to signed frame to census re-read), server-side measurement, fix, measure again; then Y4; then BL-26 B6c needs a delivery log
+HIS LAST WORD: COMPACT SE SAVE KERO
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
