@@ -411,19 +411,6 @@ admin-desk/sql/checks/AD52-check.sql
 admin-desk/sql/checks/AD53-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
-admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
-admin-desk/sql/editor/AD34-editor.sql
-admin-desk/sql/editor/AD35-editor.sql
-admin-desk/sql/editor/AD36-editor.sql
-admin-desk/sql/editor/AD37-editor.sql
-admin-desk/sql/editor/AD38-editor.sql
-admin-desk/sql/editor/AD39-editor.sql
-admin-desk/sql/editor/AD40-editor.sql
-admin-desk/sql/editor/AD42-editor.sql
-admin-desk/sql/editor/AD43-editor.sql
-admin-desk/sql/editor/AD44-editor.sql
-admin-desk/sql/editor/AD52-editor.sql
-admin-desk/sql/editor/AD53-editor.sql
 admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
@@ -437,7 +424,6 @@ admin-desk/tests/SIM-RECEIPT.txt
 admin-desk/tests/ad49-upgrade-sim.sh
 admin-desk/tests/key-make-sim.sh
 admin-desk/tests/mail-install-sim.sh
-admin-desk/tests/make-editor-sql.sh
 admin-desk/tests/sim-auto.sh
 admin-desk/tests/sim-awam.sh
 admin-desk/tests/sim-twice.sh

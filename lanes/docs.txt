@@ -767,19 +767,6 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD53-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/00-FOUNDER-TECH-RULE.md
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD34-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD35-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD36-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD37-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD38-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD39-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD40-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD42-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD43-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD44-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD52-editor.sql
-docs/claude/anexomail-command-center/admin-desk/sql/editor/AD53-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
 docs/claude/anexomail-command-center/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/state/COMPACT-SAVE.md
@@ -794,7 +781,6 @@ docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
 docs/claude/anexomail-command-center/admin-desk/tests/ad49-upgrade-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/key-make-sim.sh
 docs/claude/anexomail-command-center/admin-desk/tests/mail-install-sim.sh
-docs/claude/anexomail-command-center/admin-desk/tests/make-editor-sql.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-auto.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh
 docs/claude/anexomail-command-center/admin-desk/tests/sim-twice.sh

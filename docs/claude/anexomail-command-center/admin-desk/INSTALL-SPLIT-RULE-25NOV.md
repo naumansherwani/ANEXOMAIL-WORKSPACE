@@ -12,3 +12,5 @@ ONE web install carries ALL the advance technology.
 - Gate ids INSTALL-WEB-NO-SQL, INSTALL-SQL-HAS-AWAM, INSTALL-AWAM-SQL-FILE. Build speed: thin LTO + codegen-units 16 + incremental in both Cargo.toml (measured CP 1m09 warm, Desk 1m51 warm).
 
 1 Dec 2026 20:1x PKT HIS ORDER (Chairman/Founder Nauman Sherwani, 20:12, STANDING, tells the gates): when a phase needs both installs, ALL install lines (SQL, WEB, MAIL) go in ONE reply, in that order (Rule 75b, install-line.sh all); he runs 1 then 2 and pastes both; 'ONE COMMAND PER REPLY' no longer stops a reply that carries the whole set. A stale pending entry is cleared only by his paste (done <kind>). Work stays on hold until he has the lines.
+
+1 Dec 2026 20:4x PKT HIS ORDER (20:42, overrides his 25 Nov 05:51 editor-file rule): the sql/editor folder is DELETED; Desk SQL goes only through desk-sql-install.sh. The gate entry EDITOR-FILES-AD34-AD35 now checks this line instead of make-editor-sql.sh.

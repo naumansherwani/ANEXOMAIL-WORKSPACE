@@ -1078,11 +1078,11 @@
   },
   {
    "id": "EDITOR-FILES-AD34-AD35",
-   "file": "admin-desk/tests/make-editor-sql.sh",
-   "must": "CHECK LAST",
+   "file": "docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md",
+   "must": "the sql/editor folder is DELETED",
    "status": "ok",
    "deadline": "forever",
-   "why": "his rule 25 Nov 05:51: SQL runs in his SQL editor, CHECK on his server; editor files = SQL + CHECK last.",
+   "why": "his 1 Dec 2026 20:42 order replaced his 25 Nov 05:51 editor-file rule: sql/editor is deleted, Desk SQL goes only through desk-sql-install.sh.",
    "fail_after": "2099-01-01"
   },
   {
