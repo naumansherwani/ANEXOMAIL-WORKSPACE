@@ -1,7 +1,7 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
+DOING: SV-3: locked technology list written to the gate (SV3-1..8) and the contract; AD52 draft
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 0169eece SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
 - 658b5576 SV-2 green (Security Health live, his install + my Chrome look); SV-3 lock research and proposal written, nothing built
 - d04d7f9d SV-2: Security Health written with a capital H (rail item, card name, page title), Desk bundle rebuilt
 - 25c61f51 SV-1 green: Security Vault folder live in the Desk rail (his install, my Chrome look, Live verified)
@@ -75,10 +76,11 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 21f849f4 SV-1 installed on his server (desk-install paste, build d138a8c7b, bundle and kernel SAME); Chrome look next
 - d138a8c7 SV-1: Desk Security health moved into a folder SECURITY VAULT at the end of the rail (move only, nothing rebuilt)
 - 31b00fe9 FH-2 green: Outbound mail Working in my live Chrome, all 7 heartbeat services working, top-bar dot green
-- 5cdbe381 his 14:43/14:45: founder-install OK (E209 probe installed), Desk Security Vault = move Security health into a bottom folder only
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+?? docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
+?? docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

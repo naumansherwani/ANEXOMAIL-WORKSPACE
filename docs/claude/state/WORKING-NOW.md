@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
+DOING: SV-3: locked technology list written to the gate (SV3-1..8) and the contract; AD52 draft
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 0169eece SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
 - 658b5576 SV-2 green (Security Health live, his install + my Chrome look); SV-3 lock research and proposal written, nothing built
 - d04d7f9d SV-2: Security Health written with a capital H (rail item, card name, page title), Desk bundle rebuilt
 - 25c61f51 SV-1 green: Security Vault folder live in the Desk rail (his install, my Chrome look, Live verified)
 - f3a25a0d SV-1: rebuild the Desk bundle (dist-desk) so the Security Vault folder is really in the served page
-- 21f849f4 SV-1 installed on his server (desk-install paste, build d138a8c7b, bundle and kernel SAME); Chrome look next
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
@@ -33,6 +33,7 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/claude/DONE-DO-NOT-REPEAT.md
  M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
  M docs/claude/RESUME-POINT.md
+ M docs/claude/TECH-LAW-GATE.json
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/founder/PULL-COMMANDS.md
  M docs/claude/state/WORKING-NOW.md
@@ -43,18 +44,20 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
  M lovable-gold/README.md
+?? docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
+?? docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/tech-contracts/CURRENT.md              |  2 ++
- ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
- docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
- docs/cursor-work/founder/founder-commands.md       |  2 ++
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ docs/claude/tech-contracts/CURRENT.md              | 12 ++++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 +
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 +
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 +
+ docs/cursor-work/founder/founder-commands.md       |  2 +
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
  lovable-gold/README.md                             |  2 +-
- 15 files changed, 29 insertions(+), 26 deletions(-)
+ 16 files changed, 114 insertions(+), 24 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -65,4 +68,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (45fe0717373432cf8f2b3572ca622074c2a0461c)
+WIP snapshot: refs/wip/last (6d7d8d397bcb41322c0e6ae42b15770eff9c297f)

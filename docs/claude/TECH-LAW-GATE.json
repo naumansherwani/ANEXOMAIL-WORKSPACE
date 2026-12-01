@@ -2481,6 +2481,78 @@
    "why": "His 1 Dec 13:15 word: the Admin Desk's Security health becomes one folder at the end of the Desk sidebar named Security Vault, everything inside as built (wired, working, intact, backup), folder LOCKED, only he opens it (Desk's own passkey, no founder mixing). Mount + lock only; the Desk Security phase is never touched. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-06",
    "live": "1 Dec 2026 13:15 PKT: written, nothing built yet."
+  },
+  {
+   "id": "SV3-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
+   "must": "fadm_vault_gate",
+   "status": "open",
+   "why": "Owner-only server gate: true only for an active owner in a live session with an unexpired unlocked open row; every other role false (the Rust door answers 404, never 403). His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
+   "must": "interval '5 minutes'",
+   "status": "open",
+   "why": "Every open burns ONE fresh passkey touch (userVerification required, fingerprint or phone QR) and lasts 5 minutes at most; locks on hide, user, timeout, signout. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
+   "must": "dbsc_key",
+   "status": "open",
+   "why": "Session bound by DBSC: the open row is bound to the exact Desk session token and needs the DBSC-bound session; a broken binding or sign-out closes the vault. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-4",
+   "file": "admin-desk/server/src/main.rs",
+   "must": "/desk/v1/vault/unlock",
+   "status": "open",
+   "why": "Every vault door sits under /desk/v1/vault/ so the guard REQUIRES the literal RFC 9421 hmac-sha512 signature, content-digest and one-time nonce on every call. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-5",
+   "file": "admin-desk/server/Cargo.toml",
+   "must": "fips204",
+   "status": "open",
+   "why": "Rule 52 kernel: every Desk answer is verified in the browser with Ed25519 + ML-DSA-65 (both must verify); transport X25519MLKEM768. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
+   "must": "fadm_vault_pq",
+   "status": "open",
+   "why": "HYBRID AND touch: WebAuthn hardware-bound assertion PLUS an ML-DSA-65 signature from a seed sealed by the passkey PRF (HKDF-SHA-256, AES-256-GCM); both must verify. Honest limit: ML-DSA is software-sealed until authenticators support it. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
+   "must": "vault.denied",
+   "status": "open",
+   "why": "Every open, refusal and lock is an append-only ledger line with a closed reason word (OWASP Logging); two passkeys minimum, no staff recovery. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-8",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "isOwner",
+   "status": "open",
+   "why": "Employees never see the folder: the rail item exists only for the owner role and the page answers as an unknown page to anyone else (server 404 first, never CSS hiding). His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
   }
  ]
 }
