@@ -444,6 +444,7 @@ docs/cursor-work/sql/CHECK_E206.sql
 docs/cursor-work/sql/CHECK_E207.sql
 docs/cursor-work/sql/CHECK_E208.sql
 docs/cursor-work/sql/CHECK_E209.sql
+docs/cursor-work/sql/CHECK_E210.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql

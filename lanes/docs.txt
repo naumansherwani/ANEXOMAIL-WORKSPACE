@@ -355,6 +355,7 @@ docs/claude/TODAY-PLAN-19NOV.md
 docs/claude/VAULT-CARBON-COPY-MAP.md
 docs/claude/VENDOR-BAN-LIST.json
 docs/claude/WEBSITE-PROMISES.md
+docs/claude/WORKING-NOW.md
 docs/claude/WORLD-CLOCK-BLUEPRINT.md
 docs/claude/anexochat-reserved/00-FOUNDER-TECH-RULE.md
 docs/claude/anexochat-reserved/SHORTCODE-MOTION-RESERVED-20NOV.md

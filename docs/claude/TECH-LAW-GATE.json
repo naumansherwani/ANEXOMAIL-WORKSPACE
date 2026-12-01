@@ -2821,6 +2821,38 @@
    "status": "ok",
    "why": "His 1 Dec 2026 20:46 order, always: no new repo folder without his word.",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D1-GREEN",
+   "file": "docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md",
+   "must": "BL-29CC1-D1 (SIDE: ADMIN DESK) = GREEN",
+   "status": "ok",
+   "why": "BL-29CC1-D1 is GREEN (his paste: AD53 CHECK 16 of 16 true); never reopen, never repeat to him.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F1-RESEARCH",
+   "file": "docs/claude/BLUEPRINT-ABC-01NOV.md",
+   "must": "BL-29CC1-F1 (SIDE: FOUNDER) WEB SEARCH RESULT",
+   "status": "ok",
+   "why": "F1 research written next to the phase row (his 20:55 order).",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F1-SQL",
+   "file": "docs/cursor-work/sql/E210_founder_bridge_audit.sql",
+   "must": "fbridge_crossing",
+   "status": "ok",
+   "why": "E210 founder bridge audit: intent before call, outcome after, hash chain per stream.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F1-ECHO",
+   "file": "docs/cursor-work/sql/E210_founder_bridge_audit.sql",
+   "must": "echo_mismatch",
+   "status": "ok",
+   "why": "WIMSE nonce echo check.",
+   "fail_after": "2099-01-01"
   }
  ]
 }
