@@ -1,7 +1,7 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3 locked screen: keep-open label shortened, no internals text
+DOING: SV-3 keep-open moved inside the open vault (hold door), locked screen clean
 NEXT STEP: Next: his touches
 HIS LAST WORD: his order Security Vault
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 4478df21 SV-3 locked screen: keep-open label shortened, no internals text
 - 1df82dd1 SV-3 installed, new screen seen live, touch steps owed
 - f2f570b2 SV-3 AD52 editor file for his SQL editor
 - 74718663 SV-3 AD52 upgrade fix: drop the old 4-argument unlock
@@ -75,11 +76,18 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - ed0f55fa SV-3 stop locking on effect cleanup, vault stays open for the 5 minute window
 - 9711a8bd SV-3 fix installed, unlock opens with countdown, 5 minute stability still to prove
 - 91616eb0 SV-3 fix: vault no longer closes 1 second after unlock (DBSC test uses the bound key, not a refresh timestamp)
-- 1347df39 Read-only Security Vault look script (why does unlock not work)
 
 ## Uncommitted Desk files
+ M docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
+ M docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs
+ M docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
+ M docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
+ M docs/claude/anexomail-command-center/admin-desk/sql/editor/AD52-editor.sql
+ M docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
  M founder-web/src/desk/DeskLock.tsx
+ M founder-web/src/desk/desk_vault_lock.ts
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

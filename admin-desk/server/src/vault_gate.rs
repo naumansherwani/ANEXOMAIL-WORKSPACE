@@ -113,6 +113,19 @@ pub async fn policy(h: HeaderMap, body: Bytes) -> Response {
     out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w}).to_string())
 }
 
+/// POST /desk/v1/vault/lock/keep {}: INSIDE the open vault the owner stops the 5 minute timer (kept open up to 12 hours after it opened, no new touch; closed by Lock now, a hidden tab, sign-out or lost device binding). Not open = 423, not the owner = 404.
+pub async fn keep(h: HeaderMap) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let Some(th) = th_of(&h) else { return hidden() };
+    let Some(r) = one(&c, &format!("select desk.fadm_vault_keep('{o}'::uuid, '\\x{th}'::bytea)::text")).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let r: serde_json::Value = serde_json::from_str(&r).unwrap_or_default();
+    match r["why"].as_str() {
+        Some("not_owner") => hidden(),
+        Some("ok") => out(StatusCode::OK, serde_json::json!({"outcome": "ok", "seconds_left": r["seconds_left"].as_i64().unwrap_or(0).clamp(0, 43200)}).to_string()),
+        _ => err(StatusCode::LOCKED, "locked"),
+    }
+}
+
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct LockIn { reason: String }
 /// POST /desk/v1/vault/lock/lock {reason: user|hidden}: close the vault at once (the screen calls it when the page is hidden or closed).
 pub async fn lock(h: HeaderMap, body: Bytes) -> Response {

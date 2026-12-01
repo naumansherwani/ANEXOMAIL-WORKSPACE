@@ -158,6 +158,7 @@ async fn main() {
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))
         .route("/desk/v1/vault/unlock", post(vault_gate::unlock))
         .route("/desk/v1/vault/lock/lock", post(vault_gate::lock))
+        .route("/desk/v1/vault/lock/keep", post(vault_gate::keep))
         .route("/desk/v1/vault/lock/policy", post(vault_gate::policy))
         .route("/desk/v1/bind/propose", post(bind_exception::propose))
         .route("/desk/v1/bind/decide", post(bind_exception::decide))

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadState, registerPasskey } from "./desk_vault";
-import { lockNow, lockStatus, registerPq, setDbscRule, unlockVault } from "./desk_vault_lock";
+import { keepOpenNow, lockNow, lockStatus, registerPq, setDbscRule, unlockVault } from "./desk_vault_lock";
 import { lockSay, mmss, pickKey, type LockStatus } from "./desk_vault_lock_pure";
 import type { Pk } from "./desk_vault_pure";
 
@@ -10,7 +10,7 @@ const CSS = `.dkl{display:grid;gap:12px;margin-top:14px;max-width:560px}.dkl-box
 .dkl-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}.dkl-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer}
 .dkl-btn:disabled{opacity:.5;cursor:default}.dkl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-top:14px}.dkl small{color:var(--mute)}`;
 export function DeskLock({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<LockStatus | "loading">("loading"); const [left, setLeft] = useState(0); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [keep, setKeep] = useState(false);
+  const [s, setS] = useState<LockStatus | "loading">("loading"); const [left, setLeft] = useState(0); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const end = useRef(0);
   const refresh = useCallback(async () => { const n = await lockStatus(); setS(n); if (n.kind === "ok") { end.current = Date.now() + n.secondsLeft * 1000; setLeft(n.secondsLeft); } }, []);
   useEffect(() => { void refresh(); }, [refresh]);
@@ -36,13 +36,12 @@ export function DeskLock({ children }: { children: ReactNode }) {
   if (s === "loading") return <p role="status">Loading…</p>;
   if (s.kind === "hidden") return <p>This page does not exist.</p>;
   if (s.kind === "error") return <p role="alert">Data unavailable.</p>;
-  if (open) return <><style>{CSS}</style><div className="dkl-bar" role="status"><span>{s.kind === "ok" && s.keepOpen ? <>Unlocked · <b>stays open</b> until Lock now</> : <>Unlocked · <b>{mmss(left)}</b> left</>}</span><span><small>{s.kind === "ok" && s.dbsc ? "Device-bound session" : "Session not device-bound"}</small>{s.kind === "ok" && (s.dbsc || s.dbscRequired) && <> <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, !s.dbscRequired))}>{s.dbscRequired ? "Stop requiring device-bound session" : "Require device-bound session"}</button></>}</span><button type="button" className="dkl-btn" onClick={() => void lockIt("user")}>Lock now</button></div>{msg && <p role="alert">{msg}</p>}{children}</>;
+  if (open) return <><style>{CSS}</style><div className="dkl-bar" role="status"><span>{s.kind === "ok" && s.keepOpen ? <>Unlocked · <b>stays open</b> until Lock now</> : <>Unlocked · <b>{mmss(left)}</b> left</>}</span><span><small>{s.kind === "ok" && s.dbsc ? "Device-bound session" : "Session not device-bound"}</small>{s.kind === "ok" && (s.dbsc || s.dbscRequired) && <> <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, !s.dbscRequired))}>{s.dbscRequired ? "Stop requiring device-bound session" : "Require device-bound session"}</button></>}</span><span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{s.kind === "ok" && !s.keepOpen && <button type="button" className="dkl-btn" disabled={busy} onClick={() => void (async () => { setBusy(true); setMsg(""); try { const n = await keepOpenNow(); end.current = Date.now() + n * 1000; setLeft(n); await refresh(); } catch (e) { setMsg(lockSay((e as { word?: string }).word ?? "refused")); } finally { setBusy(false); } })()}>Keep open</button>}<button type="button" className="dkl-btn" onClick={() => void lockIt("user")}>Lock now</button></span></div>{msg && <p role="alert">{msg}</p>}{children}</>;
   return <><style>{CSS}</style><div className="dkl"><section className="dkl-box" aria-live="polite"><h3>Restricted Vault Perimeter</h3>
     <p>Security posture and key custody telemetry are sealed under Zero-Trust governance. Executive clearance only; operators must remain outside this red zone and never attempt access.</p>
     {s.keys < s.needsKeys && <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("phone")}>Add phone (QR)</button><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("computer")}>Add this computer</button></div>}
-    {s.pqKey && <label style={{ display: "flex", gap: 8, alignItems: "center", margin: "6px 0 10px", minHeight: 44 }}><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> <span>Keep open</span></label>}
     {s.dbscRequired && <p><button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, false))}>Stop requiring device-bound session</button></p>}
     {!s.pqKey ? <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => registerPq(k.cred))}>{busy ? "Waiting…" : "Set up"}</button>
-      : <button type="button" className="dkl-btn" disabled={busy || s.keys < s.needsKeys} onClick={() => void run(async (k) => { const n = await unlockVault(k.cred, keep); end.current = Date.now() + n * 1000; setLeft(n); })}>{busy ? "Waiting…" : "Unlock"}</button>}
+      : <button type="button" className="dkl-btn" disabled={busy || s.keys < s.needsKeys} onClick={() => void run(async (k) => { const n = await unlockVault(k.cred); end.current = Date.now() + n * 1000; setLeft(n); })}>{busy ? "Waiting…" : "Unlock"}</button>}
     {msg && <p role="alert">{msg}</p>}</section></div></>;
 }
