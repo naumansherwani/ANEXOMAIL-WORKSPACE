@@ -159,7 +159,7 @@ $f$;
 
 -- UNLOCK (HYBRID AND): owner + live session + not rate limited + two passkeys + a registered ML-DSA key + the Rust door verified BOTH the WebAuthn assertion (touch) and the ML-DSA-65 signature (p_pq_ok) + ONE fresh touch (burned) -> a new open row, 5 minutes, bound to this session. Closed words.
 CREATE OR REPLACE FUNCTION desk.fadm_vault_unlock(p_owner uuid, p_touch bigint, p_th bytea, p_pq_ok boolean) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' AS $f$
-DECLARE keys integer; w text; bound boolean;
+DECLARE keys integer; w text; bound boolean; t0 timestamptz;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('desk.vault_open:' || coalesce(p_owner::text, ''), 0));   -- one opener per owner: two parallel unlocks cannot both write a live open row
   IF NOT desk.fadm_vault_is_owner(p_owner) THEN RETURN jsonb_build_object('why', 'not_owner'); END IF;   -- an agent leaves no trace here: the Rust door answers 404 before it ever calls this
@@ -173,7 +173,8 @@ BEGIN
   IF w IS NOT NULL THEN PERFORM desk.fadm_audit(p_owner, 'vault.denied', jsonb_build_object('why', w)); RETURN jsonb_build_object('why', w); END IF;
   SELECT s.dbsc_key IS NOT NULL INTO bound FROM desk.fadm_session s WHERE s.token_hash = p_th AND s.owner_id = p_owner;
   UPDATE desk.fadm_vault_open SET locked_at = clock_timestamp(), lock_reason = 'replaced' WHERE owner_id = p_owner AND session_hash = p_th AND locked_at IS NULL;
-  INSERT INTO desk.fadm_vault_open (owner_id, session_hash, touch_id, expires_at, dbsc_bound) VALUES (p_owner, p_th, p_touch, clock_timestamp() + interval '5 minutes', coalesce(bound, false));
+  t0 := clock_timestamp();   -- ONE clock reading for both columns: two readings can differ by a microsecond and the 5 minute CHECK would refuse the row (found on his server, 1 Dec 2026 15:46)
+  INSERT INTO desk.fadm_vault_open (owner_id, session_hash, touch_id, opened_at, expires_at, dbsc_bound) VALUES (p_owner, p_th, p_touch, t0, t0 + interval '5 minutes', coalesce(bound, false));
   PERFORM desk.fadm_audit(p_owner, 'vault.unlock', jsonb_build_object('minutes', 5, 'keys', keys, 'hybrid', true, 'dbsc_bound', coalesce(bound, false)));
   RETURN jsonb_build_object('why', 'ok', 'seconds_left', 300);
 END $f$;
@@ -232,6 +233,7 @@ BEGIN
   -- a fresh touch opens
   r := desk.fadm_vault_unlock(o, t1, th, true);
   PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND (r ->> 'seconds_left')::int = 300, 'a fresh touch opens for 5 minutes');
+  PERFORM pg_temp.ad52_ok((SELECT expires_at - opened_at FROM desk.fadm_vault_open WHERE owner_id = o AND locked_at IS NULL) = interval '5 minutes', 'an open row lasts exactly 5 minutes (one clock reading, never 1 microsecond more)');
   PERFORM pg_temp.ad52_ok(desk.fadm_vault_gate(o, th) IS TRUE AND desk.fadm_vault_gate(o, th2) IS FALSE, 'the gate is open for this session only');
   PERFORM pg_temp.ad52_ok((desk.fadm_vault_status(o, th) ->> 'open')::boolean AND (desk.fadm_vault_status(o, th) ->> 'seconds_left')::int BETWEEN 1 AND 300, 'status says open with the seconds left');
   PERFORM pg_temp.ad52_ok(desk.fadm_vault_unlock(o, t1, th, true) ->> 'why' = 'no_fresh_touch', 'a touch works once');

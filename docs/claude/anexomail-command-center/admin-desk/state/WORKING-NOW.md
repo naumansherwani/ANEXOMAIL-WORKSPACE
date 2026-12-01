@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- a7016050 SV-3: WIRED TEST line in the contract (real sandbox proof)
 - c0a76bd4 SV-3 Security Vault lock: owner-only, passkey + ML-DSA-65 hybrid, 5 minutes
 - 869e7cd5 SV-3: locked technology list written to the gate (SV3-1..8) and the contract
 - 0169eece SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - d04d7f9d SV-2: Security Health written with a capital H (rail item, card name, page title), Desk bundle rebuilt
 - 25c61f51 SV-1 green: Security Vault folder live in the Desk rail (his install, my Chrome look, Live verified)
 - f3a25a0d SV-1: rebuild the Desk bundle (dist-desk) so the Security Vault folder is really in the served page
-- 21f849f4 SV-1 installed on his server (desk-install paste, build d138a8c7b, bundle and kernel SAME); Chrome look next
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
