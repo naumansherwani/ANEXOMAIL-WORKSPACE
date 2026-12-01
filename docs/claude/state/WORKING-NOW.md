@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Founder live match: outbound mail signal Working, bundle = repo
+DOING: 390/820 looks closed by his word, remaining list narrowed
 NEXT STEP: Next: his touches
 HIS LAST WORD: his order Security Vault
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,39 +21,40 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 8900f70f Founder live match: outbound mail signal Working, bundle = repo
 - 7f43bde7 AUDIT: stale FV order list corrected, real next steps written
 - 812c2154 SV-3 GREEN by his order, gate SV3-2/SV3-3 ok, next phase FV step 2
 - d65c89eb SV-3 locked screen: spacing between Stop requiring and Unlock buttons
 - 1309335e SV-3 AD52 check: a kept-open row may last 12 hours
-- 88b086f2 SV-3 keep-open moved inside the open vault (hold door), locked screen clean
 
 ## Uncommitted files (half-done work if any)
- M docs/claude/B12-FINAL-PLAN-01DEC.md
- M docs/claude/BLUEPRINT-ABC-01NOV.md
- M docs/claude/DONE-DO-NOT-REPEAT.md
- M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
- M docs/claude/RESUME-POINT.md
- M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
- M docs/claude/founder/PULL-COMMANDS.md
- M docs/claude/state/WORKING-NOW.md
- M docs/claude/tech-contracts/CURRENT.md
- M docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
- M docs/cursor-work/DONE-DO-NOT-REPEAT.md
- M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
- M docs/cursor-work/founder/founder-commands.md
- M docs/cursor-work/server/PULL-COMMANDS.md
+MM docs/claude/B12-FINAL-PLAN-01DEC.md
+MM docs/claude/BLUEPRINT-ABC-01NOV.md
+MM docs/claude/DONE-DO-NOT-REPEAT.md
+MM docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
+MM docs/claude/RESUME-POINT.md
+M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+MM docs/claude/founder/PULL-COMMANDS.md
+MM docs/claude/state/WORKING-NOW.md
+MM docs/claude/tech-contracts/CURRENT.md
+MM docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+MM docs/cursor-work/DONE-DO-NOT-REPEAT.md
+MM docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
+MM docs/cursor-work/founder/founder-commands.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+MM docs/cursor-work/server/PULL-COMMANDS.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md                   | 24 ++--------------------
- docs/claude/tech-contracts/CURRENT.md              |  2 ++
- ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
- docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
- docs/cursor-work/founder/founder-commands.md       |  2 ++
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
- 14 files changed, 28 insertions(+), 24 deletions(-)
+ docs/claude/tech-contracts/CURRENT.md              |  4 ++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  4 ++
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  4 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  4 ++
+ docs/cursor-work/founder/founder-commands.md       |  4 ++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 28 ++++++------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  4 ++
+ 15 files changed, 81 insertions(+), 51 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -64,4 +65,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (f8b49fd7ceb6f4be9dfd8f06b4b280a38fe5b422)
+WIP snapshot: refs/wip/last (32e90217e0523af6709a8526e2a1d52b53fec8e2)
