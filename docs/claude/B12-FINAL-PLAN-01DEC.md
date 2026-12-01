@@ -1,5 +1,6 @@
 # B12 FINAL PLAN (his 1 Dec 2026 order). AFTER ANY COMPACTION: READ THIS FILE ONLY, THEN DO THE FIRST OPEN PHASE. NO NEW PLAN, NO RE-AUDIT, NO TOUCHING WHAT IS DONE.
 His word: "carbon copy" = the Desk's B12 code MOLDED to the founder (founder names, founder tables, founder doors, founder sign-in), NOT a link and NOT a mix. Desk and founder stay two separate systems (DESK ISOLATION LAW). The Desk's own Security phase is NEVER touched again.
+B12 GOAL (his words): the company key of security@anexomail.com is made, nobody but him holds it, and every browser can check that the key shown is the real one. Needed UI = key log card, vault card, recovery card (all built). Nothing more is copied.
 TARGET LOOK = his two Desk photos: card COMPANY KEYS ("Key log verified 1 of 1 in this browser", security@anexomail.com published, signed twice classic + post-quantum) and card SECURITY KEY VAULT ("Sealed. Version 1, N keys can open it", Open with key buttons). The founder page must show the same cards with the founder's own keys, on the founder domain.
 
 ## DONE: DO NOT TOUCH AGAIN (proof in brackets)
@@ -20,5 +21,5 @@ Honest limit kept on record: the vault with real passkeys, the recovery card wit
 5 His decision: move of the Desk ciphertext. STATE: OPEN, his word. Default: no move.
 6 FV-17 WKD, after his read-only Caddy paste. STATE: OPEN.
 7 FH-1 founder heartbeat. STATE: E208 SQL + probes.rs + door written; UI card, top-bar dot, remaining probes, HEARTBEAT MATCH gate, install OPEN.
-8 (added by the Desk audit) Security health card moulded to the founder. STATE: OPEN, after 7.
+8 DROPPED by his word (11:10: only what the B12 goal needs): the Security health card is the Desk's staff card (B3), not B12, and the founder is one owner. No E209, no card.
 RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blueprint first, gate 0 fail, ONE install command per reply, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.

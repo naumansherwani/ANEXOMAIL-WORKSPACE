@@ -2,7 +2,7 @@
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: B12 FINAL PLAN written (docs/claude/B12-FINAL-PLAN-01DEC.md): DONE items are DO NOT TOUCH (SQL E203-E206, doors, kernel 0.24.0, Security folder, frame, copy system, audit); FH-1 E208 + probes written, E207 + FV-15 installed but not proven live with real passkeys
-NEXT STEP: P1: give him ONE read-only server command (git fetch + log origin/main) because sql-run said no new SQL; then P2 his passkeys, P3 live proof, P4 heartbeat rest, P5 Security health card, P6 WKD, P7 ciphertext decision. Read ONLY B12-FINAL-PLAN-01DEC.md, never re-plan, never touch DONE items, Desk code never edited
+NEXT STEP: follow ONLY the FINAL ORDER in docs/claude/B12-FINAL-PLAN-01DEC.md (his 03:26 order, steps 1..8; step 2 = his passkeys, then 7 FH-1, 8 Security health); never re-plan, never touch DONE items
 HIS LAST WORD: AB EK PLAN BANAO PHASES FINAL, SIRF STRICTLY US KO FOLLOW KERO, JITNA KAAM HUA LIKHO DO NOT TOUCH AGAIN, GREEN LIKHO (1 Dec 10:59); carbon copy = Desk code MOULDED to the founder, not a link
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- c22384b1 B12 final order = his 03:26 order (steps 1..8); plan file, gate FV-ORDER, WORKING-NOW aligned
 - c9693b3e B12 FINAL PLAN: done list (do not touch), strict phases P1..P7, pointers in CLAUDE.md, WORKING-NOW, blueprint, gate FV-ORDER, E208 in sql index
 - d1f42e12 B12 audit: every Desk B12 file against its founder file with live look; missing list recorded in checklist, gate FV-ORDER, ledgers
 - cd49ba9f FH-1: E208 founder heartbeat SQL + CHECK, probes.rs worker + signed door (not installed); audit in the B12 checklist
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 2a6d456b FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side
 - b08c63a8 FV: B12 goal status table (6 done, 4 built not tried, 4 not done) and STRICT ORDER of what is left; gates FV-ORDER, FV-14..17 dated; WORKING-NOW, blueprint
 - 55e3eb89 FV: CLAUDE.md line 1 short
-- 4dc09a74 FV: CLAUDE.md line 1 short, manifest
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md

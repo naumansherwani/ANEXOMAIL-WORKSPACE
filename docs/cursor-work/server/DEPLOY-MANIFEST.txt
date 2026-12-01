@@ -1259,7 +1259,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 3d742d5b466bbb4f
 docs/claude/RESUME-POINT.md 47ce8b3c1d0e7212
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 560d82da30c6bd77
+docs/claude/TECH-LAW-GATE.json d17a61c6fe7b64bc
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1305,7 +1305,7 @@ src/routes/app.org.tsx c3a1f12a640bb274
 src/routes/app.org.emoji.tsx 4cb6c978d9fb4e5e
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md ab447059a98a8681
 docs/claude/QC2-PLAN-20NOV.md 963486e05ceb310e
-docs/claude/state/WORKING-NOW.md aacc95a9f9883060
+docs/claude/state/WORKING-NOW.md 75302129df11aaaa
 docs/claude/PHASE-NOW.md 54798ad777c387dc
 docs/cursor-work/sql/E194_founder_mail_signatures_snippets.sql 77d359c553335cc3
 docs/cursor-work/sql/CHECK_E194.sql 677ed0aa9fed057f
@@ -1316,7 +1316,7 @@ docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
 lanes/lovable-awam.txt ee002ae2a4da8c25
 lanes/lovable-founder.txt fed4cf55e1a215b6
-docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 3d6635ffeee777af
+docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 2d9f59427ba9528b
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
 READ-FIRST-FOUNDER-LAW.md 5b690c2bdfa5c7e8
 admin-desk/BLUEPRINT-ADMIN-DESK.md ebcf45143f1c7767
@@ -1401,4 +1401,4 @@ founder-web/dist/kernel/anexo-kernel-0.24.0.wasm ad6d29673b98d113
 founder-web/public/kernel/anexo-kernel-0.24.0.wasm ad6d29673b98d113
 docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md 0c6a523509448e08
 docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md c5331bea5cdf138c
-docs/claude/B12-FINAL-PLAN-01DEC.md bbfa8583a79bafcf
+docs/claude/B12-FINAL-PLAN-01DEC.md 5046efbba732ab47
