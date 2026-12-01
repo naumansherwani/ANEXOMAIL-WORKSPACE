@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- b4ffb4f9 Blueprint = source of truth law, REASON table, gate BP-SOT-1..3
 - 0c96b745 B12 + SV-3 complete: R7 no move, FH-1 closed, verify_ctx stays, employee 404 moves to the mailbox phase
 - e30c3195 390/820 looks closed by his word (records only), remaining list narrowed
 - 8900f70f Founder live match: outbound mail signal Working, bundle = repo
 - 7f43bde7 AUDIT: stale FV order list corrected, real next steps written
-- 812c2154 SV-3 GREEN by his order, gate SV3-2/SV3-3 ok, next phase FV step 2
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -33,8 +33,8 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 38 ++------------------------------------
- 1 file changed, 2 insertions(+), 36 deletions(-)
+ docs/claude/state/WORKING-NOW.md | 15 +--------------
+ 1 file changed, 1 insertion(+), 14 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (4c7a0112fc3d1b8afdc5d196b943bfa68f0e6c4c)
+WIP snapshot: refs/wip/last (6f69d37a5f4fa1a0fee93d3e24e725aa5254f3c6)
