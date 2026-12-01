@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: his 13:15 word written before compaction: Desk Security health becomes locked folder Security Vault at the end of the Desk sidebar (everything as built); gate DESK-SV added
+DOING: his 14:14 word: founder Security complete, outbound signal fix first then Desk Security Vault
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,40 +21,40 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 95d3bf67 B12: his 13:15 word written before compaction (Desk Security health becomes locked folder Security Vault at end of Desk sidebar, everything as built; outbound mail relay off; gate DESK-SV)
 - 69bb8be5 B12: his 13:13 decisions written before compaction (Desk Security Vault folder, step 2 done, open items)
 - fc267632 R1+R2 GREEN live: Anexo Vault under Security, heartbeat probes working; next steps written
 - 2d354b52 B12 step 2 GREEN: key published, Anexo Vault locked; sidebar group renamed Security
 - 80d8db85 Founder: sidebar folder and page title renamed Anexo Vault
-- 069f05a7 R1: heartbeat measures ledger, mail in/out and ClamAV (loopback only, unset = No signal)
 
 ## Uncommitted files (half-done work if any)
- M docs/claude/B12-FINAL-PLAN-01DEC.md
- M docs/claude/BLUEPRINT-ABC-01NOV.md
- M docs/claude/DONE-DO-NOT-REPEAT.md
- M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
- M docs/claude/RESUME-POINT.md
- M docs/claude/TECH-LAW-GATE.json
- M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
- M docs/claude/founder/PULL-COMMANDS.md
- M docs/claude/state/WORKING-NOW.md
- M docs/claude/tech-contracts/CURRENT.md
- M docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
- M docs/cursor-work/DONE-DO-NOT-REPEAT.md
- M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
- M docs/cursor-work/founder/founder-commands.md
- M docs/cursor-work/server/PULL-COMMANDS.md
+MM docs/claude/B12-FINAL-PLAN-01DEC.md
+MM docs/claude/BLUEPRINT-ABC-01NOV.md
+MM docs/claude/DONE-DO-NOT-REPEAT.md
+MM docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
+MM docs/claude/RESUME-POINT.md
+M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+MM docs/claude/founder/PULL-COMMANDS.md
+MM docs/claude/state/WORKING-NOW.md
+MM docs/claude/tech-contracts/CURRENT.md
+MM docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+MM docs/cursor-work/DONE-DO-NOT-REPEAT.md
+MM docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
+MM docs/cursor-work/founder/founder-commands.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+MM docs/cursor-work/server/PULL-COMMANDS.md
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md                   | 28 ++++------------------
- docs/claude/tech-contracts/CURRENT.md              |  2 ++
- ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
- docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
- docs/cursor-work/founder/founder-commands.md       |  2 ++
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
- 15 files changed, 42 insertions(+), 25 deletions(-)
+ docs/claude/tech-contracts/CURRENT.md              |  6 +++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  6 +++
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  6 +++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  6 +++
+ docs/cursor-work/founder/founder-commands.md       |  6 +++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 28 ++++++------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  6 +++
+ 15 files changed, 106 insertions(+), 53 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -65,4 +65,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (1a3a31a44d37555b38420eb209aff8f0b5665d94)
+WIP snapshot: refs/wip/last (2762d13cbea327cd79202aa241fff37f6fd06354)
