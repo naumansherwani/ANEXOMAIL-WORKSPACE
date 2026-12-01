@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: FV: sidebar folder Security Vault in group System (end of the sidebar)
+DOING: his 12:37 order: all security inside Security Vault folder, locked, only him
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 0189202b FV: sidebar folder Security Vault in group System (end of the sidebar)
 - 0c7b7cd0 B12: heartbeat, FV-15 vault doors read, FV-14 recovery status read seen live; DO NOT TOUCH
 - 2b87dd2d FV-15: kernel RPC now passes the RFC 9421 vault signature headers (root cause of sig_required)
 - f3751bd6 E208: selftest no longer depends on live probes (his editor error P0001), tested empty and with a live probe
 - 66524608 FV-15: vault door 401 shows its real signature word, not 'Session expired'; heartbeat seen live
-- 69f333a9 FH-1: his pastes written, web install OK 4/4, E208 in ledger (count 1); live look still open
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
@@ -42,22 +42,18 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
- D founder-web/dist/assets/index-CI5rF9S0.js
- M founder-web/dist/index.html
- M founder-web/src/App.tsx
-?? founder-web/dist/assets/index-C-HbT7cN.js
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/DONE-DO-NOT-REPEAT.md             |   2 +
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |   2 +
- docs/cursor-work/founder/founder-commands.md       |   2 +
- docs/cursor-work/server/PULL-COMMANDS.md           |   2 +
- founder-web/dist/assets/index-CI5rF9S0.js          | 212 ---------------------
- founder-web/dist/index.html                        |   2 +-
- founder-web/src/App.tsx                            |   8 +-
- 17 files changed, 39 insertions(+), 242 deletions(-)
+ docs/claude/state/WORKING-NOW.md                   | 27 ++--------------------
+ docs/claude/tech-contracts/CURRENT.md              |  2 ++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
+ docs/cursor-work/founder/founder-commands.md       |  2 ++
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ 14 files changed, 28 insertions(+), 27 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -68,4 +64,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (68bf86fbdc6e52e43f24fb74eab928496ced85ec)
+WIP snapshot: refs/wip/last (7da6de49fb2989579c0958b450c2452858d291be)

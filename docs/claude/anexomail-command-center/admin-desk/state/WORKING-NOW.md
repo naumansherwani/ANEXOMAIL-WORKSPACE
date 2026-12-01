@@ -1,7 +1,7 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: FV: sidebar folder Security Vault in group System (end of the sidebar)
+DOING: his 12:37 order: all security inside Security Vault folder, locked, only him
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 0189202b FV: sidebar folder Security Vault in group System (end of the sidebar)
 - 0c7b7cd0 B12: heartbeat, FV-15 vault doors read, FV-14 recovery status read seen live; DO NOT TOUCH
 - 2b87dd2d FV-15: kernel RPC now passes the RFC 9421 vault signature headers (root cause of sig_required)
 - f3751bd6 E208: selftest no longer depends on live probes (his editor error P0001), tested empty and with a live probe
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 69f333a9 FH-1: his pastes written, web install OK 4/4, E208 in ledger (count 1); live look still open
 - f454b693 FH-1 founder heartbeat UI: Systems card + top-bar dot over signed door /founder/v1/heartbeat
 - 46b3f03b B12: FV-17 WKD closed, Desk wkd process already serves the directory (his Caddy paste)
-- 967f66b5 B12 plan: Security health card dropped by his word (not B12); B12 goal written in the plan
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
