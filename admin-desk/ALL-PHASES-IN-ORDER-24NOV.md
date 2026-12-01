@@ -131,3 +131,5 @@ Then B13 is whole only when a real request is approved by a customer admin and o
 | 1n | REASON: needs Dashboard cards | RESEARCH BEFORE BUILD | Media over QUIC (MoQ, IETF) fan-out; line to be written first | Team fan-out, stream infrastructure |
 | 1o | REASON: closes Folder 1 | OWASP append-only log | none new | final look 390 / 820 / 1200+ |
 | Folders 2..9, Q, employee mailbox | REASON: frozen until Folder 1 whole; employee last | each row gets its card here BEFORE build (research first, gate RESEARCH IN BLUEPRINT) | filled per row from BL-07, BL-08, BL-10.. cells | filled per row before build |
+
+Y6 METHOD (his 1 Dec word: test package, not a real plan): scripts/y6-timing.sh publishes test package timing_check (tested on scratch PG16, version 1 published, digest shows it); NOT yet run on his server; B9c stays NOT GREEN until my Chrome measurement is under one second.
