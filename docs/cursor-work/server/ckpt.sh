@@ -11,6 +11,7 @@ if [ "${1:-}" = "--auto" ]; then
 else DOING="${1:-}"; NEXT="${2:-}"; WORD="${3:-$(sed -n 's/^HIS LAST WORD: //p' $F 2>/dev/null | head -1)}"; WHY="manual checkpoint"; fi
 {
 echo "# WORKING NOW ($WHY, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped"
+echo "LAW: BLUEPRINT SOURCE OF TRUTH (his 1 Dec 2026 18:11 PKT): the blueprint (docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, ALL-PHASES-IN-ORDER-24NOV.md REASON + PHASE CARD TABLE, ORDER-LOCK) wins over this file and CLAUDE.md; every phase row carries REASON, Rule 52 advance technology, web-research technology and FEATURES; gates BP-SOT-1..6. Read the blueprint row BEFORE saying what is next."
 echo "LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md"
 echo "LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md"
 echo "DOING: $DOING"
@@ -33,6 +34,7 @@ if [ -f "$RB" ] && [ -f docs/claude/anexomail-command-center/admin-desk/DESK-PHA
 fi
 {
 echo "# ADMIN DESK WORKING NOW ($WHY, no time stamp: his order) - read this FIRST for the Desk after a compaction"
+echo "LAW: BLUEPRINT SOURCE OF TRUTH (his 1 Dec 2026 18:11 PKT): the blueprint (docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, ALL-PHASES-IN-ORDER-24NOV.md REASON + PHASE CARD TABLE, ORDER-LOCK) wins over this file and CLAUDE.md; every phase row carries REASON, Rule 52 advance technology, web-research technology and FEATURES; gates BP-SOT-1..6. Read the blueprint row BEFORE saying what is next."
 echo "LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md"
 echo "LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md"
 echo "DOING: $DOING"; echo "NEXT STEP: $NEXT"; echo "HIS LAST WORD: $WORD"
