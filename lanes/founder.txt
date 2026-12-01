@@ -155,6 +155,7 @@ docs/cursor-work/sql/E205_founder_key_log_guard.sql
 docs/cursor-work/sql/E206_founder_key_publish.sql
 docs/cursor-work/sql/E207_founder_vault_recovery.sql
 docs/cursor-work/sql/E208_founder_heartbeat.sql
+docs/cursor-work/sql/E209_founder_heartbeat_outbox.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql

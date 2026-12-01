@@ -66,8 +66,10 @@ pub async fn probe_clamd(t: &Target) -> (bool, i32) {
 pub async fn worker(st: S) {
     let Some(sb) = st.sb.clone() else { eprintln!("founder: heartbeat OFF (no database)"); return; };
     eprintln!("founder: heartbeat worker ON (every {EVERY_S} s; db, signer, h3_edge always; mail_in, mail_out, clamav, ledger when their address is set; the rest stay unknown)");
-    let (mail_in, mail_out, clam) = (target(std::env::var("FMAIL_LMTP_BIND").ok().as_deref()), if std::env::var("FMAIL_SEND").map(|v| v == "on").unwrap_or(false) { target(std::env::var("FMAIL_SMTP_RELAY").ok().as_deref()) } else { None }, target(std::env::var("FMAIL_CLAMD").ok().as_deref()));
-    eprintln!("founder: heartbeat extra probes: ledger every 300 s; mail_in {}, mail_out {}, clamav {}", mail_in.is_some(), mail_out.is_some(), clam.is_some());
+    let (mail_in, clam) = (target(std::env::var("FMAIL_LMTP_BIND").ok().as_deref()), target(std::env::var("FMAIL_CLAMD").ok().as_deref()));
+    // E209: the outbound signal comes from the real outbox (oldest due mail, stuck in flight, failure ratio), not from a port: the sender runs direct MX and has no loopback address to ping
+    let mail_out = std::env::var("FMAIL_SEND").map(|v| v == "on").unwrap_or(false);
+    eprintln!("founder: heartbeat extra probes: ledger every 300 s; mail_in {}, mail_out (outbox) {}, clamav {}", mail_in.is_some(), mail_out, clam.is_some());
     let mut n: u64 = 0;
     let mut tick = tokio::time::interval(Duration::from_secs(EVERY_S));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -76,7 +78,7 @@ pub async fn worker(st: S) {
         n += 1;
         if n % 20 == 1 {   // every 80 s (an answer stays fresh for 3 x 60 s)
             if let Some(t) = &mail_in { let (ok, ms) = probe_greeting(t).await; let _ = sb.rpc("fhb_probe_record", json!({"p_service": "mail_in", "p_ok": ok, "p_latency_ms": ms})).await; }
-            if let Some(t) = &mail_out { let (ok, ms) = probe_greeting(t).await; let _ = sb.rpc("fhb_probe_record", json!({"p_service": "mail_out", "p_ok": ok, "p_latency_ms": ms})).await; }
+            if mail_out { let _ = sb.rpc("fhb_mail_out_probe", json!({})).await; }   // E209: the real outbox (overdue, stuck, failure ratio, trend row)
             if let Some(t) = &clam { let (ok, ms) = probe_clamd(t).await; let _ = sb.rpc("fhb_probe_record", json!({"p_service": "clamav", "p_ok": ok, "p_latency_ms": ms})).await; }
         }
         if n % 75 == 1 {   // every 300 s: the audit hash chain verifies end to end (the verify function answers NULL when intact)
