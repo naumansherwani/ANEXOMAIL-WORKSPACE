@@ -356,6 +356,7 @@ docs/claude/TLS-AES256-PLAN-01NOV.md
 docs/claude/TODAY-PLAN-19NOV.md
 docs/claude/VAULT-CARBON-COPY-MAP.md
 docs/claude/VENDOR-BAN-LIST.json
+docs/claude/WEBHOOK-BAN-LAW-02DEC.md
 docs/claude/WEBSITE-PROMISES.md
 docs/claude/WORKING-NOW.md
 docs/claude/WORLD-CLOCK-BLUEPRINT.md

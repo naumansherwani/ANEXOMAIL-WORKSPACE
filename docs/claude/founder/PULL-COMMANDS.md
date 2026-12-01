@@ -4552,3 +4552,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 > ## >>> 2 Dec 2026 00:3x PKT BL-29CC1-F3 (SIDE: FOUNDER) GREEN by his order (WIRED: YES / REAL: YES / TECH-LAW CHECKED): E212 CHECK 11 of 11, founder-install saboot OK, live Chrome routes 401. LIVE WIRE of the Bridge = next phase D4, not yet. TESTED: his pastes + my live look. OK <<<
 
 > ## >>> 2 Dec 2026 00:4x PKT Bridge page purpose + features BR-1..10 / BF-1..6 decided by web search, written (no code). TESTED: gate 0 fail. OK <<<
+
+> ## >>> 2 Dec 2026 00:4x PKT callback ban law written (forever, no negotiation, the callback-ban gate rule); Polar stays his own, NO TOUCH. TESTED: gate rule refuses the word in an added line (test file staged and removed), rules-gate result below. TECH-LAW CHECKED. OK <<<
