@@ -6559,3 +6559,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - B9c Y4 moved to the AWAM blueprint as AWL-WN (his 18:48 order; written there with REASON, Rule 52 advance technology, researched technology, FEATURES; built in the awam turn). Desk BL-28 complete. Next Desk row BL-29 CC1; B6c blocked by missing delivery log.
 
 - Audit of Desk phases that need the awam side (his 18:58 order): AWL-WN, AWL-DL, AWL-SV, AWL-MV written in the awam blueprint (END of awam order, after the packages), REASON table in the Desk blueprint; B6c, BL-05, BL-27, Y4 wait for them; Desk next row BL-29 CC1.
+
+- SIDE RULE (his 19:02 order): every phase names its SIDE FOUNDER / AWAM / ADMIN DESK; a next-phase answer = ONE phase only. Law item 11, gate BP-SOT-8, CLAUDE.md line 1 and end, ckpt.sh pointer.

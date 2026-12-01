@@ -17,3 +17,5 @@ BLUEPRINT SOURCE OF TRUTH = the ordered phase tables (ALL-PHASES-IN-ORDER-24NOV.
 9. After every compaction or new chat: read this law FIRST, then the blueprint tables, then WORKING-NOW.md, then rules-read.py. Tell the gates through the blueprint, never through chat memory.
 
 10. (his 1 Dec 18:23) The letters S, M, L are NOT written in blueprint rows any more; only the Rule 52 advance technology is named. The older contract line in CURRENT.md stays only because the existing gate RULE 52 COMBO reads it; removing that gate needs his separate word.
+
+11. (his 1 Dec 2026 19:02 order, STANDING) SIDE RULE: every phase is written and announced with its SIDE: FOUNDER, AWAM or ADMIN DESK (in the blueprint row, in WORKING-NOW.md, in the ledger line and in every "next phase" answer to him). When he asks what comes next, Claude answers with ONE phase only: side, row id, REASON, features, Rule 52 advance technology; no extra talk. A phase that needs another side is written in that side's blueprint with the REASON in this one.

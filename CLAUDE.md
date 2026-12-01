@@ -1,4 +1,4 @@
-> ## >>> AFTER COMPACTION READ BLUEPRINT FIRST (1 Dec): docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md <<<
+# AFTER COMPACTION READ BLUEPRINT FIRST; SIDE FOUNDER/AWAM/DESK: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md
 > ## >>> RULE 75: WIRED TEST first, ALL lines in ONE reply; PULL LINE (his 14:19): reply ENDS WITH install-line.sh line; WORKING-NOW: NO TIME STAMPS (his 14:5x) <<<
 > ## >>> FRONTEND=CADDY, HETZNER=BACKEND; DNS=Caddy IP (his 21 Nov 23:35): docs/claude/FRONTEND-CADDY-BACKEND-HETZNER-LAW-21NOV.md <<<
 > ## >>> DESK 3 CMDS: desk-install, ad-auto, desk-restart (admin-desk/TWO-COMMANDS.md) <<<
@@ -139,3 +139,5 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 > ## >>> 1 Dec 2026 18:0x PKT HIS DECISIONS (18:02, all accepted, never ask again): (1) R7 ciphertext = NO MOVE (Desk Isolation law; Desk vault stays the backup). (2) FH-1 founder heartbeat = CLOSED by his word (WIRED: YES / REAL: YES / TECH-LAW CHECKED; live look 17:48, 7 rows Working incl. outbound mail). (3) verify_ctx 5 lines in server/founder/src/keylog_pq.rs STAY (copy-system output, additive, comes with the next founder install). (4) 390/820 looks = his own, GREEN. (5) The employee 404 look of the Desk vault belongs to the LAST phase = employee/staff mailbox (Desk folder Mailboxes, plan docs/claude/anexomail-command-center/admin-desk/MAILBOX-ROLES-PLAN-22NOV.md + FOUNDER-TO-DESK-AUDIT-22NOV.md rows R4-3..R4-10); the first employee account is made there. B12 + SV-3 are COMPLETE. <<<
 
 > ## >>> 1 Dec 2026 18:2x PKT (his 18:11 order, STANDING): BLUEPRINT SOURCE OF TRUTH. The ordered phase tables (ALL-PHASES-IN-ORDER-24NOV.md + ORDER-LOCK + REASON TABLE) win over WORKING-NOW, this file and my memory; every phase row carries REASON; order changes only by his word, written in the blueprint first. Law docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, gate BP-SOT-1..3. Next Dashboard row = BL-26 B6c (needs delivery log) then BL-28 Y4, Y6. <<<
+
+> ## >>> 1 Dec 2026 19:0x PKT (his 19:02 order, STANDING): SIDE RULE: every phase names its SIDE (FOUNDER / AWAM / ADMIN DESK) in the blueprint, WORKING-NOW, ledger and every next-phase answer; ONE phase per answer, no extra talk; law BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md item 11, gate BP-SOT-8. <<<
