@@ -258,3 +258,5 @@ ADVANCE-RESEARCH [1m] 1m-B13 T5 (29 Nov 2026 17:3x PKT): dual-approved correctio
 ADVANCE-RESEARCH [1m] 1m-B13 T3d (29 Nov 2026 18:1x PKT): case card company state (confirmed / waiting / not confirmed + reason); research in D6-B13-T3D-CASE-COMPANY-STATE-RESEARCH-LIST-29NOV.md; gate ids T3D-R, T3D-F1..F11; contract in CURRENT.md 'T3d CONTRACT'.
 
 - B9c Y6 = GREEN BY HIS ORDER. WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server run + my live Chrome: the open Customers screen showed the test release 1.756 s after the script returned; he accepted the measured time (his word: one second does not matter). NEXT = B9c Y4 (BL-28, customer what-is-new notice).
+
+ADVANCE-RESEARCH [Y4 -> AWL-WN] what-is-new feed (1 Dec 2026): web search of in-app what's-new practice (Intercom changelog, Pendo what's new, ProductPlan release notes): one changelog table feeds both the in-app notice and the feed, per audience, unread marker. Moved to the awam blueprint as AWL-WN by his 18:48 order; Desk side of BL-28 GREEN.

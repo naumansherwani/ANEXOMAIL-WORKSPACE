@@ -1247,3 +1247,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B9c Y6 measured on his server (test package timing_check): the open Customers screen showed the release 1756 ms after the script returned, target under 1 second NOT met, B9c stays open; next find where the time goes. Blueprint is the source of truth: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md; his rules: no time stamps, no double commit (hook disabled).
 
 - B9c Y6 = GREEN BY HIS ORDER. WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server run + my live Chrome: the open Customers screen showed the test release 1.756 s after the script returned; he accepted the measured time (his word: one second does not matter). NEXT = B9c Y4 (BL-28, customer what-is-new notice).
+
+- B9c Y4 moved to the AWAM blueprint as AWL-WN (his 18:48 order; written there with REASON, Rule 52 advance technology, researched technology, FEATURES; built in the awam turn). Desk BL-28 complete. Next Desk row BL-29 CC1; B6c blocked by missing delivery log.
