@@ -1,9 +1,9 @@
-# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 FINAL PLAN written (docs/claude/B12-FINAL-PLAN-01DEC.md): DONE items are DO NOT TOUCH (SQL E203-E206, doors, kernel 0.24.0, Security folder, frame, copy system, audit); FH-1 E208 + probes written, E207 + FV-15 installed but not proven live with real passkeys
-NEXT STEP: follow ONLY the FINAL ORDER in docs/claude/B12-FINAL-PLAN-01DEC.md (his 03:26 order, steps 1..8; step 2 = his passkeys, then 7 FH-1, 8 Security health); never re-plan, never touch DONE items
-HIS LAST WORD: AB EK PLAN BANAO PHASES FINAL, SIRF STRICTLY US KO FOLLOW KERO, JITNA KAAM HUA LIKHO DO NOT TOUCH AGAIN, GREEN LIKHO (1 Dec 10:59); carbon copy = Desk code MOULDED to the founder, not a link
+DOING: FH-1 UI written + built + unit-tested (5/5): founder-web/src/heartbeat/*, mounted in SystemMap + top bar dot; committing
+NEXT STEP: Gate, commit Phase FH; his sql-run E208 question (ledger grep) then web install in a separate reply; my live look at 390/820/1200; probes tls/mail/clamav/ledger still open
+HIS LAST WORD: ADMIN DESK SECURITY INTACT (15 files checked), UI PHASE AJJ KA KAAM SHURU KERO, WORKING NOW CLAUDE MD UPDATE KERO (1 Dec 11:42)
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,20 +21,38 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 46b3f03b B12: FV-17 WKD closed, Desk wkd process already serves the directory (his Caddy paste)
 - 967f66b5 B12 plan: Security health card dropped by his word (not B12); B12 goal written in the plan
 - c22384b1 B12 final order = his 03:26 order (steps 1..8); plan file, gate FV-ORDER, WORKING-NOW aligned
 - c9693b3e B12 FINAL PLAN: done list (do not touch), strict phases P1..P7, pointers in CLAUDE.md, WORKING-NOW, blueprint, gate FV-ORDER, E208 in sql index
 - 73c0a35b B12 audit: deep SQL comparison Desk AD35/AD45-AD51 against founder E203-E207
-- d1f42e12 B12 audit: every Desk B12 file against its founder file with live look; missing list recorded in checklist, gate FV-ORDER, ledgers
 
 ## Uncommitted files (half-done work if any)
+ M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/state/WORKING-NOW.md
+D  founder-web/dist/assets/index-BpNSU_jm.css
+A  founder-web/dist/assets/index-ClxHB8lS.css
+R  founder-web/dist/assets/index-B7dK5iwI.js -> founder-web/dist/assets/index-DQw_rhef.js
+M  founder-web/dist/index.html
+M  founder-web/src/App.tsx
+M  founder-web/src/SystemMap.tsx
+A  founder-web/src/heartbeat/FounderHeartbeat.tsx
+A  founder-web/src/heartbeat/founder_heartbeat.css
+A  founder-web/src/heartbeat/heartbeat_api.ts
+A  founder-web/src/heartbeat/heartbeat_pure.test.ts
+A  founder-web/src/heartbeat/heartbeat_pure.ts
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 15 +--------------
- 1 file changed, 1 insertion(+), 14 deletions(-)
+ founder-web/src/App.tsx                            |   3 +-
+ founder-web/src/SystemMap.tsx                      |   2 +
+ founder-web/src/heartbeat/FounderHeartbeat.tsx     |  34 ++++++
+ founder-web/src/heartbeat/founder_heartbeat.css    |   4 +
+ founder-web/src/heartbeat/heartbeat_api.ts         |  11 ++
+ founder-web/src/heartbeat/heartbeat_pure.test.ts   |  22 ++++
+ founder-web/src/heartbeat/heartbeat_pure.ts        |  34 ++++++
+ 13 files changed, 195 insertions(+), 88 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +63,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (ad60547943d869795e8609ebcc68496507d5726b)
+WIP snapshot: refs/wip/last (4595d5a3d84a870e65bfa06b452e2e954aede403)

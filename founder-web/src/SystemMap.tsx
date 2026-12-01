@@ -7,6 +7,7 @@ import { MailHealth } from "./MailHealth";
 import { SendSwitch } from "./SendSwitch";
 import { TlsLoosen } from "./TlsLoosen";
 import { PulseCard } from "./PulseCard";
+import { FounderHeartbeat } from "./heartbeat/FounderHeartbeat";
 import "./pulse.css";
 import "./systemmap.css";
 
@@ -19,6 +20,7 @@ export function SystemMap() {
   return (
     <div className="grid">
       <section className="card wide sm" aria-label="Mail health"><h2>MAIL HEALTH · SPEED, TRANSPORT, LEDGER, LANES</h2><div className="sm-send"><span className="sm-k">Real outgoing mail</span><SendSwitch /><TlsLoosen /></div><MailHealth /></section>
+      <section className="card wide sm" aria-label="Founder heartbeat"><h2>HEARTBEAT · WHAT THE SERVER CAN MEASURE, EVERY 4 SECONDS</h2><FounderHeartbeat /></section>
       <section className="card wide sm" aria-label="Live pulse"><h2>LIVE PULSE · THE RUNNING SERVER, EVERY 5 SECONDS</h2><PulseCard /></section>
       <section className="card wide sm" aria-label="Repo heartbeat">
         <h2>REPO HEARTBEAT · THE CODE AS WRITTEN WHEN THIS PAGE WAS BUILT</h2>

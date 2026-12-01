@@ -1876,3 +1876,5 @@ Contract = last block of tech-contracts/CURRENT.md. QC1a has NO SQL and NO backe
 - 20.11.26 06:08 PKT QC2-B browser step 1 (9c4d59c3) REVERTED on main by his word 06:04 (only QC2-A may reach his server; Tiptap not in package.json, no rich_pure); QC2-B parked, history keeps it
 
 > 21 Nov 2026 00:12 PKT: QCONNECT_bootstrap.sql ko GUARD mila (managed Supabase par supabase_admin role dikhe to foran refuse, kuch change nahi). Us ne 00:02 par Supabase editor mein paste kiya tha, Supabase ne khud refuse kiya (permission denied for schema auth), nuksan 0. Yeh file SIRF uske server ke liye hai, pg-local-install.sh khud chalata hai; web SQL editor mein kabhi nahi. Sandbox proof: local re-run ok, managed simulation refused.
+
+- FH-1 founder heartbeat UI WRITTEN, tested 5/5, built, NOT installed (1 Dec 2026, his 11:42 order): founder-web/src/heartbeat/, Systems card + top-bar dot over signed door /founder/v1/heartbeat (E208 + probes.rs). Open: E208 sql-run check, web install, live look 390/820/1200, probes tls/mail/clamav/ledger.

@@ -23,3 +23,6 @@ Honest limit kept on record: the vault with real passkeys, the recovery card wit
 7 FH-1 founder heartbeat. STATE: E208 SQL + probes.rs + door written; UI card, top-bar dot, remaining probes, HEARTBEAT MATCH gate, install OPEN.
 8 DROPPED by his word (11:10: only what the B12 goal needs): the Security health card is the Desk's staff card (B3), not B12, and the founder is one owner. No E209, no card.
 RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blueprint first, gate 0 fail, ONE install command per reply, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.
+
+
+FH-1 UI WRITTEN (not installed): founder-web/src/heartbeat/ (heartbeat_pure.ts + test 5/5, heartbeat_api.ts, FounderHeartbeat.tsx card on Systems page, HeartbeatDot in top bar, founder_heartbeat.css file). Open: E208 sql-run check, web install, live look 390/820/1200, probes tls/mail/clamav/ledger.
