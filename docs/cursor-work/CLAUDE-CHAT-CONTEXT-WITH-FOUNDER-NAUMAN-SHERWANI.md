@@ -6553,3 +6553,5 @@ Key Transparency B12 PART 1 (SQL AD45) GREEN on his server (CHECK 10 of 10). Nex
 - Y6 timing script (scripts/y6-timing.sh) written, not yet run on his server; the phase stays open until my Chrome measurement. TESTED: scratch PG16, full AD line, script published test package timing_check version 1 in 68 ms and fadm_plans_digest lists it (first run failed on pkg_id format and features type, fixed, re-run passed).
 
 - B9c Y6 measured on his server (test package timing_check): the open Customers screen showed the release 1756 ms after the script returned, target under 1 second NOT met, B9c stays open; next find where the time goes. Blueprint is the source of truth: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md; his rules: no time stamps, no double commit (hook disabled).
+
+- B9c Y6 = GREEN BY HIS ORDER. WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server run + my live Chrome: the open Customers screen showed the test release 1.756 s after the script returned; he accepted the measured time (his word: one second does not matter). NEXT = B9c Y4 (BL-28, customer what-is-new notice).

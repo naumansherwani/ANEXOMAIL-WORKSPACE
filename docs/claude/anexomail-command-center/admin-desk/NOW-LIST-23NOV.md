@@ -256,3 +256,5 @@ ADVANCE-RESEARCH [1m] 1m-B13 T4I-6 (29 Nov 2026 17:1x PKT): screen of the T4I-5 
 ADVANCE-RESEARCH [1m] 1m-B13 T5 (29 Nov 2026 17:3x PKT): dual-approved correction of a wrong case-to-tenant binding; research in D6-B13-T5-CORRECTION-RESEARCH-LIST-29NOV.md; gate ids T5-R, T5-F1..F15; contract in CURRENT.md 'T5 CONTRACT'. His 17:18 word: 15 Dec 2026 = health buffer only; goal = Admin Desk finished ASAP; Dashboard in ~2 days.
 
 ADVANCE-RESEARCH [1m] 1m-B13 T3d (29 Nov 2026 18:1x PKT): case card company state (confirmed / waiting / not confirmed + reason); research in D6-B13-T3D-CASE-COMPANY-STATE-RESEARCH-LIST-29NOV.md; gate ids T3D-R, T3D-F1..F11; contract in CURRENT.md 'T3d CONTRACT'.
+
+- B9c Y6 = GREEN BY HIS ORDER. WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server run + my live Chrome: the open Customers screen showed the test release 1.756 s after the script returned; he accepted the measured time (his word: one second does not matter). NEXT = B9c Y4 (BL-28, customer what-is-new notice).
