@@ -2796,6 +2796,15 @@
    "why": "His 1 Dec 2026 20:12 order: both install lines in one reply (Rule 75b)",
    "fail_after": "2027-12-31",
    "live": "every phase reply"
+  },
+  {
+   "id": "BL-29CC1-D1-SQL2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD53.sql",
+   "must": "fadm_bridge_key",
+   "status": "ok",
+   "why": "BL-29CC1-D1: AD53 carries registered bridge keys, RFC 9421 freshness, rate limit and small-cell suppression",
+   "fail_after": "2026-12-31",
+   "live": "his SQL paste: AD53 run and CHECK OK"
   }
  ]
 }
