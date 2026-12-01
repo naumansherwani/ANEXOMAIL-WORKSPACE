@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-1: rebuild the Desk bundle (dist-desk) so the Security Vault folder is really in the served page
+DOING: SV-1 green: Security Vault folder live in the Desk rail (his install, my Chrome look, Live verified)
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- f3a25a0d SV-1: rebuild the Desk bundle (dist-desk) so the Security Vault folder is really in the served page
 - 21f849f4 SV-1 installed on his server (desk-install paste, build d138a8c7b, bundle and kernel SAME); Chrome look next
 - d138a8c7 SV-1: Desk Security health moved into a folder SECURITY VAULT at the end of the rail (move only, nothing rebuilt)
 - 31b00fe9 FH-2 green: Outbound mail Working in my live Chrome, all 7 heartbeat services working, top-bar dot green
 - 5cdbe381 his 14:43/14:45: founder-install OK (E209 probe installed), Desk Security Vault = move Security health into a bottom folder only
-- 3a12d0d2 FH-2: E209 SQL green on his server (CHECK_E209 8 of 8, CHECK_E208 7 of 7); Rust install and Chrome look next
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
@@ -33,6 +33,7 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/claude/DONE-DO-NOT-REPEAT.md
  M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
  M docs/claude/RESUME-POINT.md
+ M docs/claude/anexomail-command-center/admin-desk/BLUEPRINT-ADMIN-DESK.md
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/founder/PULL-COMMANDS.md
  M docs/claude/state/WORKING-NOW.md
@@ -42,25 +43,19 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
- D founder-web/dist-desk/assets/desk-DJvtNZfv.js
- D founder-web/dist-desk/assets/kernel.worker-DY4WQ2it.js
- M founder-web/dist-desk/desk.html
  M lovable-gold/README.md
-?? founder-web/dist-desk/assets/desk-Dss6BAzk.js
-?? founder-web/dist-desk/assets/kernel.worker-CJc0PEm3.js
-?? founder-web/dist-desk/kernel/anexo-kernel-0.24.0.wasm
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |   2 +
- docs/cursor-work/founder/founder-commands.md       |   2 +
- docs/cursor-work/server/PULL-COMMANDS.md           |   2 +
- founder-web/dist-desk/assets/desk-DJvtNZfv.js      | 270 ---------------------
- .../dist-desk/assets/kernel.worker-DY4WQ2it.js     |   1 -
- founder-web/dist-desk/desk.html                    |   2 +-
- lovable-gold/README.md                             |   2 +-
- 18 files changed, 36 insertions(+), 296 deletions(-)
+ docs/claude/tech-contracts/CURRENT.md              |  2 ++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
+ docs/cursor-work/founder/founder-commands.md       |  2 ++
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ lovable-gold/README.md                             |  2 +-
+ 16 files changed, 32 insertions(+), 30 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -71,4 +66,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (6f25b54cd6a25040cdbab9f729295f2503eeabde)
+WIP snapshot: refs/wip/last (67bb08a67dd4b0e4b86a277ada9499ed88c5a4c2)
