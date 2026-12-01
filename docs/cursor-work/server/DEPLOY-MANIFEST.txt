@@ -1477,7 +1477,7 @@ admin-desk/INSTALL-SPLIT-RULE-25NOV.md 651a6c807e05773c
 docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md 651a6c807e05773c
 admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 docs/claude/anexomail-command-center/admin-desk/sql/AD06d.sql 412f0dc403a84c7a
-admin-desk/state/INSTALL-PENDING.txt 2fd69972a99402bd
-docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt 2fd69972a99402bd
+admin-desk/state/INSTALL-PENDING.txt 16f7dd966422c1b7
+docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt 16f7dd966422c1b7
 admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
