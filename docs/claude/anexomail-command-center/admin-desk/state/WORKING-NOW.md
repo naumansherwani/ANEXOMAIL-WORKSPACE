@@ -1,9 +1,9 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: B12 founder side done (step 2, R1, R2 live). Decisions 13:13 written: Desk folder Security Vault (locked, only him, Desk own passkey) NOT BUILT; E209 db limit, 390/820 look, outbound mail cause open
-NEXT STEP: Next: plan in blueprint for Desk Security Vault folder (research line first), then code; mine 390/820 look; E209
-HIS LAST WORD: his 13:13 decisions
+DOING: his 13:15 word written before compaction: Desk Security health becomes locked folder Security Vault at the end of the Desk sidebar (everything as built); gate DESK-SV added
+NEXT STEP: Next: his passkeys (step 2), then my live look
+HIS LAST WORD: his order 12:34 Security Vault folder
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 69bb8be5 B12: his 13:13 decisions written before compaction (Desk Security Vault folder, step 2 done, open items)
 - fc267632 R1+R2 GREEN live: Anexo Vault under Security, heartbeat probes working; next steps written
 - 2d354b52 B12 step 2 GREEN: key published, Anexo Vault locked; sidebar group renamed Security
 - 80d8db85 Founder: sidebar folder and page title renamed Anexo Vault
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 1cfafafb B12 remaining steps R1..R7 written one by one, strict order (his 12:49 order)
 - 17092f73 his 12:37 order: all security inside Security Vault folder, locked, only him
 - 0189202b FV: sidebar folder Security Vault in group System (end of the sidebar)
-- 0c7b7cd0 B12: heartbeat, FV-15 vault doors read, FV-14 recovery status read seen live; DO NOT TOUCH
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
