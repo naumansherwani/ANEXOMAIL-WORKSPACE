@@ -260,3 +260,5 @@ ADVANCE-RESEARCH [1m] 1m-B13 T3d (29 Nov 2026 18:1x PKT): case card company stat
 - B9c Y6 = GREEN BY HIS ORDER. WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server run + my live Chrome: the open Customers screen showed the test release 1.756 s after the script returned; he accepted the measured time (his word: one second does not matter). NEXT = B9c Y4 (BL-28, customer what-is-new notice).
 
 ADVANCE-RESEARCH [Y4 -> AWL-WN] what-is-new feed (1 Dec 2026): web search of in-app what's-new practice (Intercom changelog, Pendo what's new, ProductPlan release notes): one changelog table feeds both the in-app notice and the feed, per audience, unread marker. Moved to the awam blueprint as AWL-WN by his 18:48 order; Desk side of BL-28 GREEN.
+
+AUDIT 1 Dec 2026 (his 18:58 order): Desk phases that need the awam side are written in the awam blueprint (AWL-WN, AWL-DL, AWL-SV, AWL-MV; others checked when their Desk phase starts) and wait for it; Desk REASON table in ALL-PHASES. The Desk OS is finished with what does not need the awam side. NEXT Desk row = BL-29 CC1.

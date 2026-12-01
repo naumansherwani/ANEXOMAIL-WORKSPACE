@@ -5465,3 +5465,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B9c Y6 = GREEN BY HIS ORDER. WIRED: YES / REAL: YES / TECH-LAW CHECKED. His server run + my live Chrome: the open Customers screen showed the test release 1.756 s after the script returned; he accepted the measured time (his word: one second does not matter). NEXT = B9c Y4 (BL-28, customer what-is-new notice).
 
 - B9c Y4 moved to the AWAM blueprint as AWL-WN (his 18:48 order; written there with REASON, Rule 52 advance technology, researched technology, FEATURES; built in the awam turn). Desk BL-28 complete. Next Desk row BL-29 CC1; B6c blocked by missing delivery log.
+
+- Audit of Desk phases that need the awam side (his 18:58 order): AWL-WN, AWL-DL, AWL-SV, AWL-MV written in the awam blueprint (END of awam order, after the packages), REASON table in the Desk blueprint; B6c, BL-05, BL-27, Y4 wait for them; Desk next row BL-29 CC1.

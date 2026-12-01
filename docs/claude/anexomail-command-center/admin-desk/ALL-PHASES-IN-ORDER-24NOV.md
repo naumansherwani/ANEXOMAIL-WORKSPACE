@@ -140,3 +140,13 @@ B9c Y6 = GREEN BY HIS ORDER (his word: 'ek second kuch nahi hota, jitne seconds 
 
 B9c Y4 MOVED TO THE AWAM BLUEPRINT (his 1 Dec 2026 18:48 order). REASON: Y4 is the customer what-is-new notice, a customer-side feature, so it belongs to the AWAM blueprint (phase AWL-WN in AWAM-BLUEPRINT-ALPHABETIC-20NOV.md); it is built there in the awam turn (Desk first, awam second) with one new awam route file and one new awam SQL, read-only signed from the Desk release; the Desk side of BL-28 (Y1, Y2, Y3, Y5, Y6) is GREEN and complete.
 NEXT DESK ROW = BL-29 CC1 (founder-to-Desk signed purpose-limited read-only bridge). REASON: ORDER-LOCK order BL-28 then BL-29. BL-26 B6c (rates) stays BEFORE it in the lock but is BLOCKED: it needs a real mail delivery log which does not exist yet; B6c waits for that and is not skipped silently. CC1 open questions to him: which Desk numbers may the founder see; may he open a customer or only counts; does the Desk see anything of the founder besides escalations (D6-CARDS-LIST-23NOV.md CC section).
+
+## AWAM-DEPENDENT DESK PHASES (his 1 Dec 2026 18:58 order, deep audit of every Desk phase; REASON in each row; awam half written in AWAM-BLUEPRINT-ALPHABETIC-20NOV.md, built at the END of the awam order after the packages; the Desk only finishes its OS with what does not need the awam side)
+| Desk row | REASON (needs the awam side) | Awam phase |
+|---|---|---|
+| B9c Y4 | customer-side what-is-new notice | AWL-WN |
+| B6c (BL-26 rates) | no awam mail delivery record exists; the founder mail record must never be read by the Desk | AWL-DL |
+| BL-05 CSAT (B10b) | the customer answers the survey on the awam side | AWL-SV |
+| BL-27 / B7 migration board | phase P, the Rust IMAP migrator, does not exist yet | AWL-MV (Move-In plan) |
+| to check at phase start | BL-22 payment signal, BL-23 forecast, BL-50, BL-24, BL-70, BL-73 | awam phase only if the awam data is missing |
+DESK ORDER NOW = every row that does not need the awam side: BL-29 CC1 next, then BL-46 B13 proof, BL-49, BL-07, BL-08, BL-10, BL-11, BL-12, BL-22, BL-23, BL-24, BL-61, BL-66, BL-67, BL-50, Dashboard 1n, 1a, 1o; the awam-dependent rows return when their awam phase is GREEN. Gate note: a row marked NOT YET is skipped by the ORDER-LOCK gate, a row is never silently dropped.
