@@ -40,6 +40,10 @@ Status words: BUILT = in repo code and tested on scratch; GREEN = proven on his 
 | Research + plan in blueprint, one server line | DONE |
 Count: 6 done, 4 built but not tried live, 4 not done.
 
+## AUDIT 1 Dec 2026 17:4x PKT (his 17:44 order: 'yeh sab ho chuka hai, repetitive nahi hoga bina audit ke'): THE STRICT ORDER LIST BELOW IS STALE, DO NOT REPEAT IT
+DONE and never to be asked again: install look, STEP 2 (his passkey touch, key made + published, seen live 1 Dec 13:02), FV-15 signed doors (live fix 12:1x), FV-14 recovery installed, FV-17 closed (Desk wkd serves it), R1/R2 heartbeat + sidebar (seen live 13:08), FOUNDER-SIDE SECURITY = COMPLETE by his word 14:14, SV-3 Desk Security Vault lock = GREEN by his order 17:41.
+REAL REMAINING (from B12-FINAL-PLAN-01DEC.md, his 14:14 order): (1) outbound mail signal in the founder heartbeat from the real outbox data (worker alive, stuck queue, last successful send; schema-first read of the outbox E-file), (2) R3 390/820 look of Security Vault + heartbeat, amber dot cause, (3) Desk employee view 404 look + 390/820 look of the Desk vault (CLOSE-THE-GAPS), (4) his decision R7 ciphertext move (default no move), (5) FH-1 closes by 6 Dec.
+
 ## STRICT ORDER OF WHAT IS LEFT (his word: the order is strict; no step starts before the one above is proven live)
 1. His founder-install (frame fix), then my live Chrome look at the frame (computed border and glass, not text).
 2. His two passkeys on the founder domain, make the key, publish the certificate. Then my live look: touch, 5 min lock, lock on hide, vault doors over h3 (closes FV-16 and the 'not tried' lines).
@@ -170,3 +174,5 @@ FV-17 WKD CLOSED (his Caddy paste 1 Dec 11:13): /.well-known/openpgpkey/* on ane
 - 1 Dec 2026 17:4x PKT SV-3 UI fix (his 17:32 photo: on the locked screen the buttons Stop requiring device-bound session and Unlock touched each other, no gap). The action buttons are now in one wrapped row (class dkl-act, gap 12 px, margin 14 px, 44 px high), nothing else changed; no SQL involved. WRITTEN + TESTED, NOT installed, build desk-C8pF8C0a.js. TESTED: bun test src/desk 215 pass 0 fail, tsc no desk error, build ok.
 
 - 1 Dec 2026 17:4x PKT SV-3 GREEN BY HIS ORDER (his 17:41 word, phase closed): WIRED: YES / REAL: YES / TECH-LAW CHECKED. AD52 installed (CHECK fixed for kept-open rows), web build SAME desk-C8pF8C0a.js; my live Chrome look 17:41: bundle = repo, locked screen exact text, two buttons on one row 44 px, key icon folder Restricted Vault Perimeter; hybrid touch, keep-open inside the open vault, Lock now done by his hand. Open: employee view 404 look, 390/820 look. Next: FV step 2 (founder passkeys, key, certificate, FV-16 h3 doors). TESTED: his installer pastes, my live Chrome look of the final screen.
+
+- 1 Dec 2026 17:5x PKT AUDIT (his 17:44 order): I had repeated FV step 2 from a stale list. Audit of the repo: FV step 2, FV-14, FV-15, FV-17, R1/R2 and the founder-side Security are DONE (B12-FINAL-PLAN lines of 13:02, 13:13, 14:14); the checklist order list was stale and now carries an AUDIT block. Real remaining: outbound mail signal from the real outbox data, R3 390/820 looks, Desk vault employee 404 + 390/820 look, R7 ciphertext decision, FH-1 by 6 Dec. TESTED: docs only, read of the plan lines and the gate statuses.
