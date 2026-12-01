@@ -773,6 +773,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/editor/AD40-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD42-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD43-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/editor/AD44-editor.sql
+docs/claude/anexomail-command-center/admin-desk/sql/editor/AD52-editor.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
 docs/claude/anexomail-command-center/admin-desk/state/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/state/COMPACT-SAVE.md

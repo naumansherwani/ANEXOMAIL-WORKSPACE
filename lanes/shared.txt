@@ -418,6 +418,7 @@ admin-desk/sql/editor/AD40-editor.sql
 admin-desk/sql/editor/AD42-editor.sql
 admin-desk/sql/editor/AD43-editor.sql
 admin-desk/sql/editor/AD44-editor.sql
+admin-desk/sql/editor/AD52-editor.sql
 admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
