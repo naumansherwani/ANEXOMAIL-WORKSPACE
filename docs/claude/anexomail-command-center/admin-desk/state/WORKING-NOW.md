@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 5f787cd7 Blueprint: Rule 52 advance technology named in words, S/M/L letters removed from new rows
 - 5b1cd0d1 WORKING-NOW records after blueprint law update
 - 4fdacb72 Blueprint law: Rule 52 + advance technology + features in every phase row, CLAUDE.md top line
 - 81ebd08c WORKING-NOW records after blueprint source-of-truth law
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 0c96b745 B12 + SV-3 complete: R7 no move, FH-1 closed, verify_ctx stays, employee 404 moves to the mailbox phase
 - e30c3195 390/820 looks closed by his word (records only), remaining list narrowed
 - 8900f70f Founder live match: outbound mail signal Working, bundle = repo
-- 7f43bde7 AUDIT: stale FV order list corrected, real next steps written
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
