@@ -35,6 +35,16 @@ CREATE OR REPLACE FUNCTION desk.fadm_bridge_key_fp(p_key_id text) RETURNS bytea 
   SELECT k.fingerprint FROM desk.fadm_bridge_key k WHERE desk.fadm_bridge_on() AND p_key_id ~ '^[A-Za-z0-9_.:-]{3,64}$' AND k.key_id = p_key_id AND k.retired_at IS NULL
 $f$;
 
+-- 1b) UPGRADE FROM THE FIRST AD54 (v1, 6-argument door, no hybrid columns): the v1 reply table is append-only and was never fed by a live door, so it is replaced when it is EMPTY; if it holds rows the install STOPS (a v1 row has no proof that both request signatures verified, so it is never carried into the hybrid table) -----------------
+DO $up$ BEGIN
+  IF to_regclass('desk.fadm_bridge_reply') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'desk' AND table_name = 'fadm_bridge_reply' AND column_name = 'req_ed_digest') THEN
+    IF (SELECT count(*) FROM desk.fadm_bridge_reply) > 0 THEN RAISE EXCEPTION 'AD54: the v1 reply table holds rows without hybrid proof; stop and ask the owner' USING ERRCODE = 'P0BF0'; END IF;
+    DROP TABLE desk.fadm_bridge_reply CASCADE;
+  END IF;
+END $up$;
+DROP FUNCTION IF EXISTS desk.fadm_bridge_reply_note(bytea, text, bytea, bytea, bytea, bytea);
+DROP FUNCTION IF EXISTS desk.bridge_reply_hash(bytea, timestamptz, text, bytea, bytea, bytea, bytea, bytea);
+
 -- 2) THE REPLY RECORD: append-only hash chain, one reply per crossing ------------------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS desk.fadm_bridge_reply (
   id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
