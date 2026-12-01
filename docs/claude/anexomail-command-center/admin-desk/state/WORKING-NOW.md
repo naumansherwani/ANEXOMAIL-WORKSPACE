@@ -1,9 +1,9 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Security page vault card 401 = FV-15 signature refusal hidden as Session expired; fix written (api.ts shows closed word), needs his web install then my look
-NEXT STEP: After install: open #/security, read the real sig_ word, fix its cause in http_sig/kernel, repeat
-HIS LAST WORD: SCRURTY UI EMPTY HAI
+DOING: E208 selftest fixed (editor error), pushed; vault 401 word shows after his web install
+NEXT STEP: His E208 editor paste: run edited file; then web install; read real sig word on #/security
+HIS LAST WORD: E208 selftest error + Security kab
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 66524608 FV-15: vault door 401 shows its real signature word, not 'Session expired'; heartbeat seen live
 - 69f333a9 FH-1: his pastes written, web install OK 4/4, E208 in ledger (count 1); live look still open
 - f454b693 FH-1 founder heartbeat UI: Systems card + top-bar dot over signed door /founder/v1/heartbeat
 - 46b3f03b B12: FV-17 WKD closed, Desk wkd process already serves the directory (his Caddy paste)
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - c22384b1 B12 final order = his 03:26 order (steps 1..8); plan file, gate FV-ORDER, WORKING-NOW aligned
 - c9693b3e B12 FINAL PLAN: done list (do not touch), strict phases P1..P7, pointers in CLAUDE.md, WORKING-NOW, blueprint, gate FV-ORDER, E208 in sql index
 - d1f42e12 B12 audit: every Desk B12 file against its founder file with live look; missing list recorded in checklist, gate FV-ORDER, ledgers
-- cd49ba9f FH-1: E208 founder heartbeat SQL + CHECK, probes.rs worker + signed door (not installed); audit in the B12 checklist
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md

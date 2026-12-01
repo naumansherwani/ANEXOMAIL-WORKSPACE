@@ -1,9 +1,9 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Security page vault card 401 = FV-15 signature refusal hidden as Session expired; fix written (api.ts shows closed word), needs his web install then my look
-NEXT STEP: After install: open #/security, read the real sig_ word, fix its cause in http_sig/kernel, repeat
-HIS LAST WORD: SCRURTY UI EMPTY HAI
+DOING: E208 selftest fixed (editor error), pushed; vault 401 word shows after his web install
+NEXT STEP: His E208 editor paste: run edited file; then web install; read real sig word on #/security
+HIS LAST WORD: E208 selftest error + Security kab
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,17 +21,16 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 66524608 FV-15: vault door 401 shows its real signature word, not 'Session expired'; heartbeat seen live
 - 69f333a9 FH-1: his pastes written, web install OK 4/4, E208 in ledger (count 1); live look still open
 - 628dedaa B12 plan: his word 11:48, no SQL pending, never give sql-run again, web install only
 - f454b693 FH-1 founder heartbeat UI: Systems card + top-bar dot over signed door /founder/v1/heartbeat
 - 46b3f03b B12: FV-17 WKD closed, Desk wkd process already serves the directory (his Caddy paste)
-- 967f66b5 B12 plan: Security health card dropped by his word (not B12); B12 goal written in the plan
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
  M docs/claude/BLUEPRINT-ABC-01NOV.md
  M docs/claude/DONE-DO-NOT-REPEAT.md
- M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
  M docs/claude/RESUME-POINT.md
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/founder/PULL-COMMANDS.md
@@ -42,23 +41,19 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
- D founder-web/dist/assets/index-DQw_rhef.js
- M founder-web/dist/index.html
- M founder-web/src/api.ts
- M founder-web/src/vault/vault_pure.ts
-?? founder-web/dist/assets/index-BgabEqGi.js
+ M docs/cursor-work/sql/E208_founder_heartbeat.sql
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |   2 +
- docs/cursor-work/founder/founder-commands.md       |   2 +
- docs/cursor-work/server/PULL-COMMANDS.md           |   2 +
- founder-web/dist/assets/index-DQw_rhef.js          | 212 ---------------------
- founder-web/dist/index.html                        |   2 +-
- founder-web/src/api.ts                             |   4 +
- founder-web/src/vault/vault_pure.ts                |   2 +-
- 18 files changed, 41 insertions(+), 240 deletions(-)
+ docs/claude/tech-contracts/CURRENT.md              |  2 ++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
+ docs/cursor-work/founder/founder-commands.md       |  2 ++
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ docs/cursor-work/sql/E208_founder_heartbeat.sql    | 14 +++++----
+ 14 files changed, 37 insertions(+), 37 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -69,4 +64,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (aa685db2dfea39aab565a9fb77bf67bc66fa8cc0)
+WIP snapshot: refs/wip/last (02a4574700fc0afcfe8dc8c9a2ef90282c4ba0de)

@@ -100,12 +100,14 @@ CREATE OR REPLACE FUNCTION public.fhb_selftest() RETURNS text LANGUAGE plpgsql S
 DECLARE ok boolean; st text;
 BEGIN
   BEGIN
-    IF public.fhb_service_state('db') <> 'unknown' THEN RAISE EXCEPTION 'E208 selftest: no probe = unknown'; END IF;
-    IF public.fhb_probe_record('db', true, 20) <> 'operational' THEN RAISE EXCEPTION 'E208 selftest: a fresh fast ok probe = operational'; END IF;
-    IF public.fhb_probe_record('db', true, 5000) <> 'degraded' THEN RAISE EXCEPTION 'E208 selftest: slow = degraded'; END IF;
-    PERFORM public.fhb_probe_record('signer', false, 1); PERFORM public.fhb_probe_record('signer', false, 1);
-    IF public.fhb_probe_record('signer', false, 1) <> 'outage' THEN RAISE EXCEPTION 'E208 selftest: three failures = outage'; END IF;
-    IF public.fhb_probe_record('signer', true, 1) = 'outage' THEN RAISE EXCEPTION 'E208 selftest: one pass must lift the outage'; END IF;
+    -- two private test services: the selftest never depends on what the live worker already probed (a live db probe made 'no probe' false on the real server); the exception below rolls every test row back
+    INSERT INTO public.fhb_service (service, label, critical, probe_every_s, degraded_ms, sort_ix) VALUES ('zz_selftest_a','Selftest service A',true,4,300,90),('zz_selftest_b','Selftest service B',true,4,300,91);
+    IF public.fhb_service_state('zz_selftest_a') <> 'unknown' THEN RAISE EXCEPTION 'E208 selftest: no probe = unknown'; END IF;
+    IF public.fhb_probe_record('zz_selftest_a', true, 20) <> 'operational' THEN RAISE EXCEPTION 'E208 selftest: a fresh fast ok probe = operational'; END IF;
+    IF public.fhb_probe_record('zz_selftest_a', true, 5000) <> 'degraded' THEN RAISE EXCEPTION 'E208 selftest: slow = degraded'; END IF;
+    PERFORM public.fhb_probe_record('zz_selftest_b', false, 1); PERFORM public.fhb_probe_record('zz_selftest_b', false, 1);
+    IF public.fhb_probe_record('zz_selftest_b', false, 1) <> 'outage' THEN RAISE EXCEPTION 'E208 selftest: three failures = outage'; END IF;
+    IF public.fhb_probe_record('zz_selftest_b', true, 1) = 'outage' THEN RAISE EXCEPTION 'E208 selftest: one pass must lift the outage'; END IF;
     IF jsonb_array_length(public.fhb_status() -> 'services') <> (SELECT count(*) FROM public.fhb_service) THEN RAISE EXCEPTION 'E208 selftest: status lists every service'; END IF;
     ok := false; BEGIN UPDATE public.fhb_probe SET ok = true; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; IF NOT ok THEN RAISE EXCEPTION 'E208 selftest: update must be refused'; END IF;
     ok := false; BEGIN DELETE FROM public.fhb_probe; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; IF NOT ok THEN RAISE EXCEPTION 'E208 selftest: delete must be refused'; END IF;
