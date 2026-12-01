@@ -149,3 +149,5 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 > ## >>> 1 Dec 2026 19:3x PKT (his 19:23 order): BL-29CC1-D1 (ADMIN DESK) CONTRACT + research WRITTEN, no code; NEXT = BL-29CC1-F1 (FOUNDER). After compaction: read the blueprint (law file), rules-read.py, WORKING-NOW.md, then continue the work order. Rule 52 advance technology is written next to every phase and subphase. <<<
 
 > ## >>> 1 Dec 2026 19:3x PKT (his 19:26 order): WEB SEARCH RULE: findings of every web search are written NEXT TO THE PHASE ROW in the blueprint at once and the gate is told (law item 13, BP-SOT-9). READ ALL RULES FIRST AND FOLLOW THEM STRICTLY. Short answers only. <<<
+
+> ## >>> 1 Dec 2026 19:3x PKT (his 19:29 order): BL-29CC1-D1 = CONTRACT + RESEARCH + SQL AD53 (ONE phase, SQL pull line); Desk ids D1..D4 (D2 Rust door, D3 escalation, D4 test+install+proof); order D1, F1, D2, F2, D3, F3, D4, F4, F5, F6. SQL AD53 is the open part of D1. <<<

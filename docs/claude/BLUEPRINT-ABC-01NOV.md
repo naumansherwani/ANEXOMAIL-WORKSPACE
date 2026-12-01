@@ -609,10 +609,10 @@ FV4a = Security folder in the founder sidebar + screen rendered live on his devi
 - Y6 timing script (scripts/y6-timing.sh) written, not yet run on his server; the phase stays open until my Chrome measurement. TESTED: scratch PG16, full AD line, script published test package timing_check version 1 in 68 ms and fadm_plans_digest lists it (first run failed on pkg_id format and features type, fixed, re-run passed).
 
 
-## FOUNDER SIDE: BL-29 CC1 BRIDGE, THE FOUNDER END (his 1 Dec 2026 19:10 order; WRITTEN ONLY, NO code, NO web search until he says). SIDE: FOUNDER. Built AFTER the Desk end BL-29CC1-D5 is GREEN; the codes are MOLDED for the founder (own copy, founder key, founder tables, NEVER Desk code or Desk key; Founder/Desk isolation stays). REASON: the founder must see Desk work numbers and send escalations (COMMAND-CENTER-BRAIN-LAW-24NOV.md); his UI LAW: the founder UI is touched only after a UI DEMO he approves.
+## FOUNDER SIDE: BL-29 CC1 BRIDGE, THE FOUNDER END (his 1 Dec 2026 19:10 order; WRITTEN ONLY, NO code, NO web search until he says). SIDE: FOUNDER. Built AFTER the Desk end BL-29CC1-D4 is GREEN; the codes are MOLDED for the founder (own copy, founder key, founder tables, NEVER Desk code or Desk key; Founder/Desk isolation stays). REASON: the founder must see Desk work numbers and send escalations (COMMAND-CENTER-BRAIN-LAW-24NOV.md); his UI LAW: the founder UI is touched only after a UI DEMO he approves.
 | Sub | SIDE | What | Needs |
 |---|---|---|---|
-| BL-29CC1-F1 | FOUNDER | contract in tech-contracts/CURRENT.md; founder SQL (next free E number) for the founder's own audit line of each crossing, hash-chained, forced RLS | D5 GREEN, his word |
+| BL-29CC1-F1 | FOUNDER | research next to the phase + contract in tech-contracts/CURRENT.md; founder SQL (next free E number) for the founder's own audit line of each crossing, hash-chained, forced RLS | D1 (alternating order), his word |
 | BL-29CC1-F2 | FOUNDER | Rust reader in the founder binary: signs the request with the FOUNDER's own key (RFC 9421, HTTP/3), checks the purpose, writes the founder audit line first | F1 |
 | BL-29CC1-F3 | FOUNDER | Rust WASM kernel verifies the Desk answer before anything is shown (Rule 52) | F2 |
 | BL-29CC1-F4 | FOUNDER | UI DEMO (artifact) of the panel 'Desk at a glance' shown to him; no code until he approves it | F3 |
@@ -621,3 +621,5 @@ FV4a = Security folder in the founder sidebar + screen rendered live on his devi
 RULE 52 ADVANCE TECHNOLOGY: RFC 9421 signed read-only call over HTTP/3, Rust WASM kernel verify, OWASP append-only log. FEATURES: Desk counts at a glance, escalation to the Desk, own audit line, kernel-verified answers.
 
 BL-29CC1 WORK ORDER (his 1 Dec 2026 19:16 order, ONE at a time, he says start): BL-29CC1-D1 (ADMIN DESK), then BL-29CC1-F1 (FOUNDER), then BL-29CC1-D2, BL-29CC1-F2, BL-29CC1-D3, BL-29CC1-F3, BL-29CC1-D4, BL-29CC1-F4 (UI demo, he approves), BL-29CC1-D5, BL-29CC1-F5, BL-29CC1-F6. Each id is written exactly like this in the blueprints, WORKING-NOW, CLAUDE.md, the ledger and the gates. FIRST PHASE = BL-29CC1-D1 (SIDE: ADMIN DESK): the closed contract of the bridge: which counts may cross, for which purpose, and when the door refuses; written in tech-contracts/CURRENT.md with the research line first; no code.
+
+BL-29CC1 CORRECTION (his 1 Dec 2026 19:29 order): Desk ids shifted (D1 contract+research+SQL, D2 Rust door, D3 escalation, D4 test+install+proof); NEW WORK ORDER D1, F1, D2, F2, D3, F3, D4, F4 (UI demo), F5, F6. BL-29CC1-F1 = research (web search result written next to the phase) + founder contract + founder audit SQL, so F1 also has a SQL pull line.
