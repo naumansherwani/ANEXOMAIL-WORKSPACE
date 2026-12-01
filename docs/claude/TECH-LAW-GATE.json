@@ -2460,7 +2460,7 @@
    "file": "docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md",
    "must": "WKD",
    "status": "open",
-   "why": "ORDER 6 of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-17 WKD public key route; needs his read-only Caddy paste (server-first law). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 5 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
+   "why": "CLOSED 1 Dec 11:13: his Caddy paste shows the Desk wkd process already serves /.well-known/openpgpkey/ on 127.0.0.1:4400; the founder builds no second WKD (his word: Desk Security phase stays intact). ORDER 6 of the strict B12 order in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md. FV-17 WKD public key route; needs his read-only Caddy paste (server-first law). RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 5 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
    "fail_after": "2026-12-06",
    "live": "1 Dec 2026: not built."
   },

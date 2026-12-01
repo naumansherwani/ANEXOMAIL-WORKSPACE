@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 967f66b5 B12 plan: Security health card dropped by his word (not B12); B12 goal written in the plan
 - c22384b1 B12 final order = his 03:26 order (steps 1..8); plan file, gate FV-ORDER, WORKING-NOW aligned
 - c9693b3e B12 FINAL PLAN: done list (do not touch), strict phases P1..P7, pointers in CLAUDE.md, WORKING-NOW, blueprint, gate FV-ORDER, E208 in sql index
 - 73c0a35b B12 audit: deep SQL comparison Desk AD35/AD45-AD51 against founder E203-E207
 - d1f42e12 B12 audit: every Desk B12 file against its founder file with live look; missing list recorded in checklist, gate FV-ORDER, ledgers
-- cd49ba9f FH-1: E208 founder heartbeat SQL + CHECK, probes.rs worker + signed door (not installed); audit in the B12 checklist
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b637b608c7d7cf3a967b5d788cfc69863eed7103)
+WIP snapshot: refs/wip/last (ad60547943d869795e8609ebcc68496507d5726b)

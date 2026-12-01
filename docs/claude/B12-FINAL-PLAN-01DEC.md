@@ -19,7 +19,7 @@ Honest limit kept on record: the vault with real passkeys, the recovery card wit
 3 FV-15 RFC 9421 HMAC-SHA-512 signed doors. STATE: BUILT + INSTALLED, live signed-call proof comes with step 2.
 4 FV-14 recovery (E207). STATE: BUILT + INSTALLED, live proof comes with step 2.
 5 His decision: move of the Desk ciphertext. STATE: OPEN, his word. Default: no move.
-6 FV-17 WKD, after his read-only Caddy paste. STATE: OPEN.
+6 FV-17 WKD. STATE: CLOSED, nothing to build. His Caddy paste (11:13): anexomail.com already routes /.well-known/openpgpkey/* to 127.0.0.1:4400 = the Desk's own wkd process (repo-managed by admin-desk/scripts/wkd-caddy.sh), live. The founder does NOT get a second WKD (one path, one backend; the Desk's stays intact by his word). Only if he ever wants the directory to serve the FOUNDER key log is there new work, and that is his decision.
 7 FH-1 founder heartbeat. STATE: E208 SQL + probes.rs + door written; UI card, top-bar dot, remaining probes, HEARTBEAT MATCH gate, install OPEN.
 8 DROPPED by his word (11:10: only what the B12 goal needs): the Security health card is the Desk's staff card (B3), not B12, and the founder is one owner. No E209, no card.
 RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blueprint first, gate 0 fail, ONE install command per reply, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.

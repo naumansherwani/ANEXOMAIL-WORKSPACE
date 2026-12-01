@@ -66,3 +66,5 @@ E207 on his server: my scratch ran as a superuser; his database is Supabase. The
 AUDIT FILE (his 1 Dec 04:07 order): docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md = every B12 Desk file against its founder file with line counts and the live look. Real gaps: Security health of the Desk (3 files), WKD, heartbeat rest, E207 error text, his passkeys.
 
 FINAL PLAN (his 1 Dec 10:59 order): docs/claude/B12-FINAL-PLAN-01DEC.md supersedes the order list above; done items there are DO NOT TOUCH.
+
+FV-17 WKD CLOSED (his Caddy paste 1 Dec 11:13): /.well-known/openpgpkey/* on anexomail.com already goes to the Desk's wkd process on 127.0.0.1:4400; no founder WKD is built. Source: B12-FINAL-PLAN-01DEC.md step 6.
