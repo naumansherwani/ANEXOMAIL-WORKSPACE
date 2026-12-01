@@ -1259,3 +1259,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - Subphase ids are BL-29CC1-D1..D5 (ADMIN DESK) and BL-29CC1-F1..F6 (FOUNDER), work order D1, F1, D2, F2, D3, F3, D4, F4, D5, F5, F6 (his 19:16 order). First = BL-29CC1-D1 (closed contract), not started.
 
 - BL-29CC1-D1 (ADMIN DESK) contract and research line written (his 19:23 order to start); no code. NEXT = BL-29CC1-F1 (FOUNDER). The 2-minute checkpoint loop (ckpt-loop.sh) runs in the repo while work is uncommitted.
+
+- WEB SEARCH RULE (his 19:26 order): after every web search the findings go next to the phase row in the blueprint at once and the gate is told (law item 13, gates BP-SOT-9, BL-29CC1-D1-WEB). Do not send him long reports.

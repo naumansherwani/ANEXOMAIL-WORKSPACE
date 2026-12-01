@@ -1,4 +1,4 @@
-# AFTER COMPACTION READ BLUEPRINT FIRST; SIDE FOUNDER/AWAM/DESK: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md
+# AFTER COMPACTION READ ALL RULES, FOLLOW STRICT: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md
 > ## >>> RULE 75: WIRED TEST first, ALL lines in ONE reply; PULL LINE (his 14:19): reply ENDS WITH install-line.sh line; WORKING-NOW: NO TIME STAMPS (his 14:5x) <<<
 > ## >>> FRONTEND=CADDY, HETZNER=BACKEND; DNS=Caddy IP (his 21 Nov 23:35): docs/claude/FRONTEND-CADDY-BACKEND-HETZNER-LAW-21NOV.md <<<
 > ## >>> DESK 3 CMDS: desk-install, ad-auto, desk-restart (admin-desk/TWO-COMMANDS.md) <<<
@@ -147,3 +147,5 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 > ## >>> 1 Dec 2026 19:2x PKT (his 19:16 order): SUBPHASE IDS = BL-29CC1-D1..D5 (ADMIN DESK) and BL-29CC1-F1..F6 (FOUNDER), written exactly so everywhere; WORK ORDER D1, F1, D2, F2, D3, F3, D4, F4, D5, F5, F6, one at a time, he says start; FIRST = BL-29CC1-D1 (closed contract), not started. Law item 12. <<<
 
 > ## >>> 1 Dec 2026 19:3x PKT (his 19:23 order): BL-29CC1-D1 (ADMIN DESK) CONTRACT + research WRITTEN, no code; NEXT = BL-29CC1-F1 (FOUNDER). After compaction: read the blueprint (law file), rules-read.py, WORKING-NOW.md, then continue the work order. Rule 52 advance technology is written next to every phase and subphase. <<<
+
+> ## >>> 1 Dec 2026 19:3x PKT (his 19:26 order): WEB SEARCH RULE: findings of every web search are written NEXT TO THE PHASE ROW in the blueprint at once and the gate is told (law item 13, BP-SOT-9). READ ALL RULES FIRST AND FOLLOW THEM STRICTLY. Short answers only. <<<

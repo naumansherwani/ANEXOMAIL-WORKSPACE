@@ -6,3 +6,8 @@ Rule 52 now carries FOUR web-researched standards as ONE combo. Every phase of t
 - WHEN A LETTER DOES NOT APPLY the contract says `N/A (reason)`, e.g. a pure screen phase: S=N/A (no service call) M=N/A (no mail identity) L=N/A (no action to record). A bare N/A is refused by the gate.
 - Versions are never old: every phase re-checks tokio, axum, quinn, h3 with `cargo search` and the lock file (his 24 Nov rule).
 Law file: docs/claude/RULE-52-COMBO-LAW-24NOV.md. Gate: rules-gate.py rule "RULE 52 COMBO" (law file + the four sources + blueprint markers + the newest contract line).
+
+## WEB-SEARCH ADDITIONS (his 1 Dec 2026 19:26 order: every advance technology a web search finds is added HERE and to the phase row at once, before code; the gates read it; he is NOT sent the research in chat)
+- 1 Dec 2026, BL-29CC1-D1 (S): RFC 9421 signature parameters created + expires + nonce + keyid + tag on every bridge request; IETF WIMSE workload HTTP-signature draft as the service-to-service shape; replayed nonce refused. Code home: BL-29CC1-D3 (Rust door).
+- 1 Dec 2026, BL-29CC1-D1 (L): audit line written BEFORE the answer, failures logged as well as successes (OWASP). Code home: BL-29CC1-D2 (SQL) + D3.
+- 1 Dec 2026, BL-29CC1-D1: aggregate-only answers with small-cell suppression (minimum group size, k-anonymity style, as privacy-checked analytics APIs do); noise injection / differential privacy noted as a possible later step, not adopted. Code home: BL-29CC1-D2 (SQL counts).
