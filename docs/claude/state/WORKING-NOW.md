@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3 keep-open moved inside the open vault (hold door), locked screen clean
+DOING: SV-3 AD52 check: a kept-open row may last 12 hours
 NEXT STEP: Next: his touches
 HIS LAST WORD: his order Security Vault
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 88b086f2 SV-3 keep-open moved inside the open vault (hold door), locked screen clean
 - 4478df21 SV-3 locked screen: keep-open label shortened, no internals text
 - 1df82dd1 SV-3 installed, new screen seen live, touch steps owed
 - f2f570b2 SV-3 AD52 editor file for his SQL editor
 - 74718663 SV-3 AD52 upgrade fix: drop the old 4-argument unlock
-- 4bb1baeb SV-3 keep-open option (stops the 5 minute timer), stop-requiring button on locked screen
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
@@ -33,9 +33,6 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/claude/DONE-DO-NOT-REPEAT.md
  M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
  M docs/claude/RESUME-POINT.md
- M docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
- M docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs
- M docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
  M docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
  M docs/claude/anexomail-command-center/admin-desk/sql/editor/AD52-editor.sql
  M docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
@@ -49,22 +46,18 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
- M founder-web/dist-desk/desk.html
- M founder-web/src/desk/DeskLock.tsx
- M founder-web/src/desk/desk_vault_lock.ts
-?? founder-web/dist-desk/assets/desk-BSjuQyXW.js
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
+ docs/claude/state/WORKING-NOW.md                   | 30 ++--------------------
+ docs/claude/tech-contracts/CURRENT.md              |  2 ++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
  docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
  docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
  docs/cursor-work/founder/founder-commands.md       |  2 ++
  docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
- founder-web/dist-desk/desk.html                    |  2 +-
- founder-web/src/desk/DeskLock.tsx                  |  9 +++---
- founder-web/src/desk/desk_vault_lock.ts            |  2 ++
- 24 files changed, 110 insertions(+), 39 deletions(-)
+ 18 files changed, 32 insertions(+), 43 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -75,4 +68,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (1d47b46fad2a760d23456c20addb009ac03aab55)
+WIP snapshot: refs/wip/last (18a9fae3be37f58bda777f2c543553d6b54e798e)
