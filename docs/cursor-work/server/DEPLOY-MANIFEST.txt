@@ -1188,12 +1188,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 28b7e52ec90ad563
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv 6af23ebb5935e0be
+lanes/ALL-FILES.csv 09b07ea53e99974c
 lanes/awam.txt c4fee3afdaa923d2
-lanes/docs.txt a08bca16a9ec23f3
+lanes/docs.txt afd6a1a2c8294eb5
 lanes/founder.txt 08cf2ef823b7f7cf
-lanes/shared.txt e93ffb1b48df496f
-lovable-gold/README.md 82f0a789ff8cd059
+lanes/shared.txt 8230d81911f50260
+lovable-gold/README.md 9b3dd5c7b1704197
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1477,3 +1477,5 @@ admin-desk/INSTALL-SPLIT-RULE-25NOV.md 651a6c807e05773c
 docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md 651a6c807e05773c
 admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 docs/claude/anexomail-command-center/admin-desk/sql/AD06d.sql 412f0dc403a84c7a
+admin-desk/state/INSTALL-PENDING.txt 2fd69972a99402bd
+docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt 2fd69972a99402bd
