@@ -182,9 +182,9 @@ founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-DfpNlRSS.wasm
-founder-web/dist-desk/assets/desk-DJvtNZfv.js
+founder-web/dist-desk/assets/desk-Dss6BAzk.js
 founder-web/dist-desk/assets/desk-qhQ_Ulle.css
-founder-web/dist-desk/assets/kernel.worker-DY4WQ2it.js
+founder-web/dist-desk/assets/kernel.worker-CJc0PEm3.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css
 founder-web/dist-desk/desk.html
@@ -196,6 +196,7 @@ founder-web/dist-desk/icon-192.png
 founder-web/dist-desk/icon-512.png
 founder-web/dist-desk/kernel/00-FOUNDER-TECH-RULE.md
 founder-web/dist-desk/kernel/anexo-kernel-0.21.0.wasm
+founder-web/dist-desk/kernel/anexo-kernel-0.24.0.wasm
 founder-web/dist-desk/manifest.webmanifest
 founder-web/dist/READ-FIRST-FOUNDER-LAW.md
 founder-web/dist/assets/Inter-Bold-sbKixbcS.woff2
