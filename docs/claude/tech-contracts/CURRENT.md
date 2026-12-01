@@ -5073,3 +5073,5 @@ REFUSES (fail closed, one honest shape, nothing leaks): unknown purpose; unsigne
 AUDIT: one line on the Desk side written BEFORE the answer, hash-chained, append-only, ledger words bridge.glance, bridge.escalate, bridge.refused; the founder writes its own line on its side (BL-29CC1-F1).
 ISOLATION: no founder key, founder table or founder code on the Desk side; the door is the only crossing and is one-way per request (DESK ISOLATION LAW; the gate rule changes only with his explicit word).
 RULE 52 COMBO: S=yes M=N/A (no mail identity) L=yes
+
+1 Dec 2026 PKT BL-29CC1-D1 (SIDE: ADMIN DESK): SQL AD53 WRITTEN + TESTED (the Desk bridge: policy OFF by default, hash-chained crossing ledger with one-time nonce replay guard, ONE counts-only door fadm_bridge_counts, verify door). TESTED: tests/sim-twice.sh AD53 = pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED. NOT INSTALLED: his SQL line = bash docs/claude/anexomail-command-center/admin-desk/install-line.sh sql. Not closed until his paste shows AD53 run and CHECK OK. RULE 52 COMBO: S=yes M=N/A L=yes.

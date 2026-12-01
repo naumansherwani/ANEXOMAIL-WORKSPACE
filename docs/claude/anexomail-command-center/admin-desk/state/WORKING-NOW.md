@@ -2,9 +2,9 @@
 LAW: BLUEPRINT SOURCE OF TRUTH (his 1 Dec 2026 18:11 PKT): the blueprint (docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, ALL-PHASES-IN-ORDER-24NOV.md REASON + PHASE CARD TABLE, ORDER-LOCK) wins over this file and CLAUDE.md; every phase row carries REASON, Rule 52 advance technology, web-research technology and FEATURES; gates BP-SOT-1..6. Read the blueprint row BEFORE saying what is next. SIDE RULE (his 1 Dec 19:02): every phase names its SIDE FOUNDER / AWAM / ADMIN DESK; a next-phase answer = ONE phase, side + id + reason + features + Rule 52 technology, nothing extra.
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SIDE: ADMIN DESK, BL-29CC1-D1 = contract + research (written) + SQL AD53 (open)
-NEXT STEP: write SQL AD53 advance level, scratch tests twice, then his SQL pull line
-HIS LAST WORD: D2 IS D1 CORRECTION
+DOING: BL-29CC1-D1 AD53 written+tested, waits his SQL install
+NEXT STEP: his SQL paste, then BL-29CC1-F1
+HIS LAST WORD: SHURU KERO CODES
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
