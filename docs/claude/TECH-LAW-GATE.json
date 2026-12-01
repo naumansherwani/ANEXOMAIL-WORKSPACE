@@ -3237,6 +3237,142 @@
    "status": "ok",
    "why": "BL-29CC1-F2 GREEN 1 Dec 2026 by his order: his pastes CHECK_E211 11 of 11 + founder-install saboot OK; my live Chrome bundles = repo",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "fadm_bridge_escalate(p_nonce_hash",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-1 in CODE: the one write door, order off-shape-key-fresh-rate-replay-crossing first-case (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "fadm_bridge_crossing_purpose_two",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-2 in CODE: crossing purpose list glance + escalate (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "founder-bridge@bridge.invalid",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-3 in CODE: non-login bridge principal (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "'conflict'",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-4 in CODE: idempotency: same request id + changed payload = conflict (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "one open problem is one case",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-5 in CODE: 10-minute dedup through the AD10 engine (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "target_minutes",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-6 in CODE: SLA words: case number, target minutes, due time (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "payment_not_active",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-7 in CODE: closed reason list and closed fields (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "'bridge.escalate'",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-8 in CODE: ledger word bridge.escalate (priority + case number only) (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-9",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": ">= 10",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-9 in CODE: escalation rate 10 a minute (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-10",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "bridge_intake_ro",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-10 in CODE: append-only intake record (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-11",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "AD55 selftest: ALL RULES PASSED",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-11 in CODE: selftest rolled back (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "PATH_ESC",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-12 in CODE: Rust door POST /desk/v1/bridge/escalate (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "audit_unavailable",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-13 in CODE: answer signed both Desk keys, reply record before the answer, fail closed (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-14",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "8 } else { 3 }",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-14 in CODE: closed 8-key body (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-15",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "escalate_good_request_passes_both_signatures",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-15 in CODE: Rule 52 hybrid both signatures (tests) (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "NEVER a founder table",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-16 in CODE: isolation, Desk only (universal law, his 1 Dec 23:50)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-17",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD55-check.sql",
+   "must": "fadm_bridge_intake_verify",
+   "status": "ok",
+   "why": "BL-29CC1-D3 CHECK file proves the installed shape (D3-11)",
+   "fail_after": "2099-01-01"
   }
  ]
 }

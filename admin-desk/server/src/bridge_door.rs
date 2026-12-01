@@ -16,6 +16,8 @@ use std::sync::Mutex;
 use subtle::ConstantTimeEq;
 
 pub const PATH: &str = "/desk/v1/bridge/glance";
+/// BL-29CC1-D3: the second purpose of the same door family, a founder escalation that becomes a case (checklist D3-12).
+pub const PATH_ESC: &str = "/desk/v1/bridge/escalate";
 pub const TAG: &str = "anexo-founder-bridge";
 pub const RTAG: &str = "anexo-desk-bridge";
 /// FIPS 204 contexts: a signature made for another purpose never verifies here.
@@ -30,7 +32,9 @@ const MAX_LIFE: i64 = 60;
 const FUTURE: i64 = 5;
 const PRELIMIT: u32 = 120;
 
-pub struct Parsed { pub created: i64, pub nonce: String, pub keyid: String, pub pk_ed: [u8; 32], pub pk_pq: Vec<u8>, pub base_ed: String, pub base_pq: String, pub sig_ed: Vec<u8>, pub sig_pq: Vec<u8> }
+/// The closed escalation fields (D3-14): the Desk takes exactly these five and nothing else.
+pub struct Esc { pub request_id: String, pub company: String, pub reason: String, pub priority: String, pub note: String }
+pub struct Parsed { pub esc: Option<Esc>, pub created: i64, pub nonce: String, pub keyid: String, pub pk_ed: [u8; 32], pub pk_pq: Vec<u8>, pub base_ed: String, pub base_pq: String, pub sig_ed: Vec<u8>, pub sig_pq: Vec<u8> }
 
 fn key_ok(s: &str) -> bool { (3..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.:-".contains(&b)) }
 fn int(s: &str) -> Option<i64> { if s.is_empty() || s.len() > 12 || !s.bytes().all(|b| b.is_ascii_digit()) { None } else { s.parse().ok() } }
@@ -56,14 +60,17 @@ fn sig_member(h: &str, label: &str, len: usize) -> Result<Vec<u8>, &'static str>
     let b = B64.decode(v).map_err(|_| "bad_input")?;
     if b.len() == len { Ok(b) } else { Err("bad_input") }
 }
-fn req_base(content_digest: &str, params: &str) -> String {
-    format!("\"@method\": POST\n\"@path\": {PATH}\n\"content-type\": application/json\n\"content-digest\": {content_digest}\n\"@signature-params\": {params}")
+fn req_base(path: &str, content_digest: &str, params: &str) -> String {
+    format!("\"@method\": POST\n\"@path\": {path}\n\"content-type\": application/json\n\"content-digest\": {content_digest}\n\"@signature-params\": {params}")
 }
 /// The registered fingerprint of a hybrid key.
 pub fn fingerprint(pk_ed: &[u8], pk_pq: &[u8]) -> [u8; 32] { let mut h = Sha256::new(); h.update(FP_DOMAIN); h.update(pk_ed); h.update(pk_pq); h.finalize().into() }
 
 /// Everything that needs no database: shape, Content-Digest, window, body keys. `now` is unix seconds.
-pub fn parse(now: i64, ct: &str, digest: &str, siginput: &str, signature: &str, body: &[u8]) -> Result<Parsed, &'static str> {
+pub fn parse(now: i64, ct: &str, digest: &str, siginput: &str, signature: &str, body: &[u8]) -> Result<Parsed, &'static str> { parse_at(PATH, now, ct, digest, siginput, signature, body) }
+/// The same strict parse for either door: the path decides the purpose and the closed body shape (glance = 3 keys, escalate = 8 keys).
+pub fn parse_at(path: &str, now: i64, ct: &str, digest: &str, siginput: &str, signature: &str, body: &[u8]) -> Result<Parsed, &'static str> {
+    let escalate = path == PATH_ESC;
     if body.len() > MAX_BODY || body.is_empty() || ct != "application/json" { return Err("bad_input"); }
     let want = crate::http_sig::content_digest(body);
     if digest.len() != want.len() || !bool::from(want.as_bytes().ct_eq(digest.as_bytes())) { return Err("digest"); }
@@ -75,10 +82,15 @@ pub fn parse(now: i64, ct: &str, digest: &str, siginput: &str, signature: &str, 
     if me.expires - me.created < 1 || me.expires - me.created > MAX_LIFE || now - me.created > MAX_LIFE || me.created - now > FUTURE || now > me.expires { return Err("stale"); }
     let v: serde_json::Value = serde_json::from_slice(body).map_err(|_| "bad_input")?;
     let o = v.as_object().ok_or("bad_input")?;
-    if o.len() != 3 || o.get("purpose").and_then(|x| x.as_str()) != Some("glance") { return Err("bad_input"); }
+    let want_purpose = if escalate { "escalate" } else { "glance" };
+    if o.len() != if escalate { 8 } else { 3 } || o.get("purpose").and_then(|x| x.as_str()) != Some(want_purpose) { return Err("bad_input"); }
+    let esc = if escalate {
+        let f = |k: &str, max: usize| o.get(k).and_then(|x| x.as_str()).filter(|t| t.len() <= max).map(str::to_string);
+        Some(Esc { request_id: f("request_id", 64).ok_or("bad_input")?, company: f("company", 64).ok_or("bad_input")?, reason: f("reason", 40).ok_or("bad_input")?, priority: f("priority", 10).ok_or("bad_input")?, note: f("note", 280).ok_or("bad_input")? })
+    } else { None };
     let pk_ed: [u8; 32] = o.get("pk_ed").and_then(|x| x.as_str()).and_then(|s| B64.decode(s).ok()).and_then(|b| b.try_into().ok()).ok_or("bad_input")?;
     let pk_pq = o.get("pk_pq").and_then(|x| x.as_str()).and_then(|s| B64.decode(s).ok()).filter(|b| b.len() == pq::PK_LEN).ok_or("bad_input")?;
-    Ok(Parsed { created: me.created, nonce: me.nonce, keyid: me.keyid, pk_ed, pk_pq, base_ed: req_base(digest, &me.params), base_pq: req_base(digest, &mp.params), sig_ed, sig_pq })
+    Ok(Parsed { esc, created: me.created, nonce: me.nonce, keyid: me.keyid, pk_ed, pk_pq, base_ed: req_base(path, digest, &me.params), base_pq: req_base(path, digest, &mp.params), sig_ed, sig_pq })
 }
 /// Key binding + HYBRID AND. Both signatures are always evaluated; one closed word for every failure.
 pub fn verify(p: &Parsed, registered_fp: &[u8]) -> Result<(), &'static str> {
@@ -114,20 +126,23 @@ fn prelimit_ok(now: i64) -> bool {
 
 fn word(status: StatusCode, w: &str) -> Response { (status, [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], serde_json::json!({"why": w}).to_string()).into_response() }
 fn status_of(w: &str) -> StatusCode {
-    match w { "off" => StatusCode::SERVICE_UNAVAILABLE, "key" | "sig" => StatusCode::FORBIDDEN, "stale" => StatusCode::REQUEST_TIMEOUT, "replay" => StatusCode::CONFLICT, "rate" => StatusCode::TOO_MANY_REQUESTS, "purpose" | "bad_input" | "digest" => StatusCode::BAD_REQUEST, _ => StatusCode::BAD_GATEWAY }
+    match w { "off" => StatusCode::SERVICE_UNAVAILABLE, "key" | "sig" => StatusCode::FORBIDDEN, "stale" => StatusCode::REQUEST_TIMEOUT, "replay" => StatusCode::CONFLICT, "rate" => StatusCode::TOO_MANY_REQUESTS, "purpose" | "bad_input" | "digest" => StatusCode::BAD_REQUEST, "conflict" => StatusCode::CONFLICT, "no_principal" => StatusCode::SERVICE_UNAVAILABLE, _ => StatusCode::BAD_GATEWAY }
 }
 fn hv(req: &Request, n: &'static str) -> String { req.headers().get_all(n).iter().filter_map(|v| v.to_str().ok()).collect::<Vec<_>>().join(", ") }
 fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 
 /// POST /desk/v1/bridge/glance
-pub async fn glance(req: Request) -> Response {
+pub async fn glance(req: Request) -> Response { door(req, PATH).await }
+/// POST /desk/v1/bridge/escalate (BL-29CC1-D3): the same hybrid door, the same order; the SQL call differs (the crossing is written first, then the case).
+pub async fn escalate(req: Request) -> Response { door(req, PATH_ESC).await }
+async fn door(req: Request, path: &str) -> Response {
     if req.version() != Version::HTTP_3 { return word(StatusCode::UPGRADE_REQUIRED, "h3_only"); }   // D2-1: HTTP/3 ONLY
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     let (ct, digest, si, sg) = (req.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string(), hv(&req, "content-digest"), hv(&req, "signature-input"), hv(&req, "signature"));
     let (parts, body) = req.into_parts();
-    if parts.method != axum::http::Method::POST || parts.uri.path() != PATH { return word(StatusCode::BAD_REQUEST, "bad_input"); }
+    if parts.method != axum::http::Method::POST || parts.uri.path() != path { return word(StatusCode::BAD_REQUEST, "bad_input"); }
     let Ok(body) = axum::body::to_bytes(body, MAX_BODY).await else { return word(StatusCode::PAYLOAD_TOO_LARGE, "bad_input") };
-    let p = match parse(now, &ct, &digest, &si, &sg, &body) { Ok(p) => p, Err(w) => return word(status_of(w), w) };
+    let p = match parse_at(path, now, &ct, &digest, &si, &sg, &body) { Ok(p) => p, Err(w) => return word(status_of(w), w) };
     if !prelimit_ok(now) { return word(StatusCode::TOO_MANY_REQUESTS, "rate"); }
     let Ok(c) = connect().await else { return word(StatusCode::SERVICE_UNAVAILABLE, "db_unavailable") };
     // registered fingerprint (AD54); NULL = off, unknown or retired key
@@ -140,7 +155,10 @@ pub async fn glance(req: Request) -> Response {
     // the Desk must be able to sign BEFORE a crossing is written (no crossing without an answer)
     let (Some(ed), Some(pqs)) = (crate::signed::signer(), pq::signer()) else { return word(StatusCode::SERVICE_UNAVAILABLE, "no_signer") };
     let nh = Sha256::digest(p.nonce.as_bytes());
-    let q = format!("select desk.fadm_bridge_counts('glance', '\\x{}'::bytea, {}, to_timestamp({}))::text", hex(&nh), lit(&p.keyid), p.created);
+    let q = match &p.esc {
+        Some(e) => format!("select desk.fadm_bridge_escalate('\\x{}'::bytea, {}, to_timestamp({}), {}, {}, {}, {}, {})::text", hex(&nh), lit(&p.keyid), p.created, lit(&e.request_id), lit(&e.company), lit(&e.reason), lit(&e.priority), lit(&e.note)),
+        None => format!("select desk.fadm_bridge_counts('glance', '\\x{}'::bytea, {}, to_timestamp({}))::text", hex(&nh), lit(&p.keyid), p.created),
+    };
     let counts = match rows(&c, &q).await {
         Ok(v) => v.first().and_then(|r| r.get(0)).and_then(|t| serde_json::from_str::<serde_json::Value>(t).ok()),
         Err(_) => return word(StatusCode::SERVICE_UNAVAILABLE, "db_unavailable"),
@@ -180,14 +198,15 @@ mod tests {
         F { ed, pq_pk: pk.into_bytes().to_vec(), pq_sk: sk }
     }
     struct Req { ct: String, digest: String, si: String, sg: String, body: Vec<u8> }
-    fn build(f: &F, created: i64, life: i64, keyid: &str, tag: &str, body_override: Option<Vec<u8>>) -> Req {
+    fn build(f: &F, created: i64, life: i64, keyid: &str, tag: &str, body_override: Option<Vec<u8>>) -> Req { build_at(f, PATH, created, life, keyid, tag, body_override) }
+    fn build_at(f: &F, path: &str, created: i64, life: i64, keyid: &str, tag: &str, body_override: Option<Vec<u8>>) -> Req {
         let body = body_override.unwrap_or_else(|| serde_json::json!({"purpose": "glance", "pk_ed": B64.encode(f.ed.verifying_key().as_bytes()), "pk_pq": B64.encode(&f.pq_pk)}).to_string().into_bytes());
         let digest = crate::http_sig::content_digest(&body);
         let nonce = "0123456789abcdef0123456789abcdef";
         let pe = format!("{COV};created={created};expires={};nonce=\"{nonce}\";tag=\"{tag}\";alg=\"ed25519\";keyid=\"{keyid}\"", created + life);
         let pp = format!("{COV};created={created};expires={};nonce=\"{nonce}\";tag=\"{tag}\";alg=\"ml-dsa-65\";keyid=\"{keyid}\"", created + life);
-        let se = f.ed.sign(req_base(&digest, &pe).as_bytes()).to_bytes().to_vec();
-        let sp = f.pq_sk.try_sign(req_base(&digest, &pp).as_bytes(), CTX_REQ).unwrap().to_vec();
+        let se = f.ed.sign(req_base(path, &digest, &pe).as_bytes()).to_bytes().to_vec();
+        let sp = f.pq_sk.try_sign(req_base(path, &digest, &pp).as_bytes(), CTX_REQ).unwrap().to_vec();
         Req { ct: "application/json".into(), digest, si: format!("bed={pe}, bpq={pp}"), sg: format!("bed=:{}:, bpq=:{}:", B64.encode(&se), B64.encode(&sp)), body }
     }
     fn good(f: &F) -> Req { build(f, NOW, 30, "founder-bridge-1", TAG, None) }
@@ -239,4 +258,37 @@ mod tests {
         assert!(k.verify_strict(resp_base(200, &a.digest, "ffffffffffffffffffffffffffffffff", pe).as_bytes(), &Signature::from_slice(&se).unwrap()).is_err(), "another request nonce must not verify");
         assert_ne!(a.ed_sig_digest, a.pq_sig_digest); assert_eq!(a.digest, crate::http_sig::content_digest(body)); assert!(a.siginput.contains("wimse-req-nonce")); }
     #[test] fn refusal_words_map_to_closed_statuses() { for w in ["off", "key", "sig", "stale", "replay", "rate", "purpose", "bad_input", "digest", "nonsense"] { let _ = status_of(w); } assert_eq!(status_of("replay"), StatusCode::CONFLICT); assert_eq!(status_of("rate"), StatusCode::TOO_MANY_REQUESTS); }
+
+    // ---- BL-29CC1-D3: the escalate door ----
+    fn esc_body(f: &F, extra: Option<(&str, serde_json::Value)>) -> Vec<u8> {
+        let mut v = serde_json::json!({"purpose": "escalate", "pk_ed": B64.encode(f.ed.verifying_key().as_bytes()), "pk_pq": B64.encode(&f.pq_pk), "request_id": "req0123456789abcdef", "company": "company-1", "reason": "cannot_sign_in", "priority": "urgent", "note": "Customer cannot sign in"});
+        if let Some((k, x)) = extra { v[k] = x; }
+        v.to_string().into_bytes()
+    }
+    fn esc_run(f: &F, body: Vec<u8>, path_signed: &str) -> Result<Parsed, &'static str> {
+        let r = build_at(f, path_signed, NOW, 30, "founder-bridge-1", TAG, Some(body));
+        let p = parse_at(PATH_ESC, NOW, &r.ct, &r.digest, &r.si, &r.sg, &r.body)?; verify(&p, &fingerprint(&p.pk_ed, &p.pk_pq))?; Ok(p)
+    }
+    #[test] fn escalate_good_request_passes_both_signatures_and_carries_the_closed_fields() {
+        let f = fixture(); let p = esc_run(&f, esc_body(&f, None), PATH_ESC).unwrap(); let e = p.esc.unwrap();
+        assert_eq!((e.request_id.as_str(), e.company.as_str(), e.reason.as_str(), e.priority.as_str()), ("req0123456789abcdef", "company-1", "cannot_sign_in", "urgent"));
+    }
+    #[test] fn escalate_signed_for_the_glance_path_is_refused() { let f = fixture(); assert_eq!(esc_run(&f, esc_body(&f, None), PATH).err(), Some("sig")); }
+    #[test] fn escalate_extra_or_missing_body_keys_are_refused() {
+        let f = fixture(); assert_eq!(esc_run(&f, esc_body(&f, Some(("extra", serde_json::json!(1)))), PATH_ESC).err(), Some("bad_input"));
+        let mut v: serde_json::Value = serde_json::from_slice(&esc_body(&f, None)).unwrap(); v.as_object_mut().unwrap().remove("note");
+        assert_eq!(esc_run(&f, v.to_string().into_bytes(), PATH_ESC).err(), Some("bad_input"));
+    }
+    #[test] fn escalate_wrong_purpose_and_long_fields_are_refused() {
+        let f = fixture(); assert_eq!(esc_run(&f, esc_body(&f, Some(("purpose", serde_json::json!("glance")))), PATH_ESC).err(), Some("bad_input"));
+        assert_eq!(esc_run(&f, esc_body(&f, Some(("note", serde_json::json!("a".repeat(281))))), PATH_ESC).err(), Some("bad_input"));
+        assert_eq!(esc_run(&f, esc_body(&f, Some(("company", serde_json::json!(7)))), PATH_ESC).err(), Some("bad_input"));
+    }
+    #[test] fn a_glance_body_does_not_pass_the_escalate_door_and_the_reverse() {
+        let f = fixture(); let r = build_at(&f, PATH_ESC, NOW, 30, "founder-bridge-1", TAG, None);
+        assert_eq!(parse_at(PATH_ESC, NOW, &r.ct, &r.digest, &r.si, &r.sg, &r.body).err(), Some("bad_input"));
+        let r = build_at(&f, PATH, NOW, 30, "founder-bridge-1", TAG, Some(esc_body(&f, None)));
+        assert_eq!(parse_at(PATH, NOW, &r.ct, &r.digest, &r.si, &r.sg, &r.body).err(), Some("bad_input"));
+    }
+    #[test] fn escalate_words_map_to_closed_statuses() { assert_eq!(status_of("conflict"), StatusCode::CONFLICT); assert_eq!(status_of("no_principal"), StatusCode::SERVICE_UNAVAILABLE); assert_eq!(status_of("replay"), StatusCode::CONFLICT); }
 }

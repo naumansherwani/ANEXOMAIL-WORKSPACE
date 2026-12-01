@@ -25,6 +25,7 @@ admin-desk/BUILD-SPEED-PROFILE-PATCH-25NOV.patch
 admin-desk/COMMAND-CENTER-OS-LAW-30NOV.md
 admin-desk/COMPACT-RESUME-24NOV.md
 admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
+admin-desk/D3-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
 admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md
 admin-desk/D5-PLAN-CONTEXT-SCREEN-LIST-23NOV.md
 admin-desk/D5-SUBPHASES-22NOV.md
@@ -352,6 +353,7 @@ admin-desk/sql/AD51.sql
 admin-desk/sql/AD52.sql
 admin-desk/sql/AD53.sql
 admin-desk/sql/AD54.sql
+admin-desk/sql/AD55.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -415,6 +417,7 @@ admin-desk/sql/checks/AD51-check.sql
 admin-desk/sql/checks/AD52-check.sql
 admin-desk/sql/checks/AD53-check.sql
 admin-desk/sql/checks/AD54-check.sql
+admin-desk/sql/checks/AD55-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

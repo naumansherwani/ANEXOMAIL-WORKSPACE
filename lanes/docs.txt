@@ -383,6 +383,7 @@ docs/claude/anexomail-command-center/admin-desk/BUILD-SPEED-PROFILE-PATCH-25NOV.
 docs/claude/anexomail-command-center/admin-desk/COMMAND-CENTER-OS-LAW-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/COMPACT-RESUME-24NOV.md
 docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
+docs/claude/anexomail-command-center/admin-desk/D3-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
 docs/claude/anexomail-command-center/admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5-PLAN-CONTEXT-SCREEN-LIST-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5-SUBPHASES-22NOV.md
@@ -710,6 +711,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD51.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD53.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD54.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -773,6 +775,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD51-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD53-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD54-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD55-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql
