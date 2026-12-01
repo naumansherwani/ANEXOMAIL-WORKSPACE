@@ -1,9 +1,9 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: FH-1 UI written + built + unit-tested (5/5): founder-web/src/heartbeat/*, mounted in SystemMap + top bar dot; committing
-NEXT STEP: Gate, commit Phase FH; his sql-run E208 question (ledger grep) then web install in a separate reply; my live look at 390/820/1200; probes tls/mail/clamav/ledger still open
-HIS LAST WORD: ADMIN DESK SECURITY INTACT (15 files checked), UI PHASE AJJ KA KAAM SHURU KERO, WORKING NOW CLAUDE MD UPDATE KERO (1 Dec 11:42)
+DOING: FH-1 heartbeat UI + E208 INSTALLED (his pastes); next my live Chrome look 390/820/1200, then probes tls/mail/clamav/ledger, HEARTBEAT MATCH gate
+NEXT STEP: Open founderworkspace.anexomail.com Systems page, look at heartbeat card + top-bar dot at 390/820/1200; if Data unavailable find cause from app; then step 2 his passkeys
+HIS LAST WORD: his pastes: web install OK, E208 count 1
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- f454b693 FH-1 founder heartbeat UI: Systems card + top-bar dot over signed door /founder/v1/heartbeat
 - 46b3f03b B12: FV-17 WKD closed, Desk wkd process already serves the directory (his Caddy paste)
 - 967f66b5 B12 plan: Security health card dropped by his word (not B12); B12 goal written in the plan
 - c22384b1 B12 final order = his 03:26 order (steps 1..8); plan file, gate FV-ORDER, WORKING-NOW aligned
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - d1f42e12 B12 audit: every Desk B12 file against its founder file with live look; missing list recorded in checklist, gate FV-ORDER, ledgers
 - cd49ba9f FH-1: E208 founder heartbeat SQL + CHECK, probes.rs worker + signed door (not installed); audit in the B12 checklist
 - 8a1bbabf FV-14: vault recovery: E207 72 hour time lock (SQL + CHECK), signed Rust doors, hourly phone alerts, Security card; never opens the vault
-- 2a6d456b FV-15: RFC 9421 hmac-sha512 vault doors: server http_sig.rs (copy layer), write_ok guard, kernel 0.24.0 httpsig@1, browser signer; two Desk loopholes fixed on the founder side
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md

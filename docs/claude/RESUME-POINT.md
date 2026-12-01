@@ -1880,3 +1880,5 @@ Contract = last block of tech-contracts/CURRENT.md. QC1a has NO SQL and NO backe
 - FH-1 founder heartbeat UI WRITTEN, tested 5/5, built, NOT installed (1 Dec 2026, his 11:42 order): founder-web/src/heartbeat/, Systems card + top-bar dot over signed door /founder/v1/heartbeat (E208 + probes.rs). Open: E208 sql-run check, web install, live look 390/820/1200, probes tls/mail/clamav/ledger.
 
 - HIS WORD 1 Dec 2026 11:48: NO SQL PENDING, ALL RUN; never repeat the sql-run line or a ledger check; next = web install only. Plan: docs/claude/B12-FINAL-PLAN-01DEC.md
+
+- HIS PASTES 1 Dec 2026 11:5x: (1) founder-install OK: service alive, 4/4 saboot SPA=200, exchange no token=401, public key=200, healthz=200, me=401, bridge=401, host https://founderworkspace.anexomail.com/; (2) server origin/main f454b6935 and grep -c E208 sql-applied.tsv = 1 (E208 run). FH-1 heartbeat UI INSTALLED, E208 RUN; my live Chrome look 390/820/1200, probes tls/mail/clamav/ledger and HEARTBEAT MATCH gate still OPEN. His sql-run: koi nayi SQL nahi.

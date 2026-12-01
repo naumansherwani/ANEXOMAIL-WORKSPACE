@@ -488,3 +488,5 @@ FV9 B12 SQL COPY (1 Dec 2026 PKT, his 02:05 order 'SQL edit kero, rename kero, f
 ### FV4a GREEN (1 Dec 2026 01:5x PKT)
 FV4a = Security folder in the founder sidebar + screen rendered live on his device from the live state door (his screenshots 01:35, installs 01:50): WIRED: YES / REAL: YES. FV2 state door REAL: YES. FV4b OPEN = his first passkey, unlock, make + seal, open, prove, lock.  TECH-LAW CHECKED.
 - B12 FINAL PLAN (his 1 Dec 2026 order): docs/claude/B12-FINAL-PLAN-01DEC.md = what is DONE (do not touch again) and the strict phases P1..P7; after any compaction read only that file and run the first open phase.
+
+- HIS PASTES 1 Dec 2026 11:5x: (1) founder-install OK: service alive, 4/4 saboot SPA=200, exchange no token=401, public key=200, healthz=200, me=401, bridge=401, host https://founderworkspace.anexomail.com/; (2) server origin/main f454b6935 and grep -c E208 sql-applied.tsv = 1 (E208 run). FH-1 heartbeat UI INSTALLED, E208 RUN; my live Chrome look 390/820/1200, probes tls/mail/clamav/ledger and HEARTBEAT MATCH gate still OPEN. His sql-run: koi nayi SQL nahi.

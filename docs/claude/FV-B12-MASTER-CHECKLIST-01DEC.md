@@ -68,3 +68,5 @@ AUDIT FILE (his 1 Dec 04:07 order): docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.
 FINAL PLAN (his 1 Dec 10:59 order): docs/claude/B12-FINAL-PLAN-01DEC.md supersedes the order list above; done items there are DO NOT TOUCH.
 
 FV-17 WKD CLOSED (his Caddy paste 1 Dec 11:13): /.well-known/openpgpkey/* on anexomail.com already goes to the Desk's wkd process on 127.0.0.1:4400; no founder WKD is built. Source: B12-FINAL-PLAN-01DEC.md step 6.
+
+- HIS PASTES 1 Dec 2026 11:5x: (1) founder-install OK: service alive, 4/4 saboot SPA=200, exchange no token=401, public key=200, healthz=200, me=401, bridge=401, host https://founderworkspace.anexomail.com/; (2) server origin/main f454b6935 and grep -c E208 sql-applied.tsv = 1 (E208 run). FH-1 heartbeat UI INSTALLED, E208 RUN; my live Chrome look 390/820/1200, probes tls/mail/clamav/ledger and HEARTBEAT MATCH gate still OPEN. His sql-run: koi nayi SQL nahi.

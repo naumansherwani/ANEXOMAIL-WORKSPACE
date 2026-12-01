@@ -2361,9 +2361,9 @@
    "file": "docs/claude/FOUNDER-HEARTBEAT-PLAN-01DEC.md",
    "must": "FOUNDER HEARTBEAT",
    "status": "open",
-   "why": "AUDIT 1 Dec 03:50: E208 SQL + CHECK (scratch twice 7 of 7), probes.rs worker + signed door + h3 flag (2 tests) WRITTEN; UI card, dot, kernel frame, HEARTBEAT MATCH, install OPEN. FH-1 his 1 Dec 01:39 order: the founder gets the Desk's Mail and QUIC pipeline heartbeat (probe worker, signed door, kernel-verified stream frame, stale after 12 s, dot rows, top-bar dot), founder names and tables, no mixing with the Desk. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 6 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
+   "why": "AUDIT 1 Dec 03:50: E208 SQL + CHECK (scratch twice 7 of 7), probes.rs worker + signed door + h3 flag (2 tests) WRITTEN; UI card + dot WRITTEN and INSTALLED (his paste 11:5x); kernel frame, HEARTBEAT MATCH, live look OPEN. FH-1 his 1 Dec 01:39 order: the founder gets the Desk's Mail and QUIC pipeline heartbeat (probe worker, signed door, kernel-verified stream frame, stale after 12 s, dot rows, top-bar dot), founder names and tables, no mixing with the Desk. RULE 52 COMBO: S=yes M=N/A L=yes. STRICT ORDER (step 6 of the list in docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md).",
    "fail_after": "2026-12-06",
-   "live": "1 Dec 2026 01:4x PKT: plan written, nothing built yet."
+   "live": "1 Dec 2026 11:5x PKT, HIS PASTES: web install OK (founder service alive, 4/4 saboot: SPA 200, exchange 401, public key 200, healthz 200, me 401, bridge 401, server origin/main f454b6935); ledger grep E208 = 1 (E208 is in his sql-applied ledger). INSTALLED + E208 RUN. Still OPEN: my live Chrome look 390/820/1200, probes tls/mail/clamav/ledger, HEARTBEAT MATCH gate."
   },
   {
    "id": "FV-5",

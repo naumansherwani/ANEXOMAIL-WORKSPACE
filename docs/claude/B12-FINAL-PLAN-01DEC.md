@@ -20,7 +20,7 @@ Honest limit kept on record: the vault with real passkeys, the recovery card wit
 4 FV-14 recovery (E207). STATE: BUILT + INSTALLED, live proof comes with step 2.
 5 His decision: move of the Desk ciphertext. STATE: OPEN, his word. Default: no move.
 6 FV-17 WKD. STATE: CLOSED, nothing to build. His Caddy paste (11:13): anexomail.com already routes /.well-known/openpgpkey/* to 127.0.0.1:4400 = the Desk's own wkd process (repo-managed by admin-desk/scripts/wkd-caddy.sh), live. The founder does NOT get a second WKD (one path, one backend; the Desk's stays intact by his word). Only if he ever wants the directory to serve the FOUNDER key log is there new work, and that is his decision.
-7 FH-1 founder heartbeat. STATE: E208 SQL + probes.rs + door written; UI card, top-bar dot, remaining probes, HEARTBEAT MATCH gate, install OPEN.
+7 FH-1 founder heartbeat. STATE: E208 RUN + UI card + dot INSTALLED (his pastes 11:5x); live Chrome look, remaining probes, HEARTBEAT MATCH gate OPEN.
 8 DROPPED by his word (11:10: only what the B12 goal needs): the Security health card is the Desk's staff card (B3), not B12, and the founder is one owner. No E209, no card.
 RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blueprint first, gate 0 fail, ONE install command per reply, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.
 
@@ -28,3 +28,5 @@ RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blu
 FH-1 UI WRITTEN (not installed): founder-web/src/heartbeat/ (heartbeat_pure.ts + test 5/5, heartbeat_api.ts, FounderHeartbeat.tsx card on Systems page, HeartbeatDot in top bar, founder_heartbeat.css file). Open: E208 sql-run check, web install, live look 390/820/1200, probes tls/mail/clamav/ledger.
 
 HIS WORD 1 DEC 2026 11:48 (in anger): NO SQL IS PENDING, EVERY SQL IS RUN (his sql-run pastes: 'koi nayi SQL nahi'). Claude never gives the sql-run line or a ledger check again; only the WEB install (founder-install) is next. If E208 ever shows as missing live, Claude finds it from the app, not by asking him.
+
+- HIS PASTES 1 Dec 2026 11:5x: (1) founder-install OK: service alive, 4/4 saboot SPA=200, exchange no token=401, public key=200, healthz=200, me=401, bridge=401, host https://founderworkspace.anexomail.com/; (2) server origin/main f454b6935 and grep -c E208 sql-applied.tsv = 1 (E208 run). FH-1 heartbeat UI INSTALLED, E208 RUN; my live Chrome look 390/820/1200, probes tls/mail/clamav/ledger and HEARTBEAT MATCH gate still OPEN. His sql-run: koi nayi SQL nahi.
