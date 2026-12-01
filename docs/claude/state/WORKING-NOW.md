@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: Read-only Security Vault look script (why does unlock not work)
+DOING: SV-3 fix: vault no longer closes 1 second after unlock (DBSC test uses the bound key, not a refresh timestamp)
 NEXT STEP: Next: his touches
 HIS LAST WORD: his order Security Vault
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 1347df39 Read-only Security Vault look script (why does unlock not work)
 - de4e6773 SV-3 Security Vault lock closed (GREEN, live look); unlock route and isOwner naming for the gate
 - c169a6c4 SV-3: Restricted Vault Perimeter folder, Security Vault card, no technology text on the locked page
 - 30684480 SV-3 installed live (SQL 18/18, web SAME), key icon on the folder, waits for his touch
 - ebc33942 SV-3 fix: AD52 upgrades an already installed AD52 (CHECK gets dbsc_lost)
-- 1d242425 SV-3: AD52 advanced: DBSC enforced in SQL (binding lost = vault closes), device-bound rule with touch, Rust policy door, UI toggle
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
@@ -33,7 +33,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/claude/DONE-DO-NOT-REPEAT.md
  M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
  M docs/claude/RESUME-POINT.md
+ M docs/claude/TECH-LAW-GATE.json
+ M docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
+ M docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt
  M docs/claude/founder/PULL-COMMANDS.md
  M docs/claude/state/WORKING-NOW.md
  M docs/claude/tech-contracts/CURRENT.md
@@ -42,19 +46,18 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
-?? docs/claude/anexomail-command-center/admin-desk/scripts/desk-vault-look.sh
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md                   | 63 ++++++----------------
- docs/claude/tech-contracts/CURRENT.md              |  2 +
- ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 +
- docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 +
- docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 +
- docs/cursor-work/founder/founder-commands.md       |  2 +
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 +
- 14 files changed, 44 insertions(+), 55 deletions(-)
+ docs/claude/state/WORKING-NOW.md                   | 28 +++++-----------------
+ docs/claude/tech-contracts/CURRENT.md              |  2 ++
+ ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
+ docs/cursor-work/founder/founder-commands.md       |  2 ++
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ 18 files changed, 49 insertions(+), 40 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -65,4 +68,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (912b0daf8c77e285c396d9df13edd3b4e9655eed)
+WIP snapshot: refs/wip/last (d7e10ef95aed4688483a5b557561533bfe417198)

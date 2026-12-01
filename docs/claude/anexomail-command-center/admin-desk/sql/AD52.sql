@@ -7,7 +7,7 @@
 --   3) unlock needs: role owner + active + at least TWO registered passkeys (no single point of failure, no staff recovery) + one FRESH touch of that owner (desk.passkey_take_touch burns it) + not rate limited (10 refusals in 10 minutes).
 --   4) ledger words vault.unlock, vault.lock, vault.denied, vault.pq_registered (closed detail: reason word, never a key, challenge or signature).
 --   5) desk.fadm_vault_pq: the owner's ML-DSA-65 PUBLIC key (1952 bytes, append-only history, one live key). The private half never exists on any server: the browser kernel derives it from the passkey PRF (HKDF-SHA-256) at every touch. Unlock = the WebAuthn hardware assertion AND an ML-DSA-65 signature over the same one-time challenge (HYBRID AND, verified by the Rust door, recorded here as p_pq_ok).
---   7) desk.fadm_vault_policy (append-only): 'a device-bound session is required' set only WITH a touch and only FROM a device-bound session (no self lock-out); an open row made on a device-bound session closes AT ONCE (lock_reason dbsc_lost) if the binding is lost, whatever the rule says.
+--   7) desk.fadm_vault_policy (append-only): 'a device-bound session is required' set only WITH a touch and only FROM a device-bound session (no self lock-out); an open row made on a device-bound session closes AT ONCE (lock_reason dbsc_lost) if it is ever found on a session that is not device-bound (revoked or unbound), whatever the rule says.
 --   6) the open row records whether the Desk session was DBSC-bound (fadm_session.dbsc_key) at the moment of the open.
 -- ADVANCE-RESEARCH: [SV-3] docs/claude/B12-FINAL-PLAN-01DEC.md + the DONE ledger line of 1 Dec 2026 15:25: W3C WebAuthn L3 (userVerification required, step-up per use), NIST SP 800-63B-4 (hardware-bound, phishing-resistant, reauthentication), FIDO high-assurance enterprise paper, RFC 9421 (every vault door is signed hmac-sha512), OWASP Logging; PostgreSQL practice: SECURITY DEFINER doors with pinned search_path + statement_timeout, forced RLS deny-all, once-only guard triggers, REVOKE PUBLIC, a pure gate function the Rust door calls on every request.
 -- SCHEMA-FIRST: read before writing: AD01 (desk.fadm_owner role owner|agent + active, desk.fadm_session token_hash + revoked_at + expires_at), AD02 (fadm_audit, fadm_ledger_kind), AD50 (desk.fadm_passkey, desk.fadm_passkey_touch, desk.passkey_take_touch = burns one fresh touch, the ledger-kind insert pattern, the once-only guard and p_pk_none policy pattern), AD12 (the Security Health door that this gate now stands in front of).
@@ -150,9 +150,9 @@ CREATE TRIGGER vaultpolicy_trunc BEFORE TRUNCATE ON desk.fadm_vault_policy FOR E
 CREATE OR REPLACE FUNCTION desk.fadm_vault_require_dbsc(p_owner uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
   SELECT coalesce((SELECT require_dbsc FROM desk.fadm_vault_policy WHERE owner_id = p_owner ORDER BY id DESC LIMIT 1), false)
 $f$;
--- is THIS Desk session bound to the device (the browser registered its DBSC key) AND alive (the 15 minute DBSC challenge was answered within 20 minutes)?
+-- is THIS Desk session bound to the device (the browser registered its DBSC key)?
 CREATE OR REPLACE FUNCTION desk.fadm_vault_dbsc_ok(p_owner uuid, p_th bytea) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
-  SELECT p_th IS NOT NULL AND EXISTS (SELECT 1 FROM desk.fadm_session s WHERE s.owner_id = p_owner AND s.token_hash = p_th AND s.dbsc_key IS NOT NULL AND s.revoked_at IS NULL AND s.dbsc_last_refresh_at > now() - interval '20 minutes')   -- bound AND the 15 minute challenge was answered recently (a stolen cookie stops refreshing)
+  SELECT p_th IS NOT NULL AND EXISTS (SELECT 1 FROM desk.fadm_session s WHERE s.owner_id = p_owner AND s.token_hash = p_th AND s.dbsc_key IS NOT NULL AND s.revoked_at IS NULL )   -- bound = the browser registered its device key (frozen once set). The LIVE proof (the bound cookie on every call) is Rust enforce_ok in the door guard; a refresh timestamp is NOT used here: in observe mode it is not kept fresh (found live 1 Dec 2026 16:36)
 $f$;
 
 -- THE GATE (pure read, called on every request by the Rust door): true only for the owner, in a live session, with an unexpired unlocked open row
@@ -264,7 +264,7 @@ CREATE FUNCTION pg_temp.ad52_ok(c boolean, msg text) RETURNS void LANGUAGE plpgs
 DO $t$
 DECLARE o uuid; o2 uuid; sfx text := replace(gen_random_uuid()::text, '-', ''); h text := '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RzZWxmdGVzdHNlbGZ0ZXN0';
   pub bytea := decode('04' || repeat('11', 64), 'hex'); k1 uuid; k2 uuid; th bytea := sha256(convert_to('ad52-' || sfx, 'UTF8')); th2 bytea := sha256(convert_to('ad52b-' || sfx, 'UTF8'));
-  t1 bigint; tr bigint; tp bigint; pqk bytea := decode(repeat('5a', 1952), 'hex'); t2 bigint; t3 bigint; t4 bigint; r jsonb; ok boolean; i integer; res text;
+  t1 bigint; tr bigint; tp bigint; t0x timestamptz; th3 bytea := sha256(convert_to('ad52c-' || replace(gen_random_uuid()::text, '-', ''), 'UTF8')); pqk bytea := decode(repeat('5a', 1952), 'hex'); t2 bigint; t3 bigint; t4 bigint; r jsonb; ok boolean; i integer; res text;
 BEGIN
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash) VALUES ('o52-' || sfx || '@selftest.invalid', 'AD52 Owner', 'owner', h) RETURNING id INTO o;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('a52-' || sfx || '@selftest.invalid', 'AD52 Agent', 'agent', NULL, true, 'active', true) RETURNING id INTO o2;
@@ -348,17 +348,18 @@ BEGIN
   INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k1, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
   r := desk.fadm_vault_unlock(o, tp, th, true);
   PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND (SELECT dbsc_bound FROM desk.fadm_vault_open WHERE owner_id = o AND locked_at IS NULL) AND desk.fadm_vault_gate(o, th) IS TRUE, 'opened on a device-bound session');
-  UPDATE desk.fadm_session SET dbsc_last_refresh_at = now() - interval '25 minutes' WHERE token_hash = th;   -- the device stopped answering the challenge
-  PERFORM pg_temp.ad52_ok(desk.fadm_vault_gate(o, th) IS FALSE, 'the binding goes stale (no challenge answer for 25 minutes): the gate closes at once');
-  r := desk.fadm_vault_status(o, th);   -- (own statement: a sub-select in the same statement would not see the function's writes)
+  -- th3 setup: a session that is NOT device-bound, with an open row that claims it was (the doors never write that; it proves the gate does not trust the row alone)
+  INSERT INTO desk.fadm_session (owner_id, token_hash, expires_at) VALUES (o, th3, now() + interval '1 hour');
+  INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k2, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
+  t0x := clock_timestamp(); INSERT INTO desk.fadm_vault_open (owner_id, session_hash, touch_id, opened_at, expires_at, dbsc_bound) VALUES (o, th3, tp, t0x, t0x + interval '5 minutes', true);
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_gate(o, th3) IS FALSE, 'an open row that claims a device-bound session on an unbound one never passes the gate');
+  r := desk.fadm_vault_status(o, th3);   -- (own statement: a sub-select in the same statement would not see the function's writes)
   PERFORM pg_temp.ad52_ok((r ->> 'open')::boolean IS FALSE AND EXISTS (SELECT 1 FROM desk.fadm_vault_open WHERE owner_id = o AND lock_reason = 'dbsc_lost'), 'status marks the open row dbsc_lost');
   INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k2, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
-  PERFORM pg_temp.ad52_ok(desk.fadm_vault_unlock(o, tp, th, true) ->> 'why' = 'needs_dbsc', 'with the rule on, an unbound session cannot open (the touch is not burned)');
-  UPDATE desk.fadm_session SET dbsc_last_refresh_at = now() WHERE token_hash = th;   -- the device answers again
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_unlock(o, tp, th3, true) ->> 'why' = 'needs_dbsc', 'with the rule on, an unbound session cannot open (the touch is not burned)');
   INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k1, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
   r := desk.fadm_vault_policy_set(o, tp, th, false);
   PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND NOT desk.fadm_vault_require_dbsc(o), 'the rule can be switched off again from a bound session, with a touch');
-  UPDATE desk.fadm_session SET dbsc_last_refresh_at = now() - interval '25 minutes' WHERE token_hash = th;   -- the device stopped answering the challenge
   ok := false; BEGIN UPDATE desk.fadm_vault_policy SET require_dbsc = true; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'the rule history cannot be edited');
   ok := false; BEGIN DELETE FROM desk.fadm_vault_policy; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'the rule history cannot be deleted');
   ok := false; BEGIN TRUNCATE desk.fadm_vault_policy; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'the rule table cannot be truncated');
