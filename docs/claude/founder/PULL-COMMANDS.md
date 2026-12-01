@@ -4536,3 +4536,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 1 Dec 2026 22:0x PKT BL-29CC1-D2: SQL line then WEB line in ONE reply.
 1 Dec 2026 23:0x PKT BL-29CC1-D2: AD54 migration fix; SQL line then WEB line.
 1 Dec 2026 23:1x PKT BL-29CC1-D2 GREEN; no new install; NEXT F2 (founder).
+
+1 Dec 2026 23:5x PKT BL-29CC1-F2 (SIDE: FOUNDER) WRITTEN + TESTED, NOT INSTALLED, not finished: E211 head copy SQL (CHECK 11 of 11 on scratch PG16, twice) + server/founder/src/bridge_reader.rs (24 cargo tests incl. a golden vector from the Desk own code). Waits for his read-only server paste (SERVER-FIRST law, main.rs mounts the route), then his SQL line and web line. RULE 52 COMBO: S=yes M=N/A L=yes.

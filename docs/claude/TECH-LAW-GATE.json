@@ -3045,6 +3045,190 @@
    "status": "ok",
    "why": "BL-29CC1-D2 GREEN 1 Dec 2026: his pastes AD54 CHECK 18 of 18 true + web builds SAME eeb12742e",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-1",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub async fn glance_call",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-1 in CODE: the reader: pure build/verify split from the IO; door path from config (FBRIDGE_DOOR_PATH)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-2",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "alg=\\\"ml-dsa-65\\\";keyid",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-2 in CODE: hybrid request: second RFC 9421 signature, ML-DSA-65, same components, context anexo-bridge-req-v1",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-3",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn print_keys",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-3 in CODE: fingerprint + public keys printed for registration, never a seed (bridge-keys)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-4",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "\"fbridge_intent\"",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-4 in CODE: intent row written BEFORE the call (E210), outcome after",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-5",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "rustls_post_quantum::X25519MLKEM768",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-5 in CODE: HTTP/3-only client with the post-quantum hybrid group, AES-256-GCM first, h3 ALPN",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-6",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "let ed_ok = UnparsedPublicKey::new(&ED25519, &peer.ed)",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-6 in CODE: answer: Desk Ed25519 verified against the PINNED key; ML-DSA-65 follows; both evaluated",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-7",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "if echo_h != nonce",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-7 in CODE: WIMSE echo checked",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-8",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "return Err(\"shape\")",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-8 in CODE: closed answer shape",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-9",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "\"p_resp_sig_digest\"",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-9 in CODE: answer digests go to the E210 outcome",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-10",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "fn window_ok",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-10 in CODE: pre-limit 30 a minute before any signing, single flight",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-11",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn sign_head",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-11 in CODE: head note signed Ed25519 AND ML-DSA-65 (context anexo-bridge-head-v1)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-12",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "f.sync_all()",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-12 in CODE: copy line appended to the Storage Box file and flushed to disk",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-13",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "the {s} tree shrank",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-13 in CODE: copy verifier: both signatures per line, tree sizes never decrease",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-14",
+   "file": "docs/cursor-work/sql/E211_founder_bridge_head_copy.sql",
+   "must": "CREATE TABLE IF NOT EXISTS public.fbridge_head_copy",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-14 in CODE: E211 append-only copy record, forced RLS",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-15",
+   "file": "docs/cursor-work/sql/E211_founder_bridge_head_copy.sql",
+   "must": "public.fbridge_consistency_verify",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-15 in CODE: RFC 9162 2.1.4.2 consistency verifier, proved for every pair in the selftest",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-16",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub async fn head_round",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-16 in CODE: worker: take, sign, copy, attest, record, close stale; OFF unless configured",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-17",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn selftest",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-17 in CODE: installer self-test subcommand bridge-selftest",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-18",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "the_answer_made_by_the_real_desk_code_is_accepted",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-18 in CODE: golden vector made by the Desk own code is accepted; founder request accepted by the Desk parse (tested)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-19",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "/founder/v1/command-center/glance",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-19 in CODE: founder door: the Command Center inside the founder, signed answer, cached, single flight",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-20",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "return crate::signed(&st, json!({\"why\": \"off\"}))",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-20 in CODE: one way only: off unless configured, nothing flows from the Desk to the founder",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-21",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "wimse-req-nonce",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-21 in CODE: WIMSE workload-to-workload: no bearer secret, nonce echo inside the signed message",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-22",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn fingerprint",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-22 in CODE: sender-constrained: the call is bound to its hybrid key by the registered fingerprint",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-23",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "const LIFE: i64 = 30",
+   "status": "ok",
+   "why": "BL-29CC1-F2 checklist line F2-23 in CODE: short-lived workload identity: 30 second request life",
+   "fail_after": "2099-01-01"
   }
  ]
 }

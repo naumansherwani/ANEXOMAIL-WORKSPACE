@@ -5,6 +5,7 @@ mod jwt_core;
 mod mldsa;
 mod audit;
 mod probes;
+mod bridge_reader;   // BL-29CC1-F2: hybrid reader of the Command Center bridge + off-DB head copy
 mod pulse;
 mod gate;
 mod sign;
@@ -936,6 +937,7 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/vault/recovery-cancel", axum::routing::post(vault::recovery_cancel))
         .route("/founder/v1/vault/recovery-state", axum::routing::post(vault::recovery_state))
         .route("/founder/v1/heartbeat", axum::routing::post(probes::heartbeat))
+        .route("/founder/v1/command-center/glance", axum::routing::post(bridge_reader::glance))   // F2: one way, founder session + device token
         .route("/founder/v1/vault/recovery-complete", axum::routing::post(vault::recovery_complete))
         .route("/founder/v1/keys/state", axum::routing::post(keylog::state))
         .route("/founder/v1/keys/inclusion", axum::routing::post(keylog::inclusion))
@@ -1094,6 +1096,8 @@ async fn asset_cache(req: axum::extract::Request, next: axum::middleware::Next) 
 
 #[tokio::main]
 async fn main() {
+    if std::env::args().any(|a| a == "bridge-keys") { match bridge_reader::print_keys() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-keys FAILED: {e}"); std::process::exit(1); } } }   // F2-3: prints the two PUBLIC keys and the fingerprint to register, never a seed
+    if std::env::args().any(|a| a == "bridge-selftest") { match bridge_reader::selftest() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-selftest FAILED: {e}"); std::process::exit(1); } } }   // F2-17: installer proof, no network, no database
     pulse::mark_start();
     if let Some(i) = std::env::args().position(|a| a == "--gen-token-key") { // installer: ek baar, key file 0400 (service user ke liye chown installer karta hai)
         let path = std::env::args().nth(i + 1).expect("path lazmi");
@@ -1164,6 +1168,7 @@ async fn main() {
     match (&sb, flare::Cfg::from_env()) { (Some(s), Some(c)) => flare::spawn(s.clone(), c), (_, None) => eprintln!("founder: flare sender OFF (FOUNDER_FLARE=off or no usable VAPID key)"), _ => {} }
     if let Some(s) = &sb { live::start(s.clone()); fmail_live::start(s.clone()); } // 4b-2: the one process-wide live tick; QLIVE: the one live-mail watcher
     let st = Arc::new(St { sb, hmac_key: key.into_bytes(), jwks: RwLock::new(jwks), lim: Default::default(), ft, legacy, polar, hook: Default::default(), ed, reqsig, gate: authcache::AuthCache::new(std::time::Duration::from_secs(5)), dbsc: dbsc::Mode::parse(&std::env::var("FOUNDER_DBSC").unwrap_or_default()) });
+    tokio::spawn(bridge_reader::worker(st.clone()));   // F2: head signing + copy outside the database (OFF unless FBRIDGE_* is set)
     tokio::spawn(probes::worker(st.clone()));   // FH-1: the founder heartbeat (E208), every 4 s
     fproxy::init_from_env(std::env::var("FOUNDER_TLS256_ADDR").ok().as_deref());
     match tls256::from_env() { // T256-1: own TLS 1.3 terminator, AES-256-GCM only, on its own port (default OFF); the main port above is never touched

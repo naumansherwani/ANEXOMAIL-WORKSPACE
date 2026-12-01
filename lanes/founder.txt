@@ -157,6 +157,7 @@ docs/cursor-work/sql/E207_founder_vault_recovery.sql
 docs/cursor-work/sql/E208_founder_heartbeat.sql
 docs/cursor-work/sql/E209_founder_heartbeat_outbox.sql
 docs/cursor-work/sql/E210_founder_bridge_audit.sql
+docs/cursor-work/sql/E211_founder_bridge_head_copy.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -756,6 +757,7 @@ server/founder/src/audit.rs
 server/founder/src/auth.rs
 server/founder/src/authcache.rs
 server/founder/src/bridge.rs
+server/founder/src/bridge_reader.rs
 server/founder/src/data.rs
 server/founder/src/dbsc.rs
 server/founder/src/flare.rs
