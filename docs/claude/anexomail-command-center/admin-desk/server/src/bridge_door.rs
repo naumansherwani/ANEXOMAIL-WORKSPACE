@@ -126,7 +126,7 @@ fn prelimit_ok(now: i64) -> bool {
 
 fn word(status: StatusCode, w: &str) -> Response { (status, [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], serde_json::json!({"why": w}).to_string()).into_response() }
 fn status_of(w: &str) -> StatusCode {
-    match w { "off" => StatusCode::SERVICE_UNAVAILABLE, "key" | "sig" => StatusCode::FORBIDDEN, "stale" => StatusCode::REQUEST_TIMEOUT, "replay" => StatusCode::CONFLICT, "rate" => StatusCode::TOO_MANY_REQUESTS, "purpose" | "bad_input" | "digest" => StatusCode::BAD_REQUEST, "conflict" => StatusCode::CONFLICT, "no_principal" => StatusCode::SERVICE_UNAVAILABLE, _ => StatusCode::BAD_GATEWAY }
+    match w { "off" => StatusCode::SERVICE_UNAVAILABLE, "key" | "sig" => StatusCode::FORBIDDEN, "stale" => StatusCode::REQUEST_TIMEOUT, "replay" => StatusCode::CONFLICT, "rate" => StatusCode::TOO_MANY_REQUESTS, "purpose" | "bad_input" | "digest" => StatusCode::BAD_REQUEST, "conflict" => StatusCode::UNPROCESSABLE_ENTITY, "no_principal" => StatusCode::SERVICE_UNAVAILABLE, _ => StatusCode::BAD_GATEWAY }
 }
 fn hv(req: &Request, n: &'static str) -> String { req.headers().get_all(n).iter().filter_map(|v| v.to_str().ok()).collect::<Vec<_>>().join(", ") }
 fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
@@ -290,5 +290,5 @@ mod tests {
         let r = build_at(&f, PATH, NOW, 30, "founder-bridge-1", TAG, Some(esc_body(&f, None)));
         assert_eq!(parse_at(PATH, NOW, &r.ct, &r.digest, &r.si, &r.sg, &r.body).err(), Some("bad_input"));
     }
-    #[test] fn escalate_words_map_to_closed_statuses() { assert_eq!(status_of("conflict"), StatusCode::CONFLICT); assert_eq!(status_of("no_principal"), StatusCode::SERVICE_UNAVAILABLE); assert_eq!(status_of("replay"), StatusCode::CONFLICT); }
+    #[test] fn escalate_words_map_to_closed_statuses() { assert_eq!(status_of("conflict"), StatusCode::UNPROCESSABLE_ENTITY); assert_eq!(status_of("no_principal"), StatusCode::SERVICE_UNAVAILABLE); assert_eq!(status_of("replay"), StatusCode::CONFLICT); }
 }

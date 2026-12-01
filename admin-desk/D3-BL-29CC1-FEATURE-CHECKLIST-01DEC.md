@@ -23,3 +23,10 @@ D3-13 SIGNED ANSWER: the answer is signed by BOTH Desk keys with the WIMSE nonce
 D3-14 CLOSED BODY: exactly the eight keys purpose, pk_ed, pk_pq, request_id, company, reason, priority, note; unknown or missing keys, wrong purpose or a glance body on the escalate path = refused.
 D3-15 RULE 52 HYBRID: every escalation request AND answer carries two signatures (Ed25519 + ML-DSA-65); a request with one valid signature is refused (tests).
 D3-16 ISOLATION + ONE WAY: the Desk code names no founder table, key or route; the door only answers the founder reader, the Desk never calls the founder; Desk SQL is in the AD folder only.
+
+WEB SEARCH 2 (his 23:58 list: IETF httpapi Idempotency-Key, drafts 00..07, read draft 07 of Oct 2025): s2.1 header is a Structured Field String; s2.2 key unique, UUID or random recommended, MUST NOT be reused with a different payload; s2.3 expiry policy is published; s2.4 payload fingerprint (checksum or signature) MAY be kept with the key; s2.6 concurrent twin = conflict; s2.7 different payload = 422, in-flight twin = 409; s5 fixed key format validated before processing.
+D3-18 SAME KEY + DIFFERENT PAYLOAD = HTTP 422 (the word conflict maps to 422 in the Rust door, test).
+D3-19 KEY FORMAT FIXED AND CHECKED FIRST: request id 16-64 of A-Z a-z 0-9 _ - refused before any work (SQL and table CHECK).
+D3-20 PAYLOAD FINGERPRINT KEPT: SHA-256 of the payload stored with the request id (payload_sha256).
+D3-21 CONCURRENT TWIN: one door call at a time (advisory lock), the twin waits and gets the same case (never two cases).
+D3-22 EXPIRY POLICY WRITTEN: a request id is never forgotten (append-only intake); stated in the AD55 header.

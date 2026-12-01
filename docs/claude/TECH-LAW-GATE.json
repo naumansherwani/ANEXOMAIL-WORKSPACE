@@ -3373,6 +3373,46 @@
    "status": "ok",
    "why": "BL-29CC1-D3 CHECK file proves the installed shape (D3-11)",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-18",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "\"conflict\" => StatusCode::UNPROCESSABLE_ENTITY",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-18 in CODE: same key + other payload = 422 (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-19",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "[A-Za-z0-9_-]{16,64}",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-19 in CODE: key format fixed, checked first (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-20",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "payload_sha256",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-20 in CODE: payload fingerprint kept (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-21",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "pg_advisory_xact_lock",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-21 in CODE: concurrent twin waits, one case (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-22",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
+   "must": "NEVER forgotten",
+   "status": "ok",
+   "why": "BL-29CC1-D3 checklist line D3-22 in CODE: expiry policy written (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
+   "fail_after": "2099-01-01"
   }
  ]
 }
