@@ -3229,6 +3229,14 @@
    "status": "ok",
    "why": "BL-29CC1-F2 checklist line F2-23 in CODE: short-lived workload identity: 30 second request life",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F2-GREEN",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub async fn head_round",
+   "status": "ok",
+   "why": "BL-29CC1-F2 GREEN 1 Dec 2026 by his order: his pastes CHECK_E211 11 of 11 + founder-install saboot OK; my live Chrome bundles = repo",
+   "fail_after": "2099-01-01"
   }
  ]
 }
