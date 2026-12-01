@@ -381,6 +381,7 @@ docs/claude/anexomail-command-center/admin-desk/BRIDGE-TRANSPORT-DECISION-22NOV.
 docs/claude/anexomail-command-center/admin-desk/BUILD-SPEED-PROFILE-PATCH-25NOV.patch
 docs/claude/anexomail-command-center/admin-desk/COMMAND-CENTER-OS-LAW-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/COMPACT-RESUME-24NOV.md
+docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
 docs/claude/anexomail-command-center/admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5-PLAN-CONTEXT-SCREEN-LIST-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5-SUBPHASES-22NOV.md

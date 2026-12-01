@@ -2877,6 +2877,126 @@
    "status": "ok",
    "why": "F1 is GREEN (his paste: CHECK_E210 15 of 15 OK); never reopen, never repeat to him.",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-1 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line one route POST /desk/v1/bridge/glance HTTP/3 only (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-2 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line body cap 8 KiB closed purpose word (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-3 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line strict RFC 9421 parse two labels bed and bpq (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-4 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line RFC 9530 Content-Digest recomputed (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-5 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line window 60 s past 5 s future (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-6 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line nonce 128 bit one time (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-7 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line HYBRID AND Ed25519 AND ML-DSA-65 (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-8 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line key binding fingerprint equals registered (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-9",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-9 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line Rust pre-limit 120 a minute before ML-DSA (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-10",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-10 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line crossing written before counts, fail closed (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-11",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-11 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line answer signed by the Desk both algorithms with nonce echo (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-12 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line counts only (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-13 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line AD54 key fingerprint door and reply record (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-14",
+   "file": "docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md",
+   "must": "D2-14 ",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line tests hybrid cases (told to the gate before code, his 21:26 order); code check added with the code.",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BP-SOT-10",
+   "file": "docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md",
+   "must": "CHECKLIST BEFORE PHASE",
+   "status": "ok",
+   "why": "His 1 Dec 21:26 order: full feature checklist to the gates after the web search and before the phase.",
+   "fail_after": "2099-01-01"
   }
  ]
 }
