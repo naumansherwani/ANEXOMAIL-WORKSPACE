@@ -3793,3 +3793,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - BL-29CC1 CORRECTION (his 19:29 order): BL-29CC1-D1 = contract + research + SQL AD53 (one phase, SQL pull line); Desk ids D1..D4; order D1, F1, D2, F2, D3, F3, D4, F4, F5, F6.
 
 1 Dec 2026 PKT BL-29CC1-D1 (SIDE: ADMIN DESK): SQL AD53 WRITTEN + TESTED (the Desk bridge: policy OFF by default, hash-chained crossing ledger with one-time nonce replay guard, ONE counts-only door fadm_bridge_counts, verify door). TESTED: tests/sim-twice.sh AD53 = pass 1 run and CHECK OK, pass 2 skipped, selftest ALL RULES PASSED. NOT INSTALLED: his SQL line = bash docs/claude/anexomail-command-center/admin-desk/install-line.sh sql. Not closed until his paste shows AD53 run and CHECK OK. RULE 52 COMBO: S=yes M=N/A L=yes.
+
+1 Dec 2026 20:3x PKT BL-29CC1-D1 (ADMIN DESK): y6-cleanup.sh retires the Y6 test package timing_check (deletes nothing). TESTED: on scratch PG16: run 1 = retired now, run 2 = already retired, package list clean.
