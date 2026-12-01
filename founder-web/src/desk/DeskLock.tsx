@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadState, registerPasskey } from "./desk_vault";
-import { lockNow, lockStatus, registerPq, unlockVault } from "./desk_vault_lock";
+import { lockNow, lockStatus, registerPq, setDbscRule, unlockVault } from "./desk_vault_lock";
 import { lockSay, mmss, pickKey, type LockStatus } from "./desk_vault_lock_pure";
 import type { Pk } from "./desk_vault_pure";
 
@@ -36,7 +36,7 @@ export function DeskLock({ children }: { children: ReactNode }) {
   if (s === "loading") return <p role="status">Loading…</p>;
   if (s.kind === "hidden") return <p>This page does not exist.</p>;
   if (s.kind === "error") return <p role="alert">Data unavailable.</p>;
-  if (open) return <><style>{CSS}</style><div className="dkl-bar" role="status"><span>Unlocked · <b>{mmss(left)}</b> left</span><button type="button" className="dkl-btn" onClick={() => void lockIt("user")}>Lock now</button></div>{children}</>;
+  if (open) return <><style>{CSS}</style><div className="dkl-bar" role="status"><span>Unlocked · <b>{mmss(left)}</b> left</span><span><small>{s.kind === "ok" && s.dbsc ? "Device-bound session" : "Session not device-bound"}</small>{s.kind === "ok" && (s.dbsc || s.dbscRequired) && <> <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, !s.dbscRequired))}>{s.dbscRequired ? "Stop requiring device-bound session" : "Require device-bound session"}</button></>}</span><button type="button" className="dkl-btn" onClick={() => void lockIt("user")}>Lock now</button></div>{msg && <p role="alert">{msg}</p>}{children}</>;
   return <><style>{CSS}</style><div className="dkl"><section className="dkl-box" aria-live="polite"><h3>Security Vault · locked</h3>
     <p>Only you can open this folder: touch your passkey (fingerprint or phone QR). It stays open for 5 minutes and locks again when you leave this tab.</p>
     {s.keys < s.needsKeys && <><p><small>You have {s.keys} passkey(s). Two are needed before the vault can open: add one now (your phone by QR is the best second key).</small></p>

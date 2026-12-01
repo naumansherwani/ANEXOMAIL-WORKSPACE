@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 834918a0 SV-3 fix: AD52 open row uses ONE clock reading (5 minute CHECK refused by 1 microsecond on his server)
 - a7016050 SV-3: WIRED TEST line in the contract (real sandbox proof)
 - c0a76bd4 SV-3 Security Vault lock: owner-only, passkey + ML-DSA-65 hybrid, 5 minutes
 - 869e7cd5 SV-3: locked technology list written to the gate (SV3-1..8) and the contract
 - 0169eece SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
-- 658b5576 SV-2 green (Security Health live, his install + my Chrome look); SV-3 lock research and proposal written, nothing built
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/state/WORKING-NOW.md
@@ -45,4 +45,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b88442462fd53086fc35a18140654176e854a24d)
+WIP snapshot: refs/wip/last (b4de83c4ecedbd15a5536a6de9c7e3cabdfd7eb3)

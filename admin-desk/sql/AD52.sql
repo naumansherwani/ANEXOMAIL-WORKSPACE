@@ -7,6 +7,7 @@
 --   3) unlock needs: role owner + active + at least TWO registered passkeys (no single point of failure, no staff recovery) + one FRESH touch of that owner (desk.passkey_take_touch burns it) + not rate limited (10 refusals in 10 minutes).
 --   4) ledger words vault.unlock, vault.lock, vault.denied, vault.pq_registered (closed detail: reason word, never a key, challenge or signature).
 --   5) desk.fadm_vault_pq: the owner's ML-DSA-65 PUBLIC key (1952 bytes, append-only history, one live key). The private half never exists on any server: the browser kernel derives it from the passkey PRF (HKDF-SHA-256) at every touch. Unlock = the WebAuthn hardware assertion AND an ML-DSA-65 signature over the same one-time challenge (HYBRID AND, verified by the Rust door, recorded here as p_pq_ok).
+--   7) desk.fadm_vault_policy (append-only): 'a device-bound session is required' set only WITH a touch and only FROM a device-bound session (no self lock-out); an open row made on a device-bound session closes AT ONCE (lock_reason dbsc_lost) if the binding is lost, whatever the rule says.
 --   6) the open row records whether the Desk session was DBSC-bound (fadm_session.dbsc_key) at the moment of the open.
 -- ADVANCE-RESEARCH: [SV-3] docs/claude/B12-FINAL-PLAN-01DEC.md + the DONE ledger line of 1 Dec 2026 15:25: W3C WebAuthn L3 (userVerification required, step-up per use), NIST SP 800-63B-4 (hardware-bound, phishing-resistant, reauthentication), FIDO high-assurance enterprise paper, RFC 9421 (every vault door is signed hmac-sha512), OWASP Logging; PostgreSQL practice: SECURITY DEFINER doors with pinned search_path + statement_timeout, forced RLS deny-all, once-only guard triggers, REVOKE PUBLIC, a pure gate function the Rust door calls on every request.
 -- SCHEMA-FIRST: read before writing: AD01 (desk.fadm_owner role owner|agent + active, desk.fadm_session token_hash + revoked_at + expires_at), AD02 (fadm_audit, fadm_ledger_kind), AD50 (desk.fadm_passkey, desk.fadm_passkey_touch, desk.passkey_take_touch = burns one fresh touch, the ledger-kind insert pattern, the once-only guard and p_pk_none policy pattern), AD12 (the Security Health door that this gate now stands in front of).
@@ -27,6 +28,7 @@ INSERT INTO desk.fadm_ledger_kind (kind, severity, note) VALUES
   ('vault.unlock', 'notice', 'SV-3 AD52: the Security Vault folder was opened by its owner (fresh passkey touch, 5 minutes)'),
   ('vault.lock', 'info', 'SV-3 AD52: the Security Vault folder was locked (closed reason word only)'),
   ('vault.denied', 'notice', 'SV-3 AD52: an attempt to open the Security Vault was refused (closed reason word only)'),
+  ('vault.policy', 'notice', 'SV-3 AD52: the owner changed the Security Vault session rule (device-bound session required or not; closed words only)'),
   ('vault.pq_registered', 'notice', 'SV-3 AD52: the owner registered the ML-DSA-65 public key of the Security Vault touch (key id only)'),
   ('ad52.selftest', 'info', 'AD52')
 ON CONFLICT (kind) DO NOTHING;
@@ -40,7 +42,7 @@ CREATE TABLE IF NOT EXISTS desk.fadm_vault_open (
   expires_at   timestamptz NOT NULL,
   dbsc_bound   boolean NOT NULL DEFAULT false,
   locked_at    timestamptz,
-  lock_reason  text CHECK (lock_reason IS NULL OR lock_reason IN ('user', 'hidden', 'timeout', 'signout', 'replaced')),
+  lock_reason  text CHECK (lock_reason IS NULL OR lock_reason IN ('user', 'hidden', 'timeout', 'signout', 'replaced', 'dbsc_lost')),
   CHECK (expires_at > opened_at AND expires_at <= opened_at + interval '5 minutes'),
   CHECK ((locked_at IS NULL) = (lock_reason IS NULL))
 );
@@ -112,10 +114,45 @@ CREATE OR REPLACE FUNCTION desk.fadm_vault_session_ok(p_owner uuid, p_th bytea) 
   SELECT p_th IS NOT NULL AND EXISTS (SELECT 1 FROM desk.fadm_session s WHERE s.owner_id = p_owner AND s.token_hash = p_th AND s.aud = 'desk' AND s.revoked_at IS NULL AND s.expires_at > now())
 $f$;
 
+-- THE SESSION RULE (DBSC): is a device-bound session REQUIRED to open the vault? Append-only history, the newest row is the rule, no row = not required (observe: the Desk's own DBSC mode stays the first line of defence).
+-- Changing it needs the owner, a live session and ONE fresh touch (burned). A vault that was opened on a device-bound session closes AT ONCE if that binding is lost, whatever this rule says.
+CREATE TABLE IF NOT EXISTS desk.fadm_vault_policy (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  owner_id    uuid  NOT NULL REFERENCES desk.fadm_owner(id),
+  require_dbsc boolean NOT NULL,
+  touch_id    bigint NOT NULL REFERENCES desk.fadm_passkey_touch(id),
+  set_at      timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS fadm_vault_policy_touch_uq ON desk.fadm_vault_policy (touch_id);
+CREATE INDEX IF NOT EXISTS fadm_vault_policy_owner_ix ON desk.fadm_vault_policy (owner_id, id DESC);
+CREATE OR REPLACE FUNCTION desk.vault_policy_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, desk AS $f$ BEGIN RAISE EXCEPTION 'the vault rule history is append-only' USING ERRCODE = 'insufficient_privilege'; END $f$;
+ALTER TABLE desk.fadm_vault_policy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE desk.fadm_vault_policy FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON desk.fadm_vault_policy FROM PUBLIC;
+DO $p$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'desk' AND tablename = 'fadm_vault_policy' AND policyname = 'p_vaultpolicy_none') THEN
+    CREATE POLICY p_vaultpolicy_none ON desk.fadm_vault_policy FOR ALL USING (false) WITH CHECK (false);
+  END IF;
+END $p$;
+DROP TRIGGER IF EXISTS vaultpolicy_row ON desk.fadm_vault_policy;
+CREATE TRIGGER vaultpolicy_row BEFORE UPDATE OR DELETE ON desk.fadm_vault_policy FOR EACH ROW EXECUTE FUNCTION desk.vault_policy_guard();
+DROP TRIGGER IF EXISTS vaultpolicy_trunc ON desk.fadm_vault_policy;
+CREATE TRIGGER vaultpolicy_trunc BEFORE TRUNCATE ON desk.fadm_vault_policy FOR EACH STATEMENT EXECUTE FUNCTION desk.vault_policy_guard();
+
+CREATE OR REPLACE FUNCTION desk.fadm_vault_require_dbsc(p_owner uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+  SELECT coalesce((SELECT require_dbsc FROM desk.fadm_vault_policy WHERE owner_id = p_owner ORDER BY id DESC LIMIT 1), false)
+$f$;
+-- is THIS Desk session bound to the device (the browser registered its DBSC key) AND alive (the 15 minute DBSC challenge was answered within 20 minutes)?
+CREATE OR REPLACE FUNCTION desk.fadm_vault_dbsc_ok(p_owner uuid, p_th bytea) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+  SELECT p_th IS NOT NULL AND EXISTS (SELECT 1 FROM desk.fadm_session s WHERE s.owner_id = p_owner AND s.token_hash = p_th AND s.dbsc_key IS NOT NULL AND s.revoked_at IS NULL AND s.dbsc_last_refresh_at > now() - interval '20 minutes')   -- bound AND the 15 minute challenge was answered recently (a stolen cookie stops refreshing)
+$f$;
+
 -- THE GATE (pure read, called on every request by the Rust door): true only for the owner, in a live session, with an unexpired unlocked open row
 CREATE OR REPLACE FUNCTION desk.fadm_vault_gate(p_owner uuid, p_th bytea) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '3s' AS $f$
   SELECT desk.fadm_vault_is_owner(p_owner) AND desk.fadm_vault_session_ok(p_owner, p_th)
-     AND EXISTS (SELECT 1 FROM desk.fadm_vault_open v WHERE v.owner_id = p_owner AND v.session_hash = p_th AND v.locked_at IS NULL AND v.expires_at > clock_timestamp())
+     AND EXISTS (SELECT 1 FROM desk.fadm_vault_open v WHERE v.owner_id = p_owner AND v.session_hash = p_th AND v.locked_at IS NULL AND v.expires_at > clock_timestamp()
+                 AND (NOT v.dbsc_bound OR desk.fadm_vault_dbsc_ok(p_owner, p_th)))          -- binding lost = closed at once
+     AND (NOT desk.fadm_vault_require_dbsc(p_owner) OR desk.fadm_vault_dbsc_ok(p_owner, p_th))   -- the rule: device-bound session required
 $f$;
 
 -- STATUS: who is asking? {owner:false} for everybody but the owner (the folder is then simply not there); for the owner: open or locked, seconds left, how many passkeys. Expired rows are marked locked/timeout here (ledger line once).
@@ -126,10 +163,13 @@ BEGIN
   UPDATE desk.fadm_vault_open SET locked_at = clock_timestamp(), lock_reason = 'timeout' WHERE owner_id = p_owner AND session_hash = p_th AND locked_at IS NULL AND expires_at <= clock_timestamp();
   GET DIAGNOSTICS ex = ROW_COUNT;
   IF ex > 0 THEN PERFORM desk.fadm_audit(p_owner, 'vault.lock', jsonb_build_object('why', 'timeout')); END IF;
+  UPDATE desk.fadm_vault_open v SET locked_at = clock_timestamp(), lock_reason = 'dbsc_lost' WHERE v.owner_id = p_owner AND v.session_hash = p_th AND v.locked_at IS NULL AND v.dbsc_bound AND NOT desk.fadm_vault_dbsc_ok(p_owner, p_th);
+  GET DIAGNOSTICS ex = ROW_COUNT;
+  IF ex > 0 THEN PERFORM desk.fadm_audit(p_owner, 'vault.lock', jsonb_build_object('why', 'dbsc_lost')); END IF;
   SELECT count(*) INTO keys FROM desk.fadm_passkey WHERE owner_id = p_owner AND revoked_at IS NULL;
   SELECT greatest(0, ceil(extract(epoch FROM max(expires_at) - clock_timestamp()))::int) INTO secs FROM desk.fadm_vault_open WHERE owner_id = p_owner AND session_hash = p_th AND locked_at IS NULL AND expires_at > clock_timestamp();
   n := coalesce(secs, 0);
-  RETURN jsonb_build_object('owner', true, 'open', n > 0 AND desk.fadm_vault_session_ok(p_owner, p_th), 'seconds_left', n, 'keys', keys, 'needs_keys', 2, 'pq_key', EXISTS (SELECT 1 FROM desk.fadm_vault_pq WHERE owner_id = p_owner AND revoked_at IS NULL));
+  RETURN jsonb_build_object('owner', true, 'open', n > 0 AND desk.fadm_vault_gate(p_owner, p_th), 'seconds_left', n, 'dbsc', desk.fadm_vault_dbsc_ok(p_owner, p_th), 'dbsc_required', desk.fadm_vault_require_dbsc(p_owner), 'keys', keys, 'needs_keys', 2, 'pq_key', EXISTS (SELECT 1 FROM desk.fadm_vault_pq WHERE owner_id = p_owner AND revoked_at IS NULL));
 END $f$;
 
 -- PQ KEY: register (or rotate) the owner's ML-DSA-65 public key. Owner + live session + ONE fresh touch (burned) + a well-formed key; the old live key is revoked, never deleted. Closed words.
@@ -157,6 +197,21 @@ CREATE OR REPLACE FUNCTION desk.fadm_vault_pq_get(p_owner uuid) RETURNS jsonb LA
               ELSE coalesce((SELECT jsonb_build_object('why', 'ok', 'pq_public', encode(pq_public, 'hex'), 'kid', kid) FROM desk.fadm_vault_pq WHERE owner_id = p_owner AND revoked_at IS NULL), jsonb_build_object('why', 'no_pq_key')) END
 $f$;
 
+-- POLICY set: owner + live session + ONE fresh touch (burned). IDEMPOTENT: the same rule twice is success, nothing written, no touch burned. One writer per owner.
+CREATE OR REPLACE FUNCTION desk.fadm_vault_policy_set(p_owner uuid, p_touch bigint, p_th bytea, p_require boolean) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' AS $f$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('desk.vault_policy:' || coalesce(p_owner::text, ''), 0));
+  IF NOT desk.fadm_vault_is_owner(p_owner) THEN RETURN jsonb_build_object('why', 'not_owner'); END IF;
+  IF NOT desk.fadm_vault_session_ok(p_owner, p_th) THEN RETURN jsonb_build_object('why', 'no_session'); END IF;
+  IF p_require IS NULL THEN RETURN jsonb_build_object('why', 'bad_input'); END IF;
+  IF p_require AND NOT desk.fadm_vault_dbsc_ok(p_owner, p_th) THEN RETURN jsonb_build_object('why', 'needs_dbsc'); END IF;   -- never lock yourself out: you can require a device-bound session only FROM a device-bound session
+  IF desk.fadm_vault_require_dbsc(p_owner) = p_require AND EXISTS (SELECT 1 FROM desk.fadm_vault_policy WHERE owner_id = p_owner) THEN RETURN jsonb_build_object('why', 'ok', 'require_dbsc', p_require, 'again', true); END IF;
+  IF NOT desk.passkey_take_touch(p_owner, p_touch) THEN PERFORM desk.fadm_audit(p_owner, 'vault.denied', jsonb_build_object('why', 'no_fresh_touch')); RETURN jsonb_build_object('why', 'no_fresh_touch'); END IF;
+  INSERT INTO desk.fadm_vault_policy (owner_id, require_dbsc, touch_id) VALUES (p_owner, p_require, p_touch);
+  PERFORM desk.fadm_audit(p_owner, 'vault.policy', jsonb_build_object('require_dbsc', p_require));
+  RETURN jsonb_build_object('why', 'ok', 'require_dbsc', p_require);
+END $f$;
+
 -- UNLOCK (HYBRID AND): owner + live session + not rate limited + two passkeys + a registered ML-DSA key + the Rust door verified BOTH the WebAuthn assertion (touch) and the ML-DSA-65 signature (p_pq_ok) + ONE fresh touch (burned) -> a new open row, 5 minutes, bound to this session. Closed words.
 CREATE OR REPLACE FUNCTION desk.fadm_vault_unlock(p_owner uuid, p_touch bigint, p_th bytea, p_pq_ok boolean) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' AS $f$
 DECLARE keys integer; w text; bound boolean; t0 timestamptz;
@@ -169,13 +224,14 @@ BEGIN
   IF keys < 2 THEN w := 'needs_two_keys';
   ELSIF NOT EXISTS (SELECT 1 FROM desk.fadm_vault_pq WHERE owner_id = p_owner AND revoked_at IS NULL) THEN w := 'needs_pq_key';
   ELSIF p_pq_ok IS NOT TRUE THEN w := 'bad_pq';
+  ELSIF desk.fadm_vault_require_dbsc(p_owner) AND NOT desk.fadm_vault_dbsc_ok(p_owner, p_th) THEN w := 'needs_dbsc';
   ELSIF NOT desk.passkey_take_touch(p_owner, p_touch) THEN w := 'no_fresh_touch'; END IF;
   IF w IS NOT NULL THEN PERFORM desk.fadm_audit(p_owner, 'vault.denied', jsonb_build_object('why', w)); RETURN jsonb_build_object('why', w); END IF;
   SELECT s.dbsc_key IS NOT NULL INTO bound FROM desk.fadm_session s WHERE s.token_hash = p_th AND s.owner_id = p_owner;
   UPDATE desk.fadm_vault_open SET locked_at = clock_timestamp(), lock_reason = 'replaced' WHERE owner_id = p_owner AND session_hash = p_th AND locked_at IS NULL;
   t0 := clock_timestamp();   -- ONE clock reading for both columns: two readings can differ by a microsecond and the 5 minute CHECK would refuse the row (found on his server, 1 Dec 2026 15:46)
   INSERT INTO desk.fadm_vault_open (owner_id, session_hash, touch_id, opened_at, expires_at, dbsc_bound) VALUES (p_owner, p_th, p_touch, t0, t0 + interval '5 minutes', coalesce(bound, false));
-  PERFORM desk.fadm_audit(p_owner, 'vault.unlock', jsonb_build_object('minutes', 5, 'keys', keys, 'hybrid', true, 'dbsc_bound', coalesce(bound, false)));
+  PERFORM desk.fadm_audit(p_owner, 'vault.unlock', jsonb_build_object('minutes', 5, 'keys', keys, 'hybrid', true, 'dbsc_bound', coalesce(bound, false), 'pq_kid', (SELECT kid FROM desk.fadm_vault_pq WHERE owner_id = p_owner AND revoked_at IS NULL)));
   RETURN jsonb_build_object('why', 'ok', 'seconds_left', 300);
 END $f$;
 
@@ -190,9 +246,9 @@ BEGIN
   RETURN jsonb_build_object('why', 'ok', 'locked', n);
 END $f$;
 
-REVOKE ALL ON FUNCTION desk.vault_open_guard(), desk.vault_open_truncate_guard(), desk.fadm_vault_is_owner(uuid), desk.fadm_vault_session_ok(uuid, bytea), desk.fadm_vault_gate(uuid, bytea), desk.fadm_vault_status(uuid, bytea), desk.fadm_vault_unlock(uuid, bigint, bytea, boolean), desk.fadm_vault_lock(uuid, bytea, text), desk.fadm_vault_pq_register(uuid, bigint, bytea, bytea), desk.fadm_vault_pq_get(uuid), desk.vault_pq_guard(), desk.vault_pq_truncate_guard() FROM PUBLIC;
+REVOKE ALL ON FUNCTION desk.vault_open_guard(), desk.vault_open_truncate_guard(), desk.fadm_vault_is_owner(uuid), desk.fadm_vault_session_ok(uuid, bytea), desk.fadm_vault_gate(uuid, bytea), desk.fadm_vault_status(uuid, bytea), desk.fadm_vault_unlock(uuid, bigint, bytea, boolean), desk.fadm_vault_lock(uuid, bytea, text), desk.fadm_vault_pq_register(uuid, bigint, bytea, bytea), desk.fadm_vault_pq_get(uuid), desk.vault_pq_guard(), desk.vault_pq_truncate_guard(), desk.vault_policy_guard(), desk.fadm_vault_require_dbsc(uuid), desk.fadm_vault_dbsc_ok(uuid, bytea), desk.fadm_vault_policy_set(uuid, bigint, bytea, boolean) FROM PUBLIC;
 DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') THEN
-  GRANT EXECUTE ON FUNCTION desk.fadm_vault_gate(uuid, bytea), desk.fadm_vault_status(uuid, bytea), desk.fadm_vault_unlock(uuid, bigint, bytea, boolean), desk.fadm_vault_lock(uuid, bytea, text), desk.fadm_vault_pq_register(uuid, bigint, bytea, bytea), desk.fadm_vault_pq_get(uuid) TO desk_app;
+  GRANT EXECUTE ON FUNCTION desk.fadm_vault_gate(uuid, bytea), desk.fadm_vault_status(uuid, bytea), desk.fadm_vault_unlock(uuid, bigint, bytea, boolean), desk.fadm_vault_lock(uuid, bytea, text), desk.fadm_vault_pq_register(uuid, bigint, bytea, bytea), desk.fadm_vault_pq_get(uuid), desk.fadm_vault_policy_set(uuid, bigint, bytea, boolean) TO desk_app;
 END IF; END $g$;
 
 -- SELFTEST (rolled back; P0BF5 = success) ---------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -200,7 +256,7 @@ CREATE FUNCTION pg_temp.ad52_ok(c boolean, msg text) RETURNS void LANGUAGE plpgs
 DO $t$
 DECLARE o uuid; o2 uuid; sfx text := replace(gen_random_uuid()::text, '-', ''); h text := '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RzZWxmdGVzdHNlbGZ0ZXN0';
   pub bytea := decode('04' || repeat('11', 64), 'hex'); k1 uuid; k2 uuid; th bytea := sha256(convert_to('ad52-' || sfx, 'UTF8')); th2 bytea := sha256(convert_to('ad52b-' || sfx, 'UTF8'));
-  t1 bigint; tr bigint; pqk bytea := decode(repeat('5a', 1952), 'hex'); t2 bigint; t3 bigint; t4 bigint; r jsonb; ok boolean; i integer; res text;
+  t1 bigint; tr bigint; tp bigint; pqk bytea := decode(repeat('5a', 1952), 'hex'); t2 bigint; t3 bigint; t4 bigint; r jsonb; ok boolean; i integer; res text;
 BEGIN
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash) VALUES ('o52-' || sfx || '@selftest.invalid', 'AD52 Owner', 'owner', h) RETURNING id INTO o;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('a52-' || sfx || '@selftest.invalid', 'AD52 Agent', 'agent', NULL, true, 'active', true) RETURNING id INTO o2;
@@ -271,6 +327,33 @@ BEGIN
   r := desk.fadm_vault_status(o, th);
   PERFORM pg_temp.ad52_ok(r ->> 'open' = 'false' AND EXISTS (SELECT 1 FROM desk.fadm_vault_open WHERE owner_id = o AND lock_reason = 'timeout'), 'status marks the expired open as timeout');
   ok := false; BEGIN INSERT INTO desk.fadm_vault_open (owner_id, session_hash, touch_id, opened_at, expires_at) VALUES (o, th, 1, clock_timestamp(), clock_timestamp() + interval '6 minutes'); EXCEPTION WHEN check_violation THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'more than 5 minutes cannot even be written');
+  -- DBSC: an open on a bound session closes AT ONCE when the binding is lost; the rule can be required only from a bound session
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_policy_set(o, 999999999, th, true) ->> 'why' = 'needs_dbsc', 'a device-bound session cannot be required from an unbound one (no self lock-out)');
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_policy_set(o2, 1, th2, true) ->> 'why' = 'not_owner', 'an agent cannot set the rule');
+  UPDATE desk.fadm_session SET dbsc_key = '{"kty":"EC","crv":"P-256","x":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","y":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}'::jsonb, dbsc_registered_at = now(), dbsc_last_refresh_at = now() WHERE token_hash = th;
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_dbsc_ok(o, th) AND NOT desk.fadm_vault_dbsc_ok(o, th2), 'the session now counts as device-bound');
+  INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k1, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
+  r := desk.fadm_vault_policy_set(o, tp, th, true);
+  PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND desk.fadm_vault_require_dbsc(o) AND EXISTS (SELECT 1 FROM desk.fadm_ledger WHERE kind = 'vault.policy' AND actor = o), 'the rule is set with a touch and is in the ledger');
+  r := desk.fadm_vault_policy_set(o, 999999999, th, true);
+  PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND r ->> 'again' = 'true' AND (SELECT count(*) FROM desk.fadm_vault_policy WHERE owner_id = o) = 1, 'the same rule twice is success and writes nothing (idempotent)');
+  INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k1, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
+  r := desk.fadm_vault_unlock(o, tp, th, true);
+  PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND (SELECT dbsc_bound FROM desk.fadm_vault_open WHERE owner_id = o AND locked_at IS NULL) AND desk.fadm_vault_gate(o, th) IS TRUE, 'opened on a device-bound session');
+  UPDATE desk.fadm_session SET dbsc_last_refresh_at = now() - interval '25 minutes' WHERE token_hash = th;   -- the device stopped answering the challenge
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_gate(o, th) IS FALSE, 'the binding goes stale (no challenge answer for 25 minutes): the gate closes at once');
+  r := desk.fadm_vault_status(o, th);   -- (own statement: a sub-select in the same statement would not see the function's writes)
+  PERFORM pg_temp.ad52_ok((r ->> 'open')::boolean IS FALSE AND EXISTS (SELECT 1 FROM desk.fadm_vault_open WHERE owner_id = o AND lock_reason = 'dbsc_lost'), 'status marks the open row dbsc_lost');
+  INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k2, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
+  PERFORM pg_temp.ad52_ok(desk.fadm_vault_unlock(o, tp, th, true) ->> 'why' = 'needs_dbsc', 'with the rule on, an unbound session cannot open (the touch is not burned)');
+  UPDATE desk.fadm_session SET dbsc_last_refresh_at = now() WHERE token_hash = th;   -- the device answers again
+  INSERT INTO desk.fadm_passkey_touch (owner_id, passkey_id, expires_at) VALUES (o, k1, clock_timestamp() + interval '50 seconds') RETURNING id INTO tp;
+  r := desk.fadm_vault_policy_set(o, tp, th, false);
+  PERFORM pg_temp.ad52_ok(r ->> 'why' = 'ok' AND NOT desk.fadm_vault_require_dbsc(o), 'the rule can be switched off again from a bound session, with a touch');
+  UPDATE desk.fadm_session SET dbsc_last_refresh_at = now() - interval '25 minutes' WHERE token_hash = th;   -- the device stopped answering the challenge
+  ok := false; BEGIN UPDATE desk.fadm_vault_policy SET require_dbsc = true; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'the rule history cannot be edited');
+  ok := false; BEGIN DELETE FROM desk.fadm_vault_policy; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'the rule history cannot be deleted');
+  ok := false; BEGIN TRUNCATE desk.fadm_vault_policy; EXCEPTION WHEN insufficient_privilege THEN ok := true; END; PERFORM pg_temp.ad52_ok(ok, 'the rule table cannot be truncated');
   -- rate limit: ten refusals in ten minutes
   FOR i IN 1..12 LOOP res := desk.fadm_vault_unlock(o, 999999999, th, true) ->> 'why'; END LOOP;
   PERFORM pg_temp.ad52_ok(res = 'rate_limited', 'too many refusals are rate limited');

@@ -13,7 +13,7 @@ use serde::Deserialize;
 
 pub const CTX_UNLOCK: &[u8] = b"anexo-desk-vault-unlock-v1";
 pub const CTX_POP: &[u8] = b"anexo-desk-vault-pop-v1";
-const WORDS: [&str; 12] = ["ok", "not_owner", "no_session", "rate_limited", "needs_two_keys", "needs_pq_key", "bad_pq", "no_fresh_touch", "bad_input", "locked", "open", "refused"];
+const WORDS: [&str; 13] = ["ok", "not_owner", "no_session", "rate_limited", "needs_two_keys", "needs_pq_key", "bad_pq", "needs_dbsc", "no_fresh_touch", "bad_input", "locked", "open", "refused"];
 
 fn out(status: StatusCode, body: String) -> Response { (status, [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response() }
 fn err(status: StatusCode, e: &str) -> Response { out(status, serde_json::json!({"error": e}).to_string()) }
@@ -100,6 +100,19 @@ pub async fn unlock(h: HeaderMap, body: Bytes) -> Response {
     out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w, "seconds_left": left}).to_string())
 }
 
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct PolicyIn { touch: i64, require_dbsc: bool }
+/// POST /desk/v1/vault/lock/policy {touch, require_dbsc}: the owner switches "a device-bound (DBSC) session is required to open the vault" on or off with ONE fresh touch. On only from a device-bound session (no self lock-out).
+pub async fn policy(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let Some(th) = th_of(&h) else { return hidden() };
+    let Ok(b) = serde_json::from_slice::<PolicyIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if b.touch < 1 { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let q = format!("select (desk.fadm_vault_policy_set('{o}'::uuid, {}, '\\x{th}'::bytea, {})) ->> 'why'", b.touch, b.require_dbsc);
+    let w = word(one(&c, &q).await.as_deref());
+    if w == "not_owner" { return hidden(); }
+    out(if w == "ok" { StatusCode::OK } else { StatusCode::CONFLICT }, serde_json::json!({"outcome": w}).to_string())
+}
+
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct LockIn { reason: String }
 /// POST /desk/v1/vault/lock/lock {reason: user|hidden}: close the vault at once (the screen calls it when the page is hidden or closed).
 pub async fn lock(h: HeaderMap, body: Bytes) -> Response {
@@ -116,7 +129,7 @@ pub async fn lock(h: HeaderMap, body: Bytes) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test] fn words_are_closed() { assert_eq!(word(Some("ok")), "ok"); assert_eq!(word(Some("DROP TABLE")), "refused"); assert_eq!(word(None), "refused"); assert_eq!(word(Some("needs_pq_key")), "needs_pq_key"); }
+    #[test] fn words_are_closed() { assert_eq!(word(Some("ok")), "ok"); assert_eq!(word(Some("DROP TABLE")), "refused"); assert_eq!(word(None), "refused"); assert_eq!(word(Some("needs_pq_key")), "needs_pq_key"); assert_eq!(word(Some("needs_dbsc")), "needs_dbsc"); }
     #[test] fn messages_match_the_kernel() { assert_eq!(unlock_msg(&[1, 2]), b"unlock|\x01\x02".to_vec()); assert_eq!(pop_msg(5), [b"register|".as_slice(), &5i64.to_be_bytes()].concat()); }
     #[test] fn contexts_differ_and_never_verify_across() {
         use fips204::ml_dsa_65 as m; use fips204::traits::{KeyGen, SerDes, Signer};

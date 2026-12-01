@@ -32,3 +32,8 @@ export async function unlockVault(credHex: string): Promise<number> {
   if (u.status !== 200) throw new VaultWord(String(u.j.outcome ?? u.j.error ?? "refused"));
   return clampLeft(u.j.seconds_left);
 }
+/** Switch "a device-bound (DBSC) session is required to open the vault" on or off: one touch. */
+export async function setDbscRule(credHex: string, require: boolean): Promise<void> {
+  const t = await tap(credHex); const r = await call("policy", { touch: t.touch, require_dbsc: require });
+  if (r.status !== 200) throw new VaultWord(String(r.j.outcome ?? r.j.error ?? "refused"));
+}
