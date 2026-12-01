@@ -5094,4 +5094,5 @@ RULE 52 COMBO: S=yes M=N/A (no mail identity) L=yes
 
 
 ## BL-29CC1-F1 FOUNDER CONTRACT (SIDE: FOUNDER, 1 Dec 2026 PKT)
+RULE 52 HYBRID: composite id-MLDSA65-Ed25519-SHA512 (both must verify), RFC 9162 Merkle tree + inclusion proofs + hybrid-attested heads.
 WIRED TEST: E210 fbridge_* (founder bridge audit, intent before the call, outcome after, hash chain per stream, nonce echo check, verifier, head snapshots). RULE 52 COMBO: S=yes M=N/A L=yes. Research: see BLUEPRINT-ABC-01NOV.md BL-29CC1-F1 line. Open until F2: head copy outside the database, Rust reader.

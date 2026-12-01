@@ -2853,6 +2853,22 @@
    "status": "ok",
    "why": "WIMSE nonce echo check.",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F1-HYBRID",
+   "file": "docs/cursor-work/sql/E210_founder_bridge_audit.sql",
+   "must": "id-MLDSA65-Ed25519-SHA512",
+   "status": "ok",
+   "why": "Rule 52 hybrid composite key algorithm (IETF LAMPS).",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F1-MERKLE",
+   "file": "docs/cursor-work/sql/E210_founder_bridge_audit.sql",
+   "must": "fbridge_inclusion_verify",
+   "status": "ok",
+   "why": "RFC 9162 inclusion verifier.",
+   "fail_after": "2099-01-01"
   }
  ]
 }
