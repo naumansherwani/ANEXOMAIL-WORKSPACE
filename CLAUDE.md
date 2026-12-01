@@ -141,3 +141,5 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 > ## >>> 1 Dec 2026 18:2x PKT (his 18:11 order, STANDING): BLUEPRINT SOURCE OF TRUTH. The ordered phase tables (ALL-PHASES-IN-ORDER-24NOV.md + ORDER-LOCK + REASON TABLE) win over WORKING-NOW, this file and my memory; every phase row carries REASON; order changes only by his word, written in the blueprint first. Law docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, gate BP-SOT-1..3. Next Dashboard row = BL-26 B6c (needs delivery log) then BL-28 Y4, Y6. <<<
 
 > ## >>> 1 Dec 2026 19:0x PKT (his 19:02 order, STANDING): SIDE RULE: every phase names its SIDE (FOUNDER / AWAM / ADMIN DESK) in the blueprint, WORKING-NOW, ledger and every next-phase answer; ONE phase per answer, no extra talk; law BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md item 11, gate BP-SOT-8. <<<
+
+> ## >>> 1 Dec 2026 19:1x PKT (his 19:10 order): BL-29 CC1 SUBPHASES written, NO code, NO web search until he says: ADMIN DESK CC1-D1..D5 (ALL-PHASES), FOUNDER CC1-F1..F6 (BLUEPRINT-ABC-01NOV.md, founder UI only after his approved demo). One subphase at a time; he starts each. <<<

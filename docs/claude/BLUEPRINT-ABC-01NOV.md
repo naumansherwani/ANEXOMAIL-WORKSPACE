@@ -607,3 +607,15 @@ FV4a = Security folder in the founder sidebar + screen rendered live on his devi
 
 
 - Y6 timing script (scripts/y6-timing.sh) written, not yet run on his server; the phase stays open until my Chrome measurement. TESTED: scratch PG16, full AD line, script published test package timing_check version 1 in 68 ms and fadm_plans_digest lists it (first run failed on pkg_id format and features type, fixed, re-run passed).
+
+
+## FOUNDER SIDE: BL-29 CC1 BRIDGE, THE FOUNDER END (his 1 Dec 2026 19:10 order; WRITTEN ONLY, NO code, NO web search until he says). SIDE: FOUNDER. Built AFTER the Desk end CC1-D5 is GREEN; the codes are MOLDED for the founder (own copy, founder key, founder tables, NEVER Desk code or Desk key; Founder/Desk isolation stays). REASON: the founder must see Desk work numbers and send escalations (COMMAND-CENTER-BRAIN-LAW-24NOV.md); his UI LAW: the founder UI is touched only after a UI DEMO he approves.
+| Sub | SIDE | What | Needs |
+|---|---|---|---|
+| CC1-F1 | FOUNDER | contract in tech-contracts/CURRENT.md; founder SQL (next free E number) for the founder's own audit line of each crossing, hash-chained, forced RLS | D5 GREEN, his word |
+| CC1-F2 | FOUNDER | Rust reader in the founder binary: signs the request with the FOUNDER's own key (RFC 9421, HTTP/3), checks the purpose, writes the founder audit line first | F1 |
+| CC1-F3 | FOUNDER | Rust WASM kernel verifies the Desk answer before anything is shown (Rule 52) | F2 |
+| CC1-F4 | FOUNDER | UI DEMO (artifact) of the panel 'Desk at a glance' shown to him; no code until he approves it | F3 |
+| CC1-F5 | FOUNDER | the panel, ADDITIVE only (new file + one-line mount, current UI untouched), looked at 390 / 820 / 1200+ | F4 approved |
+| CC1-F6 | FOUNDER | escalation send button, his ONE install, my live Chrome proof, GREEN with WIRED: YES / REAL: YES | F5 |
+RULE 52 ADVANCE TECHNOLOGY: RFC 9421 signed read-only call over HTTP/3, Rust WASM kernel verify, OWASP append-only log. FEATURES: Desk counts at a glance, escalation to the Desk, own audit line, kernel-verified answers.

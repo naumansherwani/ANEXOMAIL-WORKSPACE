@@ -150,3 +150,14 @@ NEXT DESK ROW = BL-29 CC1 (founder-to-Desk signed purpose-limited read-only brid
 | BL-27 / B7 migration board | phase P, the Rust IMAP migrator, does not exist yet | AWL-MV (Move-In plan) |
 | to check at phase start | BL-22 payment signal, BL-23 forecast, BL-50, BL-24, BL-70, BL-73 | awam phase only if the awam data is missing |
 DESK ORDER NOW = every row that does not need the awam side: BL-29 CC1 next, then BL-46 B13 proof, BL-49, BL-07, BL-08, BL-10, BL-11, BL-12, BL-22, BL-23, BL-24, BL-61, BL-66, BL-67, BL-50, Dashboard 1n, 1a, 1o; the awam-dependent rows return when their awam phase is GREEN. Gate note: a row marked NOT YET is skipped by the ORDER-LOCK gate, a row is never silently dropped.
+
+## BL-29 CC1 SUBPHASES (his 1 Dec 2026 19:10 order; WRITTEN ONLY: NO code, NO web search until he says; he decides when each starts; ONE subphase at a time). SIDE: ADMIN DESK first, then FOUNDER. REASON: ORDER-LOCK BL-29 after BL-28; the bridge has two ends, each built in its own domain (Desk Isolation law), the founder end is molded for the founder (own copy, never Desk code).
+FEATURES (whole phase): Desk gives signed read-only COUNTS only (queue pressure, alerts by severity, customers by state, open escalations; no names, mail or customer data); founder reads and kernel-verifies; a founder escalation becomes a real Desk case (BL-09) with its own SLA; one hash-chained audit line on BOTH sides for every crossing; purpose written on every request; rate limit; fail closed. RULE 52 ADVANCE TECHNOLOGY: RFC 9421 signed read-only call over HTTP/3, WASM kernel verify, OWASP append-only log. Web research: to be repeated and written BEFORE CC1-D1 starts (his word: no web search now).
+| Sub | SIDE | What | Needs |
+|---|---|---|---|
+| CC1-D1 | ADMIN DESK | closed contract: the exact counts that may cross, the purposes, the refusals; research line in blueprint; gate entries | his word to start |
+| CC1-D2 | ADMIN DESK | SQL AD53: counts functions over real tables, crossing audit table fadm_*, hash chain, forced RLS, selftest, CHECK file | D1 |
+| CC1-D3 | ADMIN DESK | Rust door: signed read-only counts over HTTP/3, purpose header, rate limit, fail closed, audit line first | D2 |
+| CC1-D4 | ADMIN DESK | escalation intake: a founder escalation becomes a real case with its SLA (BL-09), audit line | D3 |
+| CC1-D5 | ADMIN DESK | scratch tests, his ONE install, my live Chrome proof of the Desk end, GREEN with WIRED: YES / REAL: YES | D4 |
+| CC1-F1..F6 | FOUNDER | written in BLUEPRINT-ABC-01NOV.md, built AFTER D5 | D5 |

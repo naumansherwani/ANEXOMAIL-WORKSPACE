@@ -2008,3 +2008,5 @@ Contract = last block of tech-contracts/CURRENT.md. QC1a has NO SQL and NO backe
 - Audit of Desk phases that need the awam side (his 18:58 order): AWL-WN, AWL-DL, AWL-SV, AWL-MV written in the awam blueprint (END of awam order, after the packages), REASON table in the Desk blueprint; B6c, BL-05, BL-27, Y4 wait for them; Desk next row BL-29 CC1.
 
 - SIDE RULE (his 19:02 order): every phase names its SIDE FOUNDER / AWAM / ADMIN DESK; a next-phase answer = ONE phase only. Law item 11, gate BP-SOT-8, CLAUDE.md line 1 and end, ckpt.sh pointer.
+
+- BL-29 CC1 subphases written (his 19:10 order): ADMIN DESK CC1-D1..D5 in ALL-PHASES, FOUNDER CC1-F1..F6 in BLUEPRINT-ABC-01NOV.md; one at a time; NO code and NO web search until he says; founder UI only after his approved demo; he starts each subphase.
