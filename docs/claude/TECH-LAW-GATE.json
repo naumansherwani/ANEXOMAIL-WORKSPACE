@@ -2805,6 +2805,14 @@
    "why": "BL-29CC1-D1: AD53 carries registered bridge keys, RFC 9421 freshness, rate limit and small-cell suppression",
    "fail_after": "2026-12-31",
    "live": "his SQL paste: AD53 run and CHECK OK"
+  },
+  {
+   "id": "DESK-SQL-ONLY-SQL-FOLDER",
+   "file": "docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md",
+   "must": "Desk SQL lives ONLY in admin-desk/sql",
+   "status": "ok",
+   "why": "His 1 Dec 2026 20:43 order, always: Desk SQL only in the sql folder (and sql/checks); no editor folder.",
+   "fail_after": "2099-01-01"
   }
  ]
 }
