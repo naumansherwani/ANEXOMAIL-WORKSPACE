@@ -3413,6 +3413,14 @@
    "status": "ok",
    "why": "BL-29CC1-D3 checklist line D3-22 in CODE: expiry policy written (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D3-GREEN",
+   "file": "docs/claude/anexomail-command-center/admin-desk/WORKING-NOW.md",
+   "must": "BL-29CC1-D3 (SIDE: ADMIN DESK) = GREEN BY HIS ORDER",
+   "status": "ok",
+   "why": "BL-29CC1-D3 green record: his pastes (AD55 CHECK 11 of 11, builds SAME) + my live Chrome look (escalate door 426 h3_only)",
+   "fail_after": "2099-01-01"
   }
  ]
 }
