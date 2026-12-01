@@ -9,6 +9,9 @@ export const signature_headers: (a: number, b: number, c: number, d: number, e: 
 export const stream_hello: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const vault_make: (a: number, b: number, c: number) => void;
 export const vault_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+export const vault_pq_public: (a: number, b: number, c: number, d: number, e: number) => void;
+export const vault_pq_sign_pop: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+export const vault_pq_sign_unlock: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
 export const vault_prove_held: (a: number) => void;
 export const vault_seal: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const vault_wipe: () => void;

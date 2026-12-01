@@ -110,7 +110,7 @@ async fn json_of(c: &tokio_postgres::Client, sql: &str) -> Option<Value> {
 /// POST /desk/v1/keys/state (empty body): the head now, the audit, the newest signed head.
 pub async fn state(h: HeaderMap, body: Bytes) -> Response {
     if body.len() > 64 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
-    let (c, _who) = match tokio::time::timeout(Duration::from_secs(6), owner(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
+    let (c, _who) = match tokio::time::timeout(Duration::from_secs(6), crate::vault_gate::require_open(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
     let (hd, au, sg) = (json_of(&c, "select desk.keylog_head()::text").await, json_of(&c, "select desk.keylog_audit()::text").await, json_of(&c, "select desk.keylog_signed_head_hybrid()::text").await);
     let sg = match sg { Some(v) => Some(v), None => json_of(&c, "select desk.keylog_signed_head()::text").await }; // before AD47 is installed the head is classical only; the kernel then says so
     match (hd, au, sg) { (Some(a), Some(b), Some(s)) => out(StatusCode::OK, json!({"head": a, "audit": b, "signed": s}).to_string()), _ => err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") }
@@ -124,13 +124,13 @@ fn two_ints(body: &Bytes, a: &str, b: &str) -> Option<(i64, i64)> {
 /// POST /desk/v1/keys/inclusion {"leaf_no":n,"size":m}
 pub async fn inclusion(h: HeaderMap, body: Bytes) -> Response {
     let Some((n, m)) = two_ints(&body, "leaf_no", "size") else { return err(StatusCode::BAD_REQUEST, "bad_request") };
-    let (c, _w) = match tokio::time::timeout(Duration::from_secs(6), owner(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
+    let (c, _w) = match tokio::time::timeout(Duration::from_secs(6), crate::vault_gate::require_open(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
     match json_of(&c, &format!("select desk.keylog_inclusion({n}, {m})::text")).await { Some(v) => out(StatusCode::OK, v.to_string()), None => err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") }
 }
 /// POST /desk/v1/keys/consistency {"old":n,"new":m}
 pub async fn consistency(h: HeaderMap, body: Bytes) -> Response {
     let Some((n, m)) = two_ints(&body, "old", "new") else { return err(StatusCode::BAD_REQUEST, "bad_request") };
-    let (c, _w) = match tokio::time::timeout(Duration::from_secs(6), owner(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
+    let (c, _w) = match tokio::time::timeout(Duration::from_secs(6), crate::vault_gate::require_open(&h)).await { Err(_) => return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable"), Ok(Err(r)) => return r, Ok(Ok(x)) => x };
     match json_of(&c, &format!("select desk.keylog_consistency({n}, {m})::text")).await { Some(v) => out(StatusCode::OK, v.to_string()), None => err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") }
 }
 

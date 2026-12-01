@@ -3,6 +3,7 @@
 pub mod wire;
 pub mod keylog;
 pub mod vault;
+pub mod vault_lock;
 use wasm_bindgen::prelude::*;
 
 /// Build the three request headers (nonce, ts, mac). nonce_hex = 16 random bytes from crypto.getRandomValues (JS), ts = unix seconds.
@@ -107,3 +108,23 @@ pub fn vault_prove_held() -> Result<String, JsError> { match HELD.with(|c| c.bor
 /// Drop every secret this tab holds (made or opened). Called on lock, hide, close and after 5 minutes.
 #[wasm_bindgen]
 pub fn vault_wipe() { HELD.with(wipe); MADE.with(wipe); }
+
+// ---- SV-3 Security Vault lock: ML-DSA-65 half of the touch (see vault_lock.rs) ----
+/// The ML-DSA-65 PUBLIC key (hex, 1952 bytes) derived from this passkey's PRF output (b64, 32 bytes) and its salt (hex, 32 bytes). The private key is never returned or stored.
+#[wasm_bindgen]
+pub fn vault_pq_public(prf_b64: &str, salt_hex: &str) -> Result<String, JsError> {
+    let salt = vault::unhex(salt_hex).map_err(JsError::new)?;
+    Ok(vault::hex(&vault_lock::public(&unb64(prf_b64)?, &salt).map_err(JsError::new)?))
+}
+/// Unlock signature (hex) over the one-time WebAuthn challenge (hex), FIPS 204 context anexo-desk-vault-unlock-v1.
+#[wasm_bindgen]
+pub fn vault_pq_sign_unlock(prf_b64: &str, salt_hex: &str, challenge_hex: &str) -> Result<String, JsError> {
+    let salt = vault::unhex(salt_hex).map_err(JsError::new)?; let ch = vault::unhex(challenge_hex).map_err(JsError::new)?;
+    Ok(vault::hex(&vault_lock::sign(&unb64(prf_b64)?, &salt, &vault_lock::unlock_msg(&ch), vault_lock::CTX_UNLOCK).map_err(JsError::new)?))
+}
+/// Proof of possession (hex) for the key registration: signs the touch id, context anexo-desk-vault-pop-v1.
+#[wasm_bindgen]
+pub fn vault_pq_sign_pop(prf_b64: &str, salt_hex: &str, touch: f64) -> Result<String, JsError> {
+    let salt = vault::unhex(salt_hex).map_err(JsError::new)?;
+    Ok(vault::hex(&vault_lock::sign(&unb64(prf_b64)?, &salt, &vault_lock::pop_msg(touch as i64), vault_lock::CTX_POP).map_err(JsError::new)?))
+}

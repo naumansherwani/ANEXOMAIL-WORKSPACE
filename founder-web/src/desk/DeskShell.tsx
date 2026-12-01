@@ -26,7 +26,7 @@ const GLYPH: Record<string, string> = {
   people: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", analytics: "M4 20V10M10 20V4M16 20v-7M22 20H2", bridge: "M3 17c3-8 15-8 18 0M3 17h18M7 17v-4M12 17v-6M17 17v-4", alerts: "M12 4a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0",
   policy: "M5 4h14v16H5zM9 9h6M9 13h6", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
 };
-import { VAULT_GROUP, VAULT_KEY } from "./desk_cards";
+import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
 const DEFAULT_GLYPH = "M12 8v8M8 12h8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 /** The rail is built from the module registry (modules/registry.ts): one list, never a second copy here. Groups follow his word (22 Nov 02:49): cases sit under ANEXOMAIL WORKSPACE, user problems and Managed Move-In under ADMIN DESK. */
 const NAV: NavItem[] = [
@@ -123,7 +123,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
 export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, sub = "", search = "", hash = "", nav = () => {}, act }: { me: ShellMe | null; err: string; out: boolean; onSignOut: () => void; live?: StreamState; bar?: Bar | null; snap?: Snapshot; sub?: string; search?: string; hash?: string; nav?: Nav; act?: (body: object) => Promise<number> }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 15000); return () => window.clearInterval(t); }, []);
-  const [menu, setMenu] = useState(false), [pins, setPins] = useState<string[]>(readPins), groups = orderNav(NAV, pins), toggle = (k: string) => setPins((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [...p, k]; writePins(n); return n; });
+  const [menu, setMenu] = useState(false), [pins, setPins] = useState<string[]>(readPins), navList = navFor(NAV, me?.role), groups = orderNav(navList, pins), toggle = (k: string) => setPins((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [...p, k]; writePins(n); return n; });
   // his 22 Nov 06:07: the account menu closes when he clicks anywhere else (empty screen, another card) or presses Esc; a click on the avatar or inside the menu is handled by the menu itself.
   useEffect(() => {
     if (!menu) return;
@@ -137,7 +137,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   // his 23 Nov 07:44 haan (1m-keys): Ctrl+K palette / Ctrl+/ Keys sheet. The key handler in DeskPages sends the event; the folder list is the rail itself.
   const [kb, setKb] = useState<"" | "palette" | "help">("");
   useEffect(() => { const on = (e: Event) => setKb((e as CustomEvent<"palette" | "help">).detail); window.addEventListener("desk-keys", on); return () => window.removeEventListener("desk-keys", on); }, []);
-  const kbItems: KeyItem[] = NAV.map((n) => ({ id: n.key, label: n.label, keys: keyLabel(n.key) }));
+  const kbItems: KeyItem[] = navList.map((n) => ({ id: n.key, label: n.label, keys: keyLabel(n.key) }));
   // his 22 Nov 07:49: the ANEXOMAIL brand is a link. On a sub page it goes back to the dashboard; already on the dashboard it refreshes the page. Modified clicks fall through to the browser.
   const goHome = (e: ReactMouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); if (sub) nav("/dashboard"); else window.location.reload(); };
   const d = new Date(now), first = me?.name?.trim().split(/\s+/)[0] || me?.email.split("@")[0] || "";

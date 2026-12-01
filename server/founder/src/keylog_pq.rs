@@ -33,6 +33,11 @@ pub fn verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
     let (Ok(pk), Ok(sig)): (Result<[u8; PK_LEN], _>, Result<[u8; SIG_LEN], _>) = (pk.try_into(), sig.try_into()) else { return false };
     m::PublicKey::try_from_bytes(pk).is_ok_and(|k| k.verify(msg, &sig, CTX))
 }
+/// Same check with ANOTHER FIPS 204 context (SV-3 Security Vault lock: unlock and registration proofs have their own contexts). `verify` above stays untouched.
+pub fn verify_ctx(pk: &[u8], msg: &[u8], sig: &[u8], ctx: &[u8]) -> bool {
+    let (Ok(pk), Ok(sig)): (Result<[u8; PK_LEN], _>, Result<[u8; SIG_LEN], _>) = (pk.try_into(), sig.try_into()) else { return false };
+    m::PublicKey::try_from_bytes(pk).is_ok_and(|k| k.verify(msg, &sig, ctx))
+}
 /// The id of a public key (same rule as the signer and SQL).
 pub fn kid_of(pk: &[u8]) -> String { hex_prefix(&Sha256::digest(pk)) }
 fn hex_prefix(d: &[u8]) -> String { d.iter().take(8).map(|x| format!("{x:02x}")).collect() }

@@ -45,6 +45,21 @@ export function vault_make(user_id: string): string;
 export function vault_open(vault_json: string, cred_hex: string, prf_b64: string): string;
 
 /**
+ * The ML-DSA-65 PUBLIC key (hex, 1952 bytes) derived from this passkey's PRF output (b64, 32 bytes) and its salt (hex, 32 bytes). The private key is never returned or stored.
+ */
+export function vault_pq_public(prf_b64: string, salt_hex: string): string;
+
+/**
+ * Proof of possession (hex) for the key registration: signs the touch id, context anexo-desk-vault-pop-v1.
+ */
+export function vault_pq_sign_pop(prf_b64: string, salt_hex: string, touch: number): string;
+
+/**
+ * Unlock signature (hex) over the one-time WebAuthn challenge (hex), FIPS 204 context anexo-desk-vault-unlock-v1.
+ */
+export function vault_pq_sign_unlock(prf_b64: string, salt_hex: string, challenge_hex: string): string;
+
+/**
  * Is a key unlocked in this tab, and prove again that it works (encrypt + decrypt + sign + verify). Empty string = locked.
  */
 export function vault_prove_held(): string;
@@ -81,6 +96,9 @@ export interface InitOutput {
     readonly stream_hello: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly vault_make: (a: number, b: number, c: number) => void;
     readonly vault_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly vault_pq_public: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly vault_pq_sign_pop: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly vault_pq_sign_unlock: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly vault_prove_held: (a: number) => void;
     readonly vault_seal: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
     readonly vault_wipe: () => void;

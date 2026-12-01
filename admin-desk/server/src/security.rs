@@ -30,7 +30,7 @@ pub fn health_shape_ok(v: &Value) -> bool {
 }
 
 pub async fn health(h: HeaderMap, body: Bytes) -> Response {
-    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
     if body.len() > 64 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
     match rows(&c, &format!("select desk.fadm_security_health('{o}'::uuid)::text")).await {
         Ok(v) => match v.first().and_then(|r| r.get(0)) {

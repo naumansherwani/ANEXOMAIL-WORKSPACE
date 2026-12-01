@@ -72,7 +72,7 @@ pub async fn state(h: HeaderMap, body: Bytes) -> Response {
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct PutIn { touch: i64, local: String, cert_sha256: String, secret_iv: String, secret_ct: String, wraps: serde_json::Value }
 /// POST /desk/v1/vault/put: the browser's sealed vault (ciphertext + one wrapped data key per passkey). Needs one fresh touch. The server cannot open what it stores.
 pub async fn put(h: HeaderMap, body: Bytes) -> Response {
-    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
     let Some(v) = parse(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     let Ok(b) = serde_json::from_value::<PutIn>(v) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     let (Some(sha), Some(iv), Some(ct)) = (hex_dec(&b.cert_sha256), hex_dec(&b.secret_iv), b64u(&b.secret_ct)) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
@@ -85,7 +85,7 @@ pub async fn put(h: HeaderMap, body: Bytes) -> Response {
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct PublishIn { touch: i64, local: String, fingerprint: String, cert: String }
 /// POST /desk/v1/vault/publish: one fresh touch publishes the PUBLIC certificate of a restricted mailbox in the key log (AD51 + AD48 refuse secret packets and armor), then the Desk signs the new key log head (classic + ML-DSA).
 pub async fn publish(h: HeaderMap, body: Bytes) -> Response {
-    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
     let Ok(b) = serde_json::from_slice::<PublishIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     let Some(cert) = b64u(&b.cert) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     if b.touch < 1 || !local_ok(&b.local) || b.fingerprint.len() != 64 || !b.fingerprint.bytes().all(|x| x.is_ascii_digit() || (b'a'..=b'f').contains(&x)) || cert.len() < 64 || cert.len() > 200_000 { return err(StatusCode::BAD_REQUEST, "bad_body"); }
@@ -102,7 +102,7 @@ pub fn publish_word(raw: Option<&str>) -> &'static str { raw.and_then(|w| PUBLIS
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct OpenIn { touch: i64, local: String }
 /// POST /desk/v1/vault/open: burns one fresh touch, gets the single-use ticket from the database and reads the vault with it in the same call. The ticket is never sent to the browser.
 pub async fn open(h: HeaderMap, body: Bytes) -> Response {
-    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
     let Ok(b) = serde_json::from_slice::<OpenIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     if b.touch < 1 || !local_ok(&b.local) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
     let Some(j) = one(&c, &format!("select desk.key_vault_open_ticket('{o}'::uuid, {}, {})::text", b.touch, lit(&b.local))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };

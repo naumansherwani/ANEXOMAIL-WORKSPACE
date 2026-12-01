@@ -2553,6 +2553,24 @@
    "why": "Employees never see the folder: the rail item exists only for the owner role and the page answers as an unknown page to anyone else (server 404 first, never CSS hiding). His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
    "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+  },
+  {
+   "id": "SV3-9",
+   "file": "docs/claude/tech-contracts/CURRENT.md",
+   "must": "LAYERS NOTE SV-3",
+   "status": "open",
+   "why": "His 1 Dec 2026 15:28 order, no approval without it: WebAuthn hardware signature and DBSC are classical (no fingerprint/TPM runs ML-DSA today); the ML-DSA-65 seed is software-sealed (HKDF from the passkey PRF, never on a server, never in hardware). So 'beyond military grade' = LAYERS combined with AND, and this note stays in the contract. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: note written."
+  },
+  {
+   "id": "SV3-10",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
+   "must": "fadm_vault_pq",
+   "status": "open",
+   "why": "ML-DSA-65 public key table (append-only, forced RLS) + hybrid unlock (p_pq_ok) + DBSC bind recorded; existing AD52 gate code kept intact, advanced only. RULE 52 COMBO: S=yes M=N/A L=yes.",
+   "fail_after": "2026-12-03",
+   "live": "1 Dec 2026 15:3x PKT: written, selftest + receipt pass."
   }
  ]
 }

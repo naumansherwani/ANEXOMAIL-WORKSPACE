@@ -3,7 +3,7 @@
 // bound to this call's method + path + nonce, fresh clock. After sign-in every request carries the HKDF/HMAC request MAC made in the kernel.
 // An answer that fails is THROWN (DeskRefused), never shown. Transport = the shared pre-session helper realDeps().fetch (no new raw fetch);
 // the browser rides HTTP/3 to the Desk when Alt-Svc is taken. Nothing from the founder kernel or founder keys is used here.
-import init, { key_log_view, lookup_view, request_headers, signature_headers, verify_answer, vault_make, vault_open, vault_prove_held, vault_seal, vault_wipe } from "./kernel/anexomail_desk_kernel.js";
+import init, { key_log_view, lookup_view, request_headers, signature_headers, verify_answer, vault_make, vault_open, vault_pq_public, vault_pq_sign_pop, vault_pq_sign_unlock, vault_prove_held, vault_seal, vault_wipe } from "./kernel/anexomail_desk_kernel.js";
 import { realDeps } from "../signin_passkey";
 import { DESK_SESSION_KEY } from "./desk_pure";
 import { LOOKUP_PATH, parseLookupView, UNAVAILABLE, type LookupState } from "./desk_lookup_pure";
@@ -116,4 +116,4 @@ export function refusedMessage(code: string): string {
 }
 
 /** B12 sealed vault: the kernel's vault functions (key made, sealed, opened and held ONLY inside the kernel; JS never gets the secret). */
-export async function vaultKernel() { await (ready ??= init()); return { vault_make, vault_seal, vault_open, vault_prove_held, vault_wipe }; }
+export async function vaultKernel() { await (ready ??= init()); return { vault_make, vault_seal, vault_open, vault_prove_held, vault_wipe, vault_pq_public, vault_pq_sign_unlock, vault_pq_sign_pop }; }

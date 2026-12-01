@@ -122,3 +122,6 @@ export function ctrlHomeTarget(e: { code: string; altKey: boolean; shiftKey: boo
 export function typingTarget(t: { tagName?: string; isContentEditable?: boolean } | null): boolean {
   const n = (t?.tagName ?? "").toLowerCase(); return n === "input" || n === "textarea" || n === "select" || t?.isContentEditable === true;
 }
+
+/** SV-3: the Security Vault folder exists in the rail ONLY for the owner role (the server answers 404 to anyone else; this is not the lock, only the absence of a dead link). */
+export function navFor<T extends { key: string }>(nav: T[], role: string | undefined): T[] { return role === "owner" ? nav : nav.filter((n) => n.key !== VAULT_KEY); }

@@ -31,6 +31,7 @@ mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_
 mod escalations;
 mod pressure;
 mod security;
+mod vault_gate;
 mod staff;
 mod customers;
 mod deliverability;
@@ -153,6 +154,10 @@ async fn main() {
         .route("/desk/v1/vault/put", post(vault::put))
         .route("/desk/v1/vault/open", post(vault::open))
         .route("/desk/v1/vault/publish", post(vault::publish))
+        .route("/desk/v1/vault/lock/status", post(vault_gate::status))
+        .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))
+        .route("/desk/v1/vault/lock/unlock", post(vault_gate::unlock))
+        .route("/desk/v1/vault/lock/lock", post(vault_gate::lock))
         .route("/desk/v1/bind/propose", post(bind_exception::propose))
         .route("/desk/v1/bind/decide", post(bind_exception::decide))
         .route("/desk/v1/bind/withdraw", post(bind_exception::withdraw))
