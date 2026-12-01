@@ -1,7 +1,7 @@
-# WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
+# WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3 Security Vault lock: owner-only, passkey + ML-DSA-65 hybrid, 5 minutes
+DOING: SV-3 installed live (SQL 18/18, web SAME), key icon on the folder, waits for his touch
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,20 +21,45 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- ebc33942 SV-3 fix: AD52 upgrades an already installed AD52 (CHECK gets dbsc_lost)
 - 1d242425 SV-3: AD52 advanced: DBSC enforced in SQL (binding lost = vault closes), device-bound rule with touch, Rust policy door, UI toggle
 - 834918a0 SV-3 fix: AD52 open row uses ONE clock reading (5 minute CHECK refused by 1 microsecond on his server)
 - a7016050 SV-3: WIRED TEST line in the contract (real sandbox proof)
 - c0a76bd4 SV-3 Security Vault lock: owner-only, passkey + ML-DSA-65 hybrid, 5 minutes
-- 869e7cd5 SV-3: locked technology list written to the gate (SV3-1..8) and the contract
 
 ## Uncommitted files (half-done work if any)
+ D admin-desk/state/INSTALL-PENDING.txt
+ M docs/claude/B12-FINAL-PLAN-01DEC.md
+ M docs/claude/BLUEPRINT-ABC-01NOV.md
+ M docs/claude/DONE-DO-NOT-REPEAT.md
+ M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
+ M docs/claude/RESUME-POINT.md
+ D docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+ M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M docs/claude/founder/PULL-COMMANDS.md
  M docs/claude/state/WORKING-NOW.md
+ M docs/claude/tech-contracts/CURRENT.md
+ M docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+ M docs/cursor-work/DONE-DO-NOT-REPEAT.md
+ M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
+ M docs/cursor-work/founder/founder-commands.md
+ M docs/cursor-work/server/DEPLOY-MANIFEST.txt
+ M docs/cursor-work/server/PULL-COMMANDS.md
+ M founder-web/dist-desk/desk.html
+ M founder-web/src/desk/DeskShell.tsx
+?? founder-web/dist-desk/assets/desk-BS-D4DZg.js
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 15 +--------------
- 1 file changed, 1 insertion(+), 14 deletions(-)
+ docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
+ docs/cursor-work/founder/founder-commands.md       |  2 ++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 35 ++++++++++----------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ founder-web/dist-desk/desk.html                    |  2 +-
+ founder-web/src/desk/DeskShell.tsx                 |  2 +-
+ 19 files changed, 72 insertions(+), 40 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +70,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (b8f7d3e94c8b7746913445a471b50afcbe270d50)
+WIP snapshot: refs/wip/last (280b39493d5a14d6dc8aa3da79be23211a3fd585)
