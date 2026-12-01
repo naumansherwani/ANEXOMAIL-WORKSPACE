@@ -26,11 +26,15 @@ const GLYPH: Record<string, string> = {
   people: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", analytics: "M4 20V10M10 20V4M16 20v-7M22 20H2", bridge: "M3 17c3-8 15-8 18 0M3 17h18M7 17v-4M12 17v-6M17 17v-4", alerts: "M12 4a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0",
   policy: "M5 4h14v16H5zM9 9h6M9 13h6", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
 };
+import { VAULT_GROUP, VAULT_KEY } from "./desk_cards";
 const DEFAULT_GLYPH = "M12 8v8M8 12h8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 /** The rail is built from the module registry (modules/registry.ts): one list, never a second copy here. Groups follow his word (22 Nov 02:49): cases sit under ANEXOMAIL WORKSPACE, user problems and Managed Move-In under ADMIN DESK. */
 const NAV: NavItem[] = [
   { key: "dashboard", group: "", label: "Dashboard", glyph: ico("M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"), live: true },
   ...MODULES.map((m): NavItem => ({ key: m.key, group: m.group, label: m.label, glyph: ico(GLYPH[m.key] ?? DEFAULT_GLYPH), live: m.status === "live" })),
+  // his 1 Dec 2026 14:43 word: the Security health (all of it, as built) MOVES into ONE folder at the END of the rail named SECURITY VAULT. Nothing is rebuilt: the same page, the same /dashboard/security route, the same code.
+  // (the lock, so that only he opens it, is the NEXT step he gives; this step is the move only)
+  { key: VAULT_KEY, group: VAULT_GROUP, label: "Security health", glyph: ico("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"), live: true },
 ];
 const PIN_KEY = "anexo.desk.pins";
 const readPins = (): string[] => { try { const v = JSON.parse(window.localStorage.getItem(PIN_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };

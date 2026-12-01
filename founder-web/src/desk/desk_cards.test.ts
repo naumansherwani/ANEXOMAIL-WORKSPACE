@@ -47,3 +47,7 @@ _d("Ctrl+D goes to the Dashboard (his 23 Nov 06:42 word)", () => {
 });
 
 test("a card can sit on a digit key: Alt+Shift+8 opens Customers and plans", () => { const e = { code: "Digit8", altKey: true, shiftKey: true, ctrlKey: false, metaKey: false }; expect(comboTarget(e)).toBe("/dashboard/customers"); expect(comboTarget({ ...e, ctrlKey: true })).toBeNull(); });
+test("the Security Vault folder (his 1 Dec 14:43 word): the moved card is a real, wired card, its page route is unchanged, the folder name is exact", async () => {
+  const m = await import("./desk_cards");
+  expect(m.VAULT_GROUP).toBe("Security Vault"); expect(m.cardById(m.VAULT_KEY)?.wired).toBe(true); expect(m.route(m.VAULT_KEY)).toBe("/dashboard/security");
+});

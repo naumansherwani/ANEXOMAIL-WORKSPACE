@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { Snapshot } from "./desk_stream";
 import { asServices, ago } from "./desk_bridge_pure";
 import { trendOf, trendWords, sparkSegments } from "./desk_trend_pure";
-import { ACT_LABEL, CARDS, actBody, actMessage, actsFor, needsConfirm, type AlertAct, type AlertRow, alertFilter, asAlerts, cardById, filterAlerts, route, shortcutLabel } from "./desk_cards";
+import { VAULT_KEY, ACT_LABEL, CARDS, actBody, actMessage, actsFor, needsConfirm, type AlertAct, type AlertRow, alertFilter, asAlerts, cardById, filterAlerts, route, shortcutLabel } from "./desk_cards";
 import { DeskLink, type Nav } from "./DeskNav";
 import { canSeeTech, systemsModel, type Level } from "./desk_systems_pure";
 import { barModel } from "./desk_bridge_pure";
@@ -54,7 +54,7 @@ const Arrow = () => <span className="dcc-go" aria-hidden="true">→</span>;
 export function DeskCardGrid({ nav }: { nav: Nav }) {
   return (
     <section className="dcc" aria-label="Desk areas"><style>{CSS}</style>
-      {CARDS.filter((c) => !c.onBar).map((c) => (
+      {CARDS.filter((c) => !c.onBar && c.id !== VAULT_KEY).map((c) => (
         <DeskLink key={c.id} to={route(c.id)} nav={nav} className="dcc-card" keys={shortcutLabel(c.id)} badge>
           <p className="dcc-k">{c.label}<Arrow /></p>
           <p className="dcc-v">{c.wired ? c.what : c.waits}</p>

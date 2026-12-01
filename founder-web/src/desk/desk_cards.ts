@@ -22,6 +22,8 @@ export const CARDS: Card[] = [
   { id: "reports", key: "r", label: "Reports", track: "lookup", phase: "1m-6", wired: true, onBar: false, what: "Volume, first response, resolution, backlog", waits: "Not connected yet. Shows when reports are ready." },
   { id: "audit", key: "u", label: "Ledger", track: "lookup", phase: "1m-L", wired: true, onBar: false, what: "Append-only ledger: the newest lines, who wrote them (by kind of account) and a live chain check", waits: "" },
 ];
+/** his 1 Dec 2026 14:43 word: the Security health MOVES from the dashboard grid into the folder SECURITY VAULT at the end of the rail. Same card, same page, same code; only its place changes. */
+export const VAULT_GROUP = "Security Vault", VAULT_KEY = "security";
 export const route = (id: string) => `/dashboard/${id}`;
 export const cardById = (id: string) => CARDS.find((c) => c.id === id) ?? null;
 /** /dashboard/<sub> -> "<sub>"; "" for the home dashboard. */
