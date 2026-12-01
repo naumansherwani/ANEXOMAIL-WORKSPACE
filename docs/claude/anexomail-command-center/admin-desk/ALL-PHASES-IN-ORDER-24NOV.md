@@ -101,3 +101,19 @@ Then B13 is whole only when a real request is approved by a customer admin and o
 2 Mailboxes (I + N: addresses, compose, Tiptap, attachments, outbound TLS) | 3 Cases (K) | 4 Replies | 5 Routing | 6 SLA clocks | 7 Automations (J auto mail) | 8 Admin Desk group (P Managed Move-In, O CRM, M hybrid post-quantum, Quality) | 9 Company group (G org + policy, H staff accounts, L transparency log, Audit, last R feature feed + employee accounts) | End Q final audit + load proof.
 
 ## BILLIONAIRE LIST (BL rows, built after the Dashboard order, his ORDER-LOCK 23 Nov 09:35): BL-04, 26, 28, 29, 46, 49, 48, 07, 08, 10, 11, 12, 22, 23, 24, 61, 66, 67, 50, 05, 63, 27, 68..78 = 33 rows; BL-04 GREEN, BL-26 part 1 GREEN, the rest OPEN in that order.
+
+
+## REASON TABLE (his 1 Dec 2026 18:11 PKT order: blueprint = SOURCE OF TRUTH, every phase row carries its REASON; law docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md)
+| Row | REASON (why here, depends on, unblocks) |
+|---|---|
+| B6c (BL-26 part 2) | REASON: ORDER-LOCK puts BL-26 before BL-28; rates (bounce/complaint) need a real mail delivery log, which does not exist yet: dependency check first, then build; unblocks bounce/complaint cards. |
+| B9c Y4 (BL-28) | REASON: ORDER-LOCK BL-28; the plan catalogue (Y1..Y3, Y5 GREEN) already feeds it; Y4 = what-is-new notice to the customer from the same release table; unblocks Y6. |
+| B9c Y6 (BL-28) | REASON: one-second live-change timing proof; needs Y1..Y5 live and his answer on the test plan version; closes BL-28. |
+| BL-29 CC1 | REASON: ORDER-LOCK right after BL-28; founder-to-Desk read-only bridge needs plan catalogue + B12 key transparency (GREEN). |
+| B7 | REASON: blocked by phase P (outside the Dashboard); stays last of Folder 1 steps until P exists. |
+| 1a | REASON: browser page load on HTTP/3 (his DNS done, Chrome still shows h2); browser/network side, proven by Network panel h3. |
+| 1n | REASON: Team fan-out + MoQ stream infrastructure; needs the Dashboard cards done; not written yet. |
+| 1o | REASON: Dashboard FINAL look 390/820/1200+; closes Folder 1 and unfreezes Folders 2..9. |
+| Folders 2..9 | REASON: frozen until Folder 1 is whole (his 22 Nov lock); rail order Mailboxes, Cases, Replies, Routing, SLA clocks, Automations, Admin Desk group, Company group. |
+| Employee accounts + employee mailbox | REASON: CC-LAST (his 24 Nov + 1 Dec 18:02 word): needs every folder before it; the Desk vault employee 404 look belongs here (R4-3..R4-10). |
+| End audit Q | REASON: last row; audits everything above. |
