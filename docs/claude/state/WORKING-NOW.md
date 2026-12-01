@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: FH-2: E209 SQL green on his server (CHECK_E209 8 of 8, CHECK_E208 7 of 7); Rust install and Chrome look next
+DOING: his 14:43/14:45: founder-install OK (E209 probe installed), Desk Security Vault = move Security health into a bottom folder only
 NEXT STEP: Next: his passkeys (step 2), then my live look
 HIS LAST WORD: his order 12:34 Security Vault folder
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,11 +21,11 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 3a12d0d2 FH-2: E209 SQL green on his server (CHECK_E209 8 of 8, CHECK_E208 7 of 7); Rust install and Chrome look next
 - f114a7c2 FH-2: E209 outbound mail heartbeat from the real outbox + Rust probe wiring (written and tested, not installed)
 - 31f5e5cb his 14:14 word: founder Security complete, outbound signal fix first then Desk Security Vault
 - 95d3bf67 B12: his 13:15 word written before compaction (Desk Security health becomes locked folder Security Vault at end of Desk sidebar, everything as built; outbound mail relay off; gate DESK-SV)
 - 69bb8be5 B12: his 13:13 decisions written before compaction (Desk Security Vault folder, step 2 done, open items)
-- fc267632 R1+R2 GREEN live: Anexo Vault under Security, heartbeat probes working; next steps written
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
@@ -54,7 +54,7 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  docs/cursor-work/founder/founder-commands.md       |  2 ++
  docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
  lovable-gold/README.md                             |  2 +-
- 15 files changed, 30 insertions(+), 27 deletions(-)
+ 15 files changed, 29 insertions(+), 24 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -65,4 +65,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (868a1475a82fe13ea6a9aed25804aeb588aa6fe5)
+WIP snapshot: refs/wip/last (50fb7095a5d0b5b215bdb74e75043d0dfd931f54)
