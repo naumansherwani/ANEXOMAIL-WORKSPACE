@@ -153,3 +153,5 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 > ## >>> 1 Dec 2026 19:3x PKT (his 19:29 order): BL-29CC1-D1 = CONTRACT + RESEARCH + SQL AD53 (ONE phase, SQL pull line); Desk ids D1..D4 (D2 Rust door, D3 escalation, D4 test+install+proof); order D1, F1, D2, F2, D3, F3, D4, F4, F5, F6. SQL AD53 is the open part of D1. <<<
 
 > ## >>> 1 Dec 2026 PKT (his 19:3x order): BL-29CC1-D1 SQL AD53 WRITTEN + TESTED (twice on scratch PG16), NOT INSTALLED; give him ONLY the SQL line (install-line.sh sql). <<<
+
+> ## >>> 1 Dec 2026 20:1x PKT HIS ORDER (Chairman/Founder Nauman Sherwani, 20:12, STANDING, tells the gates): when a phase needs both installs, ALL install lines (SQL, WEB, MAIL) go in ONE reply, in that order (Rule 75b, install-line.sh all); he runs 1 then 2 and pastes both; 'ONE COMMAND PER REPLY' no longer stops a reply that carries the whole set. A stale pending entry is cleared only by his paste (done <kind>). Work stays on hold until he has the lines. <<<

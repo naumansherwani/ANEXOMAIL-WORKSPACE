@@ -2787,6 +2787,15 @@
    "why": "BL-29CC1-D1: the Desk bridge SQL AD53 (counts-only door, hash-chained crossing ledger, nonce replay guard) is in the repo and tested",
    "fail_after": "2026-12-31",
    "live": "his SQL paste: AD53 run and CHECK OK"
+  },
+  {
+   "id": "RULE-75B-ALL-LINES",
+   "file": "docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md",
+   "must": "ALL install lines (SQL, WEB, MAIL) go in ONE reply",
+   "status": "ok",
+   "why": "His 1 Dec 2026 20:12 order: both install lines in one reply (Rule 75b)",
+   "fail_after": "2027-12-31",
+   "live": "every phase reply"
   }
  ]
 }
