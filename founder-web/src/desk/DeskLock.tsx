@@ -21,7 +21,7 @@ export function DeskLock({ children }: { children: ReactNode }) {
     const t = window.setInterval(() => { const l = Math.ceil((end.current - Date.now()) / 1000); if (l <= 0) { setLeft(0); void refresh(); } else setLeft(l); }, 1000);
     const hide = () => { if (document.visibilityState === "hidden") void lockIt("hidden"); };
     document.addEventListener("visibilitychange", hide); window.addEventListener("pagehide", hide);
-    return () => { window.clearInterval(t); document.removeEventListener("visibilitychange", hide); window.removeEventListener("pagehide", hide); void lockNow("hidden"); };
+    return () => { window.clearInterval(t); document.removeEventListener("visibilitychange", hide); window.removeEventListener("pagehide", hide); };
   }, [open, refresh, lockIt]);
   const run = async (f: (k: Pk) => Promise<void>) => {
     setBusy(true); setMsg("");
