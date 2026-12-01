@@ -12,7 +12,7 @@
 //!   `/founder/v1/exchange` IS allowed since K8d-S4 (11 Nov 21:40): a device with a hybrid PROOF KEY (ES256 + ML-DSA-65, E164) proves itself with a signed proof instead of the cookie; the DBSC
 //!   chip stays in the loop because the server also requires the chip to be alive. Every call that arrives here carries the request EXTENSION `WtCall` (set by this file only, never a header,
 //!   so no client can forge it), which is how the exchange knows it came over the kernel.
-//! - Only these request headers pass: authorization, content-type, accept, x-fo-ts, x-fo-sig, x-founder-kernel, x-device-proof. `host`, `x-real-ip`, `x-fo-proto`, cookies are never
+//! - Only these request headers pass: authorization, content-type, accept, x-fo-ts, x-fo-sig, x-founder-kernel, x-device-proof, and the FV-15 vault signature headers signature-input, signature, x-fo-nonce, content-digest. `host`, `x-real-ip`, `x-fo-proto`, cookies are never
 //!   taken from the caller: the server sets host + the real peer address + user-agent/client-hints from the WebTransport handshake, and the protocol layer marks the call h3 (QUIC).
 //! - Caps: request 1 MiB, response 8 MiB, 32 calls in flight per session, 15 s per call, session life 10 minutes (the kernel reconnects).
 use std::{net::IpAddr, sync::Arc, time::Duration};
@@ -32,7 +32,8 @@ pub struct WtCall;
 const MAX_INFLIGHT: usize = 32;
 const CALL_WAIT: Duration = Duration::from_secs(15);
 const LIFE: Duration = Duration::from_secs(600);
-const ALLOW: &[&str] = &["authorization", "content-type", "accept", "x-fo-ts", "x-fo-sig", "x-founder-kernel", "x-device-proof"];
+// FV-15: the four RFC 9421 vault-signature headers must pass too, or the kernel RPC drops them and every vault door answers sig_required.
+const ALLOW: &[&str] = &["authorization", "content-type", "accept", "x-fo-ts", "x-fo-sig", "x-founder-kernel", "x-device-proof", "signature-input", "signature", "x-fo-nonce", "content-digest"];
 
 fn path_ok(p: &str) -> bool {
     p.len() <= 1024 && p.starts_with("/founder/v1/") && !p.contains("..") && !p.contains("//") && !p.contains('#')
@@ -136,6 +137,12 @@ mod tests {
     const IP: &str = "203.0.113.9";
     fn p(j: &str, body: &[u8]) -> Result<Request<Body>, u16> { let mut v = j.as_bytes().to_vec(); v.push(b'\n'); v.extend_from_slice(body); parse(&v, "founderworkspace.anexomail.com", IP.parse().unwrap(), Some("Mozilla/5.0 Chrome/130"), Some("\"Chromium\";v=\"130\"")) }
 
+    #[test]
+    fn the_fv15_vault_signature_headers_pass_the_kernel_rpc() {
+        let r = p(r#"{"m":"POST","p":"/founder/v1/vault/state","h":{"Authorization":"Bearer abc","content-type":"application/json","x-fo-ts":"1","x-fo-sig":"ab","signature-input":"sig1=();alg=\"hmac-sha512\"","signature":"sig1=:AA==:","x-fo-nonce":"00ff","content-digest":"sha-256=:AA==:"}}"#, b"{}").unwrap();
+        let h = r.headers();
+        for n in ["signature-input", "signature", "x-fo-nonce", "content-digest"] { assert!(h.contains_key(n), "{n} must reach the router"); }
+    }
     #[test]
     fn a_good_call_becomes_the_http3_request_the_router_expects() {
         let r = p(r#"{"m":"POST","p":"/founder/v1/devices/revoke?x=1","h":{"Authorization":"Bearer abc","content-type":"application/json","x-fo-ts":"1","x-fo-sig":"ab"}}"#, b"{\"a\":1}").unwrap();
