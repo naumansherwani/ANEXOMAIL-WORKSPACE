@@ -2869,6 +2869,14 @@
    "status": "ok",
    "why": "RFC 9162 inclusion verifier.",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F1-GREEN",
+   "file": "docs/claude/BLUEPRINT-ABC-01NOV.md",
+   "must": "BL-29CC1-F1 (SIDE: FOUNDER) = GREEN",
+   "status": "ok",
+   "why": "F1 is GREEN (his paste: CHECK_E210 15 of 15 OK); never reopen, never repeat to him.",
+   "fail_after": "2099-01-01"
   }
  ]
 }
