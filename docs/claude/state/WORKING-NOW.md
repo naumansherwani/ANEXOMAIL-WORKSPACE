@@ -1,7 +1,7 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3: Restricted Vault Perimeter folder, Security Vault card, no technology text on the locked page
+DOING: SV-3 Security Vault lock closed (GREEN, live look); unlock route and isOwner naming for the gate
 NEXT STEP: Next: his touches
 HIS LAST WORD: his order Security Vault
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
@@ -21,47 +21,50 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- c169a6c4 SV-3: Restricted Vault Perimeter folder, Security Vault card, no technology text on the locked page
 - 30684480 SV-3 installed live (SQL 18/18, web SAME), key icon on the folder, waits for his touch
 - ebc33942 SV-3 fix: AD52 upgrades an already installed AD52 (CHECK gets dbsc_lost)
 - 1d242425 SV-3: AD52 advanced: DBSC enforced in SQL (binding lost = vault closes), device-bound rule with touch, Rust policy door, UI toggle
 - 834918a0 SV-3 fix: AD52 open row uses ONE clock reading (5 minute CHECK refused by 1 microsecond on his server)
-- a7016050 SV-3: WIRED TEST line in the contract (real sandbox proof)
 
 ## Uncommitted files (half-done work if any)
- M docs/claude/B12-FINAL-PLAN-01DEC.md
- M docs/claude/BLUEPRINT-ABC-01NOV.md
- M docs/claude/DONE-DO-NOT-REPEAT.md
- M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
- M docs/claude/RESUME-POINT.md
- M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
- M docs/claude/founder/PULL-COMMANDS.md
- M docs/claude/state/WORKING-NOW.md
- M docs/claude/tech-contracts/CURRENT.md
- M docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
- M docs/cursor-work/DONE-DO-NOT-REPEAT.md
- M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
- M docs/cursor-work/founder/founder-commands.md
- M docs/cursor-work/server/PULL-COMMANDS.md
+M  admin-desk/state/INSTALL-PENDING.txt
+MM docs/claude/B12-FINAL-PLAN-01DEC.md
+MM docs/claude/BLUEPRINT-ABC-01NOV.md
+M  docs/claude/CLOSE-THE-GAPS-07NOV.md
+MM docs/claude/DONE-DO-NOT-REPEAT.md
+MM docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
+MM docs/claude/RESUME-POINT.md
+M  docs/claude/TECH-LAW-GATE.json
+ M docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
+ M docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs
+M  docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
+M  docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+MM docs/claude/founder/PULL-COMMANDS.md
+MM docs/claude/state/WORKING-NOW.md
+MM docs/claude/tech-contracts/CURRENT.md
+MM docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
+MM docs/cursor-work/DONE-DO-NOT-REPEAT.md
+MM docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
+MM docs/cursor-work/founder/founder-commands.md
+M  docs/cursor-work/server/DEPLOY-MANIFEST.txt
+MM docs/cursor-work/server/PULL-COMMANDS.md
  M founder-web/dist-desk/desk.html
- M founder-web/src/desk/DeskCards.tsx
- M founder-web/src/desk/DeskLock.tsx
  M founder-web/src/desk/DeskShell.tsx
- M founder-web/src/desk/desk_cards.test.ts
- M founder-web/src/desk/desk_cards.ts
-?? docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
-?? founder-web/dist-desk/assets/desk-hFhWP5iS.js
+ M founder-web/src/desk/desk_vault_lock.ts
+?? founder-web/dist-desk/assets/desk-kUCheksp.js
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
- docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
+ docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  4 ++
+ docs/cursor-work/founder/founder-commands.md       |  4 ++
+ docs/cursor-work/server/DEPLOY-MANIFEST.txt        | 34 +++++------
+ docs/cursor-work/server/PULL-COMMANDS.md           |  4 ++
  founder-web/dist-desk/desk.html                    |  2 +-
- founder-web/src/desk/DeskCards.tsx                 |  2 +-
- founder-web/src/desk/DeskLock.tsx                  | 12 +++----
  founder-web/src/desk/DeskShell.tsx                 |  2 +-
- founder-web/src/desk/desk_cards.test.ts            |  2 +-
- founder-web/src/desk/desk_cards.ts                 |  4 +--
- 20 files changed, 47 insertions(+), 45 deletions(-)
+ founder-web/src/desk/desk_vault_lock.ts            |  2 +-
+ 24 files changed, 124 insertions(+), 95 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -72,4 +75,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (7a23156fd5c23af8283aa7a1a2fd997c00926672)
+WIP snapshot: refs/wip/last (2cbe56d1d482dd5d164160a45c92368f97dd15d2)

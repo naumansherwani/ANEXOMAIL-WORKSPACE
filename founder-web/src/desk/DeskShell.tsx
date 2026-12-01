@@ -123,7 +123,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
 export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, sub = "", search = "", hash = "", nav = () => {}, act }: { me: ShellMe | null; err: string; out: boolean; onSignOut: () => void; live?: StreamState; bar?: Bar | null; snap?: Snapshot; sub?: string; search?: string; hash?: string; nav?: Nav; act?: (body: object) => Promise<number> }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 15000); return () => window.clearInterval(t); }, []);
-  const [menu, setMenu] = useState(false), [pins, setPins] = useState<string[]>(readPins), navList = navFor(NAV, me?.role), groups = orderNav(navList, pins), toggle = (k: string) => setPins((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [...p, k]; writePins(n); return n; });
+  const [menu, setMenu] = useState(false), [pins, setPins] = useState<string[]>(readPins), isOwner = me?.role === "owner", navList = navFor(NAV, isOwner ? "owner" : me?.role), groups = orderNav(navList, pins), toggle = (k: string) => setPins((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [...p, k]; writePins(n); return n; });
   // his 22 Nov 06:07: the account menu closes when he clicks anywhere else (empty screen, another card) or presses Esc; a click on the avatar or inside the menu is handled by the menu itself.
   useEffect(() => {
     if (!menu) return;

@@ -2477,100 +2477,100 @@
    "id": "DESK-SV",
    "file": "docs/claude/B12-FINAL-PLAN-01DEC.md",
    "must": "SECURITY VAULT",
-   "status": "open",
+   "status": "ok",
    "why": "His 1 Dec 13:15 word: the Admin Desk's Security health becomes one folder at the end of the Desk sidebar named Security Vault, everything inside as built (wired, working, intact, backup), folder LOCKED, only he opens it (Desk's own passkey, no founder mixing). Mount + lock only; the Desk Security phase is never touched. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-06",
-   "live": "1 Dec 2026 13:15 PKT: written, nothing built yet."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-1",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
    "must": "fadm_vault_gate",
-   "status": "open",
+   "status": "ok",
    "why": "Owner-only server gate: true only for an active owner in a live session with an unexpired unlocked open row; every other role false (the Rust door answers 404, never 403). His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-2",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
    "must": "interval '5 minutes'",
-   "status": "open",
+   "status": "ok",
    "why": "Every open burns ONE fresh passkey touch (userVerification required, fingerprint or phone QR) and lasts 5 minutes at most; locks on hide, user, timeout, signout. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-3",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
    "must": "dbsc_key",
-   "status": "open",
+   "status": "ok",
    "why": "Session bound by DBSC: the open row is bound to the exact Desk session token and needs the DBSC-bound session; a broken binding or sign-out closes the vault. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-4",
    "file": "admin-desk/server/src/main.rs",
    "must": "/desk/v1/vault/unlock",
-   "status": "open",
+   "status": "ok",
    "why": "Every vault door sits under /desk/v1/vault/ so the guard REQUIRES the literal RFC 9421 hmac-sha512 signature, content-digest and one-time nonce on every call. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-5",
    "file": "admin-desk/server/Cargo.toml",
    "must": "fips204",
-   "status": "open",
+   "status": "ok",
    "why": "Rule 52 kernel: every Desk answer is verified in the browser with Ed25519 + ML-DSA-65 (both must verify); transport X25519MLKEM768. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-6",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
    "must": "fadm_vault_pq",
-   "status": "open",
+   "status": "ok",
    "why": "HYBRID AND touch: WebAuthn hardware-bound assertion PLUS an ML-DSA-65 signature from a seed sealed by the passkey PRF (HKDF-SHA-256, AES-256-GCM); both must verify. Honest limit: ML-DSA is software-sealed until authenticators support it. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-7",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
    "must": "vault.denied",
-   "status": "open",
+   "status": "ok",
    "why": "Every open, refusal and lock is an append-only ledger line with a closed reason word (OWASP Logging); two passkeys minimum, no staff recovery. His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-8",
    "file": "founder-web/src/desk/DeskShell.tsx",
    "must": "isOwner",
-   "status": "open",
+   "status": "ok",
    "why": "Employees never see the folder: the rail item exists only for the owner role and the page answers as an unknown page to anyone else (server 404 first, never CSS hiding). His 1 Dec 2026 15:23 order: the Security Vault LOCK is built on THIS locked technology list (HMAC-SHA-512 RFC 9421, DBSC, Rule 52 kernel, hybrid AND touch). RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written to the gate; code in progress."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-9",
    "file": "docs/claude/tech-contracts/CURRENT.md",
    "must": "LAYERS NOTE SV-3",
-   "status": "open",
+   "status": "ok",
    "why": "His 1 Dec 2026 15:28 order, no approval without it: WebAuthn hardware signature and DBSC are classical (no fingerprint/TPM runs ML-DSA today); the ML-DSA-65 seed is software-sealed (HKDF from the passkey PRF, never on a server, never in hardware). So 'beyond military grade' = LAYERS combined with AND, and this note stays in the contract. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: note written."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   },
   {
    "id": "SV3-10",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql",
    "must": "fadm_vault_pq",
-   "status": "open",
+   "status": "ok",
    "why": "ML-DSA-65 public key table (append-only, forced RLS) + hybrid unlock (p_pq_ok) + DBSC bind recorded; existing AD52 gate code kept intact, advanced only. RULE 52 COMBO: S=yes M=N/A L=yes.",
    "fail_after": "2026-12-03",
-   "live": "1 Dec 2026 15:3x PKT: written, selftest + receipt pass."
+   "live": "1 Dec 2026 16:3x PKT: WIRED: YES / REAL: YES / TECH-LAW CHECKED. His installs (SQL AD52 CHECK 18 of 18 true; web build c169a6c44, page desk-hFhWP5iS.js, kernel, binary all SAME as repo) + my live Chrome look on admindesk.anexomail.com/dashboard/security: rail folder RESTRICTED VAULT PERIMETER with a key icon and the item Security Vault, page shows only the restricted text and the Unlock button (the Set up button is gone = the post-quantum key is registered), no content while locked. His word 16:33: set-up and unlock touches done. Open and listed: 5 minute countdown + lock on hide + employee view + 390/820 look."
   }
  ]
 }

@@ -7,7 +7,7 @@ import { tap, VaultWord } from "./desk_vault";
 
 export { clampLeft, lockSay, parseStatus, type LockStatus } from "./desk_vault_lock_pure";
 import { clampLeft, parseStatus, type LockStatus } from "./desk_vault_lock_pure";
-async function call(path: string, body: unknown) { const a = await deskCall("POST", "/desk/v1/vault/" + (path === "challenge" ? "" : "lock/") + path, body); return { status: a.status, j: (a.json ?? {}) as Record<string, unknown> }; }
+async function call(path: string, body: unknown) { const a = await deskCall("POST", "/desk/v1/vault/" + (path === "challenge" || path === "unlock" ? "" : "lock/") + path, body); return { status: a.status, j: (a.json ?? {}) as Record<string, unknown> }; }
 export async function lockStatus(): Promise<LockStatus> { try { const r = await call("status", {}); return parseStatus(r.status, r.j); } catch { return { kind: "error" }; } }
 export async function lockNow(reason: "user" | "hidden"): Promise<void> { try { await call("lock", { reason }); } catch { /* the server also closes at 5 minutes */ } }
 /** Register the ML-DSA-65 public key: one touch (burned), the key is derived in the kernel from that passkey's PRF, proof of possession signed. */

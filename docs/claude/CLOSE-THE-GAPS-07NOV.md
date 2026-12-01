@@ -401,3 +401,5 @@ G2 is now the open item in progress.
 - MOVED (1 Dec 2026 00:2x PKT, his word): the sealed vault leaves the OS and is rebuilt in the founder lane as phase FV (plan docs/claude/FOUNDER-SECURITY-VAULT-PLAN-01DEC.md, gates FV-1..FV-8). The OS vault items above are replaced by FV-6.
 
 - UPDATE (1 Dec 2026 00:3x PKT): FV1 SQL E203 installed and CHECK 10 of 10 OK on his server. Open: FV2 install, FV3 kernel, FV4 UI, FV6 live look with his two passkeys, FV7 recovery, Desk carbon copy.
+
+- 1 Dec 2026 16:4x PKT SV-3 Security Vault lock, OPEN LIST (not blocking GREEN): the 5 minute countdown, lock on hide and the employee view (rail without the folder, server 404) not yet seen live by me; 390 / 820 look of the locked page; DBSC-required rule is OFF by default and is switched on from the unlocked bar, only after I have seen the session device-bound live.

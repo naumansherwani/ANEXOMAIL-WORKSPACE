@@ -70,7 +70,7 @@ pub async fn pq_register(h: HeaderMap, body: Bytes) -> Response {
 }
 
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct UnlockIn { challenge: String, credential_id: String, client_data_json: String, authenticator_data: String, signature: String, pq_sig: String }
-/// POST /desk/v1/vault/lock/unlock: WebAuthn assertion AND ML-DSA-65 signature over the same challenge. Both must be valid; the database decides the rest (two keys, rate limit, session, one fresh touch).
+/// POST /desk/v1/vault/unlock: WebAuthn assertion AND ML-DSA-65 signature over the same challenge. Both must be valid; the database decides the rest (two keys, rate limit, session, one fresh touch).
 pub async fn unlock(h: HeaderMap, body: Bytes) -> Response {
     let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
     let Some(th) = th_of(&h) else { return hidden() };
