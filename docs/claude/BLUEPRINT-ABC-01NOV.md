@@ -487,3 +487,4 @@ FV9 B12 SQL COPY (1 Dec 2026 PKT, his 02:05 order 'SQL edit kero, rename kero, f
 
 ### FV4a GREEN (1 Dec 2026 01:5x PKT)
 FV4a = Security folder in the founder sidebar + screen rendered live on his device from the live state door (his screenshots 01:35, installs 01:50): WIRED: YES / REAL: YES. FV2 state door REAL: YES. FV4b OPEN = his first passkey, unlock, make + seal, open, prove, lock.  TECH-LAW CHECKED.
+- B12 FINAL PLAN (his 1 Dec 2026 order): docs/claude/B12-FINAL-PLAN-01DEC.md = what is DONE (do not touch again) and the strict phases P1..P7; after any compaction read only that file and run the first open phase.

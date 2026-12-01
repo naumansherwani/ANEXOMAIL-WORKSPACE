@@ -1,0 +1,23 @@
+# B12 FINAL PLAN (his 1 Dec 2026 order). AFTER ANY COMPACTION: READ THIS FILE ONLY, THEN DO THE FIRST OPEN PHASE. NO NEW PLAN, NO RE-AUDIT, NO TOUCHING WHAT IS DONE.
+His word: "carbon copy" = the Desk's B12 code MOLDED to the founder (founder names, founder tables, founder doors, founder sign-in), NOT a link and NOT a mix. Desk and founder stay two separate systems (DESK ISOLATION LAW). The Desk's own Security phase is NEVER touched again.
+TARGET LOOK = his two Desk photos: card COMPANY KEYS ("Key log verified 1 of 1 in this browser", security@anexomail.com published, signed twice classic + post-quantum) and card SECURITY KEY VAULT ("Sealed. Version 1, N keys can open it", Open with key buttons). The founder page must show the same cards with the founder's own keys, on the founder domain.
+
+## DONE: DO NOT TOUCH AGAIN (proof in brackets)
+D1 SQL E203 vault + passkey gate, E204 key log + Merkle + signed head + PQ half, E205 key log guard, E206 publish behind a touch (his sql-run pastes: each "OK - ledger mein likh diya", CHECK_E203..E206 OK, E65 sweep OK). GREEN: WIRED: YES / REAL: YES / TECH-LAW CHECKED.
+D2 Rust doors: vault (challenge, passkey-register, touch, state, put, open, publish, lock), key log (keys/state, inclusion, consistency), WebAuthn passkey.rs, http_sig.rs RFC 9421 sha512 (cargo 603 pass), installed by his web installs.
+D3 Kernel 0.24.0 (vault@1, keylog@1, httpsig@1, ML-DSA-65 + Ed25519, ML-KEM-768 + X25519, AES-256-GCM + HKDF): live on his server, my Chrome fetched it, sha equal to the repo, application/wasm.
+D4 Browser: Security folder in the sidebar, FounderKeyLog + FounderVault + FounderRecovery cards, founder_security.css (CSP style-src self): live frame computed 0.8 px solid border, 14 px radius, 14 px padding on both boxes (my Chrome).
+D5 Copy system (15 layers) + gates VAULT MATCH, TECH FLOW, SQL WORLD-CLASS, DESK ISOLATION: gate 0 fail.
+D6 Audit: docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md (every Desk B12 file against its founder twin; SQL objects compared; no mixing: 0 Desk words in executable founder SQL, 0 founder words in the Desk).
+D7 Code written, tested, pushed, NOT yet proven live with real passkeys: FV-14 recovery card + E207, FV-15 signed vault doors, FH-1 E208 + probes.rs + /founder/v1/heartbeat.
+Honest limit kept on record: the vault with real passkeys, the recovery card with real data and the live signed vault door call have not been seen working live (my Chrome session expired; he has not registered passkeys). Those are phases P2 and P3 below, not "done".
+
+## PHASES IN STRICT ORDER (one at a time; nothing starts before the one above is proven)
+P1 SERVER SYNC (now). His last sql-run said "AUTO: koi nayi SQL nahi" although E208 (and maybe E207) is in origin/main. ONE read-only command for him, then his paste, then the fact (founder law 3): git -C /opt/anexomail-web fetch origin main 2>&1 | tail -3 ; git -C /opt/anexomail-web log origin/main --oneline | head -3 . If the server is behind, the fetch error is the cause; if not, the ledger already holds them. Then sql-run (SQL), in a SEPARATE reply the web install (founder-install.sh). One command per reply.
+P2 HIS HANDS: two passkeys on the founder domain (phone QR + this computer), make the key, seal with both, publish the certificate. Then my live look: the page equals the target look (Company keys published, vault "Sealed, 2 keys"), touch, 5 minute lock, lock on hide, signed vault doors over HTTP/3 (closes FV-16).
+P3 LIVE PROOF of recovery (E207) and FV-15 doors (a real signed call refused without the headers, accepted with them), seen live. Only then FV-14 and FV-15 turn GREEN.
+P4 FH-1 HEARTBEAT rest: E208 into the database (P1), browser pipeline card in Systems + top-bar dot, probes tls / mail / clamav / ledger, kernel-verified frame, HEARTBEAT MATCH gate, install, live look.
+P5 SECURITY HEALTH card of the Desk, moulded to the founder (score, checks, 24 h line): founder SQL door (new E number, SCHEMA-FIRST on E203), Rust door, browser card + pure file + tests. Same rules as every founder phase.
+P6 FV-17 WKD public key route: after his read-only Caddy paste. Host gate, binary key, policy file.
+P7 HIS DECISION: move of the Desk ciphertext (needs the Desk passkeys once on the Desk domain). Default: no move, the founder makes its own key (P2).
+RULES FOR EVERY PHASE: 390 / 820 / 1200 look (his screenshots), RULE 52 COMBO, research line in the blueprint first, gate 0 fail, ONE install command per reply, update CLAUDE.md line 1 + WORKING-NOW + blueprint + gates after every phase, never write GREEN without WIRED: YES / REAL: YES / TECH-LAW CHECKED, Desk code never edited.

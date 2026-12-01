@@ -64,3 +64,5 @@ FH-1 still open: browser card + top-bar dot, kernel-verified frame, HEARTBEAT MA
 E207 on his server: my scratch ran as a superuser; his database is Supabase. The real error text from his paste decides the fix; no guess (founder law 3: 0.1% doubt = one read-only command, his paste, then the fact).
 
 AUDIT FILE (his 1 Dec 04:07 order): docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md = every B12 Desk file against its founder file with line counts and the live look. Real gaps: Security health of the Desk (3 files), WKD, heartbeat rest, E207 error text, his passkeys.
+
+FINAL PLAN (his 1 Dec 10:59 order): docs/claude/B12-FINAL-PLAN-01DEC.md supersedes the order list above; done items there are DO NOT TOUCH.
