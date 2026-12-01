@@ -46,6 +46,14 @@ CREATE TABLE IF NOT EXISTS desk.fadm_vault_open (
   CHECK (expires_at > opened_at AND expires_at <= opened_at + interval '5 minutes'),
   CHECK ((locked_at IS NULL) = (lock_reason IS NULL))
 );
+-- UPGRADE of an already installed AD52 (an earlier version of this file may already be in the database; CREATE TABLE IF NOT EXISTS leaves that table alone): bring column and CHECK up to date, idempotent.
+ALTER TABLE desk.fadm_vault_open ADD COLUMN IF NOT EXISTS dbsc_bound boolean NOT NULL DEFAULT false;
+DO $u$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_vault_open'::regclass AND conname = 'fadm_vault_open_lock_reason_check' AND pg_get_constraintdef(oid) LIKE '%dbsc_lost%') THEN
+    ALTER TABLE desk.fadm_vault_open DROP CONSTRAINT IF EXISTS fadm_vault_open_lock_reason_check;
+    ALTER TABLE desk.fadm_vault_open ADD CONSTRAINT fadm_vault_open_lock_reason_check CHECK (lock_reason IS NULL OR lock_reason IN ('user', 'hidden', 'timeout', 'signout', 'replaced', 'dbsc_lost'));
+  END IF;
+END $u$;
 CREATE UNIQUE INDEX IF NOT EXISTS fadm_vault_open_touch_uq ON desk.fadm_vault_open (touch_id);
 CREATE INDEX IF NOT EXISTS fadm_vault_open_live_ix ON desk.fadm_vault_open (owner_id, session_hash) WHERE locked_at IS NULL;
 

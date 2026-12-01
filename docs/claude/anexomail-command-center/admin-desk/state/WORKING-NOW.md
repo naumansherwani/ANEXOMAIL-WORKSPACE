@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 1d242425 SV-3: AD52 advanced: DBSC enforced in SQL (binding lost = vault closes), device-bound rule with touch, Rust policy door, UI toggle
 - 834918a0 SV-3 fix: AD52 open row uses ONE clock reading (5 minute CHECK refused by 1 microsecond on his server)
 - a7016050 SV-3: WIRED TEST line in the contract (real sandbox proof)
 - c0a76bd4 SV-3 Security Vault lock: owner-only, passkey + ML-DSA-65 hybrid, 5 minutes
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 0169eece SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
 - 658b5576 SV-2 green (Security Health live, his install + my Chrome look); SV-3 lock research and proposal written, nothing built
 - d04d7f9d SV-2: Security Health written with a capital H (rail item, card name, page title), Desk bundle rebuilt
-- 25c61f51 SV-1 green: Security Vault folder live in the Desk rail (his install, my Chrome look, Live verified)
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
