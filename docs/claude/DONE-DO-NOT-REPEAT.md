@@ -3785,3 +3785,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - BL-29 CC1 subphases written (his 19:10 order): ADMIN DESK CC1-D1..D5 in ALL-PHASES, FOUNDER CC1-F1..F6 in BLUEPRINT-ABC-01NOV.md; one at a time; NO code and NO web search until he says; founder UI only after his approved demo; he starts each subphase.
 
 - Subphase ids are BL-29CC1-D1..D5 (ADMIN DESK) and BL-29CC1-F1..F6 (FOUNDER), work order D1, F1, D2, F2, D3, F3, D4, F4, D5, F5, F6 (his 19:16 order). First = BL-29CC1-D1 (closed contract), not started.
+
+- BL-29CC1-D1 (ADMIN DESK) contract and research line written (his 19:23 order to start); no code. NEXT = BL-29CC1-F1 (FOUNDER). The 2-minute checkpoint loop (ckpt-loop.sh) runs in the repo while work is uncommitted.

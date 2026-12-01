@@ -145,3 +145,5 @@ Full rules: `AGENTS.md` (Rules 1–73) and `docs/claude/founder/CODES/00-README-
 > ## >>> 1 Dec 2026 19:1x PKT (his 19:10 order): BL-29 CC1 SUBPHASES written, NO code, NO web search until he says: ADMIN DESK CC1-D1..D5 (ALL-PHASES), FOUNDER CC1-F1..F6 (BLUEPRINT-ABC-01NOV.md, founder UI only after his approved demo). One subphase at a time; he starts each. <<<
 
 > ## >>> 1 Dec 2026 19:2x PKT (his 19:16 order): SUBPHASE IDS = BL-29CC1-D1..D5 (ADMIN DESK) and BL-29CC1-F1..F6 (FOUNDER), written exactly so everywhere; WORK ORDER D1, F1, D2, F2, D3, F3, D4, F4, D5, F5, F6, one at a time, he says start; FIRST = BL-29CC1-D1 (closed contract), not started. Law item 12. <<<
+
+> ## >>> 1 Dec 2026 19:3x PKT (his 19:23 order): BL-29CC1-D1 (ADMIN DESK) CONTRACT + research WRITTEN, no code; NEXT = BL-29CC1-F1 (FOUNDER). After compaction: read the blueprint (law file), rules-read.py, WORKING-NOW.md, then continue the work order. Rule 52 advance technology is written next to every phase and subphase. <<<

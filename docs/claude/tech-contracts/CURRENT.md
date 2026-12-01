@@ -5063,3 +5063,13 @@ RULE 52 COMBO: S=yes M=N/A (no mail) L=yes
 - BL-29 CC1 subphases written (his 19:10 order): ADMIN DESK CC1-D1..D5 in ALL-PHASES, FOUNDER CC1-F1..F6 in BLUEPRINT-ABC-01NOV.md; one at a time; NO code and NO web search until he says; founder UI only after his approved demo; he starts each subphase.
 
 - Subphase ids are BL-29CC1-D1..D5 (ADMIN DESK) and BL-29CC1-F1..F6 (FOUNDER), work order D1, F1, D2, F2, D3, F3, D4, F4, D5, F5, F6 (his 19:16 order). First = BL-29CC1-D1 (closed contract), not started.
+
+
+## BL-29CC1-D1 CLOSED CONTRACT (BL-29 CC1, SIDE: ADMIN DESK; his 1 Dec 2026 19:23 order 'shuru kero'; WRITTEN, NO code yet; research told to the gate)
+TECH: the Desk end of the Command Center bridge is ONE closed, read-only, signed door over HTTP/3 (the Desk is HTTP/3 only). Request = RFC 9421 HTTP Message Signature (HMAC-SHA-512 as the existing signed doors; covered components method, target, content-digest; parameters created, expires, nonce, keyid, tag) with the IETF WIMSE workload HTTP-signature draft as the shape for service-to-service; answer = Ed25519 Rule 52 signed, verified by the Rust WASM kernel before anything is shown.
+WHAT MAY CROSS (closed list, counts only): (1) queue pressure word per team signal (calm, busy, strained, overloaded) and the open case count per queue; (2) alerts by severity (count); (3) customers by service state (count, the same small-group rule as card B9: a small count is shown as small, never as an exact number that could point to one company); (4) open escalations (count). NEVER: any name, address, mail text, customer data, restricted-queue content (BL-45: restricted cases never appear in any count), keys, sessions.
+PURPOSES (closed list): founder.glance (read the counts above); founder.escalate (send ONE escalation, becomes a real Desk case with its own SLA, BL-09). Any other purpose = refused.
+REFUSES (fail closed, one honest shape, nothing leaks): unknown purpose; unsigned, expired, replayed (nonce used once) or wrong key; a field outside this contract; a per-minute rate above the limit (value fixed in BL-29CC1-D3); a request while the Desk gate says the bridge is off.
+AUDIT: one line on the Desk side written BEFORE the answer, hash-chained, append-only, ledger words bridge.glance, bridge.escalate, bridge.refused; the founder writes its own line on its side (BL-29CC1-F1).
+ISOLATION: no founder key, founder table or founder code on the Desk side; the door is the only crossing and is one-way per request (DESK ISOLATION LAW; the gate rule changes only with his explicit word).
+RULE 52 COMBO: S=yes M=N/A (no mail identity) L=yes

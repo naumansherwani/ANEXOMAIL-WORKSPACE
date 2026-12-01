@@ -2,9 +2,9 @@
 LAW: BLUEPRINT SOURCE OF TRUTH (his 1 Dec 2026 18:11 PKT): the blueprint (docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md, ALL-PHASES-IN-ORDER-24NOV.md REASON + PHASE CARD TABLE, ORDER-LOCK) wins over this file and CLAUDE.md; every phase row carries REASON, Rule 52 advance technology, web-research technology and FEATURES; gates BP-SOT-1..6. Read the blueprint row BEFORE saying what is next. SIDE RULE (his 1 Dec 19:02): every phase names its SIDE FOUNDER / AWAM / ADMIN DESK; a next-phase answer = ONE phase, side + id + reason + features + Rule 52 technology, nothing extra.
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SIDE: ADMIN DESK, BL-29CC1-D1 (closed contract of the bridge), not started
-NEXT STEP: his word to start BL-29CC1-D1; then BL-29CC1-F1, D2, F2, D3, F3, D4, F4, D5, F5, F6
-HIS LAST WORD: BL-29CC1 IDS AND ORDER
+DOING: SIDE: FOUNDER, BL-29CC1-F1 (founder contract + own audit SQL); BL-29CC1-D1 contract written
+NEXT STEP: BL-29CC1-F1: research line + contract in CURRENT.md (founder side), then wait his word; order D1,F1,D2,F2,D3,F3,D4,F4,D5,F5,F6
+HIS LAST WORD: SHURU KERO, COMPACT SE SAVE
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
