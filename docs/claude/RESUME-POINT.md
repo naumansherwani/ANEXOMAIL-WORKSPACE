@@ -2050,3 +2050,4 @@ TESTED: D2 research + checklist recorded, gate ids added, OK
 TESTED: BL-29CC1-D2 cargo test bridge_door 19 passed, sim-twice AD54 pass1 CHECK OK pass2 skipped, gate CHECKLIST IN CODE negative test fails as designed. OK
 TESTED: AD54 upgrade sim-twice CHECK 18 of 18, cargo 19 passed. OK
 TESTED: AD54 v1->v2 upgrade + rerun + fresh twice, CHECK 18 of 18. OK
+TESTED: D2 GREEN by his pastes (AD54 CHECK 18 of 18, builds SAME eeb12742e); gate CHECKLIST 1000% negative test fails a new rs file without checklist. OK

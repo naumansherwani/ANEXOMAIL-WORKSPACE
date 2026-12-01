@@ -4535,3 +4535,4 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 1 Dec 2026 21:5x PKT BL-29CC1-D2 (ADMIN DESK): install = SQL line then WEB line in ONE reply (install-line.sh sql, then web).
 1 Dec 2026 22:0x PKT BL-29CC1-D2: SQL line then WEB line in ONE reply.
 1 Dec 2026 23:0x PKT BL-29CC1-D2: AD54 migration fix; SQL line then WEB line.
+1 Dec 2026 23:1x PKT BL-29CC1-D2 GREEN; no new install; NEXT F2 (founder).

@@ -3029,6 +3029,22 @@
    "status": "ok",
    "why": "BL-29CC1-D2 checklist line D2-17 in CODE: signed tree heads (his 1 Dec 21:44 order)",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "UNIVERSAL-LAW-1000",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "CHECKLIST 1000%",
+   "status": "ok",
+   "why": "His 1 Dec 23:05 universal law: every phase checklist carries WEB SEARCH + RULE 52 features, a new sql/rust file needs a checklist that names it, the gate looks into the code (ADMIN DESK, FOUNDER, AWAM).",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-GREEN",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD54.sql",
+   "must": "fadm_bridge_reply_head_audit",
+   "status": "ok",
+   "why": "BL-29CC1-D2 GREEN 1 Dec 2026: his pastes AD54 CHECK 18 of 18 true + web builds SAME eeb12742e",
+   "fail_after": "2099-01-01"
   }
  ]
 }

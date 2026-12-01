@@ -202,6 +202,27 @@ try:
 except FileNotFoundError:
     pass
 
+# UNIVERSAL LAW 1000% (his 1 Dec 2026 23:05, STRICT, ADMIN DESK + FOUNDER + AWAM): (1) every FEATURE-CHECKLIST must carry the WEB SEARCH features and the RULE 52 advance technology and at least 3 numbered features;
+# (2) a NEW SQL file or a NEW Rust server file may not be committed unless a FEATURE-CHECKLIST names it (no code of a phase without the checklist that the gate approved first).
+try:
+    _cls = _glob.glob("docs/claude/**/*FEATURE-CHECKLIST*.md", recursive=True)
+    _alltxt = ""
+    for _cl in _cls:
+        _t = open(_cl, errors="ignore").read(); _alltxt += _t
+        _mm = re.match(r"([A-Z]\d+)-BL-", os.path.basename(_cl))
+        if _mm:
+            if "web search" not in _t.lower(): fail("CHECKLIST 1000%", f"{os.path.basename(_cl)}: no WEB SEARCH features in the checklist (his universal law)")
+            if "rule 52" not in _t.lower(): fail("CHECKLIST 1000%", f"{os.path.basename(_cl)}: no RULE 52 advance technology line in the checklist")
+            if len(re.findall(r"(?m)^" + _mm.group(1) + r"-\d+\s", _t)) < 3: fail("CHECKLIST 1000%", f"{os.path.basename(_cl)}: fewer than 3 numbered features")
+    _added = sh("git", "diff", "--cached", "--name-only", "--diff-filter=A").split()
+    for _f in _added:
+        _isq = _f.endswith(".sql") and "/checks/" not in _f and "CHECK_" not in os.path.basename(_f) and ("admin-desk/sql/" in _f or "cursor-work/sql/" in _f) and not _f.startswith("admin-desk/")
+        _isr = _f.endswith(".rs") and "/src/" in _f and "/tests/" not in _f and not _f.startswith("admin-desk/")
+        if (_isq or _isr) and os.path.basename(_f).lower() not in _alltxt.lower() and os.path.basename(_f).rsplit(".", 1)[0].lower() not in _alltxt.lower():
+            fail("CHECKLIST 1000%", f"{_f}: a NEW sql/rust file of a phase that no FEATURE-CHECKLIST names (write the checklist, tell the gate, THEN the code)")
+except Exception as _e:
+    fail("CHECKLIST 1000%", f"gate error: {_e}")
+
 # ADMIN DESK ADVANCED-TECHNOLOGY GATE (his 21 Nov 2026 08:19): admin-desk/gates/DESK-FEATURES.json; missing technology = FAIL (no commit), shouted.
 try:
     sys.path.insert(0, "admin-desk/gates")
