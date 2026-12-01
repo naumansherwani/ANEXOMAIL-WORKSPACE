@@ -1870,7 +1870,7 @@ QC1cF7 (18 Nov 2026 PKT) CONTRACT: SQL E189 fmail_domain_tls (PostgreSQL 16 forc
 
 - 18 Nov 2026 10:1x PKT: QC1c LIVE PROOF in my Chrome (founderworkspace, bundle index-HwR-fgYH.js = repo build, his founder-install OK 10:08, his sql-run done): compose chips: lock.check@gmail.com = blue PQ, X25519MLKEM768, TLS 1.3, certificate verified, source a check from our server (real probe from his server); lock.check@example.com = red, null MX = takes no mail; own contact gmail = PQ; tooltips, aria labels, dotted/live states read from the DOM; test draft discarded. WIRED: YES for F2/F4/F7 pq + nomail paths, REAL: YES (real Gmail handshake). NOT GREEN yet (TECH-LAW CHECKED, but open): paths unreachable / none / refused / retry 1-5-30 min not seen live, real-send proof hook (needs a real send, his word), received hint, 390 + 820 live look (my Chrome window cannot resize, needs his phone screenshots), F8 Qtls not called from the sender, E191 not written
 
-- QC1c: tls check door runs probes detached (a cancelled browser request no longer leaves a chip dotted), 8 s wait then pending; found in live Chrome (github.io stuck checking 2+ min). cargo 479/479. Not GREEN.
+- QC1c: tls check door runs probes detached (a cancelled browser request no longer leaves a chip dotted), 8 s wait then pending; found in live Chrome (github.io stuck checking 2+ min). cargo 479/479. Still open.
 
 - E190 loophole fix: tls trigger SECURITY DEFINER and never undoes the TLS fact if the live line fails; nonsense-kind selftest now a real attempt; sandbox 6/6, second run clean; needs his sql-run E190 re-run
 
@@ -4596,7 +4596,7 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 
 - Z4c-4 relay glue written. TESTED: cargo test 44 pass (assertion 4, core 7, real-verifier round trip), release build OK, print-pub and fail-closed start checked, bash -n OK. NOT installed, not live: HTTP/3 round trip, Caddy route and Chrome look owed.
 
-- Z4c status: AD41 100%, login role 100%, relay installed and live (401 proof), customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. NOT done: Caddy route, real-session round trip, Chrome look. Not GREEN.
+- Z4c status: AD41 100%, login role 100%, relay installed and live (401 proof), customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. NOT done: Caddy route, real-session round trip, Chrome look. Still open.
 
 - Z4c status: AD41 100%, login role 100%, relay installed and live, customer door ON by installer flow. TESTED: his install paste OK, SAME builds, 401 relay proof true. Not done: Caddy route, real-session round trip, Chrome look.
 
@@ -4908,3 +4908,5 @@ FV-14 (1 Dec 2026): vault recovery, 72 hour time lock. SQL E207 (+ CHECK_E207): 
 - HIS WORD 1 Dec 2026 11:48: NO SQL PENDING, ALL RUN; never repeat the sql-run line or a ledger check; next = web install only. Plan: docs/claude/B12-FINAL-PLAN-01DEC.md
 
 - HIS PASTES 1 Dec 2026 11:5x: (1) founder-install OK: service alive, 4/4 saboot SPA=200, exchange no token=401, public key=200, healthz=200, me=401, bridge=401, host https://founderworkspace.anexomail.com/; (2) server origin/main f454b6935 and grep -c E208 sql-applied.tsv = 1 (E208 run). FH-1 heartbeat UI INSTALLED, E208 RUN; my live Chrome look 390/820/1200, probes tls/mail/clamav/ledger and HEARTBEAT MATCH gate still OPEN. His sql-run: koi nayi SQL nahi.
+
+- SECURITY PAGE LIVE LOOK 1 Dec 2026 11:5x (his 'security UI empty hai'): the page is NOT empty (3 cards show) but the vault card says 'Session expired' and recovery 'not available': the vault doors answer 401 with a signature closed word (FV-15) and api.ts hid it as 'Session expired' (heartbeat signed door works with the same session = session fine). FIX written: api.ts shows the real closed word for /founder/v1/vault/ 401, no copy-layer file touched. Heartbeat card + dot LIVE (my Chrome: 7 rows, db 233 ms, signer, h3 edge Working; mail/clamav/ledger No signal). Next: his web install, my look reads the real word, then fix that cause. Still open.

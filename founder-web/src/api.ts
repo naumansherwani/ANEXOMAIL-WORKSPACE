@@ -232,6 +232,8 @@ export async function post(path: string, body: unknown): Promise<WriteResult> {
   const t = await auth(path); if (!t) throw expired();
   const bs = JSON.stringify(body);
   const r = await net(path, { method: "POST", headers: await writeHeaders("POST", path, bs, t), body: bs });
+  // FV-15: a vault door refusal carries a CLOSED WORD (sig_required, sig_bad_signature...). Show that real word, never a made-up "session expired" (the other signed doors prove the session).
+  if (r.status === 401 && path.startsWith("/founder/v1/vault/")) { let j: any = null; try { j = await r.json(); } catch { /* no body */ } if (j && typeof j.error === "string" && /^sig_[a-z_]{3,30}$/.test(j.error)) throw new Error("Request signature refused: " + j.error.slice(4).replace(/_/g, " ") + "."); }
   if (r.status === 401) { forget(); throw expired(); }
   let j: any = null;
   try { j = r.ok && SIGNED(path) ? (await readSigned(r, path)).data : await r.json(); } catch (e) { if (r.ok) throw e; }
@@ -241,6 +243,8 @@ export async function put(path: string, body: unknown): Promise<WriteResult> {
   const t = await auth(path); if (!t) throw expired();
   const bs = JSON.stringify(body);
   const r = await net(path, { method: "PUT", headers: await writeHeaders("PUT", path, bs, t), body: bs });
+  // FV-15: a vault door refusal carries a CLOSED WORD (sig_required, sig_bad_signature...). Show that real word, never a made-up "session expired" (the other signed doors prove the session).
+  if (r.status === 401 && path.startsWith("/founder/v1/vault/")) { let j: any = null; try { j = await r.json(); } catch { /* no body */ } if (j && typeof j.error === "string" && /^sig_[a-z_]{3,30}$/.test(j.error)) throw new Error("Request signature refused: " + j.error.slice(4).replace(/_/g, " ") + "."); }
   if (r.status === 401) { forget(); throw expired(); }
   let j: any = null;
   try { j = r.ok && SIGNED(path) ? (await readSigned(r, path)).data : await r.json(); } catch (e) { if (r.ok) throw e; }
