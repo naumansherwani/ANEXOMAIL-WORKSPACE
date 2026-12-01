@@ -386,6 +386,7 @@ docs/claude/anexomail-command-center/admin-desk/COMMAND-CENTER-OS-LAW-30NOV.md
 docs/claude/anexomail-command-center/admin-desk/COMPACT-RESUME-24NOV.md
 docs/claude/anexomail-command-center/admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
 docs/claude/anexomail-command-center/admin-desk/D3-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
+docs/claude/anexomail-command-center/admin-desk/D4-BL-29CC1-LIVE-WIRE-STRICT-DECISIONS-02DEC.md
 docs/claude/anexomail-command-center/admin-desk/D4-BRIDGE-PAGE-PURPOSE-AND-FEATURES-02DEC.md
 docs/claude/anexomail-command-center/admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/D5-PLAN-CONTEXT-SCREEN-LIST-23NOV.md
