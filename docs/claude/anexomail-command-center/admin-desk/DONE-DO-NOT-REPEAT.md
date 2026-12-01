@@ -1,1 +1,3 @@
 1 Dec 2026 21:4x PKT BL-29CC1-D2 written + tested (bridge_door.rs, AD54). TESTED: cargo 19 passed, sim-twice AD54 OK. Not installed.
+
+> ## >>> 1 Dec 2026 22:0x PKT BL-29CC1-D2 (SIDE: ADMIN DESK) AD54 UPGRADED by his 21:44 order to world-class: Rule 52 HYBRID in the row (both request signature digests, id-MLDSA65-Ed25519-SHA512, ed_ok/pq_ok/echo_ok CHECK true), RFC 9162 Merkle (mth, path, inclusion verify 2.1.3.2, root, proof), signed tree heads with hybrid attestation + audit; checklist D2-15..17 found in CODE by the gate. TESTED: sim-twice AD54 pass1 run + CHECK 18 of 18 true, pass2 skipped, selftest ALL RULES PASSED; cargo bridge_door 19 passed. NOT INSTALLED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<

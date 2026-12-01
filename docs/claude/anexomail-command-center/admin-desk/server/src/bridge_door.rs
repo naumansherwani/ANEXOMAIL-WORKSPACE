@@ -152,7 +152,8 @@ pub async fn glance(req: Request) -> Response {
     let body_out = j.to_string().into_bytes();
     let Ok(a) = sign_answer(ed, pqs, now, &body_out, &p.nonce) else { return word(StatusCode::SERVICE_UNAVAILABLE, "no_signer") };
     let sbh = Sha256::digest(p.base_ed.as_bytes());
-    let note = format!("select desk.fadm_bridge_reply_note('\\x{}'::bytea, {}, '\\x{}'::bytea, '\\x{}'::bytea, '\\x{}'::bytea, '\\x{}'::bytea)::text", hex(&nh), lit(&p.keyid), hex(&a.resp_digest), hex(&sbh), hex(&a.ed_sig_digest), hex(&a.pq_sig_digest));
+    let (red, rpq) = (Sha256::digest(&p.sig_ed), Sha256::digest(&p.sig_pq));   // D2-15: both REQUEST signature digests go into the reply row; the door only gets here after Ed25519 AND ML-DSA-65 verified and the echo is set
+    let note = format!("select desk.fadm_bridge_reply_note('\\x{}'::bytea, {}, '\\x{}'::bytea, '\\x{}'::bytea, '\\x{}'::bytea, '\\x{}'::bytea, '\\x{}'::bytea, '\\x{}'::bytea, true, true, true)::text", hex(&nh), lit(&p.keyid), hex(&a.resp_digest), hex(&sbh), hex(&red), hex(&rpq), hex(&a.ed_sig_digest), hex(&a.pq_sig_digest));
     let noted = rows(&c, &note).await.ok().and_then(|v| v.first().and_then(|r| r.get(0)).and_then(|t| serde_json::from_str::<serde_json::Value>(t).ok())).and_then(|j| j.get("why").and_then(|w| w.as_str()).map(str::to_string));
     if noted.as_deref() != Some("ok") { return word(StatusCode::SERVICE_UNAVAILABLE, "audit_unavailable"); }   // fail closed: no reply record, no counts released
     let mut r = Response::new(Body::from(body_out));

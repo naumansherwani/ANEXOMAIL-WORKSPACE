@@ -26,3 +26,7 @@ D2-12 counts only: the body is exactly what fadm_bridge_counts returned; D2 adds
 D2-13 AD54 (SQL, tested twice): fadm_bridge_key_fp (live key fingerprint, desk_app door) + fadm_bridge_reply (append-only record of the digest of every answer, so the Desk and E210 can be reconciled) + selftest + CHECK.
 D2-14 tests: parse, digest, Ed25519-only fails, ML-DSA-only fails, both pass, stale, wrong fingerprint, tampered body, wrong tag, answer signature verifies with both keys; Desk isolation gate 0 fail.
 HONEST LIMITS: customers-by-state from the Control Plane census (named in AD53) is NOT in D2; it stays on the open list (CLOSE-THE-GAPS-07NOV.md) for D4. The founder reader that calls this door is F2. Install = SQL line (AD54) THEN web line, both in one reply (Rule 75b).
+
+D2-15 HYBRID IN THE REPLY ROW (his 1 Dec 21:44 order, Rule 52): the reply row keeps BOTH request signature digests (Ed25519 + ML-DSA-65), the composite name id-MLDSA65-Ed25519-SHA512 and ed_ok / pq_ok / echo_ok, all CHECKed true; the door refuses otherwise.
+D2-16 RFC 9162 MERKLE over the reply chain: bridge_mth, bridge_path, bridge_inclusion_verify (2.1.3.2), doors fadm_bridge_reply_root and fadm_bridge_reply_proof.
+D2-17 SIGNED TREE HEADS: append-only head + hybrid attestation tables (CHECK ed_ok AND pq_ok), doors head_take, head_attest, head_audit (every root recomputed, every head attested).

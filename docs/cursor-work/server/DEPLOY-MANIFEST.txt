@@ -152,7 +152,7 @@ server/lib/integrity-gate.ts 75eb8055b4ecea7a
 server/lib/integrity-gate.test.ts 8f81747a891799a5
 server/index.ts 568f1199cdd0e155
 docs/cursor-work/HASHING.md 7e3f58397354e64d
-docs/cursor-work/DONE-DO-NOT-REPEAT.md 5633f8b2e686b710
+docs/cursor-work/DONE-DO-NOT-REPEAT.md bf022766dccc3ec8
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.py c660dca5d11b2ee2
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.service b29bc51a08f2447c
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.timer 9afdcdbbb8f78ff9
@@ -245,7 +245,7 @@ src/routes/app.tsx 5e7e4a178e9f94ab
 docs/cursor-work/server/login-probe.sh a320f864fb1fa0cd
 server/rust/main.rs da5c3db196fbe81d
 docs/cursor-work/server/rust-auth-harden.sh 85ba95f7e15967be
-docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md 2a68e50de733f70e
+docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md 8dac28e099723804
 docs/cursor-work/server/jwt-life-probe.sh 5d7822d754849e83
 src/lib/time-grid.ts 67225ce68bd76f30
 src/lib/time-grid.test.ts 27f58c1aac704716
@@ -914,7 +914,7 @@ docs/claude/founder/FOUNDER-CRYPTO-FINAL-28OCT.md 5e01d40d67b68003
 docs/cursor-work/sql/CHECK_E103.sql 9bd95a45d1ed000c
 docs/cursor-work/sql/E103_founder_actions_english.sql 935321111246e369
 src/components/site/FounderBar.tsx 106c2790be9d0958
-docs/claude/founder/PULL-COMMANDS.md 739bebc636f78c6c
+docs/claude/founder/PULL-COMMANDS.md 424b014277df2d3d
 src/routes/founderlogin.tsx 2146604b56bdedaf
 docs/claude/FOUNDER-FEATURE-MAP-28OCT.md 62746301d78c6cd5
 docs/claude/FOUNDER-ADVANCED-FEATURES-28OCT.md ec4d51424905581d
@@ -947,7 +947,7 @@ founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
 docs/cursor-work/server/rules-gate.py fe666c01516c2193
-CLAUDE.md c432f1fbac5f1f12
+CLAUDE.md 8b9d646c11edffc3
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 312474c073e9860d
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1256,10 +1256,10 @@ docs/cursor-work/sql/E162_founder_dbsc_hybrid_pq.sql 33cb2dc2244947e1
 docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
-docs/claude/tech-contracts/CURRENT.md 0f80d79b88f365af
-docs/claude/RESUME-POINT.md 3e8c8c4c94feee22
+docs/claude/tech-contracts/CURRENT.md 3880a53c540095f2
+docs/claude/RESUME-POINT.md ef8c8895512e9328
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json a0dfe7176227142b
+docs/claude/TECH-LAW-GATE.json 08c3508271bc0db1
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1427,7 +1427,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/security.rs ddff8839f
 docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs ad2655cf630afaec
 docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs 1a93c0f03fb0dc62
 docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs 61e94087790da7ed
-docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt de34da18e3946770
+docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt a20b9c02c638de04
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-Bt4ubpWs.wasm a5d248d6e6bb0968
 founder-web/dist-desk/assets/desk-Bmwai1Ui.js d0bb41d0bcc2dcad
 founder-web/src/desk/DeskLock.tsx bcd3c0c3ae20f1a2
@@ -1452,8 +1452,8 @@ founder-web/dist-desk/assets/desk-MnLKMErc.js f232d2d8e08be0dc
 founder-web/dist-desk/assets/desk-BSjuQyXW.js bc8c25fe4d7605ec
 founder-web/dist-desk/assets/desk-C8pF8C0a.js 8a74df9db306170d
 docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md d502dc9fe4229441
-docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md 01cd3538853f9143
-admin-desk/ALL-PHASES-IN-ORDER-24NOV.md 01cd3538853f9143
+docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md 7acc38468264da99
+admin-desk/ALL-PHASES-IN-ORDER-24NOV.md 7acc38468264da99
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-timing.sh a13f917cf787bf4c
 docs/cursor-work/server/ckpt.sh 3ae31bda4438f5ca
 docs/cursor-work/server/hooks/post-commit 279fcaebd6c1acb6
@@ -1464,7 +1464,7 @@ docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md 
 docs/claude/RULE-52-COMBO-LAW-24NOV.md 6121562f220d1c3c
 admin-desk/sql/AD53.sql f54f6e5c50ece268
 admin-desk/sql/checks/AD53-check.sql 6e5c41254f57ea22
-admin-desk/tests/SIM-RECEIPT.txt de34da18e3946770
+admin-desk/tests/SIM-RECEIPT.txt a20b9c02c638de04
 docs/claude/anexomail-command-center/admin-desk/sql/AD53.sql f54f6e5c50ece268
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD53-check.sql 6e5c41254f57ea22
 admin-desk/INSTALL-SPLIT-RULE-25NOV.md 75b247de5b90fc81

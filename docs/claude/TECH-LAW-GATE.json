@@ -3005,6 +3005,30 @@
    "status": "ok",
    "why": "His 1 Dec 2026 21:32 universal law: the gate looks into the code for every checklist line.",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-15",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "hex(&red), hex(&rpq)",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line D2-15 in CODE: hybrid request digests (his 1 Dec 21:44 order)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD54.sql",
+   "must": "bridge_inclusion_verify",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line D2-16 in CODE: RFC 9162 Merkle (his 1 Dec 21:44 order)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D2-17",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD54.sql",
+   "must": "fadm_bridge_reply_head_audit",
+   "status": "ok",
+   "why": "BL-29CC1-D2 checklist line D2-17 in CODE: signed tree heads (his 1 Dec 21:44 order)",
+   "fail_after": "2099-01-01"
   }
  ]
 }
