@@ -76,6 +76,7 @@ admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md
 admin-desk/DESK-GATE-LESSON-22NOV.md
 admin-desk/DESK-PHASES-22NOV.md
 admin-desk/DESK-SIX-SECTIONS-22NOV.md
+admin-desk/DONE-DO-NOT-REPEAT.md
 admin-desk/EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 admin-desk/FEATURE-FEED-AND-EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 admin-desk/FOLDER-PHASES-22NOV.md
@@ -119,6 +120,7 @@ admin-desk/TENANT-IDENTITY-CONSENT-DECISION-24NOV.md
 admin-desk/TOPBAR-PLAN-22NOV.md
 admin-desk/TRANSPARENCY-LOG-NAMING-29NOV.md
 admin-desk/TWO-COMMANDS.md
+admin-desk/WORKING-NOW.md
 admin-desk/WORLD-ADMIN-DESK-FEATURES-22NOV.md
 admin-desk/WORLD-ADVANCE-DESK-22NOV.md
 admin-desk/WORLD-CLASS-DESK-MODULES-22NOV.md
@@ -247,6 +249,7 @@ admin-desk/server/src/audit.rs
 admin-desk/server/src/auth.rs
 admin-desk/server/src/bind_exception.rs
 admin-desk/server/src/bridge.rs
+admin-desk/server/src/bridge_door.rs
 admin-desk/server/src/case_company.rs
 admin-desk/server/src/case_correction.rs
 admin-desk/server/src/consent.rs
@@ -348,6 +351,7 @@ admin-desk/sql/AD50.sql
 admin-desk/sql/AD51.sql
 admin-desk/sql/AD52.sql
 admin-desk/sql/AD53.sql
+admin-desk/sql/AD54.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -410,6 +414,7 @@ admin-desk/sql/checks/AD50-check.sql
 admin-desk/sql/checks/AD51-check.sql
 admin-desk/sql/checks/AD52-check.sql
 admin-desk/sql/checks/AD53-check.sql
+admin-desk/sql/checks/AD54-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

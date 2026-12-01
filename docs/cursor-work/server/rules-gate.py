@@ -181,6 +181,27 @@ try:
 except FileNotFoundError:
     fail("TECH LAW", "docs/claude/TECH-LAW-GATE.json is missing")
 
+# UNIVERSAL LAW CHECKLIST IN CODE (his 1 Dec 2026 21:32 order, STRICT, every side): every feature of a phase (the web-search features included) is a numbered line of its FEATURE-CHECKLIST file and
+# must be turned into advance CODE; the gate looks into the CODE (not into the checklist) for each line and a commit is refused until every line is found. Gate id of line D2-5 of BL-29CC1 = BL-29CC1-D2-5 in TECH-LAW-GATE.json.
+import glob as _glob
+try:
+    _gate = {c["id"]: c for c in json.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    for _cl in _glob.glob("docs/claude/**/*FEATURE-CHECKLIST*.md", recursive=True):
+        _m = re.match(r"([A-Z]\d+)-(BL-[A-Z0-9]+)-FEATURE-CHECKLIST", os.path.basename(_cl))
+        if not _m:
+            continue
+        for _ln in open(_cl, errors="ignore").read().splitlines():
+            _i = re.match(r"^" + _m.group(1) + r"-(\d+)\s", _ln)
+            if not _i:
+                continue
+            _id = f"{_m.group(2)}-{_m.group(1)}-{_i.group(1)}"
+            _c = _gate.get(_id)
+            _f = _c["file"] if _c else ""
+            if not _c or _c.get("status") != "ok" or _f.endswith(".md") or not os.path.exists(_f) or _c.get("must", "").lower() not in open(_f, errors="ignore").read().lower() or not _c.get("must"):
+                fail("CHECKLIST IN CODE", f"{_id} ({_ln[:60].strip()}): the gate does not find this checklist line in CODE (his 1 Dec 2026 universal law: no commit until every feature of the phase is in the code)")
+except FileNotFoundError:
+    pass
+
 # ADMIN DESK ADVANCED-TECHNOLOGY GATE (his 21 Nov 2026 08:19): admin-desk/gates/DESK-FEATURES.json; missing technology = FAIL (no commit), shouted.
 try:
     sys.path.insert(0, "admin-desk/gates")

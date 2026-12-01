@@ -20,7 +20,7 @@ mod door;
 mod http_sig;
 mod h3;
 mod probes;
-mod bridge;
+mod bridge; mod bridge_door;
 mod dbsc;
 mod lookup;
 mod packages;
@@ -199,6 +199,7 @@ async fn main() {
     let app = Router::new()
         .route("/desk/v1/health", get(health))
         .route("/desk/v1/key", get(signed::key))
+        .route("/desk/v1/bridge/glance", post(bridge_door::glance))   // BL-29CC1-D2: the Founder-to-Desk bridge door (hybrid RFC 9421, HTTP/3 only, OFF until the owner switches it on)
         .route("/.well-known/openpgpkey/{*rest}", get(wkd::serve))   // B12: public Web Key Directory (GET and HEAD), answers only what the key log holds
         // R3a2-dbsc: the BROWSER calls these itself (no kernel MAC possible), protected by the signed challenge + device key; 404 while DESK_DBSC is off
         .route("/desk/v1/dbsc/start", post(dbsc::start))

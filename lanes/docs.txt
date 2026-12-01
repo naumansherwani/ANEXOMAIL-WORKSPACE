@@ -433,6 +433,7 @@ docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DESK-GATE-LESSON-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DESK-SIX-SECTIONS-22NOV.md
+docs/claude/anexomail-command-center/admin-desk/DONE-DO-NOT-REPEAT.md
 docs/claude/anexomail-command-center/admin-desk/EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/FEATURE-FEED-AND-EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/FOLDER-PHASES-22NOV.md
@@ -476,6 +477,7 @@ docs/claude/anexomail-command-center/admin-desk/TENANT-IDENTITY-CONSENT-DECISION
 docs/claude/anexomail-command-center/admin-desk/TOPBAR-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/TRANSPARENCY-LOG-NAMING-29NOV.md
 docs/claude/anexomail-command-center/admin-desk/TWO-COMMANDS.md
+docs/claude/anexomail-command-center/admin-desk/WORKING-NOW.md
 docs/claude/anexomail-command-center/admin-desk/WORLD-ADMIN-DESK-FEATURES-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/WORLD-ADVANCE-DESK-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/WORLD-CLASS-DESK-MODULES-22NOV.md
@@ -604,6 +606,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/audit.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/auth.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/case_company.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/case_correction.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/consent.rs
@@ -705,6 +708,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD50.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD51.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD52.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD53.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD54.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -767,6 +771,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD50-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD51-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD52-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD53-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD54-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql

@@ -27,6 +27,8 @@ impl PqSigner {
     pub fn kid(&self) -> String { crate::sign::sha256_hex(&self.pk)[..16].to_string() }
     /// Hedged FIPS 204 signature (fresh randomness per call) over `msg` with the key-log context.
     pub fn sign(&self, msg: &[u8]) -> Result<Vec<u8>, String> { self.sk.try_sign(msg, CTX).map(|s| s.to_vec()).map_err(|e| e.to_string()) }
+    /// Same hedged signature with ANOTHER FIPS 204 context (BL-29CC1-D2: the bridge answer has its own context, `sign` above stays untouched).
+    pub fn sign_ctx(&self, msg: &[u8], ctx: &[u8]) -> Result<Vec<u8>, String> { self.sk.try_sign(msg, ctx).map(|s| s.to_vec()).map_err(|e| e.to_string()) }
 }
 /// True only for a well-formed key, a well-formed signature and a valid ML-DSA-65 signature over `msg` with the key-log context.
 pub fn verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {

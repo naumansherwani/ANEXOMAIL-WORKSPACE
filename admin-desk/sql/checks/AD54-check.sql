@@ -1,0 +1,13 @@
+-- AD54-check: read-only proof that the SQL half of the Rust bridge door (AD54, BL-29CC1-D2) is installed and closed. Every line must say true.
+SELECT 'fadm_bridge_reply exists with forced RLS' AS check, (SELECT count(*) = 1 FROM pg_class WHERE oid = 'desk.fadm_bridge_reply'::regclass AND relrowsecurity AND relforcerowsecurity) AS ok
+UNION ALL SELECT 'append-only triggers on the reply table (chain, row, truncate)', (SELECT count(*) = 3 FROM pg_trigger WHERE tgrelid = 'desk.fadm_bridge_reply'::regclass AND NOT tgisinternal AND tgname IN ('bridge_reply_chain', 'bridge_reply_ro', 'bridge_reply_tr'))
+UNION ALL SELECT 'the one-reply-per-crossing guard exists', EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'desk' AND indexname = 'fadm_bridge_reply_one_uq')
+UNION ALL SELECT 'the reply table points at the crossing table (foreign key on the nonce hash)', (SELECT count(*) = 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_bridge_reply'::regclass AND contype = 'f' AND confrelid = 'desk.fadm_bridge_crossing'::regclass)
+UNION ALL SELECT 'the four doors exist', (SELECT count(*) = 4 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'desk' AND p.proname IN ('fadm_bridge_key_fp', 'fadm_bridge_reply_note', 'fadm_bridge_reply_verify', 'fadm_bridge_reply_gap'))
+UNION ALL SELECT 'PUBLIC has nothing on the reply table', NOT has_table_privilege('public', 'desk.fadm_bridge_reply', 'SELECT') AND NOT has_table_privilege('public', 'desk.fadm_bridge_reply', 'INSERT')
+UNION ALL SELECT 'PUBLIC cannot run the doors', NOT (has_function_privilege('public', 'desk.fadm_bridge_key_fp(text)', 'EXECUTE') OR has_function_privilege('public', 'desk.fadm_bridge_reply_note(bytea,text,bytea,bytea,bytea,bytea)', 'EXECUTE') OR has_function_privilege('public', 'desk.fadm_bridge_reply_gap(uuid)', 'EXECUTE'))
+UNION ALL SELECT 'the Desk app role has no table right on the reply table (doors only)', NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') OR NOT has_table_privilege('desk_app', 'desk.fadm_bridge_reply', 'INSERT')
+UNION ALL SELECT 'the ledger kinds bridge.reply and ad54.selftest are registered', (SELECT count(*) = 2 FROM desk.fadm_ledger_kind WHERE kind IN ('bridge.reply', 'ad54.selftest'))
+UNION ALL SELECT 'the reply chain verifies (FACT from the real rows)', desk.fadm_bridge_reply_verify()
+UNION ALL SELECT 'every reply points at a crossing with the same key id (FACT)', NOT EXISTS (SELECT 1 FROM desk.fadm_bridge_reply r LEFT JOIN desk.fadm_bridge_crossing c ON c.nonce_hash = r.nonce_hash WHERE c.nonce_hash IS NULL OR c.key_id <> r.key_id)
+UNION ALL SELECT 'every reply carries two different signature digests (hybrid, FACT)', NOT EXISTS (SELECT 1 FROM desk.fadm_bridge_reply WHERE ed_sig_digest = pq_sig_digest);
