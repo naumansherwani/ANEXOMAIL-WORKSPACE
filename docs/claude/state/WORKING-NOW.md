@@ -1,9 +1,9 @@
 # WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST after a compaction; it is where the work stopped
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: FV-15 root cause: wtrpc ALLOW dropped signature headers; fixed + tested, needs his web install
-NEXT STEP: After his install: look #/security, expect vault state to load; then passkeys step 2
-HIS LAST WORD: COMPILE MAIN PULL MASLA
+DOING: DO NOT TOUCH: FH-1 heartbeat, FV-15 signed vault doors read, FV-14 recovery status read seen live 12:26 (his install)
+NEXT STEP: Step 2 his hands: two passkeys, make key, publish; then my live look. Also owed: 390/820 look
+HIS LAST WORD: SAB LEDGER MAIN DO NOT TOUCH, CHROME LIVE DEKHO
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.
 
@@ -21,16 +21,17 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | UDP | *:3443 | WebTransport |
 
 ## Last 5 commits
+- 2b87dd2d FV-15: kernel RPC now passes the RFC 9421 vault signature headers (root cause of sig_required)
 - f3751bd6 E208: selftest no longer depends on live probes (his editor error P0001), tested empty and with a live probe
 - 66524608 FV-15: vault door 401 shows its real signature word, not 'Session expired'; heartbeat seen live
 - 69f333a9 FH-1: his pastes written, web install OK 4/4, E208 in ledger (count 1); live look still open
 - 628dedaa B12 plan: his word 11:48, no SQL pending, never give sql-run again, web install only
-- f454b693 FH-1 founder heartbeat UI: Systems card + top-bar dot over signed door /founder/v1/heartbeat
 
 ## Uncommitted files (half-done work if any)
  M docs/claude/B12-FINAL-PLAN-01DEC.md
  M docs/claude/BLUEPRINT-ABC-01NOV.md
  M docs/claude/DONE-DO-NOT-REPEAT.md
+ M docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md
  M docs/claude/RESUME-POINT.md
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
  M docs/claude/founder/PULL-COMMANDS.md
@@ -41,19 +42,18 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
  M docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md
  M docs/cursor-work/founder/founder-commands.md
  M docs/cursor-work/server/PULL-COMMANDS.md
- M server/founder/src/wtrpc.rs
 
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
 
 ## Uncommitted size
+ docs/claude/state/WORKING-NOW.md                   | 29 ++++------------------
  docs/claude/tech-contracts/CURRENT.md              |  2 ++
  ...DE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md |  2 ++
  docs/cursor-work/DONE-DO-NOT-REPEAT.md             |  2 ++
  docs/cursor-work/founder/DONE-DO-NOT-REPEAT.md     |  2 ++
  docs/cursor-work/founder/founder-commands.md       |  2 ++
  docs/cursor-work/server/PULL-COMMANDS.md           |  2 ++
- server/founder/src/wtrpc.rs                        | 11 ++++++--
- 14 files changed, 38 insertions(+), 28 deletions(-)
+ 14 files changed, 31 insertions(+), 26 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -64,4 +64,4 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (902b022eefc4f078ab2e240e510bce5699e03eea)
+WIP snapshot: refs/wip/last (405080e5f6553f88852f4b799112dbdf5a63cb22)
