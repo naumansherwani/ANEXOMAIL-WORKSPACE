@@ -15,7 +15,7 @@ Honest limit kept on record: the vault with real passkeys, the recovery card wit
 
 ## FINAL ORDER = HIS 03:26 ORDER (same as gate FV-ORDER), nothing else. One step at a time, nothing starts before the one above is proven.
 1 His install of the frame fix + my live computed-style look. STATE: DONE (his web install ran, live frame 0.8 px border, 14 px radius, 14 px padding).
-2 His two passkeys on the founder domain, make key, publish certificate; then my live look (touch, 5 minute lock, lock on hide, vault doors over h3, FV-16). STATE: OPEN, his hands. (Before it: one read-only server command, git fetch + log origin/main, because sql-run said no new SQL.)
+2 His two passkeys on the founder domain, make key, publish certificate; then my live look (touch, 5 minute lock, lock on hide, vault doors over h3, FV-16). STATE: OPEN, his hands. (His word 1 Dec 11:48: ALL SQL IS RUN, nothing pending, never give the sql-run line again and no read-only SQL check; the earlier read-only command is CANCELLED.)
 3 FV-15 RFC 9421 HMAC-SHA-512 signed doors. STATE: BUILT + INSTALLED, live signed-call proof comes with step 2.
 4 FV-14 recovery (E207). STATE: BUILT + INSTALLED, live proof comes with step 2.
 5 His decision: move of the Desk ciphertext. STATE: OPEN, his word. Default: no move.
@@ -26,3 +26,5 @@ RULES FOR EVERY STEP: 390 / 820 / 1200 look, RULE 52 COMBO, research line in blu
 
 
 FH-1 UI WRITTEN (not installed): founder-web/src/heartbeat/ (heartbeat_pure.ts + test 5/5, heartbeat_api.ts, FounderHeartbeat.tsx card on Systems page, HeartbeatDot in top bar, founder_heartbeat.css file). Open: E208 sql-run check, web install, live look 390/820/1200, probes tls/mail/clamav/ledger.
+
+HIS WORD 1 DEC 2026 11:48 (in anger): NO SQL IS PENDING, EVERY SQL IS RUN (his sql-run pastes: 'koi nayi SQL nahi'). Claude never gives the sql-run line or a ledger check again; only the WEB install (founder-install) is next. If E208 ever shows as missing live, Claude finds it from the app, not by asking him.

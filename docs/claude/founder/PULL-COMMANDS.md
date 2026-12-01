@@ -4410,3 +4410,5 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 - B12 FOUNDER SIDE = GREEN BY HIS ORDER (his 1 Dec 2026 10:59 order, final plan docs/claude/B12-FINAL-PLAN-01DEC.md): WIRED: YES / REAL: YES / TECH-LAW CHECKED for what has proof: SQL E203 E204 E205 E206 (his sql-run pastes, CHECK OK), key log and vault doors, kernel 0.24.0 live (sha equal), Security folder + frame (computed 0.8px/14px/14px in my Chrome), copy system 15 layers, deep audit, no Desk/founder mixing. DO NOT TOUCH AGAIN. NOT green yet: vault with real passkeys, recovery live, signed vault door live call, heartbeat, Security health card, WKD.
 
 - FH-1 founder heartbeat UI WRITTEN, tested 5/5, built, NOT installed (1 Dec 2026): founder-web/src/heartbeat/, Systems card + top-bar dot, signed door /founder/v1/heartbeat.
+
+- HIS WORD 1 Dec 2026 11:48: NO SQL PENDING, ALL RUN; never repeat the sql-run line or a ledger check; next = web install only. Plan: docs/claude/B12-FINAL-PLAN-01DEC.md

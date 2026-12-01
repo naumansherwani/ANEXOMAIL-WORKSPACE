@@ -1878,3 +1878,5 @@ Contract = last block of tech-contracts/CURRENT.md. QC1a has NO SQL and NO backe
 > 21 Nov 2026 00:12 PKT: QCONNECT_bootstrap.sql ko GUARD mila (managed Supabase par supabase_admin role dikhe to foran refuse, kuch change nahi). Us ne 00:02 par Supabase editor mein paste kiya tha, Supabase ne khud refuse kiya (permission denied for schema auth), nuksan 0. Yeh file SIRF uske server ke liye hai, pg-local-install.sh khud chalata hai; web SQL editor mein kabhi nahi. Sandbox proof: local re-run ok, managed simulation refused.
 
 - FH-1 founder heartbeat UI WRITTEN, tested 5/5, built, NOT installed (1 Dec 2026, his 11:42 order): founder-web/src/heartbeat/, Systems card + top-bar dot over signed door /founder/v1/heartbeat (E208 + probes.rs). Open: E208 sql-run check, web install, live look 390/820/1200, probes tls/mail/clamav/ledger.
+
+- HIS WORD 1 Dec 2026 11:48: NO SQL PENDING, ALL RUN; never repeat the sql-run line or a ledger check; next = web install only. Plan: docs/claude/B12-FINAL-PLAN-01DEC.md
