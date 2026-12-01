@@ -1,9 +1,7 @@
-# ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
+# ADMIN DESK WORKING NOW (auto snapshot before a compaction, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
 DOING: B9c Y6: timing-check script on a test package (tested on scratch PG16, not yet run on his server)
-
-TESTED: scratch PG16 full AD line plus script run, test package timing_check version 1 published in 68 ms, fadm_plans_digest lists it; first run failed on pkg_id format and features type, fixed and re-run.
 NEXT STEP: Next: his touches
 HIS LAST WORD: his order Security Vault
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
@@ -70,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- f97ad438 B9c Y6: timing-check script on a test package (tested on scratch PG16, not yet run on his server)
 - 89e9d4ad WORKING-NOW records
 - 807d97f5 WORKING-NOW records
 - 5f787cd7 Blueprint: Rule 52 advance technology named in words, S/M/L letters removed from new rows
@@ -77,14 +76,9 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 4fdacb72 Blueprint law: Rule 52 + advance technology + features in every phase row, CLAUDE.md top line
 - 81ebd08c WORKING-NOW records after blueprint source-of-truth law
 - b4ffb4f9 Blueprint = source of truth law, REASON table, gate BP-SOT-1..3
-- 0c96b745 B12 + SV-3 complete: R7 no move, FH-1 closed, verify_ctx stays, employee 404 moves to the mailbox phase
 
 ## Uncommitted Desk files
-M  admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  admin-desk/scripts/y6-timing.sh
-M  docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md
-A  docs/claude/anexomail-command-center/admin-desk/scripts/y6-timing.sh
-MM docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
