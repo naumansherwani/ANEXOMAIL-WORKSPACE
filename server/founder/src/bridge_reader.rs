@@ -3,6 +3,7 @@
 //! the answer is accepted only if BOTH answer signatures (rbed, rbpq, context anexo-bridge-resp-v1) verify against the PINNED Desk keys (composite rule of IETF LAMPS id-MLDSA65-Ed25519-SHA512: both are always evaluated).
 //! Also: RFC 9530 Content-Digest, WIMSE wimse-req-nonce echo, OWASP intent-before-outcome (E210 fbridge_intent / fbridge_outcome), HTTP/3 ONLY (quinn + h3, AES-256-GCM, X25519MLKEM768, host pinned),
 //! RFC 9162 signed heads written as C2SP-style notes to an append-only file on his Storage Box mount (no third party witness: vendor ban), their SHA-256 recorded in E211.
+//! BL-29CC1-F3 (2 Dec 2026): also the SENDER of an escalation (outbox E212 -> hybrid request -> case number). F3-20 NO SCREEN: this change adds no SPA screen or icon (UI law: F4, his demo first).
 //! DESK ISOLATION LAW: this file never names the Desk's door path, its tables or its cookie: the path comes from the config (FBRIDGE_DOOR_PATH). One way only: the Desk never calls the founder.
 //! Config (all env, everything OFF unless set): FBRIDGE_ADDR host:port, FBRIDGE_HOST, FBRIDGE_DOOR_PATH, FBRIDGE_KEY_ID, FBRIDGE_ED_SEED_FILE, FBRIDGE_PQ_SEED_FILE, FBRIDGE_PEER_ED (b64), FBRIDGE_PEER_PQ (b64), FBRIDGE_HEAD_DIR, FBRIDGE_UID.
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
@@ -63,6 +64,14 @@ pub fn new_nonce() -> String { let mut b = [0u8; 16]; let _ = SystemRandom::new(
 /// One request, signed twice over the same covered components. `path` comes from the config, never from this source file.
 pub fn build_request(k: &Keys, key_id: &str, path: &str, created: i64, nonce: &str) -> Result<Req, String> {
     let body = json!({"purpose": "glance", "pk_ed": B64.encode(k.ed_pk()), "pk_pq": B64.encode(k.pq_pk())}).to_string().into_bytes();
+    build_request_with(k, key_id, path, created, nonce, body)
+}
+/// F3-8: the escalate body is EXACTLY the eight closed keys (purpose, both public keys, request id, company, reason, priority, note).
+pub fn esc_body(k: &Keys, request_id: &str, company: &str, reason: &str, priority: &str, note: &str) -> Vec<u8> {
+    json!({"purpose": "escalate", "pk_ed": B64.encode(k.ed_pk()), "pk_pq": B64.encode(k.pq_pk()), "request_id": request_id, "company": company, "reason": reason, "priority": priority, "note": note}).to_string().into_bytes()
+}
+/// One request signing for any purpose: the SAME two RFC 9421 signatures (Ed25519 and ML-DSA-65) over the same components; every call gets a fresh created, expires and nonce (WIMSE draft 08).
+pub fn build_request_with(k: &Keys, key_id: &str, path: &str, created: i64, nonce: &str, body: Vec<u8>) -> Result<Req, String> {
     let digest = content_digest(&body);
     let pe = format!("{COV};created={created};expires={};nonce=\"{nonce}\";tag=\"{TAG}\";alg=\"ed25519\";keyid=\"{key_id}\"", created + LIFE);
     let pp = format!("{COV};created={created};expires={};nonce=\"{nonce}\";tag=\"{TAG}\";alg=\"ml-dsa-65\";keyid=\"{key_id}\"", created + LIFE);
@@ -169,7 +178,7 @@ pub fn append_line(dir: &str, line: &str) -> Result<(), String> {
 }
 
 // ---------------------------------------------------------------- F2-5: HTTP/3 ONLY client (quinn + h3), AES-256-GCM, X25519MLKEM768, host pinned, timeout, 8 KiB cap
-pub struct Cfg { pub addr: String, pub host: String, pub path: String, pub key_id: String, pub peer: Peer, pub dir: Option<String>, pub uid: String }
+pub struct Cfg { pub addr: String, pub host: String, pub path: String, pub esc_path: Option<String>, pub key_id: String, pub peer: Peer, pub dir: Option<String>, pub uid: String }
 fn tls_client(roots: rustls::RootCertStore) -> Result<quinn::ClientConfig, String> {
     let mut p = rustls::crypto::ring::default_provider();
     p.cipher_suites = vec![rustls::crypto::ring::cipher_suite::TLS13_AES_256_GCM_SHA384, rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256];   // AES-256-GCM first; AES-128 only because RFC 9001 needs it for the QUIC Initial
@@ -211,21 +220,28 @@ static WINDOW: Mutex<(i64, u32)> = Mutex::new((0, 0));
 static FLIGHT: tokio::sync::Mutex<Option<(Instant, Value)>> = tokio::sync::Mutex::const_new(None);
 static STATE: OnceLock<Option<(Cfg, Keys)>> = OnceLock::new();
 
+/// The closed word of a refused status. glance keeps its F2 mapping; escalate maps the Desk door statuses (503 off, 403 key, 400 bad_input, 422 conflict, 409 replay, 429 rate, 408 stale).
+fn status_word(purpose: &str, status: u16) -> &'static str {
+    if purpose == "escalate" { match status { 503 | 404 | 426 => "off", 401 | 403 => "key", 409 => "replay", 429 => "rate", 408 | 425 => "stale", 400 => "bad_input", 422 => "conflict", _ => "failed" } }
+    else { match status { 403 | 404 => "off", 401 => "key", 409 => "replay", 429 => "rate", 408 | 425 => "stale", _ => "failed" } }
+}
 fn outcome_word(why: &str) -> &'static str { match why { "off" => "refused_off", "key" => "refused_key", "stale" | "stale_answer" => "refused_stale", "rate" => "refused_rate", "replay" => "refused_replay", "purpose" => "refused_purpose", "timeout" => "timeout", _ => "failed" } }
 /// Never throws a secret: closed words only. Returns the Desk counts (closed shape) or a closed word.
-pub async fn glance_call(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, roots: rustls::RootCertStore) -> Result<Value, String> {
+pub async fn glance_call(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, roots: rustls::RootCertStore) -> Result<Value, String> { cross(sb, cfg, k, roots, "glance", &cfg.path, None).await }
+/// One crossing of the bridge for any purpose: intent first (E210), the hybrid request over HTTP/3, the answer verified (both Desk signatures + nonce echo), outcome after (E210).
+async fn cross(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, roots: rustls::RootCertStore, purpose: &'static str, path: &str, body: Option<Vec<u8>>) -> Result<Value, String> {
     let now = now_s();
     if !window_ok(&WINDOW, now) { return Err("rate".into()); }
     let nonce = new_nonce();
-    let rq = build_request(k, &cfg.key_id, &cfg.path, now, &nonce)?;
-    let r = sb.rpc_msg("fbridge_intent", json!({"p_uid": cfg.uid, "p_purpose": "glance", "p_nonce_hash": bytea(&sha(nonce.as_bytes())), "p_key_id": cfg.key_id, "p_created": rfc3339(now), "p_sigbase_hash": bytea(&rq.base_hash), "p_req_sig_digest": bytea(&rq.sig_digest)})).await.map_err(|_| "db".to_string())?;
+    let rq = match body { Some(b) => build_request_with(k, &cfg.key_id, path, now, &nonce, b)?, None => build_request(k, &cfg.key_id, path, now, &nonce)? };
+    let r = sb.rpc_msg("fbridge_intent", json!({"p_uid": cfg.uid, "p_purpose": purpose, "p_nonce_hash": bytea(&sha(nonce.as_bytes())), "p_key_id": cfg.key_id, "p_created": rfc3339(now), "p_sigbase_hash": bytea(&rq.base_hash), "p_req_sig_digest": bytea(&rq.sig_digest)})).await.map_err(|_| "db".to_string())?;
     if r["why"] != "ok" { return Err(r["why"].as_str().unwrap_or("db").to_string()); }
     let intent = r["intent_id"].as_i64().ok_or("db")?;
     let close = |o: &'static str, v: Option<&Verified>| { let (rd, eh, bh, sd) = v.map(|v| (Some(bytea(&v.resp_digest)), Some(bytea(&v.echo_hash)), Some(bytea(&v.base_hash)), Some(bytea(&v.sig_digest)))).unwrap_or((None, None, None, None));
         json!({"p_uid": cfg.uid, "p_intent": intent, "p_outcome": o, "p_resp_digest": rd, "p_echo_nonce_hash": eh, "p_resp_sigbase_hash": bh, "p_resp_sig_digest": sd, "p_ed_ok": v.is_some(), "p_pq_ok": v.is_some()}) };
     let res = match h3_post(cfg, roots, &rq).await {
         Err(w) => Err(w),
-        Ok(raw) if raw.status != 200 => Err(match raw.status { 403 | 404 => "off", 401 => "key", 409 => "replay", 429 => "rate", 408 | 425 => "stale", _ => "failed" }),
+        Ok(raw) if raw.status != 200 => Err(status_word(purpose, raw.status)),
         Ok(raw) => verify_answer(&cfg.peer_ref(), now_s(), &nonce, &raw.digest, &raw.echo, &raw.si, &raw.sg, &raw.body),
     };
     match res {
@@ -234,6 +250,91 @@ pub async fn glance_call(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, roots: rustl
     }
 }
 impl Cfg { fn peer_ref(&self) -> Peer { Peer { ed: self.peer.ed, pq: self.peer.pq.clone() } } }
+
+
+// ---------------------------------------------------------------- BL-29CC1-F3: the SENDER of an escalation (outbox -> hybrid bridge -> case number)
+const ESC_EVERY_S: u64 = 5;
+const ESC_LEASE_S: i64 = 60;
+/// F3-11: the circuit breaker (closed / open / half-open). 3 failures inside 30 s open it for 15 s, doubling up to 300 s; then ONE trial call is let through.
+pub struct Breaker { fails: Vec<i64>, open_until: i64, open_s: i64, trial: bool }
+impl Breaker {
+    pub fn new() -> Self { Breaker { fails: Vec::new(), open_until: 0, open_s: 15, trial: false } }
+    pub fn allow(&mut self, now: i64) -> bool {
+        if self.open_until == 0 { return true; }                 // closed
+        if now < self.open_until { return false; }               // open: fail at once
+        if self.trial { return false; }                          // half-open: the one trial is already out
+        self.trial = true; true                                  // half-open: let ONE trial through
+    }
+    pub fn record(&mut self, ok: bool, now: i64) {
+        if ok { *self = Breaker::new(); return; }
+        if self.trial { self.open_s = (self.open_s * 2).min(300); self.open_until = now + self.open_s; self.trial = false; return; }   // the trial failed: open again, longer
+        self.fails.retain(|t| now - *t < 30); self.fails.push(now);
+        if self.fails.len() >= 3 { self.open_until = now + self.open_s; self.fails.clear(); }
+    }
+}
+/// F3-6: the words that say the BRIDGE ITSELF is unhealthy (they count for the breaker); off, key and the Desk's own refusals never do.
+pub fn breaker_word(w: &str) -> bool { ["timeout", "unreachable", "tls", "failed", "sig", "echo", "shape", "digest", "too_big", "bad_answer", "stale_answer", "db"].contains(&w) }
+/// F3-9: the closed shape of a good escalate answer, read only AFTER both Desk signatures and the nonce echo verified.
+pub fn read_case(v: &Value) -> Result<(String, bool, i64, i64), &'static str> {
+    let o = v.as_object().ok_or("shape")?;
+    if o.len() > 8 || !o.keys().all(|k| ["why", "case_no", "duplicate", "priority", "target_minutes", "due_at", "nonce_echo"].contains(&k.as_str())) { return Err("shape"); }
+    if o.get("why").and_then(|x| x.as_str()) != Some("ok") { return Err("shape"); }
+    let c = o.get("case_no").and_then(|x| x.as_str()).filter(|c| (3..=40).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')).ok_or("shape")?;
+    Ok((c.to_string(), o.get("duplicate").and_then(|x| x.as_bool()).ok_or("shape")?, o.get("target_minutes").and_then(|x| x.as_i64()).filter(|n| *n > 0).ok_or("shape")?, o.get("due_at").and_then(|x| x.as_i64()).filter(|n| *n > 0).ok_or("shape")?))
+}
+/// One round of the sender: claim ONE due row (lease), send it, record the closed result. Returns true when a row was handled.
+pub async fn esc_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, br: &mut Breaker) -> Result<bool, String> {
+    let Some(path) = cfg.esc_path.as_deref() else { return Ok(false); };
+    if !br.allow(now_s()) { return Ok(false); }
+    let c = sb.rpc_msg("fbridge_esc_claim", json!({"p_uid": cfg.uid, "p_lease_s": ESC_LEASE_S})).await.map_err(|_| "db".to_string())?;
+    if c["why"] != "ok" { if br.trial { br.trial = false; } return Ok(false); }
+    let s = |n: &str| c[n].as_str().unwrap_or("").to_string();
+    let (oid, rid) = (c["outbox_id"].as_i64().ok_or("db")?, s("request_id"));
+    let body = esc_body(k, &rid, &s("company"), &s("reason"), &s("priority"), &s("note"));   // the SAME request id on every retry; a fresh nonce and signature come from cross()
+    let res = cross(sb, cfg, k, web_roots(), "escalate", path, Some(body)).await;
+    let (word, case): (String, Option<(String, bool, i64, i64)>) = match res {
+        Ok(v) => match read_case(&v) { Ok(x) => ("ok".into(), Some(x)), Err(w) => (w.into(), None) },
+        Err(w) => (w, None),
+    };
+    br.record(case.is_some() || !breaker_word(&word), now_s());
+    let (cn, dup, tm, due) = case.map(|(a, b, c, d)| (Some(a), Some(b), Some(c), Some(d))).unwrap_or((None, None, None, None));
+    sb.rpc_msg("fbridge_esc_result", json!({"p_uid": cfg.uid, "p_outbox_id": oid, "p_word": word, "p_case_no": cn, "p_duplicate": dup, "p_target_minutes": tm, "p_due_at": due})).await.map_err(|_| "db".to_string())?;
+    Ok(true)
+}
+async fn esc_worker(sb: crate::data::Sb, cfg: &'static Cfg, k: &'static Keys) {
+    if cfg.esc_path.is_none() { eprintln!("founder: escalation sender OFF (FBRIDGE_ESC_PATH not set)"); return; }
+    eprintln!("founder: escalation sender ON (every {ESC_EVERY_S} s, one call at a time, circuit breaker on)");
+    let mut br = Breaker::new();
+    let mut t = tokio::time::interval(Duration::from_secs(ESC_EVERY_S)); t.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    loop { t.tick().await; match esc_round(&sb, cfg, k, &mut br).await { Ok(true) => eprintln!("founder: escalation try recorded"), Err(e) => eprintln!("founder: escalation round: {e}"), _ => {} } }
+}
+/// F3-14: POST /founder/v1/command-center/escalate {request_id, company, reason, priority, note}: queued in the outbox at once (never waits for the Desk). Founder session + device token + signed write.
+pub async fn escalate(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
+    const PATH: &str = "/founder/v1/command-center/escalate";
+    let (uid, _e, _d) = match pk::ctx(&st, &h, PATH, &body, true).await { Ok(x) => x, Err(r) => return r };
+    let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
+    if body.len() > 2048 { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
+    let Ok(v) = serde_json::from_slice::<Value>(&body) else { return refuse(StatusCode::BAD_REQUEST, "bad_body"); };
+    let Some(o) = v.as_object() else { return refuse(StatusCode::BAD_REQUEST, "bad_body"); };
+    if o.len() != 5 || !o.values().all(|x| x.is_string()) { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
+    let f = |n: &str| o.get(n).and_then(|x| x.as_str()).map(str::to_string);
+    let (Some(rid), Some(co), Some(re), Some(pr), Some(no)) = (f("request_id"), f("company"), f("reason"), f("priority"), f("note")) else { return refuse(StatusCode::BAD_REQUEST, "bad_body"); };
+    match sb.rpc_msg("fbridge_esc_queue", json!({"p_uid": uid, "p_request_id": rid, "p_company": co, "p_reason": re, "p_priority": pr, "p_note": no})).await {
+        Ok(r) => { let w = r["why"].as_str().unwrap_or("db").to_string(); crate::signed(&st, json!({"why": w, "duplicate": r["duplicate"], "queued": r["why"] == "ok"})) }
+        Err(_) => refuse(StatusCode::SERVICE_UNAVAILABLE, "database unavailable"),
+    }
+}
+/// F3-15: POST /founder/v1/command-center/escalations {}: the state of the outbox (word, case number, target minutes, due time). The note is never returned.
+pub async fn escalations(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
+    const PATH: &str = "/founder/v1/command-center/escalations";
+    let (uid, _e, _d) = match pk::ctx(&st, &h, PATH, &body, false).await { Ok(x) => x, Err(r) => return r };
+    let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
+    if !(body.is_empty() || &body[..] == b"{}") { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
+    match sb.rpc_msg("fbridge_esc_list", json!({"p_uid": uid, "p_limit": 50})).await {
+        Ok(r) => crate::signed(&st, r),
+        Err(_) => refuse(StatusCode::SERVICE_UNAVAILABLE, "database unavailable"),
+    }
+}
 
 // ---------------------------------------------------------------- F2-16: the head worker (OFF unless configured)
 pub async fn head_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, dir: &str) -> Result<usize, String> {
@@ -265,13 +366,14 @@ fn load() -> Option<Result<(Cfg, Keys), String>> {
         let ppq = B64.decode(e("FBRIDGE_PEER_PQ").ok_or("FBRIDGE_PEER_PQ missing")?).ok().filter(|b| b.len() == pq::PK_LEN).ok_or("FBRIDGE_PEER_PQ must be an ML-DSA-65 public key")?;
         let host = e("FBRIDGE_HOST").ok_or("FBRIDGE_HOST missing")?;
         let path = e("FBRIDGE_DOOR_PATH").filter(|p| p.starts_with('/') && p.len() < 100 && p.is_ascii()).ok_or("FBRIDGE_DOOR_PATH missing")?;
-        Ok((Cfg { addr, host, path, key_id: e("FBRIDGE_KEY_ID").ok_or("FBRIDGE_KEY_ID missing")?, peer: Peer { ed: ped, pq: ppq }, dir: e("FBRIDGE_HEAD_DIR"), uid: e("FBRIDGE_UID").ok_or("FBRIDGE_UID missing")? }, k))
+        Ok((Cfg { addr, host, path, esc_path: e("FBRIDGE_ESC_PATH").filter(|p| p.starts_with('/') && p.len() < 100 && p.is_ascii()), key_id: e("FBRIDGE_KEY_ID").ok_or("FBRIDGE_KEY_ID missing")?, peer: Peer { ed: ped, pq: ppq }, dir: e("FBRIDGE_HEAD_DIR"), uid: e("FBRIDGE_UID").ok_or("FBRIDGE_UID missing")? }, k))
     })())
 }
 pub async fn worker(st: S) {
     let Some(sb) = st.sb.clone() else { return; };
     let cell = STATE.get_or_init(|| match load() { None => { eprintln!("founder: bridge reader OFF (FBRIDGE_ADDR not set)"); None } Some(Err(e)) => { eprintln!("founder: bridge reader NOT started: {e}"); None } Some(Ok(x)) => Some(x) });
     let Some((cfg, k)) = cell else { return; };
+    tokio::spawn(esc_worker(sb.clone(), cfg, k));   // F3: the escalation sender runs beside the head worker (OFF unless FBRIDGE_ESC_PATH is set)
     let Some(dir) = cfg.dir.clone() else { eprintln!("founder: bridge heads NOT copied (FBRIDGE_HEAD_DIR not set)"); return; };
     eprintln!("founder: bridge head worker ON (every {HEAD_EVERY_S} s, copy file in {dir})");
     let mut t = tokio::time::interval(Duration::from_secs(HEAD_EVERY_S)); t.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -412,4 +514,34 @@ mod tests {
         assert_eq!(verify_answer(&gold_peer(), GOLD_NOW, N, GOLD_DIGEST, "ffffffffffffffffffffffffffffffff", GOLD_SI, GOLD_SG, GOLD_BODY.as_bytes()).err(), Some("echo"));
         assert_eq!(verify_answer(&gold_peer(), GOLD_NOW + 500, N, GOLD_DIGEST, N, GOLD_SI, GOLD_SG, GOLD_BODY.as_bytes()).err(), Some("stale_answer"));
     }
+
+    // ---- BL-29CC1-F3 ----
+    #[test] fn the_escalate_body_is_exactly_the_eight_closed_keys() { let k = Keys::from_seeds(&hex([5u8; 32]), &hex([6u8; 32])).unwrap(); let v: Value = serde_json::from_slice(&esc_body(&k, "req0123456789abcdef", "company-1", "other", "normal", "")).unwrap(); let o = v.as_object().unwrap(); assert_eq!(o.len(), 8); for key in ["purpose", "pk_ed", "pk_pq", "request_id", "company", "reason", "priority", "note"] { assert!(o.contains_key(key), "{key}"); } assert_eq!(o["purpose"], "escalate"); }
+    #[test] fn a_retry_keeps_the_request_id_but_gets_a_fresh_nonce_and_signature() {
+        let k = Keys::from_seeds(&hex([5u8; 32]), &hex([6u8; 32])).unwrap(); let now = now_s();
+        let (n1, n2) = (new_nonce(), new_nonce()); assert_ne!(n1, n2); assert!(n1.len() >= 24);   // 128 bit, WIMSE draft 08 asks for at least 64
+        let b = esc_body(&k, "req0123456789abcdef", "company-1", "other", "normal", "");
+        let (r1, r2) = (build_request_with(&k, "kid-1", "/p", now, &n1, b.clone()).unwrap(), build_request_with(&k, "kid-1", "/p", now, &n2, b.clone()).unwrap());
+        assert_eq!(r1.body, r2.body); assert_ne!(r1.signature, r2.signature); assert_ne!(r1.siginput, r2.siginput);
+    }
+    #[test] fn the_request_carries_both_signature_labels_over_the_escalate_body() { let k = Keys::from_seeds(&hex([5u8; 32]), &hex([6u8; 32])).unwrap(); let r = build_request_with(&k, "kid-1", "/p", now_s(), &new_nonce(), esc_body(&k, "req0123456789abcdef", "company-1", "other", "normal", "")).unwrap(); assert!(r.siginput.starts_with("bed=") && r.siginput.contains(", bpq=") && r.signature.starts_with("bed=:") && r.signature.contains(", bpq=:")); }
+    #[test] fn the_breaker_opens_after_three_failures_then_lets_one_trial_through() {
+        let mut b = Breaker::new(); assert!(b.allow(100));
+        b.record(false, 100); b.record(false, 101); assert!(b.allow(102)); b.record(false, 102);
+        assert!(!b.allow(103)); assert!(!b.allow(116));                 // open 15 s
+        assert!(b.allow(118)); assert!(!b.allow(118));                  // half-open: ONE trial only
+        b.record(false, 118); assert!(!b.allow(130));                   // the trial failed: open again, longer (30 s)
+        assert!(b.allow(149)); b.record(true, 149); assert!(b.allow(150)); assert_eq!(b.open_until, 0);   // the trial worked: closed
+    }
+    #[test] fn old_failures_do_not_count_for_the_breaker() { let mut b = Breaker::new(); b.record(false, 100); b.record(false, 110); b.record(false, 140); assert!(b.allow(141)); }
+    #[test] fn off_and_the_desk_own_refusals_never_trip_the_breaker() { for w in ["off", "key", "bad_input", "conflict", "purpose", "rate", "replay", "stale", "no_principal"] { assert!(!breaker_word(w), "{w}"); } for w in ["timeout", "unreachable", "tls", "sig", "echo", "shape"] { assert!(breaker_word(w), "{w}"); } }
+    #[test] fn a_good_answer_is_read_and_a_bad_shape_is_refused() {
+        let ok = json!({"why": "ok", "case_no": "CASE-0001", "duplicate": false, "priority": "urgent", "target_minutes": 15, "due_at": 1_800_000_900_i64, "nonce_echo": "x"});
+        assert_eq!(read_case(&ok).unwrap(), ("CASE-0001".to_string(), false, 15, 1_800_000_900));
+        let mut extra = ok.clone(); extra["secret"] = json!(1); assert!(read_case(&extra).is_err());
+        let mut bad = ok.clone(); bad["case_no"] = json!("a b"); assert!(read_case(&bad).is_err());
+        let mut zero = ok.clone(); zero["target_minutes"] = json!(0); assert!(read_case(&zero).is_err());
+        assert!(read_case(&json!({"why": "off"})).is_err());
+    }
+    #[test] fn escalate_statuses_map_to_the_closed_words() { for (s, w) in [(503, "off"), (404, "off"), (426, "off"), (403, "key"), (401, "key"), (409, "replay"), (429, "rate"), (408, "stale"), (400, "bad_input"), (422, "conflict"), (502, "failed")] { assert_eq!(status_word("escalate", s), w); } assert_eq!(status_word("glance", 403), "off"); }
 }

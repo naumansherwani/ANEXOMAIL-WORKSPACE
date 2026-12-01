@@ -937,6 +937,8 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/vault/recovery-cancel", axum::routing::post(vault::recovery_cancel))
         .route("/founder/v1/vault/recovery-state", axum::routing::post(vault::recovery_state))
         .route("/founder/v1/heartbeat", axum::routing::post(probes::heartbeat))
+        .route("/founder/v1/command-center/escalate", axum::routing::post(bridge_reader::escalate))   // F3: queue an escalation in the outbox (founder session + device token + signed write)
+        .route("/founder/v1/command-center/escalations", axum::routing::post(bridge_reader::escalations))   // F3: the outbox state, never the note
         .route("/founder/v1/command-center/glance", axum::routing::post(bridge_reader::glance))   // F2: one way, founder session + device token
         .route("/founder/v1/vault/recovery-complete", axum::routing::post(vault::recovery_complete))
         .route("/founder/v1/keys/state", axum::routing::post(keylog::state))

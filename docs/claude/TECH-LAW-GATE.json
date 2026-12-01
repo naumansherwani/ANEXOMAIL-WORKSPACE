@@ -3421,6 +3421,166 @@
    "status": "ok",
    "why": "BL-29CC1-D3 green record: his pastes (AD55 CHECK 11 of 11, builds SAME) + my live Chrome look (escalate door 426 h3_only)",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-1",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "fbridge_esc_outbox",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-1 in CODE: durable outbox row before any call, immutable payload + SHA-256 (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-2",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "'conflict'",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-2 in CODE: queue door: closed fields, same id + same payload = same row, other payload = conflict (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-3",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "fbridge_esc_event",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-3 in CODE: append-only state log (queued, attempt, waiting, sent, refused, failed, quarantined) (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-4",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "fbridge_esc_claim",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-4 in CODE: claim with a lease, one due row at a time (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-5",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "fbridge_esc_backoff",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-5 in CODE: exponential backoff with jitter, cap 1 hour (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-6",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "('off', 'key', 'no_principal')",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-6 in CODE: transient vs permanent vs waiting words (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-7",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "SAME request id on every retry",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-7 in CODE: stable request id, fresh nonce and signature per attempt (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-8",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn esc_body",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-8 in CODE: hybrid request: exactly the eight closed keys (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-9",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn read_case",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-9 in CODE: answer shape read only after both Desk signatures and the nonce echo (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-10",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "\"p_purpose\": purpose",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-10 in CODE: intent before outcome (E210, purpose escalate) (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-11",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub struct Breaker",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-11 in CODE: circuit breaker closed/open/half-open (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-12",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": ">= 10",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-12 in CODE: 10 sends a minute (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-13",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "async fn esc_worker",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-13 in CODE: sender worker every 5 s, OFF unless configured (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-14",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub async fn escalate(",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-14 in CODE: founder door: queue at once, founder session + device token + signed write (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-15",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub async fn escalations(",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-15 in CODE: founder status door, no note (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-16",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "FBRIDGE_ESC_PATH",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-16 in CODE: isolation: the Desk path comes from config only (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-17",
+   "file": "docs/cursor-work/sql/CHECK_E212.sql",
+   "must": "fbridge_esc_selftest",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-17 in CODE: CHECK_E212 + selftest (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-18",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "the_breaker_opens_after_three_failures",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-18 in CODE: Rust tests: breaker, backoff words, body shape, retry (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-19",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "never the note",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-19 in CODE: audit words only (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F3-20",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "F3-20 NO SCREEN",
+   "status": "ok",
+   "why": "BL-29CC1-F3 checklist line F3-20 in CODE: no SPA change in F3 (UI law) (universal law, his 2 Dec 00:17)",
+   "fail_after": "2099-01-01"
   }
  ]
 }
