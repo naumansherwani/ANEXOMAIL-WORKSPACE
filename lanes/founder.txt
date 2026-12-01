@@ -182,7 +182,7 @@ founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-DfpNlRSS.wasm
-founder-web/dist-desk/assets/desk-Dss6BAzk.js
+founder-web/dist-desk/assets/desk-DP3TVKDj.js
 founder-web/dist-desk/assets/desk-qhQ_Ulle.css
 founder-web/dist-desk/assets/kernel.worker-CJc0PEm3.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js

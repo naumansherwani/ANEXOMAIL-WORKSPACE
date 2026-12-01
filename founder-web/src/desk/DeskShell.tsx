@@ -34,7 +34,7 @@ const NAV: NavItem[] = [
   ...MODULES.map((m): NavItem => ({ key: m.key, group: m.group, label: m.label, glyph: ico(GLYPH[m.key] ?? DEFAULT_GLYPH), live: m.status === "live" })),
   // his 1 Dec 2026 14:43 word: the Security health (all of it, as built) MOVES into ONE folder at the END of the rail named SECURITY VAULT. Nothing is rebuilt: the same page, the same /dashboard/security route, the same code.
   // (the lock, so that only he opens it, is the NEXT step he gives; this step is the move only)
-  { key: VAULT_KEY, group: VAULT_GROUP, label: "Security health", glyph: ico("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"), live: true },
+  { key: VAULT_KEY, group: VAULT_GROUP, label: "Security Health", glyph: ico("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"), live: true },
 ];
 const PIN_KEY = "anexo.desk.pins";
 const readPins = (): string[] => { try { const v = JSON.parse(window.localStorage.getItem(PIN_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
