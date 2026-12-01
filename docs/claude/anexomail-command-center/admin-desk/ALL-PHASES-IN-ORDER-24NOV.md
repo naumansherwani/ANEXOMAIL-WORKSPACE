@@ -117,3 +117,17 @@ Then B13 is whole only when a real request is approved by a customer admin and o
 | Folders 2..9 | REASON: frozen until Folder 1 is whole (his 22 Nov lock); rail order Mailboxes, Cases, Replies, Routing, SLA clocks, Automations, Admin Desk group, Company group. |
 | Employee accounts + employee mailbox | REASON: CC-LAST (his 24 Nov + 1 Dec 18:02 word): needs every folder before it; the Desk vault employee 404 look belongs here (R4-3..R4-10). |
 | End audit Q | REASON: last row; audits everything above. |
+
+
+## PHASE CARD TABLE (his 1 Dec 2026 18:20 order: every row carries REASON + RULE 52 COMBO + ADVANCE TECHNOLOGY (web research) + FEATURES; law BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md items 7-9; source of the technology text = BILLIONAIRE-SETUP-LIST-23NOV.md ADVANCE-TECH cells)
+| Row | REASON | RULE 52 COMBO | ADVANCE TECHNOLOGY (web research) | FEATURES |
+|---|---|---|---|---|
+| B6c BL-26 | REASON: ORDER-LOCK before BL-28; needs a real delivery log first | S=yes M=yes (DSN/ARF mail) L=yes | DSN (RFC 3464) bounce rates, ARF (RFC 5965) complaint rates vs 0.3 / 0.1 percent bulk-sender lines, hickory-resolver DNSSEC, hash-chained hourly series, signed answer over HTTP/3, kernel verify | bounce rate, complaint rate, TLS reporting, DANE shown per customer domain in words |
+| B9c Y4 BL-28 | REASON: ORDER-LOCK BL-28; same release table feeds notice | S=yes M=N/A (no mail) L=yes | tokio-postgres LISTEN, outbox NOTIFY at COMMIT, SHA-256 fingerprints, signed track over HTTP/3 WebTransport, kernel verify | customer what-is-new notice per plan release |
+| B9c Y6 BL-28 | REASON: closes BL-28; needs his test plan version answer | S=yes M=N/A L=yes | same as Y4 plus one-second measured refresh | proof: plan change reaches open screens under one second |
+| CC1 BL-29 | REASON: right after BL-28 | S=yes M=N/A L=yes | signed purpose-limited read-only bridge over HTTP/3, append-only audit both sides, kernel verify | founder sees Desk work numbers, escalates, every crossing audited |
+| B7 | REASON: blocked by phase P | RESEARCH BEFORE BUILD (line to be written when P exists) | RESEARCH BEFORE BUILD | RESEARCH BEFORE BUILD |
+| 1a | REASON: browser page load on HTTP/3 | S=N/A (transport) M=N/A L=yes | HTTP/3 page load, Alt-Svc, DNS HTTPS record (his Namecheap) | Network panel shows h3 |
+| 1n | REASON: needs Dashboard cards | RESEARCH BEFORE BUILD | Media over QUIC (MoQ, IETF) fan-out; line to be written first | Team fan-out, stream infrastructure |
+| 1o | REASON: closes Folder 1 | S=N/A M=N/A L=yes | none new | final look 390 / 820 / 1200+ |
+| Folders 2..9, Q, employee mailbox | REASON: frozen until Folder 1 whole; employee last | each row gets its card here BEFORE build (research first, gate RESEARCH IN BLUEPRINT) | filled per row from BL-07, BL-08, BL-10.. cells | filled per row before build |

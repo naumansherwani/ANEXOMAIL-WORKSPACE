@@ -10,3 +10,8 @@ BLUEPRINT SOURCE OF TRUTH = the ordered phase tables (ALL-PHASES-IN-ORDER-24NOV.
 4. Before saying "NEXT phase" Claude reads the blueprint row, the ORDER-LOCK line and the ledger GREEN lines; the answer names the row id and its REASON.
 5. Gates: TECH-LAW-GATE.json entries BP-SOT-1..3 hold this law; the existing ORDER-LOCK gate in rules-gate.py (BILLIONAIRE LIST) stays and is only stricter, never loosened.
 6. Employee accounts / employee mailbox = last (CC-LAST); Folders 2..9 frozen until Folder 1 is whole; End audit Q last.
+
+## ADDED 1 Dec 2026 18:2x PKT (his 18:20 order): RULE 52 + ADVANCE TECHNOLOGY + FEATURES IN EVERY PHASE ROW
+7. MANDATORY in every phase row of the blueprint: (a) REASON, (b) RULE 52 COMBO letters (S, M, L: yes or N/A with reason), (c) ADVANCE TECHNOLOGY found by WEB SEARCH (named standards/RFCs), (d) FEATURES list. A row missing any of the four is not buildable and the gate stops it.
+8. Whenever a web search finds a newer advance technology, Claude adds it to Rule 52 (RULE-52-COMBO-LAW-24NOV.md) AND to the phase row in the blueprint in the same step, before code. The gates read the blueprint, so they learn it from there. This is automatic, not by his asking.
+9. After every compaction or new chat: read this law FIRST, then the blueprint tables, then WORKING-NOW.md, then rules-read.py. Tell the gates through the blueprint, never through chat memory.

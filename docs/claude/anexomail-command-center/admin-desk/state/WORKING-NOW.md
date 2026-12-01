@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 81ebd08c WORKING-NOW records after blueprint source-of-truth law
 - b4ffb4f9 Blueprint = source of truth law, REASON table, gate BP-SOT-1..3
 - 0c96b745 B12 + SV-3 complete: R7 no move, FH-1 closed, verify_ctx stays, employee 404 moves to the mailbox phase
 - e30c3195 390/820 looks closed by his word (records only), remaining list narrowed
@@ -75,7 +76,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - 7f43bde7 AUDIT: stale FV order list corrected, real next steps written
 - 812c2154 SV-3 GREEN by his order, gate SV3-2/SV3-3 ok, next phase FV step 2
 - d65c89eb SV-3 locked screen: spacing between Stop requiring and Unlock buttons
-- 1309335e SV-3 AD52 check: a kept-open row may last 12 hours
 
 ## Uncommitted Desk files
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
