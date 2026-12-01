@@ -2813,6 +2813,14 @@
    "status": "ok",
    "why": "His 1 Dec 2026 20:43 order, always: Desk SQL only in the sql folder (and sql/checks); no editor folder.",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "NO-NEW-FOLDER-WITHOUT-HIS-WORD",
+   "file": "docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md",
+   "must": "CREATING A NEW FOLDER IN THE REPO WITHOUT HIS PERMISSION IS BANNED",
+   "status": "ok",
+   "why": "His 1 Dec 2026 20:46 order, always: no new repo folder without his word.",
+   "fail_after": "2099-01-01"
   }
  ]
 }
