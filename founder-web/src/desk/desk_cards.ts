@@ -15,7 +15,7 @@ export const CARDS: Card[] = [
   { id: "consent", key: "9", label: "Customer data access", track: "lookup", phase: "B13", wired: true, onBar: false, what: "Ask to look at one customer case; it opens only after the customer's Company Admin approves, for a short time", waits: "" },
   { id: "bind", key: "0", label: "Company confirmation", track: "lookup", phase: "B13", wired: true, onBar: false, what: "Tie a case to its customer company by hand: one person proposes, a different person confirms", waits: "" },
   { id: "queue", key: "q", label: "Queue pressure", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Open, waiting and at-risk cases by queue", waits: "" },
-  { id: "security", key: "e", label: "Security Health", track: "lookup", phase: "D6", wired: true, onBar: false, what: "A score for the Desk itself: passkeys, two keys each, device-bound keys, open recoveries, break-glass", waits: "" },
+  { id: "security", key: "e", label: "Security Vault", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Restricted Vault Perimeter: executive clearance only", waits: "" },
   { id: "staff", key: "t", label: "Staff online and shifts", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Who is online, who is on shift, who holds temporary access right now", waits: "" },
   { id: "deliverability", key: "v", label: "Deliverability", track: "lookup", phase: "1m-5", wired: true, onBar: false, what: "Which company domains pass SPF, DKIM, DMARC and MX, which checks are stale, and which domains are stuck in verification", waits: "" },
   { id: "movein", key: "m", label: "Managed Move-In", track: null, phase: "P", wired: false, onBar: false, what: "Batches, retries, domain verification", waits: "Not connected yet. Shows when customer move-in starts." },
@@ -23,7 +23,7 @@ export const CARDS: Card[] = [
   { id: "audit", key: "u", label: "Ledger", track: "lookup", phase: "1m-L", wired: true, onBar: false, what: "Append-only ledger: the newest lines, who wrote them (by kind of account) and a live chain check", waits: "" },
 ];
 /** his 1 Dec 2026 14:43 word: the Security health MOVES from the dashboard grid into the folder SECURITY VAULT at the end of the rail. Same card, same page, same code; only its place changes. */
-export const VAULT_GROUP = "Security Vault", VAULT_KEY = "security";
+export const VAULT_GROUP = "Restricted Vault Perimeter", VAULT_KEY = "security";
 export const route = (id: string) => `/dashboard/${id}`;
 export const cardById = (id: string) => CARDS.find((c) => c.id === id) ?? null;
 /** /dashboard/<sub> -> "<sub>"; "" for the home dashboard. */

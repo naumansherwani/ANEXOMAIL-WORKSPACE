@@ -1,9 +1,9 @@
 # ADMIN DESK WORKING NOW (manual checkpoint, no time stamp: his order) - read this FIRST for the Desk after a compaction
 LAW: GATE IS THE FINAL AUTHORITY (his 24 Nov 2026 09:29 PKT): a commit happens ONLY when rules-gate.py approves; never cheat or loosen a gate; docs/claude/GATE-FINAL-AUTHORITY-LAW-24NOV.md
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: SV-3 installed live (SQL 18/18, web SAME), key icon on the folder, waits for his touch
-NEXT STEP: Next: his passkeys (step 2), then my live look
-HIS LAST WORD: his order 12:34 Security Vault folder
+DOING: SV-3: Restricted Vault Perimeter folder, Security Vault card, no technology text on the locked page
+NEXT STEP: Next: his touches
+HIS LAST WORD: his order Security Vault
 LAWS: Desk isolation (never mix with founder/awam) / HTTP/1 + HTTP/2 BANNED, HTTP/3 only / Rule 52 kernel-verified calls / founder technology or MORE advanced / every phase row = feature + code + technology + HAAN / address him only as Aap, Roman Urdu short, end with Rule-70 table + 'Abhi code mein NAHI'.
 REMINDER (his 22 Nov 06:41): BEFORE EVERY DESK PHASE run rules-read.py + desk-phase-start.py <phase>, read this file and docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md (strict rules + technology + features per phase). Technology listed = CODE. HTTP/1 + HTTP/2 never named.
 RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (strict rules 1..N, rebuilt from DESK-PHASES-22NOV.md each checkpoint); blueprint: BLUEPRINT-ADMIN-DESK.md + DESK-PHASES-22NOV.md.
@@ -68,6 +68,7 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
 ## Last 8 Desk commits
+- 30684480 SV-3 installed live (SQL 18/18, web SAME), key icon on the folder, waits for his touch
 - ebc33942 SV-3 fix: AD52 upgrades an already installed AD52 (CHECK gets dbsc_lost)
 - 1d242425 SV-3: AD52 advanced: DBSC enforced in SQL (binding lost = vault closes), device-bound rule with touch, Rust policy door, UI toggle
 - 834918a0 SV-3 fix: AD52 open row uses ONE clock reading (5 minute CHECK refused by 1 microsecond on his server)
@@ -75,13 +76,15 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 - c0a76bd4 SV-3 Security Vault lock: owner-only, passkey + ML-DSA-65 hybrid, 5 minutes
 - 869e7cd5 SV-3: locked technology list written to the gate (SV3-1..8) and the contract
 - 0169eece SV-3: his haan to lock the Security Vault folder (owner only, fingerprint/QR); one SQL, one install, no subphases
-- 658b5576 SV-2 green (Security Health live, his install + my Chrome look); SV-3 lock research and proposal written, nothing built
 
 ## Uncommitted Desk files
- D admin-desk/state/INSTALL-PENDING.txt
- D docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
  M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
+ M founder-web/src/desk/DeskCards.tsx
+ M founder-web/src/desk/DeskLock.tsx
  M founder-web/src/desk/DeskShell.tsx
+ M founder-web/src/desk/desk_cards.test.ts
+ M founder-web/src/desk/desk_cards.ts
+?? docs/claude/anexomail-command-center/admin-desk/state/INSTALL-PENDING.txt
 
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json

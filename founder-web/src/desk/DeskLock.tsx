@@ -37,12 +37,10 @@ export function DeskLock({ children }: { children: ReactNode }) {
   if (s.kind === "hidden") return <p>This page does not exist.</p>;
   if (s.kind === "error") return <p role="alert">Data unavailable.</p>;
   if (open) return <><style>{CSS}</style><div className="dkl-bar" role="status"><span>Unlocked · <b>{mmss(left)}</b> left</span><span><small>{s.kind === "ok" && s.dbsc ? "Device-bound session" : "Session not device-bound"}</small>{s.kind === "ok" && (s.dbsc || s.dbscRequired) && <> <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, !s.dbscRequired))}>{s.dbscRequired ? "Stop requiring device-bound session" : "Require device-bound session"}</button></>}</span><button type="button" className="dkl-btn" onClick={() => void lockIt("user")}>Lock now</button></div>{msg && <p role="alert">{msg}</p>}{children}</>;
-  return <><style>{CSS}</style><div className="dkl"><section className="dkl-box" aria-live="polite"><h3>Security Vault · locked</h3>
-    <p>Only you can open this folder: touch your passkey (fingerprint or phone QR). It stays open for 5 minutes and locks again when you leave this tab.</p>
-    {s.keys < s.needsKeys && <><p><small>You have {s.keys} passkey(s). Two are needed before the vault can open: add one now (your phone by QR is the best second key).</small></p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("phone")}>Add phone (QR)</button><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("computer")}>Add this computer</button></div></>}
-    {!s.pqKey ? <><p><small>One-time set-up: the post-quantum key (ML-DSA-65) is made inside this browser from your passkey. One touch.</small></p>
-      <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => registerPq(k.cred))}>{busy ? "Waiting for your touch…" : "Set up post-quantum key"}</button></>
-      : <button type="button" className="dkl-btn" disabled={busy || s.keys < s.needsKeys} onClick={() => void run(async (k) => { const n = await unlockVault(k.cred); end.current = Date.now() + n * 1000; setLeft(n); })}>{busy ? "Waiting for your touch…" : "Unlock with fingerprint or QR"}</button>}
+  return <><style>{CSS}</style><div className="dkl"><section className="dkl-box" aria-live="polite"><h3>Restricted Vault Perimeter</h3>
+    <p>Security posture and key custody telemetry are sealed under Zero-Trust governance. Executive clearance only; operators must remain outside this red zone and never attempt access.</p>
+    {s.keys < s.needsKeys && <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("phone")}>Add phone (QR)</button><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("computer")}>Add this computer</button></div>}
+    {!s.pqKey ? <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => registerPq(k.cred))}>{busy ? "Waiting…" : "Set up"}</button>
+      : <button type="button" className="dkl-btn" disabled={busy || s.keys < s.needsKeys} onClick={() => void run(async (k) => { const n = await unlockVault(k.cred); end.current = Date.now() + n * 1000; setLeft(n); })}>{busy ? "Waiting…" : "Unlock"}</button>}
     {msg && <p role="alert">{msg}</p>}</section></div></>;
 }
