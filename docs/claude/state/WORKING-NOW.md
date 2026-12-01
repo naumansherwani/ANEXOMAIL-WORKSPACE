@@ -20,21 +20,7 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 | TCP | 127.0.0.1:3500 / 3600 / 3601 | internal (local only) |
 | UDP | *:3443 | WebTransport |
 
-## Last 5 commits
-- f97ad438 B9c Y6: timing-check script on a test package (tested on scratch PG16, not yet run on his server)
-- 89e9d4ad WORKING-NOW records
-- 807d97f5 WORKING-NOW records
-- 5f787cd7 Blueprint: Rule 52 advance technology named in words, S/M/L letters removed from new rows
-- 5b1cd0d1 WORKING-NOW records after blueprint law update
-
-## Uncommitted files (half-done work if any)
- M docs/claude/state/WORKING-NOW.md
-
 ## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)
-
-## Uncommitted size
- docs/claude/state/WORKING-NOW.md | 49 +++-------------------------------------
- 1 file changed, 3 insertions(+), 46 deletions(-)
 
 ## Q state
 === PHASE NOW (docs/claude/PHASE-NOW.md, open it first) ===
@@ -45,4 +31,3 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
-WIP snapshot: refs/wip/last (bcbd612d211d54b7e89e3ebb49f819c488feac1d)

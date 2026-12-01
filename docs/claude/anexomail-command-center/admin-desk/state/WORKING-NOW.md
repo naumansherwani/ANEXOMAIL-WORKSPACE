@@ -67,19 +67,6 @@ FOLDER: canonical docs/claude/anexomail-command-center/admin-desk/ (edit here) +
 
 ## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)
 
-## Last 8 Desk commits
-- f97ad438 B9c Y6: timing-check script on a test package (tested on scratch PG16, not yet run on his server)
-- 89e9d4ad WORKING-NOW records
-- 807d97f5 WORKING-NOW records
-- 5f787cd7 Blueprint: Rule 52 advance technology named in words, S/M/L letters removed from new rows
-- 5b1cd0d1 WORKING-NOW records after blueprint law update
-- 4fdacb72 Blueprint law: Rule 52 + advance technology + features in every phase row, CLAUDE.md top line
-- 81ebd08c WORKING-NOW records after blueprint source-of-truth law
-- b4ffb4f9 Blueprint = source of truth law, REASON table, gate BP-SOT-1..3
-
-## Uncommitted Desk files
- M docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md
-
 ## Gate rows (admin-desk/gates/DESK-FEATURES.json)
 warn R3a2-dbsc now holds in code: change its status to code in admin-desk/gates/DESK-FEATURES.json
 warn ADMIN DESK OPEN until 12 Dec: R3p2-webhook [R3p2] Polar signed webhook door -> needs Rust Tokio axum, HMAC-SHA256 constant-time in admin-desk/server/src/polar.rs

@@ -19,14 +19,10 @@ echo "HIS LAST WORD: $WORD"
 echo "LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o."
 echo "RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time."
 echo; echo "## LIVE PORTS OF HIS SERVER (docs/claude/state/PORTS-LIVE.md, his fresh ss paste; update it whenever he pastes a new one)"; sed -n '2,3p;8,16p' docs/claude/state/PORTS-LIVE.md 2>/dev/null | cut -c1-240
-echo; echo "## Last 5 commits"; git log -5 --format='- %h %s' 2>/dev/null
-echo; echo "## Uncommitted files (half-done work if any)"; git status --short 2>/dev/null | head -40
 echo; echo "## EDIT IN PROGRESS (docs/claude/state/EDIT-INTENT.md; empty = no edit was cut)"; cat docs/claude/state/EDIT-INTENT.md 2>/dev/null | head -20
-echo; echo "## Uncommitted size"; git diff --stat HEAD 2>/dev/null | tail -8
 echo; echo "## Q state"; python3 docs/cursor-work/server/qstate.py brief 2>/dev/null | head -8 | cut -c1-300
 } > $F
 # snapshot of every uncommitted file as a git object (tree untouched, never pushed): restore with git checkout refs/wip/last -- <file>
-W="$(git stash create 2>/dev/null)"; [ -n "$W" ] && git update-ref refs/wip/last "$W" && echo "WIP snapshot: refs/wip/last ($W)" >> $F
 
 # ADMIN DESK WORKING-NOW (his 21 Nov 2026 10:04: "mujhe repo updated chahiye admin desk ke andar updated working now"): the same live pointer INSIDE the Desk folder, refreshed every time (and by the 2-minute loop); the root copy is synced in the same step.
 DF=docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md; mkdir -p docs/claude/anexomail-command-center/admin-desk/state
@@ -46,8 +42,6 @@ echo "RULE BOOK: docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md (s
 echo; echo "## RULE BOOK (strict rules, read before every phase)"; grep -E "^[0-9]+\. " docs/claude/anexomail-command-center/admin-desk/RULE-BOOK.md | cut -c1-210
 echo; echo "## Phase table (docs/claude/anexomail-command-center/admin-desk/state/PHASES.md)"; sed -n '4,40p' docs/claude/anexomail-command-center/admin-desk/state/PHASES.md 2>/dev/null
 echo; echo "## Desk ports on his server: TCP 127.0.0.1:4400 (loopback) + UDP 4400 (own HTTP/3, ufw open); public TCP 443 via founder SNI front -> awam-edge -> Caddy -> Desk; Desk cert copy /etc/anexomail/tls/desk (root only, systemd LoadCredential)"
-echo; echo "## Last 8 Desk commits"; git log -8 --format='- %h %s' -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null
-echo; echo "## Uncommitted Desk files"; git status --short -- docs/claude/anexomail-command-center/admin-desk admin-desk founder-web/src/desk 2>/dev/null | head -20
 echo; echo "## Gate rows (admin-desk/gates/DESK-FEATURES.json)"; python3 admin-desk/gates/desk_tech_gate.py 2>/dev/null | cut -c1-170 | head -14
 } > $DF
 python3 docs/cursor-work/server/desk-copy-sync.py sync >/dev/null 2>&1
