@@ -29,13 +29,61 @@ pub fn measure_local(signer: Option<&crate::sign::EdKeys>, h3_up: bool) -> Vec<(
 static H3_SEEN: AtomicBool = AtomicBool::new(false);
 pub fn h3_mark(up: bool) { if up { H3_SEEN.store(true, Ordering::Relaxed); } H3_UP.store(up, Ordering::Relaxed); }
 
+
+// ---- R1 (1 Dec 2026, his 12:49 order): the four services the server CAN measure for itself, each over the real address its own worker already uses. Never invented:
+// an address that is not set (or not loopback) = that service stays "unknown". Closed words and numbers only leave the server.
+#[derive(Debug, PartialEq)]
+pub enum Target { Unix(String), Tcp(String) }
+/// Only a unix socket path or a loopback host:port is ever probed (the same rule as the mail workers); anything else is "not measured".
+pub fn target(raw: Option<&str>) -> Option<Target> {
+    let r = raw?.trim();
+    if r.starts_with('/') && r.len() < 200 && !r.contains("..") { return Some(Target::Unix(r.to_string())); }
+    let ok = r.starts_with("127.0.0.1:") || r.starts_with("[::1]:") || r.starts_with("localhost:");
+    let port_ok = r.rsplit(':').next().map(|p| p.parse::<u16>().map(|n| n > 0).unwrap_or(false)).unwrap_or(false);
+    if ok && port_ok && r.len() < 40 { Some(Target::Tcp(r.to_string())) } else { None }
+}
+async fn first_line<S: tokio::io::AsyncRead + Unpin>(s: &mut S) -> String {
+    use tokio::io::AsyncReadExt; let mut b = [0u8; 64]; let n = s.read(&mut b).await.unwrap_or(0); String::from_utf8_lossy(&b[..n]).into_owned()
+}
+/// SMTP/LMTP greeting: the server answers "220" (SMTP) with its banner; a closed port or no greeting = not ok.
+pub async fn probe_greeting(t: &Target) -> (bool, i32) {
+    let t0 = Instant::now();
+    let work = async { match t { Target::Tcp(a) => { let mut s = tokio::net::TcpStream::connect(a).await.ok()?; Some(first_line(&mut s).await) } Target::Unix(a) => { let mut s = tokio::net::UnixStream::connect(a).await.ok()?; Some(first_line(&mut s).await) } } };
+    let ok = matches!(tokio::time::timeout(Duration::from_secs(3), work).await, Ok(Some(l)) if l.starts_with("220"));
+    (ok, t0.elapsed().as_millis().min(600_000) as i32)
+}
+/// clamd answers PONG to zPING (the same protocol the founder scanner already speaks).
+pub async fn probe_clamd(t: &Target) -> (bool, i32) {
+    use tokio::io::AsyncWriteExt;
+    let t0 = Instant::now();
+    let work = async { match t {
+        Target::Tcp(a) => { let mut s = tokio::net::TcpStream::connect(a).await.ok()?; s.write_all(b"zPING\0").await.ok()?; Some(first_line(&mut s).await) }
+        Target::Unix(a) => { let mut s = tokio::net::UnixStream::connect(a).await.ok()?; s.write_all(b"zPING\0").await.ok()?; Some(first_line(&mut s).await) } } };
+    let ok = matches!(tokio::time::timeout(Duration::from_secs(3), work).await, Ok(Some(l)) if l.starts_with("PONG"));
+    (ok, t0.elapsed().as_millis().min(600_000) as i32)
+}
+
 pub async fn worker(st: S) {
     let Some(sb) = st.sb.clone() else { eprintln!("founder: heartbeat OFF (no database)"); return; };
-    eprintln!("founder: heartbeat worker ON (every {EVERY_S} s; db, signer, h3_edge measured; others stay unknown)");
+    eprintln!("founder: heartbeat worker ON (every {EVERY_S} s; db, signer, h3_edge always; mail_in, mail_out, clamav, ledger when their address is set; the rest stay unknown)");
+    let (mail_in, mail_out, clam) = (target(std::env::var("FMAIL_LMTP_BIND").ok().as_deref()), if std::env::var("FMAIL_SEND").map(|v| v == "on").unwrap_or(false) { target(std::env::var("FMAIL_SMTP_RELAY").ok().as_deref()) } else { None }, target(std::env::var("FMAIL_CLAMD").ok().as_deref()));
+    eprintln!("founder: heartbeat extra probes: ledger every 300 s; mail_in {}, mail_out {}, clamav {}", mail_in.is_some(), mail_out.is_some(), clam.is_some());
+    let mut n: u64 = 0;
     let mut tick = tokio::time::interval(Duration::from_secs(EVERY_S));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         tick.tick().await;
+        n += 1;
+        if n % 20 == 1 {   // every 80 s (an answer stays fresh for 3 x 60 s)
+            if let Some(t) = &mail_in { let (ok, ms) = probe_greeting(t).await; let _ = sb.rpc("fhb_probe_record", json!({"p_service": "mail_in", "p_ok": ok, "p_latency_ms": ms})).await; }
+            if let Some(t) = &mail_out { let (ok, ms) = probe_greeting(t).await; let _ = sb.rpc("fhb_probe_record", json!({"p_service": "mail_out", "p_ok": ok, "p_latency_ms": ms})).await; }
+            if let Some(t) = &clam { let (ok, ms) = probe_clamd(t).await; let _ = sb.rpc("fhb_probe_record", json!({"p_service": "clamav", "p_ok": ok, "p_latency_ms": ms})).await; }
+        }
+        if n % 75 == 1 {   // every 300 s: the audit hash chain verifies end to end (the verify function answers NULL when intact)
+            let t0 = Instant::now();
+            let ok = matches!(sb.rpc_msg("founder_audit_verify", json!({"p_from": 1})).await, Ok(v) if v.is_null());
+            let _ = sb.rpc("fhb_probe_record", json!({"p_service": "ledger", "p_ok": ok, "p_latency_ms": t0.elapsed().as_millis().min(600_000) as i32})).await;
+        }
         let t = Instant::now();
         let ok = sb.rpc("fhb_status", json!({})).await.map(|v| v["why"] == "ok").unwrap_or(false);   // the database round trip itself is the db probe
         let ms = t.elapsed().as_millis().min(600_000) as i32;
@@ -71,6 +119,22 @@ pub async fn heartbeat(State(st): State<S>, h: HeaderMap, body: axum::body::Byte
 
 #[cfg(test)]
 mod tests {
+    #[test] fn only_loopback_or_a_unix_socket_is_ever_probed() {
+        assert_eq!(target(Some("127.0.0.1:2525")), Some(Target::Tcp("127.0.0.1:2525".into())));
+        assert_eq!(target(Some("/var/run/clamav/clamd.ctl")), Some(Target::Unix("/var/run/clamav/clamd.ctl".into())));
+        for bad in ["0.0.0.0:2525", "10.0.0.5:25", "example.com:25", "127.0.0.1:0", "127.0.0.1:x", "/a/../b", ""] { assert_eq!(target(Some(bad)), None, "{bad}"); }
+        assert_eq!(target(None), None);
+    }
+    #[tokio::test] async fn a_closed_port_is_not_ok_and_a_greeting_is_ok() {
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap(); let a = l.local_addr().unwrap().to_string();
+        tokio::spawn(async move { use tokio::io::AsyncWriteExt; if let Ok((mut s, _)) = l.accept().await { let _ = s.write_all(b"220 test ready\r\n").await; } });
+        let (ok, _) = probe_greeting(&Target::Tcp(a)).await; assert!(ok, "a 220 greeting is ok");
+        let (bad, _) = probe_greeting(&Target::Tcp("127.0.0.1:1".into())).await; assert!(!bad, "a closed port is not ok");
+        let l2 = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap(); let a2 = l2.local_addr().unwrap().to_string();
+        tokio::spawn(async move { use tokio::io::AsyncWriteExt; if let Ok((mut s, _)) = l2.accept().await { let _ = s.write_all(b"PONG\0").await; } });
+        let (c, _) = probe_clamd(&Target::Tcp(a2)).await; assert!(c, "PONG is ok");
+    }
+
     use super::*;
     #[test] fn only_closed_words_and_numbers_leave_the_server() {
         let b = status_body(&json!({"services": [

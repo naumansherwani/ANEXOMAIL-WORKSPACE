@@ -23,7 +23,7 @@ export function FounderHeartbeat() {
       <div className="fhb-head"><span><span className={`sdot ${overallDot(h, stale)}`} /> {dotWords(overallDot(h, stale))}</span></div>
       {h === null ? <p className="fhb-note" role="status">Data unavailable</p> : <ul className="fhb-list">{h.rows.map((r) => (
         <li key={r.service} className="fhb-row"><span className={`sdot ${rowDot(r, stale)}`} /><b>{r.label}</b><small>{stale ? "Old answer" : STATE_WORDS[r.state]}{!stale && r.latencyMs !== null && r.state !== "unknown" ? ` · ${r.latencyMs} ms` : ""}</small></li>))}</ul>}
-      <p className="fhb-note">A result older than 12 seconds counts as no signal. The server measures the database, the answer signer and the HTTP/3 edge; the rest stay "No signal" until they are measured.</p>
+      <p className="fhb-note">A result older than 12 seconds counts as no signal. The server measures the database, the answer signer, the HTTP/3 edge, the audit chain, mail in and out and the virus scanner where their address is set; anything else stays "No signal".</p>
     </div>
   );
 }
