@@ -49,6 +49,9 @@ html[data-fx="off"] .aurora{display:none!important}
 .clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:#8fb0ea}
 .grp.grp-os{white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.06em;font-size:10px}
 .nv.nv-sub{margin-left:14px;width:calc(100% - 14px);gap:10px}
-.nv-logo{position:relative;display:inline-flex;width:22px;height:22px;flex:none}
-.nv-link{position:absolute;right:-6px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#14b8a6;color:#04201c;font:700 9px/12px Inter,sans-serif;text-align:center;font-style:normal}
+.nv-arrow{display:inline-flex;align-items:center;justify-content:center;width:22px;flex:none;color:#14b8a6;font:700 16px/1 Inter,sans-serif}
 html.slim .grp.grp-os{display:none}html.slim .nv.nv-sub{margin-left:0;width:44px}
+.grp.grp-os{display:flex;align-items:center;gap:6px;-webkit-text-fill-color:initial}
+.grp.grp-os span{background:linear-gradient(90deg,#8d97aa,#5c6577);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grp-os-mark{width:16px;height:16px;flex:none;display:inline-flex}.grp-os-mark svg{width:16px;height:16px}
+.nv-logo{width:18px;height:18px}.nv-link{position:static;width:18px;height:18px;line-height:18px;font-size:12px}
