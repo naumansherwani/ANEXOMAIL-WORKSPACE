@@ -57,7 +57,7 @@ function DeviceScreen({ code, revoked, retry }: { code: string | null; revoked: 
 
 const CC: [string, string][] = [["dashboard", "Dashboard"], ["bridge", "Bridge"], ...ORDER.map((k): [string, string] => [k, DECK_META[k].title]), ["audit", "Audit ledger"]];
 /** Every page the router knows (TanStack Router, hash history: #/finance). Unknown names redirect to the Dashboard (front page). */
-export const KNOWN = new Set([...CC.map((x) => x[0]), "profile", "settings", "devices", "security"]);
+export const KNOWN = new Set([...CC.map((x) => x[0]), "dualos", "profile", "settings", "devices", "security"]);
 const TABS: [string, string][] = [["dashboard", "Home"], ["bridge", "Bridge"], ["mail", "Mail"], ["people", "People"]];
 
 /** Everything the page bodies need from the shell (profile, live bridge data, appearance). Provided by the shell, read by the routed pages. */
@@ -68,7 +68,7 @@ export const useShell = () => { const c = useContext(ShellCtx); if (!c) throw ne
 /** The routed page body for the current view. */
 export function ViewBody() {
   const { view, d, at, prof, loadProf, fx, setFx, slim, setSlim, setView, preview, setPreview } = useShell();
-  return (<>{view === "bridge" ? <BridgeView d={d} at={at} me={prof} go={setView} /> : view === "dashboard" ? <DashboardView d={d} at={at} go={setView} me={prof} /> : view === "profile" ? <ProfileView p={prof} reload={loadProf} /> : view === "devices" ? <DevicesView /> : view === "security" ? <><FounderKeyLog /><FounderVault /><FounderRecovery /></> : view === "mail" ? <MailBox /> : view === "settings" ? <SettingsView preview={preview} setPreview={setPreview} go={setView} p={prof} fx={fx} setFx={setFx} slim={slim} setSlim={setSlim} reload={loadProf} /> : DECK_META[view] ? <><DeckPage deck={view} money={d?.money} />{DECKS.some((x) => x[0] === view) && <div className="col"><Deck key={view} deck={view} /></div>}</> : view === "audit" ? <div className="grid"><Audit /></div> : <div className="grid"><Deck key={view} deck={view} /></div>}{view === "systems" && <SystemMap />}</>);
+  return (<>{view === "bridge" || view === "dualos" ? <BridgeView key={view} d={d} at={at} me={prof} go={setView} startFolder={view === "dualos" ? "command" : "overview"} /> : view === "dashboard" ? <DashboardView d={d} at={at} go={setView} me={prof} /> : view === "profile" ? <ProfileView p={prof} reload={loadProf} /> : view === "devices" ? <DevicesView /> : view === "security" ? <><FounderKeyLog /><FounderVault /><FounderRecovery /></> : view === "mail" ? <MailBox /> : view === "settings" ? <SettingsView preview={preview} setPreview={setPreview} go={setView} p={prof} fx={fx} setFx={setFx} slim={slim} setSlim={setSlim} reload={loadProf} /> : DECK_META[view] ? <><DeckPage deck={view} money={d?.money} />{DECKS.some((x) => x[0] === view) && <div className="col"><Deck key={view} deck={view} /></div>}</> : view === "audit" ? <div className="grid"><Audit /></div> : <div className="grid"><Deck key={view} deck={view} /></div>}{view === "systems" && <SystemMap />}</>);
 }
 
 /** Loading screen with the logo on every refresh, on every page: stays until the first fresh signed answer (min 0.7 s, max 4 s), then fades out. */
@@ -155,8 +155,8 @@ export default function App() {
   useEffect(() => { if (authed && window.location.pathname === "/founderlogin") window.history.replaceState(null, "", "/#/dashboard"); }, [authed]);
   if (!authed) return <Gate />;
   if (pend) return <DeviceScreen code={pend.code} revoked={pend.revoked} retry={load} />;
-  const title = view === "bridge" ? "Bridge" : view === "profile" ? "Profile" : view === "devices" ? "Devices & sessions" : view === "security" ? "Anexo Vault" : view === "settings" ? "Settings" : (CC.find((n) => n[0] === view) || ["", ""])[1];
-  const items: (NavItem & { href?: string })[] = [...CC.map(([k, n]) => ({ id: k, name: n, group: ["dashboard", "bridge"].includes(k) ? "Command center" : "Founder Workspace", icon: k, view: k })), { id: "settings", name: "Settings", group: "Account", icon: "settings", view: "settings" }, { id: "profile", name: "Profile & photo", group: "Account", icon: "people", view: "profile" }, { id: "devices", name: "Devices & sessions", group: "Account", icon: "settings", view: "devices" }, { id: "security", name: "Anexo Vault", group: "Security", icon: "settings", view: "security" }];
+  const title = view === "bridge" ? "Bridge" : view === "dualos" ? "Dual-OS Command Bridge" : view === "profile" ? "Profile" : view === "devices" ? "Devices & sessions" : view === "security" ? "Anexo Vault" : view === "settings" ? "Settings" : (CC.find((n) => n[0] === view) || ["", ""])[1];
+  const items: (NavItem & { href?: string })[] = [...CC.map(([k, n]) => ({ id: k, name: n, group: ["dashboard", "bridge"].includes(k) ? "Command center" : "Founder Workspace", icon: k, view: k })), { id: "dualos", name: "Dual-OS Command Bridge", group: "Command center", icon: "bridge", view: "dualos" }, { id: "settings", name: "Settings", group: "Account", icon: "settings", view: "settings" }, { id: "profile", name: "Profile & photo", group: "Account", icon: "people", view: "profile" }, { id: "devices", name: "Devices & sessions", group: "Account", icon: "settings", view: "devices" }, { id: "security", name: "Anexo Vault", group: "Security", icon: "settings", view: "security" }];
   const pick = (x: NavItem & { href?: string }) => { setPal(false); if (x.href) window.open(x.href, "_blank", "noopener,noreferrer"); else setView(x.view); };
   const spot = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); };
   const nvBtn = (k: string, n: string, i = 0) => <button key={k} className="nv" style={{ "--i": i } as React.CSSProperties} onPointerMove={spot} title={n + (founderKeyLabel(k) ? " · " + founderKeyLabel(k) : "")} data-key={k} aria-keyshortcuts={founderKeyLabel(k) || undefined} aria-current={view === k ? "page" : undefined} onClick={() => setView(k)}><Icon k={k} /><span className="lbl">{n}</span></button>;
@@ -171,7 +171,10 @@ export default function App() {
       <aside className="sb" aria-label="Navigation">
         <div className="sbtop"><Brand /></div>
         <div className="sbscroll">
-          {CC.slice(0, 2).map(([k, n], i) => nvBtn(k, n, i))}
+          {nvBtn("dashboard", "Dashboard", 0)}
+          <div className="grp grp-os" role="presentation">ANEXOMAIL COMMAND CENTER OS</div>
+          {nvBtn("bridge", "Bridge", 1)}
+          <button key="dualos" className="nv nv-sub" style={{ "--i": 2 } as React.CSSProperties} onPointerMove={spot} title="Dual-OS Command Bridge" data-key="dualos" aria-current={view === "dualos" ? "page" : undefined} onClick={() => setView("dualos")}><span className="nv-logo"><LogoMark size={20} /><i className="nv-link" aria-hidden="true">↔</i></span><span className="lbl">Dual-OS Command Bridge</span></button>
           <div className="grp" role="presentation">Founder Workspace</div>
           {CC.slice(2).map(([k, n], i) => nvBtn(k, n, i + 2))}
           <div className="grp" role="presentation">Security</div>

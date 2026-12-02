@@ -47,3 +47,8 @@ html[data-fx="off"] .aurora{display:none!important}
 @media (max-width:700px){.greet{flex-direction:column;align-items:flex-start}.clock{align-items:flex-start}.clock .digits{font-size:44px}}
 .grp svg{color:var(--faint)}button.grp{justify-content:flex-start;text-align:left}.grp{margin-top:6px}
 .clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:#8fb0ea}
+.grp.grp-os{white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.06em;font-size:10px}
+.nv.nv-sub{margin-left:14px;width:calc(100% - 14px);gap:10px}
+.nv-logo{position:relative;display:inline-flex;width:22px;height:22px;flex:none}
+.nv-link{position:absolute;right:-6px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#14b8a6;color:#04201c;font:700 9px/12px Inter,sans-serif;text-align:center;font-style:normal}
+html.slim .grp.grp-os{display:none}html.slim .nv.nv-sub{margin-left:0;width:44px}
