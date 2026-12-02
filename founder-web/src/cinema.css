@@ -47,21 +47,16 @@ html[data-fx="off"] .aurora{display:none!important}
 @media (max-width:700px){.greet{flex-direction:column;align-items:flex-start}.clock{align-items:flex-start}.clock .digits{font-size:44px}}
 .grp svg{color:var(--faint)}button.grp{justify-content:flex-start;text-align:left}.grp{margin-top:6px}
 .clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:#8fb0ea}
-/* Sidebar, demo 2 (his word): logo colours only (navy + platinum), shimmer on headings, glow lines, glow edge on the active item, glow rail, hidden scroll bar. Shimmer follows Settings > Appearance > Animations (only data-motion="full" moves). */
-.sb{--n1:#4a76c4;--p1:#f5f8fb;--p2:#c3ccd8;--p3:#8e99aa;position:relative}
-.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--n1),var(--p1),var(--n1),transparent);opacity:.7}
+/* Sidebar (his word 4 Dec check: shimmer + glow ONLY on the sidebar edge, nothing under the text). Logo colours only. Hidden scroll bar. */
+.sb{--n1:#4a76c4;--p1:#f5f8fb;position:relative}
+.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--n1),var(--p1),var(--n1),transparent);background-size:100% 220%;opacity:.85;box-shadow:0 0 10px rgba(74,118,196,.55)}
+html[data-motion="full"] .sb::after{animation:sbrail 5s linear infinite}
+@keyframes sbrail{to{background-position:0 -220%}}
 .sbscroll{scrollbar-width:none;-ms-overflow-style:none}.sbscroll::-webkit-scrollbar{display:none}
-.sbscroll .grp{white-space:nowrap;position:relative;display:flex;align-items:center;gap:7px;padding-bottom:8px;background:linear-gradient(90deg,var(--p3) 0%,var(--p1) 35%,var(--n1) 55%,var(--p2) 75%,var(--p3) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
-.sbscroll .grp::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:1px;background:linear-gradient(90deg,transparent,var(--n1),var(--p1),var(--n1),transparent);opacity:.8;box-shadow:0 0 8px rgba(74,118,196,.6)}
-html[data-motion="full"] .sbscroll .grp{animation:sbshim 5s linear infinite}
-@keyframes sbshim{to{background-position:-220% 0}}
-.grp.grp-os{letter-spacing:.08em;font-size:10.5px}
-.grp-os-mark{width:18px;height:18px;flex:none;display:inline-flex;filter:drop-shadow(0 0 7px rgba(74,118,196,.8))}.grp-os-mark svg{width:18px;height:18px}
-.grp.grp-os span{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent;animation:inherit}
-.sbscroll .nv[aria-current="page"]{position:relative;background:linear-gradient(90deg,rgba(74,118,196,.22),rgba(255,255,255,.03))}
-.sbscroll .nv[aria-current="page"]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--p1),var(--n1));box-shadow:0 0 10px var(--n1)}
-.sbscroll .nv:hover{background:linear-gradient(90deg,rgba(74,118,196,.18),transparent)}
-.nv.nv-sub{margin-left:14px;width:calc(100% - 14px);gap:10px}
-.nv-logo{display:inline-flex;width:18px;height:18px;flex:none}
-.nv-link{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--n1));color:#0c1830;font:700 12px/18px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 8px rgba(74,118,196,.7)}
+.grp.grp-os{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.grp-os-mark{width:18px;height:18px;flex:none;display:inline-flex}.grp-os-mark svg{width:18px;height:18px}
+.nv.nv-sub{margin-left:4px;width:calc(100% - 4px);gap:7px;font-size:12.5px;white-space:nowrap}
+.nv.nv-sub .lbl{white-space:nowrap;font-size:12.5px}
+.nv-logo{display:inline-flex;width:16px;height:16px;flex:none}
+.nv-link{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--n1));color:#0c1830;font:700 11px/16px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 8px rgba(74,118,196,.7)}
 html.slim .grp.grp-os{display:none}html.slim .nv.nv-sub{margin-left:0;width:44px}
