@@ -80,3 +80,5 @@ warn ADMIN DESK OPEN until 2027-01-10: QUIC-ech [R3a0-s2+] Encrypted Client Hell
 D5-RENAME (ADMIN DESK) GREEN by his order: rail group is ANEXOMAIL COMMAND OS, CRM in ANEXOMAIL WORKSPACE, his install paste SAME. NEXT = D5 Bridge screen on his "shuru kero". My live Chrome look owed.
 
 D5-RENAME: GREEN withdrawn, live look showed old bundle; dist-desk rebuilt desk-7tlYkyiH.js, needs his web install then my live look.
+
+D5-RENAME GREEN (seen live, bundle desk-7tlYkyiH.js). One-line group label fix written, bundle desk-Bl9rJvCV.js, needs his web install.
