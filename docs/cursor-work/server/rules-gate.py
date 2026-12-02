@@ -211,6 +211,14 @@ try:
 except FileNotFoundError:
     fail("UNIVERSAL LAW TOP", "CLAUDE.md or rules-read.py is missing")
 
+# D5C PLAN IN BLUEPRINT (his 3 Dec 2026, STANDING): the whole W1-W15 + U1-U20 word-and-UI list is ONE phase D5c (SIDE: ADMIN DESK), written exactly as he gave it in CLAUDE.md, the blueprint (ALL-PHASES) and WORKING-NOW, and it comes AFTER F4. Until D5c is GREEN the lines may not be removed.
+try:
+    for _f in ["CLAUDE.md", "docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md", "docs/claude/state/WORKING-NOW.md"]:
+        _t = open(_f, errors="ignore").read()
+        if "BL-29CC1-D5c (SIDE: ADMIN DESK)" not in _t or "W15 |" not in _t or "(U19)" not in _t or "AFTER F4" not in _t:
+            fail("D5C PLAN IN BLUEPRINT", _f + ": the D5c list (W1-W15, U1-U20, order after F4) is missing or cut (his 3 Dec 2026 order)")
+except FileNotFoundError:
+    fail("D5C PLAN IN BLUEPRINT", "a file that must carry the D5c list is missing")
 # UNIVERSAL LAW 1000% (his 1 Dec 2026 23:05, STRICT, ADMIN DESK + FOUNDER + AWAM): (1) every FEATURE-CHECKLIST must carry the WEB SEARCH features and the RULE 52 advance technology and at least 3 numbered features;
 # (2) a NEW SQL file or a NEW Rust server file may not be committed unless a FEATURE-CHECKLIST names it (no code of a phase without the checklist that the gate approved first).
 try:
