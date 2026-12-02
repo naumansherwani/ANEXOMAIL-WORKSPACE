@@ -9,3 +9,6 @@ rules-gate.py rule "WEBHOOK BAN": the word may not appear in any ADDED line, exc
 The awam payment provider (Polar) notification path is a SEPARATE matter that he keeps under his own control. It is under the NO-TOUCH law: Claude never edits, rewrites, removes, redesigns or "fixes" it, and never asks him about it again. This ban is for everything Claude designs or writes NEW (Founder, Admin Desk, the Bridge, anything else); it does not reach Polar.
 ## Older mentions of the word (written BEFORE this law, NOT touched)
 A few Desk comments and plan files carry the word from earlier work. They are left as they are; only ADDED lines are checked by the gate.
+
+## His 3 Dec 2026 03:10 word (STANDING, never ask again)
+Polar has NO direct relation to the Anexomail system: its notification path is under his own control (Polar Rust payment service in PM2). The old founder dashboard still READS two data field names that come from the E105/E106 RPCs (`.webhook` of the pulse and `standard_webhook_headers` of the rejects). These two legacy field NAMES, inside the generated founder bundle founder-web/dist/assets/*.js only, are exempt from the added-line check. Everything Claude writes NEW still may not carry the word; the exemption names exactly those two tokens and nothing else.

@@ -779,7 +779,7 @@ try:
     _c2 = ""
     for _l2 in _d2.splitlines():
         if _l2.startswith("+++ b/"): _c2 = _l2[6:]
-        elif _l2.startswith("+") and not _l2.startswith("+++") and re.search(r"web[\s_-]?hook", _l2, re.I) and _c2 not in ("docs/claude/WEBHOOK-BAN-LAW-02DEC.md", "CLAUDE.md", "docs/cursor-work/server/rules-gate.py") and not _c2.startswith("lanes/") and not _c2.endswith("DEPLOY-MANIFEST.txt"):   # lanes/* and the manifest only LIST file names, they carry no text of ours
+        elif _l2.startswith("+") and not _l2.startswith("+++") and re.search(r"web[\s_-]?hook", (re.sub(r"\.webhook\b|standard_webhook_headers", "", _l2) if (_c2.startswith("founder-web/dist/assets/") and _c2.endswith(".js")) else _l2), re.I) and _c2 not in ("docs/claude/WEBHOOK-BAN-LAW-02DEC.md", "CLAUDE.md", "docs/cursor-work/server/rules-gate.py") and not _c2.startswith("lanes/") and not _c2.endswith("DEPLOY-MANIFEST.txt"):   # lanes/* and the manifest only LIST file names, they carry no text of ours
             fail("WEBHOOK BAN", "an added line in " + _c2 + " names the banned technology (docs/claude/WEBHOOK-BAN-LAW-02DEC.md): remove it")
             break
 except Exception as _x2:
