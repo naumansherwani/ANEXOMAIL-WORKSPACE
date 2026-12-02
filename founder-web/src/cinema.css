@@ -49,10 +49,10 @@ html[data-fx="off"] .aurora{display:none!important}
 .clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:#8fb0ea}
 /* Sidebar (his word 4 Dec check: shimmer + glow ONLY on the sidebar edge, nothing under the text). Logo colours only. Hidden scroll bar. */
 .sb{--n1:#4a76c4;--p1:#f5f8fb;position:relative}
-.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;background:linear-gradient(180deg,transparent 0%,#2c4c79 18%,#4a76c4 32%,#f5f8fb 50%,#c3ccd8 62%,#4a76c4 78%,#2c4c79 92%,transparent 100%);background-size:100% 300%;opacity:.85;box-shadow:0 0 10px rgba(74,118,196,.55)}
-html[data-motion="full"] .sb::after{animation:sbrail 5s linear infinite}
-@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .sb::after{animation:sbrail 8s linear infinite}}
-@keyframes sbrail{0%{background-position:0 0}100%{background-position:0 -300%}}
+.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent 100%);box-shadow:0 0 10px rgba(74,118,196,.55)}
+html[data-motion="full"] .sb::after{animation:sbtravel 3.4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .sb::after{animation:sbtravel 5s ease-in-out infinite alternate}}
+@keyframes sbtravel{from{background-position:0 0,0 0}to{background-position:0 100%,0 0}}
 .sbscroll{scrollbar-width:none;-ms-overflow-style:none}.sbscroll::-webkit-scrollbar{display:none}
 .grp.grp-os{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .grp-os-mark{width:18px;height:18px;flex:none;display:inline-flex}.grp-os-mark svg{width:18px;height:18px}
@@ -69,11 +69,8 @@ html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
 @media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .nv-arrow{animation:arrowturn 6s linear infinite}}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes arrowturn{to{--ang:360deg}}
-/* Heading logo (his pick, demo B): the A stays big and open, a platinum arc orbits around it. Turns at Full, and at Reduced unless the operating system asks for less motion. */
+/* Heading logo: the A alone, no circle or arc around it (his word). */
 .grp-os-orbit{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 4px 0 3px;flex:none}
-.grp-os-orbit::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;background:conic-gradient(from calc(120deg + var(--ang)),transparent 0 62%,#4a76c4 78%,#f5f8fb 92%,transparent 100%);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);filter:drop-shadow(0 0 4px rgba(74,118,196,.9))}
-html[data-motion="full"] .grp-os-orbit::before{animation:arrowturn 3.5s linear infinite}
-@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .grp-os-orbit::before{animation:arrowturn 5s linear infinite}}
 .grp-os-mark{filter:none!important}
 /* Sidebar icons (his pick, demo 2): deep blue glass tile under every icon, platinum rim; the active item's tile shines brighter. Same 18 px icon, same row height. */
 .sbscroll .nv:not(.nv-sub)>svg{box-sizing:content-box;padding:5px;margin-left:-5px;border-radius:9px;color:#c3ccd8;background:radial-gradient(circle at 30% 25%,#1a2a47,#0b1220);box-shadow:inset 0 0 0 1px rgba(195,204,216,.28),0 0 10px rgba(44,76,121,.55)}
