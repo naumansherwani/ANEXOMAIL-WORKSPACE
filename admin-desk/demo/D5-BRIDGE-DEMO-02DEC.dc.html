@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bridge screen demo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0b0c10;font-family:Inter,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #8fb0e8;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:1700px;box-sizing:border-box;background:radial-gradient(1100px 560px at 50% -10%,#1a2748 0%,#0b0c1000 68%),#0b0c10;color:#e9ecf3;padding:28px 20px 80px">
+<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:22px">
+
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+<div>
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6">Anexomail Command OS</div>
+<h1 style="margin:4px 0 0;font-size:34px;font-weight:300;letter-spacing:.02em">Bridge</h1>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<span style="font-size:12px;color:#98a2b6">Demo: look as</span>
+<button type="button" onClick="{{setEmployee}}" aria-pressed="{{isEmployee}}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #2a3350;background:{{empBg}};color:#e9ecf3;font-size:14px">Employee</button>
+<button type="button" onClick="{{setOwner}}" aria-pressed="{{isOwner}}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #2a3350;background:{{ownBg}};color:#e9ecf3;font-size:14px">Owner</button>
+</div>
+</div>
+
+<div style="font-size:12px;color:#c9a35a;background:#2a2314;border:1px solid #4a3d1c;border-radius:10px;padding:10px 14px">DEMO. Every number and case below is sample text so you can judge the layout. Nothing here is real data. The real screen shows only what the Desk measured.</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 420px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6">Wire to the owner</div>
+<div style="display:flex;align-items:center;gap:12px"><span style="width:14px;height:14px;border-radius:50%;background:#5fa8ff;box-shadow:0 0 14px #5fa8ff"></span><span style="font-size:40px;font-weight:300">Live</span></div>
+<div style="font-size:15px;line-height:1.5;color:#c3cbdc">{{wireSentence}}</div>
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ true }}">
+<div style="font-size:13px;color:#98a2b6">Window closes in <b style="color:#e9ecf3">52 min</b> by itself (server clock). Last answer accepted 14 s ago.</div>
+</sc-if>
+</div>
+
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1 1 420px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6">Owner controls <span style="text-transform:none;letter-spacing:0;color:#6f7a93">(fresh passkey touch for every change)</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{leases}}" as="l" hint-placeholder-count="4">
+<button type="button" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #2a3350;background:{{l.bg}};color:#e9ecf3;font-size:14px">{{l.label}}</button>
+</sc-for>
+</div>
+<div style="font-size:13px;color:#98a2b6;line-height:1.5">Switch on opens a window of {{leaseWord}}. It closes itself. The Desk decides, this screen only asks.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#4a73b3;color:#fff;font-size:14px;font-weight:500">Switch on (touch)</button>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #2a3350;background:transparent;color:#e9ecf3;font-size:14px">Switch off (touch)</button>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #6b2a33;background:#2a1217;color:#ffb3bd;font-size:14px">Panic: close now</button>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div>
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6;margin-bottom:10px">Lanes <span style="text-transform:none;letter-spacing:0;color:#6f7a93">(press one to filter the lists below)</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-for list="{{lanes}}" as="ln" hint-placeholder-count="4">
+<button type="button" onClick="{{ln.pick}}" aria-pressed="{{ln.on}}" style="flex:1 1 220px;min-width:0;min-height:44px;text-align:left;background:{{ln.bg}};border:1px solid {{ln.bd}};border-radius:16px;padding:16px 18px;color:#e9ecf3;display:flex;flex-direction:column;gap:4px;opacity:{{ln.op}}">
+<span style="font-size:13px;color:#98a2b6">{{ln.label}}</span>
+<span style="font-size:30px;font-weight:300">{{ln.n}}</span>
+<span style="font-size:12px;color:#6f7a93">{{ln.sub}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{hasLane}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:10px;font-size:13px;color:#98a2b6">Showing only: <b style="color:#e9ecf3">{{laneLabel}}</b> <button type="button" onClick="{{clearLane}}" style="margin-left:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #2a3350;background:transparent;color:#8fb0e8;font-size:13px">Show everything</button></div>
+</sc-if>
+</div>
+
+<sc-if value="{{showCases}}" hint-placeholder-val="{{ true }}">
+<div>
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6;margin-bottom:10px">Escalations from the owner <span style="text-transform:none;letter-spacing:0;color:#6f7a93">(each one is a real case with its answer time)</span></div>
+<div style="background:#11172a;border:1px solid #232c47;border-radius:18px;overflow:hidden">
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="4">
+<a href="#case" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 18px;border-bottom:1px solid #1d2540;text-decoration:none;color:#e9ecf3;min-height:44px">
+<span style="width:10px;height:10px;border-radius:50%;background:{{c.dot}}"></span>
+<span style="font-weight:500;min-width:96px">{{c.ref}}</span>
+<span style="flex:1 1 200px;min-width:0;color:#c3cbdc;font-size:14px">{{c.what}}</span>
+<span style="font-size:12px;padding:4px 10px;border-radius:999px;background:{{c.pillBg}};color:{{c.pillFg}}">{{c.level}}</span>
+<span style="font-size:13px;color:{{c.dueColor}};min-width:130px;text-align:right">{{c.due}}</span>
+</a>
+</sc-for>
+</div>
+<div style="margin-top:8px;font-size:12px;color:#6f7a93">A case number opens the case in Escalations. The owner's note text never shows on this screen, only words you may see.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:2 1 520px;min-width:0">
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6;margin-bottom:10px">Crossing log <span style="text-transform:none;letter-spacing:0;color:#6f7a93">(press a row for its detail)</span></div>
+<div style="background:#11172a;border:1px solid #232c47;border-radius:18px;overflow:hidden">
+<sc-for list="{{crossings}}" as="x" hint-placeholder-count="5">
+<button type="button" onClick="{{x.pick}}" aria-expanded="{{x.open}}" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;width:100%;text-align:left;padding:12px 18px;border:0;border-bottom:1px solid #1d2540;background:{{x.bg}};color:#e9ecf3;min-height:44px;font-size:13px">
+<span style="min-width:62px;color:#98a2b6">{{x.age}}</span>
+<span style="min-width:70px">{{x.purpose}}</span>
+<span style="min-width:70px;color:#98a2b6">key {{x.key}}</span>
+<span style="margin-left:auto;padding:3px 10px;border-radius:999px;background:{{x.pillBg}};color:{{x.pillFg}}">{{x.outcome}}</span>
+<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}">
+<span style="flex-basis:100%;color:#98a2b6;font-size:12px;line-height:1.6;padding-top:6px">Nonce hash {{x.hash}} · request signed by two algorithms: yes · answer signed by two algorithms: yes · recorded in the chain, leaf {{x.leaf}}. No note, no payload is kept on this line.</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div>
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6;margin-bottom:10px">Refused calls</div>
+<div style="background:#11172a;border:1px solid #232c47;border-radius:18px;padding:6px 0">
+<sc-for list="{{refusals}}" as="r" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 18px;font-size:14px"><span>{{r.word}}</span><span style="color:#98a2b6">{{r.n}} · oldest {{r.age}}</span></div>
+</sc-for>
+</div>
+</div>
+<div>
+<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6;margin-bottom:10px">Keys and trust</div>
+<div style="background:#11172a;border:1px solid #232c47;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:13px;color:#c3cbdc">
+<div>Owner key <b style="color:#e9ecf3">a41f 09c2 7be8 d130</b><br><span style="color:#98a2b6">age 31 days · warn at 80, critical at 90</span></div>
+<div style="height:8px;border-radius:4px;background:#1d2540;overflow:hidden"><div style="width:34%;height:100%;background:#4a73b3"></div></div>
+<div>Desk signing keys <b style="color:#e9ecf3">2 of 2 active</b><br><span style="color:#98a2b6">oldest 12 days</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="background:#11172a;border:1px solid #232c47;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+<div><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#98a2b6">Check the records</div><div style="font-size:13px;color:#98a2b6;margin-top:4px">Read only. It changes nothing.</div></div>
+<button type="button" onClick="{{verify}}" style="min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#4a73b3;color:#fff;font-size:14px;font-weight:500">Verify now</button>
+</div>
+<sc-if value="{{verified}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14px;line-height:1.8;color:#c3cbdc">Crossing records: <b style="color:#7fd1a0">all lines match</b><br>Escalation records: <b style="color:#7fd1a0">all lines match</b><br>Signed heads: <b style="color:#7fd1a0">match what was recorded</b></div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="font-size:12px;color:#6f7a93;line-height:1.6">Only counts and plain words cross this wire. Nothing from the owner's own mail or data ever reaches the Desk, and the Desk never calls the owner.</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { role: 'owner', lane: '', lease: 1, row: -1, verified: false }; }
+  renderVals() {
+    const s = this.state, own = s.role === 'owner';
+    const LEASES = [['15 minutes', 0], ['1 hour', 1], ['8 hours', 2], ['24 hours', 3]];
+    const leases = LEASES.map(([label, i]) => ({ label, on: s.lease === i, bg: s.lease === i ? '#243a66' : 'transparent', pick: () => this.setState({ lease: i }) }));
+    const LN = [
+      { k: 'glance', label: 'Counts asked', n: 48, sub: 'last 60 minutes' },
+      { k: 'escalate', label: 'Escalations received', n: 3, sub: '1 urgent' },
+      { k: 'refused', label: 'Refused calls', n: 2, sub: 'last 24 hours' },
+      { k: 'cases', label: 'Cases opened', n: 3, sub: 'from the owner' }
+    ];
+    const lanes = LN.map((l) => { const on = s.lane === l.k; return { label: l.label, n: l.n, sub: l.sub, on, bg: on ? '#1b2a4d' : '#11172a', bd: on ? '#5fa8ff' : '#232c47', op: s.lane && !on ? 0.55 : 1, pick: () => this.setState({ lane: on ? '' : l.k }) }; });
+    const laneObj = LN.find((l) => l.k === s.lane);
+    const CASES = [
+      { ref: 'DSK-2041', what: 'Customer cannot send mail since this morning', level: 'Urgent', due: 'Answer due in 12 min', mins: 12, dot: '#ff6b7a', pillBg: '#3a1820', pillFg: '#ffb3bd', dueColor: '#ffb3bd' },
+      { ref: 'DSK-2040', what: 'Company asks for a domain check', level: 'High', due: 'Answer due in 3 h 40 min', mins: 220, dot: '#e6b84f', pillBg: '#38301a', pillFg: '#f0d58a', dueColor: '#c3cbdc' },
+      { ref: 'DSK-2036', what: 'Billing question passed on', level: 'Normal', due: 'Answered 1 h ago', mins: 9999, dot: '#5fa8ff', pillBg: '#1b2a4d', pillFg: '#a9c8ff', dueColor: '#6f7a93' }
+    ];
+    const showCases = !s.lane || s.lane === 'escalate' || s.lane === 'cases';
+    const XS = [
+      ['4 s', 'Counts', 'a41f', 'Accepted', 'glance', '9c1e…07'],
+      ['38 s', 'Counts', 'a41f', 'Accepted', 'glance', '51ab…c2'],
+      ['6 min', 'Escalation', 'a41f', 'Accepted', 'escalate', 'e07d…19'],
+      ['9 min', 'Counts', 'a41f', 'Refused: too fast', 'refused', '7d20…aa'],
+      ['21 min', 'Escalation', 'a41f', 'Accepted', 'escalate', '03fc…5e'],
+      ['2 h', 'Counts', '77c0', 'Refused: old key', 'refused', 'b2e9…41']
+    ];
+    const list = XS.map((r, i) => ({ r, i })).filter(({ r }) => !s.lane || s.lane === 'cases' ? (s.lane !== 'cases' || r[4] === 'escalate') : r[4] === s.lane);
+    const crossings = list.map(({ r, i }) => { const ref = r[3].indexOf('Refused') === 0; const open = s.row === i; return { age: r[0], purpose: r[1], key: r[2], outcome: r[3], hash: r[5], leaf: 1200 + i * 7, open, bg: open ? '#161f38' : 'transparent', pillBg: ref ? '#3a1820' : '#143024', pillFg: ref ? '#ffb3bd' : '#7fd1a0', pick: () => this.setState({ row: open ? -1 : i }) }; });
+    return {
+      isOwner: own, isEmployee: !own,
+      empBg: own ? 'transparent' : '#243a66', ownBg: own ? '#243a66' : 'transparent',
+      setEmployee: () => this.setState({ role: 'employee' }), setOwner: () => this.setState({ role: 'owner' }),
+      wireSentence: own ? 'The wire is on for a window you opened. Counts and escalations can cross. Nothing else can.' : 'The wire to the owner is on. An escalation the owner sends will arrive here as a case with its answer time.',
+      leases, leaseWord: LEASES[s.lease][0],
+      lanes, hasLane: !!s.lane, laneLabel: laneObj ? laneObj.label : '', clearLane: () => this.setState({ lane: '' }),
+      showCases, cases: CASES,
+      crossings,
+      refusals: [{ word: 'Too fast', n: 1, age: '9 min' }, { word: 'Old key', n: 1, age: '2 h' }, { word: 'Stale request', n: 0, age: 'none' }, { word: 'Repeated request', n: 0, age: 'none' }],
+      verified: s.verified, verify: () => this.setState({ verified: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

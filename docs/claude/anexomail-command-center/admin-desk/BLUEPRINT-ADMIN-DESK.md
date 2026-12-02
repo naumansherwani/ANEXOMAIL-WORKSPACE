@@ -1,3 +1,5 @@
+> ## >>> 2 Dec 2026 19:2x PKT BL-29CC1-D5 (SIDE: ADMIN DESK) DEMO PRESERVED IN THE REPO (his 19:13 order): docs/claude/anexomail-command-center/admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.html (+ .canvas.json, two screenshots -top.jpg and -lists.jpg), existing demo folder, no new folder. The demo is a design with SAMPLE numbers (Employee and Owner view); it is NOT the real screen and not code of the Desk. The real screen waits for his word "demo theek hai, code kero". Demo artifact is private to him. TECH-LAW CHECKED. <<<
+
 > ## >>> D5 CHECKLIST TEXT (his 19:08 order; the gate refuses a FEATURE-CHECKLIST file until its lines are in code, so the file D5-BL-29CC1-FEATURE-CHECKLIST-02DEC.md is created WITH the code; full text kept here) <<<
 > # BL-29CC1-D5 (SIDE: ADMIN DESK): THE DESK BRIDGE SCREEN. FEATURE CHECKLIST, written BEFORE code (his 2 Dec 2026 19:08 order: look at the founder Bridge way, make the Desk one for the Desk's needs, demo first, web search for how employees and his company will use it). UI law: the screen is built only after his approved demo.
 > 

@@ -179,6 +179,10 @@ admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid-390.png
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-dashboard.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-landing-1280.png
+admin-desk/demo/D5-BRIDGE-DEMO-02DEC-lists.jpg
+admin-desk/demo/D5-BRIDGE-DEMO-02DEC-top.jpg
+admin-desk/demo/D5-BRIDGE-DEMO-02DEC.canvas.json
+admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV-hover.png
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.md
