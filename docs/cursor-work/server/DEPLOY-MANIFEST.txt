@@ -125,7 +125,7 @@ docs/cursor-work/server/manifest-verify.py f6fa4b721cbac19a
 src/components/app/HScroll.tsx e34a9413af2e25dd
 docs/cursor-work/BASIC-AUDIT-DONE.md 7259bb42cd3a136a
 docs/cursor-work/PROMISES.md 5684f6a751539c8b
-docs/cursor-work/founder/founder-commands.md 732e0446d8cc9fc9
+docs/cursor-work/founder/founder-commands.md 08dd3abe2befcad9
 docs/anexomail-blueprint.md 97689fb3af84ce36
 docs/cursor-work/sql/E41_family_real_buyer.sql 873a7d13e52dc033
 docs/cursor-work/sql/E42_device_hash_hmac.sql 892a20721ba0de61
@@ -1257,7 +1257,7 @@ docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md d74d42c8fc13a635
-docs/claude/RESUME-POINT.md 46e5e851d5977ccd
+docs/claude/RESUME-POINT.md 83165669975ea547
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
 docs/claude/TECH-LAW-GATE.json df75a137cbf37a2b
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
