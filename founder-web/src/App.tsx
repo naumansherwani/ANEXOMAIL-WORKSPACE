@@ -175,7 +175,7 @@ export default function App() {
           {nvBtn("dashboard", "Dashboard", 0)}
           <div className="grp grp-os" role="presentation" aria-label="ANEXOMAIL COMMAND CENTER OS"><BrandMark compact home={false} className="grp-os-mark" /><span>COMMAND CENTER OS</span></div>
           {nvBtn("bridge", "Bridge", 1)}
-          <button key="dualos" className="nv nv-sub" style={{ "--i": 2 } as React.CSSProperties} onPointerMove={spot} title="Dual-OS Command Bridge" data-key="dualos" aria-current={view === "dualos" ? "page" : undefined} onClick={() => setView("dualos")}><span className="nv-arrow" aria-hidden="true">↔</span><span className="lbl">Dual-OS Command Bridge</span></button>
+          <button key="dualos" className="nv nv-sub" style={{ "--i": 2 } as React.CSSProperties} onPointerMove={spot} title="Dual-OS Command Bridge" data-key="dualos" aria-current={view === "dualos" ? "page" : undefined} onClick={() => setView("dualos")}><span className="nv-arrow" aria-hidden="true"><b>↔</b></span><span className="lbl">Dual-OS Command Bridge</span></button>
           <div className="grp" role="presentation">Founder Workspace</div>
           {CC.slice(2).map(([k, n], i) => nvBtn(k, n, i + 2))}
           <div className="grp" role="presentation">Security</div>

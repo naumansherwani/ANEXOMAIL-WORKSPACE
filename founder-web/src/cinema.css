@@ -61,7 +61,11 @@ html[data-motion="full"] .sb::after{animation:sbrail 5s linear infinite}
 .nv-logo{display:inline-flex;width:16px;height:16px;flex:none}
 .nv-link{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--n1));color:#0c1830;font:700 11px/16px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 8px rgba(74,118,196,.7)}
 html.slim .grp.grp-os{display:none}html.slim .nv.nv-sub{margin-left:0;width:44px}
-.nv-arrow{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:50%;background:linear-gradient(135deg,#f5f8fb,#4a76c4 55%,#2c4c79);color:#0c1830;font:700 12px/1 Inter,sans-serif;box-shadow:0 0 0 1px rgba(245,248,251,.35),0 0 10px rgba(74,118,196,.8),inset 0 1px 0 rgba(255,255,255,.7)}
-.nv.nv-sub:hover .nv-arrow,.nv.nv-sub[aria-current="page"] .nv-arrow{box-shadow:0 0 0 1px rgba(245,248,251,.6),0 0 14px rgba(120,160,230,.95),inset 0 1px 0 rgba(255,255,255,.8)}
-html[data-motion="full"] .nv-arrow{animation:arrowglow 3.2s ease-in-out infinite}
-@keyframes arrowglow{50%{box-shadow:0 0 0 1px rgba(245,248,251,.6),0 0 16px rgba(160,190,245,1),inset 0 1px 0 rgba(255,255,255,.8)}}
+/* Glass ring (his pick of the three arrow demos): deep blue glass disc, platinum sweep turns on the rim (Full, and Reduced unless the operating system asks for less motion). */
+.nv-arrow{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;border-radius:50%;position:relative;background:conic-gradient(from calc(40deg + var(--ang)),#2c4c79,#4a76c4,#f5f8fb,#c3ccd8,#4a76c4,#2c4c79);box-shadow:0 0 12px rgba(74,118,196,.7);color:#dce6f7;font:700 11px/1 Inter,sans-serif}
+.nv-arrow::after{content:"";position:absolute;inset:1.6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#16233c,#0a101c)}
+.nv-arrow>b{position:relative;z-index:1;font-weight:700}
+html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
+@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .nv-arrow{animation:arrowturn 6s linear infinite}}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes arrowturn{to{--ang:360deg}}
