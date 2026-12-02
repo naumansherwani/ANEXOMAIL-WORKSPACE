@@ -219,6 +219,14 @@ try:
             fail("D5C PLAN IN BLUEPRINT", _f + ": the D5c list (W1-W15, U1-U20, order after F4) is missing or cut (his 3 Dec 2026 order)")
 except FileNotFoundError:
     fail("D5C PLAN IN BLUEPRINT", "a file that must carry the D5c list is missing")
+# D5D PLAN IN BLUEPRINT (his 3 Dec 2026, STANDING): the Rule 52 + S1-S8 world-advance feature list and its four search rows are ONE phase D5d (SIDE: ADMIN DESK), written exactly as he gave it in CLAUDE.md, the Admin Desk blueprint and WORKING-NOW (note + reminder); not started until his word.
+try:
+    for _f in ["CLAUDE.md", "docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md", "docs/claude/state/WORKING-NOW.md"]:
+        _t = open(_f, errors="ignore").read()
+        if "BL-29CC1-D5d (SIDE: ADMIN DESK)" not in _t or not all(("S" + str(_i) + " |") in _t or _f.endswith("WORKING-NOW.md") for _i in range(1, 9)):
+            fail("D5D PLAN IN BLUEPRINT", _f + ": the D5d plan (Rule 52 intact, S1-S8, search rows) is missing or cut (his 3 Dec 2026 order)")
+except FileNotFoundError:
+    fail("D5D PLAN IN BLUEPRINT", "a file that must carry the D5d plan is missing")
 # UNIVERSAL LAW 1000% (his 1 Dec 2026 23:05, STRICT, ADMIN DESK + FOUNDER + AWAM): (1) every FEATURE-CHECKLIST must carry the WEB SEARCH features and the RULE 52 advance technology and at least 3 numbered features;
 # (2) a NEW SQL file or a NEW Rust server file may not be committed unless a FEATURE-CHECKLIST names it (no code of a phase without the checklist that the gate approved first).
 try:

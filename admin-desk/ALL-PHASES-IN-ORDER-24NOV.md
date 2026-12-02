@@ -1,3 +1,25 @@
+> ## >>> 3 Dec 2026 BL-29CC1-D5d (SIDE: ADMIN DESK) = PLAN ONLY, NOT STARTED, HIS ORDER (STANDING): the text below is ONE phase, D5d, written EXACTLY as he gave it (his words: 'yeh phase number is ko do D5d ka naam, yeh us mein sab kuch likha jaye ga'). It starts only on his 'shuru kero' (ONE PHASE LAW); his order of D5d against F4 and D5c is NOT yet set by him (proposal only: F4 -> D5c -> D5d); UI law: his demo first; WORLD-LEVEL LAW applies. All features S1-S8 and the search results are given to the gates (rules-gate D5D PLAN IN BLUEPRINT). RULE 52 INTACT. REMINDER: when D5d is started, every line S1-S8 and the four search rows become checklist lines in CODE (ids BL-29CC1-D5d-n added WITH the code). TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes.
+Aap, Rule 52 bilkul intact rahegi. Kernel Ed25519 AND ML-DSA-65 dono verify na kare to koi ginti screen par nahi aayegi, aur kharab jawab par "Data unavailable" dikhega.
+Maine nayi web search ki aur nateeja F4 ki row ke saath BLUEPRINT-ABC aur RESUME-POINT mein likh diya. Commit 24660cdb push ho gaya, gate 0 fail. Koi code nahi.
+Search se kya mila
+Browser mein ML-DSA | Chrome ki guidance ke mutabiq Ed25519 sab browsers mein hai (Chrome/Edge 137, Firefox 129, Safari 17). ML-DSA sirf ek engine mein hai aur badal sakta hai. | Kernel hi akela faisla karega. WebCrypto sirf feature-detect ho kar cross-check ke liye aa sakta hai.
+Witness cosignature (C2SP tlog-cosignature) | Witness consistency proof dekh kar hi head par sign karta hai, aur head chhoti tree par kabhi nahi jata. ML-DSA-44 naye systems ke liye recommended hai. Kai cosigners ka quorum split-view hamle ko rokta hai. | Aap ke Storage Box par doosra witness. Page par "heads witnessed 2 of 2". Koi bahari witness nahi (vendor ban).
+Trusted Types (CSP) | DOM XSS ko browser ki sati par band karta hai. | Founder page ki CSP mein jore ja sakte hain.
+WIMSE HTTP signature | Draft ab revision 08 (October 2026) par hai. | F4 isi revision par pin hoga, aur phase ke shuru mein gate dobara revision dekhega.
+Mere suggest kiye features (faisla aap ka)
+S1 | Har escalation ki signed receipt aur RFC 9162 inclusion proof. Kernel offline verify karta hai, download ho sakti hai. | Evidence pack. D5c ke U13 ke saath mel khati hai.
+S2 | URGENT escalation bhejne par taza hardware touch, aur touch ke saath wajah ka lafz. | D4 ki NIST AAL3 research.
+S3 | Witness quorum ka nishan. | Split-view se hifazat.
+S4 | Founder CSP mein Trusted Types. | XSS band.
+S5 | SSE se live updates (WebSocket nahi), resume id ke saath. Outbox ki states bina net ke bhi dikhen. | Aap ki WebSocket ban ki shart.
+S6 | Har crossing ka trace id (W3C Trace Context), log mein dikhe. | Desk ke detail page se jorna asaan. Ye meri apni tajweez hai, is turn ki search se nahi.
+S7 | WCAG 2.2 AA, command palette, saaf time zone, Urdu/RTL tayyar. | Duniya ke level ki accessibility.
+S8 | Request id screen par "Request ID" kehlaye (IETF Idempotency-Key). | F3 mein pehle se hai, bas saaf naam.
+Meri raay
+S1, S2, S3 aur S4 ko F4 ke demo mein shamil karun. Wajah ye ke wo aap ke Rule 52 aur "world-first" wale paigham ko seedha mazboot karte hain. S5 se S8 baad ke chhote kaam hain.
+Pichle plan ke 3 sawal ab bhi khule hain: page tab ho ya sidebar entry, founder side par Desk ka naam, aur escalation ki wajah ki list. Ab S1 se S8 mein se kaun se chahiye, ye bhi batayen.
+Sources: Sign and verify data with WebCrypto (developer.chrome.com/docs/modern-web-guidance/guides/security/digital-signatures); C2SP tlog cosignature (github.com/C2SP/C2SP/blob/main/tlog-cosignature.md); Content-Security-Policy require-trusted-types-for (developer.mozilla.org); IETF WIMSE HTTP signature draft (datatracker.ietf.org/doc/draft-ietf-wimse-http-signature/)
+
 > ## >>> 3 Dec 2026 BL-29CC1-D5c (SIDE: ADMIN DESK) = PLAN ONLY, NOT STARTED, HIS ORDER (STANDING): the whole list below is ONE phase, D5c, written EXACTLY as he gave it, in this order; D5c COMES AFTER F4 (SIDE: FOUNDER, founder Bridge page): order = F4 -> D5c -> F5 -> F6 (F5/F6 position unchanged by this line). D5c covers EVERY line W1-W15 and U1-U20 and the 4-step order below; it starts only on his 'shuru kero' (ONE PHASE LAW); UI law: his demo first; WORLD-LEVEL LAW applies (copy the best international software first, plain words). Gates are told (rules-gate D5C PLAN IN BLUEPRINT). TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes.
 Lafz jo dobara likhne hain (W)
 W1 | Bridge ke top par pills | "Link closed", "Administrator view" | Jargon hai. Role status nahi hota.
