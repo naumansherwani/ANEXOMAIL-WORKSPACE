@@ -28,17 +28,19 @@ DECLARE n timestamptz := clock_timestamp(); b0 timestamptz; res jsonb; tot bigin
 BEGIN
   IF NOT desk.fadm_runbook_staff(p_actor) THEN RETURN jsonb_build_object('why', 'not_staff'); END IF;
   b0 := date_trunc('hour', n) - interval '23 hours';
-  WITH w AS (   -- the windows: an ON row with a lease, from its own time to its lease end or the next policy row, whichever comes first (fail closed: no lease = no window)
-    SELECT p.at AS s, least(p.lease_until, coalesce(lead(p.at) OVER (ORDER BY p.id), 'infinity'::timestamptz), n) AS e
+  WITH w AS (   -- one candidate per policy row: from its own time to its lease end or the next policy row, whichever is first (least() skips NULL, so a row with no lease starts from its own time = zero length, never runs to now)
+    SELECT p.at AS s, p.enabled, p.lease_until, least(coalesce(p.lease_until, p.at), coalesce(lead(p.at) OVER (ORDER BY p.id), 'infinity'::timestamptz), n) AS e
     FROM desk.fadm_bridge_policy p),
-  win AS (SELECT s, e FROM w WHERE e > s AND e > b0),
+  wm AS (   -- INTERVAL ALGEBRA (PostgreSQL multirange): range_agg merges overlapping windows into one set, so no second is ever counted twice; only an ON row that carries a lease is a window (OFF rows and legacy rows are closed)
+    SELECT coalesce(range_agg(tstzrange(s, e)), '{}'::tstzmultirange) AS m FROM w WHERE enabled AND lease_until IS NOT NULL AND e > s AND e > b0),
   hrs AS (SELECT g AS h FROM generate_series(b0, b0 + interval '23 hours', interval '1 hour') g),
   agg AS (
-    SELECT h.h, floor(coalesce(sum(greatest(0, extract(epoch FROM least(win.e, h.h + interval '1 hour', n) - greatest(win.s, h.h)))), 0))::bigint AS open_s,
-      floor(greatest(0, extract(epoch FROM least(h.h + interval '1 hour', n) - h.h)))::bigint AS span_s
-    FROM hrs h LEFT JOIN win ON win.s < h.h + interval '1 hour' AND win.e > h.h GROUP BY h.h)
+    SELECT hrs.h,
+      floor(coalesce((SELECT sum(extract(epoch FROM upper(x) - lower(x))) FROM unnest(wm.m * tstzmultirange(tstzrange(hrs.h, least(hrs.h + interval '1 hour', n)))) x), 0))::bigint AS open_s,
+      floor(greatest(0, extract(epoch FROM least(hrs.h + interval '1 hour', n) - hrs.h)))::bigint AS span_s
+    FROM hrs CROSS JOIN wm)
   SELECT jsonb_agg(jsonb_build_object('h', floor(extract(epoch FROM h))::bigint, 'open_s', open_s, 'span_s', span_s) ORDER BY h), sum(open_s), sum(span_s) INTO res, tot, span FROM agg;
-  SELECT count(*) INTO wins FROM desk.fadm_bridge_policy WHERE lease_until IS NOT NULL AND lease_until > b0 AND at <= n;
+  SELECT count(*) INTO wins FROM desk.fadm_bridge_policy WHERE enabled AND lease_until IS NOT NULL AND lease_until > b0 AND at <= n;
   RETURN jsonb_build_object('why', 'ok', 'hours', res, 'open_s', coalesce(tot, 0), 'span_s', coalesce(span, 0), 'windows', wins);
 END $f$;
 
@@ -73,6 +75,18 @@ BEGIN
          count(*) FILTER (WHERE st NOT IN ('closed', 'decided', 'returned') AND n > created_at + make_interval(mins => desk.fadm_escalation_target_min(priority))) INTO o, br FROM c;
   RETURN jsonb_build_object('why', 'ok', 'open', coalesce(o, 0), 'breached', coalesce(br, 0), 'window_open', desk.fadm_bridge_on());
 END $f$;
+
+-- RULE 52 (S): the bar is built from the append-only policy rows; this door gives the RFC 9162 Merkle tree head (MTH, leaf 0x00 / node 0x01 via desk.bridge_mth) over the first p_size rows, each leaf = SHA-256 of a domain-separated, length-prefixed row text, so a head that was written down once can later prove no row was changed, dropped or inserted before it (same method as the reply record in AD54).
+CREATE OR REPLACE FUNCTION desk.fadm_bridge_policy_root(p_size bigint) RETURNS bytea LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '30s' AS $f$
+DECLARE leaves bytea[];
+BEGIN
+  IF p_size IS NULL OR p_size < 1 OR p_size > 50000 THEN RETURN NULL; END IF;
+  SELECT array_agg(sha256(convert_to('anexomail.desk.bridge.policy.v1' || chr(31) || length(t)::text || ':' || t, 'UTF8')) ORDER BY id) INTO leaves
+  FROM (SELECT id, id::text || '|' || enabled::text || '|' || set_by::text || '|' || (extract(epoch FROM at) * 1000000)::bigint::text || '|' || coalesce((extract(epoch FROM lease_until) * 1000000)::bigint::text, '-') AS t FROM desk.fadm_bridge_policy ORDER BY id LIMIT p_size) x;
+  IF coalesce(array_length(leaves, 1), 0) <> p_size THEN RETURN NULL; END IF;
+  RETURN desk.bridge_mth(leaves);
+END $f$;
+REVOKE ALL ON FUNCTION desk.fadm_bridge_policy_root(bigint) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION desk.fadm_bridge_avail(uuid), desk.fadm_bridge_check(uuid), desk.fadm_bridge_badge(uuid) FROM PUBLIC;
 DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') THEN GRANT EXECUTE ON FUNCTION desk.fadm_bridge_avail(uuid), desk.fadm_bridge_check(uuid), desk.fadm_bridge_badge(uuid) TO desk_app; END IF; END $g$;
@@ -124,6 +138,14 @@ BEGIN
   PERFORM pg_temp.ad58_ok(r::text NOT LIKE '%company%' AND r::text NOT LIKE '%case_no%', 'the badge carries numbers only, no case text');
   PERFORM desk.fadm_bridge_lease_close(o, sha256(convert_to('c58' || sfx, 'UTF8')));
   PERFORM pg_temp.ad58_ok(NOT (desk.fadm_bridge_badge(o2) ->> 'window_open')::boolean, 'a closed window shows closed on the badge');
+  -- his live look 2 Dec: a CLOSED link showed 23.6 open hours (least() skipped the NULL lease). After the close the open total must stand still while time passes.
+  PERFORM set_config('ad58.t0', (desk.fadm_bridge_avail(o2) ->> 'open_s'), true);
+  PERFORM pg_sleep(2.2);
+  PERFORM pg_temp.ad58_ok((desk.fadm_bridge_avail(o2) ->> 'open_s')::bigint - current_setting('ad58.t0')::bigint <= 0, 'after the close the open time stands still (a closed or lease-less row is never counted)');
+  -- RULE 52 Merkle head over the policy rows: a size that does not exist is refused, the head of size 1 is the leaf, a later row changes the head, the same size gives the same head
+  PERFORM pg_temp.ad58_ok(desk.fadm_bridge_policy_root(0) IS NULL AND desk.fadm_bridge_policy_root((SELECT count(*) + 1 FROM desk.fadm_bridge_policy)) IS NULL, 'a Merkle head for a size that does not exist is refused');
+  PERFORM pg_temp.ad58_ok(desk.fadm_bridge_policy_root((SELECT count(*) FROM desk.fadm_bridge_policy)) = desk.fadm_bridge_policy_root((SELECT count(*) FROM desk.fadm_bridge_policy)) AND octet_length(desk.fadm_bridge_policy_root((SELECT count(*) FROM desk.fadm_bridge_policy))) = 32, 'the policy Merkle head is 32 bytes and repeatable');
+  PERFORM pg_temp.ad58_ok(desk.fadm_bridge_policy_root((SELECT count(*) FROM desk.fadm_bridge_policy) - 1) IS DISTINCT FROM desk.fadm_bridge_policy_root((SELECT count(*) FROM desk.fadm_bridge_policy)), 'one more row changes the head (an inserted or dropped row is seen)');
   RAISE EXCEPTION 'AD58 selftest passed, rolling back' USING ERRCODE = 'P0BF7';
 EXCEPTION WHEN SQLSTATE 'P0BF7' THEN RAISE NOTICE 'AD58 selftest: ALL RULES PASSED (rows rolled back)';
 END $t$;

@@ -4188,7 +4188,7 @@
    "id": "BL-29CC1-D5b-3",
    "why": "BL-29CC1-D5b checklist line D5b-3 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
-   "must": "least(win.e, h.h + interval '1 hour', n)",
+   "must": "least(hrs.h + interval '1 hour', n)",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

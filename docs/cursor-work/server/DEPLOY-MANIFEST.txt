@@ -1257,9 +1257,9 @@ docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md e1a1071cf475179f
-docs/claude/RESUME-POINT.md e8b04413c1e75350
+docs/claude/RESUME-POINT.md 93e8970b99a34c1e
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json dbb221bb1fe1310a
+docs/claude/TECH-LAW-GATE.json e68d1e68f6160465
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1427,7 +1427,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/security.rs ddff8839f
 docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs ad2655cf630afaec
 docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs 1a93c0f03fb0dc62
 docs/claude/anexomail-command-center/admin-desk/server/src/wkd.rs 61e94087790da7ed
-docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt 871cce397a1f6161
+docs/claude/anexomail-command-center/admin-desk/tests/SIM-RECEIPT.txt cad7ba592c9f266d
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-Bt4ubpWs.wasm a5d248d6e6bb0968
 founder-web/dist-desk/assets/desk-Bmwai1Ui.js d0bb41d0bcc2dcad
 founder-web/src/desk/DeskLock.tsx bcd3c0c3ae20f1a2
@@ -1464,7 +1464,7 @@ docs/claude/anexomail-command-center/admin-desk/BILLIONAIRE-SETUP-LIST-23NOV.md 
 docs/claude/RULE-52-COMBO-LAW-24NOV.md 6121562f220d1c3c
 admin-desk/sql/AD53.sql b7de7995dfbdc8e7
 admin-desk/sql/checks/AD53-check.sql 8aa9b58a905e1593
-admin-desk/tests/SIM-RECEIPT.txt 871cce397a1f6161
+admin-desk/tests/SIM-RECEIPT.txt cad7ba592c9f266d
 docs/claude/anexomail-command-center/admin-desk/sql/AD53.sql b7de7995dfbdc8e7
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD53-check.sql 8aa9b58a905e1593
 admin-desk/INSTALL-SPLIT-RULE-25NOV.md 75b247de5b90fc81
