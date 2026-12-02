@@ -76,3 +76,5 @@ warn ADMIN DESK OPEN until 2026-12-05: QUIC-datagram [R3a0-s2+] QUIC DATAGRAM (R
 warn ADMIN DESK OPEN until 2026-12-20: QUIC-moq [R3a0-s2+] Media over QUIC (MoQ) for Desk voice notes / live updates, later phase -> needs Media over QUIC (MoQ) for Desk 
 warn ADMIN DESK OPEN until 2027-01-10: QUIC-v2 [R3a0-s2+] QUIC version 2 (RFC 9369) when quinn ships it -> needs QUIC version 2 (RFC 9369) when quinn ships it in admin-de
 warn ADMIN DESK OPEN until 2027-01-10: QUIC-ech [R3a0-s2+] Encrypted Client Hello (ECH) on the Desk host with the DNS HTTPS record, when rustls server ECH is stable -> ne
+
+D5-RENAME (ADMIN DESK) GREEN by his order: rail group is ANEXOMAIL COMMAND OS, CRM in ANEXOMAIL WORKSPACE, his install paste SAME. NEXT = D5 Bridge screen on his "shuru kero". My live Chrome look owed.
