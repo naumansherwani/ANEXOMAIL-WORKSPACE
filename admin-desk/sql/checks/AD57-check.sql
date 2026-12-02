@@ -1,0 +1,12 @@
+-- AD57-check: read-only proof that the Bridge screen read door (AD57, BL-29CC1-D5) is installed and closed. Every line must say true.
+SELECT 'the screen door exists as SECURITY DEFINER with a fixed search_path' AS check, (SELECT count(*) = 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'desk' AND p.proname = 'fadm_bridge_screen' AND p.prosecdef AND EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AS ok
+UNION ALL SELECT 'PUBLIC cannot run the screen door', NOT has_function_privilege('public', 'desk.fadm_bridge_screen(uuid,timestamptz)', 'EXECUTE')
+UNION ALL SELECT 'the app role can run it', NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app') OR has_function_privilege('desk_app', 'desk.fadm_bridge_screen(uuid,timestamptz)', 'EXECUTE')
+UNION ALL SELECT 'anon and authenticated are closed', NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname IN ('anon', 'authenticated') AND has_function_privilege(rolname, 'desk.fadm_bridge_screen(uuid,timestamptz)', 'EXECUTE'))
+UNION ALL SELECT 'it leaves TEST- cases out (FACT)', pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) LIKE '%fadm_bridge_test_case%'
+UNION ALL SELECT 'it is staff only (FACT)', pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) LIKE '%fadm_runbook_staff%'
+UNION ALL SELECT 'it writes no business row, only the audit line (FACT)', pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) NOT ILIKE '%insert into%' AND pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) NOT ILIKE '%update desk%' AND pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) NOT ILIKE '%delete from%' AND pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) LIKE '%fadm_audit%'
+UNION ALL SELECT 'the audit uses an advisory lock and the as-of history (FACT)', pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) LIKE '%pg_advisory_xact_lock%' AND pg_get_functiondef('desk.fadm_bridge_screen(uuid,timestamptz)'::regprocedure) LIKE '%p_as_of%'
+UNION ALL SELECT 'the ledger word exists', EXISTS (SELECT 1 FROM desk.fadm_ledger_kind WHERE kind = 'bridge.screen')
+UNION ALL SELECT 'the old one-argument door is gone', to_regprocedure('desk.fadm_bridge_screen(uuid)') IS NULL
+UNION ALL SELECT 'the crossing chain still recomputes (FACT)', desk.fadm_bridge_verify();

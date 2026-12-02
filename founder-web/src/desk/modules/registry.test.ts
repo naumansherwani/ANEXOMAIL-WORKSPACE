@@ -14,6 +14,6 @@ describe("desk module registry", () => {
     expect(MODULES.find((m) => m.key === "bridge")?.group).toBe("Anexomail Command OS");
     expect(MODULES.some((m) => (m.group as string) === "Company")).toBe(false);
   });
-  test("only wired modules are live: today Systems (D7)", () => { expect(MODULES.filter((m) => m.status === "live").map((m) => m.key)).toEqual(["systems"]); });
+  test("only wired modules are live: today Bridge (BL-29CC1-D5) and Systems (D7)", () => { expect(MODULES.filter((m) => m.status === "live").map((m) => m.key)).toEqual(["bridge", "systems"]); });
   test("Finance and Polar are not Desk modules", () => { expect(MODULES.some((m) => /finance|polar/i.test(m.key))).toBe(false); });
 });

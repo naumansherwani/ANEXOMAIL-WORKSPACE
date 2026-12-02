@@ -3967,6 +3967,204 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-1",
+   "why": "BL-29CC1-D5 checklist line D5-1 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/modules/company/bridge/meta.ts",
+   "must": "\"status\": \"live\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-2",
+   "why": "BL-29CC1-D5 checklist line D5-2 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD57.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_screen",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-3",
+   "why": "BL-29CC1-D5 checklist line D5-3 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "const admin = isAdministrator(role)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-4",
+   "why": "BL-29CC1-D5 checklist line D5-4 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export function kpiCards",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-5",
+   "why": "BL-29CC1-D5 checklist line D5-5 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export function dueWords",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-6",
+   "why": "BL-29CC1-D5 checklist line D5-6 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "aria-label=\"Case detail\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-7",
+   "why": "BL-29CC1-D5 checklist line D5-7 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export function refusalGroups",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-8",
+   "why": "BL-29CC1-D5 checklist line D5-8 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "/desk/v1/bridge/lease/${kind}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-9",
+   "why": "BL-29CC1-D5 checklist line D5-9 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export const keyAgeWords",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-10",
+   "why": "BL-29CC1-D5 checklist line D5-10 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export function attention",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-11",
+   "why": "BL-29CC1-D5 checklist line D5-11 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "role=\"tablist\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-12",
+   "why": "BL-29CC1-D5 checklist line D5-12 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "deskCall(\"POST\", \"/desk/v1/bridge/screen\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-13",
+   "why": "BL-29CC1-D5 checklist line D5-13 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_screen.rs",
+   "must": "pub const FIELDS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-14",
+   "why": "BL-29CC1-D5 checklist line D5-14 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.test.ts",
+   "must": "no screen text in the pure module says owner",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-15",
+   "why": "BL-29CC1-D5 checklist line D5-15 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "minmax(min(100%,13rem),1fr)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-16",
+   "why": "BL-29CC1-D5 checklist line D5-16 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.test.ts",
+   "must": "describe(\"parseScreen\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-17",
+   "why": "BL-29CC1-D5 checklist line D5-17 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD57.sql",
+   "must": "AD57 needs AD10, AD53, AD55 and AD56 first",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-18",
+   "why": "BL-29CC1-D5 checklist line D5-18 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_screen.rs",
+   "must": "fn contract_carries_rule52_combo_for_d5",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-19",
+   "why": "BL-29CC1-D5 checklist line D5-19 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export const TABS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-20",
+   "why": "BL-29CC1-D5 checklist line D5-20 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "bridge_screen::screen",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-21",
+   "why": "BL-29CC1-D5 checklist line D5-21 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "outside the D5 Bridge screen",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5-22",
+   "why": "BL-29CC1-D5 checklist line D5-22 in CODE (universal law, his 2 Dec 2026 19:33 order, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export const roleLabel",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

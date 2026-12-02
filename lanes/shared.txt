@@ -29,6 +29,7 @@ admin-desk/D3-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
 admin-desk/D4-BL-29CC1-FEATURE-CHECKLIST-02DEC.md
 admin-desk/D4-BL-29CC1-LIVE-WIRE-STRICT-DECISIONS-02DEC.md
 admin-desk/D4-BRIDGE-PAGE-PURPOSE-AND-FEATURES-02DEC.md
+admin-desk/D5-BL-29CC1-FEATURE-CHECKLIST-02DEC.md
 admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md
 admin-desk/D5-PLAN-CONTEXT-SCREEN-LIST-23NOV.md
 admin-desk/D5-SUBPHASES-22NOV.md
@@ -181,6 +182,8 @@ admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-dashboard.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-landing-1280.png
 admin-desk/demo/D5-BRIDGE-DEMO-02DEC-lists.jpg
 admin-desk/demo/D5-BRIDGE-DEMO-02DEC-top.jpg
+admin-desk/demo/D5-BRIDGE-DEMO-02DEC-v2.canvas.json
+admin-desk/demo/D5-BRIDGE-DEMO-02DEC-v2.dc.html
 admin-desk/demo/D5-BRIDGE-DEMO-02DEC.canvas.json
 admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV-hover.png
@@ -261,6 +264,7 @@ admin-desk/server/src/bind_exception.rs
 admin-desk/server/src/bridge.rs
 admin-desk/server/src/bridge_door.rs
 admin-desk/server/src/bridge_lease.rs
+admin-desk/server/src/bridge_screen.rs
 admin-desk/server/src/case_company.rs
 admin-desk/server/src/case_correction.rs
 admin-desk/server/src/consent.rs
@@ -365,6 +369,7 @@ admin-desk/sql/AD53.sql
 admin-desk/sql/AD54.sql
 admin-desk/sql/AD55.sql
 admin-desk/sql/AD56.sql
+admin-desk/sql/AD57.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -430,6 +435,7 @@ admin-desk/sql/checks/AD53-check.sql
 admin-desk/sql/checks/AD54-check.sql
 admin-desk/sql/checks/AD55-check.sql
 admin-desk/sql/checks/AD56-check.sql
+admin-desk/sql/checks/AD57-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

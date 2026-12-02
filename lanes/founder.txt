@@ -190,6 +190,7 @@ founder-web/dist-desk/assets/anexomail_desk_kernel_bg-DfpNlRSS.wasm
 founder-web/dist-desk/assets/desk-7tlYkyiH.js
 founder-web/dist-desk/assets/desk-BS-D4DZg.js
 founder-web/dist-desk/assets/desk-BSjuQyXW.js
+founder-web/dist-desk/assets/desk-BccyC-tI.js
 founder-web/dist-desk/assets/desk-Bl9rJvCV.js
 founder-web/dist-desk/assets/desk-Bmwai1Ui.js
 founder-web/dist-desk/assets/desk-C8pF8C0a.js
@@ -367,6 +368,7 @@ founder-web/src/delivery_pure.ts
 founder-web/src/desk/00-FOUNDER-TECH-RULE.md
 founder-web/src/desk/DeskBindException.tsx
 founder-web/src/desk/DeskBoot.tsx
+founder-web/src/desk/DeskBridge.tsx
 founder-web/src/desk/DeskCards.tsx
 founder-web/src/desk/DeskCaseCompany.tsx
 founder-web/src/desk/DeskCaseCorrection.tsx
@@ -402,6 +404,8 @@ founder-web/src/desk/desk_bind_pure.test.ts
 founder-web/src/desk/desk_bind_pure.ts
 founder-web/src/desk/desk_bridge_pure.test.ts
 founder-web/src/desk/desk_bridge_pure.ts
+founder-web/src/desk/desk_bridge_screen_pure.test.ts
+founder-web/src/desk/desk_bridge_screen_pure.ts
 founder-web/src/desk/desk_cards.test.ts
 founder-web/src/desk/desk_cards.ts
 founder-web/src/desk/desk_case_company_pure.test.ts

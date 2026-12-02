@@ -1,12 +1,12 @@
 import type { DeskModule } from "../../types";
-/** Bridge: The Desk's own bridge: mail lanes, queue flow, alerts, in the Desk's needs. Planned in phase R4-1b; not connected yet (the rail says so, nothing is faked). */
+/** Bridge: The Executive Command link: link state, escalations from Executive Command with their answer times, activity and (Administrator only) the window and keys. Live since BL-29CC1-D5. */
 export const meta: DeskModule = {
   "key": "bridge",
   "group": "Anexomail Command OS",
   "label": "Bridge",
-  "what": "The Desk's own bridge: mail lanes, queue flow, alerts, in the Desk's needs",
-  "tech": "Three.js, kernel, Rust",
-  "phase": "R4-1b",
+  "what": "The Executive Command link: is it open, which escalations arrived, their answer times",
+  "tech": "Kernel RPC over HTTP/3, Rust, Postgres",
+  "phase": "D5",
   "founderSource": "Bridge",
-  "status": "planned"
+  "status": "live"
 };

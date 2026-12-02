@@ -29,6 +29,7 @@ mod bind_exception; mod ident_proposal;
 mod case_correction; mod case_company; mod mailguard;
 mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
 mod escalations;
+mod bridge_screen;
 mod pressure;
 mod security;
 mod vault_gate;
@@ -158,6 +159,7 @@ async fn main() {
         .route("/desk/v1/bridge/lease/close", post(bridge_lease::close))
         .route("/desk/v1/bridge/lease/panic", post(bridge_lease::panic))
         .route("/desk/v1/bridge/lease/status", post(bridge_lease::status))
+        .route("/desk/v1/bridge/screen", post(bridge_screen::screen))   // BL-29CC1-D5: the Bridge screen read door (any active staff, read only, HTTP/3 only)
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))
         .route("/desk/v1/vault/unlock", post(vault_gate::unlock))

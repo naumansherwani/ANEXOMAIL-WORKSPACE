@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bridge screen demo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0b0c10;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #5fa8ff;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:1500px;box-sizing:border-box;background:#0b0c10;color:#e9ecf3;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<!-- LEFT RAIL (context only: the real rail is the one that exists) -->
+<nav aria-label="Command OS" style="flex:0 0 232px;box-sizing:border-box;background:#0d1224;border-right:1px solid #1d2540;padding:18px 12px;display:flex;flex-direction:column;gap:2px;min-height:100%">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 10px 16px"><span style="width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#3b5fa8,#5fa8ff)"></span><span style="font-size:13px;font-weight:600;letter-spacing:.12em">ANEXOMAIL</span></div>
+<div style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#6f7a93;padding:10px 10px 4px">Anexomail Workspace</div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;color:#98a2b6">Cases</div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;color:#98a2b6">Mailboxes</div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;color:#98a2b6">CRM</div>
+<div style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#6f7a93;padding:14px 10px 4px;white-space:nowrap">Anexomail Command OS</div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;color:#98a2b6">Team</div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;background:#1b2a4d;color:#fff;display:flex;justify-content:space-between;align-items:center">Bridge <span style="font-size:11px;background:#ff6b7a;color:#1a0b0e;border-radius:999px;padding:1px 7px;font-weight:600">2</span></div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;color:#98a2b6">Alerts</div>
+<div style="padding:9px 10px;border-radius:10px;font-size:14px;color:#98a2b6">Systems</div>
+</nav>
+
+<main style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column">
+
+<!-- TOP BAR -->
+<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid #1d2540;background:#0b0c10">
+<label style="flex:1 1 280px;min-width:0;display:flex;align-items:center;gap:10px;background:#11172a;border:1px solid #232c47;border-radius:12px;padding:0 14px;min-height:44px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98a2b6" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input type="text" value="{{query}}" onInput="{{setQuery}}" placeholder="Search cases, companies, case numbers" aria-label="Search" style="flex:1;min-width:0;background:transparent;border:0;color:#e9ecf3;font-size:14px;outline:none">
+<span style="font-size:11px;color:#6f7a93;border:1px solid #2a3350;border-radius:6px;padding:2px 6px">Ctrl K</span>
+</label>
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#98a2b6"><span style="width:8px;height:8px;border-radius:50%;background:#7fd1a0;box-shadow:0 0 8px #7fd1a0"></span>Live, verified</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="font-size:12px;color:#6f7a93">Demo view</span>
+<button type="button" onClick="{{setAgent}}" aria-pressed="{{isAgent}}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2a3350;background:{{agentBg}};color:#e9ecf3;font-size:13px">Agent</button>
+<button type="button" onClick="{{setAdmin}}" aria-pressed="{{isAdmin}}" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2a3350;background:{{adminBg}};color:#e9ecf3;font-size:13px">Administrator</button>
+</div>
+</header>
+
+<div style="padding:22px 24px 80px;display:flex;flex-direction:column;gap:18px;max-width:1180px;width:100%;box-sizing:border-box">
+
+<div style="font-size:12px;color:#c9a35a;background:#2a2314;border:1px solid #4a3d1c;border-radius:10px;padding:9px 14px">DEMO with sample data. Names, numbers and cases are invented so you can judge the design. Nothing here is real.</div>
+
+<!-- PAGE HEADER -->
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between">
+<div>
+<div style="font-size:12px;color:#6f7a93">Anexomail Command OS / Bridge</div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap"><h1 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.01em">Executive Command link</h1><span style="font-size:12px;padding:4px 10px;border-radius:999px;background:#143024;color:#7fd1a0;font-weight:500">Connected</span></div>
+<div style="font-size:14px;color:#98a2b6;margin-top:6px;max-width:640px;line-height:1.5">{{headSentence}}</div>
+</div>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" onClick="{{verify}}" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #2a3350;background:transparent;color:#e9ecf3;font-size:14px">Check records</button>
+<button type="button" style="min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#4a73b3;color:#fff;font-size:14px;font-weight:500">Open window</button>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{verified}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="font-size:13px;color:#c3cbdc;background:#102019;border:1px solid #1d4030;border-radius:10px;padding:10px 14px">Records checked just now: crossings match, escalations match, signed heads match what was recorded.</div>
+</sc-if>
+
+<!-- TABS -->
+<div role="tablist" style="display:flex;gap:2px;border-bottom:1px solid #1d2540;overflow-x:auto">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height:44px;padding:0 16px;background:transparent;border:0;border-bottom:2px solid {{t.line}};color:{{t.fg}};font-size:14px;font-weight:{{t.fw}};white-space:nowrap">{{t.label}}<sc-if value="{{t.hasN}}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-size:11px;background:#232c47;border-radius:999px;padding:1px 7px;color:#c3cbdc">{{t.n}}</span></sc-if></button>
+</sc-for>
+</div>
+
+<!-- OVERVIEW -->
+<sc-if value="{{tabOverview}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="flex:1 1 220px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;color:#98a2b6">{{k.label}}</div>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><span style="font-size:30px;font-weight:300;letter-spacing:-.02em">{{k.value}}</span>
+<svg width="84" height="30" viewBox="0 0 84 30" aria-hidden="true"><polyline points="{{k.pts}}" fill="none" stroke="{{k.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div style="font-size:12px;color:{{k.dcolor}}">{{k.delta}}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<div style="flex:2 1 460px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">Connection, last 24 hours</span><span style="font-size:13px;color:#7fd1a0">99.98% available</span></div>
+<div style="display:flex;gap:3px;height:34px" aria-label="Availability by half hour">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="24"><span title="{{b.t}}" style="flex:1;border-radius:3px;background:{{b.c}}"></span></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#6f7a93"><span>24 h ago</span><span>12 h</span><span>Now</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#98a2b6;padding-top:4px"><span>Last answer <b style="color:#e9ecf3;font-weight:500">14 s ago</b></span><span>Refused <b style="color:#e9ecf3;font-weight:500">2</b> in 24 h</span><span>Window <b style="color:#e9ecf3;font-weight:500">closes in 52 min</b></span></div>
+</div>
+<div style="flex:1 1 280px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:500">Needs attention</span>
+<sc-for list="{{attention}}" as="a" hint-placeholder-count="3">
+<div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:#c3cbdc"><span style="margin-top:5px;width:8px;height:8px;border-radius:50%;background:{{a.c}};flex:none"></span><span>{{a.t}}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- ESCALATIONS TABLE (shown on Overview and Escalations) -->
+<sc-if value="{{showTable}}" hint-placeholder-val="{{ true }}">
+<div style="background:#11172a;border:1px solid #232c47;border-radius:16px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #1d2540">
+<span style="font-size:14px;font-weight:500">Escalations from the Executive Command</span>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}};font-size:13px">{{f.label}} <span style="opacity:.7">{{f.n}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;gap:14px;padding:10px 18px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f7a93;border-bottom:1px solid #1d2540"><span style="flex:0 0 92px">Case</span><span style="flex:1 1 220px;min-width:0">Subject</span><span style="flex:0 0 80px">Level</span><span style="flex:0 0 130px">Assigned</span><span style="flex:0 0 150px;text-align:right">Answer due</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<button type="button" onClick="{{r.pick}}" aria-expanded="{{r.open}}" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #1d2540;background:{{r.bg}};color:#e9ecf3;padding:12px 18px;min-height:56px;font-size:14px">
+<span style="flex:0 0 92px;font-weight:500">{{r.ref}}</span>
+<span style="flex:1 1 220px;min-width:0"><span style="display:block">{{r.subject}}</span><span style="display:block;font-size:12px;color:#6f7a93">{{r.company}}</span></span>
+<span style="flex:0 0 80px"><span style="font-size:12px;padding:3px 10px;border-radius:999px;background:{{r.pillBg}};color:{{r.pillFg}}">{{r.level}}</span></span>
+<span style="flex:0 0 130px;font-size:13px;color:#c3cbdc">{{r.who}}</span>
+<span style="flex:0 0 150px;text-align:right;font-size:13px;color:{{r.dueColor}}">{{r.due}}</span>
+</button>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div style="padding:34px 18px;text-align:center;color:#98a2b6;font-size:14px">No escalations match this view.</div></sc-if>
+</div>
+</sc-if>
+
+<!-- ACTIVITY -->
+<sc-if value="{{tabActivity}}" hint-placeholder-val="{{ false }}">
+<div style="background:#11172a;border:1px solid #232c47;border-radius:16px;overflow:hidden">
+<div style="padding:14px 18px;border-bottom:1px solid #1d2540;font-size:14px;font-weight:500">Activity <span style="color:#6f7a93;font-weight:400;font-size:13px">every request and answer on the link</span></div>
+<sc-for list="{{activity}}" as="x" hint-placeholder-count="6">
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 18px;border-bottom:1px solid #1d2540;font-size:13px;min-height:44px"><span style="flex:0 0 70px;color:#98a2b6">{{x.age}}</span><span style="flex:0 0 100px">{{x.what}}</span><span style="flex:1 1 160px;color:#98a2b6">{{x.note}}</span><span style="padding:3px 10px;border-radius:999px;background:{{x.bg}};color:{{x.fg}}">{{x.out}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- SECURITY (administrator only) -->
+<sc-if value="{{tabSecurity}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<div style="flex:1 1 340px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;font-weight:500">Window</span>
+<div style="font-size:13px;color:#98a2b6;line-height:1.5">The link only works while a window is open. A window closes by itself. Each change needs a fresh passkey touch.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{leases}}" as="l" hint-placeholder-count="4"><button type="button" aria-pressed="{{l.on}}" onClick="{{l.pick}}" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #2a3350;background:{{l.bg}};color:#e9ecf3;font-size:14px">{{l.label}}</button></sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" style="min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#4a73b3;color:#fff;font-size:14px;font-weight:500">Open window, {{leaseWord}}</button><button type="button" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #2a3350;background:transparent;color:#e9ecf3;font-size:14px">Close window</button><button type="button" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #6b2a33;background:#2a1217;color:#ffb3bd;font-size:14px">Emergency stop</button></div>
+</div>
+<div style="flex:1 1 340px;min-width:0;background:#11172a;border:1px solid #232c47;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;font-weight:500">Keys and trust</span>
+<div style="font-size:13px;color:#c3cbdc;line-height:1.6">Executive Command key <b style="font-weight:500">a41f 09c2 7be8 d130</b><br><span style="color:#98a2b6">31 days old. Warning at 80 days, critical at 90.</span></div>
+<div style="height:8px;border-radius:4px;background:#1d2540;overflow:hidden"><div style="width:34%;height:100%;background:#4a73b3"></div></div>
+<div style="font-size:13px;color:#c3cbdc">Command OS signing keys <b style="font-weight:500">2 of 2 active</b>, oldest 12 days.</div>
+<div style="font-size:13px;color:#98a2b6;border-top:1px solid #1d2540;padding-top:10px">Refused calls, 24 h: too fast 1, old key 1, stale 0, repeated 0.</div>
+</div>
+</div>
+</sc-if>
+
+<div style="font-size:12px;color:#6f7a93;line-height:1.6">Only counts and plain words cross this link. Nothing from the Executive Command's own mail or data reaches the Command OS, and the Command OS never calls the Executive Command.</div>
+</div>
+</main>
+
+<!-- DRAWER -->
+<sc-if value="{{hasDrawer}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Case detail" style="position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);box-sizing:border-box;background:#0f1530;border-left:1px solid #2a3350;box-shadow:-20px 0 40px #00000066;padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto;z-index:20">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#98a2b6;letter-spacing:.08em;text-transform:uppercase">Escalation</span><button type="button" onClick="{{closeDrawer}}" aria-label="Close detail" style="min-width:44px;min-height:44px;border-radius:10px;border:1px solid #2a3350;background:transparent;color:#e9ecf3;font-size:18px">×</button></div>
+<div><div style="font-size:22px;font-weight:500">{{d.ref}}</div><div style="font-size:15px;color:#c3cbdc;margin-top:4px;line-height:1.4">{{d.subject}}</div><div style="font-size:13px;color:#6f7a93;margin-top:4px">{{d.company}}</div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><span style="font-size:12px;padding:4px 10px;border-radius:999px;background:{{d.pillBg}};color:{{d.pillFg}}">{{d.level}}</span><span style="font-size:13px;color:{{d.dueColor}}">{{d.due}}</span></div>
+<div style="background:#11172a;border:1px solid #232c47;border-radius:14px;padding:14px 16px;font-size:13px;color:#c3cbdc;line-height:1.7">Assigned to <b style="font-weight:500">{{d.who}}</b><br>Arrived <b style="font-weight:500">{{d.arrived}}</b> over the link<br>Answer target <b style="font-weight:500">{{d.target}}</b></div>
+<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6f7a93">Timeline</div>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#c3cbdc"><div style="display:flex;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:#5fa8ff;margin-top:5px;flex:none"></span>Arrived from the Executive Command, signed and verified</div><div style="display:flex;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:#5fa8ff;margin-top:5px;flex:none"></span>Case opened, answer clock started</div><div style="display:flex;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:#2a3350;margin-top:5px;flex:none"></span>First answer</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button type="button" style="flex:1 1 140px;min-height:44px;border-radius:10px;border:0;background:#4a73b3;color:#fff;font-size:14px;font-weight:500">Open case</button><button type="button" style="flex:1 1 100px;min-height:44px;border-radius:10px;border:1px solid #2a3350;background:transparent;color:#e9ecf3;font-size:14px">Assign</button></div>
+</aside>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { role: 'admin', tab: 'overview', filter: 'all', row: -1, lease: 1, verified: false, q: '' }; }
+  renderVals() {
+    const s = this.state, adm = s.role === 'admin';
+    const CASES = [
+      { ref: 'DSK-2044', subject: 'Mail not arriving for the whole company', company: 'Harbor and Finch Ltd', level: 'Urgent', m: 6, who: 'Amina R.', mine: true, arrived: '4 min ago', target: '10 min' },
+      { ref: 'DSK-2041', subject: 'Cannot send mail since this morning', company: 'Northline Freight', level: 'Urgent', m: 12, who: 'Unassigned', mine: false, arrived: '18 min ago', target: '30 min' },
+      { ref: 'DSK-2040', subject: 'Asks for a domain records check', company: 'Cedar and Quill', level: 'High', m: 220, who: 'Bilal S.', mine: false, arrived: '1 h ago', target: '4 h' },
+      { ref: 'DSK-2039', subject: 'Sign in problem for two staff', company: 'Lumen Studio', level: 'High', m: 95, who: 'Amina R.', mine: true, arrived: '2 h ago', target: '4 h' },
+      { ref: 'DSK-2037', subject: 'Question about an invoice line', company: 'Orchard Row', level: 'Normal', m: 1250, who: 'Sara K.', mine: false, arrived: '5 h ago', target: '1 day' },
+      { ref: 'DSK-2036', subject: 'Billing question passed on', company: 'Bluebell Foods', level: 'Normal', m: -1, who: 'Bilal S.', mine: false, arrived: '6 h ago', target: '1 day' },
+      { ref: 'DSK-2033', subject: 'Customer asks how to add a domain', company: 'Redwood Clinic', level: 'Normal', m: 1800, who: 'Sara K.', mine: false, arrived: '9 h ago', target: '1 day' }
+    ];
+    const risk = (c) => c.m >= 0 && c.m <= 30, breached = (c) => c.m === -1;
+    const FL = [['all', 'All', () => true], ['urgent', 'Urgent', (c) => c.level === 'Urgent'], ['risk', 'At risk', risk], ['breached', 'Breached', breached], ['mine', 'Assigned to me', (c) => c.mine]];
+    const cur = FL.find((f) => f[0] === s.filter)[2];
+    const q = s.q.trim().toLowerCase();
+    const shown = CASES.map((c, i) => ({ c, i })).filter(({ c }) => cur(c) && (!q || (c.ref + c.subject + c.company).toLowerCase().includes(q)));
+    const fmt = (c) => c.m === -1 ? 'Answer overdue by 14 min' : c.m < 60 ? 'Answer due in ' + c.m + ' min' : c.m < 1440 ? 'Answer due in ' + Math.floor(c.m / 60) + ' h ' + (c.m % 60) + ' min' : 'Answer due in ' + Math.round(c.m / 1440) + ' day';
+    const lv = { Urgent: ['#3a1820', '#ffb3bd'], High: ['#38301a', '#f0d58a'], Normal: ['#1b2a4d', '#a9c8ff'] };
+    const dueCol = (c) => c.m === -1 ? '#ff6b7a' : c.m <= 30 ? '#ffb3bd' : '#c3cbdc';
+    const rows = shown.map(({ c, i }) => ({ ...c, due: fmt(c), pillBg: lv[c.level][0], pillFg: lv[c.level][1], dueColor: dueCol(c), open: s.row === i, bg: s.row === i ? '#161f38' : 'transparent', pick: () => this.setState({ row: s.row === i ? -1 : i }) }));
+    const sel = s.row >= 0 ? CASES[s.row] : null;
+    const tabsAll = adm ? [['overview', 'Overview'], ['esc', 'Escalations', 7], ['activity', 'Activity'], ['security', 'Security']] : [['overview', 'Overview'], ['esc', 'Escalations', 7], ['activity', 'Activity']];
+    const tabs = tabsAll.map(([k, label, n]) => ({ label, hasN: !!n, n, on: s.tab === k, line: s.tab === k ? '#5fa8ff' : 'transparent', fg: s.tab === k ? '#fff' : '#98a2b6', fw: s.tab === k ? 500 : 400, pick: () => this.setState({ tab: k, row: -1 }) }));
+    const tab = (!adm && s.tab === 'security') ? 'overview' : s.tab;
+    const LEASES = [['15 minutes', 0], ['1 hour', 1], ['8 hours', 2], ['24 hours', 3]];
+    const bars = Array.from({ length: 48 }, (_, i) => ({ t: 'half hour ' + (48 - i), c: i === 17 ? '#e6b84f' : '#2f8f64' }));
+    const sp = (arr) => arr.map((v, i) => (i * (84 / (arr.length - 1))).toFixed(1) + ',' + (28 - v * 26).toFixed(1)).join(' ');
+    const kpis = [
+      { label: 'Median first answer', value: '1 m 42 s', delta: 'Target under 2 min, on track', dcolor: '#7fd1a0', color: '#5fa8ff', pts: sp([.6, .5, .55, .4, .45, .35, .38, .3]) },
+      { label: 'Open escalations', value: '7', delta: '3 arrived today', dcolor: '#98a2b6', color: '#5fa8ff', pts: sp([.2, .3, .25, .5, .45, .6, .55, .7]) },
+      { label: 'At risk', value: '2', delta: 'Due within 30 minutes', dcolor: '#ffb3bd', color: '#e6b84f', pts: sp([.1, .1, .2, .1, .3, .2, .4, .35]) },
+      { label: 'Breached today', value: '1', delta: 'DSK-2036 is overdue', dcolor: '#ff6b7a', color: '#ff6b7a', pts: sp([0, 0, 0, .1, 0, 0, .3, .3]) }
+    ];
+    return {
+      isAdmin: adm, isAgent: !adm, agentBg: adm ? 'transparent' : '#243a66', adminBg: adm ? '#243a66' : 'transparent',
+      setAgent: () => this.setState({ role: 'agent', tab: s.tab === 'security' ? 'overview' : s.tab }), setAdmin: () => this.setState({ role: 'admin' }),
+      query: s.q, setQuery: (e) => this.setState({ q: e.target.value }),
+      headSentence: adm ? 'Counts and escalations can cross while a window is open. Agents see the work; you control the window and the keys.' : 'Escalations sent by the Executive Command arrive here as cases with their answer time.',
+      tabs, tabOverview: tab === 'overview', tabActivity: tab === 'activity', tabSecurity: tab === 'security' && adm,
+      showTable: tab === 'overview' || tab === 'esc',
+      kpis, bars, attention: [
+        { c: '#ff6b7a', t: 'DSK-2036 passed its answer time 14 minutes ago.' },
+        { c: '#e6b84f', t: 'DSK-2044 and DSK-2041 are urgent and due within 15 minutes.' },
+        { c: '#5fa8ff', t: adm ? 'The window closes in 52 minutes. Open a new one if work continues.' : 'The link is open for the next 52 minutes.' }
+      ],
+      filters: FL.map(([k, label, fn]) => ({ label, n: CASES.filter(fn).length, on: s.filter === k, bg: s.filter === k ? '#1b2a4d' : 'transparent', bd: s.filter === k ? '#5fa8ff' : '#2a3350', fg: s.filter === k ? '#fff' : '#c3cbdc', pick: () => this.setState({ filter: k, row: -1 }) })),
+      rows, noRows: rows.length === 0,
+      hasDrawer: !!sel, closeDrawer: () => this.setState({ row: -1 }),
+      d: sel ? { ...sel, due: fmt(sel), pillBg: lv[sel.level][0], pillFg: lv[sel.level][1], dueColor: dueCol(sel) } : {},
+      activity: [
+        { age: '4 s', what: 'Counts', note: 'Queue and alert totals', out: 'Accepted', bg: '#143024', fg: '#7fd1a0' },
+        { age: '6 min', what: 'Escalation', note: 'Became DSK-2044', out: 'Accepted', bg: '#143024', fg: '#7fd1a0' },
+        { age: '9 min', what: 'Counts', note: 'Asked too often', out: 'Refused', bg: '#3a1820', fg: '#ffb3bd' },
+        { age: '21 min', what: 'Escalation', note: 'Became DSK-2041', out: 'Accepted', bg: '#143024', fg: '#7fd1a0' },
+        { age: '2 h', what: 'Counts', note: 'Old key', out: 'Refused', bg: '#3a1820', fg: '#ffb3bd' }
+      ],
+      leases: LEASES.map(([label, i]) => ({ label, on: s.lease === i, bg: s.lease === i ? '#243a66' : 'transparent', pick: () => this.setState({ lease: i }) })), leaseWord: LEASES[s.lease][0],
+      verified: s.verified, verify: () => this.setState({ verified: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -91,7 +91,7 @@ mod tests {
         let mut stack = vec![dir];
         while let Some(d) = stack.pop() { for e in std::fs::read_dir(&d).unwrap().flatten() { let p = e.path();
             if p.is_dir() { stack.push(p); continue; }
-            if let Ok(t) = std::fs::read_to_string(&p) { assert!(!t.contains("/bridge/lease/"), "{} calls a lease door before D5", p.display()); } } }
+            if let Ok(t) = std::fs::read_to_string(&p) { assert!(!t.contains("/bridge/lease/") || p.file_name().map(|n| n == "DeskBridge.tsx" || n == "desk_bridge_screen_pure.ts" || n == "desk_bridge_screen_pure.test.ts").unwrap_or(false), "{} calls a lease door outside the D5 Bridge screen", p.display()); } } }
     }
     /// D4-18 the contract carries the D4 checklist and the Rule 52 COMBO line.
     #[test] fn contract_carries_rule52_combo_for_d4() {
