@@ -615,8 +615,8 @@ FV4a = Security folder in the founder sidebar + screen rendered live on his devi
 | BL-29CC1-F1 (GREEN) | FOUNDER | research next to the phase + contract in tech-contracts/CURRENT.md; founder SQL (next free E number) for the founder's own audit line of each crossing, hash-chained, forced RLS | D1 (alternating order), his word |
 | BL-29CC1-F2 | FOUNDER | Rust reader in the founder binary: signs the request with the FOUNDER's own key (RFC 9421, HTTP/3), checks the purpose, writes the founder audit line first | F1 |
 | BL-29CC1-F3 | FOUNDER | Rust WASM kernel verifies the Desk answer before anything is shown (Rule 52) | F2 |
-| BL-29CC1-F4 | FOUNDER | UI DEMO (artifact) of the panel 'Desk at a glance' shown to him; no code until he approves it | F3 |
-| BL-29CC1-F5 | FOUNDER | the panel, ADDITIVE only (new file + one-line mount, current UI untouched), looked at 390 / 820 / 1200+ | F4 approved |
+| BL-29CC1-F4 | FOUNDER | UI DEMO of the panel and the panel itself (Command Center page), ADDITIVE only, looked at 390 / 820 / 1200+ (his 3 Dec 2026 03:16 word: the whole panel work is F4, nothing is named F5) | F3 |
+| BL-29CC1-F5 | FOUNDER | MERGED INTO F4 by his word (3 Dec 2026 03:16): there is no separate F5 | - |
 | BL-29CC1-F6 | FOUNDER | escalation send button, his ONE install, my live Chrome proof, GREEN with WIRED: YES / REAL: YES | F5 |
 RULE 52 ADVANCE TECHNOLOGY: RFC 9421 signed read-only call over HTTP/3, Rust WASM kernel verify, OWASP append-only log. FEATURES: Desk counts at a glance, escalation to the Desk, own audit line, kernel-verified answers.
 

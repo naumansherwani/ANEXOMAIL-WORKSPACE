@@ -1,4 +1,4 @@
-// BL-29CC1-F5 (SIDE: FOUNDER): the words and rules of the "Command Center" page (Anexomail Command Center OS). Pure: no DOM, no fetch.
+// BL-29CC1-F4 (SIDE: FOUNDER): the words and rules of the "Command Center" page (Anexomail Command Center OS). Pure: no DOM, no fetch.
 // Everything the page needs to decide lives here so it can be tested and so a new reason, priority or word is added by CONFIG, not by rewriting the screen.
 // The rules MIRROR the closed rules of the escalation outbox on the server (E212 fbridge_esc_queue); the server stays the judge, this only tells the founder before sending.
 export type Reason = { word: string; label: string; money: boolean };

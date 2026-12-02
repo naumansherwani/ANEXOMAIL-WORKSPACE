@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import * as P from "./command_center_pure";
 
 const f = (o: Partial<P.Form> = {}): P.Form => ({ requestId: "a1b2c3d4e5f60718", company: "acme-trading", reason: "payment_not_active", priority: "urgent", note: "Customer asks for a call today.", ...o });
-describe("send form (F5-3)", () => {
+describe("send form (F4-3)", () => {
   test("a good form can go and the body has exactly the five keys the server wants", () => {
     expect(P.canSend(f())).toBe(true);
     expect(Object.keys(P.sendBody(f())).sort()).toEqual(["company", "note", "priority", "reason", "request_id"]);
@@ -33,7 +33,7 @@ describe("send form (F5-3)", () => {
     expect(P.sendResult(503, null).text).toContain("Nothing was sent");
   });
 });
-describe("sent list (F5-4, F5-6)", () => {
+describe("sent list (F4-4, F4-6)", () => {
   test("every state has plain words and a tone", () => {
     expect(P.statusOf({ state: "sent", word: null, attempts: 1 })).toEqual({ text: "Delivered, a case is open", tone: "ok" });
     expect(P.statusOf({ state: "failed", word: "timeout", attempts: 2 }).text).toBe("Will try again, tried 2 of 8");
@@ -54,7 +54,7 @@ describe("sent list (F5-4, F5-6)", () => {
     expect(P.activity([it])[0].sub).toContain("Case 20417");
   });
 });
-describe("connection and counts (F5-2, F5-5)", () => {
+describe("connection and counts (F4-2, F4-5)", () => {
   test("honest lines: paused, not set up, waiting for the check, off, connected, not answering, checking", () => {
     expect(P.connection({ why: "ok", paused: true }, null).text).toBe("Paused");
     expect(P.connection({ why: "ok", key_registered: false }, null).text).toBe("Not set up");

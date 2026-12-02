@@ -4356,8 +4356,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-1",
-   "why": "BL-29CC1-F5 checklist line F5-1 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-1",
+   "why": "BL-29CC1-F4 checklist line F5-1 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/App.tsx",
    "must": "[\"command\", \"Command Center\"]",
    "status": "ok",
@@ -4365,8 +4365,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-2",
-   "why": "BL-29CC1-F5 checklist line F5-2 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-2",
+   "why": "BL-29CC1-F4 checklist line F5-2 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center_pure.ts",
    "must": "export function connection(",
    "status": "ok",
@@ -4374,8 +4374,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-3",
-   "why": "BL-29CC1-F5 checklist line F5-3 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-3",
+   "why": "BL-29CC1-F4 checklist line F5-3 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center_pure.ts",
    "must": "export function newRequestId(",
    "status": "ok",
@@ -4383,8 +4383,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-4",
-   "why": "BL-29CC1-F5 checklist line F5-4 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-4",
+   "why": "BL-29CC1-F4 checklist line F5-4 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center_pure.ts",
    "must": "export const caseText",
    "status": "ok",
@@ -4392,8 +4392,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-5",
-   "why": "BL-29CC1-F5 checklist line F5-5 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-5",
+   "why": "BL-29CC1-F4 checklist line F5-5 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center_pure.ts",
    "must": "export function tiles(",
    "status": "ok",
@@ -4401,8 +4401,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-6",
-   "why": "BL-29CC1-F5 checklist line F5-6 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-6",
+   "why": "BL-29CC1-F4 checklist line F5-6 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center_pure.ts",
    "must": "export function activity(",
    "status": "ok",
@@ -4410,8 +4410,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-7",
-   "why": "BL-29CC1-F5 checklist line F5-7 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-7",
+   "why": "BL-29CC1-F4 checklist line F5-7 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center_pure.ts",
    "must": "export const unavailableText",
    "status": "ok",
@@ -4419,8 +4419,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-8",
-   "why": "BL-29CC1-F5 checklist line F5-8 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-8",
+   "why": "BL-29CC1-F4 checklist line F5-8 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "server/founder/src/main.rs",
    "must": "\"/founder/v1/command-center/wire\"",
    "status": "ok",
@@ -4428,8 +4428,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-9",
-   "why": "BL-29CC1-F5 checklist line F5-9 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-9",
+   "why": "BL-29CC1-F4 checklist line F5-9 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/command_center.css",
    "must": "@media (max-width:700px)",
    "status": "ok",
@@ -4437,8 +4437,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-10",
-   "why": "BL-29CC1-F5 checklist line F5-10 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-10",
+   "why": "BL-29CC1-F4 checklist line F5-10 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/CommandCenter.tsx",
    "must": "<header className=\"greet\">",
    "status": "ok",
@@ -4446,8 +4446,8 @@
    "fail_after": "2099-01-01"
   },
   {
-   "id": "BL-29CC1-F5-11",
-   "why": "BL-29CC1-F5 checklist line F5-11 in CODE (universal law, his 3 Dec 2026 order, Founder)",
+   "id": "BL-29CC1-F4-11",
+   "why": "BL-29CC1-F4 checklist line F5-11 in CODE (universal law, his 3 Dec 2026 order, Founder)",
    "file": "founder-web/src/CommandCenter.tsx",
    "must": "requestId: P.newRequestId() }));",
    "status": "ok",

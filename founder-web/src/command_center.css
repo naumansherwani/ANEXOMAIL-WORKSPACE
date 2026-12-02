@@ -1,4 +1,4 @@
-/* BL-29CC1-F5 (SIDE: FOUNDER): Command Center page. One code for 390 / 820 / 1200+: fluid grids, no screen-size script. Cinematic look comes from the shell (aurora, .greet/.hello) and dx-card (glass). Touch targets 44 px. */
+/* BL-29CC1-F4 (SIDE: FOUNDER): Command Center page. One code for 390 / 820 / 1200+: fluid grids, no screen-size script. Cinematic look comes from the shell (aurora, .greet/.hello) and dx-card (glass). Touch targets 44 px. */
 .cc{display:flex;flex-direction:column;gap:18px;min-width:0}
 .cc h2{margin:0;font:600 18px Inter,sans-serif;color:var(--fg)}
 .cc-sub{margin:4px 0 0;font-size:13px;color:var(--dim,#a7b8d6)}

@@ -337,7 +337,7 @@ pub async fn escalations(State(st): State<S>, h: HeaderMap, body: axum::body::By
     }
 }
 
-/// F5-2 (BL-29CC1-F5, SIDE: FOUNDER): POST /founder/v1/command-center/wire {}: the real state of the connection for the Command Center page (key registered, key check done, paused, key age, escalations waiting). Read only, founder session + device token, closed answer from E213 fbridge_wire_status; no seed, no key, no address.
+/// F4-2 (BL-29CC1-F4, SIDE: FOUNDER): POST /founder/v1/command-center/wire {}: the real state of the connection for the Command Center page (key registered, key check done, paused, key age, escalations waiting). Read only, founder session + device token, closed answer from E213 fbridge_wire_status; no seed, no key, no address.
 pub async fn wire(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
     const PATH: &str = "/founder/v1/command-center/wire";
     let (uid, _e, _d) = match pk::ctx(&st, &h, PATH, &body, false).await { Ok(x) => x, Err(r) => return r };
@@ -348,7 +348,7 @@ pub async fn wire(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) ->
         Err(_) => refuse(StatusCode::SERVICE_UNAVAILABLE, "database unavailable"),
     }
 }
-/// F5-2: only the closed keys of the wire status leave the server; anything else the database might add is dropped here.
+/// F4-2: only the closed keys of the wire status leave the server; anything else the database might add is dropped here.
 pub fn wire_shape(r: &Value) -> Value {
     let word = |k: &str| r.get(k).and_then(|x| x.as_str()).filter(|s| s.len() <= 16 && s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')).map(|s| json!(s)).unwrap_or(Value::Null);
     let flag = |k: &str| json!(r.get(k).and_then(|x| x.as_bool()).unwrap_or(false));

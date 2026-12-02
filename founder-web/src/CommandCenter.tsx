@@ -1,4 +1,4 @@
-// BL-29CC1-F5 (SIDE: FOUNDER): the "Command Center" page = Anexomail Command Center OS inside the Founder OS. ADDITIVE: this file + command_center.css + command_center_pure.ts + one sidebar entry and one mount line in App.tsx.
+// BL-29CC1-F4 (SIDE: FOUNDER): the "Command Center" page = Anexomail Command Center OS inside the Founder OS. ADDITIVE: this file + command_center.css + command_center_pure.ts + one sidebar entry and one mount line in App.tsx.
 // The old Bridge, the orb and every other screen are NOT touched (UI law). Cinematic look kept: aurora from the shell, glass cards (dx-card), gradient greeting (.greet/.hello), one-hue ring.
 // RULE 52: every answer goes through the Rust WASM kernel over HTTP/3 (api.post -> kernelRpc -> verifyBody): a body whose signature the kernel cannot prove is NEVER parsed, so the page shows "Data unavailable" and no number.
 // The Command Center's own two signatures (Ed25519 AND ML-DSA-65) were already checked by the founder server before it signed this answer to the kernel (bridge_reader.rs). No WebSocket, no new fetch.
