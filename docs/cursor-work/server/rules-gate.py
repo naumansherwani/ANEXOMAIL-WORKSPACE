@@ -206,7 +206,7 @@ except FileNotFoundError:
 # UNIVERSAL LAW TOP (his 2 Dec 2026 16:12, STANDING): the law file exists, CLAUDE.md carries its line within the first 3 lines, and rules-read.py prints the file first, so no compaction can hide it.
 try:
     _top = "\n".join(open("CLAUDE.md", errors="ignore").read().splitlines()[:3])
-    if not os.path.exists("docs/claude/UNIVERSAL-LAW-TOP-02DEC.md") or "UNIVERSAL LAW TOP" not in _top or '"docs/claude/UNIVERSAL-LAW-TOP-02DEC.md", "docs/claude/HANDOFF-LIVE.md"' not in open("docs/cursor-work/server/rules-read.py").read():
+    if not os.path.exists("docs/claude/UNIVERSAL-LAW-TOP-02DEC.md") or "UNIVERSAL LAW TOP" not in _top or "WORLD-LEVEL" not in _top or "WORLD-LEVEL SOFTWARE LAW" not in open("docs/claude/UNIVERSAL-LAW-TOP-02DEC.md").read() or '"docs/claude/UNIVERSAL-LAW-TOP-02DEC.md", "docs/claude/HANDOFF-LIVE.md"' not in open("docs/cursor-work/server/rules-read.py").read():
         fail("UNIVERSAL LAW TOP", "the universal law file, its CLAUDE.md top line or its first place in rules-read.py is missing (his 2 Dec 2026 16:12)")
 except FileNotFoundError:
     fail("UNIVERSAL LAW TOP", "CLAUDE.md or rules-read.py is missing")
