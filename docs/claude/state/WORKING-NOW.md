@@ -48,8 +48,8 @@ LAW: BLUEPRINT SOURCE OF TRUTH (his 1 Dec 2026 18:11 PKT): the blueprint (docs/c
 
 
 LAW: RULE 52 COMBO (his 24 Nov 2026 11:11 PKT): RFC 9421 + IETF WIMSE HTTP-signature (S signed calls), RFC 7489 (M mail identity), OWASP Logging (L) in EVERY phase of founder, awam and Desk; contract line RULE 52 COMBO: S= M= L=; docs/claude/RULE-52-COMBO-LAW-24NOV.md
-DOING: nothing open. BL-29CC1-D5b (SIDE: ADMIN DESK) is GREEN by his word (Chrome look done). Next phase starts only on his 'shuru kero': F4 (SIDE: FOUNDER).
-NEXT STEP: F4 (SIDE: FOUNDER, founder Bridge page): PLAN to him FIRST, no code until his 'shuru kero'. THEN D5c (SIDE: ADMIN DESK) = the W1-W15 + U1-U20 list above, after F4 completes.
+DOING: BL-29CC1-F4 (SIDE: FOUNDER, founder Bridge page) DEMO ONLY, started by his word "F4 DEMO DEKHAO" (3 Dec 2026). Artifact design, NO code (UI law). Open: his 3 answers (tab vs sidebar, Desk name on founder side, reason list) and his S1-S8 choice. After his demo approval: F5 code, F6 send + install + live look.
+NEXT STEP: his approval of the F4 demo ("demo theek hai, code kero"), then F5 (SIDE: FOUNDER) code. D5c and D5d wait for his shuru kero.
 HIS LAST WORD: Check records button, sidebar badge and 24 hour bar (D5b); rule 75, 75b, Rule 52 hybrid read; web search is done, never repeat it; no hours or minutes in the records; WORKING-NOW only tells Claude which work is running live.
 LATER (his 23 Nov 05:10, OVERVIEW-S4-LATER): Overview screen (his 22.jpg look) comes at the END, after 1o, 1a, phone/tablet test, Founder Escalation Inbox: docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md. Also FOUNDER-ESCALATION-INBOX after 1o.
 RULE: finish THIS step first (uncommitted files below are the half-done code), then commit with rec.sh. ONE phase, ONE command at a time.

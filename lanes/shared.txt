@@ -190,6 +190,9 @@ admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV-hover.png
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.md
+admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC-phone.dc.html
+admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC.canvas.json
+admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC.dc.html
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
 admin-desk/demo/LOGIN-GLOBAL-GRID-TEXT-24NOV.patch

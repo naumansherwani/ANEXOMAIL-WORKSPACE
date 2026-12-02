@@ -553,6 +553,9 @@ docs/claude/anexomail-command-center/admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.htm
 docs/claude/anexomail-command-center/admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV-hover.png
 docs/claude/anexomail-command-center/admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.html
 docs/claude/anexomail-command-center/admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.md
+docs/claude/anexomail-command-center/admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC-phone.dc.html
+docs/claude/anexomail-command-center/admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC.canvas.json
+docs/claude/anexomail-command-center/admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC.dc.html
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-TEXT-24NOV.patch
