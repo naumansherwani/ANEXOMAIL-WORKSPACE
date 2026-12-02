@@ -1,0 +1,174 @@
+// BL-29CC1-F5 (SIDE: FOUNDER): the "Command Center" page = Anexomail Command Center OS inside the Founder OS. ADDITIVE: this file + command_center.css + command_center_pure.ts + one sidebar entry and one mount line in App.tsx.
+// The old Bridge, the orb and every other screen are NOT touched (UI law). Cinematic look kept: aurora from the shell, glass cards (dx-card), gradient greeting (.greet/.hello), one-hue ring.
+// RULE 52: every answer goes through the Rust WASM kernel over HTTP/3 (api.post -> kernelRpc -> verifyBody): a body whose signature the kernel cannot prove is NEVER parsed, so the page shows "Data unavailable" and no number.
+// The Command Center's own two signatures (Ed25519 AND ML-DSA-65) were already checked by the founder server before it signed this answer to the kernel (bridge_reader.rs). No WebSocket, no new fetch.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { post } from "./api";
+import type { Prof } from "./types";
+import * as P from "./command_center_pure";
+import "./command_center.css";
+
+type Asked<T> = { ok: true; data: T } | { ok: false };
+async function ask<T>(path: string, body: unknown = {}): Promise<Asked<T>> {
+  try { const r = await post(path, body); return r.status === 200 && r.body ? { ok: true, data: r.body as T } : { ok: false }; } catch { return { ok: false }; }
+}
+const part = (d: Date) => (d.getHours() < 12 ? "Good morning" : d.getHours() < 18 ? "Good afternoon" : "Good evening");
+const TONE_VAR: Record<P.Tone, string> = { ok: "#5eead4", warn: "#fbbf24", bad: "#f87171", wait: "#8fb4ff" };
+
+function Ring({ c }: { c: P.Conn }) {
+  const col = TONE_VAR[c.tone];
+  return (
+    <svg className="cc-ring" viewBox="0 0 120 120" role="img" aria-label={`${c.text}. ${c.sub}`}>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="8" />
+      <circle className={c.tone === "ok" ? "cc-ring-live" : ""} cx="60" cy="60" r="52" fill="none" stroke={col} strokeWidth="8" strokeLinecap="round" strokeDasharray="326" strokeDashoffset={c.tone === "ok" ? 0 : 230} transform="rotate(-90 60 60)" />
+      <text x="60" y="64" textAnchor="middle" className="cc-ring-t">{c.text.length > 14 ? c.text.slice(0, 13) + "…" : c.text}</text>
+    </svg>
+  );
+}
+function CcClock() {
+  const [n, setN] = useState(() => new Date());
+  useEffect(() => { const id = setInterval(() => setN(new Date()), 15000); return () => clearInterval(id); }, []);
+  const h = String(n.getHours()).padStart(2, "0"), m = String(n.getMinutes()).padStart(2, "0");
+  return <time className="cc-clock" dateTime={n.toISOString()} aria-label={`${h}:${m}`}>{[...h, ":", ...m].map((x, i) => <span key={i} className={x === ":" ? "cc-colon" : "cc-dg"} aria-hidden="true">{x}</span>)}</time>;
+}
+
+export function CommandCenterView({ me }: { me: Prof | null }) {
+  const [wire, setWire] = useState<P.Wire>(undefined), [glance, setGlance] = useState<P.Glance>(undefined), [items, setItems] = useState<P.Item[] | null>(null);
+  const [bad, setBad] = useState({ glance: false, list: false });
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const [form, setForm] = useState<P.Form>(() => ({ requestId: P.newRequestId(), company: "", reason: "", priority: "normal", note: "" }));
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null), [shown, setShown] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  const load = useCallback(async () => {
+    const [w, g, l] = await Promise.all([ask<P.Wire>("/founder/v1/command-center/wire"), ask<P.Glance>("/founder/v1/command-center/glance"), ask<{ why?: string; items?: P.Item[] }>("/founder/v1/command-center/escalations")]);
+    if (!alive.current) return;
+    setWire(w.ok ? w.data : null); setGlance(g.ok ? g.data : null);
+    setBad({ glance: !g.ok, list: !l.ok || (l.ok && l.data?.why !== "ok") });
+    if (l.ok && l.data?.why === "ok" && Array.isArray(l.data.items)) setItems(l.data.items);
+    setNow(Math.floor(Date.now() / 1000));
+  }, []);
+  useEffect(() => { void load(); const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 20000); return () => clearInterval(id); }, [load]);
+
+  const conn = useMemo(() => P.connection(wire, glance), [wire, glance]);
+  const tiles = useMemo(() => P.tiles(glance), [glance]);
+  const probs = useMemo(() => P.problems(form), [form]);
+  const first = (me?.display_name || "").trim().split(/\s+/)[0]?.slice(0, 30) || "";
+  const edit = (patch: Partial<P.Form>) => { setForm((f) => ({ ...f, ...patch, requestId: P.newRequestId() })); setMsg(null); };   // a changed form is a new request; the same form pressed twice keeps its id and is never sent twice
+  const err = (f: P.Problem["field"]) => (shown ? probs.find((x) => x.field === f)?.text : undefined);
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault(); setShown(true);
+    if (busy || !P.canSend(form)) return;
+    setBusy(true); setMsg(null);
+    try {
+      const r = await post("/founder/v1/command-center/escalate", P.sendBody(form));
+      const out = P.sendResult(r.status, r.body); setMsg(out);
+      if (out.ok) { setForm({ requestId: P.newRequestId(), company: form.company, reason: "", priority: "normal", note: "" }); setShown(false); void load(); }
+    } catch { setMsg({ ok: false, text: "Could not queue it right now. Nothing was sent. Try again in a moment." }); }
+    finally { if (alive.current) setBusy(false); }
+  }
+  const ka = P.keyNote(wire?.key_level);
+  const act = items ? P.activity(items) : [];
+
+  return (
+    <div className="cc">
+      <header className="greet">
+        <div>
+          <span className="kicker g-eyebrow">ANEXOMAIL COMMAND CENTER OS</span>
+          <h1 className="hello"><span>{part(new Date())}{first ? <>, <span className="nm">{first}</span></> : ""}</span></h1>
+          <p className="bsub">Only money matters reach you. Your team fixes the rest.</p>
+        </div>
+        <CcClock />
+      </header>
+
+      <section className="dx-card cc-hero" aria-labelledby="cc-h-conn">
+        <Ring c={conn} />
+        <div className="cc-hero-t">
+          <h2 id="cc-h-conn">Your link to the Command Center</h2>
+          <p role="status" aria-live="polite">{conn.sub}</p>
+          {ka && <p className="cc-warn">{ka}</p>}
+          <div className="cc-chips">
+            {conn.tone === "ok" && <><span className="cc-chip">Classic signature checked by your server</span><span className="cc-chip cc-chip-v">Quantum-safe signature checked by your server</span></>}
+            {wire?.why === "ok" && (wire.escalations_waiting ?? 0) > 0 && <span className="cc-chip cc-chip-w">{wire.escalations_waiting} waiting to be sent</span>}
+          </div>
+          <button type="button" className="dx-pill cc-btn" onClick={() => void load()}>Refresh</button>
+        </div>
+      </section>
+
+      <div className="cc-tiles" aria-label="The Command Center at a glance">
+        {tiles.map((t) => <div className="dx-card cc-tile" key={t.label}><span>{t.label}</span><b style={{ color: TONE_VAR[t.tone] }}>{t.value}</b><small>{t.sub}</small></div>)}
+        {!tiles.length && <div className="dx-card cc-tile cc-wide" role="status">{bad.glance ? P.unavailableText : glance === undefined ? "Asking the Command Center…" : "Numbers appear here when the connection is open. Counts only, never names or mail."}</div>}
+      </div>
+
+      <div className="cc-cols">
+        <section className="dx-card cc-card" aria-labelledby="cc-h-send">
+          <h2 id="cc-h-send">Send a money matter</h2>
+          <p className="cc-sub">Only these reasons can be chosen. Your team handles everything else.</p>
+          <form onSubmit={send} noValidate>
+            <label className="cc-f">Company id
+              <input value={form.company} onChange={(e) => edit({ company: e.target.value })} autoComplete="off" spellCheck={false} maxLength={64} aria-invalid={!!err("company")} aria-describedby="cc-e-company" placeholder="for example acme-trading" />
+              <em id="cc-e-company" role="alert">{err("company")}</em>
+            </label>
+            <div className="cc-two">
+              <label className="cc-f">Reason
+                <select value={form.reason} onChange={(e) => edit({ reason: e.target.value })} aria-invalid={!!err("reason")}>
+                  <option value="">Choose a reason</option>
+                  {P.FORM_REASONS.map((r) => <option key={r.word} value={r.word}>{r.label}</option>)}
+                </select>
+                <em role="alert">{err("reason")}</em>
+              </label>
+              <label className="cc-f">Priority
+                <select value={form.priority} onChange={(e) => edit({ priority: e.target.value })}>{P.PRIORITIES.map((p) => <option key={p.word} value={p.word}>{p.label}</option>)}</select>
+              </label>
+            </div>
+            <label className="cc-f">Short note, up to {P.NOTE_MAX} characters
+              <textarea value={form.note} onChange={(e) => edit({ note: e.target.value })} maxLength={P.NOTE_MAX + 40} rows={3} aria-invalid={!!err("note")} aria-describedby="cc-e-note" />
+              <span className="cc-count" aria-live="off">{form.note.length} / {P.NOTE_MAX}</span>
+              <em id="cc-e-note" role="alert">{err("note")}</em>
+            </label>
+            <div className="cc-actions">
+              <button type="submit" className="cc-go" disabled={busy}>{busy ? "Sending…" : "Send to Command Center"}</button>
+              <span className="cc-sub">Pressing twice never sends twice.</span>
+            </div>
+            {msg && <p className={msg.ok ? "cc-ok" : "cc-no"} role="status">{msg.text}</p>}
+          </form>
+        </section>
+
+        <section className="dx-card cc-card" aria-labelledby="cc-h-how">
+          <h2 id="cc-h-how">How every number reaches you</h2>
+          <ol className="cc-steps">
+            <li><b>Your browser asks over HTTP/3 only.</b> The newest, encrypted connection. No older kind is allowed.</li>
+            <li><b>Your server asks the Command Center.</b> Signed twice, with a fresh time and a one-time number.</li>
+            <li><b>The Command Center answers signed twice.</b> Your server checks both signatures before it passes anything on.</li>
+            <li><b>Your browser checks the answer again.</b> If it cannot be proven, you see "Data unavailable". Nothing is guessed.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section className="dx-card cc-card" aria-labelledby="cc-h-list">
+        <h2 id="cc-h-list">Sent matters</h2>
+        <p className="cc-sub">Each one shows its case number and when an answer is due. The note is never shown again.</p>
+        {items === null ? <p className="cc-empty" role="status">{bad.list ? P.unavailableText : "Loading…"}</p> : items.length === 0 ? <p className="cc-empty">Nothing sent yet. When you send a matter it appears here.</p> : (
+          <ul className="cc-list">
+            {items.map((it) => { const s = P.statusOf(it); return (
+              <li key={it.id} className="cc-row">
+                <span className="cc-r-a"><b>{P.reasonLabel(it.reason)}</b><small>{it.company} · {P.priorityLabel(it.priority)}</small></span>
+                <span className="cc-r-b"><i className={`cc-dot ${s.tone}`} aria-hidden="true" />{s.text}</span>
+                <span className="cc-r-c">{P.caseText(it.case_no)}</span>
+                <span className="cc-r-d">{it.state === "sent" ? P.dueText(it.due_at, now) : ""}</span>
+              </li>); })}
+          </ul>
+        )}
+      </section>
+
+      <section className="dx-card cc-card" aria-labelledby="cc-h-act">
+        <h2 id="cc-h-act">Activity</h2>
+        {act.length === 0 ? <p className="cc-empty">No activity yet.</p> : (
+          <ul className="cc-list">{act.map((a) => <li key={a.key} className="cc-act"><i className={`cc-dot ${a.tone}`} aria-hidden="true" /><span><b>{a.text}</b><small>{a.sub}</small></span></li>)}</ul>
+        )}
+      </section>
+    </div>
+  );
+}

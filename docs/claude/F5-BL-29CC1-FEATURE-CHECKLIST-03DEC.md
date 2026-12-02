@@ -1,0 +1,19 @@
+# BL-29CC1-F5 (SIDE: FOUNDER) FEATURE CHECKLIST (his 3 Dec 2026 words: haan, shuru kero; codes real likho)
+Name on screen: Anexomail Command Center OS. Sidebar entry "Command Center". Money matters only. No outside product name. Rule 52: every answer comes through the kernel (api.post), bad answer = "Data unavailable". HTTP/3 only.
+F5-1 Sidebar entry "Command Center" and one mount line in App.tsx (old Bridge untouched).
+F5-2 Connection state is honest: Connected only after a real answer; Paused, Not set up, Waiting for the key check, Off, Not answering.
+F5-3 Send form with the closed money reasons, priority, note up to 280, one retry-safe request id per form.
+F5-4 Sent list with case number and answer-due countdown; the note is never shown back.
+F5-5 Counts tiles appear only when the answer is real; small numbers shown as "A few".
+F5-6 Activity list in plain words.
+F5-7 A failed or unprovable answer shows "Data unavailable", never a number.
+F5-8 New read door /founder/v1/command-center/wire with a closed answer shape (nothing else leaves).
+F5-9 Responsive 390 / 820 / 1200+: fluid grids, 44 px targets, reduced motion respected.
+F5-10 Cinematic look kept: gradient greeting, flip clock, glass cards, one-hue ring.
+F5-11 Pressing Send twice never sends twice (the id changes only when the form is edited).
+## NOT IN THIS CODE (open, not green, his decision or a later phase)
+O1 receipt with inclusion proof (S1). O2 fresh touch above his limit (S2, limit not given). O3 two-place saved match on the page (S3). O4 Trusted Types in the founder CSP (S4).
+O5 Desk intake rule (separate ADMIN DESK phase). O6 ML-DSA-65 signature inside the founder answer to the browser kernel (today the kernel proves Ed25519 of the founder server; the two Desk signatures are checked by the founder server). O7 his money reason words (dispute, billing error, credit, fraud) need new words in SQL E212 and AD55. O8 live Chrome looks.
+## WEB SEARCH features (3 Dec 2026, written at once) and RULE 52 advance technology
+WEB SEARCH: finance approval practice (tiered limits, only above-limit items go up, audit trail, due-time reminders) and admin consoles that keep connection health and approvals as their own sidebar entry, status first, then the queue. They became lines F5-1, F5-2, F5-4 above.
+RULE 52: every answer reaches the page through the kernel (api.post, F5-7); the founder server checks both Desk signatures (Ed25519 AND ML-DSA-65) before it signs its own answer; HTTP/3 only; no new fetch. Open: O6.

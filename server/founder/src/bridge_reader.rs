@@ -337,6 +337,25 @@ pub async fn escalations(State(st): State<S>, h: HeaderMap, body: axum::body::By
     }
 }
 
+/// F5-2 (BL-29CC1-F5, SIDE: FOUNDER): POST /founder/v1/command-center/wire {}: the real state of the connection for the Command Center page (key registered, key check done, paused, key age, escalations waiting). Read only, founder session + device token, closed answer from E213 fbridge_wire_status; no seed, no key, no address.
+pub async fn wire(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
+    const PATH: &str = "/founder/v1/command-center/wire";
+    let (uid, _e, _d) = match pk::ctx(&st, &h, PATH, &body, false).await { Ok(x) => x, Err(r) => return r };
+    let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
+    if !(body.is_empty() || &body[..] == b"{}") { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
+    match sb.rpc_msg("fbridge_wire_status", json!({"p_uid": uid})).await {
+        Ok(r) => crate::signed(&st, wire_shape(&r)),
+        Err(_) => refuse(StatusCode::SERVICE_UNAVAILABLE, "database unavailable"),
+    }
+}
+/// F5-2: only the closed keys of the wire status leave the server; anything else the database might add is dropped here.
+pub fn wire_shape(r: &Value) -> Value {
+    let word = |k: &str| r.get(k).and_then(|x| x.as_str()).filter(|s| s.len() <= 16 && s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')).map(|s| json!(s)).unwrap_or(Value::Null);
+    let flag = |k: &str| json!(r.get(k).and_then(|x| x.as_bool()).unwrap_or(false));
+    if r.get("why").and_then(|x| x.as_str()) != Some("ok") { return json!({"why": word("why")}); }
+    json!({"why": "ok", "key_registered": flag("key_registered"), "ceremony_done": flag("ceremony_done"), "paused": r.get("paused").and_then(|x| x.as_bool()).unwrap_or(true), "key_level": word("key_level"), "escalations_waiting": r.get("escalations_waiting").and_then(|x| x.as_i64()).unwrap_or(0).clamp(0, 1_000_000)})
+}
+
 // ---------------------------------------------------------------- F2-16: the head worker (OFF unless configured)
 pub async fn head_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, dir: &str) -> Result<usize, String> {
     let _ = sb.rpc_msg("fbridge_close_stale", json!({"p_uid": cfg.uid})).await;
@@ -522,6 +541,14 @@ mod tests {
         let mut s2 = sign_head(&k, &note).unwrap(); s2.ed[0] ^= 1; assert_eq!(verify_copy_line(&copy_line(1, "kid", &note, &s2), &k.ed_pk(), &k.pq_pk()).err(), Some("sig"));
         let other = head_note("glance", 8, &hex(&[3u8; 32]), NOW).unwrap(); let s3 = sign_head(&k, &note).unwrap(); assert_eq!(verify_copy_line(&copy_line(1, "kid", &other, &s3), &k.ed_pk(), &k.pq_pk()).err(), Some("sig"));
         assert_eq!(verify_copy_line(&good, &[0u8; 32], &k.pq_pk()).err(), Some("sig"));
+    }
+    #[test] fn the_wire_door_lets_only_the_closed_keys_out_and_a_missing_pause_means_paused() {
+        let r = json!({"why": "ok", "key_registered": true, "key_id": "secret-key-id", "ceremony_done": false, "paused": null, "key_level": "amber", "escalations_waiting": 3, "seed": "x"});
+        let o = wire_shape(&r); let m = o.as_object().unwrap();
+        assert_eq!(m.len(), 6); assert!(!m.contains_key("key_id") && !m.contains_key("seed"));
+        assert_eq!(o["paused"], json!(true)); assert_eq!(o["key_level"], json!("amber")); assert_eq!(o["escalations_waiting"], json!(3));
+        assert_eq!(wire_shape(&json!({"why": "not_founder", "x": 1})), json!({"why": "not_founder"}));
+        assert_eq!(wire_shape(&json!({"why": "ok", "key_level": "A B"}))["key_level"], Value::Null);
     }
     #[test] fn the_copy_file_verifier_refuses_a_shrinking_tree_and_counts_good_lines() {
         let k = keys(); let mk = |stream: &str, size: i64| { let n = head_note(stream, size, &hex(&[size as u8; 32]), NOW).unwrap(); copy_line(size, "kid", &n, &sign_head(&k, &n).unwrap()) };

@@ -276,6 +276,7 @@ founder-web/src/Bridge.tsx
 founder-web/src/BridgeLanes.tsx
 founder-web/src/BridgeMailLedger.tsx
 founder-web/src/BridgeMailSpeed.tsx
+founder-web/src/CommandCenter.tsx
 founder-web/src/ConfirmSheet.tsx
 founder-web/src/Dbsc.tsx
 founder-web/src/DbscCard.tsx
@@ -353,6 +354,9 @@ founder-web/src/bridgemailspeed.css
 founder-web/src/catalog.ts
 founder-web/src/cinema.css
 founder-web/src/city.ts
+founder-web/src/command_center.css
+founder-web/src/command_center_pure.test.ts
+founder-web/src/command_center_pure.ts
 founder-web/src/components/00-FOUNDER-TECH-RULE.md
 founder-web/src/components/ui/00-FOUNDER-TECH-RULE.md
 founder-web/src/components/ui/button.tsx

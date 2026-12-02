@@ -3542,3 +3542,5 @@
 1 Dec 2026 21:5x PKT BL-29CC1-D2: SQL line then WEB line in ONE reply: bash docs/claude/anexomail-command-center/admin-desk/install-line.sh all
 
 > ## >>> 2 Dec 2026 18:4x PKT (SIDE: ADMIN DESK, his 18:30 order): sidebar rename. The rail group "Company" is now named ANEXOMAIL COMMAND OS (module folders and keys untouched) and CRM moved into the ANEXOMAIL WORKSPACE group. Screen label change only; D5 Bridge page still waits for his "shuru kero" and demo. TESTED: bun test src/desk 216 pass, tsc clean. NOT INSTALLED: his web install line needed for the live look. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
+
+- 3 Dec 2026 BL-29CC1-F5 (SIDE: FOUNDER) HIS WORD: 'YEH CODES REAL LIKHO LEKIN WORKING NOW MD AUR CLAUDE MD UPDATE KERO SHURU KERO'. DONE: Command Center page + /wire door written and tested, NOT installed, NOT committed yet (gate waits: SERVER-FIRST receipt and the word banned by law inside the old founder dashboard labels). Open gaps O1..O8 listed in docs/claude/F5-BL-29CC1-FEATURE-CHECKLIST-03DEC.md.

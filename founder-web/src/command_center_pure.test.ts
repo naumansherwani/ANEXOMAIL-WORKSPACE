@@ -1,0 +1,82 @@
+import { describe, expect, test } from "bun:test";
+import * as P from "./command_center_pure";
+
+const f = (o: Partial<P.Form> = {}): P.Form => ({ requestId: "a1b2c3d4e5f60718", company: "acme-trading", reason: "payment_not_active", priority: "urgent", note: "Customer asks for a call today.", ...o });
+describe("send form (F5-3)", () => {
+  test("a good form can go and the body has exactly the five keys the server wants", () => {
+    expect(P.canSend(f())).toBe(true);
+    expect(Object.keys(P.sendBody(f())).sort()).toEqual(["company", "note", "priority", "reason", "request_id"]);
+  });
+  test("only money reasons are offered, no refund word, every offered word is one the server knows", () => {
+    expect(P.FORM_REASONS.map((r) => r.word)).toEqual(["payment_not_active", "grace_period", "suspended", "limit_reached", "other"]);
+    expect(P.REASONS.some((r) => /refund/i.test(r.label + r.word))).toBe(false);
+    expect(P.REASONS.map((r) => r.word).sort()).toEqual(["attachment_blocked", "cannot_sign_in", "features_missing", "grace_period", "limit_reached", "mail_not_delivered", "many_customers", "other", "payment_not_active", "suspended"]);
+  });
+  test("a non-money reason is refused before sending", () => { expect(P.problems(f({ reason: "mail_not_delivered" })).map((x) => x.field)).toEqual(["reason"]); });
+  test("company id with a space or too short is refused", () => {
+    expect(P.problems(f({ company: "Acme Trading" })).map((x) => x.field)).toEqual(["company"]);
+    expect(P.problems(f({ company: "ab" })).length).toBe(1);
+  });
+  test("note: 280 is the top, 281 is refused; promise and money words are refused like the server does", () => {
+    expect(P.problems(f({ note: "x".repeat(280) })).length).toBe(0);
+    expect(P.problems(f({ note: "x".repeat(281) })).length).toBe(1);
+    for (const w of ["We promise a fix", "give a Discount", "check the invoice", "about £50", "a refund", "credit him", "the price"]) expect(P.problems(f({ note: w })).map((x) => x.field)).toEqual(["note"]);
+  });
+  test("request id: 32 hex characters from 16 bytes, and it passes the server rule", () => {
+    const id = P.newRequestId(); expect(id.length).toBe(32); expect(P.REQUEST_ID_OK.test(id)).toBe(true);
+    expect(P.newRequestId()).not.toBe(id);
+  });
+  test("answers of the escalate door in plain words", () => {
+    expect(P.sendResult(200, { queued: true, duplicate: false }).ok).toBe(true);
+    expect(P.sendResult(200, { queued: true, duplicate: true }).text).toContain("twice");
+    expect(P.sendResult(200, { why: "bad_input", queued: false }).ok).toBe(false);
+    expect(P.sendResult(503, null).text).toContain("Nothing was sent");
+  });
+});
+describe("sent list (F5-4, F5-6)", () => {
+  test("every state has plain words and a tone", () => {
+    expect(P.statusOf({ state: "sent", word: null, attempts: 1 })).toEqual({ text: "Delivered, a case is open", tone: "ok" });
+    expect(P.statusOf({ state: "failed", word: "timeout", attempts: 2 }).text).toBe("Will try again, tried 2 of 8");
+    expect(P.statusOf({ state: "quarantined", word: null, attempts: 8 }).tone).toBe("bad");
+    expect(P.statusOf({ state: "refused", word: "purpose", attempts: 1 }).text).toBe("Refused: Not allowed");
+    expect(P.statusOf({ state: "waiting", word: "off", attempts: 0 }).text).toBe("The connection is off");
+  });
+  test("answer time counts down and goes overdue", () => {
+    expect(P.dueText(1000 + 38 * 60, 1000)).toBe("Due in 38 min");
+    expect(P.dueText(1000 + 3 * 3600, 1000)).toBe("Due in 3 h");
+    expect(P.dueText(1000 - 20 * 60, 1000)).toBe("Overdue 20 min");
+    expect(P.dueText(null, 1)).toBe("No answer time yet");
+  });
+  test("case text and activity never show the note", () => {
+    expect(P.caseText(null)).toBe("No case yet"); expect(P.caseText(20417)).toBe("Case 20417");
+    const it = { id: 1, request_id: "r", company: "acme-trading", reason: "other", priority: "urgent", state: "sent", word: null, attempts: 1, case_no: 20417, duplicate: false, target_minutes: 60, due_at: 5, at: 1, note: "SECRET" } as any;
+    expect(JSON.stringify(P.activity([it]))).not.toContain("SECRET");
+    expect(P.activity([it])[0].sub).toContain("Case 20417");
+  });
+});
+describe("connection and counts (F5-2, F5-5)", () => {
+  test("honest lines: paused, not set up, waiting for the check, off, connected, not answering, checking", () => {
+    expect(P.connection({ why: "ok", paused: true }, null).text).toBe("Paused");
+    expect(P.connection({ why: "ok", key_registered: false }, null).text).toBe("Not set up");
+    expect(P.connection({ why: "ok", key_registered: true, ceremony_done: false }, null).text).toBe("Waiting for the key check");
+    expect(P.connection({ why: "ok", key_registered: true, ceremony_done: true }, { why: "off" }).text).toBe("Off");
+    expect(P.connection({ why: "ok", key_registered: true, ceremony_done: true }, { why: "ok", counts: {} }).tone).toBe("ok");
+    expect(P.connection(null, { why: "sig" }).text).toBe("Not answering");
+    expect(P.connection(null, null).text).toBe("Checking");
+  });
+  test("Connected is never claimed without a real answer", () => { expect(P.connection({ why: "ok", key_registered: true, ceremony_done: true }, null).text).not.toBe("Connected"); });
+  test("tiles: counts only, hidden small cells never guessed, no answer = no tiles", () => {
+    expect(P.tiles(null)).toEqual([]); expect(P.tiles({ why: "off" })).toEqual([]);
+    const t = P.tiles({ why: "ok", counts: { alerts_open_high: 1, alerts_open_low: 2, cases_open_billing: "<3", cases_open_support: 9, escalations_24h_urgent: 0 } });
+    expect(t.find((x) => x.label === "Alerts")!.value).toBe("3");
+    expect(t.find((x) => x.label === "Waiting cases")!.value).toBe("9+");
+    expect(t.find((x) => x.label === "Escalations")!.value).toBe("0");
+  });
+  test("key age words", () => { expect(P.keyNote("red")).toContain("too old"); expect(P.keyNote("green")).toBeNull(); });
+});
+describe("his laws on the words of this screen", () => {
+  test("no banned word and no outside product name in any word the screen can show", () => {
+    const all = JSON.stringify([P.REASONS, P.PRIORITIES, P.unavailableText]).toLowerCase() + Object.values((P as any)).filter((x) => typeof x === "function").length;
+    for (const w of P.BANNED_ON_SCREEN) expect(all.includes(w)).toBe(false);
+  });
+});

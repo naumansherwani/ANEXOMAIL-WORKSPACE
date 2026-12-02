@@ -17,6 +17,8 @@ test("every /founder/v1 path called by the UI exists as a server route", () => {
     const src = readFileSync(new URL(f, import.meta.url), "utf8");
     for (const m of src.matchAll(/["'`](\/founder\/v1\/[a-z0-9_/-]+)/gi)) {
       const p = m[1].replace(/\/$/, "");
+      // a literal that ends with "/" is a startsWith label (api.ts: path.startsWith("/founder/v1/vault/")): it is fine when at least one real route lives under it
+      if (m[1].endsWith("/") && [...routed].some((r) => r.startsWith(m[1]))) continue;
       if (!known(p)) missing.push(`${f}: ${p}`);
     }
   }
