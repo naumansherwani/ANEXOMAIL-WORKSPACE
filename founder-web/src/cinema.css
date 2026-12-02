@@ -75,3 +75,8 @@ html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
 html[data-motion="full"] .grp-os-orbit::before{animation:arrowturn 3.5s linear infinite}
 @media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .grp-os-orbit::before{animation:arrowturn 5s linear infinite}}
 .grp-os-mark{filter:none!important}
+/* Sidebar icons (his pick, demo 2): deep blue glass tile under every icon, platinum rim; the active item's tile shines brighter. Same 18 px icon, same row height. */
+.sbscroll .nv:not(.nv-sub)>svg{box-sizing:content-box;padding:5px;margin-left:-5px;border-radius:9px;color:#c3ccd8;background:radial-gradient(circle at 30% 25%,#1a2a47,#0b1220);box-shadow:inset 0 0 0 1px rgba(195,204,216,.28),0 0 10px rgba(44,76,121,.55)}
+.sbscroll .nv:not(.nv-sub):hover>svg{color:#f5f8fb;box-shadow:inset 0 0 0 1px rgba(245,248,251,.55),0 0 12px rgba(74,118,196,.8)}
+.sbscroll .nv[aria-current="page"]:not(.nv-sub)>svg{color:#f5f8fb;box-shadow:inset 0 0 0 1px rgba(245,248,251,.7),0 0 14px rgba(74,118,196,.95)}
+html.slim .sbscroll .nv:not(.nv-sub)>svg{margin-left:0}
