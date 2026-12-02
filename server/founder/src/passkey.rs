@@ -516,8 +516,7 @@ async fn assert_step(st: &St, sb: &crate::data::Sb, uid: &str, did: &str, cred: 
         _ => return refuse(StatusCode::BAD_REQUEST, "this ceremony cannot be answered with an assertion"),
     };
     match sb.rpc_msg(name, args).await {
-        Ok(r) => { if name == "founder_vault_panic_run" { crate::bridge_reader::pause_sender(); }   // BL-29CC1-D4 D4-15: the panic lock also stops the bridge sender
-            crate::signed(st, json!({"ok": true, "decision": verdict["decision"], "risk": verdict["risk"], "result": r, "hardware": verdict["device_bound"]})) }
+        Ok(r) => crate::signed(st, json!({"ok": true, "decision": verdict["decision"], "risk": verdict["risk"], "result": r, "hardware": verdict["device_bound"]})),
         Err(e) => sql_err(e),
     }
 }

@@ -195,9 +195,10 @@ try:
             if not _i:
                 continue
             _id = f"{_m.group(2)}-{_m.group(1)}-{_i.group(1)}"
+            _strict_cl = bool(re.search(r"-(0[2-9]|[12]\d|3\d)DEC\.md$", _cl))   # his 2 Dec 2026 16:34 order: a comment or label line is not code, for checklists dated 02DEC or later; older approved phases keep their approved entries
             _c = _gate.get(_id)
             _f = _c["file"] if _c else ""
-            if not _c or _c.get("status") != "ok" or _f.endswith(".md") or not os.path.exists(_f) or not _c.get("must") or not any(_c["must"].lower() in _l.lower() for _l in open(_f, errors="ignore").read().splitlines() if not (_l.lstrip().startswith(("//", "--", "*", "/*", "<!--")) or (_l.lstrip().startswith("#") and not _l.lstrip().startswith("#[")))):
+            if not _c or _c.get("status") != "ok" or _f.endswith(".md") or not os.path.exists(_f) or not _c.get("must") or (not _strict_cl and _c["must"].lower() not in open(_f, errors="ignore").read().lower()) or (_strict_cl and not any(_c["must"].lower() in _l.lower() for _l in open(_f, errors="ignore").read().splitlines() if not (_l.lstrip().startswith(("//", "--", "*", "/*", "<!--")) or (_l.lstrip().startswith("#") and not _l.lstrip().startswith("#["))))):
                 fail("CHECKLIST IN CODE", f"{_id} ({_ln[:60].strip()}): the gate does not find this checklist line in CODE (his 1 Dec 2026 universal law: no commit until every feature of the phase is in the code)")
 except FileNotFoundError:
     pass

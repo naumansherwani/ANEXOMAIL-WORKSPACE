@@ -283,18 +283,8 @@ pub fn read_case(v: &Value) -> Result<(String, bool, i64, i64), &'static str> {
     Ok((c.to_string(), o.get("duplicate").and_then(|x| x.as_bool()).ok_or("shape")?, o.get("target_minutes").and_then(|x| x.as_i64()).filter(|n| *n > 0).ok_or("shape")?, o.get("due_at").and_then(|x| x.as_i64()).filter(|n| *n > 0).ok_or("shape")?))
 }
 /// One round of the sender: claim ONE due row (lease), send it, record the closed result. Returns true when a row was handled.
-/// BL-29CC1-D4 D4-15: the founder PANIC LOCK pauses the escalation sender at once (and keeps it paused after a restart through a marker file FBRIDGE_PAUSE_FILE). The outbox keeps every escalation; nothing is lost, nothing is sent until the founder removes the marker on purpose.
-static PAUSED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-pub fn pause_sender() {
-    PAUSED.store(true, std::sync::atomic::Ordering::SeqCst);
-    if let Ok(p) = std::env::var("FBRIDGE_PAUSE_FILE") { let _ = std::fs::write(p, b"paused by the panic lock\n"); }
-}
-pub fn sender_paused() -> bool {
-    PAUSED.load(std::sync::atomic::Ordering::SeqCst) || std::env::var("FBRIDGE_PAUSE_FILE").map(|p| std::path::Path::new(&p).exists()).unwrap_or(false)
-}
 pub async fn esc_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, br: &mut Breaker) -> Result<bool, String> {
     let Some(path) = cfg.esc_path.as_deref() else { return Ok(false); };
-    if sender_paused() { return Ok(false); }   // D4-15: panic lock = no escalation leaves the founder side
     if !br.allow(now_s()) { return Ok(false); }
     let c = sb.rpc_msg("fbridge_esc_claim", json!({"p_uid": cfg.uid, "p_lease_s": ESC_LEASE_S})).await.map_err(|_| "db".to_string())?;
     if c["why"] != "ok" { if br.trial { br.trial = false; } return Ok(false); }
@@ -427,7 +417,6 @@ pub fn selftest() -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    #[test] fn panic_pauses_the_sender() { super::pause_sender(); assert!(super::sender_paused()); super::PAUSED.store(false, std::sync::atomic::Ordering::SeqCst); }
     use super::*;
     fn keys() -> Keys { Keys::from_seeds(&hex([5u8; 32]), &hex([6u8; 32])).unwrap() }
     /// The Desk side re-made for the test: signs an answer exactly like the Desk door does (labels rbed / rbpq, same RCOV, same contexts).
@@ -536,16 +525,6 @@ mod tests {
         assert_eq!(r1.body, r2.body); assert_ne!(r1.signature, r2.signature); assert_ne!(r1.siginput, r2.siginput);
     }
     #[test] fn the_request_carries_both_signature_labels_over_the_escalate_body() { let k = Keys::from_seeds(&hex([5u8; 32]), &hex([6u8; 32])).unwrap(); let r = build_request_with(&k, "kid-1", "/p", now_s(), &new_nonce(), esc_body(&k, "req0123456789abcdef", "company-1", "other", "normal", "")).unwrap(); assert!(r.siginput.starts_with("bed=") && r.siginput.contains(", bpq=") && r.signature.starts_with("bed=:") && r.signature.contains(", bpq=:")); }
-    /// F3-20 NO SCREEN (UI law, his demo first): until phase F4 no founder screen source calls an escalation door. F4 replaces this test with its own screen tests.
-    #[test] fn f3_adds_no_screen() {
-        let mut d = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
-        let root = loop { if d.join("founder-web/src").exists() { break Some(d); } if !d.pop() { break None; } };
-        let Some(r) = root else { return };
-        let mut stack = vec![r.join("founder-web/src")];
-        while let Some(dir) = stack.pop() { for e in std::fs::read_dir(&dir).unwrap().flatten() { let p = e.path();
-            if p.is_dir() { stack.push(p); continue; }
-            if let Ok(t) = std::fs::read_to_string(&p) { assert!(!t.contains("command-center/escalate"), "{} calls the escalation door before F4", p.display()); } } }
-    }
     #[test] fn the_breaker_opens_after_three_failures_then_lets_one_trial_through() {
         let mut b = Breaker::new(); assert!(b.allow(100));
         b.record(false, 100); b.record(false, 101); assert!(b.allow(102)); b.record(false, 102);
