@@ -246,7 +246,7 @@
   },
   {
    "id": "C",
-   "what": "Server leftovers (Polar token DROPPED by him; data via webhook ledger in O)",
+   "what": "Server leftovers (Polar token DROPPED by him; data via funds event ledger in O)",
    "tech": "Rust + SQL",
    "status": "GREEN"
   },
@@ -420,8 +420,8 @@
   },
   {
    "id": "O",
-   "what": "Finance deck (Polar webhook ledger, revenue, billing, release)",
-   "tech": "Rust webhook verify + SQL ledger + React",
+   "what": "Finance deck (Polar funds event ledger, revenue, billing, release)",
+   "tech": "Rust funds event verify + SQL ledger + React",
    "status": "NOT GREEN"
   },
   {

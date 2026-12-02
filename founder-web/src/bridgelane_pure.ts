@@ -1,13 +1,13 @@
 // LA-2 / LA-6 / LA-7 (Bridge, additive): the words and rules for the lane tooltip, the click-to-filter and the idle dimming. Pure: no DOM, no fetch.
 // Data = the six lane rows the Bridge already shows + `lane_times` (E166, real timestamps; absent until E166 is applied = counts only, never a guess).
-export type LaneKey = "leads" | "polar_events" | "subscriptions" | "mail_waiting" | "webhook_errors" | "sig_rejects";
+export type LaneKey = "leads" | "polar_events" | "subscriptions" | "mail_waiting" | "funds_event_errors" | "sig_rejects";
 export type LaneTime = { count?: number; last_at?: string; age_secs?: number; oldest_at?: string; oldest_age_secs?: number; window?: string };
 export type LaneTimes = Partial<Record<LaneKey, LaneTime>> | null | undefined;
 
 /** Bridge.tsx lane labels -> lane keys (the labels are the ones in BridgeView; an unknown label has no tooltip). */
 const KEY_OF: Record<string, LaneKey> = {
   "New leads": "leads", "Polar events, 24 h": "polar_events", "New subscriptions, 30 d": "subscriptions",
-  "Mail waiting or failed": "mail_waiting", "Webhook errors, 24 h": "webhook_errors", "Rejected signatures, 7 d": "sig_rejects",
+  "Mail waiting or failed": "mail_waiting", "Funds event errors, 24 h": "funds_event_errors", "Rejected signatures, 7 d": "sig_rejects",
 };
 export const laneKey = (label: string): LaneKey | null => KEY_OF[label.trim()] ?? null;
 
@@ -47,7 +47,7 @@ export function laneIdle(label: string, n: number | null, lt: LaneTimes): boolea
 /** LA-6: which ledger sections below the map belong to a lane. `none` = the lane has no ledger rows below (the chip says so). */
 export type Section = "money" | "attention" | "polar";
 const SECTIONS: Record<LaneKey, Section[]> = {
-  leads: [], polar_events: ["polar"], subscriptions: ["money"], mail_waiting: ["attention"], webhook_errors: ["polar", "attention"], sig_rejects: ["polar"],
+  leads: [], polar_events: ["polar"], subscriptions: ["money"], mail_waiting: ["attention"], funds_event_errors: ["polar", "attention"], sig_rejects: ["polar"],
 };
 export const sectionsOf = (k: LaneKey): Section[] => SECTIONS[k];
 /** `active` null = show everything. Otherwise only the lane's sections. */

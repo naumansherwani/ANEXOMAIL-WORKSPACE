@@ -98,7 +98,7 @@ export function BridgeView({ d, at, me, go }: { d: any; at: At; me: Prof | null;
   const mailItem = t?.items?.find((i: Check) => i.name === "mail_outbox"), mailN = !mailItem ? null : /empty/i.test(mailItem.detail) ? 0 : /^(\d+)/.exec(mailItem.detail)?.[1] != null ? Number(/^(\d+)/.exec(mailItem.detail)![1]) : null;
   const rej7 = hk?.rejects?.connected ? (hk.rejects.daily_7d || []).reduce((s: number, x: { n?: number }) => s + (x.n || 0), 0) : null;
   const inbound: Lane[] = [{ label: "New leads", n: d?.voice?.connected ? d.voice.new_leads : null }, { label: "Polar events, 24 h", n: wh?.connected ? wh.events_24h : null }, { label: "New subscriptions, 30 d", n: subs?.connected ? (subs.new_30d ?? null) : null }];
-  const outbound: Lane[] = [{ label: "Mail waiting or failed", n: mailN }, { label: "Webhook errors, 24 h", n: wh?.connected ? wh.errors_24h : null }, { label: "Rejected signatures, 7 d", n: rej7 }];
+  const outbound: Lane[] = [{ label: "Mail waiting or failed", n: mailN }, { label: "Funds event errors, 24 h", n: wh?.connected ? wh.errors_24h : null }, { label: "Rejected signatures, 7 d", n: rej7 }];
   const idle = idleLabels([...inbound, ...outbound], d?.lane_times);   // LA-7: idle lanes dim their map dots
   return (
     <>
@@ -120,7 +120,7 @@ export function BridgeView({ d, at, me, go }: { d: any; at: At; me: Prof | null;
       </div>
       </>}
       {showSection(lane, "polar") && (wh?.connected || (hk?.rejects?.connected && hk.rejects.total > 0)) && <>
-        <h2>Polar webhook</h2>
+        <h2>Polar funds events</h2>
         <div className="ledger">
           {wh?.connected && <div className="lrow"><i className={`sdot ${wh.errors_24h ? "warn" : "ok"}`} /><div><div className="lt">{wh.events_24h} {wh.events_24h === 1 ? "event" : "events"} in 24 h</div><div className="ld">API 2026-10 · last {wh.age_secs == null ? "never" : wh.age_secs < 120 ? `${wh.age_secs} s ago` : `${Math.round(wh.age_secs / 60)} min ago`}{wh.unprocessed ? ` · ${wh.unprocessed} waiting` : ""}{wh.errors_24h ? ` · ${wh.errors_24h} error(s)` : ""}{hk.integrity?.signature_rejects_unreviewed ? ` · ${hk.integrity.signature_rejects_unreviewed} unreviewed signature reject(s)` : ""}</div></div><span /></div>}
           {hk?.rejects?.connected && hk.rejects.total > 0 && (() => { const recent = (hk.rejects.daily_7d || []).reduce((s: number, x: any) => s + (x.n || 0), 0); return <div className="lrow"><i className={`sdot ${recent ? "warn" : "ok"}`} /><div><div className="lt">{recent ? `Rejected signatures: ${recent} in the last 7 days (${hk.rejects.total} in total)` : `No new rejected signatures in 7 days (${hk.rejects.total} older, all before ${hk.rejects.latest_at ? fmtDateTime(hk.rejects.latest_at) : "now"})`}</div><div className="ld">{hk.rejects.by_reason.map((r: any) => `${r.reason.replace(/_/g, " ")} ×${r.n}`).join(", ")} — {hk.rejects.sender.no_signature_headers} sent no signature header, {hk.rejects.sender.standard_webhook_headers} carried Polar-style headers (wrong or old secret){hk.rejects.latest_at ? `, last ${fmtDateTime(hk.rejects.latest_at)}` : ""}</div></div><span /></div>; })()}

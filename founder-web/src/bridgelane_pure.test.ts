@@ -14,10 +14,10 @@ describe("bridge lane tooltip (LA-2)", () => {
 describe("idle dimming (LA-7)", () => {
   test("event lane idle after 10 min", () => { expect(laneIdle("Polar events, 24 h", 5, lt)).toBe(false); expect(laneIdle("Rejected signatures, 7 d", 1, lt)).toBe(true); });
   test("waiting lane idle only when nothing waits", () => { expect(laneIdle("New leads", 2, lt)).toBe(false); expect(laneIdle("New leads", 0, lt)).toBe(true); });
-  test("unknown never dims", () => { expect(laneIdle("New leads", null, lt)).toBe(false); expect(laneIdle("Webhook errors, 24 h", 4, null)).toBe(false); expect(laneIdle("Whatever", 0, lt)).toBe(false); });
+  test("unknown never dims", () => { expect(laneIdle("New leads", null, lt)).toBe(false); expect(laneIdle("Funds event errors, 24 h", 4, null)).toBe(false); expect(laneIdle("Whatever", 0, lt)).toBe(false); });
 });
 describe("click-to-filter (LA-6)", () => {
   test("none = everything", () => { expect(showSection(null, "money")).toBe(true); });
-  test("subscriptions shows only money", () => { expect(showSection("subscriptions", "money")).toBe(true); expect(showSection("subscriptions", "polar")).toBe(false); expect(sectionsOf("webhook_errors")).toEqual(["polar", "attention"]); });
+  test("subscriptions shows only money", () => { expect(showSection("subscriptions", "money")).toBe(true); expect(showSection("subscriptions", "polar")).toBe(false); expect(sectionsOf("funds_event_errors")).toEqual(["polar", "attention"]); });
   test("leads has no ledger rows and says so", () => { expect(filterNote("leads")).toContain("no ledger rows"); expect(filterNote("subscriptions")).toBeNull(); });
 });
