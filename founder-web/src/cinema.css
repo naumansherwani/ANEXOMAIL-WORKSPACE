@@ -49,9 +49,10 @@ html[data-fx="off"] .aurora{display:none!important}
 .clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:#8fb0ea}
 /* Sidebar (his word 4 Dec check: shimmer + glow ONLY on the sidebar edge, nothing under the text). Logo colours only. Hidden scroll bar. */
 .sb{--n1:#4a76c4;--p1:#f5f8fb;position:relative}
-.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--n1),var(--p1),var(--n1),transparent);background-size:100% 220%;opacity:.85;box-shadow:0 0 10px rgba(74,118,196,.55)}
+.sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;background:linear-gradient(180deg,transparent 0%,#2c4c79 18%,#4a76c4 32%,#f5f8fb 50%,#c3ccd8 62%,#4a76c4 78%,#2c4c79 92%,transparent 100%);background-size:100% 300%;opacity:.85;box-shadow:0 0 10px rgba(74,118,196,.55)}
 html[data-motion="full"] .sb::after{animation:sbrail 5s linear infinite}
-@keyframes sbrail{to{background-position:0 -220%}}
+@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .sb::after{animation:sbrail 8s linear infinite}}
+@keyframes sbrail{0%{background-position:0 0}100%{background-position:0 -300%}}
 .sbscroll{scrollbar-width:none;-ms-overflow-style:none}.sbscroll::-webkit-scrollbar{display:none}
 .grp.grp-os{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .grp-os-mark{width:18px;height:18px;flex:none;display:inline-flex}.grp-os-mark svg{width:18px;height:18px}
@@ -60,3 +61,7 @@ html[data-motion="full"] .sb::after{animation:sbrail 5s linear infinite}
 .nv-logo{display:inline-flex;width:16px;height:16px;flex:none}
 .nv-link{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--n1));color:#0c1830;font:700 11px/16px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 8px rgba(74,118,196,.7)}
 html.slim .grp.grp-os{display:none}html.slim .nv.nv-sub{margin-left:0;width:44px}
+.nv-arrow{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:50%;background:linear-gradient(135deg,#f5f8fb,#4a76c4 55%,#2c4c79);color:#0c1830;font:700 12px/1 Inter,sans-serif;box-shadow:0 0 0 1px rgba(245,248,251,.35),0 0 10px rgba(74,118,196,.8),inset 0 1px 0 rgba(255,255,255,.7)}
+.nv.nv-sub:hover .nv-arrow,.nv.nv-sub[aria-current="page"] .nv-arrow{box-shadow:0 0 0 1px rgba(245,248,251,.6),0 0 14px rgba(120,160,230,.95),inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-motion="full"] .nv-arrow{animation:arrowglow 3.2s ease-in-out infinite}
+@keyframes arrowglow{50%{box-shadow:0 0 0 1px rgba(245,248,251,.6),0 0 16px rgba(160,190,245,1),inset 0 1px 0 rgba(255,255,255,.8)}}
