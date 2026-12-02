@@ -1064,7 +1064,7 @@ docs/cursor-work/sql/CHECK_E119.sql 8a79e357ded727d0
 src/components/app/CommandPalette.tsx 12a0fd1cf3105c1a
 src/lib/dashboard.ts 66e8a7d64fa8e599
 src/routes/app.admin.addresses.tsx cb8efe1f397d00f0
-docs/claude/BLUEPRINT-ABC-01NOV.md 69111d1871ade7eb
+docs/claude/BLUEPRINT-ABC-01NOV.md 23a6aaa10b2c881f
 docs/cursor-work/sql/E122_founder_seal_interval.sql be0edb2538f82051
 docs/cursor-work/sql/CHECK_E122.sql d10212a8dfda8472
 founder-web/src/routes.test.ts caf72623a1376094
@@ -1257,7 +1257,7 @@ docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md e89f588064ab2162
-docs/claude/RESUME-POINT.md f03cbebd20d7ef6f
+docs/claude/RESUME-POINT.md 88910fbe1b0f265b
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
 docs/claude/TECH-LAW-GATE.json e68d1e68f6160465
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
