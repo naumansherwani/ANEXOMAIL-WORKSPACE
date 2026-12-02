@@ -173,7 +173,7 @@ export default function App() {
         <div className="sbtop"><Brand /></div>
         <div className="sbscroll">
           {nvBtn("dashboard", "Dashboard", 0)}
-          <div className="grp grp-os" role="presentation" aria-label="ANEXOMAIL COMMAND CENTER OS"><BrandMark compact home={false} className="grp-os-mark" /><span>COMMAND CENTER OS</span></div>
+          <div className="grp grp-os" role="presentation" aria-label="ANEXOMAIL COMMAND CENTER OS"><span className="grp-os-orbit" aria-hidden="true"><BrandMark compact home={false} className="grp-os-mark" /></span><span>COMMAND CENTER OS</span></div>
           {nvBtn("bridge", "Bridge", 1)}
           <button key="dualos" className="nv nv-sub" style={{ "--i": 2 } as React.CSSProperties} onPointerMove={spot} title="Dual-OS Command Bridge" data-key="dualos" aria-current={view === "dualos" ? "page" : undefined} onClick={() => setView("dualos")}><span className="nv-arrow" aria-hidden="true"><b>↔</b></span><span className="lbl">Dual-OS Command Bridge</span></button>
           <div className="grp" role="presentation">Founder Workspace</div>

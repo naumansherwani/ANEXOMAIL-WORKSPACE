@@ -69,3 +69,9 @@ html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
 @media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .nv-arrow{animation:arrowturn 6s linear infinite}}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes arrowturn{to{--ang:360deg}}
+/* Heading logo (his pick, demo B): the A stays big and open, a platinum arc orbits around it. Turns at Full, and at Reduced unless the operating system asks for less motion. */
+.grp-os-orbit{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 4px 0 3px;flex:none}
+.grp-os-orbit::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;background:conic-gradient(from calc(120deg + var(--ang)),transparent 0 62%,#4a76c4 78%,#f5f8fb 92%,transparent 100%);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);filter:drop-shadow(0 0 4px rgba(74,118,196,.9))}
+html[data-motion="full"] .grp-os-orbit::before{animation:arrowturn 3.5s linear infinite}
+@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .grp-os-orbit::before{animation:arrowturn 5s linear infinite}}
+.grp-os-mark{filter:none!important}
