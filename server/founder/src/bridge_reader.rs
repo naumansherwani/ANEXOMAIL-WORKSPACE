@@ -286,6 +286,7 @@ pub fn read_case(v: &Value) -> Result<(String, bool, i64, i64), &'static str> {
 pub async fn esc_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, br: &mut Breaker) -> Result<bool, String> {
     let Some(path) = cfg.esc_path.as_deref() else { return Ok(false); };
     if !br.allow(now_s()) { return Ok(false); }
+    if sender_paused(sb).await { return Ok(false); }   // D4a-8: the persisted kill switch is asked BEFORE claiming, so no attempt is burnt while paused
     let c = sb.rpc_msg("fbridge_esc_claim", json!({"p_uid": cfg.uid, "p_lease_s": ESC_LEASE_S})).await.map_err(|_| "db".to_string())?;
     if c["why"] != "ok" { if br.trial { br.trial = false; } return Ok(false); }
     let s = |n: &str| c[n].as_str().unwrap_or("").to_string();
@@ -413,6 +414,46 @@ pub fn selftest() -> Result<String, String> {
     let line = copy_line(1, "selftest-key", &note, &sign_head(&k, &note)?);
     verify_copy_text(&line, &k.ed_pk(), &k.pq_pk())?;
     Ok(format!("bridge-selftest OK: hybrid request signed, head copy line verified, fingerprint {}", &hex(&k.fingerprint())[..16]))
+}
+
+// ---------------------------------------------------------------- BL-29CC1-D4a (SIDE: FOUNDER, 2 Dec 2026): the founder half of the live wire (E213)
+static PAUSED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// D4a-9: the founder panic lock stops the sender at once in memory and writes the word `panic` into the persisted, hash-chained pause ledger (E213 fbridge_pause_set).
+pub fn pause_sender() {
+    PAUSED.store(true, std::sync::atomic::Ordering::SeqCst);
+    let (Some(sb), Ok(uid)) = (crate::data::Sb::from_env(), std::env::var("FBRIDGE_UID")) else { return; };
+    tokio::spawn(async move { let _ = sb.rpc_msg("fbridge_pause_set", json!({"p_uid": uid, "p_paused": true, "p_reason": "panic"})).await; });
+}
+/// D4a-8: true when the memory flag is set or the database says paused; a database that cannot answer also stops the sender (fail closed).
+async fn sender_paused(sb: &crate::data::Sb) -> bool {
+    if PAUSED.load(std::sync::atomic::Ordering::SeqCst) { return true; }
+    match sb.rpc_msg("fbridge_pause_state", json!({})).await { Ok(v) => v["paused"].as_bool().unwrap_or(true), Err(_) => true }
+}
+pub fn pause_word_ok(paused: bool, reason: &str) -> bool { ["panic", "owner", "resume"].contains(&reason) && paused == (reason != "resume") }
+/// D4a-2: a fingerprint in groups of four, so the founder can read it aloud and compare it out of band.
+pub fn group4(h: &str) -> String { h.as_bytes().chunks(4).map(|c| String::from_utf8_lossy(c).into_owned()).collect::<Vec<_>>().join(" ") }
+fn load_keys() -> Result<Keys, String> {
+    let e = |n: &str| std::env::var(n).ok().and_then(|p| std::fs::read_to_string(p).ok()).ok_or(format!("{n} unreadable"));
+    Keys::from_seeds(&e("FBRIDGE_ED_SEED_FILE")?, &e("FBRIDGE_PQ_SEED_FILE")?)
+}
+/// D4a-2: `anexomail-founder bridge-ceremony`: the two fingerprints (Ed25519 half, ML-DSA-65 half) and the composite one, in groups of four. No seed is printed.
+pub fn print_ceremony() -> Result<String, String> { ceremony_text(&load_keys()?) }
+pub fn ceremony_text(k: &Keys) -> Result<String, String> {
+    Ok(format!("KEY CEREMONY (compare these with the Desk side, out of band, every group):\ned25519    : {}\nml-dsa-65   : {}\ncomposite   : {}", group4(&hex(sha(&k.ed_pk()))), group4(&hex(sha(&k.pq_pk()))), group4(&hex(k.fingerprint()))))
+}
+/// D4a-3: `anexomail-founder bridge-register`: registers the founder hybrid key (both fingerprints) through E210 fbridge_key_register. Refuses when a seed is missing; never switches the wire on.
+pub async fn register_key() -> Result<String, String> {
+    let k = load_keys()?;
+    let (Some(sb), Ok(uid), Ok(kid)) = (crate::data::Sb::from_env(), std::env::var("FBRIDGE_UID"), std::env::var("FBRIDGE_KEY_ID")) else { return Err("database, FBRIDGE_UID or FBRIDGE_KEY_ID missing".into()); };
+    let r = sb.rpc_msg("fbridge_key_register", json!({"p_uid": uid, "p_key_id": kid, "p_fp_ed25519": bytea(&sha(&k.ed_pk())), "p_fp_mldsa65": bytea(&sha(&k.pq_pk()))})).await.map_err(|_| "db".to_string())?;
+    Ok(format!("bridge-register: {}", r["why"].as_str().unwrap_or("unknown")))
+}
+/// D4a-4: `anexomail-founder bridge-confirm <peer fingerprint hex>`: records that the founder compared the fingerprints out of band (E213 fbridge_ceremony_record).
+pub async fn confirm_ceremony(peer_hex: &str) -> Result<String, String> {
+    let k = load_keys()?; let peer = hex::decode(peer_hex.trim().replace(' ', "")).ok().filter(|b| b.len() == 32).ok_or("peer fingerprint must be 64 hex characters")?;
+    let (Some(sb), Ok(uid), Ok(kid)) = (crate::data::Sb::from_env(), std::env::var("FBRIDGE_UID"), std::env::var("FBRIDGE_KEY_ID")) else { return Err("database, FBRIDGE_UID or FBRIDGE_KEY_ID missing".into()); };
+    let r = sb.rpc_msg("fbridge_ceremony_record", json!({"p_uid": uid, "p_key_id": kid, "p_own_fp": bytea(&k.fingerprint()), "p_peer_fp": bytea(&peer)})).await.map_err(|_| "db".to_string())?;
+    Ok(format!("bridge-confirm: {}", r["why"].as_str().unwrap_or("unknown")))
 }
 
 #[cfg(test)]
@@ -544,4 +585,43 @@ mod tests {
         assert!(read_case(&json!({"why": "off"})).is_err());
     }
     #[test] fn escalate_statuses_map_to_the_closed_words() { for (s, w) in [(503, "off"), (404, "off"), (426, "off"), (403, "key"), (401, "key"), (409, "replay"), (429, "rate"), (408, "stale"), (400, "bad_input"), (422, "conflict"), (502, "failed")] { assert_eq!(status_word("escalate", s), w); } assert_eq!(status_word("glance", 403), "off"); }
+
+    // ---- BL-29CC1-D4a tests
+    fn repo_file(rel: &str) -> Option<String> { let mut d = std::env::current_dir().ok()?; for _ in 0..5 { let p = d.join(rel); if p.exists() { return std::fs::read_to_string(p).ok(); } if !d.pop() { break; } } None }
+    #[test] fn d4a_fingerprint_is_shown_in_groups_of_four() { assert_eq!(group4("0123456789abcdef"), "0123 4567 89ab cdef"); assert_eq!(group4(&hex([0xabu8; 32])).split(' ').count(), 16); }
+    #[test] fn d4a_ceremony_never_shows_a_seed() {
+        let (sa, sp) = (hex([0x11u8; 32]), hex([0x22u8; 32]));
+        let out = ceremony_text(&Keys::from_seeds(&sa, &sp).unwrap()).unwrap();
+        assert!(!out.contains(&sa) && !out.contains(&sp) && out.contains("composite"));
+        assert_eq!(out.lines().count(), 4);
+    }
+    #[test] fn d4a_pause_flag_and_words() {
+        assert!(pause_word_ok(true, "panic") && pause_word_ok(true, "owner") && pause_word_ok(false, "resume"));
+        assert!(!pause_word_ok(false, "panic") && !pause_word_ok(true, "resume") && !pause_word_ok(true, "bogus"));
+    }
+    #[test] fn d4a_the_door_path_of_the_desk_is_never_named_here() {
+        // D4a-15: the D4a code carries NO door path literal at all; every path of the other side comes from the config (FBRIDGE_DOOR_PATH, FBRIDGE_ESC_PATH)
+        let s = include_str!("bridge_reader.rs"); let start = s.find("BL-29CC1-D4a (SIDE: FOUNDER, 2 Dec 2026): the founder half").unwrap(); let end = s[start..].find("#[cfg(test)]").unwrap();
+        let part = &s[start..start + end]; assert!(!part.contains("\"/"), "a path literal in the D4a code");
+    }
+    #[test] fn d4a_adds_no_screen() {
+        let s = include_str!("bridge_reader.rs"); let start = s.find("BL-29CC1-D4a (SIDE: FOUNDER, 2 Dec 2026): the founder half").unwrap(); let end = s[start..].find("#[cfg(test)]").unwrap();
+        let part = &s[start..start + end]; for bad in [".tsx", "<div", "Router", "spa/"] { assert!(!part.contains(bad), "{bad}"); }
+    }
+    /// D4a-16: no founder screen source calls a D4a door (the Bridge screen is phase F4, his demo first).
+    #[test] fn d4a_no_founder_screen_calls_a_wire_door() {
+        let mut d = std::env::current_dir().unwrap(); let mut root = None;
+        for _ in 0..5 { if d.join("founder-web/src").is_dir() { root = Some(d.join("founder-web/src")); break; } if !d.pop() { break; } }
+        let Some(r) = root else { return; };
+        fn walk(p: &std::path::Path, hits: &mut Vec<String>) { if let Ok(rd) = std::fs::read_dir(p) { for e in rd.flatten() { let q = e.path(); if q.is_dir() { walk(&q, hits); } else if q.extension().map_or(false, |x| x == "ts" || x == "tsx") { let t = std::fs::read_to_string(&q).unwrap_or_default(); for w in ["fbridge_pause", "fbridge_wire_status", "fbridge_ceremony", "fbridge_key_age"] { if t.contains(w) { hits.push(format!("{} {w}", q.display())); } } } } } }
+        let mut hits = Vec::new(); walk(&r, &mut hits); assert!(hits.is_empty(), "{hits:?}");
+    }
+    #[test] fn d4a_contract_carries_rule52_combo_and_the_wired_test_line() {
+        let Some(c) = repo_file("docs/claude/tech-contracts/CURRENT.md") else { return; };
+        assert!(c.contains("BL-29CC1-D4a FOUNDER CONTRACT") && c.contains("RULE 52 COMBO: S=yes M=N/A L=yes") && c.contains("WIRED TEST: BL-29CC1-D4a"));
+    }
+    #[test] fn d4a_blueprint_and_working_now_carry_d4a() {
+        let Some(b) = repo_file("docs/claude/BLUEPRINT-ABC-01NOV.md") else { return; }; assert!(b.contains("BL-29CC1-D4a") && b.contains("WEB SEARCH RESULT"));
+        if let Some(w) = repo_file("docs/claude/WORKING-NOW.md") { assert!(w.contains("BL-29CC1-D4a")); }
+    }
 }

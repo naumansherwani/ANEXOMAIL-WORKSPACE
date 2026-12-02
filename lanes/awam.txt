@@ -154,6 +154,7 @@ docs/cursor-work/server/expiry-watch/install.sh
 docs/cursor-work/server/expiry-watch/selftest.py
 docs/cursor-work/server/facts-tech-map.sh
 docs/cursor-work/server/family-env-once.md
+docs/cursor-work/server/fbridge-setup.sh
 docs/cursor-work/server/features.py
 docs/cursor-work/server/file-safety-check.sh
 docs/cursor-work/server/fix-buyer-kind.sh
@@ -447,6 +448,7 @@ docs/cursor-work/sql/CHECK_E209.sql
 docs/cursor-work/sql/CHECK_E210.sql
 docs/cursor-work/sql/CHECK_E211.sql
 docs/cursor-work/sql/CHECK_E212.sql
+docs/cursor-work/sql/CHECK_E213.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql

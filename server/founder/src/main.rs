@@ -1099,6 +1099,9 @@ async fn asset_cache(req: axum::extract::Request, next: axum::middleware::Next) 
 #[tokio::main]
 async fn main() {
     if std::env::args().any(|a| a == "bridge-keys") { match bridge_reader::print_keys() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-keys FAILED: {e}"); std::process::exit(1); } } }   // F2-3: prints the two PUBLIC keys and the fingerprint to register, never a seed
+    if std::env::args().any(|a| a == "bridge-ceremony") { match bridge_reader::print_ceremony() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-ceremony FAILED: {e}"); std::process::exit(1); } } }   // D4a-2: both fingerprints in groups of four, never a seed
+    if std::env::args().any(|a| a == "bridge-register") { match bridge_reader::register_key().await { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-register FAILED: {e}"); std::process::exit(1); } } }   // D4a-3: registers the hybrid key (E210), never switches the wire on
+    if let Some(i) = std::env::args().position(|a| a == "bridge-confirm") { match bridge_reader::confirm_ceremony(&std::env::args().nth(i + 1).unwrap_or_default()).await { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-confirm FAILED: {e}"); std::process::exit(1); } } }   // D4a-4: records the out-of-band comparison (E213)
     if std::env::args().any(|a| a == "bridge-selftest") { match bridge_reader::selftest() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-selftest FAILED: {e}"); std::process::exit(1); } } }   // F2-17: installer proof, no network, no database
     pulse::mark_start();
     if let Some(i) = std::env::args().position(|a| a == "--gen-token-key") { // installer: ek baar, key file 0400 (service user ke liye chown installer karta hai)

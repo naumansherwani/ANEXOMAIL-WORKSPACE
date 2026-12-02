@@ -164,6 +164,7 @@ docs/claude/COMPOSE-RESEARCH-17NOV.md
 docs/claude/COPY-SYSTEM-LAW-01DEC.md
 docs/claude/CORE-FREEZE.json
 docs/claude/CORE-UNFREEZE-OK.txt
+docs/claude/D4-BL-29CC1D4A-FEATURE-CHECKLIST-02DEC.md
 docs/claude/DECISION-REGISTRY.json
 docs/claude/DECISION-TANSTACK-ROUTER-ONLY-16NOV.md
 docs/claude/DESK-ISOLATION-GATE-21NOV.md
