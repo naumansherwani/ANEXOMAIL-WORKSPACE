@@ -3940,6 +3940,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1D4A-D4-19",
+   "why": "BL-29CC1-D4a (SIDE: FOUNDER) checklist line D4-19 in CODE (universal law, his 2 Dec 2026 17:55 question: world-class SQL)",
+   "file": "docs/cursor-work/sql/E213_founder_bridge_wire.sql",
+   "must": "SELECT sha256(convert_to('anexo-fbridge-pause-v1', 'UTF8')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1D4A-D4-20",
+   "why": "BL-29CC1-D4a (SIDE: FOUNDER) checklist line D4-20 in CODE (universal law, his 2 Dec 2026 17:55 question: world-class SQL)",
+   "file": "docs/cursor-work/sql/E213_founder_bridge_wire.sql",
+   "must": "CREATE OR REPLACE FUNCTION public.fbridge_pause_root(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1D4A-D4-21",
+   "why": "BL-29CC1-D4a (SIDE: FOUNDER) checklist line D4-21 in CODE (universal law, his 2 Dec 2026 17:55 question: world-class SQL)",
+   "file": "docs/cursor-work/sql/E213_founder_bridge_wire.sql",
+   "must": "THEN jsonb_build_object('paused', true, 'reason', 'ceremony', 'at', 0)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

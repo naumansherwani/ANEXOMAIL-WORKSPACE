@@ -20,3 +20,6 @@ D4-15 One way and isolation: nothing in this phase names a door, table or key of
 D4-16 No screen in D4a (UI law, his demo first): a test proves no founder screen source calls a pause or wire-status door; the Bridge screen is phase F4.
 D4-17 Rule 52 COMBO line in the contract (S=yes M=N/A L=yes) and the Rule 75 WIRED TEST line, proven by a test over the real records.
 D4-18 Records after every step: blueprint (BLUEPRINT-ABC), WORKING-NOW, CLAUDE.md, CURRENT.md, gate ids, ledgers; install lines per Rule 75 / 75b: founder SQL (sql-run AUTO) then founder-install in ONE reply.
+D4-19 World-class hash: the pause chain hash is domain-separated (label anexo-fbridge-pause-v1) and every text field is length-prefixed (his 17:55 question: is this the world's advanced SQL).
+D4-20 RFC 9162 Merkle root and inclusion proof over the pause ledger (door fbridge_pause_root, reusing the E210 functions fbridge_mth, fbridge_path, fbridge_inclusion_verify), so a copy outside the database proves no pause row was removed.
+D4-21 FAIL CLOSED ceremony gate: fbridge_pause_state answers paused with the word ceremony while a live key has no recorded out-of-band comparison; after the ceremony the sender may run.
