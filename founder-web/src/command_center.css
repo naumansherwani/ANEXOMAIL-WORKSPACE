@@ -36,3 +36,5 @@
 @media (prefers-reduced-motion:reduce){.cc-ring-live{animation:none}}
 
 .cc-steps li{display:list-item}.cc-steps b{display:block;margin-bottom:2px}
+
+.cc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.cc-tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--fg);font:600 14px Inter,sans-serif;cursor:pointer}.cc-tabs button.on{background:linear-gradient(90deg,#5eead4,#7dd3fc);color:#04201c;border-color:transparent}.cc-tabs button:focus-visible{outline:2px solid #6b9bf2;outline-offset:2px}.cc-lead{margin:0}

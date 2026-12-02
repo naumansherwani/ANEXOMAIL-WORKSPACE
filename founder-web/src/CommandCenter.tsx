@@ -4,7 +4,6 @@
 // The Command Center's own two signatures (Ed25519 AND ML-DSA-65) were already checked by the founder server before it signed this answer to the kernel (bridge_reader.rs). No WebSocket, no new fetch.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { post } from "./api";
-import type { Prof } from "./types";
 import * as P from "./command_center_pure";
 import "./command_center.css";
 
@@ -12,7 +11,6 @@ type Asked<T> = { ok: true; data: T } | { ok: false };
 async function ask<T>(path: string, body: unknown = {}): Promise<Asked<T>> {
   try { const r = await post(path, body); return r.status === 200 && r.body ? { ok: true, data: r.body as T } : { ok: false }; } catch { return { ok: false }; }
 }
-const part = (d: Date) => (d.getHours() < 12 ? "Good morning" : d.getHours() < 18 ? "Good afternoon" : "Good evening");
 const TONE_VAR: Record<P.Tone, string> = { ok: "#5eead4", warn: "#fbbf24", bad: "#f87171", wait: "#8fb4ff" };
 
 function Ring({ c }: { c: P.Conn }) {
@@ -25,14 +23,8 @@ function Ring({ c }: { c: P.Conn }) {
     </svg>
   );
 }
-function CcClock() {
-  const [n, setN] = useState(() => new Date());
-  useEffect(() => { const id = setInterval(() => setN(new Date()), 15000); return () => clearInterval(id); }, []);
-  const h = String(n.getHours()).padStart(2, "0"), m = String(n.getMinutes()).padStart(2, "0");
-  return <time className="cc-clock" dateTime={n.toISOString()} aria-label={`${h}:${m}`}>{[...h, ":", ...m].map((x, i) => <span key={i} className={x === ":" ? "cc-colon" : "cc-dg"} aria-hidden="true">{x}</span>)}</time>;
-}
 
-export function CommandCenterView({ me }: { me: Prof | null }) {
+export function CommandCenterView() {
   const [wire, setWire] = useState<P.Wire>(undefined), [glance, setGlance] = useState<P.Glance>(undefined), [items, setItems] = useState<P.Item[] | null>(null);
   const [bad, setBad] = useState({ glance: false, list: false });
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
@@ -54,7 +46,6 @@ export function CommandCenterView({ me }: { me: Prof | null }) {
   const conn = useMemo(() => P.connection(wire, glance), [wire, glance]);
   const tiles = useMemo(() => P.tiles(glance), [glance]);
   const probs = useMemo(() => P.problems(form), [form]);
-  const first = (me?.display_name || "").trim().split(/\s+/)[0]?.slice(0, 30) || "";
   const edit = (patch: Partial<P.Form>) => { setForm((f) => ({ ...f, ...patch, requestId: P.newRequestId() })); setMsg(null); };   // a changed form is a new request; the same form pressed twice keeps its id and is never sent twice
   const err = (f: P.Problem["field"]) => (shown ? probs.find((x) => x.field === f)?.text : undefined);
 
@@ -74,14 +65,7 @@ export function CommandCenterView({ me }: { me: Prof | null }) {
 
   return (
     <div className="cc">
-      <header className="greet">
-        <div>
-          <span className="kicker g-eyebrow">ANEXOMAIL COMMAND CENTER OS</span>
-          <h1 className="hello"><span>{part(new Date())}{first ? <>, <span className="nm">{first}</span></> : ""}</span></h1>
-          <p className="bsub">Only money matters reach you. Your team fixes the rest.</p>
-        </div>
-        <CcClock />
-      </header>
+      <p className="bsub cc-lead">Anexomail Command Center OS. Only money matters reach you. Your team fixes the rest.</p>
 
       <section className="dx-card cc-hero" aria-labelledby="cc-h-conn">
         <Ring c={conn} />

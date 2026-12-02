@@ -1,3 +1,4 @@
+import { CommandCenterView } from "./CommandCenter";
 import { useEffect, useState } from "react";
 import { dayPart } from "./greeting";
 import { useCity, fmtDateTime, fmtDay, fmtHM, coordsOf } from "./city";
@@ -91,6 +92,7 @@ function Greeting({ t, at, me }: { t: Trouble | null | undefined; at: At; me: Pr
 const cap = (s: unknown) => String(s || "").replace(/\b\w/g, (c) => c.toUpperCase());  // title-case names that arrive as snake_case ids
 export function BridgeView({ d, at, me, go }: { d: any; at: At; me: Prof | null; go: (v: string) => void }) {
   const t = d?.trouble, hk = d?.polar_hook;
+  const [folder, setFolder] = useState<"overview" | "command">("overview");   // F4: Command Center is a folder inside the Bridge (his order); the existing Bridge below is untouched
   const [lane, setLane] = useState<LaneKey | null>(null);   // LA-6: the lane picked on the map (null = show everything)
   const subs = hk?.subscriptions;
   const wh = hk?.webhook;
@@ -100,9 +102,12 @@ export function BridgeView({ d, at, me, go }: { d: any; at: At; me: Prof | null;
   const inbound: Lane[] = [{ label: "New leads", n: d?.voice?.connected ? d.voice.new_leads : null }, { label: "Polar events, 24 h", n: wh?.connected ? wh.events_24h : null }, { label: "New subscriptions, 30 d", n: subs?.connected ? (subs.new_30d ?? null) : null }];
   const outbound: Lane[] = [{ label: "Mail waiting or failed", n: mailN }, { label: "Funds event errors, 24 h", n: wh?.connected ? wh.errors_24h : null }, { label: "Rejected signatures, 7 d", n: rej7 }];
   const idle = idleLabels([...inbound, ...outbound], d?.lane_times);   // LA-7: idle lanes dim their map dots
+  const tabs = <div className="cc-tabs" role="tablist" aria-label="Bridge folders">{(["overview", "command"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={folder === k} className={folder === k ? "on" : ""} onClick={() => setFolder(k)}>{k === "overview" ? "Overview" : "Command Center"}</button>)}</div>;
+  if (folder === "command") return <><Greeting t={t} at={at} me={me} />{tabs}<CommandCenterView /></>;
   return (
     <>
       <Greeting t={t} at={at} me={me} />
+      {tabs}
       <BridgeLanes inbound={inbound} outbound={outbound} times={d?.lane_times} active={lane} onPick={setLane}><BridgeMap inbound={inbound} outbound={outbound} idle={idle} /></BridgeLanes>
       {lane && <div className="blane-chip" role="status"><span>Showing only: <b>{[...inbound, ...outbound].find((l) => laneKey(l.label) === lane)?.label}</b>{filterNote(lane) ? ` · ${filterNote(lane)}` : ""}</span><button type="button" className="dx-pill" onClick={() => setLane(null)}>Show everything</button></div>}
       {!lane && <BridgeMailLedger />}

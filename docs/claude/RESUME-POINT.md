@@ -1,3 +1,4 @@
+> ## >>> 3 Dec 2026 BL-29CC1-F4 GREEN by his word; folder-in-Bridge build written, NOT INSTALLED. TESTED: bun test src 794 pass 0 fail; tsc clean except an older vault file; npm run build ok. <<<
 > ## >>> 3 Dec 2026 the panel phase is F4 (his 03:16 order), renamed everywhere. TESTED: bun test command_center_pure 15 pass after the rename; cargo bridge_reader 41 passed earlier (comments only changed). <<<
 > ## >>> 3 Dec 2026 BL-29CC1-F4 mount + build committed after his Polar word (03:10). TESTED: bun test src 794 pass 0 fail; cargo bridge_reader 41 passed; build ok. NOT INSTALLED: his founder-install and my live look next. <<<
 > ## >>> 3 Dec 2026 BL-29CC1-F4 PARKED by his word: resume after all Admin Desk phases; until then only UI is built. TESTED: cargo test --release bridge_reader 41 passed, bun test src 794 pass. <<<
