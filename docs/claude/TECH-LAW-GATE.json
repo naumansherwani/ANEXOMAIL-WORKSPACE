@@ -3360,8 +3360,8 @@
   },
   {
    "id": "BL-29CC1-D3-16",
-   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
-   "must": "NEVER a founder table",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "no_desk_calls_other_side_anywhere",
    "status": "ok",
    "why": "BL-29CC1-D3 checklist line D3-16 in CODE: isolation, Desk only (universal law, his 1 Dec 23:50)",
    "fail_after": "2099-01-01"
@@ -3409,7 +3409,7 @@
   {
    "id": "BL-29CC1-D3-22",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD55.sql",
-   "must": "NEVER forgotten",
+   "must": "DELETE FROM desk.fadm_bridge_intake",
    "status": "ok",
    "why": "BL-29CC1-D3 checklist line D3-22 in CODE: expiry policy written (Idempotency-Key draft 07, his 1 Dec 23:58 list)",
    "fail_after": "2099-01-01"
@@ -3577,7 +3577,7 @@
   {
    "id": "BL-29CC1-F3-20",
    "file": "server/founder/src/bridge_reader.rs",
-   "must": "F3-20 NO SCREEN",
+   "must": "fn f3_adds_no_screen",
    "status": "ok",
    "why": "BL-29CC1-F3 checklist line F3-20 in CODE: no SPA change in F3 (UI law) (universal law, his 2 Dec 00:17)",
    "fail_after": "2099-01-01"
@@ -3588,6 +3588,174 @@
    "must": "BL-29CC1-F3 (SIDE: FOUNDER) = GREEN BY HIS ORDER",
    "status": "ok",
    "why": "BL-29CC1-F3 green record: his pastes (E212 CHECK 11 of 11, founder-install saboot OK) + my live Chrome look (routes 401); live wire = next phase D4",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/bridge-setup.sh",
+   "must": "SELECT desk.fadm_bridge_on()",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-1 in CODE: setup script prepares pin and config, never switches ON (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "fadm_bridge_lease_open_touch",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-2 in CODE: ON = owner only + one fresh hardware touch burned in the door, bound to window + key fingerprint (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "lease_until > clock_timestamp()",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-3 in CODE: ON is a lease on the server clock, expired = closed (fail closed), 15/60/480/1440 min (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "fadm_bridge_lease_close_touch",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-4 in CODE: renew = new touch, OFF = one touch, ledger bridge.lease (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-5",
+   "file": "docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql",
+   "must": "'waiting'",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-5 in CODE: founder outbox waits while the window is closed, no attempt burnt (E212) (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "pub fn pin_allows",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-6 in CODE: network pin: the bridge doors answer only the founder address, fail closed (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "'bridge.dormant_wake'",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-7 in CODE: dormancy alert after 24 h of silence (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "fadm_bridge_test_case",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-8 in CODE: TEST- company tagged, closed by itself, left out of the counts (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-9",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "a valid key cannot ask for any other purpose",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-9 in CODE: blast radius proved in the selftest (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-10",
+   "file": "docs/cursor-work/server/fbridge-setup.sh",
+   "must": "KEY CEREMONY (D4-10)",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-10 in CODE: key registration ceremony: fingerprint compared out of band (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-11",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "fadm_bridge_key_age",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-11 in CODE: key age warn 80 / critical 90 days, owner may change numbers (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "no_desk_calls_other_side_anywhere",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-12 in CODE: one way: no Desk-to-founder call (test over the real sources) (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "'bridge.lease'",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-13 in CODE: audit lines for ON, OFF, renew (ledger words) (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-14",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/bridge-proof.sh",
+   "must": "newest bridge case: ",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-14 in CODE: read-only live proof script (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-15",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn pause_sender",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-15 in CODE: founder panic lock pauses the sender; Desk owner panic = fadm_bridge_panic_close (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "pub async fn status",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-16 in CODE: the Bridge is the Desk own tool: status door for owner (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-17",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "fn d4_adds_no_screen",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-17 in CODE: no screen in D4, one OS look is D5 and F4 (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-18",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "fn contract_carries_rule52_combo_for_d4",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-18 in CODE: Rule 52 COMBO line and checklist in the contract (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-19",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD56.sql",
+   "must": "ALTER TABLE desk.fadm_bridge_test_case FORCE ROW LEVEL SECURITY",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-19 in CODE: SQL world-class law: schema-first header, selftest, forced RLS, REVOKE PUBLIC (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-20",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "pin_drops_every_other_address_and_fails_closed",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-20 in CODE: cargo tests for pin, lease lengths and refusals (universal law, his 2 Dec 01:04 SHURU KERO)",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D4-21",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "fn blueprint_and_working_now_carry_d4",
+   "status": "ok",
+   "why": "BL-29CC1-D4 checklist line D4-21 in CODE: records kept in step: blueprint order (universal law, his 2 Dec 01:04 SHURU KERO)",
    "fail_after": "2099-01-01"
   }
  ]

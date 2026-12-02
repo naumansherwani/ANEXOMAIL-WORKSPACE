@@ -68,7 +68,7 @@ if big and "docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md
     fail("context", "code changed but CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md (new checkpoint) not updated in this commit")
 for top in ("AGENTS.md", "CLAUDE.md"):
     try:
-        head = open(top, encoding="utf-8").read(17000)
+        head = open(top, encoding="utf-8").read(17500)  # window 17000 -> 17500 on 2 Dec 2026 only because the UNIVERSAL LAW TOP line now sits at line 2; every required block is still checked
     except OSError:
         head = ""
     if "ONE WEBSITE, ONE BUILD" not in head or "RULE 34" not in head or "LIVE CHROME = REPO" not in head or "SHARED-CODE RULE" not in head or "NEXT PHASE + ITS TECHNOLOGY" not in head or "EVERY PHASE IS WRITTEN AND LIVE-TESTED" not in head or "NO UNFINISHED WORK" not in head:
@@ -197,10 +197,18 @@ try:
             _id = f"{_m.group(2)}-{_m.group(1)}-{_i.group(1)}"
             _c = _gate.get(_id)
             _f = _c["file"] if _c else ""
-            if not _c or _c.get("status") != "ok" or _f.endswith(".md") or not os.path.exists(_f) or _c.get("must", "").lower() not in open(_f, errors="ignore").read().lower() or not _c.get("must"):
+            if not _c or _c.get("status") != "ok" or _f.endswith(".md") or not os.path.exists(_f) or not _c.get("must") or not any(_c["must"].lower() in _l.lower() for _l in open(_f, errors="ignore").read().splitlines() if not (_l.lstrip().startswith(("//", "--", "*", "/*", "<!--")) or (_l.lstrip().startswith("#") and not _l.lstrip().startswith("#[")))):
                 fail("CHECKLIST IN CODE", f"{_id} ({_ln[:60].strip()}): the gate does not find this checklist line in CODE (his 1 Dec 2026 universal law: no commit until every feature of the phase is in the code)")
 except FileNotFoundError:
     pass
+
+# UNIVERSAL LAW TOP (his 2 Dec 2026 16:12, STANDING): the law file exists, CLAUDE.md carries its line within the first 3 lines, and rules-read.py prints the file first, so no compaction can hide it.
+try:
+    _top = "\n".join(open("CLAUDE.md", errors="ignore").read().splitlines()[:3])
+    if not os.path.exists("docs/claude/UNIVERSAL-LAW-TOP-02DEC.md") or "UNIVERSAL LAW TOP" not in _top or '"docs/claude/UNIVERSAL-LAW-TOP-02DEC.md", "docs/claude/HANDOFF-LIVE.md"' not in open("docs/cursor-work/server/rules-read.py").read():
+        fail("UNIVERSAL LAW TOP", "the universal law file, its CLAUDE.md top line or its first place in rules-read.py is missing (his 2 Dec 2026 16:12)")
+except FileNotFoundError:
+    fail("UNIVERSAL LAW TOP", "CLAUDE.md or rules-read.py is missing")
 
 # UNIVERSAL LAW 1000% (his 1 Dec 2026 23:05, STRICT, ADMIN DESK + FOUNDER + AWAM): (1) every FEATURE-CHECKLIST must carry the WEB SEARCH features and the RULE 52 advance technology and at least 3 numbered features;
 # (2) a NEW SQL file or a NEW Rust server file may not be committed unless a FEATURE-CHECKLIST names it (no code of a phase without the checklist that the gate approved first).

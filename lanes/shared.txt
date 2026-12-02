@@ -26,6 +26,7 @@ admin-desk/COMMAND-CENTER-OS-LAW-30NOV.md
 admin-desk/COMPACT-RESUME-24NOV.md
 admin-desk/D2-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
 admin-desk/D3-BL-29CC1-FEATURE-CHECKLIST-01DEC.md
+admin-desk/D4-BL-29CC1-FEATURE-CHECKLIST-02DEC.md
 admin-desk/D4-BL-29CC1-LIVE-WIRE-STRICT-DECISIONS-02DEC.md
 admin-desk/D4-BRIDGE-PAGE-PURPOSE-AND-FEATURES-02DEC.md
 admin-desk/D5-DECISIONS-AND-EXTRACT-22NOV.md
@@ -215,6 +216,8 @@ admin-desk/scripts/ad-proof.sh
 admin-desk/scripts/ad-sql-run.sh
 admin-desk/scripts/audit-export-install.sh
 admin-desk/scripts/awam-sql.sh
+admin-desk/scripts/bridge-proof.sh
+admin-desk/scripts/bridge-setup.sh
 admin-desk/scripts/caddy-consent.sh
 admin-desk/scripts/cp-install.sh
 admin-desk/scripts/cp5-look.sh
@@ -253,6 +256,7 @@ admin-desk/server/src/auth.rs
 admin-desk/server/src/bind_exception.rs
 admin-desk/server/src/bridge.rs
 admin-desk/server/src/bridge_door.rs
+admin-desk/server/src/bridge_lease.rs
 admin-desk/server/src/case_company.rs
 admin-desk/server/src/case_correction.rs
 admin-desk/server/src/consent.rs
@@ -356,6 +360,7 @@ admin-desk/sql/AD52.sql
 admin-desk/sql/AD53.sql
 admin-desk/sql/AD54.sql
 admin-desk/sql/AD55.sql
+admin-desk/sql/AD56.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -420,6 +425,7 @@ admin-desk/sql/checks/AD52-check.sql
 admin-desk/sql/checks/AD53-check.sql
 admin-desk/sql/checks/AD54-check.sql
 admin-desk/sql/checks/AD55-check.sql
+admin-desk/sql/checks/AD56-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

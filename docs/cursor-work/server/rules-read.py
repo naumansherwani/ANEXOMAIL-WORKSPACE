@@ -3,7 +3,7 @@
 Run this FIRST after every compaction / new chat / every 2 hours. It PRINTS the rules the commit gate stands on (so they are in Claude's context) and writes
 .git/rules-read-receipt.json. rules-gate.py --staged FAILS the commit when the receipt is missing, older than 2 hours, or the protocol / contract / gate files changed since it was written."""
 import hashlib, json, os, re, sys, time
-FILES = ["docs/claude/HANDOFF-LIVE.md", "docs/claude/RESUME-POINT.md", "docs/claude/TECH-FIRST-PROTOCOL.md", "docs/claude/tech-contracts/CURRENT.md", "docs/claude/TECH-LAW-GATE.json"]
+FILES = ["docs/claude/UNIVERSAL-LAW-TOP-02DEC.md", "docs/claude/HANDOFF-LIVE.md", "docs/claude/RESUME-POINT.md", "docs/claude/TECH-FIRST-PROTOCOL.md", "docs/claude/tech-contracts/CURRENT.md", "docs/claude/TECH-LAW-GATE.json"]
 RECEIPT = ".git/rules-read-receipt.json"
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else ""
 def head(p, a, b):

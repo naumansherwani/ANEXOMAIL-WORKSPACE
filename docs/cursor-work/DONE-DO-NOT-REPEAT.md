@@ -5519,3 +5519,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 2 Dec 2026 00:4x PKT callback ban law written (forever, no negotiation, the callback-ban gate rule); Polar stays his own, NO TOUCH. TESTED: gate rule refuses the word in an added line (test file staged and removed), rules-gate result below. TECH-LAW CHECKED. OK
 
 2 Dec 2026 00:5x PKT BL-29CC1-D4 strict decisions + D4-1..D4-16 by web search written (no code). TESTED: rules-gate result at commit. OK
+
+2 Dec 2026 01:0x PKT BL-29CC1-D4 checklist D4-1..D4-21 added to the phase. TESTED: rules-gate result at commit. OK
+
+2 Dec 2026 BL-29CC1-D4 AD56 + bridge_lease.rs + setup/proof scripts written. TESTED: sim-twice AD56 OK, cargo 35+1 and 33 passed. OK

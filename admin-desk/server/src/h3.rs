@@ -104,6 +104,7 @@ pub async fn serve(ep: quinn::Endpoint, router: axum::Router, host: String, wt: 
                     webtransport(req, stream, h3c, cfg, peer).await;
                     return;
                 }
+                if !crate::bridge_lease::pin_ok(req.uri().path(), peer.ip()) { let mut s = stream; reply(&mut s, StatusCode::NOT_FOUND, "Not found.").await; continue; }   // BL-29CC1-D4 network pin: a bridge door answers only the founder address
                 let (router, host) = (router.clone(), host.clone());
                 tokio::spawn(async move { request(req, stream, router, host).await });
             }

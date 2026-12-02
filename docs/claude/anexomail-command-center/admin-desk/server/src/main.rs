@@ -20,7 +20,7 @@ mod door;
 mod http_sig;
 mod h3;
 mod probes;
-mod bridge; mod bridge_door;
+mod bridge; mod bridge_door; mod bridge_lease;
 mod dbsc;
 mod lookup;
 mod packages;
@@ -154,6 +154,10 @@ async fn main() {
         .route("/desk/v1/vault/put", post(vault::put))
         .route("/desk/v1/vault/open", post(vault::open))
         .route("/desk/v1/vault/publish", post(vault::publish))
+        .route("/desk/v1/bridge/lease/open", post(bridge_lease::open))   // BL-29CC1-D4: owner opens the bridge window (touch, 15/60/480/1440 min)
+        .route("/desk/v1/bridge/lease/close", post(bridge_lease::close))
+        .route("/desk/v1/bridge/lease/panic", post(bridge_lease::panic))
+        .route("/desk/v1/bridge/lease/status", post(bridge_lease::status))
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))
         .route("/desk/v1/vault/unlock", post(vault_gate::unlock))
