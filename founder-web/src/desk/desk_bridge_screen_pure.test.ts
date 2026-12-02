@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FILTERS, LEASE_MINUTES, TABS, agoWords, attention, closeBody, dueWords, filterCases, filterCounts, fingerprintOk, isAdministrator, kpiCards, openBody, parseLease, parseScreen, refusalGroups, roleLabel, statusWords, tabsFor } from "./desk_bridge_screen_pure";
+import { AVAIL_HOURS, availWords, badgeText, barCells, checkWords, parseAvail, parseBadge, parseCheck, FILTERS, LEASE_MINUTES, TABS, agoWords, attention, closeBody, dueWords, filterCases, filterCounts, fingerprintOk, isAdministrator, kpiCards, openBody, parseLease, parseScreen, refusalGroups, roleLabel, statusWords, tabsFor } from "./desk_bridge_screen_pure";
 
 const NOW = Date.parse("2026-12-02T15:00:00Z");
 const iso = (m: number) => new Date(NOW + m * 60000).toISOString();
@@ -62,5 +62,30 @@ describe("Administrator controls", () => {
   test("parses the lease status and the key age levels", () => {
     const v = parseLease({ lease: { why: "ok", open: true, seconds_left: 3000, test_cases: 1 }, keys: { why: "ok", keys: [{ key_id: "k1", age_days: 31, level: "ok" }, { key_id: "k2", age_days: 91, level: "critical" }] } });
     expect(v?.keys.length).toBe(2); expect(v?.open).toBe(true); expect(parseLease({ lease: {} })).toBeNull(); expect(parseLease(null)).toBeNull();
+  });
+
+  const hrs = (f: (i: number) => [number, number]) => Array.from({ length: 24 }, (_, i) => { const [a, b] = f(i); return { h: 1764000000 + i * 3600, open_s: a, span_s: b }; });
+  test("D5b the 24 hour bar: 24 cells, tones, words, strict shape", () => {
+    const j = { why: "ok", hours: hrs((i) => (i === 22 ? [1800, 3600] : i === 23 ? [600, 600] : i === 10 ? [0, 3600] : [0, 3600])), open_s: 2400, span_s: 85000, windows: 2 };
+    const a = parseAvail(j)!; expect(a.hours.length).toBe(AVAIL_HOURS);
+    const c = barCells(a); expect(c[22].tone).toBe("part"); expect(c[22].pct).toBe(50); expect(c[23].tone).toBe("open"); expect(c[5].tone).toBe("closed");
+    expect(barCells(parseAvail({ ...j, hours: hrs((i) => (i === 23 ? [0, 0] : [0, 3600])) })!)[23].tone).toBe("future");
+    expect(availWords(a)).toContain("40 minutes"); expect(availWords({ ...a, openS: 0 })).toContain("not opened");
+    expect(parseAvail({ ...j, hours: hrs(() => [3700, 3600]) })).toBeNull();   // open above observed
+    expect(parseAvail({ ...j, hours: j.hours.slice(1) })).toBeNull(); expect(parseAvail({ why: "off" })).toBeNull(); expect(parseAvail(null)).toBeNull();
+    expect(JSON.stringify(c)).not.toContain("owner");
+  });
+  test("D5b Check records: four records, verified or broken, strict shape", () => {
+    const j = { why: "ok", result: "ok", checked_at: 1764000000, crossings: { ok: true, rows: 4 }, replies: { ok: true, rows: 4 }, intake: { ok: true, rows: 2 }, ledger: { ok: true } };
+    const v = parseCheck(j)!; expect(v.parts.length).toBe(4); expect(v.parts[3].rows).toBeNull(); expect(checkWords(v)).toContain("recompute");
+    const b = parseCheck({ ...j, result: "broken", crossings: { ok: false, rows: 4 } })!; expect(b.parts[0].ok).toBe(false); expect(checkWords(b)).toContain("does not recompute");
+    expect(parseCheck({ ...j, ledger: undefined })).toBeNull(); expect(parseCheck({ ...j, result: "maybe" })).toBeNull(); expect(parseCheck({ ...j, checked_at: 0 })).toBeNull(); expect(parseCheck(null)).toBeNull();
+  });
+  test("D5b sidebar badge: nothing when zero, number, red when breached, 99+", () => {
+    expect(badgeText(parseBadge({ why: "ok", open: 0, breached: 0, window_open: false }))).toBeNull(); expect(badgeText(null)).toBeNull();
+    expect(badgeText(parseBadge({ why: "ok", open: 3, breached: 0, window_open: true }))?.text).toBe("3");
+    const r = badgeText(parseBadge({ why: "ok", open: 3, breached: 1, window_open: true }))!; expect(r.tone).toBe("bad"); expect(r.aria).toContain("past the answer time");
+    expect(badgeText(parseBadge({ why: "ok", open: 250, breached: 0, window_open: true }))?.text).toBe("99+");
+    expect(parseBadge({ why: "ok", open: -1, breached: 0, window_open: true })).toBeNull(); expect(parseBadge({ why: "ok", open: 1, breached: 0 })).toBeNull(); expect(parseBadge({ why: "off" })).toBeNull();
   });
 });

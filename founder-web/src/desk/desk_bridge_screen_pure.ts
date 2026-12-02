@@ -128,3 +128,67 @@ export function parseLease(j: unknown): LeaseView | null {
   return { open: o.lease.open, secondsLeft: Math.max(0, num(o.lease.seconds_left) ?? 0), testCases: num(o.lease.test_cases) ?? 0, keys };
 }
 export const keyAgeWords = (k: KeyAge): string => `${k.ageDays} day${k.ageDays === 1 ? "" : "s"} old. ${k.level === "ok" ? "Warning at 80 days, critical at 90." : k.level === "warn" ? "Rotate soon: past 80 days." : "Rotate now: past 90 days."}`;
+
+// ---------------------------------------------------------------- BL-29CC1-D5b (2 Dec 2026): window bar, Check records, sidebar badge ----------------------------------------------------------------
+// Input = the answers of POST /desk/v1/bridge/avail | check | badge (SQL AD58), already kernel-verified. A missing or badly shaped answer is null = "Data unavailable", never a guess.
+export type AvailHour = { startMs: number; openS: number; spanS: number };
+export type Avail = { hours: AvailHour[]; openS: number; spanS: number; windows: number };
+/** The bar always has 24 hourly buckets (config: change the number here and in SQL AD58 together). */
+export const AVAIL_HOURS = 24;
+export function parseAvail(j: unknown): Avail | null {
+  const o = j as { why?: unknown; hours?: unknown; open_s?: unknown; span_s?: unknown; windows?: unknown } | null;
+  if (!o || o.why !== "ok" || !Array.isArray(o.hours) || o.hours.length !== AVAIL_HOURS) return null;
+  const hours: AvailHour[] = [];
+  for (const h of o.hours as { h?: unknown; open_s?: unknown; span_s?: unknown }[]) {
+    const s = num(h?.h), a = num(h?.open_s), b = num(h?.span_s);
+    if (s === null || a === null || b === null || a < 0 || b < 0 || a > b || b > 3600) return null;
+    hours.push({ startMs: s * 1000, openS: a, spanS: b });
+  }
+  const openS = num(o.open_s), spanS = num(o.span_s), windows = num(o.windows);
+  if (openS === null || spanS === null || windows === null) return null;
+  return { hours, openS, spanS, windows };
+}
+export type BarCell = { startMs: number; tone: "open" | "part" | "closed" | "future"; pct: number; label: string };
+const clock2 = (ms: number): string => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, "0")}:00`; };
+export function barCells(a: Avail): BarCell[] {
+  return a.hours.map((h) => {
+    const pct = h.spanS === 0 ? 0 : Math.round((h.openS / h.spanS) * 100);
+    const tone: BarCell["tone"] = h.spanS === 0 ? "future" : h.openS === 0 ? "closed" : h.openS >= h.spanS ? "open" : "part";
+    const label = h.spanS === 0 ? `${clock2(h.startMs)}: not started yet` : h.openS === 0 ? `${clock2(h.startMs)}: window closed all hour` : `${clock2(h.startMs)}: window open ${Math.round(h.openS / 60)} of ${Math.max(1, Math.round(h.spanS / 60))} minutes`;
+    return { startMs: h.startMs, tone, pct, label };
+  });
+}
+export function availWords(a: Avail): string {
+  if (a.openS === 0) return "The window was not opened in the last 24 hours.";
+  const m = Math.round(a.openS / 60), t = m < 60 ? `${m} minute${m === 1 ? "" : "s"}` : `${(m / 60).toFixed(1).replace(/\.0$/, "")} hours`;
+  return `Open for ${t} in the last 24 hours, in ${a.windows} window${a.windows === 1 ? "" : "s"}.`;
+}
+export type CheckPart = { id: string; label: string; ok: boolean; rows: number | null };
+export type CheckView = { result: "ok" | "broken"; checkedAtMs: number; parts: CheckPart[] };
+/** The four records Check records recomputes (config: a new chain is one line here and one in SQL AD58). */
+export const CHECK_PARTS: { id: "crossings" | "replies" | "intake" | "ledger"; label: string }[] = [
+  { id: "crossings", label: "Requests that crossed" }, { id: "replies", label: "Answers sent back" }, { id: "intake", label: "Escalation intake" }, { id: "ledger", label: "Desk audit trail" },
+];
+export function parseCheck(j: unknown): CheckView | null {
+  const o = j as Record<string, unknown> | null;
+  if (!o || o.why !== "ok" || (o.result !== "ok" && o.result !== "broken")) return null;
+  const at = num(o.checked_at); if (at === null || at <= 0) return null;
+  const parts: CheckPart[] = [];
+  for (const p of CHECK_PARTS) { const x = o[p.id] as { ok?: unknown; rows?: unknown } | undefined; if (!x || typeof x.ok !== "boolean") return null; parts.push({ id: p.id, label: p.label, ok: x.ok, rows: num(x.rows) }); }
+  return { result: o.result, checkedAtMs: at * 1000, parts };
+}
+export const checkWords = (c: CheckView): string => (c.result === "ok" ? "All records recompute. Nothing was changed after it was written." : "A record does not recompute. Tell the Administrator now; do not trust the numbers on this screen.");
+export type BadgeView = { open: number; breached: number; windowOpen: boolean };
+export function parseBadge(j: unknown): BadgeView | null {
+  const o = j as { why?: unknown; open?: unknown; breached?: unknown; window_open?: unknown } | null;
+  if (!o || o.why !== "ok") return null;
+  const a = num(o.open), b = num(o.breached);
+  if (a === null || b === null || a < 0 || b < 0 || typeof o.window_open !== "boolean") return null;
+  return { open: a, breached: b, windowOpen: o.window_open };
+}
+/** The sidebar badge: nothing when there is nothing open; the open number otherwise, with the tone and the spoken words (screen readers). */
+export function badgeText(b: BadgeView | null): { text: string; tone: "bad" | "plain"; aria: string } | null {
+  if (!b || b.open === 0) return null;
+  const text = b.open > 99 ? "99+" : String(b.open);
+  return { text, tone: b.breached > 0 ? "bad" : "plain", aria: `${b.open} open escalation${b.open === 1 ? "" : "s"}${b.breached > 0 ? `, ${b.breached} past the answer time` : ""}` };
+}

@@ -4,7 +4,7 @@ import { loadState, tap } from "./desk_vault";
 import { pickKey } from "./desk_vault_lock_pure";
 import { DeskLock } from "./DeskLock";
 import {
-  LEASE_MINUTES, LEASE_WORDS, SECURITY_WORDS, UNAVAILABLE, agoWords, attention, closeBody, dueWords, filterCases, filterCounts, isAdministrator, keyAgeWords, kpiCards, openBody, parseLease, parseScreen,
+  LEASE_MINUTES, LEASE_WORDS, SECURITY_WORDS, UNAVAILABLE, agoWords, availWords, barCells, checkWords, parseAvail, parseCheck, type Avail, type CheckView, attention, closeBody, dueWords, filterCases, filterCounts, isAdministrator, keyAgeWords, kpiCards, openBody, parseLease, parseScreen,
   priorityWords, purposeWords, reasonWords, refusalGroups, remainingWords, roleLabel, statusWords, tabsFor, type CaseRow, type LeaseView, type Screen, type TabId,
 } from "./desk_bridge_screen_pure";
 
@@ -32,14 +32,18 @@ const CSS = `
 .dbr-row:hover,.dbr-row[aria-expanded="true"]{background:rgba(143,184,255,.08)}.dbr-row .c1{flex:0 0 6.5rem;font-weight:600}.dbr-row .c2{flex:1 1 14rem;min-width:0}.dbr-row .c3{flex:0 0 auto}.dbr-row .c4{flex:0 1 13rem;text-align:right;margin-left:auto}
 .dbr-due[data-t="bad"]{color:#ff9aa6}.dbr-due[data-t="warn"]{color:#e6c36a}.dbr-due[data-t="done"]{color:var(--mute)}
 .dbr-draw{position:fixed;top:0;right:0;bottom:0;width:min(26rem,100%);z-index:40;background:#0f1530;border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.4);padding:18px;display:grid;gap:12px;align-content:start;overflow:auto}
-.dbr-note{color:var(--mute);font-size:13px;line-height:1.6}`;
+.dbr-note{color:var(--mute);font-size:13px;line-height:1.6}
+.dbr-av{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin:10px 0 6px}.dbr-av button{height:44px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.07);cursor:pointer;position:relative;overflow:hidden;color:inherit}
+.dbr-av button i{position:absolute;left:0;right:0;bottom:0;background:#7fd1a0}.dbr-av button[data-t="future"]{background:transparent;border:1px dashed var(--line);cursor:default}.dbr-av button:focus-visible{outline:2px solid #8FB8FF;outline-offset:2px}
+.dbr-avl{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}.dbr-chk li{display:flex;gap:8px;align-items:center;margin:6px 0;list-style:none}.dbr-chk ul{margin:10px 0 0;padding:0}`;
 const POLL_MS = 15000;
 
 export function DeskBridge({ role = "" }: { role?: string }) {
   const admin = isAdministrator(role), tabs = tabsFor(admin);
-  const [s, setS] = useState<Screen | null>(null), [bad, setBad] = useState(false), [tab, setTab] = useState<TabId>("overview"), [filter, setFilter] = useState("all"), [q, setQ] = useState(""), [sel, setSel] = useState<string | null>(null), [now, setNow] = useState(Date.now());
+  const [av, setAv] = useState<Avail | null>(null), [s, setS] = useState<Screen | null>(null), [bad, setBad] = useState(false), [tab, setTab] = useState<TabId>("overview"), [filter, setFilter] = useState("all"), [q, setQ] = useState(""), [sel, setSel] = useState<string | null>(null), [now, setNow] = useState(Date.now());
   const load = useCallback(async () => {
     try { const r = await deskCall("POST", "/desk/v1/bridge/screen", {}); const p = r.status === 200 ? parseScreen(r.json) : null; if (p) { setS(p); setBad(false); } else { setS(null); setBad(true); } } catch { setS(null); setBad(true); }
+    try { const r = await deskCall("POST", "/desk/v1/bridge/avail", {}); setAv(r.status === 200 ? parseAvail(r.json) : null); } catch { setAv(null); }
     setNow(Date.now());
   }, []);
   useEffect(() => { void load(); const t = window.setInterval(() => void load(), POLL_MS), c = window.setInterval(() => setNow(Date.now()), 30000); return () => { window.clearInterval(t); window.clearInterval(c); }; }, [load]);
@@ -54,7 +58,7 @@ export function DeskBridge({ role = "" }: { role?: string }) {
       <div className="dbr-tabs" role="tablist">{tabs.map((t) => <button key={t.id} type="button" role="tab" className="dbr-tab" aria-selected={cur === t.id} onClick={() => { setTab(t.id); setSel(null); }}>{t.label}{t.id === "escalations" && s ? ` ${s.cases.length}` : ""}</button>)}</div>
       {bad && <p role="alert" className="dbr-box">{UNAVAILABLE}. The Desk could not give a verified answer, so nothing is shown.</p>}
       {!s && !bad && <p role="status">Loading…</p>}
-      {s && cur === "overview" && <Overview s={s} now={now} admin={admin} />}
+      {s && cur === "overview" && <Overview s={s} av={av} now={now} admin={admin} />}
       {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} />}
       {s && cur === "activity" && <Activity s={s} now={now} />}
       {admin && cur === "security" && <DeskLock><Controls onChanged={() => void load()} /></DeskLock>}
@@ -64,15 +68,42 @@ export function DeskBridge({ role = "" }: { role?: string }) {
   );
 }
 
-function Overview({ s, now, admin }: { s: Screen; now: number; admin: boolean }) {
+function Overview({ s, av, now, admin }: { s: Screen; av: Avail | null; now: number; admin: boolean }) {
   const att = attention(s, now, admin);
   return <>
     <div className="dbr-kpis">{kpiCards(s.kpi).map((k) => <div key={k.id} className="dbr-kpi" data-t={k.tone}><small>{k.label}</small><b>{k.value}</b><small>{k.note}</small></div>)}</div>
+    <AvailBar av={av} />
     <div className="dbr-two">
       <section className="dbr-box"><h3>The link</h3><p style={{ margin: 0 }}>Last crossing <b>{agoWords(s.lastCrossingAt, now)}</b>. {s.open ? <>Window closes in <b>{remainingWords(s.secondsLeft)}</b>.</> : "The window is closed."}</p>
         {refusalGroups(s.refused).length > 0 ? <ul className="dbr-rows" style={{ marginTop: 10 }}>{refusalGroups(s.refused).map((g) => <li key={g.key} className="dbr-li"><span className="dbr-dot" data-t="warn" aria-hidden="true" />{g.label}: <b>{g.n}</b> in 24 h</li>)}</ul> : <p className="dbr-note">No refused requests in the last 24 hours.</p>}</section>
+      <CheckBox />
       <section className="dbr-box"><h3>Needs attention</h3>{att.map((a) => <div key={a.id} className="dbr-li"><span className="dbr-dot" data-t={a.tone === "info" ? "" : a.tone} aria-hidden="true" /><span>{a.text}</span></div>)}</section>
     </div></>;
+}
+
+/** BL-29CC1-D5b: the last 24 hours as 24 hourly cells (green = the window was open, part-filled = open part of the hour, empty = closed). Each cell is a button with the exact words; nothing is invented for hours before the first record. */
+function AvailBar({ av }: { av: Avail | null }) {
+  const [pick, setPick] = useState<number | null>(null);
+  if (!av) return <section className="dbr-box"><h3>Window, last 24 hours</h3><p role="status" className="dbr-note">{UNAVAILABLE}.</p></section>;
+  const cells = barCells(av);
+  return <section className="dbr-box"><h3>Window, last 24 hours</h3>
+    <p style={{ margin: 0 }}>{availWords(av)}</p>
+    <div className="dbr-av" role="group" aria-label="Window open, each hour of the last 24 hours">{cells.map((c, i) => <button key={c.startMs} type="button" data-t={c.tone} aria-label={c.label} title={c.label} onClick={() => setPick(pick === i ? null : i)}><i style={{ height: `${c.pct}%` }} /></button>)}</div>
+    <div className="dbr-avl" aria-hidden="true"><span>24 hours ago</span><span>Now</span></div>
+    <p role="status" className="dbr-note" style={{ margin: "6px 0 0" }}>{pick !== null ? cells[pick].label : "Press an hour to see the exact time the window was open."}</p></section>;
+}
+
+/** BL-29CC1-D5b: Check records. The Desk recomputes the four records from the first row and says true or false with the row counts and the time. */
+function CheckBox() {
+  const [v, setV] = useState<CheckView | null>(null), [busy, setBusy] = useState(false), [bad, setBad] = useState(false);
+  async function run() { setBusy(true); setBad(false); try { const r = await deskCall("POST", "/desk/v1/bridge/check", {}); const p = r.status === 200 ? parseCheck(r.json) : null; setV(p); setBad(!p); } catch { setV(null); setBad(true); } finally { setBusy(false); } }
+  return <section className="dbr-box dbr-chk"><h3>Records</h3>
+    <p style={{ margin: "0 0 10px" }}>Recompute every record of this link from its first row.</p>
+    <button type="button" className="dbr-btn" disabled={busy} onClick={() => void run()}>{busy ? "Checking…" : "Check records"}</button>
+    {bad && <p role="alert" className="dbr-note">{UNAVAILABLE}. The Desk could not give a verified answer.</p>}
+    {v && <div role="status"><p style={{ margin: "10px 0 0" }}><span className="dbr-pill" data-t={v.result === "ok" ? "ok" : "bad"}>{v.result === "ok" ? "Verified" : "Broken"}</span> {checkWords(v)}</p>
+      <ul>{v.parts.map((p) => <li key={p.id}><span className="dbr-dot" data-t={p.ok ? "" : "bad"} aria-hidden="true" />{p.label}: <b>{p.ok ? "true" : "false"}</b>{p.rows !== null ? <small style={{ color: "var(--mute)" }}> ({p.rows} row{p.rows === 1 ? "" : "s"})</small> : null}</li>)}</ul>
+      <p className="dbr-note" style={{ margin: 0 }}>Checked {new Date(v.checkedAtMs).toLocaleTimeString()}.</p></div>}</section>;
 }
 
 function Cases({ s, now, filter, setFilter, q, setQ, sel, setSel }: { s: Screen; now: number; filter: string; setFilter: (f: string) => void; q: string; setQ: (v: string) => void; sel: string | null; setSel: (v: string | null) => void }) {

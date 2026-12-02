@@ -308,7 +308,7 @@ if "--staged" in sys.argv:
     _ids = re.findall(r'^\+\s*"id":\s*"([^"]+)"', _gt, re.M)
     _keys = sorted({re.sub(r"-\d+$", "", i) for i in _ids if re.search(r"-\d+$", i)})
     _newfiles = sh("git", "diff", "--cached", "--name-only", "--diff-filter=A").splitlines()
-    _cl = [f for f in _newfiles if re.search(r"FEATURE-CHECKLIST", f)]
+    _cl = [f for f in _newfiles if re.search(r"FEATURE-CHECKLIST", f) and not f.startswith("admin-desk/")]  # auto-mirror copies (desk-copy-sync) are not a second checklist; the canonical folder still counts
     _sq = [f for f in _newfiles if re.search(r"(admin-desk/sql/AD\d+[a-z]?\.sql|cursor-work/sql/E\d+[^/]*\.sql)$", f) and "/checks/" not in f and not f.startswith("admin-desk/")]
     if len(_keys) > 1: fail("ONE PHASE", "this commit adds gate ids of " + str(len(_keys)) + " phases (" + ", ".join(_keys) + "): one phase per commit (his 2 Dec 22:1x law, docs/claude/ONE-PHASE-LAW-02DEC.md)")
     if len(_cl) > 1: fail("ONE PHASE", "this commit adds " + str(len(_cl)) + " feature-checklist files (" + ", ".join(_cl) + "): one phase per commit")

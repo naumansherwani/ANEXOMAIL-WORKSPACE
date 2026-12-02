@@ -27,6 +27,8 @@ const GLYPH: Record<string, string> = {
   policy: "M5 4h14v16H5zM9 9h6M9 13h6", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
 };
 import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
+import { deskCall } from "./desk_kernel";
+import { badgeText, parseBadge, type BadgeView } from "./desk_bridge_screen_pure";
 const DEFAULT_GLYPH = "M12 8v8M8 12h8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 /** The rail is built from the module registry (modules/registry.ts): one list, never a second copy here. Groups follow his word (22 Nov 02:49): cases sit under ANEXOMAIL WORKSPACE, user problems and Managed Move-In under ADMIN DESK. */
 const NAV: NavItem[] = [
@@ -73,6 +75,7 @@ const CSS = `
 .dsk-nav{flex:1 0 64px;min-width:0;text-align:center;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;background:transparent;color:var(--mute);font-family:inherit;font-size:11px;font-weight:500;line-height:1.1;cursor:pointer}
 .dsk-nav[aria-current=page]{color:#fff;background:rgba(111,166,242,.16)}
 .dsk-nav[aria-disabled=true]{opacity:.55;cursor:default}
+.dsk-nav{position:relative}.dsk-bdg{position:absolute;top:6px;right:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(143,184,255,.9);color:#0b1030;font-size:11px;font-weight:700;line-height:18px;text-align:center}.dsk-bdg[data-t=bad]{background:#ff6b7a}
 .dsk-nav:focus-visible,.dsk-out:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
 .dsk-main{position:relative;z-index:1;margin:0 auto;max-width:68rem;padding:28px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
 .dsk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.dsk-clock{flex:none}
@@ -135,6 +138,9 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   // his 23 Nov 07:12: when the page changes (Ctrl+D, a click, a key) the rail scrolls so the active item is in view; the rail's own scroll bar and look are untouched (block "nearest" moves nothing when the item is already visible).
   useEffect(() => { const el = document.querySelector<HTMLElement>(".dsk-scroll [data-here]"); if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [sub]);
   // his 23 Nov 07:44 haan (1m-keys): Ctrl+K palette / Ctrl+/ Keys sheet. The key handler in DeskPages sends the event; the folder list is the rail itself.
+  // BL-29CC1-D5b (his 21:33 order): the Bridge item shows the number of open escalations (red when one is past its answer time). One kernel-verified read every 60 s, only while signed in; a bad answer shows no badge, never a guess.
+  const [bb, setBb] = useState<BadgeView | null>(null);
+  useEffect(() => { if (!me) return; let on = true; const go = async () => { try { const r = await deskCall("POST", "/desk/v1/bridge/badge", {}); if (on) setBb(r.status === 200 ? parseBadge(r.json) : null); } catch { if (on) setBb(null); } }; void go(); const t = window.setInterval(() => void go(), 60000); return () => { on = false; window.clearInterval(t); }; }, [me]);
   const [kb, setKb] = useState<"" | "palette" | "help">("");
   useEffect(() => { const on = (e: Event) => setKb((e as CustomEvent<"palette" | "help">).detail); window.addEventListener("desk-keys", on); return () => window.removeEventListener("desk-keys", on); }, []);
   const kbItems: KeyItem[] = navList.map((n) => ({ id: n.key, label: n.label, keys: keyLabel(n.key) }));
@@ -153,7 +159,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
               {g.label && <p className="dsk-grp">{g.label === "Admin Desk" ? "Customer Operations" : g.label}</p>}
               {g.items.map((n) => (
                 <div className="dsk-row" key={n.key}>
-                  <button type="button" className="dsk-nav" data-here={n.key === (sub || "dashboard") ? "1" : undefined} data-key={n.key} aria-keyshortcuts={keyLabel(n.key) ? keyLabel(n.key) : undefined} aria-current={n.live && n.key === (sub || "dashboard") ? "page" : undefined} aria-disabled={n.live ? undefined : true} title={keyLabel(n.key) || undefined} onClick={(e) => { if (!n.live) e.preventDefault(); else if (n.key === "dashboard") nav("/dashboard"); else nav(route(n.key)); }}>{n.glyph}<span>{n.label}</span></button>
+                  <button type="button" className="dsk-nav" data-here={n.key === (sub || "dashboard") ? "1" : undefined} data-key={n.key} aria-keyshortcuts={keyLabel(n.key) ? keyLabel(n.key) : undefined} aria-current={n.live && n.key === (sub || "dashboard") ? "page" : undefined} aria-disabled={n.live ? undefined : true} title={keyLabel(n.key) || undefined} onClick={(e) => { if (!n.live) e.preventDefault(); else if (n.key === "dashboard") nav("/dashboard"); else nav(route(n.key)); }}>{n.glyph}<span>{n.label}</span>{n.key === "bridge" && badgeText(bb) && <b className="dsk-bdg" data-t={badgeText(bb)?.tone} role="status" aria-label={badgeText(bb)?.aria}>{badgeText(bb)?.text}</b>}</button>
                   {n.key !== "dashboard" && <button type="button" className="dsk-pin" aria-pressed={pins.includes(n.key)} aria-label={(pins.includes(n.key) ? "Unpin " : "Pin ") + n.label} onClick={() => toggle(n.key)}>{ico("M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5")}</button>}
                 </div>
               ))}

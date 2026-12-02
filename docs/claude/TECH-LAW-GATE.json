@@ -4165,6 +4165,195 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-1",
+   "why": "BL-29CC1-D5b checklist line D5b-1 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_avail",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-2",
+   "why": "BL-29CC1-D5b checklist line D5b-2 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "FROM desk.fadm_bridge_policy p",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-3",
+   "why": "BL-29CC1-D5b checklist line D5b-3 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "least(win.e, h.h + interval '1 hour', n)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-4",
+   "why": "BL-29CC1-D5b checklist line D5b-4 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_check",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-5",
+   "why": "BL-29CC1-D5b checklist line D5b-5 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "desk.fadm_bridge_reply_verify(); ik := desk.fadm_bridge_intake_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-6",
+   "why": "BL-29CC1-D5b checklist line D5b-6 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "pg_advisory_xact_lock(hashtextextended('bridge.check.'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-7",
+   "why": "BL-29CC1-D5b checklist line D5b-7 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_badge",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-8",
+   "why": "BL-29CC1-D5b checklist line D5b-8 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "fadm_bridge_test_case tc WHERE tc.case_no = i.case_no",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-9",
+   "why": "BL-29CC1-D5b checklist line D5b-9 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "post(bridge_screen::avail)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-10",
+   "why": "BL-29CC1-D5b checklist line D5b-10 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_screen.rs",
+   "must": "pub const CHECK_FIELDS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-11",
+   "why": "BL-29CC1-D5b checklist line D5b-11 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export function parseAvail",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-12",
+   "why": "BL-29CC1-D5b checklist line D5b-12 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "function AvailBar",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-13",
+   "why": "BL-29CC1-D5b checklist line D5b-13 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "founder-web/src/desk/DeskBridge.tsx",
+   "must": "function CheckBox",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-14",
+   "why": "BL-29CC1-D5b checklist line D5b-14 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "/desk/v1/bridge/badge",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-15",
+   "why": "BL-29CC1-D5b checklist line D5b-15 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "export function badgeText",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-16",
+   "why": "BL-29CC1-D5b checklist line D5b-16 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.test.ts",
+   "must": "D5b the 24 hour bar",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-17",
+   "why": "BL-29CC1-D5b checklist line D5b-17 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD58.sql",
+   "must": "the history behind the bar cannot be edited",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-18",
+   "why": "BL-29CC1-D5b checklist line D5b-18 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD58-check.sql",
+   "must": "the three doors exist as SECURITY DEFINER",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-19",
+   "why": "BL-29CC1-D5b checklist line D5b-19 in CODE (universal law, his 2 Dec 2026 21:33 + 21:58 orders, Desk only)",
+   "file": "docs/claude/tech-contracts/CURRENT.md",
+   "must": "BL-29CC1-D5b (SIDE: ADMIN DESK) CLOSED CONTRACT",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-20",
+   "why": "BL-29CC1-D5b checklist line D5b-20 in CODE (Rule 52 hybrid: kernel pins and verifies Ed25519 AND ML-DSA-65 Desk answers) (universal law, his 2 Dec 2026 22:19 order, Desk only)",
+   "file": "founder-web/src/desk/desk_kernel.ts",
+   "must": "k.pq.alg === \"ml-dsa-65\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5b-21",
+   "why": "BL-29CC1-D5b checklist line D5b-21 in CODE (Rule 75b: all install lines in one reply) (universal law, his 2 Dec 2026 22:19 order, Desk only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/install-line.sh",
+   "must": "echo \"1 SQL:\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

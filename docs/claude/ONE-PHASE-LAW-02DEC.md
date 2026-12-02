@@ -1,4 +1,4 @@
-# ONE PHASE LAW (his 2 Dec 2026 22:1x PKT, FINAL, STANDING, above every other plan)
+# ONE PHASE LAW (his 2 Dec 2026, FINAL, STANDING, above every other plan)
 HIS WORD: "ek time pe ek phase" (after Claude started BL-29CC1-D5b while D5 was closing and nobody had said shuru kero). He ordered the rule to be the last word.
 THE RULE: ONE phase at a time. A phase starts ONLY by his word (shuru kero). While one phase is open, NOTHING of another phase is written: no web search, no checklist, no SQL, no code, no records, no gate ids. A "next phase" written in the blueprint is a PLAN, never a start.
 WHERE IT WAS WRITTEN BEFORE (prose only): CLAUDE.md line 76 (Process 4), CLAUDE.md line 147 + BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md item 11 (19:02 order), CLAUDE.md line 221 (16:57 order), state/WORKING-NOW.md RULE line.

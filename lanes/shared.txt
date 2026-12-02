@@ -37,6 +37,7 @@ admin-desk/D5A-3B-SCHEMA-READ-22NOV.md
 admin-desk/D5A-GREEN-LIST-22NOV.md
 admin-desk/D5A4-AUDIT-PROOF-LIST-23NOV.md
 admin-desk/D5A5-FAIL-CLOSED-LIST-23NOV.md
+admin-desk/D5B-BL-29CC1-FEATURE-CHECKLIST-02DEC.md
 admin-desk/D5B-RUNBOOKS-LIST-23NOV.md
 admin-desk/D5C-ESCALATE-LIST-23NOV.md
 admin-desk/D6-B11-SPOOF-LINK-GUARD-RESEARCH-LIST-29NOV.md
@@ -370,6 +371,7 @@ admin-desk/sql/AD54.sql
 admin-desk/sql/AD55.sql
 admin-desk/sql/AD56.sql
 admin-desk/sql/AD57.sql
+admin-desk/sql/AD58.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -436,6 +438,7 @@ admin-desk/sql/checks/AD54-check.sql
 admin-desk/sql/checks/AD55-check.sql
 admin-desk/sql/checks/AD56-check.sql
 admin-desk/sql/checks/AD57-check.sql
+admin-desk/sql/checks/AD58-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

@@ -159,6 +159,7 @@ async fn main() {
         .route("/desk/v1/bridge/lease/close", post(bridge_lease::close))
         .route("/desk/v1/bridge/lease/panic", post(bridge_lease::panic))
         .route("/desk/v1/bridge/lease/status", post(bridge_lease::status))
+        .route("/desk/v1/bridge/avail", post(bridge_screen::avail)).route("/desk/v1/bridge/check", post(bridge_screen::check)).route("/desk/v1/bridge/badge", post(bridge_screen::badge))   // BL-29CC1-D5b (AD58): window bar, Check records, sidebar badge
         .route("/desk/v1/bridge/screen", post(bridge_screen::screen))   // BL-29CC1-D5: the Bridge screen read door (any active staff, read only, HTTP/3 only)
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))
