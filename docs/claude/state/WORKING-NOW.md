@@ -78,3 +78,5 @@ UPDATE RULE: every time he pastes a new `ss`, replace the table below + the date
 === Q-SERIES HANDOFF (automatic, SessionStart hook). READ THIS FIRST, then work. ===
 <!--QSTATE-->
 ## Q-SERIES STATE (generated from docs/claude/state/Q-STATE.jsonl by docs/cursor-work/server/qstate.py: do not edit by hand)
+
+F4 NOTE (his word): 3 Dec 2026 HIS WORD (STANDING): the founder-side name of the Desk is ANEXOMAIL COMMAND CENTER OS (the original name); "Admin Desk" is only the technical folder name and never shown on a screen. NO outside product or company name (reference software) is ever written in code or in a demo file; research names stay in the blueprint research notes only. Founder gets ONLY money matters (refund above limit, payment dispute, billing error, credit approval, suspected payment fraud, other money matter); 90-95% of cases are fixed by employees at their own level. F4 stays in DISCUSSION until his "demo theek hai, code kero".

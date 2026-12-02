@@ -134,3 +134,5 @@ D5-RENAME (ADMIN DESK) GREEN by his order: rail group is ANEXOMAIL COMMAND OS, C
 D5-RENAME: GREEN withdrawn, live look showed old bundle; dist-desk rebuilt desk-7tlYkyiH.js, needs his web install then my live look.
 
 D5-RENAME GREEN (seen live, bundle desk-7tlYkyiH.js). One-line group label fix written, bundle desk-Bl9rJvCV.js, needs his web install.
+
+F4 NOTE (his word): 3 Dec 2026 HIS WORD (STANDING): the founder-side name of the Desk is ANEXOMAIL COMMAND CENTER OS (the original name); "Admin Desk" is only the technical folder name and never shown on a screen. NO outside product or company name (reference software) is ever written in code or in a demo file; research names stay in the blueprint research notes only. Founder gets ONLY money matters (refund above limit, payment dispute, billing error, credit approval, suspected payment fraud, other money matter); 90-95% of cases are fixed by employees at their own level. F4 stays in DISCUSSION until his "demo theek hai, code kero".
