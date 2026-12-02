@@ -301,6 +301,24 @@ if "--staged" in sys.argv:
         except Exception:
             fail("DESK PHASE START", "no Desk phase receipt: run python3 docs/cursor-work/server/desk-phase-start.py <phase> and READ it before changing Desk code (docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md)")
 
+# ONE PHASE LAW (his 2 Dec 2026 22:1x PKT, FINAL, STANDING: "ek time pe ek phase", after Claude started D5b without his word while D5 was closing): the rules said it in prose (CLAUDE.md, blueprint law item 11) but no gate compared a commit with it; DESK PHASE START only asked for a receipt of ANY phase. Now, in every staged commit:
+# (1) the gate ids ADDED to TECH-LAW-GATE.json (BL-<phase>-<n>) must all belong to ONE phase; (2) at most ONE new feature-checklist file and ONE new Desk/founder SQL file; (3) that phase must be named by his word in docs/claude/state/PHASE-START.txt (line "STARTED: <phase key> | his word: ..."); no start line = no commit. docs/claude/ONE-PHASE-LAW-02DEC.md
+if "--staged" in sys.argv:
+    _gt = sh("git", "diff", "--cached", "-U0", "--", "docs/claude/TECH-LAW-GATE.json")
+    _ids = re.findall(r'^\+\s*"id":\s*"([^"]+)"', _gt, re.M)
+    _keys = sorted({re.sub(r"-\d+$", "", i) for i in _ids if re.search(r"-\d+$", i)})
+    _newfiles = sh("git", "diff", "--cached", "--name-only", "--diff-filter=A").splitlines()
+    _cl = [f for f in _newfiles if re.search(r"FEATURE-CHECKLIST", f)]
+    _sq = [f for f in _newfiles if re.search(r"(admin-desk/sql/AD\d+[a-z]?\.sql|cursor-work/sql/E\d+[^/]*\.sql)$", f) and "/checks/" not in f and not f.startswith("admin-desk/")]
+    if len(_keys) > 1: fail("ONE PHASE", "this commit adds gate ids of " + str(len(_keys)) + " phases (" + ", ".join(_keys) + "): one phase per commit (his 2 Dec 22:1x law, docs/claude/ONE-PHASE-LAW-02DEC.md)")
+    if len(_cl) > 1: fail("ONE PHASE", "this commit adds " + str(len(_cl)) + " feature-checklist files (" + ", ".join(_cl) + "): one phase per commit")
+    if len(_sq) > 1: fail("ONE PHASE", "this commit adds " + str(len(_sq)) + " new SQL files (" + ", ".join(_sq) + "): one phase per commit")
+    if _keys:
+        _ps = open("docs/claude/state/PHASE-START.txt", errors="ignore").read() if os.path.exists("docs/claude/state/PHASE-START.txt") else ""
+        _ok = {m.group(1).strip() for m in re.finditer(r"^STARTED:\s*(\S+)\s*\|\s*his word:", _ps, re.M)}
+        for _k in _keys:
+            if _k not in _ok: fail("ONE PHASE", "phase " + _k + " was NOT started by his word: docs/claude/state/PHASE-START.txt has no line 'STARTED: " + _k + " | his word: <his exact words>' (no start word = no work, no commit)")
+
 # CODE BACKUP LAW (his 22 Nov 2026 06:02): backups/<lane>/<stamp>-<commit>/ is APPEND-ONLY. A staged change that modifies or deletes anything under backups/ fails; every backup archive must match its SHA256SUMS. Nothing pulls from backups/ unless he asks. docs/claude/CODE-BACKUP-LAW-22NOV.md
 try:
     _bs = sh("git", "diff", "--cached", "--name-status", "--", "backups/").splitlines()

@@ -1,0 +1,4 @@
+# PHASE START WORDS (his 2 Dec 2026 22:1x PKT ONE PHASE LAW). Claude adds a line ONLY when he says "shuru kero" (or the same words) for ONE phase, copying his exact words. The commit gate 'ONE PHASE' refuses gate ids of a phase that has no line here.
+# Format: STARTED: <phase key as in the gate ids, e.g. BL-29CC1-D5b> | his word: <his exact words> | <date time PKT>
+# Phases already started and closed before this law: not listed (the gate only judges ids ADDED in a commit).
+# BL-29CC1-D5b (SIDE: ADMIN DESK) is NOT started: he did not say shuru kero; the parked work was reverted (2 Dec 22:09).
