@@ -22,15 +22,7 @@
 .cc-f [aria-invalid=true]{border-color:#f87171}.cc-f em{font-style:normal;font-size:12px;color:#fca5a5;min-height:0}.cc-f em:empty{display:none}
 .cc-count{align-self:flex-end;font-size:12px}
 .cc-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-/* Send button = "Sidebar light" (his pick 4 Dec 2026): the blue of the sidebar edge light with a soft glow. While it is sending, a shimmer in the A logo colours (navy to platinum) runs across it; it moves by transform only. */
-.cc-go{position:relative;overflow:hidden;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid rgba(157,184,234,.6);cursor:pointer;font:600 14px Inter,sans-serif;color:#f5f8fb;background:linear-gradient(90deg,#2c4c79,#4a76c4);box-shadow:0 0 16px rgba(74,118,196,.45);transition:filter .15s ease,box-shadow .15s ease}
-.cc-go:hover:not(:disabled){filter:brightness(1.12);box-shadow:0 0 22px rgba(74,118,196,.7)}
-.cc-go:disabled{opacity:.6;cursor:default}
-.cc-go[data-busy]{opacity:1;background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));border-color:oklch(0.80 0.012 252)}
-.cc-go[data-busy]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(100deg,transparent,oklch(0.80 0.012 252 / .35) 35%,oklch(0.975 0.004 250 / .85) 50%,oklch(0.80 0.012 252 / .35) 65%,transparent);will-change:transform;animation:ccshim calc(1.6s * var(--mf,1)) linear infinite}
-@keyframes ccshim{from{transform:translateX(-110%)}to{transform:translateX(335%)}}
-@media (prefers-reduced-motion:reduce){.cc-go{transition:none}.cc-go[data-busy]::after{animation:none;opacity:0}}
-html[data-motion="none"] .cc-go[data-busy]::after{animation:none;opacity:0}
+.cc-go{min-height:44px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;font:600 14px Inter,sans-serif;color:#04201c;background:linear-gradient(90deg,#5eead4,#7dd3fc)}.cc-go:disabled{opacity:.6;cursor:default}
 .cc-ok{margin:0;color:#5eead4;font-size:14px}.cc-no{margin:0;color:#fca5a5;font-size:14px}
 .cc-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--dim,#a7b8d6)}.cc-steps b{color:var(--fg);font-weight:600}
 .cc-empty{margin:0;font-size:14px;color:var(--dim,#a7b8d6)}

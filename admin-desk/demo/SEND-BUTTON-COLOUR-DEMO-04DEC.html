@@ -4,7 +4,7 @@
 <style>
 :root{
   color-scheme:dark;
-  --a1:oklch(0.50 0.098 258); --a2:oklch(0.295 0.066 258); --a3:oklch(0.375 0.080 258); --a4:oklch(0.245 0.052 258);
+  --a1:oklch(0.50 0.098 258); --a2:oklch(0.295 0.066 258);
   --e1:oklch(0.975 0.004 250); --e2:oklch(0.80 0.012 252); --e3:oklch(0.60 0.016 253);
   --r1:#2c4c79; --r2:#4a76c4; --r3:#9db8ea; --r4:#f5f8fb;
   --bg:#070d1a; --dim:#a7b8d6; --mute:#7f93b8;
@@ -26,41 +26,34 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .row small{color:var(--mute);font-size:12px}
 .lab{font-size:11.5px;color:var(--mute);margin-top:4px}
-.go{min-height:44px;padding:10px 22px;border-radius:14px;font:600 14px Inter,sans-serif;cursor:pointer;transition:filter .15s ease,box-shadow .15s ease,transform .1s ease}
-.go:active{transform:translateY(1px)}
+.go{position:relative;min-height:44px;padding:10px 22px;border-radius:14px;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--r4);border:1px solid rgba(157,184,234,.45);background:linear-gradient(90deg,var(--r1),var(--r2));transition:filter .15s ease}
+.go:hover:not([disabled]){filter:brightness(1.08)}
 .go:focus-visible{outline:2px solid var(--r3);outline-offset:3px}
-.go[disabled]{opacity:.55;cursor:default}
-/* now: what is live today */
-.N .go{border:0;background:linear-gradient(90deg,#5eead4,#7dd3fc);color:#062a26}
-/* 1: the A logo */
-.B1 .go{border:1px solid var(--e2);background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--e1);box-shadow:inset 0 1px 0 rgba(245,248,251,.18),0 6px 18px rgba(0,0,0,.35)}
-.B1 .go:hover:not([disabled]){filter:brightness(1.12);box-shadow:inset 0 1px 0 rgba(245,248,251,.22),0 0 18px rgba(74,118,196,.45)}
-/* 2: platinum */
-.B2 .go{border:1px solid var(--e1);background:linear-gradient(180deg,var(--e1),var(--e2));color:oklch(0.245 0.052 258);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.B2 .go:hover:not([disabled]){filter:brightness(1.05);box-shadow:0 0 18px rgba(157,184,234,.5)}
-/* 3: sidebar light */
-.B3 .go{border:1px solid rgba(157,184,234,.6);background:linear-gradient(90deg,var(--r1),var(--r2));color:var(--r4);box-shadow:0 0 16px rgba(74,118,196,.45)}
-.B3 .go:hover:not([disabled]){filter:brightness(1.12);box-shadow:0 0 22px rgba(74,118,196,.7)}
-/* his pick: Choice 3; while sending a shimmer in the A logo colours runs across the button */
-.B3 .go[disabled]{position:relative;overflow:hidden;opacity:1;background:linear-gradient(135deg,var(--a1),var(--a2));border-color:var(--e2)}
-.B3 .go[disabled]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,oklch(0.80 0.012 252 / .35) 35%,oklch(0.975 0.004 250 / .85) 50%,oklch(0.80 0.012 252 / .35) 65%,transparent);animation:shim 1.6s linear infinite}
-@keyframes shim{from{transform:translateX(-110%)}to{transform:translateX(335%)}}
-@media (prefers-reduced-motion:reduce){.go{transition:none}.B3 .go[disabled]::after{animation:none;opacity:0}}
+.go[disabled]{cursor:default;color:rgba(245,248,251,.82)}
+/* glow levels */
+.G0 .go{box-shadow:0 0 16px rgba(74,118,196,.45)}
+.G1 .go{box-shadow:0 0 10px rgba(74,118,196,.22)}
+.G2 .go{box-shadow:0 0 6px rgba(74,118,196,.12)}
+/* while sending: a very light line of the A logo colours travels on the side edge of the button, nothing sweeps across it */
+.G1 .go[disabled]::after,.G2 .go[disabled]::after{content:"";position:absolute;right:-1px;top:8px;bottom:8px;width:2px;border-radius:2px;opacity:.55;
+  background:linear-gradient(180deg,transparent,var(--e1) 40%,var(--e2) 60%,transparent) 0 0/100% 45% no-repeat,linear-gradient(180deg,transparent,var(--a1) 30%,var(--a2) 70%,transparent);animation:side 2.4s ease-in-out infinite alternate}
+.G2 .go[disabled]::after{opacity:.4}
+@keyframes side{from{background-position:0 0,0 0}to{background-position:0 100%,0 0}}
+@media (prefers-reduced-motion:reduce){.go{transition:none}.go[disabled]::after{animation:none}}
 .foot{margin-top:22px;color:var(--mute);font-size:12.5px;max-width:84ch}
 </style>
 
 <div class="wrap">
   <span class="note">Demo only · sample form · no code of the site is changed</span>
-  <h1>“Send to Command Center” button in your colours</h1>
-  <p class="sub">Today the button is teal, which belongs to neither the A logo nor the sidebar. Three choices below, each shown ready and while sending. Move the mouse over a button to see its hover.</p>
+  <h1>“Send to Command Center” button: Sidebar light, lighter glow</h1>
+  <p class="sub">Your pick, Choice 3, with the glow turned down. Nothing sweeps across the button. While it is sending, a very light line in the A logo colours moves on the side edge only.</p>
   <div class="grid" id="g"></div>
-  <p class="foot">All three: 44 px tall for touch, readable text contrast, a visible keyboard focus ring, and the same button on phone, tablet and laptop.</p>
+  <p class="foot">Both new looks: 44 px tall for touch, a visible keyboard focus ring, the same button on phone, tablet and laptop. Earlier choices (Logo A, Platinum) are dropped by your pick.</p>
 </div>
 <script>
-const L=[["N","Today","Teal (live now)","For comparison only."],
-["B1","Choice 1","Logo A","Navy of the A logo with its platinum edge. Matches the chosen row of the drop-down."],
-["B2","Choice 2","Platinum","Bright platinum with navy text. The strongest button on the page, like the edge of the A."],
-["B3","Choice 3 · picked","Sidebar light","The blue of the sidebar edge light with a soft glow. While sending, a shimmer in the A logo colours runs across it."]];
+const L=[["G0","Before","Glow as first shown","For comparison only. No side light."],
+["G1","Look 1","Light glow","About half the glow. Side light while sending, light."],
+["G2","Look 2","Very light glow","Almost no glow. Side light while sending, very light."]];
 document.getElementById("g").innerHTML=L.map(([k,t,n,d])=>`<section class="col ${k}"><div class="tag">${t}</div><h2>${n}</h2><p>${d}</p>
 <div class="card"><div class="f">Short note<div class="box">Customer asks about a double charge.</div></div>
 <div><div class="row"><button type="button" class="go">Send to Command Center</button><small>Pressing twice never sends twice.</small></div><div class="lab">Ready</div></div>
