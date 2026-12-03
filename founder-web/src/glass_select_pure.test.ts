@@ -18,7 +18,7 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
   });
   test("the list ends above the Send button: its height follows the gap, never under three rows, never over 280 px", () => {
     expect(listRoom(170)).toBe(154); expect(listRoom(20)).toBe(132); expect(listRoom(900)).toBe(280);
-    const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).toContain('className="cc-go" data-gsel-stop=""');
+    const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).toContain('className="cc-go" data-gsel-stop="" data-busy={busy ? "" : undefined}');
     expect(readFileSync(new URL("./GlassSelect.tsx", import.meta.url), "utf8")).toContain("[data-gsel-stop]");
   });
   test("priority rows carry their own colour and the word; the edge light moves by transform only; typing rests the moving background", () => {
@@ -26,5 +26,10 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
     for (const w of ['[data-w="urgent"]{--tone:#ff6b6b', '[data-w="high"]{--tone:#ffb547', '[data-w="normal"]{--tone:#5aa2ff', "@keyframes gseltravel{from{transform:translateY(0)}", 'html[data-motion="none"] .gsel-rail::after{animation:none}']) expect(css).toContain(w);
     expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('describedBy="cc-l-priority" tones />');
     expect(readFileSync(new URL("./cinema.css", import.meta.url), "utf8")).toContain("html:has(input:focus,textarea:focus,[contenteditable=\"true\"]:focus) .aurora i");
+  });
+  test("the Send button is the sidebar light blue and shimmers in the A logo colours while sending", () => {
+    const css = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+    for (const w of ["background:linear-gradient(90deg,#2c4c79,#4a76c4)", ".cc-go[data-busy]::after", "@keyframes ccshim{from{transform:translateX(-110%)}", 'html[data-motion="none"] .cc-go[data-busy]::after{animation:none']) expect(css).toContain(w);
+    expect(css).not.toMatch(/\.cc-go\{[^}]*#5eead4/);
   });
 });

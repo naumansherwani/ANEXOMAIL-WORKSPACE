@@ -41,7 +41,11 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 /* 3: sidebar light */
 .B3 .go{border:1px solid rgba(157,184,234,.6);background:linear-gradient(90deg,var(--r1),var(--r2));color:var(--r4);box-shadow:0 0 16px rgba(74,118,196,.45)}
 .B3 .go:hover:not([disabled]){filter:brightness(1.12);box-shadow:0 0 22px rgba(74,118,196,.7)}
-@media (prefers-reduced-motion:reduce){.go{transition:none}}
+/* his pick: Choice 3; while sending a shimmer in the A logo colours runs across the button */
+.B3 .go[disabled]{position:relative;overflow:hidden;opacity:1;background:linear-gradient(135deg,var(--a1),var(--a2));border-color:var(--e2)}
+.B3 .go[disabled]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,oklch(0.80 0.012 252 / .35) 35%,oklch(0.975 0.004 250 / .85) 50%,oklch(0.80 0.012 252 / .35) 65%,transparent);animation:shim 1.6s linear infinite}
+@keyframes shim{from{transform:translateX(-110%)}to{transform:translateX(335%)}}
+@media (prefers-reduced-motion:reduce){.go{transition:none}.B3 .go[disabled]::after{animation:none;opacity:0}}
 .foot{margin-top:22px;color:var(--mute);font-size:12.5px;max-width:84ch}
 </style>
 
@@ -56,7 +60,7 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 const L=[["N","Today","Teal (live now)","For comparison only."],
 ["B1","Choice 1","Logo A","Navy of the A logo with its platinum edge. Matches the chosen row of the drop-down."],
 ["B2","Choice 2","Platinum","Bright platinum with navy text. The strongest button on the page, like the edge of the A."],
-["B3","Choice 3","Sidebar light","The blue of the sidebar edge light with a soft glow."]];
+["B3","Choice 3 · picked","Sidebar light","The blue of the sidebar edge light with a soft glow. While sending, a shimmer in the A logo colours runs across it."]];
 document.getElementById("g").innerHTML=L.map(([k,t,n,d])=>`<section class="col ${k}"><div class="tag">${t}</div><h2>${n}</h2><p>${d}</p>
 <div class="card"><div class="f">Short note<div class="box">Customer asks about a double charge.</div></div>
 <div><div class="row"><button type="button" class="go">Send to Command Center</button><small>Pressing twice never sends twice.</small></div><div class="lab">Ready</div></div>
