@@ -33,16 +33,18 @@ print(base64.b64encode(ed).decode(), base64.b64encode(pq).decode(), fp)
 PED="${PEERS%% *}"; R="${PEERS#* }"; PPQ="${R%% *}"; HUBFP="${R#* }"
 echo "   Hub keys read: Ed25519 and ML-DSA-65. Hub fingerprint: $HUBFP"
 
-echo "== 2/6 the founder account (one account expected)"
+echo "== 2/6 the founder account"
 if [ -n "${LW_FUID:-}" ]; then FUID="$LW_FUID"; else
   [ -r "$ETC/anexomail/sync.env" ] || stop "$ETC/anexomail/sync.env is not readable"
   # the file is a shell file (it may say export, or use quotes): it is read the same way sql-run.sh reads it, inside a subshell
   WORKING_URL="$( ( set +u; . "$ETC/anexomail/sync.env" >/dev/null 2>&1; printf '%s' "${WORKING_URL:-}" ) )"
   [ -n "$WORKING_URL" ] || stop "the database address is not set in $ETC/anexomail/sync.env"
   command -v psql >/dev/null || stop "psql is not installed"
-  FUIDS="$(psql "$WORKING_URL" -X -q -t -A -c 'select user_id from public.founder_accounts order by 1' 2>/dev/null)" || stop "the database did not answer the founder account question"
-  [ "$(printf '%s\n' "$FUIDS" | grep -c .)" = 1 ] || stop "expected exactly one founder account, found $(printf '%s\n' "$FUIDS" | grep -c .)"
-  FUID="$FUIDS"
+  # more than one founder account can exist: the one the Chairman really signs in with is taken = the account whose live (not revoked) passkey was used most recently
+  FUID="$(psql "$WORKING_URL" -X -q -t -A -c 'select a.user_id from public.founder_accounts a join public.founder_passkeys p on p.user_id = a.user_id where p.revoked_at is null and p.last_used_at is not null order by p.last_used_at desc limit 1' 2>/dev/null)" || stop "the database did not answer the founder account question"
+  NACC="$(psql "$WORKING_URL" -X -q -t -A -c 'select count(*) from public.founder_accounts' 2>/dev/null)"
+  [ -n "$FUID" ] || stop "no founder account has a passkey that was ever used ($NACC accounts)"
+  echo "   founder accounts: ${NACC:-?}; taken = the one whose passkey signed in most recently"
 fi
 case "$FUID" in [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-????-????-????-????????????) ;; *) stop "the founder id is not a uuid";; esac
 echo "   founder account found (id not printed)"
