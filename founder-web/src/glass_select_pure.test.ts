@@ -44,7 +44,7 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
   });
   test("the note box light goes round the whole box and stops while he types", () => {
     const cc = readFileSync(new URL("./command_center.css", import.meta.url), "utf8"), page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
-    for (const w of ["conic-gradient(from var(--ccang)", "linear infinite paused}", ".cc-note:hover::after,.cc-note:focus-within::after{opacity:.75;animation-play-state:running}", ".cc-note.typing::after{opacity:0;animation-play-state:paused}", 'html[data-motion="none"] .cc-note::after{opacity:0!important}']) expect(cc).toContain(w);
+    for (const w of ["conic-gradient(from var(--ccang)", "linear infinite paused}", ".cc-note:hover::after,.cc-note:focus-within::after{opacity:.75;animation-play-state:running}", ".cc-note.typing::after{opacity:0;animation-play-state:paused}", 'html[data-notelight="off"] .cc-note::after{opacity:0!important;animation:none!important}']) expect(cc).toContain(w);
     expect(page).toContain('className={"cc-note" + (typing ? " typing" : "")}'); expect(page).toContain("noteTyped();"); expect(page).toContain("P.NOTE_LIGHT_REST_MS");
   });
 });
