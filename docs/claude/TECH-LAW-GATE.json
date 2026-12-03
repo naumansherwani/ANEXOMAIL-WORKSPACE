@@ -5137,6 +5137,150 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-1",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-1 in CODE (universal law, his 4 Dec order, Desk only): One closed registry table desk.fadm_escalation_reason (word, label, money, since, digest).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_escalation_reason",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-2",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-2 in CODE (universal law, his 4 Dec order, Desk only): Three new money-matter words: payment_dispute, billing_error, suspected_payment_fraud.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "('suspected_payment_fraud', 'Suspected payment fraud',            true,  'AD59'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-3",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-3 in CODE (universal law, his 4 Dec order, Desk only): Table law: a refund, credit, compensation or discount word can never be registered (his decision).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "word !~ '(refund|credit|compensat|discount)'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-4",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-4 in CODE (universal law, his 4 Dec order, Desk only): Append-only: a row cannot be edited, deleted or truncated.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "CREATE TRIGGER esc_reason_ro BEFORE UPDATE OR DELETE ON desk.fadm_escalation_reason",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-5",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-5 in CODE (universal law, his 4 Dec order, Desk only): Domain-separated, length-prefixed SHA-256 digest per row, set by trigger.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "'desk.escalation_reason.v1|'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-6",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-6 in CODE (universal law, his 4 Dec order, Desk only): Forced row-level security with a deny-all policy; PUBLIC, anon, authenticated closed.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "ALTER TABLE desk.fadm_escalation_reason FORCE ROW LEVEL SECURITY",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-7",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-7 in CODE (universal law, his 4 Dec order, Desk only): The case table reason is a foreign key to the registry; the inline list is gone.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "ADD CONSTRAINT fadm_escalation_reason_fk FOREIGN KEY (reason) REFERENCES desk.fadm_escalation_reason (word)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-8",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-8 in CODE (universal law, his 4 Dec order, Desk only): The engine door and the bridge door read the registry; re-created from their own installed source with only the list replaced.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "EXECUTE replace(src, old, new);",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-9",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-9 in CODE (universal law, his 4 Dec order, Desk only): Fail closed: if a door does not carry the list that was read, nothing changes.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "USING ERRCODE = 'P0BF2'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-10",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-10 in CODE (universal law, his 4 Dec order, Desk only): Staff-only read door of the registry for screens (word, label, money; no digest).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_reasons(p_actor uuid)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-11",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-11 in CODE (universal law, his 4 Dec order, Desk only): Verifier: every row digest recomputes.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_reason_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-12",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-12 in CODE (universal law, his 4 Dec order, Desk only): Selftest with refusal tests (refund word, credit word, discount label, edit, delete, unknown word on both doors, note guard), rolled back.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql",
+   "must": "'the bridge door refuses a credit word'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-13",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-13 in CODE (universal law, his 4 Dec order, Desk only): The Desk word lists equal the registry; the three arriving words have plain labels and are not offered in the staff form.",
+   "file": "founder-web/src/desk/desk_case_pure.test.ts",
+   "must": "FD5-13 the Desk word lists equal the AD59 registry",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-14",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-14 in CODE (universal law, his 4 Dec order, Desk only): Lists show the plain label of an arriving word.",
+   "file": "founder-web/src/desk/desk_case_pure.ts",
+   "must": "export const ARRIVING_REASONS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-15",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-15 in CODE (universal law, his 4 Dec order, Desk only): CHECK file with FACT lines from the real rows.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD59-check.sql",
+   "must": "every stored case carries a registry word (FACT)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FD5-16",
+   "why": "BL-29CC1-FD-OPEN-5 checklist line FD5-16 in CODE (universal law, his 4 Dec order, Desk only): Rule 52 hybrid untouched: the word rides inside the request signed by Ed25519 AND ML-DSA-65; the bridge door passes it on unchanged.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "pub struct Esc { pub request_id: String, pub company: String, pub reason: String",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

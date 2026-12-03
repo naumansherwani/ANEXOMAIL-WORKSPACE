@@ -195,6 +195,7 @@ founder-web/dist-desk/assets/desk-7tlYkyiH.js
 founder-web/dist-desk/assets/desk-BS-D4DZg.js
 founder-web/dist-desk/assets/desk-BSjuQyXW.js
 founder-web/dist-desk/assets/desk-BccyC-tI.js
+founder-web/dist-desk/assets/desk-BiLG1FMp.js
 founder-web/dist-desk/assets/desk-Bl9rJvCV.js
 founder-web/dist-desk/assets/desk-Bmwai1Ui.js
 founder-web/dist-desk/assets/desk-C8pF8C0a.js
@@ -207,6 +208,8 @@ founder-web/dist-desk/assets/desk-MnLKMErc.js
 founder-web/dist-desk/assets/desk-hFhWP5iS.js
 founder-web/dist-desk/assets/desk-kUCheksp.js
 founder-web/dist-desk/assets/desk-qhQ_Ulle.css
+founder-web/dist-desk/assets/desk-rqmjOmnj.css
+founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/kernel.worker-CJc0PEm3.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css

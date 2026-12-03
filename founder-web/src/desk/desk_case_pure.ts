@@ -53,4 +53,6 @@ export function statusWords(s: string): string {
   return ({ created: "Created", queued: "Created, waiting to be received", received: "Received by the owner", in_review: "Being looked at", decided: "Decision made", returned: "Answer is back", closed: "Closed", stuck: "Could not be handed over yet, a person is looking" } as Record<string, string>)[s] ?? "Unknown";
 }
 export function targetWords(p: Priority): string { const m = TARGET_MIN[p]; return `Target to answer: ${m < 60 ? `${m} minutes` : `${m / 60} ${m === 60 ? "hour" : "hours"}`} (a target, not a promise)`; }
-export function reasonWords(r: string): string { return REASONS.find((x) => x[0] === r)?.[1] ?? r; }
+/** Words that only arrive from Executive Command (registry AD59); shown in lists, never offered in the staff form. */
+export const ARRIVING_REASONS = [["payment_dispute", "Payment dispute"], ["billing_error", "Billing error"], ["suspected_payment_fraud", "Suspected payment fraud"]] as const;
+export function reasonWords(r: string): string { return REASONS.find((x) => x[0] === r)?.[1] ?? ARRIVING_REASONS.find((x) => x[0] === r)?.[1] ?? r; }

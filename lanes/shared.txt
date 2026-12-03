@@ -84,6 +84,7 @@ admin-desk/DESK-PHASES-22NOV.md
 admin-desk/DESK-SIX-SECTIONS-22NOV.md
 admin-desk/DONE-DO-NOT-REPEAT.md
 admin-desk/EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
+admin-desk/FD5-BL-29CC1-FEATURE-CHECKLIST-04DEC.md
 admin-desk/FEATURE-FEED-AND-EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 admin-desk/FOLDER-PHASES-22NOV.md
 admin-desk/FOUNDER-ESCALATION-INBOX-PLAN-23NOV.md
@@ -381,6 +382,7 @@ admin-desk/sql/AD55.sql
 admin-desk/sql/AD56.sql
 admin-desk/sql/AD57.sql
 admin-desk/sql/AD58.sql
+admin-desk/sql/AD59.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -448,6 +450,7 @@ admin-desk/sql/checks/AD55-check.sql
 admin-desk/sql/checks/AD56-check.sql
 admin-desk/sql/checks/AD57-check.sql
 admin-desk/sql/checks/AD58-check.sql
+admin-desk/sql/checks/AD59-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql
