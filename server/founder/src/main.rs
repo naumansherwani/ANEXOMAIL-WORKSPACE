@@ -957,6 +957,7 @@ pub fn app(st: S) -> Router {
         .route("/founder/v1/command-center/escalate", axum::routing::post(bridge_reader::escalate))   // F3: queue an escalation in the outbox (founder session + device token + signed write)
         .route("/founder/v1/command-center/escalations", axum::routing::post(bridge_reader::escalations))   // F3: the outbox state, never the note
         .route("/founder/v1/command-center/wire", axum::routing::post(bridge_reader::wire))   // F5: the real state of the connection (closed keys only)
+        .route("/founder/v1/command-center/receipt", axum::routing::post(bridge_reader::receipt))   // F4-OPEN-2: signed receipt + RFC 9162 inclusion proof (E215)
         .route("/founder/v1/command-center/glance", axum::routing::post(bridge_reader::glance))   // F2: one way, founder session + device token
         .route("/founder/v1/vault/recovery-complete", axum::routing::post(vault::recovery_complete))
         .route("/founder/v1/keys/state", axum::routing::post(keylog::state))
@@ -1120,6 +1121,7 @@ async fn main() {
     if std::env::args().any(|a| a == "bridge-ceremony") { match bridge_reader::print_ceremony() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-ceremony FAILED: {e}"); std::process::exit(1); } } }   // D4a-2: both fingerprints in groups of four, never a seed
     if std::env::args().any(|a| a == "bridge-register") { match bridge_reader::register_key().await { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-register FAILED: {e}"); std::process::exit(1); } } }   // D4a-3: registers the hybrid key (E210), never switches the wire on
     if let Some(i) = std::env::args().position(|a| a == "bridge-confirm") { match bridge_reader::confirm_ceremony(&std::env::args().nth(i + 1).unwrap_or_default()).await { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-confirm FAILED: {e}"); std::process::exit(1); } } }   // D4a-4: records the out-of-band comparison (E213)
+    if let Some(i) = std::env::args().position(|a| a == "bridge-receipt-verify") { match bridge_reader::receipt_verify_cli(&std::env::args().nth(i + 1).unwrap_or_default()) { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("{e}"); std::process::exit(1); } } }   // F4-40: offline receipt check, no network, no database
     if std::env::args().any(|a| a == "bridge-selftest") { match bridge_reader::selftest() { Ok(m) => { println!("{m}"); return; } Err(e) => { eprintln!("bridge-selftest FAILED: {e}"); std::process::exit(1); } } }   // F2-17: installer proof, no network, no database
     pulse::mark_start();
     if let Some(i) = std::env::args().position(|a| a == "--gen-token-key") { // installer: ek baar, key file 0400 (service user ke liye chown installer karta hai)

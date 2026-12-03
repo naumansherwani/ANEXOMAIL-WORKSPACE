@@ -75,6 +75,22 @@ describe("connection and counts (F4-2, F4-5)", () => {
   test("key age words", () => { expect(P.keyNote("red")).toContain("too old"); expect(P.keyNote("green")).toBeNull(); });
 });
 describe("his laws on the words of this screen", () => {
+  test("receipt: only a delivered matter with a real request id has the button", () => {
+    expect(P.receiptAvailable({ state: "sent", request_id: "req_0123456789abcdef" })).toBe(true);
+    expect(P.receiptAvailable({ state: "queued", request_id: "req_0123456789abcdef" })).toBe(false);
+    expect(P.receiptAvailable({ state: "sent", request_id: "short" })).toBe(false);
+    expect(P.receiptBody("req_0123456789abcdef")).toEqual({ request_id: "req_0123456789abcdef" });
+  });
+  test("receipt: a good answer becomes a file, anything else says so in plain words and fakes nothing", () => {
+    const good = { why: "ok", case_no: "CASE-42", file_name: "receipt-CASE-42.json", receipt: { v: 1, note: "n", ed: "e", pq: "p", proof: [] } };
+    const r = P.receiptResult(200, good); expect(r.ok).toBe(true); if (r.ok) { expect(r.fileName).toBe("receipt-CASE-42.json"); expect(JSON.parse(r.json).v).toBe(1); expect(r.text).toContain("CASE-42"); }
+    expect(P.receiptResult(200, { ...good, file_name: "../evil.json" }).ok).toBe(false);
+    expect(P.receiptResult(200, { ...good, receipt: { v: 2 } }).ok).toBe(false);
+    expect(P.receiptResult(200, { why: "not_delivered" }).ok).toBe(false);
+    expect(P.receiptResult(200, { why: "off" }).text).toContain("switched off");
+    expect(P.receiptResult(503, null).text).toContain("not available");
+    expect(P.receiptResult(401, null).text).toContain("sign in");
+  });
   test("no banned word and no outside product name in any word the screen can show", () => {
     const all = JSON.stringify([P.REASONS, P.PRIORITIES, P.unavailableText]).toLowerCase() + Object.values((P as any)).filter((x) => typeof x === "function").length;
     for (const w of P.BANNED_ON_SCREEN) expect(all.includes(w)).toBe(false);

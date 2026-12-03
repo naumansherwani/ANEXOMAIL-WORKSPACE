@@ -133,6 +133,21 @@ export function tiles(g: Glance): Tile[] {
   if (e != null) out.push({ label: "Escalations", value: e, sub: "In the last 24 hours", tone: "wait" });
   return out;
 }
+// ---- the receipt (F4-OPEN-2: E215 + the founder door /receipt). The page asks, shows plain words and saves the file; the proof is checked on the server and offline by the Rust verifier.
+export const receiptBody = (requestId: string): { request_id: string } => ({ request_id: requestId });
+export const receiptAvailable = (it: Pick<Item, "state" | "request_id">): boolean => it.state === "sent" && /^[A-Za-z0-9_-]{16,64}$/.test(it.request_id);
+export type ReceiptOut = { ok: true; text: string; fileName: string; json: string } | { ok: false; text: string };
+const SAFE_FILE = /^receipt-[A-Za-z0-9_-]{3,40}\.json$/;
+export function receiptResult(status: number, body: any): ReceiptOut {
+  const r = body?.receipt;
+  if (status === 200 && body?.why === "ok" && r && typeof r === "object" && r.v === 1 && typeof r.note === "string" && typeof r.ed === "string" && typeof r.pq === "string" && Array.isArray(r.proof) && typeof body.file_name === "string" && SAFE_FILE.test(body.file_name)) {
+    return { ok: true, text: `Receipt ready for case ${String(body.case_no)}. It is saved to your device.`, fileName: body.file_name, json: JSON.stringify(r) };
+  }
+  if (body?.why === "not_delivered") return { ok: false, text: "No receipt yet. The Command Center has not confirmed this matter." };
+  if (body?.why === "off") return { ok: false, text: "Receipt not available. The connection is switched off." };
+  if (status === 401 || status === 403) return { ok: false, text: "Please sign in again." };
+  return { ok: false, text: "Receipt not available right now. Nothing was made up." };
+}
 export const unavailableText = "Data unavailable. We could not prove this answer is genuine, so nothing is shown instead of a wrong number.";
 
 // ---- words that must never be on this screen (his laws) ---------------------------------------------------------------------------------------------------------

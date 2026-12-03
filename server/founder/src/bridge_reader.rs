@@ -23,6 +23,7 @@ pub const RTAG: &str = "anexo-desk-bridge";
 pub const CTX_REQ: &[u8] = b"anexo-bridge-req-v1";
 pub const CTX_RESP: &[u8] = b"anexo-bridge-resp-v1";
 pub const CTX_HEAD: &[u8] = b"anexo-bridge-head-v1";
+pub const CTX_RECEIPT: &[u8] = b"anexo-bridge-receipt-v1";   // F4-36: its own FIPS 204 context, so a head or a request signature never passes as a receipt
 pub const FP_DOMAIN: &[u8] = b"anexo-bridge-hybrid-v1";
 const COV: &str = "(\"@method\" \"@path\" \"content-type\" \"content-digest\")";
 const RCOV: &str = "(\"@status\" \"content-type\" \"content-digest\" \"wimse-req-nonce\")";
@@ -400,6 +401,104 @@ pub async fn worker(st: S) {
     loop { t.tick().await; match head_round(&sb, cfg, k, &dir).await { Ok(n) if n > 0 => eprintln!("founder: bridge heads copied: {n}"), Err(e) => eprintln!("founder: bridge head round: {e}"), _ => {} } }
 }
 
+
+// ---------------------------------------------------------------- BL-29CC1-F4 F4-OPEN-2 (SIDE: FOUNDER, 3 Dec 2026): the signed RECEIPT with an RFC 9162 inclusion proof (E215)
+// Shape of RFC 9942 COSE Receipts / IETF SCITT: the signer states "this record is in my log" with the signed tree size and root plus the inclusion path, so the receipt verifies offline with only the public keys.
+const RECEIPT_LABEL: &str = "anexo-founder-receipt v1";
+/// F4-35: the receipt note is closed text of exactly 12 lines; nothing else is ever added.
+pub struct ReceiptFields { pub request_id: String, pub case_no: String, pub payload_hex: String, pub target_minutes: i64, pub due_at: i64, pub sent_at: i64, pub leaf_hex: String, pub index: i64, pub size: i64, pub root_hex: String, pub signed_at: i64 }
+fn is_hex32(h: &str) -> bool { h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()) }
+fn is_word(h: &str, lo: usize, hi: usize) -> bool { h.len() >= lo && h.len() <= hi && h.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') }
+pub fn receipt_note(f: &ReceiptFields) -> Result<String, &'static str> {
+    if !is_word(&f.request_id, 16, 64) || !is_word(&f.case_no, 3, 40) || !is_hex32(&f.payload_hex) || !is_hex32(&f.leaf_hex) || !is_hex32(&f.root_hex) { return Err("bad_receipt"); }
+    if f.target_minutes < 1 || f.due_at < 1 || f.sent_at < 1 || f.index < 0 || f.size < 1 || f.index >= f.size || f.signed_at < 1 { return Err("bad_receipt"); }
+    let root = hex::decode(&f.root_hex).map_err(|_| "bad_receipt")?;
+    Ok(format!("{RECEIPT_LABEL}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n", f.request_id, f.case_no, f.payload_hex, f.target_minutes, f.due_at, f.sent_at, f.leaf_hex, f.index, f.size, B64.encode(root), f.signed_at))
+}
+pub fn parse_receipt_note(note: &str) -> Result<ReceiptFields, &'static str> {
+    let l: Vec<&str> = note.lines().collect();
+    if l.len() != 12 || l[0] != RECEIPT_LABEL || !note.ends_with('\n') { return Err("bad_note"); }
+    let n = |i: usize| l[i].parse::<i64>().map_err(|_| "bad_note");
+    let root = B64.decode(l[10]).ok().filter(|r| r.len() == 32).ok_or("bad_note")?;
+    let f = ReceiptFields { request_id: l[1].into(), case_no: l[2].into(), payload_hex: l[3].into(), target_minutes: n(4)?, due_at: n(5)?, sent_at: n(6)?, leaf_hex: l[7].into(), index: n(8)?, size: n(9)?, root_hex: hex(&root), signed_at: n(11)? };
+    if receipt_note(&f)? != note { return Err("bad_note"); }   // the note must be exactly the canonical text, byte for byte
+    Ok(f)
+}
+/// F4-36: BOTH signatures over the same note; Ed25519 and ML-DSA-65 under the receipt context.
+pub fn sign_receipt(k: &Keys, note: &str) -> Result<HeadSig, String> { Ok(HeadSig { ed: k.ed.sign(note.as_bytes()).as_ref().to_vec(), pq: k.pq.sign_ctx(note.as_bytes(), CTX_RECEIPT)? }) }
+/// F4-37: RFC 9162 section 2.1.3.2, step for step. `leaf` is the SQL row hash, the tree leaf is SHA-256(0x00 || leaf). Returns the recomputed root.
+pub fn merkle_root_from_proof(leaf: &[u8; 32], index: u64, size: u64, proof: &[[u8; 32]]) -> Option<[u8; 32]> {
+    if size < 1 || index >= size { return None; }
+    let (mut fnn, mut snn) = (index, size - 1);
+    let mut r: [u8; 32] = { let mut h = Sha256::new(); h.update([0u8]); h.update(leaf); h.finalize().into() };
+    for p in proof {
+        if snn == 0 { return None; }
+        let node = |a: &[u8], b: &[u8]| -> [u8; 32] { let mut h = Sha256::new(); h.update([1u8]); h.update(a); h.update(b); h.finalize().into() };
+        if fnn & 1 == 1 || fnn == snn {
+            r = node(p, &r);
+            if fnn & 1 == 0 { while fnn & 1 == 0 && fnn != 0 { fnn >>= 1; snn >>= 1; } }
+        } else { r = node(&r, p); }
+        fnn >>= 1; snn >>= 1;
+    }
+    if snn == 0 { Some(r) } else { None }
+}
+fn hex32(h: &str) -> Option<[u8; 32]> { hex::decode(h).ok().and_then(|b| <[u8; 32]>::try_from(b).ok()) }
+/// The receipt FILE a founder saves: closed keys only.
+pub fn receipt_file(note: &str, s: &HeadSig, proof: &[String]) -> Value { json!({"v": 1, "note": B64.encode(note), "ed": B64.encode(&s.ed), "pq": B64.encode(&s.pq), "proof": proof}) }
+/// F4-38: the OFFLINE verifier. Accepts a receipt only if both signatures verify AND the inclusion path recomputes the signed root AND the note is canonical. Returns the verified fields.
+pub fn verify_receipt_text(text: &str, ed_pk: &[u8], pq_pk: &[u8]) -> Result<ReceiptFields, &'static str> {
+    let v: Value = serde_json::from_str(text.trim_end()).map_err(|_| "bad_file")?;
+    let o = v.as_object().ok_or("bad_file")?;
+    if o.len() != 5 || o.get("v") != Some(&json!(1)) { return Err("bad_file"); }
+    let b = |n: &str| o.get(n).and_then(|x| x.as_str()).and_then(|x| B64.decode(x).ok()).ok_or("bad_file");
+    let note = String::from_utf8(b("note")?).map_err(|_| "bad_file")?;
+    let (ed, pqs) = (b("ed")?, b("pq")?);
+    let ed_ok = UnparsedPublicKey::new(&ED25519, ed_pk).verify(note.as_bytes(), &ed).is_ok();
+    let pq_ok = pq::verify_ctx(pq_pk, note.as_bytes(), &pqs, CTX_RECEIPT);
+    if !(ed_ok & pq_ok) { return Err("sig"); }   // both are always evaluated, both must pass (LAMPS composite rule)
+    let f = parse_receipt_note(&note)?;
+    let arr = o.get("proof").and_then(|x| x.as_array()).filter(|a| a.len() <= 40).ok_or("bad_file")?;
+    let mut path: Vec<[u8; 32]> = Vec::new();
+    for e in arr { path.push(hex32(e.as_str().ok_or("bad_file")?).ok_or("bad_file")?); }
+    let leaf = hex32(&f.leaf_hex).ok_or("bad_note")?; let root = hex32(&f.root_hex).ok_or("bad_note")?;
+    if merkle_root_from_proof(&leaf, f.index as u64, f.size as u64, &path) != Some(root) { return Err("proof"); }
+    Ok(f)
+}
+fn receipt_shape_in(r: &Value) -> Option<ReceiptFields> {
+    let s = |k: &str| r.get(k).and_then(|x| x.as_str()).map(str::to_string);
+    let i = |k: &str| r.get(k).and_then(|x| x.as_i64());
+    Some(ReceiptFields { request_id: s("request_id")?, case_no: s("case_no")?, payload_hex: s("payload_sha256")?, target_minutes: i("target_minutes")?, due_at: i("due_at")?, sent_at: i("sent_at")?, leaf_hex: s("leaf")?, index: i("index")?, size: i("size")?, root_hex: s("root")?, signed_at: now_s() })
+}
+/// F4-39: POST /founder/v1/command-center/receipt {request_id}: founder session + device token, one-key closed body. The receipt is signed by BOTH founder bridge keys; the answer to the browser goes through the hybrid envelope (kernel verified).
+pub async fn receipt(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
+    const PATH: &str = "/founder/v1/command-center/receipt";
+    let (uid, _e, _d) = match pk::ctx(&st, &h, PATH, &body, false).await { Ok(x) => x, Err(r) => return r };
+    let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
+    if body.len() > 256 { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
+    let Ok(v) = serde_json::from_slice::<Value>(&body) else { return refuse(StatusCode::BAD_REQUEST, "bad_body"); };
+    let Some(rid) = v.as_object().filter(|o| o.len() == 1).and_then(|o| o.get("request_id")).and_then(|x| x.as_str()).filter(|r| is_word(r, 16, 64)) else { return refuse(StatusCode::BAD_REQUEST, "bad_body"); };
+    let Some((cfg, k)) = STATE.get().and_then(|s| s.as_ref()) else { return crate::signed(&st, json!({"why": "off"})); };
+    let word = |w: &str| crate::signed(&st, json!({"why": if ["not_delivered", "no_such_request", "no_such_tree", "proof_failed", "not_founder", "bad_input"].contains(&w) { w } else { "failed" }}));
+    let p = match sb.rpc_msg("fbridge_receipt_proof", json!({"p_uid": uid, "p_request_id": rid})).await { Ok(p) => p, Err(_) => return refuse(StatusCode::SERVICE_UNAVAILABLE, "database unavailable") };
+    if p["why"] != "ok" { return word(p["why"].as_str().unwrap_or("failed")); }
+    let Some(f) = receipt_shape_in(&p) else { return word("failed"); };
+    let (Ok(note), Some(rid_n)) = (receipt_note(&f), p["receipt_id"].as_i64()) else { return word("failed"); };
+    let Ok(sig) = sign_receipt(k, &note) else { return word("failed"); };
+    let proof: Vec<String> = p["proof"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
+    let file = receipt_file(&note, &sig, &proof);
+    let (Some(root), true) = (hex32(&f.root_hex), verify_receipt_text(&file.to_string(), &k.ed_pk(), &k.pq_pk()).is_ok()) else { return word("failed"); };   // never hand out what our own verifier would refuse
+    let _ = sb.rpc_msg("fbridge_receipt_attest", json!({"p_uid": uid, "p_receipt_id": rid_n, "p_size": f.size, "p_root": bytea(&root), "p_key_id": cfg.key_id, "p_ed_sig_digest": bytea(&sha(&sig.ed)), "p_pq_sig_digest": bytea(&sha(&sig.pq))})).await;
+    crate::signed(&st, json!({"why": "ok", "case_no": f.case_no, "tree_size": f.size, "file_name": format!("receipt-{}.json", f.case_no), "receipt": file}))
+}
+/// F4-40: `anexomail-founder bridge-receipt-verify <file>`: offline check with the founder public keys (from the seed files); prints the verified fields.
+pub fn receipt_verify_cli(path: &str) -> Result<String, String> {
+    let e = |n: &str| std::env::var(n).ok().and_then(|p| std::fs::read_to_string(p).ok()).ok_or(format!("{n} unreadable"));
+    let k = Keys::from_seeds(&e("FBRIDGE_ED_SEED_FILE")?, &e("FBRIDGE_PQ_SEED_FILE")?)?;
+    let text = std::fs::read_to_string(path).map_err(|_| "file unreadable".to_string())?;
+    let f = verify_receipt_text(&text, &k.ed_pk(), &k.pq_pk()).map_err(|w| format!("receipt REFUSED: {w}"))?;
+    Ok(format!("receipt OK: case {} request {} index {} of {} root {}", f.case_no, f.request_id, f.index, f.size, f.root_hex))
+}
+
 // ---------------------------------------------------------------- F2-19, F2-20: the founder door that makes the Command Center feel built in (one way, founder session + device token, signed answer)
 /// POST /founder/v1/command-center/glance {}: the Desk counts, fetched over the hybrid bridge, cached 15 s, single flight. The Desk never calls this side.
 pub async fn glance(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) -> Response {
@@ -432,7 +531,24 @@ pub fn selftest() -> Result<String, String> {
     let note = head_note("glance", 3, &hex(&[7u8; 32]), now).map_err(|e| e.to_string())?;
     let line = copy_line(1, "selftest-key", &note, &sign_head(&k, &note)?);
     verify_copy_text(&line, &k.ed_pk(), &k.pq_pk())?;
-    Ok(format!("bridge-selftest OK: hybrid request signed, head copy line verified, fingerprint {}", &hex(&k.fingerprint())[..16]))
+    receipt_selftest(&k, now)?;   // F4-40: a receipt is signed with both keys and verified offline
+    Ok(format!("bridge-selftest OK: hybrid request signed, head copy line verified, receipt verified, fingerprint {}", &hex(&k.fingerprint())[..16]))
+}
+
+fn receipt_selftest(k: &Keys, now: i64) -> Result<(), String> {
+    let leaves: Vec<[u8; 32]> = (0u8..5).map(|i| sha(&[i])).collect();
+    let (root, path) = { let (r, p) = test_tree(&leaves, 3); (r, p) };
+    let f = ReceiptFields { request_id: "req_selftest_000001".into(), case_no: "CASE-1".into(), payload_hex: hex(&sha(b"p")), target_minutes: 60, due_at: now + 3600, sent_at: now, leaf_hex: hex(&leaves[3]), index: 3, size: 5, root_hex: hex(&root), signed_at: now };
+    let note = receipt_note(&f).map_err(|e| e.to_string())?;
+    let file = receipt_file(&note, &sign_receipt(k, &note)?, &path.iter().map(|p| hex(p)).collect::<Vec<_>>());
+    verify_receipt_text(&file.to_string(), &k.ed_pk(), &k.pq_pk()).map_err(|e| format!("receipt selftest: {e}"))?;
+    Ok(())
+}
+/// RFC 9162 MTH and PATH over a small leaf list (used by the selftest and the tests only; the database builds the real tree).
+fn test_tree(leaves: &[[u8; 32]], m: usize) -> ([u8; 32], Vec<[u8; 32]>) {
+    fn mth(l: &[[u8; 32]]) -> [u8; 32] { match l.len() { 0 => sha(b""), 1 => { let mut h = Sha256::new(); h.update([0u8]); h.update(l[0]); h.finalize().into() } n => { let mut k = 1; while k * 2 < n { k *= 2; } let mut h = Sha256::new(); h.update([1u8]); h.update(mth(&l[..k])); h.update(mth(&l[k..])); h.finalize().into() } } }
+    fn path(m: usize, l: &[[u8; 32]]) -> Vec<[u8; 32]> { let n = l.len(); if n <= 1 { return vec![]; } let mut k = 1; while k * 2 < n { k *= 2; } if m < k { let mut p = path(m, &l[..k]); p.push(mth(&l[k..])); p } else { let mut p = path(m - k, &l[k..]); p.push(mth(&l[..k])); p } }
+    (mth(leaves), path(m, leaves))
 }
 
 // ---------------------------------------------------------------- BL-29CC1-D4a (SIDE: FOUNDER, 2 Dec 2026): the founder half of the live wire (E213)
@@ -564,6 +680,38 @@ mod tests {
     #[test] fn the_pre_limit_stops_after_30_a_minute() { let w = Mutex::new((0, 0)); let mut n = 0; for _ in 0..80 { if window_ok(&w, 6_000_000_000) { n += 1; } } assert_eq!(n, MAX_PER_MIN); assert!(window_ok(&w, 6_000_000_061)); }
     #[test] fn outcome_words_are_the_closed_e210_words() { for w in ["off", "key", "stale", "rate", "replay", "purpose", "timeout", "sig", "echo", "x"] { assert!(["refused_off", "refused_key", "refused_stale", "refused_rate", "refused_replay", "refused_purpose", "timeout", "failed"].contains(&outcome_word(w))); } }
     #[test] fn rfc3339_is_the_real_utc_time() { assert_eq!(rfc3339(0), "1970-01-01T00:00:00Z"); assert_eq!(rfc3339(1_800_000_000), "2027-01-15T08:00:00Z"); }
+    // ---- BL-29CC1-F4 F4-OPEN-2: the receipt
+    fn rfields(index: i64, size: i64, root: &[u8; 32], leaf: &[u8; 32]) -> ReceiptFields { ReceiptFields { request_id: "req_test_0000000001".into(), case_no: "CASE-42".into(), payload_hex: hex(&sha(b"payload")), target_minutes: 60, due_at: NOW + 3600, sent_at: NOW, leaf_hex: hex(leaf), index, size, root_hex: hex(root), signed_at: NOW } }
+    fn made(k: &Keys, m: usize, n: usize) -> (String, Vec<[u8; 32]>) { let l: Vec<[u8; 32]> = (0..n).map(|i| sha(&[i as u8, 9])).collect(); let (root, path) = test_tree(&l, m); let f = rfields(m as i64, n as i64, &root, &l[m]); let note = receipt_note(&f).unwrap(); (receipt_file(&note, &sign_receipt(k, &note).unwrap(), &path.iter().map(|p| hex(p)).collect::<Vec<_>>()).to_string(), l) }
+    #[test] fn the_rfc_9162_verifier_accepts_every_leaf_of_every_small_tree_and_refuses_a_wrong_one() {
+        for n in 1usize..=17 { let l: Vec<[u8; 32]> = (0..n).map(|i| sha(&[i as u8])).collect(); for m in 0..n { let (root, path) = test_tree(&l, m); assert_eq!(merkle_root_from_proof(&l[m], m as u64, n as u64, &path), Some(root), "n={n} m={m}"); assert_ne!(merkle_root_from_proof(&sha(b"x"), m as u64, n as u64, &path), Some(root)); if n > 1 { assert_ne!(merkle_root_from_proof(&l[m], ((m + 1) % n) as u64, n as u64, &path), Some(root)); } } }
+        assert_eq!(merkle_root_from_proof(&sha(b"a"), 1, 1, &[]), None);
+    }
+    #[test] fn a_good_receipt_verifies_offline_with_both_signatures_and_the_path() { let k = keys(); let (file, _) = made(&k, 3, 5); let f = verify_receipt_text(&file, &k.ed_pk(), &k.pq_pk()).unwrap(); assert_eq!((f.case_no.as_str(), f.index, f.size), ("CASE-42", 3, 5)); }
+    #[test] fn a_receipt_with_one_bad_signature_is_refused() {
+        let k = keys(); let (file, _) = made(&k, 2, 4); let mut v: Value = serde_json::from_str(&file).unwrap();
+        for half in ["ed", "pq"] { let mut w = v.clone(); let mut b = B64.decode(w[half].as_str().unwrap()).unwrap(); b[0] ^= 1; w[half] = json!(B64.encode(b)); assert_eq!(verify_receipt_text(&w.to_string(), &k.ed_pk(), &k.pq_pk()).err(), Some("sig")); }
+        v["note"] = json!(B64.encode("anexo-founder-receipt v1\nx\n")); assert!(verify_receipt_text(&v.to_string(), &k.ed_pk(), &k.pq_pk()).is_err());
+        assert_eq!(verify_receipt_text(&file, &[0u8; 32], &k.pq_pk()).err(), Some("sig"));
+    }
+    #[test] fn a_receipt_signed_for_a_head_or_a_request_never_passes_as_a_receipt() {
+        let k = keys(); let (file, _) = made(&k, 1, 3); let mut v: Value = serde_json::from_str(&file).unwrap(); let note = String::from_utf8(B64.decode(v["note"].as_str().unwrap()).unwrap()).unwrap();
+        let wrong = k.pq.sign_ctx(note.as_bytes(), CTX_HEAD).unwrap(); v["pq"] = json!(B64.encode(wrong)); assert_eq!(verify_receipt_text(&v.to_string(), &k.ed_pk(), &k.pq_pk()).err(), Some("sig"));
+    }
+    #[test] fn a_changed_path_or_a_changed_note_field_is_refused() {
+        let k = keys(); let (file, _) = made(&k, 2, 6); let mut v: Value = serde_json::from_str(&file).unwrap();
+        let mut w = v.clone(); w["proof"][0] = json!(hex(&[1u8; 32])); assert_eq!(verify_receipt_text(&w.to_string(), &k.ed_pk(), &k.pq_pk()).err(), Some("proof"));
+        let mut w = v.clone(); let arr = w["proof"].as_array_mut().unwrap(); arr.pop(); assert_eq!(verify_receipt_text(&w.to_string(), &k.ed_pk(), &k.pq_pk()).err(), Some("proof"));
+        v["extra"] = json!(1); assert_eq!(verify_receipt_text(&v.to_string(), &k.ed_pk(), &k.pq_pk()).err(), Some("bad_file"));
+    }
+    #[test] fn the_receipt_note_is_closed_canonical_and_refuses_bad_fields() {
+        let (root, leaf) = (sha(b"r"), sha(b"l")); let f = rfields(0, 1, &root, &leaf); let note = receipt_note(&f).unwrap(); assert_eq!(note.lines().count(), 12); assert!(parse_receipt_note(&note).is_ok());
+        assert!(parse_receipt_note(&format!("{note}extra\n")).is_err() && parse_receipt_note(note.trim_end()).is_err());
+        let mut b = rfields(0, 1, &root, &leaf); b.case_no = "a b".into(); assert!(receipt_note(&b).is_err());
+        let mut b = rfields(1, 1, &root, &leaf); b.index = 1; assert!(receipt_note(&b).is_err());
+        let mut b = rfields(0, 1, &root, &leaf); b.root_hex = "AB".repeat(32); assert!(receipt_note(&b).is_err());
+    }
+    #[test] fn the_receipt_door_input_and_selftest_are_closed() { let k = keys(); receipt_selftest(&k, NOW).unwrap(); let p = include_str!("bridge_reader.rs").split("#[cfg(test)]").next().unwrap(); assert!(p.contains("o.len() == 1") && p.contains("never hand out what our own verifier would refuse")); }
     #[test] fn the_installer_selftest_passes() { assert!(selftest().unwrap().starts_with("bridge-selftest OK")); }
     #[test] fn this_source_never_names_the_desk_door_its_tables_or_its_cookie() { let s = include_str!("bridge_reader.rs"); let p = s.split("#[cfg(test)]").next().unwrap(); for banned in [["/desk", "/v"].concat(), ["fad", "m_"].concat(), ["anexo.desk", ".session"].concat()] { assert!(!p.contains(banned.as_str()), "{banned}"); } }
     #[test] fn the_client_is_http3_only_with_the_post_quantum_group_and_no_older_protocol() { let p = include_str!("bridge_reader.rs").split("#[cfg(test)]").next().unwrap(); assert!(p.contains("alpn_protocols = vec![b\"h3\"") && p.contains("X25519MLKEM768") && p.contains("TLS13_AES_256_GCM_SHA384")); assert!(!p.contains("http2") && !p.contains("reqwest") && !p.contains("hyper") && !p.contains(["w", "ss://"].concat().as_str())); }

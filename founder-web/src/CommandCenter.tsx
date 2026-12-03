@@ -60,6 +60,16 @@ export function CommandCenterView() {
     } catch { setMsg({ ok: false, text: "Could not queue it right now. Nothing was sent. Try again in a moment." }); }
     finally { if (alive.current) setBusy(false); }
   }
+  const [rc, setRc] = useState<{ id: string; ok: boolean; text: string } | null>(null), [rcBusy, setRcBusy] = useState<string | null>(null);
+  async function getReceipt(requestId: string) {   // F4-OPEN-2: ask the door, show plain words, save the file; nothing is made up when it fails
+    if (rcBusy) return; setRcBusy(requestId); setRc(null);
+    try {
+      const r = await post("/founder/v1/command-center/receipt", P.receiptBody(requestId)); const out = P.receiptResult(r.status, r.body);
+      if (out.ok) { const url = URL.createObjectURL(new Blob([out.json], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = out.fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+      if (alive.current) setRc({ id: requestId, ok: out.ok, text: out.text });
+    } catch { if (alive.current) setRc({ id: requestId, ok: false, text: "Receipt not available right now. Nothing was made up." }); }
+    finally { if (alive.current) setRcBusy(null); }
+  }
   const ka = P.keyNote(wire?.key_level);
   const act = items ? P.activity(items) : [];
 
@@ -142,6 +152,7 @@ export function CommandCenterView() {
                 <span className="cc-r-b"><i className={`cc-dot ${s.tone}`} aria-hidden="true" />{s.text}</span>
                 <span className="cc-r-c">{P.caseText(it.case_no)}</span>
                 <span className="cc-r-d">{it.state === "sent" ? P.dueText(it.due_at, now) : ""}</span>
+                {P.receiptAvailable(it) && <span className="cc-r-e"><button type="button" className="dx-pill cc-btn cc-rcpt" disabled={rcBusy !== null} onClick={() => void getReceipt(it.request_id)} aria-label={`Get the receipt for ${P.caseText(it.case_no)}`}>{rcBusy === it.request_id ? "Making receipt…" : "Receipt"}</button>{rc?.id === it.request_id && <small className={rc.ok ? "cc-ok" : "cc-no"} role="status">{rc.text}</small>}</span>}
               </li>); })}
           </ul>
         )}

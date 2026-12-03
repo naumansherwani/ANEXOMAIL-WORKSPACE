@@ -4588,6 +4588,132 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-28",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-28 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "CREATE TABLE IF NOT EXISTS public.fbridge_receipt (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-29",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-29 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "anexo-fbridge-receipt-v1",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-30",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-30 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "fbridge_inclusion_verify(r.row_hash, idx, n, prf, root)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-31",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-31 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "'not_delivered'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-32",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-32 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "CREATE OR REPLACE FUNCTION public.fbridge_receipt_attest",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-33",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-33 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "CREATE OR REPLACE FUNCTION public.fbridge_receipt_audit",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-34",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-34 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "docs/cursor-work/sql/E215_founder_bridge_receipt.sql",
+   "must": "E215 selftest ALL RULES PASSED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-35",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-35 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn receipt_note",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-36",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-36 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn sign_receipt",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-37",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-37 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn merkle_root_from_proof",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-38",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-38 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn verify_receipt_text",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-39",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-39 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/main.rs",
+   "must": "bridge_reader::receipt)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-40",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-40 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/main.rs",
+   "must": "bridge-receipt-verify",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-41",
+   "why": "BL-29CC1-F4 F4-OPEN-2 checklist line F4-41 in CODE (universal law, S1 receipt + RFC 9162 inclusion proof, Rule 52 hybrid, his order, Founder)",
+   "file": "founder-web/src/CommandCenter.tsx",
+   "must": "getReceipt",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
