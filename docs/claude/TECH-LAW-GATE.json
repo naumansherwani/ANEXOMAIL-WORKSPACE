@@ -4903,6 +4903,69 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-63",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-63 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "server/founder/src/main.rs",
+   "must": "trusted-types anexo-kernel-worker anexo-rich-inert anexo-flare-sw",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-64",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-64 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "server/founder/src/main.rs",
+   "must": "fn csp_trusted_types_allow_list",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-65",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-65 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "founder-web/src/tt_pure.ts",
+   "must": "export const TT_POLICIES",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-66",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-66 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "founder-web/src/tt_pure.test.ts",
+   "must": "readdirSync(\"src\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-67",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-67 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "founder-web/src/tt_pure.ts",
+   "must": "export function ttSelfCheck",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-68",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-68 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "founder-web/src/tt_pure.ts",
+   "must": "export function watchViolations",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-69",
+   "why": "BL-29CC1-F4 F4-OPEN-4 checklist line F4-69 in CODE (universal law, S4 Trusted Types allow-list, Rule 52 untouched, his order, Founder)",
+   "file": "founder-web/src/main.tsx",
+   "must": "ttSelfCheck(window",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

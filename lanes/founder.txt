@@ -231,8 +231,8 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-Bg1muifF.js
 founder-web/dist/assets/index-CyTe_CUS.css
+founder-web/dist/assets/index-DYPvzhHe.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/three.core-BkCwB-2w.js
@@ -742,6 +742,8 @@ founder-web/src/tlsloosen.css
 founder-web/src/trust.css
 founder-web/src/trust_pure.test.ts
 founder-web/src/trust_pure.ts
+founder-web/src/tt_pure.test.ts
+founder-web/src/tt_pure.ts
 founder-web/src/types.ts
 founder-web/src/ui.css
 founder-web/src/ui_class_guard.test.ts

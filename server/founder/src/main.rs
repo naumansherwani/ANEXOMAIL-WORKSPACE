@@ -91,7 +91,7 @@ use tower_http::set_header::SetResponseHeaderLayer;
 /// The page CSP. KP3 step 5 (his order 14 Nov 2026): `connect-src` is 'self' ONLY. WebTransport and HTTP/3 live on the one UDP 443 endpoint of the SAME origin,
 /// so the page never needs another origin (the old https://<host>:4443 widening is gone, and FOUNDER_WT_* is no longer read here). Nothing is widened.
 fn csp() -> String {
-    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'".to_string()
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types anexo-kernel-worker anexo-rich-inert anexo-flare-sw".to_string()
 }
 fn csp_header() -> HeaderValue {
     HeaderValue::from_str(&csp()).unwrap_or_else(|_| HeaderValue::from_static("default-src 'none'"))
@@ -1257,6 +1257,14 @@ mod tests {
         assert!(!c.contains(":4443") && !c.contains("https://f.example.com"), "{c}");
         assert!(c.contains("frame-ancestors 'none'") && c.contains("default-src 'none'"));
         assert!(format!("{:?}", csp_header()).contains("connect-src 'self';"));
+    }
+    #[test]
+    fn csp_trusted_types_allow_list() {
+        let c = csp();
+        assert!(c.contains("require-trusted-types-for 'script'"), "{c}");
+        assert!(c.contains("trusted-types anexo-kernel-worker anexo-rich-inert anexo-flare-sw"), "{c}");
+        assert!(!c.contains("allow-duplicates") && !c.contains("'none'; trusted"), "{c}");
+        assert!(c.contains("connect-src 'self';") && c.contains("frame-ancestors 'none'"), "{c}");
     }
     #[test]
     fn the_cc_prefix_is_stripped_only_when_it_is_the_prefix() {
