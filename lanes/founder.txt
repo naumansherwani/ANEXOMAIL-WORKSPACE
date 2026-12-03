@@ -228,8 +228,8 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-B-B9aeCK.css
-founder-web/dist/assets/index-BZXZ9izp.js
+founder-web/dist/assets/index-CIlStcsY.js
+founder-web/dist/assets/index-WnMzzhpX.css
 founder-web/dist/assets/kernel.worker-CJc0PEm3.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/three.core-BkCwB-2w.js
@@ -320,6 +320,7 @@ founder-web/src/QuotedBody.tsx
 founder-web/src/READ-FIRST-FOUNDER-LAW.md
 founder-web/src/RecipientField.tsx
 founder-web/src/RichEditor.tsx
+founder-web/src/SbEdge.tsx
 founder-web/src/Scene3D.tsx
 founder-web/src/SchedulePresets.tsx
 founder-web/src/SendSwitch.tsx
@@ -692,6 +693,8 @@ founder-web/src/richeditor.css
 founder-web/src/router.tsx
 founder-web/src/routes.test.ts
 founder-web/src/s2lib.ts
+founder-web/src/sbedge_pure.test.ts
+founder-web/src/sbedge_pure.ts
 founder-web/src/scene_fx.ts
 founder-web/src/scene_gpu.ts
 founder-web/src/scene_pure.test.ts

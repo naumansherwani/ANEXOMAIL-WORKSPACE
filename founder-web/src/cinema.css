@@ -74,3 +74,5 @@ html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
 .grp-os-mark{filter:none!important}
 /* Bridge sidebar icon 20 px (his word; was 18 px like the rest). */
 .nv[data-key="bridge"] svg{width:20px;height:20px;margin:-1px}
+/* Sidebar edge light off (Settings > Appearance, this device): the edge stays still. */
+html[data-sbedge="off"] .sb::after{animation:none!important}

@@ -1,4 +1,5 @@
 import { OrbLineSwitch } from "./OrbLine";
+import { SbEdgeSwitch } from "./SbEdge";
 import { useEffect, useState, type ReactNode } from "react";
 import { setSetting } from "./api";
 import { useCity } from "./city";
@@ -184,6 +185,7 @@ export function SettingsView({ p, fx, setFx, slim, setSlim, reload, go, preview,
                 <Switch checked={fx} aria-label="Graphics" disabled={busy} onCheckedChange={(v) => save("appearance.graphics", v, () => setFx(v))} /></div>
               <RowTools k="appearance.graphics" onHistory={openHistory} />
               <OrbLineSwitch />
+              <SbEdgeSwitch />
               <div className="setrow"><div><b>Celebration (earned delight)</b><p className="dim">On by default. Fires only when work is genuinely finished — a proof completing, a queue reaching zero.</p></div>
                 <Switch checked={ap.celebration} aria-label="Celebration" disabled={busy} onCheckedChange={(v) => put("appearance.celebration", v, { celebration: v })} /></div>
               <RowTools k="appearance.celebration" onHistory={openHistory} />
