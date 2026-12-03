@@ -76,3 +76,9 @@ html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
 .nv[data-key="bridge"] svg{width:20px;height:20px;margin:-1px}
 /* Sidebar edge light off (Settings > Appearance, this device): the edge stays still. */
 html[data-sbedge="off"] .sb::after{animation:none!important}
+/* Sidebar look B (his pick, demo B): calm line icons, filled active pill with a quiet logo-colour glow, calm group labels. Colours only; sizes, alignment and widths unchanged. */
+.sb .nv{color:#6f86a8}.sb .nv svg{color:#5d7599}
+.sb .nv:hover{color:#eef3fb}.sb .nv:hover svg{color:#9db0cc}
+.sb .nv[aria-current="page"],.sb .nv.on{color:#eef3fb;background:linear-gradient(90deg,#1b3157,#14264a);border-color:transparent;box-shadow:inset 0 0 0 1px rgba(120,160,230,.25),0 0 14px rgba(74,118,196,.35)}
+.sb .nv[aria-current="page"] svg,.sb .nv.on svg{color:#eef3fb;filter:drop-shadow(0 0 5px rgba(160,190,245,.9))}
+.sb .grp{letter-spacing:.14em;background-image:linear-gradient(90deg,#8ea3c4,#5d7599)}
