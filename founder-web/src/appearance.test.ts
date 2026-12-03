@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { APPEARANCE_DEFAULTS, appearanceAttrs, effectiveMotion, readAppearance, MOTION_FACTOR, TEMPO, TEXT_SIZES } from "./appearance";
+import { APPEARANCE_DEFAULTS, appearanceAttrs, effectiveMotion, readAppearance, MOTION_FACTOR, motionSeconds, TEMPO, TEXT_SIZES } from "./appearance";
 import { KIND, MIN_PERIOD, at, catalogOk, effectiveRate, indexOf, paint, radix, same, step, stepSizes, totalOf, valid, type Catalog, type Recipe } from "./ambient";
 
 const cat = (): Catalog => ({
@@ -32,6 +32,7 @@ describe("Appearance (same values as the user app)", () => {
     expect(readAppearance({ "appearance.animations": "reduced" }).animations).toBe("slow");
     expect(readAppearance({ "appearance.animations": "bogus" }).animations).toBe("max");
     expect(MOTION_FACTOR.slow).toBeGreaterThan(MOTION_FACTOR.medium); expect(MOTION_FACTOR.medium).toBeGreaterThan(MOTION_FACTOR.fast); expect(MOTION_FACTOR.fast).toBeGreaterThan(MOTION_FACTOR.max);
+    expect([motionSeconds("slow"), motionSeconds("medium"), motionSeconds("fast"), motionSeconds("max"), motionSeconds("none")]).toEqual([8, 5, 3.4, 2.4, null]);
   });
   test("attributes", () => { const x = appearanceAttrs({ ...APPEARANCE_DEFAULTS, text_scale: 115, focus_ring: true }, false); expect(x.zoom).toBe("1.15"); expect(x.focus).toBe("hc"); });
 });

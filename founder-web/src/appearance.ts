@@ -5,7 +5,10 @@ export const TEXT_SIZES = [90, 100, 115, 130, 150] as const;
 export const TEMPO = { fast: 0.6, normal: 1, slow: 1.5 } as const;
 export const MOTIONS = ["slow", "medium", "fast", "max", "none"] as const;
 /** Speed factor of every animation duration (E214): slow plays at half speed, max is the quickest. None draws nothing. */
-export const MOTION_FACTOR = { slow: 2, medium: 1.4, fast: 1, max: 0.7, none: 1 } as const;
+export const MOTION_FACTOR = { slow: 2, medium: 1.25, fast: 0.85, max: 0.6, none: 1 } as const;
+/** Seconds one full turn takes at a level (rail light, glass ring): Slow 8, Medium 5, Fast 3.4, Max 2.4. None = no motion (null). */
+export const BASE_TURN_SECONDS = 4;
+export const motionSeconds = (m: Motion): number | null => (m === "none" ? null : Math.round(BASE_TURN_SECONDS * MOTION_FACTOR[m] * 100) / 100);
 export type Motion = (typeof MOTIONS)[number];
 export type Appearance = {
   text_scale: number; animations: Motion; transitions: keyof typeof TEMPO; celebration: boolean; focus_ring: boolean; density: "compact" | "comfortable"; reduce_motion: boolean;
