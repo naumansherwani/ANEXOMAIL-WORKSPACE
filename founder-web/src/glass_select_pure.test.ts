@@ -18,7 +18,7 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
   });
   test("the list ends above the Send button: its height follows the gap, never under three rows, never over 280 px", () => {
     expect(listRoom(170)).toBe(154); expect(listRoom(20)).toBe(132); expect(listRoom(900)).toBe(280);
-    const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).toContain('className="cc-go" data-gsel-stop=""');
+    const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).toContain('className="cc-go sa-hover" data-gsel-stop=""');
     expect(readFileSync(new URL("./GlassSelect.tsx", import.meta.url), "utf8")).toContain("[data-gsel-stop]");
   });
   test("priority rows carry their own colour and the word; the edge light moves by transform only; typing rests the moving background", () => {

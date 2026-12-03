@@ -7,6 +7,7 @@ import * as local from "./mail_draft_local";
 import { restoreLine, type LocalRec } from "./mail_draft_local_pure";
 import { composeProblem, undoLeft, type Box } from "./mail_pure";
 import { RecipientField } from "./RecipientField";
+import { SendA } from "./SendA";
 import { EmojiDock, EmojiToggle, useEmojiDock } from "./EmojiPicker";
 import { EmojiShortcodeList, useShortcode } from "./EmojiShortcode";
 import { EmojiSafety } from "./EmojiSafety";
@@ -193,7 +194,7 @@ export function MailCompose({ box, start, onClose, onQueued, onPopOut }: { box: 
         {countPeople(to, cc, bcc) > BIG_REPLY && <p className="mx-note mc-many" role="status">This mail goes to {countPeople(to, cc, bcc)} people. Check the list before you send.</p>}
         <SchedulePresets value={when} onChange={setWhen} />
         <footer>
-          <button type="submit" className="mx-btn" disabled={busy}>{busy ? "Sending…" : when ? "Schedule" : "Send"}</button>
+          <button type="submit" className="mx-btn sa-hover" disabled={busy}><SendA busy={busy} onLight />{busy ? "Sending…" : when ? "Schedule" : "Send"}</button>
           <EmojiToggle dock={emo} />
           <button type="button" className="mx-btn alt" onClick={() => void discard()}>{sure ? "Discard this draft? Press again" : "Discard"}</button>
           <span className="dim small mc-hint">Ctrl+Enter sends · held 30 s, you can undo</span>

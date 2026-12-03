@@ -240,10 +240,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-JV7yICiI.js
-founder-web/dist/assets/index-JV7yICiI.js.gz
-founder-web/dist/assets/index-N3nQcE5w.css
-founder-web/dist/assets/index-N3nQcE5w.css.gz
+founder-web/dist/assets/index-CyEv1H3m.js
+founder-web/dist/assets/index-CyEv1H3m.js.gz
+founder-web/dist/assets/index-PBc6S4fe.css
+founder-web/dist/assets/index-PBc6S4fe.css.gz
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -344,6 +344,7 @@ founder-web/src/RichEditor.tsx
 founder-web/src/SbEdge.tsx
 founder-web/src/Scene3D.tsx
 founder-web/src/SchedulePresets.tsx
+founder-web/src/SendA.tsx
 founder-web/src/SendSwitch.tsx
 founder-web/src/SentBadges.tsx
 founder-web/src/Settings.tsx
@@ -726,6 +727,8 @@ founder-web/src/scene_pure.test.ts
 founder-web/src/scene_pure.ts
 founder-web/src/sealpin.test.ts
 founder-web/src/sealpin.ts
+founder-web/src/send_a.css
+founder-web/src/send_a.test.ts
 founder-web/src/sendswitch.css
 founder-web/src/session.test.ts
 founder-web/src/session.ts

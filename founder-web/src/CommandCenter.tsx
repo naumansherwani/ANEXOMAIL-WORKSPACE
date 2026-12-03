@@ -7,6 +7,7 @@ import { post } from "./api";
 import { receiptVerify } from "./kernel";
 import * as P from "./command_center_pure";
 import { GlassSelect } from "./GlassSelect";
+import { SendA } from "./SendA";
 import "./command_center.css";
 
 type Asked<T> = { ok: true; data: T } | { ok: false };
@@ -124,7 +125,7 @@ export function CommandCenterView() {
               <em id="cc-e-note" role="alert">{err("note")}</em>
             </label>
             <div className="cc-actions">
-              <button type="submit" className="cc-go" data-gsel-stop="" disabled={busy}>{busy ? "Sending…" : "Send to Command Center"}</button>
+              <button type="submit" className="cc-go sa-hover" data-gsel-stop="" disabled={busy}><SendA busy={busy} />{busy ? "Sending…" : "Send to Command Center"}</button>
               <span className="cc-sub">Pressing twice never sends twice.</span>
             </div>
             {msg && <p className={msg.ok ? "cc-ok" : "cc-no"} role="status">{msg.text}</p>}
