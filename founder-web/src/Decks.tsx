@@ -11,7 +11,7 @@ type AuditData = { connected: boolean; note?: string; chain_ok: boolean; first_b
 
 export const DECKS: [string, string, string][] = [
   ["people", "People", "F4"], ["mail", "Mail", "F5"], ["release", "Release", "F3"],
-  ["move_in", "Managed Move-In", "F3"], ["systems", "Systems", "F6"], ["control", "Control", "F8"],
+  ["systems", "Systems", "F6"], ["control", "Control", "F8"],
 ];
 const DANGER: Record<string, string> = { low: "LOW", medium: "MEDIUM", high: "HIGH RISK" };
 
@@ -62,7 +62,7 @@ export function Deck({ deck }: { deck: string }) {
         <li key={a.key}><div><b>{a.title}</b><em>{a.summary}</em></div>
           <span className={`pill lv-${a.danger === "high" ? "fail" : a.danger === "medium" ? "warn" : "ok"}`}>{DANGER[a.danger]}</span>
           <button className="mini" onClick={() => setSel(a)}>Tap 1</button></li>))}</ul>
-      <div className="src">These actions exist in the server registry today. Tap 1 opens the reason sheet; the executor is switched on in F8.</div>
+      <div className="src">These actions exist in the server registry today. Tap 1 opens the reason sheet. These actions switch on soon.</div>
       {sel && <Sheet action={sel} onClose={() => setSel(null)} onDone={() => setTick((t) => t + 1)} />}
     </section>
   );

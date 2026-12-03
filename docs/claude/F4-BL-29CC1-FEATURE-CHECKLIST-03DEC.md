@@ -121,3 +121,6 @@ PF-1 (Live.tsx, Finance.tsx) No endpoint name and no developer word on a feature
 PF-2 (Live.tsx) An unfinished part says: Coming soon. This part is not switched on yet. Nothing is lost.
 PF-3 (Finance.tsx) Phase letters (F3, F4) are not shown on a card.
 PF-1..3 FILES: founder-web/src/Live.tsx, founder-web/src/Finance.tsx, founder-web/src/plainwords_fix.test.ts.
+PF-4 (catalog.ts, Decks.tsx, founder_keys.ts, Brand.tsx) Managed Move-In is removed from the founder side by his word (it lives in the Command Center OS); nothing on the Desk, awam, SQL or Rust is touched.
+PF-5 (Decks.tsx) The actions panel no longer shows a phase letter: These actions switch on soon.
+PF-4..5 FILES: founder-web/src/catalog.ts, Decks.tsx, founder_keys.ts, founder_keys.test.ts, Brand.tsx, plainwords_fix.test.ts.

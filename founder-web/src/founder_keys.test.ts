@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { founderComboTarget, founderHelpKey, founderHomeKey, founderKeyLabel, founderKeyProblems, founderStep, founderStepKey } from "./founder_keys";
 const ev = (code: string, o: Partial<{ altKey: boolean; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }> = {}) => ({ code, altKey: false, shiftKey: false, ctrlKey: false, metaKey: false, ...o });
 describe("founder keys", () => {
-  test("no key twice, every page has one", () => { expect(founderKeyProblems(["dashboard", "bridge", "mail", "people", "ai", "systems", "control", "finance", "release", "move_in", "audit", "settings", "devices", "profile"])).toEqual([]); });
+  test("no key twice, every page has one", () => { expect(founderKeyProblems(["dashboard", "bridge", "mail", "people", "ai", "systems", "control", "finance", "release", "audit", "settings", "devices", "profile"])).toEqual([]); });
   test("Alt+Shift letter goes to the page", () => {
     expect(founderComboTarget(ev("KeyM", { altKey: true, shiftKey: true }))).toBe("mail"); expect(founderComboTarget(ev("KeyM", { altKey: true }))).toBeNull();
     expect(founderComboTarget(ev("KeyM", { altKey: true, shiftKey: true, ctrlKey: true }))).toBeNull(); expect(founderComboTarget(ev("KeyZ", { altKey: true, shiftKey: true }))).toBeNull();

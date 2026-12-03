@@ -13,12 +13,11 @@ export const DECK_META: Record<string, { title: string; phase: string; intro: st
   mail: { title: "Mail", phase: "F5", intro: "Your own inbox, folders, compose and outbox, plus Calendar. Mail Desk (company mailboxes, support replies, deliverability) is the last part of this page." },
   ai: { title: "AI Leo", phase: "F6", intro: "Workflows, knowledge, prompts, spend and receipts for the AI features." },
   release: { title: "Release", phase: "F3", intro: "What is live, what changed, and one-click deploys with proof." },
-  move_in: { title: "Managed Move-In", phase: "F3", intro: "Customer onboarding cockpit: slots, cut-overs, mailbox and DNS checks." },
   systems: { title: "Systems", phase: "F6", intro: "Real health probes, capacity and speed across every tenant." },
   control: { title: "Control", phase: "F8", intro: "Kill switches, flags and maintenance. Every change is audited and reversible where possible." },
 };
 // Sidebar order under "Founder Workspace" = the founder's own list order (Mail, People, AI, Systems = Analytics/Safety/Speed/ANEXOChat, Control = Admin), then the founder-only decks. Founder 1 Nov 07:52.
-export const ORDER = ["mail", "people", "ai", "systems", "control", "finance", "release", "move_in"];
+export const ORDER = ["mail", "people", "ai", "systems", "control", "finance", "release"];
 
 export const CATALOG: Record<string, Feature[]> = {
   finance: G([
@@ -95,16 +94,6 @@ export const CATALOG: Record<string, Feature[]> = {
     ["Release gate", "Health, migration count and kernel pin checked before deploy", 1, "GET /founder/v1/release/gate", "F8", "new"],
     ["Canary", "New build to a small share first", 3, "POST /founder/v1/action release.canary", "F8", "new"],
     ["Roll back last build", "Restore the previous binary and web build", 3, "POST /founder/v1/action release.rollback", "F8", "new"],
-  ]),
-  move_in: G([
-    ["Move-in cockpit", "Active move-ins, slots free, cash collected, outstanding, cut-overs next 24h", 1, "GET /founder/v1/movein/cockpit", "F3", "old", "/api/founder/movein/cockpit"],
-    ["Deal detail", "One deal: mailbox verified, DNS, runbook", 1, "GET /founder/v1/movein/deal/:id", "F3", "old"],
-    ["Move deal to next stage", "Stage transition", 2, "POST /founder/v1/action movein.transition", "F8", "old"],
-    ["Schedule cut-over", "Pick the cut-over time", 2, "POST /founder/v1/action movein.schedule", "F8", "old"],
-    ["Create mailbox / DNS / runbook", "Setup steps for a deal", 2, "POST /founder/v1/action movein.setup", "F8", "old"],
-    ["Raise exception", "Record a problem on a deal", 2, "POST /founder/v1/action movein.exception", "F8", "old"],
-    ["Create invoice", "Invoice for a deal", 3, "POST /founder/v1/action movein.invoice", "F8", "old"],
-    ["Roll back cut-over", "Undo a cut-over", 3, "POST /founder/v1/action movein.rollback", "F8", "old"],
   ]),
   systems: G([
     ["Whole platform", "Tenants, failing checks, self-heals, incidents, held mail, errors, storage", 1, "GET /founder/v1/systems/overview", "F6", "old", "/api/founder/admin/overview"],

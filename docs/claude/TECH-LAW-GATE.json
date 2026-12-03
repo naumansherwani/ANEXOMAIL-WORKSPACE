@@ -5119,6 +5119,24 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-PLAINFIX-4",
+   "why": "PLAIN-WORDS FIX (his order, name his to give) line PF-4 in CODE: Managed Move-In removed from the founder side by his order (it lives in the Command Center OS) (Founder, UI only, no engine change)",
+   "file": "founder-web/src/plainwords_fix.test.ts",
+   "must": "PF-4 Managed Move-In is gone",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-PLAINFIX-5",
+   "why": "PLAIN-WORDS FIX (his order, name his to give) line PF-5 in CODE: no phase letter in the actions panel text (Founder, UI only, no engine change)",
+   "file": "founder-web/src/Decks.tsx",
+   "must": "These actions switch on soon.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

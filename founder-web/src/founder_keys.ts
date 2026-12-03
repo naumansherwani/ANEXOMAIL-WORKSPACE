@@ -4,7 +4,7 @@
 type Ev = { code: string; altKey: boolean; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean };
 /** page id -> key (one table; a key used twice fails the unit test). */
 export const FOUNDER_KEYS: Record<string, string> = {
-  dashboard: "d", bridge: "b", mail: "m", people: "p", ai: "i", systems: "y", control: "c", finance: "f", release: "r", move_in: "v", audit: "u", settings: "s", devices: "e", profile: "o",
+  dashboard: "d", bridge: "b", mail: "m", people: "p", ai: "i", systems: "y", control: "c", finance: "f", release: "r", audit: "u", settings: "s", devices: "e", profile: "o",
 };
 export const founderKeyLabel = (id: string): string => (id === "dashboard" ? "Ctrl+D" : FOUNDER_KEYS[id] ? `Alt+Shift+${FOUNDER_KEYS[id].toUpperCase()}` : "");
 /** Alt+Shift+letter -> page id, else null. */
