@@ -41,8 +41,8 @@ export function DeckPage({ deck, money }: { deck: string; money?: any }) {
         ) : (
           <div className="list"><h3>{tab === "All" ? `${meta.title} features` : tab}</h3>
             {shown.map((i) => (
-              <div className="rowcard" key={i.title}><div><b>{i.title}</b><em>{i.summary}</em><code>{i.endpoint}</code></div>
-                <Gate n={i.gate} /><span className="plan">{i.origin === "old" ? "Moves from today's app" : "New"} · {i.phase}</span></div>))}
+              <div className="rowcard" key={i.title}><div><b>{i.title}</b><em>{i.summary}</em></div>
+                <Gate n={i.gate} /><span className="plan">{i.origin === "old" ? "Moves from today's app" : "New"}</span></div>))}
           </div>
         )}
       </div>

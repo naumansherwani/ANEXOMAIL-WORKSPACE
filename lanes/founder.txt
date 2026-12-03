@@ -232,7 +232,7 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-C7CAda_P.js
+founder-web/dist/assets/index-CZZLlqOO.js
 founder-web/dist/assets/index-CyTe_CUS.css
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -673,6 +673,7 @@ founder-web/src/pathhealth.ts
 founder-web/src/pathprobe.test.ts
 founder-web/src/pathprobe.ts
 founder-web/src/places.ts
+founder-web/src/plainwords_fix.test.ts
 founder-web/src/policy_change.ts
 founder-web/src/policy_flow.ts
 founder-web/src/portable.test.ts

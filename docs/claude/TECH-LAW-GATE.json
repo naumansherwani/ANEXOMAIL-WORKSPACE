@@ -5092,6 +5092,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-PLAINFIX-1",
+   "why": "PLAIN-WORDS FIX (his order, name his to give) line PF-1 in CODE: no endpoint name and no developer word on a feature card (Founder, UI only, no engine change)",
+   "file": "founder-web/src/plainwords_fix.test.ts",
+   "must": "not.toContain(\"Rust door\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-PLAINFIX-2",
+   "why": "PLAIN-WORDS FIX (his order, name his to give) line PF-2 in CODE: unfinished parts say Coming soon in plain words (Founder, UI only, no engine change)",
+   "file": "founder-web/src/Live.tsx",
+   "must": "Coming soon. This part is not switched on yet. Nothing is lost.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-PLAINFIX-3",
+   "why": "PLAIN-WORDS FIX (his order, name his to give) line PF-3 in CODE: phase letters are not shown on a card (Founder, UI only, no engine change)",
+   "file": "founder-web/src/plainwords_fix.test.ts",
+   "must": "not.toContain(\"{i.phase}</span>\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

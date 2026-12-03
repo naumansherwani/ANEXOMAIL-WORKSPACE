@@ -115,3 +115,9 @@ F4-81 (command_center_pure.ts) The note guard (refund, credit, money words) stay
 F4-82 (bridge_reader.rs) The words ride unchanged inside the Rule 52 hybrid signed escalate body (Ed25519 AND ML-DSA-65).
 F4-83 (CommandCenter.tsx) Live proof: the send form lists the reasons from the one list.
 F4-70..83 FILES: docs/cursor-work/sql/E217_founder_money_reasons.sql, docs/cursor-work/sql/CHECK_E217.sql, founder-web/src/command_center_pure.ts, founder-web/src/command_center_pure.test.ts, founder-web/src/CommandCenter.tsx, server/founder/src/bridge_reader.rs.
+
+PLAIN-WORDS FIX (his order 4 Dec: engine detail only in Systems; name his to give; gate key BL-29CC1-PLAINFIX)
+PF-1 (Live.tsx, Finance.tsx) No endpoint name and no developer word on a feature card; the engine list stays in Systems.
+PF-2 (Live.tsx) An unfinished part says: Coming soon. This part is not switched on yet. Nothing is lost.
+PF-3 (Finance.tsx) Phase letters (F3, F4) are not shown on a card.
+PF-1..3 FILES: founder-web/src/Live.tsx, founder-web/src/Finance.tsx, founder-web/src/plainwords_fix.test.ts.
