@@ -114,3 +114,13 @@ test("F4-45 receiptResult carries the two public keys only when they are plain s
   const bad = P.receiptResult(200, { why: "ok", case_no: "CASE-1", file_name: "receipt-CASE-1.json", receipt: r, keys: { ed_pk: 5, pq_pk: "B" } });
   expect(bad.ok && bad.keys).toBe(null);
 });
+
+test("F4-59 placesLine says Saved in N of 2 places in plain words and never invents a number", () => {
+  expect(P.placesLine({ why: "ok", of: 2, latest_kept: 2, heads: 5, in_two_places: 5, waiting_for_witness: 0 })).toEqual({ chip: "Saved in 2 of 2 places", sub: "5 of 5 records are in both places.", tone: "ok" });
+  const one = P.placesLine({ why: "ok", latest_kept: 1, heads: 4, in_two_places: 2, waiting_for_witness: 2 });
+  expect(one?.chip).toBe("Saved in 1 of 2 places"); expect(one?.tone).toBe("warn"); expect(one?.sub).toContain("2 waiting for the second place");
+  expect(P.placesLine({ why: "ok", heads: 0, latest_kept: 0 })?.tone).toBe("none");
+  expect(P.placesLine({ why: "unavailable" })?.chip).toContain("data unavailable");
+  expect(P.placesLine(undefined)).toBeNull(); expect(P.placesLine(null)).toBeNull(); expect(P.placesLine({ why: "other" })).toBeNull();
+  expect(P.placesLine({ why: "ok", latest_kept: 9, heads: 3, in_two_places: -2 })?.chip).toBe("Saved in 2 of 2 places");
+});

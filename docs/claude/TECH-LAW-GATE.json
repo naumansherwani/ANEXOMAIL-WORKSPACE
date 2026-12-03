@@ -4768,6 +4768,141 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-48",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-48 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub const CTX_WITNESS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-49",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-49 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub fn verify_consistency",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-50",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-50 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub fn witness_note",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-51",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-51 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub fn verify_witness_text",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-52",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-52 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub fn save_state",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-53",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-53 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub fn decide",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-54",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-54 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_witness.rs",
+   "must": "pub async fn witness_round",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-55",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-55 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "docs/cursor-work/sql/E216_founder_bridge_witness.sql",
+   "must": "CREATE TABLE IF NOT EXISTS public.fbridge_witness",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-56",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-56 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "docs/cursor-work/sql/E216_founder_bridge_witness.sql",
+   "must": "FUNCTION public.fbridge_witness_note",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-57",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-57 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "docs/cursor-work/sql/E216_founder_bridge_witness.sql",
+   "must": "FUNCTION public.fbridge_places_status",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-58",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-58 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn places_shape",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-59",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-59 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "founder-web/src/command_center_pure.ts",
+   "must": "export function placesLine",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-60",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-60 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "crate::bridge_witness::witness_round",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-61",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-61 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "docs/cursor-work/server/fbridge-witness-setup.sh",
+   "must": "FBRIDGE_WITNESS_DIR",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-62",
+   "why": "BL-29CC1-F4 F4-OPEN-3 checklist line F4-62 in CODE (universal law, S3 saved in two places, Rule 52 hybrid witness, C2SP tlog-witness, RFC 9162, his order, Founder)",
+   "file": "docs/cursor-work/sql/E216_founder_bridge_witness.sql",
+   "must": "FUNCTION public.fbridge_witness_audit",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

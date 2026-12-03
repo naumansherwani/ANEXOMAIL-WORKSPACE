@@ -162,6 +162,7 @@ docs/cursor-work/sql/E212_founder_bridge_escalation_outbox.sql
 docs/cursor-work/sql/E213_founder_bridge_wire.sql
 docs/cursor-work/sql/E214_founder_animations_speed.sql
 docs/cursor-work/sql/E215_founder_bridge_receipt.sql
+docs/cursor-work/sql/E216_founder_bridge_witness.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -230,7 +231,7 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-Cxc9wprN.js
+founder-web/dist/assets/index-Bg1muifF.js
 founder-web/dist/assets/index-CyTe_CUS.css
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -776,6 +777,7 @@ server/founder/src/auth.rs
 server/founder/src/authcache.rs
 server/founder/src/bridge.rs
 server/founder/src/bridge_reader.rs
+server/founder/src/bridge_witness.rs
 server/founder/src/data.rs
 server/founder/src/dbsc.rs
 server/founder/src/flare.rs

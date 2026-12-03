@@ -36,10 +36,10 @@ const MAX_PER_MIN: u32 = 30;
 const CACHE_S: u64 = 15;
 const HEAD_EVERY_S: u64 = 60;
 
-fn hex<T: AsRef<[u8]>>(b: T) -> String { hex::encode(b) }
-fn bytea(b: &[u8]) -> String { format!("\\x{}", hex::encode(b)) }
-fn now_s() -> i64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0) }
-fn sha(b: &[u8]) -> [u8; 32] { Sha256::digest(b).into() }
+pub(crate) fn hex<T: AsRef<[u8]>>(b: T) -> String { hex::encode(b) }
+pub(crate) fn bytea(b: &[u8]) -> String { format!("\\x{}", hex::encode(b)) }
+pub(crate) fn now_s() -> i64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0) }
+pub(crate) fn sha(b: &[u8]) -> [u8; 32] { Sha256::digest(b).into() }
 pub fn content_digest(body: &[u8]) -> String { format!("sha-256=:{}:", B64.encode(Sha256::digest(body))) }
 /// RFC 3339 UTC from epoch seconds (the database column is timestamptz).
 fn rfc3339(t: i64) -> String { let (y, m, d) = crate::fmail_perf::civil_from_days(t.div_euclid(86400)); let s = t.rem_euclid(86400); format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", s / 3600, s % 3600 / 60, s % 60) }
@@ -53,6 +53,8 @@ impl Keys {
         Ok(Keys { ed, pq: PqSigner::from_seed_hex(pq_hex)? })
     }
     pub fn ed_pk(&self) -> Vec<u8> { self.ed.public_key().as_ref().to_vec() }
+    /// F4-48: sign ONE message twice (Ed25519 AND ML-DSA-65 under the given FIPS 204 context); the witness uses its own keys and its own context.
+    pub fn sign_both(&self, msg: &[u8], ctx: &[u8]) -> Result<HeadSig, String> { Ok(HeadSig { ed: self.ed.sign(msg).as_ref().to_vec(), pq: self.pq.sign_ctx(msg, ctx)? }) }
     pub fn pq_pk(&self) -> Vec<u8> { self.pq.public_bytes().to_vec() }
     /// SHA-256(domain || ed pk || pq pk): the one value registered on both sides (fbridge_key_register here, the Desk's key door there).
     pub fn fingerprint(&self) -> [u8; 32] { fingerprint(&self.ed_pk(), &self.pq_pk()) }
@@ -345,7 +347,13 @@ pub async fn wire(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) ->
     let sb = match sbx(&st) { Ok(s) => s, Err(r) => return r };
     if !(body.is_empty() || &body[..] == b"{}") { return refuse(StatusCode::BAD_REQUEST, "bad_body"); }
     match sb.rpc_msg("fbridge_wire_status", json!({"p_uid": uid})).await {
-        Ok(r) => crate::signed(&st, wire_shape(&r)),
+        Ok(r) => {
+            let mut v = wire_shape(&r);
+            // F4-OPEN-3 (F4-58): how many places hold the signed heads (E216), a closed shape; if the question fails the page is told so and says so (never a made up number)
+            let p = sb.rpc_msg("fbridge_places_status", json!({"p_uid": uid})).await.map(|x| places_shape(&x)).unwrap_or_else(|_| json!({"why": "unavailable"}));
+            if let Some(o) = v.as_object_mut() { o.insert("places".into(), p); }
+            crate::signed(&st, v)
+        }
         Err(_) => refuse(StatusCode::SERVICE_UNAVAILABLE, "database unavailable"),
     }
 }
@@ -355,6 +363,13 @@ pub fn wire_shape(r: &Value) -> Value {
     let flag = |k: &str| json!(r.get(k).and_then(|x| x.as_bool()).unwrap_or(false));
     if r.get("why").and_then(|x| x.as_str()) != Some("ok") { return json!({"why": word("why")}); }
     json!({"why": "ok", "key_registered": flag("key_registered"), "ceremony_done": flag("ceremony_done"), "paused": r.get("paused").and_then(|x| x.as_bool()).unwrap_or(true), "key_level": word("key_level"), "escalations_waiting": r.get("escalations_waiting").and_then(|x| x.as_i64()).unwrap_or(0).clamp(0, 1_000_000)})
+}
+
+/// F4-58: only the closed numbers of the places status leave the server (E216 fbridge_places_status); every number is clamped, anything else the database might add is dropped.
+pub fn places_shape(r: &Value) -> Value {
+    if r.get("why").and_then(|x| x.as_str()) != Some("ok") { return json!({"why": "unavailable"}); }
+    let n = |k: &str, hi: i64| json!(r.get(k).and_then(|x| x.as_i64()).unwrap_or(0).clamp(0, hi));
+    json!({"why": "ok", "of": 2, "latest_kept": n("latest_kept", 2), "heads": n("heads", 100_000_000), "in_two_places": n("in_two_places", 100_000_000), "in_one_place": n("in_one_place", 100_000_000), "waiting_for_witness": n("waiting_for_witness", 100_000_000), "oldest_waiting_s": n("oldest_waiting_s", 31_536_000)})
 }
 
 // ---------------------------------------------------------------- F2-16: the head worker (OFF unless configured)
@@ -398,7 +413,14 @@ pub async fn worker(st: S) {
     let Some(dir) = cfg.dir.clone() else { eprintln!("founder: bridge heads NOT copied (FBRIDGE_HEAD_DIR not set)"); return; };
     eprintln!("founder: bridge head worker ON (every {HEAD_EVERY_S} s, copy file in {dir})");
     let mut t = tokio::time::interval(Duration::from_secs(HEAD_EVERY_S)); t.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-    loop { t.tick().await; match head_round(&sb, cfg, k, &dir).await { Ok(n) if n > 0 => eprintln!("founder: bridge heads copied: {n}"), Err(e) => eprintln!("founder: bridge head round: {e}"), _ => {} } }
+    let wit = match crate::bridge_witness::load() { None => { eprintln!("founder: bridge witness OFF (FBRIDGE_WITNESS_DIR not set): heads stay in 1 of 2 places"); None } Some(Err(e)) => { eprintln!("founder: bridge witness NOT started: {e}"); None } Some(Ok(w)) => { eprintln!("founder: bridge witness ON (second place in {})", w.dir); Some(w) } };
+    loop {
+        t.tick().await;
+        match head_round(&sb, cfg, k, &dir).await { Ok(n) if n > 0 => eprintln!("founder: bridge heads copied: {n}"), Err(e) => eprintln!("founder: bridge head round: {e}"), _ => {} }
+        if let Some(w) = &wit {   // F4-OPEN-3: the second place, own keys, only after the first copy exists
+            match crate::bridge_witness::witness_round(&sb, &cfg.uid, &dir, w, &k.ed_pk(), &k.pq_pk()).await { Ok(n) if n > 0 => eprintln!("founder: bridge heads witnessed: {n}"), Err(e) => eprintln!("founder: bridge witness round: {e}"), _ => {} }
+        }
+    }
 }
 
 
@@ -532,6 +554,7 @@ pub fn selftest() -> Result<String, String> {
     let line = copy_line(1, "selftest-key", &note, &sign_head(&k, &note)?);
     verify_copy_text(&line, &k.ed_pk(), &k.pq_pk())?;
     receipt_selftest(&k, now)?;   // F4-40: a receipt is signed with both keys and verified offline
+    crate::bridge_witness::selftest(&k)?;   // F4-OPEN-3: a witness cosigns a head and a bigger head only with a valid consistency proof
     Ok(format!("bridge-selftest OK: hybrid request signed, head copy line verified, receipt verified, fingerprint {}", &hex(&k.fingerprint())[..16]))
 }
 
@@ -645,6 +668,12 @@ mod tests {
         }
     }
     #[test] fn one_signature_or_swapped_labels_are_refused() { let b = body(); let (peer, d, si, sg, bd) = desk_answer(N, NOW, &b, 0); let (e, _) = sg.split_once(", ").unwrap(); assert!(verify_answer(&peer, NOW, N, &d, N, &si, e, &bd).is_err()); let swapped = si.replacen("rbed=", "rbxx=", 1); assert!(verify_answer(&peer, NOW, N, &d, N, &swapped, &sg, &bd).is_err()); }
+    #[test] fn f4_58_the_places_answer_is_closed_and_clamped() {
+        let r = places_shape(&json!({"why": "ok", "of": 9, "latest_kept": 7, "heads": 5, "in_two_places": 3, "in_one_place": 2, "waiting_for_witness": 2, "oldest_waiting_s": 12, "secret": "x", "key": "y"}));
+        assert_eq!(r, json!({"why": "ok", "of": 2, "latest_kept": 2, "heads": 5, "in_two_places": 3, "in_one_place": 2, "waiting_for_witness": 2, "oldest_waiting_s": 12}));
+        assert_eq!(places_shape(&json!({"why": "not_founder"})), json!({"why": "unavailable"}));
+        assert_eq!(places_shape(&json!({"why": "ok", "heads": -4}))["heads"], json!(0));
+    }
     #[test] fn the_head_note_is_closed_and_roundtrips_with_both_signatures() {
         let k = keys(); let note = head_note("glance", 7, &hex(&[3u8; 32]), NOW).unwrap(); assert_eq!(note.lines().count(), 5);
         let s = sign_head(&k, &note).unwrap(); let line = copy_line(4, "kid", &note, &s);

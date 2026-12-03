@@ -15,3 +15,4 @@ STARTED: BL-29CC1-F4-OPEN-2-GREEN | his word: yeh phase GREEN hai, blueprint WOR
 STARTED: BL-29CC1-ANIMATION-GREEN-RECORD | his word: Animations text GREEN, summary needs advance technology column
 STARTED: BL-29CC1-F4 F4-OPEN-2 follow-up kernel receipt@1 | his word: YEH CODES LIKHO FIX KERO
 STARTED: BL-29CC1-F4-OPEN-2-FOLLOWUP-GREEN-RECORD | his word: yeh phase GREEN hai, live Chrome dekho, update kero, NEXT working now md
+STARTED: BL-29CC1-F4 F4-OPEN-3 S3 saved in two places | his word: F4-OPEN-3 ... AB SHURU KERO CODES, DUNIYA K ADVANCE CODES LIKHN HAI

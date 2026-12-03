@@ -72,6 +72,7 @@ export function CommandCenterView() {
     finally { if (alive.current) setRcBusy(null); }
   }
   const ka = P.keyNote(wire?.key_level);
+  const pl = P.placesLine(wire?.places);
   const act = items ? P.activity(items) : [];
 
   return (
@@ -86,6 +87,7 @@ export function CommandCenterView() {
           {ka && <p className="cc-warn">{ka}</p>}
           <div className="cc-chips">
             {conn.tone === "ok" && <><span className="cc-chip">Classic signature checked by your server</span><span className="cc-chip cc-chip-v">Quantum-safe signature checked by your server</span></>}
+            {pl && <span className={pl.tone === "ok" ? "cc-chip" : "cc-chip cc-chip-w"} title={pl.sub} data-places={pl.chip}>{pl.chip}</span>}
             {wire?.why === "ok" && (wire.escalations_waiting ?? 0) > 0 && <span className="cc-chip cc-chip-w">{wire.escalations_waiting} waiting to be sent</span>}
           </div>
           <button type="button" className="dx-pill cc-btn" onClick={() => void load()}>Refresh</button>

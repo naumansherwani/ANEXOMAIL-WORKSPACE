@@ -99,7 +99,8 @@ export function activity(items: readonly Item[]): { key: number; text: string; s
 }
 
 // ---- the connection (doors /glance and /wire) -------------------------------------------------------------------------------------------------------------------
-export type Wire = { why?: string; key_registered?: boolean; ceremony_done?: boolean; paused?: boolean; key_level?: string | null; escalations_waiting?: number } | null | undefined;
+export type Places = { why?: string; of?: number; latest_kept?: number; heads?: number; in_two_places?: number; in_one_place?: number; waiting_for_witness?: number; oldest_waiting_s?: number } | null | undefined;
+export type Wire = { places?: Places; why?: string; key_registered?: boolean; ceremony_done?: boolean; paused?: boolean; key_level?: string | null; escalations_waiting?: number } | null | undefined;
 export type Glance = { why?: string; counts?: Record<string, unknown>; cached?: boolean } | null | undefined;
 export type Conn = { text: string; sub: string; tone: Tone };
 /** One honest line for the ring. Off, not set up, paused and broken are told apart; "Connected" only when the Command Center really answered. */
@@ -158,3 +159,14 @@ export const unavailableText = "Data unavailable. We could not prove this answer
 
 // ---- words that must never be on this screen (his laws) ---------------------------------------------------------------------------------------------------------
 export const BANNED_ON_SCREEN: readonly string[] = ["websocket", "owner", "admin desk"];
+
+
+// ---- BL-29CC1-F4 F4-OPEN-3 (S3, F4-59): "Saved in 2 of 2 places". The head of every signed record is kept in place 1 (the copy file) and place 2 (the witness file); the numbers come from the kernel-verified answer.
+export type PlacesLine = { chip: string; sub: string; tone: "ok" | "warn" | "none" };
+export function placesLine(p: Places): PlacesLine | null {
+  if (!p || p.why !== "ok") return p && p.why === "unavailable" ? { chip: "Saved places: data unavailable", sub: "The server could not count the saved places. Nothing was made up.", tone: "warn" } : null;
+  const heads = Math.max(0, Math.floor(p.heads ?? 0)), two = Math.max(0, Math.floor(p.in_two_places ?? 0)), kept = Math.min(2, Math.max(0, Math.floor(p.latest_kept ?? 0))), wait = Math.max(0, Math.floor(p.waiting_for_witness ?? 0));
+  if (heads === 0) return { chip: "Saved in 0 of 2 places", sub: "Nothing to save yet. The first record is saved in both places as soon as it exists.", tone: "none" };
+  const sub = `${two} of ${heads} records are in both places` + (wait > 0 ? `, ${wait} waiting for the second place.` : ".");
+  return { chip: `Saved in ${kept} of 2 places`, sub, tone: kept === 2 ? "ok" : "warn" };
+}
