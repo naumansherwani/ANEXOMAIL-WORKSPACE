@@ -1,0 +1,64 @@
+<title>Send Button Colours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --a1:oklch(0.50 0.098 258); --a2:oklch(0.295 0.066 258); --a3:oklch(0.375 0.080 258); --a4:oklch(0.245 0.052 258);
+  --e1:oklch(0.975 0.004 250); --e2:oklch(0.80 0.012 252); --e3:oklch(0.60 0.016 253);
+  --r1:#2c4c79; --r2:#4a76c4; --r3:#9db8ea; --r4:#f5f8fb;
+  --bg:#070d1a; --dim:#a7b8d6; --mute:#7f93b8;
+}
+*{box-sizing:border-box}
+body{background:radial-gradient(1100px 560px at 15% -10%,#12244a 0%,transparent 60%),var(--bg);color:var(--e1);font:400 14px/1.5 Inter,system-ui,sans-serif;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto}
+.note{display:inline-block;font-size:12px;color:var(--mute);border:1px solid rgba(157,184,234,.3);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 20px;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
+.col{min-width:0}
+.tag{font:700 11px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.col h2{font:600 16px/1.3 Inter,sans-serif;margin:8px 0 4px}
+.col>p{color:var(--dim);font-size:13px;margin:0 0 12px;min-height:3em}
+.card{border:1px solid rgba(157,184,234,.22);border-radius:20px;background:linear-gradient(180deg,rgba(20,38,74,.5),rgba(12,22,41,.72));padding:20px;display:flex;flex-direction:column;gap:14px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--dim)}
+.box{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--e1)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row small{color:var(--mute);font-size:12px}
+.lab{font-size:11.5px;color:var(--mute);margin-top:4px}
+.go{min-height:44px;padding:10px 22px;border-radius:14px;font:600 14px Inter,sans-serif;cursor:pointer;transition:filter .15s ease,box-shadow .15s ease,transform .1s ease}
+.go:active{transform:translateY(1px)}
+.go:focus-visible{outline:2px solid var(--r3);outline-offset:3px}
+.go[disabled]{opacity:.55;cursor:default}
+/* now: what is live today */
+.N .go{border:0;background:linear-gradient(90deg,#5eead4,#7dd3fc);color:#062a26}
+/* 1: the A logo */
+.B1 .go{border:1px solid var(--e2);background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--e1);box-shadow:inset 0 1px 0 rgba(245,248,251,.18),0 6px 18px rgba(0,0,0,.35)}
+.B1 .go:hover:not([disabled]){filter:brightness(1.12);box-shadow:inset 0 1px 0 rgba(245,248,251,.22),0 0 18px rgba(74,118,196,.45)}
+/* 2: platinum */
+.B2 .go{border:1px solid var(--e1);background:linear-gradient(180deg,var(--e1),var(--e2));color:oklch(0.245 0.052 258);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.B2 .go:hover:not([disabled]){filter:brightness(1.05);box-shadow:0 0 18px rgba(157,184,234,.5)}
+/* 3: sidebar light */
+.B3 .go{border:1px solid rgba(157,184,234,.6);background:linear-gradient(90deg,var(--r1),var(--r2));color:var(--r4);box-shadow:0 0 16px rgba(74,118,196,.45)}
+.B3 .go:hover:not([disabled]){filter:brightness(1.12);box-shadow:0 0 22px rgba(74,118,196,.7)}
+@media (prefers-reduced-motion:reduce){.go{transition:none}}
+.foot{margin-top:22px;color:var(--mute);font-size:12.5px;max-width:84ch}
+</style>
+
+<div class="wrap">
+  <span class="note">Demo only · sample form · no code of the site is changed</span>
+  <h1>“Send to Command Center” button in your colours</h1>
+  <p class="sub">Today the button is teal, which belongs to neither the A logo nor the sidebar. Three choices below, each shown ready and while sending. Move the mouse over a button to see its hover.</p>
+  <div class="grid" id="g"></div>
+  <p class="foot">All three: 44 px tall for touch, readable text contrast, a visible keyboard focus ring, and the same button on phone, tablet and laptop.</p>
+</div>
+<script>
+const L=[["N","Today","Teal (live now)","For comparison only."],
+["B1","Choice 1","Logo A","Navy of the A logo with its platinum edge. Matches the chosen row of the drop-down."],
+["B2","Choice 2","Platinum","Bright platinum with navy text. The strongest button on the page, like the edge of the A."],
+["B3","Choice 3","Sidebar light","The blue of the sidebar edge light with a soft glow."]];
+document.getElementById("g").innerHTML=L.map(([k,t,n,d])=>`<section class="col ${k}"><div class="tag">${t}</div><h2>${n}</h2><p>${d}</p>
+<div class="card"><div class="f">Short note<div class="box">Customer asks about a double charge.</div></div>
+<div><div class="row"><button type="button" class="go">Send to Command Center</button><small>Pressing twice never sends twice.</small></div><div class="lab">Ready</div></div>
+<div><div class="row"><button type="button" class="go" disabled>Sending…</button></div><div class="lab">While sending</div></div></div></section>`).join("");
+</script>

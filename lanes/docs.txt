@@ -569,6 +569,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DE
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-TEXT-24NOV.patch
+docs/claude/anexomail-command-center/admin-desk/demo/SEND-BUTTON-COLOUR-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/docs/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/docs/BLUEPRINT-ABC-01NOV.COPY-21NOV-0825.md
 docs/claude/anexomail-command-center/admin-desk/docs/PLAN-PREMIUM-MAX-21NOV.md
