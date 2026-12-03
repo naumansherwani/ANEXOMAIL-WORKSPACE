@@ -555,6 +555,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.htm
 docs/claude/anexomail-command-center/admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV-hover.png
 docs/claude/anexomail-command-center/admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.html
 docs/claude/anexomail-command-center/admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.md
+docs/claude/anexomail-command-center/admin-desk/demo/DROPDOWN-LOGO-COLOURS-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-flow.dc.html
 docs/claude/anexomail-command-center/admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-flow.png
 docs/claude/anexomail-command-center/admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-laptop.dc.html
