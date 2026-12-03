@@ -206,6 +206,7 @@ admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
 admin-desk/demo/LOGIN-GLOBAL-GRID-TEXT-24NOV.patch
+admin-desk/demo/NOTE-BOX-LIGHT-DEMO-04DEC.html
 admin-desk/demo/SEND-BUTTON-COLOUR-DEMO-04DEC.html
 admin-desk/docs/00-FOUNDER-TECH-RULE.md
 admin-desk/docs/BLUEPRINT-ABC-01NOV.COPY-21NOV-0825.md

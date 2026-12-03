@@ -1,0 +1,52 @@
+<title>Note Box Light</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--e1:oklch(0.975 0.004 250);--bg:#070d1a;--dim:#a7b8d6;--mute:#7f93b8;--edge:color-mix(in oklab,#5aa2ff 55%,transparent)}
+*{box-sizing:border-box}
+body{background:radial-gradient(1100px 560px at 15% -10%,#12244a 0%,transparent 60%),var(--bg);color:var(--e1);font:400 14px/1.5 Inter,system-ui,sans-serif;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto}
+.note{display:inline-block;font-size:12px;color:var(--mute);border:1px solid rgba(157,184,234,.3);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 20px;max-width:74ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;align-items:start}
+.card{border:1px solid rgba(157,184,234,.22);border-radius:20px;background:linear-gradient(180deg,rgba(20,38,74,.5),rgba(12,22,41,.72));padding:20px;min-width:0}
+.tag{font:700 11px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.card h2{font:600 16px/1.3 Inter,sans-serif;margin:8px 0 4px}
+.card>p{color:var(--dim);font-size:13px;margin:0 0 12px;min-height:3em}
+.cap{font-size:11.5px;color:var(--mute);margin:10px 0 6px}
+.nb{position:relative;display:flex}
+textarea{flex:1;min-width:0;width:100%;height:112px;resize:none;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.28);color:var(--e1);font:400 14px Inter,sans-serif}
+textarea:focus-visible{outline:2px solid #6b9bf2;outline-offset:2px}
+/* the light: sidebar edge colours (navy, blue, platinum). Hidden at rest; with the mouse on the box it fades in and travels; mouse away, it stops and fades out. */
+.rail{position:absolute;pointer-events:none;border-radius:2px;overflow:hidden;opacity:0;transition:opacity .35s ease}
+.rail::after{content:"";position:absolute;animation:4s ease-in-out infinite alternate paused}
+.nb:hover .rail,.nb.on .rail{opacity:var(--o)}
+.nb:hover .rail::after,.nb.on .rail::after{animation-play-state:running}
+/* side edge */
+.V .rail{right:0;top:12px;bottom:12px;width:2px;background:linear-gradient(180deg,transparent,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent)}
+.V .rail::after{left:0;right:0;top:0;height:32%;background:linear-gradient(180deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent);animation-name:tv}
+@keyframes tv{from{transform:translateY(0)}to{transform:translateY(212.5%)}}
+/* bottom edge */
+.H .rail{left:14px;right:14px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent)}
+.H .rail::after{top:0;bottom:0;left:0;width:24%;background:linear-gradient(90deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent);animation-name:th}
+@keyframes th{from{transform:translateX(0)}to{transform:translateX(317%)}}
+.L1{--o:.35}.L2{--o:.6}
+@media (prefers-reduced-motion:reduce){.rail{transition:none}.rail::after{animation:none}}
+.foot{margin-top:22px;color:var(--mute);font-size:12.5px;max-width:84ch}
+</style>
+<div class="wrap">
+  <span class="note">Demo only · sample note boxes · no code of the site is changed</span>
+  <h1>Note box: the sidebar light moves only while the mouse is on it</h1>
+  <p class="sub">The light is in the colours of the sidebar edge (navy, blue, platinum of the A logo). At rest there is no light. Put the mouse on a box: the light comes in softly and travels. Take the mouse away: it stops and fades out. In each card the top box is live for your mouse; the lower one is drawn as if the mouse is on it.</p>
+  <div class="grid" id="g"></div>
+  <p class="foot">The blue edge of the box itself stays as it is. Typing is not touched: the light moves by transform only, so it adds no drawing load.</p>
+</div>
+<script>
+const L=[["V L1","Look 1","Side edge, very light","The light travels up and down on the right edge, very faint."],
+["V L2","Look 2","Side edge, light","The same on the right edge, a little clearer."],
+["H L1","Look 3","Bottom edge, very light","The light travels left and right along the bottom edge, very faint."]];
+document.getElementById("g").innerHTML=L.map(([k,t,n,d])=>`<section class="card ${k}"><div class="tag">${t}</div><h2>${n}</h2><p>${d}</p>
+<p class="cap">Put your mouse on this box</p><div class="nb"><textarea placeholder="Short note"></textarea><i class="rail"></i></div>
+<p class="cap">As if the mouse is on it</p><div class="nb on"><textarea placeholder="Short note" tabindex="-1"></textarea><i class="rail"></i></div></section>`).join("");
+</script>
