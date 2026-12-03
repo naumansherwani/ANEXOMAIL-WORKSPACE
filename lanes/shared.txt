@@ -191,6 +191,7 @@ admin-desk/demo/D5-BRIDGE-DEMO-02DEC.dc.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV-hover.png
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.md
+admin-desk/demo/DROPDOWN-LOGO-A-SHIMMER-DEMO-04DEC.html
 admin-desk/demo/DROPDOWN-LOGO-COLOURS-DEMO-04DEC.html
 admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-flow.dc.html
 admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-flow.png
