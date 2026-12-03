@@ -15,7 +15,7 @@ describe("the A of the Sign in button on send buttons (his word 4 Dec 2026)", ()
     expect(R("./MailCompose.tsx")).toContain('className="mx-btn sa-hover sa-navy" disabled={busy}><SendA busy={busy} />');
     expect(R("./MailBox.tsx")).toContain('className="mbx-new mbx-glow idle sa-navy"'); expect(R("./MailBox.tsx")).toContain('import "./send_a.css"');
     // the same colours as Send to Command Center, and the same under the mouse
-    expect(R("./send_a.css")).toContain("button.sa-navy,button.sa-navy:hover{color:oklch(0.975 0.004 250);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));border:1px solid oklch(0.80 0.012 252)");
+    expect(R("./send_a.css")).toContain("button.sa-navy.sa-navy,button.sa-navy.sa-navy:hover,.mbx-compose .mc footer button.sa-navy.sa-navy,.mbx-compose .mc footer button.sa-navy.sa-navy:hover{color:oklch(0.975 0.004 250);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));border:1px solid oklch(0.80 0.012 252)");
     expect(R("./SendA.tsx")).toContain("LogoMark");
   });
 });

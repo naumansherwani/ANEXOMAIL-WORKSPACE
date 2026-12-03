@@ -10,6 +10,6 @@
 @media (prefers-reduced-motion:reduce){.sa-hover .sa-slot{transition:none}.sa-hover .sa-slot svg{animation:none!important}}
 html[data-motion="none"] .sa-hover .sa-slot{transition:none}
 html[data-motion="none"] .sa-hover .sa-slot svg{animation:none!important}
-/* The colours of the Send to Command Center button for other send buttons (his word 4 Dec 2026: New mail and the mail Send button): the navy of the A logo, its platinum edge, a very light glow. Under the mouse the colours stay exactly the same. */
-button.sa-navy,button.sa-navy:hover{color:oklch(0.975 0.004 250);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));border:1px solid oklch(0.80 0.012 252);box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18);filter:none}
-button.sa-navy kbd{background:rgba(245,248,251,.12);border-color:rgba(245,248,251,.3);color:oklch(0.975 0.004 250)}
+/* The colours of the Send to Command Center button for other send buttons (his word 4 Dec 2026: New mail and the mail Send button): the navy of the A logo, its platinum edge, a very light glow. Under the mouse the colours stay exactly the same. The class is written twice in the rule on purpose: it must win over the older mail rule that paints the compose button blue (found in the live look). */
+button.sa-navy.sa-navy,button.sa-navy.sa-navy:hover,.mbx-compose .mc footer button.sa-navy.sa-navy,.mbx-compose .mc footer button.sa-navy.sa-navy:hover{color:oklch(0.975 0.004 250);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));border:1px solid oklch(0.80 0.012 252);box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18);filter:none}
+button.sa-navy.sa-navy kbd{background:rgba(245,248,251,.12);border-color:rgba(245,248,251,.3);color:oklch(0.975 0.004 250)}
