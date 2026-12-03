@@ -28,3 +28,13 @@ F4-16 Browser: five levels with a speed factor, old words read as new, OS reduce
 F4-17 Settings > Appearance > Animations picker shows Slow, Medium, Fast, Max, None.
 F4-18 Every animation speed follows one variable (rail light, glass ring, send dot); the rule that forced 0.2 s once is gone.
 F4-19 Ambient looks: Slow = calm breathe, None = still, the rest keep the pattern.
+
+## F4-OPEN-1: RULE 52 HYBRID ANSWER (his word: "pehle is ka masla solve kero, rule 52 hybrid kero ... codes likho, yeh GREEN kero")
+WEB SEARCH (written here at once): IETF LAMPS composite ML-DSA draft (datatracker draft-ietf-lamps-pq-composite-sigs, revisions up to 19): a hybrid is valid only if BOTH components verify, AND-composition, no acceptance on one half; IETF CFRG ML-DSA security considerations (draft-connolly-cfrg-ml-dsa-security-considerations-02, March 2026): a fixed FIPS 204 context string per protocol use prevents cross-protocol use of one key, hedged signing is the safe default, the verifying key must be bound to the signer by the protocol (here: SHA-256 pin inside the kernel). WHAT WE TAKE: AND-composition, own context, hedged signing, hash pin, no downgrade.
+F4-21 (web-wasm/src/ed.rs, web-wasm/src/founder_pq_key.bin) The founder server ML-DSA-65 public key (the key log key, kid 7074cbe1f7d4dcef) is BUILT INTO the kernel and checked against its pinned SHA-256; nothing is fetched for it.
+F4-22 (web-wasm/src/ed.rs, server/founder/src/main.rs) Every founder answer is signed twice over the same message (Ed25519 AND ML-DSA-65); the kernel requires both, a stripped, missing or altered half is refused, no key loaded = every answer refused.
+F4-23 Own FIPS 204 context "anexo-founder-envelope-v1": a key log head or device proof signature never passes as an answer.
+F4-24 Composite name "ed25519+ml-dsa-65"; the old single "ed25519" answer is refused (no downgrade).
+F4-25 Golden vector made by the founder server code verifies in the kernel (web-wasm/tests/f4_envelope_golden.json).
+F4-26 GET /founder/v1/keys publishes the ML-DSA-65 public key, its kid and the answer algorithm.
+F4-27 Kernel 0.25.0 = 0.24.0 + envelope@2 (founder kernel only; the user site pin is unchanged).

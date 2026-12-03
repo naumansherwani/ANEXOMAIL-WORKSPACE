@@ -705,6 +705,7 @@ web-wasm/src/ed.rs
 web-wasm/src/exec.rs
 web-wasm/src/filectx.rs
 web-wasm/src/flive.rs
+web-wasm/src/founder_pq_key.bin
 web-wasm/src/frame.rs
 web-wasm/src/hash.rs
 web-wasm/src/host.rs
@@ -726,6 +727,7 @@ web-wasm/src/sniff.rs
 web-wasm/src/sys.rs
 web-wasm/src/vault.rs
 web-wasm/tests/00-FOUNDER-TECH-RULE.md
+web-wasm/tests/f4_envelope_golden.json
 web-wasm/tests/kem_keygen_vector.json
 web-wasm/tests/kem_vector.json
 web-wasm/tests/kem_vector.rs

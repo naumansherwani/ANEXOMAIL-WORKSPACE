@@ -217,7 +217,7 @@ pub async fn run<T: Transport, H: Host + Clock, S: FSink>(cfg: Rc<RefCell<Cfg>>,
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ed::tests::{envelope_with, pair};
+    use crate::ed::tests::{envelope_with, pair, pq_pair};
     use crate::ed::{self, STALE};
     use ring::signature::KeyPair;
     use std::collections::VecDeque;
@@ -326,7 +326,8 @@ mod tests {
     fn drive(token: &str, sessions: Vec<Sess>, max_sleeps: usize, now: i64) -> Log {
         let kp = pair(7);
         let pk: [u8; 32] = kp.public_key().as_ref().try_into().unwrap();
-        let verify: Rc<Verify> = Rc::new(move |b, n, s| ed::envelope_verify_with(b, n, s, &[("s1", pk)]));
+        let pqk = pq_pair().0;
+        let verify: Rc<Verify> = Rc::new(move |b, n, s| ed::envelope_verify_with(b, n, s, &[("s1", pk)], Some(&pqk)));
         let log: L = Rc::default();
         let stop = Rc::new(Cell::new(false));
         let cfg = Rc::new(RefCell::new(Cfg { url: "https://f.example:4443/wt/live".into(), token: token.into() }));

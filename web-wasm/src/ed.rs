@@ -20,6 +20,37 @@ pub const UNKNOWN_KID: u32 = 3;
 pub const STALE: u32 = 4; // ts window se bahar (device ghadi ya replay)
 pub const BAD_SIG: u32 = 5; // 1 bit bhi badla => yahi
 pub const DUP_KEY: u32 = 6; // upar ki level par ek hi naam do baar (ambiguity attack)
+/// F4-21 (Rule 52 HYBRID): the pinned ML-DSA-65 key of the founder server is not usable (its bytes do not match the pinned SHA-256).
+pub const PQ_KEY: u32 = 7;
+/// F4-22: the ML-DSA-65 signature does not match (the Ed25519 one may be fine: BOTH must verify, a strip or a forgery of either half refuses).
+pub const BAD_PQ_SIG: u32 = 8;
+
+/// F4-21: SHA-256 of the founder server ML-DSA-65 (FIPS 204) public key, 1952 bytes, the same key that signs the key log heads (keylog_pq.rs, E204 kid 7074cbe1f7d4dcef).
+/// The key bytes are built into the kernel (PINNED_PQ below) and checked against this hash; the same bytes are published at GET /founder/v1/keys.
+pub const PINNED_PQ_SHA256: [u8; 32] = [
+    0x70, 0x74, 0xcb, 0xe1, 0xf7, 0xd4, 0xdc, 0xef, 0x39, 0x9c, 0xe7, 0x08, 0x3f, 0xa1, 0x3a, 0x76,
+    0xc5, 0xc6, 0x0d, 0xf8, 0x86, 0x1e, 0x06, 0xd2, 0xd5, 0x66, 0x81, 0x63, 0x4a, 0xf7, 0x6b, 0xbc,
+];
+/// F4-23: FIPS 204 context of the answer signature (domain separation): a key log head signature or a device proof can never pass as an answer, and the reverse.
+pub const PQ_CTX: &[u8] = b"anexo-founder-envelope-v1";
+/// F4-24: the composite algorithm name. Only this one is accepted; the old single "ed25519" answer is REFUSED (no downgrade).
+pub const ALG: &[u8] = b"ed25519+ml-dsa-65";
+
+/// F4-21: the founder server ML-DSA-65 public key itself (1952 bytes), BUILT INTO the kernel (no network, no first-use trust); a test proves its SHA-256 equals the pin above.
+pub const PINNED_PQ: &[u8] = include_bytes!("founder_pq_key.bin");
+/// F4-21: a key is accepted only with length 1952, SHA-256 equal to `pin` and a valid FIPS 204 encoding.
+pub fn pq_key_ok(pk: &[u8], pin: &[u8; 32]) -> bool {
+    use fips204::ml_dsa_65 as m; use fips204::traits::SerDes;
+    let Ok(arr) = <[u8; m::PK_LEN]>::try_from(pk) else { return false };
+    Sha256::digest(pk).as_slice() == pin && m::PublicKey::try_from_bytes(arr).is_ok()
+}
+/// The key id of a key: first 8 bytes of its SHA-256 (16 hex), the same rule as the server and E204.
+fn pq_kid(pk: &[u8]) -> String { hex(&Sha256::digest(pk)[..8]) }
+fn pq_verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+    use fips204::ml_dsa_65 as m; use fips204::traits::{SerDes, Verifier};
+    let (Ok(pk), Ok(sig)): (Result<[u8; m::PK_LEN], _>, Result<[u8; m::SIG_LEN], _>) = (pk.try_into(), sig.try_into()) else { return false };
+    m::PublicKey::try_from_bytes(pk).is_ok_and(|k| k.verify(msg, &sig, PQ_CTX))
+}
 
 /// Seedhi verify: public key, message, signature. Strict (non-canonical / small-order rad).
 pub fn verify(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
@@ -96,9 +127,14 @@ fn b64url(s: &[u8]) -> Option<Vec<u8>> {
 fn unquote<'a>(b: &'a [u8], s: usize, e: usize) -> Option<&'a [u8]> { if e >= s + 2 && b[s] == b'"' && b[e - 1] == b'"' { Some(&b[s + 1..e - 1]) } else { None } }
 
 /// Kachchi body (bytes) verify. Ok => (data_start, data_end) body ke andar; JS sirf isi tukde ko parse karta hai.
-pub fn envelope_verify(body: &[u8], now_s: i64, skew_s: i64) -> Result<(usize, usize), u32> { envelope_verify_with(body, now_s, skew_s, PINNED) }
+pub fn envelope_verify(body: &[u8], now_s: i64, skew_s: i64) -> Result<(usize, usize), u32> {
+    let pq = if pq_key_ok(PINNED_PQ, &PINNED_PQ_SHA256) { Some(PINNED_PQ) } else { None };   // a broken build key = every answer refused (fail closed)
+    envelope_verify_with(body, now_s, skew_s, PINNED, pq)
+}
 
-pub fn envelope_verify_with(body: &[u8], now_s: i64, skew_s: i64, keys: &[(&str, [u8; 32])]) -> Result<(usize, usize), u32> {
+/// F4-22 (Rule 52 HYBRID, AND-composition as in the IETF LAMPS composite ML-DSA draft): Ed25519 AND ML-DSA-65 over the SAME message "<ts>.<sha256hex(data)>";
+/// both must verify, a missing, stripped or altered half refuses, and no answer is ever accepted on one signature alone. `pq = None` (key not loaded) refuses every answer (fail closed).
+pub fn envelope_verify_with(body: &[u8], now_s: i64, skew_s: i64, keys: &[(&str, [u8; 32])], pq: Option<&[u8]>) -> Result<(usize, usize), u32> {
     let f = top_fields(body)?;
     let get = |name: &str| f.iter().find(|(k, _, _)| *k == name.as_bytes()).map(|(_, s, e)| (*s, *e));
     let (ds, de) = get("data").ok_or(MISSING)?;
@@ -106,7 +142,9 @@ pub fn envelope_verify_with(body: &[u8], now_s: i64, skew_s: i64, keys: &[(&str,
     let (sg_s, sg_e) = get("sig_ed").ok_or(MISSING)?;
     let (kd_s, kd_e) = get("kid").ok_or(MISSING)?;
     let (al_s, al_e) = get("alg").ok_or(MISSING)?;
-    if unquote(body, al_s, al_e) != Some(b"ed25519") { return Err(MISSING); }
+    if unquote(body, al_s, al_e) != Some(ALG) { return Err(MISSING); }
+    let (sq_s, sq_e) = get("sig_pq").ok_or(MISSING)?;
+    let (kq_s, kq_e) = get("kid_pq").ok_or(MISSING)?;
     let kid = unquote(body, kd_s, kd_e).ok_or(MALFORMED)?;
     let pk = keys.iter().find(|(k, _)| k.as_bytes() == kid).map(|(_, p)| p).ok_or(UNKNOWN_KID)?;
     let ts_txt = std::str::from_utf8(&body[ts_s..ts_e]).map_err(|_| MALFORMED)?;
@@ -114,6 +152,10 @@ pub fn envelope_verify_with(body: &[u8], now_s: i64, skew_s: i64, keys: &[(&str,
     let sig = b64url(unquote(body, sg_s, sg_e).ok_or(MALFORMED)?).ok_or(MALFORMED)?;
     let msg = format!("{}.{}", ts_txt, hex(&Sha256::digest(&body[ds..de])));
     if !verify(pk, msg.as_bytes(), &sig) { return Err(BAD_SIG); }
+    let pq = pq.ok_or(PQ_KEY)?;
+    if unquote(body, kq_s, kq_e).map(|k| k == pq_kid(pq).as_bytes()) != Some(true) { return Err(UNKNOWN_KID); }
+    let sig_pq = b64url(unquote(body, sq_s, sq_e).ok_or(MALFORMED)?).ok_or(MALFORMED)?;
+    if !pq_verify(pq, msg.as_bytes(), &sig_pq) { return Err(BAD_PQ_SIG); }
     if (now_s - ts).abs() > skew_s { return Err(STALE); } // asli sign ke BAAD ghadi dekho, taake "ghadi galat" aur "jaali" alag dikhein
     Ok((ds, de))
 }
@@ -142,17 +184,28 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn pair(seed: u8) -> Ed25519KeyPair { Ed25519KeyPair::from_seed_unchecked(&[seed; 32]).unwrap() }
-    /// Server jaisa jawab banao (ring se sign), sirf test ke liye: PINNED key ke bajaye test key chahiye, isliye envelope_with.
-    pub(crate) fn envelope_with(kp: &Ed25519KeyPair, kid: &str, ts: i64, data: &str) -> String {
+    /// The test ML-DSA-65 key (deterministic from a seed), the stand-in for the founder server key.
+    pub(crate) fn pq_pair() -> (Vec<u8>, fips204::ml_dsa_65::PrivateKey) {
+        use fips204::traits::{KeyGen, SerDes};
+        let (pk, sk) = fips204::ml_dsa_65::KG::keygen_from_seed(&[5u8; 32]);
+        (pk.into_bytes().to_vec(), sk)
+    }
+    fn pq_sign(sk: &fips204::ml_dsa_65::PrivateKey, msg: &[u8], ctx: &[u8]) -> Vec<u8> { use fips204::traits::Signer; sk.try_sign_with_seed(&[3u8; 32], msg, ctx).unwrap().to_vec() }
+    /// Server jaisa HYBRID jawab banao (Ed25519 by ring + ML-DSA-65 by fips204, the same message, the envelope context), sirf test ke liye.
+    pub(crate) fn envelope_with(kp: &Ed25519KeyPair, kid: &str, ts: i64, data: &str) -> String { envelope_full(kp, kid, ts, data, PQ_CTX, std::str::from_utf8(ALG).unwrap()) }
+    fn envelope_full(kp: &Ed25519KeyPair, kid: &str, ts: i64, data: &str, ctx: &[u8], alg: &str) -> String {
         let msg = format!("{}.{}", ts, hex(&Sha256::digest(data.as_bytes())));
         let sig = B64.encode(kp.sign(msg.as_bytes()).as_ref());
-        format!("{{\"alg\":\"ed25519\",\"data\":{data},\"kid\":\"{kid}\",\"sig\":\"x\",\"sig_ed\":\"{sig}\",\"ts\":{ts}}}")
+        let (pk, sk) = pq_pair();
+        let sq = B64.encode(pq_sign(&sk, msg.as_bytes(), ctx));
+        format!("{{\"alg\":\"{alg}\",\"data\":{data},\"kid\":\"{kid}\",\"kid_pq\":\"{}\",\"sig\":\"x\",\"sig_ed\":\"{sig}\",\"sig_pq\":\"{sq}\",\"ts\":{ts}}}", pq_kid(&pk))
     }
-    /// envelope_verify ka wahi code, par test key ke saath.
-    fn run(body: &str, kp: &Ed25519KeyPair, now: i64) -> Result<(usize, usize), u32> {
-        // PINNED const hai; test mein body ke `kid` ko "s1" rakhte hain aur key ko is test key se badalne ke liye ek chhota seam:
-        envelope_verify_with(body.as_bytes(), now, 120, &[("s1", kp.public_key().as_ref().try_into().unwrap())])
+    /// The hybrid verify with test keys (the test ML-DSA key stands in for the pinned server key).
+    pub(crate) fn run_pq(body: &str, kp: &Ed25519KeyPair, now: i64) -> Result<(usize, usize), u32> {
+        let pk = pq_pair().0;
+        envelope_verify_with(body.as_bytes(), now, 120, &[("s1", kp.public_key().as_ref().try_into().unwrap())], Some(&pk))
     }
+    fn run(body: &str, kp: &Ed25519KeyPair, now: i64) -> Result<(usize, usize), u32> { run_pq(body, kp, now) }
 
     #[test]
     fn ring_signed_envelope_verifies_and_returns_exact_data_span() {
@@ -178,7 +231,7 @@ pub(crate) mod tests {
         assert_eq!(run(&body, &kp, 100 + 500), Err(STALE)); // purana jawab (replay)
         assert_eq!(run(&body, &kp, 100 - 500), Err(STALE)); // ghadi aage
         assert_eq!(run(&body.replace("\"sig_ed\"", "\"sigx\""), &kp, 100), Err(MISSING));
-        assert_eq!(run(&body.replace("\"alg\":\"ed25519\"", "\"alg\":\"none\""), &kp, 100), Err(MISSING));
+        assert_eq!(run(&body.replace("\"alg\":\"ed25519+ml-dsa-65\"", "\"alg\":\"none\""), &kp, 100), Err(MISSING));
         let dup = body.replacen("{\"alg\"", "{\"data\":{\"a\":9},\"alg\"", 1);
         assert_eq!(run(&dup, &kp, 100), Err(DUP_KEY)); // do `data` — ambiguity attack
         assert_eq!(run("not json", &kp, 100), Err(MALFORMED));
@@ -196,5 +249,67 @@ pub(crate) mod tests {
     fn pinned_key_is_the_server_key_and_a_valid_point() {
         assert_eq!(B64.encode(PINNED[0].1), "BvK2K2SrpbZoJAHblaB2c1DwXAzEmv4J-m27rVft7RQ");
         assert!(VerifyingKey::from_bytes(&PINNED[0].1).is_ok());
+    }
+
+    // ---------------------------------------------------- F4-21..F4-26 (Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65)
+    #[test]
+    fn f4_22_both_signatures_verify_and_the_exact_data_span_comes_back() {
+        let kp = pair(7); let data = r#"{"why":"ok","n":[1,2]}"#;
+        let body = envelope_with(&kp, "s1", 1_000, data);
+        let (s, e) = run_pq(&body, &kp, 1_000).unwrap(); assert_eq!(&body[s..e], data);
+    }
+    #[test]
+    fn f4_22_a_stripped_or_altered_post_quantum_half_refuses() {
+        let kp = pair(7); let body = envelope_with(&kp, "s1", 10, r#"{"a":1}"#);
+        assert_eq!(run_pq(&body.replace("\"sig_pq\"", "\"sig_px\""), &kp, 10), Err(MISSING), "post-quantum signature stripped");
+        assert_eq!(run_pq(&body.replace("\"kid_pq\"", "\"kid_px\""), &kp, 10), Err(MISSING), "post-quantum key id stripped");
+        let i = body.find("\"sig_pq\":\"").unwrap() + 20; let mut b = body.into_bytes(); b[i] = if b[i] == b'A' { b'B' } else { b'A' };
+        assert_eq!(run_pq(std::str::from_utf8(&b).unwrap(), &kp, 10), Err(BAD_PQ_SIG), "one character of the ML-DSA signature changed");
+    }
+    #[test]
+    fn f4_22_a_wrong_or_missing_post_quantum_key_refuses_fail_closed() {
+        let kp = pair(7); let body = envelope_with(&kp, "s1", 10, r#"{"a":1}"#);
+        assert_eq!(envelope_verify_with(body.as_bytes(), 10, 120, &[("s1", kp.public_key().as_ref().try_into().unwrap())], None), Err(PQ_KEY), "key not loaded = nothing shown");
+        use fips204::traits::{KeyGen, SerDes}; let (other, _) = fips204::ml_dsa_65::KG::keygen_from_seed(&[6u8; 32]);
+        assert_eq!(envelope_verify_with(body.as_bytes(), 10, 120, &[("s1", kp.public_key().as_ref().try_into().unwrap())], Some(&other.into_bytes())), Err(UNKNOWN_KID), "another ML-DSA key");
+    }
+    #[test]
+    fn f4_23_a_signature_made_for_another_purpose_never_passes_as_an_answer() {
+        let kp = pair(7);
+        let keylog_ctx = envelope_full(&kp, "s1", 10, r#"{"a":1}"#, b"anexo-founder-keylog-v1", std::str::from_utf8(ALG).unwrap());
+        assert_eq!(run_pq(&keylog_ctx, &kp, 10), Err(BAD_PQ_SIG), "key log context");
+        let device_ctx = envelope_full(&kp, "s1", 10, r#"{"a":1}"#, crate::mldsa::CTX, std::str::from_utf8(ALG).unwrap());
+        assert_eq!(run_pq(&device_ctx, &kp, 10), Err(BAD_PQ_SIG), "device proof context");
+    }
+    #[test]
+    fn f4_24_the_old_single_ed25519_answer_is_refused_no_downgrade() {
+        let kp = pair(7);
+        let old = envelope_full(&kp, "s1", 10, r#"{"a":1}"#, PQ_CTX, "ed25519");
+        assert_eq!(run_pq(&old, &kp, 10), Err(MISSING));
+        assert_eq!(ALG, b"ed25519+ml-dsa-65");
+    }
+    #[test]
+    fn f4_21_the_built_in_key_is_the_pinned_server_key_and_another_key_is_refused() {
+        assert!(pq_key_ok(PINNED_PQ, &PINNED_PQ_SHA256), "built-in bytes = pinned hash = a valid ML-DSA-65 key");
+        assert_eq!(pq_kid(PINNED_PQ), "7074cbe1f7d4dcef", "the server key that signs the key log heads (E204 kid)");
+        let (pk, _) = pq_pair(); assert!(!pq_key_ok(&pk, &PINNED_PQ_SHA256), "another key");
+        assert!(!pq_key_ok(&PINNED_PQ[..100], &PINNED_PQ_SHA256), "short bytes");
+    }
+    #[test]
+    fn f4_23_24_the_constants_equal_the_founder_server_ones() {
+        let srv = include_str!("../../server/founder/src/main.rs");
+        assert!(srv.contains(r#"pub const ENVELOPE_PQ_CTX: &[u8] = b"anexo-founder-envelope-v1";"#) && PQ_CTX == b"anexo-founder-envelope-v1");
+        assert!(srv.contains(r#"pub const ENVELOPE_ALG: &str = "ed25519+ml-dsa-65";"#) && ALG == b"ed25519+ml-dsa-65");
+    }
+    #[test]
+    fn f4_25_a_founder_server_answer_verifies_in_the_kernel() {
+        // golden vector made by the FOUNDER SERVER code (server/founder/src/main.rs envelope + keylog_pq.rs sign_ctx), seed 0b x32, see server test f4_25_golden_envelope_for_the_kernel
+        let v: serde_json::Value = serde_json::from_str(include_str!("../tests/f4_envelope_golden.json")).unwrap();
+        let pk = (0..v["pq_pub"].as_str().unwrap().len()).step_by(2).map(|i| u8::from_str_radix(&v["pq_pub"].as_str().unwrap()[i..i + 2], 16).unwrap()).collect::<Vec<u8>>();
+        let ed: [u8; 32] = h(v["ed_pub"].as_str().unwrap()).try_into().unwrap();
+        let body = v["body"].as_str().unwrap(); let ts = v["ts"].as_i64().unwrap();
+        let (s, e) = envelope_verify_with(body.as_bytes(), ts, 120, &[("s1", ed)], Some(&pk)).unwrap();
+        assert_eq!(&body[s..e], v["data"].as_str().unwrap());
+        assert_eq!(envelope_verify_with(body.replace("golden", "goldex").as_bytes(), ts, 120, &[("s1", ed)], Some(&pk)), Err(BAD_SIG));
     }
 }

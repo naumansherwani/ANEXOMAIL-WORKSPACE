@@ -12,6 +12,8 @@ const REASON: Record<number, string> = {
   4: "The answer is too old or this device's clock is wrong.",
   5: "The signature does not match: the answer was altered.",
   6: "The answer was ambiguous (duplicate field).",
+  7: "The post-quantum key could not be checked.",
+  8: "The post-quantum signature does not match: the answer was altered.",
   100: "The security kernel could not start.",
 };
 

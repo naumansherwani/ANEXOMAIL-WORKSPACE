@@ -4525,6 +4525,69 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-21",
+   "why": "BL-29CC1-F4 checklist line F4-21 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "web-wasm/src/ed.rs",
+   "must": "pub const PINNED_PQ: &[u8] = include_bytes!(\"founder_pq_key.bin\");",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-22",
+   "why": "BL-29CC1-F4 checklist line F4-22 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "web-wasm/src/ed.rs",
+   "must": "if !pq_verify(pq, msg.as_bytes(), &sig_pq) { return Err(BAD_PQ_SIG); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-23",
+   "why": "BL-29CC1-F4 checklist line F4-23 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "server/founder/src/main.rs",
+   "must": "pub const ENVELOPE_PQ_CTX: &[u8] = b\"anexo-founder-envelope-v1\";",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-24",
+   "why": "BL-29CC1-F4 checklist line F4-24 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "web-wasm/src/ed.rs",
+   "must": "if unquote(body, al_s, al_e) != Some(ALG) { return Err(MISSING); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-25",
+   "why": "BL-29CC1-F4 checklist line F4-25 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "web-wasm/src/ed.rs",
+   "must": "fn f4_25_a_founder_server_answer_verifies_in_the_kernel()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-26",
+   "why": "BL-29CC1-F4 checklist line F4-26 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "server/founder/src/main.rs",
+   "must": "\"pq_public_key\": crate::keylog_pq::signer().map(|q| q.public_hex())",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-27",
+   "why": "BL-29CC1-F4 checklist line F4-27 in CODE (universal law, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, his order, Founder)",
+   "file": "web-wasm/src/lib.rs",
+   "must": "\"envelope@2\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

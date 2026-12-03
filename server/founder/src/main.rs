@@ -110,9 +110,24 @@ fn envelope(st: &St, data: &Value) -> Value {
     let txt = serde_json::to_string(data).unwrap_or_default();
     let sig = sign::sign(&st.hmac_key, ts, &txt);
     // F2a: Ed25519 over the same message. `sig` (HMAC) stays until the browser kernel (F2b) verifies Ed25519 and enforces it.
-    match &st.ed {
-        Some(ed) => json!({"data": data, "ts": ts, "sig": sig, "alg": "ed25519", "kid": sign::ED_KID, "sig_ed": ed.sign(ts, &txt)}),
-        None => json!({"data": data, "ts": ts, "sig": sig}),
+    // F4-22 (Rule 52 HYBRID): the SAME message is also signed with ML-DSA-65 (FIPS 204, the key log key, its own context F4-23); the kernel (envelope@2) requires BOTH.
+    match (&st.ed, crate::keylog_pq::signer()) {
+        (Some(ed), Some(pq)) => hybrid_envelope(data, ts, sig, sign::ED_KID, &ed.sign(ts, &txt), pq, &txt),
+        (Some(ed), None) => json!({"data": data, "ts": ts, "sig": sig, "alg": "ed25519", "kid": sign::ED_KID, "sig_ed": ed.sign(ts, &txt)}),
+        _ => json!({"data": data, "ts": ts, "sig": sig}),
+    }
+}
+/// F4-23: FIPS 204 context of the answer signature; must equal web-wasm/src/ed.rs PQ_CTX (domain separation from key log heads and device proofs).
+pub const ENVELOPE_PQ_CTX: &[u8] = b"anexo-founder-envelope-v1";
+/// F4-24: the composite algorithm name; must equal web-wasm/src/ed.rs ALG.
+pub const ENVELOPE_ALG: &str = "ed25519+ml-dsa-65";
+/// F4-22: one answer, two signatures over the same "<ts>.<sha256hex(data)>"; a signing give-up (practically impossible) falls back to the classical answer, which the kernel REFUSES (fail closed, never a weaker accept).
+fn hybrid_envelope(data: &Value, ts: i64, sig: String, kid: &str, sig_ed: &str, pq: &crate::keylog_pq::PqSigner, txt: &str) -> Value {
+    use base64::Engine;
+    let msg = sign::message(ts, txt);
+    match pq.sign_ctx(msg.as_bytes(), ENVELOPE_PQ_CTX) {
+        Ok(sq) => json!({"data": data, "ts": ts, "sig": sig, "alg": ENVELOPE_ALG, "kid": kid, "sig_ed": sig_ed, "kid_pq": pq.kid(), "sig_pq": base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(sq)}),
+        Err(_) => json!({"data": data, "ts": ts, "sig": sig, "alg": "ed25519", "kid": kid, "sig_ed": sig_ed}),
     }
 }
 
@@ -121,7 +136,9 @@ fn signed(st: &St, data: Value) -> axum::response::Response { Json(envelope(st, 
 /// Public verification key (public by design). The kernel in the browser (F2b) pins it; the private key never leaves the server.
 async fn keys_ep(State(st): State<S>) -> axum::response::Response {
     match &st.ed {
-        Some(ed) => Json(json!({"alg": "ed25519", "kid": sign::ED_KID, "public_key": ed.public_b64(), "message": "<ts>.<sha256hex(data_json)>"})).into_response(),
+        // F4-21: the ML-DSA-65 public key is published here too; the browser kernel accepts it only if its SHA-256 equals the hash pinned inside the kernel.
+        Some(ed) => Json(json!({"alg": "ed25519", "kid": sign::ED_KID, "public_key": ed.public_b64(), "message": "<ts>.<sha256hex(data_json)>",
+            "pq_alg": "ml-dsa-65", "pq_kid": crate::keylog_pq::signer().map(|q| q.kid()), "pq_public_key": crate::keylog_pq::signer().map(|q| q.public_hex()), "pq_context": std::str::from_utf8(ENVELOPE_PQ_CTX).unwrap_or_default(), "answer_alg": ENVELOPE_ALG})).into_response(),
         None => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error": "signing key not configured"}))).into_response(),
     }
 }
@@ -1388,5 +1405,37 @@ mod vault_sig_guard_tests {
         let k = [0xabu8; 32];
         let h = hm(&[("signature-input", "founder=(\"@method\" \"@path\" \"@query\");created=1000;expires=1120;nonce=\"00112233445566778899aabbccddeeff\";tag=\"anexo-founder-browser\";alg=\"hmac-sha512\";keyid=\"0000000000000000\""), ("signature", "founder=:AAAA:"), ("x-fo-nonce", "00112233445566778899aabbccddeeff")]);
         assert!(vault_sig_ok(&h, "POST", "/founder/v1/vault/open", b"", &k).is_err());
+    }
+}
+
+#[cfg(test)]
+mod hybrid_envelope_tests {
+    // F4-22..F4-25 (Rule 52 HYBRID answer): the server signs the SAME message with Ed25519 AND ML-DSA-65; the kernel (web-wasm/src/ed.rs envelope@2) requires both.
+    use super::*;
+    use base64::Engine;
+    const B: base64::engine::GeneralPurpose = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    fn keys() -> (sign::EdKeys, crate::keylog_pq::PqSigner) {
+        let der = ring::signature::Ed25519KeyPair::generate_pkcs8(&ring::rand::SystemRandom::new()).unwrap();
+        (sign::EdKeys::from_pkcs8(der.as_ref()).unwrap(), crate::keylog_pq::PqSigner::from_seed_hex(&"0b".repeat(32)).unwrap())
+    }
+    #[test] fn f4_22_one_answer_carries_both_signatures_over_the_same_message() {
+        let (ed, pq) = keys(); let data = json!({"why": "ok", "n": 3}); let txt = serde_json::to_string(&data).unwrap();
+        let v = hybrid_envelope(&data, 1000, "h".into(), sign::ED_KID, &ed.sign(1000, &txt), &pq, &txt);
+        assert_eq!(v["alg"], ENVELOPE_ALG); assert_eq!(v["kid_pq"], pq.kid());
+        assert!(sign::ed_verify(&ed.public_b64(), 1000, &txt, v["sig_ed"].as_str().unwrap()), "Ed25519 half");
+        let sq = B.decode(v["sig_pq"].as_str().unwrap()).unwrap();
+        assert!(crate::keylog_pq::verify_ctx(pq.public_bytes(), sign::message(1000, &txt).as_bytes(), &sq, ENVELOPE_PQ_CTX), "ML-DSA-65 half");
+        assert!(!crate::keylog_pq::verify_ctx(pq.public_bytes(), sign::message(1001, &txt).as_bytes(), &sq, ENVELOPE_PQ_CTX), "another time");
+        assert!(!crate::keylog_pq::verify(pq.public_bytes(), sign::message(1000, &txt).as_bytes(), &sq), "F4-23: not a key log head signature");
+    }
+    /// F4-25: writes the golden vector the KERNEL test verifies (web-wasm/tests/f4_envelope_golden.json) when F4_GOLDEN_OUT is set; always checks itself.
+    #[test] fn f4_25_golden_envelope_for_the_kernel() {
+        let (ed, pq) = keys(); let data = json!({"golden": true, "why": "ok"}); let txt = serde_json::to_string(&data).unwrap(); let ts = 1_764_000_000i64;
+        let body = serde_json::to_string(&hybrid_envelope(&data, ts, "h".into(), sign::ED_KID, &ed.sign(ts, &txt), &pq, &txt)).unwrap();
+        let ed_pub = hex::encode(B.decode(ed.public_b64()).unwrap());
+        if let Ok(p) = std::env::var("F4_GOLDEN_OUT") {
+            std::fs::write(p, serde_json::to_string_pretty(&json!({"made_by": "server/founder/src/main.rs hybrid_envelope_tests::f4_25", "ts": ts, "data": txt, "ed_pub": ed_pub, "pq_pub": pq.public_hex(), "body": body})).unwrap()).unwrap();
+        }
+        assert!(body.contains("\"sig_pq\"") && body.contains("\"kid_pq\""));
     }
 }

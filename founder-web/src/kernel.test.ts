@@ -31,9 +31,21 @@ test("ed25519_verify in the real wasm: RFC 8032 vector passes, one changed byte 
 test("envelope_verify refuses a body that is not signed by the pinned key", async () => {
   const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
   const ex = instance.exports as any;
-  const body = new TextEncoder().encode(JSON.stringify({ alg: "ed25519", data: { a: 1 }, kid: "s1", sig_ed: "A".repeat(86), ts: Math.floor(Date.now() / 1000) }));
+  const run = (o: unknown) => { const body = new TextEncoder().encode(JSON.stringify(o)); const p = ex.kernel_alloc(body.length); new Uint8Array(ex.memory.buffer, p, body.length).set(body); return ex.envelope_verify(p, body.length, Math.floor(Date.now() / 1000), 120); };
+  const ts = Math.floor(Date.now() / 1000);
+  expect(run({ alg: "ed25519+ml-dsa-65", data: { a: 1 }, kid: "s1", kid_pq: "7074cbe1f7d4dcef", sig_ed: "A".repeat(86), sig_pq: "A".repeat(4412), ts })).toBe(5); // BAD_SIG
+  // F4-24: the old single-signature answer is refused (no downgrade to Ed25519 alone)
+  expect(run({ alg: "ed25519", data: { a: 1 }, kid: "s1", sig_ed: "A".repeat(86), ts })).toBe(2);
+  // F4-22: a hybrid answer without its ML-DSA half is refused
+  expect(run({ alg: "ed25519+ml-dsa-65", data: { a: 1 }, kid: "s1", sig_ed: "A".repeat(86), ts })).toBe(2);
+});
+
+test("F4-22: a hybrid answer naming another ML-DSA key is refused by the real kernel", async () => {
+  const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
+  const ex = instance.exports as any;
+  const body = new TextEncoder().encode(JSON.stringify({ alg: "ed25519+ml-dsa-65", data: { a: 1 }, kid: "s1", kid_pq: "0000000000000000", sig_ed: "A".repeat(86), sig_pq: "A".repeat(4412), ts: 1 }));
   const p = ex.kernel_alloc(body.length); new Uint8Array(ex.memory.buffer, p, body.length).set(body);
-  expect(ex.envelope_verify(p, body.length, Math.floor(Date.now() / 1000), 120)).toBe(5); // BAD_SIG
+  expect(ex.envelope_verify(p, body.length, 1, 120)).toBe(5); // the Ed25519 half is checked first and fails; neither half alone is ever enough
 });
 
 test("merkle_verify in the real wasm: SQL E107 vector (n=3, last leaf) proves, one changed character fails", async () => {

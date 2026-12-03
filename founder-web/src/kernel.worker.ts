@@ -1,4 +1,4 @@
-// F2b: the WASM kernel runs here, off the UI thread (Rule 52: Worker). It only verifies; it never touches the DOM or the network except to fetch its own .wasm.
+// F2b: the WASM kernel runs here, off the UI thread (Rule 52: Worker). It only verifies; it never touches the DOM or the network except to fetch its own .wasm. F4-21: the server ML-DSA-65 key is built into the kernel (pinned), nothing is fetched for it.
 import { KERNEL } from "./kernel.pin";
 import { createHost, type HostExports, type WtCtor } from "./kernel.host";
 
