@@ -21,6 +21,8 @@ export const REASONS: readonly Reason[] = [
 export const FORM_REASONS = REASONS.filter((r) => r.money);
 export const PRIORITIES: readonly { word: string; label: string }[] = [{ word: "urgent", label: "Urgent" }, { word: "high", label: "High" }, { word: "normal", label: "Normal" }];
 export const NOTE_MAX = 280;
+/** How long after the last typed letter the light of the note box starts again. */
+export const NOTE_LIGHT_REST_MS = 1200;
 
 export const reasonLabel = (w: string) => REASONS.find((r) => r.word === w)?.label ?? "Other";
 export const priorityLabel = (w: string) => PRIORITIES.find((p) => p.word === w)?.label ?? "Normal";

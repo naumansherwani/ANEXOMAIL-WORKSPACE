@@ -42,4 +42,9 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
     expect(cc).toContain(".cc-f .gsel:not(.tones) .gsel-btn,.cc-f .gsel:not(.tones).open .gsel-btn{border-color:color-mix(in oklab,#5aa2ff 55%,transparent)}");
     expect(gs).toContain('.gsel.tones [data-w="normal"]{--tone:#5aa2ff'); expect(gs).toContain(".gsel.tones .gsel-btn:not([data-empty]){border-color:color-mix(in oklab,var(--tone) 55%,transparent)}");
   });
+  test("the note box light goes round the whole box and stops while he types", () => {
+    const cc = readFileSync(new URL("./command_center.css", import.meta.url), "utf8"), page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
+    for (const w of ["conic-gradient(from var(--ccang)", "linear infinite paused}", ".cc-note:hover::after,.cc-note:focus-within::after{opacity:.75;animation-play-state:running}", ".cc-note.typing::after{opacity:0;animation-play-state:paused}", 'html[data-motion="none"] .cc-note::after{opacity:0!important}']) expect(cc).toContain(w);
+    expect(page).toContain('className={"cc-note" + (typing ? " typing" : "")}'); expect(page).toContain("noteTyped();"); expect(page).toContain("P.NOTE_LIGHT_REST_MS");
+  });
 });

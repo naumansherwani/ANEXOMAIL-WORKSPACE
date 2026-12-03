@@ -34,6 +34,10 @@ export function CommandCenterView() {
   const [form, setForm] = useState<P.Form>(() => ({ requestId: P.newRequestId(), company: "", reason: "", priority: "normal", note: "" }));
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null), [shown, setShown] = useState(false);
   const alive = useRef(true);
+  // note box light (his word 4 Dec 2026): the light goes round the box while nobody types; the first typed letter stops it, about a second after the last letter it starts again
+  const [typing, setTyping] = useState(false); const typeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noteTyped = () => { setTyping(true); if (typeTimer.current) clearTimeout(typeTimer.current); typeTimer.current = setTimeout(() => { if (alive.current) setTyping(false); }, P.NOTE_LIGHT_REST_MS); };
+  useEffect(() => () => { if (typeTimer.current) clearTimeout(typeTimer.current); }, []);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const load = useCallback(async () => {
@@ -120,7 +124,7 @@ export function CommandCenterView() {
               </div>
             </div>
             <label className="cc-f">Short note, up to {P.NOTE_MAX} characters
-              <textarea value={form.note} onChange={(e) => edit({ note: e.target.value })} maxLength={P.NOTE_MAX + 40} rows={5} aria-invalid={!!err("note")} aria-describedby="cc-e-note" />
+              <span className={"cc-note" + (typing ? " typing" : "")}><textarea value={form.note} onChange={(e) => { edit({ note: e.target.value }); noteTyped(); }} maxLength={P.NOTE_MAX + 40} rows={5} aria-invalid={!!err("note")} aria-describedby="cc-e-note" /></span>
               <span className="cc-count" aria-live="off">{form.note.length} / {P.NOTE_MAX}</span>
               <em id="cc-e-note" role="alert">{err("note")}</em>
             </label>
