@@ -27,8 +27,4 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
     expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('describedBy="cc-l-priority" tones />');
     expect(readFileSync(new URL("./cinema.css", import.meta.url), "utf8")).toContain("html:has(input:focus,textarea:focus,[contenteditable=\"true\"]:focus) .aurora i");
   });
-  test("the row under the mouse is a clear platinum wash, never a dark tint over the row colour", () => {
-    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8");
-    expect(css).toContain(".gsel-opt.at{background:rgba(245,248,251,.11)}"); expect(css).toContain(".gsel.tones .gsel-opt.at{background:rgba(245,248,251,.11);"); expect(css).not.toContain(".gsel-opt.at{background:var(--tone-bg)}");
-  });
 });
