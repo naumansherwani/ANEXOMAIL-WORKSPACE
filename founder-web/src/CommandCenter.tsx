@@ -124,7 +124,7 @@ export function CommandCenterView() {
               </div>
             </div>
             <label className="cc-f">Short note, up to {P.NOTE_MAX} characters
-              <span className={"cc-note" + (typing ? " typing" : "")}><textarea value={form.note} onChange={(e) => { edit({ note: e.target.value }); noteTyped(); }} maxLength={P.NOTE_MAX + 40} rows={5} aria-invalid={!!err("note")} aria-describedby="cc-e-note" /></span>
+              <span className={"cc-note" + (typing ? " typing" : "")}><textarea value={form.note} onChange={(e) => { edit({ note: e.target.value }); noteTyped(); }} maxLength={P.NOTE_MAX + 40} rows={5} aria-invalid={!!err("note")} aria-describedby="cc-e-note" /><i className="cc-note-ring" aria-hidden="true"><i /></i></span>
               <span className="cc-count" aria-live="off">{form.note.length} / {P.NOTE_MAX}</span>
               <em id="cc-e-note" role="alert">{err("note")}</em>
             </label>

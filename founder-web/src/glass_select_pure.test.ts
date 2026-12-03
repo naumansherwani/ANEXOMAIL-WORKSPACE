@@ -44,7 +44,9 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
   });
   test("the note box light goes round the whole box and stops while he types", () => {
     const cc = readFileSync(new URL("./command_center.css", import.meta.url), "utf8"), page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
-    for (const w of ["conic-gradient(from var(--ccang)", "linear infinite paused}", ".cc-note:hover::after,.cc-note:focus-within::after{opacity:.75;animation-play-state:running}", ".cc-note.typing::after{opacity:0;animation-play-state:paused}", 'html[data-notelight="off"] .cc-note::after{opacity:0!important;animation:none!important}']) expect(cc).toContain(w);
+    for (const w of ["@keyframes ccnotespin{to{transform:rotate(360deg)}}", "animation:ccnotespin 5s linear infinite paused", ".cc-note:hover .cc-note-ring,.cc-note:focus-within .cc-note-ring{opacity:.75}", ".cc-note.typing .cc-note-ring{opacity:0}.cc-note.typing .cc-note-ring>i{animation-play-state:paused}", 'html[data-notelight="off"] .cc-note-ring{opacity:0!important}']) expect(cc).toContain(w);
+    expect(cc).not.toContain("--ccang");   // smooth: the light only turns (transform), it is never redrawn frame by frame
+    expect(page).toContain('<i className="cc-note-ring" aria-hidden="true"><i /></i></span>');
     expect(page).toContain('className={"cc-note" + (typing ? " typing" : "")}'); expect(page).toContain("noteTyped();"); expect(page).toContain("P.NOTE_LIGHT_REST_MS");
   });
 });

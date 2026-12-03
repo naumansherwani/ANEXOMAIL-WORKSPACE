@@ -12,7 +12,7 @@ test("own switches: default on, off persists per part and sets its own attribute
 });
 test("the text box light and the moving A are apart from Animations: None does not stop them, only their own switch does", () => {
   const cc = R("./command_center.css"), sa = R("./send_a.css");
-  expect(cc).toContain('html:not([data-notelight="off"]) .cc-note:hover:not(.typing)::after'); expect(cc).toContain("animation:ccnoteround 5s linear infinite!important"); expect(cc).toContain('html[data-notelight="off"] .cc-note::after{opacity:0!important;animation:none!important}');
+  expect(cc).toContain('html:not([data-notelight="off"]) .cc-note:hover:not(.typing) .cc-note-ring>i'); expect(cc).toContain("animation:ccnotespin 5s linear infinite!important"); expect(cc).toContain('html[data-notelight="off"] .cc-note-ring{opacity:0!important}');
   expect(cc).not.toContain('html[data-motion="none"] .cc-note'); expect(cc).not.toContain("var(--mf");
   expect(sa).toContain('html:not([data-alogo="off"]) .sa-hover:hover:not(:disabled) .sa-slot svg'); expect(sa).toContain("animation:sa-sway 1.8s ease-in-out infinite!important"); expect(sa).toContain('html[data-alogo="off"] .sa-hover .sa-slot svg{animation:none!important}');
   expect(sa).not.toContain('html[data-motion="none"]');
