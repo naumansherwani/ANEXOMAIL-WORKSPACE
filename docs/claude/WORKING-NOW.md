@@ -162,3 +162,12 @@ DOING: 3 Dec 2026 BL-29CC1-F4 (SIDE: FOUNDER) his word "codes real likho ... SHU
 > 5. New money-matter words: founder SQL; the same words on the Desk (AD55) are a Desk part. QUESTION TO HIM: yes or no for the Desk part.
 > 6. Desk intake rule: a separate ADMIN DESK phase, not inside F4 (ONE PHASE LAW).
 > S2 is OFF (no limit, his word). Each part: web search, checklist to the gate, code, test, his install, my live look. Phase names F5/F6 only by his word. <<<
+
+> ## >>> 3 Dec 2026 BL-29CC1-F4 (SIDE: FOUNDER) OPEN PARTS, ONE BY ONE, TODAY (his word: 'ajj yeh kaam hoga'; was 'tomorrow'). F4 stays GREEN by his word; these are its open parts. Nothing is built until he answers each question and says shuru kero (ONE PHASE LAW).
+> - F4-OPEN-1 | ML-DSA-65 in the founder answer | server signs with Ed25519 AND ML-DSA-65, browser kernel checks both (Rule 52) | QUESTION: close it inside F4, or does he accept it in writing as later?
+> - F4-OPEN-2 | S1 receipt + RFC 9162 inclusion proof | new founder SQL, Rust door, Receipt button on the page | QUESTION: haan or na?
+> - F4-OPEN-3 | S3 saved in two places (2 of 2) | second copy on his Storage Box, page shows 2 of 2 | QUESTION: haan or na?
+> - F4-OPEN-4 | S4 Trusted Types | browser blocks unsafe page code; New mail editor checked first (it crashed once) | QUESTION: haan or na?
+> - F4-OPEN-5 | new money-matter words | founder SQL (next free E number) + the same words in Desk AD55 (Desk part) | QUESTION: haan for founder? haan for Desk?
+> - F4-OPEN-6 | Desk intake rule | separate ADMIN DESK phase, not inside F4 (ONE PHASE LAW) | QUESTION: none now, later on his word.
+> - S2 = OFF by his word (no limit). F5/F6 names = his only. <<<

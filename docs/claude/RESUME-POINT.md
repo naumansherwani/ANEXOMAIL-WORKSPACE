@@ -2259,3 +2259,12 @@ TESTED: D2 GREEN by his pastes (AD54 CHECK 18 of 18, builds SAME eeb12742e); gat
 > ## >>> BL-29CC1-ANIMATION FIXATION (SIDE: FOUNDER) HIS WORD: the Animations description line is his chosen text: Max plays every animation at full speed, Slow/Medium/Fast play the same animations more calmly, None is complete stillness. WRITTEN + TESTED (bun 796 pass, build ok), NOT INSTALLED: his founder-install, then my live look. No time stamps. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
 
 > ## >>> BL-29CC1-F4 (SIDE: FOUNDER) FOUNDER SIDEBAR = GREEN (his word, STANDING: kal ka GREEN hai, dobara mat poocho). The whole sidebar work (262 px, alignment, AI Leo, Bridge icon 20 px, heading logo 20 px, rail light, look B, Sidebar edge light switch) is INSTALLED and GREEN; never ask him again to install it or call it not installed. Any older line that says the sidebar build is not installed is OUTDATED. The only founder build waiting for his install is the Animations description line (commit 03fed2e6). WIRED: YES / REAL: YES / TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
+
+> ## >>> 3 Dec 2026 BL-29CC1-F4 (SIDE: FOUNDER) OPEN PARTS, ONE BY ONE, TODAY (his word: 'ajj yeh kaam hoga'; was 'tomorrow'). F4 stays GREEN by his word; these are its open parts. Nothing is built until he answers each question and says shuru kero (ONE PHASE LAW).
+> - F4-OPEN-1 | ML-DSA-65 in the founder answer | server signs with Ed25519 AND ML-DSA-65, browser kernel checks both (Rule 52) | QUESTION: close it inside F4, or does he accept it in writing as later?
+> - F4-OPEN-2 | S1 receipt + RFC 9162 inclusion proof | new founder SQL, Rust door, Receipt button on the page | QUESTION: haan or na?
+> - F4-OPEN-3 | S3 saved in two places (2 of 2) | second copy on his Storage Box, page shows 2 of 2 | QUESTION: haan or na?
+> - F4-OPEN-4 | S4 Trusted Types | browser blocks unsafe page code; New mail editor checked first (it crashed once) | QUESTION: haan or na?
+> - F4-OPEN-5 | new money-matter words | founder SQL (next free E number) + the same words in Desk AD55 (Desk part) | QUESTION: haan for founder? haan for Desk?
+> - F4-OPEN-6 | Desk intake rule | separate ADMIN DESK phase, not inside F4 (ONE PHASE LAW) | QUESTION: none now, later on his word.
+> - S2 = OFF by his word (no limit). F5/F6 names = his only. <<<
