@@ -88,3 +88,8 @@ html[data-sbedge="off"] .sb::after{animation:none!important}
 html:not([data-motion="none"]) .animprev .trk i{animation:animprev calc(4s * var(--mf,1)) ease-in-out infinite alternate}
 @keyframes animprev{from{transform:translateX(0)}to{transform:translateX(106px)}}
 .animcol{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;max-width:100%}
+.setrow:has(.animcol){flex-wrap:wrap}
+.setrow:has(.animcol)>div:first-child{flex:1 1 260px;min-width:0}
+.animcol{flex:0 1 auto;max-width:100%}
+.animprev>span:last-child{white-space:nowrap}
+.animprev{flex-wrap:wrap;justify-content:flex-end}
