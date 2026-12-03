@@ -26,6 +26,7 @@ import { deleteQuestion, emptyTrashQuestion, foreverIds, type Ask } from "./conf
 import { sentMs } from "./trust_pure";
 import "./mail.css";
 import "./mailbox.css";
+import "./send_a.css";
 
 // QUI-LIVE: the founder mailbox, the living look. NEW file; MailView.tsx stays untouched (its logic is reused through mail_api / mail_pure, not copied into a second door).
 // Nothing is made up: every row, count, chip and the Mail speed number comes from the Rust mail doors through the kernel; a value the server did not give is "-".
@@ -224,7 +225,7 @@ export function MailBox() {
 
       <div className="mbx-body">
         <nav className="mbx-apps" aria-label="Mail folders">
-          {box && <button type="button" className="mbx-new mbx-glow idle" onClick={() => setCompose({})} title="New email (c)"><Ic k="pen" s={18} /><span>New mail</span><kbd>C</kbd></button>}
+          {box && <button type="button" className="mbx-new mbx-glow idle sa-navy" onClick={() => setCompose({})} title="New email (c)"><Ic k="pen" s={18} /><span>New mail</span><kbd>C</kbd></button>}
           <p className="mbx-cap">Folders</p>
           {FOLDERS.map((f) => { const c = counts?.[f.key]; return (
             <button key={f.key} ref={f.key === "sent" ? sentRef : undefined} type="button" className={`mbx-f ${view === f.key ? "on" : ""}`} onClick={() => { setView(f.key); if (f.key === "inbox") setFresh(0); }} aria-current={view === f.key ? "page" : undefined} title={f.label}>

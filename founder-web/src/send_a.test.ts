@@ -12,7 +12,10 @@ describe("the A of the Sign in button on send buttons (his word 4 Dec 2026)", ()
   test("the Command Center send button is the navy of the A logo with a very light glow, and carries the A; the mail send button carries the A too", () => {
     const cc = R("./command_center.css"); expect(cc).toContain("linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258))"); expect(cc).toContain("0 0 8px rgba(74,118,196,.18)"); expect(cc).not.toMatch(/\.cc-go\{[^}]*#5eead4/);
     expect(R("./CommandCenter.tsx")).toContain('<SendA busy={busy} />{busy ? "Sending…" : "Send to Command Center"}');
-    expect(R("./MailCompose.tsx")).toContain('className="mx-btn sa-hover" disabled={busy}><SendA busy={busy} onLight />');
+    expect(R("./MailCompose.tsx")).toContain('className="mx-btn sa-hover sa-navy" disabled={busy}><SendA busy={busy} />');
+    expect(R("./MailBox.tsx")).toContain('className="mbx-new mbx-glow idle sa-navy"'); expect(R("./MailBox.tsx")).toContain('import "./send_a.css"');
+    // the same colours as Send to Command Center, and the same under the mouse
+    expect(R("./send_a.css")).toContain("button.sa-navy,button.sa-navy:hover{color:oklch(0.975 0.004 250);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));border:1px solid oklch(0.80 0.012 252)");
     expect(R("./SendA.tsx")).toContain("LogoMark");
   });
 });
