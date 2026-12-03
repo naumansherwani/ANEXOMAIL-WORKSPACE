@@ -5616,3 +5616,7 @@ G2 TECHNOLOGY (written before the phase starts, founder rule): the vault key (HK
 > ## >>> BL-29CC1-F4 (SIDE: FOUNDER) SIDEBAR WIDTH BY HIS WORD: 262 px (his word "262 kero"; 284 was too open). Backup branch backup-founder-sidebar-262 stays. WRITTEN + TESTED (build ok), NOT INSTALLED: his founder-install, then my live look. No time stamps. TESTED. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
 
 > ## >>> BL-29CC1-F4 (SIDE: FOUNDER) SIDEBAR BY HIS WORD: sidebar item AI renamed AI Leo (catalog title, so the page heading follows); Bridge sidebar icon 20 px (was 18 px). WRITTEN + TESTED (bun 794 pass, build ok), NOT INSTALLED: his founder-install, then my live look. No time stamps. TESTED. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
+
+> ## >>> BL-29CC1-F4 (SIDE: FOUNDER) SIDEBAR BY HIS WORD: heading A logo 20 px (was 24 px); Bridge icon stays 20 px. WRITTEN + TESTED (build ok), NOT INSTALLED: his founder-install, then my live look. No time stamps. TESTED. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
+
+> ## >>> BL-29CC1-F4 (SIDE: FOUNDER) SIDEBAR BY HIS WORD: heading A logo 20 px (was 24 px); Bridge icon 20 px; ring 24 px. WRITTEN + TESTED (bun pass, build ok), NOT INSTALLED: his founder-install, then my live look. No time stamps. TESTED. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<

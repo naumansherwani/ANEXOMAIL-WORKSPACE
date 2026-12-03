@@ -55,7 +55,7 @@ html[data-motion="full"] .sb::after{animation:sbtravel 3.4s ease-in-out infinite
 @keyframes sbtravel{from{background-position:0 0,0 0}to{background-position:0 100%,0 0}}
 .sbscroll{scrollbar-width:none;-ms-overflow-style:none}.sbscroll::-webkit-scrollbar{display:none}
 .grp.grp-os{display:flex;align-items:center;gap:12px;white-space:nowrap}
-.grp-os-mark{width:18px;height:18px;flex:none;display:inline-flex}.grp-os-mark svg{width:24px;height:24px;margin:-3px}
+.grp-os-mark{width:18px;height:18px;flex:none;display:inline-flex}.grp-os-mark svg{width:20px;height:20px;margin:-1px}
 .nv.nv-sub{margin-left:0;width:100%;gap:12px;font-size:14px;white-space:nowrap}
 .nv.nv-sub .lbl{white-space:nowrap;font-size:14px}
 .nv-logo{display:inline-flex;width:16px;height:16px;flex:none}
