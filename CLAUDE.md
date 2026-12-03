@@ -444,3 +444,5 @@ Sources: Sign and verify data with WebCrypto (developer.chrome.com/docs/modern-w
 > - Plan likha hua hai, shuru nahi hua: D5c (lafz ka plain-words pass W1-W15, header U1-U20); D5d (S1-S8); F4 ke open hisse (ML-DSA founder answer mein, receipt, witness, Trusted Types, paison ke naye lafz).
 > - Command-Center-OS jaisa sidebar demo A/B aap ki pick ka intezar kar raha hai.
 > - Managed Move-In abhi nahi hatana, aap ke lafz par baad mein hatega.
+
+> ## >>> BL-29CC1-F4 (SIDE: FOUNDER) FOUNDER SIDEBAR = GREEN (his word, STANDING: kal ka GREEN hai, dobara mat poocho). The whole sidebar work (262 px, alignment, AI Leo, Bridge icon 20 px, heading logo 20 px, rail light, look B, Sidebar edge light switch) is INSTALLED and GREEN; never ask him again to install it or call it not installed. Any older line that says the sidebar build is not installed is OUTDATED. The only founder build waiting for his install is the Animations description line (commit 03fed2e6). WIRED: YES / REAL: YES / TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
