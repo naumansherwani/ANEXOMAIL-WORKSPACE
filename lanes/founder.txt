@@ -229,7 +229,7 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
-founder-web/dist/assets/index-BUzEEEWK.js
+founder-web/dist/assets/index-BBu8KxXk.js
 founder-web/dist/assets/index-CzR6O8DT.css
 founder-web/dist/assets/kernel.worker-CJc0PEm3.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
