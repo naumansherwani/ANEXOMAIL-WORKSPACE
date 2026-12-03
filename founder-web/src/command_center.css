@@ -24,7 +24,9 @@
 .cc-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 /* Send button = "Logo A, very light glow" (his pick Look 2, 4 Dec 2026): the navy of the A logo with its platinum edge; the A of the Sign in button comes out on its side (SendA.tsx). */
 .cc-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid oklch(0.80 0.012 252);cursor:pointer;font:600 14px Inter,sans-serif;color:oklch(0.975 0.004 250);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18);transition:filter .15s ease}
-.cc-go:hover:not(:disabled){filter:brightness(1.08)}.cc-go:disabled{cursor:default}
+/* mouse on the Send button: its navy of the A logo stays, only the platinum edge gets brighter; no flat blue */
+.cc-go:hover{background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258))}
+.cc-go:hover:not(:disabled){border-color:oklch(0.975 0.004 250);box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 10px rgba(245,248,251,.28)}.cc-go:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){.cc-go{transition:none}}
 .cc-ok{margin:0;color:#5eead4;font-size:14px}.cc-no{margin:0;color:#fca5a5;font-size:14px}
 .cc-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--dim,#a7b8d6)}.cc-steps b{color:var(--fg);font-weight:600}

@@ -27,4 +27,12 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
     expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('describedBy="cc-l-priority" tones />');
     expect(readFileSync(new URL("./cinema.css", import.meta.url), "utf8")).toContain("html:has(input:focus,textarea:focus,[contenteditable=\"true\"]:focus) .aurora i");
   });
+  test("mouse colours (his word 4 Dec 2026): the closed box does not change, the row turns platinum, the Send button keeps its navy", () => {
+    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8"), cc = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+    expect(css).toContain(".gsel-btn:hover{background:rgba(0,0,0,.28)}");
+    expect(css).toContain(".gsel-opt.at:not([aria-selected=true]){background:linear-gradient(180deg,var(--ge1),var(--ge2));color:oklch(0.245 0.052 258)");
+    for (const w of ['[data-w="urgent"]{color:#b3261e}', '[data-w="high"]{color:#8a5200}', '[data-w="normal"]{color:#1d4f9c}']) expect(css).toContain(w);
+    expect(css).not.toContain(".gsel-opt.at{background:var(--tone-bg)}");
+    expect(cc).toContain(".cc-go:hover{background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258))}");
+  });
 });

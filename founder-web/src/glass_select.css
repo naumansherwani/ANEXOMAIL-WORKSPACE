@@ -2,6 +2,8 @@
 .gsel{position:relative;min-width:0;--ga1:oklch(0.50 0.098 258);--ga2:oklch(0.295 0.066 258);--ga3:oklch(0.375 0.080 258);--ga4:oklch(0.245 0.052 258);--ge1:oklch(0.975 0.004 250);--ge2:oklch(0.80 0.012 252);--ge3:oklch(0.60 0.016 253)}
 .gsel-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--fg,#eef3fb);font:400 14px Inter,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
 .gsel-btn[data-empty]{color:var(--dim,#a7b8d6)}
+/* mouse on the closed box: NOTHING changes (his word 4 Dec 2026): same dark fill, same coloured edge; the old site-wide button rule may not paint its flat blue here */
+.gsel-btn:hover{background:rgba(0,0,0,.28)}
 .gsel-btn svg{flex:none;transition:transform .18s ease}.gsel.open .gsel-btn svg{transform:rotate(180deg)}
 .gsel.open .gsel-btn{border-color:var(--ge2)}
 .gsel-btn:focus-visible{outline:2px solid #9db8ea;outline-offset:2px}
@@ -20,7 +22,8 @@
 .cc-cols:has(.gsel.open){position:relative;z-index:40}
 .gsel-opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#eef3fb;font:400 14px Inter,sans-serif;cursor:pointer;box-sizing:border-box}
 .gsel-opt svg{margin-left:auto;flex:none;opacity:0}
-.gsel-opt.at{background:rgba(157,184,234,.14)}
+/* the row under the mouse turns platinum with dark text (his pick Choice C); the chosen row keeps its own look */
+.gsel-opt.at:not([aria-selected=true]){background:linear-gradient(180deg,var(--ge1),var(--ge2));color:oklch(0.245 0.052 258);font-weight:600}
 .gsel-opt[aria-selected=true]{background:linear-gradient(135deg,var(--ga1),var(--ga2));box-shadow:inset 0 0 0 1px var(--ge2);font-weight:600}
 .gsel-opt[aria-selected=true] svg{opacity:1}
 /* tones (Priority): every level carries its own colour: urgent red, high amber, normal blue; the word is always written too, never colour alone */
@@ -30,7 +33,9 @@
 .gsel.tones [data-w="high"]{--tone:#ffb547;--tone-bg:rgba(255,181,71,.15)}
 .gsel.tones [data-w="normal"]{--tone:#5aa2ff;--tone-bg:rgba(90,162,255,.16)}
 .gsel.tones .gsel-opt{color:var(--tone)}
-.gsel.tones .gsel-opt.at{background:var(--tone-bg)}
+.gsel.tones .gsel-opt.at:not([aria-selected=true]){background:linear-gradient(180deg,var(--ge1),var(--ge2))}
+.gsel.tones .gsel-opt.at:not([aria-selected=true])[data-w="urgent"]{color:#b3261e}.gsel.tones .gsel-opt.at:not([aria-selected=true])[data-w="high"]{color:#8a5200}.gsel.tones .gsel-opt.at:not([aria-selected=true])[data-w="normal"]{color:#1d4f9c}
+.gsel.tones .gsel-opt.at:not([aria-selected=true]) .gsel-dot{background:currentColor;box-shadow:none}
 .gsel.tones .gsel-opt[aria-selected=true]{background:linear-gradient(135deg,var(--tone-bg),transparent 85%),linear-gradient(135deg,var(--ga3),var(--ga4));box-shadow:inset 0 0 0 1px var(--tone)}
 .gsel.tones .gsel-btn:not([data-empty]){border-color:color-mix(in oklab,var(--tone) 55%,transparent)}
 @media (prefers-reduced-motion:reduce){.gsel-btn svg{transition:none}.gsel-rail::after{animation:none}}
