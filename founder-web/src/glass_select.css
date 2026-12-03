@@ -22,8 +22,7 @@
 .cc-cols:has(.gsel.open){position:relative;z-index:40}
 .gsel-opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#eef3fb;font:400 14px Inter,sans-serif;cursor:pointer;box-sizing:border-box}
 .gsel-opt svg{margin-left:auto;flex:none;opacity:0}
-/* the row under the mouse keeps its own colours (his word 4 Dec 2026: nothing gets dark, nothing turns platinum); only a thin edge line shows where the mouse or the keyboard is */
-.gsel-opt.at:not([aria-selected=true]){box-shadow:inset 0 0 0 1px var(--ge3)}
+.gsel-opt.at{background:rgba(157,184,234,.14)}
 .gsel-opt[aria-selected=true]{background:linear-gradient(135deg,var(--ga1),var(--ga2));box-shadow:inset 0 0 0 1px var(--ge2);font-weight:600}
 .gsel-opt[aria-selected=true] svg{opacity:1}
 /* tones (Priority): every level carries its own colour: urgent red, high amber, normal blue; the word is always written too, never colour alone */
@@ -33,7 +32,7 @@
 .gsel.tones [data-w="high"]{--tone:#ffb547;--tone-bg:rgba(255,181,71,.15)}
 .gsel.tones [data-w="normal"]{--tone:#5aa2ff;--tone-bg:rgba(90,162,255,.16)}
 .gsel.tones .gsel-opt{color:var(--tone)}
-.gsel.tones .gsel-opt.at:not([aria-selected=true]){box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tone) 55%,transparent)}
+.gsel.tones .gsel-opt.at{background:var(--tone-bg)}
 .gsel.tones .gsel-opt[aria-selected=true]{background:linear-gradient(135deg,var(--tone-bg),transparent 85%),linear-gradient(135deg,var(--ga3),var(--ga4));box-shadow:inset 0 0 0 1px var(--tone)}
 .gsel.tones .gsel-btn:not([data-empty]){border-color:color-mix(in oklab,var(--tone) 55%,transparent)}
 @media (prefers-reduced-motion:reduce){.gsel-btn svg{transition:none}.gsel-rail::after{animation:none}}

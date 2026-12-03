@@ -27,12 +27,10 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
     expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('describedBy="cc-l-priority" tones />');
     expect(readFileSync(new URL("./cinema.css", import.meta.url), "utf8")).toContain("html:has(input:focus,textarea:focus,[contenteditable=\"true\"]:focus) .aurora i");
   });
-  test("mouse colours (his word 4 Dec 2026): the closed box, the row and the Send button keep their own colours", () => {
+  test("mouse colours (his word 4 Dec 2026): the closed box and the Send button do not change under the mouse; the rows are as installed", () => {
     const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8"), cc = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
     expect(css).toContain(".gsel-btn:hover{background:rgba(0,0,0,.28)}");
-    expect(css).toContain(".gsel-opt.at:not([aria-selected=true]){box-shadow:inset 0 0 0 1px var(--ge3)}");
-    expect(css).not.toMatch(/\.gsel-opt\.at[^{]*\{[^}]*background/);   // the row under the mouse never gets a fill: not dark, not platinum
-    expect(css).not.toContain(".gsel-opt.at{background:var(--tone-bg)}");
+    expect(css).toContain(".gsel-opt.at{background:rgba(157,184,234,.14)}"); expect(css).toContain(".gsel.tones .gsel-opt.at{background:var(--tone-bg)}");   // the rows are as installed: his word, only the box and the Send button were wanted
     expect(cc).toContain(".cc-go:hover{background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258))}");
     expect(cc).not.toMatch(/\.cc-go:hover[^{]*\{[^}]*(filter|border-color|box-shadow)/);   // the Send button does not change under the mouse
   });
