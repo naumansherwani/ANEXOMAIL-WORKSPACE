@@ -4966,6 +4966,132 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-70",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-70 in CODE (universal law, the reason registry table (closed list as a reference table, forced RLS), Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "CREATE TABLE IF NOT EXISTS public.fbridge_esc_reason",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-71",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-71 in CODE (universal law, append-only: a word never changes and never leaves, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "CREATE TRIGGER fbridge_esc_reason_ro BEFORE UPDATE OR DELETE",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-72",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-72 in CODE (universal law, SHA-256 row digest set by a trigger, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "CREATE OR REPLACE FUNCTION public.fbridge_esc_reason_digest",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-73",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-73 in CODE (universal law, the three new money-matter words (payment dispute, billing error, suspected payment fraud), Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "('suspected_payment_fraud', 'Suspected payment fraud', true, 'E217')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-74",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-74 in CODE (universal law, table law: no refund or credit word, the company offers none, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "word !~ '(refund|credit|compensat|discount)'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-75",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-75 in CODE (universal law, the outbox points at the registry (old inline list dropped), Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "ADD CONSTRAINT fbridge_esc_outbox_reason_fk FOREIGN KEY (reason) REFERENCES public.fbridge_esc_reason",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-76",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-76 in CODE (universal law, the queue door reads the registry, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "NOT EXISTS (SELECT 1 FROM public.fbridge_esc_reason r WHERE r.word = p_reason)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-77",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-77 in CODE (universal law, selftest, rolled back, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/E217_founder_money_reasons.sql",
+   "must": "CREATE OR REPLACE FUNCTION public.fbridge_esc_reason_selftest",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-78",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-78 in CODE (universal law, CHECK_E217 read-only proof incl. facts from real rows, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "docs/cursor-work/sql/CHECK_E217.sql",
+   "must": "fbridge_esc_reason_selftest()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-79",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-79 in CODE (universal law, the page offers the three new words in the send form, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "founder-web/src/command_center_pure.ts",
+   "must": "word: \"suspected_payment_fraud\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-80",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-80 in CODE (universal law, a bun test keeps the page list equal to the SQL registry, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "founder-web/src/command_center_pure.test.ts",
+   "must": "F4-80 the page word list equals the SQL registry",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-81",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-81 in CODE (universal law, the note guard (refund, credit, money words) stays intact, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "founder-web/src/command_center_pure.ts",
+   "must": "const NOTE_BAD",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-82",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-82 in CODE (universal law, the words ride unchanged inside the Rule 52 hybrid signed escalate body (Ed25519 AND ML-DSA-65), Rule 52 hybrid untouched, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn esc_body",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-83",
+   "why": "BL-29CC1-F4 F4-OPEN-5 checklist line F4-83 in CODE (universal law, live proof: the send form lists the reasons from the one list, Rule 52 hybrid untouched, his order, Founder)",
+   "file": "founder-web/src/CommandCenter.tsx",
+   "must": "P.FORM_REASONS.map",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

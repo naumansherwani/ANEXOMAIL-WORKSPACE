@@ -97,3 +97,21 @@ F4-67 (tt_pure.ts ttSelfCheck + main.tsx one call) At start the page proves the 
 F4-68 (tt_pure.ts watchViolations) A securitypolicyviolation listener counts trusted-types violations in memory and writes one console.warn line per violation (no data leaves the browser).
 F4-69 (live proof, sandbox + his Chrome) The New mail editor opens under the EXACT new CSP with zero trusted-types violations (it crashed once on 20 Nov); then the same in my live Chrome after his install.
 F4-63..69 FILES: server/founder/src/main.rs, founder-web/src/tt_pure.ts, founder-web/src/tt_pure.test.ts, founder-web/src/main.tsx.
+
+## F4-OPEN-5 (SIDE: FOUNDER) NEW MONEY-MATTER WORDS (his word 3 Dec 2026: PEHLE FOUNDER COMPLETE KERO SHURU KERO)
+REFERENCE (world-level law): the big payment processors keep dispute, billing error and suspected fraud as separate categories; the founder form copies that in plain words: Payment dispute, Billing error, Suspected payment fraud. WEB SEARCH (3 Dec 2026): PostgreSQL practice (wiki Enum, Crunchy Data, Encore, Close): a native enum cannot lose a value and an inline CHECK list is repeated in every place, so an evolving closed list is a reference table with a foreign key. HIS DECISIONS: three new words only; NO refund word, NO credit approval word (the company offers neither; such a matter goes under Other money matter and the Chairman/Founder decides); old words unchanged; the Desk gets the same words in its own phase FD-OPEN-5, never mixed.
+F4-70 (E217_founder_money_reasons.sql) The reason registry table (closed list as a reference table, forced RLS).
+F4-71 (E217_founder_money_reasons.sql) Append-only: a word never changes and never leaves.
+F4-72 (E217_founder_money_reasons.sql) SHA-256 row digest set by a trigger.
+F4-73 (E217_founder_money_reasons.sql) The three new money-matter words (payment dispute, billing error, suspected payment fraud).
+F4-74 (E217_founder_money_reasons.sql) Table law: no refund or credit word, the company offers none.
+F4-75 (E217_founder_money_reasons.sql) The outbox points at the registry (old inline list dropped).
+F4-76 (E217_founder_money_reasons.sql) The queue door reads the registry.
+F4-77 (E217_founder_money_reasons.sql) Selftest, rolled back.
+F4-78 (CHECK_E217.sql) CHECK_E217 read-only proof incl. facts from real rows.
+F4-79 (command_center_pure.ts) The page offers the three new words in the send form.
+F4-80 (command_center_pure.test.ts) A bun test keeps the page list equal to the SQL registry.
+F4-81 (command_center_pure.ts) The note guard (refund, credit, money words) stays intact.
+F4-82 (bridge_reader.rs) The words ride unchanged inside the Rule 52 hybrid signed escalate body (Ed25519 AND ML-DSA-65).
+F4-83 (CommandCenter.tsx) Live proof: the send form lists the reasons from the one list.
+F4-70..83 FILES: docs/cursor-work/sql/E217_founder_money_reasons.sql, docs/cursor-work/sql/CHECK_E217.sql, founder-web/src/command_center_pure.ts, founder-web/src/command_center_pure.test.ts, founder-web/src/CommandCenter.tsx, server/founder/src/bridge_reader.rs.

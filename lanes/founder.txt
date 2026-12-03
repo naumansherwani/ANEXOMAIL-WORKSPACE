@@ -163,6 +163,7 @@ docs/cursor-work/sql/E213_founder_bridge_wire.sql
 docs/cursor-work/sql/E214_founder_animations_speed.sql
 docs/cursor-work/sql/E215_founder_bridge_receipt.sql
 docs/cursor-work/sql/E216_founder_bridge_witness.sql
+docs/cursor-work/sql/E217_founder_money_reasons.sql
 docs/cursor-work/sql/E89_analytics_backend.sql
 docs/cursor-work/sql/E90_kernel_constitution.sql
 docs/cursor-work/sql/LOCAL_E198_founder_localid_doors.sql
@@ -231,8 +232,8 @@ founder-web/dist/assets/compact-CelYNJqw.js
 founder-web/dist/assets/emoji-Csmgbn_H.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/gsap-OWHkPl-m.js
+founder-web/dist/assets/index-C7CAda_P.js
 founder-web/dist/assets/index-CyTe_CUS.css
-founder-web/dist/assets/index-DYPvzhHe.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/three.core-BkCwB-2w.js

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import * as P from "./command_center_pure";
 
@@ -8,9 +9,18 @@ describe("send form (F4-3)", () => {
     expect(Object.keys(P.sendBody(f())).sort()).toEqual(["company", "note", "priority", "reason", "request_id"]);
   });
   test("only money reasons are offered, no refund word, every offered word is one the server knows", () => {
-    expect(P.FORM_REASONS.map((r) => r.word)).toEqual(["payment_not_active", "grace_period", "suspended", "limit_reached", "other"]);
+    expect(P.FORM_REASONS.map((r) => r.word)).toEqual(["payment_not_active", "grace_period", "suspended", "limit_reached", "payment_dispute", "billing_error", "suspected_payment_fraud", "other"]);
     expect(P.REASONS.some((r) => /refund/i.test(r.label + r.word))).toBe(false);
-    expect(P.REASONS.map((r) => r.word).sort()).toEqual(["attachment_blocked", "cannot_sign_in", "features_missing", "grace_period", "limit_reached", "mail_not_delivered", "many_customers", "other", "payment_not_active", "suspended"]);
+    expect(P.REASONS.map((r) => r.word).sort()).toEqual(["attachment_blocked", "billing_error", "cannot_sign_in", "features_missing", "grace_period", "limit_reached", "mail_not_delivered", "many_customers", "other", "payment_dispute", "payment_not_active", "suspected_payment_fraud", "suspended"]);
+  });
+  test("F4-80 the page word list equals the SQL registry (word, label, money), no refund or credit word, new words are money words", () => {
+    const sql = readFileSync("../docs/cursor-work/sql/E217_founder_money_reasons.sql", "utf8");
+    const rows = [...sql.matchAll(/^\s*\('([a-z_]+)', '([^']+)', (true|false), 'E2\d\d'\)/gm)].map((m) => ({ word: m[1], label: m[2], money: m[3] === "true" }));
+    expect(rows.length).toBe(13);
+    expect([...P.REASONS].map((r) => ({ word: r.word, label: r.label, money: r.money }))).toEqual(rows.map((r) => ({ word: r.word, label: r.label, money: r.money })).sort((a, b) => P.REASONS.findIndex((x) => x.word === a.word) - P.REASONS.findIndex((x) => x.word === b.word)));
+    expect(P.REASONS.some((r) => /(refund|credit|compensat|discount)/i.test(r.word + r.label))).toBe(false);
+    for (const w of ["payment_dispute", "billing_error", "suspected_payment_fraud"]) expect(P.FORM_REASONS.some((r) => r.word === w)).toBe(true);
+    expect(P.problems(f({ reason: "payment_dispute" }))).toEqual([]);
   });
   test("a non-money reason is refused before sending", () => { expect(P.problems(f({ reason: "mail_not_delivered" })).map((x) => x.field)).toEqual(["reason"]); });
   test("company id with a space or too short is refused", () => {

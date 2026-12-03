@@ -2,12 +2,15 @@
 // Everything the page needs to decide lives here so it can be tested and so a new reason, priority or word is added by CONFIG, not by rewriting the screen.
 // The rules MIRROR the closed rules of the escalation outbox on the server (E212 fbridge_esc_queue); the server stays the judge, this only tells the founder before sending.
 export type Reason = { word: string; label: string; money: boolean };
-/** Every reason word the server knows (E212). `money` = offered in the send form (his word: only money matters reach the founder; no refund is offered by the company). */
+/** Every reason word the server knows (E212 + E217 registry public.fbridge_esc_reason; a bun test keeps this list equal to the SQL). `money` = offered in the send form (his word: only money matters reach the founder; no refund is offered by the company). */
 export const REASONS: readonly Reason[] = [
   { word: "payment_not_active", label: "Payment not active", money: true },
   { word: "grace_period", label: "Customer is in the payment grace period", money: true },
   { word: "suspended", label: "Account suspended", money: true },
   { word: "limit_reached", label: "Plan limit reached", money: true },
+  { word: "payment_dispute", label: "Payment dispute", money: true },
+  { word: "billing_error", label: "Billing error", money: true },
+  { word: "suspected_payment_fraud", label: "Suspected payment fraud", money: true },
   { word: "other", label: "Other money matter", money: true },
   { word: "features_missing", label: "Plan features missing", money: false },
   { word: "cannot_sign_in", label: "Customer cannot sign in", money: false },
