@@ -25,8 +25,8 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 /* the closed box: its coloured edge is what is in the code today and stays */
 .box{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in oklab,var(--t) 55%,transparent);background:rgba(0,0,0,.28);color:var(--e1);cursor:pointer;margin-bottom:10px;transition:border-color .15s ease,box-shadow .15s ease}
 .box span{display:flex;align-items:center;gap:10px}
-/* mouse on the box: the fill stays as it is, the same edge only gets brighter with a soft light in its own colour; no flat blue */
-.box.on,.box:hover{border-color:var(--t);box-shadow:0 0 10px color-mix(in oklab,var(--t) 35%,transparent)}
+/* mouse on the box: NOTHING changes: the same fill and the same coloured edge stay; no flat blue */
+.box.on,.box:hover{border-color:color-mix(in oklab,var(--t) 55%,transparent);background:rgba(0,0,0,.28)}
 .list{padding:6px;border-radius:14px;background:linear-gradient(160deg,var(--a3),var(--a4));border:1px solid var(--e3);box-shadow:0 12px 28px rgba(0,0,0,.45);margin-bottom:10px}
 .opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--e1);cursor:pointer}
 .opt.u,.opt.h,.opt.n{color:var(--t)}
@@ -42,10 +42,10 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 </style>
 <div class="wrap">
   <span class="note">Demo only · sample boxes, rows and button · no code of the site is changed</span>
-  <h1>Mouse colours: the coloured edge of the box stays, the row turns platinum</h1>
+  <h1>Mouse colours: the box keeps its coloured edge unchanged, the row turns platinum</h1>
   <p class="sub">The edge colours of the Priority box that you like (blue for Normal, amber for High, red for Urgent) are already in the code and stay exactly as they are. Only what happens under the mouse changes: no flat blue any more. Left of each pair is at rest, right is with the mouse on it. You can also move your own mouse over anything.</p>
   <div class="grid">
-    <section class="card"><h2>Closed box</h2><p>The fill stays dark. Its own coloured edge only gets brighter, with a soft light in the same colour.</p>
+    <section class="card"><h2>Closed box</h2><p>With the mouse on it the box stays exactly the same: the same dark fill and the same coloured edge. Nothing changes, no flat blue.</p>
       <div class="two"><div><p class="cap">At rest</p>
         <div class="box n"><span><i class="dot"></i>Normal</span><span>⌄</span></div><div class="box h"><span><i class="dot"></i>High</span><span>⌄</span></div><div class="box u"><span><i class="dot"></i>Urgent</span><span>⌄</span></div></div>
       <div><p class="cap">Mouse on it</p>
