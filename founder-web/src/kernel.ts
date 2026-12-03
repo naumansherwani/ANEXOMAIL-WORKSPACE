@@ -266,6 +266,16 @@ export function keylogView(a: { pub: string; pq_pub: string; signed: string; inc
   });
 }
 
+/* ---- F4-OPEN-2 follow-up (Rule 52): the browser kernel checks a money-matter receipt itself (receipt@1): Ed25519 AND ML-DSA-65 over the note and the RFC 9162 inclusion path. Not ok = the file is never saved. ---- */
+export type ReceiptVerdict = { ok: true; case_no: string; request_id: string; index: number; size: number; root: string; sent_at: number; due_at: number } | { ok: false; why: string };
+export function receiptVerify(a: { file: string; ed_pk: string; pq_pk: string }): Promise<ReceiptVerdict> {
+  return new Promise((resolve) => {
+    const id = ++seq;
+    waiting.set(id, (m) => { try { const v = JSON.parse(String(m.data)) as ReceiptVerdict; resolve(m.code === 0 && v && v.ok === true ? v : { ok: false, why: v && v.ok === false ? v.why : "unavailable" }); } catch { resolve({ ok: false, why: "unavailable" }); } });
+    w().postMessage({ id, receipt: { input: JSON.stringify(a) } });
+  });
+}
+
 /* ---- FV-15: literal RFC 9421 hmac-sha512 signature headers for the vault doors, made by the kernel (httpsig@1, copy of the Desk signer). null = the kernel refused (closed word) or is not there: the caller must NOT send the request. ---- */
 export function httpsigHeaders(a: { token: string; method: string; path: string; ct: string; nonce: string; created: number; body_hex: string }): Promise<Record<string, string> | null> {
   return new Promise((resolve) => {

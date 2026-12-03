@@ -488,7 +488,7 @@ pub async fn receipt(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes)
     let file = receipt_file(&note, &sig, &proof);
     let (Some(root), true) = (hex32(&f.root_hex), verify_receipt_text(&file.to_string(), &k.ed_pk(), &k.pq_pk()).is_ok()) else { return word("failed"); };   // never hand out what our own verifier would refuse
     let _ = sb.rpc_msg("fbridge_receipt_attest", json!({"p_uid": uid, "p_receipt_id": rid_n, "p_size": f.size, "p_root": bytea(&root), "p_key_id": cfg.key_id, "p_ed_sig_digest": bytea(&sha(&sig.ed)), "p_pq_sig_digest": bytea(&sha(&sig.pq))})).await;
-    crate::signed(&st, json!({"why": "ok", "case_no": f.case_no, "tree_size": f.size, "file_name": format!("receipt-{}.json", f.case_no), "receipt": file}))
+    crate::signed(&st, json!({"why": "ok", "case_no": f.case_no, "tree_size": f.size, "file_name": format!("receipt-{}.json", f.case_no), "receipt": file, "keys": {"ed_pk": B64.encode(k.ed_pk()), "pq_pk": B64.encode(k.pq_pk()), "fingerprint": hex(k.fingerprint())}}))   // F4-44: the kernel in the browser checks the file itself with these keys
 }
 /// F4-40: `anexomail-founder bridge-receipt-verify <file>`: offline check with the founder public keys (from the seed files); prints the verified fields.
 pub fn receipt_verify_cli(path: &str) -> Result<String, String> {
@@ -798,5 +798,14 @@ mod tests {
     #[test] fn d4a_blueprint_and_working_now_carry_d4a() {
         let Some(b) = repo_file("docs/claude/BLUEPRINT-ABC-01NOV.md") else { return; }; assert!(b.contains("BL-29CC1-D4a") && b.contains("WEB SEARCH RESULT"));
         if let Some(w) = repo_file("docs/claude/WORKING-NOW.md") { assert!(w.contains("BL-29CC1-D4a")); }
+    }
+    /// F4-43: writes the golden receipt the KERNEL test verifies (web-wasm/tests/f4_receipt_golden.json) when F4_GOLDEN_OUT is set; always checks itself.
+    #[test] fn f4_43_golden_receipt_for_the_kernel() {
+        let k = Keys::from_seeds(&"0b".repeat(32), &"0c".repeat(32)).unwrap();
+        let (file, _) = made(&k, 3, 5);
+        verify_receipt_text(&file, &k.ed_pk(), &k.pq_pk()).unwrap();
+        let g = json!({"file": file, "ed_pk": B64.encode(k.ed_pk()), "pq_pk": B64.encode(k.pq_pk()), "case_no": "CASE-42", "made_by": "server/founder/src/bridge_reader.rs f4_43_golden_receipt_for_the_kernel"});
+        if let Ok(out) = std::env::var("F4_GOLDEN_OUT") { std::fs::write(out, serde_json::to_string_pretty(&g).unwrap()).unwrap(); }
+        assert_eq!(g["file"].as_str().unwrap(), file);
     }
 }

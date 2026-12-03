@@ -40,6 +40,7 @@ pub mod sniff;
 pub mod sys;
 pub mod vault;
 pub mod keylog;
+pub mod receipt;
 pub mod httpsig;
 
 use std::cell::{Cell, RefCell};
@@ -47,9 +48,9 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 25, 0);
+pub const VERSION: (u32, u32, u32) = (0, 26, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -262,6 +263,16 @@ pub extern "C" fn keylog_view(ptr: u32, len: u32) -> u32 {
     if !v.is_object() { set_out(Vec::new()); return 0; }
     let g = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("");
     set_out(keylog::key_log_view(g("pub"), g("pq_pub"), g("signed"), g("inclusions"), g("prev"), g("cons")).into_bytes());
+    1
+}
+
+/* ------------------------------------------------------- receipt@1 (BL-29CC1-F4 F4-OPEN-2, Rule 52: the browser checks a money-matter receipt itself) */
+/// Input JSON {file, ed_pk, pq_pk} (all strings, keys base64); JSON verdict out {"ok":true,...} or {"ok":false,"why":word}. 1 = verdict in the out buffer.
+#[unsafe(no_mangle)]
+pub extern "C" fn receipt_verify(ptr: u32, len: u32) -> u32 {
+    let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
+    let g = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("");
+    set_out(receipt::verdict(g("file"), g("ed_pk"), g("pq_pk")).into_bytes());
     1
 }
 

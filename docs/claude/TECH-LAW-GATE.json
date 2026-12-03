@@ -4714,6 +4714,60 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-42",
+   "why": "BL-29CC1-F4 F4-OPEN-2 follow-up checklist line F4-42 in CODE (universal law, kernel receipt@1, Rule 52 hybrid, his order, Founder)",
+   "file": "web-wasm/src/receipt.rs",
+   "must": "pub fn verify(file: &str, ed_pk_b64: &str, pq_pk_b64: &str)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-43",
+   "why": "BL-29CC1-F4 F4-OPEN-2 follow-up checklist line F4-43 in CODE (universal law, kernel receipt@1, Rule 52 hybrid, his order, Founder)",
+   "file": "web-wasm/src/receipt.rs",
+   "must": "pub fn root_from_path",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-44",
+   "why": "BL-29CC1-F4 F4-OPEN-2 follow-up checklist line F4-44 in CODE (universal law, kernel receipt@1, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "f4_43_golden_receipt_for_the_kernel",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-45",
+   "why": "BL-29CC1-F4 F4-OPEN-2 follow-up checklist line F4-45 in CODE (universal law, kernel receipt@1, Rule 52 hybrid, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "\"keys\": {\"ed_pk\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-46",
+   "why": "BL-29CC1-F4 F4-OPEN-2 follow-up checklist line F4-46 in CODE (universal law, kernel receipt@1, Rule 52 hybrid, his order, Founder)",
+   "file": "founder-web/src/command_center_pure.ts",
+   "must": "export function receiptKernelGate",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-47",
+   "why": "BL-29CC1-F4 F4-OPEN-2 follow-up checklist line F4-47 in CODE (universal law, kernel receipt@1, Rule 52 hybrid, his order, Founder)",
+   "file": "web-wasm/src/lib.rs",
+   "must": "pub extern \"C\" fn receipt_verify",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

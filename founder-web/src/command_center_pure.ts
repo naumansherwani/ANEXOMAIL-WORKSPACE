@@ -136,17 +136,23 @@ export function tiles(g: Glance): Tile[] {
 // ---- the receipt (F4-OPEN-2: E215 + the founder door /receipt). The page asks, shows plain words and saves the file; the proof is checked on the server and offline by the Rust verifier.
 export const receiptBody = (requestId: string): { request_id: string } => ({ request_id: requestId });
 export const receiptAvailable = (it: Pick<Item, "state" | "request_id">): boolean => it.state === "sent" && /^[A-Za-z0-9_-]{16,64}$/.test(it.request_id);
-export type ReceiptOut = { ok: true; text: string; fileName: string; json: string } | { ok: false; text: string };
+export type ReceiptOut = { ok: true; text: string; fileName: string; json: string; keys: { ed_pk: string; pq_pk: string } | null; caseNo: string } | { ok: false; text: string };
 const SAFE_FILE = /^receipt-[A-Za-z0-9_-]{3,40}\.json$/;
 export function receiptResult(status: number, body: any): ReceiptOut {
   const r = body?.receipt;
   if (status === 200 && body?.why === "ok" && r && typeof r === "object" && r.v === 1 && typeof r.note === "string" && typeof r.ed === "string" && typeof r.pq === "string" && Array.isArray(r.proof) && typeof body.file_name === "string" && SAFE_FILE.test(body.file_name)) {
-    return { ok: true, text: `Receipt ready for case ${String(body.case_no)}. It is saved to your device.`, fileName: body.file_name, json: JSON.stringify(r) };
+    const k = body.keys, keys = k && typeof k.ed_pk === "string" && typeof k.pq_pk === "string" && k.ed_pk.length < 100 && k.pq_pk.length < 4000 ? { ed_pk: k.ed_pk, pq_pk: k.pq_pk } : null;
+    return { ok: true, text: `Receipt ready for case ${String(body.case_no)}. It is saved to your device.`, fileName: body.file_name, json: JSON.stringify(r), keys, caseNo: String(body.case_no) };
   }
   if (body?.why === "not_delivered") return { ok: false, text: "No receipt yet. The Command Center has not confirmed this matter." };
   if (body?.why === "off") return { ok: false, text: "Receipt not available. The connection is switched off." };
   if (status === 401 || status === 403) return { ok: false, text: "Please sign in again." };
   return { ok: false, text: "Receipt not available right now. Nothing was made up." };
+}
+/** F4-45: the receipt is saved ONLY when the browser kernel (receipt@1) has checked both signatures and the inclusion path itself and the case number it proved is the one the server named. */
+export function receiptKernelGate(out: Extract<ReceiptOut, { ok: true }>, v: { ok: boolean; case_no?: string } | null): { save: boolean; text: string } {
+  if (out.keys && v && v.ok === true && v.case_no === out.caseNo) return { save: true, text: `Receipt ready for case ${out.caseNo}. Your browser checked it. It is saved to your device.` };
+  return { save: false, text: "Receipt not saved. Your browser could not prove it is genuine." };
 }
 export const unavailableText = "Data unavailable. We could not prove this answer is genuine, so nothing is shown instead of a wrong number.";
 

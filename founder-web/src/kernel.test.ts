@@ -284,3 +284,18 @@ test("kem_seal in the real wasm (QC7b): seals to the public key from browser ran
   expect(call("kem_open", { ...open, aad: ["fmail-draft-v1", "box", "d2"] })[0]).toBe(0);
   expect(call("kem_seal", { ...s, m: "00".repeat(32) })[0]).toBe(0); expect(call("kem_seal", {})[0]).toBe(0);
 });
+
+test("F4-46 receipt_verify in the real wasm: a receipt made by the server code proves, every change is refused", async () => {
+  const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
+  const ex = instance.exports as any;
+  const g = JSON.parse(readFileSync(new URL("../../web-wasm/tests/f4_receipt_golden.json", import.meta.url), "utf8"));
+  const run = (o: unknown) => { const b = new TextEncoder().encode(JSON.stringify(o)); const p = ex.kernel_alloc(b.length); new Uint8Array(ex.memory.buffer, p, b.length).set(b); ex.receipt_verify(p, b.length); return JSON.parse(new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ex.kernel_out_ptr(), ex.kernel_out_len()).slice())); };
+  const good = run({ file: g.file, ed_pk: g.ed_pk, pq_pk: g.pq_pk });
+  expect(good).toMatchObject({ ok: true, case_no: "CASE-42", index: 3, size: 5 });
+  const f = JSON.parse(g.file); const flip = (b64: string) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); u[2] ^= 1; return btoa(String.fromCharCode(...u)); };
+  expect(run({ file: JSON.stringify({ ...f, ed: flip(f.ed) }), ed_pk: g.ed_pk, pq_pk: g.pq_pk })).toEqual({ ok: false, why: "sig" });
+  expect(run({ file: JSON.stringify({ ...f, pq: flip(f.pq) }), ed_pk: g.ed_pk, pq_pk: g.pq_pk })).toEqual({ ok: false, why: "sig" });
+  expect(run({ file: JSON.stringify({ ...f, note: flip(f.note) }), ed_pk: g.ed_pk, pq_pk: g.pq_pk })).toEqual({ ok: false, why: "sig" });
+  expect(run({ file: g.file, ed_pk: "AAAA", pq_pk: g.pq_pk })).toEqual({ ok: false, why: "keys" });
+  expect(run({})).toEqual({ ok: false, why: "keys" });
+});

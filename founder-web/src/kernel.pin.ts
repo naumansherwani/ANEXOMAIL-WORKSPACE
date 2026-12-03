@@ -2,4 +2,5 @@
 // 1 Dec 2026: founder kernel 0.23.0 = 0.22.0 + keylog@1 (FV9: the browser checks the founder key log itself, RFC 9162 inclusion + consistency, Ed25519 AND ML-DSA-65 signed head; copy of the Desk keylog.rs by carbon-copy.py layer kernel-keylog). The awam site keeps its own pin (0.17.0); the Desk keeps its own.
 // 1 Dec 2026: founder kernel 0.24.0 = 0.23.0 + httpsig@1 (FV-15: literal RFC 9421 hmac-sha512 signer for the vault doors, copy of the Desk wire.rs signer, vectors equal to the server http_sig.rs).
 // 3 Dec 2026: founder kernel 0.25.0 = 0.24.0 + envelope@2 (F4-21..27, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, pinned ML-DSA key hash; the user site pin is unchanged).
-export const KERNEL = { version: "0.25.0", url: "/_cc/kernel/anexo-kernel-0.25.0.wasm", sha256: "e3d4363f544db0e649b300b608d26fc0e1bce52f573cc06761daf7340d60fbcd" } as const;
+// 3 Dec 2026: founder kernel 0.26.0 = 0.25.0 + receipt@1 (F4-OPEN-2 follow-up, Rule 52: the browser checks a money-matter receipt itself, Ed25519 AND ML-DSA-65, RFC 9162 inclusion path; the user site pin is unchanged).
+export const KERNEL = { version: "0.26.0", url: "/_cc/kernel/anexo-kernel-0.26.0.wasm", sha256: "a8c2ab2760910cfcbbee14e77352629b186e0ee1d9dca9c3102963c2c020785d" } as const;

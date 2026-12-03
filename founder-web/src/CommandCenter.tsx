@@ -4,6 +4,7 @@
 // The Command Center's own two signatures (Ed25519 AND ML-DSA-65) were already checked by the founder server before it signed this answer to the kernel (bridge_reader.rs). No WebSocket, no new fetch.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { post } from "./api";
+import { receiptVerify } from "./kernel";
 import * as P from "./command_center_pure";
 import "./command_center.css";
 
@@ -65,7 +66,7 @@ export function CommandCenterView() {
     if (rcBusy) return; setRcBusy(requestId); setRc(null);
     try {
       const r = await post("/founder/v1/command-center/receipt", P.receiptBody(requestId)); const out = P.receiptResult(r.status, r.body);
-      if (out.ok) { const url = URL.createObjectURL(new Blob([out.json], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = out.fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+      if (out.ok) { const v = out.keys ? await receiptVerify({ file: out.json, ed_pk: out.keys.ed_pk, pq_pk: out.keys.pq_pk }) : null; const g = P.receiptKernelGate(out, v); if (!g.save) { if (alive.current) setRc({ id: requestId, ok: false, text: g.text }); return; } out.text = g.text; const url = URL.createObjectURL(new Blob([out.json], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = out.fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
       if (alive.current) setRc({ id: requestId, ok: out.ok, text: out.text });
     } catch { if (alive.current) setRc({ id: requestId, ok: false, text: "Receipt not available right now. Nothing was made up." }); }
     finally { if (alive.current) setRcBusy(null); }

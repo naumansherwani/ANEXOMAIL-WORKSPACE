@@ -96,3 +96,21 @@ describe("his laws on the words of this screen", () => {
     for (const w of P.BANNED_ON_SCREEN) expect(all.includes(w)).toBe(false);
   });
 });
+
+// F4-45: the receipt is saved only when the kernel has proved it and named the same case
+test("F4-45 receiptKernelGate saves only a kernel-proved receipt of the named case", () => {
+  const ok = { ok: true as const, text: "", fileName: "receipt-CASE-1.json", json: "{}", keys: { ed_pk: "a", pq_pk: "b" }, caseNo: "CASE-1" };
+  expect(P.receiptKernelGate(ok, { ok: true, case_no: "CASE-1" }).save).toBe(true);
+  expect(P.receiptKernelGate(ok, { ok: true, case_no: "CASE-2" }).save).toBe(false);
+  expect(P.receiptKernelGate(ok, { ok: false }).save).toBe(false);
+  expect(P.receiptKernelGate(ok, null).save).toBe(false);
+  expect(P.receiptKernelGate({ ...ok, keys: null }, { ok: true, case_no: "CASE-1" }).save).toBe(false);
+  expect(P.receiptKernelGate(ok, { ok: false }).text).toContain("could not prove");
+});
+test("F4-45 receiptResult carries the two public keys only when they are plain short strings", () => {
+  const r = { v: 1, note: "n", ed: "e", pq: "p", proof: [] };
+  const o = P.receiptResult(200, { why: "ok", case_no: "CASE-1", file_name: "receipt-CASE-1.json", receipt: r, keys: { ed_pk: "AAAA", pq_pk: "BBBB", fingerprint: "ff" } });
+  expect(o.ok && o.keys).toEqual({ ed_pk: "AAAA", pq_pk: "BBBB" });
+  const bad = P.receiptResult(200, { why: "ok", case_no: "CASE-1", file_name: "receipt-CASE-1.json", receipt: r, keys: { ed_pk: 5, pq_pk: "B" } });
+  expect(bad.ok && bad.keys).toBe(null);
+});
