@@ -406,3 +406,41 @@ Sources: Sign and verify data with WebCrypto (developer.chrome.com/docs/modern-w
 > ## >>> BL-29CC1-ANIMATION FIXATION (SIDE: FOUNDER) HIS ORDER: the Animations row is back EXACTLY as before my change (his original description text; Full and Reduced words in it are his wording); the dot, the preview text and the speed sentence are REMOVED completely, gate id BL-29CC1-F4-20 and checklist line F4-20 removed by his order. Speeds 8 / 5 / 3.4 / 2.4 s stay in code. WRITTEN + TESTED (bun 796 pass, build ok), NOT INSTALLED. No time stamps. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
 
 > ## >>> BL-29CC1-ANIMATION FIXATION (SIDE: FOUNDER) HIS WORD: the Animations description line is his chosen text: Max plays every animation at full speed, Slow/Medium/Fast play the same animations more calmly, None is complete stillness. WRITTEN + TESTED (bun 796 pass, build ok), NOT INSTALLED: his founder-install, then my live look. No time stamps. TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
+
+> ## >>> HIS SUMMARY OF ALL RULES, WRITTEN LINE BY LINE BY HIS ORDER (his word: 'yeh ek ek line CLAUDE MD pe likho'; read it first after every compaction). TWO LINES CORRECTED TO THE REAL STATE, marked CORRECTED. <<<
+> ### Aap se baat
+> - Aap ko sirf "Aap" kehna hai, "tum" kabhi nahi.
+> - Roman Urdu, chhota jawab.
+> - Jab phase ki install line banti hai, wo jawab ke aakhir mein aati hai (CORRECTED: har jawab mein nahi, sirf jab install chahiye).
+> - Time stamps WORKING-NOW aur records mein nahi likhne.
+> ### Universal Law (Top)
+> 1. Phase ki har feature ek numbered checklist line hoti hai. Isme web search wali features aur Rule 52 hybrid advance technology bhi shamil hain.
+> 2. Gate REAL CODE mein har line dhoondta hai. Comment, label, echo line ya .md file code nahi maani jati. Gate sab approve na kare to commit nahi hota.
+> 3. Gate akhri authority hai. Main use na dheela karta hoon, na bypass.
+> 4. Phase mukammal hone par aap ko DETAILED SUMMARY table milti hai: # | Feature | Code mein kahan (file, function) | Test. Phir proofs aur OPEN list.
+> 5. Phase 100% hota hai. Koi feature aap ke lafz ke baghair "baad mein" nahi jata.
+> 6. World-level law (aap ka 2 Dec 23:48 ka hukm): har screen, lafz aur flow pehle duniya ke behtareen software se copy hota hai (UK/USA/Switzerland level); lafz aam aadmi ke liye saaf hon, koi jargon ya aadhi sentence nahi; reference product phase ki checklist mein likha jata hai; phir hum use apne hisaab se adapt karte hain.
+> ### Phase aur kaam ke qanoon
+> - ONE PHASE LAW: "ek time pe ek phase". Phase sirf aap ke "shuru kero" se shuru hota hai. Ek phase khula ho to doosre ka kuch nahi likha jata: na search, na checklist, na SQL, na code.
+> - UI LAW: pehle aap ka demo, phir aap ki pick ("haan"/"code kero"), phir code.
+> - Sirf aap phase ka naam rakhte hain. F5 mere apne naam tha, wapas liya gaya.
+> - GREEN tab likha jata hai jab WIRED: YES, REAL: YES, aur TECH-LAW CHECKED ho, saboot ke saath. Saboot aap ki server paste aur meri live Chrome look hai.
+> - Install ke baad bundle hash repo ke barabar hona chahiye, aur 390/820/1200+ par dekhna hai.
+> - Rule 52 hybrid: Ed25519 AND ML-DSA-65 dono verify hon, warna "Data unavailable".
+> - Rule 75 aur 75b: WIRED TEST pehle, aur ek hi jawab mein SQL, WEB, MAIL ki saari install lines us tarteeb se.
+> ### Pabandiyan
+> - Banned: WebSocket, Bun/Node server mein, webhook, har third-party vendor. Allowed sirf Caddy, Namecheap (aap ke haath), Hetzner aur aap ka apna Rust.
+> - Kisi screen ya demo mein bahar ke product ka naam nahi.
+> - Naya folder aap ki ijazat ke baghair nahi banta.
+> - Polar ko haath nahi lagana, aur uska sawal dobara nahi puchna.
+> - Desk, founder aur awam kabhi mix nahi hote.
+> - Sidebar ka purana UI aap ke lafz ke baghair nahi chhera jata. Aap ka likha text bhi aap ke lafz ke baghair nahi badalna (Animations text ki ghalti ke baad).
+> - Server command ek line, plain ASCII, bina quotes.
+> - Port badalne se pehle aap ki taza ss paste chahiye.
+> - Commit khud karta hoon, aap se "commit kero?" nahi puchta.
+> - Gate ko 0 fail par push karta hoon, phir git status saaf hona chahiye.
+> ### Abhi ka haal (CORRECTED to the real state)
+> - F4 aap ke lafz se GREEN hai. Sidebar ka poora kaam aur Sidebar edge light switch INSTALLED aur GREEN hain (aap ke lafz se). Animations options (Slow, Medium, Fast, Max, None, Reduced removed) DONE aur GREEN hain; ab sirf Animations ki description line (aap ki chuni hui) install ka intezar kar rahi hai (commit 03fed2e6).
+> - Plan likha hua hai, shuru nahi hua: D5c (lafz ka plain-words pass W1-W15, header U1-U20); D5d (S1-S8); F4 ke open hisse (ML-DSA founder answer mein, receipt, witness, Trusted Types, paison ke naye lafz).
+> - Command-Center-OS jaisa sidebar demo A/B aap ki pick ka intezar kar raha hai.
+> - Managed Move-In abhi nahi hatana, aap ke lafz par baad mein hatega.
