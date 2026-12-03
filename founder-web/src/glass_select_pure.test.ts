@@ -13,7 +13,7 @@ describe("LOOK A glass drop-down (locked by his word 4 Dec 2026)", () => {
   test("the closed box shows the chosen label or the placeholder", () => { expect(shownLabel(O, "b", "Choose a reason")).toBe("Billing error"); expect(shownLabel(O, "", "Choose a reason")).toBe("Choose a reason"); });
   test("the form uses the glass list, not the browser's own white list, and the look is navy and platinum", () => {
     const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).not.toContain("<select"); expect(page.match(/<GlassSelect /g)?.length).toBe(2);
-    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8"); expect(css).toContain("inset 3px 0 0 #eef3fb"); expect(css).toContain("min-height:44px"); expect(css).toContain("backdrop-filter:blur(14px)"); expect(css).not.toMatch(/#fff\b|:\s*white\b/);
+    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8"); expect(css).toContain("inset 3px 0 0 #eef3fb"); expect(css).toContain("min-height:44px"); expect(css).toContain("backdrop-filter:blur(14px)"); expect(css).toContain(".dx-card:has(.gsel.open){z-index:41}"); expect(css).toContain("overflow-y:auto"); expect(css).toContain("scrollbar-color"); expect(css).toContain(".gsel.up .gsel-list"); expect(css).not.toMatch(/#fff\b|:\s*white\b/);
     const cmp = readFileSync(new URL("./GlassSelect.tsx", import.meta.url), "utf8"); for (const w of ['role="listbox"', 'role="option"', "aria-selected", "aria-expanded", "Escape"]) expect(cmp).toContain(w);
   });
 });

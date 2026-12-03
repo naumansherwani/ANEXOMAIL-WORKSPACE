@@ -8,6 +8,7 @@ import "./glass_select.css";
 export function GlassSelect({ value, options, onChange, placeholder = "Choose", invalid = false, describedBy }: { value: string; options: readonly Opt[]; onChange: (word: string) => void; placeholder?: string; invalid?: boolean; describedBy?: string }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
+  const [up, setUp] = useState(false);
   const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
   const typed = useRef({ text: "", t: 0 });
   const id = useId();
@@ -19,6 +20,12 @@ export function GlassSelect({ value, options, onChange, placeholder = "Choose", 
     const out = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("pointerdown", out); return () => document.removeEventListener("pointerdown", out);
   }, [open]);
+  // room check: when the list would run off the bottom of the screen and there is more room above, it opens upward; it is never cut off
+  useEffect(() => {
+    if (!open) { setUp(false); return; }
+    const b = btn.current?.getBoundingClientRect(), h = list.current?.offsetHeight ?? 0; if (!b) return;
+    const below = window.innerHeight - b.bottom, above = b.top; setUp(below < h + 12 && above > below);
+  }, [open, options.length]);
   useEffect(() => { if (open && at >= 0) list.current?.querySelector<HTMLElement>(`[data-i="${at}"]`)?.scrollIntoView({ block: "nearest" }); }, [open, at]);
   const key = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") { if (open) { e.preventDefault(); hide(true); } return; }
@@ -31,7 +38,7 @@ export function GlassSelect({ value, options, onChange, placeholder = "Choose", 
     }
   };
   return (
-    <div className={"gsel" + (open ? " open" : "")} ref={root}>
+    <div className={"gsel" + (open ? " open" : "") + (up ? " up" : "")} ref={root}>
       <button type="button" ref={btn} className="gsel-btn" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={id} aria-invalid={invalid || undefined} aria-describedby={describedBy}
         aria-activedescendant={open && at >= 0 ? `${id}-${at}` : undefined} data-empty={options.some((o) => o.word === value) ? undefined : ""} onClick={() => (open ? hide(false) : show())} onKeyDown={key}>
         <span className="gsel-cur">{shownLabel(options, value, placeholder)}</span>

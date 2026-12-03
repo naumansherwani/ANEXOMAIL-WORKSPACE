@@ -240,10 +240,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-DVyQhXlb.css
-founder-web/dist/assets/index-DVyQhXlb.css.gz
-founder-web/dist/assets/index-DzFUz_Bo.js
-founder-web/dist/assets/index-DzFUz_Bo.js.gz
+founder-web/dist/assets/index-BU4vWmat.js
+founder-web/dist/assets/index-BU4vWmat.js.gz
+founder-web/dist/assets/index-CImqIv6y.css
+founder-web/dist/assets/index-CImqIv6y.css.gz
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
