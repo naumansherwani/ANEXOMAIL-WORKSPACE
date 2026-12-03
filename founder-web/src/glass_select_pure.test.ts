@@ -34,5 +34,6 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
     for (const w of ['[data-w="urgent"]{color:#b3261e}', '[data-w="high"]{color:#8a5200}', '[data-w="normal"]{color:#1d4f9c}']) expect(css).toContain(w);
     expect(css).not.toContain(".gsel-opt.at{background:var(--tone-bg)}");
     expect(cc).toContain(".cc-go:hover{background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258))}");
+    expect(cc).not.toMatch(/\.cc-go:hover[^{]*\{[^}]*(filter|border-color|box-shadow)/);   // the Send button does not change under the mouse
   });
 });
