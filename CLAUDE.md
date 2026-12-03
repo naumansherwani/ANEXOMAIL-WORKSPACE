@@ -446,3 +446,12 @@ Sources: Sign and verify data with WebCrypto (developer.chrome.com/docs/modern-w
 > - Managed Move-In abhi nahi hatana, aap ke lafz par baad mein hatega.
 
 > ## >>> BL-29CC1-F4 (SIDE: FOUNDER) FOUNDER SIDEBAR = GREEN (his word, STANDING: kal ka GREEN hai, dobara mat poocho). The whole sidebar work (262 px, alignment, AI Leo, Bridge icon 20 px, heading logo 20 px, rail light, look B, Sidebar edge light switch) is INSTALLED and GREEN; never ask him again to install it or call it not installed. Any older line that says the sidebar build is not installed is OUTDATED. The only founder build waiting for his install is the Animations description line (commit 03fed2e6). WIRED: YES / REAL: YES / TECH-LAW CHECKED. RULE 52 COMBO: S=yes M=N/A L=yes. <<<
+
+> ## >>> 3 Dec 2026 18:30 PKT BL-29CC1-F4 (SIDE: FOUNDER) OPEN PARTS, HIS ORDER: AJJ YEH KAAM HOGA (today, not tomorrow). One part at a time, each starts only after he answers its question. Nothing built yet.
+> 1. ML-DSA-65 in the founder answer: the server signs every answer with Ed25519 AND ML-DSA-65, the browser kernel checks both. Rule 52 gap. QUESTION TO HIM: close it now inside F4, or accept it in writing for later.
+> 2. S1 Receipt: every money-matter escalation gets a signed receipt with an RFC 9162 inclusion proof; new founder SQL, Rust door, Receipt button on the page.
+> 3. S3 Saved in two places (2 of 2): a second copy of the record head on his Storage Box, the page shows 2 of 2. QUESTION TO HIM: yes or no.
+> 4. S4 Trusted Types: browser blocks unsafe page code; the New mail editor is checked first (it crashed once on 20 Nov).
+> 5. New money-matter words: founder SQL; the same words on the Desk (AD55) are a Desk part. QUESTION TO HIM: yes or no for the Desk part.
+> 6. Desk intake rule: a separate ADMIN DESK phase, not inside F4 (ONE PHASE LAW).
+> S2 is OFF (no limit, his word). Each part: web search, checklist to the gate, code, test, his install, my live look. Phase names F5/F6 only by his word. <<<
