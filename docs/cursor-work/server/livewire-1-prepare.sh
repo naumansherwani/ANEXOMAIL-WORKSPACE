@@ -36,9 +36,11 @@ echo "   Hub keys read: Ed25519 and ML-DSA-65. Hub fingerprint: $HUBFP"
 echo "== 2/6 the founder account (one account expected)"
 if [ -n "${LW_FUID:-}" ]; then FUID="$LW_FUID"; else
   [ -r "$ETC/anexomail/sync.env" ] || stop "$ETC/anexomail/sync.env is not readable"
-  WORKING_URL="$(sed -n 's/^WORKING_URL=//p' "$ETC/anexomail/sync.env" | head -1 | sed 's/^"//; s/"$//')"
-  [ -n "$WORKING_URL" ] || stop "WORKING_URL is empty"
-  FUIDS="$(psql "$WORKING_URL" -X -q -t -A -c 'select user_id from public.founder_accounts order by 1' 2>/dev/null)"
+  # the file is a shell file (it may say export, or use quotes): it is read the same way sql-run.sh reads it, inside a subshell
+  WORKING_URL="$( ( set +u; . "$ETC/anexomail/sync.env" >/dev/null 2>&1; printf '%s' "${WORKING_URL:-}" ) )"
+  [ -n "$WORKING_URL" ] || stop "the database address is not set in $ETC/anexomail/sync.env"
+  command -v psql >/dev/null || stop "psql is not installed"
+  FUIDS="$(psql "$WORKING_URL" -X -q -t -A -c 'select user_id from public.founder_accounts order by 1' 2>/dev/null)" || stop "the database did not answer the founder account question"
   [ "$(printf '%s\n' "$FUIDS" | grep -c .)" = 1 ] || stop "expected exactly one founder account, found $(printf '%s\n' "$FUIDS" | grep -c .)"
   FUID="$FUIDS"
 fi
