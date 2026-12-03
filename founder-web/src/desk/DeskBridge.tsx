@@ -4,7 +4,7 @@ import { loadState, tap } from "./desk_vault";
 import { pickKey } from "./desk_vault_lock_pure";
 import { DeskLock } from "./DeskLock";
 import {
-  LEASE_MINUTES, LEASE_WORDS, SECURITY_WORDS, UNAVAILABLE, agoWords, availWords, barCells, checkWords, parseAvail, parseCheck, type Avail, type CheckView, attention, closeBody, dueWords, filterCases, filterCounts, isAdministrator, keyAgeWords, kpiCards, openBody, parseLease, parseScreen,
+  LEASE_MINUTES, LEASE_WORDS, SECURITY_WORDS, UNAVAILABLE, agoWords, availWords, barCells, checkWords, parseAvail, parseCheck, type Avail, type CheckView, attention, closeBody, dueWords, filterCases, filterCounts, isAdministrator, keyAgeWords, keyLabel, kpiCards, openBody, parseLease, parseScreen,
   priorityWords, purposeWords, reasonWords, refusalGroups, remainingWords, roleLabel, statusWords, tabsFor, type CaseRow, type LeaseView, type Screen, type TabId,
 } from "./desk_bridge_screen_pure";
 
@@ -162,6 +162,6 @@ function Controls({ onChanged }: { onChanged: () => void }) {
       <div className="dbr-chips"><button type="button" className="dbr-btn" disabled={busy} onClick={() => void act("open")}>{busy ? "Waiting for touch…" : `Open window, ${LEASE_WORDS[minutes]}`}</button><button type="button" className="dbr-btn" disabled={busy || !v.open} onClick={() => void act("close")}>Close window</button><button type="button" className="dbr-btn" data-t="bad" disabled={busy || !v.open} onClick={() => void act("panic")}>Emergency stop</button></div>
       {msg && <p role="status" style={{ marginBottom: 0 }}>{msg}</p>}</section>
     <section className="dbr-box"><h3>Keys and trust</h3>
-      {v.keys.length === 0 ? <p className="dbr-note">No Executive Command key is registered yet.</p> : v.keys.map((k) => <div key={k.keyId} className="dbr-li"><span className="dbr-dot" data-t={k.level === "ok" ? "" : k.level === "warn" ? "warn" : "bad"} aria-hidden="true" /><span><b>{k.keyId}</b><br /><small style={{ color: "var(--mute)" }}>{keyAgeWords(k)}</small></span></div>)}
+      {v.keys.length === 0 ? <p className="dbr-note">No Executive Command key is registered yet.</p> : v.keys.map((k, i) => <div key={k.keyId} className="dbr-li"><span className="dbr-dot" data-t={k.level === "ok" ? "" : k.level === "warn" ? "warn" : "bad"} aria-hidden="true" /><span><b>{keyLabel(i, v.keys.length)}</b><br /><small style={{ color: "var(--mute)" }}>{keyAgeWords(k)}</small></span></div>)}
       <p className="dbr-note">{v.testCases} test case{v.testCases === 1 ? "" : "s"} made by the link, left out of every count.</p></section></div>;
 }

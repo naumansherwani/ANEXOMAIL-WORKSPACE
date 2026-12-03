@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { AVAIL_HOURS, availWords, badgeText, barCells, checkWords, parseAvail, parseBadge, parseCheck, FILTERS, LEASE_MINUTES, TABS, agoWords, attention, closeBody, dueWords, filterCases, filterCounts, fingerprintOk, isAdministrator, kpiCards, openBody, parseLease, parseScreen, refusalGroups, roleLabel, statusWords, tabsFor } from "./desk_bridge_screen_pure";
+import { readFileSync } from "node:fs";
+import { keyLabel, SECURITY_WORDS, AVAIL_HOURS, availWords, badgeText, barCells, checkWords, parseAvail, parseBadge, parseCheck, FILTERS, LEASE_MINUTES, TABS, agoWords, attention, closeBody, dueWords, filterCases, filterCounts, fingerprintOk, isAdministrator, kpiCards, openBody, parseLease, parseScreen, refusalGroups, roleLabel, statusWords, tabsFor } from "./desk_bridge_screen_pure";
 
 const NOW = Date.parse("2026-12-02T15:00:00Z");
 const iso = (m: number) => new Date(NOW + m * 60000).toISOString();
@@ -87,5 +88,12 @@ describe("Administrator controls", () => {
     const r = badgeText(parseBadge({ why: "ok", open: 3, breached: 1, window_open: true }))!; expect(r.tone).toBe("bad"); expect(r.aria).toContain("past the answer time");
     expect(badgeText(parseBadge({ why: "ok", open: 250, breached: 0, window_open: true }))?.text).toBe("99+");
     expect(parseBadge({ why: "ok", open: -1, breached: 0, window_open: true })).toBeNull(); expect(parseBadge({ why: "ok", open: 1, breached: 0 })).toBeNull(); expect(parseBadge({ why: "off" })).toBeNull();
+  });
+  test("the stored key name is never shown on the screen: a plain label is shown instead (his word 4 Dec 2026)", () => {
+    expect(keyLabel(0, 1)).toBe("Executive Command key"); expect(keyLabel(1, 2)).toBe("Executive Command key 2");
+    const src = readFileSync(new URL("./DeskBridge.tsx", import.meta.url), "utf8");
+    expect(src).not.toContain("<b>{k.keyId}</b>"); expect(src).toContain("keyLabel(i, v.keys.length)");
+    expect(SECURITY_WORDS.ok).toBe("Your change is saved.");
+    for (const w of Object.values(SECURITY_WORDS)) expect(w.toLowerCase()).not.toContain("founder");
   });
 });

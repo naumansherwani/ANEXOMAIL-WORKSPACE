@@ -32,7 +32,7 @@ const PRIORITY_WORDS: Record<Priority, string> = { urgent: "Urgent", high: "High
 /** Plain words for the refusal reasons the Desk records (closed list of the bridge door; an unknown word shows as "Other"). */
 const REFUSAL_WORDS: Record<string, string> = { off: "Window was closed", replay: "Repeated request", purpose: "Not an allowed request", stale: "Request too old", rate: "Asked too often", key: "Unknown or retired key", other: "Other" };
 const PURPOSE_WORDS: Record<string, string> = { glance: "Counts", escalate: "Escalation" };
-export const SECURITY_WORDS: Record<string, string> = { ok: "Done.", not_owner: "Only the Administrator can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Desk did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
+export const SECURITY_WORDS: Record<string, string> = { ok: "Your change is saved.", not_owner: "Only the Administrator can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Desk did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
 
 // ---------------------------------------------------------------- parsing (strict, closed shape) ----------------------------------------------------------------
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -119,6 +119,8 @@ export function openBody(touch: number, minutes: number, fingerprint: string): {
   return Number.isInteger(touch) && touch >= 1 && (LEASE_MINUTES as readonly number[]).includes(minutes) && fingerprintOk(fp) ? { touch, minutes, key_fp: fp } : null;
 }
 export const closeBody = (touch: number): { touch: number } | null => (Number.isInteger(touch) && touch >= 1 ? { touch } : null);
+/** The screen never shows the stored key name (a technical word of the server side): it shows a plain label. One key = "Executive Command key"; several = numbered. */
+export function keyLabel(index: number, total: number): string { return total > 1 ? `Executive Command key ${index + 1}` : "Executive Command key"; }
 export type KeyAge = { keyId: string; ageDays: number; level: "ok" | "warn" | "critical" };
 export type LeaseView = { open: boolean; secondsLeft: number; testCases: number; keys: KeyAge[] };
 export function parseLease(j: unknown): LeaseView | null {
