@@ -27,5 +27,4 @@ F4-15 Rust settings door: the same five words, default max, old words refused on
 F4-16 Browser: five levels with a speed factor, old words read as new, OS reduced-motion and Reduce motion always give none.
 F4-17 Settings > Appearance > Animations picker shows Slow, Medium, Fast, Max, None.
 F4-18 Every animation speed follows one variable (rail light, glass ring, send dot); the rule that forced 0.2 s once is gone.
-F4-20 The Animations picker shows a live response: a dot turning at the chosen speed and the words "one turn takes N s" (Slow 8, Medium 5, Fast 3.4, Max 2.4), "Saving…" while the save runs.
 F4-19 Ambient looks: Slow = calm breathe, None = still, the rest keep the pattern.

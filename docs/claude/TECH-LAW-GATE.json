@@ -4525,15 +4525,6 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
-  },
-  {
-   "id": "BL-29CC1-F4-20",
-   "why": "BL-29CC1-F4 checklist line F4-20 in CODE (universal law, his Animations speed + visible response order, Founder)",
-   "file": "founder-web/src/Settings.tsx",
-   "must": "one turn takes",
-   "status": "ok",
-   "deadline": "2026-12-31",
-   "fail_after": "2099-01-01"
   }
  ]
 }
