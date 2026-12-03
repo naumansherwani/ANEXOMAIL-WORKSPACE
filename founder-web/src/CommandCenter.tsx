@@ -106,7 +106,7 @@ export function CommandCenterView() {
           <h2 id="cc-h-send">Send a money matter</h2>
           <p className="cc-sub">Only these reasons can be chosen. Your team handles everything else.</p>
           <form onSubmit={send} noValidate>
-            <label className="cc-f">Company id
+            <label className="cc-f">Company ID
               <input value={form.company} onChange={(e) => edit({ company: e.target.value })} autoComplete="off" spellCheck={false} maxLength={64} aria-invalid={!!err("company")} aria-describedby="cc-e-company" placeholder="anexomail" />
               <em id="cc-e-company" role="alert">{err("company")}</em>
             </label>

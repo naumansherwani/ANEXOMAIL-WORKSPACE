@@ -39,7 +39,7 @@ export type Problem = { field: "company" | "reason" | "priority" | "note"; text:
 /** Plain words for the first problem before anything is sent. Empty list = the form can go. */
 export function problems(f: Form): Problem[] {
   const p: Problem[] = [];
-  if (!COMPANY_OK.test(f.company.trim())) p.push({ field: "company", text: "Write the company id: 3 to 64 letters, numbers, dots, dashes or colons, no spaces." });
+  if (!COMPANY_OK.test(f.company.trim())) p.push({ field: "company", text: "Write the company ID: 3 to 64 letters, numbers, dots, dashes or colons, no spaces." });
   if (!FORM_REASONS.some((r) => r.word === f.reason)) p.push({ field: "reason", text: "Choose a reason." });
   if (!PRIORITIES.some((x) => x.word === f.priority)) p.push({ field: "priority", text: "Choose a priority." });
   if (f.note.length > NOTE_MAX) p.push({ field: "note", text: `The note is longer than ${NOTE_MAX} characters.` });
@@ -53,7 +53,7 @@ export const sendBody = (f: Form) => ({ request_id: f.requestId, company: f.comp
 // ---- the answer of the "escalate" door ---------------------------------------------------------------------------------------------------------------------
 export function sendResult(status: number, body: any): { ok: boolean; text: string } {
   if (status === 200 && body?.queued === true) return { ok: true, text: body.duplicate ? "This was already sent. Nothing was sent twice." : "Queued. It will go to the Command Center in a moment." };
-  if (status === 400 || body?.why === "bad_input") return { ok: false, text: "The form was not accepted. Check the company id and the note." };
+  if (status === 400 || body?.why === "bad_input") return { ok: false, text: "The form was not accepted. Check the company ID and the note." };
   if (status === 401 || status === 403) return { ok: false, text: "Please sign in again." };
   return { ok: false, text: "Could not queue it right now. Nothing was sent. Try again in a moment." };
 }
