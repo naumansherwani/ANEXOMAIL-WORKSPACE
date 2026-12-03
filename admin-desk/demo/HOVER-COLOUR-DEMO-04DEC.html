@@ -26,10 +26,15 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 .u{--t:#ff6b6b;color:var(--t)}.h{--t:#ffb547;color:var(--t)}.n{--t:#5aa2ff;color:var(--t)}
 .go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--e2);font:600 14px Inter,sans-serif;color:var(--e1);background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18);cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row small{color:var(--mute);font-size:12px}
-/* NOW: what is live */
+.box{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in oklab,#5aa2ff 55%,transparent);background:rgba(0,0,0,.28);color:var(--e1);cursor:pointer;margin-bottom:8px}
+.box span{display:flex;align-items:center;gap:10px}.box .dot{--t:#5aa2ff}
+/* NOW: what is live. The flat blue comes from an old site-wide button rule that paints over the box and the button. */
+.N .box.on,.N .box:hover{background:#4a73b3}.N .go.on,.N .go:hover{background:#4a73b3}
+.A .box.on,.A .box:hover{background:rgba(245,248,251,.08);border-color:var(--e2)}
+.B .box.on,.B .box:hover{background:rgba(157,184,234,.22);border-color:var(--r3)}
+.C .box.on,.C .box:hover{background:rgba(0,0,0,.28);border-color:var(--e1);box-shadow:0 0 0 1px var(--e1)}
 .N .opt.on,.N .opt:hover{background:rgba(157,184,234,.14)}
 .N .opt.on.u,.N .opt.u:hover{background:rgba(255,107,107,.16)}.N .opt.on.h,.N .opt.h:hover{background:rgba(255,181,71,.15)}.N .opt.on.n,.N .opt.n:hover{background:rgba(90,162,255,.16)}
-.N .go.on,.N .go:hover{filter:brightness(1.08)}
 /* A: platinum wash */
 .A .opt.on,.A .opt:hover{background:rgba(245,248,251,.12)}
 .A .opt.on[class*=" "] .dot{}
@@ -42,22 +47,23 @@ h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 .C .opt.on,.C .opt:hover{background:linear-gradient(180deg,var(--e1),var(--e2));color:oklch(0.245 0.052 258);font-weight:600}
 .C .opt.u.on,.C .opt.u:hover{color:#b3261e}.C .opt.h.on,.C .opt.h:hover{color:#8a5200}.C .opt.n.on,.C .opt.n:hover{color:#1d4f9c}
 .C .opt.on .dot,.C .opt:hover .dot{box-shadow:none;background:currentColor}
-.C .go.on,.C .go:hover{background:linear-gradient(180deg,var(--e1),var(--e2));color:oklch(0.245 0.052 258);border-color:var(--e1)}
+.C .go.on,.C .go:hover{border-color:var(--e1);box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 0 1px var(--e1)}
 .foot{margin-top:22px;color:var(--mute);font-size:12.5px;max-width:84ch}
 </style>
 <div class="wrap">
   <span class="note">Demo only · sample rows and buttons · no code of the site is changed</span>
   <h1>Colour when the mouse is on a row or on the Send button</h1>
-  <p class="sub">Today the row under the mouse gets a dark tint that dulls its colour. Three lighter choices below. In every list the second row and the Urgent row are drawn as if the mouse is on them; you can also move your own mouse over any row or button.</p>
+  <p class="sub">Today the black box and the Send button turn a flat, strange blue when the mouse is on them, and the row under the mouse gets a dark tint. Three choices below. Each part is drawn twice: at rest, and as if the mouse is on it. You can also move your own mouse over anything.</p>
   <div class="grid" id="g"></div>
   <p class="foot">The colours at rest do not change in any choice: only the row or button under the mouse. All text keeps a readable contrast.</p>
 </div>
 <script>
-const L=[["N","Today","Dark tint (live now)","For comparison only."],
-["A","Choice A","Platinum wash","A light, clear wash. Priority rows also get a thin outline in their own colour. The button turns a lighter navy."],
-["B","Choice B","Light blue","The light blue of the sidebar light, clearly brighter than the list. The button turns the same light blue."],
-["C","Choice C","Platinum row","The row and the button turn fully platinum with dark text. The strongest, nothing dark at all."]];
+const L=[["N","Today","Flat blue and dark tint (live now)","For comparison only. This blue is not from your logo; an old site-wide rule paints it."],
+["A","Choice A","Platinum wash","The box stays dark with a light wash and a platinum edge. Rows get a light clear wash. The button turns a lighter navy of the A."],
+["B","Choice B","Light blue","The box, the row and the button all take the light blue of the sidebar light."],
+["C","Choice C","Platinum row","The box and the button keep their own colour and only get a bright platinum edge. The row turns platinum with dark text."]];
 document.getElementById("g").innerHTML=L.map(([k,t,n,d])=>`<section class="col ${k}"><div class="tag">${t}</div><h2>${n}</h2><p>${d}</p>
+<div class="lab">Closed box: at rest, then with the mouse on it</div><div class="box"><span><i class="dot"></i>Normal</span><span>⌄</span></div><div class="box on"><span><i class="dot"></i>Normal</span><span>⌄</span></div>
 <div class="lab">Reason list</div><div class="list"><div class="opt">Payment dispute</div><div class="opt on">Billing error</div><div class="opt">Other money matter</div></div>
 <div class="lab">Priority list</div><div class="list"><div class="opt u on"><i class="dot"></i>Urgent</div><div class="opt h"><i class="dot"></i>High</div><div class="opt n"><i class="dot"></i>Normal</div></div>
 <div class="lab">Send button: at rest, then with the mouse on it</div><div class="row"><span class="go">Send to Command Center</span></div><div class="row" style="margin-top:8px"><span class="go on">Send to Command Center</span></div></section>`).join("");

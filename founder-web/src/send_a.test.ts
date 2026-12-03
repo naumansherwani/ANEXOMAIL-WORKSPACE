@@ -5,6 +5,7 @@ describe("the A of the Sign in button on send buttons (his word 4 Dec 2026)", ()
   test("same sizes and timings as the sign-in page rules", () => {
     const css = R("./send_a.css"), awam = R("./signin/awam.css");
     for (const w of ["rotateY(-18deg)", "rotateY(18deg) translateY(-1.5px)", "brightness(1.9)"]) { expect(css).toContain(w); expect(awam).toContain(w); }
+    expect(css).toContain("sa-sway 1.8s ease-in-out infinite"); expect(awam).toContain("ax-a-sway 1.8s ease-in-out infinite");   // same speed as the sign-in A at every Animations level
     expect(css).toContain("sa-pulse 1.1s ease-in-out infinite"); expect(awam).toContain("ax-a-pulse 1.1s ease-in-out infinite");
     expect(css).toContain('html[data-motion="none"] .sa-hover .sa-slot svg{animation:none!important}');
   });

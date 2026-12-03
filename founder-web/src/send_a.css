@@ -3,7 +3,7 @@
 .sa-hover .sa-slot svg{width:16px;height:16px;flex:none;filter:brightness(1.9) saturate(.85) drop-shadow(0 0 2px rgba(255,255,255,.5))}
 .sa-hover .sa-slot.sa-onlight svg{filter:none}
 .sa-hover:hover:not(:disabled) .sa-slot,.sa-hover:focus-visible .sa-slot,.sa-hover .sa-slot[data-busy]{width:20px;margin-inline-end:0;opacity:1}
-.sa-hover:hover:not(:disabled) .sa-slot svg,.sa-hover:focus-visible .sa-slot svg{animation:sa-sway calc(1.8s * var(--mf,1)) ease-in-out infinite}
+.sa-hover:hover:not(:disabled) .sa-slot svg,.sa-hover:focus-visible .sa-slot svg{animation:sa-sway 1.8s ease-in-out infinite}
 .sa-hover .sa-slot[data-busy] svg{animation:sa-pulse 1.1s ease-in-out infinite}
 @keyframes sa-sway{0%,100%{transform:perspective(300px) rotateY(-18deg) translateY(0)}50%{transform:perspective(300px) rotateY(18deg) translateY(-1.5px)}}
 @keyframes sa-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
