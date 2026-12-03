@@ -25,6 +25,8 @@ pub const CTX_RESP: &[u8] = b"anexo-bridge-resp-v1";
 pub const CTX_HEAD: &[u8] = b"anexo-bridge-head-v1";
 pub const CTX_RECEIPT: &[u8] = b"anexo-bridge-receipt-v1";   // F4-36: its own FIPS 204 context, so a head or a request signature never passes as a receipt
 pub const FP_DOMAIN: &[u8] = b"anexo-bridge-hybrid-v1";
+/// The only three names of an answer that may carry a small map of counts (see verify_answer).
+pub const COUNT_MAPS: [&str; 3] = ["alerts_open", "cases_open", "escalations_24h"];
 const COV: &str = "(\"@method\" \"@path\" \"content-type\" \"content-digest\")";
 const RCOV: &str = "(\"@status\" \"content-type\" \"content-digest\" \"wimse-req-nonce\")";
 const LIFE: i64 = 30;           // a request lives 30 s (the door allows 60)
@@ -125,7 +127,23 @@ pub fn verify_answer(peer: &Peer, now: i64, nonce: &str, digest_h: &str, echo_h:
     let v: Value = serde_json::from_slice(body).map_err(|_| "bad_answer")?;
     let o = v.as_object().ok_or("bad_answer")?;
     if o.len() > 40 || o.get("nonce_echo").and_then(|n| n.as_str()) != Some(nonce) { return Err("echo"); }
-    for (k, x) in o { if k.len() > 40 || !k.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') || !(x.is_i64() || x.is_u64() || x.is_boolean() || x.is_null() || x.as_str().map_or(false, |s| s.len() <= 64)) { return Err("shape"); } }
+    // LIVE WIRE (4 Dec 2026, the first real crossing showed it): the Command Center sends its three counts as small maps (alerts_open by severity, cases_open by queue,
+    // escalations_24h by priority). Only these three names may hold a map, one level deep, of whole numbers or a short hidden-small-number word; they are flattened to name_part
+    // so the rest of this side keeps one flat closed shape. Every other nested value is still refused.
+    let key_ok = |k: &str, max: usize| !k.is_empty() && k.len() <= max && k.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+    let mut flat = serde_json::Map::new();
+    for (k, x) in o {
+        if !key_ok(k, 40) { return Err("shape"); }
+        if let (true, Some(m)) = (COUNT_MAPS.contains(&k.as_str()), x.as_object()) {
+            if m.len() > 24 { return Err("shape"); }
+            for (ik, iv) in m { if !key_ok(ik, 24) || !(iv.is_u64() || iv.as_str().map_or(false, |s| !s.is_empty() && s.len() <= 8)) { return Err("shape"); } flat.insert(format!("{k}_{ik}"), iv.clone()); }
+            if m.is_empty() { flat.insert(k.clone(), json!(0)); }
+            continue;
+        }
+        if !(x.is_i64() || x.is_u64() || x.is_boolean() || x.is_null() || x.as_str().map_or(false, |s| s.len() <= 64)) { return Err("shape"); }
+        flat.insert(k.clone(), x.clone());
+    }
+    let v = Value::Object(flat);
     let mut both = se.clone(); both.extend_from_slice(&sp);
     Ok(Verified { body: v, resp_digest: sha(body), echo_hash: sha(echo_h.as_bytes()), base_hash: sha(be.as_bytes()), sig_digest: sha(&both) })
 }
@@ -662,6 +680,18 @@ mod tests {
     #[test] fn a_changed_body_breaks_the_digest() { let b = body(); let (peer, d, si, sg, mut bd) = desk_answer(N, NOW, &b, 0); bd.push(b' '); assert_eq!(verify_answer(&peer, NOW, N, &d, N, &si, &sg, &bd).err(), Some("digest")); }
     #[test] fn stale_and_future_answers_are_refused() { let b = body(); let (peer, d, si, sg, bd) = desk_answer(N, NOW - 100, &b, 0); assert_eq!(verify_answer(&peer, NOW, N, &d, N, &si, &sg, &bd).err(), Some("stale_answer")); let (peer, d, si, sg, bd) = desk_answer(N, NOW + 30, &b, 0); assert_eq!(verify_answer(&peer, NOW, N, &d, N, &si, &sg, &bd).err(), Some("stale_answer")); }
     #[test] fn an_oversized_answer_is_refused_before_any_crypto() { let (peer, d, si, sg, _) = desk_answer(N, NOW, &body(), 0); assert_eq!(verify_answer(&peer, NOW, N, &d, N, &si, &sg, &vec![b'a'; MAX_ANSWER + 1]).err(), Some("too_big")); }
+    /// LIVE WIRE: the exact answer the Command Center really sends (three small maps) is accepted and flattened; a map under any other name, a deeper map,
+    /// a negative or fractional number, a long word or a bad inner name is refused.
+    #[test] fn the_real_counts_answer_with_three_small_maps_is_accepted_and_flattened() {
+        let real = json!({"why": "ok", "alerts_open": {"high": 1, "low": 2}, "cases_open": {"billing": "<3", "support": 9}, "escalations_24h": {}, "nonce_echo": N});
+        let b = real.to_string().into_bytes(); let (peer, d, si, sg, bd) = desk_answer(N, NOW, &b, 0);
+        let v = verify_answer(&peer, NOW, N, &d, N, &si, &sg, &bd).unwrap().body;
+        assert_eq!(v, json!({"why": "ok", "alerts_open_high": 1, "alerts_open_low": 2, "cases_open_billing": "<3", "cases_open_support": 9, "escalations_24h": 0, "nonce_echo": N}));
+        for bad in [json!({"nonce_echo": N, "cases_open": {"a": {"b": 1}}}), json!({"nonce_echo": N, "cases_open": {"a": -1}}), json!({"nonce_echo": N, "cases_open": {"a": 1.5}}), json!({"nonce_echo": N, "cases_open": {"Bad-Key": 1}}),
+                    json!({"nonce_echo": N, "cases_open": {"a": "much too long"}}), json!({"nonce_echo": N, "cases_open": {"a": true}}), json!({"nonce_echo": N, "other_name": {"a": 1}})] {
+            let b = bad.to_string().into_bytes(); let (peer, d, si, sg, bd) = desk_answer(N, NOW, &b, 0); assert_eq!(verify_answer(&peer, NOW, N, &d, N, &si, &sg, &bd).err(), Some("shape"), "{bad}");
+        }
+    }
     #[test] fn the_answer_shape_is_closed() {
         for bad in [json!({"nonce_echo": N, "x": {"a": 1}}), json!({"nonce_echo": N, "Bad-Key": 1}), json!({"nonce_echo": N, "x": [1]}), json!({"nonce_echo": N, "s": "a".repeat(70)})] {
             let b = bad.to_string().into_bytes(); let (peer, d, si, sg, bd) = desk_answer(N, NOW, &b, 0); assert_eq!(verify_answer(&peer, NOW, N, &d, N, &si, &sg, &bd).err(), Some("shape"), "{bad}");

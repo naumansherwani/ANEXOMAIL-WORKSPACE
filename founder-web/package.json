@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "find dist/assets -type f \\( -name '*.js' -o -name '*.css' \\) -size +1k -exec gzip -k -9 -f {} +",
     "build:desk": "vite build --config vite.desk.config.ts"
   },
   "dependencies": {

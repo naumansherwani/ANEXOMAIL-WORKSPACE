@@ -19,6 +19,7 @@
 .cc-f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--dim,#a7b8d6);min-width:0}
 .cc-f input,.cc-f select,.cc-f textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--fg);font:400 14px Inter,sans-serif;max-width:100%;box-sizing:border-box}
 .cc-f textarea{resize:vertical}.cc-f input:focus-visible,.cc-f select:focus-visible,.cc-f textarea:focus-visible,.cc-go:focus-visible{outline:2px solid #6b9bf2;outline-offset:2px}
+.cc-f select{color-scheme:dark}.cc-f select option{background:#14171e;color:#e8ecf3}
 .cc-f [aria-invalid=true]{border-color:#f87171}.cc-f em{font-style:normal;font-size:12px;color:#fca5a5;min-height:0}.cc-f em:empty{display:none}
 .cc-count{align-self:flex-end;font-size:12px}
 .cc-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
