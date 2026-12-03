@@ -18,7 +18,7 @@ pub const REGISTRY: [(&str, &str, &str); 23] = [
     ("appearance.graphics", "bool", "true"),
     ("appearance.sidebar_slim", "bool", "false"),
     ("appearance.text_scale", "enum", "100"),
-    ("appearance.animations", "enum", "\"full\""),
+    ("appearance.animations", "enum", "\"max\""),
     ("appearance.transitions", "enum", "\"normal\""),
     ("appearance.celebration", "bool", "true"),
     ("appearance.focus_ring", "bool", "false"),
@@ -69,7 +69,7 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "workspace.retention_days" => v.as_i64().map(|n| v.is_i64() && matches!(n, 0 | 30 | 90 | 180 | 365 | 730 | 1825)).unwrap_or(false),
         // exact JSON number 90/100/115/130/150 (the same sizes as the user app), never a string and never 115.5
         "appearance.text_scale" => v.as_i64().map(|n| v.is_i64() && matches!(n, 90 | 100 | 115 | 130 | 150)).unwrap_or(false),
-        "appearance.animations" => matches!(v.as_str(), Some("full" | "reduced" | "none")),
+        "appearance.animations" => matches!(v.as_str(), Some("slow" | "medium" | "fast" | "max" | "none")),
         "appearance.transitions" => matches!(v.as_str(), Some("fast" | "normal" | "slow")),
         "appearance.density" => matches!(v.as_str(), Some("compact" | "comfortable")),
         "appearance.ambient" | "appearance.ambient_favs" => crate::ambient::valid_setting(key, v),
@@ -88,7 +88,7 @@ mod tests_s1b {
     #[test] fn registry_has_the_twenty_three_keys_of_e115_and_e199() { assert_eq!(REGISTRY.len(), 23); assert!(known("mail.single_keys")); assert!(valid("mail.single_keys", &json!(false))); assert!(!valid("mail.single_keys", &json!("off"))); }
     #[test] fn appearance_values() {
         for (k, good, bad) in [("appearance.text_scale", vec![json!(90), json!(100), json!(115), json!(130), json!(150)], vec![json!(120), json!("115"), json!(115.5), json!(true)]),
-                               ("appearance.animations", vec![json!("full"), json!("reduced"), json!("none")], vec![json!("off"), json!(true)]),
+                               ("appearance.animations", vec![json!("slow"), json!("medium"), json!("fast"), json!("max"), json!("none")], vec![json!("off"), json!("full"), json!("reduced"), json!(true)]),
                                ("appearance.transitions", vec![json!("fast"), json!("normal"), json!("slow")], vec![json!("medium")]),
                                ("appearance.density", vec![json!("compact"), json!("comfortable")], vec![json!("cozy"), json!(["compact"])]),
                                ("appearance.celebration", vec![json!(true), json!(false)], vec![json!("yes"), json!(1)]),

@@ -50,8 +50,7 @@ html[data-fx="off"] .aurora{display:none!important}
 /* Sidebar (his word 4 Dec check: shimmer + glow ONLY on the sidebar edge, nothing under the text). Logo colours only. Hidden scroll bar. */
 .sb{--n1:#4a76c4;--p1:#f5f8fb;position:relative}
 .sb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent 100%);box-shadow:0 0 10px rgba(74,118,196,.55)}
-html[data-motion="full"] .sb::after{animation:sbtravel 3.4s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .sb::after{animation:sbtravel 5s ease-in-out infinite alternate}}
+html:not([data-motion="none"]) .sb::after{animation:sbtravel calc(3.4s * var(--mf,1)) ease-in-out infinite alternate}
 @keyframes sbtravel{from{background-position:0 0,0 0}to{background-position:0 100%,0 0}}
 .sbscroll{scrollbar-width:none;-ms-overflow-style:none}.sbscroll::-webkit-scrollbar{display:none}
 .grp.grp-os{display:flex;align-items:center;gap:12px;white-space:nowrap}
@@ -65,8 +64,7 @@ html.slim .grp.grp-os{display:none}html.slim .nv.nv-sub{margin-left:0;width:44px
 .nv-arrow{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-3px;flex:none;border-radius:50%;position:relative;background:conic-gradient(from calc(40deg + var(--ang)),#2c4c79,#4a76c4,#f5f8fb,#c3ccd8,#4a76c4,#2c4c79);box-shadow:0 0 12px rgba(74,118,196,.7);color:#dce6f7;font:700 13px/1 Inter,sans-serif}
 .nv-arrow::after{content:"";position:absolute;inset:1.6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#16233c,#0a101c)}
 .nv-arrow>b{position:relative;z-index:1;font-weight:700}
-html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
-@media (prefers-reduced-motion:no-preference){html[data-motion="reduced"] .nv-arrow{animation:arrowturn 6s linear infinite}}
+html:not([data-motion="none"]) .nv-arrow{animation:arrowturn calc(4s * var(--mf,1)) linear infinite}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes arrowturn{to{--ang:360deg}}
 /* Heading logo: the A alone, no circle or arc around it (his word). */

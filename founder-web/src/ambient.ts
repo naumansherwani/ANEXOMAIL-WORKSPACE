@@ -1,3 +1,4 @@
+import type { Motion } from "./appearance";
 // Founder Ambient Studio (master order S1b; SQL = E114, Rust = ambient.rs). A look is a recipe {palette, pattern, speed, intensity, blend, seed}; the catalog
 // (120 palettes, 24 patterns, ...) comes from the database, and the total number of looks shown in the UI is the number the database computed. Stepping is done
 // here with the same mixed-radix maths as SQL/Rust so the picker is instant; the server checks every saved recipe again. Pure, no DOM.
@@ -44,11 +45,11 @@ export const MIN_PERIOD = 0.5;
 
 export type Paint = { kind: Kind; vars: Record<string, string>; still: boolean };
 /** Everything the CSS layer needs. `motion` is the effective motion level (OS reduced-motion already applied): "none" and Still draw a steady wash. */
-export function paint(c: Catalog, r: Recipe, motion: "full" | "reduced" | "none"): Paint {
+export function paint(c: Catalog, r: Recipe, motion: Motion): Paint {
   const p = c.palettes[r.palette], pt = c.patterns[r.pattern], kind = KIND[r.pattern] ?? "breathe", f = c.speeds[r.speed].factor;
   const period = BASE_SECONDS[kind] === 0 ? 0 : Math.max(MIN_PERIOD, BASE_SECONDS[kind] / f);
   const still = !pt.motion || motion === "none" || kind === "still";
-  const reduced = motion === "reduced" && !still;
+  const reduced = motion === "slow" && !still;
   return {
     kind: still ? "still" : reduced ? "breathe" : kind, still,
     vars: {

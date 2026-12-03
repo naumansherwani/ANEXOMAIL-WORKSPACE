@@ -34,6 +34,6 @@ describe("S1d labels and values", () => {
     expect(fv("appearance.text_scale", 100)).toBe("Default"); expect(fv("appearance.text_scale", 115)).toBe("115%");
     expect(fv("personal.undo_send", 0)).toBe("Off"); expect(fv("personal.undo_send", 30)).toBe("30 s");
     expect(fv("workspace.retention_days", 0)).toBe("Forever"); expect(fv("workspace.retention_days", 365)).toBe("1 year"); expect(fv("workspace.retention_days", 1825)).toBe("5 years"); expect(fv("workspace.retention_days", 90)).toBe("90 days");
-    expect(fv("appearance.animations", "reduced")).toBe("Reduced"); expect(fv("privacy.block_trackers", false)).toBe("Off");
+    expect(fv("appearance.animations", "slow")).toBe("Slow"); expect(fv("privacy.block_trackers", false)).toBe("Off");
   });
 });

@@ -149,7 +149,7 @@ export function MailCompose({ box, start, onClose, onQueued, onPopOut }: { box: 
     setBusy(true);
     const r = await api.send(box.id, c, { schedule: schedule || undefined, draft: draft.current.id });
     setBusy(false);
-    if (r.ok) { void local.forgetDraft(box.id, draft.current.id); onQueued(r.queued); const calm = reduce || document.documentElement.dataset.motion !== "full"; setFx(true); window.setTimeout(onClose, calm ? 1300 : 2900); } else { setErr(r.error); setNeedsDkim(!!r.needsDkim); }
+    if (r.ok) { void local.forgetDraft(box.id, draft.current.id); onQueued(r.queued); const calm = reduce || document.documentElement.dataset.motion === "none" || document.documentElement.dataset.motion === "slow"; setFx(true); window.setTimeout(onClose, calm ? 1300 : 2900); } else { setErr(r.error); setNeedsDkim(!!r.needsDkim); }
   }
   async function discard() { if (!sure) { setSure(true); window.setTimeout(() => setSure(false), 4000); return; } if (draft.current.id) await api.draftDiscard(box.id, draft.current.id).catch(() => false); void local.forgetDraft(box.id, draft.current.id); onClose(); }
 

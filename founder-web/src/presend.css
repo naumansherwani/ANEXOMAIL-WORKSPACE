@@ -18,7 +18,7 @@
 .mtl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mtl-h .mc-link{margin-left:auto;min-height:44px}
 .mtl-dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}
 .mtl[data-tone="done"] .mtl-dot{background:var(--ok)}.mtl[data-tone="active"] .mtl-dot{background:var(--ac)}.mtl[data-tone="warn"] .mtl-dot{background:rgba(242,184,75,.95)}.mtl[data-tone="bad"] .mtl-dot{background:rgba(242,112,95,.95)}
-html[data-motion="full"] .mtl[data-tone="active"] .mtl-dot{animation:mtlp 1.6s ease-in-out infinite}
+html:not([data-motion="none"]) .mtl[data-tone="active"] .mtl-dot{animation:mtlp calc(1.6s * var(--mf,1)) ease-in-out infinite}
 @keyframes mtlp{50%{opacity:.35}}
 .mtl-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mtl-step{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;font-size:13px}

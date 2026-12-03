@@ -127,7 +127,7 @@ type Kind = "bool" | "text" | "pick";
 const FORM_KEYS: [string, Kind, [string | number, string][]?][] = [
   ["appearance.graphics", "bool"], ["appearance.sidebar_slim", "bool"], ["appearance.celebration", "bool"], ["appearance.focus_ring", "bool"], ["appearance.reduce_motion", "bool"],
   ["appearance.text_scale", "pick", [[90, "90%"], [100, "Default"], [115, "115%"], [130, "130%"], [150, "150%"]]],
-  ["appearance.animations", "pick", [["full", "Full"], ["reduced", "Reduced"], ["none", "None"]]],
+  ["appearance.animations", "pick", [["slow", "Slow"], ["medium", "Medium"], ["fast", "Fast"], ["max", "Max"], ["none", "None"]]],
   ["appearance.transitions", "pick", [["fast", "Fast"], ["normal", "Normal"], ["slow", "Slow"]]],
   ["appearance.density", "pick", [["comfortable", "Comfortable"], ["compact", "Compact"]]],
   ["personal.display_name", "text"],

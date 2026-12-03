@@ -4453,6 +4453,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-12",
+   "why": "BL-29CC1-F4 checklist line F4-12 in CODE (universal law, his Animations order, Founder)",
+   "file": "docs/cursor-work/sql/E214_founder_animations_speed.sql",
+   "must": "E214 wrapper",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-13",
+   "why": "BL-29CC1-F4 checklist line F4-13 in CODE (universal law, his Animations order, Founder)",
+   "file": "docs/cursor-work/sql/E214_founder_animations_speed.sql",
+   "must": "founder_animations_migrate214",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-14",
+   "why": "BL-29CC1-F4 checklist line F4-14 in CODE (universal law, his Animations order, Founder)",
+   "file": "docs/cursor-work/sql/CHECK_E214.sql",
+   "must": "founder_animations_posture214",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-15",
+   "why": "BL-29CC1-F4 checklist line F4-15 in CODE (universal law, his Animations order, Founder)",
+   "file": "server/founder/src/settings.rs",
+   "must": "Some(\"slow\" | \"medium\" | \"fast\" | \"max\" | \"none\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-16",
+   "why": "BL-29CC1-F4 checklist line F4-16 in CODE (universal law, his Animations order, Founder)",
+   "file": "founder-web/src/appearance.ts",
+   "must": "MOTION_FACTOR",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-17",
+   "why": "BL-29CC1-F4 checklist line F4-17 in CODE (universal law, his Animations order, Founder)",
+   "file": "founder-web/src/Settings.tsx",
+   "must": "[\"slow\", \"Slow\"], [\"medium\", \"Medium\"], [\"fast\", \"Fast\"], [\"max\", \"Max\"], [\"none\", \"None\"]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-18",
+   "why": "BL-29CC1-F4 checklist line F4-18 in CODE (universal law, his Animations order, Founder)",
+   "file": "founder-web/src/cinema.css",
+   "must": "calc(3.4s * var(--mf,1))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-F4-19",
+   "why": "BL-29CC1-F4 checklist line F4-19 in CODE (universal law, his Animations order, Founder)",
+   "file": "founder-web/src/ambient.ts",
+   "must": "motion === \"slow\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

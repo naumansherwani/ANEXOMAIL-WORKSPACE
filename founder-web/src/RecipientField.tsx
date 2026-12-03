@@ -30,7 +30,7 @@ const key = (c: Chip) => c.addr ?? c.raw;
 const OTHERS: Record<Field, Field[]> = { To: ["Cc", "Bcc"], Cc: ["To", "Bcc"], Bcc: ["To", "Cc"] };
 
 export function RecipientField({ field, value, onChange, taken, onMove, onDragActive, inputRef, trailing, placeholder, book, onBookAct, tls }: RowProps) {
-  const reduceHook = useReducedMotion(), calm = !!reduceHook || (typeof document !== "undefined" && document.documentElement.dataset.motion !== "full");
+  const reduceHook = useReducedMotion(), calm = !!reduceHook || (typeof document !== "undefined" && document.documentElement.dataset.motion === "none" || document.documentElement.dataset.motion === "slow");
   const uid = useId(), own = useRef<HTMLInputElement>(null), box = inputRef ?? own;
   const [text, setText] = useState(""), [sel, setSel] = useState(-1), [menu, setMenu] = useState(-1), [live, setLive] = useState(""), [note, setNote] = useState(""), [over, setOver] = useState(false);
   const chips = useMemo(() => chipsOf(value), [value]);

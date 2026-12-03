@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { APPEARANCE_DEFAULTS, appearanceAttrs, effectiveMotion, readAppearance, TEMPO, TEXT_SIZES } from "./appearance";
+import { APPEARANCE_DEFAULTS, appearanceAttrs, effectiveMotion, readAppearance, MOTION_FACTOR, TEMPO, TEXT_SIZES } from "./appearance";
 import { KIND, MIN_PERIOD, at, catalogOk, effectiveRate, indexOf, paint, radix, same, step, stepSizes, totalOf, valid, type Catalog, type Recipe } from "./ambient";
 
 const cat = (): Catalog => ({
@@ -21,10 +21,17 @@ describe("Appearance (same values as the user app)", () => {
       .toEqual({ text_scale: 130, animations: "none", transitions: "slow", celebration: false, focus_ring: true, density: "compact", reduce_motion: true });
   });
   test("the OS reduced-motion setting always wins, and never makes motion richer", () => {
-    expect(effectiveMotion(APPEARANCE_DEFAULTS, true)).toBe("reduced");
+    expect(effectiveMotion(APPEARANCE_DEFAULTS, true)).toBe("none");
     expect(effectiveMotion({ ...APPEARANCE_DEFAULTS, animations: "none" }, true)).toBe("none");
-    expect(effectiveMotion({ ...APPEARANCE_DEFAULTS, reduce_motion: true }, false)).toBe("reduced");
-    expect(effectiveMotion(APPEARANCE_DEFAULTS, false)).toBe("full");
+    expect(effectiveMotion({ ...APPEARANCE_DEFAULTS, reduce_motion: true }, false)).toBe("none");
+    expect(effectiveMotion(APPEARANCE_DEFAULTS, false)).toBe("max");
+    for (const m of ["slow", "medium", "fast", "max", "none"] as const) expect(effectiveMotion({ ...APPEARANCE_DEFAULTS, animations: m }, false)).toBe(m);
+  });
+  test("old stored words read as the new ones, Slow < Medium < Fast < Max in speed", () => {
+    expect(readAppearance({ "appearance.animations": "full" }).animations).toBe("max");
+    expect(readAppearance({ "appearance.animations": "reduced" }).animations).toBe("slow");
+    expect(readAppearance({ "appearance.animations": "bogus" }).animations).toBe("max");
+    expect(MOTION_FACTOR.slow).toBeGreaterThan(MOTION_FACTOR.medium); expect(MOTION_FACTOR.medium).toBeGreaterThan(MOTION_FACTOR.fast); expect(MOTION_FACTOR.fast).toBeGreaterThan(MOTION_FACTOR.max);
   });
   test("attributes", () => { const x = appearanceAttrs({ ...APPEARANCE_DEFAULTS, text_scale: 115, focus_ring: true }, false); expect(x.zoom).toBe("1.15"); expect(x.focus).toBe("hc"); });
 });
@@ -54,16 +61,16 @@ describe("Ambient Studio maths (mirrors SQL E114 and Rust ambient.rs)", () => {
   test("photosensitivity: no pattern at any speed flashes more than twice a second, and no cycle is shorter than half a second", () => {
     for (let t = 0; t < 24; t++) for (let s = 0; s < 20; s++) {
       expect(effectiveRate(c, { ...DEF, pattern: t, speed: s })).toBeLessThanOrEqual(2);
-      const p = paint(c, { ...DEF, pattern: t, speed: s }, "full"); if (!p.still) expect(parseFloat(p.vars["--per"])).toBeGreaterThanOrEqual(MIN_PERIOD);
+      const p = paint(c, { ...DEF, pattern: t, speed: s }, "max"); if (!p.still) expect(parseFloat(p.vars["--per"])).toBeGreaterThanOrEqual(MIN_PERIOD);
     }
     expect(effectiveRate(c, { ...DEF, pattern: 23, speed: 19 })).toBe(2);
     expect(KIND.length).toBe(24);
   });
   test("still, 'none' motion and reduced motion are calm", () => {
-    expect(paint(c, { ...DEF, pattern: 0 }, "full").still).toBe(true);
+    expect(paint(c, { ...DEF, pattern: 0 }, "max").still).toBe(true);
     expect(paint(c, DEF, "none").still).toBe(true);
-    expect(paint(c, { ...DEF, pattern: 6 }, "reduced").kind).toBe("breathe");
-    expect(paint(c, DEF, "full").vars["--op"]).toBe("0.39"); // intensity is scaled so text on top stays readable
+    expect(paint(c, { ...DEF, pattern: 6 }, "slow").kind).toBe("breathe");
+    expect(paint(c, DEF, "max").vars["--op"]).toBe("0.39"); // intensity is scaled so text on top stays readable
     expect(radix(c).Z).toBe(65536);
   });
 });

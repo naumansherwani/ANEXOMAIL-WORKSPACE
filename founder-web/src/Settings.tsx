@@ -176,7 +176,7 @@ export function SettingsView({ p, fx, setFx, slim, setSlim, reload, go, preview,
                 <Seg label="Text size" value={ap.text_scale} disabled={busy} options={TEXT_SIZES.map((n) => [n, n === 100 ? "Default" : `${n}%`] as [number, string])} onPick={(v) => put("appearance.text_scale", v, { text_scale: v })} /></div>
               <RowTools k="appearance.text_scale" onHistory={openHistory} />
               <div className="setrow"><div><b>Animations</b><p className="dim">Full keeps the whole motion language · Reduced fades only, nothing travels · None is complete stillness (calm mode).</p></div>
-                <Seg label="Animations" value={ap.animations} disabled={busy} options={[["full", "Full"], ["reduced", "Reduced"], ["none", "None"]]} onPick={(v) => put("appearance.animations", v, { animations: v })} /></div>
+                <Seg label="Animations" value={ap.animations} disabled={busy} options={[["slow", "Slow"], ["medium", "Medium"], ["fast", "Fast"], ["max", "Max"], ["none", "None"]]} onPick={(v) => put("appearance.animations", v, { animations: v })} /></div>
               <RowTools k="appearance.animations" onHistory={openHistory} />
               <div className="setrow"><div><b>Transitions</b><p className="dim">The tempo of every panel, hover and reveal. Fast is 0.6× the standard clock, slow is 1.5×.</p></div>
                 <Seg label="Transitions" value={ap.transitions} disabled={busy} options={[["fast", "Fast"], ["normal", "Normal"], ["slow", "Slow"]]} onPick={(v) => put("appearance.transitions", v, { transitions: v })} /></div>

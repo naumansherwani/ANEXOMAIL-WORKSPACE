@@ -17,3 +17,14 @@ O5 Desk intake rule (separate ADMIN DESK phase). O6 ML-DSA-65 signature inside t
 ## WEB SEARCH features (3 Dec 2026, written at once) and RULE 52 advance technology
 WEB SEARCH: finance approval practice (tiered limits, only above-limit items go up, audit trail, due-time reminders) and admin consoles that keep connection health and approvals as their own sidebar entry, status first, then the queue. They became lines F4-1, F4-2, F4-4 above.
 RULE 52: every answer reaches the page through the kernel (api.post, F4-7); the founder server checks both Desk signatures (Ed25519 AND ML-DSA-65) before it signs its own answer; HTTP/3 only; no new fetch. Open: O6.
+
+## ANIMATIONS (his word: Slow, Medium, Fast, Max or None; Reduced removed; OS reduced-motion still wins)
+WEB SEARCH (written here at once): WCAG 2.2 SC 2.3.3 and prefers-reduced-motion (the operating system choice always wins, non-essential motion removable); speed and amount of motion are separate user controls and None must mean really still; a closed list of levels, never a free number. RULE 52: setting travels through the existing signed kernel door; SQL closes the list and migrates stored values with an audit line.
+F4-12 (docs/cursor-work/sql/E214_founder_animations_speed.sql, CHECK_E214.sql) E214 SQL: the key appearance.animations accepts only slow, medium, fast, max, none (validator wrapper over E199).
+F4-13 E214 SQL: default is max; stored full becomes max and reduced becomes slow through the audited write door.
+F4-14 E214 SQL: rolling-back selftest + CHECK_E214 10 lines.
+F4-15 Rust settings door: the same five words, default max, old words refused on write.
+F4-16 Browser: five levels with a speed factor, old words read as new, OS reduced-motion and Reduce motion always give none.
+F4-17 Settings > Appearance > Animations picker shows Slow, Medium, Fast, Max, None.
+F4-18 Every animation speed follows one variable (rail light, glass ring, send dot); the rule that forced 0.2 s once is gone.
+F4-19 Ambient looks: Slow = calm breathe, None = still, the rest keep the pattern.

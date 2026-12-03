@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { get } from "./api";
+import type { Motion } from "./appearance";
 import { RowTools } from "./SettingsS2";
 import { Button } from "@/components/ui/button";
 import { catalogOk, effectiveRate, indexOf, paint, same, step, stepSizes, valid, type Catalog, type Recipe } from "./ambient";
@@ -21,7 +22,7 @@ export function useCatalog(enabled: boolean): Catalog | null {
 }
 
 /** The atmosphere behind the workspace. Absent when no look was chosen (the existing aurora stays exactly as it was). */
-export function AmbientLayer({ cat, recipe, motion }: { cat: Catalog; recipe: Recipe; motion: "full" | "reduced" | "none" }) {
+export function AmbientLayer({ cat, recipe, motion }: { cat: Catalog; recipe: Recipe; motion: Motion }) {
   const p = paint(cat, recipe, motion);
   return <div className="amb" data-kind={p.kind} style={p.vars as CSSProperties} aria-hidden="true" />;
 }
@@ -30,7 +31,7 @@ const nf = (n: number) => n.toLocaleString("en-GB");
 type Save = (key: string, value: unknown, local?: () => void) => Promise<void>;
 
 export function AmbientStudio({ saved, favs, cat, preview, setPreview, motion, save, busy, onHistory }: {
-  saved: Recipe | null; favs: Recipe[]; cat: Catalog | null; preview: Recipe | null; setPreview: (r: Recipe | null) => void; motion: "full" | "reduced" | "none"; save: Save; busy: boolean; onHistory: (k: string) => void;
+  saved: Recipe | null; favs: Recipe[]; cat: Catalog | null; preview: Recipe | null; setPreview: (r: Recipe | null) => void; motion: Motion; save: Save; busy: boolean; onHistory: (k: string) => void;
 }) {
   const dial = useRef<HTMLDivElement>(null), acc = useRef({ x: 0, y: 0 }), [note, setNote] = useState("");
   const base = cat ? (saved && valid(cat, saved) ? saved : cat.default) : null;
@@ -93,7 +94,7 @@ export function AmbientStudio({ saved, favs, cat, preview, setPreview, motion, s
         <label>Blend<select value={cur.blend} onChange={(e) => tweak("blend", +e.target.value)}>{cat.blends.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         <label>Variation<button type="button" className="ghost mini" onClick={() => tweak("seed", (cur.seed + 1) % cat.seeds)}>Another ({nf(cur.seed + 1)} of {nf(cat.seeds)})</button></label>
       </div>
-      <p className="dim small">{pat.note} Flashes at most {effectiveRate(cat, cur)} a second — never more than 2, at any speed.{motion !== "full" ? " Motion is reduced on this device, so looks show as a calm, steady wash." : ""}</p>
+      <p className="dim small">{pat.note} Flashes at most {effectiveRate(cat, cur)} a second — never more than 2, at any speed.{motion === "none" || motion === "slow" ? " Motion is calm on this device, so looks show as a calm, steady wash." : ""}</p>
       {favs.length > 0 && <div className="ambfavs" aria-label="Favourite looks">{favs.map((f, i) => {
         const p = cat.palettes[f.palette]; return <button key={i} type="button" className={`ambchip ${same(f, cur) ? "on" : ""}`} title={`${p.name} · ${cat.patterns[f.pattern].name}`} onClick={() => setPreview(f)}
           style={{ background: `linear-gradient(135deg, ${p.stops[0]}, ${p.stops[2]})` }} aria-label={`${p.name}, ${cat.patterns[f.pattern].name}`} />; })}</div>}

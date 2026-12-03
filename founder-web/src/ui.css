@@ -136,7 +136,6 @@ html.slim .nv{width:44px;height:44px;justify-content:center;padding:0}html.slim 
 /* ===== S1b Appearance (E114) — same options as the user app; the OS reduced-motion setting wins (see appearance.ts) ===== */
 html{zoom:var(--ts,1)}
 html[data-motion="none"] *,html[data-motion="none"] *::before,html[data-motion="none"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation-iteration-count:1!important;animation-duration:.2s!important}
 html[data-tempo="fast"] *{transition-duration:.12s!important}
 html[data-tempo="slow"] *{transition-duration:.3s!important}
 html[data-density="compact"] .panel{padding:12px 14px}
