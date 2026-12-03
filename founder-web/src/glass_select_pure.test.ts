@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { findByText, nextIndex, shownLabel } from "./glass_select_pure";
+import { findByText, listRoom, nextIndex, shownLabel } from "./glass_select_pure";
 const O = [{ word: "a", label: "Payment dispute" }, { word: "b", label: "Billing error" }, { word: "c", label: "Plan limit reached" }];
-describe("LOOK A glass drop-down (locked by his word 4 Dec 2026)", () => {
+describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
   test("arrows wrap, Home and End jump, an empty list stays empty", () => {
     expect(nextIndex("ArrowDown", -1, 3)).toBe(0); expect(nextIndex("ArrowDown", 2, 3)).toBe(0); expect(nextIndex("ArrowUp", 0, 3)).toBe(2); expect(nextIndex("ArrowUp", -1, 3)).toBe(2);
     expect(nextIndex("Home", 2, 3)).toBe(0); expect(nextIndex("End", 0, 3)).toBe(2); expect(nextIndex("x", 1, 3)).toBe(1); expect(nextIndex("ArrowDown", 0, 0)).toBe(-1);
@@ -13,7 +13,18 @@ describe("LOOK A glass drop-down (locked by his word 4 Dec 2026)", () => {
   test("the closed box shows the chosen label or the placeholder", () => { expect(shownLabel(O, "b", "Choose a reason")).toBe("Billing error"); expect(shownLabel(O, "", "Choose a reason")).toBe("Choose a reason"); });
   test("the form uses the glass list, not the browser's own white list, and the look is navy and platinum", () => {
     const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).not.toContain("<select"); expect(page.match(/<GlassSelect /g)?.length).toBe(2);
-    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8"); expect(css).toContain("inset 3px 0 0 #eef3fb"); expect(css).toContain("min-height:44px"); expect(css).toContain("backdrop-filter:blur(14px)"); expect(css).toContain(".dx-card:has(.gsel.open){z-index:41}"); expect(css).toContain("overflow-y:auto"); expect(css).toContain("scrollbar-color"); expect(css).toContain(".gsel.up .gsel-list"); expect(css).not.toMatch(/#fff\b|:\s*white\b/);
+    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8"); expect(css).toContain("oklch(0.50 0.098 258)"); expect(css).toContain("inset 0 0 0 1px var(--ge2)"); expect(css).toContain("min-height:44px"); expect(css).not.toContain("backdrop-filter"); expect(css).toContain(".dx-card:has(.gsel.open){z-index:41}"); expect(css).toContain("overflow-y:auto"); expect(css).toContain("scrollbar-color"); expect(css).toContain(".gsel.up .gsel-pop"); expect(css).not.toMatch(/#fff\b|:\s*white\b/);
     const cmp = readFileSync(new URL("./GlassSelect.tsx", import.meta.url), "utf8"); for (const w of ['role="listbox"', 'role="option"', "aria-selected", "aria-expanded", "Escape"]) expect(cmp).toContain(w);
+  });
+  test("the list ends above the Send button: its height follows the gap, never under three rows, never over 280 px", () => {
+    expect(listRoom(170)).toBe(154); expect(listRoom(20)).toBe(132); expect(listRoom(900)).toBe(280);
+    const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).toContain('className="cc-go" data-gsel-stop=""');
+    expect(readFileSync(new URL("./GlassSelect.tsx", import.meta.url), "utf8")).toContain("[data-gsel-stop]");
+  });
+  test("priority rows carry their own colour and the word; the edge light moves by transform only; typing rests the moving background", () => {
+    const css = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8");
+    for (const w of ['[data-w="urgent"]{--tone:#ff6b6b', '[data-w="high"]{--tone:#ffb547', '[data-w="normal"]{--tone:#5aa2ff', "@keyframes gseltravel{from{transform:translateY(0)}", 'html[data-motion="none"] .gsel-rail::after{animation:none}']) expect(css).toContain(w);
+    expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('describedBy="cc-l-priority" tones />');
+    expect(readFileSync(new URL("./cinema.css", import.meta.url), "utf8")).toContain("html:has(input:focus,textarea:focus,[contenteditable=\"true\"]:focus) .aurora i");
   });
 });

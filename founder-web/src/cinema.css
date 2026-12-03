@@ -94,3 +94,6 @@ html:not([data-motion="none"]) .animprev .trk i{animation:animprev calc(4s * var
 .animprev>span:last-child{white-space:nowrap}
 .animprev{flex-wrap:wrap;justify-content:flex-end}
 .grp-os-orbit{transform:translateY(-4px)}
+
+/* TYPING FAST (his word 4 Dec 2026): while he types in a field the moving background rests, so the glass cards over it are not blurred again on every frame; it moves again the moment he leaves the field. The look is the same. */
+html:has(input:focus,textarea:focus,[contenteditable="true"]:focus) .aurora i,html:has(input:focus,textarea:focus,[contenteditable="true"]:focus) .amb{animation-play-state:paused}

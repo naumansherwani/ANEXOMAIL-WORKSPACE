@@ -1,4 +1,4 @@
-// LOOK A "Glass" drop-down (his word 4 Dec 2026: approved, locked). Pure rules of the list, no DOM: which row the keyboard moves to, which row a typed letter finds.
+// Drop-down "Logo A + sidebar light" (his pick 4 Dec 2026). Pure rules of the list, no DOM: which row the keyboard moves to, which row a typed letter finds, how tall the list may be.
 export type Opt = { word: string; label: string };
 /** Next highlighted row for a key. -1 = nothing highlighted yet. The list never wraps past its ends on Home/End and wraps on the arrows. */
 export function nextIndex(key: string, at: number, n: number): number {
@@ -17,3 +17,6 @@ export function findByText(opts: readonly Opt[], typed: string, at: number): num
 }
 /** The text on the closed box: the chosen label, else the placeholder. */
 export function shownLabel(opts: readonly Opt[], value: string, placeholder: string): string { return opts.find((o) => o.word === value)?.label ?? placeholder; }
+
+/** Height the open list may take when it must end above a stop mark (the Send button): the gap minus breathing room, never under three rows, never over 280 px. */
+export function listRoom(gap: number): number { return Math.max(132, Math.min(280, Math.floor(gap) - 16)); }

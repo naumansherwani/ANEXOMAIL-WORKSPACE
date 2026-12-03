@@ -115,16 +115,16 @@ export function CommandCenterView() {
                 <em id="cc-e-reason" role="alert">{err("reason")}</em>
               </div>
               <div className="cc-f"><span id="cc-l-priority">Priority</span>
-                <GlassSelect value={form.priority} options={P.PRIORITIES} onChange={(w) => edit({ priority: w })} placeholder="Choose a priority" describedBy="cc-l-priority" />
+                <GlassSelect value={form.priority} options={P.PRIORITIES} onChange={(w) => edit({ priority: w })} placeholder="Choose a priority" describedBy="cc-l-priority" tones />
               </div>
             </div>
             <label className="cc-f">Short note, up to {P.NOTE_MAX} characters
-              <textarea value={form.note} onChange={(e) => edit({ note: e.target.value })} maxLength={P.NOTE_MAX + 40} rows={3} aria-invalid={!!err("note")} aria-describedby="cc-e-note" />
+              <textarea value={form.note} onChange={(e) => edit({ note: e.target.value })} maxLength={P.NOTE_MAX + 40} rows={5} aria-invalid={!!err("note")} aria-describedby="cc-e-note" />
               <span className="cc-count" aria-live="off">{form.note.length} / {P.NOTE_MAX}</span>
               <em id="cc-e-note" role="alert">{err("note")}</em>
             </label>
             <div className="cc-actions">
-              <button type="submit" className="cc-go" disabled={busy}>{busy ? "Sending…" : "Send to Command Center"}</button>
+              <button type="submit" className="cc-go" data-gsel-stop="" disabled={busy}>{busy ? "Sending…" : "Send to Command Center"}</button>
               <span className="cc-sub">Pressing twice never sends twice.</span>
             </div>
             {msg && <p className={msg.ok ? "cc-ok" : "cc-no"} role="status">{msg.text}</p>}

@@ -1,22 +1,38 @@
-/* LOOK A "Glass" drop-down, original logo colours only (navy + platinum). Approved and locked by his word 4 Dec 2026. */
-.gsel{position:relative;min-width:0}
+/* Drop-down "Logo A + sidebar light" (his pick 4 Dec 2026). Colours are the A logo (navy body, platinum edge) and the sidebar edge light (navy, blue, platinum). */
+.gsel{position:relative;min-width:0;--ga1:oklch(0.50 0.098 258);--ga2:oklch(0.295 0.066 258);--ga3:oklch(0.375 0.080 258);--ga4:oklch(0.245 0.052 258);--ge1:oklch(0.975 0.004 250);--ge2:oklch(0.80 0.012 252);--ge3:oklch(0.60 0.016 253)}
 .gsel-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--fg,#eef3fb);font:400 14px Inter,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
 .gsel-btn[data-empty]{color:var(--dim,#a7b8d6)}
 .gsel-btn svg{flex:none;transition:transform .18s ease}.gsel.open .gsel-btn svg{transform:rotate(180deg)}
-.gsel-btn:focus-visible{outline:2px solid #6b9bf2;outline-offset:2px}
+.gsel.open .gsel-btn{border-color:var(--ge2)}
+.gsel-btn:focus-visible{outline:2px solid #9db8ea;outline-offset:2px}
 .gsel-btn[aria-invalid=true]{border-color:#f87171}
-.gsel-cur{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsel-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;max-height:min(280px,46vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:14px;background:linear-gradient(180deg,rgba(21,35,64,.98),rgba(12,22,41,.98));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(120,160,230,.25);box-shadow:0 18px 40px rgba(0,0,0,.5);outline:none;scrollbar-width:thin;scrollbar-color:rgba(238,243,251,.5) transparent}
-.gsel-list::-webkit-scrollbar{width:8px}.gsel-list::-webkit-scrollbar-thumb{background:rgba(238,243,251,.45);border-radius:8px}.gsel-list::-webkit-scrollbar-track{background:transparent}
-.gsel.up .gsel-list{top:auto;bottom:calc(100% + 6px)}
+.gsel-cur{min-width:0;display:flex;align-items:center;gap:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsel-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30}
+.gsel.up .gsel-pop{top:auto;bottom:calc(100% + 6px)}
+.gsel-list{box-sizing:border-box;max-height:min(280px,46vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:14px;background:linear-gradient(160deg,var(--ga3),var(--ga4));border:1px solid var(--ge3);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(245,248,251,.10);outline:none;scrollbar-width:thin;scrollbar-color:var(--ge2) transparent;contain:content}
+.gsel-list::-webkit-scrollbar{width:8px}.gsel-list::-webkit-scrollbar-thumb{background:var(--ge2);border-radius:8px}.gsel-list::-webkit-scrollbar-track{background:transparent}
+/* the sidebar edge light on the right edge of the open list; it moves by transform only, so the graphics chip does no repaint for it */
+.gsel-rail{position:absolute;right:-1px;top:12px;bottom:12px;width:2px;border-radius:2px;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,transparent,#2c4c79 20%,#4a76c4 50%,#2c4c79 80%,transparent);filter:drop-shadow(0 0 5px rgba(74,118,196,.6))}
+.gsel-rail::after{content:"";position:absolute;left:0;right:0;top:0;height:32%;background:linear-gradient(180deg,transparent,#f5f8fb 35%,#9db8ea 65%,transparent);will-change:transform;animation:gseltravel calc(4s * var(--mf,1)) ease-in-out infinite alternate}
+@keyframes gseltravel{from{transform:translateY(0)}to{transform:translateY(212.5%)}}
 /* the open list must sit above every later glass card of the page (each card is its own layer), never under it */
 .dx-card:has(.gsel.open){z-index:41}
 .cc-cols:has(.gsel.open){position:relative;z-index:40}
-.gsel-opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:#eef3fb;font:400 14px Inter,sans-serif;cursor:pointer;box-sizing:border-box}
+.gsel-opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#eef3fb;font:400 14px Inter,sans-serif;cursor:pointer;box-sizing:border-box}
 .gsel-opt svg{margin-left:auto;flex:none;opacity:0}
-.gsel-opt.at{background:rgba(74,118,196,.16)}
-.gsel-opt[aria-selected=true]{background:rgba(74,118,196,.22);box-shadow:inset 3px 0 0 #eef3fb}
+.gsel-opt.at{background:rgba(157,184,234,.14)}
+.gsel-opt[aria-selected=true]{background:linear-gradient(135deg,var(--ga1),var(--ga2));box-shadow:inset 0 0 0 1px var(--ge2);font-weight:600}
 .gsel-opt[aria-selected=true] svg{opacity:1}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.gsel-list{background:#0c1629}}
-@media (prefers-reduced-motion:reduce){.gsel-btn svg{transition:none}}
+/* tones (Priority): every level carries its own colour: urgent red, high amber, normal blue; the word is always written too, never colour alone */
+.gsel-dot{display:none}
+.gsel.tones .gsel-dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--tone);box-shadow:0 0 8px var(--tone)}
+.gsel.tones [data-w="urgent"]{--tone:#ff6b6b;--tone-bg:rgba(255,107,107,.16)}
+.gsel.tones [data-w="high"]{--tone:#ffb547;--tone-bg:rgba(255,181,71,.15)}
+.gsel.tones [data-w="normal"]{--tone:#5aa2ff;--tone-bg:rgba(90,162,255,.16)}
+.gsel.tones .gsel-opt{color:var(--tone)}
+.gsel.tones .gsel-opt.at{background:var(--tone-bg)}
+.gsel.tones .gsel-opt[aria-selected=true]{background:linear-gradient(135deg,var(--tone-bg),transparent 85%),linear-gradient(135deg,var(--ga3),var(--ga4));box-shadow:inset 0 0 0 1px var(--tone)}
+.gsel.tones .gsel-btn:not([data-empty]){border-color:color-mix(in oklab,var(--tone) 55%,transparent)}
+@media (prefers-reduced-motion:reduce){.gsel-btn svg{transition:none}.gsel-rail::after{animation:none}}
 html[data-motion="none"] .gsel-btn svg{transition:none}
+html[data-motion="none"] .gsel-rail::after{animation:none}
