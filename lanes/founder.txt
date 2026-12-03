@@ -240,10 +240,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-BikVqVXG.css
-founder-web/dist/assets/index-BikVqVXG.css.gz
-founder-web/dist/assets/index-DVxcjxQW.js
-founder-web/dist/assets/index-DVxcjxQW.js.gz
+founder-web/dist/assets/index-DVyQhXlb.css
+founder-web/dist/assets/index-DVyQhXlb.css.gz
+founder-web/dist/assets/index-DzFUz_Bo.js
+founder-web/dist/assets/index-DzFUz_Bo.js.gz
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -311,6 +311,7 @@ founder-web/src/Finance.tsx
 founder-web/src/Flare.tsx
 founder-web/src/FollowupChip.tsx
 founder-web/src/FounderKeysHelp.tsx
+founder-web/src/GlassSelect.tsx
 founder-web/src/KeyLayer.tsx
 founder-web/src/KeySwitch.tsx
 founder-web/src/Keys.tsx
@@ -618,6 +619,9 @@ founder-web/src/founder_face.test.ts
 founder-web/src/founder_keys.test.ts
 founder-web/src/founder_keys.ts
 founder-web/src/founder_mail_quiet.css
+founder-web/src/glass_select.css
+founder-web/src/glass_select_pure.test.ts
+founder-web/src/glass_select_pure.ts
 founder-web/src/greeting.ts
 founder-web/src/heartbeat/00-FOUNDER-TECH-RULE.md
 founder-web/src/heartbeat/FounderHeartbeat.tsx

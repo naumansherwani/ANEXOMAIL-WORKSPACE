@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { post } from "./api";
 import { receiptVerify } from "./kernel";
 import * as P from "./command_center_pure";
+import { GlassSelect } from "./GlassSelect";
 import "./command_center.css";
 
 type Asked<T> = { ok: true; data: T } | { ok: false };
@@ -109,16 +110,13 @@ export function CommandCenterView() {
               <em id="cc-e-company" role="alert">{err("company")}</em>
             </label>
             <div className="cc-two">
-              <label className="cc-f">Reason
-                <select value={form.reason} onChange={(e) => edit({ reason: e.target.value })} aria-invalid={!!err("reason")}>
-                  <option value="">Choose a reason</option>
-                  {P.FORM_REASONS.map((r) => <option key={r.word} value={r.word}>{r.label}</option>)}
-                </select>
-                <em role="alert">{err("reason")}</em>
-              </label>
-              <label className="cc-f">Priority
-                <select value={form.priority} onChange={(e) => edit({ priority: e.target.value })}>{P.PRIORITIES.map((p) => <option key={p.word} value={p.word}>{p.label}</option>)}</select>
-              </label>
+              <div className="cc-f"><span id="cc-l-reason">Reason</span>
+                <GlassSelect value={form.reason} options={P.FORM_REASONS.map((r) => ({ word: r.word, label: r.label }))} onChange={(w) => edit({ reason: w })} placeholder="Choose a reason" invalid={!!err("reason")} describedBy="cc-l-reason cc-e-reason" />
+                <em id="cc-e-reason" role="alert">{err("reason")}</em>
+              </div>
+              <div className="cc-f"><span id="cc-l-priority">Priority</span>
+                <GlassSelect value={form.priority} options={P.PRIORITIES} onChange={(w) => edit({ priority: w })} placeholder="Choose a priority" describedBy="cc-l-priority" />
+              </div>
             </div>
             <label className="cc-f">Short note, up to {P.NOTE_MAX} characters
               <textarea value={form.note} onChange={(e) => edit({ note: e.target.value })} maxLength={P.NOTE_MAX + 40} rows={3} aria-invalid={!!err("note")} aria-describedby="cc-e-note" />
