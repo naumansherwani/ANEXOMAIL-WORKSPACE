@@ -19,7 +19,10 @@
 .cc-f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--dim,#a7b8d6);min-width:0}
 .cc-f input,.cc-f select,.cc-f textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--fg);font:400 14px Inter,sans-serif;max-width:100%;box-sizing:border-box}
 /* mouse on the Company ID box or the note box: NOTHING changes (his word 4 Dec 2026), the same as the Reason and Priority boxes */
-.cc-f input:hover,.cc-f textarea:hover{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.16)}.cc-f [aria-invalid=true]:hover{border-color:#f87171}
+.cc-f input:hover,.cc-f textarea:hover{background:rgba(0,0,0,.28)}
+/* every box of the form carries the same edge as the Normal priority box (his word 4 Dec 2026): Company ID, Reason and the note. The Priority box itself is not touched. A box with a mistake keeps its red edge. */
+.cc-f input,.cc-f textarea,.cc-f input:hover,.cc-f textarea:hover,.cc-f .gsel:not(.tones) .gsel-btn,.cc-f .gsel:not(.tones).open .gsel-btn{border-color:color-mix(in oklab,#5aa2ff 55%,transparent)}
+.cc-f input[aria-invalid=true],.cc-f textarea[aria-invalid=true],.cc-f input[aria-invalid=true]:hover,.cc-f textarea[aria-invalid=true]:hover,.cc-f .gsel:not(.tones) .gsel-btn[aria-invalid=true]{border-color:#f87171}
 .cc-f textarea{resize:vertical}.cc-f input:focus-visible,.cc-f select:focus-visible,.cc-f textarea:focus-visible,.cc-go:focus-visible{outline:2px solid #6b9bf2;outline-offset:2px}
 .cc-f [aria-invalid=true]{border-color:#f87171}.cc-f em{font-style:normal;font-size:12px;color:#fca5a5;min-height:0}.cc-f em:empty{display:none}
 .cc-count{align-self:flex-end;font-size:12px}

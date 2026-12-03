@@ -36,6 +36,10 @@ describe("Drop-down Logo A + sidebar light (his pick 4 Dec 2026)", () => {
   });
   test("Company ID is written with ID in capitals, and the Company ID box does not change under the mouse", () => {
     const page = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8"); expect(page).toContain('<label className="cc-f">Company ID'); expect(page).not.toContain("Company id");
-    expect(readFileSync(new URL("./command_center.css", import.meta.url), "utf8")).toContain(".cc-f input:hover,.cc-f textarea:hover{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.16)}");
+    const cc = readFileSync(new URL("./command_center.css", import.meta.url), "utf8"), gs = readFileSync(new URL("./glass_select.css", import.meta.url), "utf8");
+    expect(cc).toContain(".cc-f input:hover,.cc-f textarea:hover{background:rgba(0,0,0,.28)}");
+    // Company ID, Reason and the note carry the same edge as the Normal priority box; the Priority box rule itself is untouched
+    expect(cc).toContain(".cc-f .gsel:not(.tones) .gsel-btn,.cc-f .gsel:not(.tones).open .gsel-btn{border-color:color-mix(in oklab,#5aa2ff 55%,transparent)}");
+    expect(gs).toContain('.gsel.tones [data-w="normal"]{--tone:#5aa2ff'); expect(gs).toContain(".gsel.tones .gsel-btn:not([data-empty]){border-color:color-mix(in oklab,var(--tone) 55%,transparent)}");
   });
 });
