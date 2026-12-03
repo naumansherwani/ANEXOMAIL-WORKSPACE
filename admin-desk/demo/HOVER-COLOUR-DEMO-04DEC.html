@@ -6,65 +6,61 @@
   color-scheme:dark;
   --a1:oklch(0.50 0.098 258); --a2:oklch(0.295 0.066 258); --a3:oklch(0.375 0.080 258); --a4:oklch(0.245 0.052 258);
   --e1:oklch(0.975 0.004 250); --e2:oklch(0.80 0.012 252); --e3:oklch(0.60 0.016 253);
-  --r3:#9db8ea; --bg:#070d1a; --dim:#a7b8d6; --mute:#7f93b8;
+  --bg:#070d1a; --dim:#a7b8d6; --mute:#7f93b8;
 }
 *{box-sizing:border-box}
 body{background:radial-gradient(1100px 560px at 15% -10%,#12244a 0%,transparent 60%),var(--bg);color:var(--e1);font:400 14px/1.5 Inter,system-ui,sans-serif;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100vh}
-.wrap{max-width:1180px;margin:0 auto}
+.wrap{max-width:1040px;margin:0 auto}
 .note{display:inline-block;font-size:12px;color:var(--mute);border:1px solid rgba(157,184,234,.3);border-radius:999px;padding:3px 10px;margin-bottom:14px}
 h1{font:700 22px/1.2 Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--dim);margin:0 0 20px;max-width:74ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:start}
-.col{min-width:0}
-.tag{font:700 11px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
-.col h2{font:600 16px/1.3 Inter,sans-serif;margin:8px 0 4px}
-.col>p{color:var(--dim);font-size:13px;margin:0 0 12px;min-height:4.5em}
-.lab{font-size:11.5px;color:var(--mute);margin:10px 0 6px}
-.list{padding:6px;border-radius:14px;background:linear-gradient(160deg,var(--a3),var(--a4));border:1px solid var(--e3);box-shadow:0 12px 28px rgba(0,0,0,.45)}
-.opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--e1);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
+.card{border:1px solid rgba(157,184,234,.22);border-radius:20px;background:linear-gradient(180deg,rgba(20,38,74,.5),rgba(12,22,41,.72));padding:20px;min-width:0}
+.card h2{font:600 16px/1.3 Inter,sans-serif;margin:0 0 4px}
+.card>p{color:var(--dim);font-size:13px;margin:0 0 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cap{font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.u{--t:#ff6b6b}.h{--t:#ffb547}.n{--t:#5aa2ff}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--t);box-shadow:0 0 8px var(--t);flex:none}
-.u{--t:#ff6b6b;color:var(--t)}.h{--t:#ffb547;color:var(--t)}.n{--t:#5aa2ff;color:var(--t)}
-.go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--e2);font:600 14px Inter,sans-serif;color:var(--e1);background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18);cursor:pointer}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row small{color:var(--mute);font-size:12px}
-.box{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in oklab,#5aa2ff 55%,transparent);background:rgba(0,0,0,.28);color:var(--e1);cursor:pointer;margin-bottom:8px}
-.box span{display:flex;align-items:center;gap:10px}.box .dot{--t:#5aa2ff}
-/* NOW: what is live. The flat blue comes from an old site-wide button rule that paints over the box and the button. */
-.N .box.on,.N .box:hover{background:#4a73b3}.N .go.on,.N .go:hover{background:#4a73b3}
-.A .box.on,.A .box:hover{background:rgba(245,248,251,.08);border-color:var(--e2)}
-.B .box.on,.B .box:hover{background:rgba(157,184,234,.22);border-color:var(--r3)}
-.C .box.on,.C .box:hover{background:rgba(0,0,0,.28);border-color:var(--e1);box-shadow:0 0 0 1px var(--e1)}
-.N .opt.on,.N .opt:hover{background:rgba(157,184,234,.14)}
-.N .opt.on.u,.N .opt.u:hover{background:rgba(255,107,107,.16)}.N .opt.on.h,.N .opt.h:hover{background:rgba(255,181,71,.15)}.N .opt.on.n,.N .opt.n:hover{background:rgba(90,162,255,.16)}
-/* A: platinum wash */
-.A .opt.on,.A .opt:hover{background:rgba(245,248,251,.12)}
-.A .opt.on[class*=" "] .dot{}
-.A .opt.u.on,.A .opt.h.on,.A .opt.n.on,.A .opt.u:hover,.A .opt.h:hover,.A .opt.n:hover{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--t) 65%,transparent)}
-.A .go.on,.A .go:hover{background:linear-gradient(135deg,oklch(0.58 0.098 258),oklch(0.40 0.075 258));border-color:var(--e1)}
-/* B: light blue */
-.B .opt.on,.B .opt:hover{background:rgba(157,184,234,.30)}
-.B .go.on,.B .go:hover{background:linear-gradient(135deg,#6f97dc,#4a76c4);border-color:var(--e1)}
-/* C: platinum row */
-.C .opt.on,.C .opt:hover{background:linear-gradient(180deg,var(--e1),var(--e2));color:oklch(0.245 0.052 258);font-weight:600}
-.C .opt.u.on,.C .opt.u:hover{color:#b3261e}.C .opt.h.on,.C .opt.h:hover{color:#8a5200}.C .opt.n.on,.C .opt.n:hover{color:#1d4f9c}
-.C .opt.on .dot,.C .opt:hover .dot{box-shadow:none;background:currentColor}
-.C .go.on,.C .go:hover{border-color:var(--e1);box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 0 1px var(--e1)}
+/* the closed box: its coloured edge is what is in the code today and stays */
+.box{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in oklab,var(--t) 55%,transparent);background:rgba(0,0,0,.28);color:var(--e1);cursor:pointer;margin-bottom:10px;transition:border-color .15s ease,box-shadow .15s ease}
+.box span{display:flex;align-items:center;gap:10px}
+/* mouse on the box: the fill stays as it is, the same edge only gets brighter with a soft light in its own colour; no flat blue */
+.box.on,.box:hover{border-color:var(--t);box-shadow:0 0 10px color-mix(in oklab,var(--t) 35%,transparent)}
+.list{padding:6px;border-radius:14px;background:linear-gradient(160deg,var(--a3),var(--a4));border:1px solid var(--e3);box-shadow:0 12px 28px rgba(0,0,0,.45);margin-bottom:10px}
+.opt{min-height:44px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--e1);cursor:pointer}
+.opt.u,.opt.h,.opt.n{color:var(--t)}
+/* mouse on a row: Choice C, the platinum row with dark text */
+.opt.on,.opt:hover{background:linear-gradient(180deg,var(--e1),var(--e2));color:oklch(0.245 0.052 258);font-weight:600}
+.opt.u.on,.opt.u:hover{color:#b3261e}.opt.h.on,.opt.h:hover{color:#8a5200}.opt.n.on,.opt.n:hover{color:#1d4f9c}
+.opt.on .dot,.opt:hover .dot{box-shadow:none;background:currentColor}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--e2);font:600 14px Inter,sans-serif;color:var(--e1);background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18);cursor:pointer;margin:0 0 10px;transition:border-color .15s ease,box-shadow .15s ease}
+/* mouse on the Send button: its own navy stays, only the platinum edge gets brighter; no flat blue */
+.go.on,.go:hover{border-color:var(--e1);box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 10px rgba(245,248,251,.28)}
+@media (prefers-reduced-motion:reduce){.box,.go{transition:none}}
 .foot{margin-top:22px;color:var(--mute);font-size:12.5px;max-width:84ch}
 </style>
 <div class="wrap">
-  <span class="note">Demo only · sample rows and buttons · no code of the site is changed</span>
-  <h1>Colour when the mouse is on a row or on the Send button</h1>
-  <p class="sub">Today the black box and the Send button turn a flat, strange blue when the mouse is on them, and the row under the mouse gets a dark tint. Three choices below. Each part is drawn twice: at rest, and as if the mouse is on it. You can also move your own mouse over anything.</p>
-  <div class="grid" id="g"></div>
-  <p class="foot">The colours at rest do not change in any choice: only the row or button under the mouse. All text keeps a readable contrast.</p>
+  <span class="note">Demo only · sample boxes, rows and button · no code of the site is changed</span>
+  <h1>Mouse colours: the coloured edge of the box stays, the row turns platinum</h1>
+  <p class="sub">The edge colours of the Priority box that you like (blue for Normal, amber for High, red for Urgent) are already in the code and stay exactly as they are. Only what happens under the mouse changes: no flat blue any more. Left of each pair is at rest, right is with the mouse on it. You can also move your own mouse over anything.</p>
+  <div class="grid">
+    <section class="card"><h2>Closed box</h2><p>The fill stays dark. Its own coloured edge only gets brighter, with a soft light in the same colour.</p>
+      <div class="two"><div><p class="cap">At rest</p>
+        <div class="box n"><span><i class="dot"></i>Normal</span><span>⌄</span></div><div class="box h"><span><i class="dot"></i>High</span><span>⌄</span></div><div class="box u"><span><i class="dot"></i>Urgent</span><span>⌄</span></div></div>
+      <div><p class="cap">Mouse on it</p>
+        <div class="box n on"><span><i class="dot"></i>Normal</span><span>⌄</span></div><div class="box h on"><span><i class="dot"></i>High</span><span>⌄</span></div><div class="box u on"><span><i class="dot"></i>Urgent</span><span>⌄</span></div></div></div>
+    </section>
+    <section class="card"><h2>Rows of the open list</h2><p>Your Choice C: the row under the mouse turns platinum with dark text. Nothing dark, nothing muddy.</p>
+      <p class="cap">Priority (mouse on Urgent)</p>
+      <div class="list"><div class="opt u on"><i class="dot"></i>Urgent</div><div class="opt h"><i class="dot"></i>High</div><div class="opt n"><i class="dot"></i>Normal</div></div>
+      <p class="cap">Reason (mouse on Billing error)</p>
+      <div class="list"><div class="opt">Payment dispute</div><div class="opt on">Billing error</div><div class="opt">Other money matter</div></div>
+    </section>
+    <section class="card"><h2>Send button</h2><p>Its navy of the A logo stays. Only the platinum edge gets brighter. The A of the Sign in button still comes out on the side.</p>
+      <p class="cap">At rest</p><span class="go">Send to Command Center</span>
+      <p class="cap">Mouse on it</p><span class="go on">Send to Command Center</span>
+    </section>
+  </div>
+  <p class="foot">Nothing else changes: the list colours, the chosen row, the edge light, the sizes and the A stay as they are live today.</p>
 </div>
-<script>
-const L=[["N","Today","Flat blue and dark tint (live now)","For comparison only. This blue is not from your logo; an old site-wide rule paints it."],
-["A","Choice A","Platinum wash","The box stays dark with a light wash and a platinum edge. Rows get a light clear wash. The button turns a lighter navy of the A."],
-["B","Choice B","Light blue","The box, the row and the button all take the light blue of the sidebar light."],
-["C","Choice C","Platinum row","The box and the button keep their own colour and only get a bright platinum edge. The row turns platinum with dark text."]];
-document.getElementById("g").innerHTML=L.map(([k,t,n,d])=>`<section class="col ${k}"><div class="tag">${t}</div><h2>${n}</h2><p>${d}</p>
-<div class="lab">Closed box: at rest, then with the mouse on it</div><div class="box"><span><i class="dot"></i>Normal</span><span>⌄</span></div><div class="box on"><span><i class="dot"></i>Normal</span><span>⌄</span></div>
-<div class="lab">Reason list</div><div class="list"><div class="opt">Payment dispute</div><div class="opt on">Billing error</div><div class="opt">Other money matter</div></div>
-<div class="lab">Priority list</div><div class="list"><div class="opt u on"><i class="dot"></i>Urgent</div><div class="opt h"><i class="dot"></i>High</div><div class="opt n"><i class="dot"></i>Normal</div></div>
-<div class="lab">Send button: at rest, then with the mouse on it</div><div class="row"><span class="go">Send to Command Center</span></div><div class="row" style="margin-top:8px"><span class="go on">Send to Command Center</span></div></section>`).join("");
-</script>
