@@ -72,3 +72,5 @@ html[data-motion="full"] .nv-arrow{animation:arrowturn 4s linear infinite}
 /* Heading logo: the A alone, no circle or arc around it (his word). */
 .grp-os-orbit{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0;flex:none;overflow:visible}
 .grp-os-mark{filter:none!important}
+/* Bridge sidebar icon 20 px (his word; was 18 px like the rest). */
+.nv[data-key="bridge"] svg{width:20px;height:20px;margin:-1px}
