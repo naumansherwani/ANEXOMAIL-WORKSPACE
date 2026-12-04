@@ -185,3 +185,9 @@ test("connection pop-up only on a real change", () => {
   const src = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
   expect(src).not.toContain("connHeadline(conn)");
 });
+
+test("pop-up tick is green on and red off", () => {
+  const css = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+  expect(css).toContain(".cc-toast.off b{background:#d0434d}");
+  expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('toastOn ? "" : " off"');
+});
