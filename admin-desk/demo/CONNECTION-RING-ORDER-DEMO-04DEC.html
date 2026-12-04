@@ -28,7 +28,16 @@ h1{font:600 20px Inter,sans-serif;margin:0 0 4px}h3{font:600 13px Inter,sans-ser
 .phone{max-width:390px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
 .bad{outline:1px dashed #f87171;outline-offset:6px}
+
+.arcA{fill:none;stroke:url(#ga);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 7px rgba(90,162,255,.75))}
+.arcC{fill:none;stroke:url(#gc);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(90,162,255,.55))}
+.conic{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a,#1b2f66);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 62%,#000 63%,#000 70%,transparent 71%);animation:s 6s linear infinite;filter:drop-shadow(0 0 8px rgba(109,91,208,.6))}
+.orb{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2c4f93,#14264a 60%,#0a1330)}
+.orb b{position:absolute;inset:0;display:grid;place-items:center;font:600 15px Inter,sans-serif}
+.liked{outline:2px solid #4a76c4;outline-offset:4px;border-radius:50%}
+.no{color:#f87171;font-weight:600}
 </style>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2358c9"/><stop offset="1" stop-color="#6ea8ff"/></linearGradient><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17407f"/><stop offset="1" stop-color="#5aa2ff"/></linearGradient></defs></svg>
 <h1>Connection panel: ring and text order</h1>
 <p class="note">Demo only, sample state, no code. Colours are only the A logo navy and platinum, the sidebar blue. Teal and green stay only for the small ticks. Nothing here is in the site yet.</p>
 
@@ -40,23 +49,30 @@ h1{font:600 20px Inter,sans-serif;margin:0 0 4px}h3{font:600 13px Inter,sans-ser
 
 <h3>Fix 1: the emblem (Off = zero arc, cinematic)</h3>
 <div class="grid">
-<div class="card"><span class="tag">Look 1 · Glass orb</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#2c4f93"/><stop offset=".6" stop-color="#14264a"/><stop offset="1" stop-color="#0a1330"/></radialGradient></defs>
+<div class="card"><span class="tag">Look 1 · Glass orb · LIKED, kept for Off</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#2c4f93"/><stop offset=".6" stop-color="#14264a"/><stop offset="1" stop-color="#0a1330"/></radialGradient></defs>
 <circle class="glass breath" cx="60" cy="60" r="46"/><circle class="track" cx="60" cy="60" r="52"/><text class="lbl" x="60" y="65">Off</text></svg></div>
 <div class="txt"><p>Off: no arc at all (zero). A dark navy glass orb that breathes slowly. When the link opens an arc of platinum draws round it.</p></div></div></div>
-<div class="card"><span class="tag">Look 2 · Bead at rest</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><defs><radialGradient id="g2" cx="50%" cy="50%"><stop offset="0" stop-color="#0d1a38"/><stop offset="1" stop-color="#070d1c"/></radialGradient></defs>
+<div class="card"><span class="tag">Look 2 · Bead at rest · not chosen</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><defs><radialGradient id="g2" cx="50%" cy="50%"><stop offset="0" stop-color="#0d1a38"/><stop offset="1" stop-color="#070d1c"/></radialGradient></defs>
 <circle cx="60" cy="60" r="46" fill="url(#g2)"/><circle class="track" cx="60" cy="60" r="52"/><circle class="breath" cx="60" cy="8" r="4.5" fill="#dfe6f0"/><text class="lbl" x="60" y="65">Off</text></svg></div>
 <div class="txt"><p>Off: empty ring, one small platinum bead resting at the top. When the link opens the bead travels round and leaves a platinum arc.</p></div></div></div>
-<div class="card"><span class="tag">Same orb, link open (Look 1)</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arc" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)" opacity=".95"/></g><text class="lbl" x="60" y="65">Open</text></svg></div>
+<div class="card"><span class="tag">Open with the white ring · <span class="no">REJECTED</span></span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arc" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)" opacity=".95"/></g><text class="lbl" x="60" y="65">Open</text></svg></div>
 <div class="txt"><p>Full platinum ring, sidebar blue light turning round it. Closes by itself when the window ends.</p></div></div></div>
 </div>
 
+<h3>Open state: three colours, no white (Off stays Look 1)</h3>
+<p class="note">The glass orb for Off is kept exactly as you liked it. Only the Open ring changes. Colours are taken from the site itself: the sidebar light blue, the background light violet and your Normal-box blue. Nothing is white.</p>
+<div class="grid">
+<div class="card"><span class="tag">Open A · Electric blue</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arcA" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></g><text class="lbl" x="60" y="65">Open</text></svg></div><div class="txt"><p>Deep blue to light blue ring with a soft blue glow, turning slowly.</p></div></div></div>
+<div class="card"><span class="tag">Open B · Aurora</span><div class="hero"><div class="em"><div class="conic"></div><div class="orb"><b>Open</b></div></div><div class="txt"><p>Navy, blue and violet of the page background lights, flowing round the glass orb like an aurora.</p></div></div></div>
+<div class="card"><span class="tag">Open C · Deep sea</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arcC" cx="60" cy="60" r="52" stroke-dasharray="230 96" transform="rotate(-90 60 60)"/></g><text class="lbl" x="60" y="65">Open</text></svg></div><div class="txt"><p>Darker, calmer: a deep blue arc with a brighter head, the same blue as your Normal box edge.</p></div></div></div>
+</div>
 <h3>Fix 2: the text in one order (all left aligned)</h3>
 <div class="row">
 <div class="card"><span class="tag">Laptop · link Off</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass breath" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><text class="lbl" x="60" y="65">Off</text></svg></div>
 <div class="txt"><span class="eyebrow">Command Center link</span><h2>Closed</h2><p>Your matters wait safely until the link opens.</p><div class="chips"><span class="chip">Saved in 0 of 2 places</span></div><button class="btn">Refresh</button></div></div></div>
 <div class="card phone"><span class="tag">Phone 390 · link Off (same code, stacks)</span><div class="hero" style="flex-direction:column;align-items:flex-start"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass breath" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><text class="lbl" x="60" y="65">Off</text></svg></div>
 <div class="txt"><span class="eyebrow">Command Center link</span><h2>Closed</h2><p>Your matters wait safely until the link opens.</p><div class="chips"><span class="chip">Saved in 0 of 2 places</span></div><button class="btn">Refresh</button></div></div></div>
-<div class="card"><span class="tag">Laptop · link Open</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arc" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></g><text class="lbl" x="60" y="65">Open</text></svg></div>
+<div class="card"><span class="tag">Laptop · link Open</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arcA" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></g><text class="lbl" x="60" y="65">Open</text></svg></div>
 <div class="txt"><span class="eyebrow">Command Center link</span><h2>Open</h2><p>Both signatures matched. Your matters are going through.</p><div class="chips"><span class="chip ok">Classic signature checked</span><span class="chip ok">Quantum-safe signature checked</span><span class="chip ok">Saved in 2 of 2 places</span></div><button class="btn">Refresh</button></div></div></div>
 </div>
 <p class="note" style="margin-top:14px">Order top to bottom, always the same: small label, state word (large), one plain sentence, chips, Refresh. Everything starts at the same left edge. The page greeting, flip clock and the rest of the page are not touched.</p>
