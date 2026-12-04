@@ -320,8 +320,9 @@
         "webtransport"
       ],
       "status": "code",
-      "fail_after": "2027-01-31",
-      "deadline": "2027-01-31"
+      "fail_after": "2026-12-05",
+      "deadline": "2026-12-05",
+      "completed": "2026-12-05"
     },
     {
       "id": "QUIC-moq",
