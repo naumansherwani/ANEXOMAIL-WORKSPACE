@@ -1,0 +1,60 @@
+<title>Connection Emblem Cinematic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#050a18;--fg:#dbe8ff;--dim:#8da4cc;--navy:#1d3a6e;--blue:#4a76c4;--sky:#6ea2ff;--indigo:#4a3a9a;color-scheme:dark}
+*{box-sizing:border-box}body{background:radial-gradient(900px 500px at 20% 0,#12254d55,transparent),var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 20px Inter,sans-serif;margin:0 0 4px}h3{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:24px 0 10px}
+.note{color:var(--dim);max-width:70ch;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.card{border:1px solid rgba(110,162,255,.18);border-radius:20px;padding:20px;background:linear-gradient(160deg,rgba(29,58,110,.35),rgba(5,10,24,.9));min-width:0}
+.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:12px}
+.pair{display:flex;gap:24px;flex-wrap:wrap}.cell{display:flex;flex-direction:column;align-items:center;gap:8px}.cell small{color:var(--dim);font-size:12px}
+.em{position:relative;width:150px;height:150px;border-radius:50%}
+.lbl{position:absolute;inset:0;display:grid;place-items:center;font:600 16px Inter,sans-serif;color:var(--fg);z-index:3;text-shadow:0 0 12px rgba(110,162,255,.6)}
+.orb{position:absolute;inset:14px;border-radius:50%;z-index:1;background:radial-gradient(circle at 38% 30%,#2b4f93 0,#13264d 45%,#080f26 100%);box-shadow:inset 0 0 22px rgba(0,0,0,.6),inset 0 2px 6px rgba(110,162,255,.25)}
+.groove{position:absolute;inset:0;border-radius:50%;border:5px solid rgba(74,118,196,.16);z-index:0}
+.off .orb{animation:br 4.5s ease-in-out infinite}@keyframes br{50%{box-shadow:inset 0 0 22px rgba(0,0,0,.6),inset 0 2px 6px rgba(110,162,255,.25),0 0 28px rgba(74,118,196,.25)}}
+.ring{position:absolute;inset:0;border-radius:50%;z-index:2;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));animation:sp var(--t) linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.glow{position:absolute;inset:-10px;border-radius:50%;z-index:0;filter:blur(14px);opacity:.55;animation:sp var(--t) linear infinite}
+/* A deep glow */
+.a .ring{--w:9px;--t:6s;background:conic-gradient(from 0deg,#0c1a3a,#1d3a6e 30%,#4a76c4 70%,#6ea2ff 92%,#0c1a3a)}
+.a .glow{--t:6s;background:conic-gradient(from 0deg,transparent,#1d3a6e 40%,#4a76c4 75%,#6ea2ff 92%,transparent)}
+/* B aurora */
+.b .ring{--w:10px;--t:9s;background:conic-gradient(from 0deg,#1d3a6e,#4a3a9a,#4a76c4,#2c4f93,#4a3a9a,#1d3a6e)}
+.b .glow{--t:9s;background:conic-gradient(from 0deg,#1d3a6e,#4a3a9a,#4a76c4,#1d3a6e);opacity:.5}
+/* C thin line */
+.c .ring{--w:3px;--t:5s;background:conic-gradient(from 0deg,transparent 0,transparent 55%,#2c4f93 75%,#6ea2ff 97%,transparent)}
+.c .glow{--t:5s;background:conic-gradient(from 0deg,transparent 55%,#4a76c4 97%,transparent);opacity:.4}
+.c .groove{border-width:3px;border-color:rgba(74,118,196,.28)}
+.off .ring,.off .glow{display:none}
+.on .groove{border-color:rgba(74,118,196,.22)}
+@media(prefers-reduced-motion:reduce){.ring,.glow,.off .orb{animation:none}}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.txt{flex:1 1 220px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7fa6e8;font-weight:600}.txt h2{margin:0;font:600 20px Inter,sans-serif}.txt p{margin:0;color:var(--dim)}
+.chip{font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid rgba(110,162,255,.4);color:#9cc0ff;background:rgba(74,118,196,.12)}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(110,162,255,.45);background:linear-gradient(180deg,#223f74,#142a52);color:var(--fg);font:600 14px Inter,sans-serif}
+</style>
+<h1>Cinematic connection emblem, no white</h1>
+<p class="note">Demo only, no code. Cinematic here means depth and light: a deep glass orb, a ring that is a gradient of the logo navy and the sidebar blue (never a flat white line), a soft glow behind it and a light that travels round. Nothing is white. Off shows zero arc.</p>
+
+<h3>Look A · Deep glow (my advice)</h3>
+<div class="card"><span class="tag">Ring = navy to sky blue, comet of light, soft halo</span><div class="pair">
+<div class="cell"><div class="em a off"><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Off</span></div><small>Off: zero arc, orb breathes</small></div>
+<div class="cell"><div class="em a on"><i class="glow"></i><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Open</span></div><small>Open: light turns round</small></div></div></div>
+
+<h3>Look B · Aurora ring</h3>
+<div class="card"><span class="tag">Ring = navy, indigo and blue of the page aurora, slow turn</span><div class="pair">
+<div class="cell"><div class="em b off"><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Off</span></div><small>Off: zero arc</small></div>
+<div class="cell"><div class="em b on"><i class="glow"></i><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Open</span></div><small>Open</small></div></div></div>
+
+<h3>Look C · Thin light line</h3>
+<div class="card"><span class="tag">Thin glowing line with one travelling light, very calm</span><div class="pair">
+<div class="cell"><div class="em c off"><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Off</span></div><small>Off: zero arc</small></div>
+<div class="cell"><div class="em c on"><i class="glow"></i><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Open</span></div><small>Open</small></div></div></div>
+
+<h3>Text order with Look A (all left aligned)</h3>
+<div class="grid">
+<div class="card"><div class="hero"><div class="em a off"><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Off</span></div><div class="txt"><span class="eyebrow">Command Center link</span><h2>Closed</h2><p>Your matters wait safely until the link opens.</p><span class="chip">Saved in 0 of 2 places</span><button class="btn">Refresh</button></div></div></div>
+<div class="card"><div class="hero"><div class="em a on"><i class="glow"></i><i class="groove"></i><i class="orb"></i><i class="ring"></i><span class="lbl">Open</span></div><div class="txt"><span class="eyebrow">Command Center link</span><h2>Open</h2><p>Both signatures matched. Your matters are going through.</p><span class="chip">Saved in 2 of 2 places</span><button class="btn">Refresh</button></div></div></div>
+</div>
