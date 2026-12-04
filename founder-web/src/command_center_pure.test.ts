@@ -134,3 +134,12 @@ test("F4-59 placesLine says Saved in N of 2 places in plain words and never inve
   expect(P.placesLine(undefined)).toBeNull(); expect(P.placesLine(null)).toBeNull(); expect(P.placesLine({ why: "other" })).toBeNull();
   expect(P.placesLine({ why: "ok", latest_kept: 9, heads: 3, in_two_places: -2 })?.chip).toBe("Saved in 2 of 2 places");
 });
+
+test("connection orb: no part-filled arc anywhere, only the glass orb and the aurora ring", async () => {
+  const fs = await import("node:fs");
+  const s = fs.readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
+  expect(s.includes("strokeDashoffset")).toBe(false);
+  expect(s.includes("cc-aurora")).toBe(true);
+  const c = fs.readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+  expect(c.includes('html[data-connorb="off"]')).toBe(true);
+});

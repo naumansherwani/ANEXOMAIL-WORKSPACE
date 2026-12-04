@@ -20,8 +20,8 @@ test("the text box light and the moving A are apart from Animations: None does n
 });
 test("SMOOTH-5 three older moving parts get their own switch: default on = as before, off = that part still; the old switches are unchanged", async () => {
   const m = await import("./own_motion_pure");
-  expect(m.OWN_PARTS.map((p) => p.part)).toEqual(["notelight", "alogo", "bglights", "ring", "senddot"]);
-  expect(m.OWN_PARTS.slice(2).map((p) => p.title)).toEqual(["Background lights", "Glass ring", "Send dot"]);
+  expect(m.OWN_PARTS.map((p) => p.part)).toEqual(["notelight", "alogo", "bglights", "ring", "senddot", "connorb"]);
+  expect(m.OWN_PARTS.slice(2).map((p) => p.title)).toEqual(["Background lights", "Glass ring", "Send dot", "Connection orb"]);
   for (const p of m.OWN_PARTS.slice(2)) expect(p.text).not.toContain("Animations");
   const c = R("./cinema.css"), ps = R("./presend.css");
   expect(c).toContain('html[data-bglights="off"] .aurora i{animation:none!important}'); expect(c).toContain('html[data-ring="off"] .nv-arrow{animation:none!important}'); expect(ps).toContain('html[data-senddot="off"] .mtl-dot{animation:none!important}');

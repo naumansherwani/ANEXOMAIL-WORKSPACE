@@ -16,14 +16,12 @@ async function ask<T>(path: string, body: unknown = {}): Promise<Asked<T>> {
 }
 const TONE_VAR: Record<P.Tone, string> = { ok: "#5eead4", warn: "#fbbf24", bad: "#f87171", wait: "#8fb4ff" };
 
-function Ring({ c }: { c: P.Conn }) {
-  const col = TONE_VAR[c.tone];
+function Ring({ c }: { c: P.Conn }) {   // his pick 4 Dec 2026: glass orb always; Off = zero arc, link open = the aurora ring (navy, blue, violet of the page lights) turning round it; no white
   return (
-    <svg className="cc-ring" viewBox="0 0 120 120" role="img" aria-label={`${c.text}. ${c.sub}`}>
-      <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="8" />
-      <circle className={c.tone === "ok" ? "cc-ring-live" : ""} cx="60" cy="60" r="52" fill="none" stroke={col} strokeWidth="8" strokeLinecap="round" strokeDasharray="326" strokeDashoffset={c.tone === "ok" ? 0 : 230} transform="rotate(-90 60 60)" />
-      <text x="60" y="64" textAnchor="middle" className="cc-ring-t">{c.text.length > 14 ? c.text.slice(0, 13) + "…" : c.text}</text>
-    </svg>
+    <div className={"cc-ring cc-orb-" + c.tone} role="img" aria-label={`${c.text}. ${c.sub}`}>
+      {c.tone === "ok" && <i className="cc-aurora" aria-hidden="true" />}
+      <span className="cc-orb"><b className="cc-ring-t">{c.text.length > 14 ? c.text.slice(0, 13) + "…" : c.text}</b></span>
+    </div>
   );
 }
 
@@ -88,7 +86,8 @@ export function CommandCenterView() {
       <section className="dx-card cc-hero" aria-labelledby="cc-h-conn">
         <Ring c={conn} />
         <div className="cc-hero-t">
-          <h2 id="cc-h-conn">Your link to the Command Center</h2>
+          <span className="cc-eyebrow">Your link to the Command Center</span>
+          <h2 id="cc-h-conn">{conn.text}</h2>
           <p role="status" aria-live="polite">{conn.sub}</p>
           {ka && <p className="cc-warn">{ka}</p>}
           <div className="cc-chips">
