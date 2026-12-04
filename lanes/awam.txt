@@ -213,6 +213,7 @@ docs/cursor-work/server/lane-times-check.sh
 docs/cursor-work/server/live-facts-2026-10-20.md
 docs/cursor-work/server/livewire-1-prepare.sh
 docs/cursor-work/server/livewire-2-register.sh
+docs/cursor-work/server/livewire-4-why.sh
 docs/cursor-work/server/livewire-facts.sh
 docs/cursor-work/server/login-probe.sh
 docs/cursor-work/server/mail-cert/00-FOUNDER-TECH-RULE.md
