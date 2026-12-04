@@ -143,3 +143,9 @@ test("connection orb: no part-filled arc anywhere, only the glass orb and the au
   const c = fs.readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
   expect(c.includes('html[data-connorb="off"]')).toBe(true);
 });
+
+test("connection orb keeps its own switch: Animations None cannot stop it, h2 is left aligned", () => {
+  const c = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+  expect(c.includes('html:not([data-connorb="off"]) .cc-ring .cc-aurora{animation:ccaurora 6s linear infinite!important}')).toBe(true);
+  expect(c.includes("align-self:flex-start")).toBe(true);
+});

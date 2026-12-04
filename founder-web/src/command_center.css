@@ -15,7 +15,7 @@
 @keyframes ccbreath{50%{opacity:.6}}@keyframes ccaurora{to{transform:rotate(360deg)}}
 html[data-connorb="off"] .cc-orb,html[data-connorb="off"] .cc-aurora{animation:none!important}
 @media(prefers-reduced-motion:reduce){.cc-orb,.cc-aurora{animation:none}}
-.cc-hero-t{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.cc-hero-t h2{font-size:22px}.cc-hero-t p{margin:0;font-size:14px;color:var(--dim,#a7b8d6)}
+.cc-hero-t{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.cc-hero-t h2{font-size:22px;margin:0;text-align:left;align-self:flex-start}.cc-hero-t p{margin:0;font-size:14px;color:var(--dim,#a7b8d6)}
 .cc-warn{color:#fbbf24!important}
 .cc-chips{display:flex;flex-wrap:wrap;gap:8px}.cc-chip{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:600;color:#5eead4;background:rgba(94,234,212,.10);border:1px solid rgba(94,234,212,.4)}
 .cc-chip-v{color:#a5b4fc;background:rgba(139,156,255,.12);border-color:rgba(139,156,255,.45)}.cc-chip-w{color:#fbbf24;background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.45)}
@@ -73,3 +73,8 @@ html[data-notelight="off"] .cc-note-ring{opacity:0!important}html[data-notelight
 
 /* F4-OPEN-2: the receipt button sits on its own line under the row, 44 px touch target, no change to the existing row grid */
 .cc-r-e{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-width:0}.cc-rcpt{min-height:44px;min-width:44px}.cc-r-e small{display:block;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+
+/* connection orb: its own switch only; Animations (None included) does not rule it (his own settings law) */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-connorb="off"]) .cc-ring:not(.cc-orb-ok) .cc-orb{animation:ccbreath 4.5s ease-in-out infinite!important}
+html:not([data-connorb="off"]) .cc-ring .cc-aurora{animation:ccaurora 6s linear infinite!important}}
