@@ -20,3 +20,28 @@ test("plain words, no technology on the chip; sign-out is not retried", () => {
   expect(chipText("live")).toBe("Live · verified"); expect(chipText("offline")).toContain("Offline");
   expect(fatal("ERR 401")).toBe(true); expect(fatal("ERR 401 bad_mac")).toBe(true); expect(fatal("ERR 503")).toBe(false);
 });
+
+// ---- BL-R3A0-DGRAM: the pulse over QUIC DATAGRAM ----
+import { parsePong, parsePulse, pingBytes, PulseBook, PULSE_LEN, PULSE_WAIT_MS } from "./desk_stream_pure";
+const mk = (track: number, seq: number, fill: number) => { const d = new Uint8Array(PULSE_LEN); d.set([0x41, 0x58, 0x50, 0x31, track]); new DataView(d.buffer).setBigUint64(5, BigInt(seq)); d.fill(fill, 13); return d; };
+test("a pulse is exactly 29 bytes of the fixed shape; every other shape is refused", () => {
+  expect(parsePulse(mk(2, 7, 0xab))).toEqual({ track: "alerts", seq: 7, digest: "ab".repeat(16) });
+  expect(parsePulse(mk(9, 7, 1))).toBeNull(); expect(parsePulse(mk(0, 0, 1))).toBeNull();
+  expect(parsePulse(new Uint8Array(28))).toBeNull(); const bad = mk(0, 1, 1); bad[0] = 0x42; expect(parsePulse(bad)).toBeNull();
+});
+test("ping and pong shapes", () => {
+  const p = pingBytes(Uint8Array.from([1, 2, 3, 4, 5, 6, 7, 8])); expect(p.length).toBe(12); expect(Array.from(p.subarray(0, 4))).toEqual([0x41, 0x58, 0x51, 0x31]);
+  const g = new Uint8Array(20); g.set([0x41, 0x58, 0x52, 0x31, 1, 2, 3, 4, 5, 6, 7, 8]); expect(parsePong(g)).toBe("0102030405060708");
+  expect(parsePong(new Uint8Array(19))).toBeNull(); expect(parsePong(p)).toBeNull();
+});
+test("the book: same digest on both paths is fine, another digest is refused, either order", () => {
+  const a = new PulseBook(); expect(a.pulse({ track: "summary", seq: 1, digest: "aa" }, 0)).toBe("wait"); expect(a.frame("summary", 1, "aa")).toBe("ok");
+  const b = new PulseBook(); expect(b.frame("summary", 1, "aa")).toBe("ok"); expect(b.pulse({ track: "summary", seq: 1, digest: "aa" }, 0)).toBe("ok");
+  const c = new PulseBook(); c.pulse({ track: "alerts", seq: 3, digest: "aa" }, 0); expect(c.frame("alerts", 3, "bb")).toBe("mismatch");
+  const d = new PulseBook(); d.frame("alerts", 3, "bb"); expect(d.pulse({ track: "alerts", seq: 3, digest: "aa" }, 0)).toBe("mismatch");
+});
+test("a pulse whose signed frame never arrives makes the link overdue; a lost pulse changes nothing", () => {
+  const a = new PulseBook(); a.pulse({ track: "plans", seq: 1, digest: "aa" }, 1000);
+  expect(a.overdue(1000 + PULSE_WAIT_MS)).toBe(false); expect(a.overdue(1000 + PULSE_WAIT_MS + 1)).toBe(true);
+  const b = new PulseBook(); expect(b.frame("plans", 1, "aa")).toBe("ok"); expect(b.overdue(1e9)).toBe(false);
+});

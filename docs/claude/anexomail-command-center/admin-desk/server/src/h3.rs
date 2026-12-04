@@ -64,6 +64,9 @@ pub fn quic_config(tls: rustls::ServerConfig) -> Result<quinn::ServerConfig, Str
     t.keep_alive_interval(Some(Duration::from_secs(10)));
     t.max_concurrent_bidi_streams(64u32.into());
     t.max_concurrent_uni_streams(8u32.into());
+    // BL-R3A0-DGRAM (his 5 Dec word): QUIC DATAGRAM (RFC 9221) for the live pulse of the WebTransport session. Bounded buffers: a full buffer drops the OLDEST datagram (a pulse is a hint, never data).
+    t.datagram_receive_buffer_size(Some(crate::wt::DGRAM_RECV_BUF));
+    t.datagram_send_buffer_size(crate::wt::DGRAM_SEND_BUF);
     t.congestion_controller_factory(Arc::new(quinn::congestion::BbrConfig::default())); // BBR congestion control (Google's model-based controller) instead of the loss-based default
     sc.transport_config(Arc::new(t));
     sc.migration(true);
@@ -126,7 +129,22 @@ async fn webtransport(req: Request<()>, mut stream: h3::server::RequestStream<h3
     let Ok(Ok(Some(h3_webtransport::server::AcceptedBi::BidiStream(_, bi)))) = first else { return };
     let _ = peer;
     let (mut recv, mut send) = tokio::io::split(bi);
-    let _ = crate::wt::session(&mut send, &mut recv, &cfg).await;
+    // BL-R3A0-DGRAM: the live pulse rides QUIC DATAGRAM frames of this WebTransport session (RFC 9221 + RFC 9297). One pulse after every signed frame; a ping from the page gets one pong (rate limited).
+    let tx = Arc::new(std::sync::Mutex::new(session.datagram_sender()));
+    let mut rx = session.datagram_reader();
+    let pulse: crate::wt::Pulse = { let tx = tx.clone(); Arc::new(move |b: Vec<u8>| { if let Ok(mut s) = tx.lock() { let _ = s.send_datagram(Bytes::from(b)); } }) };
+    let pings = async {
+        let mut gate = crate::wt::PongGate::new();
+        loop {
+            let Ok(d) = rx.read_datagram().await else { break };
+            let Some(nonce) = crate::wt::parse_ping(d.payload()) else { continue };   // anything that is not exactly a ping is dropped silently
+            if !gate.allow(tokio::time::Instant::now()) { continue; }
+            let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|x| x.as_millis() as u64).unwrap_or(0);
+            if let Ok(mut s) = tx.lock() { let _ = s.send_datagram(Bytes::copy_from_slice(&crate::wt::pong(nonce, ms))); }
+        }
+        std::future::pending::<()>().await   // a closed datagram path never ends the signed stream; the stream decides
+    };
+    tokio::select! { _ = crate::wt::session(&mut send, &mut recv, &cfg, Some(&pulse)) => {}, _ = pings => {} }
     // let the peer read the last frames before the session is dropped
     let _ = tokio::time::timeout(Duration::from_secs(5), async { loop { match session.accept_bi().await { Ok(Some(_)) => continue, _ => break } } }).await;
 }

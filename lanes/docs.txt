@@ -451,6 +451,7 @@ docs/claude/anexomail-command-center/admin-desk/DESK-D-SERIES-BLUEPRINT-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DESK-GATE-LESSON-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DESK-PHASES-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/DESK-SIX-SECTIONS-22NOV.md
+docs/claude/anexomail-command-center/admin-desk/DGRAM-BL-R3A0-FEATURE-CHECKLIST-05DEC.md
 docs/claude/anexomail-command-center/admin-desk/DONE-DO-NOT-REPEAT.md
 docs/claude/anexomail-command-center/admin-desk/EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/FD5-BL-29CC1-FEATURE-CHECKLIST-04DEC.md

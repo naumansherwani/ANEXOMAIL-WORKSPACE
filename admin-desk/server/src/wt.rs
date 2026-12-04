@@ -15,6 +15,34 @@ pub const HEARTBEAT: Duration = Duration::from_secs(8);
 const MAX_LIFE: Duration = Duration::from_secs(900);
 pub const TRACKS: [&str; 4] = ["summary", "services", "alerts", "plans"];
 
+// ---- BL-R3A0-DGRAM (his 5 Dec word): the live PULSE over QUIC DATAGRAM (RFC 9221) inside the WebTransport session --------------------------------------
+// A datagram is never retransmitted and may be lost, so it NEVER carries data the screen shows. It carries only a hint: "frame <seq> of <track> was just written,
+// and its SHA-256 starts with these 16 bytes". The page compares that with the frame the kernel verified (Ed25519 AND ML-DSA-65). A mismatch closes the stream.
+pub const DGRAM_RECV_BUF: usize = 64 * 1024;
+pub const DGRAM_SEND_BUF: usize = 64 * 1024;
+pub const PULSE_LEN: usize = 29;
+pub const PONGS_PER_SEC: u32 = 4;
+pub type Pulse = Arc<dyn Fn(Vec<u8>) + Send + Sync>;
+/// `AXP1` | track index (1) | seq (8, big endian) | first 16 bytes of SHA-256(frame line without the line feed). Fixed 29 bytes: always fits one QUIC packet.
+pub fn pulse(track: usize, seq: u64, line: &[u8]) -> [u8; PULSE_LEN] {
+    let mut o = [0u8; PULSE_LEN]; o[..4].copy_from_slice(b"AXP1"); o[4] = track as u8; o[5..13].copy_from_slice(&seq.to_be_bytes());
+    o[13..].copy_from_slice(&Sha256::digest(line)[..16]); o
+}
+/// A ping from the page: exactly `AXQ1` + 8 nonce bytes. Anything else is not a ping.
+pub fn parse_ping(d: &[u8]) -> Option<[u8; 8]> { if d.len() == 12 && &d[..4] == b"AXQ1" { d[4..].try_into().ok() } else { None } }
+/// The answer: `AXR1` + the same nonce + the server clock in ms (8, big endian). Fixed 20 bytes.
+pub fn pong(nonce: [u8; 8], now_ms: u64) -> [u8; 20] { let mut o = [0u8; 20]; o[..4].copy_from_slice(b"AXR1"); o[4..12].copy_from_slice(&nonce); o[12..].copy_from_slice(&now_ms.to_be_bytes()); o }
+/// At most PONGS_PER_SEC answers per second per session: a page cannot use the pong as an amplifier.
+pub struct PongGate { start: tokio::time::Instant, used: u32 }
+impl PongGate {
+    pub fn new() -> Self { Self { start: tokio::time::Instant::now(), used: 0 } }
+    pub fn allow(&mut self, now: tokio::time::Instant) -> bool {
+        if now.duration_since(self.start) >= Duration::from_secs(1) { self.start = now; self.used = 0; }
+        if self.used >= PONGS_PER_SEC { return false; }
+        self.used += 1; true
+    }
+}
+
 /// Source of one track: (token, track) -> JSON text, or the HTTP-style status of a refusal. Production = bridge::track; tests inject their own.
 pub type Fetch = Arc<dyn Fn(String, &'static str) -> Pin<Box<dyn Future<Output = Result<String, u16>> + Send>> + Send + Sync>;
 pub struct Cfg { pub host: String, pub fetch: Fetch }
@@ -46,7 +74,7 @@ pub fn frame_body(seq: u64, track: &str, data: &str) -> String { format!("{{\"se
 pub fn frame_nonce(salt: &str, seq: u64) -> String { let mut h = Sha256::new(); h.update(salt.as_bytes()); h.update(seq.to_be_bytes()); h.finalize().iter().take(16).map(|b| format!("{b:02x}")).collect() }
 
 /// One session on one bidirectional stream. Returns the QUIC close code (0 done, 2 bad hello, 3 refused, 4 ended by sign-out).
-pub async fn session<W, R>(send: &mut W, recv: &mut R, cfg: &Cfg) -> u32
+pub async fn session<W, R>(send: &mut W, recv: &mut R, cfg: &Cfg, pulse: Option<&Pulse>) -> u32
 where W: tokio::io::AsyncWrite + Unpin, R: tokio::io::AsyncRead + Unpin {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     let mut buf = Vec::with_capacity(256);
@@ -78,6 +106,7 @@ where W: tokio::io::AsyncWrite + Unpin, R: tokio::io::AsyncRead + Unpin {
                         // seq = this track's own counter (what the kernel checks); the nonce uses the session-wide frame number
                         let Some(line) = seal_seq(&salt, n, seq[i], t, &data) else { let _ = send.write_all(b"ERR 503\n").await; return 3 };
                         if send.write_all(&line).await.is_err() { return 0; }
+                        if let Some(p) = pulse { p(self::pulse(i, seq[i], &line[..line.len() - 1]).to_vec()); }   // BL-R3A0-DGRAM: the hint follows the signed frame, never replaces it
                         last[i] = Some(data); sent_at[i] = tokio::time::Instant::now();
                     }
                 }
@@ -193,6 +222,60 @@ mod tests {
         let sig = Signature::from_slice(&sign::unhex(e["sig"].as_str()?)?).ok()?;
         vk.verify(&sign::message("WT", &path, e["nonce"].as_str()?, e["ts"].as_i64()?, body.as_bytes()), &sig).ok()?;
         Some(b)
+    }
+
+    // ---- BL-R3A0-DGRAM ----
+    #[test] fn pulse_ping_pong_shapes_are_fixed_and_everything_else_is_refused() {
+        let p = pulse(2, 7, b"abc");
+        assert_eq!(p.len(), PULSE_LEN); assert_eq!(&p[..4], b"AXP1"); assert_eq!(p[4], 2); assert_eq!(u64::from_be_bytes(p[5..13].try_into().unwrap()), 7);
+        assert_eq!(&p[13..], &Sha256::digest(b"abc")[..16]);
+        assert_ne!(pulse(2, 7, b"abd")[13..], p[13..], "another line gives another digest");
+        assert_eq!(parse_ping(b"AXQ112345678"), Some(*b"12345678"));
+        for bad in [&b"AXQ11234567"[..], b"AXQ1123456789", b"AXP112345678", b"", b"AXQ2abcdefgh"] { assert!(parse_ping(bad).is_none(), "{bad:?}"); }
+        let g = pong(*b"12345678", 0x0102030405060708);
+        assert_eq!(&g[..4], b"AXR1"); assert_eq!(&g[4..12], b"12345678"); assert_eq!(g[12..], [1, 2, 3, 4, 5, 6, 7, 8]);
+    }
+    #[tokio::test(start_paused = true)]
+    async fn the_pong_gate_answers_four_a_second_and_no_more() {
+        let mut g = PongGate::new();
+        let t0 = tokio::time::Instant::now();
+        let yes = (0..10).filter(|_| g.allow(t0)).count();
+        assert_eq!(yes, PONGS_PER_SEC as usize, "a flood of pings gets only four answers");
+        tokio::time::advance(Duration::from_millis(1001)).await;
+        assert!(g.allow(tokio::time::Instant::now()), "the next second answers again");
+    }
+    /// REAL loopback over QUIC: after every signed frame a DATAGRAM pulse arrives whose digest equals the SHA-256 of that very frame line; a ping datagram gets one pong; junk gets nothing.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_pulse_datagram_follows_every_signed_frame_and_a_ping_gets_a_pong() {
+        let Some((port, cert)) = start(fake(None)).await else { eprintln!("openssl missing: skipped"); return };
+        let cl = client(&cert);
+        let conn = tokio::time::timeout(Duration::from_secs(5), cl.connect(format!("https://localhost:{port}{PATH}"))).await.unwrap().unwrap();
+        let (mut s, mut r) = conn.open_bi().await.unwrap().await.unwrap();
+        s.write_all(hello(TOK, "a1b2c3d4e5f600112233445566778899", signed::now_secs()).as_bytes()).await.unwrap();
+        conn.send_datagram(b"junk-that-is-not-a-ping").unwrap();
+        conn.send_datagram(b"AXQ1NONCE123").unwrap();
+        let end = tokio::time::Instant::now() + Duration::from_millis(1500);
+        let (mut text, mut grams) = (Vec::new(), Vec::new()); let mut b = [0u8; 4096];
+        loop {
+            tokio::select! {
+                x = tokio::time::timeout_at(end, r.read(&mut b)) => match x { Ok(Ok(Some(n))) => text.extend_from_slice(&b[..n]), _ => break },
+                d = conn.receive_datagram() => match d { Ok(d) => grams.push(d.payload().to_vec()), Err(_) => break },
+            }
+        }
+        let text = String::from_utf8(text).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 4, "{text}");
+        let pulses: Vec<&Vec<u8>> = grams.iter().filter(|g| g.starts_with(b"AXP1")).collect();
+        let pongs: Vec<&Vec<u8>> = grams.iter().filter(|g| g.starts_with(b"AXR1")).collect();
+        assert_eq!(pongs.len(), 1, "one ping, one pong; junk gets nothing"); assert_eq!(&pongs[0][4..12], b"NONCE123"); assert_eq!(pongs[0].len(), 20);
+        assert!(!pulses.is_empty(), "at least one pulse arrived (datagrams may be lost, never all on loopback)");
+        for p in &pulses {
+            assert_eq!(p.len(), PULSE_LEN);
+            let (i, seq) = (p[4] as usize, u64::from_be_bytes(p[5..13].try_into().unwrap()));
+            assert!(i < TRACKS.len() && seq == 1);
+            let line = lines.iter().find(|l| verify_line(l).map(|b| b["track"] == TRACKS[i]).unwrap_or(false)).expect("the frame of this pulse");
+            assert_eq!(&p[13..], &Sha256::digest(line.as_bytes())[..16], "the pulse names exactly the signed frame");
+        }
     }
 
     #[tokio::test(flavor = "multi_thread")]

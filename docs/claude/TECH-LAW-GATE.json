@@ -5767,6 +5767,87 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-1",
+   "why": "BL-R3A0-DGRAM checklist line DG-1 in CODE (his 5 Dec word): QUIC DATAGRAM enabled with bounded buffers (RFC 9221)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
+   "must": "t.datagram_receive_buffer_size(Some(crate::wt::DGRAM_RECV_BUF))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-2",
+   "why": "BL-R3A0-DGRAM checklist line DG-2 in CODE (his 5 Dec word): WebTransport session reads and sends datagrams (RFC 9297)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
+   "must": "session.datagram_reader()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-3",
+   "why": "BL-R3A0-DGRAM checklist line DG-3 in CODE (his 5 Dec word): fixed 29 byte pulse bound to the SHA-256 of the signed frame",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wt.rs",
+   "must": "pub fn pulse(track: usize, seq: u64, line: &[u8])",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-4",
+   "why": "BL-R3A0-DGRAM checklist line DG-4 in CODE (his 5 Dec word): page compares the pulse with the kernel-verified frame, mismatch refused",
+   "file": "founder-web/src/desk/desk_stream_pure.ts",
+   "must": "export class PulseBook",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-5",
+   "why": "BL-R3A0-DGRAM checklist line DG-5 in CODE (his 5 Dec word): overdue pulse = stuck stream, reconnect",
+   "file": "founder-web/src/desk/desk_stream_pure.ts",
+   "must": "overdue(nowMs: number): boolean",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-6",
+   "why": "BL-R3A0-DGRAM checklist line DG-6 in CODE (his 5 Dec word): ping/pong rate limited, no amplifier",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wt.rs",
+   "must": "pub struct PongGate",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-7",
+   "why": "BL-R3A0-DGRAM checklist line DG-7 in CODE (his 5 Dec word): a dead datagram path never ends the signed stream",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
+   "must": "std::future::pending::<()>().await",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-8",
+   "why": "BL-R3A0-DGRAM checklist line DG-8 in CODE (his 5 Dec word): real QUIC loopback proof over X25519MLKEM768 + AES-256-GCM",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wt.rs",
+   "must": "async fn a_pulse_datagram_follows_every_signed_frame_and_a_ping_gets_a_pong",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-DGRAM-9",
+   "why": "BL-R3A0-DGRAM checklist line DG-9 in CODE (his 5 Dec word): Tokio select over the signed stream and the datagram reader",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
+   "must": "tokio::select! { _ = crate::wt::session(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

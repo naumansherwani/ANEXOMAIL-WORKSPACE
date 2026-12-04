@@ -319,7 +319,7 @@
         "datagram_receive_buffer_size",
         "webtransport"
       ],
-      "status": "planned",
+      "status": "code",
       "fail_after": "2027-01-31",
       "deadline": "2027-01-31"
     },
