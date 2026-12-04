@@ -114,7 +114,7 @@ export function connection(w: Wire, g: Glance): Conn {
   if (w && w.why === "ok" && !w.key_registered) return { text: "Not set up", sub: "The security key is not registered yet.", tone: "wait" };
   if (w && w.why === "ok" && w.key_registered && !w.ceremony_done) return { text: "Waiting for the key check", sub: "Compare the two fingerprints once, then it can start.", tone: "wait" };
   if (g?.why === "ok") return { text: "Connected", sub: "The Command Center answered and both signatures matched.", tone: "ok" };
-  if (g?.why === "off") return { text: "Off", sub: "The connection is closed. Your matters wait safely until it opens.", tone: "wait" };
+  if (g?.why === "off") return { text: "Off", sub: "Your matters are held securely and will be delivered as soon as the connection is opened.", tone: "wait" };
   if (g?.why) return { text: "Not answering", sub: wordText(g.why) + ".", tone: "warn" };
   return { text: "Checking", sub: "Asking the Command Center.", tone: "wait" };
 }
@@ -174,4 +174,11 @@ export function placesLine(p: Places): PlacesLine | null {
   if (heads === 0) return { chip: "Saved in 0 of 2 places", sub: "Nothing to save yet. The first record is saved in both places as soon as it exists.", tone: "none" };
   const sub = `${two} of ${heads} records are in both places` + (wait > 0 ? `, ${wait} waiting for the second place.` : ".");
   return { chip: `Saved in ${kept} of 2 places`, sub, tone: kept === 2 ? "ok" : "warn" };
+}
+
+/** Headline of the connection panel (professional words). Only a real answer is called active. */
+export function connHeadline(c: Conn): string {
+  if (c.tone === "ok") return "Connection active";
+  if (c.text === "Off") return "Connection closed";
+  return c.text;
 }

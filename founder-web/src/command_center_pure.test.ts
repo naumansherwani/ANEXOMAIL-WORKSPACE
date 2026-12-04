@@ -160,3 +160,12 @@ test("aurora ring colours are preserved (his word, navy blue violet)", () => {
   const c = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
   expect(c.includes("conic-gradient(from 0deg,#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a,#1b2f66)")).toBe(true);
 });
+
+test("connection panel: headline, toggle on the right, small heading under the sentence, no big Off word", () => {
+  const s = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
+  expect(s.includes("Your link to the Command Center")).toBe(false);
+  expect(s.indexOf("{conn.sub}")).toBeLessThan(s.indexOf("Command Center connection"));
+  expect(s.includes("cc-sw")).toBe(true);
+  expect(P.connHeadline({ text: "Off", sub: "", tone: "wait" })).toBe("Connection closed");
+  expect(P.connHeadline({ text: "Connected", sub: "", tone: "ok" })).toBe("Connection active");
+});

@@ -86,9 +86,12 @@ export function CommandCenterView() {
       <section className="dx-card cc-hero" aria-labelledby="cc-h-conn">
         <Ring c={conn} />
         <div className="cc-hero-t">
-          <span className="cc-eyebrow">Your link to the Command Center</span>
-          <h2 id="cc-h-conn">{conn.text}</h2>
+          <div className="cc-top">
+            <h2 id="cc-h-conn">{P.connHeadline(conn)}</h2>
+            <span className={"cc-sw" + (conn.tone === "ok" ? " on" : "")} role="img" aria-label={conn.tone === "ok" ? "Connection is on" : "Connection is off"} title="Shows the state of the connection. It is opened and closed in the Hub by the administrator."><span>{conn.tone === "ok" ? "On" : "Off"}</span><i /></span>
+          </div>
           <p role="status" aria-live="polite">{conn.sub}</p>
+          <span className="cc-eyebrow">Command Center connection</span>
           {ka && <p className="cc-warn">{ka}</p>}
           <div className="cc-chips">
             {conn.tone === "ok" && <><span className="cc-chip">Classic signature checked by your server</span><span className="cc-chip cc-chip-v">Quantum-safe signature checked by your server</span></>}

@@ -78,3 +78,9 @@ html[data-notelight="off"] .cc-note-ring{opacity:0!important}html[data-notelight
 @media (prefers-reduced-motion:no-preference){
 html:not([data-connorb="off"]) .cc-ring:not(.cc-orb-ok)::before{animation:ccbreath 4.5s ease-in-out infinite!important}
 html:not([data-connorb="off"]) .cc-ring .cc-aurora{animation:ccaurora 6s linear infinite!important}}
+.cc-top{display:flex;flex-wrap:wrap;width:100%;align-items:center;justify-content:space-between;gap:12px}
+.cc-sw{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--dim,#8da4cc);font-weight:600}
+.cc-sw i{position:relative;width:52px;height:30px;border-radius:99px;border:1px solid rgba(110,162,255,.4);background:rgba(143,180,255,.12);display:block}
+.cc-sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#8da4cc;transition:transform .2s}
+.cc-sw.on i{background:linear-gradient(90deg,#2c4f93,#4a76c4);border-color:#4a76c4}.cc-sw.on i::after{transform:translateX(22px);background:#eaf2ff}
+.cc-sw.on{color:#9cc0ff}
