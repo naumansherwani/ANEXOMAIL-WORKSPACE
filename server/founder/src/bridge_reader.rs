@@ -403,7 +403,7 @@ pub async fn head_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, dir: &str) ->
         let s = sign_head(k, &note)?;
         let line = copy_line(id, &cfg.key_id, &note, &s);
         append_line(dir, &line)?;   // the file first, flushed
-        let a = sb.rpc_msg("fbridge_head_attest", json!({"p_uid": cfg.uid, "p_head_id": id, "p_key_id": cfg.key_id, "p_ed_digest": bytea(&sha(&s.ed)), "p_pq_digest": bytea(&sha(&s.pq))})).await.map_err(|_| "db")?;
+        let a = sb.rpc_msg("fbridge_head_attest", json!({"p_uid": cfg.uid, "p_head_id": id, "p_key_id": cfg.key_id, "p_ed_sig_digest": bytea(&sha(&s.ed)), "p_pq_sig_digest": bytea(&sha(&s.pq))})).await.map_err(|e| format!("db: head attest refused by the database ({})", e.0))?;
         if a["why"] != "ok" { continue; }
         let c = sb.rpc_msg("fbridge_head_copy_note", json!({"p_uid": cfg.uid, "p_head_id": id, "p_kind": "file", "p_line_sha256": bytea(&sha(line.as_bytes()))})).await.map_err(|_| "db")?;
         if c["why"] == "ok" { done += 1; }
