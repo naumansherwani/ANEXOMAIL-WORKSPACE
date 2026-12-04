@@ -198,6 +198,7 @@ admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.html
 admin-desk/demo/DESK-COMBOBOX-DEMO-25NOV.md
 admin-desk/demo/DROPDOWN-LOGO-A-SHIMMER-DEMO-04DEC.html
 admin-desk/demo/DROPDOWN-LOGO-COLOURS-DEMO-04DEC.html
+admin-desk/demo/EXECUTIVE-WORD-DEMO-04DEC.html
 admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-flow.dc.html
 admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-flow.png
 admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-laptop.dc.html

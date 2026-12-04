@@ -1,0 +1,29 @@
+<title>Executive Wording Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--fg:#14213d;--mut:#5a6a8a;--ln:#d5dcec;--acc:#2c4f93;--bad:#a33}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#121a33;--fg:#e8edf8;--mut:#9aa8c8;--ln:#27345c;--acc:#7da2ee;--bad:#e88;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#121a33;--fg:#e8edf8;--mut:#9aa8c8;--ln:#27345c;--acc:#7da2ee;--bad:#e88;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:20px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;min-width:0}
+.c h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+.l{border-top:1px solid var(--ln);padding:10px 0}.l small{display:block;color:var(--mut);font-size:12px}
+.old{text-decoration:line-through;color:var(--mut)}
+</style>
+<h1>Hub Bridge screen: the word Administrator is removed</h1>
+<p class="s">DEMO ONLY, no code changed. The four places where staff see the word today, shown with Executive. Pick one look.</p>
+<div class="g">
+<div class="c"><h2>Look 1: Executive with Security access</h2>
+<div class="l"><small>When someone without access tries a change</small><span class="old">Only the Administrator can do this.</span><br>Only an Executive with Security access can do this.</div>
+<div class="l"><small>Link closed, shown to everyone</small><span class="old">Escalations wait until the Administrator opens it.</span><br>Escalations wait until an Executive with Security access opens it.</div>
+<div class="l"><small>Records check fails</small><span class="old">Tell the Administrator now; do not trust the numbers on this screen.</span><br>Tell an Executive with Security access now; do not trust the numbers on this screen.</div>
+<div class="l"><small>Role label (not shown on the screen today)</small><span class="old">Administrator / Agent</span><br>Executive (Security) / Executive</div></div>
+<div class="c"><h2>Look 2: plain Executive</h2>
+<div class="l"><small>When someone without access tries a change</small><span class="old">Only the Administrator can do this.</span><br>Only the Executive in charge can do this.</div>
+<div class="l"><small>Link closed, shown to everyone</small><span class="old">Escalations wait until the Administrator opens it.</span><br>Escalations wait until the Executive in charge opens it.</div>
+<div class="l"><small>Records check fails</small><span class="old">Tell the Administrator now; do not trust the numbers on this screen.</span><br>Tell the Executive in charge now; do not trust the numbers on this screen.</div>
+<div class="l"><small>Role label</small><span class="old">Administrator / Agent</span><br>Executive in charge / Executive</div></div>
+</div>
+<p class="s" style="margin-top:16px">Nothing else on the screen changes. Colours, layout and the Security tab stay as they are. The word Executive Command (the sending side) is a different name and is not touched.</p>
