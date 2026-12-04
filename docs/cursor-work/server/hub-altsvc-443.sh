@@ -22,5 +22,5 @@ systemctl reload caddy || { say "FAIL: reload"; rb "$B"; }
 sleep 2
 AS="$(curl -sI --max-time 10 "https://$H/" | grep -i '^alt-svc' | tr -d '\r')"; say "3/4 alt-svc now: $AS"
 case "$AS" in *':443"'*) ;; *) say "FAIL: header not as expected"; rb "$B";; esac
-for u in anexomail-found anexomail-desk quic-steer; do [ "$(systemctl is-active $u 2>/dev/null)" = active ] || { say "FAIL: $u not active"; rb "$B"; }; done
+for u in anexomail-founder anexomail-desk quic-steer; do [ "$(systemctl is-active $u 2>/dev/null)" = active ] || { say "FAIL: $u not active"; rb "$B"; }; done
 say "4/4 DONE. Browsers are told h3 on udp 443 for the Hub host. Founder and Hub untouched. Rollback: bash $0 --back"
