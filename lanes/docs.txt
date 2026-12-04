@@ -463,6 +463,7 @@ docs/claude/anexomail-command-center/admin-desk/FOUR-DAY-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/GATE-FOREVER-LAW-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/INSTALL-LINES-FINAL.txt
 docs/claude/anexomail-command-center/admin-desk/INSTALL-SPLIT-RULE-25NOV.md
+docs/claude/anexomail-command-center/admin-desk/ITEMA-BL-R3A0-FEATURE-CHECKLIST-05DEC.md
 docs/claude/anexomail-command-center/admin-desk/LV-BL-29CC1-EXECWORD-FEATURE-CHECKLIST-04DEC.md
 docs/claude/anexomail-command-center/admin-desk/MAILBOX-ROLES-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/MASTER-PLAN-22NOV.md
