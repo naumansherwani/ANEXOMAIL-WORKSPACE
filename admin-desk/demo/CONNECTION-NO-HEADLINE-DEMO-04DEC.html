@@ -1,33 +1,48 @@
 <title>Connection Panel Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--bg:#f3f5fa;--fg:#14203d;--dim:#51607f;--card:#fff;--line:#cdd6ea;--blue:#4a76c4;--navy:#1b2f66}
+:root{--bg:#f3f5fa;--fg:#14203d;--dim:#51607f;--card:#fff;--line:#cdd6ea;--blue:#4a76c4}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eef2fb;--dim:#a7b8d6;--card:#101b38;--line:#27407a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0a1226;--fg:#eef2fb;--dim:#a7b8d6;--card:#101b38;--line:#27407a;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:14px Inter,system-ui,sans-serif;margin:0;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1{font-size:18px;margin:0 0 4px}.n{color:var(--dim);margin:0 0 18px;max-width:60ch}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;position:relative;max-width:900px}
+h1{font-size:18px;margin:0 0 4px}.n{color:var(--dim);margin:0 0 14px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px;display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;max-width:900px}
 .ring{width:130px;height:130px;border-radius:50%;border:8px solid #2c4f93;display:grid;place-items:center;font-weight:600;flex:none;position:relative}
 .on .ring{border-color:transparent;background:conic-gradient(#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a,#1b2f66);-webkit-mask:radial-gradient(circle,transparent 54px,#000 55px);mask:radial-gradient(circle,transparent 54px,#000 55px)}
 .on .w{position:absolute;inset:0;display:grid;place-items:center}
 .col{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.eb{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
-.sw{display:inline-flex;align-items:center;gap:10px;font-weight:600}.sw i{width:52px;height:30px;border-radius:15px;background:#26345a;position:relative}.sw i:after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#dbe4f7}
+.top{display:flex;justify-content:flex-end;align-items:center;min-height:30px}
+.sw{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.sw i{width:52px;height:30px;border-radius:15px;background:#26345a;position:relative}.sw i:after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#dbe4f7;transition:left .2s}
 .on .sw i{background:linear-gradient(#2c4f93,#4a76c4)}.on .sw i:after{left:26px}
+.eb{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
 .chip{align-self:flex-start;border:1px solid #c9a227;border-radius:999px;padding:6px 12px;font-size:12px}
-.btn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg)}
-p{margin:0}.lab{font-size:12px;color:var(--dim);margin:0 0 6px}
+.btn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+p{margin:0}.lab{font-size:12px;color:var(--dim);margin:14px 0 6px}
+.prev{display:flex;gap:10px;flex-wrap:wrap}
+#toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#16213f;color:#eef2fb;border:1px solid #2c4f93;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#toast[hidden]{display:none}
+#toast b{width:20px;height:20px;border-radius:50%;background:#2e9d62;display:grid;place-items:center;font-size:12px;flex:none}
+#toast button{background:none;border:0;color:#a7b8d6;font-size:20px;cursor:pointer;min-width:32px;min-height:32px}
 </style>
-<h1>Connection panel, headline removed</h1>
-<p class="n">Demo only, sample state. The words "Connection closed" and "Connection active" are gone. The ring word and the toggle on the right say the state. Colours and ring are unchanged.</p>
-<p class="lab">When the connection is Off</p>
-<div class="card"><div class="ring"><span>Off</span></div><div class="col">
-<div class="top"><span class="eb">Command Center connection</span><span class="sw">Off <i></i></span></div>
-<p>Your matters are held securely and will be delivered as soon as the connection is opened.</p>
+<h1>Connection panel: only the headline removed</h1>
+<p class="n">Demo only. Everything else stays where it is today: toggle on the right, then the sentence, Command Center connection, chip, Refresh. The toggle shows On or Off. A pop-up with a cross appears when the state changes (press a preview button below; the real toggle is read only).</p>
+<div id="c" class="card"><div class="ring"><span id="rw">Off</span></div><div class="col">
+<div class="top"><span class="sw"><span id="st">Off</span><i></i></span></div>
+<p id="sn">Your matters are held securely and will be delivered as soon as the connection is opened.</p>
+<span class="eb">Command Center connection</span>
 <span class="chip">Saved in 0 of 2 places</span><button class="btn">Refresh</button></div></div>
-<p class="lab">When the connection is On</p>
-<div class="card on"><div class="ring"><span class="w">Connected</span></div><div class="col">
-<div class="top"><span class="eb">Command Center connection</span><span class="sw">On <i></i></span></div>
-<p>Your matters are being delivered. Only counts and case numbers come back.</p>
-<span class="chip">Saved in 2 of 2 places</span><button class="btn">Refresh</button></div></div>
+<p class="lab">Preview the pop-up (demo only)</p>
+<div class="prev"><button class="btn" id="a">Connection turns On</button><button class="btn" id="b">Connection turns Off</button></div>
+<div id="toast" hidden role="status"><b>✓</b><span id="tt"></span><button id="x" aria-label="Close">×</button></div>
+<script>
+var T;function show(on){var c=document.getElementById('c');c.className='card'+(on?' on':'');
+document.getElementById('st').textContent=on?'On':'Off';
+document.getElementById('rw').textContent=on?'Connected':'Off';
+document.getElementById('rw').className=on?'w':'';
+document.getElementById('sn').textContent=on?'Your matters are being delivered. Only counts and case numbers come back.':'Your matters are held securely and will be delivered as soon as the connection is opened.';
+document.getElementById('tt').textContent=on?'Command Center connection is on':'Command Center connection is now off';
+var t=document.getElementById('toast');t.hidden=false;clearTimeout(T);T=setTimeout(function(){t.hidden=true},5000)}
+document.getElementById('a').onclick=function(){show(true)};document.getElementById('b').onclick=function(){show(false)};
+document.getElementById('x').onclick=function(){document.getElementById('toast').hidden=true};
+</script>
