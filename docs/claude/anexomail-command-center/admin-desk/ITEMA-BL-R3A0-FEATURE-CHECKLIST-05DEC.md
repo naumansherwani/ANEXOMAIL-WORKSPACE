@@ -33,6 +33,13 @@ IA-16 Rollback in one line: remove the nft table and stop the unit; the Hub page
 IA-17 Alt-Svc / DNS: after the steering works, the Hub Alt-Svc line becomes h3=":443" and the HTTPS record alpn h3 is added by his hands at Namecheap; both are a separate step with his word.
 IA-18 Live proof: my Chrome Network panel shows h3 for the Hub page, founder page still h3, Hub stream and datagram pulse still live.
 
+IA-19 ISOLATION test (his 01:59 order): a test fails the build if the folder names any founder, Hub or awam path, table or key; no founder, Hub or awam file is changed for this phase.
+IA-20 Kernel hold rule: only NEW udp 443 flows are queued, with the bypass flag so nothing is dropped when the program is down (quic-steer.nft).
+IA-21 Rule 52: the program refuses to start when the signed name list does not verify (Ed25519 AND ML-DSA-65).
+
+## STATE 5 Dec 2026 (his word: the new folder is named RESOLUTION HUB; folder = resolution-hub/, one folder, crate inside)
+IN CODE and tested: IA-1..16 and IA-19..21 (gate ids BL-R3A0-ITEMA-1..16, -19, -20, -21). Sandbox proof (two network namespaces, real QUIC client with the post-quantum key share): Hub name reaches the Hub-like backend with the real client address, founder name reaches the founder-like backend, program stopped = Hub name fails open to the founder, nothing dropped. SANDBOX LIMIT: this sandbox kernel has no nft_queue, so the hold step ran as its iptables twin (xt_NFQUEUE, same queue and flags); the nft hold chain is checked on his server first by a dry run. OPEN: IA-17 (Alt-Svc, DNS, his word + his hands), IA-18 (live Chrome look), install on his server (fresh ss, his haan).
+
 ## ORDER
 1 reader + tests (IA-1..4), 2 held-flow sandbox (IA-5..11), 3 config + hardening (IA-12..16), 4 his fresh ss line (PORT RED LINE), 5 install with rollback, 6 DNS and Alt-Svc step (IA-17), 7 live look (IA-18).
 New folder for the program: needs HIS word first (folder law). Name proposed: server/quic-steer.

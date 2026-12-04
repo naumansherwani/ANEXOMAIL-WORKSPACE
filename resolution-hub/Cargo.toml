@@ -1,0 +1,21 @@
+[package]
+name = "quic-steer"
+version = "0.1.0"
+edition = "2021"
+description = "Reads the server name of new QUIC flows on udp 443 and steers the Hub name to the Hub port. Isolated: no founder, Hub or awam code."
+[dependencies]
+aes = "0.8"
+aes-gcm = "0.10"
+hkdf = "0.12"
+sha2 = "0.10"
+nfq = "0.2"
+libc = "0.2"
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "rand_core"] }
+fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "default-rng"] }
+[dev-dependencies]
+quinn = { version = "0.11", default-features = false, features = ["rustls-aws-lc-rs", "runtime-tokio"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "prefer-post-quantum"] }
+tokio = { version = "1", features = ["rt", "net", "time", "macros"] }
+[profile.release]
+lto = "thin"
+panic = "abort"

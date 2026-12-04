@@ -1,0 +1,6 @@
+# /etc/quic-steer/quic-steer.conf  (root-owned; signed with `quic-steer sign`, Rule 52: Ed25519 AND ML-DSA-65)
+# One line per host name to steer: host NAME MARK. The mark is the number the nft rule redirects.
+host admindesk.anexomail.com 0x5e1
+queue 7
+hold_ms 200
+max_flows 4096

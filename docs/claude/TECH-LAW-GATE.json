@@ -5848,6 +5848,177 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-1",
+   "why": "BL-R3A0-ITEMA checklist line IA-1 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Pure Initial reader v1 and v2, header protection, AES-128-GCM, CRYPTO frames (RFC 9001, RFC 9369)",
+   "file": "resolution-hub/src/lib.rs",
+   "must": "pub fn crypto_chunks(pkt: &[u8])",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-2",
+   "why": "BL-R3A0-ITEMA checklist line IA-2 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Name reader reassembles CRYPTO pieces and says Found, NeedMore or Absent, hard cap per flow",
+   "file": "resolution-hub/src/lib.rs",
+   "must": "pub const MAX_CRYPTO: usize",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-3",
+   "why": "BL-R3A0-ITEMA checklist line IA-3 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Hostile input: every cut length, flipped byte and junk gives an error, never a panic",
+   "file": "resolution-hub/tests/real.rs",
+   "must": "for cut in 0..40",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-4",
+   "why": "BL-R3A0-ITEMA checklist line IA-4 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Real-packet test: Initials of a real post-quantum QUIC client, name found after two packets",
+   "file": "resolution-hub/tests/real.rs",
+   "must": "fn real_chrome_like_pq_hello",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-5",
+   "why": "BL-R3A0-ITEMA checklist line IA-5 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Hold-then-decide: first packets held until the name is read, then all released with the verdict",
+   "file": "resolution-hub/src/steer.rs",
+   "must": "pub fn on_packet(&mut self, now: Instant",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-20",
+   "why": "BL-R3A0-ITEMA checklist line IA-20 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Kernel hold rule holds only NEW udp 443 flows and bypasses when the program is down",
+   "file": "resolution-hub/quic-steer.nft",
+   "must": "udp dport 443 ct state new queue flags bypass to 7",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-6",
+   "why": "BL-R3A0-ITEMA checklist line IA-6 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Steering by mark: Hub flow redirected to the Hub port on the same address, founder listener untouched",
+   "file": "resolution-hub/quic-steer.nft",
+   "must": "udp dport 443 meta mark 0x5e1 redirect to :4400",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-7",
+   "why": "BL-R3A0-ITEMA checklist line IA-7 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Real client address kept: sandbox proof shows the backend sees the client address",
+   "file": "resolution-hub/sandbox-proof.sh",
+   "must": "got %d bytes from %s:%d",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-8",
+   "why": "BL-R3A0-ITEMA checklist line IA-8 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Fail open: queue fail-open set, never drop",
+   "file": "resolution-hub/src/main.rs",
+   "must": "queue.set_fail_open(q, true)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-9",
+   "why": "BL-R3A0-ITEMA checklist line IA-9 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Hold timeout: a held flow with no name is released untouched",
+   "file": "resolution-hub/src/steer.rs",
+   "must": "self.n.timeouts += 1;",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-10",
+   "why": "BL-R3A0-ITEMA checklist line IA-10 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Flow memory bounded by max_flows",
+   "file": "resolution-hub/src/steer.rs",
+   "must": "self.flows.len() >= self.cfg.max_flows",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-11",
+   "why": "BL-R3A0-ITEMA checklist line IA-11 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Size guard: only first packets of 1200 bytes or more are read",
+   "file": "resolution-hub/src/steer.rs",
+   "must": "udp.len() < MIN_FIRST_PACKET",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-12",
+   "why": "BL-R3A0-ITEMA checklist line IA-12 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Config validated: lower-case DNS names only, no wildcard, no duplicate, mark not zero",
+   "file": "resolution-hub/src/steer.rs",
+   "must": "host must be a lower-case DNS name, no wildcard",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-13",
+   "why": "BL-R3A0-ITEMA checklist line IA-13 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Least privilege unit: own user, only CAP_NET_ADMIN, other services' folders inaccessible",
+   "file": "resolution-hub/quic-steer.service",
+   "must": "CapabilityBoundingSet=CAP_NET_ADMIN",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-14",
+   "why": "BL-R3A0-ITEMA checklist line IA-14 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): RULE 52 hybrid: the signed name list is trusted only when Ed25519 AND ML-DSA-65 both verify",
+   "file": "resolution-hub/src/sign.rs",
+   "must": "if ed_ok && pq_ok",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-21",
+   "why": "BL-R3A0-ITEMA checklist line IA-21 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Rule 52: the program refuses to start on an unverified list",
+   "file": "resolution-hub/src/main.rs",
+   "must": "refused to start",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-15",
+   "why": "BL-R3A0-ITEMA checklist line IA-15 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Observability: one counter line per minute, no client address in it",
+   "file": "resolution-hub/src/main.rs",
+   "must": "quic-steer: seen={} steered={}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-16",
+   "why": "BL-R3A0-ITEMA checklist line IA-16 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): One-step rollback removes only quic-steer's own rules and unit",
+   "file": "resolution-hub/quic-steer-off.sh",
+   "must": "nft delete table inet quic_steer",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-ITEMA-19",
+   "why": "BL-R3A0-ITEMA checklist line IA-19 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): ISOLATION test: the folder names no founder, Hub or awam path, table or key",
+   "file": "resolution-hub/tests/real.rs",
+   "must": "fn isolation_no_foreign_code",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

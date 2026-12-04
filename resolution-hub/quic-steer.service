@@ -1,0 +1,32 @@
+# quic-steer: own unit, own user, no access to any other service's files.
+# NOT installed anywhere yet. Install needs his fresh `ss` paste and his word (PORT RED LINE).
+[Unit]
+Description=quic-steer (reads the server name of new QUIC flows on udp 443; isolated)
+After=network-online.target
+
+[Service]
+User=quic-steer
+Group=quic-steer
+ExecStart=/opt/quic-steer/quic-steer run /etc/quic-steer
+Restart=on-failure
+RestartSec=2
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_NETLINK
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+ReadOnlyPaths=/etc/quic-steer
+InaccessiblePaths=/opt/anexomail-founder /opt/anexomail-desk /opt/anexomail-web
+
+[Install]
+WantedBy=multi-user.target
