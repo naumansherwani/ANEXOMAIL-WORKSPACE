@@ -166,11 +166,22 @@ test("connection panel: headline, toggle on the right, small heading under the s
   expect(s.includes("Your link to the Command Center")).toBe(false);
   expect(s.indexOf("{conn.sub}")).toBeLessThan(s.indexOf("Command Center connection"));
   expect(s.includes("cc-sw")).toBe(true);
-  expect(P.connHeadline({ text: "Off", sub: "", tone: "wait" })).toBe("Connection closed");
-  expect(P.connHeadline({ text: "Connected", sub: "", tone: "ok" })).toBe("Connection active");
+  expect(s.includes("Connection closed")).toBe(false);
 });
 
 test("connection headline margin cannot be auto (left edge with the other lines)", () => {
   const css = require("fs").readFileSync(require("path").join(__dirname, "command_center.css"), "utf8");
-  expect(css).toContain(".pg .cc .cc-top h2{margin:0;text-align:left");
+  expect(css).toContain(".cc .cc-top{justify-content:flex-end}");
+});
+
+test("connection pop-up only on a real change", () => {
+  const off = { text: "Off", sub: "", tone: "wait" } as P.Conn, on = { text: "Connected", sub: "", tone: "ok" } as P.Conn, load = { text: "Connecting", sub: "", tone: "wait" } as P.Conn;
+  expect(P.connToast(null, off).text).toBeNull();
+  expect(P.connToast(null, on).text).toBeNull();
+  expect(P.connToast(false, load).text).toBeNull();
+  expect(P.connToast(false, off).text).toBeNull();
+  expect(P.connToast(false, on).text).toBe("Command Center connection is on");
+  expect(P.connToast(true, off).text).toBe("Command Center connection is now off");
+  const src = readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8");
+  expect(src).not.toContain("connHeadline(conn)");
 });

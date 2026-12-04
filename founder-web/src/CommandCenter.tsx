@@ -49,6 +49,13 @@ export function CommandCenterView() {
   useEffect(() => { void load(); const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 20000); return () => clearInterval(id); }, [load]);
 
   const conn = useMemo(() => P.connection(wire, glance), [wire, glance]);
+  const [toast, setToast] = useState<string | null>(null), prevOn = useRef<boolean | null>(null), toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const r = P.connToast(prevOn.current, conn);
+    prevOn.current = r.on;
+    if (r.text) { setToast(r.text); if (toastTimer.current) clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), P.TOAST_MS); }
+  }, [conn]);
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
   const tiles = useMemo(() => P.tiles(glance), [glance]);
   const probs = useMemo(() => P.problems(form), [form]);
   const edit = (patch: Partial<P.Form>) => { setForm((f) => ({ ...f, ...patch, requestId: P.newRequestId() })); setMsg(null); };   // a changed form is a new request; the same form pressed twice keeps its id and is never sent twice
@@ -81,13 +88,13 @@ export function CommandCenterView() {
 
   return (
     <div className="cc">
+      {toast && <div className="cc-toast" role="status"><b aria-hidden="true">{"\u2713"}</b><span>{toast}</span><button type="button" aria-label="Close" onClick={() => setToast(null)}>{"\u00d7"}</button></div>}
       <p className="bsub cc-lead">Anexomail Command Center OS. Only money matters reach you. Your team fixes the rest.</p>
 
-      <section className="dx-card cc-hero" aria-labelledby="cc-h-conn">
+      <section className="dx-card cc-hero" aria-label="Connection status">
         <Ring c={conn} />
         <div className="cc-hero-t">
           <div className="cc-top">
-            <h2 id="cc-h-conn">{P.connHeadline(conn)}</h2>
             <span className={"cc-sw" + (conn.tone === "ok" ? " on" : "")} role="img" aria-label={conn.tone === "ok" ? "Connection is on" : "Connection is off"} title="Shows the state of the connection. It is opened and closed in the Hub by the administrator."><span>{conn.tone === "ok" ? "On" : "Off"}</span><i /></span>
           </div>
           <p role="status" aria-live="polite">{conn.sub}</p>

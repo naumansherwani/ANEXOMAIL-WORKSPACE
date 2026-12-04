@@ -85,3 +85,7 @@ html:not([data-connorb="off"]) .cc-ring .cc-aurora{animation:ccaurora 6s linear 
 .cc-sw.on i{background:linear-gradient(90deg,#2c4f93,#4a76c4);border-color:#4a76c4}.cc-sw.on i::after{transform:translateX(22px);background:#eaf2ff}
 .cc-sw.on{color:#9cc0ff}
 .pg .cc .cc-top h2{margin:0;text-align:left;font-size:22px;letter-spacing:0}
+.cc .cc-top{justify-content:flex-end}
+.cc-toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:#16213f;color:#eef2fb;border:1px solid #2c4f93;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.cc-toast b{width:20px;height:20px;border-radius:50%;background:#2e9d62;display:grid;place-items:center;font-size:12px;flex:none}
+.cc-toast button{background:none;border:0;color:#a7b8d6;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}

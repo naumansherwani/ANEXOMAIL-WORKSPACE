@@ -182,3 +182,12 @@ export function connHeadline(c: Conn): string {
   if (c.text === "Off") return "Connection closed";
   return c.text;
 }
+
+/** Pop-up when the connection really changes (never on the first answer, never while loading). */
+export const TOAST_MS = 5000;
+export function connToast(prevOn: boolean | null, c: Conn): { on: boolean | null; text: string | null } {
+  const on = c.tone === "ok" ? true : c.text === "Off" ? false : null;
+  if (on === null) return { on: prevOn, text: null };
+  if (prevOn === null || prevOn === on) return { on, text: null };
+  return { on, text: on ? "Command Center connection is on" : "Command Center connection is now off" };
+}
