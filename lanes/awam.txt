@@ -123,6 +123,7 @@ docs/cursor-work/server/db-latency-probe.sh
 docs/cursor-work/server/deploy-pro.sh
 docs/cursor-work/server/desk-copy-sync.py
 docs/cursor-work/server/desk-h3-page-check.sh
+docs/cursor-work/server/desk-h3-udp-check.sh
 docs/cursor-work/server/desk-phase-start.py
 docs/cursor-work/server/desk-ports-check.sh
 docs/cursor-work/server/device-hash-migrate.sh
