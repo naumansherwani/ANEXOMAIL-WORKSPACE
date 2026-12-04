@@ -1,0 +1,30 @@
+<title>Connection Ring No Bowl</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#050a18;--fg:#eaf2ff;--dim:#8da4cc;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 20% 0,#12254d55,transparent),var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 20px Inter,sans-serif;margin:0 0 4px}.note{color:var(--dim);max-width:68ch;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card{border:1px solid rgba(110,162,255,.18);border-radius:20px;padding:20px;background:linear-gradient(160deg,rgba(29,58,110,.35),rgba(5,10,24,.9));min-width:0}
+.tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:12px}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.txt{flex:1 1 200px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7fa6e8;font-weight:600}
+.txt h2{margin:0;font:600 22px Inter,sans-serif;text-align:left}.txt p{margin:0;color:var(--dim)}
+.chip{font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid rgba(110,162,255,.4);color:#9cc0ff;background:rgba(74,118,196,.12)}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(110,162,255,.45);background:linear-gradient(180deg,#223f74,#142a52);color:var(--fg);font:600 14px Inter,sans-serif}
+/* the ring: NO filled bowl inside, only the ring and the word */
+.ring{position:relative;width:150px;height:150px;flex:none;border-radius:50%;display:grid;place-items:center}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:8px solid rgba(143,180,255,.16)}
+.ring b{position:relative;font:600 18px Inter,sans-serif;color:var(--fg);text-shadow:0 0 14px rgba(110,162,255,.5)}
+.off::before{animation:br 4.5s ease-in-out infinite}@keyframes br{50%{border-color:rgba(143,180,255,.3);box-shadow:0 0 24px rgba(74,118,196,.22)}}
+.aur{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a,#1b2f66);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 72%,transparent 73%);mask:radial-gradient(circle,transparent 62%,#000 63%,#000 72%,transparent 73%);animation:s 6s linear infinite;filter:drop-shadow(0 0 8px rgba(109,91,208,.55))}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.off::before,.aur{animation:none}}
+</style>
+<h1>Connection ring, no bowl</h1>
+<p class="note">Demo only, no site code. The filled bowl inside the ring is gone. Only the ring and one word stay: Off when the link is closed (ring with zero arc, breathing softly) and Connected when it is open (the aurora ring turns). Colours are exactly as you approved. The earlier demo files are untouched.</p>
+<div class="grid">
+<div class="card"><span class="tag">Off</span><div class="hero"><div class="ring off"><b>Off</b></div><div class="txt"><span class="eyebrow">Your link to the Command Center</span><h2>Off</h2><p>The connection is closed. Your matters wait safely until it opens.</p><span class="chip">Saved in 0 of 2 places</span><button class="btn">Refresh</button></div></div></div>
+<div class="card"><span class="tag">Connected</span><div class="hero"><div class="ring"><i class="aur"></i><b>Connected</b></div><div class="txt"><span class="eyebrow">Your link to the Command Center</span><h2>Connected</h2><p>Both signatures matched. Your matters are going through.</p><span class="chip">Saved in 2 of 2 places</span><button class="btn">Refresh</button></div></div></div>
+</div>
