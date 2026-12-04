@@ -210,7 +210,7 @@ fn tls_client(roots: rustls::RootCertStore) -> Result<quinn::ClientConfig, Strin
 }
 fn web_roots() -> rustls::RootCertStore { rustls::RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() } }
 pub struct Raw { pub status: u16, pub digest: String, pub echo: String, pub si: String, pub sg: String, pub body: Vec<u8> }
-async fn h3_post(cfg: &Cfg, roots: rustls::RootCertStore, rq: &Req) -> Result<Raw, &'static str> {
+async fn h3_post(cfg: &Cfg, path: &str, roots: rustls::RootCertStore, rq: &Req) -> Result<Raw, &'static str> {
     use bytes::Buf;
     let work = async {
         let addr = tokio::net::lookup_host(&cfg.addr).await.map_err(|_| "unreachable")?.next().ok_or("unreachable")?;
@@ -219,7 +219,7 @@ async fn h3_post(cfg: &Cfg, roots: rustls::RootCertStore, rq: &Req) -> Result<Ra
         let conn = ep.connect(addr, &cfg.host).map_err(|_| "unreachable")?.await.map_err(|_| "unreachable")?;
         let (mut driver, mut send) = h3::client::new(h3_quinn::Connection::new(conn)).await.map_err(|_| "unreachable")?;
         tokio::spawn(async move { let _ = std::future::poll_fn(|cx| driver.poll_close(cx)).await; });
-        let r = axum::http::Request::builder().method("POST").uri(format!("https://{}{}", cfg.host, cfg.path)).header("content-type", "application/json").header("content-digest", &rq.digest)
+        let r = axum::http::Request::builder().method("POST").uri(format!("https://{}{}", cfg.host, path)).header("content-type", "application/json").header("content-digest", &rq.digest)
             .header("signature-input", &rq.siginput).header("signature", &rq.signature).body(()).map_err(|_| "bad_request")?;
         let mut s = send.send_request(r).await.map_err(|_| "unreachable")?;
         s.send_data(bytes::Bytes::from(rq.body.clone())).await.map_err(|_| "unreachable")?;
@@ -260,7 +260,7 @@ async fn cross(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, roots: rustls::RootCer
     let intent = r["intent_id"].as_i64().ok_or("db")?;
     let close = |o: &'static str, v: Option<&Verified>| { let (rd, eh, bh, sd) = v.map(|v| (Some(bytea(&v.resp_digest)), Some(bytea(&v.echo_hash)), Some(bytea(&v.base_hash)), Some(bytea(&v.sig_digest)))).unwrap_or((None, None, None, None));
         json!({"p_uid": cfg.uid, "p_intent": intent, "p_outcome": o, "p_resp_digest": rd, "p_echo_nonce_hash": eh, "p_resp_sigbase_hash": bh, "p_resp_sig_digest": sd, "p_ed_ok": v.is_some(), "p_pq_ok": v.is_some()}) };
-    let res = match h3_post(cfg, roots, &rq).await {
+    let res = match h3_post(cfg, path, roots, &rq).await {
         Err(w) => Err(w),
         Ok(raw) if raw.status != 200 => Err(status_word(purpose, raw.status)),
         Ok(raw) => verify_answer(&cfg.peer_ref(), now_s(), &nonce, &raw.digest, &raw.echo, &raw.si, &raw.sg, &raw.body),
@@ -818,6 +818,7 @@ mod tests {
         let mut zero = ok.clone(); zero["target_minutes"] = json!(0); assert!(read_case(&zero).is_err());
         assert!(read_case(&json!({"why": "off"})).is_err());
     }
+    #[test] fn the_request_goes_to_the_path_it_was_signed_for() { let s = include_str!("bridge_reader.rs"); let a = s.find("async fn h3_post").unwrap(); let b = s[a..].find("let work").unwrap(); assert!(s[a..a + b].contains("path: &str")); assert!(!s[a + b..a + b + 1200].contains("cfg.host, cfg.path")); }
     #[test] fn escalate_statuses_map_to_the_closed_words() { for (s, w) in [(503, "off"), (404, "off"), (426, "off"), (403, "key"), (401, "key"), (409, "replay"), (429, "rate"), (408, "stale"), (400, "bad_input"), (422, "conflict"), (502, "failed")] { assert_eq!(status_word("escalate", s), w); } assert_eq!(status_word("glance", 403), "off"); }
 
     // ---- BL-29CC1-D4a tests
