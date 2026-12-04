@@ -30,6 +30,7 @@ mod case_correction; mod case_company; mod mailguard;
 mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
 mod escalations;
 mod bridge_screen;
+mod level;   // BL-29CC1-EXECWORD: the staff hierarchy doors (AD60), Tokio timeout + join + watch + semaphore
 mod pressure;
 mod security;
 mod vault_gate;
@@ -118,6 +119,7 @@ async fn main() {
     tokio::spawn(door::warm());
     tokio::spawn(door::listen_plans());
     tokio::spawn(bind_exception::expiry_worker());
+    tokio::spawn(level::integrity_worker());        // BL-29CC1-EXECWORD: recompute the hierarchy record every 5 minutes; a broken record stops every level change
     tokio::spawn(consent_cp::outbox_worker());      // Z4b-3: push the requested consents to the Control Plane and apply the verified answers (needs the Control Plane configured; else it idles)
     let index = format!("{DIST}/desk.html");
     let files = ServeDir::new(DIST).fallback(ServeFile::new(index));
@@ -160,6 +162,9 @@ async fn main() {
         .route("/desk/v1/bridge/lease/panic", post(bridge_lease::panic))
         .route("/desk/v1/bridge/lease/status", post(bridge_lease::status))
         .route("/desk/v1/bridge/avail", post(bridge_screen::avail)).route("/desk/v1/bridge/check", post(bridge_screen::check)).route("/desk/v1/bridge/badge", post(bridge_screen::badge))   // BL-29CC1-D5b (AD58): window bar, Check records, sidebar badge
+        .route("/desk/v1/level/me", post(level::me)).route("/desk/v1/level/overview", post(level::overview))   // BL-29CC1-EXECWORD (AD60): own level and the matrix, any active staff, read only
+        .route("/desk/v1/level/roster", post(level::roster)).route("/desk/v1/level/review", post(level::review)).route("/desk/v1/level/root", post(level::root)).route("/desk/v1/level/proof", post(level::proof))   // chairman only, open vault
+        .route("/desk/v1/level/set", post(level::set))   // chairman only, open vault, ONE fresh hardware touch
         .route("/desk/v1/bridge/screen", post(bridge_screen::screen))   // BL-29CC1-D5: the Bridge screen read door (any active staff, read only, HTTP/3 only)
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))

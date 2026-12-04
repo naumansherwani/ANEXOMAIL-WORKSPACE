@@ -5497,6 +5497,240 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-1",
+   "why": "BL-29CC1-EXECWORD checklist line LV-1 in CODE (universal law, his 4 Dec order, Hub only): Closed registry of the three levels in one total order (executive 1, executive_lead 2, chairman 3); two levels can never share a rank",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "rank       smallint NOT NULL UNIQUE CHECK (rank BETWEEN 1 AND 9)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-2",
+   "why": "BL-29CC1-EXECWORD checklist line LV-2 in CODE (universal law, his 4 Dec order, Hub only): Closed registry of fourteen rights, each stored once with the lowest rank that holds it; higher levels inherit",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "min_rank   smallint NOT NULL REFERENCES desk.fadm_level (rank)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-3",
+   "why": "BL-29CC1-EXECWORD checklist line LV-3 in CODE (universal law, his 4 Dec order, Hub only): Append-only, SHA-256 hash-chained record of every level change",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_level_grant",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-4",
+   "why": "BL-29CC1-EXECWORD checklist line LV-4 in CODE (universal law, his 4 Dec order, Hub only): Domain-separated, length-prefixed grant hash (two different rows can never give the same bytes)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "SELECT sha256(p_prev || convert_to('desk.level_grant.v1|'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-5",
+   "why": "BL-29CC1-EXECWORD checklist line LV-5 in CODE (universal law, his 4 Dec order, Hub only): Chain trigger: one writer at a time (advisory lock), number, previous hash and hash are computed by the database, never by the app",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "PERFORM pg_advisory_xact_lock(hashtext('desk.fadm_level_grant'));",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-6",
+   "why": "BL-29CC1-EXECWORD checklist line LV-6 in CODE (universal law, his 4 Dec order, Hub only): Static separation of duty: the chairman level only for the owner role, the staff levels only for the agent role",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "IF m.role <> lv.base_role THEN RAISE EXCEPTION",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-7",
+   "why": "BL-29CC1-EXECWORD checklist line LV-7 in CODE (universal law, his 4 Dec order, Hub only): Only the active chairman grants; nobody grants himself",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "CHECK (member <> granted_by)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-8",
+   "why": "BL-29CC1-EXECWORD checklist line LV-8 in CODE (universal law, his 4 Dec order, Hub only): All three tables: forced RLS, no edit, no delete, no truncate, nothing for PUBLIC, anon, authenticated",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "EXECUTE format('ALTER TABLE desk.%I FORCE ROW LEVEL SECURITY', t);",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-9",
+   "why": "BL-29CC1-EXECWORD checklist line LV-9 in CODE (universal law, his 4 Dec order, Hub only): Nobody is without a level: with no grant the level comes from the fixed role (owner = chairman, agent = executive)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "CASE o.role WHEN 'owner' THEN 'chairman' ELSE 'executive' END",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-10",
+   "why": "BL-29CC1-EXECWORD checklist line LV-10 in CODE (universal law, his 4 Dec order, Hub only): AS-OF history: the level a member had at any past moment",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "g.at <= coalesce(p_as_of, clock_timestamp())",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-11",
+   "why": "BL-29CC1-EXECWORD checklist line LV-11 in CODE (universal law, his 4 Dec order, Hub only): The ONE question every door and later screen asks: fadm_level_can(member, right); unknown or inactive member or unknown right = no (fail closed)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_level_can(p_member uuid, p_right text) RETURNS boolean",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-12",
+   "why": "BL-29CC1-EXECWORD checklist line LV-12 in CODE (universal law, his 4 Dec order, Hub only): The chairman level can never be granted: a second chairman cannot be made",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "WHERE word = p_level AND base_role = 'agent'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-13",
+   "why": "BL-29CC1-EXECWORD checklist line LV-13 in CODE (universal law, his 4 Dec order, Hub only): Rate limit: at most ten level changes a minute",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "interval '1 minute') >= 10 THEN w := 'rate_limited'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-14",
+   "why": "BL-29CC1-EXECWORD checklist line LV-14 in CODE (universal law, his 4 Dec order, Hub only): Every refusal is a closed word and its own ledger line; every change is one ledger line without a name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "PERFORM desk.fadm_audit(p_owner, 'level.set', jsonb_build_object('from', was, 'to', p_level, 'grant', n));",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-15",
+   "why": "BL-29CC1-EXECWORD checklist line LV-15 in CODE (universal law, his 4 Dec order, Hub only): A change burns ONE fresh hardware passkey touch; the touch digest is bound to this exact change; the app role never gets the raw door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "IF NOT desk.passkey_take_touch(p_owner, p_touch) THEN RETURN jsonb_build_object('why', 'no_fresh_touch'); END IF;",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-16",
+   "why": "BL-29CC1-EXECWORD checklist line LV-16 in CODE (universal law, his 4 Dec order, Hub only): Access review: raised levels older than 90 days are listed for the chairman",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_level_review(p_owner uuid, p_days integer DEFAULT 90)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-17",
+   "why": "BL-29CC1-EXECWORD checklist line LV-17 in CODE (universal law, his 4 Dec order, Hub only): Self-audit: every registry digest and every chain link recomputes, numbers have no gap, every grant still obeys the laws",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_level_verify() RETURNS boolean",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-18",
+   "why": "BL-29CC1-EXECWORD checklist line LV-18 in CODE (universal law, his 4 Dec order, Hub only): RFC 9162 Merkle root over the record and an inclusion proof for one change; the door proves its own answer before it leaves",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD60.sql",
+   "must": "IF NOT desk.bridge_inclusion_verify(leaf, p_seq - 1, n, pf, root) THEN",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-19",
+   "why": "BL-29CC1-EXECWORD checklist line LV-19 in CODE (universal law, his 4 Dec order, Hub only): TOKIO 1: every database question runs under a timeout; a slow database answers data_unavailable, never a hanging request",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "match tokio::time::timeout(DOOR_TIMEOUT, rows(c, q)).await {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-20",
+   "why": "BL-29CC1-EXECWORD checklist line LV-20 in CODE (universal law, his 4 Dec order, Hub only): TOKIO 2: own level and the matrix are asked at the same time on one connection",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "let (a, b) = tokio::join!(ask(&c, &qa), ask(&c, &qb));",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-21",
+   "why": "BL-29CC1-EXECWORD checklist line LV-21 in CODE (universal law, his 4 Dec order, Hub only): TOKIO 3: a background task recomputes the record every 5 minutes and publishes the newest result to every door; a broken record stops every change",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "if seen != Health::Unknown { health_tx().send_replace(seen); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-22",
+   "why": "BL-29CC1-EXECWORD checklist line LV-22 in CODE (universal law, his 4 Dec order, Hub only): TOKIO 4: one level change at a time; a second one is told busy at once",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "let Ok(_one) = change_gate().try_acquire() else {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-23",
+   "why": "BL-29CC1-EXECWORD checklist line LV-23 in CODE (universal law, his 4 Dec order, Hub only): Closed answer shapes and closed outcome words; strict bodies (unknown field refused); the chairman level cannot even be asked for",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "fn set_ok(b: &SetIn) -> bool { b.touch >= 1 && uuid_ok(&b.member) && GRANTABLE.contains(&b.level.as_str()) && reason_ok(&b.reason) }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-24",
+   "why": "BL-29CC1-EXECWORD checklist line LV-24 in CODE (universal law, his 4 Dec order, Hub only): Chairman doors stand behind the open Security Vault (hybrid Ed25519 + ML-DSA-65 unlock); every answer leaves in the envelope signed by Ed25519 AND ML-DSA-65, HTTP/3 only",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-25",
+   "why": "BL-29CC1-EXECWORD checklist line LV-25 in CODE (universal law, his 4 Dec order, Hub only): Seven doors are routed and the watcher is started with the service",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "tokio::spawn(level::integrity_worker());",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-26",
+   "why": "BL-29CC1-EXECWORD checklist line LV-26 in CODE (universal law, his 4 Dec order, Hub only): Read-only CHECK file: sixteen facts from the real rows and rights",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD60-check.sql",
+   "must": "UNION ALL SELECT 'the app role changes a level only through the touch door, never the raw door or the tables'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

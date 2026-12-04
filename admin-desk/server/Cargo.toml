@@ -54,4 +54,5 @@ incremental = true
 strip = true
 
 [dev-dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }   # BL-29CC1-EXECWORD: paused time for the Tokio timeout and join tests (dev only)
 wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }
