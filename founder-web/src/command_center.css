@@ -84,3 +84,4 @@ html:not([data-connorb="off"]) .cc-ring .cc-aurora{animation:ccaurora 6s linear 
 .cc-sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#8da4cc;transition:transform .2s}
 .cc-sw.on i{background:linear-gradient(90deg,#2c4f93,#4a76c4);border-color:#4a76c4}.cc-sw.on i::after{transform:translateX(22px);background:#eaf2ff}
 .cc-sw.on{color:#9cc0ff}
+.pg .cc .cc-top h2{margin:0;text-align:left;font-size:22px;letter-spacing:0}

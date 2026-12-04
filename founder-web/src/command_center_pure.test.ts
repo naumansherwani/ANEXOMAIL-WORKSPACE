@@ -169,3 +169,8 @@ test("connection panel: headline, toggle on the right, small heading under the s
   expect(P.connHeadline({ text: "Off", sub: "", tone: "wait" })).toBe("Connection closed");
   expect(P.connHeadline({ text: "Connected", sub: "", tone: "ok" })).toBe("Connection active");
 });
+
+test("connection headline margin cannot be auto (left edge with the other lines)", () => {
+  const css = require("fs").readFileSync(require("path").join(__dirname, "command_center.css"), "utf8");
+  expect(css).toContain(".pg .cc .cc-top h2{margin:0;text-align:left");
+});
