@@ -240,10 +240,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-CKQCvjLs.js
-founder-web/dist/assets/index-CKQCvjLs.js.gz
-founder-web/dist/assets/index-FT0uxagw.css
-founder-web/dist/assets/index-FT0uxagw.css.gz
+founder-web/dist/assets/index-CIhKeA38.js
+founder-web/dist/assets/index-CIhKeA38.js.gz
+founder-web/dist/assets/index-DVPxYn-Q.css
+founder-web/dist/assets/index-DVPxYn-Q.css.gz
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -366,6 +366,8 @@ founder-web/src/anchorgauge.ts
 founder-web/src/api.ts
 founder-web/src/appearance.test.ts
 founder-web/src/appearance.ts
+founder-web/src/aurora_still_pure.test.ts
+founder-web/src/aurora_still_pure.ts
 founder-web/src/banned.test.ts
 founder-web/src/banned.ts
 founder-web/src/book.test.ts

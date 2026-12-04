@@ -33,6 +33,7 @@ import { TLS_LINE } from "./tls_line";
 import { KeyLayer } from "./KeyLayer";
 import "./sbedge_pure";
 import "./own_motion_pure";
+import { bindAurora } from "./aurora_still_pure";
 
 
 
@@ -168,7 +169,7 @@ export default function App() {
     <ShellCtx.Provider value={shell}>
     <div className="ws">
       <Splash show={authed && !((live && minMs) || giveUp)} />
-      <div className="aurora" aria-hidden="true"><i /><i /></div>
+      <div className="aurora" aria-hidden="true" ref={bindAurora}><i /><i /></div>
       {fx && cat && look && <AmbientLayer cat={cat} recipe={look} motion={effectiveMotion(readAppearance(prof?.settings), osReducedMotion())} />}
       <div className="fx-ambient" aria-hidden="true"><span className="fx-edge" /></div>
       <aside className="sb" aria-label="Navigation">

@@ -5281,6 +5281,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-1",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-1 in CODE: the blurred picture is worked out once by numbers (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/aurora_still_pure.ts",
+   "must": "export function blurredAlpha(r: number, S: number, sigma: number): number",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-2",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-2 in CODE: the picture is one plain gradient in the light's colour (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/aurora_still_pure.ts",
+   "must": "export function auroraGradient(hex: string, S: number, sigma = AURORA_SIGMA): string",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-3",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-3 in CODE: numbers equal the existing lights, existing rules untouched (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/aurora_still_pure.test.ts",
+   "must": "SMOOTH-3 the numbers are the numbers of the existing lights",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-4",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-4 in CODE: live blur off when the picture is ready, old way otherwise (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/cinema.css",
+   "must": "html[data-aurora=\"still\"] .aurora i{filter:none;background:none}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-5",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-5 in CODE: the light is measured, never the screen (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/aurora_still_pure.ts",
+   "must": "const ro = new ResizeObserver(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-6",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-6 in CODE: own switch Background lights (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/cinema.css",
+   "must": "html[data-bglights=\"off\"] .aurora i{animation:none!important}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-7",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-7 in CODE: own switch Glass ring (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/cinema.css",
+   "must": "html[data-ring=\"off\"] .nv-arrow{animation:none!important}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-SMOOTH-8",
+   "why": "SMOOTH + OWN SWITCHES (his 4 Dec 2026 order, name his to give) line SMOOTH-8 in CODE: own switch Send dot (Founder, UI only, existing look untouched, Rule 52 hybrid untouched)",
+   "file": "founder-web/src/presend.css",
+   "must": "html[data-senddot=\"off\"] .mtl-dot{animation:none!important}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
