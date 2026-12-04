@@ -149,3 +149,9 @@ test("connection orb keeps its own switch: Animations None cannot stop it, h2 is
   expect(c.includes('html:not([data-connorb="off"]) .cc-ring .cc-aurora{animation:ccaurora 6s linear infinite!important}')).toBe(true);
   expect(c.includes("align-self:flex-start")).toBe(true);
 });
+
+test("connection ring has no filled bowl: only the ring and the word", () => {
+  const c = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+  expect(c.includes("radial-gradient(circle at 40% 35%")).toBe(false);
+  expect(c.includes(".cc-orb{position:absolute;inset:14%;border-radius:50%;display:grid;place-items:center;background:none;box-shadow:none}")).toBe(true);
+});
