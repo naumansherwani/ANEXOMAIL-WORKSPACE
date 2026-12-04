@@ -183,6 +183,7 @@ admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-dashboard.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-landing-1280.png
 admin-desk/demo/CONNECTION-EMBLEM-CINEMATIC-DEMO-04DEC.html
+admin-desk/demo/CONNECTION-PANEL-ORDER-TOGGLE-DEMO-04DEC.html
 admin-desk/demo/CONNECTION-RING-NO-BOWL-DEMO-04DEC.html
 admin-desk/demo/CONNECTION-RING-ORDER-DEMO-04DEC.html
 admin-desk/demo/D5-BRIDGE-DEMO-02DEC-lists.jpg
