@@ -459,6 +459,7 @@ docs/cursor-work/sql/CHECK_E214.sql
 docs/cursor-work/sql/CHECK_E215.sql
 docs/cursor-work/sql/CHECK_E216.sql
 docs/cursor-work/sql/CHECK_E217.sql
+docs/cursor-work/sql/CHECK_E218.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql

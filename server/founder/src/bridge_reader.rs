@@ -408,6 +408,8 @@ pub async fn head_round(sb: &crate::data::Sb, cfg: &Cfg, k: &Keys, dir: &str) ->
         let c = sb.rpc_msg("fbridge_head_copy_note", json!({"p_uid": cfg.uid, "p_head_id": id, "p_kind": "file", "p_line_sha256": bytea(&sha(line.as_bytes()))})).await.map_err(|_| "db")?;
         if c["why"] == "ok" { done += 1; }
     }
+    // E218-12: every head that has no signature of its own is covered by the next signed head (RFC 9162 proof in SQL), oldest first, no limit-50 blind spot; harmless before E218 is installed
+    let _ = sb.rpc_msg("fbridge_head_cover_run", json!({"p_uid": cfg.uid, "p_limit": 50})).await;
     Ok(done)
 }
 fn load() -> Option<Result<(Cfg, Keys), String>> {

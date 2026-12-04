@@ -5353,6 +5353,150 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-1",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-1 in CODE (the cover table, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "CREATE TABLE IF NOT EXISTS public.fbridge_head_cover",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-2",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-2 in CODE (forced RLS, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "ALTER TABLE public.fbridge_head_cover FORCE ROW LEVEL SECURITY",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-3",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-3 in CODE (append-only, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "fbridge_head_cover_ro BEFORE UPDATE OR DELETE",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-4",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-4 in CODE (domain separated hash chain, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "anexo-fbridge-cover-v1",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-5",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-5 in CODE (RFC 9162 consistency verifier reused, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "fbridge_consistency_verify(h.seq, b.seq",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-6",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-6 in CODE (covering head must carry the hybrid signature (Rule 52), his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "NOT EXISTS (SELECT 1 FROM public.fbridge_head_attest WHERE head_id = b.id)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-7",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-7 in CODE (table trigger proves every cover, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "fbridge_head_cover_prove(NEW.head_id, NEW.by_head_id)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-8",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-8 in CODE (run door oldest first, no newest-50 blind spot, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "ORDER BY hd.id LIMIT p_limit",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-9",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-9 in CODE (honest counts, covered never counted as signed, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "'waiting', greatest(t - s - c, 0)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-10",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-10 in CODE (audit re-proves every cover, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "fbridge_head_cover_audit(p_uid uuid)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-11",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-11 in CODE (doors granted to service_role only, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "fbridge_head_cover_run(uuid,integer), public.fbridge_head_cover_status(uuid)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-12",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-12 in CODE (Rust head_round calls the cover door every round, his order, Founder)",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "fbridge_head_cover_run",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-13",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-13 in CODE (selftest, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "E218 selftest ALL RULES PASSED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-14",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-14 in CODE (CHECK file, his order, Founder)",
+   "file": "docs/cursor-work/sql/CHECK_E218.sql",
+   "must": "fbridge_head_cover_selftest() = 'E218 selftest ALL RULES PASSED'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-15",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-15 in CODE (a signed head is never covered, no backdated claim, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "IF EXISTS (SELECT 1 FROM public.fbridge_head_attest WHERE head_id = h.id) THEN RETURN false",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-LIVEWIRE-16",
+   "why": "BL-29CC1-LIVEWIRE checklist line E218-16 in CODE (future head waits then is covered, his order, Founder)",
+   "file": "docs/cursor-work/sql/E218_founder_bridge_head_cover.sql",
+   "must": "waiting_for_signed_head')::int < 1",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
