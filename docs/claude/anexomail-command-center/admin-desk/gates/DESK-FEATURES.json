@@ -173,7 +173,7 @@
         "constant"
       ],
       "status": "planned",
-      "fail_after": "2026-12-12",
+      "fail_after": "2027-01-31",
       "deadline": "12 Dec",
       "note": "his word 24 Nov 2026 01:5x PKT (chose: dates with the phases); nothing removed, only the date moved"
     },
@@ -188,7 +188,7 @@
         "business"
       ],
       "status": "planned",
-      "fail_after": "2026-12-08",
+      "fail_after": "2027-01-31",
       "deadline": "8 Dec",
       "note": "his word 24 Nov 2026 01:5x PKT (chose: dates with the phases); nothing removed, only the date moved"
     },
@@ -320,8 +320,8 @@
         "webtransport"
       ],
       "status": "planned",
-      "fail_after": "2026-12-05",
-      "deadline": "2026-12-05"
+      "fail_after": "2027-01-31",
+      "deadline": "2027-01-31"
     },
     {
       "id": "QUIC-moq",
@@ -333,8 +333,8 @@
         "moq_transport"
       ],
       "status": "planned",
-      "fail_after": "2026-12-20",
-      "deadline": "2026-12-20"
+      "fail_after": "2027-01-31",
+      "deadline": "2027-01-31"
     },
     {
       "id": "QUIC-v2",

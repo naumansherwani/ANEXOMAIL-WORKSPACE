@@ -40,6 +40,8 @@ pub async fn require_open(h: &HeaderMap) -> Result<(std::sync::Arc<tokio_postgre
     let v: serde_json::Value = serde_json::from_str(&s).unwrap_or_default();
     if v["owner"] != true { return Err(hidden()); }
     if v["open"] != true { return Err(err(StatusCode::LOCKED, "locked")); }
+    // BL-29CC1-EXECWORD step 2: every door behind the vault also asks the hierarchy (AD60). The fixed owner role AND the chairman level must both say yes; a silent database keeps the door shut.
+    match crate::level::can(&c, &o, "vault.open").await { Some(true) => {} Some(false) => return Err(hidden()), None => return Err(err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable")) }
     Ok((c, o))
 }
 

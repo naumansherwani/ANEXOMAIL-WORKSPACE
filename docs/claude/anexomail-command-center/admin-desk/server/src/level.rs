@@ -164,6 +164,26 @@ pub async fn set(h: HeaderMap, body: Bytes) -> Response {
     pass(ask(&c, &q).await, &SET_FIELDS, StatusCode::CONFLICT)
 }
 
+// ---- THE ONE QUESTION, asked by the older doors too (BL-29CC1-EXECWORD step 2) ----------------------------------------------------------------------------------------------------------------------
+/// The closed list of rights (the same fourteen words as the SQL registry of AD60; a test keeps the two equal).
+pub const RIGHTS: [&str; 14] = ["case.work", "case.reply", "case.note", "case.handover", "escalate.send", "bridge.read", "queue.all", "case.assign", "report.read", "vault.open", "bridge.window", "staff.manage", "level.set", "key.ceremony"];
+/// May this member do this? Some(true) = yes, Some(false) = no, None = the database did not answer (the caller fails closed). A word outside the closed list is always no.
+pub async fn can(c: &tokio_postgres::Client, member: &str, right: &str) -> Option<bool> {
+    if !RIGHTS.contains(&right) || !uuid_ok(member) { return Some(false); }
+    match tokio::time::timeout(DOOR_TIMEOUT, rows(c, &format!("select desk.fadm_level_can('{member}'::uuid, {})::text", lit(right)))).await {
+        Ok(Ok(v)) => v.first().and_then(|r| r.get(0)).map(|t| t == "true" || t == "t"),
+        _ => None,
+    }
+}
+/// Gate for a door: the right is held, or the door answers like every refused Desk door (403), or 503 when the database is silent. Never open by default.
+pub async fn require(c: &tokio_postgres::Client, member: &str, right: &str) -> Result<(), Response> {
+    match can(c, member, right).await {
+        Some(true) => Ok(()),
+        Some(false) => Err(out(StatusCode::FORBIDDEN, serde_json::json!({"why": "not_chairman"}).to_string())),
+        None => Err(err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,6 +255,15 @@ mod tests {
         drop(first); assert!(g.try_acquire().is_ok());
     }
     #[test] fn watcher_looks_every_five_minutes_and_gives_up_before_the_database_does() { assert_eq!(WATCH_EVERY, Duration::from_secs(300)); assert!(DOOR_TIMEOUT < Duration::from_secs(5)); }
+    #[test] fn rights_equal_the_sql_registry_and_unknown_words_are_no() {
+        let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../sql/AD60.sql");
+        if let Ok(t) = std::fs::read_to_string(p) { for r in RIGHTS { assert!(t.contains(&format!("('{r}',")), "AD60 lacks the right {r}"); } assert_eq!(t.matches("'AD60', '\\x00'),").count() + t.matches("'AD60', '\\x00')\nON CONFLICT").count(), 17, "3 levels + 14 rights"); }
+        assert_eq!(RIGHTS.len(), 14); assert!(!RIGHTS.contains(&"vault.everything"));
+    }
+    /// A right outside the closed list or a malformed member is refused before any database call.
+    #[tokio::test] async fn an_unknown_right_never_reaches_the_database() {
+        assert!(!RIGHTS.contains(&"x.y")); assert!(!uuid_ok("' or 1=1"));
+    }
     /// The hierarchy words of this file equal the SQL registry of AD60 (dev-time test over the real file; skipped on a server install tree).
     #[test] fn words_equal_the_sql_registry() {
         let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../sql/AD60.sql");

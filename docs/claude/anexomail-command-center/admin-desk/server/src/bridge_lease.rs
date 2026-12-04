@@ -28,6 +28,7 @@ fn answer(raw: Option<String>) -> Response {
 /// POST /desk/v1/bridge/lease/open {touch, minutes, key_fp}: the owner opens the window (D4-2, D4-3, D4-4).
 pub async fn open(h: HeaderMap, body: Bytes) -> Response {
     let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    if let Err(r) = crate::level::require(&c, &o, "bridge.window").await { return r; }   // BL-29CC1-EXECWORD step 2: the hierarchy right bridge.window (AD60)
     let Ok(b) = serde_json::from_slice::<OpenIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     if b.touch < 1 || !MINUTES.contains(&b.minutes) || !hex64(&b.key_fp) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
     answer(one(&c, &format!("select desk.fadm_bridge_lease_open_touch('{o}'::uuid, {}, {}, '\\x{}'::bytea)::text", b.touch, b.minutes, b.key_fp)).await)
@@ -37,6 +38,7 @@ pub async fn open(h: HeaderMap, body: Bytes) -> Response {
 /// POST /desk/v1/bridge/lease/close {touch}: OFF with one touch (D4-4).
 pub async fn close(h: HeaderMap, body: Bytes) -> Response {
     let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    if let Err(r) = crate::level::require(&c, &o, "bridge.window").await { return r; }   // BL-29CC1-EXECWORD step 2: the hierarchy right bridge.window (AD60)
     let Ok(b) = serde_json::from_slice::<CloseIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     if b.touch < 1 { return err(StatusCode::BAD_REQUEST, "bad_body"); }
     answer(one(&c, &format!("select desk.fadm_bridge_lease_close_touch('{o}'::uuid, {})::text", b.touch)).await)
@@ -45,12 +47,14 @@ pub async fn close(h: HeaderMap, body: Bytes) -> Response {
 /// POST /desk/v1/bridge/lease/panic: close now, no touch (closing is always safe; it can never open anything) (D4-15).
 pub async fn panic(h: HeaderMap) -> Response {
     let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    if let Err(r) = crate::level::require(&c, &o, "bridge.window").await { return r; }   // BL-29CC1-EXECWORD step 2: the hierarchy right bridge.window (AD60)
     answer(one(&c, &format!("select desk.fadm_bridge_panic_close('{o}'::uuid)::text")).await)
 }
 
 /// POST /desk/v1/bridge/lease/status: window state, seconds left, TEST- case count, key age levels 80 / 90 days (D4-11), crossing chain health.
 pub async fn status(h: HeaderMap) -> Response {
     let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    if let Err(r) = crate::level::require(&c, &o, "bridge.window").await { return r; }   // BL-29CC1-EXECWORD step 2: the hierarchy right bridge.window (AD60)
     let (Some(l), Some(k)) = (one(&c, &format!("select desk.fadm_bridge_lease_status('{o}'::uuid)::text")).await, one(&c, &format!("select desk.fadm_bridge_key_age('{o}'::uuid)::text")).await) else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
     out(StatusCode::OK, format!("{{\"lease\":{l},\"keys\":{k}}}"))
 }

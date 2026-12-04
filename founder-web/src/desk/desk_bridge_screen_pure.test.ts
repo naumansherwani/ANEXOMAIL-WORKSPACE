@@ -38,7 +38,7 @@ describe("clocks and words", () => {
   });
   test("attention lists breached first and speaks to each role", () => {
     const a = attention(s, NOW, true); expect(a[0].tone).toBe("bad"); expect(a.at(-1)?.text).toContain("Open a new window"); expect(attention(s, NOW, false).at(-1)?.text).not.toContain("Open a new window");
-    expect(attention({ ...s, open: false }, NOW, false).at(-1)?.text).toContain("Administrator");
+    expect(attention({ ...s, open: false }, NOW, false).at(-1)?.text).toContain("Chairman");
   });
   test("status, ago and refusal words", () => {
     expect(statusWords("in_review")).toBe("Being reviewed"); expect(statusWords("nonsense")).toBe("Received"); expect(agoWords(iso(-1), NOW)).toBe("60 s ago"); expect(agoWords(null, NOW)).toBe("No crossing yet");
@@ -47,7 +47,7 @@ describe("clocks and words", () => {
 });
 describe("roles, tabs and the word owner", () => {
   test("the Security tab belongs to the Administrator only", () => { expect(tabsFor(false).map((t) => t.id)).toEqual(["overview", "escalations", "activity"]); expect(tabsFor(true).map((t) => t.id)).toContain("security"); expect(TABS.length).toBe(4); });
-  test("role labels never show the internal word", () => { expect(isAdministrator("owner")).toBe(true); expect(isAdministrator("agent")).toBe(false); expect(roleLabel("owner")).toBe("Administrator"); expect(roleLabel("agent")).toBe("Agent"); });
+  test("role labels never show the internal word", () => { expect(isAdministrator("owner")).toBe(true); expect(isAdministrator("agent")).toBe(false); expect(roleLabel("owner")).toBe("Chairman"); expect(roleLabel("agent")).toBe("Executive"); });
   test("no screen text in the pure module says owner", () => {
     const words = JSON.stringify([kpiCards({ open: 1, atRisk: 0, breached: 0, arrivedToday: 0, medianFirstAnswerS: 5 }), refusalGroups({ off: 1 }), roleLabel("owner"), attention(parseScreen(mk())!, NOW, true), attention(parseScreen(mk({ window: { open: false, seconds_left: 0 } }))!, NOW, false)]);
     expect(/owner/i.test(words)).toBe(false);
@@ -103,4 +103,14 @@ test("the Bridge screen shows no role pill (his word: Administrator view deleted
   const src = readFileSync(new URL("./DeskBridge.tsx", import.meta.url), "utf8");
   expect(src.includes("{roleLabel(role)} view")).toBe(false);
   expect(src.includes("Administrator view")).toBe(false);
+});
+
+test("BL-29CC1-EXECWORD: no Bridge screen text says Administrator or Agent; the words are Chairman and Executive", () => {
+  const fs = require("node:fs"); const strip = (t: string) => t.split("\n").filter((l: string) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
+  for (const f of ["desk_bridge_screen_pure.ts", "DeskBridge.tsx"]) {
+    const lit = strip(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8")).match(/"[^"\n]*"|`[^`]*`|>[^<>{}\n]+</g) ?? [];
+    for (const x of lit) { expect(/Administrator/.test(x)).toBe(false); expect(/\bAgent\b/.test(x)).toBe(false); }
+  }
+  expect(SECURITY_WORDS.not_owner).toBe("Only the Chairman can do this.");
+  expect(checkWords({ result: "broken" } as never)).toContain("Tell the Chairman now");
 });

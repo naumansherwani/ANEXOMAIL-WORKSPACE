@@ -5731,6 +5731,42 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-27",
+   "why": "BL-29CC1-EXECWORD checklist line LV-27 in CODE (his 5 Dec word: fix these now): Every door behind the Security Vault also asks the hierarchy: the fixed owner role AND the right vault.open must both say yes; a silent database keeps the door shut",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault_gate.rs",
+   "must": "match crate::level::can(&c, &o, \"vault.open\").await { Some(true) => {} Some(false) => return Err(hidden()), None => return Err(err(StatusCode::SERVICE_UNAVAILABLE, \"data_unavailable\")) }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-28",
+   "why": "BL-29CC1-EXECWORD checklist line LV-28 in CODE (his 5 Dec word: fix these now): The four Bridge window doors (open, close, emergency stop, status) ask the right bridge.window",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs",
+   "must": "if let Err(r) = crate::level::require(&c, &o, \"bridge.window\").await { return r; }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-29",
+   "why": "BL-29CC1-EXECWORD checklist line LV-29 in CODE (his 5 Dec word: fix these now): One Rust gate for every right: closed list of fourteen words equal to the SQL registry, unknown word = no before any database call",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs",
+   "must": "if !RIGHTS.contains(&right) || !uuid_ok(member) { return Some(false); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-EXECWORD-30",
+   "why": "BL-29CC1-EXECWORD checklist line LV-30 in CODE (his 5 Dec word: fix these now): Screen words: the word Administrator is gone from the Bridge screen; the three lines say Chairman, the role labels are Chairman and Executive; a test keeps it",
+   "file": "founder-web/src/desk/desk_bridge_screen_pure.ts",
+   "must": "not_owner: \"Only the Chairman can do this.\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

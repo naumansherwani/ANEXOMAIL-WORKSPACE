@@ -14,7 +14,7 @@ His word: write the hierarchy in code in detail so the future is bullet proof; w
 - The PROOF OF WHO lives in the hardware passkey touch (WebAuthn) and the open Security Vault.
 - The PROOF OF THE ANSWER lives in the Rule 52 hybrid envelope (Ed25519 AND ML-DSA-65), checked by the browser kernel, over HTTP/3 only.
 
-## CHECKLIST (every line is in REAL code; gate ids BL-29CC1-EXECWORD-1..26)
+## CHECKLIST (every line is in REAL code; gate ids BL-29CC1-EXECWORD-1..30)
 
 | # | Feature | Advance technology | File |
 |---|---|---|---|
@@ -44,6 +44,11 @@ His word: write the hierarchy in code in detail so the future is bullet proof; w
 | LV-24 | Chairman doors stand behind the open Security Vault (hybrid Ed25519 + ML-DSA-65 unlock); every answer leaves in the envelope signed by Ed25519 AND ML-DSA-65, HTTP/3 only | Rule 52 hybrid, HTTP/3 (h3.rs), Axum | level.rs |
 | LV-25 | Seven doors are routed and the watcher is started with the service | Axum router + Tokio spawn | main.rs |
 | LV-26 | Read-only CHECK file: sixteen facts from the real rows and rights | SQL CHECK file | AD60-check.sql |
+
+| LV-27 | Every door behind the Security Vault also asks the hierarchy: the fixed owner role AND the right vault.open must both say yes; a silent database keeps the door shut | Rust Tokio timeout + SQL fadm_level_can (fail closed) | vault_gate.rs |
+| LV-28 | The four Bridge window doors (open, close, emergency stop, status) ask the right bridge.window | Rust + SQL fadm_level_can | bridge_lease.rs |
+| LV-29 | One Rust gate for every right: closed list of fourteen words equal to the SQL registry, unknown word = no before any database call | Rust closed list, Tokio timeout | level.rs |
+| LV-30 | Screen words: the word Administrator is gone from the Bridge screen; the three lines say Chairman, the role labels are Chairman and Executive; a test keeps it | React 19 TypeScript pure module + bun test | desk_bridge_screen_pure.ts |
 
 ## HONEST LIMITS
 - No screen is added or changed (UI law: his demo first). The three screen lines that say Administrator are NOT changed in this phase step.

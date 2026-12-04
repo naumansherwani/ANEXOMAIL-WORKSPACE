@@ -1,7 +1,7 @@
 // ADMIN DESK BL-29CC1-D5 (2 Dec 2026): the Bridge screen (Executive Command link) view model. PURE (no browser, no network). Input = the answer of the one read door POST /desk/v1/bridge/screen (SQL AD57),
 // already verified by the Desk WASM kernel (Rule 52). Output = exactly what the screen shows. FUTURE-PROOF (his 19:33 order): tabs, filters, KPI cards, lease lengths and every word live in the CONFIG
 // tables below, so a new tab, filter, KPI or reason is one new line there, never a rewrite. Unknown fields of the answer are ignored; a missing or badly shaped answer is "Data unavailable", never a guess.
-// Names (his order): the human role is ADMINISTRATOR, the sending side is EXECUTIVE COMMAND. The word "owner" never appears in a screen text.
+// Names (his word 4 Dec 2026, BL-29CC1-EXECWORD: the word Administrator is deleted from every screen text): the one account holder is the CHAIRMAN, staff are EXECUTIVES, the sending side is EXECUTIVE COMMAND. The word "owner" never appears in a screen text.
 export const UNAVAILABLE = "Data unavailable";
 export type Priority = "urgent" | "high" | "normal";
 export type CaseRow = { caseNo: string; company: string; reason: string; priority: Priority; status: string; arrivedAt: string; dueAt: string; targetMinutes: number };
@@ -32,7 +32,7 @@ const PRIORITY_WORDS: Record<Priority, string> = { urgent: "Urgent", high: "High
 /** Plain words for the refusal reasons the Desk records (closed list of the bridge door; an unknown word shows as "Other"). */
 const REFUSAL_WORDS: Record<string, string> = { off: "Window was closed", replay: "Repeated request", purpose: "Not an allowed request", stale: "Request too old", rate: "Asked too often", key: "Unknown or retired key", other: "Other" };
 const PURPOSE_WORDS: Record<string, string> = { glance: "Counts", escalate: "Escalation" };
-export const SECURITY_WORDS: Record<string, string> = { ok: "Your change is saved.", not_owner: "Only the Administrator can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Desk did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
+export const SECURITY_WORDS: Record<string, string> = { ok: "Your change is saved.", not_owner: "Only the Chairman can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Desk did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
 
 // ---------------------------------------------------------------- parsing (strict, closed shape) ----------------------------------------------------------------
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -95,7 +95,7 @@ export function attention(s: Screen, nowMs: number, administrator: boolean): Att
   for (const c of s.cases) if (isOpen(c) && isBreached(c, nowMs)) out.push({ id: "b-" + c.caseNo, tone: "bad", text: `${c.caseNo} is past its answer time by ${spanWords(-minutesLeft(c, nowMs))}.` });
   for (const c of s.cases) if (isOpen(c) && !isBreached(c, nowMs) && minutesLeft(c, nowMs) <= 30) out.push({ id: "r-" + c.caseNo, tone: "warn", text: `${c.caseNo} is due in ${spanWords(minutesLeft(c, nowMs))}.` });
   out.push(s.open ? { id: "w", tone: "info", text: `The link is open for ${remainingWords(s.secondsLeft)}.${administrator ? " Open a new window if work continues." : ""}` }
-    : { id: "w", tone: "info", text: administrator ? "The link is closed. Open a window in Security when you need it." : "The link is closed. Escalations wait until the Administrator opens it." });
+    : { id: "w", tone: "info", text: administrator ? "The link is closed. Open a window in Security when you need it." : "The link is closed. Escalations wait until the Chairman opens it." });
   return out.slice(0, 6);
 }
 export function filterCases(cases: CaseRow[], filter: string, query: string, nowMs: number): CaseRow[] {
@@ -109,7 +109,7 @@ export function refusalGroups(refused: Record<string, number>): { key: string; l
 export function tabsFor(administrator: boolean): { id: TabId; label: string }[] { return TABS.filter((t) => administrator || !t.admin).map((t) => ({ id: t.id, label: t.label })); }
 /** The role names the Desk session carries are internal words; the screen shows only these. */
 export const isAdministrator = (role: string): boolean => role.trim().toLowerCase() === "owner";
-export const roleLabel = (role: string): string => (isAdministrator(role) ? "Administrator" : "Agent");
+export const roleLabel = (role: string): string => (isAdministrator(role) ? "Chairman" : "Executive");
 
 // ---------------------------------------------------------------- Administrator controls (bodies for the D4 lease doors) ----------------------------------------------------------------
 export const fingerprintOk = (s: string): boolean => /^[0-9a-f]{64}$/.test(s.trim().toLowerCase());
@@ -179,7 +179,7 @@ export function parseCheck(j: unknown): CheckView | null {
   for (const p of CHECK_PARTS) { const x = o[p.id] as { ok?: unknown; rows?: unknown } | undefined; if (!x || typeof x.ok !== "boolean") return null; parts.push({ id: p.id, label: p.label, ok: x.ok, rows: num(x.rows) }); }
   return { result: o.result, checkedAtMs: at * 1000, parts };
 }
-export const checkWords = (c: CheckView): string => (c.result === "ok" ? "All records recompute. Nothing was changed after it was written." : "A record does not recompute. Tell the Administrator now; do not trust the numbers on this screen.");
+export const checkWords = (c: CheckView): string => (c.result === "ok" ? "All records recompute. Nothing was changed after it was written." : "A record does not recompute. Tell the Chairman now; do not trust the numbers on this screen.");
 export type BadgeView = { open: number; breached: number; windowOpen: boolean };
 export function parseBadge(j: unknown): BadgeView | null {
   const o = j as { why?: unknown; open?: unknown; breached?: unknown; window_open?: unknown } | null;
