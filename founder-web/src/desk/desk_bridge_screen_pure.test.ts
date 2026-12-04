@@ -97,3 +97,10 @@ describe("Administrator controls", () => {
     for (const w of Object.values(SECURITY_WORDS)) expect(w.toLowerCase()).not.toContain("founder");
   });
 });
+
+import { readFileSync } from "node:fs";
+test("the Bridge screen shows no role pill (his word: Administrator view deleted)", () => {
+  const src = readFileSync(new URL("./DeskBridge.tsx", import.meta.url), "utf8");
+  expect(src.includes("{roleLabel(role)} view")).toBe(false);
+  expect(src.includes("Administrator view")).toBe(false);
+});

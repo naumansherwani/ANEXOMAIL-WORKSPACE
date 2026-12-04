@@ -5,7 +5,7 @@ import { pickKey } from "./desk_vault_lock_pure";
 import { DeskLock } from "./DeskLock";
 import {
   LEASE_MINUTES, LEASE_WORDS, SECURITY_WORDS, UNAVAILABLE, agoWords, availWords, barCells, checkWords, parseAvail, parseCheck, type Avail, type CheckView, attention, closeBody, dueWords, filterCases, filterCounts, isAdministrator, keyAgeWords, keyLabel, kpiCards, openBody, parseLease, parseScreen,
-  priorityWords, purposeWords, reasonWords, refusalGroups, remainingWords, roleLabel, statusWords, tabsFor, type CaseRow, type LeaseView, type Screen, type TabId,
+  priorityWords, purposeWords, reasonWords, refusalGroups, remainingWords, statusWords, tabsFor, type CaseRow, type LeaseView, type Screen, type TabId,
 } from "./desk_bridge_screen_pure";
 
 /** ADMIN DESK BL-29CC1-D5 (2 Dec 2026): the Bridge screen = the Executive Command link. ONE code for 390 / 820 / 1200+ (fluid grids, 44 px targets, no sideways scroll). Role aware: an Agent reads, the Administrator also has the Security tab.
@@ -53,7 +53,7 @@ export function DeskBridge({ role = "" }: { role?: string }) {
   return (
     <div className="dbr"><style>{CSS}</style>
       <div className="dbr-head"><h3 style={{ margin: 0, fontWeight: 500, fontSize: 22, letterSpacing: 0, textTransform: "none", color: "inherit" }}>Executive Command link</h3>
-        {s && <span className="dbr-pill" data-t={s.open ? "ok" : "plain"}>{s.open ? "Link open" : "Link closed"}</span>}<span className="dbr-pill" data-t="plain">{roleLabel(role)} view</span>
+        {s && <span className="dbr-pill" data-t={s.open ? "ok" : "plain"}>{s.open ? "Link open" : "Link closed"}</span>}
         <p>{admin ? "Counts and escalations can cross while a window is open. Agents see the work; you control the window and the keys." : "Escalations sent by Executive Command arrive here as cases with their answer time."}</p></div>
       <div className="dbr-tabs" role="tablist">{tabs.map((t) => <button key={t.id} type="button" role="tab" className="dbr-tab" aria-selected={cur === t.id} onClick={() => { setTab(t.id); setSel(null); }}>{t.label}{t.id === "escalations" && s ? ` ${s.cases.length}` : ""}</button>)}</div>
       {bad && <p role="alert" className="dbr-box">{UNAVAILABLE}. The Desk could not give a verified answer, so nothing is shown.</p>}
