@@ -155,3 +155,8 @@ test("connection ring has no filled bowl: only the ring and the word", () => {
   expect(c.includes("radial-gradient(circle at 40% 35%")).toBe(false);
   expect(c.includes(".cc-orb{position:absolute;inset:14%;border-radius:50%;display:grid;place-items:center;background:none;box-shadow:none}")).toBe(true);
 });
+
+test("aurora ring colours are preserved (his word, navy blue violet)", () => {
+  const c = readFileSync(new URL("./command_center.css", import.meta.url), "utf8");
+  expect(c.includes("conic-gradient(from 0deg,#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a,#1b2f66)")).toBe(true);
+});
