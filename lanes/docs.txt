@@ -547,6 +547,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24
 docs/claude/anexomail-command-center/admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid.html
 docs/claude/anexomail-command-center/admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-dashboard.html
 docs/claude/anexomail-command-center/admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-landing-1280.png
+docs/claude/anexomail-command-center/admin-desk/demo/CONNECTION-RING-ORDER-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/D5-BRIDGE-DEMO-02DEC-lists.jpg
 docs/claude/anexomail-command-center/admin-desk/demo/D5-BRIDGE-DEMO-02DEC-top.jpg
 docs/claude/anexomail-command-center/admin-desk/demo/D5-BRIDGE-DEMO-02DEC-v2.canvas.json

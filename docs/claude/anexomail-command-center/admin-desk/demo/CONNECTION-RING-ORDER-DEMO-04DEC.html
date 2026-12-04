@@ -1,0 +1,62 @@
+<title>Connection Ring Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#070d1c;--fg:#eaf2ff;--dim:#a7b8d6;--navy:#1d3a6e;--blue:#4a76c4;--plat:#dfe6f0;--ok:#5eead4;--warn:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 20px Inter,sans-serif;margin:0 0 4px}h3{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:26px 0 10px}
+.note{color:var(--dim);max-width:70ch;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;background:linear-gradient(160deg,rgba(40,70,130,.28),rgba(8,14,32,.8));min-width:0}
+.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;display:block}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.txt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7fa6e8;font-weight:600}
+.txt h2{margin:0;font:600 20px Inter,sans-serif}.txt p{margin:0;color:var(--dim)}
+.state{display:inline-flex;align-items:center;gap:8px;font-weight:600}.dot{width:9px;height:9px;border-radius:50%;background:#6b7a99}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid rgba(251,191,36,.45);color:var(--warn);background:rgba(251,191,36,.08)}
+.chip.ok{border-color:rgba(94,234,212,.4);color:var(--ok);background:rgba(94,234,212,.08)}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(223,230,240,.5);background:linear-gradient(180deg,#223f74,#142a52);color:var(--plat);font:600 14px Inter,sans-serif}
+/* emblem */
+.em{width:150px;height:150px;position:relative;flex:none}
+.em svg{width:100%;height:100%;display:block}
+.glass{fill:url(#g)}.track{fill:none;stroke:rgba(223,230,240,.14);stroke-width:6}
+.arc{fill:none;stroke:var(--plat);stroke-width:6;stroke-linecap:round}
+.lbl{fill:var(--fg);font:600 15px Inter,sans-serif;text-anchor:middle}
+.breath{animation:b 4.5s ease-in-out infinite}@keyframes b{50%{opacity:.55}}
+.spin{transform-origin:60px 60px;animation:s 5s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.breath,.spin{animation:none}}
+.phone{max-width:390px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.bad{outline:1px dashed #f87171;outline-offset:6px}
+</style>
+<h1>Connection panel: ring and text order</h1>
+<p class="note">Demo only, sample state, no code. Colours are only the A logo navy and platinum, the sidebar blue. Teal and green stay only for the small ticks. Nothing here is in the site yet.</p>
+
+<h3>Today (what you photographed)</h3>
+<div class="card"><span class="tag">Problem</span>
+<div class="hero"><div class="em bad"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="230" transform="rotate(-90 60 60)"/><text class="lbl" x="60" y="65">Off</text></svg></div>
+<div class="txt" style="align-items:flex-end;text-align:right"><h2>Your link to the Command Center</h2><p>The connection is closed. Your matters wait safely until it opens.</p><div class="chips"><span class="chip">Saved in 0 of 2 places</span></div><button class="btn">Refresh</button></div></div>
+<p class="note" style="margin-top:12px">1. Off shows a one third arc, so it looks half on. 2. The title sits on the right while the lines under it sit on the left, so the text looks scattered.</p></div>
+
+<h3>Fix 1: the emblem (Off = zero arc, cinematic)</h3>
+<div class="grid">
+<div class="card"><span class="tag">Look 1 · Glass orb</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#2c4f93"/><stop offset=".6" stop-color="#14264a"/><stop offset="1" stop-color="#0a1330"/></radialGradient></defs>
+<circle class="glass breath" cx="60" cy="60" r="46"/><circle class="track" cx="60" cy="60" r="52"/><text class="lbl" x="60" y="65">Off</text></svg></div>
+<div class="txt"><p>Off: no arc at all (zero). A dark navy glass orb that breathes slowly. When the link opens an arc of platinum draws round it.</p></div></div></div>
+<div class="card"><span class="tag">Look 2 · Bead at rest</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><defs><radialGradient id="g2" cx="50%" cy="50%"><stop offset="0" stop-color="#0d1a38"/><stop offset="1" stop-color="#070d1c"/></radialGradient></defs>
+<circle cx="60" cy="60" r="46" fill="url(#g2)"/><circle class="track" cx="60" cy="60" r="52"/><circle class="breath" cx="60" cy="8" r="4.5" fill="#dfe6f0"/><text class="lbl" x="60" y="65">Off</text></svg></div>
+<div class="txt"><p>Off: empty ring, one small platinum bead resting at the top. When the link opens the bead travels round and leaves a platinum arc.</p></div></div></div>
+<div class="card"><span class="tag">Same orb, link open (Look 1)</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arc" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)" opacity=".95"/></g><text class="lbl" x="60" y="65">Open</text></svg></div>
+<div class="txt"><p>Full platinum ring, sidebar blue light turning round it. Closes by itself when the window ends.</p></div></div></div>
+</div>
+
+<h3>Fix 2: the text in one order (all left aligned)</h3>
+<div class="row">
+<div class="card"><span class="tag">Laptop · link Off</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass breath" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><text class="lbl" x="60" y="65">Off</text></svg></div>
+<div class="txt"><span class="eyebrow">Command Center link</span><h2>Closed</h2><p>Your matters wait safely until the link opens.</p><div class="chips"><span class="chip">Saved in 0 of 2 places</span></div><button class="btn">Refresh</button></div></div></div>
+<div class="card phone"><span class="tag">Phone 390 · link Off (same code, stacks)</span><div class="hero" style="flex-direction:column;align-items:flex-start"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass breath" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><text class="lbl" x="60" y="65">Off</text></svg></div>
+<div class="txt"><span class="eyebrow">Command Center link</span><h2>Closed</h2><p>Your matters wait safely until the link opens.</p><div class="chips"><span class="chip">Saved in 0 of 2 places</span></div><button class="btn">Refresh</button></div></div></div>
+<div class="card"><span class="tag">Laptop · link Open</span><div class="hero"><div class="em"><svg viewBox="0 0 120 120"><circle class="glass" cx="60" cy="60" r="46" fill="#14264a"/><circle class="track" cx="60" cy="60" r="52"/><g class="spin"><circle class="arc" cx="60" cy="60" r="52" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></g><text class="lbl" x="60" y="65">Open</text></svg></div>
+<div class="txt"><span class="eyebrow">Command Center link</span><h2>Open</h2><p>Both signatures matched. Your matters are going through.</p><div class="chips"><span class="chip ok">Classic signature checked</span><span class="chip ok">Quantum-safe signature checked</span><span class="chip ok">Saved in 2 of 2 places</span></div><button class="btn">Refresh</button></div></div></div>
+</div>
+<p class="note" style="margin-top:14px">Order top to bottom, always the same: small label, state word (large), one plain sentence, chips, Refresh. Everything starts at the same left edge. The page greeting, flip clock and the rest of the page are not touched.</p>
