@@ -693,6 +693,7 @@ resolution-hub/Cargo.lock
 resolution-hub/Cargo.toml
 resolution-hub/README.md
 resolution-hub/quic-steer-off.sh
+resolution-hub/quic-steer-rules.service
 resolution-hub/quic-steer.conf.example
 resolution-hub/quic-steer.nft
 resolution-hub/quic-steer.service

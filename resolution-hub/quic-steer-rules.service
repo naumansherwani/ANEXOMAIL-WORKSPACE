@@ -1,0 +1,16 @@
+# quic-steer kernel rules: loads quic-steer's OWN nft table after the program is up, removes it on stop.
+# NOT installed anywhere until quic-steer-install.sh runs on his server with his word.
+# If quic-steer is not running, the hold rule has the bypass flag: packets pass untouched.
+[Unit]
+Description=quic-steer kernel rules (own table inet quic_steer)
+After=quic-steer.service
+Wants=quic-steer.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/quic-steer/quic-steer.nft
+ExecStop=/usr/sbin/nft delete table inet quic_steer
+
+[Install]
+WantedBy=multi-user.target
