@@ -191,3 +191,11 @@ test("pop-up tick is green on and red off", () => {
   expect(css).toContain(".cc-toast.off b{background:#d0434d}");
   expect(readFileSync(new URL("./CommandCenter.tsx", import.meta.url), "utf8")).toContain('toastOn ? "" : " off"');
 });
+
+test("hand law: toggles and switches show the hand cursor (founder and Hub share styles.css)", () => {
+  const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+  expect(css).toContain('[role="switch"],.cc-sw,.s2sw');
+  expect(css).toContain("cursor:pointer");
+  expect(css).toContain("cursor:not-allowed");
+  expect(readFileSync(new URL("./desk/main.tsx", import.meta.url), "utf8")).toContain('"../styles.css"');
+});

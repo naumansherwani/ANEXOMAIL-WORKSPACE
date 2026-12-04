@@ -145,3 +145,7 @@ html[data-fx="off"] .fx-ambient{display:none!important}
 .setpage .setrow{padding:14px 0;border-bottom:1px solid var(--line)}.setpage .setrow.last{border-bottom:0}
 @media (max-width:820px){.setgrid{grid-template-columns:minmax(0,1fr)}.setnav{position:static;flex-direction:row;flex-wrap:wrap}.setsoon{display:none}}
 
+/* HAND LAW (his 4 Dec 2026): every toggle, switch and clickable control shows the hand cursor; a disabled one shows not-allowed. */
+[role="switch"],.cc-sw,.s2sw,.s2sw *,.dk-sw button,.kl-sw button,label:has(input[type="checkbox"]),input[type="checkbox"],input[type="radio"],select,summary,[role="button"],[role="tab"],[role="option"]{cursor:pointer}
+button:not(:disabled),a[href]{cursor:pointer}
+button:disabled,[aria-disabled="true"],[role="switch"][data-disabled]{cursor:not-allowed}
