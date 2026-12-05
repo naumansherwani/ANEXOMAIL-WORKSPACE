@@ -6388,6 +6388,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-42",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 2 Caddy + certificate): MIG-13 the new Caddy block is an exact copy of the old Hub block under the new name, backup first",
+   "file": "docs/cursor-work/server/hub-caddy-newname.sh",
+   "must": "{ cat \"$B\"; echo; awk -v o=\"$OLD\" -v n=\"$NEW\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-43",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 2 Caddy + certificate): MIG-13 the certificate must carry the new name before the step is done, else the backup comes back",
+   "file": "docs/cursor-work/server/hub-caddy-newname.sh",
+   "must": "openssl x509 -in \"$CRT\" -noout -ext subjectAltName 2>/dev/null | grep -q \"DNS:$NEW\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-44",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 2 Caddy + certificate): MIG-13 the new name must resolve to this server before Caddy asks for a certificate (no failed validation)",
+   "file": "docs/cursor-work/server/hub-caddy-newname.sh",
+   "must": "[ -n \"$A\" ] && [ \"$A\" = \"$V4\" ] ||",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
