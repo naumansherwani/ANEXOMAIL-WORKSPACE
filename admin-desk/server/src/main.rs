@@ -57,6 +57,10 @@ async fn host_gate(req: Request, next: Next) -> Response {
         .and_then(|h| h.to_str().ok())
         .map(|h| h.split(':').next().unwrap_or("").eq_ignore_ascii_case(hostcfg::host()) || wkd::host_ok(h, req.uri().path(), &wkd::mail_domain()))   // B12: ONLY the public key-directory path is open for the mail domain
         .unwrap_or(false);
+    // MIG-2: the legacy name (only when DESK_LEGACY_HOST is set) answers ONLY a 308 to the same path on the served name.
+    if let Some(to) = req.headers().get(header::HOST).and_then(|h| h.to_str().ok()).and_then(|h| hostcfg::legacy_target(h, req.uri().path_and_query().map(|p| p.as_str()).unwrap_or("/"), hostcfg::legacy(), hostcfg::host())) {
+        return (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, to), (header::CACHE_CONTROL, "no-store".to_string())]).into_response();
+    }
     if !ok {
         eprintln!("desk: wrong host refused: {:?}", req.headers().get(header::HOST));
         return StatusCode::NOT_FOUND.into_response();

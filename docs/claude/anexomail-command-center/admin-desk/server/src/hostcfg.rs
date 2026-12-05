@@ -31,6 +31,33 @@ pub fn host() -> &'static str {
     })
 }
 
+static LEGACY: OnceLock<Option<String>> = OnceLock::new();
+
+/// MIG-2 pure check: the legacy name must be on the closed list and must differ from the served name; unset = no legacy name.
+pub fn check_legacy(raw: Option<&str>, served: &str) -> Result<Option<String>, String> {
+    let v = match raw.map(str::trim) { None | Some("") => return Ok(None), Some(s) => s.to_ascii_lowercase() };
+    if !KNOWN.contains(&v.as_str()) { return Err(format!("DESK_LEGACY_HOST={v} is not a Hub name")); }
+    if v == served { return Err("DESK_LEGACY_HOST equals DESK_HOST (a name cannot redirect to itself)".into()); }
+    Ok(Some(v))
+}
+
+/// MIG-2: the old name that answers ONLY with a 308 to the served name (DESK_LEGACY_HOST; unset = none, so nothing changes).
+pub fn legacy() -> Option<&'static str> {
+    LEGACY.get_or_init(|| match check_legacy(std::env::var("DESK_LEGACY_HOST").ok().as_deref(), host()) {
+        Ok(v) => v,
+        Err(e) => { eprintln!("desk: {e}"); std::process::exit(78) }
+    }).as_deref()
+}
+
+/// MIG-2 pure: where a request for the legacy name goes: same path and query on the served name (308 keeps the method). None = not a legacy request.
+pub fn legacy_target(req_host: &str, path_and_query: &str, legacy: Option<&str>, served: &str) -> Option<String> {
+    let h = req_host.split(':').next().unwrap_or("");
+    let l = legacy?;
+    if !h.eq_ignore_ascii_case(l) { return None; }
+    let pq = if path_and_query.starts_with('/') && !path_and_query.starts_with("//") && !path_and_query.contains(['\r', '\n']) { path_and_query } else { "/" };
+    Some(format!("https://{served}{pq}"))
+}
+
 /// https://<host>, the WebAuthn origin and the DBSC scope origin.
 pub fn origin() -> String { format!("https://{}", host()) }
 
@@ -48,6 +75,20 @@ mod tests {
     #[test] fn origin_and_rp_id_follow_the_host_while_unset() {
         if std::env::var("DESK_HOST").is_ok() { return; }
         assert_eq!(origin(), "https://admindesk.anexomail.com"); assert_eq!(rp_id(), DEFAULT_HOST);
+    }
+    #[test] fn mig2_legacy_setting_is_checked() {
+        assert_eq!(check_legacy(None, NEW_HOST).unwrap(), None); assert_eq!(check_legacy(Some(""), NEW_HOST).unwrap(), None);
+        assert_eq!(check_legacy(Some("AdminDesk.anexomail.com"), NEW_HOST).unwrap().as_deref(), Some(DEFAULT_HOST));
+        assert!(check_legacy(Some(NEW_HOST), NEW_HOST).is_err()); assert!(check_legacy(Some("evil.com"), NEW_HOST).is_err());
+    }
+    #[test] fn mig2_old_name_goes_to_the_same_path_on_the_new_name() {
+        let l = Some(DEFAULT_HOST);
+        assert_eq!(legacy_target("admindesk.anexomail.com", "/dashboard/bridge?x=1", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/dashboard/bridge?x=1"));
+        assert_eq!(legacy_target("AdminDesk.anexomail.com:443", "/", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/"));
+        assert_eq!(legacy_target(NEW_HOST, "/x", l, NEW_HOST), None);            // the served name is never redirected
+        assert_eq!(legacy_target("evil.com", "/x", l, NEW_HOST), None);          // strangers still get the 404 of the host gate
+        assert_eq!(legacy_target(DEFAULT_HOST, "/x", None, DEFAULT_HOST), None); // no legacy setting = nothing changes
+        assert_eq!(legacy_target(DEFAULT_HOST, "//evil.com/x", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/")); // never an open redirect
     }
     #[test] fn new_name_is_on_the_list_and_differs() { assert!(KNOWN.contains(&NEW_HOST)); assert_ne!(NEW_HOST, DEFAULT_HOST); }
 }

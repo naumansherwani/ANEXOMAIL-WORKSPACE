@@ -6100,6 +6100,42 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-10",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-2 in CODE (his 5 Dec word: purana naam sirf naye naam par bhejega): old name goes to the same path on the served name, never an open redirect",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/hostcfg.rs",
+   "must": "pub fn legacy_target(req_host: &str",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-11",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-2 in CODE (his 5 Dec word: purana naam sirf naye naam par bhejega): legacy setting on the closed list, never equal to the served name, fail closed",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/hostcfg.rs",
+   "must": "pub fn check_legacy(raw: Option<&str>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-12",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-2 in CODE (his 5 Dec word: purana naam sirf naye naam par bhejega): host gate answers the legacy name ONLY with a 308",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "StatusCode::PERMANENT_REDIRECT",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-13",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-2 in CODE (his 5 Dec word: purana naam sirf naye naam par bhejega): over HTTP/3 the legacy name reaches the router for its 308, any other name 421",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
+   "must": "pub fn host_or_legacy_ok(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

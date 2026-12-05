@@ -25,6 +25,8 @@ static HANDSHAKES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsi
 /// Alt-Svc value for the TCP answers: "the same host speaks h3 on this UDP port" (1 year, persist).
 pub fn alt_svc_value(port: u16) -> String { format!("h3=\":{port}\"; ma=31536000; persist=1") }
 pub fn host_ok(authority_host: Option<&str>, want: &str) -> bool { authority_host.map(|h| h.eq_ignore_ascii_case(want)).unwrap_or(false) }
+/// MIG-2 pure: over HTTP/3 the served name OR the legacy name may reach the router (the router answers the legacy name with a 308 and nothing else).
+pub fn host_or_legacy_ok(authority_host: Option<&str>, want: &str, legacy: Option<&str>) -> bool { host_ok(authority_host, want) || legacy.map(|l| host_ok(authority_host, l)).unwrap_or(false) }
 pub fn need_retry(validated: bool, in_flight: usize) -> bool { !validated && in_flight >= RETRY_ABOVE }
 pub fn h3_response_headers(h: &axum::http::HeaderMap) -> axum::http::HeaderMap {
     let mut o = axum::http::HeaderMap::new();
@@ -156,7 +158,8 @@ async fn reply<S: h3::quic::SendStream<Bytes>>(s: &mut h3::server::RequestStream
 
 async fn request(req: Request<()>, mut stream: h3::server::RequestStream<h3_quinn::BidiStream<Bytes>, Bytes>, router: axum::Router, host: Arc<String>) {
     let want = req.uri().authority().map(|a| a.host().to_string());
-    if !host_ok(want.as_deref(), &host) { reply(&mut stream, StatusCode::MISDIRECTED_REQUEST, "Wrong host.").await; return; }
+    // MIG-2: a request for the legacy name (only when DESK_LEGACY_HOST is set) goes on to the router, whose host gate answers ONLY a 308; any other name stays 421.
+    if !host_or_legacy_ok(want.as_deref(), &host, crate::hostcfg::legacy()) { reply(&mut stream, StatusCode::MISDIRECTED_REQUEST, "Wrong host.").await; return; }
     let mut body = BytesMut::new();
     let got = tokio::time::timeout(BODY_WAIT, async {
         loop {
@@ -213,6 +216,11 @@ mod tests {
     use super::*;
     use axum::http::HeaderName;
     #[test] fn alt_svc_names_the_udp_port() { assert_eq!(alt_svc_value(7443), "h3=\":7443\"; ma=31536000; persist=1"); }
+    #[test] fn mig2_legacy_name_reaches_the_router_only_when_set() {
+        let (new, old) = ("commandcenteros.anexomail.com", "admindesk.anexomail.com");
+        assert!(host_or_legacy_ok(Some(new), new, Some(old))); assert!(host_or_legacy_ok(Some("AdminDesk.anexomail.com"), new, Some(old)));
+        assert!(!host_or_legacy_ok(Some(old), new, None)); assert!(!host_or_legacy_ok(Some("evil.com"), new, Some(old))); assert!(!host_or_legacy_ok(None, new, Some(old)));
+    }
     #[test] fn only_the_desk_host_is_served() { assert!(host_ok(Some("AdminDesk.anexomail.com"), "admindesk.anexomail.com")); assert!(!host_ok(Some("founderworkspace.anexomail.com"), "admindesk.anexomail.com")); assert!(!host_ok(None, "x")); }
     #[test] fn retry_only_for_unvalidated_under_flood() { assert!(!need_retry(true, 999)); assert!(!need_retry(false, 1)); assert!(need_retry(false, RETRY_ABOVE)); }
     #[test] fn connection_headers_never_go_on_an_h3_stream() {
