@@ -422,8 +422,9 @@ BEGIN
   PERFORM pg_temp.ad61_ok(desk.fadm_key_transfer_issue(o, t1, th, desk.fadm_host_served()) ->> 'why' = 'same_host', 'a grant to the served name itself is refused');
   PERFORM pg_temp.ad61_ok(desk.fadm_key_transfer_issue(o, 999999999, th, NEWH) ->> 'why' = 'no_fresh_touch', 'no fresh touch, no grant');
   INSERT INTO desk.fadm_vault_open (owner_id, session_hash, touch_id, expires_at) VALUES (o, th, t1, clock_timestamp() + interval '4 minutes');
+  PERFORM pg_sleep(1.2);   -- a slow install (remote database): the transaction is older than a second here, the grant clock is the wall clock, not the transaction clock
   r := desk.fadm_key_transfer_issue_touch(o, t1, th, NEWH);
-  PERFORM pg_temp.ad61_ok(r ->> 'why' = 'ok' AND (r ->> 'secret') ~ '^[0-9a-f]{64}$' AND (r ->> 'expires_at')::timestamptz <= now() + interval '10 minutes', 'with an open vault and a touch the Chairman gets a 64-hex grant for at most 10 minutes');
+  PERFORM pg_temp.ad61_ok(r ->> 'why' = 'ok' AND (r ->> 'secret') ~ '^[0-9a-f]{64}$' AND (r ->> 'expires_at')::timestamptz <= clock_timestamp() + interval '10 minutes', 'with an open vault and a touch the Chairman gets a 64-hex grant for at most 10 minutes');
   sec := r ->> 'secret';
   PERFORM pg_temp.ad61_ok(NOT EXISTS (SELECT 1 FROM desk.fadm_key_transfer WHERE secret_sha256 = convert_to(sec, 'UTF8') OR encode(secret_sha256, 'hex') = sec), 'the secret itself is not stored');
   PERFORM pg_temp.ad61_ok(EXISTS (SELECT 1 FROM desk.fadm_ledger WHERE kind = 'key_transfer.issued' AND actor = o) AND EXISTS (SELECT 1 FROM desk.fadm_alert WHERE kind = 'key_transfer.issued' AND owner_id = o), 'the issue is in the ledger and on the alert board (notification)');
