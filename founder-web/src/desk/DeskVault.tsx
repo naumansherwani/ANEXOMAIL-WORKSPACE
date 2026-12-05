@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AUTO_LOCK_MS, nextStep, say, stepList, type Pk, type VaultState } from "./desk_vault_pure";
+import { KeyTransferRow } from "./DeskKeyTransfer";
 import { backupText, loadState, lock, proveHeld, registerPasskey, runCeremony, unlock, VaultWord, type Ctx } from "./desk_vault";
 
 /** ADMIN DESK sealed vault (BL-48, B12 G3v): the security@ key is made in THIS browser by the Rust kernel, sealed with two hardware keys (PRF) and stored as ciphertext only. Only the owner sees this card.
@@ -45,6 +46,7 @@ export function DeskVault() {
           {open && <><p style={{ margin: "10px 0 0" }}><b>Open in this tab.</b> Key <span className="dkv-fp">{open.fp}</span></p>
             <div className="dkv-row"><button className="dkv-btn" disabled={busy} onClick={() => run(async () => { const f = await proveHeld(); setOpen({ fp: f, proven: f === open.fp }); setMsg(f === open.fp ? "Proof passed: encrypted, decrypted, signed and verified." : "Proof failed."); })}>Prove it works</button>
               <button className="dkv-btn" onClick={() => { void doLock(); setMsg("Locked."); }}>Lock now</button></div></>}
+          <KeyTransferRow keys={prfKeys} />
         </>}
         {saved && <div className="dkv-row"><button className="dkv-btn" onClick={() => { const u = URL.createObjectURL(new Blob([backupText(saved)], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "security-vault-sealed.json"; a.click(); URL.revokeObjectURL(u); }}>Download the sealed copy</button></div>}
         {msg && <p role="status" style={{ margin: "10px 0 0" }}>{msg}</p>}

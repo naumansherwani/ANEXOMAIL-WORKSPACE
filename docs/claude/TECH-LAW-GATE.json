@@ -6532,6 +6532,123 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-58",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b ONE row inside the Security key vault: Move to the new address, Start key transfer (one-line mount, the Vault code is otherwise untouched)",
+   "file": "founder-web/src/desk/DeskVault.tsx",
+   "must": "<KeyTransferRow keys={prfKeys} />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-59",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the transfer starts only with one fresh hardware touch, through the kernel-signed door (RFC 9421 HMAC-SHA-512; answer checked Ed25519 AND ML-DSA-65)",
+   "file": "founder-web/src/desk/desk_key_transfer.ts",
+   "must": "door(\"transfer/start\", { touch: t.touch, to })",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-60",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the secret is read only from an exact URL fragment of 64 hex characters",
+   "file": "founder-web/src/desk/desk_key_transfer_pure.ts",
+   "must": "/^#transfer=([0-9a-f]{64})$/",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-61",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the secret of the one-time link is never drawn on the screen",
+   "file": "founder-web/src/desk/DeskKeyTransfer.tsx",
+   "must": "{maskLink(link.link)}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-62",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the secret is taken out of the address bar before anything is drawn",
+   "file": "founder-web/src/desk/desk_key_transfer.ts",
+   "must": "window.history.replaceState(null, \"\", window.location.pathname + window.location.search)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-63",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the kept secret lives in this tab only and at most ten minutes (NIST SP 800-63B-4 4.1.2.2)",
+   "file": "founder-web/src/desk/desk_key_transfer_pure.ts",
+   "must": "now - o.t < TRANSFER_MS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-64",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the key is bound on the new address only through the one-time grant",
+   "file": "founder-web/src/desk/desk_key_transfer.ts",
+   "must": "door(\"transfer/enrol\", { secret, challenge: ch",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-65",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the new key is made for the address the page is served from (RP ID = exact host, MIG-3)",
+   "file": "founder-web/src/desk/desk_key_transfer.ts",
+   "must": "rp: { id: HUB_HOST",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-66",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the Finish key transfer box sits before the Vault lock on the new address (no key exists there yet)",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "<KeyTransferFinish /><DeskLock>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-67",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b Cancel transfer ends the grant at once",
+   "file": "founder-web/src/desk/desk_key_transfer.ts",
+   "must": "door(\"transfer/cancel\", {})",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-68",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b the link is handled at page load, before the first screen",
+   "file": "founder-web/src/desk/main.tsx",
+   "must": "bootTransfer();",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-69",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4b an ended or used link drops the kept secret and says so in plain words, nothing changed",
+   "file": "founder-web/src/desk/DeskKeyTransfer.tsx",
+   "must": "if (linkIsDead(w)) { dropSecret();",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-70",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec HAAN: MIG-4 screen, demo approved): MIG-4c WEB SEARCH (Referer header privacy and security concerns): the link to the new address never sends where it came from",
+   "file": "founder-web/src/desk/DeskKeyTransfer.tsx",
+   "must": "rel=\"noreferrer\" referrerPolicy=\"no-referrer\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
