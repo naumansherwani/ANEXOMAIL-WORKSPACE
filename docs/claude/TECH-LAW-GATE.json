@@ -6163,6 +6163,15 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-17",
+   "why": "His 5 Dec 2026 law given inside phase BL-R3A0-MIGRATE (his heart, Rule 52 auto-research, standing forever for AWAM, FOUNDER, HUB): rules-read.py prints it FIRST after every compaction",
+   "file": "docs/cursor-work/server/rules-read.py",
+   "must": "print(\"RULE 52 AUTO-RESEARCH LAW",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

@@ -9,6 +9,7 @@ def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.e
 def head(p, a, b):
     L = open(p, errors="ignore").read().split("\n"); print(f"\n##### {p} (lines {a}-{b})"); print("\n".join(x[:330] for x in L[a:b]))
 if __name__ == "__main__":
+    print("RULE 52 AUTO-RESEARCH LAW (HIS HEART, 5 Dec 2026, STANDING FOREVER, AWAM + FOUNDER + HUB): every advance technology a web search finds goes AUTOMATICALLY, same step, into Rule 52 (docs/claude/RULE-52-COMBO-LAW-24NOV.md) + the phase FEATURE-CHECKLIST + the blueprint row, then real code checked by the gate. docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md\n")
     print("FOUNDER TECHNOLOGY LAW (CLAUDE.md line 18): Rust WASM kernel, Rust Tokio/Axum, WebTransport/QUIC, HTTP/3 primary (H2/H1 fallback only), MoQ, React 19, TS, TanStack Start+Router, Vite 8, Tailwind 4, Radix/shadcn, Framer, GSAP, Three.js, Postgres RLS, Hetzner Storage Box, ClamAV, X25519MLKEM768, AES-256-GCM, ML-DSA hybrid, OpenPGP PQC. NEVER OLDER. A LISTED ITEM MISSING FROM CODE = OPEN GAP = NEVER GREEN = GATE FAILS.")
     head("docs/claude/TECH-FIRST-PROTOCOL.md", 0, 22)
     t = open("docs/claude/RESUME-POINT.md", errors="ignore").read().split("\n")
