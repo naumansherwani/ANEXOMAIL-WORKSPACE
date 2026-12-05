@@ -6316,6 +6316,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-34",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-16 many zones from ONE zone folder, a bad file refuses the start",
+   "file": "server/founder-dns/src/zone.rs",
+   "must": "pub fn load_dir(dir: &std::path::Path) -> Result<Vec<Zone>, String>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-35",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-16 no two zones equal or inside one another, bounded set",
+   "file": "server/founder-dns/src/zone.rs",
+   "must": "pub fn check_set(primary: &Zone, extra: &[Zone]) -> Result<(), String>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-36",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-17 HTTPS record (RFC 9460) of a zone file advertises h3 and nothing else",
+   "file": "server/founder-dns/src/zone.rs",
+   "must": "if alpn != [\"h3\".to_string()]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-37",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-17 CAA issuewild ; (RFC 8659): no wildcard certificate for the new name",
+   "file": "server/founder-dns/src/zone.rs",
+   "must": "CAA::new_issuewild(false, None, vec![])",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-38",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-16 the answer logic over many zones, unknown names REFUSED, never recursed",
+   "file": "server/founder-dns/src/auth.rs",
+   "must": "pub fn respond_multi(primary: &Zone, extra: &[Zone], req: &[u8], ip: IpAddr, udp: bool, secret: &[u8; 32]) -> Option<Out>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-39",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-16 check mode: the settings are proven before the running program is replaced",
+   "file": "server/founder-dns/src/main.rs",
+   "must": "if std::env::args().nth(1).as_deref() == Some(\"check\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-40",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-20 isolation: a zone file has a closed list of ten keys (a name and addresses only)",
+   "file": "server/founder-dns/src/zone.rs",
+   "must": "pub const ZONE_KEYS: [&str; 10]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-41",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec word: order step 1, DNS zone, advance codes): MIG-22 install with check before restart and rollback by itself",
+   "file": "docs/cursor-work/server/dns-zone-hub.sh",
+   "must": "( set -a; . \"$ENVF\"; set +a; DNS_ZONE_DIR=\"$ZDIR\" \"$NEW\" check )",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

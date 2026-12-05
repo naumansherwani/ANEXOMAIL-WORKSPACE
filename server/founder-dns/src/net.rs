@@ -10,7 +10,7 @@ pub async fn serve_udp(sock: Arc<UdpSocket>, sh: Arc<Shared>) {
     loop {
         let (n, from) = match sock.recv_from(&mut buf).await { Ok(x) => x, Err(_) => continue };
         let req = &buf[..n];
-        let Some(out) = auth::respond(&sh.zone, req, from.ip(), true, &sh.secret) else { continue };
+        let Some(out) = auth::respond_multi(&sh.zone, crate::zone::extra(), req, from.ip(), true, &sh.secret) else { continue };
         let v = if out.cookie_valid { Verdict::Answer } else { sh.rrl.lock().unwrap().check(from.ip(), sh.t0.elapsed().as_secs_f64()) };
         match v {
             Verdict::Answer => { let _ = sock.send_to(&out.bytes, from).await; }
@@ -34,7 +34,7 @@ pub async fn serve_tcp(l: TcpListener, sh: Arc<Shared>) {
                 let n = u16::from_be_bytes(lb) as usize; if n < 12 { return; }
                 let mut m = vec![0u8; n];
                 if tokio::time::timeout(Duration::from_secs(5), s.read_exact(&mut m)).await.map(|r| r.is_err()).unwrap_or(true) { return; }
-                let Some(o) = auth::respond(&sh.zone, &m, from.ip(), false, &sh.secret) else { return };
+                let Some(o) = auth::respond_multi(&sh.zone, crate::zone::extra(), &m, from.ip(), false, &sh.secret) else { return };
                 let mut w = (o.bytes.len() as u16).to_be_bytes().to_vec(); w.extend_from_slice(&o.bytes);
                 if s.write_all(&w).await.is_err() { return; }
             }

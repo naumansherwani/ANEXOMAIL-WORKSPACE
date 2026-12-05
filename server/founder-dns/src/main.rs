@@ -8,6 +8,12 @@ async fn main() {
         let cfg = ZoneConfig::from_env()?;
         let binds = parse_binds(&std::env::var("DNS_BIND").map_err(|_| "env DNS_BIND is missing".to_string())?)?;
         let zone = Zone::build(cfg)?;
+        // MIG-16: more zones from the zone folder (unset = exactly the old one-zone program). A bad file stops the start.
+        let more = match std::env::var("DNS_ZONE_DIR") { Ok(d) if !d.trim().is_empty() => load_dir(std::path::Path::new(d.trim()))?, _ => Vec::new() };
+        check_set(&zone, &more)?;
+        for z in &more { eprintln!("founder-dns: zone folder serves {}", z.cfg.origin); }
+        if std::env::args().nth(1).as_deref() == Some("check") { println!("founder-dns check: OK, {} zone(s): {}{}", more.len() + 1, zone.cfg.origin, more.iter().map(|z| format!(" {}", z.cfg.origin)).collect::<String>()); return Ok(()); }
+        set_extra(more)?;
         let mut secret = [0u8; 32]; getrandom::getrandom(&mut secret).map_err(|e| e.to_string())?;
         let sh = Arc::new(Shared { zone, secret, rrl: Mutex::new(Rrl::new(20.0, 40.0, 2)), t0: Instant::now() });
         for a in binds {

@@ -27,7 +27,10 @@ fn bare(id: u16, rc: ResponseCode) -> Out {
 }
 
 /// `udp` decides the size limit (TCP has none). Returns None when nothing must be sent (not a query, or unparseable and too short to answer).
-pub fn respond(zone: &Zone, req: &[u8], ip: IpAddr, udp: bool, secret: &[u8; 32]) -> Option<Out> {
+pub fn respond(zone: &Zone, req: &[u8], ip: IpAddr, udp: bool, secret: &[u8; 32]) -> Option<Out> { respond_multi(zone, &[], req, ip, udp, secret) }
+
+/// MIG-16: the same answer logic over MANY zones. The zone that owns the name answers; a name no zone owns is REFUSED exactly as before.
+pub fn respond_multi(primary: &Zone, extra: &[Zone], req: &[u8], ip: IpAddr, udp: bool, secret: &[u8; 32]) -> Option<Out> {
     let q = match Message::from_vec(req) {
         Ok(m) => m,
         Err(_) => { return if req.len() >= 12 { Some(bare(u16::from_be_bytes([req[0], req[1]]), ResponseCode::FormErr)) } else { None }; }
@@ -43,6 +46,7 @@ pub fn respond(zone: &Zone, req: &[u8], ip: IpAddr, udp: bool, secret: &[u8; 32]
     }
     let qy = &q.queries()[0];
     let qname = LowerName::new(qy.name());
+    let zone = crate::zone::pick(primary, extra, &qname).unwrap_or(primary);
     let mut r = Message::new();
     r.set_id(q.id()); r.set_message_type(MessageType::Response); r.set_op_code(OpCode::Query); r.set_recursion_desired(q.recursion_desired()); r.set_recursion_available(false);
     r.add_query(qy.clone());
