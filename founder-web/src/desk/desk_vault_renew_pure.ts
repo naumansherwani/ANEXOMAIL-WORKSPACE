@@ -5,7 +5,7 @@ export type RenewState = "no_key" | "no_vault" | "openable" | "needs_keys" | "re
 export type RenewStatus = { state: RenewState; keysHere: number; wrappedHere: number; vaultVersion: number; needsKeys: number };
 export type RenewRow = { at: string; served: string; oldEnd: string; newEnd: string; oldVersion: number; sealed: boolean };
 export type RenewHistory = { pending: boolean; rows: RenewRow[] };
-export type RenewView = "hidden" | "needs_keys" | "renew" | "resume";
+export type RenewView = "hidden" | "ready" | "needs_keys" | "renew" | "resume";
 
 const STATES: RenewState[] = ["no_key", "no_vault", "openable", "needs_keys", "renew"];
 const n = (x: unknown, min = 0): number => (typeof x === "number" && Number.isInteger(x) && x >= min && x < 1_000_000 ? x : -1);
@@ -37,6 +37,7 @@ export function parseHistory(j: unknown): RenewHistory | null {
 export function renewView(s: RenewStatus | null, h: RenewHistory | null, startedInThisTab: boolean): RenewView {
   if (!s) return "hidden";
   if (s.state === "needs_keys") return "needs_keys";
+  if (s.state === "openable") return "ready";           // his word: the card is always seen; today it says the vault works here
   if (s.state !== "renew") return "hidden";
   return startedInThisTab || h?.pending === true ? "resume" : "renew";
 }
@@ -59,6 +60,10 @@ export const WHY_NEW = "No key of this address can open the sealed vault. Your k
 export const WHY_RESUME = "The last change was not finished. A fresh key is made and sealed now. Nothing that works is lost.";
 export const WHY_KEYS = "Add a second key at this address first. A new vault always needs 2 keys, so one lost key never locks you out.";
 export const DONE_LINE = "Done. The new vault is sealed and checked: the keys of this address open it.";
+export const READY_LINE = "The vault works at this address: both keys of this address open it. A new vault is made here only when no key of this address can open it, for example after the move to the new address.";
+export const NO_HISTORY = "No vault renewal yet.";
+/** Only these views take the place of the Open buttons; "ready" leaves them where they are. */
+export function blocksOpen(v: RenewView): boolean { return v === "needs_keys" || v === "renew" || v === "resume"; }
 export const ALERT_LINE = "This change is written in the audit ledger and marked high.";
 
 export function buttonLabel(view: RenewView, failed: boolean, p: Progress): string {

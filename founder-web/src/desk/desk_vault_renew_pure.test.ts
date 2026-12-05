@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ALERT_LINE, buttonLabel, historyLine, nextVersion, parseHistory, parseRenewStatus, RENEW_WORDS, renewView, REVIEW, STEPS, stepOf, stepText, TITLE_RESUME, WHY_KEYS, WHY_NEW, WHY_RESUME } from "./desk_vault_renew_pure";
+import { ALERT_LINE, blocksOpen, NO_HISTORY, READY_LINE, buttonLabel, historyLine, nextVersion, parseHistory, parseRenewStatus, RENEW_WORDS, renewView, REVIEW, STEPS, stepOf, stepText, TITLE_RESUME, WHY_KEYS, WHY_NEW, WHY_RESUME } from "./desk_vault_renew_pure";
 
 const st = (state: string, extra: Record<string, unknown> = {}) => parseRenewStatus({ state, keys_here: 2, wrapped_here: 0, vault_version: 3, needs_keys: 2, ...extra });
 test("status: closed shape, unknown state or bad count = null", () => {
@@ -14,7 +14,7 @@ test("history: closed rows, only 8 characters of a key, max 20", () => {
   expect(parseHistory({ rows: "x" })).toBeNull(); expect(parseHistory({ rows: [] })!.pending).toBe(false);
 });
 test("view: only renew and needs_keys take over; half-finished = resume", () => {
-  expect(renewView(null, null, false)).toBe("hidden"); expect(renewView(st("openable"), null, false)).toBe("hidden");
+  expect(renewView(null, null, false)).toBe("hidden"); expect(renewView(st("openable"), null, false)).toBe("ready");
   expect(renewView(st("no_vault"), null, false)).toBe("hidden"); expect(renewView(st("needs_keys"), null, false)).toBe("needs_keys");
   expect(renewView(st("renew"), { pending: false, rows: [] }, false)).toBe("renew");
   expect(renewView(st("renew"), { pending: true, rows: [] }, false)).toBe("resume"); expect(renewView(st("renew"), null, true)).toBe("resume");
@@ -34,4 +34,10 @@ test("words: plain, no jargon, no founder, no Administrator, no old address, not
   const all = [REVIEW, WHY_NEW, WHY_RESUME, WHY_KEYS, ALERT_LINE, ...STEPS, ...Object.values(RENEW_WORDS)].join(" ");
   for (const bad of ["founder", "Administrator", "owner", "admindesk", "fingerprint", "PRF", "rotate", "export", "download the key", "Skip"]) expect(all.toLowerCase().includes(bad.toLowerCase())).toBe(false);
   expect(REVIEW.includes("not carried over")).toBe(true); expect(RENEW_WORDS.not_verified.length > 0).toBe(true);
+});
+
+test("the card is seen when the vault works here, and only real work hides the Open buttons", () => {
+  expect(blocksOpen("ready")).toBe(false); expect(blocksOpen("hidden")).toBe(false);
+  expect(blocksOpen("renew")).toBe(true); expect(blocksOpen("resume")).toBe(true); expect(blocksOpen("needs_keys")).toBe(true);
+  for (const w of ["founder", "Administrator", "owner", "admindesk"]) { expect(READY_LINE.includes(w)).toBe(false); expect(NO_HISTORY.includes(w)).toBe(false); }
 });
