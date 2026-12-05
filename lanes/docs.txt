@@ -361,6 +361,7 @@ docs/claude/TECH-STACK-BEAST.md
 docs/claude/TECHNOLOGY-MAP-27OCT.md
 docs/claude/TECHNOLOGY-PROOF-LEDGER-01NOV.md
 docs/claude/TLS-AES256-PLAN-01NOV.md
+docs/claude/TODAY-05DEC-2026.md
 docs/claude/TODAY-PLAN-19NOV.md
 docs/claude/UNIVERSAL-LAW-TOP-02DEC.md
 docs/claude/VAULT-CARBON-COPY-MAP.md
