@@ -6667,6 +6667,60 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-73",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word for the next work): MIG-21a Rule 52 EIGHTH entry applied at once: the h3 record of the new name must be visible from OUTSIDE (two public resolvers), read only",
+   "file": "docs/cursor-work/server/hub-newname-dns-proof.sh",
+   "must": "the outside view has no HTTPS record with alpn=h3",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-74",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word for the next work): MIG-4d part 1: the key list and the two key counts of the Vault lock look only at the keys of the SERVED address",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD62.sql",
+   "must": "AND rp_id = desk.fadm_host_served()$q$",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-75",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word for the next work): MIG-4d part 1: the three doors are re-created from their own installed source, fail closed",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD62.sql",
+   "must": "does not carry, exactly once, the condition that was read",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-76",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word for the next work): MIG-4d part 1: append-only hash-chained record of every re-pointed door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD62.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_door_scope",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-77",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word for the next work): MIG-4d part 1: the Chairman's read door, keys here and elsewhere, with AS OF history",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD62.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_passkey_here(p_owner uuid, p_at timestamptz DEFAULT NULL)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-78",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word for the next work): MIG-4d part 1: self-audit of the three doors, the keys and the record chain",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD62.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_passkey_scope_audit()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

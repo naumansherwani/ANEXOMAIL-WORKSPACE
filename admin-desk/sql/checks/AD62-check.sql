@@ -1,0 +1,13 @@
+-- AD62-check: read-only proof that the key doors look only at the keys of the served address (AD62, BL-R3A0-MIGRATE MIG-4d part 1). Every line must say true.
+SELECT 'the record of re-pointed doors exists with forced RLS' AS check, (SELECT count(*) = 1 FROM pg_class WHERE oid = to_regclass('desk.fadm_door_scope') AND relrowsecurity AND relforcerowsecurity) AS ok
+UNION ALL SELECT 'append-only, truncate and chain triggers on the record', (SELECT count(*) = 3 FROM pg_trigger WHERE tgrelid = to_regclass('desk.fadm_door_scope') AND NOT tgisinternal AND tgname IN ('door_scope_ch', 'fadm_door_scope_ro', 'fadm_door_scope_tr'))
+UNION ALL SELECT 'nobody reads the record through a policy', (SELECT count(*) = 1 FROM pg_policies WHERE schemaname = 'desk' AND tablename = 'fadm_door_scope' AND policyname = 'p_bridge_none' AND qual = 'false')
+UNION ALL SELECT 'the key list looks only at the served address (FACT, read from the installed door)', position('rp_id = desk.fadm_host_served()' IN pg_get_functiondef('desk.passkey_list(uuid)'::regprocedure)) > 0
+UNION ALL SELECT 'the lock status counts only keys of the served address (FACT)', position('rp_id = desk.fadm_host_served()' IN pg_get_functiondef('desk.fadm_vault_status(uuid,bytea)'::regprocedure)) > 0
+UNION ALL SELECT 'the unlock counts only keys of the served address (FACT)', position('rp_id = desk.fadm_host_served()' IN pg_get_functiondef('desk.fadm_vault_unlock(uuid,bigint,bytea,boolean,boolean)'::regprocedure)) > 0
+UNION ALL SELECT 'the self-audit is clean (three doors, no key of an unknown address, chain recomputes) (FACT)', (desk.fadm_passkey_scope_audit() ->> 'ok')::boolean
+UNION ALL SELECT 'every re-pointed door has a record row and a ledger line (FACT)', (SELECT count(DISTINCT door) = 3 FROM desk.fadm_door_scope) AND (SELECT count(*) >= 3 FROM desk.fadm_ledger WHERE kind = 'passkey.scope')
+UNION ALL SELECT 'the new doors are SECURITY DEFINER with a fixed search_path', (SELECT count(*) = 3 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'desk' AND p.proname IN ('fadm_passkey_here', 'fadm_passkey_scope_audit', 'fadm_door_scope_chain') AND p.prosecdef AND array_to_string(p.proconfig, ',') LIKE '%search_path=pg_catalog, desk%')
+UNION ALL SELECT 'PUBLIC cannot call the new doors', NOT has_function_privilege('public', 'desk.fadm_passkey_here(uuid,timestamptz)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.fadm_passkey_scope_audit()', 'EXECUTE')
+UNION ALL SELECT 'the ledger kind is registered', EXISTS (SELECT 1 FROM desk.fadm_ledger_kind WHERE kind = 'passkey.scope')
+UNION ALL SELECT 'the read door answers an unknown caller with the closed word not_owner', desk.fadm_passkey_here(NULL) ->> 'why' = 'not_owner';
