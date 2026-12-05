@@ -1,0 +1,69 @@
+<title>New Vault Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* DEMO ONLY. The look below is copied from the real code: colours of DeskShell.tsx (.dsk) and the rules of DeskVault.tsx (.dkv, .dkv-box, .dkv-btn, .dkv-row, .dkv-fp). One committed dark look, as the Hub has. */
+:root{color-scheme:dark;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;--page:#060B19}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+.tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:rgb(var(--amber));border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+h1{font-size:18px;margin:0 0 4px;text-wrap:balance}.n{color:var(--mute);margin:0 0 14px;max-width:65ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:0;list-style:none}
+.steps button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.steps button[aria-pressed="true"]{border-color:#8FB8FF;background:rgba(143,184,255,.18)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:#0A1730;padding:8px 12px;font-size:12px;color:var(--mute);min-width:0}
+.bar b{color:var(--ink);font-weight:600;overflow-wrap:anywhere;min-width:0}
+/* the Hub page ground, from .dsk */
+.dsk{position:relative;border:1px solid var(--line);border-radius:0 0 14px 14px;padding:16px;color:var(--ink);background:radial-gradient(55% 45% at 94% 0%,rgba(var(--amber),.26),transparent 62%),linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);overflow:hidden}
+/* DeskVault.tsx CSS, unchanged */
+.dkv{display:grid;gap:14px}.dkv-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0;overflow-wrap:anywhere}
+.dkv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}.dkv small{color:var(--mute)}
+.dkv-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer;max-width:100%}
+.dkv-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.dkv-fp{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+.dkv p{margin:0}
+/* the only NEW thing: a marker so you can see which lines are added */
+.new{border-left:3px solid rgb(var(--amber));padding-left:12px;margin-top:14px}
+.new .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--amber));font-weight:600;margin-bottom:4px}
+.left{font-variant-numeric:tabular-nums;font-weight:600}
+.why{margin-top:12px;color:var(--mute);font-size:13px;max-width:65ch}.why b{color:var(--ink)}
+</style>
+<div class="wrap">
+<span class="tag">Demo only · sample data · built from the real Vault code</span>
+<h1>Make a new key vault on this address</h1>
+<p class="n">MIG-4d part 2. The box below is the real Security key vault box (same colours, same buttons, same words). The lines with the amber edge are the only new lines. Press the steps to walk through.</p>
+<ul class="steps" id="steps"></ul>
+<div class="bar"><b id="addr"></b><span id="addrn"></span></div>
+<div class="dsk"><div class="dkv" id="scr" aria-live="polite"></div></div>
+<p class="why" id="why"></p>
+</div>
+<script>
+var NEW="commandcenteros.anexomail.com";
+var NOTE='<p style="margin:10px 0 0"><small>If both keys are lost the key is lost. A passkey must support the secret feature (PRF): Android and iPhone passkeys do, Windows Hello only on an updated Windows 11 with a new Chrome.</small></p>';
+function box(inner,msg){return '<section class="dkv-box"><h3>Security key vault</h3>'+inner+(msg?'<p role="status" style="margin:10px 0 0">'+msg+'</p>':'')+NOTE+'</section>'}
+function nw(x){return '<div class="new"><div class="lab">New</div>'+x+'</div>'}
+var S=[
+{k:"1 · One key here",a:NEW,n:"· signed in · vault unlocked",
+ h:box('<p role="status"><b>Sealed.</b> Version 3. None of your keys at this address can open it.</p>'+nw('<p><b>Add a second key first.</b> A vault needs two keys of this address. You have 1.</p><div class="dkv-row"><button class="dkv-btn" data-go="1">Add a second key</button></div>')),
+ w:"<b>Why:</b> your old keys only work at the old address. A new vault needs two keys of this address, so a lost key never locks you out."},
+{k:"2 · Two keys here",a:NEW,n:"· signed in · vault unlocked",
+ h:box('<p role="status"><b>Sealed.</b> Version 3. None of your keys at this address can open it.</p>'+nw('<p><b>Make a new vault for this address.</b> The old vault stays as a record and is not opened. Your two keys here will open the new one.</p><div class="dkv-row"><button class="dkv-btn" data-go="2">Make new vault</button></div>')),
+ w:"<b>What is new:</b> one sentence and one button. Nothing is carried over from the old vault (your decision)."},
+{k:"3 · Touch",a:NEW,n:"· signed in · vault unlocked",
+ h:box('<p role="status"><b>Sealed.</b> Version 3. None of your keys at this address can open it.</p>'+nw('<p><b>Touch your security key</b> to confirm it is you. The old key is retired and a new one is made in this tab.</p><div class="dkv-row"><button class="dkv-btn" data-go="3">I touched my key</button><button class="dkv-btn" data-go="1">Cancel</button></div>'),"Waiting for your security key."),
+ w:"<b>One touch</b> retires the old key in the signed key log. Never done without it."},
+{k:"4 · Touch again",a:NEW,n:"· signed in · vault unlocked",
+ h:box('<p role="status"><b>Making the new vault.</b></p>'+nw('<p>Touch each of your two keys once more so each can open the new vault.</p><div class="dkv-row"><button class="dkv-btn" data-go="4">Both touched</button></div>'),"Your secret key is made and locked inside this tab. The server never sees it."),
+ w:"<b>Privacy:</b> the secret key is made and sealed in your browser. The server stores only the locked copy."},
+{k:"5 · Done",a:NEW,n:"· signed in · vault unlocked",
+ h:box('<p role="status"><b>Sealed.</b> Version 4. 2 keys can open it.</p>'+nw('<p>Your new vault is ready. Your two keys at this address open it.</p><div class="dkv-row"><button class="dkv-btn" data-go="0">Start again</button></div>')),
+ w:"<b>After this:</b> the normal screen. Open in this tab, Prove it works and Lock now work as before."},
+{k:"If it still opens",a:NEW,n:"· signed in · vault unlocked",
+ h:box('<p role="status"><b>Sealed.</b> Version 3. 2 keys can open it.</p><p>Your keys open this vault, so it is kept.</p>'),
+ w:"<b>Refused case:</b> a working vault is never replaced. The button does not appear."}
+];
+var steps=document.getElementById("steps"),scr=document.getElementById("scr");
+S.forEach(function(s,i){var li=document.createElement("li"),b=document.createElement("button");b.textContent=s.k;b.onclick=function(){go(i)};li.appendChild(b);steps.appendChild(li)});
+function go(i){var s=S[i];document.getElementById("addr").textContent=s.a;document.getElementById("addrn").textContent=s.n;scr.innerHTML=s.h;document.getElementById("why").innerHTML=s.w;
+ [].forEach.call(steps.querySelectorAll("button"),function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")})}
+scr.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.go!==undefined)go(+b.dataset.go)});
+go(0);
+</script>
