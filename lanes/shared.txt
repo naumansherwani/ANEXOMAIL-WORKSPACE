@@ -304,6 +304,7 @@ admin-desk/server/src/h3.rs
 admin-desk/server/src/hostcfg.rs
 admin-desk/server/src/http_sig.rs
 admin-desk/server/src/ident_proposal.rs
+admin-desk/server/src/key_transfer.rs
 admin-desk/server/src/ledger.rs
 admin-desk/server/src/ledger_cp.rs
 admin-desk/server/src/level.rs
@@ -401,6 +402,7 @@ admin-desk/sql/AD57.sql
 admin-desk/sql/AD58.sql
 admin-desk/sql/AD59.sql
 admin-desk/sql/AD60.sql
+admin-desk/sql/AD61.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -470,6 +472,7 @@ admin-desk/sql/checks/AD57-check.sql
 admin-desk/sql/checks/AD58-check.sql
 admin-desk/sql/checks/AD59-check.sql
 admin-desk/sql/checks/AD60-check.sql
+admin-desk/sql/checks/AD61-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

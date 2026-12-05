@@ -6172,6 +6172,150 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-18",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): one-time grant table: 10 minutes, single use, SHA-256 only, bound to account and names (NIST 800-63B-4 4.1.2.2)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_key_transfer (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-19",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): 244 random bits secret (NIST: at least 112), never stored",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "sec := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-20",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): issue needs the open Security Vault of this session",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "IF NOT desk.fadm_vault_gate(p_owner, p_th) THEN RETURN desk.fadm_key_transfer_refuse",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-21",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): issue burns one fresh hardware touch (authentication at the highest AAL already on the account, NIST 4.1.2.1)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "IF NOT desk.passkey_take_touch(p_owner, p_touch) THEN RETURN desk.fadm_key_transfer_refuse",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-22",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): table law: the first key on a new name only through a used grant in the same transaction",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "CREATE TRIGGER fadm_passkey_host_guard BEFORE INSERT ON desk.fadm_passkey",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-23",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): notification on the alert board for every issue (NIST 4.1.2.1)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "PERFORM desk.fadm_alert_raise('security', 'high', 'key_transfer.issued'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-24",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): cancel at once (NIST: quick invalidation of a misbinding)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_key_transfer_cancel(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-25",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): RFC 9162 inclusion proof over the hash-chained event record",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_key_transfer_proof(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-26",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-11 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): the served name moves append-only, hash-chained, with as-of history",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_host_state (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-27",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-11 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): AD01 one-name CHECK replaced by a foreign key to the registry of Hub names",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "ADD CONSTRAINT fadm_passkey_rp_host_fk FOREIGN KEY (rp_id) REFERENCES desk.fadm_host (name)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-28",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-11 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): a new key carries the served name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD61.sql",
+   "must": "ALTER TABLE desk.fadm_passkey ALTER COLUMN rp_id SET DEFAULT desk.fadm_host_served();",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-29",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): Rust door start: vault open + chairman + touch, link with the secret in the fragment",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/key_transfer.rs",
+   "must": "pub async fn start(h: HeaderMap, body: Bytes) -> Response {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-30",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): Rust door enrol: WebAuthn create ceremony checked against the NEW name before the database binds",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/key_transfer.rs",
+   "must": "let point = match passkey::verify_registration(passkey::rp_id(), &passkey::origin()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-31",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): the secret rides only in the URL fragment (never sent to a server, never in a log)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/key_transfer.rs",
+   "must": "pub fn link(to: &str, secret: &str) -> String { format!(\"https://{to}/#transfer={secret}\") }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-32",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-11 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): Tokio start task writes the served name into the database (timeout, retries, never stops the Hub)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/key_transfer.rs",
+   "must": "pub async fn observe_at_start() {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-33",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-4 in CODE (his 5 Dec word: MIG-4 key transfer + AD61, world advance level): routes under the vault prefix (RFC 9421 hmac-sha512 required)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/vault/transfer/enrol\", post(key_transfer::enrol))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

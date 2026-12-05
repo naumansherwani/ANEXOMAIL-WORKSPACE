@@ -45,6 +45,7 @@ mod wt;
 mod signed;
 mod wkd; mod pq;
 
+mod key_transfer;   // BL-R3A0-MIGRATE MIG-4: the one-time key transfer to the new Hub name (AD61)
 mod hostcfg;   // BL-R3A0-MIGRATE MIG-1: the ONE place for the Hub host name (DESK_HOST, checked, default = today)
 const BIND: &str = "127.0.0.1:4400";
 const DIST: &str = "/opt/anexomail-desk/dist-desk";
@@ -128,6 +129,7 @@ async fn main() {
     tokio::spawn(door::warm());
     tokio::spawn(door::listen_plans());
     tokio::spawn(bind_exception::expiry_worker());
+    tokio::spawn(key_transfer::observe_at_start());   // BL-R3A0-MIGRATE MIG-11: the database learns the served name and the redirect-only old name (AD61, a row only on a change)
     tokio::spawn(level::integrity_worker());        // BL-29CC1-EXECWORD: recompute the hierarchy record every 5 minutes; a broken record stops every level change
     tokio::spawn(consent_cp::outbox_worker());      // Z4b-3: push the requested consents to the Control Plane and apply the verified answers (needs the Control Plane configured; else it idles)
     let index = format!("{DIST}/desk.html");
@@ -181,6 +183,10 @@ async fn main() {
         .route("/desk/v1/vault/lock/lock", post(vault_gate::lock))
         .route("/desk/v1/vault/lock/keep", post(vault_gate::keep))
         .route("/desk/v1/vault/lock/policy", post(vault_gate::policy))
+        .route("/desk/v1/vault/transfer/start", post(key_transfer::start))      // BL-R3A0-MIGRATE MIG-4 (AD61)
+        .route("/desk/v1/vault/transfer/enrol", post(key_transfer::enrol))
+        .route("/desk/v1/vault/transfer/cancel", post(key_transfer::cancel))
+        .route("/desk/v1/vault/transfer/status", post(key_transfer::status))
         .route("/desk/v1/bind/propose", post(bind_exception::propose))
         .route("/desk/v1/bind/decide", post(bind_exception::decide))
         .route("/desk/v1/bind/withdraw", post(bind_exception::withdraw))
