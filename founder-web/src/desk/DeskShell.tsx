@@ -108,7 +108,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
 .dsk-row{display:contents}
 @media (min-width:820px){.dsk-homem{display:none}
  .dsk-scroll{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.4) transparent;padding-right:2px}
- .dsk-grp{display:block;margin:16px 10px 4px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;color:var(--mute);opacity:.85}
+ .dsk-grp{display:block;margin:16px 0 4px 10px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;color:var(--mute);opacity:.85}
  .dsk-row{position:relative;display:flex;align-items:center}.dsk-row .dsk-nav{flex:1}
  .dsk-pin{display:grid;place-items:center;position:absolute;right:6px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;opacity:0}
  .dsk-row:hover .dsk-pin,.dsk-row:focus-within .dsk-pin,.dsk-pin[aria-pressed=true]{opacity:1}.dsk-pin[aria-pressed=true]{color:#BFD6FF}.dsk-pin:focus-visible{outline:2px solid #BFD6FF}
