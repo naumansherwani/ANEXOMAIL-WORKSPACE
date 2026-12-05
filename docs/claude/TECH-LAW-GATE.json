@@ -6136,6 +6136,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-14",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-3 in CODE (his 5 Dec word: tarteeb MIG-3, advance technology Rule 52 web search): WebAuthn L3 topOrigin refused (no ceremony inside a foreign frame)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs",
+   "must": "if v.get(\"topOrigin\").is_some() { return Err(\"pk_top_origin\"); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-15",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-3 in CODE (his 5 Dec word: tarteeb MIG-3, advance technology Rule 52 web search): a key of the old name never opens the Vault on the new name; only MIG-4 moves it",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs",
+   "must": "fn mig3_key_of_old_name_is_refused_on_new_name()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-16",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-3 in CODE (his 5 Dec word: tarteeb MIG-3, advance technology Rule 52 web search): RP ID = exact host, never the parent domain (isolation from the founder host)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/hostcfg.rs",
+   "must": "fn mig3_rp_id_is_the_exact_host_never_the_parent()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

@@ -11,3 +11,7 @@ Law file: docs/claude/RULE-52-COMBO-LAW-24NOV.md. Gate: rules-gate.py rule "RULE
 - 1 Dec 2026, BL-29CC1-D1 (S): RFC 9421 signature parameters created + expires + nonce + keyid + tag on every bridge request; IETF WIMSE workload HTTP-signature draft as the service-to-service shape; replayed nonce refused. Code home: BL-29CC1-D3 (Rust door).
 - 1 Dec 2026, BL-29CC1-D1 (L): audit line written BEFORE the answer, failures logged as well as successes (OWASP). Code home: BL-29CC1-D2 (SQL) + D3.
 - 1 Dec 2026, BL-29CC1-D1: aggregate-only answers with small-cell suppression (minimum group size, k-anonymity style, as privacy-checked analytics APIs do); noise injection / differential privacy noted as a possible later step, not adopted. Code home: BL-29CC1-D2 (SQL counts).
+
+
+## STANDING RULE BY HIS WORD (5 Dec 2026): web-search advance technology goes INTO Rule 52 automatically
+Every advance technology that a web search of any phase brings is written into Rule 52 at once (this file + the phase checklist + the blueprint row), without being asked; Rule 52 grows with every search. FIRST ENTRY (BL-R3A0-MIGRATE MIG-3): W3C WebAuthn Level 3: passkey RP ID = exact host (never a shared parent domain across security domains), rpIdHash + origin bind every key, crossOrigin and topOrigin refused; together with the Rule 52 hybrid (Ed25519 AND ML-DSA-65) on every answer.

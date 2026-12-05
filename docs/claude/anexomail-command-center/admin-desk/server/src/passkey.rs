@@ -36,6 +36,8 @@ fn client_data(cd: &[u8], typ: &str, challenge_hex: &str, origin: &str) -> Resul
     if v["challenge"].as_str() != Some(want.as_str()) { return Err("pk_bad_challenge"); }
     if v["origin"].as_str() != Some(origin) { return Err("pk_bad_origin"); }
     if v["crossOrigin"].as_bool() == Some(true) { return Err("pk_cross_origin"); }
+    // MIG-3 (WebAuthn L3 5.8.1 topOrigin): topOrigin is present only when the ceremony ran inside a frame of another site; the Hub never runs inside a frame, so it is refused.
+    if v.get("topOrigin").is_some() { return Err("pk_top_origin"); }
     Ok(())
 }
 fn auth_data(ad: &[u8], rp_id: &str, attested: bool) -> Result<u32, &'static str> {
@@ -74,6 +76,26 @@ pub(crate) mod tests {
     pub const CH: &str = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
     pub fn pair() -> EcdsaKeyPair { let rng = SystemRandom::new(); let pk = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng).unwrap(); EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, pk.as_ref(), &rng).unwrap() }
     pub fn cdj(typ: &str, ch: &str, origin: &str) -> Vec<u8> { serde_json::json!({"type": typ, "challenge": B64U.encode(hex_dec(ch).unwrap()), "origin": origin, "crossOrigin": false}).to_string().into_bytes() }
+    /// MIG-3: a key made for the old name can never open the Vault on the new name (rpIdHash and origin both bind it); the only way across is the MIG-4 transfer.
+    #[test] fn mig3_key_of_old_name_is_refused_on_new_name() {
+        let (old, new) = (crate::hostcfg::DEFAULT_HOST, crate::hostcfg::NEW_HOST);
+        let (old_o, new_o) = (format!("https://{old}"), format!("https://{new}"));
+        let k = pair(); let pt = k.public_key().as_ref().to_vec(); let rng = SystemRandom::new();
+        let sign = |rp: &str, o: &str| { let cd = cdj("webauthn.get", CH, o); let ad = adata(rp, UP | UV, 3, None); let mut m = ad.clone(); m.extend_from_slice(&Sha256::digest(&cd)); (cd, ad.clone(), k.sign(&rng, &m).unwrap().as_ref().to_vec()) };
+        let (cd, ad, sg) = sign(old, &old_o);
+        assert_eq!(verify_assertion(&pt, old, &old_o, CH, &cd, &ad, &sg), Ok(3));              // works where it was made
+        assert_eq!(verify_assertion(&pt, new, &new_o, CH, &cd, &ad, &sg), Err("pk_bad_origin")); // its origin is the old name
+        let (cd, ad, sg) = sign(old, &new_o);
+        assert_eq!(verify_assertion(&pt, new, &new_o, CH, &cd, &ad, &sg), Err("pk_bad_rp"));     // even with the new origin, its rpIdHash is the old name
+        let (cd, ad, sg) = sign(new, &new_o);
+        assert_eq!(verify_assertion(&pt, new, &new_o, CH, &cd, &ad, &sg), Ok(3));              // a key made on the new name works there
+    }
+    #[test] fn mig3_top_origin_is_refused() {
+        let mut v: serde_json::Value = serde_json::from_slice(&cdj("webauthn.get", CH, ORIGIN)).unwrap();
+        v["topOrigin"] = serde_json::json!("https://evil.example");
+        assert_eq!(client_data(v.to_string().as_bytes(), "webauthn.get", CH, ORIGIN), Err("pk_top_origin"));
+        assert_eq!(client_data(&cdj("webauthn.get", CH, ORIGIN), "webauthn.get", CH, ORIGIN), Ok(()));
+    }
     pub fn adata(rp: &str, flags: u8, count: u32, cred: Option<&[u8]>) -> Vec<u8> {
         let mut a = Sha256::digest(rp.as_bytes()).to_vec(); a.push(flags); a.extend_from_slice(&count.to_be_bytes());
         if let Some(c) = cred { a.extend_from_slice(&[0u8; 16]); a.extend_from_slice(&(c.len() as u16).to_be_bytes()); a.extend_from_slice(c); a.extend_from_slice(&[0xa5]); } a

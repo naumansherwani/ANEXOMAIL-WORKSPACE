@@ -90,5 +90,11 @@ mod tests {
         assert_eq!(legacy_target(DEFAULT_HOST, "/x", None, DEFAULT_HOST), None); // no legacy setting = nothing changes
         assert_eq!(legacy_target(DEFAULT_HOST, "//evil.com/x", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/")); // never an open redirect
     }
+    /// MIG-3: the RP ID is the exact host, never the parent anexomail.com: a parent RP ID would let one passkey scope cover the founder host too (isolation law).
+    #[test] fn mig3_rp_id_is_the_exact_host_never_the_parent() {
+        for h in KNOWN { assert_eq!(check(Some(h)).unwrap(), h); assert!(h.ends_with(".anexomail.com") && h != "anexomail.com"); }
+        if std::env::var("DESK_HOST").is_ok() { return; }
+        assert_eq!(rp_id(), host()); assert_eq!(origin(), format!("https://{}", rp_id()));
+    }
     #[test] fn new_name_is_on_the_list_and_differs() { assert!(KNOWN.contains(&NEW_HOST)); assert_ne!(NEW_HOST, DEFAULT_HOST); }
 }
