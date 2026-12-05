@@ -784,6 +784,28 @@ try:
             break
 except Exception as _x2:
     fail("WEBHOOK BAN", "check cannot run: " + str(_x2)[:120])
+# RULE 52 APPLY AT ONCE (his 6 Dec 2026 goal, STANDING FOREVER, one goal for AWAM + FOUNDER + HUB: "jab bhi advance technology Rule 52 web search se mile gi woh ek dum se apply kerna hai"): a web-search finding may not stay words in a file.
+# Every NEW entry added to the Rule 52 file (an added line that starts "<NUMBER IN WORDS> ENTRY (") must say WHERE IT BECAME CODE: and name a gate id that is ok in TECH-LAW-GATE.json, points at a code file (a .md file is not code)
+# and whose text is really in that file; or it must say NOT APPLIED, TOLD TO HIM: with the reason. Law: docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md (section 6 DEC 2026).
+try:
+    import json as _j52
+    _r52 = "docs/claude/RULE-52-COMBO-LAW-24NOV.md"
+    _d52 = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color", "--", _r52], capture_output=True, text=True).stdout
+    _g52 = {c["id"]: c for c in _j52.load(open("docs/claude/TECH-LAW-GATE.json"))["checks"]}
+    for _l52 in _d52.splitlines():
+        if _l52.startswith("+++") or not re.match(r"^\+[A-Z]+(?:-[A-Z]+)* ENTRY \(", _l52):
+            continue
+        if re.search(r"NOT APPLIED, TOLD TO HIM:\s*\S.{20,}", _l52):
+            continue
+        _ok52 = False
+        for _i52 in re.findall(r"gate ids? ((?:[A-Z0-9]+-)+\d+)", _l52):
+            _c52 = _g52.get(_i52)
+            if _c52 and _c52.get("status") == "ok" and _c52.get("must") and not _c52["file"].endswith(".md") and os.path.exists(_c52["file"]) and _c52["must"] in open(_c52["file"], errors="ignore").read():
+                _ok52 = True
+        if "WHERE IT BECAME CODE:" not in _l52 or not _ok52:
+            fail("RULE 52 APPLY AT ONCE", _l52[1:70].strip() + ": a web-search finding was added to Rule 52 without real code. His 6 Dec 2026 goal: what a search finds is applied at once. The entry must say 'WHERE IT BECAME CODE:' with a 'gate id <ID>' that is ok in TECH-LAW-GATE.json and points at a code file, or 'NOT APPLIED, TOLD TO HIM: <reason>' (docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md)")
+except Exception as _x52:
+    fail("RULE 52 APPLY AT ONCE", "check cannot run: " + str(_x52)[:120])
 # RESUME POINT (founder 11 Nov 2026 04:45, "compact chat ka masla forever solve kero"): docs/claude/RESUME-POINT.md must travel with every code/ledger change, so a new chat always finds the real state.
 rp = "docs/claude/RESUME-POINT.md"
 if (code_staged or "docs/cursor-work/DONE-DO-NOT-REPEAT.md" in staged) and rp not in staged:

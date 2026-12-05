@@ -6649,6 +6649,24 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-71",
+   "why": "His 6 Dec 2026 law given inside phase BL-R3A0-MIGRATE (his goal, Rule 52 APPLY AT ONCE, standing forever, one goal for AWAM, FOUNDER and HUB): the commit gate refuses a new Rule 52 entry that has no real code (a gate id found in a code file) and no NOT APPLIED, TOLD TO HIM reason",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "fail(\"RULE 52 APPLY AT ONCE\", _l52[1:70].strip()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-72",
+   "why": "His 6 Dec 2026 law given inside phase BL-R3A0-MIGRATE (his goal, Rule 52 APPLY AT ONCE, standing forever, one goal for AWAM, FOUNDER and HUB): rules-read.py prints the apply-at-once law FIRST after every compaction and new chat",
+   "file": "docs/cursor-work/server/rules-read.py",
+   "must": "print(\"RULE 52 APPLY AT ONCE",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
