@@ -193,7 +193,7 @@ founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-Bt4ubpWs.wasm
 founder-web/dist-desk/assets/desk-BTQLroP4.css
-founder-web/dist-desk/assets/desk-DtZfAkLU.js
+founder-web/dist-desk/assets/desk-DHmRiwe3.js
 founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css
@@ -414,6 +414,7 @@ founder-web/src/desk/DeskStaff.tsx
 founder-web/src/desk/DeskTelemetry.tsx
 founder-web/src/desk/DeskTitle.tsx
 founder-web/src/desk/DeskVault.tsx
+founder-web/src/desk/DeskVaultRenew.tsx
 founder-web/src/desk/desk_bind_pure.test.ts
 founder-web/src/desk/desk_bind_pure.ts
 founder-web/src/desk/desk_bridge_pure.test.ts
@@ -492,6 +493,9 @@ founder-web/src/desk/desk_vault_lock_pure.test.ts
 founder-web/src/desk/desk_vault_lock_pure.ts
 founder-web/src/desk/desk_vault_pure.test.ts
 founder-web/src/desk/desk_vault_pure.ts
+founder-web/src/desk/desk_vault_renew.ts
+founder-web/src/desk/desk_vault_renew_pure.test.ts
+founder-web/src/desk/desk_vault_renew_pure.ts
 founder-web/src/desk/kernel/00-FOUNDER-TECH-RULE.md
 founder-web/src/desk/kernel/anexomail_desk_kernel.d.ts
 founder-web/src/desk/kernel/anexomail_desk_kernel.js

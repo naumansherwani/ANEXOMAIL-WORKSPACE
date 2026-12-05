@@ -129,6 +129,31 @@ pub async fn renew_status(h: HeaderMap, body: Bytes) -> Response {
     out(StatusCode::OK, serde_json::json!({"state": st, "served": v["served"], "keys_here": v["keys_here"], "wrapped_here": v["wrapped_here"], "vault_version": v["vault_version"], "needs_keys": v["needs_keys"]}).to_string())
 }
 
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct RenewHistoryIn { local: String }
+/// POST /desk/v1/vault/renew/history {local} (BL-R3A0-MIGRATE MIG-4d part 3, SQL AD64): pending = a renewal was left half-finished (the screen shows Finish making your vault); rows = the last 20 renewals,
+/// each with its UTC time, the served address, the last 8 characters of the old and new key and whether the new key got its sealed vault. Open Vault gate first; closed shape, never a whole key.
+pub async fn renew_history(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    let Ok(b) = serde_json::from_slice::<RenewHistoryIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if !local_ok(&b.local) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let Some(j) = tokio::time::timeout(std::time::Duration::from_secs(5), one(&c, &format!("select desk.fadm_vault_renew_history('{o}'::uuid, {})::text", lit(&b.local)))).await.ok().flatten() else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
+    if v["why"] != "ok" { return out(StatusCode::CONFLICT, serde_json::json!({"outcome": renew_word(v["why"].as_str())}).to_string()); }
+    out(StatusCode::OK, serde_json::json!({"pending": v["pending"].as_bool() == Some(true), "rows": history_rows(&v["rows"])}).to_string())
+}
+/// Closed shape of one history row: anything that does not fit is dropped, never passed through.
+pub fn history_rows(rows: &serde_json::Value) -> Vec<serde_json::Value> {
+    let hex8 = |s: &str| s.len() == 8 && s.bytes().all(|x| x.is_ascii_digit() || (b'a'..=b'f').contains(&x));
+    let host = |s: &str| !s.is_empty() && s.len() <= 253 && s.bytes().all(|x| x.is_ascii_lowercase() || x.is_ascii_digit() || x == b'.' || x == b'-');
+    let at = |s: &str| s.len() == 20 && s.ends_with('Z') && s.as_bytes().get(10) == Some(&b'T');
+    rows.as_array().map(|a| a.iter().take(20).filter_map(|r| {
+        let (t, sv, oe, ne) = (r["at"].as_str()?, r["served"].as_str()?, r["old_end"].as_str()?, r["new_end"].as_str()?);
+        if !at(t) || !host(sv) || !hex8(oe) || !hex8(ne) { return None; }
+        let ov = r["old_version"].as_i64().filter(|x| *x >= 1 && *x < 1_000_000)?;
+        Some(serde_json::json!({"at": t, "served": sv, "old_end": oe, "new_end": ne, "old_version": ov, "sealed": r["sealed"].as_bool() == Some(true)}))
+    }).collect()).unwrap_or_default()
+}
+
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct OpenIn { touch: i64, local: String }
 /// POST /desk/v1/vault/open: burns one fresh touch, gets the single-use ticket from the database and reads the vault with it in the same call. The ticket is never sent to the browser.
 pub async fn open(h: HeaderMap, body: Bytes) -> Response {
@@ -153,6 +178,14 @@ mod tests {
     #[test] fn bytea_literals_are_hex_only() { assert_eq!(bytea(&[0, 255]), "'\\x00ff'::bytea"); }
     #[test] fn publish_words_are_closed() { assert_eq!(publish_word(Some("secret_key")), "secret_key"); assert_eq!(publish_word(Some("drop table")), "refused"); assert_eq!(publish_word(None), "refused"); }
     #[test] fn publish_body_refuses_unknown_fields() { assert!(serde_json::from_str::<PublishIn>(r#"{"touch":1,"local":"security","fingerprint":"a","cert":"b","x":1}"#).is_err()); }
+    #[test] fn history_rows_keep_only_the_closed_shape() {
+        let v = serde_json::json!([{"at":"2026-12-06T10:00:00Z","served":"commandcenteros.anexomail.com","old_end":"a1b2c3d4","new_end":"00ff00ff","old_version":3,"sealed":true,"extra":"x"},
+            {"at":"2026-12-06T10:00:00Z","served":"commandcenteros.anexomail.com","old_end":"a1b2c3d4e5","new_end":"00ff00ff","old_version":3,"sealed":true},
+            {"at":"bad","served":"x","old_end":"a1b2c3d4","new_end":"00ff00ff","old_version":1}]);
+        let r = history_rows(&v); assert_eq!(r.len(), 1); assert!(r[0].get("extra").is_none()); assert_eq!(r[0]["sealed"], true);
+        assert!(history_rows(&serde_json::json!("x")).is_empty());
+        assert!(serde_json::from_str::<RenewHistoryIn>(r#"{"local":"security","x":1}"#).is_err());
+    }
     #[test] fn renew_words_are_closed() { assert_eq!(renew_word(Some("vault_openable_here")), "vault_openable_here"); assert_eq!(renew_word(Some("needs_two_keys")), "needs_two_keys"); assert_eq!(renew_word(Some("x; drop")), "refused"); assert_eq!(renew_word(None), "refused"); }
     #[test] fn renew_body_refuses_unknown_fields() { assert!(serde_json::from_str::<RenewIn>(r#"{"touch":1,"local":"security","fingerprint":"a","cert":"b","x":1}"#).is_err()); assert!(serde_json::from_str::<RenewStatusIn>(r#"{"local":"security","x":1}"#).is_err()); }
     #[test] fn answer_words_are_closed() { assert_eq!(word(Some("ok")), "ok"); assert_eq!(word(Some("no_fresh_touch")), "no_fresh_touch"); assert_eq!(word(Some("select 1")), "refused"); assert_eq!(word(None), "refused"); }

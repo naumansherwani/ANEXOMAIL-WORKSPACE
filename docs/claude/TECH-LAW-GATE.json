@@ -6811,6 +6811,186 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-89",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: SQL AD64 read door: half-finished renewal + last 20 renewals",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_vault_renew_history",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-90",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: SQL AD64: a renewal stored but not sealed is half-finished (Rule 52 tenth entry)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql",
+   "must": "'pending', coalesce(pend, false)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-91",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: SQL AD64: only the last 8 characters of a key leave the door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql",
+   "must": "right(q.new_fingerprint, 8)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-92",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: CHECK file",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD64-check.sql",
+   "must": "AD64-check",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-93",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: Rust Tokio door behind the open Vault, closed shape",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
+   "must": "pub async fn renew_history(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-94",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: Rust closed row shape, anything else dropped",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
+   "must": "pub fn history_rows(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-95",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: route under the RFC 9421 signed vault prefix",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "\"/desk/v1/vault/renew/history\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-96",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: screen view: only renew and needs_keys take over",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export function renewView(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-97",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: resume state words (half-finished, not failed)",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export const TITLE_RESUME = \"Finish making your vault\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-98",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: one review line before the first touch",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export const REVIEW",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-99",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: progress Step N of 3",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export function stepText(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-100",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: Try again after a failed touch",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export function buttonLabel(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-101",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: Vault history line",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export function historyLine(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-102",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: alert line (ledger vault.renew, high)",
+   "file": "founder-web/src/desk/desk_vault_renew_pure.ts",
+   "must": "export const ALERT_LINE",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-103",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: verify after the rotation: status must say openable (Rule 52 tenth entry)",
+   "file": "founder-web/src/desk/desk_vault_renew.ts",
+   "must": "new VaultWord(\"not_verified\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-104",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: kernel make -> renew door -> kernel seal -> put, resumable in the tab",
+   "file": "founder-web/src/desk/desk_vault_renew.ts",
+   "must": "export async function runRenew(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-105",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: the new-vault card",
+   "file": "founder-web/src/desk/DeskVaultRenew.tsx",
+   "must": "export function RenewCard(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-106",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: SHURU KERO CODES REAL): MIG-4d part 3: one-line mount in the Security key vault box",
+   "file": "founder-web/src/desk/DeskVault.tsx",
+   "must": "<RenewCard",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-107",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: ADVANCE CODES LIKHO): MIG-4d part 3: SQL AD64: AS OF history (bitemporal read of the vault history)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql",
+   "must": "p_as_of timestamptz DEFAULT NULL",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-108",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: ADVANCE CODES LIKHO): MIG-4d part 3: SQL AD64: one throttled hash-chained ledger line per reader, address and 10 minutes under an advisory lock (OWASP logging)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql",
+   "must": "'vault.history', jsonb_build_object",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

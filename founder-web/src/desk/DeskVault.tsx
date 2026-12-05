@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AUTO_LOCK_MS, nextStep, say, stepList, type Pk, type VaultState } from "./desk_vault_pure";
 import { KeyTransferRow } from "./DeskKeyTransfer";
+import { RenewCard } from "./DeskVaultRenew";
 import { backupText, loadState, lock, proveHeld, registerPasskey, runCeremony, unlock, VaultWord, type Ctx } from "./desk_vault";
 
 /** ADMIN DESK sealed vault (BL-48, B12 G3v): the security@ key is made in THIS browser by the Rust kernel, sealed with two hardware keys (PRF) and stored as ciphertext only. Only the owner sees this card.
@@ -14,7 +15,7 @@ const CSS = `
 export function DeskVault() {
   const [st, setSt] = useState<{ passkeys: Pk[]; vault: VaultState } | null | "loading">("loading");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState<{ fp: string; proven: boolean } | null>(null); const [saved, setSaved] = useState<Ctx | null>(null);
+  const [open, setOpen] = useState<{ fp: string; proven: boolean } | null>(null); const [saved, setSaved] = useState<Ctx | null>(null); const [renewing, setRenewing] = useState(false);
   const ctx = useRef<Ctx>({}); const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reload = useCallback(async () => setSt(await loadState()), []);
   useEffect(() => { void reload(); }, [reload]);
@@ -42,10 +43,11 @@ export function DeskVault() {
         </>}
         {step === "done" && <>
           <p role="status" style={{ margin: 0 }}><b>Sealed.</b> Version {st.vault.version}, {st.vault.passkeys} keys can open it.</p>
-          {!open && <div className="dkv-row">{prfKeys.map((p) => <button key={p.cred} className="dkv-btn" disabled={busy} onClick={() => run(async () => { const fp = await unlock(p.cred); setOpen({ fp, proven: true }); timer.current = setTimeout(() => void doLock(), AUTO_LOCK_MS); setMsg("Opened in this tab only. It locks by itself in 5 minutes."); })}>Open with {p.label || "key"}</button>)}</div>}
+          {!open && !renewing && <div className="dkv-row">{prfKeys.map((p) => <button key={p.cred} className="dkv-btn" disabled={busy} onClick={() => run(async () => { const fp = await unlock(p.cred); setOpen({ fp, proven: true }); timer.current = setTimeout(() => void doLock(), AUTO_LOCK_MS); setMsg("Opened in this tab only. It locks by itself in 5 minutes."); })}>Open with {p.label || "key"}</button>)}</div>}
           {open && <><p style={{ margin: "10px 0 0" }}><b>Open in this tab.</b> Key <span className="dkv-fp">{open.fp}</span></p>
             <div className="dkv-row"><button className="dkv-btn" disabled={busy} onClick={() => run(async () => { const f = await proveHeld(); setOpen({ fp: f, proven: f === open.fp }); setMsg(f === open.fp ? "Proof passed: encrypted, decrypted, signed and verified." : "Proof failed."); })}>Prove it works</button>
               <button className="dkv-btn" onClick={() => { void doLock(); setMsg("Locked."); }}>Lock now</button></div></>}
+          <RenewCard keys={prfKeys} all={st.passkeys} onActive={setRenewing} onChange={() => void reload()} onSaved={setSaved} />
           <KeyTransferRow keys={prfKeys} />
         </>}
         {saved && <div className="dkv-row"><button className="dkv-btn" onClick={() => { const u = URL.createObjectURL(new Blob([backupText(saved)], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "security-vault-sealed.json"; a.click(); URL.revokeObjectURL(u); }}>Download the sealed copy</button></div>}
