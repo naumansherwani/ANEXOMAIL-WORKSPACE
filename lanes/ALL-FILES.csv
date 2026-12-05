@@ -2091,6 +2091,7 @@ docs/cursor-work/server/qconnect-who-writes.sh,awam,"awam deploy / brain scripts
 docs/cursor-work/server/qstate.py,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/quic-steer-facts.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/quic-steer-install.sh,awam,"awam deploy / brain scripts"
+docs/cursor-work/server/quic-steer-newname.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/rec.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/repo-capture-server.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/repo-vs-server-audit.sh,awam,"awam deploy / brain scripts"

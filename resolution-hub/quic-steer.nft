@@ -3,7 +3,7 @@
 #
 # 1. the FIRST packets of a NEW udp 443 flow are held and shown to quic-steer
 #    (flag bypass: if quic-steer is not running they pass untouched, never dropped);
-# 2. quic-steer stamps mark 0x5e1 on flows of the Hub name;
+# 2. quic-steer stamps a mark on flows of a Hub name (0x5e1 old name, 0x5e2 new name);
 # 3. a marked flow is redirected to the Hub udp port on the same address (the client
 #    address is kept; conntrack sends the reply back from port 443).
 table inet quic_steer {
@@ -14,5 +14,6 @@ table inet quic_steer {
 	chain steer {
 		type nat hook prerouting priority -100; policy accept;
 		udp dport 443 meta mark 0x5e1 redirect to :4400
+		udp dport 443 meta mark 0x5e2 redirect to :4400
 	}
 }

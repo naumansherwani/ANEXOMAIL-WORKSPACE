@@ -6415,6 +6415,51 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-45",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 the shipped list carries both Hub names, one mark each (test)",
+   "file": "resolution-hub/tests/real.rs",
+   "must": "fn mig12_shipped_list_has_both_hub_names_and_the_rule_knows_both_marks",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-46",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 the kernel rule redirects both marks to the Hub port",
+   "file": "resolution-hub/quic-steer.nft",
+   "must": "udp dport 443 meta mark 0x5e2 redirect to :4400",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-47",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 the new list is signed again by Ed25519 AND ML-DSA-65 in a private folder before anything is replaced",
+   "file": "docs/cursor-work/server/quic-steer-newname.sh",
+   "must": "\"$BIN/quic-steer\" sign \"$W\" >/dev/null || die",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-48",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 kernel rules swapped in ONE nft transaction (no gap, no duplicate rule)",
+   "file": "docs/cursor-work/server/quic-steer-newname.sh",
+   "must": "{ echo \"table inet quic_steer\"; echo \"delete table inet quic_steer\"; cat \"$f\"; } > \"$t\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-49",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 proof with a real QUIC first flight: old name still steered, new name steered, any failure restores the backup",
+   "file": "docs/cursor-work/server/quic-steer-newname.sh",
+   "must": "[ \"${S2:-0}\" -gt \"${S1:-0}\" ] || die \"the NEW Hub name was NOT steered",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
