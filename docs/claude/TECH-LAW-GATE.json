@@ -6460,6 +6460,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-50",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14 nothing changes until the Hub serves the new name (else the founder-Hub link would break)",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "[ \"$HN\" = 200 ] || stop \"the Hub does not serve $NEW yet",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-51",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14 his law: the old name must no longer get data before the founder moves",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "[ \"$HO\" != 200 ] || stop \"the Hub still serves $OLD with data",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-52",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14a RFC 9525: the new name must be a DNS-ID in subjectAltName of the Hub certificate, the Common Name is never used",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "grep -qx \"DNS:$NEW\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-53",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14 real QUIC handshake with server name = new name, post-quantum key exchange only (anexomail-desk h3check)",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "\"$DESK_BIN\" h3check \"$QADDR\" \"$NEW\" \"$CRT\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-54",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14 Rule 52 hybrid: the Hub keys on the new name equal the keys the founder pins (Ed25519 AND ML-DSA-65)",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "[ \"$GOT\" = \"$PIN\" ] || stop",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-55",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14 one line replaced atomically, any failure after the backup restores the founder config",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "restore \"the founder bridge reader did not start with the new name\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-56",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-14 his law: no trace of the old name left in the founder config",
+   "file": "docs/cursor-work/server/founder-bridge-newname.sh",
+   "must": "grep -q \"$OLD\" \"$CONF\" && restore",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-57",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 4 founder bridge address): MIG-15 RFC 9421: @authority is not a covered component, so the name move leaves every bridge signature valid",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "const COV: &str = \"(\\\"@method\\\" \\\"@path\\\" \\\"content-type\\\" \\\"content-digest\\\")\";",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

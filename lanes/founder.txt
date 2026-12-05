@@ -43,6 +43,7 @@ docs/cursor-work/founder/plan-surface-matrix.md
 docs/cursor-work/founder/tools/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/founder/tools/founder-stack-audit.py
 docs/cursor-work/founder/tools/plan-surface-matrix.mjs
+docs/cursor-work/server/founder-bridge-newname.sh
 docs/cursor-work/server/founder-dbsc.sh
 docs/cursor-work/server/founder-device.sh
 docs/cursor-work/server/founder-dns-audit.sh
