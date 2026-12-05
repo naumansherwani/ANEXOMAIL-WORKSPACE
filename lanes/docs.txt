@@ -644,6 +644,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/desk-sql-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-test-alert.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-vault-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/gen-pkg-seed.py
+docs/claude/anexomail-command-center/admin-desk/scripts/hub-host.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/wkd-caddy.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-cleanup.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-timing.sh
@@ -670,6 +671,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/deliverability.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/door.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/hostcfg.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/ledger.rs
@@ -866,7 +868,7 @@ docs/claude/anexomail-command-center/admin-desk/tools/gen-ad9.py
 docs/claude/anexomail-command-center/admin-desk/web/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/web/README.md
 docs/claude/anexomail-command-center/domain-migration/00-FOUNDER-TECH-RULE.md
-docs/claude/anexomail-command-center/domain-migration/BL-R3A0-MIGRATE-DOMAIN-CHECKLIST-05DEC.md
+docs/claude/anexomail-command-center/domain-migration/BL-R3A0-MIGRATE-DOMAIN-FEATURE-CHECKLIST-05DEC.md
 docs/claude/awam-passkey-reference/00-FOUNDER-TECH-RULE.md
 docs/claude/awam-passkey-reference/E139_founder_webauthn_l3.sql.txt
 docs/claude/awam-passkey-reference/E151_ceremony.sql.txt

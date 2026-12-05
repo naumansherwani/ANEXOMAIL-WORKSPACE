@@ -12,7 +12,6 @@ use std::sync::OnceLock;
 use subtle::ConstantTimeEq;
 
 pub const BOUND_COOKIE: &str = "__Host-anx_ddbsc";
-const HOST: &str = "admindesk.anexomail.com";
 const START: &str = "/desk/v1/dbsc/start";
 const REFRESH: &str = "/desk/v1/dbsc/refresh";
 const CH_TTL: i64 = 60;
@@ -93,9 +92,9 @@ fn thex(th: &[u8; 32]) -> String { format!("'\\x{}'::bytea", hex(th)) }
 async fn q(c: &tokio_postgres::Client, sql: &str) -> Result<Option<String>, Fail> { rows(c, sql).await.map_err(|_| Fail::Db).map(|v| v.first().and_then(|r| r.get(0)).map(str::to_string)) }
 async fn refuse(c: &tokio_postgres::Client, th: &[u8; 32], why: &str, step: &str) { let _ = q(c, &format!("select desk.fadm_dbsc_refuse({}, {}, {})::text", thex(th), lit(why), lit(step))).await; }
 pub fn config(sid: &str) -> Value {
-    let ex = |p: &str| json!({"type": "exclude", "domain": HOST, "path": p});
+    let ex = |p: &str| json!({"type": "exclude", "domain": crate::hostcfg::host(), "path": p});
     json!({"session_identifier": sid, "refresh_url": REFRESH,
-           "scope": {"origin": format!("https://{HOST}"), "include_site": false, "scope_specification": [ex("/desk/v1/dbsc/"), ex("/desk/v1/health"), ex("/desk/v1/key")]},
+           "scope": {"origin": crate::hostcfg::origin(), "include_site": false, "scope_specification": [ex("/desk/v1/dbsc/"), ex("/desk/v1/health"), ex("/desk/v1/key")]},
            "credentials": [{"type": "cookie", "name": BOUND_COOKIE, "attributes": "Secure; HttpOnly; SameSite=Strict; Path=/"}],
            "allowed_refresh_initiators": []})
 }

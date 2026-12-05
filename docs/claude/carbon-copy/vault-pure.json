@@ -6,7 +6,7 @@
  "founder": "founder-web/src/vault/vault_pure.ts",
  "ops": [
   {
-   "old": "// B12 SEALED VAULT, pure part (no browser APIs here, tested with bun): words, salts, base64url, step list. The secret key never passes through this file.\nexport const LOCAL = \"security\";\nexport const USER_ID = \"security <security@anexomail.com>\";\nexport const RP_ID = \"admindesk.anexomail.com\";",
+   "old": "// B12 SEALED VAULT, pure part (no browser APIs here, tested with bun): words, salts, base64url, step list. The secret key never passes through this file.\nexport const LOCAL = \"security\";\nexport const USER_ID = \"security <security@anexomail.com>\";\nexport { HUB_HOST as RP_ID } from \"./desk_host_pure\";   // MIG-1: passkey RP ID = the Hub host of this page",
    "new": "// FV4 FOUNDER SECURITY VAULT, pure part (copied from the Desk B12 vault, founder names; the Desk copy stays and is matched later).  (no browser APIs here, tested with bun): words, salts, base64url, step list. The secret key never passes through this file.\nexport const LOCAL = \"security\";\nexport const USER_ID = \"security <security@anexomail.com>\";\n/** The relying party is the founder host the page is served from (the server checks it against founder_webauthn_policy). */\nexport const rpId = (): string => (typeof location !== \"undefined\" && location.hostname ? location.hostname : \"founderworkspace.anexomail.com\");"
   },
   {

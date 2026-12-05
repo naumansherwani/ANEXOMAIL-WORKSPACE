@@ -1,6 +1,6 @@
 // ADMIN DESK (R3a1, 21 Nov 2026): pure helpers for the Desk pages (landing / adminlogin / dashboard). No browser APIs here, so they are unit-tested.
 export const DESK_SESSION_KEY = "anexo.desk.session"; // own key: a founder session can never open the Desk and the reverse (own audience "desk", own origin)
-export const DESK_HOST = "admindesk.anexomail.com";
+export { HUB_HOST as DESK_HOST } from "./desk_host_pure";   // MIG-1: one place for the Hub host name
 export const DESK_LOGIN_PATH = "/desk/v1/auth/login"; // Rust door of R3a2 (owner identity SQL first); until it exists the page says so plainly
 
 /** Which page the Desk shows for a path. Unknown paths go to the landing page (the Desk has exactly three pages). */

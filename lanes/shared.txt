@@ -274,6 +274,7 @@ admin-desk/scripts/desk-sql-install.sh
 admin-desk/scripts/desk-test-alert.sh
 admin-desk/scripts/desk-vault-look.sh
 admin-desk/scripts/gen-pkg-seed.py
+admin-desk/scripts/hub-host.sh
 admin-desk/scripts/wkd-caddy.sh
 admin-desk/scripts/y6-cleanup.sh
 admin-desk/scripts/y6-timing.sh
@@ -300,6 +301,7 @@ admin-desk/server/src/deliverability.rs
 admin-desk/server/src/door.rs
 admin-desk/server/src/escalations.rs
 admin-desk/server/src/h3.rs
+admin-desk/server/src/hostcfg.rs
 admin-desk/server/src/http_sig.rs
 admin-desk/server/src/ident_proposal.rs
 admin-desk/server/src/ledger.rs

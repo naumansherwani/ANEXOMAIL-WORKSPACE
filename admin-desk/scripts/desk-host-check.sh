@@ -1,8 +1,9 @@
 #!/bin/bash
 # ADMIN DESK R3a0 (21 Nov 2026): HOST CHECK. READ-ONLY: changes NOTHING, installs NOTHING, restarts NOTHING, prints no secret.
-# Question it answers: what does the server already know about admindesk.anexomail.com (DNS he added at Namecheap, ports, Caddy, certificate files)?
+# Question it answers: what does the server already know about the Hub host name (DNS he added at Namecheap, ports, Caddy, certificate files)?
 # usage: git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/desk-host-check.sh) 2>&1 | tail -40
-H=admindesk.anexomail.com; F=founderworkspace.anexomail.com
+. <(git -C "${REPO:-/opt/anexomail-web}" show origin/main:admin-desk/scripts/hub-host.sh); : "${HUBH:?hub-host.sh not loaded}"   # MIG-1: the ONE place for the Hub host name
+H=$HUBH; F=founderworkspace.anexomail.com
 echo "== 1/6 who owns the ports (real names from /proc)"
 for pp in tcp:443 udp:443 udp:18443 tcp:3200; do pr=${pp%%:*}; po=${pp##*:}; o="$(ss -H -l${pr:0:1}np 2>/dev/null | awk -v p=":$po" '$4 ~ p"$" {print $0}' | grep -o 'pid=[0-9]*' | sort -u | while IFS== read -r _ pid; do basename "$(readlink /proc/$pid/exe 2>/dev/null)"; done | sort -u | tr '\n' ' ')"; printf '   %-4s %-6s %s\n' "$pr" "$po" "${o:-<nobody>}"; done
 echo "== 2/6 DNS for $H (A, AAAA, HTTPS alpn, CAA) and for $F to compare"

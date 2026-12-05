@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ANEXOMAIL ADMIN DESK installer R3a0 (21 Nov 2026), R3d signing key + Rule 52 check (22 Nov 2026). DESK ISOLATION: its own user, own dir /opt/anexomail-desk, own unit anexomail-desk, loopback 127.0.0.1:4400.
 # Does NOT touch: anexomail-founder, anexomail-rust, ufw, any env of another service. Step 6/6 touches ONLY the admindesk block of the Caddyfile (one header line, backup + validate + rollback). Rerun is safe (old binary backed up, rollback on failure).
+. <(git -C "${REPO:-/opt/anexomail-web}" show origin/main:admin-desk/scripts/hub-host.sh); : "${HUBH:?hub-host.sh not loaded}"   # MIG-1: the ONE place for the Hub host name
 set -u
 # his 24 Nov 2026 11:30: the command must ALWAYS run the NEWEST script on origin/main (a push between his outer fetch and this run once ran the old one): fetch first, then run the newest copy of this script once
 if [ -z "${DESK_REEXEC:-}" ]; then R0="${REPO:-/opt/anexomail-web}"; git -C "$R0" fetch -q origin main 2>/dev/null; N0="$(git -C "$R0" show origin/main:admin-desk/scripts/desk-install.sh 2>/dev/null)"; if [ -n "$N0" ]; then export DESK_REEXEC=1; exec bash -c "$N0"; fi; fi
@@ -65,17 +66,17 @@ printf '[Service]\nLoadCredential=pq.seed:%s\nEnvironment=DESK_MLDSA_SEED_FILE=%
 [ -x /usr/local/sbin/anexomail-awam-certs-sync ] && /usr/local/sbin/anexomail-awam-certs-sync >/dev/null 2>&1
 echo "== 4/4 start + check"
 systemctl daemon-reload && systemctl enable $SVC >/dev/null 2>&1; systemctl restart $SVC; sleep 2
-H="$(curl -s -o /dev/null -w %{http_code} -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk/v1/health)"
+H="$(curl -s -o /dev/null -w %{http_code} -H "Host: $HUBH" http://127.0.0.1:4400/desk/v1/health)"
 W="$(curl -s -o /dev/null -w %{http_code} -H 'Host: founderworkspace.anexomail.com' http://127.0.0.1:4400/desk/v1/health)"
-K="$(curl -s -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk/v1/key)"; KC="$(curl -s -o /dev/null -w %{http_code} -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk/v1/key)"
-S="$(curl -s -H 'Host: admindesk.anexomail.com' -H 'x-desk-nonce: 00112233445566778899aabbccddeeff' http://127.0.0.1:4400/desk/v1/sig/ping)"
+K="$(curl -s -H "Host: $HUBH" http://127.0.0.1:4400/desk/v1/key)"; KC="$(curl -s -o /dev/null -w %{http_code} -H "Host: $HUBH" http://127.0.0.1:4400/desk/v1/key)"
+S="$(curl -s -H "Host: $HUBH" -H 'x-desk-nonce: 00112233445566778899aabbccddeeff' http://127.0.0.1:4400/desk/v1/sig/ping)"
 case "$S" in *'"sig":"'*'unsigned_request'*|*'unsigned_request'*'"sig":"'*) SG=signed;; *) SG=NOT-signed;; esac
 echo "   health with the Desk host: $H (want 200); wrong host: $W (want 404)"
 PQK="$(printf %s "$K" | grep -o '"pq":{[^}]*}' | grep -o '"kid":"[0-9a-f]*"' | cut -d'"' -f4)"; echo "   post-quantum key offered to the browser: ${PQK:-NONE} (want a 16-hex id)"
 echo "   Rule 52: key $KC (want 200) kid=$(printf %s "$K" | grep -o '"kid":"[0-9a-f]*"' | cut -d'"' -f4); call without a session = refused and $SG (want signed)"
 echo "   listener:"; ss -ltnp | grep ':4400' | sed 's/^/     /'
 if [ "$H" != 200 ] || [ "$W" != 404 ] || [ "$KC" != 200 ] || [ "$SG" != signed ]; then echo "FAIL: rollback"; systemctl stop $SVC; B="$(ls -t $ROOT/anexomail-desk.bak.* 2>/dev/null | head -1)"; [ -n "$B" ] && cp "$B" "$ROOT/anexomail-desk"; [ -d "$ROOT/dist-desk.old" ] && rm -rf "$ROOT/dist-desk" && mv "$ROOT/dist-desk.old" "$ROOT/dist-desk"; systemctl start $SVC; journalctl -u $SVC -n 15 --no-pager; exit 4; fi
-echo "   public: curl -sI https://admindesk.anexomail.com | head -3"; curl -sI --max-time 10 https://admindesk.anexomail.com | head -3
+echo "   public: curl -sI https://$HUBH | head -3"; curl -sI --max-time 10 https://$HUBH | head -3
 echo "OK: anexomail-desk is up on 127.0.0.1:4400"
 # 5/5 (his 21 Nov 2026 21:41: ONE install command does everything): the Desk's own database login + database CA, kept if it works, renewed if it does not
 echo "== 5/5 database login (desk_app)"
@@ -89,7 +90,7 @@ else
   mkdir -p "$BK"; B="$BK/Caddyfile.admindesk-altsvc.$(date +%Y%m%d-%H%M%S)"; cp -a "$CF" "$B"; echo "   backup: $B"
   awk -v L="$LINE" '/^admindesk\.anexomail\.com[[:space:]]*\{/{i=1} {print} i&&/reverse_proxy 127\.0\.0\.1:4400/{print L} i&&/^\}/{i=0}' "$B" >"$CF.new" && cp "$CF.new" "$CF" && rm -f "$CF.new"
   if caddy validate --config "$CF" --adapter caddyfile >/dev/null 2>&1 && systemctl reload caddy; then
-    sleep 2; AS="$(curl -sI --max-time 10 https://admindesk.anexomail.com/ | grep -i '^alt-svc' | tr -d '\r')"; echo "   alt-svc now: $AS"
+    sleep 2; AS="$(curl -sI --max-time 10 https://$HUBH/ | grep -i '^alt-svc' | tr -d '\r')"; echo "   alt-svc now: $AS"
     case "$AS" in *':4400"'*) echo "OK: browsers are told h3 on UDP 4400 (first visit still arrives through Caddy; the next ones use the Desk's own QUIC)";; *) echo "FAIL: header not as expected, restoring the backup"; cp -a "$B" "$CF"; systemctl reload caddy;; esac
   else echo "FAIL: caddy validate or reload failed, restoring the backup"; cp -a "$B" "$CF"; systemctl reload caddy; fi
 fi
@@ -112,8 +113,8 @@ PID="$(systemctl show -p MainPID --value $SVC)"; RUN="$(sha256sum /proc/$PID/exe
 HEADC="$(git -C "$REPO" rev-parse --short origin/main)"
 echo "   $(timeout 5 "$ROOT/anexomail-desk" version 2>&1 | head -1)"
 if [ -n "$RUN" ] && [ "$RUN" = "$BIN" ] && [ "$BIN" = "$BLD" ]; then echo "   PROOF binary: running process = installed file = this build ($RUN), repo commit $HEADC: SAME"; else echo "   PROOF binary: DIFFERENT (running $RUN, installed $BIN, built $BLD): do not trust this install"; fi
-LIVE="$(curl -s -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/adminlogin | grep -o 'desk-[A-Za-z0-9_-]*\.js' | head -1)"; REPOJS="$(show founder-web/dist-desk/desk.html | grep -o 'desk-[A-Za-z0-9_-]*\.js' | head -1)"
+LIVE="$(curl -s -H "Host: $HUBH" http://127.0.0.1:4400/adminlogin | grep -o 'desk-[A-Za-z0-9_-]*\.js' | head -1)"; REPOJS="$(show founder-web/dist-desk/desk.html | grep -o 'desk-[A-Za-z0-9_-]*\.js' | head -1)"
 if [ -n "$LIVE" ] && [ "$LIVE" = "$REPOJS" ]; then echo "   PROOF page: served bundle $LIVE = repo build: SAME"; else echo "   PROOF page: DIFFERENT (served ${LIVE:-none}, repo ${REPOJS:-none})"; fi
 WASM="$(show founder-web/dist-desk/desk.html | grep -o 'anexomail_desk_kernel_bg-[A-Za-z0-9_-]*\.wasm' | head -1)"; [ -z "$WASM" ] && WASM="$(git -C "$REPO" ls-tree --name-only origin/main founder-web/dist-desk/assets/ | grep -o 'anexomail_desk_kernel_bg-[A-Za-z0-9_-]*\.wasm' | head -1)"
-SW="$(curl -s -H 'Host: admindesk.anexomail.com' "http://127.0.0.1:4400/assets/$WASM" | sha256sum | cut -c1-12)"; RW="$(git -C "$REPO" show "origin/main:founder-web/dist-desk/assets/$WASM" | sha256sum | cut -c1-12)"
+SW="$(curl -s -H "Host: $HUBH" "http://127.0.0.1:4400/assets/$WASM" | sha256sum | cut -c1-12)"; RW="$(git -C "$REPO" show "origin/main:founder-web/dist-desk/assets/$WASM" | sha256sum | cut -c1-12)"
 if [ -n "$WASM" ] && [ "$SW" = "$RW" ]; then echo "   PROOF kernel: served $WASM sha $SW = repo: SAME"; else echo "   PROOF kernel: DIFFERENT (served $SW, repo $RW, file ${WASM:-none})"; fi

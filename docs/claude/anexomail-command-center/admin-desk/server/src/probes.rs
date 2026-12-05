@@ -50,7 +50,7 @@ async fn probe_edge() {
     let target = std::net::SocketAddr::new(std::net::IpAddr::from([127, 0, 0, 1]), sa.port());
     let Ok(cert) = std::fs::read(&certf) else { return };
     let t = Instant::now();
-    let r = tokio::time::timeout(Duration::from_secs(3), h3::selfcheck(target, crate::HOST, &cert)).await;
+    let r = tokio::time::timeout(Duration::from_secs(3), h3::selfcheck(target, crate::hostcfg::host(), &cert)).await;
     let ms = t.elapsed().as_millis();
     let (ok, note) = match r { Ok(Ok(_)) => (true, "h3 handshake ok".to_string()), Ok(Err(e)) => (false, e), Err(_) => (false, "timeout 3 s".to_string()) };
     record("h3_edge", ok, Some(ms), &note).await;

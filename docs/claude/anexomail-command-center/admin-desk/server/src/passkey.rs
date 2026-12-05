@@ -7,8 +7,11 @@ use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64U, Engine};
 use ring::signature::{UnparsedPublicKey, ECDSA_P256_SHA256_ASN1};
 use sha2::{Digest, Sha256};
 
-pub const RP_ID: &str = "admindesk.anexomail.com";
-pub const ORIGIN: &str = "https://admindesk.anexomail.com";
+/// MIG-1: RP ID and origin come from the ONE host place (hostcfg); the test fixture below was made by a real Chromium for the old name and keeps it.
+pub fn rp_id() -> &'static str { crate::hostcfg::rp_id() }
+pub fn origin() -> String { crate::hostcfg::origin() }
+#[cfg(test)] pub const RP_ID: &str = "admindesk.anexomail.com";
+#[cfg(test)] pub const ORIGIN: &str = "https://admindesk.anexomail.com";
 const SPKI_P256_PREFIX: [u8; 26] = [0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00];
 const UP: u8 = 0x01; const UV: u8 = 0x04; const AT: u8 = 0x40;
 

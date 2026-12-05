@@ -1,7 +1,7 @@
 // B12 SEALED VAULT, pure part (no browser APIs here, tested with bun): words, salts, base64url, step list. The secret key never passes through this file.
 export const LOCAL = "security";
 export const USER_ID = "security <security@anexomail.com>";
-export const RP_ID = "admindesk.anexomail.com";
+export { HUB_HOST as RP_ID } from "./desk_host_pure";   // MIG-1: passkey RP ID = the Hub host of this page
 /** The PRF input of one passkey: SHA-256("anexo-vault-prf-v1|" + credential id hex). Not secret; known BEFORE the touch, so one tap gives both the touch and the PRF output. */
 export const SALT_LABEL = "anexo-vault-prf-v1|";
 export const AUTO_LOCK_MS = 5 * 60 * 1000;

@@ -4,8 +4,9 @@
 # in /etc/anexomail/tls/awam; that directory is refilled by /usr/local/sbin/anexomail-awam-certs-sync once a day (04:27) and re-read every 10 minutes. Caddy got the Desk certificate at 07:51 PKT
 # (02:51 UTC), so the edge answered "access denied" for the new name. This script runs that SAME existing sync once, then waits (max 11 min) until the edge serves the host.
 # Touches: only the certificate copy directory via the existing sync script. Does NOT restart any service, does NOT touch Caddy, ufw, founder or awam code.
+. <(git -C "${REPO:-/opt/anexomail-web}" show origin/main:admin-desk/scripts/hub-host.sh); : "${HUBH:?hub-host.sh not loaded}"   # MIG-1: the ONE place for the Hub host name
 set -u
-SYNC=/usr/local/sbin/anexomail-awam-certs-sync; AWD=/etc/anexomail/tls/awam; H=admindesk.anexomail.com
+SYNC=/usr/local/sbin/anexomail-awam-certs-sync; AWD=/etc/anexomail/tls/awam; H=$HUBH
 [ -x "$SYNC" ] || { echo "FAIL: $SYNC not found (awam edge not installed?)"; exit 2; }
 echo "== 1/3 run the existing certificate sync"; "$SYNC" 2>&1 | tail -3
 ls -l "$AWD/$H.crt" "$AWD/$H.key" 2>&1 | sed 's/^/   /'

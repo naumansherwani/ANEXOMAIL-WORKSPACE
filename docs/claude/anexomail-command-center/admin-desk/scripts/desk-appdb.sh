@@ -2,6 +2,7 @@
 # ANEXOMAIL ADMIN DESK: the Desk's OWN database login (role desk_app). Called by desk-install.sh as its last step (his 21 Nov 2026 21:41: ONE install command does everything); nothing typed, no secret printed.
 # --ensure (what the installer uses): pin the database CA, keep the existing desk_app login if the Desk connects with it; only when it does not, make a new random password.
 # The service gets ONLY /etc/anexomail-desk/app.env (DESK_APP_URL for desk_app + DESK_DB_CA), root:anexomail-desk 0640; the admin URL in db.env never reaches the service.
+. <(git -C "${REPO:-/opt/anexomail-web}" show origin/main:admin-desk/scripts/hub-host.sh); : "${HUBH:?hub-host.sh not loaded}"   # MIG-1: the ONE place for the Hub host name
 set -uo pipefail
 MODE="${1:-}"; ENVF=/etc/anexomail-desk/db.env; APP=/etc/anexomail-desk/app.env; SVC=anexomail-desk; CA=/etc/anexomail-desk/db-ca.pem
 [ -r "$ENVF" ] || { echo "FAIL: $ENVF missing (ad-db-env.sh)"; exit 2; }; . "$ENVF"
@@ -24,7 +25,7 @@ check() {  # restart the Desk with app.env and read its own words: "database con
   else printf '[Service]\nEnvironmentFile=%s\n' "$APP" >/etc/systemd/system/$SVC.service.d/db.conf; fi
   systemctl daemon-reload; systemctl restart $SVC; sleep 3
   J="$(journalctl -u $SVC --since '-20s' --no-pager 2>/dev/null | grep 'desk door' | tail -1)"; echo "   $J"
-  C="$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: admindesk.anexomail.com' -H 'x-desk-nonce: 00112233445566778899aabbccddeeff' http://127.0.0.1:4400/desk/v1/auth/me)"  # R3d: the door sits behind the Rule 52 layer, so alive = a SIGNED 401 (it answered 400 without a nonce, which the old check read as dead)
+  C="$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $HUBH" -H 'x-desk-nonce: 00112233445566778899aabbccddeeff' http://127.0.0.1:4400/desk/v1/auth/me)"  # R3d: the door sits behind the Rule 52 layer, so alive = a SIGNED 401 (it answered 400 without a nonce, which the old check read as dead)
   [ "$C" = 401 ] && echo "$J" | grep -q "connection ready"
 }
 write_app() { ( umask 077; printf 'DESK_APP_URL=%s\n' "$1" >"$APP" ); chmod 600 "$APP"; }  # read by systemd (root) only

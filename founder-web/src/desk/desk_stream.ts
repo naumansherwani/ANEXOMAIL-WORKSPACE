@@ -4,12 +4,13 @@
 // and the stream is closed; nothing unverified reaches the page. No founder code, key or kernel.
 import init, { stream_hello, verify_frame, frame_is_stale } from "./kernel/anexomail_desk_kernel.js";
 import { DESK_SESSION_KEY } from "./desk_pure";
+import { wtUrl } from "./desk_host_pure";
 import { DESK_PIN_KEY } from "./desk_kernel";
 import { backoffMs, fatal, overall, parsePong, parsePulse, pingBytes, PING_EVERY_MS, PulseBook, splitLines, TRACKS, type StreamState, type Track } from "./desk_stream_pure";
 
 export type Frames = Partial<Record<Track, unknown>>;
 export type Snapshot = { state: StreamState; data: Frames; rttMs?: number };
-const URL_BASE = "https://admindesk.anexomail.com:4400/wt/bridge";
+const URL_BASE = wtUrl();   // MIG-1: same name as the page (one place: desk_host_pure.ts)
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 const read = (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } };
 

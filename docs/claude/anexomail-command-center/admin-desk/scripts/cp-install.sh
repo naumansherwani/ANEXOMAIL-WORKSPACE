@@ -2,6 +2,7 @@
 # ANEXOMAIL CONTROL PLANE installer CP-INSTALL (D5a-3b, 22 Nov 2026). Called by desk-install.sh as its last step (his rule: ONE install command, nothing typed, no secret printed).
 # Own user anexomail-cp, own dir /opt/anexomail-controlplane, own unit, own key, own certificate, own read-only database role cp_lookup (EXECUTE on cp.lookup only). Loopback UDP 4410 (HTTP/3 only).
 # Does NOT touch: founder, awam, Caddy, ufw. PORT RED LINE: it reads the live listeners first and refuses (changing nothing) if UDP 4410 is held by anything else.
+. <(git -C "${REPO:-/opt/anexomail-web}" show origin/main:admin-desk/scripts/hub-host.sh); : "${HUBH:?hub-host.sh not loaded}"   # MIG-1: the ONE place for the Hub host name
 set -u
 REPO="${REPO:-/opt/anexomail-web}"; ROOT=/opt/anexomail-controlplane; SVC=anexomail-controlplane; ETC=/etc/anexomail-controlplane; DESKSVC=anexomail-desk; DESKROOT=/opt/anexomail-desk
 LISTEN=127.0.0.1:4410; HOST=controlplane.internal; export CARGO_TARGET_DIR="$ROOT/target"
@@ -35,7 +36,7 @@ mkdir -p -m 700 "$ETC"; chown root:root "$ETC"
 if [ -s "$ETC/cert.pem" ] && [ -s "$ETC/key.pem" ] && openssl x509 -in "$ETC/cert.pem" -noout -checkend 2592000 >/dev/null 2>&1; then echo "   certificate: kept (more than 30 days left)"
 else ( umask 077; openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 825 -subj "/CN=$HOST" -addext "subjectAltName=DNS:$HOST,IP:127.0.0.1" -addext "basicConstraints=critical,CA:FALSE" -keyout "$ETC/key.pem" -out "$ETC/cert.pem" 2>/dev/null ) && echo "   certificate: created (ECDSA P-256, 825 days, name $HOST, loopback only)" || { echo "FAIL: certificate"; exit 5; }; fi
 chmod 600 "$ETC"/seed "$ETC"/key.pem "$ETC"/cert.pem
-DESKPUB="$(curl -s -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk/v1/key | python3 -c 'import sys,json;print(json.load(sys.stdin)["pub"])' 2>/dev/null)"
+DESKPUB="$(curl -s -H "Host: $HUBH" http://127.0.0.1:4400/desk/v1/key | python3 -c 'import sys,json;print(json.load(sys.stdin)["pub"])' 2>/dev/null)"
 case "$DESKPUB" in [0-9a-f][0-9a-f]*) [ ${#DESKPUB} = 64 ] || DESKPUB="";; *) DESKPUB="";; esac
 [ -n "$DESKPUB" ] || { echo "FAIL: could not read the Desk public key from 127.0.0.1:4400 (is the Desk up?)"; exit 5; }
 ( umask 077; printf 'CP_DB_URL=%s\nCP_DESK_PUBKEY=%s\nCP_LISTEN=%s\n' "$URL" "$DESKPUB" "$LISTEN" >"$ETC/cp.env" ); unset URL; chmod 600 "$ETC/cp.env"

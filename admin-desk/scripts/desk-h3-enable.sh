@@ -3,8 +3,9 @@
 # Port: UDP 4400 is FREE in his fresh ss paste of 21 Nov 09:27 PKT (no UDP 4400 listener, no ufw rule for it, outside TURN's 49152-65535 range); TCP 4400 is the Desk's reserved loopback port, same number kept for the Desk.
 # Touches ONLY: /etc/anexomail/tls/desk (Desk's own copy of its certificate), a systemd drop-in of anexomail-desk, one ufw rule (4400/udp), one cron file for the Desk cert refresh.
 # Does NOT touch Caddy, founder, awam, the awam edge. Rollback on any failure. Run desk-install.sh FIRST (it builds the HTTP/3 binary).
+. <(git -C "${REPO:-/opt/anexomail-web}" show origin/main:admin-desk/scripts/hub-host.sh); : "${HUBH:?hub-host.sh not loaded}"   # MIG-1: the ONE place for the Hub host name
 set -u
-H=admindesk.anexomail.com; SVC=anexomail-desk; PORT=4400; AWD=/etc/anexomail/tls/awam; DD=/etc/anexomail/tls/desk; DROP=/etc/systemd/system/$SVC.service.d
+H=$HUBH; SVC=anexomail-desk; PORT=4400; AWD=/etc/anexomail/tls/awam; DD=/etc/anexomail/tls/desk; DROP=/etc/systemd/system/$SVC.service.d
 echo "== 1/6 UDP $PORT must be free"
 ss -ulnH | grep -E "[:.]$PORT[[:space:]]" && { echo "FAIL: UDP $PORT is already in use, nothing changed"; exit 2; }
 echo "   free"
@@ -16,7 +17,7 @@ install -m 600 -o root -g root "$AWD/$H.crt" $DD/$H.crt; install -m 600 -o root 
 cat >/usr/local/sbin/anexomail-desk-cert-refresh <<'R'
 #!/usr/bin/env bash
 # copies the Desk certificate from the awam sync directory when it changed, then restarts the Desk so HTTP/3 serves the new one
-H=admindesk.anexomail.com; A=/etc/anexomail/tls/awam; D=/etc/anexomail/tls/desk; ch=0
+. <(git -C /opt/anexomail-web show origin/main:admin-desk/scripts/hub-host.sh) && H=$HUBH || exit 0; A=/etc/anexomail/tls/awam; D=/etc/anexomail/tls/desk; ch=0
 for e in crt key; do cmp -s "$A/$H.$e" "$D/$H.$e" || { install -m 600 -o root -g root "$A/$H.$e" "$D/$H.$e" && ch=1; }; done
 [ $ch = 1 ] && systemctl restart anexomail-desk
 R

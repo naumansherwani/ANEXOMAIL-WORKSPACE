@@ -36,7 +36,7 @@ pub async fn register(h: HeaderMap, body: Bytes) -> Response {
     if body.len() > 16 * 1024 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
     let Ok(b) = serde_json::from_slice::<RegisterIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     let (Some(cred), Some(cd), Some(ad), Some(spki)) = (b64u(&b.credential_id), b64u(&b.client_data_json), b64u(&b.authenticator_data), b64u(&b.public_key_spki)) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
-    let point = match passkey::verify_registration(passkey::RP_ID, passkey::ORIGIN, &b.challenge, &cd, &ad, &spki, &cred) { Ok(p) => p, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
+    let point = match passkey::verify_registration(passkey::rp_id(), &passkey::origin(), &b.challenge, &cd, &ad, &spki, &cred) { Ok(p) => p, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
     let q = format!("select desk.passkey_register('{o}'::uuid, {}, {}, {}, {}, {})", bytea(&cred), bytea(&point), b.prf, lit(&b.label), lit(&b.challenge));
     let w = one(&c, &q).await;
     let w = match w.as_deref() { Some("ok") => "ok", Some("duplicate") => "duplicate", Some("too_many") => "too_many", Some("bad_challenge") => "bad_challenge", Some("bad_input") => "bad_input", Some("not_owner") => "not_owner", _ => "refused" };
@@ -53,7 +53,7 @@ pub async fn touch(h: HeaderMap, body: Bytes) -> Response {
     let Some(j) = one(&c, &format!("select desk.passkey_credential('{o}'::uuid, {})::text", bytea(&cred))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
     let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
     let Some(point) = v["public_key"].as_str().and_then(hex_dec) else { return out(StatusCode::FORBIDDEN, r#"{"outcome":"no_credential"}"#.into()) };
-    let count = match passkey::verify_assertion(&point, passkey::RP_ID, passkey::ORIGIN, &b.challenge, &cd, &ad, &sig) { Ok(n) => n, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
+    let count = match passkey::verify_assertion(&point, passkey::rp_id(), &passkey::origin(), &b.challenge, &cd, &ad, &sig) { Ok(n) => n, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
     let Some(j) = one(&c, &format!("select desk.passkey_assert('{o}'::uuid, {}, {count}, {})::text", bytea(&cred), lit(&b.challenge))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
     let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
     match v["touch"].as_i64() { Some(t) if v["why"] == "ok" => out(StatusCode::OK, serde_json::json!({"touch": t}).to_string()), _ => out(StatusCode::CONFLICT, serde_json::json!({"outcome": v["why"].as_str().filter(|w| matches!(*w, "bad_challenge" | "no_credential" | "counter_back" | "bad_input")).unwrap_or("refused")}).to_string()) }

@@ -45,7 +45,7 @@ mod wt;
 mod signed;
 mod wkd; mod pq;
 
-pub const HOST: &str = "admindesk.anexomail.com";
+mod hostcfg;   // BL-R3A0-MIGRATE MIG-1: the ONE place for the Hub host name (DESK_HOST, checked, default = today)
 const BIND: &str = "127.0.0.1:4400";
 const DIST: &str = "/opt/anexomail-desk/dist-desk";
 
@@ -55,13 +55,18 @@ async fn host_gate(req: Request, next: Next) -> Response {
         .headers()
         .get(header::HOST)
         .and_then(|h| h.to_str().ok())
-        .map(|h| h.split(':').next().unwrap_or("").eq_ignore_ascii_case(HOST) || wkd::host_ok(h, req.uri().path(), &wkd::mail_domain()))   // B12: ONLY the public key-directory path is open for the mail domain
+        .map(|h| h.split(':').next().unwrap_or("").eq_ignore_ascii_case(hostcfg::host()) || wkd::host_ok(h, req.uri().path(), &wkd::mail_domain()))   // B12: ONLY the public key-directory path is open for the mail domain
         .unwrap_or(false);
     if !ok {
         eprintln!("desk: wrong host refused: {:?}", req.headers().get(header::HOST));
         return StatusCode::NOT_FOUND.into_response();
     }
     next.run(req).await
+}
+
+/// MIG-1: the Desk CSP (content-security-policy); the only host-dependent part is the WebTransport port on the same name (hostcfg).
+fn desk_csp() -> String {
+    format!("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://{}:4400; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'", hostcfg::host())
 }
 
 // Desk headers: CSP self-only + Trusted Types, COOP/CORP, HSTS, no sniffing, no referrer, no framing.
@@ -71,7 +76,7 @@ async fn desk_headers(req: Request, next: Next) -> Response {
     let set = |h: &mut axum::http::HeaderMap, k: &'static str, v: &'static str| {
         h.insert(header::HeaderName::from_static(k), HeaderValue::from_static(v));
     };
-    set(h, "content-security-policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://admindesk.anexomail.com:4400; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'");
+    if let Ok(v) = HeaderValue::from_str(&desk_csp()) { h.insert(header::CONTENT_SECURITY_POLICY, v); }   // MIG-1: same CSP, host from the one place
     set(h, "cross-origin-opener-policy", "same-origin");
     set(h, "cross-origin-resource-policy", "same-origin");
     set(h, "strict-transport-security", "max-age=63072000; includeSubDomains");
@@ -234,11 +239,20 @@ async fn main() {
             let alt = HeaderValue::from_str(&h3::alt_svc_value(port)).expect("alt-svc");
             app = app.layer(middleware::from_fn(move |req: Request, next: Next| { let alt = alt.clone(); async move { let mut r = next.run(req).await; r.headers_mut().insert(header::HeaderName::from_static("alt-svc"), alt); r } }));
             let fetch: wt::Fetch = std::sync::Arc::new(|t: String, track: &'static str| Box::pin(async move { bridge::track(&t, track).await }));
-            tokio::spawn(h3::serve(ep, app.clone(), HOST.to_string(), Some(std::sync::Arc::new(wt::Cfg { host: HOST.to_string(), fetch }))));
+            tokio::spawn(h3::serve(ep, app.clone(), hostcfg::host().to_string(), Some(std::sync::Arc::new(wt::Cfg { host: hostcfg::host().to_string(), fetch }))));
         }
     }
     lmtp::start_from_env().await;   // B11-M: the inbound mail door, off unless DESK_LMTP_SOCK is set
     let listener = tokio::net::TcpListener::bind(BIND).await.expect("bind 127.0.0.1:4400");
     eprintln!("desk: listening on {BIND} (loopback only)");
     axum::serve(listener, app).await.expect("serve");
+}
+
+#[cfg(test)]
+mod mig1_tests {
+    use super::*;
+    #[test] fn mig1_csp_is_byte_for_byte_the_old_line_while_unset() {
+        if std::env::var("DESK_HOST").is_ok() { return; }
+        assert_eq!(desk_csp(), "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://admindesk.anexomail.com:4400; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'");
+    }
 }

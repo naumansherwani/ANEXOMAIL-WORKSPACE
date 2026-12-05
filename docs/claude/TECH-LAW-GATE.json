@@ -6019,6 +6019,87 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-1",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): Hub server: ONE place for the host name, DESK_HOST checked against a closed list, fail closed",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/hostcfg.rs",
+   "must": "pub fn check(raw: Option<&str>) -> Result<String, String>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-2",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): host gate reads the one place",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".eq_ignore_ascii_case(hostcfg::host())",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-3",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): CSP connect-src from the one place, byte-for-byte the old line while unset",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "HeaderValue::from_str(&desk_csp())",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-4",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): DBSC scope origin from the one place",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/dbsc.rs",
+   "must": "crate::hostcfg::origin()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-5",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): passkey RP ID from the one place",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs",
+   "must": "pub fn rp_id() -> &'static str { crate::hostcfg::rp_id() }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-6",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): scripts: ONE place = the Hub's own DESK_HOST setting, closed list",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/hub-host.sh",
+   "must": "HUBH=\"$(systemctl show anexomail-desk -p Environment --value",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-7",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): installer loads the one place, fails closed if it cannot",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/desk-install.sh",
+   "must": ": \"${HUBH:?hub-host.sh not loaded}\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-8",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): Hub page: ONE place for the host name, closed list",
+   "file": "founder-web/src/desk/desk_host_pure.ts",
+   "must": "export function hubHost(pageHost?: string | null): string",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-9",
+   "why": "BL-R3A0-MIGRATE checklist line MIG-1 in CODE (his 5 Dec word, phase BL-R3A0-MIGRATE DOMAIN): WebTransport address from the one place",
+   "file": "founder-web/src/desk/desk_stream.ts",
+   "must": "const URL_BASE = wtUrl();",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

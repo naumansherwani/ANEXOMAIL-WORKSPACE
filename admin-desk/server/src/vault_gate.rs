@@ -85,7 +85,7 @@ pub async fn unlock(h: HeaderMap, body: Bytes) -> Response {
     let Some(j) = one(&c, &format!("select desk.passkey_credential('{o}'::uuid, {})::text", bytea(&cred))).await else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
     let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
     let Some(point) = v["public_key"].as_str().and_then(hex_dec) else { return out(StatusCode::FORBIDDEN, r#"{"outcome":"no_credential"}"#.into()) };
-    let count = match passkey::verify_assertion(&point, passkey::RP_ID, passkey::ORIGIN, &b.challenge, &cd, &ad, &sig) { Ok(n) => n, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
+    let count = match passkey::verify_assertion(&point, passkey::rp_id(), &passkey::origin(), &b.challenge, &cd, &ad, &sig) { Ok(n) => n, Err(w) => return out(StatusCode::FORBIDDEN, serde_json::json!({"outcome": w}).to_string()) };
     // (2) post-quantum half: ML-DSA-65 over the same one-time challenge with the owner's registered public key
     let pq_ok = match one(&c, &format!("select desk.fadm_vault_pq_get('{o}'::uuid)::text")).await.and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok()) {
         Some(k) if k["why"] == "ok" => k["pq_public"].as_str().and_then(hex_dec).map(|pk| pq::verify_ctx(&pk, &unlock_msg(&ch), &pqsig, CTX_UNLOCK)).unwrap_or(false),
