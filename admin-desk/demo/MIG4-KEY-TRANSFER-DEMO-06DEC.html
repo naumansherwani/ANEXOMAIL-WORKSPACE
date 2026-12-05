@@ -1,75 +1,75 @@
 <title>Key Transfer Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--bg:#f3f5fa;--fg:#14203d;--dim:#51607f;--card:#fff;--line:#cdd6ea;--blue:#2c4f93;--soft:#e8eefb;--ok:#1f7a4d;--bad:#a8322b;--warn:#8a6100}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eef2fb;--dim:#a7b8d6;--card:#101b38;--line:#27407a;--blue:#7fa6ee;--soft:#16264d;--ok:#5fd39a;--bad:#ff8f86;--warn:#e9c15a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0a1226;--fg:#eef2fb;--dim:#a7b8d6;--card:#101b38;--line:#27407a;--blue:#7fa6ee;--soft:#16264d;--ok:#5fd39a;--bad:#ff8f86;--warn:#e9c15a;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;margin:0;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* DEMO ONLY. The look below is copied from the real code: colours of DeskShell.tsx (.dsk) and the rules of DeskVault.tsx (.dkv, .dkv-box, .dkv-btn, .dkv-row, .dkv-fp). One committed dark look, as the Hub has. */
+:root{color-scheme:dark;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;--page:#060B19}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:860px;margin:0 auto}
-h1{font-size:19px;margin:0 0 4px;text-wrap:balance}.n{color:var(--dim);margin:0 0 16px;max-width:65ch}
-.tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin-bottom:10px}
-.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none}
-.steps button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;font:inherit}
-.steps button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-:root[data-theme="dark"] .steps button[aria-pressed="true"]{color:#0a1226}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .steps button[aria-pressed="true"]{color:#0a1226}}
-.bar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--soft);padding:8px 12px;font-size:12px;color:var(--dim);min-width:0}
-.bar b{color:var(--fg);font-weight:600;overflow-wrap:anywhere;min-width:0}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
-.scr{border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--card);padding:18px}
-.box h3{margin:0 0 6px;font-size:15px}
-.row{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.row .t{flex:1 1 260px;min-width:0}.row h4{margin:0 0 2px;font-size:14px}.row p{margin:0;color:var(--dim)}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;font:inherit;font-weight:600}
-:root[data-theme="dark"] .btn{color:#0a1226}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0a1226}}
-.btn.q{background:transparent;color:var(--fg);border-color:var(--line);font-weight:500}
-.link{font:12px ui-monospace,Menlo,monospace;background:var(--soft);border-radius:8px;padding:10px;overflow-wrap:anywhere;margin:10px 0}
-.st{font-weight:600}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
-.left{color:var(--warn);font-weight:600;font-variant-numeric:tabular-nums}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.why{margin-top:14px;color:var(--dim);font-size:13px;max-width:65ch}
-.why b{color:var(--fg)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:rgb(var(--amber));border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+h1{font-size:18px;margin:0 0 4px;text-wrap:balance}.n{color:var(--mute);margin:0 0 14px;max-width:65ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:0;list-style:none}
+.steps button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.steps button[aria-pressed="true"]{border-color:#8FB8FF;background:rgba(143,184,255,.18)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:#0A1730;padding:8px 12px;font-size:12px;color:var(--mute);min-width:0}
+.bar b{color:var(--ink);font-weight:600;overflow-wrap:anywhere;min-width:0}
+/* the Hub page ground, from .dsk */
+.dsk{position:relative;border:1px solid var(--line);border-radius:0 0 14px 14px;padding:16px;color:var(--ink);background:radial-gradient(55% 45% at 94% 0%,rgba(var(--amber),.26),transparent 62%),linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);overflow:hidden}
+/* DeskVault.tsx CSS, unchanged */
+.dkv{display:grid;gap:14px}.dkv-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0;overflow-wrap:anywhere}
+.dkv-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}.dkv small{color:var(--mute)}
+.dkv-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer;max-width:100%}
+.dkv-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.dkv-fp{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+.dkv p{margin:0}
+/* the only NEW thing: a marker so you can see which lines are added */
+.new{border-left:3px solid rgb(var(--amber));padding-left:12px;margin-top:14px}
+.new .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--amber));font-weight:600;margin-bottom:4px}
+.left{font-variant-numeric:tabular-nums;font-weight:600}
+.why{margin-top:12px;color:var(--mute);font-size:13px;max-width:65ch}.why b{color:var(--ink)}
 </style>
 <div class="wrap">
-<span class="tag">Demo only · sample data · not the real screen</span>
+<span class="tag">Demo only · sample data · built from the real Vault code</span>
 <h1>Move your security key to the new address</h1>
-<p class="n">MIG-4. One new row inside the Security key vault. Nothing else on the screen changes. Press the buttons below to walk through what you will see.</p>
+<p class="n">MIG-4. The box below is the real Security key vault box (same colours, same buttons, same words). The lines with the amber edge are the only new lines. Press the steps to walk through.</p>
 <ul class="steps" id="steps"></ul>
-<div class="bar"><span class="dot"></span><b id="addr"></b><span id="addrn"></span></div>
-<div class="scr" id="scr" aria-live="polite"></div>
+<div class="bar"><b id="addr"></b><span id="addrn"></span></div>
+<div class="dsk"><div class="dkv" id="scr" aria-live="polite"></div></div>
 <p class="why" id="why"></p>
 </div>
 <script>
 var NEW="commandcenteros.anexomail.com";
+var FP="5d1c 9a40 77e2 b3f8 0c6a 41d9 e2b7 3f15";
+var NOTE='<p style="margin:10px 0 0"><small>If both keys are lost the key is lost. A passkey must support the secret feature (PRF): Android and iPhone passkeys do, Windows Hello only on an updated Windows 11 with a new Chrome.</small></p>';
+function vault(extra,msg){return '<section class="dkv-box"><h3>Security key vault</h3>'+
+ '<p role="status"><b>Sealed.</b> Version 3, 2 keys can open it.</p>'+
+ '<p style="margin:10px 0 0"><b>Open in this tab.</b> Key <span class="dkv-fp">'+FP+'</span></p>'+
+ '<div class="dkv-row"><button class="dkv-btn">Prove it works</button><button class="dkv-btn">Lock now</button></div>'+
+ '<div class="new"><div class="lab">New</div>'+extra+'</div>'+
+ (msg?'<p role="status" style="margin:10px 0 0">'+msg+'</p>':'')+NOTE+'</section>'}
+function fin(body){return '<section class="dkv-box"><h3>Finish key transfer</h3>'+body+'</section>'}
 var S=[
 {k:"1 · Vault open",a:"Current address",n:"· signed in · vault open",
- h:'<div class="box"><h3>Security key vault</h3><p style="margin:0"><b>Open in this tab.</b> Sealed, version 3, 2 keys can open it.</p>'+
- '<div class="row"><div class="t"><h4>Move to the new address</h4><p>Your security key works only at the address where it was added. Start here, then finish at '+NEW+'.</p></div><button class="btn" data-go="1">Start key transfer</button></div></div>',
- w:"<b>What is new:</b> only this row. It shows only to the Chairman and only while the vault is open."},
+ h:vault('<p><b>Move to the new address.</b> Your security key works only at the address where it was added. Start here, then finish at '+NEW+'.</p><div class="dkv-row"><button class="dkv-btn" data-go="1">Start key transfer</button></div>'),
+ w:"<b>What is new:</b> one sentence and one button, inside the open vault only. Everything above and below it is today's screen."},
 {k:"2 · Touch",a:"Current address",n:"· signed in · vault open",
- h:'<div class="box"><h3>Security key vault</h3><div class="row"><div class="t"><h4>Touch your security key</h4><p>This confirms it is you. One touch starts one transfer.</p></div><button class="btn" data-go="2">I touched my key</button><button class="btn q" data-go="0">Cancel</button></div></div>',
- w:"<b>Why a touch:</b> a new key place is opened only by the person holding the key, never by a password alone."},
+ h:vault('<p><b>Move to the new address.</b> Touch your security key to confirm it is you.</p><div class="dkv-row"><button class="dkv-btn" data-go="2">I touched my key</button><button class="dkv-btn" data-go="0">Cancel</button></div>',"Waiting for your security key."),
+ w:"<b>Why a touch:</b> a transfer is opened only by the person holding the key, never by a password alone. One touch starts one transfer."},
 {k:"3 · Link ready",a:"Current address",n:"· signed in · vault open",
- h:'<div class="box"><h3>Security key vault</h3><p class="st ok" style="margin:0">Transfer started.</p><p style="margin:4px 0 0">Open this link on this same computer. It works once and ends in <span class="left" id="cd">10:00</span>.</p>'+
- '<div class="link">https://'+NEW+'/#transfer=••••••••••••••••••••••••</div>'+
- '<div class="acts"><button class="btn" data-copy>Copy link</button><button class="btn q" data-go="3">Open the new address</button><button class="btn q" data-go="0">Cancel transfer</button></div></div>',
- w:"<b>Safety:</b> the secret part of the link is never sent to any server and is never saved in a log. One transfer at a time; Cancel ends it at once."},
+ h:vault('<p><b>Transfer started.</b> Open this link on this computer. It works once and ends in <span class="left" id="cd">10:00</span>.</p><p class="dkv-fp" style="margin-top:8px">https://'+NEW+'/#transfer=••••••••••••••••••••••••</p><div class="dkv-row"><button class="dkv-btn" data-copy>Copy link</button><button class="dkv-btn" data-go="3">Open the new address</button><button class="dkv-btn" data-go="0">Cancel transfer</button></div>',"Your change is saved."),
+ w:"<b>Safety:</b> the secret part of the link is never sent to any server and never written in a log. One transfer at a time. Cancel ends it at once."},
 {k:"4 · New address",a:NEW,n:"· signed in with password",
- h:'<div class="box"><h3>Finish key transfer</h3><p style="margin:0">Add your security key to this address. After this, you sign in here with your key as before.</p><div class="row"><div class="t"><h4>Touch your security key</h4><p>The same key you use today.</p></div><button class="btn" data-go="4">Add my key here</button></div></div>',
+ h:fin('<p>Add your security key to this address. After this you sign in here with your key, as before.</p><div class="dkv-row"><button class="dkv-btn" data-go="4">Add my key here</button></div><p style="margin:10px 0 0"><small>Use the same key you use today.</small></p>'),
  w:"<b>On the new address:</b> you sign in with your password first, because your key is not known here yet. The link then lets you add it, once."},
 {k:"5 · Done",a:NEW,n:"· signed in",
- h:'<div class="box"><h3>Finish key transfer</h3><p class="st ok" style="margin:0">Your security key now works at this address.</p><p style="margin:4px 0 0;color:var(--dim)">The transfer link is used up and cannot be opened again.</p><div class="acts"><button class="btn" data-go="0">Go to the dashboard</button></div></div>',
- w:"<b>After this:</b> the Hub is used only at "+NEW+"/dashboard. An alert line is written for the start and the finish of the transfer."},
+ h:fin('<p role="status"><b>Done.</b> Your security key now works at this address.</p><div class="dkv-row"><button class="dkv-btn" data-go="0">Go to the dashboard</button></div><p style="margin:10px 0 0"><small>The transfer link is used up and cannot be opened again.</small></p>'),
+ w:"<b>After this:</b> the Hub is used only at "+NEW+"/dashboard. An alert line is written when a transfer starts and when it finishes."},
 {k:"If the link is old",a:NEW,n:"· signed in with password",
- h:'<div class="box"><h3>Finish key transfer</h3><p class="st bad" style="margin:0">This link has ended or was already used.</p><p style="margin:4px 0 0;color:var(--dim)">Nothing was changed. Start a new transfer from the Security key vault.</p></div>',
- w:"<b>Refused cases:</b> link older than 10 minutes, used once already, cancelled, or opened at a wrong address. The screen says so in plain words and changes nothing."}
+ h:fin('<p role="status"><b>This link has ended or was already used.</b> Nothing was changed.</p><p style="margin:10px 0 0"><small>Start a new transfer from the Security key vault.</small></p>'),
+ w:"<b>Refused cases:</b> older than 10 minutes, used once already, cancelled, or opened at a wrong address. The screen says so in plain words and changes nothing."}
 ];
-var cur=0,t=null,left=600;
-var steps=document.getElementById("steps"),scr=document.getElementById("scr");
+var t=null,left=600,steps=document.getElementById("steps"),scr=document.getElementById("scr");
 S.forEach(function(s,i){var li=document.createElement("li"),b=document.createElement("button");b.textContent=s.k;b.onclick=function(){go(i)};li.appendChild(b);steps.appendChild(li)});
 function tick(){var c=document.getElementById("cd");if(!c)return;left=Math.max(0,left-1);c.textContent=Math.floor(left/60)+":"+("0"+left%60).slice(-2)}
-function go(i){cur=i;var s=S[i];
+function go(i){var s=S[i];
  document.getElementById("addr").textContent=s.a;document.getElementById("addrn").textContent=s.n;
  scr.innerHTML=s.h;document.getElementById("why").innerHTML=s.w;
  [].forEach.call(steps.querySelectorAll("button"),function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
