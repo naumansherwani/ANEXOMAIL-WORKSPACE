@@ -6721,6 +6721,96 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-79",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: append-only hash-chained record of vault renewals",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_vault_renew",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-80",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: the one renewal door with a fresh hardware touch",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_vault_renew_touch(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-81",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: the touch is burned before the rotate event",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql",
+   "must": "desk.passkey_take_touch(p_owner, p_touch)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-82",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: the old key is retired by a rotate event in the key log (key transition)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql",
+   "must": "w := desk.key_event_add(p_local, 'rotate'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-83",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: one state function so the status and the renew door never disagree; a working vault is refused",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_vault_renew_state(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-84",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: self-audit chain and rotate events",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_vault_renew_audit()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-85",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: Rust Tokio door /desk/v1/vault/renew behind the open Vault, head signed after",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
+   "must": "pub async fn renew(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-86",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: Rust status door for the screen",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/vault.rs",
+   "must": "pub async fn renew_status(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-87",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: both routes mounted under the RFC 9421 signed vault prefix",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "\"/desk/v1/vault/renew/status\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-88",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his start word): MIG-4d part 2: CHECK file",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD63-check.sql",
+   "must": "AD63-check",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

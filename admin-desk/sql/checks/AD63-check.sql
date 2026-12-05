@@ -1,0 +1,13 @@
+-- AD63-check: read-only proof of the vault renewal door (AD63, BL-R3A0-MIGRATE MIG-4d part 2). Every line must say true.
+SELECT 'the renewal record exists with forced RLS' AS check, (SELECT count(*) = 1 FROM pg_class WHERE oid = to_regclass('desk.fadm_vault_renew') AND relrowsecurity AND relforcerowsecurity) AS ok
+UNION ALL SELECT 'append-only, truncate and chain triggers on the record', (SELECT count(*) = 3 FROM pg_trigger WHERE tgrelid = to_regclass('desk.fadm_vault_renew') AND NOT tgisinternal AND tgname IN ('vault_renew_ch', 'fadm_vault_renew_ro', 'fadm_vault_renew_tr'))
+UNION ALL SELECT 'nobody reads the record through a policy', (SELECT count(*) = 1 FROM pg_policies WHERE schemaname = 'desk' AND tablename = 'fadm_vault_renew' AND policyname = 'p_bridge_none' AND qual = 'false')
+UNION ALL SELECT 'the record has foreign keys to the owner, the touch and the address', (SELECT count(*) = 3 FROM pg_constraint WHERE conrelid = to_regclass('desk.fadm_vault_renew') AND contype = 'f')
+UNION ALL SELECT 'the self-audit is clean (chain recomputes, every row has its rotate event) (FACT)', (desk.fadm_vault_renew_audit() ->> 'ok')::boolean
+UNION ALL SELECT 'the four doors are SECURITY DEFINER with a fixed search_path', (SELECT count(*) = 4 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'desk' AND p.proname IN ('fadm_vault_renew_touch', 'fadm_vault_renew_status', 'fadm_vault_renew_state', 'fadm_vault_renew_audit') AND p.prosecdef AND p.proconfig::text LIKE '%search_path%')
+UNION ALL SELECT 'PUBLIC cannot call the renewal door or the status door', NOT has_function_privilege('public', 'desk.fadm_vault_renew_touch(uuid,bigint,text,text,bytea)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.fadm_vault_renew_status(uuid,text)', 'EXECUTE')
+UNION ALL SELECT 'the renewal door burns a touch (FACT, read from the installed door)', position('passkey_take_touch' IN pg_get_functiondef('desk.fadm_vault_renew_touch(uuid,bigint,text,text,bytea)'::regprocedure)) > 0
+UNION ALL SELECT 'the renewal door writes a rotate event in the key log (FACT)', position($q$'rotate'$q$ IN pg_get_functiondef('desk.fadm_vault_renew_touch(uuid,bigint,text,text,bytea)'::regprocedure)) > 0
+UNION ALL SELECT 'the ledger kinds are registered', (SELECT count(*) = 2 FROM desk.fadm_ledger_kind WHERE kind IN ('vault.renew', 'vault.renew.refused'))
+UNION ALL SELECT 'the status door answers an unknown caller with the closed word not_owner', desk.fadm_vault_renew_status(NULL, 'security') ->> 'why' = 'not_owner'
+UNION ALL SELECT 'the older doors are untouched: publish still refuses a second key', position('already_published' IN pg_get_functiondef('desk.key_event_add(text,text,text,text,bytea)'::regprocedure)) > 0;

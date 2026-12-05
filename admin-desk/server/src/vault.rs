@@ -99,6 +99,36 @@ pub async fn publish(h: HeaderMap, body: Bytes) -> Response {
 const PUBLISH_WORDS: [&str; 9] = ["ok", "bad_input", "no_such_address", "not_restricted", "no_fresh_touch", "secret_key", "armored", "already_published", "refused"];
 pub fn publish_word(raw: Option<&str>) -> &'static str { raw.and_then(|w| PUBLISH_WORDS.iter().find(|x| **x == w).copied()).unwrap_or("refused") }
 
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct RenewIn { touch: i64, local: String, fingerprint: String, cert: String }
+/// POST /desk/v1/vault/renew (BL-R3A0-MIGRATE MIG-4d part 2, SQL AD63): when no key of the served address can open the sealed vault, ONE fresh touch retires the old key (rotate event in the key log) so a NEW vault can be sealed on this address. Open Vault gate first; a working vault is refused.
+pub async fn renew(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    let Ok(b) = serde_json::from_slice::<RenewIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let Some(cert) = b64u(&b.cert) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if b.touch < 1 || !local_ok(&b.local) || b.fingerprint.len() != 64 || !b.fingerprint.bytes().all(|x| x.is_ascii_digit() || (b'a'..=b'f').contains(&x)) || cert.len() < 64 || cert.len() > 200_000 { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let q = format!("select desk.fadm_vault_renew_touch('{o}'::uuid, {}, {}, {}, {})", b.touch, lit(&b.local), lit(&b.fingerprint), bytea(&cert));
+    let w = renew_word(tokio::time::timeout(std::time::Duration::from_secs(10), one(&c, &q)).await.ok().flatten().as_deref());
+    if w != "ok" { return out(StatusCode::CONFLICT, serde_json::json!({"outcome": w}).to_string()); }
+    let Some(s) = crate::signed::signer() else { return out(StatusCode::OK, serde_json::json!({"outcome": "ok", "head": "unsigned"}).to_string()) };
+    let (line, code) = crate::wkd::head_both(&c, s).await;
+    out(StatusCode::OK, serde_json::json!({"outcome": "ok", "head": if code == 0 { "signed" } else { "owed" }, "note": line.chars().take(120).collect::<String>()}).to_string())
+}
+const RENEW_WORDS: [&str; 14] = ["ok", "bad_input", "not_owner", "no_such_address", "not_restricted", "no_active_key", "no_vault", "vault_openable_here", "needs_two_keys", "no_fresh_touch", "same_key", "secret_key", "armored", "refused"];
+pub fn renew_word(raw: Option<&str>) -> &'static str { raw.and_then(|w| RENEW_WORDS.iter().find(|x| **x == w).copied()).unwrap_or("refused") }
+
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct RenewStatusIn { local: String }
+/// POST /desk/v1/vault/renew/status {local}: what the Vault screen must do next on the served address (openable, needs_keys, renew, no_vault, no_key): words and counts only, never a key.
+pub async fn renew_status(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match crate::vault_gate::require_open(&h).await { Ok(x) => x, Err(r) => return r };
+    let Ok(b) = serde_json::from_slice::<RenewStatusIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if !local_ok(&b.local) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let Some(j) = tokio::time::timeout(std::time::Duration::from_secs(5), one(&c, &format!("select desk.fadm_vault_renew_status('{o}'::uuid, {})::text", lit(&b.local)))).await.ok().flatten() else { return err(StatusCode::SERVICE_UNAVAILABLE, "data_unavailable") };
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap_or_default();
+    if v["why"] != "ok" { return out(StatusCode::CONFLICT, serde_json::json!({"outcome": renew_word(v["why"].as_str())}).to_string()); }
+    let st = v["state"].as_str().filter(|s| matches!(*s, "no_key" | "no_vault" | "openable" | "needs_keys" | "renew")).unwrap_or("refused");
+    out(StatusCode::OK, serde_json::json!({"state": st, "served": v["served"], "keys_here": v["keys_here"], "wrapped_here": v["wrapped_here"], "vault_version": v["vault_version"], "needs_keys": v["needs_keys"]}).to_string())
+}
+
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct OpenIn { touch: i64, local: String }
 /// POST /desk/v1/vault/open: burns one fresh touch, gets the single-use ticket from the database and reads the vault with it in the same call. The ticket is never sent to the browser.
 pub async fn open(h: HeaderMap, body: Bytes) -> Response {
@@ -123,6 +153,8 @@ mod tests {
     #[test] fn bytea_literals_are_hex_only() { assert_eq!(bytea(&[0, 255]), "'\\x00ff'::bytea"); }
     #[test] fn publish_words_are_closed() { assert_eq!(publish_word(Some("secret_key")), "secret_key"); assert_eq!(publish_word(Some("drop table")), "refused"); assert_eq!(publish_word(None), "refused"); }
     #[test] fn publish_body_refuses_unknown_fields() { assert!(serde_json::from_str::<PublishIn>(r#"{"touch":1,"local":"security","fingerprint":"a","cert":"b","x":1}"#).is_err()); }
+    #[test] fn renew_words_are_closed() { assert_eq!(renew_word(Some("vault_openable_here")), "vault_openable_here"); assert_eq!(renew_word(Some("needs_two_keys")), "needs_two_keys"); assert_eq!(renew_word(Some("x; drop")), "refused"); assert_eq!(renew_word(None), "refused"); }
+    #[test] fn renew_body_refuses_unknown_fields() { assert!(serde_json::from_str::<RenewIn>(r#"{"touch":1,"local":"security","fingerprint":"a","cert":"b","x":1}"#).is_err()); assert!(serde_json::from_str::<RenewStatusIn>(r#"{"local":"security","x":1}"#).is_err()); }
     #[test] fn answer_words_are_closed() { assert_eq!(word(Some("ok")), "ok"); assert_eq!(word(Some("no_fresh_touch")), "no_fresh_touch"); assert_eq!(word(Some("select 1")), "refused"); assert_eq!(word(None), "refused"); }
     #[test] fn unknown_fields_are_refused() { assert!(serde_json::from_str::<OpenIn>(r#"{"touch":1,"local":"security","x":1}"#).is_err()); assert!(serde_json::from_str::<OpenIn>(r#"{"touch":1,"local":"security"}"#).is_ok()); }
 }

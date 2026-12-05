@@ -168,6 +168,7 @@ async fn main() {
         .route("/desk/v1/vault/put", post(vault::put))
         .route("/desk/v1/vault/open", post(vault::open))
         .route("/desk/v1/vault/publish", post(vault::publish))
+        .route("/desk/v1/vault/renew", post(vault::renew)).route("/desk/v1/vault/renew/status", post(vault::renew_status))   // BL-R3A0-MIGRATE MIG-4d part 2 (AD63): a new vault on the new address
         .route("/desk/v1/bridge/lease/open", post(bridge_lease::open))   // BL-29CC1-D4: owner opens the bridge window (touch, 15/60/480/1440 min)
         .route("/desk/v1/bridge/lease/close", post(bridge_lease::close))
         .route("/desk/v1/bridge/lease/panic", post(bridge_lease::panic))
