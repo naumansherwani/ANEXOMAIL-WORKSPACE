@@ -865,6 +865,8 @@ docs/claude/anexomail-command-center/admin-desk/tools/AD9.template.sql
 docs/claude/anexomail-command-center/admin-desk/tools/gen-ad9.py
 docs/claude/anexomail-command-center/admin-desk/web/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/web/README.md
+docs/claude/anexomail-command-center/domain-migration/00-FOUNDER-TECH-RULE.md
+docs/claude/anexomail-command-center/domain-migration/BL-R3A0-MIGRATE-DOMAIN-CHECKLIST-05DEC.md
 docs/claude/awam-passkey-reference/00-FOUNDER-TECH-RULE.md
 docs/claude/awam-passkey-reference/E139_founder_webauthn_l3.sql.txt
 docs/claude/awam-passkey-reference/E151_ceremony.sql.txt
