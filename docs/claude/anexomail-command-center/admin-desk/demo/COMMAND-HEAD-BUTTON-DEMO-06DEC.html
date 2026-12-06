@@ -21,7 +21,7 @@ h1{font:600 22px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 4px}p.s{margin:
 /* B: travelling edge light, sidebar colours */
 .b{background:linear-gradient(180deg,#0f1c44,#0a1230)}
 .b::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;z-index:-2;background:linear-gradient(135deg,#2c4c79,#4a76c4)}
-.b::after{content:"";position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px;z-index:-2;background:conic-gradient(from 0deg,transparent 0 62%,#2c4c79 72%,#4a76c4 84%,#f5f8fb 94%,transparent 100%);animation:sp 5s linear infinite;-webkit-mask:none}
+.b::after{content:"";position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px;z-index:-2;background:conic-gradient(from 0deg,transparent 0 40%,rgba(44,76,121,.5) 55%,rgba(74,118,196,.8) 72%,rgba(157,184,234,.95) 86%,rgba(245,248,251,.9) 90%,rgba(74,118,196,.5) 95%,transparent 100%);will-change:transform;backface-visibility:hidden;animation:sp 10s linear infinite}
 .b .in{position:absolute;inset:1.5px;border-radius:inherit;background:linear-gradient(180deg,#0f1c44,#0a1230);z-index:-1}
 @keyframes sp{to{transform:rotate(360deg)}}
 .b-wrap{position:relative;display:inline-flex;border-radius:23px;overflow:hidden}
@@ -45,7 +45,7 @@ h1{font:600 22px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 4px}p.s{margin:
 <div class="row"><div class="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small><div class="it">Sign out</div></div></div>
 <div class="phone"><div class="bar"><span style="color:var(--mute);font-size:12px">Phone 390</span><button class="btn a"><span class="crest"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span><span class="t">Command Head</span></button></div></div></section>
 
-<section class="look"><h2>Look B, Edge light</h2><small>The same light that travels on the sidebar edge now turns slowly round the pill (navy, blue, platinum). Name in a platinum shimmer. Own switch, apart from Animations.</small>
+<section class="look"><h2>Look B, Edge light</h2><small>The same light that travels on the sidebar edge now turns very slowly (10 s a round, soft tail, no sharp edge so no stepping) round the pill (navy, blue, platinum). Name in a platinum shimmer. Own switch, apart from Animations.</small>
 <div class="bar"><span class="b-wrap"><button class="btn b"><span class="in"></span><span class="crest"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span><span class="t">Command Head</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></span></div>
 <div class="row"><div class="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small><div class="it">Sign out</div></div></div>
 <div class="phone"><div class="bar"><span style="color:var(--mute);font-size:12px">Phone 390</span><span class="b-wrap"><button class="btn b"><span class="in"></span><span class="crest"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span><span class="t">Command Head</span></button></span></div></div></section>
