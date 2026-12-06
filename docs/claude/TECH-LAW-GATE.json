@@ -6991,6 +6991,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-109",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-2a facts first: RFC 9525 DNS-ID of the new name in the certificate before anything is changed",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "grep -qx \"DNS:$NEW\" || stop \"the certificate has no DNS-ID $NEW in subjectAltName (RFC 9525)\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-110",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-2a the key must belong to the certificate before the Hub is pointed at it",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "|| stop \"the key of $NEW does not belong to its certificate\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-111",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-2a the one Hub setting: served name = new name, old name only redirects",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "Environment=DESK_HOST=%s\\nEnvironment=DESK_LEGACY_HOST=%s\\n",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-112",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-2a proof: the old name answers only 308 to the same path on the new name",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "[ \"$(lloc \"$OLD\" /dashboard/bridge)\" = \"https://$NEW/dashboard/bridge\" ] || fail",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-113",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-2a proof: real QUIC handshake + HTTP/3 with server name = new name (X25519MLKEM768, AES-256-GCM)",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "H3=\"$(\"$DESK_BIN\" h3check \"$QADDR\" \"$NEW\" \"$DD/$NEW.crt\" 2>&1)\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-114",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-2a the founder bridge address step (MIG-14) runs inside the switch; a failure puts everything back",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "fbridge || fail \"the founder bridge address step did not finish\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-115",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-22 rollback: one line with --back restores the Hub drop-ins and the founder bridge address",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "if [ \"${1:-}\" = \"--back\" ]; then",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-116",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 6 Dec order, MIG-2 live switch + MIG-22 rollback): MIG-22 any failure after the backup restores the backup by itself",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "ROLLED BACK by itself: the Hub serves $OLD again (health 200)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
