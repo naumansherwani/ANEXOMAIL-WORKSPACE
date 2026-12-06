@@ -187,6 +187,7 @@ admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-dashboard.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-landing-1280.png
 admin-desk/demo/COMMAND-HEAD-BUTTON-DEMO-06DEC.html
+admin-desk/demo/COMMAND-HEAD-CORNER-DEMO-06DEC.html
 admin-desk/demo/CONNECTION-EMBLEM-CINEMATIC-DEMO-04DEC.html
 admin-desk/demo/CONNECTION-NO-HEADLINE-DEMO-04DEC.html
 admin-desk/demo/CONNECTION-PANEL-ORDER-TOGGLE-DEMO-04DEC.html
@@ -493,7 +494,6 @@ admin-desk/sql/legacy-rename.sql
 admin-desk/state/00-FOUNDER-TECH-RULE.md
 admin-desk/state/COMPACT-SAVE.md
 admin-desk/state/HANDOFF-22NOV.md
-admin-desk/state/INSTALL-PENDING.txt
 admin-desk/state/PHASES.md
 admin-desk/state/REMINDERS.md
 admin-desk/state/RESUME.md
