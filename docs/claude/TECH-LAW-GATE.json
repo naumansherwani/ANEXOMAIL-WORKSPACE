@@ -7396,6 +7396,87 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-1",
+   "why": "P2 T2 round trip number checklist line T2RT-1 in CODE (universal law, his 7 Dec order, Desk only): The Live verified chip draws the number component after its words.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "<DeskSpeedNum state={live}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-2",
+   "why": "P2 T2 round trip number checklist line T2RT-2 in CODE (universal law, his 7 Dec order, Desk only): The number comes from the datagram ping and pong rttMs of the live session snapshot.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "snap?.rttMs",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-3",
+   "why": "P2 T2 round trip number checklist line T2RT-3 in CODE (universal law, his 7 Dec order, Desk only): Shown only while live and with a real reading, never a fake 0.",
+   "file": "founder-web/src/desk/desk_speed_pure.ts",
+   "must": "if (state !== \"live\" || rttMs === undefined",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-4",
+   "why": "P2 T2 round trip number checklist line T2RT-4 in CODE (universal law, his 7 Dec order, Desk only): Two levels amber 400 and red 1000 with plain tooltips.",
+   "file": "founder-web/src/desk/desk_speed_pure.ts",
+   "must": "export const SLOW_MS = 400, BAD_MS = 1000",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-5",
+   "why": "P2 T2 round trip number checklist line T2RT-5 in CODE (universal law, his 7 Dec order, Desk only): The chip tooltip always carries the number even when the switch hides it.",
+   "file": "founder-web/src/desk/desk_speed_pure.ts",
+   "must": "export const chipTip",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-6",
+   "why": "P2 T2 round trip number checklist line T2RT-6 in CODE (universal law, his 7 Dec order, Desk only): A screen reader hears only a change of word through role status.",
+   "file": "founder-web/src/desk/DeskSpeed.tsx",
+   "must": "role=\"status\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-7",
+   "why": "P2 T2 round trip number checklist line T2RT-7 in CODE (universal law, his 7 Dec order, Desk only): Own switch Show speed number in Settings, per device, apart from Animations.",
+   "file": "founder-web/src/desk/DeskSettings.tsx",
+   "must": "aria-label=\"Show speed number\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-8",
+   "why": "P2 T2 round trip number checklist line T2RT-8 in CODE (universal law, his 7 Dec order, Desk only): The number is reachable by keyboard with an aria-label.",
+   "file": "founder-web/src/desk/DeskSpeed.tsx",
+   "must": "tabIndex={0} aria-label={v.tip}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T2RT-9",
+   "why": "P2 T2 round trip number checklist line T2RT-9 in CODE (universal law, his 7 Dec order, Desk only): Unit tests keep levels, hiding rules, tips, mounts and banned words.",
+   "file": "founder-web/src/desk/desk_speed_pure.test.ts",
+   "must": "T2 round trip number",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

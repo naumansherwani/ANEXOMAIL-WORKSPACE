@@ -1,4 +1,6 @@
 import { chipText, type StreamState } from "./desk_stream_pure";
+import { DeskSpeedNum } from "./DeskSpeed";
+import { SPEED_CSS, chipTip, speedView } from "./desk_speed_pure";
 import { DeskCommandBar } from "./DeskCommandBar";
 import { DeskCardGrid, DeskSubPage } from "./DeskCards";
 import type { Nav } from "./DeskNav";
@@ -167,7 +169,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const end = me ? parseWhen(me.expires_at) : null;
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }), date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
+    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
       <nav className="dsk-rail" aria-label="Command Center OS">
         <div className="dsk-brand"><a href="/dashboard" className="dsk-home" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail Workspace, back to the dashboard" : "Anexomail Workspace, refresh the dashboard"}><BrandMark home={false} /></a></div>
         <div className="dsk-scroll">
@@ -187,7 +189,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
       <main className="dsk-main">
         <div className="dsk-bar">
           <a href="/dashboard" className="dsk-homem" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail, back to the dashboard" : "Anexomail, refresh the dashboard"}><BrandMark home={false} /></a>
-          {me && <span className="dsk-chip" title="Every answer on this page was signed by the Command Center OS and verified in your browser" data-live={live}><i aria-hidden="true" />{chipText(live)}</span>}
+          {me && <span className="dsk-chip" title={chipTip("Every answer on this page was signed by the Command Center OS and verified in your browser.", speedView(live, snap?.rttMs))} data-live={live}><i aria-hidden="true" />{chipText(live)}<DeskSpeedNum state={live} rtt={snap?.rttMs} /></span>}
           {me && <button type="button" className="dsk-av" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><span className="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" /></svg></span><span className="dsk-av-tt"><span className="dsk-av-t">{(me.name || me.email.split("@")[0]).trim() || "?"}</span><span className="dsk-av-u">{me.email}</span></span></button>}
           {me && menu && <div className="dsk-menu" role="menu"><b>{me.name || first}</b><small>{me.email}</small><DeskLevelLine />{end && <small>Session: {remaining(end, now)} left</small>}
             <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" disabled>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>

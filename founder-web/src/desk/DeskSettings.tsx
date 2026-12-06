@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readShowSpeed, setShowSpeed } from "./desk_speed_pure";
 import { LOOKS, SPEEDS, breathSeconds, readLight, readLook, readSpeed, setLight, setLook, setSpeed } from "./desk_account_pure";
 const css = `
 .dst{max-width:760px;margin:0 auto;display:grid;gap:14px}.dst h3{margin:0;font-size:15px}
@@ -16,7 +17,7 @@ const css = `
 const sub = (cb: () => void) => { window.addEventListener("hub-account-change", cb); return () => window.removeEventListener("hub-account-change", cb); };
 /** Hub Settings, page Appearance: per device, apart from every other animation setting. */
 export function DeskSettings() {
-  const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed);
+  const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed), showSpeed = useSyncExternalStore(sub, readShowSpeed, readShowSpeed);
   return (
     <div className="dst"><style>{css}</style>
       <h3>Appearance · This device</h3>
@@ -27,6 +28,8 @@ export function DeskSettings() {
           <button type="button" className="dst-sw" aria-pressed={light} aria-label="Account button light" onClick={() => setLight(!light)} /></div>
         <div className="dst-row"><div><b>Account button light speed</b><small>One soft breath takes {breathSeconds(speed)} s at {SPEEDS.find((s) => s.value === speed)?.label}. The light only fades, so it stays smooth.</small></div>
           <div className="dst-seg" role="group" aria-label="Account button light speed">{SPEEDS.map((s) => <button key={s.value} type="button" aria-pressed={speed === s.value} onClick={() => setSpeed(s.value)}>{s.label}</button>)}</div></div>
+        <div className="dst-row"><div><b>Show speed number</b><small>The number beside Live verified shows how fast the Command Center OS answers. Off hides it; the tooltip still tells it. This device only.</small></div>
+          <button type="button" className="dst-sw" aria-pressed={showSpeed} aria-label="Show speed number" onClick={() => setShowSpeed(!showSpeed)} /></div>
       </div>
     </div>
   );
