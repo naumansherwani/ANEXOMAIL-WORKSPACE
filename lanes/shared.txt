@@ -269,6 +269,7 @@ admin-desk/scripts/desk-install.sh
 admin-desk/scripts/desk-ledger-look.sh
 admin-desk/scripts/desk-mail-install.sh
 admin-desk/scripts/desk-owner-email.sh
+admin-desk/scripts/desk-owner-name.sh
 admin-desk/scripts/desk-owner.sh
 admin-desk/scripts/desk-restart.sh
 admin-desk/scripts/desk-restore.sh

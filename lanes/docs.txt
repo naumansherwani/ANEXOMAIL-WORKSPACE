@@ -640,6 +640,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/desk-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-ledger-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-mail-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-owner-email.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/desk-owner-name.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-owner.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-restart.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-restore.sh
