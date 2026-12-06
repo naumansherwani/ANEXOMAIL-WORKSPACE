@@ -319,6 +319,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
  .dsk-nav{flex:0 0 auto;width:100%;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px;text-align:left}
  .dsk-main{margin-left:232px;max-width:none;padding:40px 40px 48px}
  .dsk-main>*{max-width:62rem}
+ .dsk-main>.dsk-bar,.dsk-main>.dsk-top{max-width:none}
 }
 @media (prefers-reduced-motion:no-preference){.dsk-card{animation:dskIn .5s ease both}.dsk-grid .dsk-card:nth-child(2){animation-delay:.06s}.dsk-grid .dsk-card:nth-child(3){animation-delay:.12s}.dsk-grid .dsk-card:nth-child(4){animation-delay:.18s}}
 @keyframes dskIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
