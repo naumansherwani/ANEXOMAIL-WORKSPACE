@@ -31,7 +31,7 @@ export function parseTicks(j: unknown): Tick[] | null {
 
 /** THE NO-PROMISE WORD LIST: the SAME list as SQL AD9 fadm_runbook_clean and the commit gate. One whitelisted policy sentence. */
 export const POLICY_SENTENCE = "Our published billing policy says payments are not refunded or credited once the service has been used. You can read it on the Billing Policy page.";   // no-money-gate-ok
-export const NEVER_LINE = "Never promise a date, a refund, a credit, an upgrade or an owner decision.";   // no-money-gate-ok
+export const NEVER_LINE = "Never promise a date, a refund, a credit, an upgrade or a decision of the Chairman.";   // no-money-gate-ok
 const PROMISE = /(promise|guarantee|definitely|for sure|100 percent|will be fixed|will be restored|refund|credit|compensation|discount|\bfree\b|i will make sure|within [0-9]+ *(hours?|minutes?|days?|mins?))/i;   // no-money-gate-ok
 export const noPromise = (t: string) => !PROMISE.test(t.split(POLICY_SENTENCE).join(""));
 

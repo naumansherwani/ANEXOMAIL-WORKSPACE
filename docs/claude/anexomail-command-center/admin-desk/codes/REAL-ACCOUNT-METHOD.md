@@ -11,3 +11,8 @@ hello@, moveyourbusiness@, resolved@, billing@, noreply@, leo@, postmaster@, abu
 
 ## Isolation
 The Desk binary never reads auth.users or any awam table. Account 2 is awam data made by awam's own seed.
+
+## 3. Replace the sign-in address of the SAME owner row (6 Dec 2026, BL-R3A0-MIGRATE MIG-23, his word: only the email is replaced, the password is typed twice on the server)
+- Why not desk-owner.sh: it would make a NEW owner row for a new address and lose the passkeys, sessions, level and ledger identity. A preserved copy of the gold code is codes/GOLD-desk-owner.sh.
+- SQL: AD65 (door desk.fadm_owner_email_set, installer only, append-only record desk.fadm_owner_email_change). Script: admin-desk/scripts/desk-owner-email.sh (password twice, ARGON2ID, one transaction, safe to run twice).
+- Line: git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:admin-desk/scripts/desk-owner-email.sh)

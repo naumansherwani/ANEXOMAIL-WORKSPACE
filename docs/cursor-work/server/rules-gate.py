@@ -693,7 +693,7 @@ if os.path.exists(_seed):
     import json as _json
     _POLICY = "Our published billing policy says payments are not refunded or credited once the service has been used. You can read it on the Billing Policy page."
     _PROMISE = re.compile(r"(promise|guarantee|definitely|for sure|100 percent|will be fixed|will be restored|refund|credit|compensation|discount|\bfree\b|i will make sure|within [0-9]+ *(hours?|minutes?|days?|mins?))", re.I)
-    _NEVER = "Never promise a date, a refund, a credit, an upgrade or an owner decision."
+    _NEVER = "Never promise a date, a refund, a credit, an upgrade or a decision of the Chairman."   # AD65 (6 Dec 2026, his order: no word owner on staff screens): the SAME fixed line, new wording; the DB CHECK runbook_never_line_v2 and desk_runbook_pure.ts carry the same text
     try:
         for _r in _json.load(open(_seed, encoding="utf-8"))["runbooks"]:
             _six = list(_r["parts"].keys()) == ["sees", "may", "never", "escalate", "say", "clock"]

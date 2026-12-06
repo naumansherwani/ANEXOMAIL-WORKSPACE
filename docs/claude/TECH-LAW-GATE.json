@@ -7063,6 +7063,105 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-117",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: the owner guard admits an email change only with a record row of the SAME transaction",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "txid_current() AND c.owner_id = OLD.id",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-118",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: every sign-in address change is an append-only hash-chained record (NIST 800-63B-4 record of lifecycle events)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_owner_email_change",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-119",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: the ONE door replaces the address of the SAME owner row (installer only)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_owner_email_set",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-120",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: one high-severity ledger line per address change (OWASP logging)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "'owner.email_changed', jsonb_build_object",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-121",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: as-of read of the address a row had at a past time (bitemporal)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "fadm_owner_email_of(p_owner uuid, p_as_of timestamptz DEFAULT NULL)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-122",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: the runbook never-line CHECK v2 (new line; old line only for frozen history)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "runbook_never_line_v2 CHECK",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-123",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: a trigger refuses the word owner in every new runbook version",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "CREATE TRIGGER fadm_runbook_no_owner_word",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-124",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: one new patch version per runbook whose current version carries the word (frozen history never edited)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql",
+   "must": "v.patch + 1",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-125",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: server script replaces only the address through the AD65 door (same row)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/desk-owner-email.sh",
+   "must": "desk.fadm_owner_email_set(:'o', :'n')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-126",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: server script asks the password TWICE with no echo and stores only an ARGON2ID hash",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/desk-owner-email.sh",
+   "must": "again:    ",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-127",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: the gold code desk-owner.sh is preserved in the existing folder codes",
+   "file": "docs/claude/anexomail-command-center/admin-desk/codes/GOLD-desk-owner.sh",
+   "must": "hashpw",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

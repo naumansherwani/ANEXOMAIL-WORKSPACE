@@ -136,6 +136,7 @@ admin-desk/WORLD-ADVANCE-DESK-22NOV.md
 admin-desk/WORLD-CLASS-DESK-MODULES-22NOV.md
 admin-desk/codes/00-FOUNDER-TECH-RULE.md
 admin-desk/codes/DESK-PALETTE-PREMIUM-MAX.md
+admin-desk/codes/GOLD-desk-owner.sh
 admin-desk/codes/REAL-ACCOUNT-METHOD.md
 admin-desk/customer-screen/00-FOUNDER-TECH-RULE.md
 admin-desk/customer-screen/app.consent.tsx
@@ -267,6 +268,7 @@ admin-desk/scripts/desk-host-check.sh
 admin-desk/scripts/desk-install.sh
 admin-desk/scripts/desk-ledger-look.sh
 admin-desk/scripts/desk-mail-install.sh
+admin-desk/scripts/desk-owner-email.sh
 admin-desk/scripts/desk-owner.sh
 admin-desk/scripts/desk-restart.sh
 admin-desk/scripts/desk-restore.sh
@@ -408,6 +410,7 @@ admin-desk/sql/AD61.sql
 admin-desk/sql/AD62.sql
 admin-desk/sql/AD63.sql
 admin-desk/sql/AD64.sql
+admin-desk/sql/AD65.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -481,6 +484,7 @@ admin-desk/sql/checks/AD61-check.sql
 admin-desk/sql/checks/AD62-check.sql
 admin-desk/sql/checks/AD63-check.sql
 admin-desk/sql/checks/AD64-check.sql
+admin-desk/sql/checks/AD65-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql
