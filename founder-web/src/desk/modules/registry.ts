@@ -26,4 +26,5 @@ import { meta as m_alerts } from "./company/alerts/meta";
 import { meta as m_policy } from "./company/policy/meta";
 import { meta as m_systems } from "./company/systems/meta";
 import { meta as m_audit } from "./company/audit/meta";
-export const MODULES: DeskModule[] = [m_inboxes, m_cases, m_macros, m_routing, m_sla, m_automations, m_movein, m_people, m_crm, m_plans, m_knowledge, m_viewas, m_datarequests, m_abuse, m_deliverability, m_incidents, m_escalations, m_quality, m_team, m_shifts, m_analytics, m_bridge, m_alerts, m_policy, m_systems, m_audit];
+import { meta as m_settings } from "./company/settings/meta";
+export const MODULES: DeskModule[] = [m_inboxes, m_cases, m_macros, m_routing, m_sla, m_automations, m_movein, m_people, m_crm, m_plans, m_knowledge, m_viewas, m_datarequests, m_abuse, m_deliverability, m_incidents, m_escalations, m_quality, m_team, m_shifts, m_analytics, m_bridge, m_alerts, m_policy, m_systems, m_audit, m_settings];

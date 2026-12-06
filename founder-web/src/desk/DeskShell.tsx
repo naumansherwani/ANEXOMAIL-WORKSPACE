@@ -24,10 +24,11 @@ const GLYPH: Record<string, string> = {
   inboxes: "M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1 3h6l1-3h5", cases: "M4 5h16v11H8l-4 4zM8 9h8M8 12h5", movein: "M3 12h13M12 6l6 6-6 6M20 4v16",
   team: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 11a2.5 2.5 0 1 0 0-5M16 14.5A5 5 0 0 1 21 20", audit: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   people: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", analytics: "M4 20V10M10 20V4M16 20v-7M22 20H2", bridge: "M2 17h20M7 17V6M17 17V6M2 13c3 0 4-3 5-7M22 13c-3 0-4-3-5-7M7 6c2.5 6 7.5 6 10 0M12 12.2V17", alerts: "M12 4a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0",
-  policy: "M5 4h14v16H5zM9 9h6M9 13h6", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+  policy: "M5 4h14v16H5zM9 9h6M9 13h6", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
 };
 import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
 import { deskCall } from "./desk_kernel";
+import "./desk_account_pure";
 import { badgeText, parseBadge, type BadgeView } from "./desk_bridge_screen_pure";
 const DEFAULT_GLYPH = "M12 8v8M8 12h8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 /** The rail is built from the module registry (modules/registry.ts): one list, never a second copy here. Groups follow his word (22 Nov 02:49): cases sit under ANEXOMAIL WORKSPACE, user problems and Managed Move-In under ADMIN DESK. */
@@ -87,7 +88,20 @@ const CSS = `
 .dsk-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-size:13px;font-weight:600;color:var(--ink)}
 .dsk-chip i{width:9px;height:9px;border-radius:50%;background:#6FA6F2;box-shadow:0 0 0 3px rgba(111,166,242,.25)}
 .dsk-chip[data-live="connecting"] i,.dsk-chip[data-live="stale"] i,.dsk-chip[data-live="offline"] i{background:#8A93A6;box-shadow:0 0 0 3px rgba(138,147,166,.25)}
-.dsk-av{display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;white-space:nowrap;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:22px;background:rgba(111,166,242,.2);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.dsk-av{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;min-width:44px;max-width:100%;min-height:50px;padding:0 16px 0 9px;white-space:nowrap;border:0;border-radius:25px;color:#f5f8fb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:linear-gradient(180deg,rgba(44,79,147,.55),rgba(11,20,48,.92));box-shadow:0 0 0 1px rgba(195,204,216,.5),0 6px 22px rgba(27,47,102,.6)}
+.dsk-av-crest{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 30% 25%,#4a76c4,#1b2f66 70%);box-shadow:inset 0 0 0 1px rgba(245,248,251,.55),0 0 12px rgba(74,118,196,.55)}
+.dsk-av-crest svg{width:16px;height:16px;stroke:#f5f8fb;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsk-av-tt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.15;min-width:0}
+.dsk-av-t{letter-spacing:.16em;text-transform:uppercase;font-size:12px;background:linear-gradient(180deg,#fff,#9db8ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dsk-av-u{font-weight:500;font-size:12.5px;letter-spacing:.01em;color:#dce6f7;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dsk-av::before{content:"";position:absolute;inset:-6px;border-radius:inherit;z-index:-1;background:radial-gradient(closest-side,rgba(74,118,196,.55),transparent);opacity:0}
+html[data-hub-light="on"] .dsk-av::before{animation:dskbreath calc(5s * var(--hubf,1.25)) ease-in-out infinite}
+html[data-hub-spd="slow"]{--hubf:2}html[data-hub-spd="medium"]{--hubf:1.25}html[data-hub-spd="fast"]{--hubf:.85}html[data-hub-spd="max"]{--hubf:.6}
+@keyframes dskbreath{0%,100%{opacity:.15}50%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){html[data-hub-light="on"] .dsk-av::before{animation:none;opacity:.4}}
+html[data-hub-look="seal"] .dsk-av{background:rgba(11,20,48,.88);box-shadow:inset 0 0 0 1px var(--line),0 0 26px rgba(74,118,196,.25);padding-right:18px}
+html[data-hub-look="seal"] .dsk-av-crest{box-shadow:inset 0 0 0 1px rgba(245,248,251,.55),0 0 0 3px rgba(74,118,196,.25),0 0 14px rgba(74,118,196,.6)}
+html[data-hub-look="seal"] .dsk-av-t{letter-spacing:.22em}
 .dsk-menu{position:absolute;z-index:30;right:0;top:52px;width:min(300px,calc(100vw - 32px));padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(10,18,38,.96);backdrop-filter:blur(18px);box-shadow:0 18px 40px rgba(2,8,22,.55)}
 .dsk-menu b{display:block;font-size:15px}.dsk-menu small{display:block;margin-top:2px;color:var(--mute);overflow-wrap:anywhere}
 .dsk-role{display:inline-block;margin:8px 0 6px;padding:3px 10px;border-radius:999px;background:rgba(111,166,242,.2);font-size:12px;font-weight:600;text-transform:capitalize}
@@ -171,7 +185,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
         <div className="dsk-bar">
           <a href="/dashboard" className="dsk-homem" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail, back to the dashboard" : "Anexomail, refresh the dashboard"}><BrandMark home={false} /></a>
           {me && <span className="dsk-chip" title="Every answer on this page was signed by the Command Center OS and verified in your browser" data-live={live}><i aria-hidden="true" />{chipText(live)}</span>}
-          {me && <button type="button" className="dsk-av" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>{(me.name || me.email.split("@")[0]).trim() || "?"}</button>}
+          {me && <button type="button" className="dsk-av" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><span className="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" /></svg></span><span className="dsk-av-tt"><span className="dsk-av-t">{(me.name || me.email.split("@")[0]).trim() || "?"}</span><span className="dsk-av-u">{me.email}</span></span></button>}
           {me && menu && <div className="dsk-menu" role="menu"><b>{me.name || first}</b><small>{me.email}</small><span className="dsk-role">{me.role}</span>{end && <small>Session: {remaining(end, now)} left</small>}
             <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" disabled>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>
             <button type="button" role="menuitem" disabled={out} onClick={onSignOut}>{out ? "Signing out…" : "Sign out"}</button></div>}

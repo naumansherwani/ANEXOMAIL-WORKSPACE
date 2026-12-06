@@ -1,7 +1,7 @@
 // ADMIN DESK 1m-keys (his haan 23 Nov 2026 07:44): ONE key table for every rail folder. Pure (no browser, no network), unit-tested.
 // Families: Ctrl+K palette, Ctrl+D home (desk_cards.ts), Ctrl+/ help, Alt+Shift+letter, Alt+Shift+digit, Alt+Shift+Up/Down. NO "g then" chord here.
 // Keys are read by e.code, so they work on any keyboard layout (Urdu included). Plan + web research: docs/claude/anexomail-command-center/admin-desk/RAIL-KEYS-PLAN-23NOV.md
-import { CARDS, HOME_KEY, route } from "./desk_cards";
+import { CARDS, HOME_KEY, NO_SHORTCUT, route } from "./desk_cards";
 
 /** Folders that have no card key. Letters, then digits 1..7 (Audit uses its card key U). */
 export const RAIL_KEYS: Record<string, string> = {
@@ -38,8 +38,8 @@ export function searchItems(items: Item[], q: string): Item[] {
 export function keyProblems(railIds: string[]): string[] {
   const out: string[] = [], seen = new Map<string, string>();
   const put = (id: string, k: string) => { if (!k) { out.push(`${id} has no key`); return; } const o = seen.get(k); if (o && o !== id) out.push(`key ${k} is used by ${o} and ${id}`); seen.set(k, id); };
-  put("dashboard", HOME_KEY); for (const c of CARDS) put(c.id, c.key);
+  put("dashboard", HOME_KEY); for (const c of CARDS) if (!NO_SHORTCUT.includes(c.id)) put(c.id, c.key);
   for (const [id, k] of Object.entries(RAIL_KEYS)) put(id, k);
-  for (const id of railIds) if (!keyOf(id)) out.push(`${id} has no key`);
+  for (const id of railIds) if (!NO_SHORTCUT.includes(id) && !keyOf(id)) out.push(`${id} has no key`);
   return out;
 }

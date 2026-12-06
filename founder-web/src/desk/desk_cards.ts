@@ -19,12 +19,15 @@ export const CARDS: Card[] = [
   { id: "security", key: "e", label: "Security Vault", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Restricted Vault Perimeter: executive clearance only", waits: "" },
   { id: "staff", key: "t", label: "Staff online and shifts", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Who is online, who is on shift, who holds temporary access right now", waits: "" },
   { id: "deliverability", key: "v", label: "Deliverability", track: "lookup", phase: "1m-5", wired: true, onBar: false, what: "Which company domains pass SPF, DKIM, DMARC and MX, which checks are stale, and which domains are stuck in verification", waits: "" },
+  { id: "settings", key: "", label: "Settings", track: "lookup", phase: "BL-R3A0-MIGRATE", wired: true, onBar: false, what: "Your look on this device: the account button, its soft light and the light speed", waits: "" },
   { id: "movein", key: "m", label: "Managed Move-In", track: null, phase: "P", wired: false, onBar: false, what: "Batches, retries, domain verification", waits: "Not connected yet. Shows when customer move-in starts." },
   { id: "reports", key: "r", label: "Reports", track: "lookup", phase: "1m-6", wired: true, onBar: false, what: "Volume, first response, resolution, backlog", waits: "Not connected yet. Shows when reports are ready." },
   { id: "audit", key: "u", label: "Ledger", track: "lookup", phase: "1m-L", wired: true, onBar: false, what: "Append-only ledger: the newest lines, who wrote them (by kind of account) and a live chain check", waits: "" },
 ];
 /** his 1 Dec 2026 14:43 word: the Security health MOVES from the dashboard grid into the folder SECURITY VAULT at the end of the rail. Same card, same page, same code; only its place changes. */
 export const VAULT_GROUP = "Restricted Vault Perimeter", VAULT_KEY = "security";
+/** Cards with no keyboard shortcut: all 36 letters and digits are taken, so Settings opens by click (his 6 Dec 2026 Settings page). */
+export const NO_SHORTCUT: readonly string[] = ["settings"];
 export const route = (id: string) => `/dashboard/${id}`;
 export const cardById = (id: string) => CARDS.find((c) => c.id === id) ?? null;
 /** /dashboard/<sub> -> "<sub>"; "" for the home dashboard. */
@@ -42,7 +45,7 @@ export function cardProblems(cards: Card[] = CARDS): string[] {
     if (c.track !== null && !["summary", "services", "alerts", "plans", "lookup"].includes(c.track)) out.push(`${c.id}: unknown track`);
     if (c.wired && c.track === null) out.push(`${c.id}: wired but no track`);
     if (!c.wired && !c.waits) out.push(`${c.id}: not wired, must say what it waits for`);
-    if (!/^[a-z0-9]$/.test(c.key) || c.key === HOME_KEY || cards.some((o) => o !== c && o.key === c.key)) out.push(`${c.id}: shortcut key must be one unique letter or digit other than ${HOME_KEY}`);
+    if (NO_SHORTCUT.includes(c.id) ? c.key !== "" : (!/^[a-z0-9]$/.test(c.key) || c.key === HOME_KEY || cards.some((o) => o !== c && o.key === c.key))) out.push(`${c.id}: shortcut key must be one unique letter or digit other than ${HOME_KEY}`);
     if (!c.phase || !c.label || !c.what) out.push(`${c.id}: label, phase and what are required`);
   }
   return out;

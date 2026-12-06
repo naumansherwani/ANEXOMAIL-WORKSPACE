@@ -11,6 +11,7 @@ import { DeskPipeline } from "./DeskCommandBar";
 import { DeskPlan } from "./DeskPlan";
 import { DeskEscalate } from "./DeskEscalate";
 import { BridgeWindow, DeskBridge } from "./DeskBridge";
+import { DeskSettings } from "./DeskSettings";
 import { DeskBindException } from "./DeskBindException";
 import { DeskConsent } from "./DeskConsent";
 import { DeskQueuePressure, DeskSlaRisk } from "./DeskPressure";
@@ -121,6 +122,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "sla") return <Shell title="Live SLA clock" back nav={nav}><p>{card.what}.</p><DeskSlaRisk /></Shell>;
   if (card.id === "bind") return <Shell title="Company confirmation" back nav={nav}><p>{card.what}.</p><DeskBindException /></Shell>;
   if (card.id === "consent") return <Shell title="Customer data access" back nav={nav}><p>{card.what}.</p><DeskConsent /></Shell>;
+  if (card.id === "settings") return <Shell title="Settings" back nav={nav}><DeskSettings /></Shell>;
   if (card.id === "bridge") return <Shell title="Bridge" back nav={nav}><DeskBridge role={role} /></Shell>;
   if (card.id === "escalations") return <Shell title="Escalations" back nav={nav}><p>{card.what}.</p><DeskEscalate /></Shell>;
   if (card.id === "runbooks") return <Shell title="Runbooks" back nav={nav}><p>{card.what}.</p><DeskRunbooks role={role} /></Shell>;
