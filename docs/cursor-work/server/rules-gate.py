@@ -374,6 +374,15 @@ try:
 except Exception as _x3:
     fail("TECH FLOW", "TECH-FLOW-REGISTRY.json cannot be read: " + str(_x3)[:100])
 
+# INSTALL MARKER OUT OF REPO (his 7 Dec 2026 order, in anger, STANDING): the install-pending stamp must never be a tracked file, so printing an install line can never dirty the tree or need an extra commit.
+try:
+    _bad = [x for x in sh("git", "diff", "--cached", "--name-only", "--diff-filter=AMR").splitlines() if x.endswith("state/INSTALL-PENDING.txt")]
+    if _bad: fail("INSTALL MARKER OUT OF REPO", "the install-pending stamp is never committed (" + _bad[0] + "); install-line.sh keeps it inside the git folder; git rm --cached it")
+    _il = open("docs/claude/anexomail-command-center/admin-desk/install-line.sh", encoding="utf-8").read()
+    if "absolute-git-dir" not in _il or 'P="$HERE/state' in _il: fail("INSTALL MARKER OUT OF REPO", "install-line.sh must write the pending stamp inside the git folder, never under state/ in the tree")
+except Exception as _xm:
+    fail("INSTALL MARKER OUT OF REPO", "cannot check the install marker rule: " + str(_xm)[:100])
+
 # ADMIN DESK TWO PLACES (his 21 Nov 2026 09:59): canonical docs/claude/anexomail-command-center/admin-desk/ + ONE identical copy at admin-desk/ (server installers fetch it from origin/main). Drift = no commit.
 try:
     import subprocess as _sp

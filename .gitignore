@@ -48,3 +48,6 @@ admin-desk/state/WORKING-NOW.md
 
 # Rust build output (R3d)
 **/target/
+
+# install-pending stamp is never part of the repo (his 7 Dec 2026 order)
+**/state/INSTALL-PENDING.txt
