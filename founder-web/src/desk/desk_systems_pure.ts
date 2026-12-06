@@ -15,7 +15,7 @@ export const AREAS: { id: string; label: string; services: string[]; tell: strin
   { id: "records", label: "Sign-in and saving your work", services: ["db", "signer"], tell: "Some actions may not save right now. Write the customer's request down and enter it later." },
   { id: "virus", label: "Virus scanning of attachments", services: ["clamav"], tell: "Attachments may be held back for a short while. Ask the customer to wait; do not open files yourself." },
   // customer: false = an INTERNAL area (his 24 Nov 2026 09:0x word: no customers yet, the Desk is built for the future; an internal fault never shows "What to tell customers", it shows a staff line)
-  { id: "audit", label: "Audit trail (the record of who did what)", services: ["ledger"], tell: "Tell an owner or admin: the record of who did what is slow or failing. Customers are not affected.", customer: false },
+  { id: "audit", label: "Audit trail (the record of who did what)", services: ["ledger"], tell: "Tell the Chairman: the record of who did what is slow or failing. Customers are not affected.", customer: false },
 ];
 const WORDS: Record<Level, string> = { ok: "Working", degraded: "Slow or partly down", outage: "Down", unknown: "Not measured yet", stale: "Not answering", connecting: "Connecting…" };
 const RANK: Record<Level, number> = { ok: 0, unknown: 1, connecting: 1, degraded: 2, stale: 3, outage: 4 };

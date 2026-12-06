@@ -50,7 +50,7 @@ export function parseCases(j: unknown): CaseRow[] | null {
 }
 /** Plain words for a status. Honest about the founder side not receiving yet: "queued" says it is waiting to be received. Never a promise of time. */
 export function statusWords(s: string): string {
-  return ({ created: "Created", queued: "Created, waiting to be received", received: "Received by the owner", in_review: "Being looked at", decided: "Decision made", returned: "Answer is back", closed: "Closed", stuck: "Could not be handed over yet, a person is looking" } as Record<string, string>)[s] ?? "Unknown";
+  return ({ created: "Created", queued: "Created, waiting to be received", received: "Received by Executive Command", in_review: "Being looked at", decided: "Decision made", returned: "Answer is back", closed: "Closed", stuck: "Could not be handed over yet, a person is looking" } as Record<string, string>)[s] ?? "Unknown";
 }
 export function targetWords(p: Priority): string { const m = TARGET_MIN[p]; return `Target to answer: ${m < 60 ? `${m} minutes` : `${m / 60} ${m === 60 ? "hour" : "hours"}`} (a target, not a promise)`; }
 /** Words that only arrive from Executive Command (registry AD59); shown in lists, never offered in the staff form. */

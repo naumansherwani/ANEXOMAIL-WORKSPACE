@@ -31,4 +31,12 @@ describe("no Admin Desk words on the Hub", () => {
     expect(read("DeskShell.tsx")).not.toMatch(/"Admin Desk"/);
     expect(read("modules/types.ts")).not.toMatch(/Admin Desk/);
   });
+  test("screen texts say Chairman or Executive Command, never the owner", () => {
+    expect(read("desk_cards.ts")).not.toContain("to the owner");
+    expect(read("desk_keylog_pure.ts")).not.toContain("owner of the Desk");
+    expect(read("desk_systems_pure.ts")).not.toContain("Tell an owner");
+    expect(read("desk_case_pure.ts")).not.toContain("Received by the owner");
+    expect(read("desk_kernel.ts")).not.toContain("tell the owner");
+    expect(read("desk_ledger_pure.ts")).not.toMatch(/"an owner"|Tell an owner/);
+  });
 });

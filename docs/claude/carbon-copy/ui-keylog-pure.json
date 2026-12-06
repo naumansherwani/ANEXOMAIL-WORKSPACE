@@ -4,5 +4,10 @@
   "founder-web/src/desk/desk_keylog_pure.ts"
  ],
  "founder": "founder-web/src/vault/keylog_pure.ts",
- "ops": []
+ "ops": [
+  {
+   "old": "export const NOT_YOURS = \"This is for the Chairman.\";",
+   "new": "export const NOT_YOURS = \"This is for the founder.\";"
+  }
+ ]
 }

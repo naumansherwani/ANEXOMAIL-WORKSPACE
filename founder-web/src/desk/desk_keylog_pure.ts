@@ -49,7 +49,7 @@ export const SIGNED_TWICE = "Signed twice, with a classical and a post-quantum s
 export const SIGNED_ONCE = "Classical signature only so far; the post-quantum signature is not switched on yet.";
 export const REFUSED_FALLBACK = "The key log could not be trusted.";
 export const WHAT = { publish: "published", rotate: "replaced", revoke: "withdrawn" } as const;
-export const NOT_YOURS = "This is for the owner of the Desk.";
+export const NOT_YOURS = "This is for the Chairman.";
 export const NOTE = "Every key the company directory serves is one entry in a signed log. This browser checks the signature and every entry itself, and also that the log only ever grows.";
 /** The address as staff know it: local part only (the mail domain is the company's own). */
 export function addressOf(l: KeyLeaf, domain = "anexomail.com"): string { return `${l.local}@${domain}`; }
