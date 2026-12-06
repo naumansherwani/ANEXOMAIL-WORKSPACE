@@ -27,7 +27,7 @@ SELECT 'reason words: ' || count(*) FROM desk.fadm_escalation_reason;
 SQL
 else echo "   /etc/anexomail-desk/db.env not readable"; fi
 say "6 Hub public key door (public values)"
-curl -s -m 5 -H 'Host: admindesk.anexomail.com' http://127.0.0.1:4400/desk/v1/key 2>/dev/null | cut -c1-300 | sed 's/^/   /'; echo
+curl -s -m 5 -H 'Host: commandcenteros.anexomail.com' http://127.0.0.1:4400/desk/v1/key 2>/dev/null | cut -c1-300 | sed 's/^/   /'; echo
 say "7 founder bridge identity (public keys and fingerprint only; fails cleanly when the seeds are not made yet)"
 FB="$(systemctl show -p ExecStart --value anexomail-founder 2>/dev/null | sed -n 's/.*path=\([^ ;]*\).*/\1/p' | head -1)"
 if [ -n "$FB" ] && [ -x "$FB" ] && [ -s /etc/anexomail-founder/bridge-ed.seed ]; then
