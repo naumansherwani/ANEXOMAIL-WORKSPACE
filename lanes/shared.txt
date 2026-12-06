@@ -110,6 +110,7 @@ admin-desk/OVERVIEW-S4-PLAN-23NOV.md
 admin-desk/PHASE-TECH-SQL-MAP-22NOV.md
 admin-desk/PLAN-CONTEXT-AND-RUNBOOKS-22NOV.md
 admin-desk/PLAN-DESK-UI-COPY-21NOV.md
+admin-desk/PROBLEMS-OPEN-07DEC.md
 admin-desk/RAIL-KEYS-PLAN-23NOV.md
 admin-desk/README-COMMAND-CENTER-LINK.md
 admin-desk/README.md

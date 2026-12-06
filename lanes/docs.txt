@@ -481,6 +481,7 @@ docs/claude/anexomail-command-center/admin-desk/OVERVIEW-S4-PLAN-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/PHASE-TECH-SQL-MAP-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/PLAN-CONTEXT-AND-RUNBOOKS-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/PLAN-DESK-UI-COPY-21NOV.md
+docs/claude/anexomail-command-center/admin-desk/PROBLEMS-OPEN-07DEC.md
 docs/claude/anexomail-command-center/admin-desk/RAIL-KEYS-PLAN-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/README-COMMAND-CENTER-LINK.md
 docs/claude/anexomail-command-center/admin-desk/README.md

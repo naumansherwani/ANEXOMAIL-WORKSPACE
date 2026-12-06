@@ -43,3 +43,10 @@ describe("no Admin Desk words on the Hub", () => {
     expect(read("desk_ledger_pure.ts")).not.toMatch(/"an owner"|Tell an owner/);
   });
 });
+
+test("Hub vault screens say the Chairman, never the owner", () => {
+  const a = require("node:fs").readFileSync(new URL("./desk_vault_pure.ts", import.meta.url), "utf8");
+  const b = require("node:fs").readFileSync(new URL("./DeskVault.tsx", import.meta.url), "utf8");
+  expect(a.includes("Only the owner can do this")).toBe(false);
+  expect(b.includes("only for the owner.</p>")).toBe(false);
+});

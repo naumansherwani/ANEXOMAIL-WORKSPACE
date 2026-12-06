@@ -29,7 +29,7 @@ export function parseState(text: unknown): { passkeys: Pk[]; vault: VaultState }
 /** Plain words for every closed answer word of the doors (never the raw word on screen). */
 export const WORDS: Record<string, string> = {
   ok: "Done.", bad_challenge: "That touch expired. Try again.", no_fresh_touch: "That touch expired. Touch the key again.", counter_back: "This key looks cloned and was refused.", no_credential: "This key is not registered.",
-  duplicate: "This key is already registered.", too_many: "Too many keys are registered.", not_owner: "Only the owner can do this.", rate_limited: "Too many tries. Wait ten minutes.",
+  duplicate: "This key is already registered.", too_many: "Too many keys are registered.", not_owner: "Only the Chairman can do this.", rate_limited: "Too many tries. Wait ten minutes.",
   needs_two_credentials: "Two keys with PRF are needed.", no_matching_key: "The public key is not in the key log yet.", already_published: "A key for this address is already published.",
   secret_key: "A secret key was refused by the key log. Nothing was stored.", armored: "The certificate had the wrong format and was refused.", not_restricted: "This address does not use the vault.",
   sig_required: "The request signature was missing.", refused: "Refused.", data_unavailable: "Data unavailable.",

@@ -27,7 +27,7 @@ export function DeskVault() {
   }, [doLock]);
   const run = async (f: () => Promise<void>) => { setBusy(true); setMsg(""); try { await f(); } catch (e) { setMsg(say(e instanceof VaultWord ? e.word : "refused")); } finally { setBusy(false); void reload(); } };
   if (st === "loading") return <div className="dkv"><style>{CSS}</style><section className="dkv-box"><small>Checking the vault…</small></section></div>;
-  if (st === null) return <div className="dkv"><style>{CSS}</style><section className="dkv-box"><p role="status" style={{ margin: 0 }}><b>Data unavailable.</b> The vault is only for the owner.</p></section></div>;
+  if (st === null) return <div className="dkv"><style>{CSS}</style><section className="dkv-box"><p role="status" style={{ margin: 0 }}><b>Data unavailable.</b> The vault is only for the Chairman.</p></section></div>;
   const step = nextStep(st.passkeys, st.vault); const prfKeys = st.passkeys.filter((p) => p.prf);
   const nextLabel = `Security key ${prfKeys.length + 1}`;
   return (
