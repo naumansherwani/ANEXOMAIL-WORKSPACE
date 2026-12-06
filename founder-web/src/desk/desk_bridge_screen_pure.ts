@@ -13,7 +13,7 @@ export type Screen = { open: boolean; secondsLeft: number; lastCrossingAt: strin
 /** Tabs in display order. `admin` = only the Administrator sees it (the server refuses the doors behind it for anyone else, too). */
 export const TABS = [
   { id: "overview", label: "Overview", admin: false }, { id: "escalations", label: "Escalations", admin: false },
-  { id: "activity", label: "Activity", admin: false }, { id: "security", label: "Security", admin: true },
+  { id: "activity", label: "Activity", admin: false },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 /** Case filters; `test` is a pure predicate over one case and the clock. */
@@ -95,7 +95,7 @@ export function attention(s: Screen, nowMs: number, administrator: boolean): Att
   for (const c of s.cases) if (isOpen(c) && isBreached(c, nowMs)) out.push({ id: "b-" + c.caseNo, tone: "bad", text: `${c.caseNo} is past its answer time by ${spanWords(-minutesLeft(c, nowMs))}.` });
   for (const c of s.cases) if (isOpen(c) && !isBreached(c, nowMs) && minutesLeft(c, nowMs) <= 30) out.push({ id: "r-" + c.caseNo, tone: "warn", text: `${c.caseNo} is due in ${spanWords(minutesLeft(c, nowMs))}.` });
   out.push(s.open ? { id: "w", tone: "info", text: `The link is open for ${remainingWords(s.secondsLeft)}.${administrator ? " Open a new window if work continues." : ""}` }
-    : { id: "w", tone: "info", text: administrator ? "The link is closed. Open a window in Security when you need it." : "The link is closed. Escalations wait until the Chairman opens it." });
+    : { id: "w", tone: "info", text: administrator ? "The link is closed. Open a window in the Security Vault when you need it." : "The link is closed. Escalations wait until the Chairman opens it." });
   return out.slice(0, 6);
 }
 export function filterCases(cases: CaseRow[], filter: string, query: string, nowMs: number): CaseRow[] {

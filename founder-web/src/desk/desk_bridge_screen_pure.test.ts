@@ -46,7 +46,7 @@ describe("clocks and words", () => {
   });
 });
 describe("roles, tabs and the word owner", () => {
-  test("the Security tab belongs to the Administrator only", () => { expect(tabsFor(false).map((t) => t.id)).toEqual(["overview", "escalations", "activity"]); expect(tabsFor(true).map((t) => t.id)).toContain("security"); expect(TABS.length).toBe(4); });
+  test("the Security tab belongs to the Administrator only", () => { expect(tabsFor(false).map((t) => t.id)).toEqual(["overview", "escalations", "activity"]); expect(tabsFor(true).map((t) => t.id)).not.toContain("security"); expect(TABS.length).toBe(3); });
   test("role labels never show the internal word", () => { expect(isAdministrator("owner")).toBe(true); expect(isAdministrator("agent")).toBe(false); expect(roleLabel("owner")).toBe("Chairman"); expect(roleLabel("agent")).toBe("Executive"); });
   test("no screen text in the pure module says owner", () => {
     const words = JSON.stringify([kpiCards({ open: 1, atRisk: 0, breached: 0, arrivedToday: 0, medianFirstAnswerS: 5 }), refusalGroups({ off: 1 }), roleLabel("owner"), attention(parseScreen(mk())!, NOW, true), attention(parseScreen(mk({ window: { open: false, seconds_left: 0 } }))!, NOW, false)]);

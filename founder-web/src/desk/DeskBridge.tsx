@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import { loadState, tap } from "./desk_vault";
 import { pickKey } from "./desk_vault_lock_pure";
-import { DeskLock } from "./DeskLock";
 import {
   LEASE_MINUTES, LEASE_WORDS, SECURITY_WORDS, UNAVAILABLE, agoWords, availWords, barCells, checkWords, parseAvail, parseCheck, type Avail, type CheckView, attention, closeBody, dueWords, filterCases, filterCounts, isAdministrator, keyAgeWords, keyLabel, kpiCards, openBody, parseLease, parseScreen,
   priorityWords, purposeWords, reasonWords, refusalGroups, remainingWords, statusWords, tabsFor, type CaseRow, type LeaseView, type Screen, type TabId,
@@ -61,7 +60,6 @@ export function DeskBridge({ role = "" }: { role?: string }) {
       {s && cur === "overview" && <Overview s={s} av={av} now={now} admin={admin} />}
       {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} />}
       {s && cur === "activity" && <Activity s={s} now={now} />}
-      {admin && cur === "security" && <DeskLock><Controls onChanged={() => void load()} /></DeskLock>}
       <p className="dbr-note">Only counts and plain words cross this link. Nothing from Executive Command's own mail or data reaches the Command OS, and the Command OS never calls Executive Command.</p>
       {picked && <Drawer c={picked} now={now} close={() => setSel(null)} />}
     </div>
@@ -134,7 +132,10 @@ function Drawer({ c, now, close }: { c: CaseRow; now: number; close: () => void 
     <p className="dbr-note">Arrived from Executive Command, signed and verified. The case continues in Escalations.</p></aside>;
 }
 
-/** Administrator only, inside the open Security Vault (the same lock as the Security page). Every change needs a fresh passkey touch; Emergency stop only closes. */
+/** His word 6 Dec 2026: the window and key controls live ONLY in the Security Vault page (sidebar Restricted Vault Perimeter), never a second time in the Bridge. Mounted there inside DeskLock. */
+export function BridgeWindow() { return <div className="dbr"><style>{CSS}</style><Controls onChanged={() => {}} /></div>; }
+
+/** Chairman only, inside the open Security Vault (the same lock as the Security page). Every change needs a fresh passkey touch; Emergency stop only closes. */
 function Controls({ onChanged }: { onChanged: () => void }) {
   const [v, setV] = useState<LeaseView | null>(null), [bad, setBad] = useState(false), [minutes, setMinutes] = useState<number>(60), [fp, setFp] = useState(""), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
   const load = useCallback(async () => { try { const r = await deskCall("POST", "/desk/v1/bridge/lease/status", {}); const p = r.status === 200 ? parseLease(r.json) : null; setV(p); setBad(!p); } catch { setV(null); setBad(true); } }, []);
