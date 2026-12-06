@@ -458,6 +458,7 @@ docs/claude/anexomail-command-center/admin-desk/DONE-DO-NOT-REPEAT.md
 docs/claude/anexomail-command-center/admin-desk/EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/FD5-BL-29CC1-FEATURE-CHECKLIST-04DEC.md
 docs/claude/anexomail-command-center/admin-desk/FEATURE-FEED-AND-EMPLOYEE-ACCOUNTS-PLAN-22NOV.md
+docs/claude/anexomail-command-center/admin-desk/FO6-BL-29CC1-INTAKE-FEATURE-CHECKLIST-07DEC.md
 docs/claude/anexomail-command-center/admin-desk/FOLDER-PHASES-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/FOUNDER-ESCALATION-INBOX-PLAN-23NOV.md
 docs/claude/anexomail-command-center/admin-desk/FOUNDER-TO-DESK-AUDIT-22NOV.md
@@ -790,6 +791,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -865,6 +867,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD63-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD64-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD65-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD66-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD67-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql

@@ -7477,6 +7477,132 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-1",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-1 in CODE (universal law, his 7 Dec order, Desk only): Append-only forced-RLS record of the intake rule with a SHA-256 row digest.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_intake_rule",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-2",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-2 in CODE (universal law, his 7 Dec order, Desk only): One route function that reads the registry money flag, the only source.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_intake_route(p_reason text)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-3",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-3 in CODE (universal law, his 7 Dec order, Desk only): The staff door queues a hand-over only for the executive_command route.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "IF desk.fadm_intake_route(p_reason) = 'executive_command' THEN INSERT INTO desk.fadm_escalation_outbox",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-4",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-4 in CODE (universal law, his 7 Dec order, Desk only): A case that stays with staff answers status created and route staff.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "ELSE 'created' END, 'route'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-5",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-5 in CODE (universal law, his 7 Dec order, Desk only): Table law: a trigger refuses an outbox row for a staff-route case.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "CREATE TRIGGER fadm_intake_outbox_guard BEFORE INSERT",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-6",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-6 in CODE (universal law, his 7 Dec order, Desk only): The glance counts door counts only money cases.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "AND er_.money) GROUP BY priority",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-7",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-7 in CODE (universal law, his 7 Dec order, Desk only): Every kept case leaves one ledger line escalation.kept with case number and reason only.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "'escalation.kept', jsonb_build_object('case_no'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-8",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-8 in CODE (universal law, his 7 Dec order, Desk only): Staff read door fadm_intake_status.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_intake_status(p_actor uuid)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-9",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-9 in CODE (universal law, his 7 Dec order, Desk only): Self-audit fadm_intake_verify.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_intake_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-10",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-10 in CODE (universal law, his 7 Dec order, Desk only): AS-OF read of the rule.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_intake_rule_at(p_at timestamptz)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-11",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-11 in CODE (universal law, his 7 Dec order, Desk only): The two doors are re-created from their own installed source and fail closed.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "does not carry the text that was read (schema-first); nothing changed",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-12",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-12 in CODE (universal law, his 7 Dec order, Desk only): No refund or credit word, the note guard is unchanged.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "the note guard is unchanged",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-13",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-13 in CODE (universal law, his 7 Dec order, Desk only): Selftest and CHECK file.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD67.sql",
+   "must": "AD67 selftest: ALL RULES PASSED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-14",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-14 in CODE (universal law, his 7 Dec order, Desk only): Rule 52 combo: the counts door stays the signed door and the check proves the money filter.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD67-check.sql",
+   "must": "the counts door counts money cases only",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
