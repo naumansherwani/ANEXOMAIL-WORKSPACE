@@ -99,3 +99,16 @@ Advice: NO, not inside this phase. The folder name is never seen by any customer
 - MIG-23a (6 Dec, his word SHURU KERO) SQL AD65: the sign-in address of the SAME owner row is replaced through ONE installer-only door, with an append-only hash-chained record, a guard that admits the change only with that record in the same transaction, a high ledger line and an as-of read (gate ids BL-R3A0-MIGRATE-117 to 121).
 - MIG-23b the server script desk-owner-email.sh (made from the gold code desk-owner.sh, copy kept in the folder codes as GOLD-desk-owner.sh): password typed TWICE with no echo, ARGON2ID, address replaced in ONE transaction, safe to run twice (gate ids BL-R3A0-MIGRATE-125 to 127).
 - MIG-23c (his word: edit the SQL, world advance level) the runbook line Never promise ... an owner decision becomes ... a decision of the Chairman: CHECK v2, a trigger that refuses the word owner in new versions, one new patch version per runbook (Draft until the Chairman approves it again), the gate line and the seed use the same new text (gate ids BL-R3A0-MIGRATE-122 to 124).
+- MIG-21 [GREEN 6 Dec 2026 by his word: final tests are not required now, they happen at the end of the whole work].
+- FR (FINAL REMOVAL OF THE OLD NAME, started 6 Dec by his word, last part of this phase, its MIG number is his to give). Each line: SERVER FIRST read-only paste, backup, proof, one-line rollback, my live Chrome look, never touches founder, awam or the TLS edge of other names.
+  - FR-1 read-only facts of the old name (docs/cursor-work/server/hub-oldname-facts.sh): Hub settings, Caddy lines, edge certificate files, certificate sync, quic-steer list, DNS kinds, redirect, requests still arriving with the old name.
+  - FR-2 Hub setting DESK_LEGACY_HOST unset (no 308: the old name gets no answer from the Hub); rollback = the same setting put back.
+  - FR-3 Caddy block of the old name removed with backup and validate; the certificate sync told to skip the old name so it never comes back.
+  - FR-4 old certificate copy out of the TLS edge folder (backup kept), only that name.
+  - FR-5 quic-steer: the 0x5e1 entry removed and the list signed again by Ed25519 AND ML-DSA-65 (Rule 52 hybrid), kernel rule swapped in ONE nft transaction.
+  - FR-6 old passkey rows of the old name retired in a new AD file (schema-first on AD01, AD50, AD61; append-only record, nothing deleted).
+  - FR-7 Namecheap A and AAAA of the old name deleted by his hands LAST (DNS goes last so no client is lost before the server side is clean).
+  - FR-8 code: DEFAULT_HOST and the closed host list lose the old name (founder-web/src/desk/desk_host_pure.ts, hostcfg.rs), scripts lose the legacy lines; the only exception is the log identity inside signed heads (never shown on a screen).
+  - FR-9 gate rule that FAILS any served file that still carries the old name (exception list = the log identity text only).
+  - FR-10 web search done (6 Dec): the search returned only result titles (domain decommissioning guides), no page was read, so nothing is quoted; NOT APPLIED, TOLD TO HIM: no finding to apply; the order above (server side first, DNS last) comes from his own rule that the old name must never be seen.
+
