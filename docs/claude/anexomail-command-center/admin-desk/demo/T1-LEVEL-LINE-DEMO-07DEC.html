@@ -48,13 +48,13 @@ html{background:var(--bg)}body{margin:0;background:radial-gradient(900px 500px a
 
 <div class="card"><span class="tag">New: checking</span><h2>Checking</h2><small>While the answer is on its way</small>
 <div class="menu" role="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
-<div class="lv" aria-live="polite"><span class="sk"></span></div>
+<div class="lv" role="status" aria-busy="true"><span class="sk"></span></div>
 <span class="sub">Checking your level...</span><small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
 
 <div class="card"><span class="tag">New: not confirmed</span><h2>Could not be confirmed</h2><small>Nothing is guessed</small>
 <div class="menu" role="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
-<div class="lv" aria-live="polite"><span class="chk no"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Level not shown</span></div>
+<div class="lv" role="alert"><span class="chk no"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Level not shown</span></div>
 <span class="sub">We could not confirm your level just now.</span><button class="rt" type="button">Try again</button><small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
 </div>
-<div class="note">What changes: only the line under your name. The word Owner is gone. A level is shown only after the signed answer is confirmed; while it travels you see a calm placeholder, and if it cannot be confirmed you see no level and a Try again button, never a guess. No rank numbers, no technical words on the screen. One code for phone, tablet and laptop; the tick is never the only sign (the word Confirmed is beside it).</div>
+<div class="note">Order of the menu follows the world pattern: name, then sign-in address, then level, then session and actions. What changes: only the line under your name. The word Owner is gone. A level is shown only after the signed answer is confirmed; while it travels you see a calm placeholder, and if it cannot be confirmed you see no level and a Try again button, never a guess. No rank numbers, no technical words on the screen. Screen readers: waiting is announced as a polite status and a failure as an alert, focus is never moved. One code for phone, tablet and laptop; the tick is never the only sign (the word Confirmed is beside it).</div>
 </div>

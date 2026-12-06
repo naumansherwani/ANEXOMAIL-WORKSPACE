@@ -750,6 +750,7 @@ src/lib/kernel/kernel.test.ts
 src/lib/kernel/kernel.ts
 src/lib/kernel/pin.gen.ts
 src/lib/kernel/rule52.test.ts
+t1-390.png
 tsconfig.json
 vite.config.ts
 web-wasm/00-FOUNDER-TECH-RULE.md
