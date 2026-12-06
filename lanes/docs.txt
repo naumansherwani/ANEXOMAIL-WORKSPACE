@@ -785,6 +785,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD62.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD63.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD64.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD65.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -859,6 +860,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD62-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD63-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD64-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD65-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD66-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql

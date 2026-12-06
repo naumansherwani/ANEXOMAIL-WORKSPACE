@@ -7198,6 +7198,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-132",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): append-only hash-chained forced-RLS record of every retired Hub name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_host_retired",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-133",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): the ONE installer-only door that invalidates the keys of a retired name (revoked_at, nothing deleted)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_host_retire(p_name text",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-134",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): nobody is locked out: refused while an active account has fewer than two keys at the served name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "'why', 'keys_needed'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-135",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): table law: a retired name takes no key, no transfer grant and no served or legacy record",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_host_retired_guard()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-136",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): as-of read of a retired name (NIST SP 800-63B-4 4.5 invalidation with its time kept)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_host_is_retired(p_name text, p_as_of timestamptz",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-137",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): self-audit recomputes the chain and proves no live key or open grant at a retired name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_host_retire_audit()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-138",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): the old Hub name is retired at install only when the Hub lives at the new name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD66.sql",
+   "must": "r := desk.fadm_host_retire('admindesk.anexomail.com'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-139",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-6, SQL AD66): CHECK file proves the facts on the real rows",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD66-check.sql",
+   "must": "FACT: no live security key sits at a retired name",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
