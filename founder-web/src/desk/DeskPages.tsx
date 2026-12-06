@@ -25,7 +25,7 @@ function Landing() {
     <main className="fa">
       <DeskScene>
         <DeskTelemetry />
-        <section aria-label="Admin Desk" style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 22, textAlign: "center" }}>
+        <section aria-label="Command Center OS" style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 22, textAlign: "center" }}>
           <div style={{ transform: "scale(1.25)", marginBottom: 6 }}><BrandMark home={false} /></div>
           <h1 style={{ margin: 0, fontWeight: 600, fontSize: "clamp(32px,5.2vw,64px)", lineHeight: 1.02, letterSpacing: "-0.035em", textWrap: "balance" as const, background: "linear-gradient(180deg,#FFFFFF 0%,#BFD6FF 55%,#6FA6F2 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>ANEXOMAIL<br />COMMAND CENTER</h1>
           <p style={{ margin: 0, maxWidth: 520, fontSize: "clamp(16px,2.2vw,19px)", lineHeight: 1.55, color: "#B7C6E2", textWrap: "balance" as const }}><b style={{ display: "block", letterSpacing: ".2em", fontSize: "1.15em", color: "#fff", marginBottom: 8 }}>OPERATIONS</b>People · Customers · CRM · Cases · Systems · Service Delivery</p>

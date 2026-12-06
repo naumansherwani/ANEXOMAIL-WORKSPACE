@@ -55,12 +55,12 @@ export function DeskSignIn() {
       {/* his 21 Nov 22:59: one light only on the login, the fixed one at the screen bottom; the scene's own line (it showed twice) is off here, the home page keeps it */}
       <DeskScene horizon={false} pad="76px 16px 34px">
         <style>{".dk-logo-wide{position:absolute;top:22px;left:24px;z-index:5;display:inline-flex}.dk-logo-card{display:none}@media (max-width:899px){.dk-logo-wide{display:none}.dk-logo-card{display:inline-flex}}"}</style>
-        <a href="/" aria-label="ANEXOMAIL Admin Desk home" className="dk-logo-wide" style={{ minHeight: 44, alignItems: "center", color: "inherit", textDecoration: "none" }}><BrandMark home={false} /></a>
+        <a href="/" aria-label="ANEXOMAIL Command Center OS home" className="dk-logo-wide" style={{ minHeight: 44, alignItems: "center", color: "inherit", textDecoration: "none" }}><BrandMark home={false} /></a>
         <DeskTelemetry />
         <div ref={fit} style={{ width: "100%", maxWidth: 456, display: "flex", flexDirection: "column", alignItems: "center", marginTop: -14 }}>
-        <section style={card} aria-label="Admin Desk sign-in">
+        <section style={card} aria-label="Command Center OS sign-in">
           <div aria-hidden="true" style={{ position: "absolute", top: -60, left: "50%", width: 260, height: 160, transform: "translateX(-50%)", borderRadius: "50%", background: "radial-gradient(closest-side,rgba(95,168,255,.42),rgba(27,79,156,.22) 55%,rgba(10,26,62,0) 100%)", filter: "blur(6px)", pointerEvents: "none" }} />
-          <a href="/" aria-label="ANEXOMAIL Admin Desk home" className="dk-logo-card" style={{ minHeight: 44, alignItems: "center", color: "inherit", textDecoration: "none", position: "relative", zIndex: 1 }}><BrandMark home={false} /></a>
+          <a href="/" aria-label="ANEXOMAIL Command Center OS home" className="dk-logo-card" style={{ minHeight: 44, alignItems: "center", color: "inherit", textDecoration: "none", position: "relative", zIndex: 1 }}><BrandMark home={false} /></a>
           {/* his 24 Nov 2026 12:09: the small ADMIN DESK label and the "Sign in to the company desk" heading are gone; THE GLOBAL GRID WORKPLACE stands there with the same two side lines as the dashboard line (rule, text, rule) */}
           <h1 style={{ margin: 0, width: "100%", display: "flex", alignItems: "center", gap: 12, fontWeight: 500, fontSize: "clamp(14px,4.2vw,17px)", letterSpacing: ".06em", lineHeight: 1.2, color: "#C3CCD8" }}>
             <span aria-hidden="true" style={{ flex: "1 1 14px", maxWidth: 70, minWidth: 12, height: 1, background: "linear-gradient(90deg,transparent,#6FA6F2)" }} />

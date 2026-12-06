@@ -151,7 +151,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }), date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
     <div className="dsk"><style>{CSS + TITLE_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
-      <nav className="dsk-rail" aria-label="Admin Desk">
+      <nav className="dsk-rail" aria-label="Command Center OS">
         <div className="dsk-brand"><a href="/dashboard" className="dsk-home" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail Workspace, back to the dashboard" : "Anexomail Workspace, refresh the dashboard"}><BrandMark home={false} /></a></div>
         <div className="dsk-scroll">
           {groups.map((g) => (
@@ -170,7 +170,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
       <main className="dsk-main">
         <div className="dsk-bar">
           <a href="/dashboard" className="dsk-homem" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail, back to the dashboard" : "Anexomail, refresh the dashboard"}><BrandMark home={false} /></a>
-          {me && <span className="dsk-chip" title="Every answer on this page was signed by the Desk and verified in your browser" data-live={live}><i aria-hidden="true" />{chipText(live)}</span>}
+          {me && <span className="dsk-chip" title="Every answer on this page was signed by the Command Center OS and verified in your browser" data-live={live}><i aria-hidden="true" />{chipText(live)}</span>}
           {me && <button type="button" className="dsk-av" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>{(me.name || me.email).trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?"}</button>}
           {me && menu && <div className="dsk-menu" role="menu"><b>{me.name || first}</b><small>{me.email}</small><span className="dsk-role">{me.role}</span>{end && <small>Session: {remaining(end, now)} left</small>}
             <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" disabled>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>

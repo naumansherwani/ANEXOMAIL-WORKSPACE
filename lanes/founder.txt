@@ -193,7 +193,7 @@ founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-Bt4ubpWs.wasm
 founder-web/dist-desk/assets/desk-BTQLroP4.css
-founder-web/dist-desk/assets/desk-BbkNl9o7.js
+founder-web/dist-desk/assets/desk-DDPYvf5Z.js
 founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css
@@ -588,6 +588,7 @@ founder-web/src/desk/modules/workspace/routing/meta.ts
 founder-web/src/desk/modules/workspace/sla/00-FOUNDER-TECH-RULE.md
 founder-web/src/desk/modules/workspace/sla/README.md
 founder-web/src/desk/modules/workspace/sla/meta.ts
+founder-web/src/desk/no_admin_desk_words.test.ts
 founder-web/src/devicekey.ts
 founder-web/src/devicekey_pure.test.ts
 founder-web/src/devicekey_pure.ts

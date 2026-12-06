@@ -17,7 +17,7 @@ export async function registerPasskey(label: string, existing: Pk[], where: Wher
   const ch = await challenge("register");
   let c: PublicKeyCredential | null;
   try {
-    c = (await navigator.credentials.create({ publicKey: { rp: { id: RP_ID, name: "Anexomail Admin Desk" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "owner@" + RP_ID, displayName: "Desk owner" }, challenge: fromHex(ch),
+    c = (await navigator.credentials.create({ publicKey: { rp: { id: RP_ID, name: "Anexomail Command Center OS" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "commandhead@" + RP_ID, displayName: "Command Head" }, challenge: fromHex(ch),
       pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { userVerification: "required", residentKey: "preferred" }, attestation: "none", timeout: 120000,
       ...(where === "any" ? {} : { hints: where === "phone" ? ["hybrid"] : ["client-device"] }),
       excludeCredentials: existing.map((p) => ({ type: "public-key" as const, id: fromHex(p.cred) })), extensions: { prf: {} } as AuthenticationExtensionsClientInputs } })) as PublicKeyCredential | null;

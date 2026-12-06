@@ -1,0 +1,26 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "fs";
+import { join } from "path";
+
+// BL-R3A0-MIGRATE (his word 6 Dec 2026): not one word "Admin Desk" may be seen or heard on the Hub;
+// the passkey dialog says Anexomail Command Center OS and Command Head (never Desk owner, never owner@).
+const dir = import.meta.dir;
+const read = (f: string) => readFileSync(join(dir, f), "utf8");
+
+describe("no Admin Desk words on the Hub", () => {
+  test("passkey dialogs name Command Center OS and Command Head", () => {
+    for (const f of ["desk_vault.ts", "desk_key_transfer.ts"]) {
+      const s = read(f);
+      expect(s).toContain('name: "Anexomail Command Center OS"');
+      expect(s).toContain('displayName: "Command Head"');
+      expect(s).not.toContain("Admin Desk");
+      expect(s).not.toContain('"owner@"');
+      expect(s).not.toContain("Desk owner");
+    }
+  });
+  test("no visible or spoken label says Admin Desk", () => {
+    for (const f of ["DeskSignIn.tsx", "DeskPages.tsx", "DeskShell.tsx"]) {
+      expect(read(f)).not.toMatch(/(aria-label|title)="[^"]*Admin Desk/);
+    }
+  });
+});

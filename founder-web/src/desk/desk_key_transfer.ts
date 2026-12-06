@@ -41,7 +41,7 @@ export async function enrolHere(secret: string): Promise<void> {
   const ch = String((await door("challenge", { purpose: "register" })).challenge ?? "");
   let c: PublicKeyCredential | null;
   try {
-    c = (await navigator.credentials.create({ publicKey: { rp: { id: HUB_HOST, name: "Anexomail Command Center OS" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "chairman@" + HUB_HOST, displayName: "Chairman" }, challenge: fromHex(ch),
+    c = (await navigator.credentials.create({ publicKey: { rp: { id: HUB_HOST, name: "Anexomail Command Center OS" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "commandhead@" + HUB_HOST, displayName: "Command Head" }, challenge: fromHex(ch),
       pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { userVerification: "required", residentKey: "preferred" }, attestation: "none", timeout: 120000,
       extensions: { prf: {} } as AuthenticationExtensionsClientInputs } })) as PublicKeyCredential | null;
   } catch { throw new VaultWord("cancelled"); }
