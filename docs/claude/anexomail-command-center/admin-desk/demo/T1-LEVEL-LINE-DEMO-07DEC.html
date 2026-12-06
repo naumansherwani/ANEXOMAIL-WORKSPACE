@@ -18,31 +18,43 @@ html{background:var(--bg)}body{margin:0;background:radial-gradient(900px 500px a
 .it{min-height:44px;display:flex;align-items:center;padding:0 10px;border-radius:12px;margin-top:6px;color:var(--mute)}
 .tag{display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(245,248,251,.1);color:var(--mute)}
 .note{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(6,11,25,.7);color:#dce6f7;max-width:80ch}
+.sk{display:inline-block;width:150px;height:24px;border-radius:999px;background:linear-gradient(90deg,rgba(157,184,234,.12),rgba(157,184,234,.28),rgba(157,184,234,.12));background-size:200% 100%}
+@media (prefers-reduced-motion:no-preference){.sk{animation:skm 1.6s ease-in-out infinite}}@keyframes skm{0%{background-position:0 0}100%{background-position:-200% 0}}
+.rt{display:block;min-height:44px;margin-top:8px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:rgba(111,166,242,.16);color:var(--ink);font:600 13px Inter;cursor:pointer}
 </style>
 <div class="wrap">
 <h1>Your level, shown in the account menu</h1>
-<p class="s">T1 demo, sample data only. Today the menu shows the stored role word under your name. The new line shows your level in plain words, taken from the signed answer of the level door, and it appears only after the kernel has checked both signatures (Ed25519 and ML-DSA-65).</p>
+<p class="s">T1 demo, sample data only. Today the menu shows the stored role word under your name. The new line shows your level in plain words, with one sentence of what it lets you do. It appears only after the kernel has confirmed the signed answer (both signatures); the details sit in the tick tooltip, not on the screen. Version 2: all three levels, a checking state and a Try again button.</p>
 <div class="grid">
-<div class="card"><span class="tag">Today</span><h2>Role word from the stored row</h2><small>Not checked, not a level</small>
-<div class="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small><div class="lv"><span class="pill old">Owner</span></div><small>Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
-
-<div class="card"><span class="tag">New: Chairman</span><h2>Level line, checked</h2><small>Level 3 of 3</small>
-<div class="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
-<div class="lv"><span class="pill">Chairman</span><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Checked</span></div>
-<span class="sub">Level 3 of 3. You can open the Security Vault and the connection window.</span>
+<div class="card"><span class="tag">Today</span><h2>Role word from the stored row</h2><small>Not confirmed, not a level</small>
+<div class="menu" role="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
+<div class="lv"><span class="pill old">Owner</span></div>
 <small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
 
-<div class="card"><span class="tag">New: Executive</span><h2>Level line, checked</h2><small>Level 1 of 3</small>
-<div class="menu"><b>Asha Khan</b><small>asha@company.example</small>
-<div class="lv"><span class="pill">Executive</span><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Checked</span></div>
-<span class="sub">Level 1 of 3. You work the cases of your own queue.</span>
-<small style="margin-top:8px">Session: 6 h 40 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
+<div class="card"><span class="tag">New: Chairman</span><h2>Chairman</h2><small>Full access</small>
+<div class="menu" role="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
+<div class="lv"><span class="pill">Chairman</span><span class="chk" title="Confirmed by a signed answer from the Command Center OS"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Confirmed</span></div>
+<span class="sub">Full access: the Security Vault, the connection window and your team.</span><small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
 
-<div class="card"><span class="tag">New: not proven</span><h2>The answer could not be checked</h2><small>Fails closed, nothing is guessed</small>
-<div class="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
-<div class="lv"><span class="chk no"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Level not shown</span></div>
-<span class="sub">We could not check your level just now. Try again in a moment.</span>
-<small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
+<div class="card"><span class="tag">New: Executive Lead</span><h2>Executive Lead</h2><small>Senior staff</small>
+<div class="menu" role="menu"><b>Omar Sheikh</b><small>omar@company.example</small>
+<div class="lv"><span class="pill">Executive Lead</span><span class="chk" title="Confirmed by a signed answer from the Command Center OS"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Confirmed</span></div>
+<span class="sub">Sees every queue, assigns cases and reads reports.</span><small style="margin-top:8px">Session: 5 h 05 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
+
+<div class="card"><span class="tag">New: Executive</span><h2>Executive</h2><small>Daily staff</small>
+<div class="menu" role="menu"><b>Asha Khan</b><small>asha@company.example</small>
+<div class="lv"><span class="pill">Executive</span><span class="chk" title="Confirmed by a signed answer from the Command Center OS"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Confirmed</span></div>
+<span class="sub">Works the cases of your own queue.</span><small style="margin-top:8px">Session: 6 h 40 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
+
+<div class="card"><span class="tag">New: checking</span><h2>Checking</h2><small>While the answer is on its way</small>
+<div class="menu" role="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
+<div class="lv" aria-live="polite"><span class="sk"></span></div>
+<span class="sub">Checking your level...</span><small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
+
+<div class="card"><span class="tag">New: not confirmed</span><h2>Could not be confirmed</h2><small>Nothing is guessed</small>
+<div class="menu" role="menu"><b>Command Head</b><small>resolutionhub@anexomail.com</small>
+<div class="lv" aria-live="polite"><span class="chk no"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Level not shown</span></div>
+<span class="sub">We could not confirm your level just now.</span><button class="rt" type="button">Try again</button><small style="margin-top:8px">Session: 4 h 12 min left</small><div class="it">Settings</div><div class="it">Sign out</div></div></div>
 </div>
-<div class="note">What changes: only the one line under your name. The word Owner is gone from the menu. A level is written only when both signatures verify in the kernel; otherwise the line says it could not be checked and shows no level. Nothing else in the menu moves. One code for phone, tablet and laptop.</div>
+<div class="note">What changes: only the line under your name. The word Owner is gone. A level is shown only after the signed answer is confirmed; while it travels you see a calm placeholder, and if it cannot be confirmed you see no level and a Try again button, never a guess. No rank numbers, no technical words on the screen. One code for phone, tablet and laptop; the tick is never the only sign (the word Confirmed is beside it).</div>
 </div>
