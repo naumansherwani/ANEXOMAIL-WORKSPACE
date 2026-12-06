@@ -1,55 +1,46 @@
 <title>Escalate Form Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--mute:#5b6784;--line:#d5dcec;--navy:#1b2f66;--blue:#2c4f93;--plat:#e8ecf4;--ok:#1e7a4d;--okbg:#e6f4ec;--keep:#8a5a00;--keepbg:#fdf3df}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--card:#121b36;--ink:#e9eefb;--mute:#9aa8cc;--line:#26335c;--navy:#2c4f93;--blue:#4a76c4;--plat:#e8ecf4;--ok:#6fd3a0;--okbg:#10301f;--keep:#f1c46a;--keepbg:#33270a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1226;--card:#121b36;--ink:#e9eefb;--mute:#9aa8cc;--line:#26335c;--navy:#2c4f93;--blue:#4a76c4;--plat:#e8ecf4;--ok:#6fd3a0;--okbg:#10301f;--keep:#f1c46a;--keepbg:#33270a;color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.w{max-width:640px;margin:0 auto}h1{font-size:20px;margin:0 0 4px;text-wrap:balance}p.s{color:var(--mute);margin:0 0 16px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
-input,textarea{width:100%;box-sizing:border-box;background:transparent;color:var(--ink);border:1px solid var(--blue);border-radius:10px;padding:12px;font:inherit;min-height:44px}
-.g{margin-top:6px}.gt{font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 6px;display:flex;gap:8px;align-items:center}
-.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;width:100%;background:transparent;color:var(--ink);font:inherit;text-align:left}
-.opt[aria-checked=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}
-.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);flex:none}.opt[aria-checked=true] .dot{background:var(--blue);box-shadow:inset 0 0 0 3px var(--card)}
-.tag{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap}.t1{background:var(--okbg);color:var(--ok)}.t2{background:var(--keepbg);color:var(--keep)}
-.out{border-radius:12px;padding:12px 14px;margin:14px 0;border:1px solid}.out b{display:block}
-.out.m{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.out.k{background:var(--keepbg);color:var(--keep);border-color:var(--keep)}
-.out span{color:var(--ink);font-size:14px}
-button.go{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--plat);background:linear-gradient(180deg,var(--navy),#14224d);color:#fff;font:600 15px inherit;cursor:pointer}
-.n{color:var(--mute);font-size:13px;margin-top:10px}
-.dt{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;overflow:hidden}
-.dt div{display:flex;gap:12px;justify-content:space-between;padding:10px 14px;min-height:44px;align-items:center;border-top:1px solid var(--line)}
-.dt div:first-child{border-top:0}.dt dt{color:var(--mute);font-size:13px}.dt dd{margin:0;font-weight:600;text-align:right}
-.pr{display:flex;gap:8px;flex-wrap:wrap}.pb{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}.pb[aria-checked=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;--blue:#8FB8FF;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--ink:#E8EEF9;--mute:#9FB3D6}}
+html,body{margin:0}body{font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);padding-block:22px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:62rem;margin:0 auto;display:grid;gap:14px}h1{margin:0;font-size:22px}p.s{margin:0;color:var(--mute)}
+.box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0}
+.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute);min-width:0}
+input,textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;min-width:0;max-width:100%;box-sizing:border-box}
+.new{border-left:3px solid rgb(var(--amber));padding-left:12px;margin-top:12px}.nt{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--amber));margin-bottom:6px}
+.gt{font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 6px}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;width:100%;background:var(--glass);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opt[aria-checked=true]{border-color:rgba(160,200,255,.5);background:rgba(120,170,255,.16)}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue);flex:none}.opt[aria-checked=true] .dot{background:var(--blue)}
+.pr{display:flex;gap:8px;flex-wrap:wrap}.pb{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;cursor:pointer}.pb[aria-checked=true]{border-color:rgba(160,200,255,.5);background:rgba(120,170,255,.16)}
+.dt{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.dt div{display:flex;gap:12px;justify-content:space-between;padding:10px 14px;min-height:44px;align-items:center;border-top:1px solid var(--line)}.dt div:first-child{border-top:0}.dt dt{color:var(--mute);font-size:13px}.dt dd{margin:0;font-weight:600;text-align:right}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(160,200,255,.5);background:rgba(120,170,255,.16);color:inherit;font:inherit;cursor:pointer}
+small{color:var(--mute)}.cs{padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 </style>
-<div class="w"><h1>Escalate to Executive Command</h1><p class="s">DEMO ONLY, sample data. Pick a reason: the screen tells you where the case goes before you press the button.</p>
-<div class="c"><label for="co">Company reference</label><input id="co" value="TEST-1">
-<label>What is it about</label>
-<div role="radiogroup" id="rg" aria-label="Reason">
-<div class="gt">Money matters <span class="tag t1">goes to Executive Command</span></div>
-</div>
-<div class="out m" id="o" role="status" aria-live="polite"></div>
-<dl class="dt" id="dt"></dl>
-<label>How urgent</label><div class="pr" role="radiogroup" id="pr" aria-label="Urgency"></div>
-<label for="nt">Short note, what you see (0/280)</label><textarea id="nt" rows="3" maxlength="280"></textarea>
-<p class="n">Do not write amounts, cards or promises.</p>
-<button class="go" id="b"></button></div></div>
+<div class="w"><div><h1>Escalations</h1><p class="s">DEMO ONLY, sample data. The look of the real Hub; the amber edge marks the only new parts.</p></div>
+<section class="box"><h3>Escalate to Executive Command</h3>
+<div class="grid"><label>Company reference <input value="TEST-1"></label><label>Audit reference from the lookup <input value="AUD-2026-0412"></label></div>
+<div class="new"><span class="nt">New: reason in two groups</span><div role="radiogroup" id="rg" aria-label="What is it about"></div></div>
+<div class="new"><span class="nt">New: urgency buttons, answer time follows</span><div class="pr" role="radiogroup" id="pr" aria-label="How urgent"></div></div>
+<div class="new"><span class="nt">New: where this goes</span><dl class="dt" id="dt"></dl></div>
+<label style="margin-top:12px">Short note, what you see (0/280) <textarea rows="3" maxlength="280"></textarea></label>
+<p style="margin:8px 0 0"><small id="tw"></small><small> Do not write amounts, cards or promises.</small></p>
+<div style="margin-top:12px"><button class="btn" id="b"></button></div></section>
+<section class="box"><h3>Cases for this company</h3><div class="cs"><b>ESC-261207-00001</b> Billing error · Waiting to be received<br><small>Target to answer: 1 hour (a target, not a promise) · by you</small></div></section></div>
 <script>
-var M=[["payment_not_active","Paid but the service is not active"],["limit_reached","Storage or seats limit reached"],["grace_period","Grace period"],["suspended","Account suspended"],["payment_dispute","Payment dispute"],["billing_error","Billing error"],["suspected_payment_fraud","Suspected payment fraud"],["other","Other money matter"]];
+var M=[["payment_not_active","Paid but the service is not active"],["limit_reached","Storage or seats limit reached"],["grace_period","Grace period"],["suspended","Account suspended"],["payment_dispute","Payment dispute"],["billing_error","Billing error"],["suspected_payment_fraud","Suspected payment fraud"],["other","Something else"]];
 var K=[["features_missing","Features missing"],["cannot_sign_in","Cannot sign in"],["mail_not_delivered","Email not delivered"],["attachment_blocked","Attachment blocked"],["many_customers","Many customers affected"]];
-var urg="High",TG={Urgent:"1 hour",High:"4 hours",Normal:"1 business day"},sel="payment_not_active",rg=document.getElementById("rg");
-function draw(){rg.innerHTML="";
- function grp(t,tag,cls,list,money){var h=document.createElement("div");h.className="gt";h.innerHTML=t+' <span class="tag '+cls+'">'+tag+'</span>';rg.appendChild(h);
-  list.forEach(function(r){var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("role","radio");b.setAttribute("aria-checked",sel===r[0]);b.innerHTML='<span class="dot"></span>'+r[1];b.onclick=function(){sel=r[0];draw()};rg.appendChild(b)})}
- grp("Money matters","goes to Executive Command","t1",M);grp("Everything else","you keep it","t2",K);
- var money=M.some(function(r){return r[0]===sel}),o=document.getElementById("o"),b=document.getElementById("b");
- o.className="out "+(money?"m":"k");
- o.innerHTML=money?"<b>This goes to Executive Command.</b><span>You get a case number now. Target to answer: 1 hour (a target, not a promise).</span>":"<b>You keep this case.</b><span>It does not go to Executive Command. It is opened in your own queue with a case number, and you or a colleague solve it.</span>";
+var TG={Urgent:"15 minutes",High:"1 hour",Normal:"4 hours"},sel="billing_error",urg="High";
+function draw(){var rg=document.getElementById("rg");rg.innerHTML="";
+ function grp(t,list){var h=document.createElement("div");h.className="gt";h.textContent=t;rg.appendChild(h);list.forEach(function(r){var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("role","radio");b.setAttribute("aria-checked",sel===r[0]);b.innerHTML='<span class="dot"></span>'+r[1];b.onclick=function(){sel=r[0];draw()};rg.appendChild(b)})}
+ grp("Money matters: goes to Executive Command",M);grp("Everything else: you keep it",K);
  var pr=document.getElementById("pr");pr.innerHTML="";["Urgent","High","Normal"].forEach(function(u){var x=document.createElement("button");x.type="button";x.className="pb";x.setAttribute("role","radio");x.setAttribute("aria-checked",urg===u);x.textContent=u;x.onclick=function(){urg=u;draw()};pr.appendChild(x)});
- var all=M.concat(K),lab=(all.filter(function(r){return r[0]===sel})[0]||[0,""])[1];
- document.getElementById("dt").innerHTML=money?"<div><dt>Reason</dt><dd>"+lab+"</dd></div><div><dt>Goes to</dt><dd>Executive Command</dd></div><div><dt>Answer target</dt><dd>"+TG[urg]+" (a target, not a promise)</dd></div><div><dt>You will get</dt><dd>A case number now</dd></div>":"<div><dt>Reason</dt><dd>"+lab+"</dd></div><div><dt>Stays with</dt><dd>You and your team</dd></div><div><dt>Owner</dt><dd>You, until you hand it over</dd></div><div><dt>You will get</dt><dd>A case number now</dd></div>";
- b.textContent=money?"Escalate to Executive Command":"Open this case in my queue"}
+ var money=M.some(function(r){return r[0]===sel}),lab=M.concat(K).filter(function(r){return r[0]===sel})[0][1];
+ document.getElementById("dt").innerHTML=money?"<div><dt>Reason</dt><dd>"+lab+"</dd></div><div><dt>Goes to</dt><dd>Executive Command</dd></div><div><dt>Target to answer</dt><dd>"+TG[urg]+"</dd></div><div><dt>You get</dt><dd>A case number now</dd></div>":"<div><dt>Reason</dt><dd>"+lab+"</dd></div><div><dt>Stays with</dt><dd>You and your team</dd></div><div><dt>Handled by</dt><dd>You, until you hand it over</dd></div><div><dt>You get</dt><dd>A case number now</dd></div>";
+ document.getElementById("tw").textContent="Target to answer: "+TG[urg]+" (a target, not a promise).";
+ document.getElementById("b").textContent=money?"Escalate to Executive Command":"Open this case in my queue"}
 draw();
 </script>
