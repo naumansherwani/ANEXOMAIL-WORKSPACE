@@ -7324,6 +7324,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-1",
+   "why": "P2 T1 level line checklist line T1LV-1 in CODE (universal law, his 7 Dec order, Desk only): 1 The account menu draws the level line and no longer the stored role word.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "<DeskLevelLine />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-2",
+   "why": "P2 T1 level line checklist line T1LV-2 in CODE (universal law, his 7 Dec order, Desk only): 2 level only from the signed level door through deskCall.",
+   "file": "founder-web/src/desk/DeskLevelLine.tsx",
+   "must": "deskCall(\"POST\", \"/desk/v1/level/me\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-3",
+   "why": "P2 T1 level line checklist line T1LV-3 in CODE (universal law, his 7 Dec order, Desk only): 3 parser fails closed.",
+   "file": "founder-web/src/desk/desk_level_pure.ts",
+   "must": "export function parseLevel",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-4",
+   "why": "P2 T1 level line checklist line T1LV-4 in CODE (universal law, his 7 Dec order, Desk only): 4 plain words per level.",
+   "file": "founder-web/src/desk/desk_level_pure.ts",
+   "must": "Works the cases of your own queue.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-5",
+   "why": "P2 T1 level line checklist line T1LV-5 in CODE (universal law, his 7 Dec order, Desk only): 5 checking state role status aria-busy.",
+   "file": "founder-web/src/desk/DeskLevelLine.tsx",
+   "must": "role=\"status\" aria-busy=\"true\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-6",
+   "why": "P2 T1 level line checklist line T1LV-6 in CODE (universal law, his 7 Dec order, Desk only): 6 not confirmed state role alert with Try again.",
+   "file": "founder-web/src/desk/DeskLevelLine.tsx",
+   "must": "role=\"alert\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-7",
+   "why": "P2 T1 level line checklist line T1LV-7 in CODE (universal law, his 7 Dec order, Desk only): 7 Confirmed word beside the tick, detail in tooltip.",
+   "file": "founder-web/src/desk/DeskLevelLine.tsx",
+   "must": "title={LEVEL_TIP}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1LV-8",
+   "why": "P2 T1 level line checklist line T1LV-8 in CODE (universal law, his 7 Dec order, Desk only): 8 tests keep parser, words and mount.",
+   "file": "founder-web/src/desk/desk_level_pure.test.ts",
+   "must": "fails closed on anything else",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
