@@ -19,6 +19,10 @@ input,textarea{width:100%;box-sizing:border-box;background:transparent;color:var
 .out span{color:var(--ink);font-size:14px}
 button.go{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--plat);background:linear-gradient(180deg,var(--navy),#14224d);color:#fff;font:600 15px inherit;cursor:pointer}
 .n{color:var(--mute);font-size:13px;margin-top:10px}
+.dt{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;overflow:hidden}
+.dt div{display:flex;gap:12px;justify-content:space-between;padding:10px 14px;min-height:44px;align-items:center;border-top:1px solid var(--line)}
+.dt div:first-child{border-top:0}.dt dt{color:var(--mute);font-size:13px}.dt dd{margin:0;font-weight:600;text-align:right}
+.pr{display:flex;gap:8px;flex-wrap:wrap}.pb{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}.pb[aria-checked=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}
 </style>
 <div class="w"><h1>Escalate to Executive Command</h1><p class="s">DEMO ONLY, sample data. Pick a reason: the screen tells you where the case goes before you press the button.</p>
 <div class="c"><label for="co">Company reference</label><input id="co" value="TEST-1">
@@ -27,14 +31,15 @@ button.go{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--p
 <div class="gt">Money matters <span class="tag t1">goes to Executive Command</span></div>
 </div>
 <div class="out m" id="o" role="status" aria-live="polite"></div>
-<label>How urgent</label><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag t2" style="padding:10px 16px">Urgent</span><span class="tag t2" style="padding:10px 16px">High</span><span class="tag t1" style="padding:10px 16px">Normal</span></div>
+<dl class="dt" id="dt"></dl>
+<label>How urgent</label><div class="pr" role="radiogroup" id="pr" aria-label="Urgency"></div>
 <label for="nt">Short note, what you see (0/280)</label><textarea id="nt" rows="3" maxlength="280"></textarea>
 <p class="n">Do not write amounts, cards or promises.</p>
 <button class="go" id="b"></button></div></div>
 <script>
 var M=[["payment_not_active","Paid but the service is not active"],["limit_reached","Storage or seats limit reached"],["grace_period","Grace period"],["suspended","Account suspended"],["payment_dispute","Payment dispute"],["billing_error","Billing error"],["suspected_payment_fraud","Suspected payment fraud"],["other","Other money matter"]];
 var K=[["features_missing","Features missing"],["cannot_sign_in","Cannot sign in"],["mail_not_delivered","Email not delivered"],["attachment_blocked","Attachment blocked"],["many_customers","Many customers affected"]];
-var sel="payment_not_active",rg=document.getElementById("rg");
+var urg="High",TG={Urgent:"1 hour",High:"4 hours",Normal:"1 business day"},sel="payment_not_active",rg=document.getElementById("rg");
 function draw(){rg.innerHTML="";
  function grp(t,tag,cls,list,money){var h=document.createElement("div");h.className="gt";h.innerHTML=t+' <span class="tag '+cls+'">'+tag+'</span>';rg.appendChild(h);
   list.forEach(function(r){var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("role","radio");b.setAttribute("aria-checked",sel===r[0]);b.innerHTML='<span class="dot"></span>'+r[1];b.onclick=function(){sel=r[0];draw()};rg.appendChild(b)})}
@@ -42,6 +47,9 @@ function draw(){rg.innerHTML="";
  var money=M.some(function(r){return r[0]===sel}),o=document.getElementById("o"),b=document.getElementById("b");
  o.className="out "+(money?"m":"k");
  o.innerHTML=money?"<b>This goes to Executive Command.</b><span>You get a case number now. Target to answer: 1 hour (a target, not a promise).</span>":"<b>You keep this case.</b><span>It does not go to Executive Command. It is opened in your own queue with a case number, and you or a colleague solve it.</span>";
+ var pr=document.getElementById("pr");pr.innerHTML="";["Urgent","High","Normal"].forEach(function(u){var x=document.createElement("button");x.type="button";x.className="pb";x.setAttribute("role","radio");x.setAttribute("aria-checked",urg===u);x.textContent=u;x.onclick=function(){urg=u;draw()};pr.appendChild(x)});
+ var all=M.concat(K),lab=(all.filter(function(r){return r[0]===sel})[0]||[0,""])[1];
+ document.getElementById("dt").innerHTML=money?"<div><dt>Reason</dt><dd>"+lab+"</dd></div><div><dt>Goes to</dt><dd>Executive Command</dd></div><div><dt>Answer target</dt><dd>"+TG[urg]+" (a target, not a promise)</dd></div><div><dt>You will get</dt><dd>A case number now</dd></div>":"<div><dt>Reason</dt><dd>"+lab+"</dd></div><div><dt>Stays with</dt><dd>You and your team</dd></div><div><dt>Owner</dt><dd>You, until you hand it over</dd></div><div><dt>You will get</dt><dd>A case number now</dd></div>";
  b.textContent=money?"Escalate to Executive Command":"Open this case in my queue"}
 draw();
 </script>
