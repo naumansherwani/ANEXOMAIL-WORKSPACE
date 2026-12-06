@@ -16,6 +16,8 @@ describe("no Admin Desk words on the Hub", () => {
       expect(s).not.toContain("Admin Desk");
       expect(s).not.toContain('"owner@"');
       expect(s).not.toContain("Desk owner");
+      expect(s).toContain('name: "resolutionhub@anexomail.com"');
+      expect(s).not.toContain("commandhead@");
     }
   });
   test("no visible or spoken label says Admin Desk", () => {
