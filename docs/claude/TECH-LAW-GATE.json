@@ -5905,9 +5905,9 @@
   },
   {
    "id": "BL-R3A0-ITEMA-6",
-   "why": "BL-R3A0-ITEMA checklist line IA-6 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Steering by mark: Hub flow redirected to the Hub port on the same address, founder listener untouched",
+   "why": "BL-R3A0-ITEMA checklist line IA-6 in CODE (his 5 Dec words: no new IP, isolation, Rule 52): Steering by mark: Hub flow redirected to the Hub port on the same address, founder listener untouched (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-5: the old name and its mark are removed, the Hub flow is mark 0x5e2)",
    "file": "resolution-hub/quic-steer.nft",
-   "must": "udp dport 443 meta mark 0x5e1 redirect to :4400",
+   "must": "udp dport 443 meta mark 0x5e2 redirect to :4400",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -6418,9 +6418,9 @@
   },
   {
    "id": "BL-R3A0-MIGRATE-45",
-   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 the shipped list carries both Hub names, one mark each (test)",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (his 5 Dec locked order, step 3 quic-steer list): MIG-12 the shipped list carries both Hub names, one mark each (test) (6 Dec FR-5: the test now proves the shipped list holds ONLY the new name)",
    "file": "resolution-hub/tests/real.rs",
-   "must": "fn mig12_shipped_list_has_both_hub_names_and_the_rule_knows_both_marks",
+   "must": "fn fr5_shipped_list_has_only_the_new_hub_name_and_the_rule_only_its_mark",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -7159,6 +7159,42 @@
    "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 SHURU KERO, advance SQL): MIG-23: the gold code desk-owner.sh is preserved in the existing folder codes",
    "file": "docs/claude/anexomail-command-center/admin-desk/codes/GOLD-desk-owner.sh",
    "must": "hashpw",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-128",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 REMOVAL FINAL PROCESS; and: tell the gate that the installer must never bring the old name back): FR-5: the server script removes the old name from the installed list and rule, signs again, one nft transaction, proves the old name is no longer steered",
+   "file": "docs/cursor-work/server/quic-steer-oldname-off.sh",
+   "must": "the OLD name is still steered",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-129",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 REMOVAL FINAL PROCESS; and: tell the gate that the installer must never bring the old name back): FR-5 INSTALLER-AFTER-CUT: the shipped quic-steer list holds only the new Hub name",
+   "file": "resolution-hub/quic-steer.conf.example",
+   "must": "host commandcenteros.anexomail.com 0x5e2",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-130",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 REMOVAL FINAL PROCESS; and: tell the gate that the installer must never bring the old name back): FR-5 INSTALLER-AFTER-CUT: quic-steer-install.sh installs and proves the new Hub name, never the old one",
+   "file": "docs/cursor-work/server/quic-steer-install.sh",
+   "must": "HOST=commandcenteros.anexomail.com",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-131",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, his word: MIG-23 REMOVAL FINAL PROCESS; and: tell the gate that the installer must never bring the old name back): FR-2 FR-3 FR-4: one server script takes away the legacy host setting, the Caddy block and the old certificate, with backup and rollback",
+   "file": "docs/cursor-work/server/hub-oldname-remove-1.sh",
+   "must": "DESK_LEGACY_HOST",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

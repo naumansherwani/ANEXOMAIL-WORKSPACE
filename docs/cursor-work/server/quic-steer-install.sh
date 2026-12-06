@@ -8,7 +8,7 @@
 set -uo pipefail
 REPO="${REPO:-/opt/anexomail-web}"; REF="${REF:-origin/main}"
 BIN="${BIN:-/opt/quic-steer}"; ETC="${ETC:-/etc/quic-steer}"; UNITS="${UNITS:-/etc/systemd/system}"
-SRC="${SRC:-/opt/quic-steer-src}"; HOST=admindesk.anexomail.com
+SRC="${SRC:-/opt/quic-steer-src}"; HOST=commandcenteros.anexomail.com
 command -v cargo >/dev/null 2>&1 || export PATH="$HOME/.cargo/bin:$PATH"
 command -v cargo >/dev/null 2>&1 || { echo "FAIL: cargo not found"; exit 2; }
 [ "$(id -u)" -eq 0 ] || { echo "FAIL: root needed"; exit 2; }

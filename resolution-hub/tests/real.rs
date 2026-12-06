@@ -198,20 +198,20 @@ fn isolation_no_foreign_code() {
     }
 }
 
-/// BL-R3A0-MIGRATE step 3 (MIG-12): the shipped list carries BOTH Hub names, each with its own
-/// mark, and the shipped kernel rule redirects exactly those marks; a name of any other side is absent.
+/// MIG-23 REMOVAL FINAL PROCESS, FR-5 (6 Dec 2026): the shipped list carries ONLY the Hub name
+/// commandcenteros with its own mark, the shipped kernel rule redirects only that mark, and the
+/// old Hub name is nowhere in the shipped list or rule (an install can never bring it back).
 #[test]
-fn mig12_shipped_list_has_both_hub_names_and_the_rule_knows_both_marks() {
+fn fr5_shipped_list_has_only_the_new_hub_name_and_the_rule_only_its_mark() {
     let conf = include_str!("../quic-steer.conf.example");
     let c = Config::parse(conf).expect("shipped list parses");
-    assert_eq!(
-        c.routes,
-        vec![("admindesk.anexomail.com".to_string(), 0x5e1), ("commandcenteros.anexomail.com".to_string(), 0x5e2)]
-    );
+    assert_eq!(c.routes, vec![("commandcenteros.anexomail.com".to_string(), 0x5e2)]);
     let nft = include_str!("../quic-steer.nft");
-    assert!(nft.contains("udp dport 443 meta mark 0x5e1 redirect to :4400"));
     assert!(nft.contains("udp dport 443 meta mark 0x5e2 redirect to :4400"));
-    assert_eq!(nft.matches("redirect to :4400").count(), 2);
+    assert_eq!(nft.matches("redirect to :4400").count(), 1);
+    assert!(!nft.contains("0x5e1"), "the old mark is gone from the shipped rule");
+    let old = ["admin", "desk.anexomail.com"].concat();
+    assert!(!conf.contains(&old), "the old Hub name is gone from the shipped list");
     assert!(!conf.contains("founderworkspace"), "the founder name is never steered");
     // the same mark twice is still refused: one name, one mark
     assert!(Config::parse("host a.example.com 0x5e1\nhost b.example.com 0x5e1\n").is_err());
