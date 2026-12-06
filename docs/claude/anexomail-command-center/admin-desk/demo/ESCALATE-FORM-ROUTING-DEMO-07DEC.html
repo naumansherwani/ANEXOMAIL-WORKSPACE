@@ -1,0 +1,47 @@
+<title>Escalate Form Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--mute:#5b6784;--line:#d5dcec;--navy:#1b2f66;--blue:#2c4f93;--plat:#e8ecf4;--ok:#1e7a4d;--okbg:#e6f4ec;--keep:#8a5a00;--keepbg:#fdf3df}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--card:#121b36;--ink:#e9eefb;--mute:#9aa8cc;--line:#26335c;--navy:#2c4f93;--blue:#4a76c4;--plat:#e8ecf4;--ok:#6fd3a0;--okbg:#10301f;--keep:#f1c46a;--keepbg:#33270a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1226;--card:#121b36;--ink:#e9eefb;--mute:#9aa8cc;--line:#26335c;--navy:#2c4f93;--blue:#4a76c4;--plat:#e8ecf4;--ok:#6fd3a0;--okbg:#10301f;--keep:#f1c46a;--keepbg:#33270a;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:640px;margin:0 auto}h1{font-size:20px;margin:0 0 4px;text-wrap:balance}p.s{color:var(--mute);margin:0 0 16px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
+input,textarea{width:100%;box-sizing:border-box;background:transparent;color:var(--ink);border:1px solid var(--blue);border-radius:10px;padding:12px;font:inherit;min-height:44px}
+.g{margin-top:6px}.gt{font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 6px;display:flex;gap:8px;align-items:center}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;width:100%;background:transparent;color:var(--ink);font:inherit;text-align:left}
+.opt[aria-checked=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);flex:none}.opt[aria-checked=true] .dot{background:var(--blue);box-shadow:inset 0 0 0 3px var(--card)}
+.tag{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap}.t1{background:var(--okbg);color:var(--ok)}.t2{background:var(--keepbg);color:var(--keep)}
+.out{border-radius:12px;padding:12px 14px;margin:14px 0;border:1px solid}.out b{display:block}
+.out.m{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.out.k{background:var(--keepbg);color:var(--keep);border-color:var(--keep)}
+.out span{color:var(--ink);font-size:14px}
+button.go{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--plat);background:linear-gradient(180deg,var(--navy),#14224d);color:#fff;font:600 15px inherit;cursor:pointer}
+.n{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+<div class="w"><h1>Escalate to Executive Command</h1><p class="s">DEMO ONLY, sample data. Pick a reason: the screen tells you where the case goes before you press the button.</p>
+<div class="c"><label for="co">Company reference</label><input id="co" value="TEST-1">
+<label>What is it about</label>
+<div role="radiogroup" id="rg" aria-label="Reason">
+<div class="gt">Money matters <span class="tag t1">goes to Executive Command</span></div>
+</div>
+<div class="out m" id="o" role="status" aria-live="polite"></div>
+<label>How urgent</label><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag t2" style="padding:10px 16px">Urgent</span><span class="tag t2" style="padding:10px 16px">High</span><span class="tag t1" style="padding:10px 16px">Normal</span></div>
+<label for="nt">Short note, what you see (0/280)</label><textarea id="nt" rows="3" maxlength="280"></textarea>
+<p class="n">Do not write amounts, cards or promises.</p>
+<button class="go" id="b"></button></div></div>
+<script>
+var M=[["payment_not_active","Paid but the service is not active"],["limit_reached","Storage or seats limit reached"],["grace_period","Grace period"],["suspended","Account suspended"],["payment_dispute","Payment dispute"],["billing_error","Billing error"],["suspected_payment_fraud","Suspected payment fraud"],["other","Other money matter"]];
+var K=[["features_missing","Features missing"],["cannot_sign_in","Cannot sign in"],["mail_not_delivered","Email not delivered"],["attachment_blocked","Attachment blocked"],["many_customers","Many customers affected"]];
+var sel="payment_not_active",rg=document.getElementById("rg");
+function draw(){rg.innerHTML="";
+ function grp(t,tag,cls,list,money){var h=document.createElement("div");h.className="gt";h.innerHTML=t+' <span class="tag '+cls+'">'+tag+'</span>';rg.appendChild(h);
+  list.forEach(function(r){var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("role","radio");b.setAttribute("aria-checked",sel===r[0]);b.innerHTML='<span class="dot"></span>'+r[1];b.onclick=function(){sel=r[0];draw()};rg.appendChild(b)})}
+ grp("Money matters","goes to Executive Command","t1",M);grp("Everything else","you keep it","t2",K);
+ var money=M.some(function(r){return r[0]===sel}),o=document.getElementById("o"),b=document.getElementById("b");
+ o.className="out "+(money?"m":"k");
+ o.innerHTML=money?"<b>This goes to Executive Command.</b><span>You get a case number now. Target to answer: 1 hour (a target, not a promise).</span>":"<b>You keep this case.</b><span>It does not go to Executive Command. It is opened in your own queue with a case number, and you or a colleague solve it.</span>";
+ b.textContent=money?"Escalate to Executive Command":"Open this case in my queue"}
+draw();
+</script>
