@@ -7603,6 +7603,15 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-15",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-15 in CODE (his word law, found in my live look): the Escalations screen says Escalate to Executive Command, never the owner.",
+   "file": "founder-web/src/desk/DeskEscalate.tsx",
+   "must": "<h3>Escalate to Executive Command</h3>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

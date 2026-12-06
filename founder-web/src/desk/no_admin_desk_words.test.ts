@@ -33,6 +33,9 @@ describe("no Admin Desk words on the Hub", () => {
   });
   test("screen texts say Chairman or Executive Command, never the owner", () => {
     expect(read("desk_cards.ts")).not.toContain("to the owner");
+    // 7 Dec 2026 live look: the Escalations screen headed Escalate to the owner; the button name is his own, Escalate to Executive Command
+    expect(read("DeskEscalate.tsx")).not.toContain("Escalate to the owner");
+    expect(read("DeskEscalate.tsx")).toContain("Escalate to Executive Command");
     expect(read("desk_keylog_pure.ts")).not.toContain("owner of the Desk");
     expect(read("desk_systems_pure.ts")).not.toContain("Tell an owner");
     expect(read("desk_case_pure.ts")).not.toContain("Received by the owner");

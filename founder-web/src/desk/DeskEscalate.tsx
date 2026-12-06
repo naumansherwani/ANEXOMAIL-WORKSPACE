@@ -43,7 +43,7 @@ export function DeskEscalate({ company: c0 = "", reason: r0 = "other" }: { compa
   }
   return (
     <div className="des"><style>{CSS}</style>
-      <section className="des-box"><h3>Escalate to the owner</h3>
+      <section className="des-box"><h3>Escalate to Executive Command</h3>
         <div className="des-grid">
           <label>Company reference <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="off" spellCheck={false} /></label>
           <label>What is it about <select value={reason} onChange={(e) => setReason(e.target.value as Reason)}>{REASONS.map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select></label>
@@ -53,7 +53,7 @@ export function DeskEscalate({ company: c0 = "", reason: r0 = "other" }: { compa
         <label style={{ marginTop: 12 }}>Short note, what you see ({note.length}/{NOTE_MAX}) <textarea rows={3} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} /></label>
         <p style={{ margin: "8px 0 0" }}><small>{targetWords(priority)}. Do not write amounts, cards or promises.</small></p>
         {np && <p role="status"><small>{np}</small></p>}
-        <div className="des-row" style={{ marginTop: 12 }}><button type="button" className="des-btn" disabled={busy || !ok || np !== null} onClick={() => void send()}>Escalate to the owner</button></div>
+        <div className="des-row" style={{ marginTop: 12 }}><button type="button" className="des-btn" disabled={busy || !ok || np !== null} onClick={() => void send()}>Escalate to Executive Command</button></div>
         {msg && <p role="status">{msg}</p>}
         {done && <p role="status"><b>{done.duplicate ? "This problem was already escalated: " : "Escalated: "}{done.caseNo}</b><br /><small>{statusWords(done.status)}. Give the customer this case number.</small></p>}
       </section>

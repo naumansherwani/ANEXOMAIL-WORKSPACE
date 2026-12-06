@@ -17,3 +17,4 @@ FO6-11 The two changed doors are re-created from their OWN installed source (fai
 FO6-12 No refund, credit, compensation or discount word anywhere (the AD59 table law stays), no new screen text, no Rust or page change.
 FO6-13 Selftest (rolled back) proves FO6-1..11 and CHECK file AD67-check (every line true).
 FO6-14 The Rule 52 combo holds: the bridge counts door stays RFC 9421 signed Ed25519 AND ML-DSA-65 over HTTP/3 (D2 untouched), OWASP logging of the kept line.
+FO6-15 The Escalations screen says Escalate to Executive Command (heading and button) and never Escalate to the owner; a test keeps it (his word law: no owner in any screen text; found in my live look).
