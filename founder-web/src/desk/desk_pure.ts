@@ -16,7 +16,7 @@ export function deskGuard(page: ReturnType<typeof deskPage>, hasSession: boolean
 }
 /** Plain words for the login answer. 404/405 = the Desk door is not on the server yet (honest, never a fake sign-in). */
 export function deskLoginMessage(status: number): string {
-  if (status === 404 || status === 405) return "Admin Desk sign-in is not connected on the server yet.";
+  if (status === 404 || status === 405) return "Sign-in is not connected on the server yet.";
   if (status === 401 || status === 403) return "That email and password did not match.";
   if (status === 423 || status === 429) return "Too many attempts. Wait a little and try again.";
   if (status === 0) return "Cannot reach the server. Check your connection and try again.";

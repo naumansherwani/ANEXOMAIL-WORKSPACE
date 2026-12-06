@@ -5,7 +5,7 @@ describe("desk module registry", () => {
     expect(new Set(MODULES.map((m) => m.key)).size).toBe(MODULES.length);
     for (const m of MODULES) { expect(m.phase.length).toBeGreaterThan(1); expect(m.tech.length).toBeGreaterThan(3); expect(m.what.length).toBeGreaterThan(10); }
   });
-  test("cases sit under Anexomail Workspace; Managed Move-In under Admin Desk", () => {
+  test("cases sit under Anexomail Workspace; Managed Move-In under Customer Operations", () => {
     expect(MODULES.find((m) => m.key === "cases")?.group).toBe("Anexomail Workspace");
     expect(MODULES.find((m) => m.key === "movein")?.label).toBe("Managed Move-In");
   });

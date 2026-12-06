@@ -25,4 +25,10 @@ describe("no Admin Desk words on the Hub", () => {
       expect(read(f)).not.toMatch(/(aria-label|title)="[^"]*Admin Desk/);
     }
   });
+  test("no module or screen carries the value Admin Desk at all", () => {
+    const { MODULES } = require("./modules/registry");
+    for (const m of MODULES) expect((m.group as string).toLowerCase()).not.toContain("admin desk");
+    expect(read("DeskShell.tsx")).not.toMatch(/"Admin Desk"/);
+    expect(read("modules/types.ts")).not.toMatch(/Admin Desk/);
+  });
 });
