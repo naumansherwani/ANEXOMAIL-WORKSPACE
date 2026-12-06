@@ -14,6 +14,9 @@ html{background:var(--bg)}body{margin:0;background:radial-gradient(900px 500px a
 .chip[data-s=off] i{background:var(--grey);box-shadow:0 0 0 3px rgba(138,147,166,.25)}
 .chip em{font-style:normal;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums;padding-left:8px;border-left:1px solid var(--line)}
 .chip[data-q=slow] em{color:var(--warn)}
+.chip[data-q=bad] em{color:#ff8a8a}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:10px;padding:0 12px;border:1px solid var(--line);border-radius:14px}
+.sw input{width:22px;height:22px;accent-color:#4a76c4;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tip{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(6,11,25,.8);color:#dce6f7;font-size:12.5px}
 .tip b{display:block;margin-bottom:2px}
@@ -37,6 +40,13 @@ button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--
   <div class="bar"><span class="chip" data-s="off"><i></i>Connecting</span></div></div>
  <div class="card"><span class="tag">Proposed</span><h2>Stale or offline</h2><small>The old number is hidden, because it is no longer true.</small>
   <div class="bar"><span class="chip" data-s="off"><i></i>Offline, retrying</span></div></div>
+
+ <div class="card"><span class="tag">Proposed</span><h2>Very slow (over 1000 ms)</h2><small>A second level, like orange then red in games. Appears only when needed.</small>
+  <div class="bar"><span class="chip" data-s="on" data-q="bad"><i></i>Live verified<em>1450 ms</em></span></div>
+  <div class="tip"><b>Hover or focus shows:</b>The connection is very slow: 1450 ms. Try again in a moment.</div></div>
+ <div class="card"><span class="tag">Proposed</span><h2>Your own switch</h2><small>Settings &gt; Appearance &gt; This device, apart from Animations: Show speed number. On (default) or Off. With Off the number is hidden in the chip but the tooltip still tells it.</small>
+  <label class="sw"><span>Show speed number</span><input type="checkbox" id="sw" checked></label>
+  <div class="bar"><span class="chip" data-s="on" id="c2"><i></i>Live verified<em id="e2">42 ms</em></span></div></div>
  <div class="card"><span class="tag">Try it</span><h2>Number changes</h2><small>A screen reader hears a change only when the word moves between fast and slow, not on every tick.</small>
   <div class="bar"><span class="chip" data-s="on" id="c"><i></i>Live verified<em id="n">42 ms</em></span></div>
   <p><button id="b">Simulate a new reading</button></p><span class="sr" role="status" id="sr"></span></div>
@@ -45,10 +55,12 @@ button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--
 <li>The number is the real time one signed question and answer takes: asked at the Hub page, answered by the Hub, the answer checked in your browser.</li>
 <li>It comes from the same live link that already shows Live verified, so no new request is added.</li>
 <li>Shown as whole milliseconds, hidden when unknown or when the link is stale; never a fake 0.</li>
-<li>Amber only above 400 ms. Tooltip in plain words; the page works at 390, 820 and 1200+ with the same code.</li>
+<li>Two levels like the best products: amber above 400 ms, red above 1000 ms (these two limits are my proposal; the pages I read give no fixed numbers). Shown only when something is wrong.</li>
+<li> Tooltip in plain words; the page works at 390, 820 and 1200+ with the same code.</li>
 </ul></div>
 </div>
 <script>
 var v=[38,42,51,47,430,44,39],i=0,b=document.getElementById('b'),n=document.getElementById('n'),c=document.getElementById('c'),sr=document.getElementById('sr');
 b.onclick=function(){i=(i+1)%v.length;var x=v[i];n.textContent=x+' ms';var s=x>400;if(c.getAttribute('data-q')!==(s?'slow':'')){c.setAttribute('data-q',s?'slow':'');sr.textContent=s?'Connection slower than usual':'Connection speed normal'}}
+document.getElementById('sw').onchange=function(){document.getElementById('e2').hidden=!this.checked}
 </script>
