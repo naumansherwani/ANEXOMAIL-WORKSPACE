@@ -284,6 +284,7 @@ docs/cursor-work/server/qstate.py
 docs/cursor-work/server/quic-steer-facts.sh
 docs/cursor-work/server/quic-steer-install.sh
 docs/cursor-work/server/quic-steer-newname.sh
+docs/cursor-work/server/quic-steer-oldname-off.sh
 docs/cursor-work/server/rec.sh
 docs/cursor-work/server/repo-capture-server.sh
 docs/cursor-work/server/repo-vs-server-audit.sh
