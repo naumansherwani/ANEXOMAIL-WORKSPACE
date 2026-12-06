@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ARRIVING_REASONS, PRIORITIES, REASONS, TARGET_MIN, buildBody, companyOk, newRequestId, noteProblem, parseCases, parseCreated, reasonWords, requestIdOk, statusWords, targetWords } from "./desk_case_pure";
+import { ARRIVING_REASONS, MONEY_REASONS, PRIORITIES, REASONS, reasonLabel, reasonsOf, routeOf, sendButtonWords, whereRows, TARGET_MIN, buildBody, companyOk, newRequestId, noteProblem, parseCases, parseCreated, reasonWords, requestIdOk, statusWords, targetWords } from "./desk_case_pure";
 
 const f = (o: Partial<Parameters<typeof buildBody>[0]> = {}) => ({ requestId: "req-aaaaaaaaaaaaaaaa", company: "TESTCO001", reason: "suspended" as const, priority: "high" as const, auditRef: "audit:abc1", note: "asked twice", ...o });
 describe("escalate body", () => {
@@ -40,4 +40,18 @@ test("FD5-13 the Desk word lists equal the AD59 registry; the three arriving wor
   expect(reasonWords("payment_dispute")).toBe("Payment dispute"); expect(reasonWords("billing_error")).toBe("Billing error"); expect(reasonWords("suspected_payment_fraud")).toBe("Suspected payment fraud");
   expect(REASONS.some((r) => (ARRIVING_REASONS.map((a) => a[0]) as string[]).includes(r[0]))).toBe(false);
   expect(rows.some((r) => /refund|credit|compensat|discount/i.test(r[0] + r[1]))).toBe(false);   // no-money-gate-ok
+});
+
+test("FO6-16..22 the route follows the reason alone and equals the AD59 money flag; the words are plain", () => {
+  const sql = rf59(new URL("../../../docs/claude/anexomail-command-center/admin-desk/sql/AD59.sql", import.meta.url), "utf8");
+  const rows = [...sql.matchAll(/^  \('([a-z_]+)',\s+'([^']+)',\s+(true|false),\s+'AD10'/gm)].map((m) => [m[1], m[3] === "true"] as const);
+  expect(rows.length).toBe(10);
+  expect(rows.filter((r) => r[1]).map((r) => r[0]).sort()).toEqual([...MONEY_REASONS].sort());
+  for (const [w, money] of rows) expect(routeOf(w)).toBe(money ? "executive" : "staff");
+  expect(reasonsOf("executive").length + reasonsOf("staff").length).toBe(REASONS.length);
+  expect(reasonLabel("other")).toBe("Other money matter"); expect(reasonLabel("cannot_sign_in")).toBe("Cannot sign in"); expect(reasonWords("other")).toBe("Other money matter");
+  expect(sendButtonWords("executive")).toBe("Escalate to Executive Command"); expect(sendButtonWords("staff")).toBe("Open this case in my queue");
+  const m = whereRows("suspended", "urgent"); expect(m.find((r) => r[0] === "Goes to")?.[1]).toBe("Executive Command"); expect(m.find((r) => r[0] === "Target to answer")?.[1]).toBe("15 minutes");
+  const k = whereRows("cannot_sign_in", "urgent"); expect(k.find((r) => r[0] === "Stays with")?.[1]).toBe("You and your team"); expect(k.some((r) => r[0] === "Goes to")).toBe(false);
+  expect(JSON.stringify([m, k])).not.toMatch(/owner|founder|Administrator/i);
 });

@@ -7612,6 +7612,69 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-16",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-16 in CODE (his 7 Dec order, real screen code): The reason is picked from two groups, Money matters (goes to Executive Command) and Everything else (you keep ",
+   "file": "founder-web/src/desk/DeskEscalate.tsx",
+   "must": "GROUP_WORDS[g]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-17",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-17 in CODE (his 7 Dec order, real screen code): The route follows the reason alone and equals the money flag of the AD59 registry (a test reads the SQL file);",
+   "file": "founder-web/src/desk/desk_case_pure.ts",
+   "must": "export const routeOf",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-18",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-18 in CODE (his 7 Dec order, real screen code): Urgency is three buttons; the answer target is DERIVED from the real TARGET_MIN (15 minutes, 1 hour, 4 hours),",
+   "file": "founder-web/src/desk/desk_case_pure.ts",
+   "must": "export function whereRows",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-19",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-19 in CODE (his 7 Dec order, real screen code): A small table Where this goes shows Reason, Goes to or Stays with, Target or Handled by, and You get a case nu",
+   "file": "founder-web/src/desk/DeskEscalate.tsx",
+   "must": "whereRows(reason, priority)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-20",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-20 in CODE (his 7 Dec order, real screen code): The send button says Escalate to Executive Command for money and Open this case in my queue otherwise.",
+   "file": "founder-web/src/desk/desk_case_pure.ts",
+   "must": "export const sendButtonWords",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-21",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-21 in CODE (his 7 Dec order, real screen code): The registry word other is shown as Other money matter everywhere on the screen (form and case list); the regi",
+   "file": "founder-web/src/desk/desk_case_pure.ts",
+   "must": "Other money matter",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-FO6-22",
+   "why": "F4-OPEN-6 Hub intake rule checklist line FO6-22 in CODE (his 7 Dec order, real screen code): Rule 52 combo: the same signed door and the kernel check are used (deskCall, Ed25519 AND ML-DSA-65); the staff",
+   "file": "founder-web/src/desk/DeskEscalate.tsx",
+   "must": "/desk/v1/escalations",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

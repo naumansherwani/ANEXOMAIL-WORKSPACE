@@ -18,3 +18,10 @@ FO6-12 No refund, credit, compensation or discount word anywhere (the AD59 table
 FO6-13 Selftest (rolled back) proves FO6-1..11 and CHECK file AD67-check (every line true).
 FO6-14 The Rule 52 combo holds: the bridge counts door stays RFC 9421 signed Ed25519 AND ML-DSA-65 over HTTP/3 (D2 untouched), OWASP logging of the kept line.
 FO6-15 The Escalations screen says Escalate to Executive Command (heading and button) and never Escalate to the owner; a test keeps it (his word law: no owner in any screen text; found in my live look).
+FO6-16 The reason is picked from two groups, Money matters (goes to Executive Command) and Everything else (you keep it), as buttons of 44 px with a radio role; the browser select is gone.
+FO6-17 The route follows the reason alone and equals the money flag of the AD59 registry (a test reads the SQL file); urgency never changes the route.
+FO6-18 Urgency is three buttons; the answer target is DERIVED from the real TARGET_MIN (15 minutes, 1 hour, 4 hours), never typed.
+FO6-19 A small table Where this goes shows Reason, Goes to or Stays with, Target or Handled by, and You get a case number now, in plain words, no owner word.
+FO6-20 The send button says Escalate to Executive Command for money and Open this case in my queue otherwise.
+FO6-21 The registry word other is shown as Other money matter everywhere on the screen (form and case list); the registry and SQL are not touched.
+FO6-22 Rule 52 combo: the same signed door and the kernel check are used (deskCall, Ed25519 AND ML-DSA-65); the staff route opens a real numbered case through the AD67 door; the founder copy is untouched.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
-import { NOTE_MAX, PRIORITIES, REASONS, buildBody, companyOk, newRequestId, noteProblem, parseCases, parseCreated, reasonWords, statusWords, targetWords, type CaseRow, type Created, type Priority, type Reason } from "./desk_case_pure";
+import { GROUP_WORDS, NOTE_MAX, PRIORITIES, buildBody, companyOk, newRequestId, noteProblem, parseCases, parseCreated, reasonLabel, reasonWords, reasonsOf, routeOf, sendButtonWords, statusWords, targetWords, whereRows, type CaseRow, type Created, type Priority, type Reason } from "./desk_case_pure";
 
 /** ADMIN DESK D5c (23 Nov 2026): ESCALATE to the owner. A real case, not a notification: company, reason, priority, an audit reference and a short note. The employee sees the case number and its status, nothing else.
  *  One request id per form fill, so pressing the button twice is the same case. Every answer is kernel-verified (Rule 52); an answer that cannot be trusted shows "Data unavailable" and keeps nothing.
@@ -15,7 +15,12 @@ const CSS = `
 .des-btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(160,200,255,.5);background:rgba(120,170,255,.16);color:inherit;font:inherit;cursor:pointer}.des-btn:disabled{opacity:.5;cursor:default}
 .des-btn:focus-visible,.des input:focus-visible,.des select:focus-visible,.des textarea:focus-visible{outline:2px solid #8FB8FF;outline-offset:3px}
 .des-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.des-case{padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}.des-case b{display:block}.des-case small,.des small{color:var(--mute)}
-.des-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}`;
+.des-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.des-grp{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--mute)}.des-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;width:100%;box-sizing:border-box;background:var(--glass);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.des-opt[aria-checked=true],.des-pb[aria-checked=true]{border-color:rgba(160,200,255,.5);background:rgba(120,170,255,.16)}.des-dot{width:14px;height:14px;border-radius:50%;border:2px solid #8FB8FF;flex:none}.des-opt[aria-checked=true] .des-dot{background:#8FB8FF}
+.des-pr{display:flex;flex-wrap:wrap;gap:8px}.des-pb{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;cursor:pointer}
+.des-where{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.des-where div{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:44px;padding:10px 14px;border-top:1px solid var(--line)}.des-where div:first-child{border-top:0}.des-where dt{color:var(--mute);font-size:13px}.des-where dd{margin:0;font-weight:600;text-align:right}
+.des-opt:focus-visible,.des-pb:focus-visible{outline:2px solid #8FB8FF;outline-offset:3px}`;
 
 export function DeskEscalate({ company: c0 = "", reason: r0 = "other" }: { company?: string; reason?: Reason }) {
   const [company, setCompany] = useState(c0), [reason, setReason] = useState<Reason>(r0), [priority, setPriority] = useState<Priority>("high"), [auditRef, setAuditRef] = useState(""), [note, setNote] = useState("");
@@ -46,16 +51,19 @@ export function DeskEscalate({ company: c0 = "", reason: r0 = "other" }: { compa
       <section className="des-box"><h3>Escalate to Executive Command</h3>
         <div className="des-grid">
           <label>Company reference <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="off" spellCheck={false} /></label>
-          <label>What is it about <select value={reason} onChange={(e) => setReason(e.target.value as Reason)}>{REASONS.map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select></label>
-          <label>How urgent <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>{PRIORITIES.map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select></label>
+          <div style={{ gridColumn: "1 / -1" }}><div className="des-grp" id="des-r">What is it about</div>
+            <div role="radiogroup" aria-labelledby="des-r">{(["executive", "staff"] as const).map((g) => (<div key={g}><div className="des-grp">{GROUP_WORDS[g]}</div>{reasonsOf(g).map((w) => (<button key={w} type="button" role="radio" aria-checked={reason === w} className="des-opt" onClick={() => setReason(w as Reason)}><span className="des-dot" />{reasonLabel(w)}</button>))}</div>))}</div></div>
+          <div style={{ gridColumn: "1 / -1" }}><div className="des-grp" id="des-u">How urgent</div>
+            <div className="des-pr" role="radiogroup" aria-labelledby="des-u">{PRIORITIES.map(([k, w]) => (<button key={k} type="button" role="radio" aria-checked={priority === k} className="des-pb" onClick={() => setPriority(k)}>{w}</button>))}</div></div>
+          <dl className="des-where" style={{ gridColumn: "1 / -1" }} aria-live="polite">{whereRows(reason, priority).map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}</dl>
           <label>Audit reference from the lookup <input value={auditRef} onChange={(e) => setAuditRef(e.target.value)} autoComplete="off" spellCheck={false} /></label>
         </div>
         <label style={{ marginTop: 12 }}>Short note, what you see ({note.length}/{NOTE_MAX}) <textarea rows={3} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} /></label>
-        <p style={{ margin: "8px 0 0" }}><small>{targetWords(priority)}. Do not write amounts, cards or promises.</small></p>
+        <p style={{ margin: "8px 0 0" }}><small>{routeOf(reason) === "executive" ? targetWords(priority) + ". " : ""}Do not write amounts, cards or promises.</small></p>
         {np && <p role="status"><small>{np}</small></p>}
-        <div className="des-row" style={{ marginTop: 12 }}><button type="button" className="des-btn" disabled={busy || !ok || np !== null} onClick={() => void send()}>Escalate to Executive Command</button></div>
+        <div className="des-row" style={{ marginTop: 12 }}><button type="button" className="des-btn" disabled={busy || !ok || np !== null} onClick={() => void send()}>{sendButtonWords(routeOf(reason))}</button></div>
         {msg && <p role="status">{msg}</p>}
-        {done && <p role="status"><b>{done.duplicate ? "This problem was already escalated: " : "Escalated: "}{done.caseNo}</b><br /><small>{statusWords(done.status)}. Give the customer this case number.</small></p>}
+        {done && <p role="status"><b>{done.duplicate ? "This problem was already escalated: " : routeOf(reason) === "executive" ? "Escalated: " : "Case opened: "}{done.caseNo}</b><br /><small>{routeOf(reason) === "executive" ? statusWords(done.status) : "It stays with you and your team"}. Give the customer this case number.</small></p>}
       </section>
       <section className="des-box"><h3>Cases for this company</h3>
         {!ok && <small>Type the company reference to see its cases.</small>}

@@ -50,3 +50,9 @@ test("Hub vault screens say the Chairman, never the owner", () => {
   expect(a.includes("Only the owner can do this")).toBe(false);
   expect(b.includes("only for the owner.</p>")).toBe(false);
 });
+
+test("FO6-16..22 the Escalations screen groups the reasons, derives the target and names the button by the route", () => {
+  const c = read("DeskEscalate.tsx");
+  expect(c).toContain("GROUP_WORDS"); expect(c).toContain("whereRows(reason, priority)"); expect(c).toContain("sendButtonWords(routeOf(reason))"); expect(c).toContain('role="radiogroup"');
+  expect(c).not.toContain("<select");
+});

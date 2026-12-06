@@ -55,4 +55,23 @@ export function statusWords(s: string): string {
 export function targetWords(p: Priority): string { const m = TARGET_MIN[p]; return `Target to answer: ${m < 60 ? `${m} minutes` : `${m / 60} ${m === 60 ? "hour" : "hours"}`} (a target, not a promise)`; }
 /** Words that only arrive from Executive Command (registry AD59); shown in lists, never offered in the staff form. */
 export const ARRIVING_REASONS = [["payment_dispute", "Payment dispute"], ["billing_error", "Billing error"], ["suspected_payment_fraud", "Suspected payment fraud"]] as const;
-export function reasonWords(r: string): string { return REASONS.find((x) => x[0] === r)?.[1] ?? ARRIVING_REASONS.find((x) => x[0] === r)?.[1] ?? r; }
+/** F4-OPEN-6 SCREEN (7 Dec 2026, FO6-16..22): the form tells the employee BEFORE the button where the case goes. The route follows the REASON ALONE (the money flag of the AD59 registry, the same
+ *  single source the database door uses), never the urgency. The urgency only sets the answer target (derived, never typed). A test keeps this list equal to the registry file. */
+export const MONEY_REASONS = ["payment_not_active", "limit_reached", "grace_period", "suspended", "other"] as const;
+export type Route = "executive" | "staff";
+export const routeOf = (r: string): Route => ((MONEY_REASONS as readonly string[]).includes(r) ? "executive" : "staff");
+/** The registry word other is a MONEY word, so its plain label says money (his advice of 7 Dec: a staff member must not send a non-money matter to the Chairman by mistake). */
+export const LABEL_OVERRIDE: Record<string, string> = { other: "Other money matter" };
+export const reasonLabel = (r: string): string => LABEL_OVERRIDE[r] ?? REASONS.find((x) => x[0] === r)?.[1] ?? ARRIVING_REASONS.find((x) => x[0] === r)?.[1] ?? r;
+export const GROUP_WORDS = { executive: "Money matters: goes to Executive Command", staff: "Everything else: you keep it" } as const;
+export const reasonsOf = (route: Route): readonly string[] => REASONS.map((r) => r[0]).filter((w) => routeOf(w) === route);
+export const sendButtonWords = (route: Route): string => (route === "executive" ? "Escalate to Executive Command" : "Open this case in my queue");
+export function targetShort(p: Priority): string { const m = TARGET_MIN[p]; return m < 60 ? `${m} minutes` : `${m / 60} ${m === 60 ? "hour" : "hours"}`; }
+/** The small table under the picker: what the employee gets, in plain words (a case number now; the answer target comes from the urgency). */
+export function whereRows(reason: string, p: Priority): [string, string][] {
+  const route = routeOf(reason), rows: [string, string][] = [["Reason", reasonLabel(reason)]];
+  if (route === "executive") rows.push(["Goes to", "Executive Command"], ["Target to answer", targetShort(p)]);
+  else rows.push(["Stays with", "You and your team"], ["Handled by", "You, until you hand it over"]);
+  rows.push(["You get", "A case number now"]); return rows;
+}
+export function reasonWords(r: string): string { return reasonLabel(r); }
