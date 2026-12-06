@@ -186,6 +186,7 @@ admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid-390.png
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-V5-global-grid.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-dashboard.html
 admin-desk/demo/COMMAND-CENTER-TEXT-DEMO-24NOV-landing-1280.png
+admin-desk/demo/COMMAND-HEAD-BUTTON-DEMO-06DEC.html
 admin-desk/demo/CONNECTION-EMBLEM-CINEMATIC-DEMO-04DEC.html
 admin-desk/demo/CONNECTION-NO-HEADLINE-DEMO-04DEC.html
 admin-desk/demo/CONNECTION-PANEL-ORDER-TOGGLE-DEMO-04DEC.html
