@@ -2026,6 +2026,7 @@ docs/cursor-work/server/hooks/00-FOUNDER-TECH-RULE.md,awam,"awam deploy / brain 
 docs/cursor-work/server/hooks/post-commit,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/hub-altsvc-443.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/hub-caddy-newname.sh,awam,"awam deploy / brain scripts"
+docs/cursor-work/server/hub-h3-why.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/hub-newname-dns-proof.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/hub-newname-facts.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/hub-switch-facts.sh,awam,"awam deploy / brain scripts"
