@@ -1,4 +1,4 @@
-// ANEXOMAIL ADMIN DESK, R3a0 (21 Nov 2026): its own process on loopback 127.0.0.1:4400 (Caddy proxies admindesk.anexomail.com to it).
+// ANEXOMAIL ADMIN DESK, R3a0 (21 Nov 2026): its own process on loopback 127.0.0.1:4400 (Caddy proxies the Hub name to it).
 // Tech: Rust, Tokio, axum. Stage 2 (SNI front + HTTP/3, AES-256-GCM, X25519MLKEM768) comes later; until then NO TLS promise is made by this process.
 // Honest by design: the login door answers 503 "not connected" until R3a2 (SQL E201 + ARGON2ID) exists. Nothing here is a mock.
 use axum::{
@@ -262,8 +262,8 @@ async fn main() {
 #[cfg(test)]
 mod mig1_tests {
     use super::*;
-    #[test] fn mig1_csp_is_byte_for_byte_the_old_line_while_unset() {
+    #[test] fn mig1_csp_is_byte_for_byte_the_line_while_unset() {
         if std::env::var("DESK_HOST").is_ok() { return; }
-        assert_eq!(desk_csp(), "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://admindesk.anexomail.com:4400; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'");
+        assert_eq!(desk_csp(), "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://commandcenteros.anexomail.com:4400; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'");
     }
 }

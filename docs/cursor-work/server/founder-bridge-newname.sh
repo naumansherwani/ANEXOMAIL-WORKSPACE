@@ -1,4 +1,5 @@
 #!/bin/bash
+case " $* " in *" --back "*) echo "CLOSED (6 Dec 2026, MIG-23 REMOVAL FINAL PROCESS FR-8): this script belongs to the time of two Hub names. The old name is ended for ever (AD66 retired it in the database), so running it again would be a mistake. Nothing was changed. (--back would bring the old name back)"; exit 3;; esac   # FR-8 CLOSED
 # founder-bridge-newname.sh: BL-R3A0-MIGRATE step 4 (MIG-14), SIDE: ADMIN DESK (RESOLUTION HUB), founder config only.
 # HIS LAW (6 Dec 2026, capitals): admindesk.anexomail.com is removed from the root for ever; the Hub lives only at
 # commandcenteros.anexomail.com. The founder code names no Hub host: the founder reaches the Hub only through its own

@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-// ADMIN DESK (R3a1): its OWN build, its OWN output folder, its OWN host (admindesk.anexomail.com). The founder bundle never contains Desk code and this bundle contains no founder screens.
+// ADMIN DESK (R3a1): its OWN build, its OWN output folder, its OWN host (the Hub name). The founder bundle never contains Desk code and this bundle contains no founder screens.
 export default defineConfig({
   base: "/",
   plugins: [react(), tailwindcss()],

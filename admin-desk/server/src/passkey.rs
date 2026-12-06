@@ -78,7 +78,7 @@ pub(crate) mod tests {
     pub fn cdj(typ: &str, ch: &str, origin: &str) -> Vec<u8> { serde_json::json!({"type": typ, "challenge": B64U.encode(hex_dec(ch).unwrap()), "origin": origin, "crossOrigin": false}).to_string().into_bytes() }
     /// MIG-3: a key made for the old name can never open the Vault on the new name (rpIdHash and origin both bind it); the only way across is the MIG-4 transfer.
     #[test] fn mig3_key_of_old_name_is_refused_on_new_name() {
-        let (old, new) = (crate::hostcfg::DEFAULT_HOST, crate::hostcfg::NEW_HOST);
+        let (old, new) = (crate::hostcfg::RETIRED_TEST_HOST, crate::hostcfg::NEW_HOST);
         let (old_o, new_o) = (format!("https://{old}"), format!("https://{new}"));
         let k = pair(); let pt = k.public_key().as_ref().to_vec(); let rng = SystemRandom::new();
         let sign = |rp: &str, o: &str| { let cd = cdj("webauthn.get", CH, o); let ad = adata(rp, UP | UV, 3, None); let mut m = ad.clone(); m.extend_from_slice(&Sha256::digest(&cd)); (cd, ad.clone(), k.sign(&rng, &m).unwrap().as_ref().to_vec()) };

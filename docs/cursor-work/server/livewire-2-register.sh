@@ -8,7 +8,7 @@
 # TEST HOOK (sandbox only): LW_ETC, LW_KEY_JSON=<file>, LW_FRUN=<program that stands in for the founder program>, LW_DESK_URL, LW_WORKING_URL.
 set -u
 ETC="${LW_ETC:-/etc}"
-FSVC=anexomail-founder; FUSER=anexomail-founder; KID=founder-bridge-1; HOST=admindesk.anexomail.com
+FSVC=anexomail-founder; FUSER=anexomail-founder; KID=founder-bridge-1; HOST=commandcenteros.anexomail.com
 FU="$ETC/systemd/system/$FSVC.service.d"; CONF="$FU/bridge.conf"
 PSQL="env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql"
 stop(){ echo "STOP: $*"; echo "The window was not opened. Paste this output."; exit 1; }

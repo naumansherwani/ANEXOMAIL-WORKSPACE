@@ -1,4 +1,5 @@
 #!/bin/bash
+echo "CLOSED (6 Dec 2026, MIG-23 REMOVAL FINAL PROCESS FR-8): this script belongs to the time of two Hub names. The old name is ended for ever (AD66 retired it in the database), so running it again would be a mistake. Nothing was changed."; exit 3   # FR-8 CLOSED
 # hub-switch.sh: BL-R3A0-MIGRATE MIG-2 LIVE SWITCH + MIG-22 ROLLBACK, SIDE: ADMIN DESK (RESOLUTION HUB).
 # HIS LAW (6 Dec 2026, capitals): the Hub lives only at commandcenteros.anexomail.com; the old name ends for ever.
 # This script makes the new name the served name of the Hub. It touches ONLY the Hub's own systemd drop-ins

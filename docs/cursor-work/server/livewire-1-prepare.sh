@@ -9,7 +9,7 @@ set -u
 ETC="${LW_ETC:-/etc}"; BOX="${LW_BOX:-/mnt/anexomail-box}"; DRY="${LW_DRY:-0}"
 FSVC=anexomail-founder; DSVC=anexomail-desk; FUSER=anexomail-founder
 KID=founder-bridge-1; WID=founder-witness-1
-HOST=admindesk.anexomail.com; ADDR=127.0.0.1:4400; DPATH=/desk/v1/bridge/glance; EPATH=/desk/v1/bridge/escalate
+HOST=commandcenteros.anexomail.com; ADDR=127.0.0.1:4400; DPATH=/desk/v1/bridge/glance; EPATH=/desk/v1/bridge/escalate
 SD="$ETC/anexomail-founder"; FU="$ETC/systemd/system/$FSVC.service.d"; DU="$ETC/systemd/system/$DSVC.service.d"
 HEADS="$BOX/founder-bridge-heads"; WDIR="$BOX/founder-bridge-witness"
 stop(){ echo "STOP: $*"; echo "Nothing was switched on. Paste this output."; exit 1; }

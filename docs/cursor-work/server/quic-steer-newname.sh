@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+echo "CLOSED (6 Dec 2026, MIG-23 REMOVAL FINAL PROCESS FR-8): this script belongs to the time of two Hub names. The old name is ended for ever (AD66 retired it in the database), so running it again would be a mistake. Nothing was changed."; exit 3   # FR-8 CLOSED
 # BL-R3A0-MIGRATE step 3 (MIG-12): quic-steer learns the NEW Hub name next to the old one.
 # ONE line for him:
 #   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/quic-steer-newname.sh) 2>&1 | tail -30

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+echo "CLOSED (6 Dec 2026, MIG-23 REMOVAL FINAL PROCESS FR-8): this script belongs to the time of two Hub names. The old name is ended for ever (AD66 retired it in the database), so running it again would be a mistake. Nothing was changed."; exit 3   # FR-8 CLOSED
 # ITEM A STEP 2 (5 Dec 2026, SIDE: ADMIN DESK (RESOLUTION HUB)): tell browsers the Hub host speaks HTTP/3 on udp 443 (quic-steer carries it to the Hub).
 # Changes ONE header line inside the admindesk block of the Caddyfile (h3=":4400" -> h3=":443"). Backup, validate, reload, proof, auto-rollback.
 # Founder, Hub program and awam are NOT touched. Rollback by hand: bash <this script> --back

@@ -111,7 +111,7 @@ mod tests {
     }
     #[test] fn the_target_is_another_hub_name_only() {
         if std::env::var("DESK_HOST").is_ok() { return; }
-        assert!(target_ok(crate::hostcfg::NEW_HOST)); assert!(!target_ok(crate::hostcfg::DEFAULT_HOST));   // never the served name itself
+        assert!(!target_ok(crate::hostcfg::NEW_HOST)); assert!(!target_ok(crate::hostcfg::RETIRED_TEST_HOST));   // never the served name itself
         assert!(!target_ok("founderworkspace.anexomail.com")); assert!(!target_ok("anexomail.com")); assert!(!target_ok("evil.example"));
     }
     #[test] fn the_secret_rides_in_the_fragment() {

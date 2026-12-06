@@ -7270,6 +7270,60 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-140",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-8: the Hub server knows ONE name; the closed list holds only the new name",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/hostcfg.rs",
+   "must": "pub const KNOWN: [&str; 1] = [NEW_HOST];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-141",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-8: the Hub page knows ONE name; the old name falls back to it",
+   "file": "docs/claude/anexomail-command-center/admin-desk/../../../../founder-web/src/desk/desk_host_pure.ts",
+   "must": "export const KNOWN_HOSTS: readonly string[] = [NEW_HOST];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-142",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-8: every Hub script reads ONE name, the old name is no longer a case",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/hub-host.sh",
+   "must": "case \"$HUBH\" in \"$HUB_NEW\") ;;",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-143",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-8: the finished two-name switch script is closed and cannot run again",
+   "file": "docs/cursor-work/server/hub-switch.sh",
+   "must": "FR-8 CLOSED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-144",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-8: the rollback of the removal scripts is closed (it would bring the old name back)",
+   "file": "docs/cursor-work/server/hub-oldname-remove-1.sh",
+   "must": "FR-8 CLOSED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-R3A0-MIGRATE-145",
+   "why": "BL-R3A0-MIGRATE checklist in CODE (6 Dec, MIG-23 REMOVAL FINAL PROCESS FR-9: the gate fails any served file or non-test Hub code that carries the old name",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "OLD NAME BAN (his 6 Dec 2026 order",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

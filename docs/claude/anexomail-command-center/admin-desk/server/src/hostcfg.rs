@@ -8,12 +8,15 @@
 // RULE 52 COMBO: S = untouched (every answer still signed Ed25519 AND ML-DSA-65); M = no mail path; L = one start line names the host, never a secret.
 use std::sync::OnceLock;
 
-/// Today's live name (default while DESK_HOST is unset).
-pub const DEFAULT_HOST: &str = "admindesk.anexomail.com";
-/// The new name, full and final by his word (5 Dec 2026).
+/// The Hub name, full and final by his word (5 Dec 2026). MIG-23 REMOVAL FINAL PROCESS FR-8 (6 Dec 2026): the old name is ended for ever, so it is no longer
+/// written in this file (outside the tests) and the closed list holds ONE name; the default while DESK_HOST is unset is this name.
 pub const NEW_HOST: &str = "commandcenteros.anexomail.com";
-/// The closed list of names the Hub may ever serve.
-pub const KNOWN: [&str; 2] = [NEW_HOST, DEFAULT_HOST];
+/// Default while DESK_HOST is unset = the one Hub name.
+pub const DEFAULT_HOST: &str = NEW_HOST;
+/// The closed list of names the Hub may ever serve (ONE name since FR-8).
+pub const KNOWN: [&str; 1] = [NEW_HOST];
+/// Test only: the retired name, used to prove that it is refused everywhere.
+#[cfg(test)] pub const RETIRED_TEST_HOST: &str = "admindesk.anexomail.com";
 
 static HOST: OnceLock<String> = OnceLock::new();
 
@@ -69,26 +72,29 @@ mod tests {
     use super::*;
     #[test] fn unset_or_empty_keeps_todays_live_name() { assert_eq!(check(None).unwrap(), DEFAULT_HOST); assert_eq!(check(Some("  ")).unwrap(), DEFAULT_HOST); }
     #[test] fn the_new_name_is_accepted_any_case() { assert_eq!(check(Some("CommandCenterOS.anexomail.com")).unwrap(), NEW_HOST); assert_eq!(check(Some(DEFAULT_HOST)).unwrap(), DEFAULT_HOST); }
+    #[test] fn fr8_the_retired_name_is_refused_as_host_and_as_legacy() {
+        assert!(check(Some(RETIRED_TEST_HOST)).is_err()); assert!(check(Some("AdminDesk.anexomail.com")).is_err());
+        assert!(check_legacy(Some(RETIRED_TEST_HOST), NEW_HOST).is_err()); assert!(!KNOWN.contains(&RETIRED_TEST_HOST));
+    }
     #[test] fn any_other_name_is_refused() {
         for bad in ["founderworkspace.anexomail.com", "anexomail.com", "commandcenteros.anexomail.com.evil.com", "evil.com", "commandcenteros.anexomail.com:4400"] { assert!(check(Some(bad)).is_err(), "{bad}"); }
     }
     #[test] fn origin_and_rp_id_follow_the_host_while_unset() {
         if std::env::var("DESK_HOST").is_ok() { return; }
-        assert_eq!(origin(), "https://admindesk.anexomail.com"); assert_eq!(rp_id(), DEFAULT_HOST);
+        assert_eq!(origin(), "https://commandcenteros.anexomail.com"); assert_eq!(rp_id(), DEFAULT_HOST);
     }
     #[test] fn mig2_legacy_setting_is_checked() {
         assert_eq!(check_legacy(None, NEW_HOST).unwrap(), None); assert_eq!(check_legacy(Some(""), NEW_HOST).unwrap(), None);
-        assert_eq!(check_legacy(Some("AdminDesk.anexomail.com"), NEW_HOST).unwrap().as_deref(), Some(DEFAULT_HOST));
         assert!(check_legacy(Some(NEW_HOST), NEW_HOST).is_err()); assert!(check_legacy(Some("evil.com"), NEW_HOST).is_err());
     }
     #[test] fn mig2_old_name_goes_to_the_same_path_on_the_new_name() {
-        let l = Some(DEFAULT_HOST);
+        let l = Some(RETIRED_TEST_HOST);
         assert_eq!(legacy_target("admindesk.anexomail.com", "/dashboard/bridge?x=1", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/dashboard/bridge?x=1"));
         assert_eq!(legacy_target("AdminDesk.anexomail.com:443", "/", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/"));
         assert_eq!(legacy_target(NEW_HOST, "/x", l, NEW_HOST), None);            // the served name is never redirected
         assert_eq!(legacy_target("evil.com", "/x", l, NEW_HOST), None);          // strangers still get the 404 of the host gate
-        assert_eq!(legacy_target(DEFAULT_HOST, "/x", None, DEFAULT_HOST), None); // no legacy setting = nothing changes
-        assert_eq!(legacy_target(DEFAULT_HOST, "//evil.com/x", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/")); // never an open redirect
+        assert_eq!(legacy_target(RETIRED_TEST_HOST, "/x", None, NEW_HOST), None); // no legacy setting = nothing changes
+        assert_eq!(legacy_target(RETIRED_TEST_HOST, "//evil.com/x", l, NEW_HOST).as_deref(), Some("https://commandcenteros.anexomail.com/")); // never an open redirect
     }
     /// MIG-3: the RP ID is the exact host, never the parent anexomail.com: a parent RP ID would let one passkey scope cover the founder host too (isolation law).
     #[test] fn mig3_rp_id_is_the_exact_host_never_the_parent() {
@@ -96,5 +102,5 @@ mod tests {
         if std::env::var("DESK_HOST").is_ok() { return; }
         assert_eq!(rp_id(), host()); assert_eq!(origin(), format!("https://{}", rp_id()));
     }
-    #[test] fn new_name_is_on_the_list_and_differs() { assert!(KNOWN.contains(&NEW_HOST)); assert_ne!(NEW_HOST, DEFAULT_HOST); }
+    #[test] fn the_one_name_is_on_the_list_and_is_the_default_and_differs_from_the_retired_one() { assert!(KNOWN.contains(&NEW_HOST)); assert_eq!(NEW_HOST, DEFAULT_HOST); assert_ne!(NEW_HOST, RETIRED_TEST_HOST); }
 }

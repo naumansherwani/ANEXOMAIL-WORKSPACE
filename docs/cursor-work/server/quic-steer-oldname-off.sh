@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case " $* " in *" --back "*) echo "CLOSED (6 Dec 2026, MIG-23 REMOVAL FINAL PROCESS FR-8): this script belongs to the time of two Hub names. The old name is ended for ever (AD66 retired it in the database), so running it again would be a mistake. Nothing was changed. (--back would bring the old name back)"; exit 3;; esac   # FR-8 CLOSED
 # MIG-23 REMOVAL FINAL PROCESS, FR-5: quic-steer forgets the OLD Hub name (admindesk, mark 0x5e1).
 # ONE line for him:
 #   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/quic-steer-oldname-off.sh) 2>&1 | tail -30

@@ -1,4 +1,5 @@
 #!/bin/bash
+case " $* " in *" --back "*) echo "CLOSED (6 Dec 2026, MIG-23 REMOVAL FINAL PROCESS FR-8): this script belongs to the time of two Hub names. The old name is ended for ever (AD66 retired it in the database), so running it again would be a mistake. Nothing was changed. (--back would bring the old name back)"; exit 3;; esac   # FR-8 CLOSED
 # BL-R3A0-MIGRATE DOMAIN, FINAL REMOVAL OF THE OLD NAME, FR-2 + FR-3 + FR-4 TOGETHER (his 6 Dec word: the first three go together).
 # FR-2 the Hub setting DESK_LEGACY_HOST is taken away (no 308 any more), FR-3 the Caddy block of the old name is removed,
 # FR-4 the old certificate leaves the TLS edge folder AND the web server certificate store, so the certificate sync can never copy it back.

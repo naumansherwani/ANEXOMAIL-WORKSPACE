@@ -784,6 +784,34 @@ try:
             break
 except Exception as _x2:
     fail("WEBHOOK BAN", "check cannot run: " + str(_x2)[:120])
+# OLD NAME BAN (his 6 Dec 2026 order, STANDING, MIG-23 REMOVAL FINAL PROCESS FR-9): the old Hub name is ended for ever; no SERVED file and no non-test Hub source or installer script may carry it.
+# Scanned (the working tree, so it also catches a file that is not staged): the built Hub page folder founder-web/dist-desk (text files; the wasm kernel is a binary and keeps only the log identity, see below),
+# the Hub page source founder-web/src/desk (not the *.test.ts files), the Hub server Rust source and the Hub install scripts (both the canonical folder and its mirror). In Rust the lines after a line that is exactly
+# #[cfg(test)] are test code and are skipped, and a line that carries #[cfg(test)] itself is a test fixture. ONLY EXCEPTION, never shown on a screen: the LOG IDENTITY text inside heads that are already signed
+# (a line that names /keylog or /ledger), because changing it would break every past signature (his word, written in CLAUDE.md).
+try:
+    _OLDN = re.compile("admin" + "desk" + r"\.anexomail\.com", re.I)
+    _files = [f for f in sh("git", "ls-files", "founder-web/dist-desk", "founder-web/src/desk", "docs/claude/anexomail-command-center/admin-desk/server/src", "docs/claude/anexomail-command-center/admin-desk/scripts", "admin-desk/server/src", "admin-desk/scripts").splitlines() if f and os.path.exists(f)]
+    _bad = []
+    for _f in _files:
+        if _f.endswith((".wasm", ".png", ".jpg", ".ico", ".woff", ".woff2", ".gz")) or _f.endswith(".test.ts") or _f.endswith(".test.tsx"): continue
+        if _f.startswith("founder-web/dist-desk") and not _f.endswith((".js", ".css", ".html", ".json", ".svg", ".txt", ".map")): continue
+        if _f.startswith("founder-web/src/desk") and not _f.endswith((".ts", ".tsx", ".css")): continue
+        _intest = False
+        try: _lines = open(_f, encoding="utf-8", errors="ignore").read().splitlines()
+        except Exception: continue
+        for _i, _ln in enumerate(_lines, 1):
+            if _f.endswith(".rs"):
+                if _ln.strip() == "#[cfg(test)]": _intest = True
+                if _intest or "#[cfg(test)]" in _ln: continue
+            if _OLDN.search(_ln) and "/keylog" not in _ln and "/ledger" not in _ln:
+                _bad.append(_f + ":" + str(_i))
+                if len(_bad) >= 5: break
+        if len(_bad) >= 5: break
+    if _bad:
+        fail("OLD NAME BAN", "the retired Hub name is still written in a served file or non-test Hub code (his 6 Dec order, FR-9): " + ", ".join(_bad) + " (only the log identity /keylog and /ledger lines are allowed)")
+except Exception as _xo:
+    fail("OLD NAME BAN", "check cannot run: " + str(_xo)[:120])
 # RULE 52 APPLY AT ONCE (his 6 Dec 2026 goal, STANDING FOREVER, one goal for AWAM + FOUNDER + HUB: "jab bhi advance technology Rule 52 web search se mile gi woh ek dum se apply kerna hai"): a web-search finding may not stay words in a file.
 # Every NEW entry added to the Rule 52 file (an added line that starts "<NUMBER IN WORDS> ENTRY (") must say WHERE IT BECAME CODE: and name a gate id that is ok in TECH-LAW-GATE.json, points at a code file (a .md file is not code)
 # and whose text is really in that file; or it must say NOT APPLIED, TOLD TO HIM: with the reason. Law: docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md (section 6 DEC 2026).

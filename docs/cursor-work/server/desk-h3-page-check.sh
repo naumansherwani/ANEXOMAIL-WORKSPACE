@@ -1,7 +1,7 @@
 #!/bin/bash
 # ITEM A READ-ONLY CHECK (his 5 Dec 2026 01:18 order): why does the Hub page load over h2 in Chrome? Changes NOTHING, restarts NOTHING, prints no secret.
 # usage: git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/desk-h3-page-check.sh) 2>&1 | tail -40
-H=admindesk.anexomail.com
+H=commandcenteros.anexomail.com
 echo "== 1/6 who owns udp 4400 and udp 443 (binary names)"
 ss -H -lunp 2>/dev/null | awk '$4 ~ /:(4400|443)$/ {print "   " $4, $6}' | head -6
 echo "== 2/6 Hub journal: HTTP/3 lines"
