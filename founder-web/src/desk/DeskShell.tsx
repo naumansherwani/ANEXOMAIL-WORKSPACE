@@ -31,6 +31,7 @@ const GLYPH: Record<string, string> = {
   policy: "M5 4h14v16H5zM9 9h6M9 13h6", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
 };
 import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
+import { groupWord, zoneWord } from "./desk_plain_pure";
 import { deskCall } from "./desk_kernel";
 import "./desk_account_pure";
 import { badgeText, parseBadge, type BadgeView } from "./desk_bridge_screen_pure";
@@ -175,7 +176,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
         <div className="dsk-scroll">
           {groups.map((g) => (
             <div key={g.label || "top"} style={{ display: "contents" }}>
-              {g.label && <p className="dsk-grp">{g.label}</p>}
+              {g.label && <p className="dsk-grp">{groupWord(g.label)}</p>}
               {g.items.map((n) => (
                 <div className="dsk-row" key={n.key}>
                   <button type="button" className="dsk-nav" data-here={n.key === (sub || "dashboard") ? "1" : undefined} data-key={n.key} aria-keyshortcuts={keyLabel(n.key) ? keyLabel(n.key) : undefined} aria-current={n.live && n.key === (sub || "dashboard") ? "page" : undefined} aria-disabled={n.live ? undefined : true} title={keyLabel(n.key) || undefined} onClick={(e) => { if (!n.live) e.preventDefault(); else if (n.key === "dashboard") nav("/dashboard"); else nav(route(n.key)); }}>{n.glyph}<span>{n.label}</span>{n.key === "bridge" && badgeText(bb) && <b className="dsk-bdg" data-t={badgeText(bb)?.tone} role="status" aria-label={badgeText(bb)?.aria}>{badgeText(bb)?.text}</b>}</button>
@@ -197,7 +198,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
         </div>
         <header className="dsk-top">
           <div><p className="dsk-hi">{greeting(d.getHours())}{first ? "," : ""}</p><DeskTitle /></div>
-          <div className="dsk-clock" aria-label={`${clock}, ${date}`}>{clock}<small>{date}</small></div>
+          <div className="dsk-clock" aria-label={`${clock}, ${date}, ${zoneWord(d)}`}>{clock}<small>{date} · {zoneWord(d)}</small></div>
         </header>
         {err && <p role="alert" className="dsk-err">{err}</p>}
         {me && bar && !sub && <><DeskCommandBar bar={bar} nav={nav} tech={canSeeTech(me.role)} sys={systemsModel(live, snap?.data ?? {}, me.role)} /><DeskCardGrid nav={nav} /></>}

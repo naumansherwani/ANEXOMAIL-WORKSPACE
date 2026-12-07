@@ -1,4 +1,6 @@
 import { DeskLock } from "./DeskLock";
+import { comingSoon, NO_SUCH_PAGE } from "./desk_plain_pure";
+import { MODULES } from "./modules/registry";
 import { useState, type ReactNode } from "react";
 import type { Snapshot } from "./desk_stream";
 import { asServices, ago } from "./desk_bridge_pure";
@@ -95,7 +97,11 @@ function AlertItem({ r, act }: { r: AlertRow; act?: (body: object) => Promise<nu
 /** /dashboard/<sub>. Alerts and Service health show real stream rows; every other page says what it waits for. */
 export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { sub: string; search: string; hash: string; snap: Snapshot; nav: Nav; role?: string; act?: (body: object) => Promise<number> }) {
   const card = cardById(sub);
-  if (!card) return <Shell title="Page not found" back nav={nav}><p>The Desk has no page called “{sub}”.</p></Shell>;
+  if (!card) {
+    const planned = MODULES.find((m) => m.key === sub);
+    const w = planned ? comingSoon(planned.label) : NO_SUCH_PAGE;
+    return <Shell title={w.title} back nav={nav}><p>{w.body}</p><DeskLink to="/dashboard" nav={nav} className="dbr-btn" label={w.action}>{w.action}</DeskLink></Shell>;
+  }
   const live = snap.state === "live";
   const note = snap.state === "connecting" ? "Connecting…" : live ? null : "Stale · not answering. The rows below are hidden until the stream is verified again.";
   if (card.id === "alerts") {
@@ -123,7 +129,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "bind") return <Shell title="Company confirmation" back nav={nav}><p>{card.what}.</p><DeskBindException /></Shell>;
   if (card.id === "consent") return <Shell title="Customer data access" back nav={nav}><p>{card.what}.</p><DeskConsent /></Shell>;
   if (card.id === "settings") return <Shell title="Settings" back nav={nav}><DeskSettings /></Shell>;
-  if (card.id === "bridge") return <Shell title="Bridge" back nav={nav}><DeskBridge role={role} /></Shell>;
+  if (card.id === "bridge") return <Shell title="Bridge" back nav={nav}><DeskBridge role={role} nav={nav} /></Shell>;
   if (card.id === "escalations") return <Shell title="Escalations" back nav={nav}><p>{card.what}.</p><DeskEscalate /></Shell>;
   if (card.id === "runbooks") return <Shell title="Runbooks" back nav={nav}><p>{card.what}.</p><DeskRunbooks role={role} /></Shell>;
   if (card.id === "systems") {

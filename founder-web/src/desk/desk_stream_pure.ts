@@ -1,5 +1,6 @@
 // ADMIN DESK Phase C2 (22 Nov 2026): pure parts of the live Bridge stream (no browser, no network): line splitting, reconnect backoff, the one state the page shows.
 // Rule 52 itself (signature, track, clock, seq) lives in the Rust WASM kernel (verify_frame); this file only decides WHAT TO SHOW and WHEN TO RECONNECT.
+import { CONNECTING_CHIP } from "./desk_plain_pure";
 export type StreamState = "connecting" | "live" | "stale" | "offline";
 export const TRACKS = ["summary", "services", "alerts", "plans"] as const;
 export type Track = (typeof TRACKS)[number];
@@ -22,7 +23,7 @@ export function overall(connected: boolean, everConnected: boolean, last: Partia
   return ages.some((a) => isStale(a as number)) ? "stale" : "live";
 }
 /** Plain words for the chip (no technology words on screen). */
-export function chipText(s: StreamState): string { return s === "live" ? "Live · verified" : s === "connecting" ? "Connecting…" : s === "stale" ? "Stale · reconnecting" : "Offline · retrying"; }
+export function chipText(s: StreamState): string { return s === "live" ? "Live · verified" : s === "connecting" ? CONNECTING_CHIP : s === "stale" ? "Stale · reconnecting" : "Offline · retrying"; }
 /** Refusals that must NOT be retried (retrying cannot fix them): a signed-out session. */
 export function fatal(errLine: string): boolean { return /^ERR 401/.test(errLine); }
 

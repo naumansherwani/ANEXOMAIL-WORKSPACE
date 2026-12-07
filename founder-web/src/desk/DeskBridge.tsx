@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { deskCall } from "./desk_kernel";
+import { BRIDGE } from "./desk_plain_pure";
+import type { Nav } from "./DeskNav";
 import { loadState, tap } from "./desk_vault";
 import { pickKey } from "./desk_vault_lock_pure";
 import {
@@ -34,10 +36,11 @@ const CSS = `
 .dbr-note{color:var(--mute);font-size:13px;line-height:1.6}
 .dbr-av{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin:10px 0 6px}.dbr-av button{height:44px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.07);cursor:pointer;position:relative;overflow:hidden;color:inherit}
 .dbr-av button i{position:absolute;left:0;right:0;bottom:0;background:#7fd1a0}.dbr-av button[data-t="future"]{background:transparent;border:1px dashed var(--line);cursor:default}.dbr-av button:focus-visible{outline:2px solid #8FB8FF;outline-offset:2px}
+.dbr-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:13px}.dbr-how[open] summary{color:inherit}
 .dbr-avl{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}.dbr-chk li{display:flex;gap:8px;align-items:center;margin:6px 0;list-style:none}.dbr-chk ul{margin:10px 0 0;padding:0}`;
 const POLL_MS = 15000;
 
-export function DeskBridge({ role = "" }: { role?: string }) {
+export function DeskBridge({ role = "", nav }: { role?: string; nav?: Nav }) {
   const admin = isAdministrator(role), tabs = tabsFor(admin);
   const [av, setAv] = useState<Avail | null>(null), [s, setS] = useState<Screen | null>(null), [bad, setBad] = useState(false), [tab, setTab] = useState<TabId>("overview"), [filter, setFilter] = useState("all"), [q, setQ] = useState(""), [sel, setSel] = useState<string | null>(null), [now, setNow] = useState(Date.now());
   const load = useCallback(async () => {
@@ -51,65 +54,65 @@ export function DeskBridge({ role = "" }: { role?: string }) {
   const picked = s?.cases.find((c) => c.caseNo === sel) ?? null;
   return (
     <div className="dbr"><style>{CSS}</style>
-      <div className="dbr-head"><h3 style={{ margin: 0, fontWeight: 500, fontSize: 22, letterSpacing: 0, textTransform: "none", color: "inherit" }}>Executive Command link</h3>
-        {s && <span className="dbr-pill" data-t={s.open ? "ok" : "plain"}>{s.open ? "Link open" : "Link closed"}</span>}
-        <p>{admin ? "Counts and escalations can cross while a window is open. Agents see the work; you control the window and the keys." : "Escalations sent by Executive Command arrive here as cases with their answer time."}</p></div>
+      <div className="dbr-head"><h3 style={{ margin: 0, fontWeight: 500, fontSize: 22, letterSpacing: 0, textTransform: "none", color: "inherit" }}>{BRIDGE.title}</h3>
+        {s && <span className="dbr-pill" data-t={s.open ? "ok" : "plain"}>{s.open ? BRIDGE.on : <><span className="dsk-hollow" aria-hidden="true" />{BRIDGE.off}</>}</span>}
+        <p>{BRIDGE.subline}</p></div>
       <div className="dbr-tabs" role="tablist">{tabs.map((t) => <button key={t.id} type="button" role="tab" className="dbr-tab" aria-selected={cur === t.id} onClick={() => { setTab(t.id); setSel(null); }}>{t.label}{t.id === "escalations" && s ? ` ${s.cases.length}` : ""}</button>)}</div>
       {bad && <p role="alert" className="dbr-box">{UNAVAILABLE}. The Desk could not give a verified answer, so nothing is shown.</p>}
       {!s && !bad && <p role="status">Loading…</p>}
       {s && cur === "overview" && <Overview s={s} av={av} now={now} admin={admin} />}
-      {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} />}
+      {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} nav={nav} />}
       {s && cur === "activity" && <Activity s={s} now={now} />}
-      <p className="dbr-note">Only counts and plain words cross this link. Nothing from Executive Command's own mail or data reaches the Command OS, and the Command OS never calls Executive Command.</p>
+      <details className="dbr-how"><summary>{BRIDGE.howTitle}</summary><p className="dbr-note">{BRIDGE.howBody}</p></details>
       {picked && <Drawer c={picked} now={now} close={() => setSel(null)} />}
     </div>
   );
 }
 
 function Overview({ s, av, now, admin }: { s: Screen; av: Avail | null; now: number; admin: boolean }) {
-  const att = attention(s, now, admin);
+  const att = attention(s, now, admin), quiet = !s.open && att.length === 1 && att[0].id === "w";
   return <>
     <div className="dbr-kpis">{kpiCards(s.kpi).map((k) => <div key={k.id} className="dbr-kpi" data-t={k.tone}><small>{k.label}</small><b>{k.value}</b><small>{k.note}</small></div>)}</div>
     <AvailBar av={av} />
     <div className="dbr-two">
-      <section className="dbr-box"><h3>The link</h3><p style={{ margin: 0 }}>Last crossing <b>{agoWords(s.lastCrossingAt, now)}</b>. {s.open ? <>Window closes in <b>{remainingWords(s.secondsLeft)}</b>.</> : "The window is closed."}</p>
-        {refusalGroups(s.refused).length > 0 ? <ul className="dbr-rows" style={{ marginTop: 10 }}>{refusalGroups(s.refused).map((g) => <li key={g.key} className="dbr-li"><span className="dbr-dot" data-t="warn" aria-hidden="true" />{g.label}: <b>{g.n}</b> in 24 h</li>)}</ul> : <p className="dbr-note">No refused requests in the last 24 hours.</p>}</section>
+      <section className="dbr-box"><h3>{BRIDGE.connectionBox}</h3><p style={{ margin: 0 }}>{BRIDGE.lastMessage} <b>{agoWords(s.lastCrossingAt, now)}</b>. {s.open ? <>{BRIDGE.offIn} <b>{remainingWords(s.secondsLeft)}</b>.</> : BRIDGE.offNow}</p>
+        {refusalGroups(s.refused).length > 0 ? <ul className="dbr-rows" style={{ marginTop: 10 }}>{refusalGroups(s.refused).map((g) => <li key={g.key} className="dbr-li"><span className="dbr-dot" data-t="warn" aria-hidden="true" />{g.label}: <b>{g.n}</b> in 24 h</li>)}</ul> : <p className="dbr-note">{BRIDGE.noDeclined}</p>}</section>
       <CheckBox />
-      <section className="dbr-box"><h3>Needs attention</h3>{att.map((a) => <div key={a.id} className="dbr-li"><span className="dbr-dot" data-t={a.tone === "info" ? "" : a.tone} aria-hidden="true" /><span>{a.text}</span></div>)}</section>
+      <section className="dbr-box"><h3>{quiet ? BRIDGE.quietTitle : BRIDGE.attentionTitle}</h3>{quiet && <p role="status" style={{ margin: "0 0 6px", fontWeight: 600 }}>{BRIDGE.quietHead}</p>}{att.map((a) => <div key={a.id} className="dbr-li"><span className="dbr-dot" data-t={a.tone === "info" ? "" : a.tone} aria-hidden="true" /><span>{a.text}</span></div>)}</section>
     </div></>;
 }
 
 /** BL-29CC1-D5b: the last 24 hours as 24 hourly cells (green = the window was open, part-filled = open part of the hour, empty = closed). Each cell is a button with the exact words; nothing is invented for hours before the first record. */
 function AvailBar({ av }: { av: Avail | null }) {
   const [pick, setPick] = useState<number | null>(null);
-  if (!av) return <section className="dbr-box"><h3>Window, last 24 hours</h3><p role="status" className="dbr-note">{UNAVAILABLE}.</p></section>;
+  if (!av) return <section className="dbr-box"><h3>{BRIDGE.barTitle}</h3><p role="status" className="dbr-note">{UNAVAILABLE}.</p></section>;
   const cells = barCells(av);
-  return <section className="dbr-box"><h3>Window, last 24 hours</h3>
+  return <section className="dbr-box"><h3>{BRIDGE.barTitle}</h3>
     <p style={{ margin: 0 }}>{availWords(av)}</p>
-    <div className="dbr-av" role="group" aria-label="Window open, each hour of the last 24 hours">{cells.map((c, i) => <button key={c.startMs} type="button" data-t={c.tone} aria-label={c.label} title={c.label} onClick={() => setPick(pick === i ? null : i)}><i style={{ height: `${c.pct}%` }} /></button>)}</div>
+    <div className="dbr-av" role="group" aria-label={BRIDGE.barGroup}>{cells.map((c, i) => <button key={c.startMs} type="button" data-t={c.tone} aria-label={c.label} title={c.label} onClick={() => setPick(pick === i ? null : i)}><i style={{ height: `${c.pct}%` }} /></button>)}</div>
     <div className="dbr-avl" aria-hidden="true"><span>24 hours ago</span><span>Now</span></div>
-    <p role="status" className="dbr-note" style={{ margin: "6px 0 0" }}>{pick !== null ? cells[pick].label : "Press an hour to see the exact time the window was open."}</p></section>;
+    <p role="status" className="dbr-note" style={{ margin: "6px 0 0" }}>{pick !== null ? cells[pick].label : BRIDGE.barHint}</p></section>;
 }
 
 /** BL-29CC1-D5b: Check records. The Desk recomputes the four records from the first row and says true or false with the row counts and the time. */
 function CheckBox() {
   const [v, setV] = useState<CheckView | null>(null), [busy, setBusy] = useState(false), [bad, setBad] = useState(false);
   async function run() { setBusy(true); setBad(false); try { const r = await deskCall("POST", "/desk/v1/bridge/check", {}); const p = r.status === 200 ? parseCheck(r.json) : null; setV(p); setBad(!p); } catch { setV(null); setBad(true); } finally { setBusy(false); } }
-  return <section className="dbr-box dbr-chk"><h3>Records</h3>
-    <p style={{ margin: "0 0 10px" }}>Recompute every record of this link from its first row.</p>
+  return <section className="dbr-box dbr-chk"><h3>{BRIDGE.recordsTitle}</h3>
+    <p style={{ margin: "0 0 10px" }}>{BRIDGE.recordsLine}</p>
     <button type="button" className="dbr-btn" disabled={busy} onClick={() => void run()}>{busy ? "Checking…" : "Check records"}</button>
     {bad && <p role="alert" className="dbr-note">{UNAVAILABLE}. The Desk could not give a verified answer.</p>}
-    {v && <div role="status"><p style={{ margin: "10px 0 0" }}><span className="dbr-pill" data-t={v.result === "ok" ? "ok" : "bad"}>{v.result === "ok" ? "Verified" : "Broken"}</span> {checkWords(v)}</p>
-      <ul>{v.parts.map((p) => <li key={p.id}><span className="dbr-dot" data-t={p.ok ? "" : "bad"} aria-hidden="true" />{p.label}: <b>{p.ok ? "true" : "false"}</b>{p.rows !== null ? <small style={{ color: "var(--mute)" }}> ({p.rows} row{p.rows === 1 ? "" : "s"})</small> : null}</li>)}</ul>
+    {v && <div role="status"><p style={{ margin: "10px 0 0" }}><span className="dbr-pill" data-t={v.result === "ok" ? "ok" : "bad"}>{v.result === "ok" ? "✓ Verified" : "Broken"}</span> {checkWords(v)}</p>
+      <ul>{v.parts.map((p) => <li key={p.id}><span className="dbr-dot" data-t={p.ok ? "" : "bad"} aria-hidden="true" />{p.ok ? <span aria-hidden="true">✓ </span> : <span aria-hidden="true">✗ </span>}{p.label}: <b>{p.ok ? "matches" : "does not match"}</b>{p.rows ? <small style={{ color: "var(--mute)" }}> ({p.rows} record{p.rows === 1 ? "" : "s"})</small> : null}</li>)}</ul>
       <p className="dbr-note" style={{ margin: 0 }}>Checked {new Date(v.checkedAtMs).toLocaleTimeString()}.</p></div>}</section>;
 }
 
-function Cases({ s, now, filter, setFilter, q, setQ, sel, setSel }: { s: Screen; now: number; filter: string; setFilter: (f: string) => void; q: string; setQ: (v: string) => void; sel: string | null; setSel: (v: string | null) => void }) {
+function Cases({ s, now, filter, setFilter, q, setQ, sel, setSel, nav }: { nav?: Nav; s: Screen; now: number; filter: string; setFilter: (f: string) => void; q: string; setQ: (v: string) => void; sel: string | null; setSel: (v: string | null) => void }) {
   const rows = filterCases(s.cases, filter, q, now), counts = filterCounts(s.cases, now);
   return <section className="dbr-box"><div className="dbr-bar"><h3 style={{ margin: 0 }}>Escalations from Executive Command</h3>
     <div className="dbr-chips" role="group" aria-label="Filters">{counts.map((f) => <button key={f.id} type="button" className="dbr-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label} <small>{f.n}</small></button>)}</div></div>
     <label style={{ display: "grid", gap: 6, margin: "12px 0", color: "var(--mute)", fontSize: 13 }}>Search case number, company or topic<input value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} /></label>
-    {rows.length === 0 ? <p role="status" className="dbr-note">{s.cases.length === 0 ? "No escalation has crossed yet." : "No escalation matches this view."}</p> :
+    {rows.length === 0 ? <p role="status" className="dbr-note">{s.cases.length === 0 ? <><b>{BRIDGE.caughtUp}</b><br />{BRIDGE.caughtUpEsc}{nav && <><br /><button type="button" className="dbr-btn" style={{ marginTop: 10 }} onClick={() => nav("/dashboard/escalations")}>{BRIDGE.openEsc}</button></>}</> : "No escalation matches this view."}</p> :
       <ul className="dbr-rows">{rows.map((c) => { const d = dueWords(c, now); return <li key={c.caseNo}><button type="button" className="dbr-row" aria-expanded={sel === c.caseNo} onClick={() => setSel(sel === c.caseNo ? null : c.caseNo)}>
         <span className="c1">{c.caseNo}</span><span className="c2">{reasonWords(c.reason)}<br /><small style={{ color: "var(--mute)" }}>{c.company}</small></span>
         <span className="c3"><span className="dbr-pill" data-t={c.priority === "urgent" ? "bad" : c.priority === "high" ? "warn" : "plain"}>{priorityWords(c.priority)}</span></span>
@@ -119,8 +122,8 @@ function Cases({ s, now, filter, setFilter, q, setQ, sel, setSel }: { s: Screen;
 
 function Activity({ s, now }: { s: Screen; now: number }) {
   return <section className="dbr-box"><h3>Activity, accepted requests</h3>
-    {s.activity.length === 0 ? <p className="dbr-note">Nothing has crossed yet.</p> : <ul className="dbr-rows">{s.activity.map((a, i) => <li key={a.at + i} className="dbr-row" style={{ cursor: "default" }}><span className="c1">{agoWords(a.at, now)}</span><span className="c2">{purposeWords(a.purpose)}</span><span className="c3"><span className="dbr-pill" data-t="ok">Accepted</span></span></li>)}</ul>}
-    {refusalGroups(s.refused).length > 0 && <><h3 style={{ marginTop: 16 }}>Refused, last 24 hours</h3>{refusalGroups(s.refused).map((g) => <div key={g.key} className="dbr-li"><span className="dbr-dot" data-t="warn" aria-hidden="true" />{g.label}: <b>{g.n}</b></div>)}</>}</section>;
+    {s.activity.length === 0 ? <p className="dbr-note"><b>{BRIDGE.caughtUp}</b><br />{BRIDGE.caughtUpAct}</p> : <ul className="dbr-rows">{s.activity.map((a, i) => <li key={a.at + i} className="dbr-row" style={{ cursor: "default" }}><span className="c1">{agoWords(a.at, now)}</span><span className="c2">{purposeWords(a.purpose)}</span><span className="c3"><span className="dbr-pill" data-t="ok">Accepted</span></span></li>)}</ul>}
+    {refusalGroups(s.refused).length > 0 && <><h3 style={{ marginTop: 16 }}>{BRIDGE.declinedTitle}</h3>{refusalGroups(s.refused).map((g) => <div key={g.key} className="dbr-li"><span className="dbr-dot" data-t="warn" aria-hidden="true" />{g.label}: <b>{g.n}</b></div>)}</>}</section>;
 }
 
 function Drawer({ c, now, close }: { c: CaseRow; now: number; close: () => void }) {

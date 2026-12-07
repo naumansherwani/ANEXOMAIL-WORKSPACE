@@ -1,6 +1,7 @@
 // ADMIN DESK D1/D4 (22 Nov 2026 07:30 PKT): ONE registry of every dashboard card. Pure (no browser, no network), unit-tested. A card is a real link to /dashboard/<id>.
 // `wired` = its page shows real rows from a kernel-verified stream track today. A card that is not wired still opens its page, which says what it waits for (nothing is invented).
 // When phase K / J / H deliver the rows, the card flips by changing its one line here.
+import { VAULT_CARD_WHAT } from "./desk_plain_pure";
 export type Track = "summary" | "services" | "alerts" | "lookup"; // "lookup" = not a stream: the page asks one signed customer lookup (D5)
 export type Card = { id: string; key: string; label: string; track: Track | null; phase: string; wired: boolean; onBar: boolean; what: string; waits: string };
 export const CARDS: Card[] = [
@@ -16,7 +17,7 @@ export const CARDS: Card[] = [
   { id: "consent", key: "9", label: "Customer data access", track: "lookup", phase: "B13", wired: true, onBar: false, what: "Ask to look at one customer case; it opens only after the customer's Company Admin approves, for a short time", waits: "" },
   { id: "bind", key: "0", label: "Company confirmation", track: "lookup", phase: "B13", wired: true, onBar: false, what: "Tie a case to its customer company by hand: one person proposes, a different person confirms", waits: "" },
   { id: "queue", key: "q", label: "Queue pressure", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Open, waiting and at-risk cases by queue", waits: "" },
-  { id: "security", key: "e", label: "Security Vault", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Restricted Vault Perimeter: executive clearance only", waits: "" },
+  { id: "security", key: "e", label: "Security Vault", track: "lookup", phase: "D6", wired: true, onBar: false, what: VAULT_CARD_WHAT, waits: "" },
   { id: "staff", key: "t", label: "Staff online and shifts", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Who is online, who is on shift, who holds temporary access right now", waits: "" },
   { id: "deliverability", key: "v", label: "Deliverability", track: "lookup", phase: "1m-5", wired: true, onBar: false, what: "Which company domains pass SPF, DKIM, DMARC and MX, which checks are stale, and which domains are stuck in verification", waits: "" },
   { id: "settings", key: "", label: "Settings", track: "lookup", phase: "BL-R3A0-MIGRATE", wired: true, onBar: false, what: "Your look on this device: the account button, its soft light and the light speed", waits: "" },

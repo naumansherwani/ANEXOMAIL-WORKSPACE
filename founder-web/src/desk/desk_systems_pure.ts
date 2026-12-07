@@ -2,6 +2,7 @@
 // Input = the kernel-verified stream snapshot (Rule 52). Output = plain words for EVERY employee (working / slow or partly down / down / not measured) plus what to tell a customer,
 // and the technical rows only for owner / admin / engineer. The Desk's own way, not the Founder's. Honest: a value that was not measured says so; a stale stream says "Not answering".
 import type { StreamState } from "./desk_stream_pure";
+import { HEALTH_OK } from "./desk_plain_pure";
 import { asServices, ago, type Svc } from "./desk_bridge_pure";
 
 export type Level = "ok" | "degraded" | "outage" | "unknown" | "stale" | "connecting";
@@ -38,7 +39,7 @@ export function systemsModel(stream: StreamState, data: { services?: unknown }, 
     return { id: a.id, label: a.label, level: lvl, words: WORDS[lvl], tell: bad ? a.tell : null, tech };
   });
   const overall = worst(areas.map((a) => a.level));
-  const headline = overall === "ok" ? "Everything we measure is working." : overall === "outage" ? "Something is down. See below what to do." : overall === "degraded" ? "Something is slow or partly down." : overall === "stale" ? "The Desk is not getting live updates. Do not trust the colours below." : overall === "connecting" ? "Connecting…" : "Working, but some parts have not reported yet.";
+  const headline = overall === "ok" ? HEALTH_OK : overall === "outage" ? "Something is down. See below what to do." : overall === "degraded" ? "Something is slow or partly down." : overall === "stale" ? "The Desk is not getting live updates. Do not trust the colours below." : overall === "connecting" ? "Connecting…" : "Working, but some parts have not reported yet.";
   const isCustomer = (id: string) => AREAS.find((x) => x.id === id)?.customer !== false;
   const hot = areas.filter((a) => a.tell && isCustomer(a.id)), inside = areas.filter((a) => a.tell && !isCustomer(a.id));
   return { overall, headline, banner: hot.length ? hot.map((a) => `${a.label}: ${a.tell}`).join(" ") : null, staffBanner: inside.length ? inside.map((a) => `${a.label}: ${a.tell}`).join(" ") : null, areas, showTech };

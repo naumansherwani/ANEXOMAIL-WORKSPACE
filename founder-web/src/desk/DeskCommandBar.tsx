@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CONNECTING_CHIP, urgentLine } from "./desk_plain_pure";
 import type { Bar, RowState } from "./desk_bridge_pure";
 import { DeskLink, type Nav } from "./DeskNav";
 import { route, shortcutLabel } from "./desk_cards";
@@ -55,13 +56,13 @@ export function DeskCommandBar({ bar, nav, sys, tech = true }: { bar: Bar; nav: 
         <motion.p className="dcb-big" key={String(bar.p1)} initial={calm ? false : { opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>{bar.p1 === null ? (bar.wait ? "…" : "Stale") : bar.p1}</motion.p>
         {hot
           ? <p className="dcb-hot"><Alert />Urgent alert open. Act now.</p>
-          : <p className="dcb-n">{bar.p1 === null ? (bar.wait ? "Connecting…" : "Not answering. Waiting for a verified update.") : "0 is healthy."}</p>}
+          : <p className="dcb-n">{bar.p1 === null ? (bar.wait ? CONNECTING_CHIP : "Not answering. Waiting for a verified update.") : urgentLine(0, bar.unacked)}</p>}
         {bar.p1 !== null && <p className="dcb-n">{bar.high} high · <DeskLink to={route("alerts") + "?status=unacked"} nav={nav} className="dcb-up">{bar.unacked} not acknowledged</DeskLink>{bar.oldestUnacked ? ` · oldest ${bar.oldestUnacked}` : ""}</p>}
         <p className="dcb-n"><DeskLink to={route("plans")} nav={nav} className="dcb-up" keys={shortcutLabel("plans")}>{bar.prices}</DeskLink></p>
       </div>
       <div className="dcb-card dcb-wide" title={"Systems · " + shortcutLabel("systems")} onClick={open(route("systems"))}>
         <p className="dcb-k"><DeskLink to={route("systems")} nav={nav} className="dcl" keys={shortcutLabel("systems")} badge>Systems →</DeskLink></p>
-        <p className="dcb-n" role="status">{sys ? sys.headline : "Connecting…"}</p>
+        <p className="dcb-n" role="status">{sys ? sys.headline : CONNECTING_CHIP}</p>
         {sys?.banner && <p className="dcb-hot">{sys.banner}</p>}
         {sys?.staffBanner && <p className="dcb-n">For staff only. {sys.staffBanner}</p>}
         <p className="dcb-n">{tech ? "The full Mail and QUIC pipeline (HTTP/3 edge, TLS, database, signer, ledger, mail, ClamAV) lives in Systems." : "Plain status and what to tell customers live in Systems."}</p>

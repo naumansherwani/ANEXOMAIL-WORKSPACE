@@ -1,0 +1,80 @@
+// ADMIN DESK (RESOLUTION HUB) BL-29CC1-D5C (7 Dec 2026): the PLAIN WORDS of the Hub in ONE place. PURE (no browser, no network). Words only: no colour, no layout, no data path is here.
+// World-level law (his 2 Dec 23:48): a person who has never seen the product understands every line. Reference patterns read from pages (Rule 52 17th entry): an empty list is a short positive title, one next step and one action;
+// a status is never colour alone (a shape or symbol plus a word); an off state that is normal is not an alarm. The words below were shown to him in the demo W-PLAIN-WORDS-DEMO-07DEC.html (Hub colours copied from DeskShell.tsx) and written as code by his word.
+
+/** ONE product name and ONE release line (his 7 Dec word: VERSION Anexomail Command OS . Release 1.0). Every screen that shows the version reads this line. */
+export const PRODUCT = "Anexomail Command OS";
+export const RELEASE = "Release 1.0";
+export const VERSION_LINE = `${PRODUCT} · ${RELEASE}`;
+
+/** W10: the sidebar shows four plain group names; the stored group values stay as they are (nothing else reads the shown word). */
+const GROUP_WORDS: Record<string, string> = {
+  "Anexomail Workspace": "Workspace",
+  "Customer Operations": "Customers",
+  "Anexomail Command OS": "Command Center",
+  "Restricted Vault Perimeter": "Security",
+};
+export const groupWord = (stored: string): string => GROUP_WORDS[stored] ?? stored;
+
+/** W1 to W9: the Bridge screen. The off state is NORMAL, never an alarm. */
+export const BRIDGE = {
+  title: "Executive Command connection",
+  subline: "Money matters and counts are shared with Executive Command only while the connection is on. Only the Chairman can turn it on.",
+  on: "Connection on", off: "Connection off",
+  connectionBox: "Connection", lastMessage: "Last message", declined: "Declined requests",
+  offNow: "The connection is off.", offIn: "Connection turns off in",
+  barTitle: "Connection, last 24 hours", barGroup: "Connection on, each hour of the last 24 hours", barHint: "Press an hour to see the exact time the connection was on.",
+  noDeclined: "No declined requests in the last 24 hours.", declinedTitle: "Declined, last 24 hours",
+  recordsTitle: "Records", recordsLine: "Check that every record still matches, from the first one.",
+  quietTitle: "Status", quietHead: "✓ Nothing needs attention", attentionTitle: "Needs attention",
+  caughtUp: "All caught up", caughtUpEsc: "A money matter sent by an employee will appear here.", caughtUpAct: "Accepted messages will appear here.",
+  openEsc: "Open Escalations",
+  howTitle: "How this works",
+  howBody: "Only counts and plain words are shared. Nothing from Executive Command's own mail or data reaches the Command Center OS, and the Command Center OS never contacts Executive Command by itself.",
+} as const;
+
+/** W7: when the connection is off and nothing else is wrong, the box says so plainly instead of a false alarm. */
+export function offIsNormal(administrator: boolean): string {
+  return administrator
+    ? "Off is normal. When you need the connection, turn it on in the Security Vault."
+    : "Off is normal. Escalations wait until the Chairman turns the connection on.";
+}
+
+/** W11: the Security Vault lock screen speaks to a person, not at him. */
+export const VAULT_LOCK = {
+  title: "Security Vault",
+  body: "Only the Chairman can open this area. Your keys stay on your devices.",
+  advanced: "Advanced",
+  advancedNote: "This lowers a protection. Only the Chairman should use it.",
+} as const;
+export const VAULT_CARD_WHAT = "Security Vault: only the Chairman can open it";
+
+/** W12 and W14: the first connection chip, the dashboard lines that used builder words. */
+export const CONNECTING_CHIP = "Connecting securely…";
+export const PRICES_WORDS = "Plans and prices will show here when billing is connected.";
+export const HEALTH_OK = "All checks passing.";
+
+/** W13: one number cannot say healthy while a line below says something waits. Urgent and waiting alerts are told apart. */
+export function urgentLine(p1: number, unacked: number | null): string {
+  if (p1 > 0) return `${p1} need${p1 === 1 ? "s" : ""} you now.`;
+  return unacked && unacked > 0 ? "Nothing urgent. Some alerts still wait for you." : "Nothing urgent.";
+}
+/** W13 and W14: a long wait is told in days, not in a number of hours and minutes that nobody can read at a glance. */
+export function waitWords(seconds: number | null): string | null {
+  if (seconds === null || seconds < 0) return null;
+  const m = Math.floor(seconds / 60), h = Math.floor(m / 60);
+  if (h >= 48) { const d = Math.floor(h / 24), r = h % 24; return `${d} days${r ? ` ${r} hours` : ""}`; }
+  if (h >= 1) return `${h} h ${m % 60} min`;
+  return `${m} min ${Math.round(seconds % 60)} s`;
+}
+/** W14: the clock says which time zone it shows. */
+export function zoneWord(d: Date, home = ""): string {
+  const part = new Intl.DateTimeFormat("en", { timeZoneName: "short" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "";
+  return home ? `${home} · ${part}` : part;
+}
+
+/** W15: a page that is planned but not built says so, with the next step; a page that does not exist says that. */
+export function comingSoon(label: string): { title: string; body: string; action: string } {
+  return { title: `${label} is coming soon`, body: "We are building this part now. It will show here as soon as it opens.", action: "Back to Dashboard" };
+}
+export const NO_SUCH_PAGE = { title: "This page does not exist", body: "Check the address, or go back to the Dashboard.", action: "Back to Dashboard" } as const;

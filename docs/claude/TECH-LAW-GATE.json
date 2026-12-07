@@ -7675,6 +7675,87 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-1",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W3 W1 W2 Bridge title and sub-line plain words. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/desk_plain_pure.ts",
+   "must": "Executive Command connection",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-2",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W4 W5 W6 W7 W8 W9 Bridge off state is normal, empty states have an action, footer moved to How this works. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/desk_plain_pure.ts",
+   "must": "Off is normal.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-3",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W10 plain sidebar group names. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "groupWord(g.label)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-4",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W11 Security Vault lock speaks plainly, weaker-security button behind Advanced. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/DeskLock.tsx",
+   "must": "VAULT_LOCK.advanced",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-5",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W12 W13 connecting chip and one urgent-alerts line. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/DeskCommandBar.tsx",
+   "must": "urgentLine(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-6",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W14 plain dashboard words and long waits in days. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/desk_bridge_pure.ts",
+   "must": "waitWords(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-7",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W14 clock names its time zone. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "zoneWord(d)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-8",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W15 coming soon page instead of Page not found. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "comingSoon(planned.label)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-9",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): One version line Anexomail Command OS Release 1.0 shown in Settings About. Rule 52 hybrid untouched: words only.",
+   "file": "founder-web/src/desk/DeskSettings.tsx",
+   "must": "VERSION_LINE",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

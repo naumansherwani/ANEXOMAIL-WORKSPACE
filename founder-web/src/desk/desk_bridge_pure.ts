@@ -2,6 +2,7 @@
 // verified (Rule 52). Output = exactly what the bar shows. Honest by construction: a value that was not measured is "Not measured yet" / "No cases yet", never a guess, and when
 // the stream is not live every value turns "Stale · not answering" (his 12 s rule), never the last green.
 import type { StreamState } from "./desk_stream_pure";
+import { PRICES_WORDS, waitWords } from "./desk_plain_pure";
 
 export type Svc = { service: string; label: string; critical: boolean; state: string; age_s: number | null; last_latency_ms: number | null; uptime_24h: number | null };
 export type Summary = { p1_open: number; high_open: number; unacked: number; oldest_unacked_s: number | null; incidents_open: number; advisories_open: number; critical_not_ok: number; critical_unknown: number; ledger_ok: boolean | null };
@@ -34,7 +35,7 @@ export function asServices(v: unknown): Svc[] | null {
   return out;
 }
 export function ago(s: number | null): string | null { if (s === null || s < 0) return null; if (s < 90) return `${Math.round(s)} s ago`; if (s < 5400) return `${Math.round(s / 60)} min ago`; return `${Math.round(s / 3600)} h ago`; }
-export function duration(s: number | null): string | null { if (s === null || s < 0) return null; const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min ${Math.round(s % 60)} s`; }
+export function duration(s: number | null): string | null { return waitWords(s); }
 const WORDS: Record<RowState, string> = { ok: "Operational", degraded: "Degraded", outage: "Outage", unknown: "Not measured", stale: "Stale · not answering", connecting: "Connecting…" };
 function rowState(server: string, fresh: boolean, wait = false): RowState { if (!fresh) return wait ? "connecting" : "stale"; return server === "operational" ? "ok" : server === "degraded" ? "degraded" : server === "outage" ? "outage" : "unknown"; }
 
@@ -57,7 +58,7 @@ export function barModel(stream: StreamState, data: { summary?: unknown; service
     oldestUnacked: fresh && sum ? duration(sum.oldest_unacked_s) : null,
     pulse: p1 !== null && p1 >= 1,
     sla: "No cases yet", // the SLA clock needs real cases (AD4); until then it says so, never a made-up time
-    prices: "Plans and prices are not connected yet", // prices come ONLY from plan rows (phase K / R3p), never typed here
+    prices: PRICES_WORDS, // prices come ONLY from plan rows (phase K / R3p), never typed here
     ledger: !fresh || !sum || sum.ledger_ok === null ? "Not measured yet" : sum.ledger_ok ? "Chain verified" : "Chain check FAILED",
     rows,
   };

@@ -37,11 +37,11 @@ describe("clocks and words", () => {
     expect(kpiCards(s.kpi)[0].value).toBe("1 m 42 s"); expect(kpiCards(s.kpi)[3].tone).toBe("bad");
   });
   test("attention lists breached first and speaks to each role", () => {
-    const a = attention(s, NOW, true); expect(a[0].tone).toBe("bad"); expect(a.at(-1)?.text).toContain("Open a new window"); expect(attention(s, NOW, false).at(-1)?.text).not.toContain("Open a new window");
+    const a = attention(s, NOW, true); expect(a[0].tone).toBe("bad"); expect(a.at(-1)?.text).toContain("Turn it on again"); expect(attention(s, NOW, false).at(-1)?.text).not.toContain("Turn it on again");
     expect(attention({ ...s, open: false }, NOW, false).at(-1)?.text).toContain("Chairman");
   });
   test("status, ago and refusal words", () => {
-    expect(statusWords("in_review")).toBe("Being reviewed"); expect(statusWords("nonsense")).toBe("Received"); expect(agoWords(iso(-1), NOW)).toBe("60 s ago"); expect(agoWords(null, NOW)).toBe("No crossing yet");
+    expect(statusWords("in_review")).toBe("Being reviewed"); expect(statusWords("nonsense")).toBe("Received"); expect(agoWords(iso(-1), NOW)).toBe("60 s ago"); expect(agoWords(null, NOW)).toBe("No message yet");
     expect(refusalGroups({ off: 2, weird: 1, rate: 0 })).toEqual([{ key: "off", label: "Window was closed", n: 2 }, { key: "weird", label: "Other", n: 1 }]);
   });
 });
@@ -71,15 +71,15 @@ describe("Administrator controls", () => {
     const a = parseAvail(j)!; expect(a.hours.length).toBe(AVAIL_HOURS);
     const c = barCells(a); expect(c[22].tone).toBe("part"); expect(c[22].pct).toBe(50); expect(c[23].tone).toBe("open"); expect(c[5].tone).toBe("closed");
     expect(barCells(parseAvail({ ...j, hours: hrs((i) => (i === 23 ? [0, 0] : [0, 3600])) })!)[23].tone).toBe("future");
-    expect(availWords(a)).toContain("40 minutes"); expect(availWords({ ...a, openS: 0 })).toContain("not opened");
+    expect(availWords(a)).toContain("40 minutes"); expect(availWords({ ...a, openS: 0 })).toContain("off for the last 24 hours");
     expect(parseAvail({ ...j, hours: hrs(() => [3700, 3600]) })).toBeNull();   // open above observed
     expect(parseAvail({ ...j, hours: j.hours.slice(1) })).toBeNull(); expect(parseAvail({ why: "off" })).toBeNull(); expect(parseAvail(null)).toBeNull();
     expect(JSON.stringify(c)).not.toContain("owner");
   });
   test("D5b Check records: four records, verified or broken, strict shape", () => {
     const j = { why: "ok", result: "ok", checked_at: 1764000000, crossings: { ok: true, rows: 4 }, replies: { ok: true, rows: 4 }, intake: { ok: true, rows: 2 }, ledger: { ok: true } };
-    const v = parseCheck(j)!; expect(v.parts.length).toBe(4); expect(v.parts[3].rows).toBeNull(); expect(checkWords(v)).toContain("recompute");
-    const b = parseCheck({ ...j, result: "broken", crossings: { ok: false, rows: 4 } })!; expect(b.parts[0].ok).toBe(false); expect(checkWords(b)).toContain("does not recompute");
+    const v = parseCheck(j)!; expect(v.parts.length).toBe(4); expect(v.parts[3].rows).toBeNull(); expect(checkWords(v)).toContain("All records match");
+    const b = parseCheck({ ...j, result: "broken", crossings: { ok: false, rows: 4 } })!; expect(b.parts[0].ok).toBe(false); expect(checkWords(b)).toContain("does not match");
     expect(parseCheck({ ...j, ledger: undefined })).toBeNull(); expect(parseCheck({ ...j, result: "maybe" })).toBeNull(); expect(parseCheck({ ...j, checked_at: 0 })).toBeNull(); expect(parseCheck(null)).toBeNull();
   });
   test("D5b sidebar badge: nothing when zero, number, red when breached, 99+", () => {

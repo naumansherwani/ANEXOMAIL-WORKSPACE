@@ -2,6 +2,7 @@
 // already verified by the Desk WASM kernel (Rule 52). Output = exactly what the screen shows. FUTURE-PROOF (his 19:33 order): tabs, filters, KPI cards, lease lengths and every word live in the CONFIG
 // tables below, so a new tab, filter, KPI or reason is one new line there, never a rewrite. Unknown fields of the answer are ignored; a missing or badly shaped answer is "Data unavailable", never a guess.
 // Names (his word 4 Dec 2026, BL-29CC1-EXECWORD: the word Administrator is deleted from every screen text): the one account holder is the CHAIRMAN, staff are EXECUTIVES, the sending side is EXECUTIVE COMMAND. The word "owner" never appears in a screen text.
+import { offIsNormal } from "./desk_plain_pure";
 export const UNAVAILABLE = "Data unavailable";
 export type Priority = "urgent" | "high" | "normal";
 export type CaseRow = { caseNo: string; company: string; reason: string; priority: Priority; status: string; arrivedAt: string; dueAt: string; targetMinutes: number };
@@ -75,7 +76,7 @@ export function dueWords(c: CaseRow, nowMs: number): { text: string; tone: "ok" 
   const m = minutesLeft(c, nowMs);
   return m < 0 ? { text: `Answer overdue by ${spanWords(-m)}`, tone: "bad" } : { text: `Answer due in ${spanWords(m)}`, tone: m <= 30 ? "warn" : "ok" };
 }
-export function agoWords(iso: string | null, nowMs: number): string { if (!iso) return "No crossing yet"; const s = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 1000)); return s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; }
+export function agoWords(iso: string | null, nowMs: number): string { if (!iso) return "No message yet"; const s = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 1000)); return s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; }
 export function remainingWords(secondsLeft: number): string { return secondsLeft <= 0 ? "closed" : secondsLeft < 90 ? `${secondsLeft} s` : secondsLeft < 5400 ? `${Math.ceil(secondsLeft / 60)} min` : `${Math.floor(secondsLeft / 3600)} h ${Math.round((secondsLeft % 3600) / 60)} min`; }
 
 export type KpiCard = { id: string; label: string; value: string; note: string; tone: "ok" | "warn" | "bad" | "plain" };
@@ -94,8 +95,8 @@ export function attention(s: Screen, nowMs: number, administrator: boolean): Att
   const out: Attention[] = [];
   for (const c of s.cases) if (isOpen(c) && isBreached(c, nowMs)) out.push({ id: "b-" + c.caseNo, tone: "bad", text: `${c.caseNo} is past its answer time by ${spanWords(-minutesLeft(c, nowMs))}.` });
   for (const c of s.cases) if (isOpen(c) && !isBreached(c, nowMs) && minutesLeft(c, nowMs) <= 30) out.push({ id: "r-" + c.caseNo, tone: "warn", text: `${c.caseNo} is due in ${spanWords(minutesLeft(c, nowMs))}.` });
-  out.push(s.open ? { id: "w", tone: "info", text: `The link is open for ${remainingWords(s.secondsLeft)}.${administrator ? " Open a new window if work continues." : ""}` }
-    : { id: "w", tone: "info", text: administrator ? "The link is closed. Open a window in the Security Vault when you need it." : "The link is closed. Escalations wait until the Chairman opens it." });
+  out.push(s.open ? { id: "w", tone: "info", text: `The connection is on for ${remainingWords(s.secondsLeft)}.${administrator ? " Turn it on again if work continues." : ""}` }
+    : { id: "w", tone: "info", text: offIsNormal(administrator) });
   return out.slice(0, 6);
 }
 export function filterCases(cases: CaseRow[], filter: string, query: string, nowMs: number): CaseRow[] {
@@ -156,14 +157,14 @@ export function barCells(a: Avail): BarCell[] {
   return a.hours.map((h) => {
     const pct = h.spanS === 0 ? 0 : Math.round((h.openS / h.spanS) * 100);
     const tone: BarCell["tone"] = h.spanS === 0 ? "future" : h.openS === 0 ? "closed" : h.openS >= h.spanS ? "open" : "part";
-    const label = h.spanS === 0 ? `${clock2(h.startMs)}: not started yet` : h.openS === 0 ? `${clock2(h.startMs)}: window closed all hour` : `${clock2(h.startMs)}: window open ${Math.round(h.openS / 60)} of ${Math.max(1, Math.round(h.spanS / 60))} minutes`;
+    const label = h.spanS === 0 ? `${clock2(h.startMs)}: not started yet` : h.openS === 0 ? `${clock2(h.startMs)}: connection off all hour` : `${clock2(h.startMs)}: connection on ${Math.round(h.openS / 60)} of ${Math.max(1, Math.round(h.spanS / 60))} minutes`;
     return { startMs: h.startMs, tone, pct, label };
   });
 }
 export function availWords(a: Avail): string {
-  if (a.openS === 0) return "The window was not opened in the last 24 hours.";
+  if (a.openS === 0) return "The connection was off for the last 24 hours.";
   const m = Math.round(a.openS / 60), t = m < 60 ? `${m} minute${m === 1 ? "" : "s"}` : `${(m / 60).toFixed(1).replace(/\.0$/, "")} hours`;
-  return `Open for ${t} in the last 24 hours, in ${a.windows} window${a.windows === 1 ? "" : "s"}.`;
+  return `On for ${t} in the last 24 hours, ${a.windows} time${a.windows === 1 ? "" : "s"}.`;
 }
 export type CheckPart = { id: string; label: string; ok: boolean; rows: number | null };
 export type CheckView = { result: "ok" | "broken"; checkedAtMs: number; parts: CheckPart[] };
@@ -179,7 +180,7 @@ export function parseCheck(j: unknown): CheckView | null {
   for (const p of CHECK_PARTS) { const x = o[p.id] as { ok?: unknown; rows?: unknown } | undefined; if (!x || typeof x.ok !== "boolean") return null; parts.push({ id: p.id, label: p.label, ok: x.ok, rows: num(x.rows) }); }
   return { result: o.result, checkedAtMs: at * 1000, parts };
 }
-export const checkWords = (c: CheckView): string => (c.result === "ok" ? "All records recompute. Nothing was changed after it was written." : "A record does not recompute. Tell the Chairman now; do not trust the numbers on this screen.");
+export const checkWords = (c: CheckView): string => (c.result === "ok" ? "All records match. Nothing was changed after it was written." : "A record does not match. Tell the Chairman now; do not trust the numbers on this screen.");
 export type BadgeView = { open: number; breached: number; windowOpen: boolean };
 export function parseBadge(j: unknown): BadgeView | null {
   const o = j as { why?: unknown; open?: unknown; breached?: unknown; window_open?: unknown } | null;

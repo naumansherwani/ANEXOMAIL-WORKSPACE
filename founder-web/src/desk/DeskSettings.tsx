@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { readShowSpeed, setShowSpeed } from "./desk_speed_pure";
+import { VERSION_LINE } from "./desk_plain_pure";
 import { LOOKS, SPEEDS, breathSeconds, readLight, readLook, readSpeed, setLight, setLook, setSpeed } from "./desk_account_pure";
 const css = `
 .dst{max-width:760px;margin:0 auto;display:grid;gap:14px}.dst h3{margin:0;font-size:15px}
@@ -31,6 +32,8 @@ export function DeskSettings() {
         <div className="dst-row"><div><b>Show speed number</b><small>The number beside Live verified shows how fast the Command Center OS answers. Off hides it; the tooltip still tells it. This device only.</small></div>
           <button type="button" className="dst-sw" aria-pressed={showSpeed} aria-label="Show speed number" onClick={() => setShowSpeed(!showSpeed)} /></div>
       </div>
+      <h3>About</h3>
+      <div className="dst-box"><div className="dst-row"><div><b>Version</b><small>{VERSION_LINE}</small></div></div></div>
     </div>
   );
 }

@@ -15,3 +15,6 @@ Mandatory rule of his (7 Dec): for the Mailboxes phase the web search and the de
 - S-1..S-8 Hub Settings pages copied from the founder list: Profile, Home city, Sending defaults (only if Hub has mail), Who may interrupt you, Tracking, This device motion and delight, Account appearance, Every change reversible, Distance from safe defaults, Apply later with rollback. His question to answer: which of these pages.
 - Rule 52 hybrid: every Settings read or write answer is checked by the kernel, Ed25519 AND ML-DSA-65, fail closed Data unavailable.
 - Own settings law: every moving part has its own switch apart from Animations. Hand cursor law. 44 px targets, 390/820/1200+.
+
+## CODE LINES WRITTEN 7 Dec (gate ids BL-29CC1-D5C-1..9)
+- D5C-1 W1-W3 title and sub-line; D5C-2 W4-W9; D5C-3 W10 group names; D5C-4 W11 vault lock; D5C-5 W12-W13 chip and urgent line; D5C-6 W14 words; D5C-7 W14 zone; D5C-8 W15 coming soon; D5C-9 version line in Settings About.
