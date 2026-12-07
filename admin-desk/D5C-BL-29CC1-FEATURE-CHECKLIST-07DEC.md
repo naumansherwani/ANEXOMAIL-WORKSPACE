@@ -84,4 +84,5 @@ WORLD-LEVEL EDIT OF AD70 (his 8 Dec 03:15 word):
 - U9-18 Server facts first_answer_met and past_due (server clock decides met, missed and late, never the browser).
 - U9-19 The case door carries its own statement_timeout 5 s and lock_timeout 2 s; as-of index (case_id, at, id).
 - U9-20 The change of the mark writes ONE hash-chained ledger line case.mark (closed kind list), only when it really changes.
+- U9-21 FIX from his live editor run: the AD10 event hash covers the time as text, which changes with the reader's time zone (proven: true under UTC, false under Asia/Karachi). The case proof, the case door and the audit are pinned to UTC by their own function setting; the selftest proves the same answer from Karachi and Los Angeles; facts about the real table are named CHECK lines, never a silent selftest stop.
 RULE 52 COMBO: S=yes M=N/A L=yes.

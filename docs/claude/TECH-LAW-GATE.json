@@ -8350,6 +8350,24 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-76",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-21 in CODE (his 8 Dec 03:23 live editor run failed: the proof read in another time zone). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "SET search_path = pg_catalog, desk SET TimeZone = 'UTC' AS $f$",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-77",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-21 in CODE (his 8 Dec 03:23 live editor run failed: the proof read in another time zone). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "PERFORM set_config('TimeZone', 'Asia/Karachi', true);",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

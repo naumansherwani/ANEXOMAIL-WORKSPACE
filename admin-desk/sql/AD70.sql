@@ -69,10 +69,13 @@ CREATE INDEX IF NOT EXISTS fadm_escalation_public_no_lower_i ON desk.fadm_escala
 CREATE INDEX IF NOT EXISTS fadm_escalation_read_digest_i ON desk.fadm_escalation_read (page_digest, at DESC);
 CREATE INDEX IF NOT EXISTS fadm_escalation_event_case_at_i ON desk.fadm_escalation_event (case_id, at, id);
 
+-- TIME ZONE LAW OF THE PROOF (found by his live editor run, 8 Dec 03:23): the AD10 event hash covers the time AS TEXT, and that text depends on the session time zone, so the same untouched chain read true
+-- in one session and false in another (proven: true under UTC, false under Asia/Karachi). Every row is written by the Desk app in UTC (the database default), so every proof of AD70 is pinned to UTC
+-- by its own function setting (SET TimeZone = 'UTC'), which also covers the AD10 check it calls. The answer no longer depends on who reads it or from where. AD10 is not edited.
 -- 7) THE CASE-SCOPED RECORD PROOF ------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Each event of the case: its hash recomputes from its own stored prev_hash (the AD10 formula), and its prev_hash equals the hash of the event right before it in the whole chain (or the genesis value for the first event).
 -- Together this proves every row of the case is intact AND sits exactly where it was written, without walking the whole table. The digest = SHA-256 over 'anexo-desk-case-proof-v1', the case id and every event hash, each length-prefixed.
-CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_proof(p_case bigint) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_proof(p_case bigint) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk SET TimeZone = 'UTC' AS $f$
 DECLARE r record; before bytea; n int := 0; ok boolean := true; acc bytea := convert_to('anexo-desk-case-proof-v1|' || length(p_case::text) || ':' || p_case::text, 'UTF8');
 BEGIN
   FOR r IN SELECT * FROM desk.fadm_escalation_event WHERE case_id = p_case ORDER BY id LOOP
@@ -112,7 +115,7 @@ BEGIN
 END $f$;
 
 -- 4) THE CASE PAGE DOOR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION desk.fadm_escalation_case(p_actor uuid, p_no text, p_as_of timestamptz) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' SET lock_timeout = '2s' AS $f$
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_case(p_actor uuid, p_no text, p_as_of timestamptz) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' SET lock_timeout = '2s' SET TimeZone = 'UTC' AS $f$
 DECLARE c desk.fadm_escalation%ROWTYPE; no text := desk.fadm_escalation_no_norm(p_no); chair boolean; recent int; t timestamptz := coalesce(p_as_of, clock_timestamp());
   ev jsonb; st text; seen timestamptz; closed_at timestamptz; tgt int; rel jsonb; n_open int; n_closed int; xing jsonb; viewers jsonb; pv text; nx text; dg bytea; proof jsonb;
 BEGIN
@@ -168,7 +171,7 @@ CREATE OR REPLACE FUNCTION desk.fadm_escalation_page2_verify() RETURNS jsonb LAN
     'read_heads_ok', (desk.fadm_escalation_read_heads_verify() ->> 'ok')::boolean,
     'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_mark_now() || e.case_no)) $f$;
 
-CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_audit() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_audit() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk SET TimeZone = 'UTC' AS $f$
   SELECT jsonb_build_object(
     'mark', desk.fadm_escalation_mark_now(),
     'marks', (SELECT count(*) FROM desk.fadm_escalation_mark),
@@ -187,9 +190,10 @@ GRANT EXECUTE ON FUNCTION desk.fadm_escalation_case(uuid,text,timestamptz), desk
 -- =====================================================================================================================================================================================================
 CREATE FUNCTION pg_temp.ad70_ok(c boolean, msg text) RETURNS void LANGUAGE plpgsql AS $f$ BEGIN IF c IS NOT TRUE THEN RAISE EXCEPTION 'AD70 selftest: %', msg; END IF; END $f$;
 DO $t$
-DECLARE o uuid; o2 uuid; chair uuid; sfx text := replace(gen_random_uuid()::text, '-', ''); h text := '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RzZWxmdGVzdHNlbGZ0ZXN0'; co text := 'co70-' || substr(sfx, 1, 8);
+DECLARE tz0 text := current_setting('TimeZone'); o uuid; o2 uuid; chair uuid; sfx text := replace(gen_random_uuid()::text, '-', ''); h text := '$argon2id$v=19$m=19456,t=2,p=1$c2VsZnRlc3Q$c2VsZnRlc3RzZWxmdGVzdHNlbGZ0ZXN0'; co text := 'co70-' || substr(sfx, 1, 8);
   a bigint; b bigint; c3 bigint; tc bigint; na text; nb text; pa text; r jsonb; t0 timestamptz; n0 bigint;
 BEGIN
+  PERFORM set_config('TimeZone', 'UTC', true);   -- the selftest writes its rows like the Desk app does: in UTC
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('a70-' || sfx || '@selftest.invalid', 'AD70 Agent', 'agent', NULL, true, 'active', true) RETURNING id INTO o;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, passkey_required, status, active) VALUES ('b70-' || sfx || '@selftest.invalid', 'AD70 Second', 'agent', NULL, true, 'active', true) RETURNING id INTO o2;
   INSERT INTO desk.fadm_owner (email, display_name, role, pw_hash, status, active) VALUES ('c70-' || sfx || '@selftest.invalid', 'AD70 Chair', 'owner', h, 'active', true) RETURNING id INTO chair;
@@ -242,13 +246,24 @@ BEGIN
   -- the old detail door takes the new mark, and the audits
   PERFORM pg_temp.ad70_ok(desk.fadm_escalation_detail(o, pa) ->> 'why' = 'ok' AND desk.fadm_escalation_detail(o, 'ANEXOM-' || na) ->> 'case_no' = na, 'the AD69 detail door opens by the new and by the old mark');
   r := desk.fadm_escalation_case_audit();
-  PERFORM pg_temp.ad70_ok(r ->> 'mark' = 'ANEXO-M-' AND (r ->> 'marks')::int >= 2 AND (r ->> 'public_no_ok')::boolean AND (r ->> 'every_number_reads_back')::boolean AND (r ->> 'old_mark_reads_back')::boolean AND (r ->> 'event_chain_ok')::boolean AND (r ->> 'every_case_proof_ok')::boolean AND (r ->> 'mark_change_in_ledger')::boolean, 'the self-audit of this file is clean');
+  -- FIX after his live editor run (8 Dec 03:23): the selftest judged facts about the WHOLE real table (old chain, every real case) and stopped the install on one of them without saying which.
+  -- Now the selftest proves only what it made itself and the mark; facts about the real table are separate named lines of AD70-check, and a failing line names itself.
+  PERFORM pg_temp.ad70_ok(r ->> 'mark' = 'ANEXO-M-' AND (r ->> 'marks')::int >= 2, 'the mark of today is ANEXO-M- and the old mark is kept: ' || r::text);
+  PERFORM pg_temp.ad70_ok((desk.fadm_escalation_case_proof(b) ->> 'ok')::boolean AND (desk.fadm_escalation_case_proof(c3) ->> 'ok')::boolean, 'the cases made by this selftest prove on their own: ' || r::text);
+  PERFORM pg_temp.ad70_ok(EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.id IN (a, b, c3) AND e.public_no = 'ANEXO-M-' || e.case_no AND desk.fadm_escalation_no_norm(e.public_no) = e.case_no AND desk.fadm_escalation_no_norm('ANEXOM-' || e.case_no) = e.case_no), 'the selftest cases store and read back both marks: ' || r::text);
+  PERFORM pg_temp.ad70_ok(r ?& ARRAY['public_no_ok', 'every_number_reads_back', 'old_mark_reads_back', 'event_chain_ok', 'every_case_proof_ok', 'mark_change_in_ledger'], 'the self-audit answers every named fact: ' || r::text);
   PERFORM pg_temp.ad70_ok((desk.fadm_escalation_page2_verify() ->> 'public_no_ok')::boolean, 'the AD69 self-audit agrees with the new mark');
+  -- the proof does not depend on the time zone of the person who reads it
+  PERFORM set_config('TimeZone', 'Asia/Karachi', true);
+  PERFORM pg_temp.ad70_ok((desk.fadm_escalation_case_proof(b) ->> 'ok')::boolean AND (desk.fadm_escalation_case(o, nb, NULL) ->> 'record_ok')::boolean AND (desk.fadm_escalation_case_audit() ->> 'every_case_proof_ok')::boolean, 'a reader in another time zone gets the same proof');
+  PERFORM set_config('TimeZone', 'America/Los_Angeles', true);
+  PERFORM pg_temp.ad70_ok((desk.fadm_escalation_case_proof(c3) ->> 'ok')::boolean AND (desk.fadm_escalation_case_audit() ->> 'event_chain_ok')::boolean, 'a reader on the other side of the world gets the same proof');
+  PERFORM set_config('TimeZone', 'UTC', true);
   -- the rate limit
   INSERT INTO desk.fadm_escalation_read (actor, scope, dir, size) SELECT o, 'mine', 'first', 25 FROM generate_series(1, 120);
   PERFORM pg_temp.ad70_ok(desk.fadm_escalation_case(o, nb, NULL) ->> 'why' = 'slow_down', 'more than 120 looks a minute are told to slow down');
   RAISE EXCEPTION 'AD70 selftest passed, rolling back' USING ERRCODE = 'P0C0F';
-EXCEPTION WHEN SQLSTATE 'P0C0F' THEN RAISE NOTICE 'AD70 selftest: ALL RULES PASSED (rows rolled back)';
+EXCEPTION WHEN SQLSTATE 'P0C0F' THEN PERFORM set_config('TimeZone', tz0, true); RAISE NOTICE 'AD70 selftest: ALL RULES PASSED (rows rolled back)';
 END $t$;
 
 COMMIT;
