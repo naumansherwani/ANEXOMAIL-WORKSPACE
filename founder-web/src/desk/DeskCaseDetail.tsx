@@ -17,7 +17,7 @@ const CSS = `
 .dcd-btns{display:flex;flex-wrap:wrap;gap:8px}.dcd button,.dcd input{min-height:44px;font:inherit;color:inherit}
 .dcd button{padding:0 14px;border-radius:12px;border:1px solid rgba(143,184,255,.4);background:rgba(143,184,255,.08);cursor:pointer}.dcd button:disabled{opacity:.45;cursor:not-allowed}
 .dcd-path{display:flex;overflow-x:auto;border:1px solid var(--line);border-radius:12px}.dcd-path span{flex:1 0 auto;padding:10px 14px;font-size:13px;color:var(--mute);text-align:center;white-space:nowrap;border-left:1px solid var(--line)}
-.dcd-path{scrollbar-width:thin;scrollbar-color:#4a76c4 rgba(10,23,48,.7);background:var(--glass)}.dcd-path::-webkit-scrollbar{height:6px}.dcd-path::-webkit-scrollbar-track{background:rgba(10,23,48,.7);border-radius:99px}.dcd-path::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#4a76c4,#8FB8FF);border-radius:99px}
+.dcd-path{background:var(--glass)}
 .dcd input{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:0 10px}
 .dcd-path span:first-child{border-left:0}.dcd-path span[data-s=done]{color:#BFD6FF}.dcd-path span[data-s=now]{background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));color:#E8EEF9}
 .dcd-clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:10px}
