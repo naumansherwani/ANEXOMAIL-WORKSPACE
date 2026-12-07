@@ -21,7 +21,14 @@ echo "== 1/4 source (admin-desk/server from origin/main)"
 mkdir -p "$ROOT/src/src"; show admin-desk/server/Cargo.toml >"$ROOT/src/Cargo.toml"; rm -f "$ROOT"/src/src/*.rs; for f in $(git -C "$REPO" ls-tree --name-only origin/main admin-desk/server/src/ | grep "\.rs$"); do show "$f" >"$ROOT/src/src/$(basename "$f")"; done; echo "   rust files: $(ls "$ROOT"/src/src/*.rs | xargs -n1 basename | tr "
 " " ")"; show admin-desk/server/Cargo.lock >"$ROOT/src/Cargo.lock" 2>/dev/null
 mkdir -p "$ROOT/src/contract"; rm -f "$ROOT"/src/contract/*.json; for f in $(git -C "$REPO" ls-tree --name-only origin/main admin-desk/server/contract/ | grep "\.json$"); do show "$f" >"$ROOT/src/contract/$(basename "$f")"; done; echo "   contract files: $(ls "$ROOT"/src/contract/*.json 2>/dev/null | xargs -n1 basename 2>/dev/null | tr "\n" " ")"
-echo "== 2/4 build"; T0=$(date +%s); NEW="$ROOT/target/release/anexomail-desk"; rm -f "$NEW"; (cd "$ROOT/src" && DESK_BUILD_COMMIT="$(git -C "$REPO" rev-parse --short origin/main)" nice cargo build --release >"$ROOT/build.log" 2>&1); RC=$?; if [ $RC != 0 ] || [ ! -x "$NEW" ]; then echo "FAIL: build (nothing installed, the running Desk is untouched)"; grep -E "^error" -A6 "$ROOT/build.log" | head -20; exit 3; fi; tail -1 "$ROOT/build.log"; echo "   build took $(( $(date +%s) - T0 )) s, crates compiled: $(grep -c Compiling "$ROOT/build.log")"
+# SPEED (his 8 Dec 2026 order, same method as the founder installer, copied for the Hub only): the Rust build runs ONLY when the Rust inputs differ from the last GOOD build (hash of every .rs, Cargo file and contract json); a screen-only change skips it and goes straight to the page copy. Never skipped when the binary or the stamp is missing.
+RSRC="$(cd "$ROOT/src" && find src contract Cargo.toml Cargo.lock -type f 2>/dev/null | sort | xargs cat 2>/dev/null | sha256sum | cut -d' ' -f1)"; NEW="$ROOT/target/release/anexomail-desk"
+if [ -x "$NEW" ] && [ -f "$ROOT/.last-good-rust" ] && [ "$(cat "$ROOT/.last-good-rust")" = "$RSRC" ]; then
+echo "== 2/4 Rust unchanged since the last good build: build skipped (binary kept, its build id stays that of the last Rust build)"
+else
+echo "== 2/4 build"; T0=$(date +%s); rm -f "$NEW"; (cd "$ROOT/src" && DESK_BUILD_COMMIT="$(git -C "$REPO" rev-parse --short origin/main)" nice cargo build --release >"$ROOT/build.log" 2>&1); RC=$?; if [ $RC != 0 ] || [ ! -x "$NEW" ]; then echo "FAIL: build (nothing installed, the running Desk is untouched)"; grep -E "^error" -A6 "$ROOT/build.log" | head -20; exit 3; fi; tail -1 "$ROOT/build.log"; echo "   build took $(( $(date +%s) - T0 )) s, crates compiled: $(grep -c Compiling "$ROOT/build.log")"
+echo "$RSRC" >"$ROOT/.last-good-rust"
+fi
 echo "== 3/4 user + files"
 id $SVC >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin $SVC
 [ -f "$ROOT/anexomail-desk" ] && cp "$ROOT/anexomail-desk" "$ROOT/anexomail-desk.bak.$(date +%s)"
