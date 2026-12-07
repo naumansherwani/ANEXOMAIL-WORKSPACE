@@ -28,7 +28,7 @@ button.grp svg{transition:transform .15s}button.grp[aria-expanded="true"] svg{tr
 .crumb{color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--fg);font-weight:600}
 .tpr{justify-self:end;display:flex;align-items:center;gap:10px}.tpc{justify-self:center}.tpc .find{min-width:min(420px,38vw)}
 .find{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 8px 0 12px;min-width:240px;background:var(--bg);border:1px solid var(--line);color:var(--dim);border-radius:var(--r2);font:400 13px Inter,sans-serif}
-.find:hover{background:var(--s1);border-color:#303850}.find kbd,.pal kbd{font:500 11px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--dim);background:none}.find kbd{margin-left:auto}
+.find:hover{background:var(--s1);border-color:#303850}.find kbd,.pal kbd{font:500 11px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--dim);background:none}.find kbd{margin-left:auto;flex:none;font:600 10px Inter,sans-serif;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.08)}
 .iconbtn{display:none;width:44px;height:44px;min-height:44px;padding:0;place-items:center;background:none;color:var(--dim);border-radius:var(--r2)}
 .cityp{font:500 13px Inter,sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:5px 12px;white-space:nowrap}
 .acct{margin-left:0}

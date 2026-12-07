@@ -222,10 +222,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-C04AapN2.js
-founder-web/dist/assets/index-C04AapN2.js.gz
-founder-web/dist/assets/index-DfDiqeG2.css
-founder-web/dist/assets/index-DfDiqeG2.css.gz
+founder-web/dist/assets/index-DG_SYllo.css
+founder-web/dist/assets/index-DG_SYllo.css.gz
+founder-web/dist/assets/index-TJfrJaRw.js
+founder-web/dist/assets/index-TJfrJaRw.js.gz
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist/assets/kernel.worker-BBbvh1gZ.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
