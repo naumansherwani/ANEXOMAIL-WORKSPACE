@@ -1,95 +1,166 @@
 <title>Hub Plain Words</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg:#060b1c;--ok:#7fe0a8;--warn:#ffaa46;color-scheme:dark}
-*{box-sizing:border-box}html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(900px 560px at 8% -8%,rgba(74,118,196,.40),transparent 60%),radial-gradient(760px 520px at 98% 4%,rgba(109,91,208,.30),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(27,47,102,.55),transparent 60%),var(--bg);padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.top h1{font-size:18px;margin:0 12px 0 0;font-weight:600}
-.tab,.tg{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
-.tab[aria-pressed=true]{background:linear-gradient(180deg,#2c4c79,#1b2f66);border-color:rgba(200,214,240,.5)}
-.tg{margin-left:auto}.tg[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
-.app{display:grid;grid-template-columns:230px 1fr;gap:14px;max-width:1100px;margin:auto}
-@media(max-width:760px){.app{grid-template-columns:1fr}}
-.side,.card{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.side{padding:14px 10px;min-width:0}
-.logo{display:flex;align-items:center;gap:8px;padding:0 8px 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#9db8ea);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
-.logo i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#1b2f66,#2c4f93);border:1px solid #c8d6f0;flex:none}
-.grp{margin:14px 0 4px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.it{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:12px;color:var(--ink);font-size:13.5px}
-.it.on{background:rgba(143,184,255,.16);box-shadow:0 0 14px rgba(111,166,242,.25)}
-.it.soon{opacity:.6}
-main{min-width:0}
-.h1{margin:2px 0 2px;font-size:clamp(26px,4.4vw,40px);line-height:1.08;font-weight:600;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 0%,#BFD6FF 60%,#6FA6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 12px;max-width:62ch}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-weight:600;font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.g{background:var(--ok)}.dot.a{background:var(--warn)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
-.card{padding:16px 18px;min-width:0}
-.card h3{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.big{font-size:30px;font-weight:600}
-.bar{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:8px 0}
-.bar b{height:14px;border-radius:3px;background:rgba(160,200,255,.14)}
-.btn{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid rgba(200,214,240,.4);background:linear-gradient(180deg,#1b2f66,#0f1d45);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
-.small{font-size:12px;color:var(--mute)}
-.old{display:none}.mode-old .old{display:block}.mode-old .new{display:none}
-.scr{display:none}.scr.show{display:block}
-.tick{color:var(--ok);font-weight:600}
+.dsk{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;position:relative;min-height:100dvh;color:var(--ink);background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);overflow-x:hidden}
+.dsk::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 45% at 94% 0%,rgba(var(--amber),.26),transparent 62%),radial-gradient(60% 55% at 6% 100%,rgba(15,52,96,.85),transparent 70%)}
+/* Bottom glow (his 22 Nov 07:56): the colours of the top corner, spread softly to the bottom. ONE rule + ONE element (.dsk-glow); delete both to go back, or restore backups/desk/20261122-0756-47ebf24c-before-bottom-glow */
+.dsk-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(64% 40% at 90% 100%,rgba(var(--amber),.22),transparent 68%),radial-gradient(78% 36% at 42% 100%,rgba(111,166,242,.20),transparent 72%),radial-gradient(42% 26% at 4% 100%,rgba(var(--amber),.11),transparent 70%)}
+.dsk::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent 14vw,rgba(160,200,255,.05) 14vw,rgba(160,200,255,.05) calc(14vw + 1px));box-shadow:inset 0 0 180px rgba(0,0,0,.55)}
+.dsk-rail{overflow-x:auto;scrollbar-width:none;position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;justify-content:space-around;gap:2px;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-top:1px solid var(--line)}
+.dsk-brand,.dsk-grp,.dsk-pin{display:none}.dsk-scroll{display:contents}
+.dsk-nav{flex:1 0 64px;min-width:0;text-align:center;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;background:transparent;color:var(--mute);font-family:inherit;font-size:11px;font-weight:500;line-height:1.1;cursor:pointer}
+.dsk-nav[aria-current=page]{color:#fff;background:rgba(111,166,242,.16)}
+.dsk-nav[aria-disabled=true]{opacity:.55;cursor:default}
+.dsk-nav{position:relative}.dsk-bdg{position:absolute;top:6px;right:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(143,184,255,.9);color:#0b1030;font-size:11px;font-weight:700;line-height:18px;text-align:center}.dsk-bdg[data-t=bad]{background:#ff6b7a}
+.dsk-nav:focus-visible,.dsk-out:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
+.dsk-main{position:relative;z-index:1;margin:0 auto;max-width:68rem;padding:28px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
+.dsk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.dsk-clock{flex:none}
+.dsk-hi{margin:0;color:var(--mute);font-size:14px}
+.dsk-h1{margin:4px 0 0;font-size:clamp(30px,5.4vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.03em;text-wrap:balance;background:linear-gradient(180deg,#fff 0%,#BFD6FF 60%,#6FA6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dsk-clock{font-variant-numeric:tabular-nums;font-size:clamp(22px,3.4vw,34px);font-weight:300;letter-spacing:.02em;color:#D5E1F7;text-align:right;white-space:nowrap}
+.dsk-clock small{display:block;margin-top:2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.dsk-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-8px 0 14px;position:relative}
+.dsk-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-size:13px;font-weight:600;color:var(--ink)}
+.dsk-chip i{width:9px;height:9px;border-radius:50%;background:#6FA6F2;box-shadow:0 0 0 3px rgba(111,166,242,.25)}
+.dsk-chip[data-live="connecting"] i,.dsk-chip[data-live="stale"] i,.dsk-chip[data-live="offline"] i{background:#8A93A6;box-shadow:0 0 0 3px rgba(138,147,166,.25)}
+.dsk-av{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;min-width:44px;max-width:100%;min-height:50px;padding:0 16px 0 9px;white-space:nowrap;border:0;border-radius:25px;color:#f5f8fb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:linear-gradient(180deg,rgba(44,79,147,.55),rgba(11,20,48,.92));box-shadow:0 0 0 1px rgba(195,204,216,.5),0 6px 22px rgba(27,47,102,.6)}
+.dsk-av-crest{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 30% 25%,#4a76c4,#1b2f66 70%);box-shadow:inset 0 0 0 1px rgba(245,248,251,.55),0 0 12px rgba(74,118,196,.55)}
+.dsk-av-crest svg{width:16px;height:16px;stroke:#f5f8fb;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsk-av-tt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.15;min-width:0}
+.dsk-av-t{letter-spacing:.16em;text-transform:uppercase;font-size:12px;background:linear-gradient(180deg,#fff,#9db8ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dsk-av-u{font-weight:500;font-size:12.5px;letter-spacing:.01em;color:#dce6f7;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dsk-av::before{content:"";position:absolute;inset:-6px;border-radius:inherit;z-index:-1;background:radial-gradient(closest-side,rgba(74,118,196,.55),transparent);opacity:0}
+html[data-hub-light="on"] .dsk-av::before{animation:dskbreath calc(5s * var(--hubf,1.25)) ease-in-out infinite}
+html[data-hub-spd="slow"]{--hubf:2}html[data-hub-spd="medium"]{--hubf:1.25}html[data-hub-spd="fast"]{--hubf:.85}html[data-hub-spd="max"]{--hubf:.6}
+@keyframes dskbreath{0%,100%{opacity:.15}50%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){html[data-hub-light="on"] .dsk-av::before{animation:none;opacity:.4}}
+html[data-hub-look="seal"] .dsk-av{background:rgba(11,20,48,.88);box-shadow:inset 0 0 0 1px var(--line),0 0 26px rgba(74,118,196,.25);padding-right:18px}
+html[data-hub-look="seal"] .dsk-av-crest{box-shadow:inset 0 0 0 1px rgba(245,248,251,.55),0 0 0 3px rgba(74,118,196,.25),0 0 14px rgba(74,118,196,.6)}
+html[data-hub-look="seal"] .dsk-av-t{letter-spacing:.22em}
+.dsk-menu{position:absolute;z-index:30;right:0;top:52px;width:min(300px,calc(100vw - 32px));padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(10,18,38,.96);backdrop-filter:blur(18px);box-shadow:0 18px 40px rgba(2,8,22,.55)}
+.dsk-menu b{display:block;font-size:15px}.dsk-menu small{display:block;margin-top:2px;color:var(--mute);overflow-wrap:anywhere}
+.dsk-role{display:inline-block;margin:8px 0 6px;padding:3px 10px;border-radius:999px;background:rgba(111,166,242,.2);font-size:12px;font-weight:600;text-transform:capitalize}
+.dsk-menu button{display:block;width:100%;min-height:44px;margin-top:6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;text-align:left;padding:0 10px;cursor:pointer}
+.dsk-menu button:hover:not(:disabled){background:rgba(255,255,255,.06)}.dsk-menu button:disabled{color:var(--mute);cursor:default}
+.dsk-grid{display:grid;gap:14px;margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.dsk-home{display:block;color:inherit;text-decoration:none;cursor:pointer;border-radius:12px}.dsk-home:focus-visible,.dsk-homem:focus-visible{outline:2px solid #BFD6FF;outline-offset:3px}.dsk-homem{margin-right:auto;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;cursor:pointer}
+.dsk-nav,.dsk-pin,.dsk-av,.dsk-menu button:not(:disabled){cursor:pointer}
+.dsk-card{min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(2,8,22,.35)}
+.dsk-k{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.dsk-v{margin:8px 0 0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.dsk-n{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.dsk-hollow{display:inline-block;width:10px;height:10px;margin-right:8px;border:1.5px solid var(--mute);border-radius:50%;vertical-align:-1px}
+.dsk-out{margin-top:26px;min-height:44px;padding:0 22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dsk-err{margin-top:20px;padding:12px 16px;border:1px solid rgba(var(--amber),.5);border-radius:14px;color:#FFD9A8;background:rgba(var(--amber),.08);font-size:14px}
+html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
+.dsk *::-webkit-scrollbar,.dsk::-webkit-scrollbar{width:10px;height:10px}.dsk *::-webkit-scrollbar-thumb{background:rgba(111,166,242,.38);border-radius:8px;border:2px solid transparent;background-clip:content-box}.dsk *::-webkit-scrollbar-thumb:hover{background:rgba(111,166,242,.6);background-clip:content-box}
+.dsk-row{display:contents}
+@media (min-width:820px){.dsk-homem{display:none}
+ .dsk-scroll{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.4) transparent;padding-right:2px}
+ .dsk-grp{display:block;margin:16px 0 4px 10px;font-size:10.5px;letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:var(--mute);opacity:.85}
+ .dsk-row{position:relative;display:flex;align-items:center}.dsk-row .dsk-nav{flex:1}
+ .dsk-pin{display:grid;place-items:center;position:absolute;right:6px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;opacity:0}
+ .dsk-row:hover .dsk-pin,.dsk-row:focus-within .dsk-pin,.dsk-pin[aria-pressed=true]{opacity:1}.dsk-pin[aria-pressed=true]{color:#BFD6FF}.dsk-pin:focus-visible{outline:2px solid #BFD6FF}
+ .dsk-rail{top:0;right:auto;bottom:0;width:232px;flex-direction:column;justify-content:flex-start;gap:6px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
+ .dsk-brand{display:block;margin:0 6px 10px}
+ .dsk-nav{flex:0 0 auto;width:100%;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px;text-align:left}
+ .dsk-main{margin-left:232px;max-width:none;padding:40px 40px 48px}
+ .dsk-main>*{max-width:62rem}
+ .dsk-main>.dsk-bar,.dsk-main>.dsk-top{max-width:none}
+}
+@media (prefers-reduced-motion:no-preference){.dsk-card{animation:dskIn .5s ease both}.dsk-grid .dsk-card:nth-child(2){animation-delay:.06s}.dsk-grid .dsk-card:nth-child(3){animation-delay:.12s}.dsk-grid .dsk-card:nth-child(4){animation-delay:.18s}}
+@keyframes dskIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (forced-colors:active){.dsk-card,.dsk-rail{border:1px solid CanvasText}}
+/* DEMO ONLY below: layout helpers, no colour of its own, every colour is a Hub token above */
+:root{color-scheme:dark}html,body{background:#060B19;margin:0}
+.dm-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.dm-strip .dsk-out{margin-top:0}
+.dm-strip .dsk-out[aria-pressed=true]{background:rgba(111,166,242,.16);border-color:rgba(195,204,216,.5)}
+.dm-go{margin-left:auto}
+.dm-btn{min-height:44px;padding:0 18px;border:0;border-radius:14px;color:#f5f8fb;font:600 14px Inter,sans-serif;cursor:pointer;background:linear-gradient(180deg,rgba(44,79,147,.55),rgba(11,20,48,.92));box-shadow:0 0 0 1px rgba(195,204,216,.5),0 6px 22px rgba(27,47,102,.35)}
+.dm-btn+.dm-link{margin-left:12px}
+.dm-link{color:#BFD6FF;font-size:13px}
+.dm-big{margin:6px 0 0;font-size:30px;font-weight:600}
+.dm-tick{color:#BFD6FF}.dm-warn{color:#FFD9A8}
+.dm-bar{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:10px 0}
+.dm-bar b{height:14px;border-radius:3px;background:var(--line)}
+.dm-sec{display:none;margin-top:18px}.dm-sec.show{display:block}
+.dm-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.old{display:none}.mode-old .old{display:revert}.mode-old .new{display:none}
+.dsk-nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dsk-nav[data-soon]{opacity:.55}
+.dsk-brand b{font-size:13px;font-weight:700;letter-spacing:.18em}
+.dsk-grid{margin-top:16px}
+.dsk-bar{flex-wrap:wrap}@media(max-width:600px){.dsk-top{flex-wrap:wrap}}.dsk-chip{white-space:nowrap}
 </style>
-<div id="root">
-<div class="top"><h1>Hub screens, plain words</h1>
-<button class="tab" data-s="bridge" aria-pressed="true">Bridge</button>
-<button class="tab" data-s="dash" aria-pressed="false">Dashboard</button>
-<button class="tab" data-s="vault" aria-pressed="false">Security</button>
-<button class="tab" data-s="soon" aria-pressed="false">Not ready page</button>
-<button class="tg" id="tg" aria-pressed="true">Showing: NEW words (tap for today)</button></div>
-<div class="app">
-<aside class="side"><div class="logo"><i></i><span>Command Center OS</span></div>
-<div class="grp new">Workspace</div><div class="grp old">Anexomail Workspace</div>
-<div class="it soon">Mailboxes</div><div class="it soon">Cases</div>
-<div class="grp new">Customers</div><div class="grp old">Customer Operations</div>
-<div class="it">Escalations</div>
-<div class="grp new">Command Center</div><div class="grp old">Anexomail Command OS</div>
-<div class="it on">Bridge</div>
-<div class="grp new">Security</div><div class="grp old">Restricted Vault Perimeter</div>
-<div class="it">Security Vault</div></aside>
-<main>
-<section class="scr show" id="bridge">
-<span class="chip"><span class="new" style="color:var(--mute)">○</span><span class="new">Connection off</span><span class="old">Link closed · Administrator view</span></span>
-<h2 class="h1 new">Executive Command connection</h2><h2 class="h1 old">Executive Command link</h2>
-<p class="sub new">Money matters and counts are shared with Executive Command only while the connection is on. Only the Chairman can turn it on.</p>
-<p class="sub old">Counts and escalations can cross while a window is open… you control the window and the keys.</p>
-<div class="grid"><div class="card"><h3 class="new">Connection</h3><h3 class="old">The link</h3><div class="big">Off</div><div class="small new">Last message: none yet</div><div class="small old">Last crossing: none</div></div>
-<div class="card"><h3 class="new">Declined requests</h3><h3 class="old">Refused requests</h3><div class="big">0</div></div>
-<div class="card"><h3>Status</h3><div class="new tick">✓ Nothing needs attention<div class="small" style="color:var(--mute)">○ Off is normal. You will see an alert only when something is wrong.</div></div><div class="old" style="color:#ffaa46">NEEDS ATTENTION: The link is closed</div></div></div>
-<div class="card"><h3 class="new">Connection, last 24 hours</h3><h3 class="old">Window, last 24 hours</h3><div class="bar"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="small new">Off all day</div><div class="small old">window closed all hour</div></div>
-<div class="grid"><div class="card"><h3>Check records</h3><div class="new tick">✓ All records match. Checked just now.</div><div class="old">Recompute every record… from its first row · true · (0 rows)</div></div>
-<div class="card"><h3>Escalations</h3><div class="new"><b>All caught up</b><div class="small">A money matter sent by an employee will appear here.</div><br><button class="btn">Open Escalations</button> <span class="small">How escalations work →</span></div><div class="old">Nothing has crossed yet</div></div></div>
-<p class="small new">How this works →</p><p class="small old">Only counts and plain words cross this link… the Command OS never calls Executive Command.</p>
+<div id="root"><div class="dsk"><div class="dsk-glow" aria-hidden="true"></div><nav class="dsk-rail" aria-label="Command Center OS"><div class="dsk-brand"><b>COMMAND CENTER OS</b></div><div class="dsk-scroll"><div class="dsk-row"><button type="button" class="dsk-nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Dashboard</span></button></div><p class="dsk-grp"><span class="new">Workspace</span><span class="old">Anexomail Workspace</span></p><div class="dsk-row"><button type="button" class="dsk-nav" data-soon="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Mailboxes</span></button></div><div class="dsk-row"><button type="button" class="dsk-nav" data-soon="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Cases</span></button></div><p class="dsk-grp"><span class="new">Customers</span><span class="old">Customer Operations</span></p><div class="dsk-row"><button type="button" class="dsk-nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Escalations</span></button></div><p class="dsk-grp"><span class="new">Command Center</span><span class="old">Anexomail Command OS</span></p><div class="dsk-row"><button type="button" class="dsk-nav" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Bridge</span></button></div><p class="dsk-grp"><span class="new">Security</span><span class="old">Restricted Vault Perimeter</span></p><div class="dsk-row"><button type="button" class="dsk-nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Security Vault</span></button></div></div></nav>
+<main class="dsk-main">
+<div class="dm-strip" role="group" aria-label="Demo controls">
+<button class="dsk-out dm-tab" data-s="bridge" aria-pressed="true">Bridge</button>
+<button class="dsk-out dm-tab" data-s="dash" aria-pressed="false">Dashboard</button>
+<button class="dsk-out dm-tab" data-s="vault" aria-pressed="false">Security</button>
+<button class="dsk-out dm-tab" data-s="soon" aria-pressed="false">Not ready page</button>
+<button class="dsk-out dm-go" id="tg" aria-pressed="true">Showing NEW words. Tap for today</button></div>
+
+<section class="dm-sec show" id="bridge">
+<div class="dsk-bar"><span class="dsk-chip" data-live="live"><i></i>Live verified</span><button type="button" class="dsk-av" aria-label="Account menu"><span class="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span><span class="dsk-av-tt"><span class="dsk-av-t">COMMAND HEAD</span><span class="dsk-av-u">resolutionhub@anexomail.com</span></span></button></div>
+<header class="dsk-top"><div><p class="dsk-hi new">Command Center</p><p class="dsk-hi old">Anexomail Command OS</p>
+<h1 class="dsk-h1 new">Executive Command connection</h1><h1 class="dsk-h1 old">Executive Command link</h1></div>
+<div class="dsk-clock">7:55 PM<small>Monday, December 7 · Lahore, PKT</small></div></header>
+<div class="dm-in"><span class="dsk-chip" data-live="offline"><i></i><span class="new">Connection off</span><span class="old">Link closed · Administrator view</span></span></div>
+<p class="dsk-n new" style="max-width:62ch">Money matters and counts are shared with Executive Command only while the connection is on. Only the Chairman can turn it on.</p>
+<p class="dsk-n old" style="max-width:62ch">Counts and escalations can cross while a window is open… you control the window and the keys.</p>
+<div class="dsk-grid">
+<div class="dsk-card"><p class="dsk-k new">Connection</p><p class="dsk-k old">The link</p><p class="dm-big">Off</p><p class="dsk-n new">Last message: none yet</p><p class="dsk-n old">Last crossing: none</p></div>
+<div class="dsk-card"><p class="dsk-k new">Declined requests</p><p class="dsk-k old">Refused requests</p><p class="dm-big">0</p></div>
+<div class="dsk-card"><p class="dsk-k">Status</p>
+<p class="dsk-v new dm-tick">✓ Nothing needs attention</p><p class="dsk-n new"><span class="dsk-hollow"></span>Off is normal. You will see an alert only when something is wrong.</p>
+<p class="dsk-v old dm-warn">NEEDS ATTENTION: The link is closed</p></div></div>
+<div class="dsk-card" style="margin-top:14px"><p class="dsk-k new">Connection, last 24 hours</p><p class="dsk-k old">Window, last 24 hours</p><div class="dm-bar"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><p class="dsk-n new" style="margin:0">Off all day</p><p class="dsk-n old" style="margin:0">window closed all hour</p></div>
+<div class="dsk-grid">
+<div class="dsk-card"><p class="dsk-k">Check records</p><p class="dsk-v new dm-tick">✓ All records match</p><p class="dsk-n new">Checked just now.</p><p class="dsk-n old">Recompute every record… from its first row · true · (0 rows)</p></div>
+<div class="dsk-card"><p class="dsk-k">Escalations</p>
+<div class="new"><p class="dsk-v">All caught up</p><p class="dsk-n">A money matter sent by an employee will appear here.</p><div class="dm-in"><button class="dm-btn">Open Escalations</button><span class="dm-link">How escalations work →</span></div></div>
+<p class="dsk-n old">Nothing has crossed yet</p></div></div>
+<p class="dsk-n new" style="margin-top:14px"><span class="dm-link">How this works →</span></p>
+<p class="dsk-n old" style="margin-top:14px">Only counts and plain words cross this link… the Command OS never calls Executive Command.</p>
 </section>
-<section class="scr" id="dash">
-<span class="chip"><span class="dot g"></span><span class="new">Connecting securely…</span><span class="old">Connecting…</span></span>
-<h2 class="h1">Good evening, Command Head</h2><p class="sub new">Monday, 7 December · Lahore, PKT</p><p class="sub old">Monday, 7 December</p>
-<div class="grid"><div class="card"><h3>Urgent alerts</h3><div class="new"><span style="color:var(--warn)">▲</span> <span class="big">1</span> needs you<div class="small">Oldest: 9 days 20 hours</div><br><button class="btn">Acknowledge</button></div><div class="old"><span class="big">0</span> is healthy<div class="small" style="color:#ffaa46">1 not acknowledged, oldest 236 h 44 min</div></div></div>
-<div class="card"><h3>Plans and prices</h3><div class="new">Plans and prices will show here when billing is connected.</div><div class="old">Plans and prices are not connected yet</div></div>
-<div class="card"><h3>System health</h3><div class="new tick">✓ All checks passing<div class="small">Technical names are on the Systems page.</div></div><div class="old">Everything we measure is working<div class="small">QUIC, HTTP/3 edge, ClamAV</div></div></div></div>
+
+<section class="dm-sec" id="dash">
+<div class="dsk-bar"><span class="dsk-chip" data-live="connecting"><i></i><span class="new">Connecting securely…</span><span class="old">Connecting…</span></span><button type="button" class="dsk-av" aria-label="Account menu"><span class="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span><span class="dsk-av-tt"><span class="dsk-av-t">COMMAND HEAD</span><span class="dsk-av-u">resolutionhub@anexomail.com</span></span></button></div>
+<header class="dsk-top"><div><p class="dsk-hi">Good evening,</p><h1 class="dsk-h1">Command Head</h1></div>
+<div class="dsk-clock">7:55 PM<small><span class="new">Monday, December 7 · Lahore, PKT</span><span class="old">Monday, December 7</span></small></div></header>
+<div class="dsk-grid">
+<div class="dsk-card"><p class="dsk-k">Urgent alerts</p>
+<div class="new"><p class="dm-big"><span class="dm-warn">▲</span> 1</p><p class="dsk-v">needs you</p><p class="dsk-n">Oldest: 9 days 20 hours</p><div class="dm-in"><button class="dm-btn">Acknowledge</button></div></div>
+<div class="old"><p class="dm-big">0</p><p class="dsk-v">is healthy</p><p class="dsk-n dm-warn">1 not acknowledged, oldest 236 h 44 min</p></div></div>
+<div class="dsk-card"><p class="dsk-k">Plans and prices</p><p class="dsk-n new">Plans and prices will show here when billing is connected.</p><p class="dsk-n old">Plans and prices are not connected yet</p></div>
+<div class="dsk-card"><p class="dsk-k">System health</p><div class="new"><p class="dsk-v dm-tick">✓ All checks passing</p><p class="dsk-n">Technical names are on the Systems page.</p></div>
+<div class="old"><p class="dsk-v">Everything we measure is working</p><p class="dsk-n">QUIC, HTTP/3 edge, ClamAV</p></div></div></div>
 </section>
-<section class="scr" id="vault">
-<h2 class="h1 new">Security Vault</h2><h2 class="h1 old">RESTRICTED VAULT PERIMETER</h2>
-<p class="sub new">Only the Chairman can open this area. Your keys stay on your devices.</p>
-<p class="sub old">Operators must remain outside this red zone and never attempt access.</p>
-<div class="card"><h3>Unlock</h3><button class="btn">Unlock</button> <span class="small new">Need a weaker setting? Chairman only: Advanced ▾</span><span class="old"><button class="btn" style="margin-left:8px">Stop requiring device-bound session</button></span></div>
+
+<section class="dm-sec" id="vault">
+<div class="dsk-bar"><span class="dsk-chip" data-live="live"><i></i>Live verified</span><button type="button" class="dsk-av" aria-label="Account menu"><span class="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span><span class="dsk-av-tt"><span class="dsk-av-t">COMMAND HEAD</span><span class="dsk-av-u">resolutionhub@anexomail.com</span></span></button></div>
+<header class="dsk-top"><div><p class="dsk-hi new">Security</p><p class="dsk-hi old">Restricted Vault Perimeter</p>
+<h1 class="dsk-h1 new">Security Vault</h1><h1 class="dsk-h1 old">RESTRICTED VAULT PERIMETER</h1></div></header>
+<p class="dsk-n new" style="max-width:62ch">Only the Chairman can open this area. Your keys stay on your devices.</p>
+<p class="dsk-n old" style="max-width:62ch">Operators must remain outside this red zone and never attempt access.</p>
+<div class="dsk-card" style="margin-top:14px"><p class="dsk-k">Unlock</p><div class="dm-in"><button class="dm-btn">Unlock</button>
+<span class="dsk-n new" style="margin:0">Need a weaker setting? Chairman only: Advanced ▾</span>
+<button class="dsk-out old" style="margin:0">Stop requiring device-bound session</button></div></div>
 </section>
-<section class="scr" id="soon">
-<h2 class="h1 new">Mailboxes is coming soon</h2><h2 class="h1 old">Page not found</h2>
-<p class="sub new">We are building this part now. We will tell you the moment it opens.</p>
-<p class="sub old">The Desk has no page called mailboxes.</p>
-<button class="btn new">Back to Dashboard</button>
+
+<section class="dm-sec" id="soon">
+<div class="dsk-bar"><span class="dsk-chip" data-live="live"><i></i>Live verified</span><button type="button" class="dsk-av" aria-label="Account menu"><span class="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span><span class="dsk-av-tt"><span class="dsk-av-t">COMMAND HEAD</span><span class="dsk-av-u">resolutionhub@anexomail.com</span></span></button></div>
+<header class="dsk-top"><div><h1 class="dsk-h1 new">Mailboxes is coming soon</h1><h1 class="dsk-h1 old">Page not found</h1></div></header>
+<p class="dsk-n new" style="max-width:62ch">We are building this part now. We will tell you the moment it opens.</p>
+<p class="dsk-n old" style="max-width:62ch">The Desk has no page called mailboxes.</p>
+<div class="dm-in new"><button class="dm-btn">Back to Dashboard</button></div>
 </section>
 </main></div></div>
 <script>
-var r=document.getElementById('root'),tg=document.getElementById('tg');
-function set(n){r.className=n?'':'mode-old';tg.setAttribute('aria-pressed',n);tg.textContent=n?'Showing: NEW words (tap for today)':'Showing: TODAY words (tap for new)'}
-set(true);var nw=true;tg.onclick=function(){nw=!nw;set(nw)};
-document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('show',s.id===b.dataset.s)})}});
+var r=document.getElementById('root'),tg=document.getElementById('tg'),nw=true;
+function set(){r.className=nw?'':'mode-old';tg.setAttribute('aria-pressed',nw);tg.textContent=nw?'Showing NEW words. Tap for today':'Showing TODAY words. Tap for new'}
+tg.onclick=function(){nw=!nw;set()};set();
+document.querySelectorAll('.dm-tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.dm-tab').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');document.querySelectorAll('.dm-sec').forEach(function(s){s.classList.toggle('show',s.id===b.dataset.s)})}});
 </script>
