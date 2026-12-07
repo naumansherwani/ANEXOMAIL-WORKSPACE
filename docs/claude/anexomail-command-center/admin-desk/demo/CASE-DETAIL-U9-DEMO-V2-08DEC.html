@@ -1,0 +1,49 @@
+<title>Case Detail Demo V2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#0b1630;--card:rgba(255,255,255,.05);--fg:#eaf0fb;--mute:#9fb3d6;--line:rgba(255,255,255,.14);--ok:#7fd6a4;--warn:#f2c46d;--bad:#ff8f8f;--ac:#4a76c4}
+body{background:var(--bg);color:var(--fg);font:15px Inter,system-ui,sans-serif;margin:0;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}.crumb{color:var(--mute);font-size:13px;margin-bottom:10px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;margin:0;display:inline;background:linear-gradient(90deg,#9db8ee,#b9a9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chip{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12.5px}.urgent{color:var(--bad);border-color:var(--bad)}.open{color:var(--warn)}
+button{min-height:44px;padding:0 16px;border-radius:12px;font:inherit;border:1px solid oklch(0.80 0.012 252/.5);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}
+button.main{border-color:oklch(0.80 0.012 252);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18)}
+.copy{min-height:32px;padding:0 10px;font-size:12px;margin-left:8px}
+.path{display:flex;gap:0;margin:14px 0;overflow-x:auto}.path span{flex:1 0 auto;padding:10px 18px;border:1px solid var(--line);font-size:13px;color:var(--mute);text-align:center;white-space:nowrap}
+.path span:first-child{border-radius:12px 0 0 12px}.path span:last-child{border-radius:0 12px 12px 0}.path .done{color:var(--ok)}.path .now{background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));color:#fff}
+.sla{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);margin-bottom:14px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#4a76c4,#f2c46d)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;min-width:0;margin-bottom:14px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+dl{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mute)}dd{margin:0}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:7rem 1.6rem minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}li:first-child{border-top:0}li time{color:var(--mute);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ac);margin-top:5px}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.who{color:var(--mute);font-size:12.5px}.note{color:var(--mute);font-size:13px;margin:10px 0 0}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.seal{display:flex;gap:8px;align-items:center;border:1px solid var(--ok);border-radius:12px;padding:10px 12px;color:var(--ok);font-size:13px}
+kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.tabs button{min-height:36px;padding:0 14px;border-radius:99px}.tabs .on{border-color:var(--ac)}
+</style>
+<div class="wrap">
+<p class="crumb">Dashboard › Escalations › ANEXO-M-ESC-000123 &nbsp;·&nbsp; <b>DEMO V2 ONLY, sample data, nothing installed</b></p>
+<div class="head"><div><h1>ANEXO-M-ESC-000123</h1><button class="copy">Copy number</button><button class="copy">Copy link</button>
+<div class="chips"><span class="chip">Northwind Ltd</span><span class="chip">Money matter</span><span class="chip urgent">Urgent</span><span class="chip open">Open</span><span class="chip">Level 2: Executive Command</span><span class="chip">Owner: Ayesha K.</span></div></div>
+<div><button>‹ Previous <kbd>K</kbd></button> <button>Next ›<kbd>J</kbd></button> <button class="main">Back to the list <kbd>Esc</kbd></button></div></div>
+<div class="path" aria-label="Case path"><span class="done">✓ Received</span><span class="done">✓ Seen by team</span><span class="now">Working</span><span>Answered</span><span>Closed</span></div>
+<div class="sla"><b>Time limit: 4 hours</b> · due 8 Dec 05:58 · <span class="open">1 h 31 min left</span><div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="who">62% of the time used. Server clock. Turns amber at 50%, red at 90%, and the owner and the Chairman are told.</span></div>
+<div class="grid"><div>
+<section class="box"><h2>Summary</h2><dl><dt>Opened</dt><dd>8 Dec 2026, 01:58</dd><dt>Reason</dt><dd>Money matter passed to Executive Command</dd><dt>Plan</dt><dd>Business, 42 seats</dd><dt>Service state</dt><dd>Active</dd><dt>First reply</dt><dd>12 min (target 30 min) <span class="ok">✓ met</span></dd></dl><p class="note">Only fields that have a value are shown. The founder's note text is never shown here.</p></section>
+<section class="box"><h2>Activity (read only)</h2><div class="tabs"><button class="on">Everything</button><button>Team</button><button>System</button><button>Sender</button></div><ol>
+<li><time>01:58</time><span class="dot"></span><span>Case opened from the Command Center<br><span class="who">Sender · signed crossing accepted</span></span></li>
+<li><time>01:58</time><span class="dot"></span><span>Time limit set: 4 hours<br><span class="who">System</span></span></li>
+<li><time>02:10</time><span class="dot ok"></span><span>Seen by Ayesha K.<br><span class="who">Team · first reply 12 min</span></span></li>
+<li><time>02:31</time><span class="dot warn"></span><span>Half of the time used<br><span class="who">System · owner told</span></span></li>
+<li><time>03:05</time><span class="dot"></span><span>Moved to Working<br><span class="who">Ayesha K.</span></span></li></ol></section>
+</div><div>
+<section class="box"><h2>Proof</h2><div class="seal">✓ This case and its events match the signed record. Checked just now.</div><p class="note">Every read of this page is written to the hash-chained read record. Verified with both signatures.</p></section>
+<section class="box"><h2>The crossing that carried it</h2><dl><dt>Arrived</dt><dd>8 Dec 01:58</dd><dt>Answer</dt><dd class="ok">Accepted</dd><dt>Sent</dt><dd>1 time</dd></dl></section>
+<section class="box"><h2>A failed crossing (example)</h2><dl><dt>Arrived</dt><dd>7 Dec 23:40</dd><dt>Answer</dt><dd class="bad">Refused: too old</dd><dt>Next try</dt><dd>automatic, in 4 min (try 3 of 8)</dd></dl><p class="note">The sender tries again by itself. Nothing to press here.</p></section>
+<section class="box"><h2>Related</h2><p style="margin:0">2 other open cases for Northwind Ltd: ANEXO-M-ESC-000119, ANEXO-M-ESC-000121</p></section>
+<section class="box"><h2>Export</h2><button>Download proof pack</button><p class="note">The case, its activity and the signed check marks as one file.</p></section>
+</div></div></div>
