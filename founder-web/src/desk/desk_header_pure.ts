@@ -99,7 +99,7 @@ export const HEADER_CSS = `
 .dsk-find:hover{background:rgba(255,255,255,.07);border-color:rgba(160,200,255,.35)}.dsk-find:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
 .dsk-find svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
 .dsk-find .ft{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsk-find kbd{margin-left:auto;font:500 11px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--mute);background:none}
+.dsk-find kbd{margin-left:auto;flex:none;font:600 10px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--mute);background:rgba(255,255,255,.08)}
 @media (pointer:coarse){.dsk-find kbd{display:none}}
 @media (max-width:640px){.dsk-find{min-width:0;flex:0 0 44px;width:44px;padding:0;justify-content:center;border-radius:50%;margin-right:0}.dsk-find .ft,.dsk-find kbd{display:none}}
 .dsk-tool{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--glass);color:var(--ink);cursor:pointer;font:inherit}

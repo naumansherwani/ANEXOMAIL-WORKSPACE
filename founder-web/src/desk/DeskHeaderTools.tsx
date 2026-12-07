@@ -22,7 +22,7 @@ export function DeskHeaderTools({ badge, nav }: { badge: BadgeView | null; nav: 
   const bell = bellModel(badge), tog = (o: Open) => { setNote(""); setOpen((v) => (v === o ? "" : o)); };
   return (
     <>
-      <button type="button" className="dsk-find" aria-label="Search or jump to a page (Ctrl K)" title="Search · Ctrl+K" onClick={() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "palette" }))}>{ic(SEARCH)}<span className="ft">Search or jump to a page</span><kbd>Ctrl K</kbd></button>
+      <button type="button" className="dsk-find" aria-label="Search or jump to a page (Ctrl K)" title="Search · Ctrl+K" onClick={() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "palette" }))}>{ic(SEARCH)}<span className="ft">Search or jump to a page</span><kbd>⌘K</kbd></button>
       <span className="dsk-pop-wrap" style={{ position: "relative", display: "inline-flex" }}>
         <button type="button" className="dsk-tool" aria-label="Help" aria-expanded={open === "help"} aria-haspopup="true" title="Help" onClick={() => tog("help")}>{ic(HELP)}</button>
         {open === "help" && <div className="dsk-pop" role="region" aria-label="Help"><h4>Help</h4>
