@@ -58,11 +58,12 @@ export const readRecent = (): string[] => { try { const v = JSON.parse(window.lo
 export const writeRecent = (l: string[]): void => { try { window.localStorage.setItem(RK, JSON.stringify(l.slice(0, MAX_RECENT))); } catch { /* per-viewer convenience only */ } };
 
 /** U3: the bell shows only what the Hub really knows (open and late escalations from the signed badge answer). Nothing is invented. */
-export type BellRow = { text: string; to: string; tone: "bad" | "plain" };
+/** Each row carries its own screen (to) and says in plain words where a click lands (where): the click opens that exact place, never a general page. */
+export type BellRow = { text: string; to: string; where: string; tone: "bad" | "plain" };
 export function bellModel(b: BadgeView | null): { count: number; rows: BellRow[]; aria: string } {
   const rows: BellRow[] = [];
-  if (b && b.breached > 0) rows.push({ text: `${b.breached} escalation${b.breached === 1 ? " is" : "s are"} past the answer time`, to: "/dashboard/bridge", tone: "bad" });
-  if (b && b.open > b.breached) rows.push({ text: `${b.open - b.breached} open escalation${b.open - b.breached === 1 ? "" : "s"} waiting`, to: "/dashboard/bridge", tone: "plain" });
+  if (b && b.breached > 0) rows.push({ text: `${b.breached} escalation${b.breached === 1 ? " is" : "s are"} past the answer time`, to: "/dashboard/bridge", where: "Opens Bridge, the escalations past their answer time", tone: "bad" });
+  if (b && b.open > b.breached) rows.push({ text: `${b.open - b.breached} open escalation${b.open - b.breached === 1 ? "" : "s"} waiting`, to: "/dashboard/bridge", where: "Opens Bridge, the open escalations", tone: "plain" });
   const count = b ? b.open : 0;
   return { count, rows, aria: count ? `Notifications, ${count} need attention` : "Notifications, none" };
 }
@@ -94,6 +95,13 @@ applyHeader();
 /** Header CSS. Hub colours only; the light theme changes the shell tokens (ink, mute, glass, line, ground). */
 export const HEADER_CSS = `
 .dsk-bar{gap:8px}
+.dsk-find{flex:1 1 360px;min-width:min(420px,38vw);max-width:460px;margin-right:auto;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 12px;background:var(--glass);border:1px solid var(--line);color:var(--mute);border-radius:10px;font:400 13px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.dsk-find:hover{background:rgba(255,255,255,.07);border-color:rgba(160,200,255,.35)}.dsk-find:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
+.dsk-find svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
+.dsk-find .ft{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsk-find kbd{margin-left:auto;font:500 11px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--mute);background:none}
+@media (pointer:coarse){.dsk-find kbd{display:none}}
+@media (max-width:640px){.dsk-find{min-width:0;flex:0 0 44px;width:44px;padding:0;justify-content:center;border-radius:50%;margin-right:0}.dsk-find .ft,.dsk-find kbd{display:none}}
 .dsk-tool{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--glass);color:var(--ink);cursor:pointer;font:inherit}
 .dsk-tool:hover{border-color:rgba(160,200,255,.4)}.dsk-tool:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
 .dsk-tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

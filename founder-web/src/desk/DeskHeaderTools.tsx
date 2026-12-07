@@ -22,7 +22,7 @@ export function DeskHeaderTools({ badge, nav }: { badge: BadgeView | null; nav: 
   const bell = bellModel(badge), tog = (o: Open) => { setNote(""); setOpen((v) => (v === o ? "" : o)); };
   return (
     <>
-      <button type="button" className="dsk-tool" aria-label="Search (Ctrl K)" title="Search · Ctrl+K" onClick={() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "palette" }))}>{ic(SEARCH)}</button>
+      <button type="button" className="dsk-find" aria-label="Search or jump to a page (Ctrl K)" title="Search · Ctrl+K" onClick={() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "palette" }))}>{ic(SEARCH)}<span className="ft">Search or jump to a page</span><kbd>Ctrl K</kbd></button>
       <span className="dsk-pop-wrap" style={{ position: "relative", display: "inline-flex" }}>
         <button type="button" className="dsk-tool" aria-label="Help" aria-expanded={open === "help"} aria-haspopup="true" title="Help" onClick={() => tog("help")}>{ic(HELP)}</button>
         {open === "help" && <div className="dsk-pop" role="region" aria-label="Help"><h4>Help</h4>
@@ -34,7 +34,7 @@ export function DeskHeaderTools({ badge, nav }: { badge: BadgeView | null; nav: 
       <span className="dsk-pop-wrap" style={{ position: "relative", display: "inline-flex" }}>
         <button type="button" className="dsk-tool" aria-label={bell.aria} aria-expanded={open === "bell"} aria-haspopup="true" title="Notifications" onClick={() => tog("bell")}>{ic(BELL)}{bell.count > 0 && <b data-t={badge && badge.breached > 0 ? "bad" : "plain"} aria-hidden="true">{bell.count > 99 ? "99+" : bell.count}</b>}</button>
         {open === "bell" && <div className="dsk-pop" role="region" aria-label="Notifications"><h4>Notifications</h4>
-          {bell.rows.length === 0 ? <p>All caught up. Nothing needs you right now.</p> : bell.rows.map((r) => <button key={r.text} type="button" onClick={() => { setOpen(""); nav(r.to); }}>{r.text}<small>Open the Bridge screen</small></button>)}</div>}
+          {bell.rows.length === 0 ? <p>All caught up. Nothing needs you right now.</p> : bell.rows.map((r) => <button key={r.text} type="button" onClick={() => { setOpen(""); nav(r.to); }}>{r.text}<small>{r.where}</small></button>)}</div>}
       </span>
     </>
   );

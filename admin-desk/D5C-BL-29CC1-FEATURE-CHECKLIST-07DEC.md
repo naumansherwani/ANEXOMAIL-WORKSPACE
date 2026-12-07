@@ -22,3 +22,4 @@ Mandatory rule of his (7 Dec): for the Mailboxes phase the web search and the de
 ## PART 2 HEADER CODE LINES WRITTEN 7 Dec (gate ids BL-29CC1-D5C-10..17)
 - D5C-10 U6 tab title; D5C-11 U5 breadcrumbs; D5C-12 U2 prefix modes + recent first; D5C-13 palette groups; D5C-14 U3 bell (real numbers only); D5C-15 U2/U3/U4 tools in one place; D5C-16 U1 Settings row + tab title; D5C-17 U7 theme and language per device.
 - HONEST LIMITS: light theme changes the shell colours, inner screens with fixed dark colours are to be looked at live; Urdu sets right-to-left only, screen words stay English until translated; Profile and Devices rows stay disabled until their screens exist; notifications show only the signed bridge badge numbers.
+- D5C-18 U2 wide search box (founder find copy); D5C-19 U3 bell row says where it opens (gate ids BL-29CC1-D5C-18..19).

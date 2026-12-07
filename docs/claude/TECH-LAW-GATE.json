@@ -7828,6 +7828,24 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-18",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, code kero): U2 the wide Search or jump to a page box, the founder find box copied with Hub tokens, folds to a 44 px icon on a phone. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/DeskHeaderTools.tsx",
+   "must": "Search or jump to a page",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-19",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, code kero): U3 every bell row carries its own screen and says where a click opens. Rule 52 hybrid untouched: the bell reads only the signed badge.",
+   "file": "founder-web/src/desk/desk_header_pure.ts",
+   "must": "where: \"Opens Bridge, the open escalations\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
