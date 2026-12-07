@@ -55,3 +55,21 @@ WEB SEARCH (read from the GitLab pagination guidelines page, 8 Dec): offset pagi
 - U8-22 Read rate limit 120 pages a minute per member (OWASP API4); the screen says so in plain words.
 - U8-23 Counts for the same question (facets): total, late, by urgency, by route; capped at 10000.
 - U8-24 One case with its whole timeline (desk.fadm_escalation_detail, Rust door /desk/v1/escalations/detail), shown under Open selected; never the note. Heading gradient (his word).
+
+## PART 5 DETAILS U9 + RETRY U10 (STARTED 8 Dec 2026 by his order; checklist written BEFORE code; DEMO FIRST, UI law)
+WEB SEARCH (read from the pages, 8 Dec): (1) GitHub redelivery docs: deliveries are listed with a GUID, you open one and press Redeliver; only the last 3 days can be redelivered; GitHub does NOT redeliver failed deliveries by itself; only owners/admins may redeliver. (2) Oracle case details page: header with list name and Next record, a summary region of only the fields that have values, a details region, Related (links to other cases), Actions, and a read-only History folder that updates by itself. (3) ServiceNow / Dynamics case timeline pages (titles read): one ordered timeline of every event on the case.
+DECISION FROM THE ONE-WAY LAW (told plainly): the Hub NEVER calls the founder, so a retry cannot be pressed in the Hub. The retry of a failed crossing lives where the sender lives: the founder sender already retries by itself (E212: backoff, same request id, quarantine after 8). Hub U10 therefore = the Hub shows the failed or refused crossing with its plain reason and plain next step ("the sender tries again by itself; nothing to press here"); the manual Send again button belongs to the founder Bridge page (F4 family, his demo first). HIS ANSWER NEEDED before U10 code.
+- U9-1 Own detail page per escalation: /dashboard/escalations/<public number> (address = the stored public number ANEXOM-ESC-..., no cursor, no column value); opens from a row and from Open selected; Back goes to the list with its filters kept (Oracle: list name on the header).
+- U9-2 Header: public number, company, reason, urgency chip, state chip, due time countdown (server clock), previous and next case in the list (Oracle Next record), 44 px targets.
+- U9-3 Summary region shows only fields that have a value (no empty rows, no "N/A"); the note is never shown.
+- U9-4 Timeline: every event of the case in order from the existing detail door (U8-24), read-only, append-only look, kernel-checked answer.
+- U9-5 Related: other open cases of the same company (count and numbers), TEST- never.
+- U9-6 Crossing detail: for the case, the signed crossing that carried it: arrival time, answer, refusal reason in plain words, request id stored, hashes never shown as raw columns except the short check mark.
+- U9-7 Evidence: one line says the read is on the hash-chained read record (U8-20), plain words.
+- U9-8 One code for 390/820/1200+, WCAG 2.2 AA, Hub colours + hand cursor, status message when a case loads, unknown number = plain Not found page.
+- U9-9 Server: reuse doors escalations/detail and crossings; any new read door only by schema-first on AD53, AD55, AD59, AD67, AD69; closed shape, Ed25519 AND ML-DSA-65.
+- U9-10 Rule 52 COMBO: RFC 9421 + WIMSE on the door, OWASP logging of every read.
+- U10-1 Failed or refused crossing shown with reason group, time, request id and the plain line that the sender retries by itself (no button in the Hub).
+- U10-2 Retry window words: the founder outbox keeps trying up to 8 times with growing waits, then holds the row (quarantine); the Hub shows the last arrival it saw, never a guess.
+- U10-3 (founder side, later, his demo first) Send again now button in the founder Bridge page for quarantined rows only, same request id (idempotency), owner touch.
+RULE 52 COMBO: S=yes M=N/A L=yes.
