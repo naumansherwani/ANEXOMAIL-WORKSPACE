@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { PAGES, SETTINGS_CSS, changedRows, drift, readLog, readRow, resetAll, rowOf, rowsOf, setRow, undoChange, valueWord, type PageId, type Row } from "./desk_settings_pure";
 import { readShowSpeed, setShowSpeed } from "./desk_speed_pure";
 import { LANGS, THEMES, readLang, readTheme, setLang, setTheme } from "./desk_header_pure";
 import { VERSION_LINE } from "./desk_plain_pure";
@@ -15,30 +16,61 @@ const css = `
 .dst-sw::before{content:"";position:absolute;left:0;top:7px;width:52px;height:30px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
 .dst-sw::after{content:"";position:absolute;top:10px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:transform .2s}
 .dst-sw[aria-pressed="true"]::before{background:rgba(74,118,196,.45)}.dst-sw[aria-pressed="true"]::after{transform:translateX(23px);background:#f5f8fb}
+
+.dst{max-width:1000px}.dst-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.dst-nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
+.dst-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:9px 12px;background:transparent;color:var(--mute);border:1px solid transparent;border-radius:12px;font:inherit;text-align:left;cursor:pointer}
+.dst-item b{font-size:14px;font-weight:600}.dst-item small{font-size:12px}.dst-item:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.dst-item[aria-current="page"]{background:rgba(111,166,242,.16);border-color:rgba(111,166,242,.35);color:#fff}
+.dst-fld{min-height:44px;min-width:200px;max-width:100%;background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit}
+.dst-btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);font:600 13px inherit;font-family:inherit;cursor:pointer}
+.dst-later{display:block;margin-top:2px;color:#FFD9A8;font-size:12.5px}
+.dst-hist{list-style:none;margin:0;padding:0}.dst-hist li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+@media (max-width:820px){.dst-grid{grid-template-columns:minmax(0,1fr)}.dst-nav{position:static;flex-direction:row;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.dst-item{flex:none}.dst-item small{display:none}}
 `;
-const sub = (cb: () => void) => { window.addEventListener("hub-account-change", cb); return () => window.removeEventListener("hub-account-change", cb); };
-/** Hub Settings, page Appearance: per device, apart from every other animation setting. */
-export function DeskSettings() {
-  const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed), showSpeed = useSyncExternalStore(sub, readShowSpeed, readShowSpeed), theme = useSyncExternalStore(sub, readTheme, readTheme), lang = useSyncExternalStore(sub, readLang, readLang);
+const sub = (cb: () => void) => { window.addEventListener("hub-account-change", cb); window.addEventListener("hub-settings-change", cb); return () => { window.removeEventListener("hub-account-change", cb); window.removeEventListener("hub-settings-change", cb); }; };
+const Switch = ({ on, label, set }: { on: boolean; label: string; set: (v: boolean) => void }) => <button type="button" className="dst-sw" aria-pressed={on} aria-label={label} onClick={() => set(!on)} />;
+const Seg = ({ value, options, label, set }: { value: string; options: readonly (readonly [string, string])[]; label: string; set: (v: string) => void }) => <div className="dst-seg" role="group" aria-label={label}>{options.map(([v, t]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => set(v)}>{t}</button>)}</div>;
+/** One stored row of the Hub Settings pages: the control follows the row kind, the change goes through setRow (applied, logged, undoable). */
+function RowView({ r, v }: { r: Row; v: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
   return (
-    <div className="dst"><style>{css}</style>
-      <h3>Appearance · This device</h3>
-      <div className="dst-box">
-        <div className="dst-row"><div><b>Account button look</b><small>Which look the account button at the top right uses.</small></div>
-          <div className="dst-seg" role="group" aria-label="Account button look">{LOOKS.map((l) => <button key={l.value} type="button" aria-pressed={look === l.value} onClick={() => setLook(l.value)}>{l.label}</button>)}</div></div>
-        <div className="dst-row"><div><b>Account button light</b><small>A soft light fades round the button. Off keeps it still. This device only.</small></div>
-          <button type="button" className="dst-sw" aria-pressed={light} aria-label="Account button light" onClick={() => setLight(!light)} /></div>
-        <div className="dst-row"><div><b>Account button light speed</b><small>One soft breath takes {breathSeconds(speed)} s at {SPEEDS.find((s) => s.value === speed)?.label}. The light only fades, so it stays smooth.</small></div>
-          <div className="dst-seg" role="group" aria-label="Account button light speed">{SPEEDS.map((s) => <button key={s.value} type="button" aria-pressed={speed === s.value} onClick={() => setSpeed(s.value)}>{s.label}</button>)}</div></div>
-        <div className="dst-row"><div><b>Show speed number</b><small>The number beside Live verified shows how fast the Command Center OS answers. Off hides it; the tooltip still tells it. This device only.</small></div>
-          <button type="button" className="dst-sw" aria-pressed={showSpeed} aria-label="Show speed number" onClick={() => setShowSpeed(!showSpeed)} /></div>
-        <div className="dst-row"><div><b>Appearance</b><small>Dark is the default. Light changes the shell colours; some inner screens are still dark. This device only.</small></div>
-          <div className="dst-seg" role="group" aria-label="Appearance">{THEMES.map((t) => <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)}>{t.label}</button>)}</div></div>
-        <div className="dst-row"><div><b>Language</b><small>Urdu turns the page right to left. Screen words stay English until they are translated. This device only.</small></div>
-          <div className="dst-seg" role="group" aria-label="Language">{LANGS.map((l) => <button key={l.value} type="button" aria-pressed={lang === l.value} onClick={() => setLang(l.value)}>{l.label}</button>)}</div></div>
+    <div className="dst-row"><div><b>{r.title}</b><small>{r.text}</small>{r.later && <small className="dst-later">{r.later}</small>}</div>
+      {r.kind === "toggle" && <Switch on={v === "1"} label={r.title} set={(x) => setRow(r.key, x ? "1" : "0")} />}
+      {r.kind === "choice" && <Seg value={v} options={r.options ?? []} label={r.title} set={(x) => setRow(r.key, x)} />}
+      {r.kind === "text" && <span><input className="dst-fld" aria-label={r.title} value={draft ?? v} maxLength={r.max} onChange={(e) => setDraft(e.target.value)} /> <button type="button" className="dst-btn" disabled={draft === null || draft === v} onClick={() => { setRow(r.key, draft ?? ""); setDraft(null); }}>Save</button></span>}
+    </div>
+  );
+}
+/** Hub Settings: the list of pages on the left, the open page on the right (the pattern of the existing Settings, in the Hub look). AI settings do not exist here. */
+export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
+  const [page, setPage] = useState<PageId>("appearance");
+  useSyncExternalStore(sub, () => JSON.stringify([readLog().length, changedRows().length]), () => "");
+  const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed), showSpeed = useSyncExternalStore(sub, readShowSpeed, readShowSpeed), theme = useSyncExternalStore(sub, readTheme, readTheme), lang = useSyncExternalStore(sub, readLang, readLang);
+  const rows = (p: PageId) => rowsOf(p).map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />);
+  const log = readLog(), d = drift();
+  return (
+    <div className="dst"><style>{css + SETTINGS_CSS}</style>
+      <div className="dst-grid">
+        <nav className="dst-nav" aria-label="Settings sections">{PAGES.map((p) => <button key={p.id} type="button" className="dst-item" aria-current={page === p.id ? "page" : undefined} onClick={() => setPage(p.id)}><b>{p.title}</b><small>{p.note}</small></button>)}</nav>
+        <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
+          {page === "personal" && <><h3>Profile</h3><div className="dst-box">{rows("personal").slice(0, 1)}<div className="dst-row"><div><b>Sign-in address</b><small>The address you sign in with. Only the Chairman can change it.</small></div><span>resolutionhub@anexomail.com</span></div></div><h3>Time zone</h3><div className="dst-box">{rows("personal").slice(1, 2)}</div><h3>Sending</h3><div className="dst-box">{rows("personal").slice(2)}</div></>}
+          {page === "workspace" && <><h3>Company-wide behaviour</h3><div className="dst-box">{rows("workspace")}</div></>}
+          {page === "appearance" && <><h3>This device</h3><div className="dst-box">
+            <div className="dst-row"><div><b>Account button look</b><small>Which look the account button at the top right uses.</small></div><Seg value={look} options={LOOKS.map((l) => [l.value, l.label] as const)} label="Account button look" set={(v) => setLook(v as "glass" | "seal")} /></div>
+            <div className="dst-row"><div><b>Account button light</b><small>A soft light fades round the button. Off keeps it still. This device only.</small></div><Switch on={light} label="Account button light" set={setLight} /></div>
+            <div className="dst-row"><div><b>Account button light speed</b><small>One soft breath takes {breathSeconds(speed)} s at {SPEEDS.find((x) => x.value === speed)?.label}. The light only fades, so it stays smooth.</small></div><Seg value={speed} options={SPEEDS.map((x) => [x.value, x.label] as const)} label="Account button light speed" set={(v) => setSpeed(v as "slow" | "medium" | "fast" | "max")} /></div>
+            <div className="dst-row"><div><b>Show speed number</b><small>The number beside Live verified shows how fast the Command Center OS answers. Off hides it; the tooltip still tells it. This device only.</small></div><button type="button" className="dst-sw" aria-pressed={showSpeed} aria-label="Show speed number" onClick={() => setShowSpeed(!showSpeed)} /></div>
+            <div className="dst-row"><div><b>Appearance</b><small>Dark is the default. Light changes the shell colours; some inner screens are still dark. This device only.</small></div><div className="dst-seg" role="group" aria-label="Appearance">{THEMES.map((t) => <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)}>{t.label}</button>)}</div></div>
+            <div className="dst-row"><div><b>Language</b><small>Urdu turns the page right to left. Screen words stay English until they are translated. This device only.</small></div><Seg value={lang} options={LANGS.map((l) => [l.value, l.label] as const)} label="Language" set={(v) => setLang(v as "en" | "ur")} /></div>
+            {rows("appearance")}</div></>}
+          {page === "notifications" && <><h3>Who may interrupt you</h3><div className="dst-box">{rows("notifications")}</div></>}
+          {page === "privacy" && <><h3>Tracking and read receipts</h3><div className="dst-box"><div className="dst-row"><div><b>Read receipts</b><small>The Command Center OS never tells a sender when you open their mail. There is nothing to switch on.</small></div><span>Never sent</span></div>{rows("privacy")}</div><h3>Your keys and session</h3><div className="dst-box"><div className="dst-row"><div><b>Security keys</b><small>Add or check the keys that open the Security Vault.</small></div><button type="button" className="dst-btn" onClick={() => nav?.("/dashboard/security")}>Open Security Vault</button></div><div className="dst-row"><div><b>Devices and sessions</b><small>Every device that holds a session for this account. Coming soon.</small></div><span>Coming soon</span></div></div></>}
+          {page === "history" && <><h3>Every change, one click to undo</h3><div className="dst-box">{log.length === 0 ? <div className="dst-row"><div><b>No changes yet</b><small>When you change a setting on this device it shows here with its old value.</small></div></div> : <ul className="dst-hist">{log.map((c, i) => { const r = rowOf(c.key); return r ? <li key={c.at + c.key}><span><b>{r.title}</b><small> {valueWord(r, c.from)} to {valueWord(r, c.to)} · {new Date(c.at).toLocaleString()}</small></span><button type="button" className="dst-btn" onClick={() => undoChange(i)}>Undo</button></li> : null; })}</ul>}</div></>}
+          {page === "drift" && <><h3>How far you are from the safe defaults</h3><div className="dst-box"><div className="dst-row"><div><b>{d.word}</b><small>{d.changed} of {d.total} settings on this device differ from the safe default.</small></div><button type="button" className="dst-btn" disabled={d.changed === 0} onClick={() => resetAll()}>Back to safe defaults</button></div>{changedRows().map((r) => <div className="dst-row" key={r.key}><div><b>{r.title}</b><small>Now {valueWord(r, readRow(r.key))}, safe default {valueWord(r, r.def)}</small></div><button type="button" className="dst-btn" onClick={() => setRow(r.key, r.def)}>Put back</button></div>)}</div></>}
+          {page === "about" && <><h3>About</h3><div className="dst-box"><div className="dst-row"><div><b>Version</b><small>{VERSION_LINE}</small></div></div></div></>}
+        </div>
       </div>
-      <h3>About</h3>
-      <div className="dst-box"><div className="dst-row"><div><b>Version</b><small>{VERSION_LINE}</small></div></div></div>
     </div>
   );
 }

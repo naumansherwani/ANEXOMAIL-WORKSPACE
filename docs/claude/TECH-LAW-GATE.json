@@ -7846,6 +7846,42 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-20",
+   "why": "BL-29CC1-D5C part 3 Hub Settings pages checklist line in CODE (his 7 Dec word: every founder Settings page except AI, moulded to the Hub, real codes): every page except AI is a page of the Hub list. Rule 52 hybrid untouched: per device, no data path.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "id: \"drift\", title: \"Drift and schedule\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-21",
+   "why": "BL-29CC1-D5C part 3 Hub Settings pages checklist line in CODE (his 7 Dec word: every founder Settings page except AI, moulded to the Hub, real codes): rows are stored per device, trusted only if the row knows the value, every change logged with its old value. Rule 52 hybrid untouched: per device, no data path.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "export const setRow = (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-22",
+   "why": "BL-29CC1-D5C part 3 Hub Settings pages checklist line in CODE (his 7 Dec word: every founder Settings page except AI, moulded to the Hub, real codes): Time machine undo and Drift distance from the safe defaults. Rule 52 hybrid untouched: per device, no data path.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "export const undoChange = (i: number)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-23",
+   "why": "BL-29CC1-D5C part 3 Hub Settings pages checklist line in CODE (his 7 Dec word: every founder Settings page except AI, moulded to the Hub, real codes): the Hub Settings screen: list left, open page right, old Appearance rows kept, link to the Security Vault. Rule 52 hybrid untouched: per device, no data path.",
+   "file": "founder-web/src/desk/DeskSettings.tsx",
+   "must": "aria-label=\"Settings sections\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
