@@ -100,7 +100,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (!card) {
     const planned = MODULES.find((m) => m.key === sub);
     const w = planned ? comingSoon(planned.label) : NO_SUCH_PAGE;
-    return <Shell title={w.title} back nav={nav}><p>{w.body}</p><DeskLink to="/dashboard" nav={nav} className="dbr-btn" label={w.action}>{w.action}</DeskLink></Shell>;
+    return <Shell title={w.title} back nav={nav}><p>{w.body}</p><DeskLink to="/dashboard" nav={nav} label={w.action}><span style={{display:"inline-flex",alignItems:"center",minHeight:44,padding:"0 18px",borderRadius:12,border:"1px solid rgba(160,200,255,.5)",background:"rgba(120,170,255,.16)"}}>{w.action}</span></DeskLink></Shell>;
   }
   const live = snap.state === "live";
   const note = snap.state === "connecting" ? "Connecting…" : live ? null : "Stale · not answering. The rows below are hidden until the stream is verified again.";
