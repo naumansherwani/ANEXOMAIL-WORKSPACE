@@ -1,6 +1,7 @@
 import { chipText, type StreamState } from "./desk_stream_pure";
 import { DeskSpeedNum } from "./DeskSpeed";
 import { SPEED_CSS, chipTip, speedView } from "./desk_speed_pure";
+import { HAND_CSS } from "./desk_hand_pure";
 import { DeskCommandBar } from "./DeskCommandBar";
 import { DeskCardGrid, DeskSubPage } from "./DeskCards";
 import type { Nav } from "./DeskNav";
@@ -175,7 +176,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const end = me ? parseWhen(me.expires_at) : null;
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }), date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") { setMenu(true); setHelpOpen(true); } else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
+    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS + HAND_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") { setMenu(true); setHelpOpen(true); } else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
       <nav className="dsk-rail" aria-label="Command Center OS">
         <div className="dsk-brand"><a href="/dashboard" className="dsk-home" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail Workspace, back to the dashboard" : "Anexomail Workspace, refresh the dashboard"}><BrandMark home={false} /></a></div>
         <div className="dsk-scroll">
