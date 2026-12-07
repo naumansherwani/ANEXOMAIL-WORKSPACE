@@ -11,13 +11,13 @@ h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);font-size:13px;margin:0 
 .card{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(2,8,22,.35);padding:14px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
 .bar>*{min-height:44px}
-input,select,button{font:inherit;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:0 12px;cursor:pointer}
-input[type=search],input[type=date]{cursor:text;min-width:0}input[type=search]{flex:1 1 180px}
+input,select,button{font:inherit;color:var(--ink);background:rgba(143,184,255,.12);border:1px solid #8FB8FF;border-radius:12px;padding:0 12px;cursor:pointer}
+input[type=search],input[type=date]{cursor:text;min-width:0;background:rgba(255,255,255,.04);border-color:var(--line)}input[type=search]{flex:1 1 180px}
 input[type=date]{color-scheme:dark}
 select{color-scheme:dark}
-button,select{min-height:44px}button:hover,select:hover{background:rgba(255,255,255,.04)}
-button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
-button.pri{background:linear-gradient(90deg,var(--navy),var(--blue));border-color:var(--blue)}
+button,select{min-height:44px}button:hover,select:hover{background:rgba(143,184,255,.12)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #8FB8FF;outline-offset:2px}
+button.pri{}
 .menu{position:relative}.pop{position:absolute;z-index:5;top:50px;left:0;min-width:210px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(10,18,38,.97)}
 .pop label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
 .pop[hidden]{display:none}
@@ -25,12 +25,12 @@ button.pri{background:linear-gradient(90deg,var(--navy),var(--blue));border-colo
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 th,td{text-align:left;padding:0 12px;height:48px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
-th button{border:0;background:transparent;padding:0;min-height:44px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
+th button{border:0;background:transparent !important;padding:0;min-height:44px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
 th button[aria-pressed=true]{color:var(--ink)}
-tr.sel td{background:rgba(74,118,196,.16)}
-td.c{width:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);min-height:0;cursor:pointer}
+tr.sel td{background:rgba(143,184,255,.14)}
+td.c{width:44px}input[type=checkbox]{width:20px;height:20px;accent-color:#8FB8FF;min-height:0;cursor:pointer}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
-.u-urgent{color:#ff9a9a;border-color:rgba(255,120,120,.5)}.u-high{color:#FFD9A8;border-color:rgba(var(--amber),.5)}.u-normal{color:#9cc0ff;border-color:rgba(110,162,255,.5)}
+.u-urgent{background:rgba(255,107,122,.14);color:#ff9aa6;border-color:rgba(255,107,122,.35)}.u-high{background:rgba(230,184,79,.14);color:#e6c36a;border-color:rgba(230,184,79,.35)}.u-normal{background:rgba(143,184,255,.12);color:#8FB8FF;border-color:#8FB8FF}
 .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--mute)}
 .pg{display:flex;gap:6px;align-items:center}.pg button{min-width:44px}
 button[disabled]{opacity:.4;cursor:not-allowed}
@@ -38,17 +38,36 @@ button[disabled]{opacity:.4;cursor:not-allowed}
 .cards{display:none}
 .hint{font-size:12px;color:var(--mute);margin-top:8px}
 @media(max-width:640px){.tw{display:none}.cards{display:grid;gap:10px}
-.cc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;background:rgba(255,255,255,.03)}.cc.sel{background:rgba(74,118,196,.16)}
+.cc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;background:rgba(255,255,255,.03)}.cc.sel{background:rgba(143,184,255,.14)}
 .cc .r{display:flex;justify-content:space-between;gap:8px;font-size:13px}.cc .k{color:var(--mute)}}
-</style></head><body><div class="wrap">
+
+/* CINEMATIC (additive, Hub colours untouched): aurora + glow + grid copied from DeskShell.tsx */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 45% at 94% 0%,rgba(var(--amber),.26),transparent 62%),radial-gradient(60% 55% at 6% 100%,rgba(15,52,96,.85),transparent 70%)}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(64% 40% at 90% 100%,rgba(var(--amber),.22),transparent 68%),radial-gradient(78% 36% at 42% 100%,rgba(111,166,242,.20),transparent 72%),radial-gradient(42% 26% at 4% 100%,rgba(var(--amber),.11),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent 14vw,rgba(160,200,255,.05) 14vw,rgba(160,200,255,.05) calc(14vw + 1px));box-shadow:inset 0 0 180px rgba(0,0,0,.55)}
+.wrap{position:relative;z-index:1}
+h1{background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#2c4f93,#8FB8FF,#eaf2ff,#8FB8FF,#2c4f93,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:rail 4s ease-in-out infinite alternate;will-change:background-position}
+@keyframes rail{from{background-position:-10% 0}to{background-position:110% 0}}
+tr.sel td{box-shadow:inset 0 0 18px rgba(143,184,255,.10)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 #8FB8FF}
+tbody tr td{transition:background .2s}
+.compact td,.compact th{height:36px}.compact .cc{padding:8px}
+.tools{display:flex;gap:8px;margin-left:auto}
+.seg{display:inline-flex;border:1px solid #8FB8FF;border-radius:12px;overflow:hidden}.seg button{border:0;border-radius:0;background:transparent}.seg button[aria-pressed=true]{background:rgba(143,184,255,.28)}
+.sel-bar{border:1px solid #8FB8FF;border-radius:12px;padding:6px 10px;background:rgba(143,184,255,.12);box-shadow:0 0 22px rgba(74,118,196,.25)}
+@media(prefers-reduced-motion:reduce){.card::before{animation:none}}
+</style></head><body><div class="glow"></div><div class="wrap">
 <h1>Escalations</h1>
-<p class="sub">Demo of the list. SAMPLE data. Hub colours and boxes. Nothing here is real.</p>
-<div class="note">New in this demo: columns you can show or hide, sort by a column, date range, page size, saved views, select and open. There is no jump to a page number (told plainly below the list).</div>
+<p class="sub">Demo of the list. SAMPLE data. Hub colours kept exactly as version 2 (preserved in LISTS-U8-DEMO-08DEC-v2-colours-preserved.html); cinematic aurora, glow and light added on top. Nothing here is real.</p>
+<div class="note">New in this demo: Row height (Comfortable or Compact) and Reload beside the toolbar, a selected-count bar, columns you can show or hide, sort by a column, date range, page size, saved views, select and open. There is no jump to a page number (told plainly below the list).</div>
 <div class="card">
 <div class="bar">
 <input type="search" id="q" placeholder="Search case number or company" aria-label="Search">
 <input type="date" id="d1" aria-label="From date"><input type="date" id="d2" aria-label="To date">
 <div class="menu"><button id="colb" aria-expanded="false">Columns</button><div class="pop" id="colp" hidden></div></div>
+<div class="tools"><span class="seg" role="group" aria-label="Row height"><button id="dc" aria-pressed="true">Comfortable</button><button id="dk" aria-pressed="false">Compact</button></span><button id="rl">Reload</button></div>
 <div class="menu"><button id="vb" aria-expanded="false">Saved views</button><div class="pop" id="vp" hidden>
 <button class="pri" id="vsave" style="width:100%">Save this view</button><div id="vl"></div></div></div>
 </div>
@@ -96,4 +115,7 @@ tog($("colb"),$("colp"));tog($("vb"),$("vp"));
 let views=[{n:"Money matters, newest",s:{sort:"due",dir:-1}}];
 function dv(){$("vl").innerHTML=views.map((v,i)=>'<button data-i="'+i+'" style="width:100%;margin-top:6px;text-align:left">'+v.n+"</button>").join("");$("vl").querySelectorAll("button").forEach(b=>b.onclick=()=>{Object.assign(S,views[+b.dataset.i].s);draw()})}
 $("vsave").onclick=()=>{views.push({n:"View "+(views.length+1)+" ("+S.sort+")",s:{sort:S.sort,dir:S.dir}});dv()};dv();draw();
+
+$("dc").onclick=$("dk").onclick=e=>{const c=e.target.id=="dk";document.querySelector(".card").classList.toggle("compact",c);$("dc").setAttribute("aria-pressed",!c);$("dk").setAttribute("aria-pressed",c)};
+$("rl").onclick=()=>{$("rl").textContent="Reloaded";setTimeout(()=>$("rl").textContent="Reload",1200);draw()};
 </script></body></html>

@@ -227,6 +227,7 @@ admin-desk/demo/HEADER-DEMO2-FOUNDER-SEARCH-07DEC.html
 admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
 admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
+admin-desk/demo/LISTS-U8-DEMO-08DEC-v2-colours-preserved.html
 admin-desk/demo/LISTS-U8-DEMO-08DEC.html
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
