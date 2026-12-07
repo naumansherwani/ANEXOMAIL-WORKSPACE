@@ -79,10 +79,11 @@ export const readSize = (): Size => { const n = Number(get(KS)); return sizeOk(n
 export const writeSize = (n: Size): void => put(KS, String(n));
 
 // ---- the case number as people see it (his 8 Dec word: ANEXOM-ESC-261201-00768). The stored number stays ESC-..., because the signed link and the records carry it; the screen adds the company mark in front.
-export const CASE_MARK = "ANEXOM-";
+export const CASE_MARK = "ANEXO-M-";   // his 8 Dec word: ANEXO-M-ESC-...; AD70 stores it, the older mark ANEXOM- still opens a case
+export const OLD_MARK = "ANEXOM-";
 export const showCase = (no: string): string => CASE_MARK + no;
 /** A search typed with the mark finds the same case. */
-export const stripMark = (q: string): string => { const t = q.trim().toLowerCase(); return t.startsWith(CASE_MARK.toLowerCase()) ? t.slice(CASE_MARK.length) : t; };
+export const stripMark = (q: string): string => { const t = q.trim().toLowerCase(); for (const m of [CASE_MARK, OLD_MARK]) if (t.startsWith(m.toLowerCase())) return t.slice(m.length); return t; };
 /** The difference between this screen and the Bridge, in plain words (his 8 Dec word: the software must say it). */
 export const WHERE_NOTE: readonly (readonly [string, string])[] = [
   ["Escalations (this screen)", "Every customer case your team opens. Most stay with your team and are solved here."],

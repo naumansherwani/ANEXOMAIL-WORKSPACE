@@ -192,8 +192,8 @@ founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-Bt4ubpWs.wasm
-founder-web/dist-desk/assets/desk-BhMshl7V.js
 founder-web/dist-desk/assets/desk-Cy7ct320.css
+founder-web/dist-desk/assets/desk-DlHgVWCQ.js
 founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css
@@ -385,6 +385,7 @@ founder-web/src/desk/DeskBridge.tsx
 founder-web/src/desk/DeskCards.tsx
 founder-web/src/desk/DeskCaseCompany.tsx
 founder-web/src/desk/DeskCaseCorrection.tsx
+founder-web/src/desk/DeskCaseDetail.tsx
 founder-web/src/desk/DeskCombobox.tsx
 founder-web/src/desk/DeskCommandBar.tsx
 founder-web/src/desk/DeskConsent.tsx
@@ -432,6 +433,8 @@ founder-web/src/desk/desk_cards.test.ts
 founder-web/src/desk/desk_cards.ts
 founder-web/src/desk/desk_case_company_pure.test.ts
 founder-web/src/desk/desk_case_company_pure.ts
+founder-web/src/desk/desk_case_detail_pure.test.ts
+founder-web/src/desk/desk_case_detail_pure.ts
 founder-web/src/desk/desk_case_pure.test.ts
 founder-web/src/desk/desk_case_pure.ts
 founder-web/src/desk/desk_consent_pure.test.ts

@@ -26,13 +26,13 @@ describe("D5C U8 list logic", () => {
     const r = parsePage(good)!.rows[1] as PageRow; const t = Date.parse("2026-12-08T09:30:00Z");
     expect(dueWords(r, t)).toContain("late"); expect(dueWords(r, Date.parse("2026-12-08T09:00:00Z"))).toContain("in 15 min"); expect(dueWords({ ...r, status: "closed" }, t)).not.toContain("late");
   });
-  test("the case number shows with the company mark and a search with the mark finds it", () => { expect(showCase("ESC-261201-00768")).toBe("ANEXOM-ESC-261201-00768"); expect(stripMark(" ANEXOM-ESC-2612 ")).toBe("esc-2612"); expect(pageBody({ company: "", q: "ANEXOM-ESC-261201-00768", from: "", to: "", size: 25 }, "first", null).q).toBe("esc-261201-00768"); expect(WHERE_NOTE.length).toBe(2); });
+  test("the case number shows with the company mark and a search with the mark finds it", () => { expect(showCase("ESC-261201-00768")).toBe("ANEXO-M-ESC-261201-00768"); expect(stripMark(" ANEXOM-ESC-2612 ")).toBe("esc-2612"); expect(pageBody({ company: "", q: "ANEXO-M-ESC-261201-00768", from: "", to: "", size: 25 }, "first", null).q).toBe("esc-261201-00768"); expect(WHERE_NOTE.length).toBe(2); });
   test("the screen says plainly that there is no page-number jump", () => { expect(PAGING_NOTE).toContain("cannot jump to page"); });
   test("no banned word on the list screen words", () => { for (const w of [PAGING_NOTE, ...COLS.map((c) => c[1])]) expect(/owner|founder|administrator|admin desk/i.test(w)).toBe(false); });
   test("second door: a page with public numbers parses, a wrong public number or cursor is refused, slow_down is an answer", () => {
-    const rows = good.rows.map((r) => ({ ...r, public_no: "ANEXOM-" + r.case_no }));
+    const rows = good.rows.map((r) => ({ ...r, public_no: "ANEXO-M-" + r.case_no }));
     const p = parsePage2({ why: "ok", rows, has_next: true, has_prev: false, next_cursor: "00000000000000000002|2", prev_cursor: null });
-    expect(p?.rows[0].publicNo).toBe("ANEXOM-ESC-261208-00002"); expect(p?.nextCursor).toBe("00000000000000000002|2");
+    expect(p?.rows[0].publicNo).toBe("ANEXO-M-ESC-261208-00002"); expect(p?.nextCursor).toBe("00000000000000000002|2");
     expect(parsePage2({ why: "ok", rows: [{ ...rows[0], public_no: "ANEXOM-ESC-000000-00009" }], has_next: false, has_prev: false })).toBeNull();
     expect(parsePage2({ why: "ok", rows, has_next: true, has_prev: false, next_cursor: "x; drop|1" })).toBeNull();
     expect(parsePage2({ why: "slow_down" })?.slow).toBe(true); expect(parsePage2({ why: "not_allowed" })).toBeNull();
@@ -46,7 +46,7 @@ describe("D5C U8 list logic", () => {
   test("facets and detail are closed shapes", () => {
     const f = parseFacets({ why: "ok", total: 60, capped: false, late: 3, by_urgency: { urgent: 20, high: 20, normal: 20 }, by_route: { executive_command: 45, staff: 15 }, by_state: {} });
     expect(f?.executive).toBe(45); expect(facetWords(f!)[0]).toBe("60 cases"); expect(parseFacets({ why: "ok", total: -1, capped: false })).toBeNull(); expect(parseFacets({ why: "not_allowed" })).toBeNull();
-    const d = parseDetail({ ...good.rows[0], public_no: "ANEXOM-" + good.rows[0].case_no, why: "ok", by: "x", events: [{ kind: "created", at: "2026-12-08T09:00:00Z" }, { kind: "queued", at: "2026-12-08T09:00:01Z" }] });
-    expect(d?.events.length).toBe(2); expect(parseDetail({ ...good.rows[0], public_no: "ANEXOM-" + good.rows[0].case_no, why: "ok", by: "x", events: [{ kind: "hacked", at: "2026-12-08T09:00:00Z" }] })).toBeNull();
+    const d = parseDetail({ ...good.rows[0], public_no: "ANEXO-M-" + good.rows[0].case_no, why: "ok", by: "x", events: [{ kind: "created", at: "2026-12-08T09:00:00Z" }, { kind: "queued", at: "2026-12-08T09:00:01Z" }] });
+    expect(d?.events.length).toBe(2); expect(parseDetail({ ...good.rows[0], public_no: "ANEXO-M-" + good.rows[0].case_no, why: "ok", by: "x", events: [{ kind: "hacked", at: "2026-12-08T09:00:00Z" }] })).toBeNull();
   });
 });

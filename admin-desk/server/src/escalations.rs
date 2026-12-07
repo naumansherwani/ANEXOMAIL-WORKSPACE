@@ -99,12 +99,13 @@ pub fn valid_cursor2(s: &str) -> bool {
 }
 pub fn valid_q(q: &str) -> bool { q.len() <= 40 && q.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b':' | b'-')) }
 pub fn valid_case_no(s: &str) -> bool {
-    let t = s.strip_prefix("ANEXOM-").unwrap_or(s); let p: Vec<&str> = t.split('-').collect();
+    let t = s.strip_prefix("ANEXO-M-").or_else(|| s.strip_prefix("ANEXOM-")).unwrap_or(s); let p: Vec<&str> = t.split('-').collect();   // the mark of today (AD70) and the older mark both open the case
     p.len() == 3 && p[0] == "ESC" && p[1].len() == 6 && p[1].bytes().all(|b| b.is_ascii_digit()) && (5..=12).contains(&p[2].len()) && p[2].bytes().all(|b| b.is_ascii_digit())
 }
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct Page2In { #[serde(default)] company_ref: Option<String>, #[serde(default)] all: bool, sort: String, asc: bool, #[serde(default)] cursor: Option<String>, dir: String, size: i32, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] q: Option<String> }
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct FacetsIn { #[serde(default)] company_ref: Option<String>, #[serde(default)] all: bool, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] q: Option<String> }
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct DetailIn { case_no: String }
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct CaseIn { case_no: String, #[serde(default)] as_of: Option<String> }
 fn ts(t: Option<&str>) -> String { t.map(|t| format!("{}::timestamptz", lit(t))).unwrap_or_else(|| "NULL::timestamptz".into()) }
 fn opt(t: Option<&str>) -> String { t.map(lit).unwrap_or_else(|| "NULL".into()) }
 async fn ask(c: &tokio_postgres::Client, sql: String, what: &str) -> Response {
@@ -144,6 +145,15 @@ pub async fn detail(h: HeaderMap, body: Bytes) -> Response {
     let Ok(b) = serde_json::from_slice::<DetailIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
     if !valid_case_no(&b.case_no) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
     ask(&c, format!("select desk.fadm_escalation_detail('{o}'::uuid, {})::text", lit(&b.case_no)), "detail").await
+}
+/// POST /desk/v1/escalations/case: the whole case page in ONE answer (AD70 desk.fadm_escalation_case): the case, its events with who did them, the state AS OF a past moment when `as_of` is given,
+/// the first answer time, the crossing that carried it, the other cases of the company, who else has it open, previous and next. Closed body; the number and the time are shape-checked before the database sees them.
+pub async fn case(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 256 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<CaseIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if !valid_case_no(&b.case_no) || !b.as_of.as_deref().map(valid_time).unwrap_or(true) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    ask(&c, format!("select desk.fadm_escalation_case('{o}'::uuid, {}, {})::text", lit(&b.case_no), ts(b.as_of.as_deref())), "case").await
 }
 
 // ------------------------------------------------------------------ the SIGNED HAND-OVER (L6) ------------------------------------------------------------------
@@ -292,7 +302,10 @@ mod tests {
     #[test] fn d5c_u8_page2_shapes_are_closed() {
         assert!(valid_cursor2("00000000000000000042|42") && valid_cursor2("co-1.x|7") && valid_cursor2("queued|123456789012345678"));
         assert!(!valid_cursor2("x; drop|1") && !valid_cursor2("abc") && !valid_cursor2("|5") && !valid_cursor2("a|") && !valid_cursor2("a|1x") && !valid_cursor2("a|1234567890123456789"));
-        assert!(valid_case_no("ESC-261201-00768") && valid_case_no("ANEXOM-ESC-261201-00768"));
+        assert!(valid_case_no("ESC-261201-00768") && valid_case_no("ANEXOM-ESC-261201-00768") && valid_case_no("ANEXO-M-ESC-261208-00123"));
+        assert!(!valid_case_no("ANEXO-M-ANEXOM-ESC-261208-00123") && !valid_case_no("ANEXO-ESC-261208-00123") && !valid_case_no("ANEXO-M-ESC-261208-00123 "));
+        assert!(serde_json::from_slice::<CaseIn>(br#"{"case_no":"ANEXO-M-ESC-261208-00123"}"#).is_ok() && serde_json::from_slice::<CaseIn>(br#"{"case_no":"ANEXO-M-ESC-261208-00123","as_of":"2026-12-08T01:00:00Z"}"#).is_ok());
+        assert!(serde_json::from_slice::<CaseIn>(br#"{"case_no":"ESC-261201-00768","as_of":"x","evil":1}"#).is_err() && !valid_time("now(); drop"));
         assert!(!valid_case_no("ANEXOM-ESC-261201-768") && !valid_case_no("ESC-2612-00768") && !valid_case_no("ESC-261201-00768'; drop") && !valid_case_no("XESC-261201-00768"));
         assert!(valid_q("anexom-esc-26") && !valid_q("a b") && !valid_q(&"a".repeat(41)));
         assert!(SORTS.contains(&"due") && !SORTS.contains(&"note"));

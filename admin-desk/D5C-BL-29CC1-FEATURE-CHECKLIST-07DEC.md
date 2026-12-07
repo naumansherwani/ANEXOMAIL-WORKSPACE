@@ -72,4 +72,11 @@ DECISION FROM THE ONE-WAY LAW (told plainly): the Hub NEVER calls the founder, s
 - U10-1 Failed or refused crossing shown with reason group, time, request id and the plain line that the sender retries by itself (no button in the Hub).
 - U10-2 Retry window words: the founder outbox keeps trying up to 8 times with growing waits, then holds the row (quarantine); the Hub shows the last arrival it saw, never a guess.
 - U10-3 (founder side, later, his demo first) Send again now button in the founder Bridge page for quarantined rows only, same request id (idempotency), owner touch.
+U9 IN CODE (8 Dec 2026, his word REAL CODES LIKHO on demo V3; SQL AD70 on top of AD69, nothing older edited):
+- U9-11 Case mark ANEXO-M- (his word): append-only mark history desk.fadm_escalation_mark, stored public_no = ANEXO-M- + engine number, the older mark ANEXOM- still opens a case (desk.fadm_escalation_no_norm).
+- U9-12 ONE case door desk.fadm_escalation_case (AD70) + Rust POST /desk/v1/escalations/case: case, events with who did them, first answer time, due, route, crossing, related cases of the company, previous and next, record check; never the note.
+- U9-13 As-of view: the case as it stood at any past moment; a moment before the case = not yet; a moment in the future refused.
+- U9-14 Also viewing: other members who opened the case in the last two minutes (from the read record), shown as a plain line.
+- U9-15 Case page DeskCaseDetail.tsx at /dashboard/escalations?case=ANEXO-M-ESC-...: path Received to Closed, two clocks (first answer, time to close: amber 50 percent, red 90 percent), proof with Check again, tabs Activity (filters), Crossings, Proof, earlier-time control, keys J K Esc 1 2 3 C, Hub colours only.
+- U9-16 Opens from the list (Open the case page under Open selected); copy number and copy link.
 RULE 52 COMBO: S=yes M=N/A L=yes.

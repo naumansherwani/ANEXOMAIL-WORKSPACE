@@ -1,0 +1,93 @@
+// ADMIN DESK (RESOLUTION HUB) D5c part 5 DETAILS U9: the case page. Pure rules only; the answer comes from POST /desk/v1/escalations/case (AD70 desk.fadm_escalation_case),
+// verified by the kernel (Ed25519 AND ML-DSA-65) before it reaches parseCase. A shape that is not exactly right gives null and the page shows "Data unavailable", never a guess.
+import { CASE_MARK, OLD_MARK } from "./desk_list_pure";
+
+export const KINDS = ["created", "queued", "received", "in_review", "decided", "returned", "closed", "stuck"] as const;
+export type Kind = (typeof KINDS)[number];
+const KSET = new Set<string>(KINDS);
+const PRI = new Set(["urgent", "high", "normal"]);
+const iso = (s: unknown): s is string => typeof s === "string" && s.length >= 10 && s.length <= 40 && !Number.isNaN(Date.parse(s));
+const str = (s: unknown, max: number): s is string => typeof s === "string" && s.length <= max;
+const nat = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
+const pubOk = (s: unknown): s is string => typeof s === "string" && /^ANEXO-M-ESC-[0-9]{6}-[0-9]{5,12}$/.test(s);
+
+export type Ev = { kind: Kind; at: string; by: string };
+export type Rel = { publicNo: string; reason: string; status: Kind };
+export type Case = {
+  caseNo: string; publicNo: string; company: string; reason: string; priority: "urgent" | "high" | "normal"; status: Kind; createdAt: string; asOf: string; live: boolean;
+  targetMin: number; dueAt: string; firstSeenAt: string | null; route: "executive_command" | "staff"; by: string; guide: string | null; events: Ev[];
+  related: Rel[]; relatedOpen: number; relatedClosed90: number; crossing: { at: string; tries: number } | null; viewers: string[]; prevNo: string | null; nextNo: string | null;
+  recordOk: boolean; eventsChecked: number;
+};
+export type Answer = { kind: "ok"; c: Case } | { kind: "not_yet"; publicNo: string; createdAt: string } | { kind: "word"; why: "bad_input" | "unknown_case" | "slow_down" };
+
+export function parseCase(j: unknown): Answer | null {
+  const x = j as Record<string, unknown> | null; if (x === null || typeof x !== "object") return null;
+  if (x.why === "bad_input" || x.why === "unknown_case" || x.why === "slow_down") return { kind: "word", why: x.why };
+  if (x.why === "not_yet") return pubOk(x.public_no) && iso(x.created_at) ? { kind: "not_yet", publicNo: x.public_no, createdAt: x.created_at } : null;
+  if (x.why !== "ok") return null;
+  if (!str(x.case_no, 24) || !pubOk(x.public_no) || x.public_no !== CASE_MARK + x.case_no || !str(x.company_ref, 64) || !str(x.reason, 40) || !PRI.has(String(x.priority)) || !KSET.has(String(x.status))) return null;
+  if (!iso(x.created_at) || !iso(x.as_of) || typeof x.live !== "boolean" || !nat(x.target_minutes) || !iso(x.due_at) || !(x.first_seen_at === null || iso(x.first_seen_at))) return null;
+  if (x.route !== "executive_command" && x.route !== "staff") return null;
+  if (!str(x.by, 120) || !(x.guide === null || str(x.guide, 40)) || typeof x.record_ok !== "boolean" || !nat(x.events_checked) || !nat(x.related_open) || !nat(x.related_closed_90)) return null;
+  if (!Array.isArray(x.events) || x.events.length > 500 || !Array.isArray(x.related) || x.related.length > 5 || !Array.isArray(x.viewers) || x.viewers.length > 5) return null;
+  const events: Ev[] = [];
+  for (const e of x.events as Record<string, unknown>[]) { if (e === null || typeof e !== "object" || !KSET.has(String(e.kind)) || !iso(e.at) || !str(e.by, 120)) return null; events.push({ kind: e.kind as Kind, at: e.at, by: e.by }); }
+  const related: Rel[] = [];
+  for (const r of x.related as Record<string, unknown>[]) { if (r === null || typeof r !== "object" || !pubOk(r.public_no) || !str(r.reason, 40) || !KSET.has(String(r.status))) return null; related.push({ publicNo: r.public_no, reason: r.reason, status: r.status as Kind }); }
+  const viewers: string[] = []; for (const v of x.viewers) { if (!str(v, 120)) return null; viewers.push(v); }
+  let crossing: Case["crossing"] = null;
+  if (x.crossing !== null) { const k = x.crossing as Record<string, unknown>; if (k === undefined || typeof k !== "object" || !iso(k.at) || !nat(k.tries) || k.tries < 1) return null; crossing = { at: k.at, tries: k.tries }; }
+  const nb = (v: unknown): string | null | undefined => (v === null || v === undefined ? null : pubOk(v) ? v : undefined);
+  const prevNo = nb(x.prev_no), nextNo = nb(x.next_no); if (prevNo === undefined || nextNo === undefined) return null;
+  if (x.events_checked !== events.length) return null;
+  return { kind: "ok", c: { caseNo: x.case_no, publicNo: x.public_no, company: x.company_ref, reason: x.reason, priority: x.priority as Case["priority"], status: x.status as Kind,
+    createdAt: x.created_at, asOf: x.as_of, live: x.live, targetMin: x.target_minutes, dueAt: x.due_at, firstSeenAt: x.first_seen_at as string | null, route: x.route, by: x.by,
+    guide: x.guide as string | null, events, related, relatedOpen: x.related_open, relatedClosed90: x.related_closed_90, crossing, viewers, prevNo, nextNo, recordOk: x.record_ok, eventsChecked: x.events_checked } };
+}
+
+/** The status path of the case page (the demo V3 words). stuck is shown on its own, never hidden. */
+export const PATH = ["Received", "Seen by team", "Working", "Answered", "Closed"] as const;
+export function pathStep(k: Kind): number {
+  switch (k) { case "created": case "queued": return 0; case "received": return 1; case "in_review": return 2; case "decided": case "returned": return 3; case "closed": return 4; default: return -1; }
+}
+export const KIND_WORDS: Record<Kind, string> = { created: "Case opened", queued: "Waiting to cross to Executive Command", received: "Seen by the team", in_review: "Work started", decided: "Answer given", returned: "Answer sent back", closed: "Case closed", stuck: "Could not cross after 8 tries" };
+export type Who = "everything" | "team" | "system" | "executive";
+export const WHO_TABS: readonly (readonly [Who, string])[] = [["everything", "Everything"], ["team", "Team"], ["system", "System"], ["executive", "Executive Command"]];
+export function whoOf(e: Ev): Exclude<Who, "everything"> { return e.kind === "decided" || e.kind === "returned" ? "executive" : e.by === "System" ? "system" : "team"; }
+export const filterEvents = (ev: readonly Ev[], w: Who): Ev[] => (w === "everything" ? [...ev] : ev.filter((e) => whoOf(e) === w));
+
+/** The two clocks. First answer: met or missed against the target. Time to close: used share of the target, amber at 50 percent, red at 90 percent; a closed case stops its clock. */
+export type Clock = { words: string; tone: "ok" | "warn" | "late" | "off"; used: number };
+const mins = (ms: number): string => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} h` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+export function firstAnswer(c: Case, now: number): Clock {
+  const t0 = Date.parse(c.createdAt), lim = c.targetMin * 60000;
+  if (c.firstSeenAt) { const took = Date.parse(c.firstSeenAt) - t0; return { words: `${mins(took)} (target ${mins(lim)}) · ${took <= lim ? "met" : "missed"}`, tone: took <= lim ? "ok" : "late", used: Math.min(1, took / lim) }; }
+  const gone = now - t0; return { words: gone > lim ? `Not seen yet · ${mins(gone - lim)} late` : `Not seen yet · ${mins(lim - gone)} left`, tone: gone > lim ? "late" : gone > lim / 2 ? "warn" : "off", used: Math.min(1, gone / lim) };
+}
+export function toClose(c: Case, now: number): Clock {
+  const t0 = Date.parse(c.createdAt), lim = Date.parse(c.dueAt) - t0;
+  if (c.status === "closed") { const at = Date.parse(c.events[c.events.length - 1]?.at ?? c.asOf) - t0; return { words: `Closed after ${mins(at)}`, tone: at <= lim ? "ok" : "late", used: Math.min(1, at / lim) }; }
+  const used = (now - t0) / lim, left = Date.parse(c.dueAt) - now;
+  return { words: left >= 0 ? `${mins(left)} left of ${mins(lim)}` : `${mins(-left)} past the due time`, tone: used >= 0.9 ? "late" : used >= 0.5 ? "warn" : "ok", used: Math.max(0, Math.min(1, used)) };
+}
+export const nextWords = (c: Case): string =>
+  c.status === "closed" ? "Nothing. This case is closed; it stays here as a record." :
+  c.status === "stuck" ? "The sender tries again by itself. Nothing to press here; if it stays stuck, tell the Chairman." :
+  c.route === "executive_command" ? (pathStep(c.status) < 3 ? "Executive Command answers this money matter. You will see the answer here as soon as it arrives." : "Close the case once the customer has the answer.") :
+  pathStep(c.status) < 2 ? "Your team starts work on it. Open it in your queue." : "Answer the customer, then close the case.";
+export const viewersWords = (v: readonly string[]): string | null => (v.length === 0 ? null : v.length === 1 ? `${v[0]} is also viewing` : `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]} are also viewing`);
+export const crossingWords = (c: Case): string => (c.crossing ? `Arrived over the signed connection, ${c.crossing.tries === 1 ? "first try" : `${c.crossing.tries} tries`}` : "Opened here by the team, no crossing");
+export const proofWords = (c: Case): string => (c.recordOk ? `Matches the signed record · ${c.eventsChecked} event${c.eventsChecked === 1 ? "" : "s"} checked` : "The record does not recompute. Tell the Chairman now.");
+export const WORDS = { bad_input: "That number or time is not right. Check it and try again.", unknown_case: "No case with this number, or it is not yours to see.", slow_down: "You are reading very fast. Wait a moment, then try again." } as const;
+
+/** The case page lives at /dashboard/escalations?case=ANEXO-M-ESC-... (old mark ANEXOM- opens it too). */
+export function caseFromSearch(search: string): string | null {
+  let v: string | null = null; try { v = new URLSearchParams(search).get("case"); } catch { return null; }
+  if (!v) return null; const u = v.trim().toUpperCase();
+  const t = u.startsWith(CASE_MARK) ? u.slice(CASE_MARK.length) : u.startsWith(OLD_MARK) ? u.slice(OLD_MARK.length) : u;
+  return /^ESC-[0-9]{6}-[0-9]{5,12}$/.test(t) ? CASE_MARK + t : null;
+}
+export const caseLink = (publicNo: string): string => `/dashboard/escalations?case=${encodeURIComponent(publicNo)}`;
+/** A typed or slider time becomes a UTC ISO string the door accepts; a time in the future means "now". */
+export function asOfIso(ms: number, now: number): string | null { return Number.isFinite(ms) && ms < now - 1000 ? new Date(ms).toISOString() : null; }

@@ -4,6 +4,7 @@ import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { reasonLabel, statusWords, companyOk } from "./desk_case_pure";
 import { ALL_NOTE, COLS, SIZES, SLOW_NOTE, SORT_NOTE, addView, answerTarget, dropView, dueWords, facetWords, facetsBody, infoWords, page2Body, parseDetail, parseFacets, parsePage2, readSize, readViews, readVis, routeWords, setCol, showCase, WHERE_NOTE, timeWords, writeSize, writeViews, writeVis, type ColKey, type Detail, type Dir, type Facets, type Page2, type PageRow, type Query, type Size, type View, type Vis } from "./desk_list_pure";
 import { readRow, setRow } from "./desk_settings_pure";
+import { caseLink } from "./desk_case_detail_pure";
 
 /** ADMIN DESK (RESOLUTION HUB) D5c part 4 LISTS U8: the Escalations list inside the Escalations sidebar item. Every page is a signed answer checked in the kernel (Ed25519 AND ML-DSA-65); a page that cannot be proven shows "Data unavailable" and keeps nothing.
  *  Keyset paging (AD68): first, previous, next, last; no jump to a page number. Hub colours as they are; the cinematic parts (aurora comes from the shell, edge light here) sit on top and stop under reduced motion or their own switch. */
@@ -41,7 +42,7 @@ html[data-hub-reduce="on"] .dl-edge,html[data-hub-listlight="off"] .dl-edge{anim
 
 const cell = (r: PageRow, k: ColKey, now: number) => k === "case" ? <b>{showCase(r.caseNo)}</b> : k === "reason" ? reasonLabel(r.reason) : k === "company" ? r.company : k === "urgency" ? <span className="dl-pill" data-p={r.priority}>{r.priority[0].toUpperCase() + r.priority.slice(1)}</span> : k === "due" ? dueWords(r, now) : statusWords(r.status);
 
-export function DeskEscalationList({ role = "" }: { role?: string }) {
+export function DeskEscalationList({ role = "", nav }: { role?: string; nav?: (to: string) => void }) {
   const chair = role.trim().toLowerCase() === "owner";
   const [qy, setQy] = useState<Query>({ company: "", q: "", from: "", to: "", size: readSize() });
   const [page, setPage] = useState<Page2 | null>(null), [facets, setFacets] = useState<Facets | null>(null), [all, setAll] = useState(false), [det, setDet] = useState<Detail | null>(null), [detBad, setDetBad] = useState(false), [bad, setBad] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
@@ -122,7 +123,7 @@ export function DeskEscalationList({ role = "" }: { role?: string }) {
         <p className="dl-hint">{SORT_NOTE}</p>
       </>}
       {msg && <p role="status" className="dl-hint">{msg}</p>}
-      {shown && <section className="dl-det" aria-label="Selected case"><div><b>{showCase(shown.caseNo)}</b><span>{(openAt ?? 0) + 1} of {chosen.length}</span></div>
+      {shown && <section className="dl-det" aria-label="Selected case"><div><b>{showCase(shown.caseNo)}</b><span>{(openAt ?? 0) + 1} of {chosen.length}</span>{nav && <a className="dl-btn" style={{display:"inline-flex",alignItems:"center",minHeight:44,padding:"0 14px"}} href={caseLink(showCase(shown.caseNo))} onClick={(e) => { e.preventDefault(); nav(caseLink(showCase(shown.caseNo))); }}>Open the case page</a>}</div>
         <div><span>Reason</span><span>{reasonLabel(shown.reason)}</span></div><div><span>Company</span><span>{shown.company}</span></div><div><span>Goes to</span><span>{routeWords(shown)}</span></div>
         <div><span>Arrived</span><span>{timeWords(shown.createdAt)}</span></div><div><span>Due</span><span>{dueWords(shown, now)} · target {answerTarget(shown)}</span></div><div><span>State</span><span>{statusWords(shown.status)}</span></div>
         {detBad && <p role="status" className="dl-hint"><b>{UNAVAILABLE_TEXT}</b> The timeline of this case could not be verified.</p>}

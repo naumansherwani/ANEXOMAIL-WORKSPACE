@@ -8022,7 +8022,7 @@
    "id": "BL-29CC1-D5C-39",
    "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-15 the list lives inside the Escalations sidebar item. Rule 52 hybrid untouched.",
    "file": "founder-web/src/desk/DeskCards.tsx",
-   "must": "<DeskEscalationList role={role} />",
+   "must": "<DeskEscalationList role={role} nav={nav} />",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -8212,6 +8212,96 @@
    "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-24 heading gradient in Hub colours. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
    "file": "founder-web/src/desk/DeskEscalationList.tsx",
    "must": ".dl-h{background:linear-gradient(90deg,#E8EEF9,#8FB8FF)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-61",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-11 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_escalation_mark",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-62",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-11 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "GENERATED ALWAYS AS ('ANEXO-M-' || case_no) STORED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-63",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-12 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_case(p_actor uuid, p_no text, p_as_of timestamptz)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-64",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-12 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs",
+   "must": "pub async fn case(h: HeaderMap, body: Bytes) -> Response",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-65",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-12 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/escalations/case\", post(escalations::case))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-66",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-13 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "IF t < c.created_at THEN RETURN jsonb_build_object('why', 'not_yet'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-67",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-14 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "r.at > clock_timestamp() - interval '2 minutes'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-68",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-15 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskCaseDetail.tsx",
+   "must": "deskCall(\"POST\", \"/desk/v1/escalations/case\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-69",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-15 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/desk_case_detail_pure.ts",
+   "must": "export function toClose(c: Case, now: number): Clock",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-70",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-16 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "Open the case page",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

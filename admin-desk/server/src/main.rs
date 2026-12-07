@@ -215,6 +215,7 @@ async fn main() {
         .route("/desk/v1/escalations/page2", post(escalations::page2))
         .route("/desk/v1/escalations/facets", post(escalations::facets))
         .route("/desk/v1/escalations/detail", post(escalations::detail))
+        .route("/desk/v1/escalations/case", post(escalations::case))
         .route("/desk/v1/queues/pressure", post(pressure::queues))
         .route("/desk/v1/queues/risk", post(pressure::risk))
         .route("/desk/v1/security/health", post(security::health))

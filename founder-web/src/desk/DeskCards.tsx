@@ -1,4 +1,6 @@
 import { DeskLock } from "./DeskLock";
+import { DeskCaseDetail } from "./DeskCaseDetail";
+import { caseFromSearch } from "./desk_case_detail_pure";
 import { comingSoon, NO_SUCH_PAGE } from "./desk_plain_pure";
 import { MODULES } from "./modules/registry";
 import { useState, type ReactNode } from "react";
@@ -131,7 +133,8 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "consent") return <Shell title="Customer data access" back nav={nav}><p>{card.what}.</p><DeskConsent /></Shell>;
   if (card.id === "settings") return <Shell title="Settings" back nav={nav}><DeskSettings nav={nav} /></Shell>;
   if (card.id === "bridge") return <Shell title="Bridge" back nav={nav}><DeskBridge role={role} nav={nav} /></Shell>;
-  if (card.id === "escalations") return <Shell title="Escalations" back nav={nav}><p>{card.what}.</p><DeskEscalate /><DeskEscalationList role={role} /></Shell>;
+  if (card.id === "escalations") { const one = caseFromSearch(search); if (one) return <Shell title="Case" back nav={nav}><DeskCaseDetail publicNo={one} nav={nav} /></Shell>; }
+  if (card.id === "escalations") return <Shell title="Escalations" back nav={nav}><p>{card.what}.</p><DeskEscalate /><DeskEscalationList role={role} nav={nav} /></Shell>;
   if (card.id === "runbooks") return <Shell title="Runbooks" back nav={nav}><p>{card.what}.</p><DeskRunbooks role={role} /></Shell>;
   if (card.id === "systems") {
     const m = systemsModel(snap.state, snap.data, role);
