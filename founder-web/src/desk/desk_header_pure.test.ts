@@ -32,3 +32,8 @@ describe("hub header pure", () => {
   test("urdu is right to left", () => { expect(dirOf("ur")).toBe("rtl"); expect(dirOf("en")).toBe("ltr"); });
   test("no banned word in the css or actions", () => { const all = HEADER_CSS + JSON.stringify(ACTIONS); for (const w of ["founder", "Administrator", "owner", "admindesk"]) expect(all.toLowerCase().includes(w.toLowerCase())).toBe(false); });
 });
+
+test("phone: the clock wraps under the title so its date is never cut (his photo 7 Dec)", () => {
+  expect(HEADER_CSS).toContain(".dsk-top{flex-wrap:wrap");
+  expect(HEADER_CSS).toContain(".dsk-clock{white-space:normal");
+});

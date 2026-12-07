@@ -110,7 +110,7 @@ export const HEADER_CSS = `
 .dsk-crumbs [aria-current=page]{color:var(--ink);font-weight:600}
 .dsk-menu .dsk-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.dsk-menu .dsk-mrow span{color:var(--mute);font-size:13px}
 .dkb-g{list-style:none;margin:6px 12px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8FB8FF}
-@media (max-width:640px){.dsk-bar{flex-wrap:wrap}}
+@media (max-width:640px){.dsk-bar{flex-wrap:wrap}.dsk-top{flex-wrap:wrap;gap:10px}.dsk-clock{white-space:normal;text-align:left;flex:1 1 100%}.dsk-clock small{letter-spacing:.1em}}
 html[data-hub-theme="light"] .dsk{--ink:#10213f;--mute:#4a5f86;--glass:rgba(255,255,255,.78);--line:rgba(30,53,87,.2);background:linear-gradient(180deg,#eef3fb,#dfe8f6);color:var(--ink)}
 html[data-hub-theme="light"] .dsk::before,html[data-hub-theme="light"] .dsk::after,html[data-hub-theme="light"] .dsk-glow{display:none}
 html[data-hub-theme="light"] .dsk-rail{background:rgba(255,255,255,.86)}
