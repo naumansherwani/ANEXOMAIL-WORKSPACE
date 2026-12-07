@@ -201,11 +201,11 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
             <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" onClick={() => { setMenu(false); nav(route("settings")); }}>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>
             <button type="button" role="menuitem" disabled={out} onClick={onSignOut}>{out ? "Signing out…" : "Sign out"}</button></div>}
         </div>
-        {me && <nav className="dsk-crumbs" aria-label="Where you are"><ol>{crumbs(hereLabel).map((c) => <li key={c.label}>{c.to ? <a href={c.to} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); nav(c.to!); }}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav>}
         <header className="dsk-top">
           <div><p className="dsk-hi">{greeting(d.getHours())}{first ? "," : ""}</p><DeskTitle /></div>
           <div className="dsk-clock" aria-label={`${clock}, ${date}, ${zoneWord(d)}`}>{clock}<small>{date} · {zoneWord(d)}</small></div>
         </header>
+        {me && <nav className="dsk-crumbs" aria-label="Where you are"><ol>{crumbs(hereLabel).map((c) => <li key={c.label}>{c.to ? <a href={c.to} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); nav(c.to!); }}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav>}
         {err && <p role="alert" className="dsk-err">{err}</p>}
         {me && bar && !sub && <><DeskCommandBar bar={bar} nav={nav} tech={canSeeTech(me.role)} sys={systemsModel(live, snap?.data ?? {}, me.role)} /><DeskCardGrid nav={nav} /></>}
         {me && sub && snap && <DeskSubPage sub={sub} search={search} hash={hash} snap={snap} nav={nav} role={me.role} act={act} />}

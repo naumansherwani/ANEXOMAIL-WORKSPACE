@@ -37,3 +37,11 @@ test("phone: the clock wraps under the title so its date is never cut (his photo
   expect(HEADER_CSS).toContain(".dsk-top{flex-wrap:wrap");
   expect(HEADER_CSS).toContain(".dsk-clock{white-space:normal");
 });
+
+import { readFileSync as rfs } from "node:fs";
+describe("clock keeps its place (his 7 Dec order)", () => {
+  test("the breadcrumbs row sits AFTER the greeting and clock header, so it never pushes the clock down", () => {
+    const s = rfs("src/desk/DeskShell.tsx", "utf8");
+    expect(s.indexOf('className="dsk-crumbs"')).toBeGreaterThan(s.indexOf('<header className="dsk-top">'));
+  });
+});
