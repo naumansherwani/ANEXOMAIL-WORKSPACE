@@ -18,3 +18,26 @@ Name given by Claude on his word ("phase ka naam do aur shuru kero"). Written BE
 - TM-9 Screen: a timeline with a slider, change cards with plain words, Undo and Restore buttons 44 px, one code for 390 / 820 / 1200+, Hub colours, own settings law, no outside product name.
 - TM-10 Retention: never deleted (append-only); old rows are summarised on screen only.
 - TM-11 Rule 52 COMBO: RFC 9421 + WIMSE on the doors (S), OWASP logging of every read and restore (L).
+
+## HIS LIST (attachment of 7 Dec 22:37, Time machine 5 features + 5 more) SORTED BY WHAT CAN REALLY WORK (Claude's honest reading)
+Rule: only what has real data behind it becomes a checklist line; no promise without a ledger. Gate ids come WITH the code.
+
+| # | His feature | Practical? | How it becomes real | Line |
+|---|---|---|---|---|
+| T1 | Millisecond state replay | YES, per area that has an append-only record | read-only as-of door per area (settings, policy, bridge, levels, later cases, SLA, queue samples); server clock precision; areas without a record (for example who was online) show Not recorded, never a guess; "the whole OS alive" is NOT promised | TM-12 |
+| T2 | Cryptographic before and after diff + Merkle proof | YES | before/after row, RFC 9162 inclusion proof, signed head (Ed25519 AND ML-DSA-65) checked in the kernel; the signature sits on the Merkle head, not on every row (honest: one signature per row would be heavy and add no proof) | TM-6, TM-13 |
+| T3 | Scoped instant rollback with compensating entries | YES for settings and policy now; for bulk case moves only when the case screens and their event log exist | new compensating row pointing at the old one, old row never deleted, scope chosen (one setting, one rule, one time window) | TM-2, TM-14 |
+| T4 | What-if shadow simulation on the last 7 days | LATER (needs a real case and delivery log, so after Mailboxes) | read-only dry run of a new routing or SLA rule on recorded events, nothing sent; the result says how many cases would have moved | TM-15 (planned) |
+| T5 | Dual-vault snapshot, 2 of 2 places | YES (the same pattern as the bridge head copy: database plus Storage Box under separate keys) | each checkpoint head sealed in PostgreSQL and in the Desk folder of the Storage Box, page says Saved in 2 of 2 places | TM-16 |
+| S1 | Deterministic command engine, no black box | YES, as a rule | every decision screen shows the rule and the ledger row behind it; no guessing engine | TM-17 |
+| S2 | WASM edge verification | ALREADY IN CODE (kernel verifies Ed25519 AND ML-DSA-65 on every Hub answer); the Time machine uses it | TM-6 |
+| S3 | Self-healing protocol and circuit breaker | PARTLY (breakers exist in the bridge reader and the live stream); customer domain TLS self-heal is an awam job, later | not a Time machine line |
+| S4 | Insider radar, off-shift login freeze | LATER (needs staff accounts and shifts, Mailboxes and Team phases) | not a Time machine line |
+| S5 | Quantum-safe forever archive (ML-DSA-65 + RFC 9980) | PARTLY (signing exists; sealing mail needs the mailbox) | later, with Mailboxes |
+
+His T1 to T5 note: 500 wrong cases back to one second before needs an event log of case moves; it is the first thing the Cases screen must write so the Time machine can use it.
+
+## PACKAGE AND GOLD-CODE LAW BY HIS WORD (7 Dec 2026, STANDING)
+- Every Time machine feature is for AWAM (the public customers) too, but ONLY in the packages Business Premium and Business Max (names as in docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md). Not in Basic, Pro, Business or Business Pro.
+- The codes of this phase are GOLD CODES: preserved, never rewritten, built so that awam RE-USES them (copied through the existing inherit system, never imported across the Desk, founder and awam domains: Desk isolation law, awam inherits founder tech law). The awam use waits for his word and the awam phase; the awam package gate (Premium and Max only) is written at that time, schema-first.
+- So the code is written pure and portable: one pure TypeScript module and one SQL pattern with no Hub-only names inside the logic, the Hub wording kept in a thin layer.
