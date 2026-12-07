@@ -112,6 +112,7 @@ export const HEADER_CSS = `
 .dsk-pop button,.dsk-pop a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:start;text-decoration:none;cursor:pointer}
 .dsk-pop button:hover,.dsk-pop a:hover{background:rgba(255,255,255,.06)}.dsk-pop small{color:var(--mute);font-size:12px}
 .dsk-pop p{margin:6px 10px;color:var(--mute);font-size:13px}
+.dsk-help{margin:2px 0 4px 10px;padding-left:8px;border-left:1px solid var(--line)}.dsk-help p{margin:6px 8px;color:var(--mute);font-size:13px}.dsk-menu .dsk-help button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 10px}
 .dsk-crumbs{margin:10px 0 10px;font-size:13px;color:var(--mute)}
 .dsk-crumbs ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.dsk-crumbs li+li::before{content:"›";margin-inline-end:6px;opacity:.7}
 .dsk-crumbs a{display:inline-flex;align-items:center;min-height:24px;color:var(--mute);text-decoration:none}.dsk-crumbs a:hover{color:var(--ink);text-decoration:underline}

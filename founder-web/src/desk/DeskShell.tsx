@@ -17,7 +17,7 @@ import { DeskTitle, TITLE_CSS } from "./DeskTitle";
 import { DeskLevelLine } from "./DeskLevelLine";
 import { LEVEL_CSS } from "./desk_level_pure";
 import { DeskHeaderTools } from "./DeskHeaderTools";
-import { HEADER_CSS, addRecent, crumbs, readRecent, tabTitle, writeRecent } from "./desk_header_pure";
+import { HELP_ROWS, HEADER_CSS, addRecent, crumbs, readRecent, tabTitle, writeRecent } from "./desk_header_pure";
 
 /** Admin Desk shell (R4-1, UI step 1, 22 Nov 2026): cinematic night-office look of the Desk login, calm work screen (ONE hero moment: the greeting).
  *  Pure presentation: every value comes in as a prop from a Desk-signed answer the kernel verified. No founder import, no raw fetch, no mock data.
@@ -33,7 +33,7 @@ const GLYPH: Record<string, string> = {
   policy: "M5 4h14v16H5zM9 9h6M9 13h6", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z", shifts: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", sla: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
 };
 import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
-import { groupWord, zoneWord } from "./desk_plain_pure";
+import { VERSION_LINE, groupWord, zoneWord } from "./desk_plain_pure";
 import { deskCall } from "./desk_kernel";
 import "./desk_account_pure";
 import { badgeText, parseBadge, type BadgeView } from "./desk_bridge_screen_pure";
@@ -149,7 +149,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
 export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, sub = "", search = "", hash = "", nav = () => {}, act }: { me: ShellMe | null; err: string; out: boolean; onSignOut: () => void; live?: StreamState; bar?: Bar | null; snap?: Snapshot; sub?: string; search?: string; hash?: string; nav?: Nav; act?: (body: object) => Promise<number> }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 15000); return () => window.clearInterval(t); }, []);
-  const [menu, setMenu] = useState(false), [pins, setPins] = useState<string[]>(readPins), isOwner = me?.role === "owner", navList = navFor(NAV, isOwner ? "owner" : me?.role), groups = orderNav(navList, pins), toggle = (k: string) => setPins((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [...p, k]; writePins(n); return n; });
+  const [menu, setMenu] = useState(false), [helpOpen, setHelpOpen] = useState(false), [helpNote, setHelpNote] = useState<"" | "how" | "new">(""), [pins, setPins] = useState<string[]>(readPins), isOwner = me?.role === "owner", navList = navFor(NAV, isOwner ? "owner" : me?.role), groups = orderNav(navList, pins), toggle = (k: string) => setPins((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [...p, k]; writePins(n); return n; });
   // his 22 Nov 06:07: the account menu closes when he clicks anywhere else (empty screen, another card) or presses Esc; a click on the avatar or inside the menu is handled by the menu itself.
   useEffect(() => {
     if (!menu) return;
@@ -175,7 +175,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const end = me ? parseWhen(me.expires_at) : null;
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }), date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") window.setTimeout(() => (document.querySelector<HTMLElement>('[aria-label="Help"]'))?.click(), 0); else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
+    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") { setMenu(true); setHelpOpen(true); } else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
       <nav className="dsk-rail" aria-label="Command Center OS">
         <div className="dsk-brand"><a href="/dashboard" className="dsk-home" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail Workspace, back to the dashboard" : "Anexomail Workspace, refresh the dashboard"}><BrandMark home={false} /></a></div>
         <div className="dsk-scroll">
@@ -199,7 +199,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
           {me && <span className="dsk-chip" title={chipTip("Every answer on this page was signed by the Command Center OS and verified in your browser.", speedView(live, snap?.rttMs))} data-live={live}><i aria-hidden="true" />{chipText(live)}<DeskSpeedNum state={live} rtt={snap?.rttMs} /></span>}
           {me && <button type="button" className="dsk-av" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><span className="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" /></svg></span><span className="dsk-av-tt"><span className="dsk-av-t">{(me.name || me.email.split("@")[0]).trim() || "?"}</span><span className="dsk-av-u">{me.email}</span></span></button>}
           {me && menu && <div className="dsk-menu" role="menu"><b>{me.name || first}</b><small>{me.email}</small><DeskLevelLine />{end && <small>Session: {remaining(end, now)} left</small>}
-            <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" onClick={() => { setMenu(false); nav(route("settings")); }}>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>
+            <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" onClick={() => { setMenu(false); nav(route("settings")); }}>Settings</button><button type="button" role="menuitem" aria-expanded={helpOpen} onClick={() => { setHelpOpen((v) => !v); setHelpNote(""); }}>Help</button>{helpOpen && <div className="dsk-help" role="group" aria-label="Help">{HELP_ROWS.map((r) => <button key={r.id} type="button" role="menuitem" onClick={() => { if (r.id === "keys") { setMenu(false); setHelpOpen(false); window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })); } else { const id = r.id as "how" | "new"; setHelpNote((n) => (n === id ? "" : id)); } }}>{r.label}<small>{r.note}</small></button>)}{helpNote === "how" && <p>Every card on the dashboard opens its own screen. Search (Ctrl+K) finds any screen. The Bridge screen shows the connection to Executive Command and what waits for an answer.</p>}{helpNote === "new" && <p>{VERSION_LINE}. New: search and notifications in the header, Help in this menu, a path under the header, and a tab name for every screen.</p>}<p>{VERSION_LINE}</p></div>}<button type="button" role="menuitem" disabled>Devices and sessions</button>
             <button type="button" role="menuitem" disabled={out} onClick={onSignOut}>{out ? "Signing out…" : "Sign out"}</button></div>}
         </div>
         <header className="dsk-top">

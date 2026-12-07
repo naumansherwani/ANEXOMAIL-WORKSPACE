@@ -57,3 +57,10 @@ describe("Settings is not in the sidebar (his 7 Dec order)", () => {
     expect(s).toContain('nav(route("settings"))');
   });
 });
+
+import { readFileSync as _rf } from "node:fs";
+test("Help lives in the account menu next to Settings, not in the header (his 7 Dec word)", () => {
+  const shell = _rf(new URL("./DeskShell.tsx", import.meta.url), "utf8"), tools = _rf(new URL("./DeskHeaderTools.tsx", import.meta.url), "utf8");
+  expect(shell).toContain('>Settings</button><button type="button" role="menuitem" aria-expanded={helpOpen}');
+  expect(tools.includes('aria-label="Help"')).toBe(false);
+});
