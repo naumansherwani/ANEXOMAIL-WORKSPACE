@@ -27,3 +27,16 @@ Mandatory rule of his (7 Dec): for the Mailboxes phase the web search and the de
 ## PART 3 HUB SETTINGS PAGES CODE LINES WRITTEN 7 Dec (gate ids BL-29CC1-D5C-20..23)
 - D5C-20 every founder Settings page except AI is a page of the Hub list (Personal, Workspace, Appearance, Notifications, Privacy, Time machine, Drift and schedule, About); D5C-21 rows stored per device, a stored value is trusted only if the row knows it, every change is logged with its old value; D5C-22 Time machine one click undo and Drift distance from the safe defaults; D5C-23 the Settings screen: list left, open page right, the six old Appearance rows kept, link to the Security Vault.
 - HONEST LIMITS: rows are per device (like the other Hub switches), not yet account-wide on the server; the mail rows (undo send, retention, external flag, tracking pixels) are stored and show Works when the Mailboxes screens are built; Apply later and automatic rollback are not built; Devices and sessions stays Coming soon.
+
+## PART 4 LISTS U8 (STARTED 8 Dec 2026 by his word; checklist written BEFORE code; DEMO FIRST, UI law)
+His answers: columns = case number, reason, company, urgency, due time, state (his haan to my proposal); bulk = select and open only, no bulk change (money matters move only by their own doors).
+WEB SEARCH (read from the GitLab pagination guidelines page, 8 Dec): offset paging reads and skips every earlier row (page 50,000 of 20 rows read a million rows, about 5.5 s); keyset paging needs an ordering, a unique last tiebreaker column and one index over the ORDER BY columns; limits: no jump to a page number (next, previous, first, last only), several sort columns and nullable columns make the query harder, cursor values show in URLs.
+- U8-1 Columns: the six columns above, show or hide each, choice kept per device (own-settings law), at least one column always on.
+- U8-2 Sort: click a column head to sort up or down, one sort at a time, ties broken by the case id so the order never shuffles (the unique tiebreaker of the search above).
+- U8-3 Date range: from and to on the arrival time, server clock, plain words.
+- U8-4 Paging: next, previous, first, last with a page size (25, 50, 100); NO jump to page number (the limit of keyset, told plainly on the screen); the cursor is opaque and never shows a column value in the address.
+- U8-5 Saved views: name a combination of filter, search, sort, columns and range, kept per device, delete, rename; a view never stores an answer, only the question.
+- U8-6 Select and open: tick rows, Open selected opens them one after another; NO bulk change of any case.
+- U8-7 Server: a read door with keyset paging and a tiebreaker (SQL only if the old doors cannot do it, schema-first on AD10, AD55, AD59, AD67), answers closed shape, signed Ed25519 AND ML-DSA-65 and checked in the kernel; TEST- companies never listed.
+- U8-8 Screen: React 19 TypeScript, WCAG 2.2 AA grid (aria-sort on heads, 44 px targets, status message when the list changes), Hub colours, hand cursor, static colours under the mouse, one code for 390/820/1200+, phone shows a card per row.
+- U8-9 Rule 52 COMBO: RFC 9421 + WIMSE on the door, OWASP logging of every read.

@@ -10,3 +10,20 @@ describe("hub settings render", () => {
     for (const w of ["founder", "administrator", "admindesk"]) expect(h.toLowerCase().includes(w)).toBe(false);
   });
 });
+
+import { test as tgTest, expect as tgExpect } from "bun:test";
+import { readFileSync as tgRead } from "node:fs";
+tgTest("Hub switch carries the exact colours of the Dual-OS Command Bridge switch", () => {
+  const hub = tgRead(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
+  const cc = tgRead(new URL("../command_center.css", import.meta.url), "utf8");
+  for (const c of ["rgba(110,162,255,.4)", "rgba(143,180,255,.12)", "#8da4cc", "#2c4f93", "#4a76c4", "#eaf2ff"]) { tgExpect(hub).toContain(c); tgExpect(cc).toContain(c); }
+});
+
+import { test as tT, expect as eT } from "bun:test";
+import { readFileSync } from "node:fs";
+tT("Hub switch has the same colours as the Dual-OS switch and the old hover rule cannot paint it", () => {
+  const hub = readFileSync(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
+  const cc = readFileSync(new URL("../command_center.css", import.meta.url), "utf8");
+  for (const c of ["#2c4f93", "#4a76c4", "#eaf2ff", "#8da4cc", "rgba(110,162,255,.4)", "rgba(143,180,255,.12)"]) { eT(hub).toContain(c); eT(cc).toContain(c); }
+  eT(hub).toContain(".dst-sw:hover,.dst-sw:focus-visible{background:transparent}");
+});
