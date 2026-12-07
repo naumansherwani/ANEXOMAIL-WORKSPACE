@@ -99,6 +99,7 @@ pub fn valid_cursor2(s: &str) -> bool {
 }
 pub fn valid_q(q: &str) -> bool { q.len() <= 40 && q.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b':' | b'-')) }
 pub fn valid_case_no(s: &str) -> bool {
+    if let Some(n) = s.strip_prefix("ANEXO-M-ESC-") { if (6..=19).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit()) { return true; } }   // his 8 Dec word: ANEXO-M-ESC- and one auto number (AD70)
     let t = s.strip_prefix("ANEXO-M-").or_else(|| s.strip_prefix("ANEXOM-")).unwrap_or(s); let p: Vec<&str> = t.split('-').collect();   // the mark of today (AD70) and the older mark both open the case
     p.len() == 3 && p[0] == "ESC" && p[1].len() == 6 && p[1].bytes().all(|b| b.is_ascii_digit()) && (5..=12).contains(&p[2].len()) && p[2].bytes().all(|b| b.is_ascii_digit())
 }
@@ -303,6 +304,7 @@ mod tests {
         assert!(valid_cursor2("00000000000000000042|42") && valid_cursor2("co-1.x|7") && valid_cursor2("queued|123456789012345678"));
         assert!(!valid_cursor2("x; drop|1") && !valid_cursor2("abc") && !valid_cursor2("|5") && !valid_cursor2("a|") && !valid_cursor2("a|1x") && !valid_cursor2("a|1234567890123456789"));
         assert!(valid_case_no("ESC-261201-00768") && valid_case_no("ANEXOM-ESC-261201-00768") && valid_case_no("ANEXO-M-ESC-261208-00123"));
+        assert!(valid_case_no("ANEXO-M-ESC-000037") && valid_case_no("ANEXO-M-ESC-1234567") && !valid_case_no("ANEXO-M-ESC-37") && !valid_case_no("ANEXO-M-ESC-00003x") && !valid_case_no("ANEXO-M-ESC-000037 "));
         assert!(!valid_case_no("ANEXO-M-ANEXOM-ESC-261208-00123") && !valid_case_no("ANEXO-ESC-261208-00123") && !valid_case_no("ANEXO-M-ESC-261208-00123 "));
         assert!(serde_json::from_slice::<CaseIn>(br#"{"case_no":"ANEXO-M-ESC-261208-00123"}"#).is_ok() && serde_json::from_slice::<CaseIn>(br#"{"case_no":"ANEXO-M-ESC-261208-00123","as_of":"2026-12-08T01:00:00Z"}"#).is_ok());
         assert!(serde_json::from_slice::<CaseIn>(br#"{"case_no":"ESC-261201-00768","as_of":"x","evil":1}"#).is_err() && !valid_time("now(); drop"));

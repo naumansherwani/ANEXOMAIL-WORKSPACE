@@ -86,4 +86,10 @@ WORLD-LEVEL EDIT OF AD70 (his 8 Dec 03:15 word):
 - U9-20 The change of the mark writes ONE hash-chained ledger line case.mark (closed kind list), only when it really changes.
 - U9-21 FIX from his live editor run: the AD10 event hash covers the time as text, which changes with the reader's time zone (proven: true under UTC, false under Asia/Karachi). The case proof, the case door and the audit are pinned to UTC by their own function setting; the selftest proves the same answer from Karachi and Los Angeles; facts about the real table are named CHECK lines, never a silent selftest stop.
 - U9-22 FIX from his second live run: an earlier editor run had changed the column without its ledger line; AD70 now records that real change once in the hash-chained ledger, marked recorded_late, never twice.
+- U9-23 (his 8 Dec 03:45 word: ANEXO-M-ESC- sirf, phir auto generate number; 03:53: no new SQL, existing AD70 edited): the public number is ANEXO-M-ESC- plus the case's own database number, 6 digits, grows, never cut, no date (stored generated column).
+- U9-24 the numbering scheme history is append-only, SHA-256 hash-chained, forced RLS (mark_plus_engine then mark_plus_sequence); the change is one case.mark ledger line.
+- U9-25 every older number somebody copied (ANEXO-M-ESC-YYMMDD-NNNNN, ANEXOM-ESC-..., ESC-...) still opens its case through the one place.
+- U9-26 FUTURE-PROOF: the AD10 engine number no longer cuts an id of 100000 or more (lpad 5 collided); existing engine numbers unchanged.
+- U9-27 the Rust doors take the new number shape (6 to 19 digits).
+- U9-28 the list, the selected-case panel and the case page show only the stored number from the signed answer; web search reading of 8 Dec: one large help desk numbers tickets sequentially in its database engine and a failed attempt leaves a gap; another platform keeps one prefix with padding per table.
 RULE 52 COMBO: S=yes M=N/A L=yes.

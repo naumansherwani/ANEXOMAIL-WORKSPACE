@@ -81,9 +81,11 @@ export const writeSize = (n: Size): void => put(KS, String(n));
 // ---- the case number as people see it (his 8 Dec word: ANEXOM-ESC-261201-00768). The stored number stays ESC-..., because the signed link and the records carry it; the screen adds the company mark in front.
 export const CASE_MARK = "ANEXO-M-";   // his 8 Dec word: ANEXO-M-ESC-...; AD70 stores it, the older mark ANEXOM- still opens a case
 export const OLD_MARK = "ANEXOM-";
+/** His 8 Dec 03:45 word: the number people see is ANEXO-M-ESC- and one auto number (AD70 stores it; no date in it). */
+export const PUB_RE = /^ANEXO-M-ESC-\d{6,19}$/;
 export const showCase = (no: string): string => CASE_MARK + no;
 /** A search typed with the mark finds the same case. */
-export const stripMark = (q: string): string => { const t = q.trim().toLowerCase(); for (const m of [CASE_MARK, OLD_MARK]) if (t.startsWith(m.toLowerCase())) return t.slice(m.length); return t; };
+export const stripMark = (q: string): string => { const t = q.trim().toLowerCase(); if (/^anexo-m-esc-\d+$/.test(t)) return t; for (const m of [CASE_MARK, OLD_MARK]) if (t.startsWith(m.toLowerCase())) return t.slice(m.length); return t; };
 /** The difference between this screen and the Bridge, in plain words (his 8 Dec word: the software must say it). */
 export const WHERE_NOTE: readonly (readonly [string, string])[] = [
   ["Escalations (this screen)", "Every customer case your team opens. Most stay with your team and are solved here."],
@@ -116,7 +118,7 @@ export function parsePage2(j: unknown): Page2 | null {
   const nc = cur2(x.next_cursor), pc = cur2(x.prev_cursor); if (nc === undefined || pc === undefined) return null;
   const base = parsePage({ why: "ok", rows: x.rows, has_next: x.has_next, has_prev: x.has_prev, next_cursor: null, prev_cursor: null }); if (!base) return null;
   const rows: Row2[] = [];
-  for (let i = 0; i < base.rows.length; i++) { const pn = (x.rows[i] as Record<string, unknown>).public_no; if (pn !== CASE_MARK + base.rows[i].caseNo) return null; rows.push({ ...base.rows[i], publicNo: pn }); }
+  for (let i = 0; i < base.rows.length; i++) { const pn = (x.rows[i] as Record<string, unknown>).public_no; if (typeof pn !== "string" || !PUB_RE.test(pn)) return null; rows.push({ ...base.rows[i], publicNo: pn }); }
   return { rows, hasNext: x.has_next, hasPrev: x.has_prev, nextCursor: nc, prevCursor: pc, slow: false };
 }
 export type Query2 = Query & { all: boolean; sort: ColKey; asc: boolean };

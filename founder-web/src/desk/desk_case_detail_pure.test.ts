@@ -3,16 +3,16 @@ import { parseCase, pathStep, firstAnswer, toClose, filterEvents, whoOf, nextWor
 import { readFileSync } from "node:fs";
 
 const t0 = "2026-12-08T01:00:00Z";
-const good = { why: "ok", case_no: "ESC-261208-00123", public_no: "ANEXO-M-ESC-261208-00123", company_ref: "co-42", reason: "other", priority: "high", status: "in_review",
+const good = { why: "ok", case_no: "ESC-261208-00123", public_no: "ANEXO-M-ESC-000123", company_ref: "co-42", reason: "other", priority: "high", status: "in_review",
   created_at: t0, as_of: "2026-12-08T02:00:00Z", live: true, target_minutes: 60, due_at: "2026-12-08T02:00:00Z", first_seen_at: "2026-12-08T01:12:00Z", route: "executive_command",
   by: "Agent One", guide: "R5", events: [{ kind: "created", at: t0, by: "Agent One" }, { kind: "queued", at: t0, by: "System" }, { kind: "received", at: "2026-12-08T01:12:00Z", by: "Bilal" }, { kind: "in_review", at: "2026-12-08T01:20:00Z", by: "Bilal" }],
-  related: [{ public_no: "ANEXO-M-ESC-261208-00119", reason: "suspended", status: "closed" }], related_open: 0, related_closed_90: 1, crossing: { at: t0, tries: 1 }, viewers: ["Bilal R."],
-  prev_no: "ANEXO-M-ESC-261208-00119", next_no: null, record_ok: true, events_checked: 4, proof_events: 4, proof_digest: "0123456789abcdef", first_answer_met: true, past_due: false };
+  related: [{ public_no: "ANEXO-M-ESC-000119", reason: "suspended", status: "closed" }], related_open: 0, related_closed_90: 1, crossing: { at: t0, tries: 1 }, viewers: ["Bilal R."],
+  prev_no: "ANEXO-M-ESC-000119", next_no: null, record_ok: true, events_checked: 4, proof_events: 4, proof_digest: "0123456789abcdef", first_answer_met: true, past_due: false };
 
 describe("case page (U9)", () => {
-  test("a good answer parses into the case", () => { const a = parseCase(good); expect(a?.kind).toBe("ok"); if (a?.kind === "ok") { expect(a.c.publicNo).toBe("ANEXO-M-ESC-261208-00123"); expect(a.c.events[1].by).toBe("System"); expect(a.c.crossing?.tries).toBe(1); } });
+  test("a good answer parses into the case", () => { const a = parseCase(good); expect(a?.kind).toBe("ok"); if (a?.kind === "ok") { expect(a.c.publicNo).toBe("ANEXO-M-ESC-000123"); expect(a.c.events[1].by).toBe("System"); expect(a.c.crossing?.tries).toBe(1); } });
   test("a wrong shape is refused, never guessed", () => {
-    for (const bad of [{ ...good, public_no: "ANEXOM-ESC-261208-00123" }, { ...good, public_no: "ANEXO-M-ESC-261208-00999" }, { ...good, priority: "asap" }, { ...good, events_checked: 3 }, { ...good, status: "hacked" },
+    for (const bad of [{ ...good, public_no: "ANEXOM-ESC-261208-00123" }, { ...good, public_no: "ANEXO-M-ESC-261208-00123" }, { ...good, public_no: "ANEXO-M-ESC-12" }, { ...good, priority: "asap" }, { ...good, events_checked: 3 }, { ...good, status: "hacked" },
       { ...good, events: [{ kind: "created", at: t0 }] }, { ...good, viewers: [1] }, { ...good, next_no: "x" }, { ...good, crossing: { at: t0, tries: 0 } }, { ...good, route: "nowhere" }, { ...good, proof_digest: "zz" }, { ...good, past_due: "no" }, { ...good, proof_events: 2 }, null, "x"]) expect(parseCase(bad)).toBeNull();
   });
   test("closed words pass through", () => { expect(parseCase({ why: "slow_down" })).toEqual({ kind: "word", why: "slow_down" }); expect(parseCase({ why: "not_yet", public_no: good.public_no, created_at: t0 })?.kind).toBe("not_yet"); expect(parseCase({ why: "evil" })).toBeNull(); });
@@ -25,7 +25,7 @@ describe("case page (U9)", () => {
   });
   test("activity filters by who did it", () => { const a = parseCase(good); if (a?.kind !== "ok") throw 0; expect(filterEvents(a.c.events, "system").length).toBe(1); expect(filterEvents(a.c.events, "team").length).toBe(3); expect(whoOf({ kind: "decided", at: t0, by: "x" })).toBe("executive"); });
   test("plain words", () => { const a = parseCase(good); if (a?.kind !== "ok") throw 0; expect(viewersWords(["Bilal R."])).toBe("Bilal R. is also viewing"); expect(viewersWords([])).toBeNull(); expect(crossingWords(a.c)).toContain("first try"); expect(proofWords(a.c)).toContain("4 events checked · mark 0123456789abcdef"); expect(nextWords(a.c)).toContain("Executive Command"); });
-  test("the link opens by the new and the old mark and refuses junk", () => { expect(caseFromSearch("?case=anexom-esc-261208-00123")).toBe("ANEXO-M-ESC-261208-00123"); expect(caseFromSearch(caseLink("ANEXO-M-ESC-261208-00123").split("?")[1])).toBe("ANEXO-M-ESC-261208-00123"); expect(caseFromSearch("?case=x'drop")).toBeNull(); expect(caseFromSearch("")).toBeNull(); });
+  test("the link opens by the new and the old mark and refuses junk", () => { expect(caseFromSearch("?case=anexom-esc-261208-00123")).toBe("ANEXO-M-ESC-261208-00123"); expect(caseFromSearch(caseLink("ANEXO-M-ESC-261208-00123").split("?")[1])).toBe("ANEXO-M-ESC-261208-00123"); expect(caseFromSearch("?case=anexo-m-esc-000037")).toBe("ANEXO-M-ESC-000037"); expect(caseFromSearch("?case=ANEXO-M-ESC-37")).toBeNull(); expect(caseFromSearch("?case=x'drop")).toBeNull(); expect(caseFromSearch("")).toBeNull(); });
   test("a time in the future means now", () => { expect(asOfIso(Date.parse(t0), Date.parse("2026-12-09T00:00:00Z"))).toBe("2026-12-08T01:00:00.000Z"); expect(asOfIso(Date.now() + 9e6, Date.now())).toBeNull(); });
   test("no banned word on the page", () => { const words = Object.values(KIND_WORDS).join(" ") + readFileSync(new URL("./DeskCaseDetail.tsx", import.meta.url), "utf8"); for (const w of [/\bowner\b/i, /founder/i, /Administrator/, /Admin Desk/, /admindesk/, /#[0-9a-f]{0,2}(7fd6a4|22c55e)/i]) expect(w.test(words)).toBe(false); });
 });

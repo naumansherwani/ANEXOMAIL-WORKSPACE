@@ -20,6 +20,13 @@
 --      (8) the server says whether the first answer met its target and whether the case is past its due time (server clock, never the browser); (9) the case door has its own statement_timeout and lock_timeout;
 --      (10) the change of the mark writes ONE hash-chained ledger line case.mark (old mark, new mark, number of cases), only when it really changes; (11) an index on (case_id, at) for as-of reads.
 -- HONEST LIMITS: "also viewing" is read from the read record of the last two minutes, not a live presence channel; plan and seats of the company are NOT in this answer (they need the audited lookup door).
+-- NUMBER EDIT (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- SIRF YEH AYE GA, IS KE BAAD AUTO GENERATE NUMBER; NEW SQL NAHI, EXISTING SQL EDIT KERO): (12) the public number is ANEXO-M-ESC- and the case's own
+--      database number (zero-padded to 6 digits, grows past 999999, never cuts a digit); NO date in it. desk.fadm_escalation_public_form(id) is the ONE formula; the number comes from the database sequence, so it is unique,
+--      a failed attempt can leave a gap and a number is never reused (reading of 8 Dec: a large help desk numbers tickets sequentially in its database engine and skips the number of a failed attempt; another platform keeps
+--      one prefix and padding per table and a reset renumbers only new records). (13) desk.fadm_escalation_numbering = append-only SHA-256 hash-chained history of the scheme (mark_plus_engine, then mark_plus_sequence), forced RLS.
+--      (14) every older number somebody copied (ANEXO-M-ESC-YYMMDD-NNNNN, ANEXOM-ESC-..., ESC-...) still opens its case. (15) FUTURE-PROOF FIX found in AD10: the engine number used lpad(id, 5), which CUTS an id of 100000 or more
+--      (ids 100000..109999 of one day would collide on the UNIQUE case_no); desk.fadm_escalation_engine_tail(id) never cuts and the AD10 trigger function is re-created with it; every existing engine number stays as it is.
+--      (16) desk.fadm_escalation_number_audit() is the self-audit of the number. The engine number ESC-... is still NOT changed (signed links, receipts and records).
 DO $pf$ BEGIN
   IF to_regprocedure('desk.fadm_escalation_detail(uuid,text)') IS NULL OR to_regprocedure('desk.fadm_escalation_page2_verify()') IS NULL OR to_regclass('desk.fadm_escalation_read') IS NULL OR to_regclass('desk.fadm_bridge_intake') IS NULL
      OR to_regprocedure('desk.fadm_escalation_chain_verify()') IS NULL OR to_regprocedure('desk.fadm_intake_route(text)') IS NULL OR to_regprocedure('desk.bridge_append_only()') IS NULL THEN
@@ -51,6 +58,53 @@ INSERT INTO desk.fadm_escalation_mark (mark) VALUES ('ANEXO-M-') ON CONFLICT (ma
 CREATE OR REPLACE FUNCTION desk.fadm_escalation_mark_now() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
   SELECT m.mark FROM desk.fadm_escalation_mark m ORDER BY m.id DESC LIMIT 1 $f$;
 
+-- 12) THE TWO FORMULAS (immutable, never cut a digit) and 15) the AD10 engine number trigger function re-created with the tail that never cuts --------------------------------------------------------
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_public_form(p_id bigint) RETURNS text LANGUAGE sql IMMUTABLE STRICT SECURITY DEFINER SET search_path = pg_catalog AS $f$
+  SELECT 'ANEXO-M-ESC-' || lpad(p_id::text, greatest(6, length(p_id::text)), '0') $f$;
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_engine_tail(p_id bigint) RETURNS text LANGUAGE sql IMMUTABLE STRICT SECURITY DEFINER SET search_path = pg_catalog AS $f$
+  SELECT lpad(p_id::text, greatest(5, length(p_id::text)), '0') $f$;
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_no() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, desk AS $f$
+BEGIN NEW.case_no := 'ESC-' || to_char(now() AT TIME ZONE 'UTC', 'YYMMDD') || '-' || desk.fadm_escalation_engine_tail(NEW.id); RETURN NEW; END $f$;
+
+-- 13) THE NUMBERING HISTORY (append-only, hash chain, forced RLS) ------------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS desk.fadm_escalation_numbering (
+  id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  scheme    text NOT NULL UNIQUE CHECK (scheme IN ('mark_plus_engine', 'mark_plus_sequence')),
+  pattern   text NOT NULL CHECK (length(pattern) BETWEEN 4 AND 80),
+  since     timestamptz NOT NULL DEFAULT clock_timestamp(),
+  prev_hash bytea,
+  row_hash  bytea NOT NULL DEFAULT '\x00'::bytea
+);
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_numbering_chain() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, desk AS $f$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('desk.fadm_escalation_numbering'));
+  SELECT n.row_hash INTO NEW.prev_hash FROM desk.fadm_escalation_numbering n ORDER BY n.id DESC LIMIT 1;
+  NEW.row_hash := sha256(convert_to('anexo-desk-numbering-v1|', 'UTF8') || coalesce(NEW.prev_hash, '\x'::bytea)
+                  || convert_to(length(NEW.scheme)::text || ':' || NEW.scheme || '|' || length(NEW.pattern)::text || ':' || NEW.pattern, 'UTF8'));
+  RETURN NEW;
+END $f$;
+DROP TRIGGER IF EXISTS escalation_numbering_chain ON desk.fadm_escalation_numbering;
+CREATE TRIGGER escalation_numbering_chain BEFORE INSERT ON desk.fadm_escalation_numbering FOR EACH ROW EXECUTE FUNCTION desk.fadm_escalation_numbering_chain();
+DROP TRIGGER IF EXISTS escalation_numbering_ro ON desk.fadm_escalation_numbering;
+CREATE TRIGGER escalation_numbering_ro BEFORE UPDATE OR DELETE ON desk.fadm_escalation_numbering FOR EACH ROW EXECUTE FUNCTION desk.bridge_append_only();   -- append-only
+DROP TRIGGER IF EXISTS escalation_numbering_tr ON desk.fadm_escalation_numbering;
+CREATE TRIGGER escalation_numbering_tr BEFORE TRUNCATE ON desk.fadm_escalation_numbering FOR EACH STATEMENT EXECUTE FUNCTION desk.bridge_append_only();
+ALTER TABLE desk.fadm_escalation_numbering ENABLE ROW LEVEL SECURITY;
+ALTER TABLE desk.fadm_escalation_numbering FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON desk.fadm_escalation_numbering FROM PUBLIC;
+INSERT INTO desk.fadm_escalation_numbering (scheme, pattern) VALUES ('mark_plus_engine', 'ANEXO-M-ESC-YYMMDD-NNNNN') ON CONFLICT (scheme) DO NOTHING;
+INSERT INTO desk.fadm_escalation_numbering (scheme, pattern) VALUES ('mark_plus_sequence', 'ANEXO-M-ESC-NNNNNN') ON CONFLICT (scheme) DO NOTHING;
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_numbering_verify() RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+DECLARE r record; p bytea := NULL;
+BEGIN
+  FOR r IN SELECT * FROM desk.fadm_escalation_numbering ORDER BY id LOOP
+    IF r.prev_hash IS DISTINCT FROM p OR r.row_hash <> sha256(convert_to('anexo-desk-numbering-v1|', 'UTF8') || coalesce(r.prev_hash, '\x'::bytea)
+       || convert_to(length(r.scheme)::text || ':' || r.scheme || '|' || length(r.pattern)::text || ':' || r.pattern, 'UTF8')) THEN RETURN false; END IF;
+    p := r.row_hash;
+  END LOOP;
+  RETURN true;
+END $f$;
+
 -- 2) THE STORED PUBLIC NUMBER CARRIES THE MARK OF TODAY (only when it does not already) ----------------------------------------------------------------------------------------------------------
 DO $m$
 DECLARE cur text;
@@ -58,14 +112,15 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('desk.fadm_escalation_mark'));
   SELECT pg_get_expr(d.adbin, d.adrelid) INTO cur FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
     WHERE d.adrelid = to_regclass('desk.fadm_escalation') AND a.attname = 'public_no' AND NOT a.attisdropped;
-  IF cur IS NULL OR position('ANEXO-M-' IN cur) = 0 THEN
+  IF cur IS NULL OR position('ANEXO-M-ESC-' IN cur) = 0 OR position('lpad' IN cur) = 0 THEN
+    -- his 8 Dec 03:45 word: ANEXO-M-ESC- and one auto number, no date (the old forms keep opening their case through the one place below)
     ALTER TABLE desk.fadm_escalation DROP COLUMN IF EXISTS public_no;
-    ALTER TABLE desk.fadm_escalation ADD COLUMN public_no text GENERATED ALWAYS AS ('ANEXO-M-' || case_no) STORED;
-    PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_mark', CASE WHEN cur IS NULL THEN NULL ELSE 'ANEXOM-' END, 'new_mark', 'ANEXO-M-', 'cases', (SELECT count(*) FROM desk.fadm_escalation)));
-  ELSIF NOT EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'case.mark' AND l.detail ->> 'new_mark' = 'ANEXO-M-') THEN
-    -- FIX after his second live run (8 Dec 03:35): an earlier run in the SQL editor had already changed the column but had not written its ledger line (that earlier version had no ledger line).
-    -- The change is real, so it is recorded now, honestly marked as recorded late; it is written once, never twice.
-    PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_mark', 'ANEXOM-', 'new_mark', 'ANEXO-M-', 'cases', (SELECT count(*) FROM desk.fadm_escalation), 'recorded_late', true));
+    ALTER TABLE desk.fadm_escalation ADD COLUMN public_no text GENERATED ALWAYS AS ('ANEXO-M-ESC-' || lpad(id::text, greatest(6, length(id::text)), '0')) STORED;
+    PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_form', CASE WHEN cur IS NULL THEN NULL WHEN position('ANEXO-M-' IN cur) > 0 THEN 'ANEXO-M-ESC-YYMMDD-NNNNN' ELSE 'ANEXOM-ESC-YYMMDD-NNNNN' END,
+      'new_form', 'ANEXO-M-ESC-NNNNNN', 'scheme', 'mark_plus_sequence', 'cases', (SELECT count(*) FROM desk.fadm_escalation)));
+  ELSIF NOT EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'case.mark' AND l.detail ->> 'scheme' = 'mark_plus_sequence') THEN
+    -- the change is real but its ledger line is missing (an editor run that did not keep one transaction): recorded now, honestly marked as recorded late, once
+    PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_form', 'ANEXO-M-ESC-YYMMDD-NNNNN', 'new_form', 'ANEXO-M-ESC-NNNNNN', 'scheme', 'mark_plus_sequence', 'cases', (SELECT count(*) FROM desk.fadm_escalation), 'recorded_late', true));
   END IF;
 END $m$;
 CREATE UNIQUE INDEX IF NOT EXISTS fadm_escalation_public_no_u ON desk.fadm_escalation (public_no);
@@ -93,9 +148,12 @@ END $f$;
 
 -- 3) THE ONE PLACE THAT READS A TYPED NUMBER -------------------------------------------------------------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION desk.fadm_escalation_no_norm(p_no text) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
-  SELECT CASE WHEN t.x ~ '^ESC-[0-9]{6}-[0-9]{5,12}$' THEN t.x END
-  FROM (SELECT coalesce((SELECT substr(s.u, length(m.mark) + 1) FROM desk.fadm_escalation_mark m WHERE left(s.u, length(m.mark)) = m.mark ORDER BY length(m.mark) DESC LIMIT 1), s.u) AS x
-        FROM (SELECT upper(coalesce(p_no, '')) AS u) s) t $f$;
+  SELECT CASE
+    WHEN s.u ~ '^ANEXO-M-ESC-[0-9]{6,19}$' THEN (SELECT e.case_no FROM desk.fadm_escalation e WHERE e.public_no = s.u)   -- the number of today
+    ELSE (SELECT CASE WHEN t.x ~ '^ESC-[0-9]{6}-[0-9]{5,12}$' THEN t.x END                                              -- every older number somebody copied
+          FROM (SELECT coalesce((SELECT substr(s.u, length(m.mark) + 1) FROM desk.fadm_escalation_mark m WHERE left(s.u, length(m.mark)) = m.mark ORDER BY length(m.mark) DESC LIMIT 1), s.u) AS x) t)
+  END
+  FROM (SELECT upper(btrim(coalesce(p_no, ''))) AS u) s $f$;
 
 -- 5) THE AD69 DETAIL DOOR, re-created from its own source: only the number is now read through the one place ------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION desk.fadm_escalation_detail(p_actor uuid, p_no text) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
@@ -173,19 +231,31 @@ CREATE OR REPLACE FUNCTION desk.fadm_escalation_page2_verify() RETURNS jsonb LAN
     'undefined_keys', (SELECT count(*) FROM desk.fadm_escalation e, unnest(ARRAY['created', 'due', 'urgency', 'company', 'reason', 'state']) s WHERE desk.fadm_escalation_sortkey(e.id, s) IS NULL),
     'read_chain_ok', (desk.fadm_escalation_read_verify() ->> 'ok')::boolean,
     'read_heads_ok', (desk.fadm_escalation_read_heads_verify() ->> 'ok')::boolean,
-    'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_mark_now() || e.case_no)) $f$;
+    'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_public_form(e.id))) $f$;
 
 CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_audit() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk SET TimeZone = 'UTC' AS $f$
   SELECT jsonb_build_object(
     'mark', desk.fadm_escalation_mark_now(),
     'marks', (SELECT count(*) FROM desk.fadm_escalation_mark),
-    'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_mark_now() || e.case_no),
+    'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_public_form(e.id)),
     'every_number_reads_back', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE desk.fadm_escalation_no_norm(e.public_no) IS DISTINCT FROM e.case_no),
     'old_mark_reads_back', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e, desk.fadm_escalation_mark m WHERE desk.fadm_escalation_no_norm(m.mark || e.case_no) IS DISTINCT FROM e.case_no),
     'event_chain_ok', desk.fadm_escalation_chain_verify(),
     'every_case_proof_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE NOT (desk.fadm_escalation_case_proof(e.id) ->> 'ok')::boolean),
     'mark_change_in_ledger', EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'case.mark')) $f$;
 
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_number_audit() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+  SELECT jsonb_build_object(
+    'scheme', (SELECT n.scheme FROM desk.fadm_escalation_numbering n ORDER BY n.id DESC LIMIT 1),
+    'numbering_chain_ok', desk.fadm_escalation_numbering_verify(),
+    'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_public_form(e.id)),
+    'no_date_in_number', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no !~ '^ANEXO-M-ESC-[0-9]{6,19}$'),
+    'every_number_reads_back', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE desk.fadm_escalation_no_norm(e.public_no) IS DISTINCT FROM e.case_no),
+    'old_numbers_read_back', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE desk.fadm_escalation_no_norm('ANEXO-M-' || e.case_no) IS DISTINCT FROM e.case_no OR desk.fadm_escalation_no_norm(e.case_no) IS DISTINCT FROM e.case_no),
+    'engine_numbers_unchanged', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.case_no !~ ('-' || desk.fadm_escalation_engine_tail(e.id) || '$')),
+    'change_in_ledger', EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'case.mark' AND l.detail ->> 'scheme' = 'mark_plus_sequence')) $f$;
+
+REVOKE ALL ON FUNCTION desk.fadm_escalation_public_form(bigint), desk.fadm_escalation_engine_tail(bigint), desk.fadm_escalation_numbering_verify(), desk.fadm_escalation_number_audit() FROM PUBLIC;
 REVOKE ALL ON FUNCTION desk.fadm_escalation_case_proof(bigint), desk.fadm_escalation_mark_now(), desk.fadm_escalation_no_norm(text), desk.fadm_escalation_case(uuid,text,timestamptz), desk.fadm_escalation_case_audit(), desk.fadm_escalation_detail(uuid,text), desk.fadm_escalation_page2_verify() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION desk.fadm_escalation_case(uuid,text,timestamptz), desk.fadm_escalation_detail(uuid,text) TO desk_app;
 
@@ -209,7 +279,7 @@ BEGIN
   INSERT INTO desk.fadm_escalation_event (case_id, kind, actor) VALUES (b, 'created', o), (b, 'queued', NULL), (b, 'received', o2), (b, 'in_review', o2);   -- the AD10 trigger stamps every event with the clock of the transaction
   INSERT INTO desk.fadm_escalation_event (case_id, kind, actor) VALUES (c3, 'created', o), (c3, 'closed', o2);
   -- the mark
-  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_mark_now() = 'ANEXO-M-' AND pa = 'ANEXO-M-' || na, 'the stored public number carries the mark of today');
+  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_mark_now() = 'ANEXO-M-' AND pa = desk.fadm_escalation_public_form(a) AND pa ~ '^ANEXO-M-ESC-[0-9]{6,19}$', 'the stored public number is ANEXO-M-ESC- and its own auto number, no date');
   PERFORM pg_temp.ad70_ok(desk.fadm_escalation_no_norm(pa) = na AND desk.fadm_escalation_no_norm(lower(pa)) = na AND desk.fadm_escalation_no_norm('ANEXOM-' || na) = na AND desk.fadm_escalation_no_norm(na) = na, 'the new mark, the old mark, small letters and the engine number all read back to the same case');
   PERFORM pg_temp.ad70_ok(desk.fadm_escalation_no_norm('XX-' || na) IS NULL AND desk.fadm_escalation_no_norm('x; drop') IS NULL AND desk.fadm_escalation_no_norm(NULL) IS NULL AND desk.fadm_escalation_no_norm('ANEXO-M-ESC-1-2') IS NULL, 'an unknown mark and a bad number read as nothing');
   BEGIN UPDATE desk.fadm_escalation_mark SET mark = 'EVIL-' WHERE mark = 'ANEXOM-'; RAISE EXCEPTION 'no refusal'; EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD70 selftest: a mark was edited'; END IF; END;
@@ -219,7 +289,7 @@ BEGIN
   -- the case door
   SELECT count(*) INTO n0 FROM desk.fadm_escalation_read;
   r := desk.fadm_escalation_case(o, 'ANEXO-M-' || nb, NULL);
-  PERFORM pg_temp.ad70_ok(r ->> 'why' = 'ok' AND r ->> 'case_no' = nb AND r ->> 'public_no' = 'ANEXO-M-' || nb AND r ->> 'status' = 'in_review' AND (r ->> 'live')::boolean, 'the case opens by its public number with its state of now');
+  PERFORM pg_temp.ad70_ok(r ->> 'why' = 'ok' AND r ->> 'case_no' = nb AND r ->> 'public_no' = desk.fadm_escalation_public_form(b) AND r ->> 'status' = 'in_review' AND (r ->> 'live')::boolean, 'the case opens by its public number with its state of now');
   PERFORM pg_temp.ad70_ok(NOT (r ? 'note') AND NOT (r ? 'audit_ref') AND r::text NOT LIKE '%secret70%' AND r::text NOT LIKE '%private note%', 'the answer never holds the note or the audit reference');
   PERFORM pg_temp.ad70_ok(jsonb_array_length(r -> 'events') = 4 AND r -> 'events' -> 1 ->> 'by' = 'System' AND r -> 'events' -> 2 ->> 'by' = 'AD70 Second' AND (r ->> 'events_checked')::int = 4, 'every event comes with who did it, a step without a person says System');
   PERFORM pg_temp.ad70_ok((r ->> 'first_seen_at')::timestamptz = now() AND (r ->> 'target_minutes')::int = 240 AND (r ->> 'due_at')::timestamptz = t0 + interval '240 minutes', 'the first answer time, the target and the due time are right');
@@ -254,7 +324,7 @@ BEGIN
   -- Now the selftest proves only what it made itself and the mark; facts about the real table are separate named lines of AD70-check, and a failing line names itself.
   PERFORM pg_temp.ad70_ok(r ->> 'mark' = 'ANEXO-M-' AND (r ->> 'marks')::int >= 2, 'the mark of today is ANEXO-M- and the old mark is kept: ' || r::text);
   PERFORM pg_temp.ad70_ok((desk.fadm_escalation_case_proof(b) ->> 'ok')::boolean AND (desk.fadm_escalation_case_proof(c3) ->> 'ok')::boolean, 'the cases made by this selftest prove on their own: ' || r::text);
-  PERFORM pg_temp.ad70_ok(EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.id IN (a, b, c3) AND e.public_no = 'ANEXO-M-' || e.case_no AND desk.fadm_escalation_no_norm(e.public_no) = e.case_no AND desk.fadm_escalation_no_norm('ANEXOM-' || e.case_no) = e.case_no), 'the selftest cases store and read back both marks: ' || r::text);
+  PERFORM pg_temp.ad70_ok(EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.id IN (a, b, c3) AND e.public_no = desk.fadm_escalation_public_form(e.id) AND desk.fadm_escalation_no_norm(e.public_no) = e.case_no AND desk.fadm_escalation_no_norm('ANEXOM-' || e.case_no) = e.case_no), 'the selftest cases store and read back both marks: ' || r::text);
   PERFORM pg_temp.ad70_ok(r ?& ARRAY['public_no_ok', 'every_number_reads_back', 'old_mark_reads_back', 'event_chain_ok', 'every_case_proof_ok', 'mark_change_in_ledger'], 'the self-audit answers every named fact: ' || r::text);
   PERFORM pg_temp.ad70_ok((desk.fadm_escalation_page2_verify() ->> 'public_no_ok')::boolean, 'the AD69 self-audit agrees with the new mark');
   -- the proof does not depend on the time zone of the person who reads it
@@ -263,6 +333,15 @@ BEGIN
   PERFORM set_config('TimeZone', 'America/Los_Angeles', true);
   PERFORM pg_temp.ad70_ok((desk.fadm_escalation_case_proof(c3) ->> 'ok')::boolean AND (desk.fadm_escalation_case_audit() ->> 'event_chain_ok')::boolean, 'a reader on the other side of the world gets the same proof');
   PERFORM set_config('TimeZone', 'UTC', true);
+  -- the number of today (his 8 Dec word): ANEXO-M-ESC- and one auto number
+  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_public_form(37) = 'ANEXO-M-ESC-000037' AND desk.fadm_escalation_public_form(1234567) = 'ANEXO-M-ESC-1234567', 'the form pads to six digits and never cuts a digit');
+  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_engine_tail(37) = '00037' AND desk.fadm_escalation_engine_tail(123456) = '123456' AND desk.fadm_escalation_engine_tail(100001) <> desk.fadm_escalation_engine_tail(100002), 'the engine tail never cuts an id of 100000 or more (no collision)');
+  PERFORM pg_temp.ad70_ok(na ~ ('^ESC-[0-9]{6}-' || desk.fadm_escalation_engine_tail(a) || '$') AND position(to_char(now() AT TIME ZONE 'UTC', 'YYMMDD') IN pa) = 0, 'the engine number keeps its shape and the public number carries no date');
+  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_no_norm('ANEXO-M-' || na) = na AND desk.fadm_escalation_no_norm('  ' || lower(pa) || ' ') = na AND desk.fadm_escalation_no_norm('ANEXO-M-ESC-999999999999') IS NULL AND desk.fadm_escalation_no_norm('ANEXO-M-ESC-12') IS NULL, 'the new number and every older form open the case, an unknown number opens nothing');
+  BEGIN UPDATE desk.fadm_escalation_numbering SET pattern = 'X-0000' WHERE scheme = 'mark_plus_sequence'; RAISE EXCEPTION 'no refusal'; EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD70 selftest: the numbering history was edited'; END IF; END;
+  BEGIN DELETE FROM desk.fadm_escalation_numbering; RAISE EXCEPTION 'no refusal'; EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD70 selftest: the numbering history was deleted'; END IF; END;
+  r := desk.fadm_escalation_number_audit();
+  PERFORM pg_temp.ad70_ok(r ->> 'scheme' = 'mark_plus_sequence' AND (r ->> 'numbering_chain_ok')::boolean AND r ?& ARRAY['public_no_ok', 'no_date_in_number', 'every_number_reads_back', 'old_numbers_read_back', 'engine_numbers_unchanged', 'change_in_ledger'], 'the number self-audit answers every named fact: ' || r::text);
   -- the rate limit
   INSERT INTO desk.fadm_escalation_read (actor, scope, dir, size) SELECT o, 'mine', 'first', 25 FROM generate_series(1, 120);
   PERFORM pg_temp.ad70_ok(desk.fadm_escalation_case(o, nb, NULL) ->> 'why' = 'slow_down', 'more than 120 looks a minute are told to slow down');

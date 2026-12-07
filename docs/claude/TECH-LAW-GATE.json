@@ -8200,9 +8200,9 @@
   },
   {
    "id": "BL-29CC1-D5C-59",
-   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-19 the page accepts a row only when its public number equals the mark plus the engine number. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-19 the page accepts a row only when its public number equals the mark plus the engine number. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65. MOVED BY HIS 8 Dec 03:45 WORD: the public number is now ANEXO-M-ESC- plus one auto number, so the page accepts a row only when its stored public number has that exact shape.",
    "file": "founder-web/src/desk/desk_list_pure.ts",
-   "must": "pn !== CASE_MARK + base.rows[i].caseNo",
+   "must": "if (typeof pn !== \"string\" || !PUB_RE.test(pn)) return null;",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -8227,9 +8227,9 @@
   },
   {
    "id": "BL-29CC1-D5C-62",
-   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-11 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-11 in CODE (his 8 Dec word: REAL CODES LIKHO on demo V3, number ANEXO-M-ESC-...). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65. MOVED BY HIS 8 Dec 03:45 + 03:53 WORDS: the stored public number is now ANEXO-M-ESC- plus the padded auto number (existing AD70 edited).",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
-   "must": "GENERATED ALWAYS AS ('ANEXO-M-' || case_no) STORED",
+   "must": "ADD COLUMN public_no text GENERATED ALWAYS AS ('ANEXO-M-ESC-' || lpad(",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -8374,6 +8374,60 @@
    "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-22 in CODE (his 8 Dec 03:35 paste: one CHECK line false, the mark change had no ledger line). Rule 52 hybrid untouched.",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
    "must": "'recorded_late', true",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-79",
+   "why": "BL-29CC1-D5C part 5 checklist line U9-23 in CODE (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- and one auto number; existing SQL AD70 edited, no new SQL). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "GENERATED ALWAYS AS ('ANEXO-M-ESC-' || lpad(id::text, greatest(6, length(id::text)), '0')) STORED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-80",
+   "why": "BL-29CC1-D5C part 5 checklist line U9-24 in CODE (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- and one auto number; existing SQL AD70 edited, no new SQL). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "desk.fadm_escalation_numbering_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-81",
+   "why": "BL-29CC1-D5C part 5 checklist line U9-25 in CODE (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- and one auto number; existing SQL AD70 edited, no new SQL). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "WHEN s.u ~ '^ANEXO-M-ESC-[0-9]{6,19}$' THEN",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-82",
+   "why": "BL-29CC1-D5C part 5 checklist line U9-26 in CODE (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- and one auto number; existing SQL AD70 edited, no new SQL). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "desk.fadm_escalation_engine_tail(NEW.id)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-83",
+   "why": "BL-29CC1-D5C part 5 checklist line U9-27 in CODE (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- and one auto number; existing SQL AD70 edited, no new SQL). Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs",
+   "must": "s.strip_prefix(\"ANEXO-M-ESC-\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-84",
+   "why": "BL-29CC1-D5C part 5 checklist line U9-28 in CODE (his 8 Dec 03:45 + 03:53 words: ANEXO-M-ESC- and one auto number; existing SQL AD70 edited, no new SQL). Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_list_pure.ts",
+   "must": "export const PUB_RE = /^ANEXO-M-ESC-\\d{6,19}$/;",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

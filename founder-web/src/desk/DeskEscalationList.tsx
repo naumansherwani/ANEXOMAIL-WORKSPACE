@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { reasonLabel, statusWords, companyOk } from "./desk_case_pure";
-import { ALL_NOTE, COLS, SIZES, SLOW_NOTE, SORT_NOTE, addView, answerTarget, dropView, dueWords, facetWords, facetsBody, infoWords, page2Body, parseDetail, parseFacets, parsePage2, readSize, readViews, readVis, routeWords, setCol, showCase, WHERE_NOTE, timeWords, writeSize, writeViews, writeVis, type ColKey, type Detail, type Dir, type Facets, type Page2, type PageRow, type Query, type Size, type View, type Vis } from "./desk_list_pure";
+import { type Row2, ALL_NOTE, COLS, SIZES, SLOW_NOTE, SORT_NOTE, addView, answerTarget, dropView, dueWords, facetWords, facetsBody, infoWords, page2Body, parseDetail, parseFacets, parsePage2, readSize, readViews, readVis, routeWords, setCol, WHERE_NOTE, timeWords, writeSize, writeViews, writeVis, type ColKey, type Detail, type Dir, type Facets, type Page2, type PageRow, type Query, type Size, type View, type Vis } from "./desk_list_pure";
 import { readRow, setRow } from "./desk_settings_pure";
 import { caseLink } from "./desk_case_detail_pure";
 
@@ -40,7 +40,7 @@ html[data-hub-reduce="on"] .dl-edge,html[data-hub-listlight="off"] .dl-edge{anim
 .dl-cards{display:none}.dl-hint{margin:0;font-size:12px;color:var(--mute)}.dl-det{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.dl-det div{display:flex;justify-content:space-between;gap:12px;font-size:14px}.dl-det span:first-child{color:var(--mute)}
 @media(max-width:640px){.dl-tw{display:none}.dl-cards{display:grid;gap:10px}.dl-card{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;background:rgba(255,255,255,.03)}.dl-card[data-sel=true]{background:rgba(143,184,255,.14)}.dl-card .r{display:flex;justify-content:space-between;gap:8px;font-size:13px}.dl-card .k{color:var(--mute)}}`;
 
-const cell = (r: PageRow, k: ColKey, now: number) => k === "case" ? <b>{showCase(r.caseNo)}</b> : k === "reason" ? reasonLabel(r.reason) : k === "company" ? r.company : k === "urgency" ? <span className="dl-pill" data-p={r.priority}>{r.priority[0].toUpperCase() + r.priority.slice(1)}</span> : k === "due" ? dueWords(r, now) : statusWords(r.status);
+const cell = (r: Row2, k: ColKey, now: number) => k === "case" ? <b>{r.publicNo}</b> : k === "reason" ? reasonLabel(r.reason) : k === "company" ? r.company : k === "urgency" ? <span className="dl-pill" data-p={r.priority}>{r.priority[0].toUpperCase() + r.priority.slice(1)}</span> : k === "due" ? dueWords(r, now) : statusWords(r.status);
 
 export function DeskEscalationList({ role = "", nav }: { role?: string; nav?: (to: string) => void }) {
   const chair = role.trim().toLowerCase() === "owner";
@@ -73,7 +73,7 @@ export function DeskEscalationList({ role = "", nav }: { role?: string; nav?: (t
     return () => { live = false; }; }, [openAt, page, sel]);
   useEffect(() => { const f = () => setFull(document.fullscreenElement === box.current); document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f); }, []);
 
-  const rows: PageRow[] = page ? page.rows : [], cols = COLS.filter((c) => vis[c[0]]);
+  const rows: Row2[] = page ? page.rows : [], cols = COLS.filter((c) => vis[c[0]]);
   const toggle = (no: string, on: boolean) => setSel((s) => { const n = new Set(s); if (on) n.add(no); else n.delete(no); return n; });
   const allOn = rows.length > 0 && rows.every((r) => sel.has(r.caseNo));
   const chosen = rows.filter((r) => sel.has(r.caseNo)), shown = openAt !== null && chosen.length > 0 ? chosen[Math.min(openAt, chosen.length - 1)] : null;
@@ -112,8 +112,8 @@ export function DeskEscalationList({ role = "", nav }: { role?: string; nav?: (t
       {page && !bad && <>
         <div className="dl-tw"><table><thead><tr><th className="c"><input type="checkbox" aria-label="Select all on this page" checked={allOn} onChange={(e) => setSel((s) => { const n = new Set(s); rows.forEach((r) => (e.target.checked ? n.add(r.caseNo) : n.delete(r.caseNo))); return n; })} /></th>
           {cols.map((c) => (<th key={c[0]} aria-sort={sort === c[0] ? (asc ? "ascending" : "descending") : "none"}><button type="button" data-on={sort === c[0]} onClick={() => headClick(c[0])}>{c[1]}{sort === c[0] ? (asc ? " ↑" : " ↓") : ""}</button></th>))}</tr></thead>
-          <tbody>{rows.length === 0 ? <tr><td colSpan={cols.length + 1} style={{ padding: 24, color: "var(--mute)" }}>No cases match. Clear the search or the dates.</td></tr> : rows.map((r) => (<tr key={r.caseNo} data-sel={sel.has(r.caseNo)}><td className="c"><input type="checkbox" aria-label={`Select ${r.caseNo}`} checked={sel.has(r.caseNo)} onChange={(e) => toggle(r.caseNo, e.target.checked)} /></td>{cols.map((c) => (<td key={c[0]} data-k={c[0]}>{cell(r, c[0], now)}</td>))}</tr>))}</tbody></table></div>
-        <div className="dl-cards">{rows.map((r) => (<div key={r.caseNo} className="dl-card" data-sel={sel.has(r.caseNo)}><div className="r"><label><input type="checkbox" aria-label={`Select ${r.caseNo}`} checked={sel.has(r.caseNo)} onChange={(e) => toggle(r.caseNo, e.target.checked)} /> <b>{showCase(r.caseNo)}</b></label><span className="dl-pill" data-p={r.priority}>{r.priority[0].toUpperCase() + r.priority.slice(1)}</span></div>{cols.filter((c) => c[0] !== "case" && c[0] !== "urgency").map((c) => (<div key={c[0]} className="r"><span className="k">{c[1]}</span><span>{cell(r, c[0], now)}</span></div>))}</div>))}</div>
+          <tbody>{rows.length === 0 ? <tr><td colSpan={cols.length + 1} style={{ padding: 24, color: "var(--mute)" }}>No cases match. Clear the search or the dates.</td></tr> : rows.map((r) => (<tr key={r.caseNo} data-sel={sel.has(r.caseNo)}><td className="c"><input type="checkbox" aria-label={`Select ${r.publicNo}`} checked={sel.has(r.caseNo)} onChange={(e) => toggle(r.caseNo, e.target.checked)} /></td>{cols.map((c) => (<td key={c[0]} data-k={c[0]}>{cell(r, c[0], now)}</td>))}</tr>))}</tbody></table></div>
+        <div className="dl-cards">{rows.map((r) => (<div key={r.caseNo} className="dl-card" data-sel={sel.has(r.caseNo)}><div className="r"><label><input type="checkbox" aria-label={`Select ${r.publicNo}`} checked={sel.has(r.caseNo)} onChange={(e) => toggle(r.caseNo, e.target.checked)} /> <b>{r.publicNo}</b></label><span className="dl-pill" data-p={r.priority}>{r.priority[0].toUpperCase() + r.priority.slice(1)}</span></div>{cols.filter((c) => c[0] !== "case" && c[0] !== "urgency").map((c) => (<div key={c[0]} className="r"><span className="k">{c[1]}</span><span>{cell(r, c[0], now)}</span></div>))}</div>))}</div>
         <div className="dl-foot" role="status" aria-live="polite"><span>{infoWords(rows.length, page)}</span>
           <span className="dl-pg"><label>Rows <select value={qy.size} onChange={(e) => setSize(Number(e.target.value) as Size)}>{SIZES.map((n) => (<option key={n} value={n}>{n}</option>))}</select></label>
             <button type="button" disabled={busy || !page.hasPrev} onClick={() => void load("first", null, qy)}>First</button>
@@ -123,7 +123,7 @@ export function DeskEscalationList({ role = "", nav }: { role?: string; nav?: (t
         <p className="dl-hint">{SORT_NOTE}</p>
       </>}
       {msg && <p role="status" className="dl-hint">{msg}</p>}
-      {shown && <section className="dl-det" aria-label="Selected case"><div><b>{showCase(shown.caseNo)}</b><span>{(openAt ?? 0) + 1} of {chosen.length}</span>{nav && <a className="dl-btn" style={{display:"inline-flex",alignItems:"center",minHeight:44,padding:"0 14px"}} href={caseLink(showCase(shown.caseNo))} onClick={(e) => { e.preventDefault(); nav(caseLink(showCase(shown.caseNo))); }}>Open the case page</a>}</div>
+      {shown && <section className="dl-det" aria-label="Selected case"><div><b>{shown.publicNo}</b><span>{(openAt ?? 0) + 1} of {chosen.length}</span>{nav && <a className="dl-btn" style={{display:"inline-flex",alignItems:"center",minHeight:44,padding:"0 14px"}} href={caseLink(shown.publicNo)} onClick={(e) => { e.preventDefault(); nav(caseLink(shown.publicNo)); }}>Open the case page</a>}</div>
         <div><span>Reason</span><span>{reasonLabel(shown.reason)}</span></div><div><span>Company</span><span>{shown.company}</span></div><div><span>Goes to</span><span>{routeWords(shown)}</span></div>
         <div><span>Arrived</span><span>{timeWords(shown.createdAt)}</span></div><div><span>Due</span><span>{dueWords(shown, now)} · target {answerTarget(shown)}</span></div><div><span>State</span><span>{statusWords(shown.status)}</span></div>
         {detBad && <p role="status" className="dl-hint"><b>{UNAVAILABLE_TEXT}</b> The timeline of this case could not be verified.</p>}

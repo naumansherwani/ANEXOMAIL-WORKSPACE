@@ -1,6 +1,6 @@
 // ADMIN DESK (RESOLUTION HUB) D5c part 5 DETAILS U9: the case page. Pure rules only; the answer comes from POST /desk/v1/escalations/case (AD70 desk.fadm_escalation_case),
 // verified by the kernel (Ed25519 AND ML-DSA-65) before it reaches parseCase. A shape that is not exactly right gives null and the page shows "Data unavailable", never a guess.
-import { CASE_MARK, OLD_MARK } from "./desk_list_pure";
+import { CASE_MARK, OLD_MARK, PUB_RE } from "./desk_list_pure";
 
 export const KINDS = ["created", "queued", "received", "in_review", "decided", "returned", "closed", "stuck"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -9,7 +9,7 @@ const PRI = new Set(["urgent", "high", "normal"]);
 const iso = (s: unknown): s is string => typeof s === "string" && s.length >= 10 && s.length <= 40 && !Number.isNaN(Date.parse(s));
 const str = (s: unknown, max: number): s is string => typeof s === "string" && s.length <= max;
 const nat = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
-const pubOk = (s: unknown): s is string => typeof s === "string" && /^ANEXO-M-ESC-[0-9]{6}-[0-9]{5,12}$/.test(s);
+const pubOk = (s: unknown): s is string => typeof s === "string" && PUB_RE.test(s);   // his 8 Dec 03:45 word: ANEXO-M-ESC- and one auto number
 
 export type Ev = { kind: Kind; at: string; by: string };
 export type Rel = { publicNo: string; reason: string; status: Kind };
@@ -26,7 +26,7 @@ export function parseCase(j: unknown): Answer | null {
   if (x.why === "bad_input" || x.why === "unknown_case" || x.why === "slow_down") return { kind: "word", why: x.why };
   if (x.why === "not_yet") return pubOk(x.public_no) && iso(x.created_at) ? { kind: "not_yet", publicNo: x.public_no, createdAt: x.created_at } : null;
   if (x.why !== "ok") return null;
-  if (!str(x.case_no, 24) || !pubOk(x.public_no) || x.public_no !== CASE_MARK + x.case_no || !str(x.company_ref, 64) || !str(x.reason, 40) || !PRI.has(String(x.priority)) || !KSET.has(String(x.status))) return null;
+  if (!str(x.case_no, 24) || !pubOk(x.public_no) || !str(x.company_ref, 64) || !str(x.reason, 40) || !PRI.has(String(x.priority)) || !KSET.has(String(x.status))) return null;
   if (!iso(x.created_at) || !iso(x.as_of) || typeof x.live !== "boolean" || !nat(x.target_minutes) || !iso(x.due_at) || !(x.first_seen_at === null || iso(x.first_seen_at))) return null;
   if (x.route !== "executive_command" && x.route !== "staff") return null;
   if (!str(x.by, 120) || !(x.guide === null || str(x.guide, 40)) || typeof x.record_ok !== "boolean" || !nat(x.events_checked) || !nat(x.related_open) || !nat(x.related_closed_90)) return null;
@@ -83,12 +83,13 @@ export const crossingWords = (c: Case): string => (c.crossing ? `Arrived over th
 export const proofWords = (c: Case): string => (c.recordOk ? `Matches the signed record · ${c.proofEvents} event${c.proofEvents === 1 ? "" : "s"} checked · mark ${c.proofDigest}` : "The record does not recompute. Tell the Chairman now.");
 export const WORDS = { bad_input: "That number or time is not right. Check it and try again.", unknown_case: "No case with this number, or it is not yours to see.", slow_down: "You are reading very fast. Wait a moment, then try again." } as const;
 
-/** The case page lives at /dashboard/escalations?case=ANEXO-M-ESC-... (old mark ANEXOM- opens it too). */
+/** The case page lives at /dashboard/escalations?case=ANEXO-M-ESC-000037 (every older number opens it too). */
 export function caseFromSearch(search: string): string | null {
   let v: string | null = null; try { v = new URLSearchParams(search).get("case"); } catch { return null; }
   if (!v) return null; const u = v.trim().toUpperCase();
   const t = u.startsWith(CASE_MARK) ? u.slice(CASE_MARK.length) : u.startsWith(OLD_MARK) ? u.slice(OLD_MARK.length) : u;
-  return /^ESC-[0-9]{6}-[0-9]{5,12}$/.test(t) ? CASE_MARK + t : null;
+  if (PUB_RE.test(u)) return u;                                      // the number of today
+  return /^ESC-[0-9]{6}-[0-9]{5,12}$/.test(t) ? CASE_MARK + t : null;   // an older number somebody copied: the server reads it through its one place
 }
 export const caseLink = (publicNo: string): string => `/dashboard/escalations?case=${encodeURIComponent(publicNo)}`;
 /** A typed or slider time becomes a UTC ISO string the door accepts; a time in the future means "now". */
