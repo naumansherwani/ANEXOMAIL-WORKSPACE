@@ -13,6 +13,8 @@ pub const HELLO_WAIT: Duration = Duration::from_secs(5);
 pub const TICK: Duration = Duration::from_secs(4);
 pub const HEARTBEAT: Duration = Duration::from_secs(8);
 const MAX_LIFE: Duration = Duration::from_secs(900);
+pub const FETCH_WAIT: Duration = Duration::from_secs(3);
+const MAX_BAD_TICKS: u32 = 5;
 pub const TRACKS: [&str; 4] = ["summary", "services", "alerts", "plans"];
 
 // ---- BL-R3A0-DGRAM (his 5 Dec word): the live PULSE over QUIC DATAGRAM (RFC 9221) inside the WebTransport session --------------------------------------
@@ -95,12 +97,20 @@ where W: tokio::io::AsyncWrite + Unpin, R: tokio::io::AsyncRead + Unpin {
     let mut sent_at = [tokio::time::Instant::now(); 4];
     let mut n: u64 = 0;
     let mut first = true;
+    let mut bad_ticks: u32 = 0;
     let mut plans_rx = crate::door::plans_bus().subscribe(); // B9c: a plan release wakes this loop at once (PostgreSQL NOTIFY), no waiting for the next tick
     loop {
-        for (i, t) in TRACKS.iter().enumerate() {
-            match (cfg.fetch)(h.token.clone(), t).await {
-                Ok(data) => {
-                    let due = first || last[i].as_deref() != Some(data.as_str()) || sent_at[i].elapsed() >= HEARTBEAT;
+        // BL-R3A0-STREAMROOT (his 7 Dec word, bar bar reconnect): the four tracks are fetched TOGETHER, each under its own time limit, so one slow
+        // query can no longer hold the other three past the 12 s stale rule; a slow or failed track is skipped this tick and tried again at the next one.
+        let fut = |t: &'static str| tokio::time::timeout(FETCH_WAIT, (cfg.fetch)(h.token.clone(), t));
+        let (r0, r1, r2, r3) = tokio::join!(fut(TRACKS[0]), fut(TRACKS[1]), fut(TRACKS[2]), fut(TRACKS[3]));
+        let mut ok_any = false;
+        for (i, (t, r)) in TRACKS.iter().zip([r0, r1, r2, r3]).enumerate() {
+            match r {
+                Ok(Ok(data)) => {
+                    ok_any = true;
+                    // a heartbeat is due one tick BEFORE the stale limit can be reached, so the gap between two frames never grows past HEARTBEAT + TICK
+                    let due = first || last[i].as_deref() != Some(data.as_str()) || sent_at[i].elapsed() + TICK >= HEARTBEAT;
                     if due {
                         seq[i] += 1; n += 1;
                         // seq = this track's own counter (what the kernel checks); the nonce uses the session-wide frame number
@@ -110,9 +120,12 @@ where W: tokio::io::AsyncWrite + Unpin, R: tokio::io::AsyncRead + Unpin {
                         last[i] = Some(data); sent_at[i] = tokio::time::Instant::now();
                     }
                 }
-                Err(code) => { let _ = send.write_all(format!("ERR {code}\n").as_bytes()).await; let _ = send.shutdown().await; return if code == 401 { 4 } else { 3 }; }
+                // only a signed-out, refused or unknown session ends the stream; a slow or failed database answer is a skipped tick, not a reconnect
+                Ok(Err(code)) if code == 401 || code == 403 || code == 404 => { let _ = send.write_all(format!("ERR {code}\n").as_bytes()).await; let _ = send.shutdown().await; return if code == 401 { 4 } else { 3 }; }
+                Ok(Err(_)) | Err(_) => {}
             }
         }
+        if ok_any { bad_ticks = 0; } else { bad_ticks += 1; if bad_ticks >= MAX_BAD_TICKS { let _ = send.write_all(b"ERR 503\n").await; let _ = send.shutdown().await; return 3; } }
         first = false;
         if started.elapsed() >= MAX_LIFE { break; }
         tokio::select! {

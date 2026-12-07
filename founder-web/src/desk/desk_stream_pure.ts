@@ -32,7 +32,7 @@ export function fatal(errLine: string): boolean { return /^ERR 401/.test(errLine
 // starts with these 16 bytes". The frame itself is verified by the kernel (Ed25519 AND ML-DSA-65). The book below compares the two paths:
 // same digest = fine; another digest = the stream is closed (nothing shown); a pulse whose frame does not arrive in PULSE_WAIT_MS = stale early.
 export const PULSE_LEN = 29;
-export const PULSE_WAIT_MS = 3000;
+export const PULSE_WAIT_MS = 6000;
 export const PING_EVERY_MS = 5000;
 export type PulseHint = { track: Track; seq: number; digest: string };
 const hexOf = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
