@@ -21,7 +21,7 @@ describe("T2 round trip number", () => {
   test("mounts: the chip draws the number, Settings has its own switch, no banned word", () => {
     const shell = readFileSync("src/desk/DeskShell.tsx", "utf8"), set = readFileSync("src/desk/DeskSettings.tsx", "utf8"), tsx = readFileSync("src/desk/DeskSpeed.tsx", "utf8"), pure = readFileSync("src/desk/desk_speed_pure.ts", "utf8");
     expect(shell).toContain("<DeskSpeedNum"); expect(shell).toContain("chipTip("); expect(set).toContain("Show speed number"); expect(set).toContain("setShowSpeed");
-    expect(tsx).toContain('role="status"'); expect(pure).toContain("hub.speed.number.off");
+    expect(tsx).toContain('role="status"'); expect(pure).toContain("hub.speed.number.on");
     for (const t of [tsx, pure]) for (const w of ["owner", "administrator", "founder", "Admin Desk"]) expect(t.toLowerCase().includes(w.toLowerCase())).toBe(false);
   });
 });

@@ -16,12 +16,12 @@ export function speedView(state: StreamState, rttMs: number | undefined): SpeedV
 }
 /** The chip tooltip always carries the number, even when the number is hidden by the switch. */
 export const chipTip = (base: string, v: SpeedView): string => (v.show ? `${base} ${v.tip}` : base);
-// Own switch (own-settings law: apart from Animations and every other setting), per device, default ON.
-const KEY = "hub.speed.number.off";
+// Own switch (own-settings law: apart from Animations and every other setting), per device, default OFF (his 7 Dec word: the number is not shown unless he turns it on).
+const KEY = "hub.speed.number.on";
 const get = (): string | null => { try { return window.localStorage.getItem(KEY); } catch { return null; } };
-export const readShowSpeed = (): boolean => get() !== "1";
+export const readShowSpeed = (): boolean => get() === "1";
 export const applySpeed = (): void => { try { document.documentElement.setAttribute("data-hub-speed", readShowSpeed() ? "on" : "off"); } catch { /* no document */ } };
-export const setShowSpeed = (on: boolean): void => { try { if (on) window.localStorage.removeItem(KEY); else window.localStorage.setItem(KEY, "1"); } catch { /* private window: applies now, does not persist */ } applySpeed(); try { window.dispatchEvent(new Event("hub-account-change")); } catch { /* ignore */ } };
+export const setShowSpeed = (on: boolean): void => { try { if (on) window.localStorage.setItem(KEY, "1"); else window.localStorage.removeItem(KEY); } catch { /* private window: applies now, does not persist */ } applySpeed(); try { window.dispatchEvent(new Event("hub-account-change")); } catch { /* ignore */ } };
 applySpeed();
 export const SPEED_CSS = `
 .dsk-chip .dsk-spd{font-style:normal;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums;padding-left:8px;border-left:1px solid var(--line)}
