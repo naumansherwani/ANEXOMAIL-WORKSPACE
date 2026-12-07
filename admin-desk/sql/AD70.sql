@@ -62,6 +62,10 @@ BEGIN
     ALTER TABLE desk.fadm_escalation DROP COLUMN IF EXISTS public_no;
     ALTER TABLE desk.fadm_escalation ADD COLUMN public_no text GENERATED ALWAYS AS ('ANEXO-M-' || case_no) STORED;
     PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_mark', CASE WHEN cur IS NULL THEN NULL ELSE 'ANEXOM-' END, 'new_mark', 'ANEXO-M-', 'cases', (SELECT count(*) FROM desk.fadm_escalation)));
+  ELSIF NOT EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'case.mark' AND l.detail ->> 'new_mark' = 'ANEXO-M-') THEN
+    -- FIX after his second live run (8 Dec 03:35): an earlier run in the SQL editor had already changed the column but had not written its ledger line (that earlier version had no ledger line).
+    -- The change is real, so it is recorded now, honestly marked as recorded late; it is written once, never twice.
+    PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_mark', 'ANEXOM-', 'new_mark', 'ANEXO-M-', 'cases', (SELECT count(*) FROM desk.fadm_escalation), 'recorded_late', true));
   END IF;
 END $m$;
 CREATE UNIQUE INDEX IF NOT EXISTS fadm_escalation_public_no_u ON desk.fadm_escalation (public_no);
