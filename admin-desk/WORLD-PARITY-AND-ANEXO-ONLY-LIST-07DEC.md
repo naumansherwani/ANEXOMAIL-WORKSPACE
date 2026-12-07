@@ -54,3 +54,12 @@ MUST-HAVE FROM THE TOP 3 FOR RELEASE 1.0: cases, routing by skill, SLA clocks an
 7 Setup wizard U12 (Send test escalation).
 8 Case work U14, alerts reach people U15, roles U16.
 9 Real wire proof U17 (done, LIVEWIRE), founder page U18 (done), h2 U19 (closed by the migration), my 390/820 looks U20 (his).
+
+### D5c parts 4 to 9: RULE 52 ADVANCE TECHNOLOGY NEXT TO EACH PART (his 7 Dec word; chosen from the existing stack, a fresh web search is done when each part starts)
+4 Lists U8: PostgreSQL keyset (seek) pagination and indexed sort, AS-OF history, saved views per device; every answer verified Ed25519 AND ML-DSA-65 in the WASM kernel; WCAG 2.2 AA grid.
+5 Details U9 and retry U10: RFC 9162 inclusion proof per crossing, RFC 9421 doors, IETF Idempotency-Key (same request id on retry), W3C Trace Context id.
+6 Reliability U11 and export U13: PostgreSQL percentile_cont for p50/p95, signed evidence pack with Merkle head (Ed25519 AND ML-DSA-65), CSV injection guard.
+7 Setup wizard U12: TEST- tagged traffic kept out of counts, HTTP/3 QUIC, datagram pulse, idempotent request id.
+8 Case work U14, alerts U15, roles U16: advisory locks, level hierarchy AD60 fadm_level_can, reply collision pause, alerts through the signed bell badge; no WebSocket.
+9 Closed items U17 to U20: nothing new.
+### ORDER BY HIS WORD (7 Dec 2026 22:4x): D5c parts 4 to 9 FIRST; when all are GREEN, THEN BL-HUB-TIMEMACHINE (planned, not open).

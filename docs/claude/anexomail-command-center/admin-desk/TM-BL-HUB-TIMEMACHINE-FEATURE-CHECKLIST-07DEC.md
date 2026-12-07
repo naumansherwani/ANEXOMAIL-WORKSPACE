@@ -41,3 +41,26 @@ His T1 to T5 note: 500 wrong cases back to one second before needs an event log 
 - Every Time machine feature is for AWAM (the public customers) too, but ONLY in the packages Business Premium and Business Max (names as in docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md). Not in Basic, Pro, Business or Business Pro.
 - The codes of this phase are GOLD CODES: preserved, never rewritten, built so that awam RE-USES them (copied through the existing inherit system, never imported across the Desk, founder and awam domains: Desk isolation law, awam inherits founder tech law). The awam use waits for his word and the awam phase; the awam package gate (Premium and Max only) is written at that time, schema-first.
 - So the code is written pure and portable: one pure TypeScript module and one SQL pattern with no Hub-only names inside the logic, the Hub wording kept in a thin layer.
+
+## ORDER BY HIS WORD (7 Dec 2026 22:4x PKT, STANDING): THIS PHASE IS PLANNED, NOT OPEN
+BL-HUB-TIMEMACHINE starts ONLY AFTER the remaining parts of D5c (parts 4 to 9) are finished and GREEN by his word. Until then nothing of this phase is written (ONE PHASE LAW): no demo, no SQL AD68, no Rust, no gate ids. The STARTED line of 7 Dec 22:30 was taken back out of docs/claude/state/PHASE-START.txt for this reason; a new STARTED line is written only on his shuru kero after D5c is GREEN. D5c parts 4 to 9 are un-parked again.
+
+## RULE 52 ADVANCE TECHNOLOGY NEXT TO EVERY LINE (what will be used; applied at once when the phase starts, by the Rule 52 apply-at-once law)
+| Line | Rule 52 advance technology that will carry it |
+|---|---|
+| TM-1 history | PostgreSQL append-only SHA-256 hash chain, forced RLS, advisory lock, AS-OF multirange reads (AD60/AD53/AD58 pattern); Rust Tokio door under timeout |
+| TM-2 restore as new row | compensating entry, never delete (eclecticlight versioning finding); one fresh hardware touch for Chairman-only rows (NIST AAL3 pattern of D4) |
+| TM-3 go to a moment | AS-OF door, difference list computed in SQL; kernel shows only answers verified Ed25519 AND ML-DSA-65 |
+| TM-4 checkpoints | named row in the chain, RFC 9162 consistency proof between checkpoint and now |
+| TM-5 try for 60 seconds | server-clock lease like AD56 (clock_timestamp, closes itself), Tokio timer |
+| TM-6 proof | RFC 9162 inclusion and consistency, C2SP tlog-cosignature style signed head, composite Ed25519 AND ML-DSA-65 (LAMPS), WASM kernel verify |
+| TM-7 evidence export | signed file with Merkle head (D5c U13 evidence pack pattern), CSV injection guard (OWASP) |
+| TM-8 scope | own-settings law, per-device local plus whole-team server rows |
+| TM-9 screen | React 19 TypeScript, WCAG 2.2 AA (4.1.3 status messages, 2.5.8 target size), one code for 390/820/1200+ |
+| TM-11 combo | RFC 9421 + IETF WIMSE HTTP signature on every door, OWASP logging of every read and restore |
+| TM-12 replay | per-area append-only records only, "Not recorded" otherwise; AS-OF reads |
+| TM-13 crypto diff | Merkle proof, signature on the head only |
+| TM-14 scoped rollback | compensating entries, settings and policy first |
+| TM-16 2 of 2 places | PostgreSQL plus Storage Box, witness file pattern of E216 (C2SP tlog-witness: never a smaller tree) |
+| TM-17 deterministic engine | each decision stores its rule id and ledger row |
+All of it is inside the existing stack (Rust Tokio, HTTP/3 QUIC, WASM kernel, PostgreSQL, React 19). Before the start a NEW web search is done and its findings are added here and to Rule 52 at once.
