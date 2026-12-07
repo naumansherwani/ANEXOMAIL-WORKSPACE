@@ -1,0 +1,158 @@
+<title>Case Detail Demo V3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--ink:#EAF0FB;--mute:#9FB3D6;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.14);--blue:#8FB8FF;--ok:#6FA6F2;--tick:#BFD6FF;--off:#8A93A6;--amber:#FFD9A8;--urgent:#ff9aa6;--high:#e6c36a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 88% -10%,rgba(255,217,168,.10),transparent 60%),radial-gradient(900px 600px at 10% 110%,rgba(74,118,196,.22),transparent 60%),linear-gradient(160deg,#060B19,#0A1730 55%,#0F3460);min-height:100vh;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.crumb{color:var(--mute);font-size:13px;margin:0 0 10px}
+.note-demo{border:1px dashed var(--amber);color:var(--amber);border-radius:10px;padding:6px 10px;font-size:12.5px;display:inline-block;margin-bottom:12px}
+.head{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(8,16,36,.86);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:22px;margin:0;text-wrap:balance;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}
+.chip.high{color:var(--high);border-color:var(--high)}.chip.live{color:var(--tick);border-color:var(--ok)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+button{min-height:44px;padding:0 16px;border-radius:12px;font:inherit;color:inherit;cursor:pointer;border:1px solid rgba(143,184,255,.45);background:rgba(143,184,255,.12)}
+button.main{border:1px solid oklch(0.80 0.012 252);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18)}
+button.sm{min-height:44px;padding:0 12px;font-size:13px}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:11px;color:var(--mute)}
+.path{display:flex;overflow-x:auto;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.path span{flex:1 0 auto;padding:11px 16px;font-size:13px;color:var(--off);text-align:center;white-space:nowrap;border-right:1px solid var(--line)}
+.path span:last-child{border-right:0}.path .done{color:var(--tick)}.path .now{color:#fff;background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258))}
+.clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.clock,.box{border:1px solid var(--line);background:var(--glass);border-radius:16px;padding:14px 16px;min-width:0}
+.clock b{font-size:13px}.big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;display:block;margin:2px 0}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4a76c4,#8FB8FF)}.bar.warn i{background:linear-gradient(90deg,#4a76c4,#e6c36a)}
+.sub{color:var(--mute);font-size:12.5px}
+.grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) minmax(0,300px);gap:14px}
+@media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,300px)}.left{grid-column:1/-1}}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{min-width:0;display:flex;flex-direction:column;gap:14px}
+h2{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+dl{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:7px 10px;margin:0;font-size:14px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border-radius:99px;background:transparent;border-color:var(--line);color:var(--mute)}.tabs button[aria-selected=true]{color:#fff;border-color:var(--blue);background:rgba(143,184,255,.14)}
+ol.tl{list-style:none;margin:0;padding:0}
+ol.tl li{display:grid;grid-template-columns:3.6rem 14px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}ol.tl li:first-child{border-top:0}
+ol.tl time{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.pin{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--ok)}.pin.sys{background:var(--off)}.pin.warn{background:var(--high)}.pin.new{box-shadow:0 0 0 4px rgba(143,184,255,.25)}
+.who{color:var(--mute);font-size:12.5px}
+.seal{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ok);border-radius:12px;padding:10px 12px;color:var(--tick);font-size:13.5px}
+.asof{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.asof input{flex:1 1 160px;min-height:44px;accent-color:#8FB8FF}
+.crossing{border-top:1px solid var(--line);padding:10px 0}.crossing:first-of-type{border-top:0;padding-top:0}
+.refused{color:var(--amber)}
+.rel a,a{color:var(--blue)}
+.pres{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:rgba(143,184,255,.2);border:1px solid var(--blue);color:#fff}
+.keys{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12.5px;margin-top:14px}
+[role=status]{min-height:1.2em;font-size:13px;color:var(--tick)}
+@media(prefers-reduced-motion:no-preference){.pin.new{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(143,184,255,.08)}}}
+</style>
+<div class="wrap">
+<p class="crumb">Dashboard › Escalations › ANEXO-M-ESC-261208-00123</p>
+<span class="note-demo">DEMO V3 · sample data · nothing installed</span>
+
+<header class="head">
+  <div>
+    <h1>ANEXO-M-ESC-261208-00123</h1>
+    <button class="sm" id="copyNo" style="margin-left:8px">Copy number</button>
+    <div class="chips">
+      <span class="chip">Northwind Ltd</span><span class="chip">Billing error</span>
+      <span class="chip high"><span class="dot"></span>High</span>
+      <span class="chip">Goes to Executive Command</span>
+      <span class="chip">Handled by Ayesha K.</span>
+      <span class="chip live"><span class="dot"></span>Live · verified</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="pres" title="Also looking at this case now"><span class="av">BR</span> Bilal R. is also viewing</span>
+    <button id="prev">‹ Previous <kbd>K</kbd></button><button id="next">Next › <kbd>J</kbd></button>
+    <button class="main" id="back">Back to the list <kbd>Esc</kbd></button>
+  </div>
+</header>
+
+<div class="path" id="path" aria-label="Where this case is"></div>
+
+<div class="clocks">
+  <div class="clock"><b>First answer</b><span class="big" style="color:var(--tick)">✓ 12 min</span><div class="bar"><i style="width:20%"></i></div><span class="sub">Target 1 hour · met</span></div>
+  <div class="clock"><b>Time to close</b><span class="big" id="left">2 h 29 min left</span><div class="bar warn" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" aria-label="Time used"><i style="width:38%"></i></div><span class="sub">Due 8 Dec, 05:58 GMT+5 · 38% used · warns at 50% and 90%</span></div>
+  <div class="clock"><b>Proof</b><span class="big" id="proofBig" style="color:var(--tick)">✓ Matches the signed record</span><span class="sub" id="proofSub">Checked in your browser just now, both signatures.</span><div style="margin-top:8px"><button class="sm" id="verify">Check again</button></div></div>
+</div>
+
+<div class="grid">
+  <aside class="col left">
+    <section class="box"><h2>Company</h2><dl><dt>Name</dt><dd>Northwind Ltd</dd><dt>Plan</dt><dd>Business</dd><dt>Seats</dt><dd>42 of 50</dd><dt>Service</dt><dd>Active</dd><dt>Customer since</dt><dd>Mar 2026</dd></dl></section>
+    <section class="box rel"><h2>Other cases, this company</h2><p style="margin:0 0 6px">2 open · 5 closed in 90 days</p><p style="margin:0"><a href="#">ANEXO-M-ESC-261206-00119</a> · Payment dispute<br><a href="#">ANEXO-M-ESC-261207-00121</a> · Plan limit reached</p></section>
+    <section class="box rel"><h2>Guide for this reason</h2><p style="margin:0"><a href="#">Billing error: what to check first</a><br><span class="sub">From Knowledge · 6 steps</span></p></section>
+  </aside>
+
+  <main class="col">
+    <section class="box">
+      <h2>See this case at an earlier time</h2>
+      <div class="asof"><input type="range" id="asof" min="0" max="4" value="4" aria-label="Move back in time"><span id="asofLbl" class="sub">Now</span><button class="sm" id="asofNow">Back to now</button></div>
+    </section>
+    <section class="box">
+      <div class="tabs" role="tablist" aria-label="Case sections">
+        <button role="tab" aria-selected="true" data-t="act">Activity</button>
+        <button role="tab" aria-selected="false" data-t="cross">Crossings <span class="sub">2</span></button>
+        <button role="tab" aria-selected="false" data-t="proof">Proof</button>
+      </div>
+      <div id="p-act">
+        <div class="tabs" aria-label="Filter activity" style="margin-bottom:6px">
+          <button class="sm" data-f="all" aria-pressed="true">Everything</button><button class="sm" data-f="team" aria-pressed="false">Team</button><button class="sm" data-f="sys" aria-pressed="false">System</button><button class="sm" data-f="send" aria-pressed="false">Executive Command</button>
+        </div>
+        <ol class="tl" id="tl"></ol>
+      </div>
+      <div id="p-cross" hidden>
+        <div class="crossing"><dl><dt>Arrived</dt><dd>8 Dec, 01:58</dd><dt>Answer</dt><dd style="color:var(--tick)">✓ Accepted · case opened</dd><dt>Tries</dt><dd>1</dd><dt>Request ID</dt><dd>stored</dd></dl></div>
+        <div class="crossing"><dl><dt>Arrived</dt><dd>7 Dec, 23:40</dd><dt>Answer</dt><dd class="refused">▲ Not accepted: the request was too old</dd><dt>Next try</dt><dd>Automatic · try 3 of 8 · in about 4 min</dd></dl><p class="sub" style="margin:8px 0 0">The sender tries again by itself. There is nothing to press here.</p></div>
+      </div>
+      <div id="p-proof" hidden>
+        <div class="seal"><span>✓</span><span>Every event of this case is on the signed record, in order. Nothing was changed or removed.</span></div>
+        <dl style="margin-top:12px"><dt>Events checked</dt><dd>5 of 5</dd><dt>Signatures</dt><dd>Classic ✓ · Quantum-safe ✓</dd><dt>Record position</dt><dd>Proven, entry 1,204 of 1,204</dd><dt>Your read</dt><dd>Written to the read record</dd></dl>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button id="pack">Download proof pack</button><button id="copyLink">Copy link to this case</button></div>
+      </div>
+      <p role="status" id="say" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <aside class="col">
+    <section class="box"><h2>Details</h2><dl><dt>Opened</dt><dd>8 Dec 2026, 01:58 GMT+5</dd><dt>Reason</dt><dd>Billing error</dd><dt>Urgency</dt><dd>High</dd><dt>Target</dt><dd>1 hour to answer</dd><dt>Route</dt><dd>Executive Command</dd><dt>State</dt><dd id="stateDd">Working</dd></dl><p class="sub" style="margin:10px 0 0">Only fields with a value are shown. The note from Executive Command is never shown here.</p></section>
+    <section class="box"><h2>What happens next</h2><p style="margin:0">Ayesha K. answers the company. If the time used passes 50%, she and the Chairman are told.</p></section>
+  </aside>
+</div>
+<div class="keys"><span><kbd>J</kbd> next case</span><span><kbd>K</kbd> previous case</span><span><kbd>Esc</kbd> back to the list</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> sections</span><span><kbd>C</kbd> copy number</span></div>
+</div>
+<script>
+const EV=[
+ {t:"01:58",k:"send",w:"Executive Command · signed crossing accepted",x:"Case opened"},
+ {t:"01:58",k:"sys",w:"System",x:"Target set: 1 hour to answer"},
+ {t:"02:10",k:"team",w:"Ayesha K. · first answer in 12 min",x:"Seen and taken by Ayesha K."},
+ {t:"02:31",k:"team",w:"Ayesha K.",x:"Moved to Working"},
+ {t:"03:29",k:"team",w:"Bilal R.",x:"Opened this case to read", n:1}];
+const STEPS=["Received","Seen by team","Working","Answered","Closed"], AT=[0,0,1,2,2], LBL=["8 Dec 01:58","8 Dec 01:58","8 Dec 02:10","8 Dec 02:31","Now"];
+let asof=4, flt="all";
+const $=s=>document.querySelector(s), say=m=>{$("#say").textContent=m};
+function draw(){
+ const upto=asof, cur=AT[upto];
+ $("#path").innerHTML=STEPS.map((s,i)=>`<span class="${i<cur?"done":i===cur?"now":""}">${i<cur?"✓ ":""}${s}</span>`).join("");
+ $("#stateDd").textContent=STEPS[cur];
+ $("#tl").innerHTML=EV.filter((e,i)=>i<=upto&&(flt==="all"||e.k===flt)).map(e=>`<li><time>${e.t}</time><span class="pin ${e.k==="sys"?"sys":""} ${e.n&&asof===4?"new":""}"></span><span>${e.x}<br><span class="who">${e.w}</span></span></li>`).join("")||`<li><time></time><span></span><span class="who">Nothing of this kind yet.</span></li>`;
+ $("#asofLbl").textContent=asof===4?"Now":"As it was at "+LBL[asof];
+}
+$("#asof").oninput=e=>{asof=+e.target.value;draw();say(asof===4?"Showing the case as it is now.":"Showing the case as it was at "+LBL[asof]+".")};
+$("#asofNow").onclick=()=>{asof=4;$("#asof").value=4;draw();say("Showing the case as it is now.")};
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+function tab(t){document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));for(const p of["act","cross","proof"])$("#p-"+p).hidden=p!==t}
+document.querySelectorAll("[role=tab]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function copy(txt,msg){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say(msg)).catch(()=>say(msg+" (select and copy: "+txt+")"))}
+$("#copyNo").onclick=()=>copy("ANEXO-M-ESC-261208-00123","Case number copied.");
+$("#copyLink").onclick=()=>copy("commandcenteros.anexomail.com/dashboard/escalations/ANEXO-M-ESC-261208-00123","Link copied.");
+$("#verify").onclick=()=>{$("#proofBig").textContent="Checking…";$("#proofSub").textContent="Reading the signed record.";setTimeout(()=>{$("#proofBig").textContent="✓ Matches the signed record";$("#proofSub").textContent="Checked in your browser just now, both signatures.";say("Checked again. Everything matches.")},900)};
+$("#pack").onclick=()=>say("Demo: the real page saves one file with the case, its events and the proof.");
+$("#prev").onclick=()=>say("Demo: opens the previous case of your list.");$("#next").onclick=()=>say("Demo: opens the next case of your list.");$("#back").onclick=()=>say("Demo: goes back to the list with your filters kept.");
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(k==="j")$("#next").click();else if(k==="k")$("#prev").click();else if(k==="escape")$("#back").click();else if(k==="c")$("#copyNo").click();else if(k==="1")tab("act");else if(k==="2")tab("cross");else if(k==="3")tab("proof")});
+draw();
+</script>

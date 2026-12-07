@@ -165,6 +165,7 @@ admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script-right.js
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script.js
 admin-desk/demo/CASE-DETAIL-U9-DEMO-08DEC.html
 admin-desk/demo/CASE-DETAIL-U9-DEMO-V2-08DEC.html
+admin-desk/demo/CASE-DETAIL-U9-DEMO-V3-08DEC.html
 admin-desk/demo/COLOUR-DEMO-2-CINEMATIC-LIGHT-22NOV.png
 admin-desk/demo/COLOUR-DEMO-22NOV.md
 admin-desk/demo/COLOUR-DEMO-22NOV.png

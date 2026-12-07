@@ -536,6 +536,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-dem
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script.js
 docs/claude/anexomail-command-center/admin-desk/demo/CASE-DETAIL-U9-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/CASE-DETAIL-U9-DEMO-V2-08DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/CASE-DETAIL-U9-DEMO-V3-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/COLOUR-DEMO-2-CINEMATIC-LIGHT-22NOV.png
 docs/claude/anexomail-command-center/admin-desk/demo/COLOUR-DEMO-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/demo/COLOUR-DEMO-22NOV.png
