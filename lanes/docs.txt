@@ -503,6 +503,7 @@ docs/claude/anexomail-command-center/admin-desk/STATUS-REAL-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/T1-BL-29CC1-LEVELLINE-FEATURE-CHECKLIST-07DEC.md
 docs/claude/anexomail-command-center/admin-desk/T2-BL-29CC1-ROUNDTRIP-FEATURE-CHECKLIST-07DEC.md
 docs/claude/anexomail-command-center/admin-desk/TENANT-IDENTITY-CONSENT-DECISION-24NOV.md
+docs/claude/anexomail-command-center/admin-desk/TM-BL-HUB-TIMEMACHINE-FEATURE-CHECKLIST-07DEC.md
 docs/claude/anexomail-command-center/admin-desk/TOPBAR-PLAN-22NOV.md
 docs/claude/anexomail-command-center/admin-desk/TRANSPARENCY-LOG-NAMING-29NOV.md
 docs/claude/anexomail-command-center/admin-desk/TWO-COMMANDS.md
