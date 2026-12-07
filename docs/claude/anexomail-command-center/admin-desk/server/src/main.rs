@@ -211,6 +211,7 @@ async fn main() {
         .route("/desk/v1/case/mailguard", post(mailguard::read))
         .route("/desk/v1/escalations", post(escalations::create))
         .route("/desk/v1/escalations/list", post(escalations::list))
+        .route("/desk/v1/escalations/page", post(escalations::page))
         .route("/desk/v1/queues/pressure", post(pressure::queues))
         .route("/desk/v1/queues/risk", post(pressure::risk))
         .route("/desk/v1/security/health", post(security::health))

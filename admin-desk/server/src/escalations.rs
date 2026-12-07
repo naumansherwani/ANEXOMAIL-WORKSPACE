@@ -27,6 +27,7 @@ fn valid_runbook_key(s: &str) -> bool { s.len() >= 2 && s.len() <= 3 && s.starts
 #[derive(Deserialize)] #[serde(deny_unknown_fields)]
 struct CreateIn { request_id: String, company_ref: String, reason: String, priority: String, #[serde(default = "none")] flag: String, #[serde(default)] audit_ref: String, #[serde(default)] runbook_key: Option<String>, #[serde(default)] note: String }
 fn none() -> String { "none".into() }
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct PageIn { #[serde(default)] company_ref: Option<String>, #[serde(default)] cursor: Option<i64>, dir: String, size: i32, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] q: Option<String> }
 #[derive(Deserialize)] #[serde(deny_unknown_fields)] struct ListIn { #[serde(default)] company_ref: Option<String> }
 
 fn shape_ok(c: &CreateIn) -> bool {
@@ -57,6 +58,35 @@ pub async fn list(h: HeaderMap, body: Bytes) -> Response {
     match rows(&c, &format!("select desk.fadm_escalation_list('{o}'::uuid, {co})::text")).await {
         Ok(v) => match v.first().and_then(|r| r.get(0)) { Some(j) => out(StatusCode::OK, j.to_string()), None => err(StatusCode::FORBIDDEN, "not_allowed") },
         Err(e) => { eprintln!("desk escalations: db: {e}"); unavailable() }
+    }
+}
+
+/// BL-29CC1-D5C part 4 (Lists U8): a time as the page sends it, YYYY-MM-DD or a full UTC time, digits and separators only, so nothing else can reach the SQL text.
+pub fn valid_time(s: &str) -> bool { (10..=32).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'-' | b':' | b'T' | b'Z' | b'+' | b'.')) }
+pub fn page_shape_ok(b: &PageInShape) -> bool {
+    matches!(b.dir, "first" | "next" | "prev" | "last") && matches!(b.size, 25 | 50 | 100)
+        && b.company.map(valid_company).unwrap_or(true) && b.q.map(|q| q.len() <= 40 && q.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b':' | b'-'))).unwrap_or(true)
+        && b.from.map(valid_time).unwrap_or(true) && b.to.map(valid_time).unwrap_or(true) && b.cursor.map(|c| c >= 1).unwrap_or(true)
+        && (!matches!(b.dir, "next" | "prev") || b.cursor.is_some())
+}
+pub struct PageInShape<'a> { pub company: Option<&'a str>, pub cursor: Option<i64>, pub dir: &'a str, pub size: i32, pub from: Option<&'a str>, pub to: Option<&'a str>, pub q: Option<&'a str> }
+/// POST /desk/v1/escalations/page: one KEYSET page of the Escalations list (AD68). Closed body, closed answer, no note and no audit reference ever leave the database.
+pub async fn page(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 1024 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<PageIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let sh = PageInShape { company: b.company_ref.as_deref(), cursor: b.cursor, dir: &b.dir, size: b.size, from: b.from.as_deref(), to: b.to.as_deref(), q: b.q.as_deref() };
+    if !page_shape_ok(&sh) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let co = b.company_ref.as_deref().map(lit).unwrap_or_else(|| "NULL".into());
+    let cu = b.cursor.map(|x| x.to_string()).unwrap_or_else(|| "NULL".into());
+    let fr = b.from.as_deref().map(|t| format!("{}::timestamptz", lit(t))).unwrap_or_else(|| "NULL::timestamptz".into());
+    let to = b.to.as_deref().map(|t| format!("{}::timestamptz", lit(t))).unwrap_or_else(|| "NULL::timestamptz".into());
+    let q = b.q.as_deref().map(lit).unwrap_or_else(|| "NULL".into());
+    let sql = format!("select desk.fadm_escalation_page('{o}'::uuid, {co}, {cu}::bigint, {}, {}, {fr}, {to}, {q})::text", lit(&b.dir), b.size);
+    match tokio::time::timeout(std::time::Duration::from_secs(6), rows(&c, &sql)).await {
+        Ok(Ok(v)) => match v.first().and_then(|r| r.get(0)) { Some(j) => out(StatusCode::OK, j.to_string()), None => err(StatusCode::FORBIDDEN, "not_allowed") },
+        Ok(Err(e)) => { eprintln!("desk escalations page: db: {e}"); unavailable() }
+        Err(_) => unavailable(),
     }
 }
 
@@ -190,5 +220,16 @@ mod tests {
         let pay = rows(&a, &format!("select payload::text from desk.fadm_escalation_outbox o join desk.fadm_escalation c on c.id = o.case_id where c.case_no = '{no}'")).await.unwrap()[0].get(0).unwrap().to_string();
         let s = Signer::from_seed_hex(SEED).unwrap(); let (kid, pk) = (s.kid(), s.public_hex()); let mut seen = HandoverSeen::default();
         let v = verify_handover(&[(kid.as_str(), pk.as_str())], &seal_handover(&s, &pay, 5000), 5001, &mut seen).unwrap(); assert_eq!(v["case_no"], no.as_str()); assert!(v.get("amount").is_none()); // no-money-gate-ok
+    }
+
+    #[test] fn d5c_u8_page_body_shape_is_closed() {
+        let ok = PageInShape { company: Some("co-123"), cursor: Some(5), dir: "next", size: 25, from: Some("2026-12-01"), to: None, q: Some("esc-26") };
+        assert!(page_shape_ok(&ok));
+        assert!(!page_shape_ok(&PageInShape { size: 30, ..PageInShape { company: None, cursor: None, dir: "first", size: 30, from: None, to: None, q: None } }));
+        assert!(!page_shape_ok(&PageInShape { company: None, cursor: None, dir: "sideways", size: 25, from: None, to: None, q: None }));
+        assert!(!page_shape_ok(&PageInShape { company: None, cursor: None, dir: "next", size: 25, from: None, to: None, q: None }));
+        assert!(!page_shape_ok(&PageInShape { company: None, cursor: Some(0), dir: "prev", size: 25, from: None, to: None, q: None }));
+        assert!(!page_shape_ok(&PageInShape { company: None, cursor: None, dir: "first", size: 25, from: Some("2026-12-01'; drop"), to: None, q: None }));
+        assert!(!page_shape_ok(&PageInShape { company: None, cursor: None, dir: "first", size: 25, from: None, to: None, q: Some("a b") }));
     }
 }

@@ -7882,6 +7882,168 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-24",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-1 columns show or hide, one always on. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_list_pure.ts",
+   "must": "export function setCol(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-25",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-2 sort on this page with the case number as tiebreaker. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_list_pure.ts",
+   "must": "export function sortRows(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-26",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-3 date range from and to. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_list_pure.ts",
+   "must": "b.from = qy.from",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-27",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-4 first, previous, next, last paging, no page-number jump. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "void load(\"next\", page.nextCursor, qy)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-28",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-5 saved views keep the question only. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_list_pure.ts",
+   "must": "export function addView(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-29",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-6 select and open, no bulk change. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "Open selected",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-30",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-7 SQL AD68 keyset page door on the unique case id. Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD68.sql",
+   "must": "e.id < p_cursor",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-31",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-7 Rust door POST /desk/v1/escalations/page, closed body. Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs",
+   "must": "pub async fn page(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-32",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-8 WCAG 2.2 AA grid: aria-sort on the heads. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "aria-sort={",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-33",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-9 OWASP read log: one audit line per member per 10 minutes. Rule 52 hybrid untouched.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD68.sql",
+   "must": "escalation.list",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-34",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-10 row height Comfortable or Compact, per device. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "setRow(\"appearance.density\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-35",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-11 Reload asks the same page again. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "setMsg(\"Reloaded.\")",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-36",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-12 selected-count bar. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "selected</span>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-37",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-13 full screen. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "requestFullscreen()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-38",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-14 cinematic edge light on the unchanged Hub colours. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "@keyframes dlrail",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-39",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-15 the list lives inside the Escalations sidebar item. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "<DeskEscalationList />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-40",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-14 own switch Escalations list light, apart from Animations. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "appearance.listlight",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-41",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): Rule 52 hybrid: every page is a kernel-verified signed answer (Ed25519 AND ML-DSA-65) through deskCall. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "deskCall(\"POST\", \"/desk/v1/escalations/page\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

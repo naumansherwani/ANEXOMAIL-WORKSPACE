@@ -40,3 +40,10 @@ WEB SEARCH (read from the GitLab pagination guidelines page, 8 Dec): offset pagi
 - U8-7 Server: a read door with keyset paging and a tiebreaker (SQL only if the old doors cannot do it, schema-first on AD10, AD55, AD59, AD67), answers closed shape, signed Ed25519 AND ML-DSA-65 and checked in the kernel; TEST- companies never listed.
 - U8-8 Screen: React 19 TypeScript, WCAG 2.2 AA grid (aria-sort on heads, 44 px targets, status message when the list changes), Hub colours, hand cursor, static colours under the mouse, one code for 390/820/1200+, phone shows a card per row.
 - U8-9 Rule 52 COMBO: RFC 9421 + WIMSE on the door, OWASP logging of every read.
+- U8-10 (his haan 8 Dec) Row height: Comfortable or Compact, kept per device (own-settings law, apart from Animations).
+- U8-11 (his haan 8 Dec) Reload button: asks the same page again from the server, says Reloaded.
+- U8-12 (his haan 8 Dec) Selected-count bar: N selected, Open selected, Clear; nothing changes any case.
+- U8-13 (his haan 8 Dec) Full screen: the list opens full screen and leaves it again with Escape; kept as a button with a plain label.
+- U8-14 (his haan 8 Dec) Cinematic look on top of the UNCHANGED Hub colours (v2 colours preserved in the demo folder): aurora, glow, edge light, own switch, reduced motion respected.
+- U8-15 Home: the list lives INSIDE the Escalations sidebar item (his word: Escalations ke side bad walay mein jaye ga), under the form; the Bridge screen keeps only its own link card. TEST- companies stay out of the list unless that exact company reference is asked.
+- U8-16 SQL AD68 desk.fadm_escalation_page: keyset on the case id (unique, indexed, newest first), first/next/previous/last, size 25/50/100, date range, search by case number or company prefix, opaque cursor, one audit line per member per 10 minutes; Rust door POST /desk/v1/escalations/page. HONEST LIMIT told on the screen: sorting by another column orders the cases on this page, not the whole history.

@@ -29,6 +29,7 @@ export const ROWS: readonly Row[] = [
   { key: "appearance.density", page: "appearance", kind: "choice", title: "Density", text: "How tight the lists pack information.", def: "comfortable", options: [["comfortable", "Comfortable"], ["compact", "Compact"]] },
   { key: "appearance.effects", page: "appearance", kind: "toggle", title: "Graphics and visual effects", text: "Glows, aurora and floating cards. Turn off for a flat, fast, battery-friendly look.", def: "1" },
   { key: "appearance.reduce", page: "appearance", kind: "toggle", title: "Reduce motion", text: "Drop every non-essential animation on this device.", def: "0" },
+  { key: "appearance.listlight", page: "appearance", kind: "toggle", title: "Escalations list light", text: "A soft light travels along the top edge of the Escalations list. Off keeps it still. Apart from every other animation setting.", def: "1" },
   { key: "appearance.focus", page: "appearance", kind: "toggle", title: "High-contrast focus ring", text: "Makes the keyboard position unmistakable.", def: "0" },
   { key: "notifications.quiet", page: "notifications", kind: "toggle", title: "Quiet hours", text: "Silence the sound and the pop-ups outside working hours. The bell still counts.", def: "1" },
   { key: "notifications.urgent_only", page: "notifications", kind: "toggle", title: "Only urgent alerts interrupt", text: "Everything else waits on the bell.", def: "0" },
@@ -75,7 +76,7 @@ export const drift = (): { changed: number; total: number; word: "Aligned" | "Lo
 };
 export const resetAll = (): void => { ROWS.forEach((r) => put(K(r.key), null)); put(LOG, null); tell(); };
 export const valueWord = (r: Row, v: string): string => r.kind === "toggle" ? (v === "1" ? "On" : "Off") : r.kind === "choice" ? (r.options?.find((o) => o[0] === v)?.[1] ?? v) : (v === "" ? "Not set" : v);
-export const applySettings = (): void => { try { const h = document.documentElement; h.setAttribute("data-hub-text", readRow("appearance.text")); h.setAttribute("data-hub-density", readRow("appearance.density")); h.setAttribute("data-hub-fx", readRow("appearance.effects") === "1" ? "on" : "off"); h.setAttribute("data-hub-reduce", readRow("appearance.reduce") === "1" ? "on" : "off"); h.setAttribute("data-hub-focus", readRow("appearance.focus") === "1" ? "on" : "off"); } catch { /* no document */ } };
+export const applySettings = (): void => { try { const h = document.documentElement; h.setAttribute("data-hub-text", readRow("appearance.text")); h.setAttribute("data-hub-density", readRow("appearance.density")); h.setAttribute("data-hub-fx", readRow("appearance.effects") === "1" ? "on" : "off"); h.setAttribute("data-hub-reduce", readRow("appearance.reduce") === "1" ? "on" : "off"); h.setAttribute("data-hub-focus", readRow("appearance.focus") === "1" ? "on" : "off"); h.setAttribute("data-hub-listlight", readRow("appearance.listlight") === "1" ? "on" : "off"); } catch { /* no document */ } };
 export const SETTINGS_CSS = `
 html[data-hub-text="110"] .dsk{zoom:1.1}html[data-hub-text="125"] .dsk{zoom:1.25}html[data-hub-text="150"] .dsk{zoom:1.5}
 html[data-hub-density="compact"] .dsk-card{padding:12px 14px}html[data-hub-density="compact"] .dst-row{padding:8px 0}
