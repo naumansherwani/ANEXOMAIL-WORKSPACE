@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hub Lists Demo</title>
+<style>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;--blue:#4a76c4;--navy:#2c4f93}
+*{box-sizing:border-box}html{background:#060B19;min-height:100vh}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);min-height:100vh;padding:24px max(16px,env(safe-area-inset-left)) 64px max(16px,env(safe-area-inset-right))}
+.wrap{max-width:68rem;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);font-size:13px;margin:0 0 16px}
+.note{border:1px solid rgba(var(--amber),.5);border-radius:12px;padding:10px 14px;font-size:12.5px;color:#FFD9A8;margin-bottom:16px}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(2,8,22,.35);padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar>*{min-height:44px}
+input,select,button{font:inherit;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:0 12px;cursor:pointer}
+input[type=search],input[type=date]{cursor:text;min-width:0}input[type=search]{flex:1 1 180px}
+input[type=date]{color-scheme:dark}
+select{color-scheme:dark}
+button,select{min-height:44px}button:hover,select:hover{background:rgba(255,255,255,.04)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
+button.pri{background:linear-gradient(90deg,var(--navy),var(--blue));border-color:var(--blue)}
+.menu{position:relative}.pop{position:absolute;z-index:5;top:50px;left:0;min-width:210px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(10,18,38,.97)}
+.pop label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.pop[hidden]{display:none}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:0 12px;height:48px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
+th button{border:0;background:transparent;padding:0;min-height:44px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
+th button[aria-pressed=true]{color:var(--ink)}
+tr.sel td{background:rgba(74,118,196,.16)}
+td.c{width:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);min-height:0;cursor:pointer}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.u-urgent{color:#ff9a9a;border-color:rgba(255,120,120,.5)}.u-high{color:#FFD9A8;border-color:rgba(var(--amber),.5)}.u-normal{color:#9cc0ff;border-color:rgba(110,162,255,.5)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--mute)}
+.pg{display:flex;gap:6px;align-items:center}.pg button{min-width:44px}
+button[disabled]{opacity:.4;cursor:not-allowed}
+.sel-bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}
+.cards{display:none}
+.hint{font-size:12px;color:var(--mute);margin-top:8px}
+@media(max-width:640px){.tw{display:none}.cards{display:grid;gap:10px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;background:rgba(255,255,255,.03)}.cc.sel{background:rgba(74,118,196,.16)}
+.cc .r{display:flex;justify-content:space-between;gap:8px;font-size:13px}.cc .k{color:var(--mute)}}
+</style></head><body><div class="wrap">
+<h1>Escalations</h1>
+<p class="sub">Demo of the list. SAMPLE data. Hub colours and boxes. Nothing here is real.</p>
+<div class="note">New in this demo: columns you can show or hide, sort by a column, date range, page size, saved views, select and open. There is no jump to a page number (told plainly below the list).</div>
+<div class="card">
+<div class="bar">
+<input type="search" id="q" placeholder="Search case number or company" aria-label="Search">
+<input type="date" id="d1" aria-label="From date"><input type="date" id="d2" aria-label="To date">
+<div class="menu"><button id="colb" aria-expanded="false">Columns</button><div class="pop" id="colp" hidden></div></div>
+<div class="menu"><button id="vb" aria-expanded="false">Saved views</button><div class="pop" id="vp" hidden>
+<button class="pri" id="vsave" style="width:100%">Save this view</button><div id="vl"></div></div></div>
+</div>
+<div class="sel-bar" id="sb" hidden><span id="sc"></span><button class="pri" id="open">Open selected</button><button id="clr">Clear</button></div>
+<div class="tw"><table><thead><tr id="hr"><th class="c"><input type="checkbox" id="all" aria-label="Select all on this page"></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="cards" id="cd"></div>
+<div class="foot"><span id="info"></span>
+<span class="pg"><label>Rows <select id="ps"><option>25</option><option>50</option><option>100</option></select></label>
+<button id="f">First</button><button id="p">Previous</button><button id="n">Next</button><button id="l">Last</button></span></div>
+<p class="hint">You can go first, previous, next or last. You cannot jump to page 37: the list is read in order from where you are, which keeps it fast when there are millions of cases.</p>
+</div></div>
+<script>
+const COLS=[["case","Case number"],["reason","Reason"],["company","Company"],["urgency","Urgency"],["due","Due time"],["state","State"]];
+const reasons=["Payment dispute","Billing error","Suspected payment fraud","Other money matter","Cannot sign in","Mailbox full"];
+const states=["Open","Waiting","Answered"],urg=["urgent","high","normal"],cos=["TEST-1","Northwind Ltd","Alpine Freight","Kestrel Labs","Marlow & Sons"];
+let rows=[];for(let i=1;i<=240;i++){const d=new Date(2026,11,8,9-(i%9),(i*7)%60);d.setDate(d.getDate()-Math.floor(i/12));rows.push({case:"ESC-2612"+String(8-Math.floor(i/30)).padStart(2,"0")+"-"+String(1000-i).padStart(5,"0"),reason:reasons[i%6],company:cos[i%5],urgency:urg[i%3],due:d,state:states[i%3]});}
+rows=rows.filter(r=>r.company!="TEST-1");
+const S={vis:Object.fromEntries(COLS.map(c=>[c[0],true])),sort:"due",dir:1,page:0,size:25,sel:new Set()};
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+function data(){let r=rows.slice();const q=$("q").value.toLowerCase(),a=$("d1").value,b=$("d2").value;
+if(q)r=r.filter(x=>(x.case+x.company).toLowerCase().includes(q));
+if(a)r=r.filter(x=>x.due>=new Date(a));if(b)r=r.filter(x=>x.due<=new Date(b+"T23:59:59"));
+const k=S.sort;r.sort((x,y)=>{let v=x[k]>y[k]?1:x[k]<y[k]?-1:0;return (v||(x.case>y.case?1:-1))*S.dir});return r}
+function cell(r,k){return k=="urgency"?'<span class="pill u-'+r.urgency+'">'+r.urgency[0].toUpperCase()+r.urgency.slice(1)+'</span>':k=="due"?fmt(r.due):r[k]}
+function draw(){const r=data(),t=r.length,pages=Math.max(1,Math.ceil(t/S.size));S.page=Math.min(S.page,pages-1);
+const s=r.slice(S.page*S.size,S.page*S.size+S.size),cols=COLS.filter(c=>S.vis[c[0]]);
+$("hr").querySelectorAll("th:not(.c)").forEach(x=>x.remove());
+cols.forEach(c=>{const th=document.createElement("th");th.setAttribute("aria-sort",S.sort==c[0]?(S.dir>0?"ascending":"descending"):"none");th.innerHTML='<button aria-pressed="'+(S.sort==c[0])+'">'+c[1]+(S.sort==c[0]?(S.dir>0?" ↑":" ↓"):"")+'</button>';th.firstChild.onclick=()=>{S.dir=S.sort==c[0]?-S.dir:1;S.sort=c[0];draw()};$("hr").appendChild(th)});
+$("tb").innerHTML=s.map(x=>'<tr class="'+(S.sel.has(x.case)?"sel":"")+'"><td class="c"><input type="checkbox" data-c="'+x.case+'" '+(S.sel.has(x.case)?"checked":"")+' aria-label="Select '+x.case+'"></td>'+cols.map(c=>"<td>"+cell(x,c[0])+"</td>").join("")+"</tr>").join("")||'<tr><td colspan="9" style="padding:24px;color:var(--mute)">No cases match. Clear the search or the dates.</td></tr>';
+$("cd").innerHTML=s.map(x=>'<div class="cc '+(S.sel.has(x.case)?"sel":"")+'"><div class="r"><label><input type="checkbox" data-c="'+x.case+'" '+(S.sel.has(x.case)?"checked":"")+' aria-label="Select '+x.case+'"> <b>'+x.case+'</b></label>'+cell(x,"urgency")+'</div>'+cols.filter(c=>!["case","urgency"].includes(c[0])).map(c=>'<div class="r"><span class="k">'+c[1]+'</span><span>'+cell(x,c[0])+"</span></div>").join("")+"</div>").join("");
+document.querySelectorAll("[data-c]").forEach(i=>i.onchange=()=>{i.checked?S.sel.add(i.dataset.c):S.sel.delete(i.dataset.c);draw()});
+$("info").textContent=t?(S.page*S.size+1)+" to "+Math.min(t,(S.page+1)*S.size)+" of "+t:"0 cases";
+$("f").disabled=$("p").disabled=S.page==0;$("n").disabled=$("l").disabled=S.page>=pages-1;
+$("sb").hidden=!S.sel.size;$("sc").textContent=S.sel.size+" selected";
+$("all").checked=s.length>0&&s.every(x=>S.sel.has(x.case))}
+$("f").onclick=()=>{S.page=0;draw()};$("p").onclick=()=>{S.page--;draw()};$("n").onclick=()=>{S.page++;draw()};$("l").onclick=()=>{S.page=1e9;draw()};
+$("ps").onchange=e=>{S.size=+e.target.value;S.page=0;draw()};["q","d1","d2"].forEach(i=>$(i).oninput=()=>{S.page=0;draw()});
+$("all").onchange=e=>{[...document.querySelectorAll("#tb [data-c]")].forEach(i=>e.target.checked?S.sel.add(i.dataset.c):S.sel.delete(i.dataset.c));draw()};
+$("clr").onclick=()=>{S.sel.clear();draw()};$("open").onclick=()=>alert&&0||($("open").textContent="Opened "+S.sel.size+" (demo)");
+$("colp").innerHTML=COLS.map(c=>'<label><input type="checkbox" data-v="'+c[0]+'" checked> '+c[1]+"</label>").join("");
+document.querySelectorAll("[data-v]").forEach(i=>i.onchange=()=>{S.vis[i.dataset.v]=i.checked;draw()});
+function tog(b,p){b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",!p.hidden)}}
+tog($("colb"),$("colp"));tog($("vb"),$("vp"));
+let views=[{n:"Money matters, newest",s:{sort:"due",dir:-1}}];
+function dv(){$("vl").innerHTML=views.map((v,i)=>'<button data-i="'+i+'" style="width:100%;margin-top:6px;text-align:left">'+v.n+"</button>").join("");$("vl").querySelectorAll("button").forEach(b=>b.onclick=()=>{Object.assign(S,views[+b.dataset.i].s);draw()})}
+$("vsave").onclick=()=>{views.push({n:"View "+(views.length+1)+" ("+S.sort+")",s:{sort:S.sort,dir:S.dir}});dv()};dv();draw();
+</script></body></html>
