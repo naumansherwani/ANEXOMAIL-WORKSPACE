@@ -79,4 +79,9 @@ U9 IN CODE (8 Dec 2026, his word REAL CODES LIKHO on demo V3; SQL AD70 on top of
 - U9-14 Also viewing: other members who opened the case in the last two minutes (from the read record), shown as a plain line.
 - U9-15 Case page DeskCaseDetail.tsx at /dashboard/escalations?case=ANEXO-M-ESC-...: path Received to Closed, two clocks (first answer, time to close: amber 50 percent, red 90 percent), proof with Check again, tabs Activity (filters), Crossings, Proof, earlier-time control, keys J K Esc 1 2 3 C, Hub colours only.
 - U9-16 Opens from the list (Open the case page under Open selected); copy number and copy link.
+WORLD-LEVEL EDIT OF AD70 (his 8 Dec 03:15 word):
+- U9-17 Case-scoped record proof desk.fadm_escalation_case_proof: every event of the case recomputes from its own link and its link equals the event right before it in the whole chain; domain-separated, length-prefixed SHA-256 digest shown as a short mark.
+- U9-18 Server facts first_answer_met and past_due (server clock decides met, missed and late, never the browser).
+- U9-19 The case door carries its own statement_timeout 5 s and lock_timeout 2 s; as-of index (case_id, at, id).
+- U9-20 The change of the mark writes ONE hash-chained ledger line case.mark (closed kind list), only when it really changes.
 RULE 52 COMBO: S=yes M=N/A L=yes.

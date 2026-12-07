@@ -8305,6 +8305,51 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-71",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-17 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_proof(p_case bigint)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-72",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-17 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/desk_case_detail_pure.ts",
+   "must": "checked · mark ${c.proofDigest}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-73",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-18 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "'past_due', CASE WHEN closed_at IS NOT NULL",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-74",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-19 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "SET statement_timeout = '5s' SET lock_timeout = '2s'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-75",
+   "why": "BL-29CC1-D5C part 5 DETAILS U9 checklist line U9-20 in CODE (his 8 Dec 03:15 word: AD70 duniya ka advance likho). Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "PERFORM desk.fadm_audit(NULL, 'case.mark'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

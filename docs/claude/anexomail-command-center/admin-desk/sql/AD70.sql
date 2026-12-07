@@ -15,7 +15,11 @@
 -- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD70-check.sql
 -- WHAT IT NEVER DOES: never edits or deletes a case, an event, a read row or a mark; never returns a note or an audit reference; never shows a TEST- case to anybody but the Chairman or its maker; never answers for a moment in the future.
 -- WHO MAY RUN IT: the installer role (desk-sql-install.sh); the Desk app role gets the case door only. RULE 52 COMBO: S=yes M=N/A L=yes (the Rust door stays HTTP/3, every answer kernel-verified Ed25519 AND ML-DSA-65; every look is a row of the chained read record = OWASP read log).
--- HONEST LIMITS: the record check recomputes the whole event chain on every look (fine today, a cached head is a later piece); "also viewing" is read from the read record of the last two minutes, not a live presence channel; plan and seats of the company are NOT in this answer (they need the audited lookup door).
+-- WORLD-LEVEL EDIT (his 8 Dec 03:15 word: AD70 duniya ka advance likho, edit kero): (7) the record check of the case page is CASE-SCOPED: every event of THIS case is recomputed from its own stored link and its link is checked
+--      against the event right before it in the whole chain (index lookups, cost grows with the case, not with the whole table), and a domain-separated, length-prefixed SHA-256 digest of the case events is returned as a short check mark;
+--      (8) the server says whether the first answer met its target and whether the case is past its due time (server clock, never the browser); (9) the case door has its own statement_timeout and lock_timeout;
+--      (10) the change of the mark writes ONE hash-chained ledger line case.mark (old mark, new mark, number of cases), only when it really changes; (11) an index on (case_id, at) for as-of reads.
+-- HONEST LIMITS: "also viewing" is read from the read record of the last two minutes, not a live presence channel; plan and seats of the company are NOT in this answer (they need the audited lookup door).
 DO $pf$ BEGIN
   IF to_regprocedure('desk.fadm_escalation_detail(uuid,text)') IS NULL OR to_regprocedure('desk.fadm_escalation_page2_verify()') IS NULL OR to_regclass('desk.fadm_escalation_read') IS NULL OR to_regclass('desk.fadm_bridge_intake') IS NULL
      OR to_regprocedure('desk.fadm_escalation_chain_verify()') IS NULL OR to_regprocedure('desk.fadm_intake_route(text)') IS NULL OR to_regprocedure('desk.bridge_append_only()') IS NULL THEN
@@ -38,6 +42,9 @@ CREATE TRIGGER escalation_mark_tr BEFORE TRUNCATE ON desk.fadm_escalation_mark F
 ALTER TABLE desk.fadm_escalation_mark ENABLE ROW LEVEL SECURITY;
 ALTER TABLE desk.fadm_escalation_mark FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON desk.fadm_escalation_mark FROM PUBLIC;
+INSERT INTO desk.fadm_ledger_kind (kind, severity, note) VALUES
+  ('case.mark', 'notice', 'BL-29CC1-D5C AD70: the public case mark changed (old mark, new mark, number of cases; the engine numbers never change)')
+ON CONFLICT (kind) DO NOTHING;
 INSERT INTO desk.fadm_escalation_mark (mark) VALUES ('ANEXOM-') ON CONFLICT (mark) DO NOTHING;
 INSERT INTO desk.fadm_escalation_mark (mark) VALUES ('ANEXO-M-') ON CONFLICT (mark) DO NOTHING;
 
@@ -54,11 +61,28 @@ BEGIN
   IF cur IS NULL OR position('ANEXO-M-' IN cur) = 0 THEN
     ALTER TABLE desk.fadm_escalation DROP COLUMN IF EXISTS public_no;
     ALTER TABLE desk.fadm_escalation ADD COLUMN public_no text GENERATED ALWAYS AS ('ANEXO-M-' || case_no) STORED;
+    PERFORM desk.fadm_audit(NULL, 'case.mark', jsonb_build_object('old_mark', CASE WHEN cur IS NULL THEN NULL ELSE 'ANEXOM-' END, 'new_mark', 'ANEXO-M-', 'cases', (SELECT count(*) FROM desk.fadm_escalation)));
   END IF;
 END $m$;
 CREATE UNIQUE INDEX IF NOT EXISTS fadm_escalation_public_no_u ON desk.fadm_escalation (public_no);
 CREATE INDEX IF NOT EXISTS fadm_escalation_public_no_lower_i ON desk.fadm_escalation (lower(public_no) text_pattern_ops);
 CREATE INDEX IF NOT EXISTS fadm_escalation_read_digest_i ON desk.fadm_escalation_read (page_digest, at DESC);
+CREATE INDEX IF NOT EXISTS fadm_escalation_event_case_at_i ON desk.fadm_escalation_event (case_id, at, id);
+
+-- 7) THE CASE-SCOPED RECORD PROOF ------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- Each event of the case: its hash recomputes from its own stored prev_hash (the AD10 formula), and its prev_hash equals the hash of the event right before it in the whole chain (or the genesis value for the first event).
+-- Together this proves every row of the case is intact AND sits exactly where it was written, without walking the whole table. The digest = SHA-256 over 'anexo-desk-case-proof-v1', the case id and every event hash, each length-prefixed.
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_proof(p_case bigint) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+DECLARE r record; before bytea; n int := 0; ok boolean := true; acc bytea := convert_to('anexo-desk-case-proof-v1|' || length(p_case::text) || ':' || p_case::text, 'UTF8');
+BEGIN
+  FOR r IN SELECT * FROM desk.fadm_escalation_event WHERE case_id = p_case ORDER BY id LOOP
+    SELECT e.hash INTO before FROM desk.fadm_escalation_event e WHERE e.id < r.id ORDER BY e.id DESC LIMIT 1;
+    IF before IS NULL THEN before := sha256('anexomail-desk-case-genesis'::bytea); END IF;
+    IF r.prev_hash <> before OR r.hash <> sha256(r.prev_hash || convert_to(r.case_id || '|' || r.kind || '|' || COALESCE(r.actor::text, '-') || '|' || r.detail::text || '|' || r.at::text, 'UTF8')) THEN ok := false; END IF;
+    acc := acc || convert_to('|32:', 'UTF8') || r.hash; n := n + 1;
+  END LOOP;
+  RETURN jsonb_build_object('ok', ok, 'events', n, 'digest', encode(sha256(acc), 'hex'));
+END $f$;
 
 -- 3) THE ONE PLACE THAT READS A TYPED NUMBER -------------------------------------------------------------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION desk.fadm_escalation_no_norm(p_no text) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
@@ -88,9 +112,9 @@ BEGIN
 END $f$;
 
 -- 4) THE CASE PAGE DOOR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION desk.fadm_escalation_case(p_actor uuid, p_no text, p_as_of timestamptz) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
+CREATE OR REPLACE FUNCTION desk.fadm_escalation_case(p_actor uuid, p_no text, p_as_of timestamptz) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' SET lock_timeout = '2s' AS $f$
 DECLARE c desk.fadm_escalation%ROWTYPE; no text := desk.fadm_escalation_no_norm(p_no); chair boolean; recent int; t timestamptz := coalesce(p_as_of, clock_timestamp());
-  ev jsonb; st text; seen timestamptz; tgt int; rel jsonb; n_open int; n_closed int; xing jsonb; viewers jsonb; pv text; nx text; dg bytea; chain_ok boolean;
+  ev jsonb; st text; seen timestamptz; closed_at timestamptz; tgt int; rel jsonb; n_open int; n_closed int; xing jsonb; viewers jsonb; pv text; nx text; dg bytea; proof jsonb;
 BEGIN
   IF p_actor IS NULL OR NOT desk.fadm_runbook_staff(p_actor) THEN RETURN NULL; END IF;
   IF no IS NULL OR t > clock_timestamp() + interval '5 seconds' THEN RETURN jsonb_build_object('why', 'bad_input'); END IF;
@@ -110,8 +134,8 @@ BEGIN
   -- as-of history: a moment before the case existed has nothing to show
   IF t < c.created_at THEN RETURN jsonb_build_object('why', 'not_yet', 'public_no', c.public_no, 'created_at', c.created_at, 'as_of', t); END IF;
   SELECT coalesce(jsonb_agg(jsonb_build_object('kind', e.kind, 'at', e.at, 'by', coalesce(o.display_name, 'System')) ORDER BY e.id), '[]'::jsonb),
-         min(e.at) FILTER (WHERE e.kind IN ('received', 'in_review', 'decided', 'returned', 'closed'))
-    INTO ev, seen FROM desk.fadm_escalation_event e LEFT JOIN desk.fadm_owner o ON o.id = e.actor WHERE e.case_id = c.id AND e.at <= t;
+         min(e.at) FILTER (WHERE e.kind IN ('received', 'in_review', 'decided', 'returned', 'closed')), max(e.at) FILTER (WHERE e.kind = 'closed')
+    INTO ev, seen, closed_at FROM desk.fadm_escalation_event e LEFT JOIN desk.fadm_owner o ON o.id = e.actor WHERE e.case_id = c.id AND e.at <= t;
   st := coalesce(ev -> (jsonb_array_length(ev) - 1) ->> 'kind', 'created');
   -- the other cases of the same company, newest first, with their state of now
   SELECT coalesce(jsonb_agg(jsonb_build_object('public_no', x.public_no, 'reason', x.reason, 'status', x.st) ORDER BY x.id DESC) FILTER (WHERE x.rn <= 5), '[]'::jsonb),
@@ -125,12 +149,15 @@ BEGIN
   -- previous and next case of the list this member may see
   SELECT e.public_no INTO pv FROM desk.fadm_escalation e WHERE e.id < c.id AND CASE WHEN chair AND c.company_ref NOT LIKE 'TEST-%' THEN e.company_ref NOT LIKE 'TEST-%' ELSE e.company_ref = c.company_ref END ORDER BY e.id DESC LIMIT 1;
   SELECT e.public_no INTO nx FROM desk.fadm_escalation e WHERE e.id > c.id AND CASE WHEN chair AND c.company_ref NOT LIKE 'TEST-%' THEN e.company_ref NOT LIKE 'TEST-%' ELSE e.company_ref = c.company_ref END ORDER BY e.id LIMIT 1;
-  chain_ok := desk.fadm_escalation_chain_verify();
+  proof := desk.fadm_escalation_case_proof(c.id);   -- proves every event of THIS case, also the ones after the as-of moment
   RETURN jsonb_build_object('why', 'ok', 'case_no', c.case_no, 'public_no', c.public_no, 'company_ref', c.company_ref, 'reason', c.reason, 'priority', c.priority, 'status', st,
     'created_at', c.created_at, 'as_of', t, 'live', p_as_of IS NULL, 'target_minutes', tgt, 'due_at', c.created_at + make_interval(mins => tgt),
     'first_seen_at', seen, 'route', desk.fadm_intake_route(c.reason), 'by', (SELECT o.display_name FROM desk.fadm_owner o WHERE o.id = c.actor),
     'guide', c.runbook_key, 'events', ev, 'related', rel, 'related_open', n_open, 'related_closed_90', n_closed, 'crossing', xing,
-    'viewers', viewers, 'prev_no', pv, 'next_no', nx, 'record_ok', chain_ok, 'events_checked', jsonb_array_length(ev));
+    'viewers', viewers, 'prev_no', pv, 'next_no', nx, 'record_ok', (proof ->> 'ok')::boolean, 'events_checked', jsonb_array_length(ev),
+    'proof_events', (proof ->> 'events')::int, 'proof_digest', left(proof ->> 'digest', 16),
+    'first_answer_met', CASE WHEN seen IS NULL THEN NULL ELSE seen <= c.created_at + make_interval(mins => tgt) END,
+    'past_due', CASE WHEN closed_at IS NOT NULL THEN closed_at > c.created_at + make_interval(mins => tgt) ELSE t > c.created_at + make_interval(mins => tgt) END);
 END $f$;
 
 -- 6) SELF-AUDIT --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -148,9 +175,11 @@ CREATE OR REPLACE FUNCTION desk.fadm_escalation_case_audit() RETURNS jsonb LANGU
     'public_no_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE e.public_no IS DISTINCT FROM desk.fadm_escalation_mark_now() || e.case_no),
     'every_number_reads_back', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE desk.fadm_escalation_no_norm(e.public_no) IS DISTINCT FROM e.case_no),
     'old_mark_reads_back', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e, desk.fadm_escalation_mark m WHERE desk.fadm_escalation_no_norm(m.mark || e.case_no) IS DISTINCT FROM e.case_no),
-    'event_chain_ok', desk.fadm_escalation_chain_verify()) $f$;
+    'event_chain_ok', desk.fadm_escalation_chain_verify(),
+    'every_case_proof_ok', NOT EXISTS (SELECT 1 FROM desk.fadm_escalation e WHERE NOT (desk.fadm_escalation_case_proof(e.id) ->> 'ok')::boolean),
+    'mark_change_in_ledger', EXISTS (SELECT 1 FROM desk.fadm_ledger l WHERE l.kind = 'case.mark')) $f$;
 
-REVOKE ALL ON FUNCTION desk.fadm_escalation_mark_now(), desk.fadm_escalation_no_norm(text), desk.fadm_escalation_case(uuid,text,timestamptz), desk.fadm_escalation_case_audit(), desk.fadm_escalation_detail(uuid,text), desk.fadm_escalation_page2_verify() FROM PUBLIC;
+REVOKE ALL ON FUNCTION desk.fadm_escalation_case_proof(bigint), desk.fadm_escalation_mark_now(), desk.fadm_escalation_no_norm(text), desk.fadm_escalation_case(uuid,text,timestamptz), desk.fadm_escalation_case_audit(), desk.fadm_escalation_detail(uuid,text), desk.fadm_escalation_page2_verify() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION desk.fadm_escalation_case(uuid,text,timestamptz), desk.fadm_escalation_detail(uuid,text) TO desk_app;
 
 -- =====================================================================================================================================================================================================
@@ -188,8 +217,13 @@ BEGIN
   PERFORM pg_temp.ad70_ok((r ->> 'first_seen_at')::timestamptz = now() AND (r ->> 'target_minutes')::int = 240 AND (r ->> 'due_at')::timestamptz = t0 + interval '240 minutes', 'the first answer time, the target and the due time are right');
   PERFORM pg_temp.ad70_ok((r ->> 'related_open')::int = 1 AND (r ->> 'related_closed_90')::int = 1 AND jsonb_array_length(r -> 'related') = 2 AND r -> 'related' -> 0 ->> 'status' = 'closed', 'the other cases of the company are counted by their state of now');
   PERFORM pg_temp.ad70_ok(r ->> 'prev_no' = pa AND r ->> 'next_no' = (SELECT public_no FROM desk.fadm_escalation WHERE id = c3), 'previous and next are the neighbours inside the same company for staff');
+  PERFORM pg_temp.ad70_ok((r ->> 'proof_events')::int = 4 AND r ->> 'proof_digest' ~ '^[0-9a-f]{16}$' AND r ->> 'proof_digest' = left(desk.fadm_escalation_case_proof(b) ->> 'digest', 16), 'the case-scoped proof covers the four events and its short mark is the digest');
+  PERFORM pg_temp.ad70_ok((r ->> 'first_answer_met')::boolean AND NOT (r ->> 'past_due')::boolean, 'the server says the first answer met its target and the case is not past due');
+  PERFORM pg_temp.ad70_ok((desk.fadm_escalation_case_proof(b) ->> 'digest') <> (desk.fadm_escalation_case_proof(c3) ->> 'digest') AND (desk.fadm_escalation_case_proof(a) ->> 'events')::int = 0 AND (desk.fadm_escalation_case_proof(a) ->> 'ok')::boolean, 'two cases have two digests, a case without events proves empty');
+  PERFORM pg_temp.ad70_ok((SELECT p.proconfig::text LIKE '%statement_timeout=5s%' AND p.proconfig::text LIKE '%lock_timeout=2s%' FROM pg_proc p WHERE p.oid = 'desk.fadm_escalation_case(uuid,text,timestamptz)'::regprocedure), 'the case door carries its own time limits');
+  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_case(o, (SELECT case_no FROM desk.fadm_escalation WHERE id = c3), NULL) ->> 'first_answer_met' = 'false' AND desk.fadm_escalation_case(o, (SELECT case_no FROM desk.fadm_escalation WHERE id = c3), NULL) ->> 'past_due' = 'true', 'an urgent case first touched and closed an hour after it opened missed its 15 minute target and is past due');
   PERFORM pg_temp.ad70_ok(r -> 'crossing' = 'null'::jsonb AND (r ->> 'record_ok')::boolean AND r ->> 'route' = desk.fadm_intake_route('suspended') AND jsonb_array_length(r -> 'viewers') = 0, 'a case made by staff has no crossing, the record recomputes, nobody else is viewing');
-  PERFORM pg_temp.ad70_ok((SELECT count(*) FROM desk.fadm_escalation_read) = n0 + 1 AND (desk.fadm_escalation_read_verify() ->> 'ok')::boolean, 'one chained read row is written for the look and the chain still recomputes');
+  PERFORM pg_temp.ad70_ok((SELECT count(*) FROM desk.fadm_escalation_read) = n0 + 3 AND (desk.fadm_escalation_read_verify() ->> 'ok')::boolean, 'one chained read row is written for every look (three here) and the chain still recomputes');
   -- who else is viewing
   r := desk.fadm_escalation_case(o2, nb, NULL);
   PERFORM pg_temp.ad70_ok(r -> 'viewers' = jsonb_build_array('AD70 Agent'), 'the second member is told that the first one has the case open');
@@ -208,7 +242,7 @@ BEGIN
   -- the old detail door takes the new mark, and the audits
   PERFORM pg_temp.ad70_ok(desk.fadm_escalation_detail(o, pa) ->> 'why' = 'ok' AND desk.fadm_escalation_detail(o, 'ANEXOM-' || na) ->> 'case_no' = na, 'the AD69 detail door opens by the new and by the old mark');
   r := desk.fadm_escalation_case_audit();
-  PERFORM pg_temp.ad70_ok(r ->> 'mark' = 'ANEXO-M-' AND (r ->> 'marks')::int >= 2 AND (r ->> 'public_no_ok')::boolean AND (r ->> 'every_number_reads_back')::boolean AND (r ->> 'old_mark_reads_back')::boolean AND (r ->> 'event_chain_ok')::boolean, 'the self-audit of this file is clean');
+  PERFORM pg_temp.ad70_ok(r ->> 'mark' = 'ANEXO-M-' AND (r ->> 'marks')::int >= 2 AND (r ->> 'public_no_ok')::boolean AND (r ->> 'every_number_reads_back')::boolean AND (r ->> 'old_mark_reads_back')::boolean AND (r ->> 'event_chain_ok')::boolean AND (r ->> 'every_case_proof_ok')::boolean AND (r ->> 'mark_change_in_ledger')::boolean, 'the self-audit of this file is clean');
   PERFORM pg_temp.ad70_ok((desk.fadm_escalation_page2_verify() ->> 'public_no_ok')::boolean, 'the AD69 self-audit agrees with the new mark');
   -- the rate limit
   INSERT INTO desk.fadm_escalation_read (actor, scope, dir, size) SELECT o, 'mine', 'first', 25 FROM generate_series(1, 120);

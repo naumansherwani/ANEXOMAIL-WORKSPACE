@@ -17,7 +17,7 @@ export type Case = {
   caseNo: string; publicNo: string; company: string; reason: string; priority: "urgent" | "high" | "normal"; status: Kind; createdAt: string; asOf: string; live: boolean;
   targetMin: number; dueAt: string; firstSeenAt: string | null; route: "executive_command" | "staff"; by: string; guide: string | null; events: Ev[];
   related: Rel[]; relatedOpen: number; relatedClosed90: number; crossing: { at: string; tries: number } | null; viewers: string[]; prevNo: string | null; nextNo: string | null;
-  recordOk: boolean; eventsChecked: number;
+  recordOk: boolean; eventsChecked: number; proofEvents: number; proofDigest: string; firstAnswerMet: boolean | null; pastDue: boolean;
 };
 export type Answer = { kind: "ok"; c: Case } | { kind: "not_yet"; publicNo: string; createdAt: string } | { kind: "word"; why: "bad_input" | "unknown_case" | "slow_down" };
 
@@ -41,9 +41,11 @@ export function parseCase(j: unknown): Answer | null {
   const nb = (v: unknown): string | null | undefined => (v === null || v === undefined ? null : pubOk(v) ? v : undefined);
   const prevNo = nb(x.prev_no), nextNo = nb(x.next_no); if (prevNo === undefined || nextNo === undefined) return null;
   if (x.events_checked !== events.length) return null;
+  if (!nat(x.proof_events) || x.proof_events < events.length || typeof x.proof_digest !== "string" || !/^[0-9a-f]{16}$/.test(x.proof_digest) || !(x.first_answer_met === null || typeof x.first_answer_met === "boolean") || typeof x.past_due !== "boolean") return null;
   return { kind: "ok", c: { caseNo: x.case_no, publicNo: x.public_no, company: x.company_ref, reason: x.reason, priority: x.priority as Case["priority"], status: x.status as Kind,
     createdAt: x.created_at, asOf: x.as_of, live: x.live, targetMin: x.target_minutes, dueAt: x.due_at, firstSeenAt: x.first_seen_at as string | null, route: x.route, by: x.by,
-    guide: x.guide as string | null, events, related, relatedOpen: x.related_open, relatedClosed90: x.related_closed_90, crossing, viewers, prevNo, nextNo, recordOk: x.record_ok, eventsChecked: x.events_checked } };
+    guide: x.guide as string | null, events, related, relatedOpen: x.related_open, relatedClosed90: x.related_closed_90, crossing, viewers, prevNo, nextNo, recordOk: x.record_ok, eventsChecked: x.events_checked,
+    proofEvents: x.proof_events, proofDigest: x.proof_digest, firstAnswerMet: x.first_answer_met as boolean | null, pastDue: x.past_due } };
 }
 
 /** The status path of the case page (the demo V3 words). stuck is shown on its own, never hidden. */
@@ -62,14 +64,14 @@ export type Clock = { words: string; tone: "ok" | "warn" | "late" | "off"; used:
 const mins = (ms: number): string => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} h` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 export function firstAnswer(c: Case, now: number): Clock {
   const t0 = Date.parse(c.createdAt), lim = c.targetMin * 60000;
-  if (c.firstSeenAt) { const took = Date.parse(c.firstSeenAt) - t0; return { words: `${mins(took)} (target ${mins(lim)}) · ${took <= lim ? "met" : "missed"}`, tone: took <= lim ? "ok" : "late", used: Math.min(1, took / lim) }; }
+  if (c.firstSeenAt) { const took = Date.parse(c.firstSeenAt) - t0, met = c.firstAnswerMet === true; return { words: `${mins(took)} (target ${mins(lim)}) · ${met ? "met" : "missed"}`, tone: met ? "ok" : "late", used: Math.min(1, took / lim) }; }   // met or missed = the server's word
   const gone = now - t0; return { words: gone > lim ? `Not seen yet · ${mins(gone - lim)} late` : `Not seen yet · ${mins(lim - gone)} left`, tone: gone > lim ? "late" : gone > lim / 2 ? "warn" : "off", used: Math.min(1, gone / lim) };
 }
 export function toClose(c: Case, now: number): Clock {
   const t0 = Date.parse(c.createdAt), lim = Date.parse(c.dueAt) - t0;
-  if (c.status === "closed") { const at = Date.parse(c.events[c.events.length - 1]?.at ?? c.asOf) - t0; return { words: `Closed after ${mins(at)}`, tone: at <= lim ? "ok" : "late", used: Math.min(1, at / lim) }; }
+  if (c.status === "closed") { const at = Date.parse(c.events[c.events.length - 1]?.at ?? c.asOf) - t0; return { words: `Closed after ${mins(at)}${c.pastDue ? " · past the due time" : ""}`, tone: c.pastDue ? "late" : "ok", used: Math.min(1, at / lim) }; }
   const used = (now - t0) / lim, left = Date.parse(c.dueAt) - now;
-  return { words: left >= 0 ? `${mins(left)} left of ${mins(lim)}` : `${mins(-left)} past the due time`, tone: used >= 0.9 ? "late" : used >= 0.5 ? "warn" : "ok", used: Math.max(0, Math.min(1, used)) };
+  return { words: left >= 0 && !c.pastDue ? `${mins(left)} left of ${mins(lim)}` : `${mins(Math.max(0, -left))} past the due time`, tone: c.pastDue || used >= 0.9 ? "late" : used >= 0.5 ? "warn" : "ok", used: Math.max(0, Math.min(1, used)) };
 }
 export const nextWords = (c: Case): string =>
   c.status === "closed" ? "Nothing. This case is closed; it stays here as a record." :
@@ -78,7 +80,7 @@ export const nextWords = (c: Case): string =>
   pathStep(c.status) < 2 ? "Your team starts work on it. Open it in your queue." : "Answer the customer, then close the case.";
 export const viewersWords = (v: readonly string[]): string | null => (v.length === 0 ? null : v.length === 1 ? `${v[0]} is also viewing` : `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]} are also viewing`);
 export const crossingWords = (c: Case): string => (c.crossing ? `Arrived over the signed connection, ${c.crossing.tries === 1 ? "first try" : `${c.crossing.tries} tries`}` : "Opened here by the team, no crossing");
-export const proofWords = (c: Case): string => (c.recordOk ? `Matches the signed record · ${c.eventsChecked} event${c.eventsChecked === 1 ? "" : "s"} checked` : "The record does not recompute. Tell the Chairman now.");
+export const proofWords = (c: Case): string => (c.recordOk ? `Matches the signed record · ${c.proofEvents} event${c.proofEvents === 1 ? "" : "s"} checked · mark ${c.proofDigest}` : "The record does not recompute. Tell the Chairman now.");
 export const WORDS = { bad_input: "That number or time is not right. Check it and try again.", unknown_case: "No case with this number, or it is not yours to see.", slow_down: "You are reading very fast. Wait a moment, then try again." } as const;
 
 /** The case page lives at /dashboard/escalations?case=ANEXO-M-ESC-... (old mark ANEXOM- opens it too). */

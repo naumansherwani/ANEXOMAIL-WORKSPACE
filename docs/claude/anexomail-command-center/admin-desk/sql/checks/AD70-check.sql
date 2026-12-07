@@ -12,4 +12,9 @@ UNION ALL SELECT 'the public number has its unique index', to_regclass('desk.fad
 UNION ALL SELECT 'FACT: the mark of today is ANEXO-M- and the old mark is kept', desk.fadm_escalation_case_audit() ->> 'mark' = 'ANEXO-M-' AND (desk.fadm_escalation_case_audit() ->> 'marks')::int >= 2
 UNION ALL SELECT 'FACT: every case stores the mark plus its engine number', (desk.fadm_escalation_case_audit() ->> 'public_no_ok')::boolean
 UNION ALL SELECT 'FACT: every public number, old or new mark, reads back to its case', (desk.fadm_escalation_case_audit() ->> 'every_number_reads_back')::boolean AND (desk.fadm_escalation_case_audit() ->> 'old_mark_reads_back')::boolean
-UNION ALL SELECT 'FACT: the event record recomputes', (desk.fadm_escalation_case_audit() ->> 'event_chain_ok')::boolean;
+UNION ALL SELECT 'FACT: the event record recomputes', (desk.fadm_escalation_case_audit() ->> 'event_chain_ok')::boolean
+UNION ALL SELECT 'FACT: every case proves on its own (case-scoped proof)', (desk.fadm_escalation_case_audit() ->> 'every_case_proof_ok')::boolean
+UNION ALL SELECT 'FACT: the change of the mark is a line in the hash-chained ledger', (desk.fadm_escalation_case_audit() ->> 'mark_change_in_ledger')::boolean
+UNION ALL SELECT 'the case door has its own statement and lock time limits', (SELECT p.proconfig::text LIKE '%statement_timeout=5s%' AND p.proconfig::text LIKE '%lock_timeout=2s%' FROM pg_proc p WHERE p.oid = 'desk.fadm_escalation_case(uuid,text,timestamptz)'::regprocedure)
+UNION ALL SELECT 'the as-of index on the events exists', to_regclass('desk.fadm_escalation_event_case_at_i') IS NOT NULL
+UNION ALL SELECT 'PUBLIC and the app role cannot run the case proof helper', NOT has_function_privilege('public', 'desk.fadm_escalation_case_proof(bigint)', 'EXECUTE') AND NOT has_function_privilege('desk_app', 'desk.fadm_escalation_case_proof(bigint)', 'EXECUTE');
