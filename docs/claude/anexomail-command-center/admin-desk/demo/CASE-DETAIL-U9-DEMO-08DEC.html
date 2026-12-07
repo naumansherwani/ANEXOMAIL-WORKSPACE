@@ -1,0 +1,34 @@
+<title>Case Detail Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#0b1630;--card:rgba(255,255,255,.05);--fg:#eaf0fb;--mute:#9fb3d6;--line:rgba(255,255,255,.14);--ok:#7fd6a4;--warn:#f2c46d;--bad:#ff8f8f}
+body{background:var(--bg);color:var(--fg);font:15px Inter,system-ui,sans-serif;margin:0;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+.crumb{color:var(--mute);font-size:13px;margin-bottom:10px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;margin:0;background:linear-gradient(90deg,#9db8ee,#b9a9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chip{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12.5px}
+.urgent{color:var(--bad)}.open{color:var(--warn)}
+button{min-height:44px;padding:0 18px;border-radius:12px;font:inherit;border:1px solid oklch(0.80 0.012 252/.5);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}
+button.main{border-color:oklch(0.80 0.012 252);background:linear-gradient(135deg,oklch(0.50 0.098 258),oklch(0.295 0.066 258));box-shadow:inset 0 1px 0 rgba(245,248,251,.16),0 0 8px rgba(74,118,196,.18)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;min-width:0;margin-bottom:14px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+dl{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mute)}dd{margin:0}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}li:first-child{border-top:0}li time{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+</style>
+<div class="wrap">
+<p class="crumb">Dashboard › Escalations › ANEXOM-ESC-000123 &nbsp;·&nbsp; <b>DEMO ONLY, sample data, nothing installed</b></p>
+<div class="head"><div><h1>ANEXOM-ESC-000123</h1><div class="chips"><span class="chip">Company: Northwind Ltd</span><span class="chip">Reason: Money matter</span><span class="chip urgent">Urgent</span><span class="chip open">Open</span><span class="chip">Due in 3 h 12 min</span></div></div>
+<div><button>‹ Previous case</button> <button>Next case ›</button> <button class="main">Back to the list</button></div></div>
+<div class="grid"><div>
+<section class="box"><h2>Summary</h2><dl><dt>Opened</dt><dd>8 Dec 2026, 01:58</dd><dt>Route</dt><dd>Executive Command</dd><dt>Plan</dt><dd>Business</dd><dt>Seats</dt><dd>42</dd></dl><p class="note">Only fields that have a value are shown. The founder's note is never shown here.</p></section>
+<section class="box"><h2>Timeline (read only)</h2><ol><li><time>8 Dec 01:58</time><span>Case opened from the Command Center, signed crossing received</span></li><li><time>8 Dec 01:58</time><span>Time limit set: 4 hours</span></li><li><time>8 Dec 02:10</time><span>Seen by a team member</span></li><li><time>8 Dec 02:31</time><span>Reminder: due in less than 4 hours</span></li></ol></section>
+</div><div>
+<section class="box"><h2>The crossing that carried it</h2><dl><dt>Arrived</dt><dd>8 Dec 01:58</dd><dt>Answer</dt><dd class="ok">Accepted</dd><dt>Request id</dt><dd>stored</dd><dt>Check mark</dt><dd class="ok">✓ verified</dd></dl></section>
+<section class="box"><h2>A failed crossing (example)</h2><dl><dt>Arrived</dt><dd>7 Dec 23:40</dd><dt>Answer</dt><dd class="bad">Refused: too old</dd></dl><p class="note">The sender tries again by itself, up to 8 times with growing waits. There is nothing to press here.</p></section>
+<section class="box"><h2>Related</h2><p style="margin:0">2 other open cases for Northwind Ltd: ANEXOM-ESC-000119, ANEXOM-ESC-000121</p></section>
+<p class="note">Reading this page is written on the hash-chained read record.</p>
+</div></div></div>
