@@ -46,11 +46,11 @@ MUST-HAVE FROM THE TOP 3 FOR RELEASE 1.0: cases, routing by skill, SLA clocks an
 
 ## D. D5c SUBPARTS (his word: strict order; names are proposals, only he names phases)
 1 Plain words W1-W15: DONE, GREEN.
-2 Header U1-U7: profile menu and sign out, search and command palette, notification bell, help and what is new, breadcrumbs, tab title per screen, light/dark and Urdu/RTL. DEMO FIRST.
+2 Header U1-U7: profile menu and sign out, search and command palette, notification bell, help and what is new, breadcrumbs, tab title per screen, light/dark and Urdu/RTL. DONE, GREEN (7 Dec: header, key hint pill, Help in the account menu, settings out of the sidebar).
 3 Hub Settings: every founder Settings page moulded for the Hub, own switches, own colours. DEMO FIRST, his pages answer first.
 4 Lists U8: columns, sort, date range, pagination, saved views, bulk actions.
 5 Detail pages U9 and retry U10.
 6 Reliability U11 and export U13 (CSV, JSON, evidence pack with Merkle head).
 7 Setup wizard U12 (Send test escalation).
 8 Case work U14, alerts reach people U15, roles U16.
-9 Real wire proof U17, founder page U18 (done), h2 U19, my 390/820 looks U20 (his).
+9 Real wire proof U17 (done, LIVEWIRE), founder page U18 (done), h2 U19 (closed by the migration), my 390/820 looks U20 (his).
