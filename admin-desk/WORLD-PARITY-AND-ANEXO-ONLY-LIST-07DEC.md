@@ -36,3 +36,21 @@ WEB SEARCH (read from the Salesforce compare page): Service Cloud lists case aut
 | Live updates by SSE, trace id, WCAG 2.2 AA | no | D5d S5-S7 |
 | Mailbox on the company own domain, post-quantum mail | partly | Mailboxes phase |
 | Per-company launch marker | no | after Mailboxes |
+
+## C. TOP 3 (Salesforce Service Cloud, Zendesk Suite, ServiceNow CSM): WHAT THE PAGES SAY (read 7 Dec 2026)
+- Salesforce page: case automation, omnichannel (text, voice, video), skills-based routing, AI help center, AI agents, analytics, compliance.
+- Zendesk plan-types page: reports in every plan; skills routing and light agents (Growth); SLA management and custom reports (Professional); custom roles, real-time shareable reports and a sandbox (Enterprise).
+- ServiceNow page: case management with omnichannel, automated workflows that route cases and move work across teams, knowledge bases and service portals, AI assistant and agent assist. SLA, major issue and security are NOT named on that page.
+- Not on any page read: macros, triggers, audit log, side conversations, data retention. Not quoted.
+MUST-HAVE FROM THE TOP 3 FOR RELEASE 1.0: cases, routing by skill, SLA clocks and breach, automations, knowledge, reports and export, custom roles (ours: three levels), light agent (read only view = our Executive Bridge view), AI assistant, omnichannel mail first. NOT APPLIED, TOLD TO HIM: voice, video and field service are not in Release 1.0 (outside Anexomail mail focus), his word needed.
+
+## D. D5c SUBPARTS (his word: strict order; names are proposals, only he names phases)
+1 Plain words W1-W15: DONE, GREEN.
+2 Header U1-U7: profile menu and sign out, search and command palette, notification bell, help and what is new, breadcrumbs, tab title per screen, light/dark and Urdu/RTL. DEMO FIRST.
+3 Hub Settings: every founder Settings page moulded for the Hub, own switches, own colours. DEMO FIRST, his pages answer first.
+4 Lists U8: columns, sort, date range, pagination, saved views, bulk actions.
+5 Detail pages U9 and retry U10.
+6 Reliability U11 and export U13 (CSV, JSON, evidence pack with Merkle head).
+7 Setup wizard U12 (Send test escalation).
+8 Case work U14, alerts reach people U15, roles U16.
+9 Real wire proof U17, founder page U18 (done), h2 U19, my 390/820 looks U20 (his).
