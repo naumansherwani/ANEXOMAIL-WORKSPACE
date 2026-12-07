@@ -49,3 +49,11 @@ describe("clock keeps its place (his 7 Dec order)", () => {
     const m = bellModel({ open: 3, breached: 1, windowOpen: false }); for (const r of m.rows) { expect(r.where.startsWith("Opens ")).toBe(true); expect(r.to.startsWith("/dashboard")).toBe(true); }
   });
 });
+
+describe("Settings is not in the sidebar (his 7 Dec order)", () => {
+  test("the rail list skips the settings module and the account menu still opens it", () => {
+    const s = rfs("src/desk/DeskShell.tsx", "utf8");
+    expect(s).toContain('MODULES.filter((m) => m.key !== "settings")');
+    expect(s).toContain('nav(route("settings"))');
+  });
+});

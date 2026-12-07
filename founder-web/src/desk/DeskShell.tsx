@@ -41,7 +41,8 @@ const DEFAULT_GLYPH = "M12 8v8M8 12h8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 /** The rail is built from the module registry (modules/registry.ts): one list, never a second copy here. Groups follow his word (22 Nov 02:49): cases sit under ANEXOMAIL WORKSPACE, user problems and Managed Move-In under ADMIN DESK. */
 const NAV: NavItem[] = [
   { key: "dashboard", group: "", label: "Dashboard", glyph: ico("M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"), live: true },
-  ...MODULES.map((m): NavItem => ({ key: m.key, group: m.group, label: m.label, glyph: ico(GLYPH[m.key] ?? DEFAULT_GLYPH), live: m.status === "live" })),
+  // his 7 Dec 2026 word: Settings is NOT a sidebar item; it lives only in the account menu (the page itself stays, route settings).
+  ...MODULES.filter((m) => m.key !== "settings").map((m): NavItem => ({ key: m.key, group: m.group, label: m.label, glyph: ico(GLYPH[m.key] ?? DEFAULT_GLYPH), live: m.status === "live" })),
   // his 1 Dec 2026 14:43 word: the Security health (all of it, as built) MOVES into ONE folder at the END of the rail named SECURITY VAULT. Nothing is rebuilt: the same page, the same /dashboard/security route, the same code.
   // (the lock, so that only he opens it, is the NEXT step he gives; this step is the move only)
   { key: VAULT_KEY, group: VAULT_GROUP, label: "Security Vault", glyph: ico("M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"), live: true },
