@@ -3,7 +3,7 @@ import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { reasonLabel } from "./desk_case_pure";
 import type { Nav } from "./DeskNav";
-import { PATH, KIND_WORDS, WHO_TABS, WORDS, asOfIso, caseLink, crossingWords, filterEvents, firstAnswer, nextWords, parseCase, pathStep, proofWords, toClose, viewersWords, type Answer, type Case, type Who } from "./desk_case_detail_pure";
+import { DOT_COLOURS, DOT_WORDS, dotOf, PATH, KIND_WORDS, WHO_TABS, WORDS, asOfIso, caseLink, crossingWords, filterEvents, firstAnswer, nextWords, parseCase, pathStep, proofWords, toClose, viewersWords, type Answer, type Case, type Who } from "./desk_case_detail_pure";
 
 /** ADMIN DESK (RESOLUTION HUB) D5c part 5 DETAILS U9 (his 8 Dec word: REAL CODES LIKHO for demo V3): the page of ONE case at /dashboard/escalations?case=ANEXO-M-ESC-...
  *  ONE signed answer (AD70 desk.fadm_escalation_case through POST /desk/v1/escalations/case), checked by the kernel (Ed25519 AND ML-DSA-65); anything unproven shows "Data unavailable".
@@ -27,7 +27,7 @@ const CSS = `
 [data-t=warn] .dcd-bar i{background:#FFD9A8}[data-t=late] .dcd-bar i{background:#ff9aa6}[data-t=warn] b{color:#FFD9A8}[data-t=late] b{color:#ff9aa6}[data-t=ok] b{color:#BFD6FF}
 .dcd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:12px}@media(max-width:1000px){.dcd-cols{grid-template-columns:1fr}}
 .dcd dl{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:6px 10px;margin:0}.dcd dt{color:var(--mute)}.dcd dd{margin:0;overflow-wrap:anywhere}
-.dcd ol{list-style:none;margin:0;padding:0}.dcd li{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.dcd li:first-child{border-top:0}.dcd time{color:var(--mute);font-size:13px}
+.dcd ol{list-style:none;margin:0;padding:0}.dcd li{display:grid;grid-template-columns:6.5rem 14px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.dcd li:first-child{border-top:0}.dcd time{color:var(--mute);font-size:13px}.dcd-dot{width:10px;height:10px;border-radius:50%;margin-top:6px;display:block}
 .dcd-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dcd-tabs button[aria-selected=true]{border-color:#8FB8FF;background:rgba(143,184,255,.18)}
 .dcd-seal{border:1px solid #6FA6F2;border-radius:12px;padding:10px;color:#BFD6FF}.dcd-seal[data-bad]{border-color:#ff9aa6;color:#ff9aa6}
 .dcd-view{color:#FFD9A8;font-size:13px;margin-top:6px}.dcd-mute{color:var(--mute);font-size:13px}.dcd a{color:#8FB8FF}
@@ -105,7 +105,7 @@ export function DeskCaseDetail({ publicNo, nav }: { publicNo: string; nav: Nav }
           <div className="dcd-btns"><input type="datetime-local" aria-label="Earlier time" min={local(min)} max={local(now)} value={asOf ? local(Date.parse(asOf)) : local(now)} onChange={(e) => setAsOf(asOfIso(new Date(e.target.value).getTime(), Date.now()))} /><button type="button" disabled={!asOf} onClick={() => setAsOf(null)}>Now</button></div>
           <div className="dcd-tabs" role="tablist" style={{ marginTop: 10 }}>{([["activity", "Activity"], ["crossings", "Crossings"], ["proof", "Proof"]] as const).map(([k, l], i) => <button key={k} type="button" role="tab" aria-selected={tab === k} aria-keyshortcuts={String(i + 1)} onClick={() => setTab(k)}>{l}</button>)}</div>
           {tab === "activity" && <><div className="dcd-tabs">{WHO_TABS.map(([k, l]) => <button key={k} type="button" aria-pressed={who === k} aria-selected={who === k} onClick={() => setWho(k)}>{l}</button>)}</div>
-            <ol>{filterEvents(cs.events, who).length === 0 ? <li><span /><span className="dcd-mute">Nothing in this view.</span></li> : filterEvents(cs.events, who).map((e, i) => <li key={i}><time dateTime={e.at}>{time(e.at)}</time><span>{KIND_WORDS[e.kind]}<br /><span className="dcd-mute">{e.by}</span></span></li>)}</ol></>}
+            <ol>{filterEvents(cs.events, who).length === 0 ? <li><span /><span /><span className="dcd-mute">Nothing in this view.</span></li> : filterEvents(cs.events, who).map((e, i) => <li key={i}><time dateTime={e.at}>{time(e.at)}</time><i className="dcd-dot" data-dot={dotOf(e)} style={{ background: DOT_COLOURS[dotOf(e)] }} role="img" aria-label={DOT_WORDS[dotOf(e)]} title={DOT_WORDS[dotOf(e)]} /><span>{KIND_WORDS[e.kind]}<br /><span className="dcd-mute">{e.by}</span></span></li>)}</ol></>}
           {tab === "crossings" && <dl><dt>How it came</dt><dd>{crossingWords(cs)}</dd>{cs.crossing && <><dt>Arrived</dt><dd>{time(cs.crossing.at)}</dd></>}<dt>Retries</dt><dd>The sender tries again by itself. Nothing to press here.</dd></dl>}
           {tab === "proof" && <dl><dt>Record</dt><dd>{proofWords(cs)}</dd><dt>Signatures</dt><dd>This answer was signed by the Command Center OS and checked in your browser with both signatures.</dd><dt>Your look</dt><dd>Written to the read record of this case.</dd></dl>}
         </div>

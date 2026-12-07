@@ -94,3 +94,9 @@ export function caseFromSearch(search: string): string | null {
 export const caseLink = (publicNo: string): string => `/dashboard/escalations?case=${encodeURIComponent(publicNo)}`;
 /** A typed or slider time becomes a UTC ISO string the door accepts; a time in the future means "now". */
 export function asOfIso(ms: number, now: number): string | null { return Number.isFinite(ms) && ms < now - 1000 ? new Date(ms).toISOString() : null; }
+
+/** HIS LAW (8 Dec 2026, STANDING): the coloured dots of the case timeline STAY, always. Blue = the team or Executive Command moved the case, grey = the system, amber = something waits or came back. Hub colours only (no green). The dot never depends on the Animations setting. */
+export type Dot = "ok" | "sys" | "warn";
+export const DOT_COLOURS: Record<Dot, string> = { ok: "#6FA6F2", sys: "#8A93A6", warn: "#e6c36a" };
+export const DOT_WORDS: Record<Dot, string> = { ok: "Moved by a person", sys: "Done by the system", warn: "Waiting or sent back" };
+export function dotOf(e: Ev): Dot { return e.kind === "queued" || e.kind === "returned" ? "warn" : e.by === "System" ? "sys" : "ok"; }
