@@ -47,3 +47,11 @@ WEB SEARCH (read from the GitLab pagination guidelines page, 8 Dec): offset pagi
 - U8-14 (his haan 8 Dec) Cinematic look on top of the UNCHANGED Hub colours (v2 colours preserved in the demo folder): aurora, glow, edge light, own switch, reduced motion respected.
 - U8-15 Home: the list lives INSIDE the Escalations sidebar item (his word: Escalations ke side bad walay mein jaye ga), under the form; the Bridge screen keeps only its own link card. TEST- companies stay out of the list unless that exact company reference is asked.
 - U8-16 SQL AD68 desk.fadm_escalation_page: keyset on the case id (unique, indexed, newest first), first/next/previous/last, size 25/50/100, date range, search by case number or company prefix, opaque cursor, one audit line per member per 10 minutes; Rust door POST /desk/v1/escalations/page. HONEST LIMIT told on the screen: sorting by another column orders the cases on this page, not the whole history.
+- U8-17 (his word 8 Dec 01:10) Sort across the WHOLE history: SQL AD69 desk.fadm_escalation_page2, keyset on the composite key (sort value, case id), one sort-value function desk.fadm_escalation_sortkey; a click on a column head asks the server again from the first page.
+- U8-18 (his word) All companies in one list: the Chairman only (owner role), never with a company, TEST- stays out; button All companies shown to the Chairman only.
+- U8-19 (his word) The public case number is STORED: desk.fadm_escalation.public_no = ANEXOM- plus the engine number (generated column, unique index); the engine number is not changed.
+- U8-20 Read evidence: every page read is a SHA-256 hash-chained row with a page digest (never the cases); desk.fadm_escalation_read_verify.
+- U8-21 RFC 9162 Merkle head and inclusion proof over the read record; append-only heads table; every stored head recomputes (desk.fadm_escalation_read_heads_verify).
+- U8-22 Read rate limit 120 pages a minute per member (OWASP API4); the screen says so in plain words.
+- U8-23 Counts for the same question (facets): total, late, by urgency, by route; capped at 10000.
+- U8-24 One case with its whole timeline (desk.fadm_escalation_detail, Rust door /desk/v1/escalations/detail), shown under Open selected; never the note. Heading gradient (his word).

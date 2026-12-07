@@ -131,7 +131,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "consent") return <Shell title="Customer data access" back nav={nav}><p>{card.what}.</p><DeskConsent /></Shell>;
   if (card.id === "settings") return <Shell title="Settings" back nav={nav}><DeskSettings nav={nav} /></Shell>;
   if (card.id === "bridge") return <Shell title="Bridge" back nav={nav}><DeskBridge role={role} nav={nav} /></Shell>;
-  if (card.id === "escalations") return <Shell title="Escalations" back nav={nav}><p>{card.what}.</p><DeskEscalate /><DeskEscalationList /></Shell>;
+  if (card.id === "escalations") return <Shell title="Escalations" back nav={nav}><p>{card.what}.</p><DeskEscalate /><DeskEscalationList role={role} /></Shell>;
   if (card.id === "runbooks") return <Shell title="Runbooks" back nav={nav}><p>{card.what}.</p><DeskRunbooks role={role} /></Shell>;
   if (card.id === "systems") {
     const m = systemsModel(snap.state, snap.data, role);

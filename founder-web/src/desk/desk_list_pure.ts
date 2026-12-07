@@ -99,5 +99,51 @@ export function dueWords(r: PageRow, now: number): string {
 }
 export const routeWords = (r: PageRow): string => (r.route === "executive_command" ? "Goes to Executive Command" : "Stays with your team");
 export const answerTarget = (r: PageRow): string => targetShort(r.priority);
-export const infoWords = (n: number, p: Page): string => (n === 0 ? "No cases match. Clear the search or the dates." : `${n} case${n === 1 ? "" : "s"} on this page${p.hasNext ? ", more after" : ""}${p.hasPrev ? ", more before" : ""}`);
+export const infoWords = (n: number, p: { hasNext: boolean; hasPrev: boolean }): string => (n === 0 ? "No cases match. Clear the search or the dates." : `${n} case${n === 1 ? "" : "s"} on this page${p.hasNext ? ", more after" : ""}${p.hasPrev ? ", more before" : ""}`);
 export const PAGING_NOTE = "You can go first, previous, next or last. You cannot jump to page 37: the list is read in order from where you are, which keeps it fast when there are millions of cases. Sorting by a column orders the cases on this page.";
+
+// ---- D5c part 4, second door (AD69, his 8 Dec word): sort across the WHOLE history on the server, all companies for the Chairman, counts, one case with its timeline.
+export const SORT_OF: Record<ColKey, string> = { case: "created", reason: "reason", company: "company", urgency: "urgency", due: "due", state: "state" };
+export type Row2 = PageRow & { publicNo: string };
+export type Page2 = { rows: Row2[]; hasNext: boolean; hasPrev: boolean; nextCursor: string | null; prevCursor: string | null; slow: boolean };
+const cur2 = (v: unknown): string | null | undefined => (v === null || v === undefined ? null : typeof v === "string" && /^[A-Za-z0-9_.:-]{1,64}\|[0-9]{1,18}$/.test(v) ? v : undefined);
+/** The answer of POST /desk/v1/escalations/page2. slow_down is a real answer (too many reads a minute); any other shape is refused. */
+export function parsePage2(j: unknown): Page2 | null {
+  const x = j as Record<string, unknown> | null; if (x === null || typeof x !== "object") return null;
+  if (x.why === "slow_down") return { rows: [], hasNext: false, hasPrev: false, nextCursor: null, prevCursor: null, slow: true };
+  if (x.why !== "ok" || !Array.isArray(x.rows) || typeof x.has_next !== "boolean" || typeof x.has_prev !== "boolean" || x.rows.length > 100) return null;
+  const nc = cur2(x.next_cursor), pc = cur2(x.prev_cursor); if (nc === undefined || pc === undefined) return null;
+  const base = parsePage({ why: "ok", rows: x.rows, has_next: x.has_next, has_prev: x.has_prev, next_cursor: null, prev_cursor: null }); if (!base) return null;
+  const rows: Row2[] = [];
+  for (let i = 0; i < base.rows.length; i++) { const pn = (x.rows[i] as Record<string, unknown>).public_no; if (pn !== CASE_MARK + base.rows[i].caseNo) return null; rows.push({ ...base.rows[i], publicNo: pn }); }
+  return { rows, hasNext: x.has_next, hasPrev: x.has_prev, nextCursor: nc, prevCursor: pc, slow: false };
+}
+export type Query2 = Query & { all: boolean; sort: ColKey; asc: boolean };
+/** The closed body of page2. all and a company never travel together. */
+export function page2Body(qy: Query2, dir: Dir, cursor: string | null): Record<string, unknown> {
+  const b = pageBody(qy, dir, null); delete b.cursor; b.sort = SORT_OF[qy.sort]; b.asc = qy.asc;
+  if (qy.all && !qy.company.trim()) b.all = true;
+  if ((dir === "next" || dir === "prev") && cursor !== null) b.cursor = cursor;
+  return b;
+}
+export function facetsBody(qy: Query2): Record<string, unknown> { const b = page2Body(qy, "first", null); delete b.dir; delete b.size; delete b.sort; delete b.asc; return b; }
+export type Facets = { total: number; capped: boolean; late: number; urgent: number; high: number; normal: number; executive: number; staff: number };
+const nat = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : v === undefined ? 0 : null);
+export function parseFacets(j: unknown): Facets | null {
+  const x = j as Record<string, unknown> | null; if (x === null || typeof x !== "object" || x.why !== "ok" || typeof x.capped !== "boolean") return null;
+  const u = (x.by_urgency ?? {}) as Record<string, unknown>, r = (x.by_route ?? {}) as Record<string, unknown>;
+  const v = [nat(x.total), nat(x.late), nat(u.urgent), nat(u.high), nat(u.normal), nat(r.executive_command), nat(r.staff)]; if (v.some((n) => n === null)) return null;
+  return { total: v[0]!, capped: x.capped, late: v[1]!, urgent: v[2]!, high: v[3]!, normal: v[4]!, executive: v[5]!, staff: v[6]! };
+}
+export const facetWords = (f: Facets): string[] => [`${f.capped ? "10,000+" : f.total} case${f.total === 1 ? "" : "s"}`, `${f.late} late`, `${f.urgent} urgent`, `${f.high} high`, `${f.normal} normal`, `${f.executive} to Executive Command`, `${f.staff} with your team`];
+export type Detail = Row2 & { by: string; events: { kind: string; at: string }[] };
+export function parseDetail(j: unknown): Detail | null {
+  const x = j as Record<string, unknown> | null; if (x === null || typeof x !== "object" || x.why !== "ok" || !Array.isArray(x.events) || x.events.length > 200 || typeof x.by !== "string") return null;
+  const p = parsePage2({ why: "ok", rows: [x], has_next: false, has_prev: false }); if (!p || p.rows.length !== 1) return null;
+  const ev: { kind: string; at: string }[] = [];
+  for (const e of x.events as Record<string, unknown>[]) { if (e === null || typeof e !== "object" || typeof e.kind !== "string" || !STATUS.has(e.kind) || !iso(e.at)) return null; ev.push({ kind: e.kind, at: e.at }); }
+  return { ...p.rows[0], by: x.by, events: ev };
+}
+export const ALL_NOTE = "All companies";
+export const SLOW_NOTE = "You are reading very fast. Wait a moment, then press Reload.";
+export const SORT_NOTE = "You can go first, previous, next or last. You cannot jump to page 37: the list is read in order from where you are, which keeps it fast when there are millions of cases. A click on a column head sorts the whole history, not only this page.";

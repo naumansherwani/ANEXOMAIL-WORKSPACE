@@ -90,6 +90,62 @@ pub async fn page(h: HeaderMap, body: Bytes) -> Response {
     }
 }
 
+/// BL-29CC1-D5C part 4 (AD69): the SECOND page door. Sort across the whole history (keyset on the sort value and the case id), all companies for the Chairman, facets and one case with its timeline.
+pub const SORTS: [&str; 6] = ["created", "due", "urgency", "company", "reason", "state"];
+/// The opaque cursor the database gave: sort value, a bar, the case id. Checked by shape only; the database uses it as a bound, never as a row.
+pub fn valid_cursor2(s: &str) -> bool {
+    let Some((k, id)) = s.rsplit_once('|') else { return false };
+    (1..=64).contains(&k.len()) && k.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b':' | b'-')) && (1..=18).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
+}
+pub fn valid_q(q: &str) -> bool { q.len() <= 40 && q.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b':' | b'-')) }
+pub fn valid_case_no(s: &str) -> bool {
+    let t = s.strip_prefix("ANEXOM-").unwrap_or(s); let p: Vec<&str> = t.split('-').collect();
+    p.len() == 3 && p[0] == "ESC" && p[1].len() == 6 && p[1].bytes().all(|b| b.is_ascii_digit()) && (5..=12).contains(&p[2].len()) && p[2].bytes().all(|b| b.is_ascii_digit())
+}
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct Page2In { #[serde(default)] company_ref: Option<String>, #[serde(default)] all: bool, sort: String, asc: bool, #[serde(default)] cursor: Option<String>, dir: String, size: i32, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] q: Option<String> }
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct FacetsIn { #[serde(default)] company_ref: Option<String>, #[serde(default)] all: bool, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] q: Option<String> }
+#[derive(Deserialize)] #[serde(deny_unknown_fields)] struct DetailIn { case_no: String }
+fn ts(t: Option<&str>) -> String { t.map(|t| format!("{}::timestamptz", lit(t))).unwrap_or_else(|| "NULL::timestamptz".into()) }
+fn opt(t: Option<&str>) -> String { t.map(lit).unwrap_or_else(|| "NULL".into()) }
+async fn ask(c: &tokio_postgres::Client, sql: String, what: &str) -> Response {
+    match tokio::time::timeout(std::time::Duration::from_secs(8), rows(c, &sql)).await {
+        Ok(Ok(v)) => match v.first().and_then(|r| r.get(0)) { Some(j) => out(StatusCode::OK, j.to_string()), None => err(StatusCode::FORBIDDEN, "not_allowed") },
+        Ok(Err(e)) => { eprintln!("desk escalations {what}: db: {e}"); unavailable() }
+        Err(_) => unavailable(),
+    }
+}
+/// POST /desk/v1/escalations/page2: one keyset page in the asked order. Closed body; anything else is 400 and never reaches the database.
+pub async fn page2(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 1024 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<Page2In>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let good = SORTS.contains(&b.sort.as_str()) && matches!(b.dir.as_str(), "first" | "next" | "prev" | "last") && matches!(b.size, 25 | 50 | 100)
+        && b.company_ref.as_deref().map(valid_company).unwrap_or(true) && b.q.as_deref().map(valid_q).unwrap_or(true) && b.from.as_deref().map(valid_time).unwrap_or(true) && b.to.as_deref().map(valid_time).unwrap_or(true)
+        && b.cursor.as_deref().map(valid_cursor2).unwrap_or(true) && (!matches!(b.dir.as_str(), "next" | "prev") || b.cursor.is_some()) && !(b.all && b.company_ref.is_some());
+    if !good { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let sql = format!("select desk.fadm_escalation_page2('{o}'::uuid, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})::text",
+        opt(b.company_ref.as_deref()), b.all, lit(&b.sort), b.asc, opt(b.cursor.as_deref()), lit(&b.dir), b.size, ts(b.from.as_deref()), ts(b.to.as_deref()), opt(b.q.as_deref()));
+    ask(&c, sql, "page2").await
+}
+/// POST /desk/v1/escalations/facets: the counts for the same filter (by state, urgency, route, and how many are late).
+pub async fn facets(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 1024 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<FacetsIn>(if body.is_empty() { b"{}" } else { &body }) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    let good = b.company_ref.as_deref().map(valid_company).unwrap_or(true) && b.q.as_deref().map(valid_q).unwrap_or(true) && b.from.as_deref().map(valid_time).unwrap_or(true) && b.to.as_deref().map(valid_time).unwrap_or(true) && !(b.all && b.company_ref.is_some());
+    if !good { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    let sql = format!("select desk.fadm_escalation_facets('{o}'::uuid, {}, {}, {}, {}, {})::text", opt(b.company_ref.as_deref()), b.all, ts(b.from.as_deref()), ts(b.to.as_deref()), opt(b.q.as_deref()));
+    ask(&c, sql, "facets").await
+}
+/// POST /desk/v1/escalations/detail {case_no}: one case with its timeline. Takes the public number (ANEXOM-ESC-...) or the engine number.
+pub async fn detail(h: HeaderMap, body: Bytes) -> Response {
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };
+    if body.len() > 256 { return err(StatusCode::PAYLOAD_TOO_LARGE, "too_large"); }
+    let Ok(b) = serde_json::from_slice::<DetailIn>(&body) else { return err(StatusCode::BAD_REQUEST, "bad_body") };
+    if !valid_case_no(&b.case_no) { return err(StatusCode::BAD_REQUEST, "bad_body"); }
+    ask(&c, format!("select desk.fadm_escalation_detail('{o}'::uuid, {})::text", lit(&b.case_no)), "detail").await
+}
+
 // ------------------------------------------------------------------ the SIGNED HAND-OVER (L6) ------------------------------------------------------------------
 pub const HANDOVER_SCHEME: &str = "anexo-desk-handover-v1";
 pub const HANDOVER_TTL: i64 = 300;     // 5 minute window (OWASP: small tolerance, fresh signature on every retry)
@@ -231,5 +287,16 @@ mod tests {
         assert!(!page_shape_ok(&PageInShape { company: None, cursor: Some(0), dir: "prev", size: 25, from: None, to: None, q: None }));
         assert!(!page_shape_ok(&PageInShape { company: None, cursor: None, dir: "first", size: 25, from: Some("2026-12-01'; drop"), to: None, q: None }));
         assert!(!page_shape_ok(&PageInShape { company: None, cursor: None, dir: "first", size: 25, from: None, to: None, q: Some("a b") }));
+    }
+
+    #[test] fn d5c_u8_page2_shapes_are_closed() {
+        assert!(valid_cursor2("00000000000000000042|42") && valid_cursor2("co-1.x|7") && valid_cursor2("queued|123456789012345678"));
+        assert!(!valid_cursor2("x; drop|1") && !valid_cursor2("abc") && !valid_cursor2("|5") && !valid_cursor2("a|") && !valid_cursor2("a|1x") && !valid_cursor2("a|1234567890123456789"));
+        assert!(valid_case_no("ESC-261201-00768") && valid_case_no("ANEXOM-ESC-261201-00768"));
+        assert!(!valid_case_no("ANEXOM-ESC-261201-768") && !valid_case_no("ESC-2612-00768") && !valid_case_no("ESC-261201-00768'; drop") && !valid_case_no("XESC-261201-00768"));
+        assert!(valid_q("anexom-esc-26") && !valid_q("a b") && !valid_q(&"a".repeat(41)));
+        assert!(SORTS.contains(&"due") && !SORTS.contains(&"note"));
+        assert!(serde_json::from_slice::<Page2In>(br#"{"sort":"due","asc":true,"dir":"first","size":25,"evil":1}"#).is_err());
+        assert!(serde_json::from_slice::<DetailIn>(br#"{"case_no":"ESC-261201-00768","x":1}"#).is_err());
     }
 }

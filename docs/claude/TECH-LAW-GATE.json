@@ -8022,7 +8022,7 @@
    "id": "BL-29CC1-D5C-39",
    "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): U8-15 the list lives inside the Escalations sidebar item. Rule 52 hybrid untouched.",
    "file": "founder-web/src/desk/DeskCards.tsx",
-   "must": "<DeskEscalationList />",
+   "must": "<DeskEscalationList role={role} />",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -8040,7 +8040,178 @@
    "id": "BL-29CC1-D5C-41",
    "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec word: real codes, Escalations list inside the Escalations sidebar item): Rule 52 hybrid: every page is a kernel-verified signed answer (Ed25519 AND ML-DSA-65) through deskCall. Rule 52 hybrid untouched.",
    "file": "founder-web/src/desk/DeskEscalationList.tsx",
-   "must": "deskCall(\"POST\", \"/desk/v1/escalations/page\"",
+   "must": "deskCall(\"POST\", \"/desk/v1/escalations/page2\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-42",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-17 keyset on the composite key (sort value, case id), whole-history sort. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "(c.k, c.id) > (ck COLLATE \"C\", cid)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-43",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-17 one place for the sort value. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_sortkey(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-44",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-18 all companies for the Chairman only. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "o.role = 'owner' AND o.active)) THEN RETURN jsonb_build_object('why', 'not_allowed')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-45",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-19 the public case number is a stored generated column. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "GENERATED ALWAYS AS ('ANEXOM-' || case_no) STORED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-46",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-20 read evidence: hash-chained read rows. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "CREATE TRIGGER escalation_read_chain BEFORE INSERT",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-47",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-21 RFC 9162 inclusion proof checked before it is given. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "IF NOT desk.bridge_inclusion_verify(leaves[p_index]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-48",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-21 append-only Merkle heads, every head recomputes. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_read_heads_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-49",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-22 read rate limit 120 a minute. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "IF recent >= 120 THEN",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-50",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-23 facets for the same question. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_facets(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-51",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-24 one case with its timeline. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD69.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_escalation_detail(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-52",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-17 Rust door page2, closed body and cursor shape. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs",
+   "must": "pub async fn page2(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-53",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-23 Rust door facets. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs",
+   "must": "pub async fn facets(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-54",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-24 Rust door detail, public or engine number. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/escalations.rs",
+   "must": "pub async fn detail(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-55",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-17 the screen asks the server for the sort. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "\"/desk/v1/escalations/page2\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-56",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-18 All companies button for the Chairman only. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "{chair && <button",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-57",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-23 counts row on the screen. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "facetWords(facets)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-58",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-24 timeline under Open selected, kernel-checked. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": "\"/desk/v1/escalations/detail\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-59",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-19 the page accepts a row only when its public number equals the mark plus the engine number. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/desk_list_pure.ts",
+   "must": "pn !== CASE_MARK + base.rows[i].caseNo",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-60",
+   "why": "BL-29CC1-D5C part 4 LISTS U8 checklist line in CODE (his 8 Dec 01:10 word: whole-history sort, all companies, stored public number, world-level SQL AD69 on top of AD68): U8-24 heading gradient in Hub colours. Rule 52 hybrid untouched: every answer kernel-verified Ed25519 AND ML-DSA-65.",
+   "file": "founder-web/src/desk/DeskEscalationList.tsx",
+   "must": ".dl-h{background:linear-gradient(90deg,#E8EEF9,#8FB8FF)",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
