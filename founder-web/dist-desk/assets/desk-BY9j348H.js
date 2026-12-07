@@ -132,10 +132,11 @@ html[dir=rtl] .dsk-menu button,html[dir=rtl] .dsk-pop button{text-align:right}
 .dst-seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
 .dst-seg button{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
 .dst-seg button:hover{background:transparent;color:var(--ink)}.dst-seg button[aria-pressed="true"]:hover{background:rgba(74,118,196,.28)}.dst-seg button[aria-pressed="true"]{background:rgba(74,118,196,.28);color:var(--ink)}
-.dst-sw{position:relative;width:52px;height:44px;border:0;background:transparent;padding:0;cursor:pointer}.dst-sw:hover,.dst-sw:focus-visible{background:transparent}.dst-sw:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
-.dst-sw::before{content:"";position:absolute;left:0;top:7px;width:52px;height:30px;border-radius:99px;border:1px solid rgba(110,162,255,.4);background:rgba(143,180,255,.12)}
-.dst-sw::after{content:"";position:absolute;top:10px;left:3px;width:22px;height:22px;border-radius:50%;background:#8da4cc;transition:transform .2s}
-.dst-sw[aria-pressed="true"]::before{background:linear-gradient(90deg,#2c4f93,#4a76c4);border-color:#4a76c4}.dst-sw[aria-pressed="true"]::after{transform:translateX(22px);background:#eaf2ff}
+.dst-sw{position:relative;width:46px;height:44px;border:0;background:transparent;padding:0;cursor:pointer}
+.dst-sw::before{content:"";position:absolute;left:0;top:9px;width:46px;height:26px;box-sizing:border-box;border-radius:99px;border:1px solid rgba(110,162,255,.4);background:rgba(143,180,255,.12)}
+.dst-sw::after{content:"";position:absolute;top:12px;left:3px;width:20px;height:20px;border-radius:50%;background:#8da4cc;transition:transform .2s}
+.dst-sw[aria-pressed="true"]::before{background:linear-gradient(90deg,#2c4f93,#4a76c4);border-color:#4a76c4}.dst-sw[aria-pressed="true"]::after{transform:translateX(20px);background:#eaf2ff}
+.dst-sw:hover,.dst-sw:focus-visible{background:transparent}.dst-sw:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
 
 .dst{max-width:1000px}.dst-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
 .dst-nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}

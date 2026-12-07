@@ -27,3 +27,15 @@ tT("Hub switch has the same colours as the Dual-OS switch and the old hover rule
   for (const c of ["#2c4f93", "#4a76c4", "#eaf2ff", "#8da4cc", "rgba(110,162,255,.4)", "rgba(143,180,255,.12)"]) { eT(hub).toContain(c); eT(cc).toContain(c); }
   eT(hub).toContain(".dst-sw:hover,.dst-sw:focus-visible{background:transparent}");
 });
+
+tT("Hub switch has the size of the founder Settings switch (46 x 26, knob 20) with the Dual-OS colours", () => {
+  const hub = readFileSync(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
+  const st = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  eT(st).toContain("width:46px;height:26px");
+  eT(st).toContain("width:20px;height:20px");
+  eT(hub).toContain("width:46px;height:44px");
+  eT(hub).toContain("width:46px;height:26px");
+  eT(hub).toContain("width:20px;height:20px");
+  eT(hub).toContain("translateX(20px)");
+  eT(hub).not.toContain("translateX(22px)");
+});
