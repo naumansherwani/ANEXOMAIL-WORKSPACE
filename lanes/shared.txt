@@ -221,6 +221,7 @@ admin-desk/demo/F4-CINEMATIC-RULE52-DEMO-03DEC-phone.png
 admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC-phone.dc.html
 admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC.canvas.json
 admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DEC.dc.html
+admin-desk/demo/HEADER-DEMO-07DEC.html
 admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
