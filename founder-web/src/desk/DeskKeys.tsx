@@ -1,7 +1,8 @@
 // ADMIN DESK 1m-keys: the Ctrl+K palette (every rail folder by name) and the Ctrl+/ Keys sheet. React 19 + TypeScript, pure logic in desk_keys.ts.
 // WCAG 2.1.1: every folder also stays one click away in the rail. Dialog = role dialog, aria-modal; list = combobox + listbox; Esc closes and focus returns.
-import { useEffect, useRef, useState } from "react";
-import { searchItems, type Item } from "./desk_keys";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { type Item } from "./desk_keys";
+import { paletteItems, readRecent, type PItem } from "./desk_header_pure";
 
 export type KeyItem = Item & { keys: string };
 const CSS = `
@@ -20,7 +21,7 @@ const CSS = `
 `;
 export function DeskKeys({ mode, items, onGo, onClose }: { mode: "palette" | "help"; items: KeyItem[]; onGo: (id: string) => void; onClose: () => void }) {
   const [q, setQ] = useState(""), [sel, setSel] = useState(0), inp = useRef<HTMLInputElement>(null), box = useRef<HTMLDivElement>(null);
-  const shown = mode === "palette" ? searchItems(items, q) as KeyItem[] : items;
+  const [recent] = useState(readRecent), shown: PItem[] = mode === "palette" ? paletteItems(items, recent, q) : items.map((x) => ({ ...x, group: "Screens" as const }));
   useEffect(() => { const back = document.activeElement as HTMLElement | null; (mode === "palette" ? inp.current : box.current)?.focus(); return () => back?.focus?.(); }, [mode]);
   useEffect(() => { setSel(0); }, [q]);
   useEffect(() => { document.getElementById(`dkb-o-${sel}`)?.scrollIntoView({ block: "nearest" }); }, [sel]);
@@ -33,19 +34,22 @@ export function DeskKeys({ mode, items, onGo, onClose }: { mode: "palette" | "he
   };
   return (
     <div className="dkb-back" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><style>{CSS}</style>
-      <div className="dkb-box" role="dialog" aria-modal="true" aria-label={mode === "palette" ? "Go to a folder" : "Keyboard shortcuts"} ref={box} tabIndex={-1} onKeyDown={onKey}>
-        <p className="dkb-h" role="heading" aria-level={1}>{mode === "palette" ? "Go to a folder" : "Keyboard shortcuts"}</p>
-        {mode === "palette" && <input ref={inp} className="dkb-in" role="combobox" aria-expanded="true" aria-controls="dkb-lb" aria-activedescendant={shown.length ? `dkb-o-${sel}` : undefined} aria-label="Type a folder name" placeholder="Type a folder name" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} />}
-        {shown.length === 0 ? <p className="dkb-empty">No folder matches.</p> : (
+      <div className="dkb-box" role="dialog" aria-modal="true" aria-label={mode === "palette" ? "Search" : "Keyboard shortcuts"} ref={box} tabIndex={-1} onKeyDown={onKey}>
+        <p className="dkb-h" role="heading" aria-level={1}>{mode === "palette" ? "Search" : "Keyboard shortcuts"}</p>
+        {mode === "palette" && <input ref={inp} className="dkb-in" role="combobox" aria-expanded="true" aria-controls="dkb-lb" aria-activedescendant={shown.length ? `dkb-o-${sel}` : undefined} aria-label="Search screens and actions" placeholder="Search screens and actions  ( / screens, > actions )" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} />}
+        {shown.length === 0 ? <p className="dkb-empty">Nothing matches. Try a screen name, or start with the greater-than sign for actions.</p> : (
           <ul className="dkb-list" id="dkb-lb" role={mode === "palette" ? "listbox" : "list"} aria-label="Folders">
             {shown.map((it, i) => (
-              <li key={it.id} id={`dkb-o-${i}`} className="dkb-it" role={mode === "palette" ? "option" : undefined} aria-selected={mode === "palette" ? i === sel : undefined} onPointerMove={() => mode === "palette" && setSel(i)} onClick={() => onGo(it.id)}>
-                <span>{it.label}</span><span className="dkb-k">{it.keys}</span>
-              </li>
+              <Fragment key={it.group + it.id}>
+                {mode === "palette" && (i === 0 || shown[i - 1].group !== it.group) && <li className="dkb-g" role="presentation">{it.group}</li>}
+                <li id={`dkb-o-${i}`} className="dkb-it" role={mode === "palette" ? "option" : undefined} aria-selected={mode === "palette" ? i === sel : undefined} onPointerMove={() => mode === "palette" && setSel(i)} onClick={() => onGo(it.id)}>
+                  <span>{it.label}</span><span className="dkb-k">{it.keys}</span>
+                </li>
+              </Fragment>
             ))}
           </ul>
         )}
-        <p className="dkb-foot">{mode === "palette" ? "Enter opens, Esc closes. Ctrl+/ lists every key." : "Ctrl+K search · Ctrl+D Dashboard · Alt+Shift+Up / Down walk the rail · Esc closes."}</p>
+        <p className="dkb-foot">{mode === "palette" ? "Enter opens · / screens · > actions · Esc closes · Ctrl+/ lists every key." : "Ctrl+K search · Ctrl+D Dashboard · Alt+Shift+Up / Down walk the rail · Esc closes."}</p>
       </div>
     </div>
   );

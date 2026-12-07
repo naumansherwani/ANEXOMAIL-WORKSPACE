@@ -7756,6 +7756,78 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-10",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U6 tab title per screen. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/desk_header_pure.ts",
+   "must": "tabTitle",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-11",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U5 breadcrumbs under the header. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/desk_header_pure.ts",
+   "must": "export function crumbs",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-12",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U2 palette prefix modes and recent first. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/desk_header_pure.ts",
+   "must": "export function paletteItems",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-13",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U2 palette shows groups and uses the modes. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/DeskKeys.tsx",
+   "must": "paletteItems(items, recent, q)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-14",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U3 bell shows only real numbers. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/desk_header_pure.ts",
+   "must": "export function bellModel",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-15",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U2 U3 U4 search, help, notifications in the header in one place. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/DeskHeaderTools.tsx",
+   "must": "export function DeskHeaderTools",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-16",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U1 account menu Settings row opens Settings; U6 tab title set by the shell. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "document.title = tabTitle",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-17",
+   "why": "BL-29CC1-D5C part 2 header checklist line in CODE (his 7 Dec word, demo approved): U7 theme and language per device with own switches. Rule 52 hybrid untouched: no data path changed.",
+   "file": "founder-web/src/desk/DeskSettings.tsx",
+   "must": "setTheme(t.value)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

@@ -16,6 +16,8 @@ import { MODULES } from "./modules/registry";
 import { DeskTitle, TITLE_CSS } from "./DeskTitle";
 import { DeskLevelLine } from "./DeskLevelLine";
 import { LEVEL_CSS } from "./desk_level_pure";
+import { DeskHeaderTools } from "./DeskHeaderTools";
+import { HEADER_CSS, addRecent, crumbs, readRecent, tabTitle, writeRecent } from "./desk_header_pure";
 
 /** Admin Desk shell (R4-1, UI step 1, 22 Nov 2026): cinematic night-office look of the Desk login, calm work screen (ONE hero moment: the greeting).
  *  Pure presentation: every value comes in as a prop from a Desk-signed answer the kernel verified. No founder import, no raw fetch, no mock data.
@@ -163,6 +165,8 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   useEffect(() => { if (!me) return; let on = true; const go = async () => { try { const r = await deskCall("POST", "/desk/v1/bridge/badge", {}); if (on) setBb(r.status === 200 ? parseBadge(r.json) : null); } catch { if (on) setBb(null); } }; void go(); const t = window.setInterval(() => void go(), 60000); return () => { on = false; window.clearInterval(t); }; }, [me]);
   const [kb, setKb] = useState<"" | "palette" | "help">("");
   useEffect(() => { const on = (e: Event) => setKb((e as CustomEvent<"palette" | "help">).detail); window.addEventListener("desk-keys", on); return () => window.removeEventListener("desk-keys", on); }, []);
+  const here = navList.find((n) => n.key === (sub || "dashboard")), hereLabel = here ? here.label : "";
+  useEffect(() => { document.title = tabTitle(hereLabel); }, [hereLabel]);
   const kbItems: KeyItem[] = navList.map((n) => ({ id: n.key, label: n.label, keys: keyLabel(n.key) }));
   // his 22 Nov 07:49: the ANEXOMAIL brand is a link. On a sub page it goes back to the dashboard; already on the dashboard it refreshes the page. Modified clicks fall through to the browser.
   const goHome = (e: ReactMouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); if (sub) nav("/dashboard"); else window.location.reload(); };
@@ -170,7 +174,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const end = me ? parseWhen(me.expires_at) : null;
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }), date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
+    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") window.setTimeout(() => (document.querySelector<HTMLElement>('[aria-label="Help"]'))?.click(), 0); else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
       <nav className="dsk-rail" aria-label="Command Center OS">
         <div className="dsk-brand"><a href="/dashboard" className="dsk-home" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail Workspace, back to the dashboard" : "Anexomail Workspace, refresh the dashboard"}><BrandMark home={false} /></a></div>
         <div className="dsk-scroll">
@@ -190,12 +194,14 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
       <main className="dsk-main">
         <div className="dsk-bar">
           <a href="/dashboard" className="dsk-homem" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail, back to the dashboard" : "Anexomail, refresh the dashboard"}><BrandMark home={false} /></a>
+          {me && <DeskHeaderTools badge={bb} nav={nav} />}
           {me && <span className="dsk-chip" title={chipTip("Every answer on this page was signed by the Command Center OS and verified in your browser.", speedView(live, snap?.rttMs))} data-live={live}><i aria-hidden="true" />{chipText(live)}<DeskSpeedNum state={live} rtt={snap?.rttMs} /></span>}
           {me && <button type="button" className="dsk-av" aria-label="Account menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><span className="dsk-av-crest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" /></svg></span><span className="dsk-av-tt"><span className="dsk-av-t">{(me.name || me.email.split("@")[0]).trim() || "?"}</span><span className="dsk-av-u">{me.email}</span></span></button>}
           {me && menu && <div className="dsk-menu" role="menu"><b>{me.name || first}</b><small>{me.email}</small><DeskLevelLine />{end && <small>Session: {remaining(end, now)} left</small>}
-            <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" disabled>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>
+            <button type="button" role="menuitem" disabled>Profile and photo</button><button type="button" role="menuitem" onClick={() => { setMenu(false); nav(route("settings")); }}>Settings</button><button type="button" role="menuitem" disabled>Devices and sessions</button>
             <button type="button" role="menuitem" disabled={out} onClick={onSignOut}>{out ? "Signing out…" : "Sign out"}</button></div>}
         </div>
+        {me && <nav className="dsk-crumbs" aria-label="Where you are"><ol>{crumbs(hereLabel).map((c) => <li key={c.label}>{c.to ? <a href={c.to} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); nav(c.to!); }}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav>}
         <header className="dsk-top">
           <div><p className="dsk-hi">{greeting(d.getHours())}{first ? "," : ""}</p><DeskTitle /></div>
           <div className="dsk-clock" aria-label={`${clock}, ${date}, ${zoneWord(d)}`}>{clock}<small>{date} · {zoneWord(d)}</small></div>

@@ -1,0 +1,34 @@
+import { describe, expect, test } from "bun:test";
+import { ACTIONS, addRecent, bellModel, crumbs, dirOf, paletteItems, parseQuery, tabTitle, PRODUCT, HEADER_CSS } from "./desk_header_pure";
+
+const S = [{ id: "bridge", label: "Bridge", keys: "Alt+Shift+6" }, { id: "cases", label: "Cases", keys: "" }, { id: "settings", label: "Settings", keys: "" }];
+describe("hub header pure", () => {
+  test("tab title names the screen then the product", () => { expect(tabTitle("Bridge")).toBe(`Bridge · ${PRODUCT}`); expect(tabTitle(" ")).toBe(PRODUCT); });
+  test("breadcrumbs", () => {
+    expect(crumbs("Bridge")).toEqual([{ label: "Dashboard", to: "/dashboard" }, { label: "Bridge", to: null }]);
+    expect(crumbs("Dashboard")).toEqual([{ label: "Dashboard", to: null }]);
+  });
+  test("prefix modes", () => {
+    expect(parseQuery("/br")).toEqual({ mode: "screens", text: "br" });
+    expect(parseQuery(" > sign")).toEqual({ mode: "actions", text: "sign" });
+    expect(parseQuery("cas")).toEqual({ mode: "all", text: "cas" });
+  });
+  test("empty query puts recent first, then screens, then actions", () => {
+    const r = paletteItems(S, ["cases"], ""); expect(r[0]).toMatchObject({ id: "cases", group: "Recent" });
+    expect(r.filter((x) => x.group === "Screens").map((x) => x.id)).toEqual(["bridge", "settings"]);
+    expect(r.at(-1)?.group).toBe("Actions");
+  });
+  test("slash shows screens only, greater-than shows actions only", () => {
+    expect(paletteItems(S, [], "/").every((x) => x.group === "Screens")).toBe(true);
+    expect(paletteItems(S, [], ">").length).toBe(ACTIONS.length);
+    expect(paletteItems(S, [], ">sign").map((x) => x.id)).toEqual(["act:signout"]);
+  });
+  test("starts-with before contains", () => { expect(paletteItems(S, [], "s").filter((x) => x.group === "Screens").map((x) => x.id)).toEqual(["settings", "cases"]); });
+  test("recent list keeps five, newest first, no duplicate", () => { expect(addRecent(["a", "b", "c", "d", "e"], "c")).toEqual(["c", "a", "b", "d", "e"]); expect(addRecent(["a", "b", "c", "d", "e"], "z").length).toBe(5); });
+  test("bell shows only real numbers", () => {
+    expect(bellModel(null)).toEqual({ count: 0, rows: [], aria: "Notifications, none" });
+    const m = bellModel({ open: 3, breached: 1, windowOpen: false }); expect(m.count).toBe(3); expect(m.rows[0].tone).toBe("bad"); expect(m.rows[1].text).toContain("2 open");
+  });
+  test("urdu is right to left", () => { expect(dirOf("ur")).toBe("rtl"); expect(dirOf("en")).toBe("ltr"); });
+  test("no banned word in the css or actions", () => { const all = HEADER_CSS + JSON.stringify(ACTIONS); for (const w of ["founder", "Administrator", "owner", "admindesk"]) expect(all.toLowerCase().includes(w.toLowerCase())).toBe(false); });
+});

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { readShowSpeed, setShowSpeed } from "./desk_speed_pure";
+import { LANGS, THEMES, readLang, readTheme, setLang, setTheme } from "./desk_header_pure";
 import { VERSION_LINE } from "./desk_plain_pure";
 import { LOOKS, SPEEDS, breathSeconds, readLight, readLook, readSpeed, setLight, setLook, setSpeed } from "./desk_account_pure";
 const css = `
@@ -18,7 +19,7 @@ const css = `
 const sub = (cb: () => void) => { window.addEventListener("hub-account-change", cb); return () => window.removeEventListener("hub-account-change", cb); };
 /** Hub Settings, page Appearance: per device, apart from every other animation setting. */
 export function DeskSettings() {
-  const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed), showSpeed = useSyncExternalStore(sub, readShowSpeed, readShowSpeed);
+  const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed), showSpeed = useSyncExternalStore(sub, readShowSpeed, readShowSpeed), theme = useSyncExternalStore(sub, readTheme, readTheme), lang = useSyncExternalStore(sub, readLang, readLang);
   return (
     <div className="dst"><style>{css}</style>
       <h3>Appearance · This device</h3>
@@ -31,6 +32,10 @@ export function DeskSettings() {
           <div className="dst-seg" role="group" aria-label="Account button light speed">{SPEEDS.map((s) => <button key={s.value} type="button" aria-pressed={speed === s.value} onClick={() => setSpeed(s.value)}>{s.label}</button>)}</div></div>
         <div className="dst-row"><div><b>Show speed number</b><small>The number beside Live verified shows how fast the Command Center OS answers. Off hides it; the tooltip still tells it. This device only.</small></div>
           <button type="button" className="dst-sw" aria-pressed={showSpeed} aria-label="Show speed number" onClick={() => setShowSpeed(!showSpeed)} /></div>
+        <div className="dst-row"><div><b>Appearance</b><small>Dark is the default. Light changes the shell colours; some inner screens are still dark. This device only.</small></div>
+          <div className="dst-seg" role="group" aria-label="Appearance">{THEMES.map((t) => <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)}>{t.label}</button>)}</div></div>
+        <div className="dst-row"><div><b>Language</b><small>Urdu turns the page right to left. Screen words stay English until they are translated. This device only.</small></div>
+          <div className="dst-seg" role="group" aria-label="Language">{LANGS.map((l) => <button key={l.value} type="button" aria-pressed={lang === l.value} onClick={() => setLang(l.value)}>{l.label}</button>)}</div></div>
       </div>
       <h3>About</h3>
       <div className="dst-box"><div className="dst-row"><div><b>Version</b><small>{VERSION_LINE}</small></div></div></div>

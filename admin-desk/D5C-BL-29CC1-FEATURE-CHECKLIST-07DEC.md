@@ -18,3 +18,7 @@ Mandatory rule of his (7 Dec): for the Mailboxes phase the web search and the de
 
 ## CODE LINES WRITTEN 7 Dec (gate ids BL-29CC1-D5C-1..9)
 - D5C-1 W1-W3 title and sub-line; D5C-2 W4-W9; D5C-3 W10 group names; D5C-4 W11 vault lock; D5C-5 W12-W13 chip and urgent line; D5C-6 W14 words; D5C-7 W14 zone; D5C-8 W15 coming soon; D5C-9 version line in Settings About.
+
+## PART 2 HEADER CODE LINES WRITTEN 7 Dec (gate ids BL-29CC1-D5C-10..17)
+- D5C-10 U6 tab title; D5C-11 U5 breadcrumbs; D5C-12 U2 prefix modes + recent first; D5C-13 palette groups; D5C-14 U3 bell (real numbers only); D5C-15 U2/U3/U4 tools in one place; D5C-16 U1 Settings row + tab title; D5C-17 U7 theme and language per device.
+- HONEST LIMITS: light theme changes the shell colours, inner screens with fixed dark colours are to be looked at live; Urdu sets right-to-left only, screen words stay English until translated; Profile and Devices rows stay disabled until their screens exist; notifications show only the signed bridge badge numbers.
