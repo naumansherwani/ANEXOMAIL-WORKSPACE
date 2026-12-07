@@ -1,37 +1,95 @@
-<title>Plain Words Demo</title>
+<title>Hub Plain Words</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--bg:#070d1f;--fg:#e9eef9;--mute:#9db0d6;--card:rgba(20,32,66,.62);--line:rgba(200,214,240,.22);--old:rgba(122,36,52,.32);--oldfg:#ffc2c8;--new:rgba(24,92,66,.34);--newfg:#b6f0cf;--acc:#9bb8f0;color-scheme:dark}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#070d1f}}
-html{background:var(--bg)}
-body{background:radial-gradient(900px 520px at 12% -6%,rgba(74,118,196,.34),transparent 60%),radial-gradient(800px 480px at 96% 8%,rgba(109,91,208,.26),transparent 60%),var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));margin:0}
-.w{max-width:1000px;margin:auto}
-h1{font-size:26px;margin:0 0 4px;text-wrap:balance;background:linear-gradient(90deg,#e9eef9,#9bb8f0);-webkit-background-clip:text;background-clip:text;color:transparent}
-p.s{color:var(--mute);margin:0 0 20px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(27,47,102,.5) inset,0 10px 30px rgba(0,0,0,.28)}
-.row h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 8px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.g{grid-template-columns:1fr}}
-.g>div{border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere;border:1px solid var(--line)}
-.o{background:var(--old)}.o{color:var(--oldfg)}.n{background:var(--new);color:var(--newfg)}
-.g b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;opacity:.85}
-.why{color:var(--mute);font-size:13px;margin:8px 0 0}
-</style><div class="w">
-<h1>Plain words, W1 to W15</h1>
-<p class="s">Demo only, no code. Left = what the Hub says today, right = what it would say. One product name, no jargon, no false alarms. SAMPLE screen text.</p>
-<div class="row"><h2>W1 Bridge pills</h2><div class="g"><div class="o"><b>Today</b>Link closed · Administrator view</div><div class="n"><b>New</b>Connection off (one status only; a role is not a status)</div></div></div>
-<div class="row"><h2>W2 Sub-line</h2><div class="g"><div class="o"><b>Today</b>Counts and escalations can cross while a window is open… you control the window and the keys</div><div class="n"><b>New</b>Money matters and counts are shared with Executive Command only while the connection is on. Only the Chairman can turn it on.</div></div></div>
-<div class="row"><h2>W3 Title</h2><div class="g"><div class="o"><b>Today</b>Executive Command link</div><div class="n"><b>New</b>Executive Command connection</div></div></div>
-<div class="row"><h2>W4 24 hour bar</h2><div class="g"><div class="o"><b>Today</b>WINDOW, LAST 24 HOURS · window closed all hour</div><div class="n"><b>New</b>Connection, last 24 hours · Off (hover a cell: “Off all hour”)</div></div></div>
-<div class="row"><h2>W5 Overview labels</h2><div class="g"><div class="o"><b>Today</b>THE LINK · Last crossing · refused requests</div><div class="n"><b>New</b>Connection · Last message · Declined requests</div></div></div>
-<div class="row"><h2>W6 Check records</h2><div class="g"><div class="o"><b>Today</b>Recompute every record… from its first row · true · (0 rows)</div><div class="n"><b>New</b>✓ All records match. Checked 4 of 4 lists just now.</div></div></div>
-<div class="row"><h2>W7 Needs attention</h2><div class="g"><div class="o"><b>Today</b>NEEDS ATTENTION: The link is closed (a false alarm, closed is normal)</div><div class="n"><b>New</b>Nothing needs attention. The connection is off, as it should be. (An alert appears only when something is really wrong.)</div></div></div>
-<div class="row"><h2>W8 Empty lists</h2><div class="g"><div class="o"><b>Today</b>Nothing has crossed yet</div><div class="n"><b>New</b>No escalations yet. A money matter sent by an employee will appear here. [Open Escalations]</div></div></div>
-<div class="row"><h2>W9 Footer on every tab</h2><div class="g"><div class="o"><b>Today</b>Only counts and plain words cross this link… the Command OS never calls Executive Command</div><div class="n"><b>New</b>Removed from the screen. One small link: How this works (a help page).</div></div></div>
-<div class="row"><h2>W10 Product name</h2><div class="g"><div class="o"><b>Today</b>ANEXOMAIL WORKSPACE · ANEXOMAIL COMMAND OS · COMMAND CENTER OS</div><div class="n"><b>New</b>One name: Anexomail Command Center OS. Sidebar groups: Workspace · Customers · Command Center · Security</div></div></div>
-<div class="row"><h2>W11 Vault words and lock screen</h2><div class="g"><div class="o"><b>Today</b>RESTRICTED VAULT PERIMETER… operators must remain outside this red zone · Stop requiring device-bound session (button shown to everyone)</div><div class="n"><b>New</b>Security Vault. Only the Chairman can open this area. The weaker-security button moves behind Advanced, Chairman only.</div></div></div>
-<div class="row"><h2>W12 Connecting chip</h2><div class="g"><div class="o"><b>Today</b>Connecting…</div><div class="n"><b>New</b>Connecting securely… (hover: We are checking the signed answers from the Command Center.)</div></div></div>
-<div class="row"><h2>W13 Urgent alerts card</h2><div class="g"><div class="o"><b>Today</b>0 is healthy · and below: 1 not acknowledged, oldest 236 h 44 min</div><div class="n"><b>New</b>1 alert needs you · oldest 9 days 20 hours. [Acknowledge]. One number, no clash.</div></div></div>
-<div class="row"><h2>W14 Dashboard words and clock</h2><div class="g"><div class="o"><b>Today</b>Plans and prices are not connected yet · Everything we measure is working · QUIC, HTTP/3 edge, ClamAV · clock without time zone</div><div class="n"><b>New</b>Plans and prices will show here when billing is connected · All checks passing · Technical names only on the Systems page · Clock: Lahore, PKT</div></div></div>
-<div class="row"><h2>W15 Pages not ready</h2><div class="g"><div class="o"><b>Today</b>Page not found · The Desk has no page called mailboxes</div><div class="n"><b>New</b>Mailboxes is coming soon. We will tell you when it opens. [Back to Dashboard]</div></div></div>
-<p class="why">These are my proposed words. Nothing is changed in the Hub until you pick and say code kero.</p>
-</div>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg:#060b1c;--ok:#7fe0a8;--warn:#ffaa46;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(900px 560px at 8% -8%,rgba(74,118,196,.40),transparent 60%),radial-gradient(760px 520px at 98% 4%,rgba(109,91,208,.30),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(27,47,102,.55),transparent 60%),var(--bg);padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.top h1{font-size:18px;margin:0 12px 0 0;font-weight:600}
+.tab,.tg{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.tab[aria-pressed=true]{background:linear-gradient(180deg,#2c4c79,#1b2f66);border-color:rgba(200,214,240,.5)}
+.tg{margin-left:auto}.tg[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
+.app{display:grid;grid-template-columns:230px 1fr;gap:14px;max-width:1100px;margin:auto}
+@media(max-width:760px){.app{grid-template-columns:1fr}}
+.side,.card{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.side{padding:14px 10px;min-width:0}
+.logo{display:flex;align-items:center;gap:8px;padding:0 8px 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#9db8ea);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
+.logo i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#1b2f66,#2c4f93);border:1px solid #c8d6f0;flex:none}
+.grp{margin:14px 0 4px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.it{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:12px;color:var(--ink);font-size:13.5px}
+.it.on{background:rgba(143,184,255,.16);box-shadow:0 0 14px rgba(111,166,242,.25)}
+.it.soon{opacity:.6}
+main{min-width:0}
+.h1{margin:2px 0 2px;font-size:clamp(26px,4.4vw,40px);line-height:1.08;font-weight:600;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 0%,#BFD6FF 60%,#6FA6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 12px;max-width:62ch}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-weight:600;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.g{background:var(--ok)}.dot.a{background:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.card{padding:16px 18px;min-width:0}
+.card h3{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.big{font-size:30px;font-weight:600}
+.bar{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:8px 0}
+.bar b{height:14px;border-radius:3px;background:rgba(160,200,255,.14)}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid rgba(200,214,240,.4);background:linear-gradient(180deg,#1b2f66,#0f1d45);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.small{font-size:12px;color:var(--mute)}
+.old{display:none}.mode-old .old{display:block}.mode-old .new{display:none}
+.scr{display:none}.scr.show{display:block}
+.tick{color:var(--ok);font-weight:600}
+</style>
+<div id="root">
+<div class="top"><h1>Hub screens, plain words</h1>
+<button class="tab" data-s="bridge" aria-pressed="true">Bridge</button>
+<button class="tab" data-s="dash" aria-pressed="false">Dashboard</button>
+<button class="tab" data-s="vault" aria-pressed="false">Security</button>
+<button class="tab" data-s="soon" aria-pressed="false">Not ready page</button>
+<button class="tg" id="tg" aria-pressed="true">Showing: NEW words (tap for today)</button></div>
+<div class="app">
+<aside class="side"><div class="logo"><i></i><span>Command Center OS</span></div>
+<div class="grp new">Workspace</div><div class="grp old">Anexomail Workspace</div>
+<div class="it soon">Mailboxes</div><div class="it soon">Cases</div>
+<div class="grp new">Customers</div><div class="grp old">Customer Operations</div>
+<div class="it">Escalations</div>
+<div class="grp new">Command Center</div><div class="grp old">Anexomail Command OS</div>
+<div class="it on">Bridge</div>
+<div class="grp new">Security</div><div class="grp old">Restricted Vault Perimeter</div>
+<div class="it">Security Vault</div></aside>
+<main>
+<section class="scr show" id="bridge">
+<span class="chip"><span class="new" style="color:var(--mute)">○</span><span class="new">Connection off</span><span class="old">Link closed · Administrator view</span></span>
+<h2 class="h1 new">Executive Command connection</h2><h2 class="h1 old">Executive Command link</h2>
+<p class="sub new">Money matters and counts are shared with Executive Command only while the connection is on. Only the Chairman can turn it on.</p>
+<p class="sub old">Counts and escalations can cross while a window is open… you control the window and the keys.</p>
+<div class="grid"><div class="card"><h3 class="new">Connection</h3><h3 class="old">The link</h3><div class="big">Off</div><div class="small new">Last message: none yet</div><div class="small old">Last crossing: none</div></div>
+<div class="card"><h3 class="new">Declined requests</h3><h3 class="old">Refused requests</h3><div class="big">0</div></div>
+<div class="card"><h3>Status</h3><div class="new tick">✓ Nothing needs attention<div class="small" style="color:var(--mute)">○ Off is normal. You will see an alert only when something is wrong.</div></div><div class="old" style="color:#ffaa46">NEEDS ATTENTION: The link is closed</div></div></div>
+<div class="card"><h3 class="new">Connection, last 24 hours</h3><h3 class="old">Window, last 24 hours</h3><div class="bar"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="small new">Off all day</div><div class="small old">window closed all hour</div></div>
+<div class="grid"><div class="card"><h3>Check records</h3><div class="new tick">✓ All records match. Checked just now.</div><div class="old">Recompute every record… from its first row · true · (0 rows)</div></div>
+<div class="card"><h3>Escalations</h3><div class="new"><b>All caught up</b><div class="small">A money matter sent by an employee will appear here.</div><br><button class="btn">Open Escalations</button> <span class="small">How escalations work →</span></div><div class="old">Nothing has crossed yet</div></div></div>
+<p class="small new">How this works →</p><p class="small old">Only counts and plain words cross this link… the Command OS never calls Executive Command.</p>
+</section>
+<section class="scr" id="dash">
+<span class="chip"><span class="dot g"></span><span class="new">Connecting securely…</span><span class="old">Connecting…</span></span>
+<h2 class="h1">Good evening, Command Head</h2><p class="sub new">Monday, 7 December · Lahore, PKT</p><p class="sub old">Monday, 7 December</p>
+<div class="grid"><div class="card"><h3>Urgent alerts</h3><div class="new"><span style="color:var(--warn)">▲</span> <span class="big">1</span> needs you<div class="small">Oldest: 9 days 20 hours</div><br><button class="btn">Acknowledge</button></div><div class="old"><span class="big">0</span> is healthy<div class="small" style="color:#ffaa46">1 not acknowledged, oldest 236 h 44 min</div></div></div>
+<div class="card"><h3>Plans and prices</h3><div class="new">Plans and prices will show here when billing is connected.</div><div class="old">Plans and prices are not connected yet</div></div>
+<div class="card"><h3>System health</h3><div class="new tick">✓ All checks passing<div class="small">Technical names are on the Systems page.</div></div><div class="old">Everything we measure is working<div class="small">QUIC, HTTP/3 edge, ClamAV</div></div></div></div>
+</section>
+<section class="scr" id="vault">
+<h2 class="h1 new">Security Vault</h2><h2 class="h1 old">RESTRICTED VAULT PERIMETER</h2>
+<p class="sub new">Only the Chairman can open this area. Your keys stay on your devices.</p>
+<p class="sub old">Operators must remain outside this red zone and never attempt access.</p>
+<div class="card"><h3>Unlock</h3><button class="btn">Unlock</button> <span class="small new">Need a weaker setting? Chairman only: Advanced ▾</span><span class="old"><button class="btn" style="margin-left:8px">Stop requiring device-bound session</button></span></div>
+</section>
+<section class="scr" id="soon">
+<h2 class="h1 new">Mailboxes is coming soon</h2><h2 class="h1 old">Page not found</h2>
+<p class="sub new">We are building this part now. We will tell you the moment it opens.</p>
+<p class="sub old">The Desk has no page called mailboxes.</p>
+<button class="btn new">Back to Dashboard</button>
+</section>
+</main></div></div>
+<script>
+var r=document.getElementById('root'),tg=document.getElementById('tg');
+function set(n){r.className=n?'':'mode-old';tg.setAttribute('aria-pressed',n);tg.textContent=n?'Showing: NEW words (tap for today)':'Showing: TODAY words (tap for new)'}
+set(true);var nw=true;tg.onclick=function(){nw=!nw;set(nw)};
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('show',s.id===b.dataset.s)})}});
+</script>
