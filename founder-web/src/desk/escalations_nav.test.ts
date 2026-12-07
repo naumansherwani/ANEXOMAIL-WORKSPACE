@@ -10,3 +10,6 @@ test("Dashboard live signals: the sidebar Alerts item is live and opens the Urge
 test("Dashboard live signals: the sidebar SLA clocks item is live and opens the Live SLA clock screen", () => {
   expect(MODULES.find((x) => x.key === "sla")?.status).toBe("live");
 });
+test("Dashboard live signals: the sidebar Plans item is live and opens the Plans and prices screen", () => {
+  expect(MODULES.find((x) => x.key === "plans")?.status).toBe("live");
+});
