@@ -141,6 +141,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
  .dsk-main{margin-left:232px;max-width:none;padding:40px 40px 48px}
  .dsk-main>*{max-width:62rem}
  .dsk-main>.dsk-bar,.dsk-main>.dsk-top{max-width:none}
+ .dsk-main>*:has(.dl),.dsk-main>*:has(.dcd){max-width:none}   /* his 8 Dec photo: the case list and the case page use the whole width; other pages keep the reading line */
 }
 @media (prefers-reduced-motion:no-preference){.dsk-card{animation:dskIn .5s ease both}.dsk-grid .dsk-card:nth-child(2){animation-delay:.06s}.dsk-grid .dsk-card:nth-child(3){animation-delay:.12s}.dsk-grid .dsk-card:nth-child(4){animation-delay:.18s}}
 @keyframes dskIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
