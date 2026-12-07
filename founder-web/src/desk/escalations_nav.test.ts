@@ -13,3 +13,8 @@ test("Dashboard live signals: the sidebar SLA clocks item is live and opens the 
 test("Dashboard live signals: the sidebar Plans item is live and opens the Plans and prices screen", () => {
   expect(MODULES.find((x) => x.key === "plans")?.status).toBe("live");
 });
+test("his order: the back link under the path (arrow Dashboard) is gone from every Hub page; the path and the sidebar already lead back", async () => {
+  const src = await Bun.file(new URL("./DeskCards.tsx", import.meta.url)).text();
+  expect(src.includes("← Dashboard")).toBe(false);
+  expect(src.includes('label="Back to the Dashboard"')).toBe(false);
+});

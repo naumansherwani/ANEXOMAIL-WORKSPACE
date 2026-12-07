@@ -72,7 +72,7 @@ export function DeskCardGrid({ nav }: { nav: Nav }) {
 }
 
 function Shell({ title, back, nav, children }: { title: string; back: boolean; nav: Nav; children: ReactNode }) {
-  return <section className="dcp" aria-label={title}><style>{CSS}</style>{back && <DeskLink to="/dashboard" nav={nav} className="dcp-back" label="Back to the Dashboard">← Dashboard</DeskLink>}<div role="heading" aria-level={2} className="dcp-title">{title}</div>{children}</section>;
+  return <section className="dcp" aria-label={title}><style>{CSS}</style><div role="heading" aria-level={2} className="dcp-title">{title}</div>{children}</section>;
 }
 
 /** One alert with its buttons (D2). Closing (Resolve / False alarm) asks once more inside the row. The database decides who may do what; its answer is shown in plain words. */
