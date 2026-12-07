@@ -1,5 +1,5 @@
 import type { DeskModule } from "../../types";
-/** SLA clocks: Plan-based first-response and resolution clocks, breach warnings, pause rules. Planned in phase R3f; not connected yet (the rail says so, nothing is faked). */
+/** SLA clocks: Plan-based first-response and resolution clocks, breach warnings, pause rules. Live since D5c Dashboard live signals: the sidebar item opens the same Live SLA clock screen as the dashboard card. */
 export const meta: DeskModule = {
   "key": "sla",
   "group": "Anexomail Workspace",
@@ -8,5 +8,5 @@ export const meta: DeskModule = {
   "tech": "Rust scheduler, Postgres, plan rows (R3p)",
   "phase": "R3f",
   "founderSource": null,
-  "status": "planned"
+  "status": "live"
 };

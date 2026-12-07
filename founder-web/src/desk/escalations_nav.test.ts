@@ -7,3 +7,6 @@ test("D5c U8: the sidebar Escalations item is live, so a click opens the screen"
 test("Dashboard live signals: the sidebar Alerts item is live and opens the Urgent alerts screen", () => {
   expect(MODULES.find((x) => x.key === "alerts")?.status).toBe("live");
 });
+test("Dashboard live signals: the sidebar SLA clocks item is live and opens the Live SLA clock screen", () => {
+  expect(MODULES.find((x) => x.key === "sla")?.status).toBe("live");
+});
