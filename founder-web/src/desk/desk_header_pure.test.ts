@@ -45,7 +45,7 @@ describe("clock keeps its place (his 7 Dec order)", () => {
     expect(s.indexOf('className="dsk-crumbs"')).toBeGreaterThan(s.indexOf('<header className="dsk-top">'));
   });
   test("D5C-18 the search box is the founder find box and every bell row says where it opens", () => {
-    expect(HEADER_CSS).toContain(".dsk-find{"); expect(HEADER_CSS).toContain("@media (pointer:coarse){.dsk-find kbd{display:none}}");
+    expect(HEADER_CSS).toContain(".dsk-find{"); expect(HEADER_CSS).toContain("margin-left:auto;margin-right:auto;display:flex"); expect(HEADER_CSS).toContain("@media (pointer:coarse){.dsk-find kbd{display:none}}");
     const m = bellModel({ open: 3, breached: 1, windowOpen: false }); for (const r of m.rows) { expect(r.where.startsWith("Opens ")).toBe(true); expect(r.to.startsWith("/dashboard")).toBe(true); }
   });
 });

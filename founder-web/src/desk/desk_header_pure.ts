@@ -95,7 +95,7 @@ applyHeader();
 /** Header CSS. Hub colours only; the light theme changes the shell tokens (ink, mute, glass, line, ground). */
 export const HEADER_CSS = `
 .dsk-bar{gap:8px}
-.dsk-find{flex:1 1 360px;min-width:min(420px,38vw);max-width:460px;margin-right:auto;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 12px;background:var(--glass);border:1px solid var(--line);color:var(--mute);border-radius:10px;font:400 13px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.dsk-find{flex:1 1 360px;min-width:min(420px,38vw);max-width:460px;margin-left:auto;margin-right:auto;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 12px;background:var(--glass);border:1px solid var(--line);color:var(--mute);border-radius:10px;font:400 13px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
 .dsk-find:hover{background:rgba(255,255,255,.07);border-color:rgba(160,200,255,.35)}.dsk-find:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
 .dsk-find svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
 .dsk-find .ft{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
