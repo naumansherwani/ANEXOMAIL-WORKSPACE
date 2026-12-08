@@ -72,3 +72,11 @@ t2("his 22:05 word: the picture can sit anywhere inside the circle (zoom below 1
   const inside = drawRect(2000, 1000, { sx: 500, sy: 0, side: 1000 }, 512); e2([inside.dx, inside.dy, inside.dw, inside.dh]).toEqual([0, 0, 512, 512]);
   e2(pickProblem({ type: "image/png", size: 900 * 1024 * 1024 })).toBeNull(); e2(pickProblem({ type: "image/png", size: 1024 * 1024 * 1024 + 1 })).toContain("1 GB");
 });
+import { clampMove as cm } from "./desk_photo_pure";
+t2("his 22:18 word: the window drags by its title and always stays on the screen", () => {
+  const nat = { left: 300, top: 60, right: 860, bottom: 700 };   // a 560 x 640 window on a 1160 x 800 screen
+  e2(cm(0, 0, nat, 1160, 800)).toEqual({ x: 0, y: 0 });
+  e2(cm(-9999, -9999, nat, 1160, 800)).toEqual({ x: -292, y: -52 }); e2(cm(9999, 9999, nat, 1160, 800)).toEqual({ x: 292, y: 92 });
+  const tall = cm(0, -9999, { left: 300, top: 60, right: 860, bottom: 1400 }, 1160, 800); e2(tall.y).toBe(-52);   // taller than the screen: the title stays reachable
+  e2(cm(NaN, Infinity, nat, 1160, 800).x).toBe(0);
+});

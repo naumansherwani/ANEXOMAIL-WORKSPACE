@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskAvatar, PHOTO_AV_CSS } from "./DeskAvatar";
 import { autoCrop } from "./desk_photo_auto";
-import { ACCEPT, UPLOAD_WORDS, marginColour, ZOOM_MAX, ZOOM_MIN, drawRect, clampZoom, cropBox, dragCrop, pickProblem, pixelProblem, sniffMatches, type Crop } from "./desk_photo_pure";
+import { ACCEPT, UPLOAD_WORDS, marginColour, ZOOM_MAX, ZOOM_MIN, drawRect, clampMove, clampZoom, cropBox, dragCrop, pickProblem, pixelProblem, sniffMatches, type Crop } from "./desk_photo_pure";
 import { removePhoto, shrink, uploadPhoto } from "./desk_photo";
 import { photoVersionOf, refreshPhotos } from "./desk_photo_store";
 
@@ -12,9 +12,9 @@ export const PHOTO_EVENT = "desk-photo";
 type View = "start" | "crop" | "saving" | "done" | "error";
 const VIEW = 300;   // the square preview on screen, in CSS pixels
 const CSS = PHOTO_AV_CSS + `
-.dph-back{position:fixed;inset:0;z-index:70;background:rgba(5,9,16,.62);display:flex;align-items:flex-start;justify-content:center;padding:max(8vh,24px) 16px 16px;overflow-y:auto}
-.dph-box{width:min(560px,100%);display:flex;flex-direction:column;background:#0E1626;border:1px solid rgba(143,184,255,.35);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55);color:#E8EEF9;font-family:inherit}
-.dph-h{margin:0;padding:16px 18px 6px;font-size:15px;font-weight:600}
+.dph-back{position:fixed;inset:0;z-index:70;background:rgba(5,9,16,.62);display:flex;align-items:center;justify-content:center;padding:12px 16px;overflow:hidden}   /* the backdrop never scrolls by itself: its own bar was the second bar, and a click on it closed the window */
+.dph-box{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;position:relative;display:flex;flex-direction:column;background:#0E1626;border:1px solid rgba(143,184,255,.35);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55);color:#E8EEF9;font-family:inherit}
+.dph-h{position:sticky;top:0;z-index:2;background:#0E1626;border-radius:16px 16px 0 0;margin:0;padding:16px 18px 8px;font-size:15px;font-weight:600;cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;gap:10px}.dph-h:active{cursor:grabbing}.dph-h:focus-visible{outline:2px solid #BFD6FF;outline-offset:-2px;border-radius:14px}.dph-grip{width:18px;height:18px;opacity:.7;flex:none}
 .dph-in{padding:4px 18px 18px;display:grid;gap:14px}
 .dph-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .dph-big{position:relative;width:112px;height:112px;flex:none}
@@ -54,14 +54,14 @@ const draw = (c: HTMLCanvasElement | null, bmp: ImageBitmap | null, crop: Crop, 
 
 export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null; email: string; role: string } }) {
   const [open, setOpen] = useState(false), [view, setView] = useState<View>("start"), [msg, setMsg] = useState(""), [over, setOver] = useState(false), [busy, setBusy] = useState(false), [step, setStep] = useState(1);
-  const [crop, setCrop] = useState<Crop>({ zoom: 1.4, cx: 0.5, cy: 0.5 });
+  const [crop, setCrop] = useState<Crop>({ zoom: 1.4, cx: 0.5, cy: 0.5 }), [pos, setPos] = useState({ x: 0, y: 0 }), grab = useRef<{ px: number; py: number; x: number; y: number; nat: { left: number; top: number; right: number; bottom: number } } | null>(null);
   const file = useRef<File | null>(null), bmp = useRef<ImageBitmap | null>(null), input = useRef<HTMLInputElement>(null), box = useRef<HTMLDivElement>(null);
   const cBig = useRef<HTMLCanvasElement>(null), cA = useRef<HTMLCanvasElement>(null), cB = useRef<HTMLCanvasElement>(null), drag = useRef<{ x: number; y: number } | null>(null);
   const has = photoVersionOf(me.id) > 0, name = me.name || me.email.split("@")[0];
 
   const reset = useCallback(() => { bmp.current?.close(); bmp.current = null; file.current = null; setView("start"); setMsg(""); setBusy(false); setStep(1); setCrop({ zoom: 1.4, cx: 0.5, cy: 0.5 }); }, []);
-  const close = useCallback(() => { setOpen(false); reset(); }, [reset]);
-  useEffect(() => { const on = () => { reset(); setOpen(true); }; window.addEventListener(PHOTO_EVENT, on); return () => window.removeEventListener(PHOTO_EVENT, on); }, [reset]);
+  const close = useCallback(() => { setOpen(false); reset(); setPos({ x: 0, y: 0 }); }, [reset]);
+  useEffect(() => { const on = () => { reset(); setPos({ x: 0, y: 0 }); setOpen(true); }; window.addEventListener(PHOTO_EVENT, on); return () => window.removeEventListener(PHOTO_EVENT, on); }, [reset]);
   useEffect(() => { if (!open) return; const back = document.activeElement as HTMLElement | null; box.current?.querySelector<HTMLElement>("button")?.focus(); return () => back?.focus?.(); }, [open]);
   useEffect(() => { if (view !== "crop") return; draw(cBig.current, bmp.current, crop, VIEW * 2); draw(cA.current, bmp.current, crop, 144); draw(cB.current, bmp.current, crop, 64); }, [view, crop]);
 
@@ -86,14 +86,18 @@ export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null
   };
   const remove = async () => { if (busy) return; setBusy(true); const r = await removePhoto(); if (r.ok) { await refreshPhotos(); setMsg(""); setView("start"); } else { setMsg(r.why); setView("error"); } setBusy(false); };
 
+  const natural = () => { const r = box.current?.getBoundingClientRect(); return r ? { left: r.left - pos.x, top: r.top - pos.y, right: r.right - pos.x, bottom: r.bottom - pos.y } : null; };
+  const grabDown = (e: React.PointerEvent) => { const nat = natural(); if (!nat || e.button > 0) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); grab.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y, nat }; };
+  const grabMove = (e: React.PointerEvent) => { const g = grab.current; if (g) setPos(clampMove(g.x + e.clientX - g.px, g.y + e.clientY - g.py, g.nat, innerWidth, innerHeight)); };
+  const grabKey = (e: React.KeyboardEvent) => { const s = e.shiftKey ? 48 : 16, m: Record<string, [number, number]> = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }, v = m[e.key], nat = natural(); if (v && nat) { e.preventDefault(); e.stopPropagation(); setPos(clampMove(pos.x + v[0], pos.y + v[1], nat, innerWidth, innerHeight)); } };
   const onKey = (e: React.KeyboardEvent) => { if (e.key === "Escape" && !busy) { e.preventDefault(); close(); } };
   const moveBy = (dx: number, dy: number) => { const b = bmp.current; if (b) setCrop((c) => dragCrop(c, dx, dy, b.width, b.height, VIEW)); };
   if (!open) return null;
   const steps = ["Made smaller on this device, location data removed", "Sending it safely", "Checking it", "Saved"];
   return (
-    <div className="dph-back" onPointerDown={(e) => { if (e.target === e.currentTarget && !busy) close(); }} onKeyDown={onKey}><style>{CSS}</style>
-      <div className="dph-box" ref={box} role="dialog" aria-modal="true" aria-label={view === "crop" ? "Move and zoom" : view === "saving" ? "Saving your photo" : "Profile and photo"}>
-        <p className="dph-h" role="heading" aria-level={1}>{view === "crop" ? "Move and zoom" : view === "saving" ? "Saving your photo" : "Profile and photo"}</p>
+    <div className="dph-back" onPointerDown={(e) => { if (e.target === e.currentTarget && !busy && e.clientX < e.currentTarget.clientWidth && e.clientY < e.currentTarget.clientHeight) close(); }} onKeyDown={onKey}><style>{CSS}</style>
+      <div className="dph-box" ref={box} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} role="dialog" aria-modal="true" aria-label={view === "crop" ? "Move and zoom" : view === "saving" ? "Saving your photo" : "Profile and photo"}>
+        <p className="dph-h" role="heading" aria-level={1} tabIndex={0} title="Drag to move this window" aria-label="Move this window. Drag it, or use the arrow keys." onPointerDown={grabDown} onPointerMove={grabMove} onPointerUp={() => { grab.current = null; }} onPointerCancel={() => { grab.current = null; }} onDoubleClick={() => setPos({ x: 0, y: 0 })} onKeyDown={grabKey}><svg className="dph-grip" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" /></svg><span>{view === "crop" ? "Move and zoom" : view === "saving" ? "Saving your photo" : "Profile and photo"}</span></p>
         <input ref={input} type="file" accept={ACCEPT.join(",")} hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void choose(f); }} />
         {(view === "start" || view === "done") && <div className="dph-in" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void choose(e.dataTransfer.files?.[0]); }}>
           <div className="dph-top"><div className="dph-big"><DeskAvatar owner={me.id} name={name} size="big" px={112} /><button type="button" className="dph-cam" aria-label="Change profile photo" onClick={() => input.current?.click()}><Cam /></button></div>

@@ -9099,6 +9099,24 @@
    "fail_after": "2099-01-01"
   },
   {
+   "id": "BL-29CC1-D5C-179",
+   "why": "PP-24 his 22:18 word: the photo window drags by its title (mouse, touch, arrow keys, double click resets) and always stays on the screen.",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "export function clampMove",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-180",
+   "why": "PP-24 BUG FIX: the backdrop of the photo window no longer scrolls by itself (its own bar was the second scroll bar and a click on it closed the window); the window scrolls inside itself, title sticky.",
+   "file": "founder-web/src/desk/DeskPhoto.tsx",
+   "must": "its own bar was the second bar",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
    "id": "BL-29CC1-D5C-173",
    "why": "SB-1 his 21:30 photo: one soft blue scroll bar only. The Hub frame .dsk is not a scroll container of its own (overflow-x clip, not hidden, which made it a second scroller), and the blue override covers every element.",
    "file": "founder-web/src/desk/DeskShell.tsx",

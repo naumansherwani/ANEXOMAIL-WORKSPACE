@@ -115,3 +115,11 @@ export function sniffMatches(claimed: string, head: Uint8Array): boolean { const
 /** A stored picture may be shown only when its kind (first bytes) is the one the signed answer named (WebP or JPEG). */
 export function safeToShow(mime: string, bytes: Uint8Array): boolean { return (mime === "image/webp" || mime === "image/jpeg") && sniffMime(bytes) === mime; }
 export const dataUrl = (mime: "image/webp" | "image/jpeg", b64: string): string => `data:${mime};base64,${b64}`;
+
+/** His 8 Dec 22:18 word: the window can be dragged by its title. Keeps the whole window inside the screen (the title always reachable, even for a window taller than the screen). `nat` = the window's place with no move applied. */
+export function clampMove(x: number, y: number, nat: { left: number; top: number; right: number; bottom: number }, vw: number, vh: number, m = 8): { x: number; y: number } {
+  const lo = (a: number, b: number) => Math.min(a, b);
+  const minX = m - nat.left, maxX = lo(vw - m - nat.right, 1e9), minY = m - nat.top, maxY = Math.max(minY, vh - m - nat.bottom);
+  const fx = Number.isFinite(x) ? x : 0, fy = Number.isFinite(y) ? y : 0;
+  return { x: Math.round(Math.min(Math.max(minX, maxX), Math.max(Math.min(minX, maxX), fx))), y: Math.round(Math.min(maxY, Math.max(minY, fy))) };
+}
