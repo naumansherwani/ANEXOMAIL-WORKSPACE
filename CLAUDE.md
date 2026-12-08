@@ -1,7 +1,7 @@
 # AFTER COMPACTION READ ALL RULES, FOLLOW STRICT: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md
 > ## >>> RULE 52 AUTO-RESEARCH LAW (HIS HEART,FOREVER,AWAM+FOUNDER+HUB): web-search tech INTO Rule 52, APPLY AT ONCE: docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md <<<
 > ## >>> UNIVERSAL LAW TOP (his 2 Dec 2026 16:12): gate finds every feature in REAL CODE else no commit; detailed summary table after each phase; docs/claude/UNIVERSAL-LAW-TOP-02DEC.md WORLD-LEVEL LAW (his 2 Dec 23:48): EVERY screen, word and flow is an international-standard copy of the best software (UK/USA/Switzerland level, Zendesk/Salesforce/Stripe class), plain words, no invented jargon, no rubbish; we adapt it after. <<<
-> ## >>> RULE 75: WIRED TEST first, ALL lines in ONE reply; PULL LINE (his 14:19): reply ENDS WITH install-line.sh line; WORKING-NOW: NO TIME STAMPS (his 14:5x) <<<
+> ## >>> RULE 75+75B: WIRED TEST first, ALL lines in ONE reply; PULL COMMAND ALWAYS (his 21:21): reply ENDS WITH install-line.sh line; NO TIME STAMPS <<<
 > ## >>> FRONTEND=CADDY, HETZNER=BACKEND; DNS=Caddy IP (his 21 Nov 23:35): docs/claude/FRONTEND-CADDY-BACKEND-HETZNER-LAW-21NOV.md <<<
 > ## >>> DESK 3 CMDS: desk-install, ad-auto, desk-restart (admin-desk/TWO-COMMANDS.md) <<<
 > ## >>> CLEAN-PUSH: git status empty after push (CLEAN-PUSH-LAW-21NOV.md) <<<
