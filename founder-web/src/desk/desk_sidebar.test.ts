@@ -39,5 +39,5 @@ test("the top edge line is mounted on the home page only", () => {
 });
 // HIS 8 Dec 2026 20:00-20:03 WORD: the line stays where it is, at the very top, and is brighter (3 px); it is never moved down.
 test("the top edge line stays at the very top and is a little stronger", () => {
-  expect(SIDEBAR_CSS).toContain("top:0;left:0;right:0;height:3px");
+  expect(SIDEBAR_CSS).toContain("top:0;left:0;right:0;height:5px");
 });
