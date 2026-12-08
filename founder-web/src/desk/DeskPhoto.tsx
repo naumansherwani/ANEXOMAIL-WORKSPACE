@@ -3,7 +3,7 @@
 // The chosen picture is read only in this browser: it is drawn on a canvas for the preview (no blob: address, so the page policy stays strict), shrunk to two small copies, and only those leave. Esc closes. Opens from the account menu or Settings > Personal (event "desk-photo").
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskAvatar, PHOTO_AV_CSS } from "./DeskAvatar";
-import { ACCEPT, MAX_UPLOAD, ZOOM_MAX, clampZoom, cropBox, dragCrop, pickProblem, pixelProblem, sniffMatches, type Crop } from "./desk_photo_pure";
+import { ACCEPT, UPLOAD_WORDS, ZOOM_MAX, ZOOM_MIN, drawRect, clampZoom, cropBox, dragCrop, pickProblem, pixelProblem, sniffMatches, type Crop } from "./desk_photo_pure";
 import { removePhoto, shrink, uploadPhoto } from "./desk_photo";
 import { photoVersionOf, refreshPhotos } from "./desk_photo_store";
 
@@ -26,6 +26,7 @@ const CSS = PHOTO_AV_CSS + `
 .dph-drop{border:1px dashed rgba(160,200,255,.45);border-radius:14px;padding:12px;color:#9AA7BD;font-size:12px;text-align:center}.dph-drop[data-over="1"]{border-color:#8FB8FF;background:rgba(143,184,255,.1)}
 .dph-rule{margin:0;font-size:12px;color:#9AA7BD;line-height:1.5}
 .dph-crop{position:relative;width:min(100%,${VIEW}px);aspect-ratio:1;margin:0 auto;border-radius:12px;overflow:hidden;background:#0a1226;cursor:grab;border:1px solid rgba(143,184,255,.3);touch-action:none}
+.dph-pad{display:flex;justify-content:center;gap:10px}.dph-arrow{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;cursor:pointer}.dph-arrow:hover{background:rgba(255,255,255,.1)}.dph-arrow svg{width:20px;height:20px}
 .dph-crop:active{cursor:grabbing}.dph-crop:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
 .dph-crop canvas{display:block;width:100%;height:100%}
 .dph-crop::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0 47%,rgba(5,10,28,.78) 47.6%);pointer-events:none}
@@ -47,7 +48,7 @@ const Up = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const Bin = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>;
 const draw = (c: HTMLCanvasElement | null, bmp: ImageBitmap | null, crop: Crop, px: number) => {
   if (!c || !bmp) return; c.width = px; c.height = px; const g = c.getContext("2d"); if (!g) return;
-  const { sx, sy, side } = cropBox(bmp.width, bmp.height, crop); g.fillStyle = "#ffffff"; g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high"; g.drawImage(bmp, sx, sy, side, side, 0, 0, px, px);
+  const { sx, sy, side } = cropBox(bmp.width, bmp.height, crop); g.fillStyle = "#ffffff"; g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high"; { const r = drawRect(bmp.width, bmp.height, { sx, sy, side }, px); if (r.sw > 0 && r.sh > 0) g.drawImage(bmp, r.x, r.y, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); }
 };
 
 export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null; email: string; role: string } }) {
@@ -98,7 +99,7 @@ export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null
             <div className="dph-side"><span className="dph-name">{name}</span><span className="dph-role">{me.role === "owner" ? "Administrator" : "Resolution Hub"}</span>
               <span className="dph-rule" role="status">{view === "done" ? "Photo saved. It now shows on your account button." : has ? "Your photo shows on your account button." : "No photo yet. Your initials show instead."}</span></div></div>
           <div className="dph-list"><button type="button" className="dph-row" onClick={() => input.current?.click()}><Up />{has ? "Change profile photo" : "Upload a photo"}</button><button type="button" className="dph-row" disabled={!has || busy} onClick={() => void remove()}><Bin />Remove current photo</button></div>
-          <div className="dph-drop" data-over={over ? "1" : "0"}>Or drop a picture here. JPG, PNG or WebP, up to {MAX_UPLOAD / 1048576} MB.</div>
+          <div className="dph-drop" data-over={over ? "1" : "0"}>Or drop a picture here. JPG, PNG or WebP, up to {UPLOAD_WORDS}.</div>
           <p className="dph-rule">Your picture is made smaller on this device and the location data is removed; the original is never sent.</p>
           <div className="dph-btns"><button type="button" className="dph-btn" onClick={close}>Close</button></div></div>}
         {view === "crop" && <div className="dph-in">
@@ -108,9 +109,10 @@ export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null
             onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
             onWheel={(e) => setCrop((c) => ({ ...c, zoom: clampZoom(c.zoom - e.deltaY / 400) }))}
             onKeyDown={(e) => { const s = e.shiftKey ? 24 : 8, m: Record<string, [number, number]> = { ArrowLeft: [s, 0], ArrowRight: [-s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }; const v = m[e.key]; if (v) { e.preventDefault(); moveBy(v[0], v[1]); } }}><canvas ref={cBig} /></div>
-          <label className="dph-z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg><input type="range" min={1} max={ZOOM_MAX} step={0.05} value={crop.zoom} aria-label="Zoom" onChange={(e) => setCrop((c) => ({ ...c, zoom: clampZoom(Number(e.target.value)) }))} /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /></svg></label>
+          <label className="dph-z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg><input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.05} value={crop.zoom} aria-label="Zoom" onChange={(e) => setCrop((c) => ({ ...c, zoom: clampZoom(Number(e.target.value)) }))} /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /></svg></label>
           <div className="dph-prev"><span>How it looks:</span><canvas ref={cA} style={{ width: 72, height: 72 }} aria-hidden="true" /><canvas ref={cB} style={{ width: 32, height: 32 }} aria-hidden="true" /><span>big and on your account button</span></div>
-          <p className="dph-rule">Drag the picture to move it. Use the slider or the mouse wheel to zoom.</p>
+          <div className="dph-pad" role="group" aria-label="Move the picture">{([["Left", "M15 5l-7 7 7 7", 40, 0], ["Up", "M5 15l7-7 7 7", 0, 40], ["Down", "M5 9l7 7 7-7", 0, -40], ["Right", "M9 5l7 7-7 7", -40, 0]] as const).map(([n, d, dx, dy]) => <button key={n} type="button" className="dph-arrow" aria-label={"Move " + n.toLowerCase()} onClick={() => moveBy(dx, dy)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></button>)}</div>
+          <p className="dph-rule">Drag the picture in any direction, or use the four arrows. Slide to the left to see the whole picture, to the right to zoom in.</p>
           <div className="dph-btns"><button type="button" className="dph-btn go" onClick={() => void save()}>Save photo</button><button type="button" className="dph-btn" onClick={() => input.current?.click()}>Choose another</button><button type="button" className="dph-btn" onClick={reset}>Cancel</button></div></div>}
         {view === "saving" && <div className="dph-in"><ol className="dph-steps">{steps.map((t, i) => <li key={t} className={i + 1 < step || (step === 4 && i === 3) ? "ok" : i + 1 === step ? "now" : "wait"}><b>{i + 1}</b>{t}</li>)}</ol>
           <div className="dph-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={step * 25}><i style={{ width: `${step * 25}%` }} /></div><p className="dph-rule" role="status">Please keep this window open. The picture you chose is never sent, only the smaller copy.</p></div>}

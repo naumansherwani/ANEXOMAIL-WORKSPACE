@@ -2,7 +2,7 @@
 // Every call goes through deskCall (RFC 9421 signed both ways, Ed25519 AND ML-DSA-65, RFC 9530 Content-Digest, WIMSE nonce echo, kernel checked). A picture is shown only after its SHA-256 equals the digest in the signed answer; any doubt = initials.
 import { deskCall } from "./desk_kernel";
 import type { Call } from "./desk_settings_sync";
-import { BIG_PX, SMALL_PX, cropBox, dataUrl, newPhotoRequestId, parseGet, parseMeta, parsePut, pickProblem, pixelProblem, safeToShow, sniffMatches, whyWords, type Crop, type PhotoMeta } from "./desk_photo_pure";
+import { drawRect, BIG_PX, SMALL_PX, cropBox, dataUrl, newPhotoRequestId, parseGet, parseMeta, parsePut, pickProblem, pixelProblem, safeToShow, sniffMatches, whyWords, type Crop, type PhotoMeta } from "./desk_photo_pure";
 
 export type Shrunk = { mime: "image/webp" | "image/jpeg"; big: Uint8Array; small: Uint8Array };
 const b64 = (u: Uint8Array): string => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -26,7 +26,7 @@ export async function shrink(file: File, crop: Crop): Promise<Shrunk> {
     const make = async (px: number, mime: "image/webp" | "image/jpeg", q: number) => {
       const c = document.createElement("canvas"); c.width = px; c.height = px;
       const g = c.getContext("2d"); if (!g) return null;
-      g.fillStyle = "#ffffff"; g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high"; g.drawImage(bmp, sx, sy, side, side, 0, 0, px, px);
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high"; { const r = drawRect(bmp.width, bmp.height, { sx, sy, side }, px); if (r.sw > 0 && r.sh > 0) g.drawImage(bmp, r.x, r.y, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); }
       return encode(c, mime, q);
     };
     for (const mime of ["image/webp", "image/jpeg"] as const) {

@@ -1,20 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { ACCEPT, BIG_PX, MAX_UPLOAD, SMALL_PX, WHY_WORDS, ZOOM_MAX, clampZoom, cropBox, dragCrop, initials, newPhotoRequestId, parseGet, parseMeta, parsePut, pickProblem, whyWords } from "./desk_photo_pure";
+import { ACCEPT, BIG_PX, MAX_UPLOAD, SMALL_PX, WHY_WORDS, ZOOM_MAX, ZOOM_MIN, drawRect, clampZoom, cropBox, dragCrop, initials, newPhotoRequestId, parseGet, parseMeta, parsePut, pickProblem, whyWords } from "./desk_photo_pure";
 
 const U = "123e4567-e89b-12d3-a456-426614174000", S = "a".repeat(64);
 describe("HUB 3f profile photo, pure rules", () => {
-  test("PP-1 the choice: jpg, png, webp up to 10 MB, plain messages otherwise", () => {
+  test("PP-1 the choice: jpg, png, webp up to 1 GB, plain messages otherwise", () => {
     expect(pickProblem({ type: "image/jpeg", size: 2_000_000 })).toBeNull();
     expect(pickProblem({ type: "image/png", size: MAX_UPLOAD })).toBeNull();
     expect(pickProblem({ type: "image/webp", size: 1 })).toBeNull();
-    expect(pickProblem({ type: "image/jpeg", size: MAX_UPLOAD + 1 })).toContain("10 MB");
+    expect(pickProblem({ type: "image/jpeg", size: MAX_UPLOAD + 1 })).toContain("1 GB");
     expect(pickProblem({ type: "image/gif", size: 10 })).toContain("not a picture");
     expect(pickProblem({ type: "image/svg+xml", size: 10 })).toContain("not a picture");   // SVG can carry script: never accepted
     expect(pickProblem({ type: "application/pdf", size: 10 })).toContain("not a picture");
     expect(pickProblem({ type: "image/png", size: 0 })).toContain("empty");
     expect(pickProblem(null)).toContain("first");
-    expect(ACCEPT).toEqual(["image/jpeg", "image/png", "image/webp"]); expect(MAX_UPLOAD).toBe(10485760);
+    expect(ACCEPT).toEqual(["image/jpeg", "image/png", "image/webp"]); expect(MAX_UPLOAD).toBe(1073741824);
   });
   test("PP-2 the square crop: zoom, centre, always inside the picture", () => {
     expect(cropBox(2000, 1000, { zoom: 1, cx: 0.5, cy: 0.5 })).toEqual({ sx: 500, sy: 0, side: 1000 });
@@ -22,8 +22,8 @@ describe("HUB 3f profile photo, pure rules", () => {
     expect(cropBox(2000, 1000, { zoom: 2, cx: 0, cy: 0 })).toEqual({ sx: 0, sy: 0, side: 500 });
     expect(cropBox(2000, 1000, { zoom: 2, cx: 1, cy: 1 })).toEqual({ sx: 1500, sy: 500, side: 500 });
     expect(cropBox(1000, 2000, { zoom: 1, cx: 0.5, cy: 0.5 })).toEqual({ sx: 0, sy: 500, side: 1000 });
-    for (const z of [0.2, 1, 3.3, 99, NaN, -5]) for (const c of [-1, 0, 0.3, 1, 2, NaN]) { const b = cropBox(1234, 987, { zoom: z, cx: c, cy: c }); expect(b.sx).toBeGreaterThanOrEqual(0); expect(b.sy).toBeGreaterThanOrEqual(0); expect(b.sx + b.side).toBeLessThanOrEqual(1234); expect(b.sy + b.side).toBeLessThanOrEqual(987); expect(b.side).toBeGreaterThanOrEqual(1); }
-    expect(clampZoom(0)).toBe(1); expect(clampZoom(100)).toBe(ZOOM_MAX); expect(clampZoom(NaN)).toBe(1);
+    for (const z of [1, 3.3, 99, NaN, 1.0001]) for (const c of [-1, 0, 0.3, 1, 2, NaN]) { const b = cropBox(1234, 987, { zoom: z, cx: c, cy: c }); expect(b.sx).toBeGreaterThanOrEqual(0); expect(b.sy).toBeGreaterThanOrEqual(0); expect(b.sx + b.side).toBeLessThanOrEqual(1234); expect(b.sy + b.side).toBeLessThanOrEqual(987); expect(b.side).toBeGreaterThanOrEqual(1); }
+    expect(clampZoom(0)).toBe(ZOOM_MIN); expect(clampZoom(0.5)).toBe(0.5); expect(clampZoom(100)).toBe(ZOOM_MAX); expect(clampZoom(NaN)).toBe(1);
   });
   test("PP-2 dragging moves the picture under the round preview", () => {
     const c = { zoom: 2, cx: 0.5, cy: 0.5 };
@@ -60,4 +60,15 @@ describe("HUB 3f profile photo, pure rules", () => {
     expect(src).toContain("big_b64") ; expect(src).not.toMatch(/b64\(await file|b64\(file/);
     expect(src).toContain("sha256Hex(bytes)");
   });
+});
+import { test as t2, expect as e2 } from "bun:test";
+t2("his 22:05 word: the picture can sit anywhere inside the circle (zoom below 1) and is drawn with a white margin", () => {
+  const b = cropBox(2000, 1000, { zoom: 0.25, cx: 0.5, cy: 0.5 });   // square of 4000 around a 2000 x 1000 picture
+  e2(b.side).toBe(4000); e2(b.sx).toBe(-1000); e2(b.sy).toBe(-1500);
+  const left = cropBox(2000, 1000, { zoom: 0.25, cx: 0, cy: 0 }), right = cropBox(2000, 1000, { zoom: 0.25, cx: 1, cy: 1 });
+  e2(left.sx).toBeLessThan(b.sx); e2(right.sx).toBeGreaterThan(b.sx); e2(left.sy).toBeLessThan(b.sy); e2(right.sy).toBeGreaterThan(b.sy);
+  const r = drawRect(2000, 1000, b, 400);   // whole picture lands in the middle band
+  e2([r.x, r.y, r.sw, r.sh]).toEqual([0, 0, 2000, 1000]); e2([r.dx, r.dy, r.dw, r.dh]).toEqual([100, 150, 200, 100]);
+  const inside = drawRect(2000, 1000, { sx: 500, sy: 0, side: 1000 }, 512); e2([inside.dx, inside.dy, inside.dw, inside.dh]).toEqual([0, 0, 512, 512]);
+  e2(pickProblem({ type: "image/png", size: 900 * 1024 * 1024 })).toBeNull(); e2(pickProblem({ type: "image/png", size: 1024 * 1024 * 1024 + 1 })).toContain("1 GB");
 });

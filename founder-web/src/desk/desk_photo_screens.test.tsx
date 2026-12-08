@@ -24,8 +24,8 @@ test("a stored picture is shown only when its first bytes are the kind the signe
   expect(dataUrl("image/webp", "AAAA")).toBe("data:image/webp;base64,AAAA");
 });
 test("decompression bomb: too many pixels, nothing, or too small is refused with plain words", () => {
-  expect(pixelProblem(4000, 3000)).toBeNull(); expect(MAX_PIXELS).toBe(48_000_000);
-  expect(pixelProblem(10000, 10000)).toContain("too many pixels"); expect(pixelProblem(0, 100)).toContain("could not be read"); expect(pixelProblem(Number.NaN, 5)).toContain("could not be read"); expect(pixelProblem(32, 500)).toContain("too small");
+  expect(pixelProblem(4000, 3000)).toBeNull(); expect(MAX_PIXELS).toBe(120_000_000);
+  expect(pixelProblem(12000, 12000)).toContain("too many pixels"); expect(pixelProblem(0, 100)).toContain("could not be read"); expect(pixelProblem(Number.NaN, 5)).toContain("could not be read"); expect(pixelProblem(32, 500)).toContain("too small");
 });
 test("source rules: signed doors only, strict page policy kept (no blob: address), no remote script, original never sent", () => {
   const all = src("./desk_photo.ts") + src("./desk_photo_pure.ts") + src("./desk_photo_store.ts") + src("./DeskPhoto.tsx") + src("./DeskAvatar.tsx");

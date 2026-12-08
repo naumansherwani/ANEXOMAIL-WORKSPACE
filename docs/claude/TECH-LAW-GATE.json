@@ -8875,7 +8875,7 @@
   },
   {
    "id": "BL-29CC1-D5C-148",
-   "why": "PP-1 any normal photo up to 10 MB (jpg, png, webp); too big or not a picture gets a plain message.",
+   "why": "PP-1 any photo up to 1 GB, his 8 Dec 22:05 word (jpg, png, webp; only the two small copies are ever sent); too big or not a picture gets a plain message.",
    "file": "founder-web/src/desk/desk_photo_pure.ts",
    "must": "pickProblem",
    "status": "ok",
@@ -8974,7 +8974,7 @@
   },
   {
    "id": "BL-29CC1-D5C-160",
-   "why": "PP-11 RULE 52 SECURITY: decompression-bomb guard, a picture of more than 48 megapixels is refused before any drawing.",
+   "why": "PP-11 RULE 52 SECURITY: decompression-bomb guard, a picture of more than 120 megapixels is refused before any drawing.",
    "file": "founder-web/src/desk/desk_photo_pure.ts",
    "must": "MAX_PIXELS",
    "status": "ok",
@@ -9058,6 +9058,24 @@
    "why": "PP-20 the browser shrinks the picture itself: crop maths, preview equals the saved picture, drag by mouse, touch and arrow keys, zoom by slider and wheel.",
    "file": "founder-web/src/desk/DeskPhoto.tsx",
    "must": "onWheel",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-175",
+   "why": "PP-22 his 22:05 word: limit raised to 1 GB, and the picture moves freely left, right, up and down (drag, four arrow buttons, zoom down to 0.25 so the whole picture fits with a white margin).",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "export function drawRect",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-176",
+   "why": "PP-22 the four on-screen move buttons (44 px) beside drag and the arrow keys.",
+   "file": "founder-web/src/desk/DeskPhoto.tsx",
+   "must": "dph-arrow",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

@@ -1,10 +1,12 @@
 // HUB PART 3f PROFILE PHOTO (SIDE: RESOLUTION HUB), the pure logic: what the person may choose, how the square crop is worked out, what the doors answer. No DOM here, so every rule is tested.
 // The browser makes two pictures (512 and 96 px, WebP or JPEG, no EXIF, no location) and sends only those; the original never leaves the browser. The server checks them again (photo.rs + AD74).
-export const MAX_UPLOAD = 10 * 1024 * 1024;
+export const MAX_UPLOAD = 1024 * 1024 * 1024;   // his 8 Dec 22:05 word: 1 GB. Only the two small copies ever leave the browser, so the big file costs the server nothing.
+export const UPLOAD_WORDS = "1 GB";
 export const BIG_PX = 512;
 export const SMALL_PX = 96;
 export const ACCEPT = ["image/jpeg", "image/png", "image/webp"] as const;
 export const ZOOM_MAX = 4;
+export const ZOOM_MIN = 0.25;   // below 1 the whole picture fits inside the circle with a white margin, so it can be moved left, right, up and down freely
 export type PickFile = { type: string; size: number };
 
 /** The plain message for a file that cannot be used, or null when it can. */
@@ -12,18 +14,24 @@ export function pickProblem(f: PickFile | null | undefined): string | null {
   if (!f) return "Choose a picture first.";
   if (!(ACCEPT as readonly string[]).includes(f.type)) return "That is not a picture we can use. Choose a JPG, PNG or WebP file.";
   if (f.size <= 0) return "That file is empty. Choose another picture.";
-  if (f.size > MAX_UPLOAD) return "That picture is larger than 10 MB. Choose a smaller one.";
+  if (f.size > MAX_UPLOAD) return `That picture is larger than ${UPLOAD_WORDS}. Choose a smaller one.`;
   return null;
 }
 
 export type Crop = { zoom: number; cx: number; cy: number };   // zoom 1..ZOOM_MAX, cx and cy = the centre of the square as a share (0..1) of the picture
-export const clampZoom = (z: number): number => (Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(1, z)) : 1);
+export const clampZoom = (z: number): number => (Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : 1);
 /** The square of the source picture that the round preview shows: side = the short edge divided by the zoom, the centre kept inside the picture. */
 export function cropBox(w: number, h: number, c: Crop): { sx: number; sy: number; side: number } {
   const zoom = clampZoom(c.zoom), side = Math.max(1, Math.floor(Math.min(w, h) / zoom));
   const cx = Math.min(1, Math.max(0, Number.isFinite(c.cx) ? c.cx : 0.5)), cy = Math.min(1, Math.max(0, Number.isFinite(c.cy) ? c.cy : 0.5));
-  const sx = Math.round(Math.min(w - side, Math.max(0, cx * w - side / 2))), sy = Math.round(Math.min(h - side, Math.max(0, cy * h - side / 2)));
+  const lim = (c: number, n: number) => { const lo = Math.min(0, n - side), hi = Math.max(0, n - side); return Math.round(Math.min(hi, Math.max(lo, c * n - side / 2))); };
+  const sx = lim(cx, w), sy = lim(cy, h);
   return { sx, sy, side };
+}
+/** Where the picture lands inside a px x px square: the part of the source that exists, and the matching part of the square (the rest stays white). */
+export function drawRect(w: number, h: number, b: { sx: number; sy: number; side: number }, px: number): { x: number; y: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number } {
+  const x = Math.max(0, b.sx), y = Math.max(0, b.sy), x2 = Math.min(w, b.sx + b.side), y2 = Math.min(h, b.sy + b.side), k = px / b.side;
+  return { x, y, sw: Math.max(0, x2 - x), sh: Math.max(0, y2 - y), dx: (x - b.sx) * k, dy: (y - b.sy) * k, dw: Math.max(0, x2 - x) * k, dh: Math.max(0, y2 - y) * k };
 }
 /** A drag of dx, dy screen pixels over a preview of `view` pixels moves the centre the other way, in picture shares. */
 export function dragCrop(c: Crop, dx: number, dy: number, w: number, h: number, view: number): Crop {
@@ -85,7 +93,7 @@ export function whyWords(status: number, j: unknown): string {
 }
 
 // RULE 52 ADVANCE + SECURITY for the photo screens (his 8 Dec 2026 20:51 order). WEB SEARCH (written here at once, OWASP upload guidance + image-library security notes): (1) never trust the name or the type the browser says, read the first bytes (magic bytes) of the real content, and again before showing a stored picture; (2) a small file can unpack into a huge picture (decompression bomb): refuse by pixel count before drawing; (3) refuse SVG and animated files (script or frames hide inside), accept only JPEG, PNG, WebP; (4) re-encode in the browser so metadata and location are gone; (5) show a picture only from bytes whose SHA-256 equals the signed digest, as a data: address, so the strict page policy (img-src 'self' data:) never has to be loosened for blob:.
-export const MAX_PIXELS = 48_000_000;   // 48 megapixels, about an 8000 x 6000 camera picture; more is refused before any drawing
+export const MAX_PIXELS = 120_000_000;   // 120 megapixels (his 1 GB word), about 400 MB of memory while it is drawn; more is refused before any drawing
 /** What the first bytes really say. null = not one of the three kinds we accept (SVG, GIF, HEIC, a renamed document ...). */
 export function sniffMime(b: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
