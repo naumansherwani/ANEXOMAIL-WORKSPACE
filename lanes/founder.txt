@@ -192,8 +192,8 @@ founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-Bt4ubpWs.wasm
-founder-web/dist-desk/assets/desk-Bzy7KQJS.js
 founder-web/dist-desk/assets/desk-Cy7ct320.css
+founder-web/dist-desk/assets/desk-DSDTU4f-.js
 founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
 founder-web/dist-desk/boot.css
@@ -507,6 +507,8 @@ founder-web/src/desk/desk_settings_render.test.tsx
 founder-web/src/desk/desk_settings_rows2.test.ts
 founder-web/src/desk/desk_settings_shell.test.ts
 founder-web/src/desk/desk_shell.test.ts
+founder-web/src/desk/desk_sidebar.test.ts
+founder-web/src/desk/desk_sidebar_pure.ts
 founder-web/src/desk/desk_speed_pure.test.ts
 founder-web/src/desk/desk_speed_pure.ts
 founder-web/src/desk/desk_staff_pure.test.ts

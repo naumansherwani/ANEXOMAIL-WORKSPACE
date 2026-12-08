@@ -5,7 +5,7 @@ test("two new Appearance rows exist, with closed values and safe defaults", () =
   const a = rowOf("appearance.anim")!, s = rowOf("appearance.slim")!;
   expect(a.def).toBe("max"); expect(a.options?.map((o) => o[0])).toEqual(["slow", "medium", "fast", "max", "none"]);
   expect(clean(a, "warp")).toBe("max"); expect(clean(s, "1")).toBe("1"); expect(clean(s, "x")).toBe("0");
-  expect(ROWS.length).toBe(18);
+  expect(ROWS.length).toBe(19);
 });
 test("the css really slows, speeds, stills the cards and slims the rail", () => {
   expect(SETTINGS_CSS).toContain('html[data-hub-anim="none"] .dsk-card{animation:none!important}');

@@ -1,0 +1,22 @@
+import { test, expect } from "bun:test";
+import { readFileSync } from "fs";
+import { SIDEBAR_CSS } from "./desk_sidebar_pure";
+import { rowOf } from "./desk_settings_pure";
+// HIS 8 Dec 2026 WORD: the Hub sidebar carries the founder look and a light that changes colour while it travels (platinum, sky blue, violet, deep blue). Hub palette only, own switch.
+test("edge light changes colour along its way and uses no green", () => {
+  for (const c of ["#f5f8fb", "#8FB8FF", "#a78bfa", "#4a76c4"]) expect(SIDEBAR_CSS).toContain(c);
+  expect(SIDEBAR_CSS).toContain("animation:dskedge 6s ease-in-out infinite alternate");
+  expect(SIDEBAR_CSS).toContain("@property --sb1");
+  expect(SIDEBAR_CSS.toLowerCase()).not.toMatch(/#(?:2[0-9a-f]c[0-9a-f]{3}|1[0-9a-f]d[0-9a-f]{3})/); // no green hexes
+});
+test("active row, hover wash and shimmer follow the founder look, and the switch turns the light off", () => {
+  expect(SIDEBAR_CSS).toContain("linear-gradient(90deg,#1b3157,#14264a)");
+  expect(SIDEBAR_CSS).toContain(":hover::before");
+  expect(SIDEBAR_CSS).toContain('html:not([data-hub-sidelight="off"]) .dsk .dsk-rail::after');
+  expect(SIDEBAR_CSS).toContain("prefers-reduced-motion");
+  expect(rowOf("appearance.sidelight")?.def).toBe("1");
+});
+test("the shell mounts it for every page", () => {
+  const src = readFileSync(new URL("./DeskShell.tsx", import.meta.url), "utf8");
+  expect(src).toContain("SETTINGS_CSS + SIDEBAR_CSS}");
+});

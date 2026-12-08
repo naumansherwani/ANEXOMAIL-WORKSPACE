@@ -4,5 +4,5 @@ import { readFileSync } from "fs";
 test("the shell mounts the settings CSS for every page", () => {
   const src = readFileSync(new URL("./DeskShell.tsx", import.meta.url), "utf8");
   expect(src).toContain('import { SETTINGS_CSS } from "./desk_settings_pure"');
-  expect(src).toContain("HAND_CSS + SETTINGS_CSS}");
+  expect(src).toContain("HAND_CSS + SETTINGS_CSS");
 });
