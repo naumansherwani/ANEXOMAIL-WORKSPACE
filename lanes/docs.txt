@@ -603,6 +603,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DE
 docs/claude/anexomail-command-center/admin-desk/demo/HAND-FOUNDER-COLOURS-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO2-FOUNDER-SEARCH-07DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/HOME-TOP-SHIMMER-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
@@ -624,7 +625,6 @@ docs/claude/anexomail-command-center/admin-desk/demo/SCROLLBAR-LOOKS-DEMO-08DEC-
 docs/claude/anexomail-command-center/admin-desk/demo/SCROLLBAR-LOOKS-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/SEND-BUTTON-COLOUR-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/SETTINGS-BACKGROUND-GLOWS-DEMO-08DEC.html
-docs/claude/anexomail-command-center/admin-desk/demo/SETTINGS-DASHBOARD-SHIMMER-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC-v2-colour-light.html
 docs/claude/anexomail-command-center/admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC.html
