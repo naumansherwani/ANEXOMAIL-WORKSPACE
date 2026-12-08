@@ -344,6 +344,7 @@ docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md
 docs/claude/RULE-52-COMBO-LAW-24NOV.md
 docs/claude/SERVER-COMMANDS-FOR-CLAUDE.md
 docs/claude/SERVER-PORTS-RED-LINE-08NOV.md
+docs/claude/SIDEBAR-LIGHT-PRESERVE-08DEC.md
 docs/claude/SIGNUP-SECURITY-MILITARY-GRADE-02NOV.md
 docs/claude/SMOOTH-BL-29CC1-FEATURE-CHECKLIST-04DEC.md
 docs/claude/SQL-ORDER-E1-E160.md
@@ -521,6 +522,7 @@ docs/claude/anexomail-command-center/admin-desk/customer-screen/app.consent.tsx
 docs/claude/anexomail-command-center/admin-desk/data/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/data/gleif-ra-list-v1.9-2026-09-30.csv
 docs/claude/anexomail-command-center/admin-desk/demo/00-FOUNDER-TECH-RULE.md
+docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-demo-390.png
