@@ -38,4 +38,13 @@ html[data-hub-setlight="on"] .dst-ring{animation:dstang 8s linear infinite}
 html[data-hub-setlight="on"] .dst-grid>div>*{animation:dstrise .45s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){html .dst-nav::after,html .dst-box::before,html .dst-ring,html .dst-grid>div>*,html .dst-item::after{animation:none!important}}
 html[data-hub-reduce="on"] .dst-nav::after,html[data-hub-reduce="on"] .dst-box::before,html[data-hub-reduce="on"] .dst-ring{animation:none}
+
+.dst{position:relative;isolation:isolate}
+.dst-aurw{position:absolute;inset:-60px -40px;overflow:hidden;z-index:-1;pointer-events:none}
+.dst-aur{position:absolute;width:720px;height:720px;border-radius:50%;display:none;will-change:transform}
+.dst-aur.a1{left:-220px;top:-280px;background:radial-gradient(circle,rgba(74,118,196,.30),transparent 62%)}.dst-aur.a2{right:-260px;bottom:-300px;background:radial-gradient(circle,rgba(109,91,208,.26),transparent 62%)}
+html[data-hub-setlight="on"] .dst-aur{display:block}html[data-hub-setlight="on"] .dst-aur.a1{animation:dstd1 38s ease-in-out infinite alternate}html[data-hub-setlight="on"] .dst-aur.a2{animation:dstd2 46s ease-in-out infinite alternate}
+@keyframes dstd1{to{transform:translate(120px,100px)}}@keyframes dstd2{to{transform:translate(-130px,-90px)}}
+html[data-hub-setlight="on"] .dst-top::after{content:"";flex-basis:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--sb1),var(--sb2),transparent);box-shadow:0 0 10px var(--sbg);animation:dsthue 7s linear infinite}
+@media (prefers-reduced-motion:reduce){html .dst-aur,html .dst-top::after{animation:none!important}}
 `;

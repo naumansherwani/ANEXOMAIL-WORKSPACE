@@ -47,6 +47,7 @@ function RowView({ r, v }: { r: Row; v: string }) {
     </div>
   );
 }
+const COMING: readonly (readonly [string, string, string])[] = [["Profile photo", "A photo for the account button and next to your actions, for every employee.", "part 3f"], ["Apply later", "Schedule a change for a time you choose; it returns by itself unless you confirm.", "part 3e"]];
 /** Hub Settings: the list of pages on the left, the open page on the right (the pattern of the existing Settings, in the Hub look). AI settings do not exist here. */
 export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
   const [page, setPage] = useState<PageId>("appearance");
@@ -56,7 +57,7 @@ export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
   const rows = (p: PageId) => rowsOf(p).map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />);
   const log = readLog(), d = drift(), hits = searchRows(q), searching = q.trim().length >= 2, shown = (id: PageId) => !searching && page === id, SUM: PageId[] = ["personal", "workspace", "appearance", "notifications", "privacy"], nOn = changedOn(page);
   return (
-    <div className="dst"><style>{css + SETTINGS_CSS + SETTINGS_LOOK_CSS}</style>
+    <div className="dst"><style>{css + SETTINGS_CSS + SETTINGS_LOOK_CSS}</style><div className="dst-aurw" aria-hidden="true"><span className="dst-aur a1" /><span className="dst-aur a2" /></div>
       <div className="dst-top"><input className="dst-srch" type="search" aria-label="Find a setting" placeholder="Find a setting, for example text size" value={q} onChange={(e) => setQ(e.target.value)} /><span className="dst-chip" role="status">{d.changed > 0 ? <><b>{d.changed}</b> of {d.total} settings differ from the safe default</> : "All settings are at the safe default"}</span></div>
       <div className="dst-grid">
         <nav className="dst-nav" aria-label="Settings sections">{PAGES.map((p) => <button key={p.id} type="button" className="dst-item" aria-current={page === p.id ? "page" : undefined} onClick={() => { setPage(p.id); setQ(""); }}><b>{p.title}{changedOn(p.id) > 0 && <span className="dst-dot" title={changedOn(p.id) + " changed"} />}</b><small>{p.note}</small></button>)}</nav>
@@ -64,6 +65,7 @@ export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
           {searching && <><h3>{hits.length} found</h3><div className="dst-box">{hits.length === 0 ? <div className="dst-empty">No setting matches. Try a shorter word.</div> : hits.map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />)}</div></>}
           {!searching && SUM.includes(page) && <div className="dst-sum"><span className="dst-ringw" data-z={nOn ? 0 : 1}><span className="dst-ring" /><span className="dst-n2">{rowsOf(page).length}</span></span><span>settings on this page{nOn > 0 ? <> · <b style={{ color: "#FFD9A8" }}>{nOn} changed</b> <button type="button" className="dst-rs" onClick={() => resetPage(page)}>Reset this page</button></> : " · all at the safe default"}</span></div>}
           {shown("personal") && <><h3>Profile</h3><div className="dst-box">{rows("personal").slice(0, 1)}<div className="dst-row"><div><b>Sign-in address</b><small>The address you sign in with. Only the Chairman can change it.</small></div><span>resolutionhub@anexomail.com</span></div></div><h3>Time zone</h3><div className="dst-box">{rows("personal").slice(1, 2)}</div><h3>Sending</h3><div className="dst-box">{rows("personal").slice(2)}</div></>}
+          {shown("personal") && <>{COMING.map((c) => <div className="dst-soon" key={c[0]}><div><b>{c[0]}</b>{c[1]}</div><span>Coming · {c[2]}</span></div>)}</>}
           {shown("workspace") && <><h3>Company-wide behaviour</h3><div className="dst-box">{rows("workspace")}</div></>}
           {shown("appearance") && <><h3>This device</h3><div className="dst-box">
             <div className="dst-row"><div><b>Account button look</b><small>Which look the account button at the top right uses.</small></div><Seg value={look} options={LOOKS.map((l) => [l.value, l.label] as const)} label="Account button look" set={(v) => setLook(v as "glass" | "seal")} /></div>

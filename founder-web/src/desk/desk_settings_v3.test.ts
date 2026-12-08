@@ -23,3 +23,9 @@ test("the look keeps the toggle size, has an own switch, never green, stops unde
   expect(comp).toContain("width:46px;height:44px"); expect(comp).toContain("width:46px;height:26px");
   expect(comp).toContain("Reset this page"); expect(comp).toContain('aria-label="Find a setting"');
 });
+
+test("the V3 extras are in the code: drifting lights, colour line under the search, and the dashed Coming boxes", () => {
+  const comp = readFileSync(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
+  expect(comp).toContain('className="dst-aurw"'); expect(comp).toContain("Profile photo"); expect(comp).toContain("Apply later"); expect(comp).toContain('className="dst-soon"');
+  expect(SETTINGS_LOOK_CSS).toContain(".dst-top::after");
+});
