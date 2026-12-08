@@ -7687,7 +7687,7 @@
   },
   {
    "id": "BL-29CC1-D5C-2",
-   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W4 W5 W6 W7 W8 W9 Bridge off state is normal, empty states have an action, footer moved to How this works. Rule 52 hybrid untouched: words only.",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W4 W5 W6 W7 W8 W9 Bridge off state is normal, empty states have an action, footer back as a visible line by his 9 Dec word (pick B). Rule 52 hybrid untouched: words only.",
    "file": "founder-web/src/desk/desk_plain_pure.ts",
    "must": "Off is normal.",
    "status": "ok",

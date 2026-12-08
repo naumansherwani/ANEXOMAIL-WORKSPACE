@@ -25,7 +25,7 @@ test("first connect says Connecting, never Stale (autofix 22 Nov 07:25)", () => 
   expect(barModel("stale", {}).wait).toBe(false);
 });
 test("nothing is invented: SLA and prices say they are not connected, garbage input is refused", () => {
-  const b = barModel("live", {}); expect(b.sla).toBe("No cases yet"); expect(b.prices).toContain("billing is connected"); expect(b.p1).toBeNull();
+  const b = barModel("live", {}); expect(b.sla).toBe("No cases yet"); expect(b.prices).toContain("are not connected yet"); expect(b.p1).toBeNull();
   expect(asSummary({ p1_open: "1" })).toBeNull(); expect(asSummary(null)).toBeNull(); expect(asServices([{ service: 1 }])).toBeNull(); expect(asServices("x")).toBeNull();
 });
 test("time words", () => { expect(ago(3)).toBe("3 s ago"); expect(ago(300)).toBe("5 min ago"); expect(ago(null)).toBeNull(); expect(duration(3725)).toBe("1 h 2 min"); });

@@ -76,7 +76,7 @@ export function dueWords(c: CaseRow, nowMs: number): { text: string; tone: "ok" 
   const m = minutesLeft(c, nowMs);
   return m < 0 ? { text: `Answer overdue by ${spanWords(-m)}`, tone: "bad" } : { text: `Answer due in ${spanWords(m)}`, tone: m <= 30 ? "warn" : "ok" };
 }
-export function agoWords(iso: string | null, nowMs: number): string { if (!iso) return "No message yet"; const s = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 1000)); return s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; }
+export function agoWords(iso: string | null, nowMs: number): string { if (!iso) return "No crossing yet"; const s = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 1000)); return s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; }
 export function remainingWords(secondsLeft: number): string { return secondsLeft <= 0 ? "closed" : secondsLeft < 90 ? `${secondsLeft} s` : secondsLeft < 5400 ? `${Math.ceil(secondsLeft / 60)} min` : `${Math.floor(secondsLeft / 3600)} h ${Math.round((secondsLeft % 3600) / 60)} min`; }
 
 export type KpiCard = { id: string; label: string; value: string; note: string; tone: "ok" | "warn" | "bad" | "plain" };

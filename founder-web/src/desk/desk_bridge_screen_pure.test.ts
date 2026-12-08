@@ -41,7 +41,7 @@ describe("clocks and words", () => {
     expect(attention({ ...s, open: false }, NOW, false).at(-1)?.text).toContain("Chairman");
   });
   test("status, ago and refusal words", () => {
-    expect(statusWords("in_review")).toBe("Being reviewed"); expect(statusWords("nonsense")).toBe("Received"); expect(agoWords(iso(-1), NOW)).toBe("60 s ago"); expect(agoWords(null, NOW)).toBe("No message yet");
+    expect(statusWords("in_review")).toBe("Being reviewed"); expect(statusWords("nonsense")).toBe("Received"); expect(agoWords(iso(-1), NOW)).toBe("60 s ago"); expect(agoWords(null, NOW)).toBe("No crossing yet");
     expect(refusalGroups({ off: 2, weird: 1, rate: 0 })).toEqual([{ key: "off", label: "Window was closed", n: 2 }, { key: "weird", label: "Other", n: 1 }]);
   });
 });

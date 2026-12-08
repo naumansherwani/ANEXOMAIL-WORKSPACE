@@ -11,21 +11,21 @@ export const VERSION_LINE = `${PRODUCT} · ${RELEASE}`;
 const GROUP_WORDS: Record<string, string> = {};
 export const groupWord = (stored: string): string => GROUP_WORDS[stored] ?? stored;
 
-/** W1 to W9: the Bridge screen. The off state is NORMAL, never an alarm. */
+/** His word 9 Dec 2026 (pick B): the listed 3 Dec words are back (Link open/closed, The link, Last crossing, Window last 24 hours, Recompute every record..., Nothing has crossed yet, footer line, Connecting…, Everything we measure is working., Plans and prices are not connected yet, Page not found); everything else stays. W1 to W9: the Bridge screen. The off state is NORMAL, never an alarm. */
 export const BRIDGE = {
   title: "Executive Command connection",
   subline: "Money matters and counts are shared with Executive Command only while the connection is on. Only the Chairman can turn it on.",
-  on: "Connection on", off: "Connection off",
-  connectionBox: "Connection", lastMessage: "Last message", declined: "Declined requests",
+  on: "Link open", off: "Link closed",
+  connectionBox: "The link", lastMessage: "Last crossing", declined: "Declined requests",
   offNow: "The connection is off.", offIn: "Connection turns off in",
-  barTitle: "Connection, last 24 hours", barGroup: "Connection on, each hour of the last 24 hours", barHint: "Press an hour to see the exact time the connection was on.",
+  barTitle: "Window, last 24 hours", barGroup: "Connection on, each hour of the last 24 hours", barHint: "Press an hour to see the exact time the connection was on.",
   noDeclined: "No declined requests in the last 24 hours.", declinedTitle: "Declined, last 24 hours",
-  recordsTitle: "Records", recordsLine: "Check that every record still matches, from the first one.",
-  quietTitle: "Status", quietHead: "✓ Nothing needs attention", attentionTitle: "Needs attention",
-  caughtUp: "All caught up", caughtUpEsc: "A money matter sent by an employee will appear here.", caughtUpAct: "Accepted messages will appear here.",
+  recordsTitle: "Records", recordsLine: "Recompute every record of this link from its first row.",
+  quietTitle: "Needs attention", quietHead: "✓ Nothing needs attention", attentionTitle: "Needs attention",
+  caughtUp: "All caught up", caughtUpEsc: "A money matter sent by an employee will appear here.", caughtUpAct: "Nothing has crossed yet.",
   openEsc: "Open Escalations",
   howTitle: "How this works",
-  howBody: "Only counts and plain words are shared. Nothing from Executive Command's own mail or data reaches the Command Center OS, and the Command Center OS never contacts Executive Command by itself.",
+  howBody: "Only counts and plain words cross this link. Nothing from Executive Command's own mail or data reaches the Command OS, and the Command OS never calls Executive Command.",
 } as const;
 
 /** W7: when the connection is off and nothing else is wrong, the box says so plainly instead of a false alarm. */
@@ -44,9 +44,9 @@ export const VAULT_LOCK = {
 export const VAULT_CARD_WHAT = "Restricted Vault Perimeter: executive clearance only";
 
 /** W12 and W14: the first connection chip, the dashboard lines that used builder words. */
-export const CONNECTING_CHIP = "Connecting securely…";
-export const PRICES_WORDS = "Plans and prices will show here when billing is connected.";
-export const HEALTH_OK = "All checks passing.";
+export const CONNECTING_CHIP = "Connecting…";
+export const PRICES_WORDS = "Plans and prices are not connected yet";
+export const HEALTH_OK = "Everything we measure is working.";
 
 /** W13: one number cannot say healthy while a line below says something waits. Urgent and waiting alerts are told apart. */
 export function urgentLine(p1: number, unacked: number | null): string {
@@ -71,4 +71,4 @@ export function zoneWord(d: Date, home = ""): string {
 export function comingSoon(label: string): { title: string; body: string; action: string } {
   return { title: `${label} is coming soon`, body: "We are building this part now. It will show here as soon as it opens.", action: "Back to Dashboard" };
 }
-export const NO_SUCH_PAGE = { title: "This page does not exist", body: "Check the address, or go back to the Dashboard.", action: "Back to Dashboard" } as const;
+export const NO_SUCH_PAGE = { title: "Page not found", body: "Check the address, or go back to the Dashboard.", action: "Back to Dashboard" } as const;

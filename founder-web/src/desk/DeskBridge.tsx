@@ -65,7 +65,7 @@ export function DeskBridge({ role = "", nav }: { role?: string; nav?: Nav }) {
       {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} nav={nav} />}
       {s && cur === "activity" && <Activity s={s} now={now} />}
       {cur === "refused" && <DeskBridgeRefused nav={nav} />}
-      <details className="dbr-how"><summary>{BRIDGE.howTitle}</summary><p className="dbr-note">{BRIDGE.howBody}</p></details>
+      <p className="dbr-note">{BRIDGE.howBody}</p>
       {picked && <Drawer c={picked} now={now} close={() => setSel(null)} />}
     </div>
   );
