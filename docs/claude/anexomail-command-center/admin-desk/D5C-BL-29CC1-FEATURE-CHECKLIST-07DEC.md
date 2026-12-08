@@ -164,3 +164,22 @@ WEB SEARCH (read from the pages, written here at once): (1) a published delivery
 - U13-5 RULE 52 ADVANCE: every export file carries a signed manifest (SHA-256 of the file, RFC 9530 Content-Digest) signed Ed25519 AND ML-DSA-65, so a copy that was changed is seen at once. Gate id BL-29CC1-D5C-139.
 - U13-6 RULE 52 ADVANCE: the evidence pack also carries an RFC 9162 consistency proof between the head signed earlier and the newest head (the record only grew), checked offline by the kernel; OWASP logging: the export ledger line says who, what, when, counts only. Gate id BL-29CC1-D5C-140.
 
+## PART 3e APPLY LATER + PART 3f PROFILE PHOTO (SIDE: ADMIN DESK (RESOLUTION HUB)) checklist written BEFORE code (8 Dec 2026 18:1x PKT, his order: these FIRST, before part 6; Devices and sessions LAST, at the end of the Hub)
+WEB SEARCH (written here at once): (1) commit-confirmed (OpenConfig gNMI page): the change names a client id, a rollback duration (default 10 minutes), expiry = reverted, Confirm and Cancel need the same id, extending REPLACES the remaining timer, only ONE commit active at a time; Junos and IOS XR the same idea. (2) File upload security guide (title list read; page body only partly readable): magic-byte validation, safe storage, malware scan, filename sanitising, no path traversal; client-side re-encode removes EXIF and location before upload. DECISIONS: Apply later = the founder SettingsS2 form moulded for the Hub, but the change is a SERVER record (Hub settings today live in the browser only, so they first get a per-person server copy); Profile photo = founder Profile.tsx shrink idea moulded for employees, any normal photo up to 10 MB goes in, the browser shrinks it, the server keeps only the small safe copy.
+- AL-1 Hub settings get a per-person server copy (browser keeps a local cache), so a scheduled change can land with the browser closed. Gate id BL-29CC1-D5C-141.
+- AL-2 Form: setting (Hub rows only), new value, Apply at (not in the past, at most 90 days ahead), Safety (no rollback, 5 minutes, 1 hour, 24 hours), reason of at least 8 characters kept in the record. Gate id BL-29CC1-D5C-142.
+- AL-3 Commit-confirmed behaviour: Keep it, Cancel, Extend (replaces the remaining timer); expiry reverts by itself on the SERVER clock; one open rollback window per person. Gate id BL-29CC1-D5C-143.
+- AL-4 Client request id on every action (same id twice = same result); a change never overwrites a value changed in the meantime (compare against the value seen at scheduling). Gate id BL-29CC1-D5C-144.
+- AL-5 SQL (AD73): append-only hash-chained state log, forced RLS, doors, worker applies due changes, selftest, CHECK, sim-twice receipt. Gate id BL-29CC1-D5C-145.
+- AL-6 List of scheduled changes with plain state chips and the count; ledger line on every step (counts only). Gate id BL-29CC1-D5C-146.
+- AL-7 RULE 52 ADVANCE: doors over HTTP/3 only, RFC 9421 signed both ways Ed25519 AND ML-DSA-65, WIMSE nonce echo, kernel check, else "Data unavailable". Gate id BL-29CC1-D5C-147.
+- PP-1 Upload any normal photo (jpg, png, webp) up to 10 MB; too big or not a picture gets a plain message. Gate id BL-29CC1-D5C-148.
+- PP-2 Square crop with drag and zoom, round preview exactly as the account button. Gate id BL-29CC1-D5C-149.
+- PP-3 The browser kernel re-encodes: EXIF and location removed, sRGB, two sizes (512 and 96 px); the original never leaves the browser. Gate id BL-29CC1-D5C-150.
+- PP-4 Server checks magic bytes, size after shrink, dimensions, ClamAV scan, random file name (never the person's name). Gate id BL-29CC1-D5C-151.
+- PP-5 Stored in the Desk's own storage (Desk isolation law), SHA-256 in the SQL record; served same-origin with nosniff and a strict CSP. Gate id BL-29CC1-D5C-152.
+- PP-6 SQL (AD74): append-only photo versions with the current pointer, remove photo, each person writes only their own, forced RLS, selftest, CHECK, receipt. Gate id BL-29CC1-D5C-153.
+- PP-7 Shown on the account button, the header, next to the person's actions in the case timeline and on the Team page; initials when no photo. Gate id BL-29CC1-D5C-154.
+- PP-8 RULE 52 ADVANCE: upload door HTTP/3 only, RFC 9530 Content-Digest checked, signed hybrid Ed25519 AND ML-DSA-65, kernel check; ledger line counts only. Gate id BL-29CC1-D5C-155.
+- PP-9 UI law: a demo of both screens first, his pick, then code; 390 / 820 / 1200+, 44 px targets. Gate id BL-29CC1-D5C-156.
+
