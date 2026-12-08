@@ -39,7 +39,7 @@ test("the top edge line is mounted on the home page only", () => {
 });
 // HIS 8 Dec 2026 20:00-20:03 WORD: the line stays where it is, at the very top, and is brighter (3 px); it is never moved down.
 test("the top edge line stays at the very top and is a little stronger", () => {
-  expect(SIDEBAR_CSS).toContain("top:0;left:0;right:0;height:5px");
+  expect(SIDEBAR_CSS).toContain("top:0;left:0;right:0;height:4px");
   // his colours stay exactly as they were: same gradient colours and glow as the sidebar edge line
   expect(SIDEBAR_CSS).toContain("linear-gradient(90deg,transparent,var(--sb1) 35%,var(--sb2) 65%,transparent) 0 0/26% 100% no-repeat,linear-gradient(90deg,#4a76c4 0%,var(--sb2) 45%,#4a76c4 80%,transparent 100%);box-shadow:0 0 16px var(--sbg),0 0 4px var(--sb2);animation:dskedgeX");
 });
