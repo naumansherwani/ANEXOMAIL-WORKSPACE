@@ -37,6 +37,7 @@ import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
 import { VERSION_LINE, groupWord, zoneWord } from "./desk_plain_pure";
 import { deskCall } from "./desk_kernel";
 import "./desk_account_pure";
+import { SETTINGS_CSS } from "./desk_settings_pure";
 import { badgeText, parseBadge, type BadgeView } from "./desk_bridge_screen_pure";
 const DEFAULT_GLYPH = "M12 8v8M8 12h8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 /** The rail is built from the module registry (modules/registry.ts): one list, never a second copy here. Groups follow his word (22 Nov 02:49): cases sit under ANEXOMAIL WORKSPACE, user problems and Managed Move-In under ADMIN DESK. */
@@ -181,7 +182,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const end = me ? parseWhen(me.expires_at) : null;
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }), date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS + HAND_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") { setMenu(true); setHelpOpen(true); } else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
+    <div className="dsk"><style>{CSS + TITLE_CSS + LEVEL_CSS + SPEED_CSS + HEADER_CSS + HAND_CSS + SETTINGS_CSS}</style><div className="dsk-glow" aria-hidden="true" />{kb && <DeskKeys mode={kb} items={kbItems} onClose={() => setKb("")} onGo={(id) => { setKb(""); if (id.startsWith("act:")) { if (id === "act:settings") nav(route("settings")); else if (id === "act:keys") window.setTimeout(() => window.dispatchEvent(new CustomEvent("desk-keys", { detail: "help" })), 0); else if (id === "act:help") { setMenu(true); setHelpOpen(true); } else if (id === "act:signout" && !out) onSignOut(); return; } writeRecent(addRecent(readRecent(), id)); nav(id === "dashboard" ? "/dashboard" : route(id)); }} />}
       <nav className="dsk-rail" aria-label="Command Center OS">
         <div className="dsk-brand"><a href="/dashboard" className="dsk-home" onClick={goHome} title={sub ? "Back to the dashboard" : "Refresh the dashboard"} aria-label={sub ? "Anexomail Workspace, back to the dashboard" : "Anexomail Workspace, refresh the dashboard"}><BrandMark home={false} /></a></div>
         <div className="dsk-scroll">
