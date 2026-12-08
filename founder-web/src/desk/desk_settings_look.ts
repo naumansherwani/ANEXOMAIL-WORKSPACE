@@ -46,5 +46,7 @@ html[data-hub-reduce="on"] .dst-nav::after,html[data-hub-reduce="on"] .dst-box::
 html[data-hub-setlight="on"] .dst-aur{display:block}html[data-hub-setlight="on"] .dst-aur.a1{animation:dstd1 38s ease-in-out infinite alternate}html[data-hub-setlight="on"] .dst-aur.a2{animation:dstd2 46s ease-in-out infinite alternate}
 @keyframes dstd1{to{transform:translate(120px,100px)}}@keyframes dstd2{to{transform:translate(-130px,-90px)}}
 html[data-hub-setlight="on"] .dst-top::after{content:"";flex-basis:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--sb1),var(--sb2),transparent);box-shadow:0 0 10px var(--sbg);animation:dsthue 7s linear infinite}
+/* His 8 Dec word: ONLY the Settings title text colour of the demo (E8EEF9 to 8FB8FF); nothing else. */
+html[data-hub-setlight="on"] .dcp[aria-label="Settings"] .dcp-title{background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
 @media (prefers-reduced-motion:reduce){html .dst-aur,html .dst-top::after{animation:none!important}}
 `;

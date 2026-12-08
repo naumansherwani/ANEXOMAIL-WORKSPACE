@@ -13,3 +13,8 @@ test("the hero block is hidden on Settings only", () => {
   expect(src).toContain('{sub !== "settings" && <div><p className="dsk-hi">');
   expect(src).toContain(".dsk-clock{flex:none;margin-left:auto}");
 });
+// His 8 Dec word: only the demo's Settings title text colour, scoped to the Settings page.
+test("the Settings title carries the demo text colour, Settings only", () => {
+  const src = readFileSync(new URL("./desk_settings_look.ts", import.meta.url), "utf8");
+  expect(src).toContain('.dcp[aria-label="Settings"] .dcp-title{background:linear-gradient(90deg,#E8EEF9,#8FB8FF)');
+});
