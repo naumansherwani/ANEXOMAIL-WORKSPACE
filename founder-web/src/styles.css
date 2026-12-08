@@ -64,8 +64,8 @@ textarea{background:#0d0f14;color:var(--fg);border:1px solid #2b2f3a;border-radi
 .sub h4{margin:8px 0 6px;font-size:13px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;font-weight:600}.sub{display:flex;flex-direction:column;gap:8px}
 
 /* Hidden scrollbars: invisible until the pointer is over the scrollable area (all scroll areas) */
-*{scrollbar-width:thin;scrollbar-color:transparent transparent}*:hover{scrollbar-color:#3a4152 transparent}
-*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}*:hover::-webkit-scrollbar-thumb{background:#3a4152}*::-webkit-scrollbar-thumb:hover{background:#505a70}
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}*:hover{scrollbar-color:rgba(111,166,242,.45) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}*:hover::-webkit-scrollbar-thumb{background:rgba(111,166,242,.42)}*::-webkit-scrollbar-thumb:hover{background:rgba(111,166,242,.7)}
 .chip.ok{border-color:#1f5a40;color:var(--g)}
 .devcode{font:600 34px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#0d0f14;text-align:center}
 .cmd{display:block;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);background:#0d0f14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;user-select:all}

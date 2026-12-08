@@ -81,7 +81,7 @@ export function remaining(end: Date | null, now: number): string {
 export function greeting(h: number): string { return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
 
 const CSS = `
-.dsk{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;position:relative;min-height:100dvh;color:var(--ink);background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);overflow-x:hidden}
+.dsk{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;position:relative;min-height:100dvh;color:var(--ink);background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);overflow-x:clip}
 .dsk::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 45% at 94% 0%,rgba(var(--amber),.26),transparent 62%),radial-gradient(60% 55% at 6% 100%,rgba(15,52,96,.85),transparent 70%)}
 /* Bottom glow (his 22 Nov 07:56): the colours of the top corner, spread softly to the bottom. ONE rule + ONE element (.dsk-glow); delete both to go back, or restore backups/desk/20261122-0756-47ebf24c-before-bottom-glow */
 .dsk-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(64% 40% at 90% 100%,rgba(var(--amber),.22),transparent 68%),radial-gradient(78% 36% at 42% 100%,rgba(111,166,242,.20),transparent 72%),radial-gradient(42% 26% at 4% 100%,rgba(var(--amber),.11),transparent 70%)}
@@ -132,12 +132,12 @@ html[data-hub-look="seal"] .dsk-av-t{letter-spacing:.22em}
 .dsk-hollow{display:inline-block;width:10px;height:10px;margin-right:8px;border:1.5px solid var(--mute);border-radius:50%;vertical-align:-1px}
 .dsk-out{margin-top:26px;min-height:44px;padding:0 22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .dsk-err{margin-top:20px;padding:12px 16px;border:1px solid rgba(var(--amber),.5);border-radius:14px;color:#FFD9A8;background:rgba(var(--amber),.08);font-size:14px}
-html,html:hover,.dsk,.dsk *,.dsk *:hover{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
-@supports selector(::-webkit-scrollbar){html,html:hover,.dsk,.dsk *,.dsk *:hover{scrollbar-width:auto;scrollbar-color:auto}
-html::-webkit-scrollbar,html:hover::-webkit-scrollbar,.dsk *::-webkit-scrollbar,.dsk *:hover::-webkit-scrollbar{width:8px;height:8px}
-html::-webkit-scrollbar-track,html:hover::-webkit-scrollbar-track,.dsk *::-webkit-scrollbar-track,.dsk *:hover::-webkit-scrollbar-track{background:transparent}
-html::-webkit-scrollbar-thumb,html:hover::-webkit-scrollbar-thumb,.dsk *::-webkit-scrollbar-thumb,.dsk *:hover::-webkit-scrollbar-thumb{background:rgba(111,166,242,.42);border:2px solid transparent;background-clip:content-box;border-radius:99px;box-shadow:none}
-html::-webkit-scrollbar-thumb:hover,.dsk *::-webkit-scrollbar-thumb:hover{background:rgba(111,166,242,.7);background-clip:content-box}}
+html,html:hover,html *,html *:hover,.dsk,.dsk *,.dsk *:hover{scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.45) transparent}
+@supports selector(::-webkit-scrollbar){html,html:hover,html *,html *:hover,.dsk,.dsk *,.dsk *:hover{scrollbar-width:auto;scrollbar-color:auto}
+html::-webkit-scrollbar,html:hover::-webkit-scrollbar,html *::-webkit-scrollbar,html *:hover::-webkit-scrollbar,.dsk *::-webkit-scrollbar,.dsk *:hover::-webkit-scrollbar{width:8px;height:8px}
+html::-webkit-scrollbar-track,html:hover::-webkit-scrollbar-track,html *::-webkit-scrollbar-track,html *:hover::-webkit-scrollbar-track,.dsk *::-webkit-scrollbar-track,.dsk *:hover::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb,html:hover::-webkit-scrollbar-thumb,html *::-webkit-scrollbar-thumb,html *:hover::-webkit-scrollbar-thumb,.dsk *::-webkit-scrollbar-thumb,.dsk *:hover::-webkit-scrollbar-thumb{background:rgba(111,166,242,.42);border:2px solid transparent;background-clip:content-box;border-radius:99px;box-shadow:none}
+html::-webkit-scrollbar-thumb:hover,html *::-webkit-scrollbar-thumb:hover,.dsk *::-webkit-scrollbar-thumb:hover{background:rgba(111,166,242,.7);background-clip:content-box}}
 .dsk-row{display:contents}
 @media (min-width:820px){.dsk-homem{display:none}
  .dsk-scroll{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(111,166,242,.4) transparent;padding-right:2px}
