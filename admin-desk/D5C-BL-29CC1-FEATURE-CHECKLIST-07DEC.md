@@ -172,7 +172,7 @@ WEB SEARCH (written here at once): (1) commit-confirmed (OpenConfig gNMI page): 
 - AL-4 Client request id on every action (same id twice = same result); a change never overwrites a value changed in the meantime (compare against the value seen at scheduling). Gate id BL-29CC1-D5C-144.
 - AL-5 SQL (AD73): append-only hash-chained state log, forced RLS, doors, worker applies due changes, selftest, CHECK, sim-twice receipt. Gate id BL-29CC1-D5C-145.
 - AL-6 List of scheduled changes with plain state chips and the count; ledger line on every step (counts only). Gate id BL-29CC1-D5C-146.
-- AL-7 RULE 52 ADVANCE: doors over HTTP/3 only, RFC 9421 signed both ways Ed25519 AND ML-DSA-65, WIMSE nonce echo, kernel check, else "Data unavailable". Gate id BL-29CC1-D5C-147.
+- AL-7 RULE 52 ADVANCE: doors over HTTP/3 only, RFC 9421 signed both ways Ed25519 AND ML-DSA-65, WIMSE nonce echo, kernel check, else "Data unavailable". Files: admin-desk/server/src/hub_settings.rs (the five doors + the 15 second worker), founder-web/src/desk/desk_settings_sync.ts, desk_later_pure.ts, DeskLater.tsx. Gate id BL-29CC1-D5C-147.
 - PP-1 Upload any normal photo (jpg, png, webp) up to 10 MB; too big or not a picture gets a plain message. Gate id BL-29CC1-D5C-148.
 - PP-2 Square crop with drag and zoom, round preview exactly as the account button. Gate id BL-29CC1-D5C-149.
 - PP-3 The browser kernel re-encodes: EXIF and location removed, sRGB, two sizes (512 and 96 px); the original never leaves the browser. Gate id BL-29CC1-D5C-150.

@@ -26,6 +26,6 @@ test("the look keeps the toggle size, has an own switch, never green, stops unde
 
 test("the V3 extras are in the code: drifting lights, colour line under the search, and the dashed Coming boxes", () => {
   const comp = readFileSync(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
-  expect(comp).toContain('className="dst-aurw"'); expect(comp).toContain("Profile photo"); expect(comp).toContain("Apply later"); expect(comp).toContain('className="dst-soon"');
+  expect(comp).toContain('className="dst-aurw"'); expect(comp).toContain("Profile photo"); expect(comp).toContain("<DeskLater />"); expect(readFileSync(new URL("./DeskLater.tsx", import.meta.url), "utf8")).toContain("Apply later"); expect(comp).toContain('className="dst-soon"');
   expect(SETTINGS_LOOK_CSS).toContain(".dst-top::after");
 });

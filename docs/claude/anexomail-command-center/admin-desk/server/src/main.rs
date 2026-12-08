@@ -29,6 +29,7 @@ mod bind_exception; mod ident_proposal;
 mod case_correction; mod case_company; mod mailguard;
 mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
 mod escalations;
+mod hub_settings;
 mod bridge_screen;
 mod bridge_refused;   // BL-29CC1-D5C U10 (AD71): the Refused crossings screen doors, read only except Mark seen, never a call to Executive Command
 mod level;   // BL-29CC1-EXECWORD: the staff hierarchy doors (AD60), Tokio timeout + join + watch + semaphore
@@ -131,6 +132,7 @@ async fn main() {
     tokio::spawn(door::listen_plans());
     tokio::spawn(bind_exception::expiry_worker());
     tokio::spawn(key_transfer::observe_at_start());   // BL-R3A0-MIGRATE MIG-11: the database learns the served name and the redirect-only old name (AD61, a row only on a change)
+    tokio::spawn(hub_settings::tick_worker());     // BL-29CC1-D5C 3e: the server clock lands due Apply-later changes and reverts safety timers that ran out
     tokio::spawn(level::integrity_worker());        // BL-29CC1-EXECWORD: recompute the hierarchy record every 5 minutes; a broken record stops every level change
     tokio::spawn(consent_cp::outbox_worker());      // Z4b-3: push the requested consents to the Control Plane and apply the verified answers (needs the Control Plane configured; else it idles)
     let index = format!("{DIST}/desk.html");
@@ -218,6 +220,11 @@ async fn main() {
         .route("/desk/v1/escalations/facets", post(escalations::facets))
         .route("/desk/v1/escalations/detail", post(escalations::detail))
         .route("/desk/v1/escalations/case", post(escalations::case))
+        .route("/desk/v1/settings/put", post(hub_settings::put))
+        .route("/desk/v1/settings/pull", post(hub_settings::pull))
+        .route("/desk/v1/settings/schedule", post(hub_settings::schedule))
+        .route("/desk/v1/settings/list", post(hub_settings::list))
+        .route("/desk/v1/settings/act", post(hub_settings::act))
         .route("/desk/v1/queues/pressure", post(pressure::queues))
         .route("/desk/v1/queues/risk", post(pressure::risk))
         .route("/desk/v1/security/health", post(security::health))

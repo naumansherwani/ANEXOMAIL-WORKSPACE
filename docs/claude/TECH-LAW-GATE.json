@@ -8809,6 +8809,69 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-141",
+   "why": "AL-1 server copy: the browser writes every row it changed to the person's server copy (put) and pulls what the server did (pull), so a scheduled change lands with the browser closed.",
+   "file": "founder-web/src/desk/desk_settings_sync.ts",
+   "must": "/desk/v1/settings/put",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-142",
+   "why": "AL-2 form: setting (Hub rows only), new value, Apply at (at least 1 minute ahead, at most 90 days), Safety, reason of at least 8 characters, checked in plain words before the door is asked.",
+   "file": "founder-web/src/desk/desk_later_pure.ts",
+   "must": "laterProblem",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-143",
+   "why": "AL-3 commit-confirmed: one open safety window per person, kept by the database (Keep it, Cancel, Extend replaces the remaining timer, expiry reverts on the SERVER clock).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD73.sql",
+   "must": "'one_safety_window'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-144",
+   "why": "AL-4 idempotency and never-overwrite: the same request id with another payload is refused; a due change whose setting changed meanwhile is skipped, never overwritten.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD73.sql",
+   "must": "'skipped_changed', c.key",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-145",
+   "why": "AL-5 SQL AD73: append-only hash-chained event log with one writer at a time.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD73.sql",
+   "must": "fadm_setting_event_chain",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-146",
+   "why": "AL-6 list of scheduled changes with plain state chips and the count; the screen asks only through the signed doors.",
+   "file": "founder-web/src/desk/DeskLater.tsx",
+   "must": "Scheduled changes",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-147",
+   "why": "AL-7 RULE 52: the five Hub settings doors are registered behind the sealed router (HTTP/3 only, RFC 9421 both ways, hybrid signatures, WIMSE echo, kernel check).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "/desk/v1/settings/act",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

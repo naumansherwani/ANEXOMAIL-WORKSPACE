@@ -4,6 +4,7 @@ import { SETTINGS_LOOK_CSS } from "./desk_settings_look";
 import { readShowSpeed, setShowSpeed } from "./desk_speed_pure";
 import { LANGS, THEMES, readLang, readTheme, setLang, setTheme } from "./desk_header_pure";
 import { VERSION_LINE } from "./desk_plain_pure";
+import { DeskLater } from "./DeskLater";
 import { LOOKS, SPEEDS, breathSeconds, readLight, readLook, readSpeed, setLight, setLook, setSpeed } from "./desk_account_pure";
 const css = `
 .dst{max-width:760px;margin:0 auto;display:grid;gap:14px}.dst h3{margin:0;font-size:15px}
@@ -47,7 +48,7 @@ function RowView({ r, v }: { r: Row; v: string }) {
     </div>
   );
 }
-const COMING: readonly (readonly [string, string, string])[] = [["Profile photo", "A photo for the account button and next to your actions, for every employee.", "part 3f"], ["Apply later", "Schedule a change for a time you choose; it returns by itself unless you confirm.", "part 3e"]];
+const COMING: readonly (readonly [string, string, string])[] = [["Profile photo", "A photo for the account button and next to your actions, for every employee.", "part 3f"]];
 /** Hub Settings: the list of pages on the left, the open page on the right (the pattern of the existing Settings, in the Hub look). AI settings do not exist here. */
 export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
   const [page, setPage] = useState<PageId>("appearance");
@@ -65,6 +66,7 @@ export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
           {searching && <><h3>{hits.length} found</h3><div className="dst-box">{hits.length === 0 ? <div className="dst-empty">No setting matches. Try a shorter word.</div> : hits.map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />)}</div></>}
           {!searching && SUM.includes(page) && <div className="dst-sum"><span className="dst-ringw" data-z={nOn ? 0 : 1}><span className="dst-ring" /><span className="dst-n2">{rowsOf(page).length}</span></span><span>settings on this page{nOn > 0 ? <> · <b style={{ color: "#FFD9A8" }}>{nOn} changed</b> <button type="button" className="dst-rs" onClick={() => resetPage(page)}>Reset this page</button></> : " · all at the safe default"}</span></div>}
           {shown("personal") && <><h3>Profile</h3><div className="dst-box">{rows("personal").slice(0, 1)}<div className="dst-row"><div><b>Sign-in address</b><small>The address you sign in with. Only the Chairman can change it.</small></div><span>resolutionhub@anexomail.com</span></div></div><h3>Time zone</h3><div className="dst-box">{rows("personal").slice(1, 2)}</div><h3>Sending</h3><div className="dst-box">{rows("personal").slice(2)}</div></>}
+          {shown("personal") && <DeskLater />}
           {shown("personal") && <>{COMING.map((c) => <div className="dst-soon" key={c[0]}><div><b>{c[0]}</b>{c[1]}</div><span>Coming · {c[2]}</span></div>)}</>}
           {shown("workspace") && <><h3>Company-wide behaviour</h3><div className="dst-box">{rows("workspace")}</div></>}
           {shown("appearance") && <><h3>This device</h3><div className="dst-box">

@@ -36,6 +36,7 @@ const GLYPH: Record<string, string> = {
 import { navFor, VAULT_GROUP, VAULT_KEY } from "./desk_cards";
 import { VERSION_LINE, groupWord, zoneWord } from "./desk_plain_pure";
 import { deskCall } from "./desk_kernel";
+import { startSettingsSync } from "./desk_settings_sync";
 import "./desk_account_pure";
 import { SETTINGS_CSS } from "./desk_settings_pure";
 import { SIDEBAR_CSS } from "./desk_sidebar_pure";
@@ -172,6 +173,8 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   // BL-29CC1-D5b (his 21:33 order): the Bridge item shows the number of open escalations (red when one is past its answer time). One kernel-verified read every 60 s, only while signed in; a bad answer shows no badge, never a guess.
   const [bb, setBb] = useState<BadgeView | null>(null);
   useEffect(() => { if (!me) return; let on = true; const go = async () => { try { const r = await deskCall("POST", "/desk/v1/bridge/badge", {}); if (on) setBb(r.status === 200 ? parseBadge(r.json) : null); } catch { if (on) setBb(null); } }; void go(); const t = window.setInterval(() => void go(), 60000); return () => { on = false; window.clearInterval(t); }; }, [me]);
+  // BL-29CC1-D5C 3e (AL-1): the per-person server copy of the Hub settings; a change that landed or returned on the server clock reaches this browser here, on every page, only while signed in.
+  useEffect(() => { if (!me) return; return startSettingsSync(); }, [me]);
   const [kb, setKb] = useState<"" | "palette" | "help">("");
   useEffect(() => { const on = (e: Event) => setKb((e as CustomEvent<"palette" | "help">).detail); window.addEventListener("desk-keys", on); return () => window.removeEventListener("desk-keys", on); }, []);
   const here = navList.find((n) => n.key === (sub || "dashboard")), hereLabel = here ? here.label : sub === "settings" ? "Settings" : "";
