@@ -127,6 +127,18 @@ pub async fn get(h: HeaderMap, body: Bytes) -> Response {
     if !uuid_ok(&b.owner) || !matches!(b.size.as_str(), "small" | "big") { return err(StatusCode::BAD_REQUEST, "bad_body"); }
     ask(&c, format!("select desk.fadm_photo_get('{o}'::uuid, {}::uuid, {})::text", lit(&b.owner), lit(&b.size)), "get").await
 }
+/// The SAME answer as POST /desk/v1/photo/get, for the WebTransport photo stream (wt::photo_session): the session token is looked up on every request, the database decides who may see whom.
+/// Ok = the JSON text of desk.fadm_photo_get, Err = the HTTP-style status of a refusal.
+pub async fn wt_get(token: &str, of: &str, size: &str) -> Result<String, u16> {
+    if !uuid_ok(of) || !matches!(size, "small" | "big") { return Err(400); }
+    let mut h = HeaderMap::new();
+    h.insert(header::AUTHORIZATION, format!("Bearer {token}").parse().map_err(|_| 401u16)?);
+    let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return Err(r.status().as_u16()) };
+    match tokio::time::timeout(std::time::Duration::from_secs(8), rows(&c, &format!("select desk.fadm_photo_get('{o}'::uuid, {}::uuid, {})::text", lit(of), lit(size)))).await {
+        Ok(Ok(v)) => v.first().and_then(|r| r.get(0)).map(str::to_string).ok_or(403),
+        _ => Err(503),
+    }
+}
 /// POST /desk/v1/photo/meta {}: who has a photo and which version (no picture bytes).
 pub async fn meta(h: HeaderMap, body: Bytes) -> Response {
     let (c, o) = match owner(&h).await { Ok(x) => x, Err(r) => return r };

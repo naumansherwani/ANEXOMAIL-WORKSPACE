@@ -70,7 +70,11 @@ pub fn stream_hello(token: &str, nonce: &str, ts: i64) -> Result<String, &'stati
 
 /// ONE stream line -> the trusted frame JSON {"seq","track","data"}, or a refusal. Checks: Desk key (pinned), signature over method WT + path /wt/bridge/<track> + nonce + ts + exact body,
 /// fresh clock, a known track, and seq == last_seq + 1 for that track (a replayed, skipped or reordered frame is REFUSED).
-pub fn verify_frame(pinned_pub_hex: &str, now: i64, last_seq: u64, line: &str) -> Result<String, &'static str> {
+pub fn verify_frame(pinned_pub_hex: &str, now: i64, last_seq: u64, line: &str) -> Result<String, &'static str> { verify_frame_in(&TRACKS, pinned_pub_hex, now, last_seq, line) }
+/// PHOTO OVER WEBTRANSPORT (9 Dec 2026): one line of a photo stream -> the trusted frame JSON {"seq","track":"photo","data"}. Same checks as verify_frame, but the ONLY track accepted is
+/// "photo" (signed path /wt/bridge/photo): a Bridge frame can never be passed off as a photo answer, and a photo frame never as a Bridge frame.
+pub fn verify_photo_frame(pinned_pub_hex: &str, now: i64, last_seq: u64, line: &str) -> Result<String, &'static str> { verify_frame_in(&["photo"], pinned_pub_hex, now, last_seq, line) }
+fn verify_frame_in(tracks: &[&str], pinned_pub_hex: &str, now: i64, last_seq: u64, line: &str) -> Result<String, &'static str> {
     let e: serde_json::Value = serde_json::from_str(line.trim_end_matches('\n')).map_err(|_| "unsigned_frame")?;
     if e["v"] != 1 { return Err("unsigned_frame"); }
     let nonce = e["nonce"].as_str().filter(|n| nonce_ok(n)).ok_or("bad_nonce")?;
@@ -78,7 +82,7 @@ pub fn verify_frame(pinned_pub_hex: &str, now: i64, last_seq: u64, line: &str) -
     if (now - ts).abs() > SKEW_SECS { return Err("stale_frame"); }
     let body = e["body"].as_str().ok_or("unsigned_frame")?;
     let b: serde_json::Value = serde_json::from_str(body).map_err(|_| "unsigned_frame")?;
-    let track = b["track"].as_str().filter(|t| TRACKS.contains(t)).ok_or("bad_track")?;
+    let track = b["track"].as_str().filter(|t| tracks.contains(t)).ok_or("bad_track")?;
     let sig = unhex(e["sig"].as_str().ok_or("unsigned_frame")?).and_then(|x| Signature::from_slice(&x).ok()).ok_or("unsigned_frame")?;
     let pk: [u8; 32] = unhex(pinned_pub_hex).and_then(|x| x.try_into().ok()).ok_or("bad_pinned_key")?;
     let vk = VerifyingKey::from_bytes(&pk).map_err(|_| "bad_pinned_key")?;
@@ -218,6 +222,13 @@ mod tests {
         assert_eq!(verify_frame(&pk, 1005, 0, &frame(&sk, NONCE, 1000, "secrets", 1)), Err("bad_track"));
         assert_eq!(verify_frame(&hex(SigningKey::from_bytes(&[2u8; 32]).verifying_key().as_bytes()), 1005, 0, &f1), Err("bad_signature"));
         assert_eq!(verify_frame(&pk, 1005, 0, "{\"seq\":1}"), Err("unsigned_frame"));
+        // photo over WebTransport: its own track, never mixed with the Bridge tracks
+        let p1 = frame(&sk, NONCE, 1000, "photo", 1);
+        assert!(verify_photo_frame(&pk, 1005, 0, &p1).unwrap().contains("\"track\":\"photo\""));
+        assert_eq!(verify_frame(&pk, 1005, 0, &p1), Err("bad_track"), "a photo frame is never a Bridge frame");
+        assert_eq!(verify_photo_frame(&pk, 1005, 0, &f1), Err("bad_track"), "a Bridge frame is never a photo answer");
+        assert_eq!(verify_photo_frame(&pk, 1005, 1, &p1), Err("frame_out_of_order"));
+        assert_eq!(verify_photo_frame(&pk, 1005, 0, &p1.replace("p1", "p2")), Err("bad_signature"));
         // a frame signed for ANOTHER track cannot be moved onto this one
         let moved = f1.replace("summary", "alerts"); assert_eq!(verify_frame(&pk, 1005, 0, &moved), Err("bad_signature"));
     }

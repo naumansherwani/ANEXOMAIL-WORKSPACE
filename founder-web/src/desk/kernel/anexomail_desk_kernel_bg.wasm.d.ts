@@ -17,6 +17,7 @@ export const vault_seal: (a: number, b: number, c: number, d: number, e: number,
 export const vault_wipe: () => void;
 export const verify_answer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;
 export const verify_frame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+export const verify_photo_frame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
 export const __wbindgen_export: (a: number) => void;
 export const __wbindgen_export2: () => number;
 export const __wbindgen_externrefs: WebAssembly.Table;

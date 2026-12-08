@@ -9511,6 +9511,159 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-221",
+   "why": "PG18-1 the PostgreSQL 18 temporal key (WITHOUT OVERLAPS) is written, version guarded, with the GiST exclusion constraint as the fallback.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "ADD CONSTRAINT fadm_name_period_temporal UNIQUE (owner_id, valid WITHOUT OVERLAPS)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-222",
+   "why": "SQLPQ-1 Keccak-f[1600] (FIPS 202) in pure PL/pgSQL on 25 signed 64-bit lanes.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_keccak_f(s bigint[]) RETURNS bigint[]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-223",
+   "why": "SQLPQ-2 SHAKE128 and SHAKE256 in the database.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_shake(p_rate integer, p_msg bytea, p_out integer) RETURNS bytea",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-224",
+   "why": "SQLPQ-3 the number-theoretic transform over q = 8380417 (FIPS 204 Algorithms 41 and 42).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_mldsa_ntt(p_w bigint[], p_z bigint[], p_inverse boolean) RETURNS bigint[]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-225",
+   "why": "SQLPQ-4 ML-DSA-65 verification inside the database (FIPS 204 Algorithms 3 and 8).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_mldsa65_verify(p_pk bytea, p_msg bytea, p_sig bytea, p_ctx bytea) RETURNS boolean",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-226",
+   "why": "SQLPQ-5 the database rebuilds the signed head text and writes its OWN receipt, bound to the key named in the attestation.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "ver := 'sql-mldsa65.' || kid; res := CASE WHEN edok AND pqok THEN 'verified' ELSE 'rejected' END;",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-227",
+   "why": "SQLPQ-6 the selftest verifies a REAL signature made by the Rust signer.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "the database verifies a real ML-DSA-65 signature of the Rust signer (FIPS 204, pure PL/pgSQL)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-228",
+   "why": "SQLPQ-7 the Rust signer asks the database to check every attestation itself.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/name_log.rs",
+   "must": "select desk.fadm_name_head_sql_verify($1, $2)::text",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-229",
+   "why": "SQLPQ-8 a Rust test proves the SQL verifier and the Rust verifier agree on good, changed, moved and foreign signatures.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/name_log.rs",
+   "must": "async fn the_sql_mldsa65_verifier_agrees_with_rust_on_real_postgres()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-230",
+   "why": "WTP-1 photo stream on a second bidirectional stream of the live WebTransport session.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wt.rs",
+   "must": "pub async fn photo_session<W, R>(send: &mut W, recv: &mut R, cfg: &Cfg) -> u32",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-231",
+   "why": "WTP-2 the request line is closed: PHOTO, a lower-case uuid, small or big.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wt.rs",
+   "must": "pub fn parse_photo_req(line: &[u8]) -> Option<(String, &'static str)>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-232",
+   "why": "WTP-3 the HTTP/3 server hands further streams of the session to the photo stream, at most four at once.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/h3.rs",
+   "must": "if set.len() >= crate::wt::PHOTO_STREAMS { continue; }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-233",
+   "why": "WTP-4 the photo answer is the same database door as the HTTP/3 photo door.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/photo.rs",
+   "must": "pub async fn wt_get(token: &str, of: &str, size: &str) -> Result<String, u16>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-234",
+   "why": "WTP-5 the kernel verifies a photo frame on its own track only.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
+   "must": "pub fn verify_photo_frame(pinned_pub_hex: &str, now: i64, last_seq: u64, line: &str) -> Result<String, &'static str> { verify_frame_in(&[\"photo\"]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-235",
+   "why": "WTP-6 the browser asks pictures over the live session and verifies every line in the kernel.",
+   "file": "founder-web/src/desk/desk_photo_wt.ts",
+   "must": "readPhotoFrame(verify_photo_frame(pub, Math.floor(Date.now() / 1000), st.lastSeq, line))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-236",
+   "why": "WTP-7 the loader tries WebTransport first and still checks the SHA-256 of the bytes.",
+   "file": "founder-web/src/desk/desk_photo.ts",
+   "must": "const viaWt = call === (deskCall as Call) ? await photoOverWt(owner, size) : undefined;",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-237",
+   "why": "WTP-8 a real QUIC loopback test: signed photo frames with rising seq on a second stream.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/wt.rs",
+   "must": "async fn photos_come_as_signed_frames_on_a_second_stream_of_the_same_session()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

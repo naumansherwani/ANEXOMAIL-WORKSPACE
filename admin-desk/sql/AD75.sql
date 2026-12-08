@@ -628,7 +628,16 @@ CREATE TABLE IF NOT EXISTS desk.fadm_name_period (
 CREATE INDEX IF NOT EXISTS fadm_name_period_owner_ix ON desk.fadm_name_period (owner_id);
 CREATE INDEX IF NOT EXISTS fadm_name_period_valid_ix ON desk.fadm_name_period USING gist (valid);
 DO $x$ BEGIN
-  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'btree_gist') AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_name_period'::regclass AND conname = 'fadm_name_period_no_overlap') THEN
+  -- PostgreSQL 18 or newer: the REAL temporal key of the SQL standard, UNIQUE (person, period WITHOUT OVERLAPS). The statement is built as text because an older server cannot even parse it;
+  -- if this server refuses it for any reason the block says so and the exclusion constraint below takes its place, so the rule is never missing (his 9 Dec 2026 01:14 order: write the PG 18 syntax).
+  IF current_setting('server_version_num')::int >= 180000 AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'btree_gist')
+     AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_name_period'::regclass AND conname IN ('fadm_name_period_temporal', 'fadm_name_period_no_overlap')) THEN
+    BEGIN
+      EXECUTE 'ALTER TABLE desk.fadm_name_period ADD CONSTRAINT fadm_name_period_temporal UNIQUE (owner_id, valid WITHOUT OVERLAPS)';
+      RAISE NOTICE 'AD75: PostgreSQL 18 temporal key (WITHOUT OVERLAPS) is on the name periods';
+    EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'AD75: the PostgreSQL 18 temporal key was refused here (%), the exclusion constraint is used instead', SQLERRM; END;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'btree_gist') AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_name_period'::regclass AND conname IN ('fadm_name_period_temporal', 'fadm_name_period_no_overlap')) THEN
     ALTER TABLE desk.fadm_name_period ADD CONSTRAINT fadm_name_period_no_overlap EXCLUDE USING gist (owner_id WITH =, valid WITH &&);
   END IF;
 END $x$;
@@ -862,6 +871,238 @@ BEGIN
 END $f$;
 
 -- the work list of the Rust signer: heads that still need a hybrid signature, and attestations that still have no receipt (counts and hashes only, no name)
+-- ML-DSA-65 (FIPS 204) VERIFICATION INSIDE THE DATABASE, pure PL/pgSQL, no extension (his 9 Dec 2026 01:14 order). Keccak-f[1600] (FIPS 202) on 25 signed 64-bit lanes,
+-- SHAKE128 / SHAKE256, the number-theoretic transform over q = 8380417, ExpandA, SampleInBall, UseHint, exactly as FIPS 204 Algorithms 3, 8, 21, 29, 30, 32, 36, 40, 41, 42 say.
+CREATE OR REPLACE FUNCTION desk.fadm_keccak_f(s bigint[]) RETURNS bigint[] LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS $f$
+DECLARE
+  rc CONSTANT bigint[] := ARRAY[1,32898,-9223372036854742902,-9223372034707259392,32907,2147483649,-9223372034707259263,-9223372036854743031,138,136,2147516425,2147483658,2147516555,-9223372036854775669,-9223372036854742903,-9223372036854743037,-9223372036854743038,-9223372036854775680,32778,-9223372034707292150,-9223372034707259263,-9223372036854742912,2147483649,-9223372034707259384]::bigint[];
+  rot CONSTANT int[] := ARRAY[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+  dst CONSTANT int[] := ARRAY[1,11,21,6,16,17,2,12,22,7,8,18,3,13,23,24,9,19,4,14,15,25,10,20,5];
+  a bigint[] := s; b bigint[] := s; c bigint[] := ARRAY[0,0,0,0,0]::bigint[]; d bigint; v bigint; n int; r int; x int; y int;
+BEGIN
+  IF s IS NULL OR array_length(s, 1) IS DISTINCT FROM 25 THEN RAISE EXCEPTION 'keccak: the state is 25 lanes'; END IF;
+  FOR r IN 1..24 LOOP
+    FOR x IN 1..5 LOOP c[x] := a[x] # a[x + 5] # a[x + 10] # a[x + 15] # a[x + 20]; END LOOP;
+    FOR x IN 1..5 LOOP
+      v := c[x % 5 + 1];
+      d := c[(x + 3) % 5 + 1] # ((v << 1) | ((v >> 63) & 1));
+      a[x] := a[x] # d; a[x + 5] := a[x + 5] # d; a[x + 10] := a[x + 10] # d; a[x + 15] := a[x + 15] # d; a[x + 20] := a[x + 20] # d;
+    END LOOP;
+    b[1] := a[1];
+    FOR x IN 2..25 LOOP
+      v := a[x]; n := rot[x];
+      b[dst[x]] := (v << n) | ((v >> (64 - n)) & ((1::bigint << n) - 1));
+    END LOOP;
+    FOR y IN 0..4 LOOP
+      n := 5 * y;
+      a[n + 1] := b[n + 1] # ((~ b[n + 2]) & b[n + 3]);
+      a[n + 2] := b[n + 2] # ((~ b[n + 3]) & b[n + 4]);
+      a[n + 3] := b[n + 3] # ((~ b[n + 4]) & b[n + 5]);
+      a[n + 4] := b[n + 4] # ((~ b[n + 5]) & b[n + 1]);
+      a[n + 5] := b[n + 5] # ((~ b[n + 1]) & b[n + 2]);
+    END LOOP;
+    a[1] := a[1] # rc[r];
+  END LOOP;
+  RETURN a;
+END $f$;
+
+-- SHAKE with rate 168 (SHAKE128) or 136 (SHAKE256): absorb the message with the 0x1F .. 0x80 padding, squeeze p_out bytes.
+CREATE OR REPLACE FUNCTION desk.fadm_shake(p_rate integer, p_msg bytea, p_out integer) RETURNS bytea LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS $f$
+DECLARE m bytea; pad int; s bigint[] := array_fill(0::bigint, ARRAY[25]); off int := 0; i int; j int; v bigint; lanes int; o bytea := ''::bytea; blk bytea; t bytea;
+BEGIN
+  IF p_rate IS NULL OR p_rate NOT IN (136, 168) OR p_msg IS NULL OR p_out IS NULL OR p_out < 1 OR p_out > 65536 THEN RAISE EXCEPTION 'shake: bad input'; END IF;
+  lanes := p_rate / 8; pad := p_rate - (length(p_msg) % p_rate);
+  IF pad = 1 THEN m := p_msg || '\x9f'::bytea; ELSE m := p_msg || '\x1f'::bytea || decode(repeat('00', pad - 2), 'hex') || '\x80'::bytea; END IF;
+  WHILE off < length(m) LOOP
+    FOR i IN 0..lanes - 1 LOOP
+      v := 0; FOR j IN REVERSE 7..0 LOOP v := (v << 8) | get_byte(m, off + 8 * i + j); END LOOP;
+      s[i + 1] := s[i + 1] # v;
+    END LOOP;
+    s := desk.fadm_keccak_f(s); off := off + p_rate;
+  END LOOP;
+  LOOP
+    blk := decode(repeat('00', p_rate), 'hex');
+    FOR i IN 0..lanes - 1 LOOP
+      t := int8send(s[i + 1]);
+      FOR j IN 0..7 LOOP blk := set_byte(blk, 8 * i + j, get_byte(t, 7 - j)); END LOOP;
+    END LOOP;
+    o := o || blk;
+    EXIT WHEN length(o) >= p_out;
+    s := desk.fadm_keccak_f(s);
+  END LOOP;
+  RETURN substring(o FROM 1 FOR p_out);
+END $f$;
+
+-- Forward transform (FIPS 204 Algorithm 41) and inverse (Algorithm 42); p_z is the table zeta[k] = 1753^brv(k) mod q, 1-based.
+CREATE OR REPLACE FUNCTION desk.fadm_mldsa_ntt(p_w bigint[], p_z bigint[], p_inverse boolean) RETURNS bigint[] LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS $f$
+DECLARE q CONSTANT bigint := 8380417; w bigint[] := p_w; m int; len int; st int; j int; z bigint; t bigint;
+BEGIN
+  IF NOT p_inverse THEN
+    m := 0; len := 128;
+    WHILE len >= 1 LOOP
+      st := 0;
+      WHILE st < 256 LOOP
+        m := m + 1; z := p_z[m + 1];
+        FOR j IN st + 1..st + len LOOP
+          t := (z * w[j + len]) % q; w[j + len] := (w[j] - t + q) % q; w[j] := (w[j] + t) % q;
+        END LOOP;
+        st := st + 2 * len;
+      END LOOP;
+      len := len / 2;
+    END LOOP;
+  ELSE
+    m := 256; len := 1;
+    WHILE len < 256 LOOP
+      st := 0;
+      WHILE st < 256 LOOP
+        m := m - 1; z := q - p_z[m + 1];
+        FOR j IN st + 1..st + len LOOP
+          t := w[j]; w[j] := (t + w[j + len]) % q; w[j + len] := (z * ((t - w[j + len] + q) % q)) % q;
+        END LOOP;
+        st := st + 2 * len;
+      END LOOP;
+      len := len * 2;
+    END LOOP;
+    FOR j IN 1..256 LOOP w[j] := (8347681 * w[j]) % q; END LOOP;
+  END IF;
+  RETURN w;
+END $f$;
+
+-- ML-DSA.Verify (FIPS 204 Algorithm 3 with Algorithm 8), parameter set ML-DSA-65: public key 1952 bytes, signature 3309 bytes, context at most 255 bytes.
+-- Returns true only for a valid signature; any malformed input is false, never an error.
+CREATE OR REPLACE FUNCTION desk.fadm_mldsa65_verify(p_pk bytea, p_msg bytea, p_sig bytea, p_ctx bytea) RETURNS boolean LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, desk, pg_temp AS $f$
+DECLARE
+  q CONSTANT bigint := 8380417; g2 CONSTANT bigint := 523776;   -- 2 * gamma2, gamma2 = (q - 1) / 32
+  zt bigint[] := array_fill(0::bigint, ARRAY[256]); pw bigint[] := array_fill(0::bigint, ARRAY[256]);
+  rho bytea; ct bytea; tr bytea; mu bytea; buf bytea; w1 bytea := decode(repeat('00', 768), 'hex');
+  zh bigint[]; th bigint[]; ch bigint[]; c bigint[]; a bigint[]; acc bigint[]; p bigint[]; h int[] := array_fill(0, ARRAY[1536]);
+  i int; j int; k int; r int; s int; b int; sh int; v bigint; e int; n int; pos int; len int; idx int; fst int; lim int; ok boolean; r0 bigint; r1 bigint; hb int; lo int;
+BEGIN
+  IF p_pk IS NULL OR p_msg IS NULL OR p_sig IS NULL OR p_ctx IS NULL OR length(p_pk) <> 1952 OR length(p_sig) <> 3309 OR length(p_ctx) > 255 THEN RETURN false; END IF;
+  -- zeta table
+  v := 1; FOR i IN 0..255 LOOP pw[i + 1] := v; v := (v * 1753) % q; END LOOP;
+  FOR i IN 0..255 LOOP
+    e := 0; FOR j IN 0..7 LOOP e := e | (((i >> j) & 1) << (7 - j)); END LOOP;
+    zt[i + 1] := pw[e + 1];
+  END LOOP;
+  rho := substring(p_pk FROM 1 FOR 32); ct := substring(p_sig FROM 1 FOR 48);
+  -- z: 5 polynomials, 20 bits per coefficient, value = gamma1 - packed; infinity norm must be below gamma1 - beta = 524092
+  zh := array_fill(0::bigint, ARRAY[1280]);
+  FOR i IN 0..4 LOOP
+    FOR j IN 0..255 LOOP
+      b := 48 + 640 * i + (20 * j) / 8; sh := (20 * j) % 8;
+      v := 524288 - (((get_byte(p_sig, b) | (get_byte(p_sig, b + 1) << 8) | (get_byte(p_sig, b + 2) << 16)) >> sh) & 1048575);
+      IF v >= 524092 OR v <= -524092 THEN RETURN false; END IF;
+      zh[256 * i + j + 1] := (v + q) % q;
+    END LOOP;
+  END LOOP;
+  -- hint (Algorithm 21): omega = 55, k = 6
+  idx := 0;
+  FOR i IN 0..5 LOOP
+    lim := get_byte(p_sig, 3248 + 55 + i);
+    IF lim < idx OR lim > 55 THEN RETURN false; END IF;
+    fst := idx;
+    WHILE idx < lim LOOP
+      IF idx > fst AND get_byte(p_sig, 3248 + idx - 1) >= get_byte(p_sig, 3248 + idx) THEN RETURN false; END IF;
+      h[256 * i + get_byte(p_sig, 3248 + idx) + 1] := 1; idx := idx + 1;
+    END LOOP;
+  END LOOP;
+  FOR i IN idx..54 LOOP IF get_byte(p_sig, 3248 + i) <> 0 THEN RETURN false; END IF; END LOOP;
+  -- c = SampleInBall(c tilde), tau = 49
+  len := 272;
+  LOOP
+    buf := desk.fadm_shake(136, ct, len); c := array_fill(0::bigint, ARRAY[256]); pos := 8; ok := true;
+    FOR i IN 207..255 LOOP
+      LOOP
+        IF pos >= len THEN ok := false; EXIT; END IF;
+        j := get_byte(buf, pos); pos := pos + 1;
+        EXIT WHEN j <= i;
+      END LOOP;
+      EXIT WHEN NOT ok;
+      n := i - 207;
+      c[i + 1] := c[j + 1];
+      c[j + 1] := CASE WHEN ((get_byte(buf, n / 8) >> (n % 8)) & 1) = 1 THEN q - 1 ELSE 1 END;
+    END LOOP;
+    EXIT WHEN ok;
+    len := len * 2;
+  END LOOP;
+  ch := desk.fadm_mldsa_ntt(c, zt, false);
+  FOR i IN 0..4 LOOP
+    p := desk.fadm_mldsa_ntt(zh[256 * i + 1:256 * i + 256], zt, false);
+    FOR j IN 1..256 LOOP zh[256 * i + j] := p[j]; END LOOP;
+  END LOOP;
+  tr := desk.fadm_shake(136, p_pk, 64);
+  mu := desk.fadm_shake(136, tr || '\x00'::bytea || set_byte('\x00'::bytea, 0, length(p_ctx)) || p_ctx || p_msg, 64);
+  FOR r IN 0..5 LOOP
+    acc := array_fill(0::bigint, ARRAY[256]);
+    FOR s IN 0..4 LOOP
+      -- A[r][s] = RejNTTPoly(rho || s || r)
+      len := 840;
+      LOOP
+        buf := desk.fadm_shake(168, rho || set_byte('\x00'::bytea, 0, s) || set_byte('\x00'::bytea, 0, r), len);
+        a := array_fill(0::bigint, ARRAY[256]); n := 0; pos := 0;
+        WHILE n < 256 AND pos + 2 < len LOOP
+          v := get_byte(buf, pos) | (get_byte(buf, pos + 1) << 8) | ((get_byte(buf, pos + 2) & 127) << 16); pos := pos + 3;
+          IF v < q THEN n := n + 1; a[n] := v; END IF;
+        END LOOP;
+        EXIT WHEN n = 256;
+        len := len * 2;
+      END LOOP;
+      FOR j IN 1..256 LOOP acc[j] := (acc[j] + a[j] * zh[256 * s + j]) % q; END LOOP;
+    END LOOP;
+    -- t1 row r: 10 bits per coefficient, times 2^13
+    th := array_fill(0::bigint, ARRAY[256]);
+    FOR j IN 0..255 LOOP
+      b := 32 + 320 * r + (10 * j) / 8; sh := (10 * j) % 8;
+      th[j + 1] := ((((get_byte(p_pk, b) | (get_byte(p_pk, b + 1) << 8)) >> sh) & 1023)::bigint << 13);
+    END LOOP;
+    th := desk.fadm_mldsa_ntt(th, zt, false);
+    FOR j IN 1..256 LOOP acc[j] := (acc[j] - (ch[j] * th[j]) % q + q) % q; END LOOP;
+    acc := desk.fadm_mldsa_ntt(acc, zt, true);
+    -- UseHint (Algorithm 40) and w1Encode: 4 bits per coefficient
+    FOR j IN 0..255 LOOP
+      v := acc[j + 1]; r0 := v % g2; IF r0 > 261888 THEN r0 := r0 - g2; END IF;
+      IF v - r0 = q - 1 THEN r1 := 0; r0 := r0 - 1; ELSE r1 := (v - r0) / g2; END IF;
+      IF h[256 * r + j + 1] = 1 THEN IF r0 > 0 THEN r1 := (r1 + 1) % 16; ELSE r1 := (r1 + 15) % 16; END IF; END IF;
+      b := 128 * r + j / 2;
+      IF j % 2 = 0 THEN w1 := set_byte(w1, b, r1::int); ELSE w1 := set_byte(w1, b, get_byte(w1, b) | (r1::int << 4)); END IF;
+    END LOOP;
+  END LOOP;
+  RETURN desk.fadm_shake(136, mu || w1, 48) = ct;
+EXCEPTION WHEN OTHERS THEN RETURN false;
+END $f$;
+
+-- The exact text the Rust signer signs for a head (C2SP checkpoint shape plus the head hash), rebuilt here byte for byte.
+CREATE OR REPLACE FUNCTION desk.fadm_name_head_base(p_size bigint, p_root bytea, p_hash bytea) RETURNS bytea LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS $f$
+  SELECT convert_to('commandcenteros.anexomail.com/names' || chr(10) || p_size::text || chr(10) || translate(encode(p_root, 'base64'), chr(10), '') || chr(10) || encode(p_hash, 'hex') || chr(10), 'UTF8');
+$f$;
+
+-- THE DATABASE CHECKS THE POST-QUANTUM HALF ITSELF: it rebuilds the signed text from its own head row, runs its own ML-DSA-65 verifier over the stored signature and writes its OWN receipt
+-- (verifier sql-mldsa65.<key id>). The public key is given by the caller but is bound: its SHA-256 must be the pq key id inside the attestation. The Ed25519 half is taken from the Rust receipt
+-- (there is no Ed25519 code in SQL), so a head is 'verified' by the database only when Rust proved Ed25519 AND the database proved ML-DSA-65. A false answer here turns the head audit red.
+CREATE OR REPLACE FUNCTION desk.fadm_name_head_sql_verify(p_attest bigint, p_pq_pub bytea) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk, pg_temp SET statement_timeout = '20s' AS $f$
+DECLARE a record; kid text; edok boolean; pqok boolean; ver text; res text;
+BEGIN
+  IF p_attest IS NULL OR p_pq_pub IS NULL OR length(p_pq_pub) <> 1952 THEN RETURN jsonb_build_object('ok', false, 'why', 'bad_input'); END IF;
+  SELECT t.id, t.head_id, t.head_hash, t.key_id, t.pq_sig, h.tree_size, h.root INTO a FROM desk.fadm_name_head_attest t JOIN desk.fadm_name_head h ON h.id = t.head_id AND h.hash = t.head_hash WHERE t.id = p_attest;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'why', 'no_such_attestation'); END IF;
+  kid := substr(encode(sha256(p_pq_pub), 'hex'), 1, 16);
+  IF right(a.key_id, 20) <> '.pq:' || kid THEN RETURN jsonb_build_object('ok', false, 'why', 'key_mismatch'); END IF;
+  SELECT v.ed_ok INTO edok FROM desk.fadm_name_head_verify v WHERE v.attest_id = a.id AND v.verifier LIKE 'desk-rust.%' ORDER BY v.id LIMIT 1;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'why', 'no_ed25519_receipt'); END IF;
+  pqok := desk.fadm_mldsa65_verify(p_pq_pub, desk.fadm_name_head_base(a.tree_size, a.root, a.head_hash), a.pq_sig, convert_to('anexo-desk-namelog-v1', 'UTF8'));
+  ver := 'sql-mldsa65.' || kid; res := CASE WHEN edok AND pqok THEN 'verified' ELSE 'rejected' END;
+  INSERT INTO desk.fadm_name_head_verify (attest_id, head_id, head_hash, verifier, ed_ok, pq_ok, result) VALUES (a.id, a.head_id, a.head_hash, ver, edok, pqok, res) ON CONFLICT (attest_id, verifier) DO NOTHING;
+  RETURN jsonb_build_object('ok', true, 'duplicate', NOT FOUND, 'pq_ok', pqok, 'result', res, 'verifier', ver);
+END $f$;
+
+-- The attestations of one key that Rust has receipted and the database has not yet checked itself (newest first, a short list).
+CREATE OR REPLACE FUNCTION desk.fadm_name_head_sql_pending(p_key text) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk, pg_temp SET statement_timeout = '5s' AS $f$
+  SELECT COALESCE((SELECT jsonb_agg(q.id ORDER BY q.id DESC) FROM (SELECT a.id FROM desk.fadm_name_head_attest a WHERE a.key_id = p_key
+      AND EXISTS (SELECT 1 FROM desk.fadm_name_head_verify v WHERE v.attest_id = a.id AND v.verifier LIKE 'desk-rust.%')
+      AND NOT EXISTS (SELECT 1 FROM desk.fadm_name_head_verify v WHERE v.attest_id = a.id AND v.verifier LIKE 'sql-mldsa65.%') ORDER BY a.id DESC LIMIT 10) q), '[]'::jsonb);
+$f$;
+
 CREATE OR REPLACE FUNCTION desk.fadm_name_head_pending() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, desk, pg_temp SET statement_timeout = '5s' AS $f$
   SELECT jsonb_build_object(
     'to_sign', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'size', q.tree_size, 'root', encode(q.root, 'hex'), 'hash', encode(q.hash, 'hex')) ORDER BY q.id), '[]'::jsonb)
@@ -978,6 +1219,9 @@ REVOKE ALL ON FUNCTION desk.fadm_name_confusable_from(), desk.fadm_name_confusab
   desk.fadm_name_period_guard(), desk.fadm_name_period_nooverlap(), desk.fadm_name_period_apply(bigint), desk.fadm_name_period_from_event(),
   desk.fadm_name_period_verify(), desk.fadm_photo_list_rows(), desk.fadm_photo_list_inclusion(uuid, uuid), desk.fadm_photo_names_asof(uuid, text, timestamptz, timestamptz),
   desk.fadm_photo_names_classify(integer, integer, integer, boolean, boolean), desk.fadm_photo_names_audit(), desk.fadm_photo_meta(uuid) FROM desk_app;
+REVOKE ALL ON FUNCTION desk.fadm_keccak_f(bigint[]), desk.fadm_shake(integer, bytea, integer), desk.fadm_mldsa_ntt(bigint[], bigint[], boolean), desk.fadm_mldsa65_verify(bytea, bytea, bytea, bytea), desk.fadm_name_head_base(bigint, bytea, bytea), desk.fadm_name_head_sql_verify(bigint, bytea), desk.fadm_name_head_sql_pending(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION desk.fadm_keccak_f(bigint[]), desk.fadm_shake(integer, bytea, integer), desk.fadm_mldsa_ntt(bigint[], bigint[], boolean), desk.fadm_mldsa65_verify(bytea, bytea, bytea, bytea), desk.fadm_name_head_base(bigint, bytea, bytea), desk.fadm_name_head_sql_verify(bigint, bytea), desk.fadm_name_head_sql_pending(text) FROM desk_app;
+GRANT EXECUTE ON FUNCTION desk.fadm_name_head_sql_verify(bigint, bytea), desk.fadm_name_head_sql_pending(text) TO desk_app;
 GRANT EXECUTE ON FUNCTION desk.fadm_photo_meta(uuid), desk.fadm_photo_list_inclusion(uuid, uuid), desk.fadm_photo_names_asof(uuid, text, timestamptz, timestamptz),
   desk.fadm_photo_names_audit(), desk.fadm_name_head_pending(), desk.fadm_name_head_attest_put(bigint, text, bytea, bytea),
   desk.fadm_name_head_verify_put(bigint, text, boolean, boolean) TO desk_app;
@@ -1127,6 +1371,76 @@ BEGIN
     PERFORM pg_temp.ad75_ok(desk.fadm_name_head_audit() ->> 'why' = 'signature_rejected' AND NOT (desk.fadm_name_head_audit() ->> 'ok')::boolean, 'ONE rejected receipt turns the log audit red (tamper evidence)');
     RAISE EXCEPTION 'probe done' USING ERRCODE = 'P0BFC';
   EXCEPTION WHEN SQLSTATE 'P0BFC' THEN NULL; END;
+  -- ML-DSA-65 inside the database: FIPS 202 known answers, then a REAL signature made by the Rust signer (fips204 crate) over a real head text
+  PERFORM pg_temp.ad75_ok(encode(desk.fadm_shake(136, ''::bytea, 32), 'hex') = '46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762f' AND encode(desk.fadm_shake(168, 'abc'::bytea, 32), 'hex') = '5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8', 'SHAKE256 and SHAKE128 give the FIPS 202 known answers');
+  DECLARE vpk bytea := decode(
+    '73a96b7ea67bec5ed14386d59a660635850a1188e5ca8bfeca2a07e3f4e5734d61e617e29150407b3a2705a208904d93098881228d043925d0426a3023cac8b3e70eb26a3e294f99e3efe38a772d33faf95a12febcd528669d2ee0718ce9f7ebf6d4f861' ||
+    '1a38fca934672b1104e69ce4e0cecb096f18e546a3639987b4c84e5e60bee226bb47298c8aa91380456b573a8ae01244aa8bec347e7b19aae638323f11bfdd049bf6ce25f9c95aa97a5a5b3c9d64ab5c01b22c38b141be6321d11c84a7c63fbf36dc5304' ||
+    '50e11dccfa33feb664cfc1f97757d7604405c1b39887559370f34325990abf1abf2fa71a2720661f5a9f511e4868bdf593cc0e1093e37d029d9aae6491a4135da99012db564729dc683faf0ff783ddbd32172f27a566577234af586a4cde7ffa312b00f8' ||
+    '564a9cfe25d266d0b9a91cce013c70067c3e67d0c701ed2175b82ce815908ae133818a12ba5e7090c8422d62309e01f540fa51652956da34d5d46cc2efa820b600ebcbb03334c84454a45cbb5803e48782c108c8f7d422319b69d4e216fe604f71b96db0' ||
+    'f3d18f9be8f6d8cf71c0a37746af7765eb9863b790887a18c091eb04b9e479462bf4416e904a0ce527fa658e034588cb90fab6fc8cb0fc55c08d21081019014599939f8fde973e325df2782e86b035a0c487dc477c7d223739bd363d757cda4df329088e' ||
+    'd81ebe9a01c6f222706c973375146c308afe887ea06d05a9d70ad9fbed0e04fd6bfe61b9e835369efb48ea7d02aa9d87951172e29e7a7440632e7f860d8046798ec433b03e8a7b1f93af586747c3b335e20336c7c4558d348fe1ebcecac33a3e2d1398ee' ||
+    '2e1c9c596fb87a072706853a0d6dc908d72f279cfa32e4d600946a16cecb57149703ac26f1111742f93a7288789bc836653f08d15493cabad35a13073308ee7361de4a5a58294c1f66f08d415be9fe8da6fa1ff6ed5306b2100ac856b9055cf66b101cd6' ||
+    'f2421049f58c3007b26f876c994eceb03341a3c8acb7548f172f2a0cbe2418a7e765d8f00535c10909aa164be07de2c72436adcb8543ce928847bdeb76307e0f07608635faa9fabbaa7c97dfc5f4abec18bd97802a62a84d1db6c1dd31e3e7303442e46e' ||
+    '16102718eabc97594d990636a373e53aa70c45293d9303c7705e6f4be5eed167fdc201482a99e1c97514c3cedf73a989e8ae4816b024f946d7eeef8705392ccca001a821f874409d5d83c591fc100246ee90c878d6cc2d9f40b93cc3c8927d7e7bcf0cba' ||
+    '0b3495e6235f73817deb8da81e1ff7dca106f7aa6fb249fb722416b86e4fb23682049d36da754e181b89d1cd8ea027947d0bda44fe9715b1abe3af7b5c998c2bc353c52b87606b63f2a18219bf7efd15dd8514224b2aafc934365f5b5145c179d9c8da01' ||
+    '6e114ffaa697201664ead830c5a9089bf950e4b92f5727fae56d24a6998b874d97f0b7a479ad95a61a2ef2293bcb5faeb874b6cee45e44640a0e7777d23ca0b796ef51679ea2843076dfcf05017a24cd8327d4e440bdae237b9cb2e3d43be2a01a06ed02' ||
+    '849d1ee7674f4330f9fbf33f7156ba145f008fda58666467edf2f401d72065a1b45eb0bbbf0e18561208ea32a64e49df03dfc5cf4385f87632bb7b2eeead5b0b5bfcacf555819bc43718181edfa28ff639dcdef8140ec87d7f43c74477c373582b04e206' ||
+    '4af7c5c1538209ce0e093cb6615b8abc56e97a0dfd44a48e45fbe2b65b48e24ec3d0bf24ff0ee93861430670f05addf4df8980cb16b45d71d10f3c9dd509ef782f065dfd4fbfca117f02497346a0404da958a09d8dec3e5bca76afd6b6fb10c5612529a8' ||
+    'f8fbe1f1fe101e0c2d09867381294b6933f2a0e2af57442b0bb73174903be702aef42aae7cac33341b48f9388bd04980afd4784b9fc28dcd8946850649fc7be9a3af746692b05545833239c32f1fa05b060122aa3e44369e7ab4f2795c01bcb40259e4e9' ||
+    'c8f88c0e3bb06671de66b2a19ff198a4a441a6352271e50329b2cc9b91050e13a525d5379429f65dcb924d3a059e622ccaf22b8ea4ffee299798fe37657c5cd867e9112f08612c0d5d2de510af6934be22e7aaeb5f2af6834217fb3e7b950a33a4724e0f' ||
+    '73331057179d41f5f9fec3a17bdf0d48569b5c68488f8e693dd940c2c03ba9df6d3825b053e8bdf64d509a669b29f87497603a351aef7a8156e9608d849eec4c5f74f056b3cf1e0de7bd8a0107c8b80880e3e603816158a55f414c73b72a456a2bd5e0d9' ||
+    '5108124cbf7a5ad9f678e37d503c5100b379fa011c93421e71758c5caf828ce50e2a8c7a60f935e5d96b8eb6dc692b57c9dc500ccb3c3a9f4ed864ecd6c3b48d5d7208dccd84b7ae974b34852f2fde29dc7086b65fe4b7cd9264c22a7b1af94ba223f381' ||
+    '4264d69f214a4705c9753ac5630634801485692dfebbc495f940005894c7f537a74fc66fc15a3421714579818bd3b082ee4a10c91d52724846dac281862e4f7c6792ce95ef5ac00a8727f72cee8e1efdeac760593ed943bb96d2f5720ddf593a18147e7d' ||
+    '9f9ff66cbdcbcaabf835d9b27ea6ff94ba68450e1b87a9aedbd63bf79426b31c827c704264d5ba2c4e1feec93af4b6cc5034a43dae1b2d1811f56f88334b18653fe94a24b4f25a40383dc7c18009b9a6d1a30dd59b5da4fc3fa3083a42d2685672d0eb2b' ||
+    'faed9ef4cfd5b09f4daba1adea671c4fb8114fa496e931b2fc2cd951b606bae4ff529968b6216206b343900e368825d710c867f9', 'hex');
+    vsg bytea := decode(
+    'b14e5f3fb263846b84d15e749934a08e97f1d77401e9a4cd71b29f10ad9a0301f648cb3618240c118981bb5bb21f2df16d3aaf74d709a50f95c4f693433b988c7bbbecb7b6bf26a4d1aed87822feb781e8b25d19058c218c702d9be2aebc2233f076374f' ||
+    '729fdee7315f42ef0792b1e8984609a7000452bf06be0892bcbf17cff7db8344a2fbb295289e8fb5b5fb2d8aac454a8b2e94103661116434a648095ae0d1a79de08e99be63b3844b45085256e47b447c6f348df6be21790b64778f109c5bb22ab0398068' ||
+    '25d1fa62a187c50793f34c9ce1cff2a064124d084b136689a29f779603d7b216c4c8566b6938efbffaaf8875e031bb08b8cb813e6afd5b92a34884570aefaa8da3ed23f4fbfdaf30fbb1902f442203f1cfa0ec8879adffd6cbdd0b870fb2e7600e485587' ||
+    'a846d9d5ab167ec0804375febf384842888e7a12d01f001147e85ea8058d9d4b5045dfe59d1e669301c5ac6ccb7236e450131e9a2f28a2c855a007e52d195373106ed2eeca7cf9205c1a46c4f2196a88d2f48e0083d79bfd558dfda0106201ec800eab6b' ||
+    'd40d8215fc9cd88a852a4ad781b13b7ca3196f1853d6f643f9889e36119d7b2dfa9c109157e0a22bdcb36f49ed0f531c18ff932426511e01aeea3b27bd9260df07cef683fbb3f9f6b0a3095d644d934745330f781a898dff89664ca9f0c19227df7596ca' ||
+    'f8b6a5381190c53fd6275480faff321874875d71ad8ae59248896f252d96620af0c95aa69c7f438127a297841ec5986ff80d461453f61b6e201ae6013457fd8cd1f0282fe15570a0bef3bf844c0f56204111e28aee764efa38c316b83d49210ee872fce4' ||
+    '364b33ac577de9d11bbfe39b6d30282005b486b5c5a83d70e901b823c2f36555efb0867eeb3919fffcd952ce89f62c9beaa4c8e39343cdd658d518a3c8b2da94b9e411cd8e9446f53c497da187da267fdb61abf5c4209da0da0e43790db665faa0771fb7' ||
+    '1879fef10d54f7c7eeefa2a8c76f53dd69f0adef064887568d75333eb5378b97910a3f2f6bd9cc81ef00edb45440d72d6bc3bbb2e0914185a30f329734f66666b93e3c45351e4d352713849bd65b12ec1fe3b1e685c78bf0f19ef0d98dcc2692f14af96d' ||
+    'cfa0239632e7d9bdd5dab952449345672cb265ec4ee4ff3d8543961b5217fbdbdb92dac886d3c88c9cce88c0f988a91e68c105ff775f4c84790fe5f06bb4b8f242a9ffb0156ea5d18bad5180c2fabd9a170c0c2a8e6d018c15e51ff9083d7316b84ae6e9' ||
+    '1e8888e97e8971009eb49ac9c2522c4baac6ebb2abd580cd9d83017c80569012a85a6e489bec89a427d2645daa73de785b8aa49da2bed7d7deb28eda7dd0503d7af29dab56aa395b1e5d6ba4e2481425a4c6ef872c198a87c4b5e5ecdb4d0124ac8c2f75' ||
+    '8d55c1ff3e353e99795e0ba9b18708b8c86fb077afa3dad236221e384a629e60053443e12a9b017b0e28597b39dd6c5af17dc3efd4f762897eb715b12567e35e316e0efe02d6a29d0de86e6846c8eff79792a748a436a47a36802e8bb08006b433c1a387' ||
+    '93bf55a68afea46c2813215d091961ec539af3e567c92098aa84925c174e68be3dd3e476338797bacbbc27cc09f5b3b83d856a6c815cfbb9cf845268f06577e9fc0c0bcf73e1dba32a6b15f223c8aee7f768d3ce2c6b1e0c91777777903bdcd145fa741e' ||
+    'e7cdd11eb1e72dc20d0331f656cca050f1785d9c28c249589de279a59f183c13eeda3dcc414d999f95d4c01c528a69856683b48b8130098967da1387e7033bbe092eac53fae723cb3763ff006268a413dee96cdb60e5c2be8219d937b754ed3274b1f12b' ||
+    '1386b6fcae248a387d947b9c3676c44401f7fabfd8e20d018890a2b36e193a012e667976b0be9a7bd37d11e214c8d210f75700f48a4bda1753700e03df1b0e3d4e82a2b7956e715e3d3c5dd39e4b8032a63340bf527809dd7e52a5edbf2ee07da2122605' ||
+    'b0307b8f65e9b08c1e1dfe75860f22bc17bf22573ccb12be50fbe5c1fd05f544e09f5e5095a2f8961e288185db422943794023fcf4d1fec1bc06431ae34fb10b31e97a164632491c96059fee7fbd25393522e0f1a73667cce7eca1490ad0b24f9584818f' ||
+    'cc16803b84449557208ea9e6bc05d32d25c69231375fde83c61f77bb8e6dc91ef19a7f3aa210641566ce6c993264fb52e2c5b5650935f014debd80f90446f339ecc7e43cc853e5a6e01b54cb758cc704ee839d92430b08d0a1557765bda5a3c2972849ba' ||
+    'da1f3d3592c9e88adb2c274a03321fe4ed38303999d4325ab464b1bc399461b90bbeae2ee9f287c98b4de6b3b24d362f8043439eb4b5e13dc6239871b727aee2f1269e18db3bb79825a8001c2fa01dc4da08f5a020e7b7f5c0a3d9570003ec463660d257' ||
+    '9f1c700cb5368f118c0b9a8c0371de0e50b56b3e3002f6cd404d2d1f2b85bbee37ca6b26a1352b555527898e4572be4bd194c20ea6414d70752f4304ba20e85ec18a7ffeeb30172d610229e40696eab80b749b9fa4df9329b11cb17044dfc46dee0aa2cc' ||
+    'f1ae185391947c71e3d27d7fc4ead056959539f68b375a3340be3ac9612358c7a76c07d18be483e3401f7a6c8a54b5cf12869c964bd0d6528fcdef7b9bcdb998f119dd68c17dec3994f3b973c3a188f0389921a4ce51883dba745157fa316b87b9e82190' ||
+    'ff9ea6163bb7ad3d9c36643bd1a6a7aa1616af9dfa9b132c36d511665447978e2019a557a70361fcd23ad7caf2f991b2ba7497a76f358693ebefc60f7c00fc9add9b424af12e2281ab29161e252ec18096d19973045f12a9622afcf31de25a7ab706033c' ||
+    '9fec187ccf95e39182034b5f2daa871946fb1ae8971b02c7d4c57630062d3affe81cab5f3e01d34b0648ac71f2311cf6b5915167f1bc3be7e5868c604df2f84235e61723f6b451933e56f0201e1df122ba73cef58fcc9d01ddee09219140539298d38bb7' ||
+    '2b4b4c327490bff77a28ba65fb1e38a2344e1c30bee35ada744613ed88d8b1da15db0175a5d02f8a5da098cc090006c873f226953283bc9a7aa06f372f5b3916ed916bf2fb2f2a5f2107e021bb95c0fcb714abbc91c7562d68456df0123bc9f958c678be' ||
+    '4500e923a48a2d167dde4222cada2b578d829bca2e73cb9b2009575ecaf1be680edf7d1bb1a5f78088cd4e74fac53ed24c0b9f0c31360fd5a5986593301a8ecfdd2b7eef7d3b0fd671e9bc2b4bf23d91a725fc27c3f32d6b56592c67e0416971d99ad833' ||
+    '7f5ec6c546c2c6ba14b5992fcd9e8abb3adbdd3fbfdf4435776e9178b060f7255c4bde460f1fc6d595c667cbbc0577f00d58782e572e898a80e91126acd956b37eec1eb90e959250a83f335fba474039e73d98e0da661b070fe80b8921f9832f635501f2' ||
+    '9614a492211fc56f4e174023784fa908b118f456e9845d6c04683dfecd3a63b9bde237130b2af40363f12a953bffb68f2daf0b659ba3542ecd78376ca0b43a73af97943bc27df87f58f5981f75ece7ef463f3b97b23d42ed0838e49b992dc492bcadfde5' ||
+    '48f4a7b6939485f7d7b4705d7ba43cd7cc46ae6ceef3d96f20bd324062abb6782acc99071ef2a87486574269d0d95ad427e96491dcb64c65a4051229c860df1ffdb1e0d2da0fbacdff3c232b17840c9e7b8c55a27e4bb769b72bfce16b7328098acbedc5' ||
+    'cb21a55f688be14f6e0c93f5cfa96789ce6cc53621a4a8c0d7b3afbc503b6f532512f71f622585f78d312f0888184c26a31fc656c4ef909e66be81146571c39d60a32d505cf5ef6c044d9be99d91103cc1d0dab5fedb30036880301b8589d050cea9d1ab' ||
+    'bb7b73abdc532ccb77ee867fc2f7b8aa675f313391895fef76090fd82bd949960f2c1e370c14690bc8b1e75200f3ed688d403d44868fc65bbc1d0631b82c28e3767e730c8c139fdc0391de9ee3b19a2cc5192a1b08f66acd7e98948c688399286043801a' ||
+    '92e37b25344812c460975d0cf69cce51af9dd99fc902d04e985bb4f38139ca1262d29a18b875d6031923d9012aae8b885f325dea04945eb5f241427440413e32eb9365717ec8e8867d0447d9004835f7996146fc5a5e69de1eb6be63690f16149f39705c' ||
+    'f086d6257cb009b05629f9b290fc8793ecb0cb6746d620a4fd12b66d83c13ac89d93c0d1f00c60e8a1ad14258e2b20a9b97e7e2be8fda7cd95883398f1ae7cb73598ca457b24944d6331efc9db371d7e927861e6e48f91511e114902eb3dbdf36603cc64' ||
+    '31f303a37b9401b61aea772c81a33578d9e5bc09a3fb69a8a763d74b7015fd2d95a191d46bdcd184ffd5c630d833652413b7ff4190b7a97f422392d5da5a105f31fe3381a69441f4515afa47ea828e508b778eaf580fa04d85f87d9131df8d2f4006bf6b' ||
+    '7c14c7f47120d3d333bad34acf1db6113f199be936ae5b2c5050f14064878612ce1e355b5b6d59af3142c602177f679240764aab841895d5d8bd5207a12ac875e1d9b0579d3ce736ee32c2d20511039e084566cef93ca4332354382a40afdc818ba362c8' ||
+    'ed1990cfcaa2fd355103d6d0d1675240d7c7d00e9dead696a82f56e99ecacd79f3d8ddd6de2b2af9947de616ab5ed52a5ba2cb016e829295a6a74b6da80e204d696f7379d1d5dee5ee0246696c8084c51a4fc2c7d6dce200000000000000000000000000' ||
+    '000000030a0d192027', 'hex');
+    vm bytea := desk.fadm_name_head_base(5, decode(repeat('cd', 32), 'hex'), decode(repeat('ab', 32), 'hex')); vc bytea := convert_to('anexo-desk-namelog-v1', 'UTF8');
+  BEGIN
+    PERFORM pg_temp.ad75_ok(encode(vm, 'hex') = '636f6d6d616e6463656e7465726f732e616e65786f6d61696c2e636f6d2f6e616d65730a350a7a63334e7a63334e7a63334e7a63334e7a63334e7a63334e7a63334e7a63334e7a63334e7a63334e7a63303d0a616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261620a', 'the database rebuilds the signed head text byte for byte as the Rust signer writes it');
+    PERFORM pg_temp.ad75_ok(desk.fadm_mldsa65_verify(vpk, vm, vsg, vc), 'the database verifies a real ML-DSA-65 signature of the Rust signer (FIPS 204, pure PL/pgSQL)');
+    PERFORM pg_temp.ad75_ok(NOT desk.fadm_mldsa65_verify(vpk, vm || 'x'::bytea, vsg, vc) AND NOT desk.fadm_mldsa65_verify(vpk, vm, vsg, convert_to('another-context', 'UTF8')), 'another message or another context never verifies');
+    PERFORM pg_temp.ad75_ok(NOT desk.fadm_mldsa65_verify(vpk, vm, set_byte(vsg, 1700, get_byte(vsg, 1700) # 16), vc) AND NOT desk.fadm_mldsa65_verify(vpk, vm, set_byte(vsg, 5, get_byte(vsg, 5) # 1), vc) AND NOT desk.fadm_mldsa65_verify(set_byte(vpk, 40, get_byte(vpk, 40) # 1), vm, vsg, vc), 'one changed bit in the signature or the key is refused');
+    PERFORM pg_temp.ad75_ok(NOT desk.fadm_mldsa65_verify(substring(vpk FROM 1 FOR 100), vm, vsg, vc) AND NOT desk.fadm_mldsa65_verify(vpk, vm, substring(vsg FROM 1 FOR 3308), vc) AND desk.fadm_mldsa65_verify(NULL, vm, vsg, vc) IS NOT TRUE, 'a short key or signature is false, never an error');
+    PERFORM pg_temp.ad75_ok(desk.fadm_name_head_sql_verify(at_id, substring(vpk FROM 1 FOR 100)) ->> 'why' = 'bad_input' AND desk.fadm_name_head_sql_verify(-1, vpk) ->> 'why' = 'no_such_attestation' AND desk.fadm_name_head_sql_verify(at_id, vpk) ->> 'why' = 'key_mismatch', 'the database check refuses a bad key, an unknown attestation and a key that is not the one named in the attestation');
+    PERFORM desk.fadm_name_head_verify_put(at_id, 'desk-rust.selftest', true, true);
+    PERFORM pg_temp.ad75_ok(desk.fadm_name_head_sql_pending('ad75-key-' || substr(sfx, 1, 8)) @> to_jsonb(at_id) AND desk.fadm_name_head_sql_pending('no-such-key-000') = '[]'::jsonb, 'an attestation with a Rust receipt and no database receipt waits on the database list');
+    PERFORM pg_temp.ad75_ok(NOT has_function_privilege('desk_app', 'desk.fadm_mldsa65_verify(bytea, bytea, bytea, bytea)', 'EXECUTE') AND has_function_privilege('desk_app', 'desk.fadm_name_head_sql_verify(bigint, bytea)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.fadm_name_head_sql_verify(bigint, bytea)', 'EXECUTE'), 'only the one door is open to the app role');
+  END;
   -- 42..52 the picture list: skeleton uniqueness, the Merkle root, the proof
   r := desk.fadm_photo_meta(d);
   PERFORM pg_temp.ad75_ok(desk.fadm_photo_meta(gen_random_uuid()) IS NULL AND desk.fadm_photo_meta(NULL) IS NULL, 'a stranger gets nothing');
@@ -1183,7 +1497,7 @@ BEGIN
   ALTER TABLE desk.fadm_name_event ENABLE TRIGGER fadm_name_event_period;
   BEGIN INSERT INTO desk.fadm_name_period (owner_id, event_id, name, skeleton, active, valid) VALUES (k, spare, nm_k, desk.fadm_name_skeleton(nm_k), true, tstzrange(clock_timestamp() - interval '1 hour', clock_timestamp() + interval '1 hour', '[)')); RAISE EXCEPTION 'no refusal';
   EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD75 selftest: overlapping periods of one person were accepted'; ELSIF SQLSTATE <> '23P01' THEN RAISE EXCEPTION 'AD75 selftest: refused for the wrong reason (%)', SQLSTATE; END IF; END;
-  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_name_period'::regclass AND conname = 'fadm_name_period_no_overlap') THEN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'desk.fadm_name_period'::regclass AND conname IN ('fadm_name_period_temporal', 'fadm_name_period_no_overlap')) THEN
     ALTER TABLE desk.fadm_name_period DISABLE TRIGGER fadm_name_period_nooverlap;
     BEGIN INSERT INTO desk.fadm_name_period (owner_id, event_id, name, skeleton, active, valid) VALUES (k, spare, nm_k, desk.fadm_name_skeleton(nm_k), true, tstzrange(clock_timestamp() - interval '1 hour', clock_timestamp() + interval '1 hour', '[)')); RAISE EXCEPTION 'no refusal';
     EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD75 selftest: the GiST exclusion constraint did not refuse an overlap'; ELSIF SQLSTATE <> '23P01' THEN RAISE EXCEPTION 'AD75 selftest: refused for the wrong reason (%)', SQLSTATE; END IF; END;

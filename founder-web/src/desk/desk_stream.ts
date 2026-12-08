@@ -8,6 +8,9 @@ import { wtUrl } from "./desk_host_pure";
 import { DESK_PIN_KEY } from "./desk_kernel";
 import { backoffMs, fatal, overall, parsePong, parsePulse, pingBytes, PING_EVERY_MS, PulseBook, splitLines, TRACKS, type StreamState, type Track } from "./desk_stream_pure";
 
+// PHOTO OVER WEBTRANSPORT (9 Dec 2026): the live session, so a photo stream can ride the SAME QUIC connection (desk_photo_wt.ts). null = not connected.
+let liveSession: WebTransport | null = null;
+export const bridgeSession = (): WebTransport | null => liveSession;
 export type Frames = Partial<Record<Track, unknown>>;
 export type Snapshot = { state: StreamState; data: Frames; rttMs?: number };
 const URL_BASE = wtUrl();   // MIG-1: same name as the page (one place: desk_host_pure.ts)
@@ -66,7 +69,7 @@ export function openBridge(onChange: (s: Snapshot) => void): () => void {
         } catch { /* closed */ }
       })();
     }
-    connected = true; everConnected = true; emit(true);
+    connected = true; everConnected = true; liveSession = session; emit(true);
     const rd = bi.readable.getReader(), dec = new TextDecoder(); let buf = "";
     for (;;) {
       const { value, done } = await rd.read(); if (done || stopped) break;
@@ -86,11 +89,11 @@ export function openBridge(onChange: (s: Snapshot) => void): () => void {
   (async () => {
     while (!stopped) {
       try { await once(); } catch { /* any failure = offline, then retry WebTransport (no other transport exists for the Desk) */ }
-      connected = false; try { wt?.close(); } catch { /* already closed */ } wt = null; emit(true);
+      connected = false; if (liveSession === wt) liveSession = null; try { wt?.close(); } catch { /* already closed */ } wt = null; emit(true);
       if (stopped) break;
       await new Promise((r) => window.setTimeout(r, backoffMs(attempt++, Math.random())));
     }
   })();
   emit(true);
-  return () => { stopped = true; window.clearInterval(timer); try { wt?.close(); } catch { /* already closed */ } };
+  return () => { stopped = true; window.clearInterval(timer); if (liveSession === wt) liveSession = null; try { wt?.close(); } catch { /* already closed */ } };
 }

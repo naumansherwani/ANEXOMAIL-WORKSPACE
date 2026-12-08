@@ -84,6 +84,8 @@ export function verify_answer(pinned_pub_hex: string, method: string, path: stri
  */
 export function verify_frame(pinned_pub_hex: string, now: number, last_seq: number, line: string): string;
 
+export function verify_photo_frame(pinned_pub_hex: string, now: number, last_seq: number, line: string): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
@@ -104,6 +106,7 @@ export interface InitOutput {
     readonly vault_wipe: () => void;
     readonly verify_answer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => void;
     readonly verify_frame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly verify_photo_frame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly __wbindgen_export: (a: number) => void;
     readonly __wbindgen_export2: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

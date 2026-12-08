@@ -2,6 +2,7 @@
 // Every call goes through deskCall (RFC 9421 signed both ways, Ed25519 AND ML-DSA-65, RFC 9530 Content-Digest, WIMSE nonce echo, kernel checked). A picture is shown only after its SHA-256 equals the digest in the signed answer; any doubt = initials.
 import { deskCall } from "./desk_kernel";
 import type { Call } from "./desk_settings_sync";
+import { photoOverWt } from "./desk_photo_wt";
 import { drawRect, marginColour, BIG_PX, SMALL_PX, cropBox, dataUrl, newPhotoRequestId, parseGet, parseMeta, parsePut, pickProblem, pixelProblem, safeToShow, sniffMatches, whyWords, type Crop, type PhotoMeta } from "./desk_photo_pure";
 
 export type Shrunk = { mime: "image/webp" | "image/jpeg"; big: Uint8Array; small: Uint8Array };
@@ -59,8 +60,10 @@ const urls = new Map<string, string>();   // owner:version:size -> data address 
 export async function loadPhotoUrl(owner: string, version: number, size: "small" | "big", call: Call = deskCall as Call): Promise<string | null> {
   const key = `${owner}:${version}:${size}`; const hit = urls.get(key); if (hit) return hit;
   try {
-    const r = await call("POST", "/desk/v1/photo/get", { owner, size });
-    const g = r.status === 200 ? parseGet(r.json) : null;
+    // PHOTO OVER WEBTRANSPORT first (the same QUIC connection as the live Bridge, every answer a kernel-verified signed frame); when that path is not there, the signed HTTP/3 door.
+    const viaWt = call === (deskCall as Call) ? await photoOverWt(owner, size) : undefined;
+    let g = viaWt !== undefined ? parseGet(viaWt) : null;
+    if (!g) { const r = await call("POST", "/desk/v1/photo/get", { owner, size }); g = r.status === 200 ? parseGet(r.json) : null; }
     if (!g || g.none || g.owner !== owner || g.size !== size) return null;
     const bytes = unb64(g.b64);
     if ((await sha256Hex(bytes)) !== g.sha256 || !safeToShow(g.mime, bytes)) return null;

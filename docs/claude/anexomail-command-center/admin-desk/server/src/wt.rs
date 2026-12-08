@@ -47,7 +47,85 @@ impl PongGate {
 
 /// Source of one track: (token, track) -> JSON text, or the HTTP-style status of a refusal. Production = bridge::track; tests inject their own.
 pub type Fetch = Arc<dyn Fn(String, &'static str) -> Pin<Box<dyn Future<Output = Result<String, u16>> + Send>> + Send + Sync>;
-pub struct Cfg { pub host: String, pub fetch: Fetch }
+pub struct Cfg { pub host: String, pub fetch: Fetch, pub photo: Option<PhotoFetch> }
+
+// ---- PHOTO OVER THE SAME WEBTRANSPORT SESSION (his 9 Dec 2026 01:14 order) ---------------------------------------------------------------------------------------------
+// A SECOND bidirectional stream of the session the Bridge already holds: no new connection, no new handshake, no HTTP request per picture. The page sends the same signed hello
+// (fresh nonce, request MAC), then one line per picture: `PHOTO <owner uuid> <small|big>\n`. Every answer is ONE Desk-signed frame (method WT, path /wt/bridge/photo, own rising seq)
+// whose data is {"owner","size","photo":<the answer of desk.fadm_photo_get>} or {"owner","size","photo":null,"why":"<word>"}. The kernel verifies the frame (verify_photo_frame) and the
+// page still checks the SHA-256 of the bytes against the digest inside the signed answer. The bridge stream above is not touched by this.
+pub const PHOTO_TRACK: &str = "photo";
+pub const PHOTO_STREAMS: usize = 4;           // photo streams of one session at the same time
+pub const PHOTO_IDLE: Duration = Duration::from_secs(90);
+pub const PHOTO_MAX_REQ: u32 = 512;        // pictures per stream; the page opens a new stream after that
+pub const PHOTO_PER_WINDOW: u32 = 60;      // at most this many requests in PHOTO_WINDOW; more = "slow_down" (never silence)
+pub const PHOTO_WINDOW: Duration = Duration::from_secs(10);
+pub const PHOTO_LINE_MAX: usize = 64;
+/// (token, owner uuid, size) -> the JSON text of the photo answer, or the HTTP-style status of a refusal. Production = photo::wt_get.
+pub type PhotoFetch = Arc<dyn Fn(String, String, &'static str) -> Pin<Box<dyn Future<Output = Result<String, u16>> + Send>> + Send + Sync>;
+/// `PHOTO <36 char lower-case uuid> <small|big>` (no line end) -> (owner, size). Anything else is None.
+pub fn parse_photo_req(line: &[u8]) -> Option<(String, &'static str)> {
+    let s = std::str::from_utf8(line).ok()?;
+    let mut it = s.split(' ');
+    let (a, o, z, none) = (it.next()?, it.next()?, it.next()?, it.next());
+    if a != "PHOTO" || none.is_some() { return None; }
+    let ok = o.len() == 36 && o.bytes().enumerate().all(|(i, b)| if matches!(i, 8 | 13 | 18 | 23) { b == b'-' } else { matches!(b, b'0'..=b'9' | b'a'..=b'f') });
+    if !ok { return None; }
+    Some((o.to_string(), match z { "small" => "small", "big" => "big", _ => return None }))
+}
+/// The data of one photo frame. `photo` must be JSON text (the database answer); None = a refusal with its word.
+pub fn photo_data(owner: &str, size: &str, photo: Option<&str>, why: &str) -> String {
+    match photo { Some(j) => format!("{{\"owner\":\"{owner}\",\"size\":\"{size}\",\"photo\":{j}}}"), None => format!("{{\"owner\":\"{owner}\",\"size\":\"{size}\",\"photo\":null,\"why\":\"{why}\"}}") }
+}
+/// One photo stream. Returns the close code (0 done, 2 bad hello or bad line, 3 refused, 4 ended by sign-out).
+pub async fn photo_session<W, R>(send: &mut W, recv: &mut R, cfg: &Cfg) -> u32
+where W: tokio::io::AsyncWrite + Unpin, R: tokio::io::AsyncRead + Unpin {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let Some(fetch) = cfg.photo.as_ref() else { let _ = send.write_all(b"ERR 404\n").await; let _ = send.shutdown().await; return 3 };
+    let mut buf: Vec<u8> = Vec::with_capacity(256);
+    let got = tokio::time::timeout(HELLO_WAIT, async {
+        let mut one = [0u8; 256];
+        loop { match recv.read(&mut one).await { Ok(k) if k > 0 => { buf.extend_from_slice(&one[..k]); if buf.contains(&b'\n') { return true; } if buf.len() > 512 { return false; } } _ => return false } }
+    }).await.unwrap_or(false);
+    if !got { let _ = send.write_all(b"ERR 400\n").await; let _ = send.shutdown().await; return 2; }
+    let end = buf.iter().position(|b| *b == b'\n').map(|i| i + 1).unwrap_or(buf.len());
+    let h = match parse_hello(&buf[..end]) { Ok(h) => h, Err(_) => { let _ = send.write_all(b"ERR 400\n").await; let _ = send.shutdown().await; return 2; } };
+    if let Err(e) = crate::sign::verify_req(&h.token, "WT", PATH, &h.nonce, h.ts, b"", &h.mac, crate::signed::now_secs()) { let _ = send.write_all(format!("ERR 401 {e}\n").as_bytes()).await; let _ = send.shutdown().await; return 3; }
+    if !crate::signed::nonce_fresh(&h.token, &h.nonce) { let _ = send.write_all(b"ERR 401 replayed_request\n").await; let _ = send.shutdown().await; return 3; }
+    let salt = format!("{}{}", h.nonce, h.mac);
+    buf.drain(..end);
+    let (mut seq, mut asked) = (0u64, 0u32);
+    let (mut win_start, mut win_used) = (tokio::time::Instant::now(), 0u32);
+    loop {
+        // every complete line that is already here
+        while let Some(i) = buf.iter().position(|b| *b == b'\n') {
+            let line: Vec<u8> = buf.drain(..=i).collect();
+            let Some((of, size)) = parse_photo_req(&line[..line.len() - 1]) else { let _ = send.write_all(b"ERR 400\n").await; let _ = send.shutdown().await; return 2 };
+            asked += 1;
+            if asked > PHOTO_MAX_REQ { let _ = send.shutdown().await; return 0; }
+            let now = tokio::time::Instant::now();
+            if now.duration_since(win_start) >= PHOTO_WINDOW { win_start = now; win_used = 0; }
+            win_used += 1;
+            let data = if win_used > PHOTO_PER_WINDOW { photo_data(&of, size, None, "slow_down") } else {
+                match tokio::time::timeout(FETCH_WAIT * 3, fetch(h.token.clone(), of.clone(), size)).await {
+                    Ok(Ok(j)) if serde_json::from_str::<serde_json::Value>(&j).is_ok() => photo_data(&of, size, Some(&j), ""),
+                    Ok(Err(code)) if code == 401 => { let _ = send.write_all(b"ERR 401\n").await; let _ = send.shutdown().await; return 4; }
+                    Ok(Err(403)) | Ok(Err(404)) => photo_data(&of, size, None, "not_allowed"),
+                    Ok(Err(400)) => photo_data(&of, size, None, "bad_input"),
+                    _ => photo_data(&of, size, None, "unavailable"),
+                }
+            };
+            seq += 1;
+            let body = frame_body(seq, PHOTO_TRACK, &data);
+            let Some(mut line) = crate::signed::seal_frame(&format!("{PATH}/{PHOTO_TRACK}"), &frame_nonce(&salt, seq), &body).map(String::into_bytes) else { let _ = send.write_all(b"ERR 503\n").await; return 3 };
+            line.push(b'\n');
+            if send.write_all(&line).await.is_err() { return 0; }
+        }
+        if buf.len() > PHOTO_LINE_MAX { let _ = send.write_all(b"ERR 400\n").await; let _ = send.shutdown().await; return 2; }
+        let mut one = [0u8; 256];
+        match tokio::time::timeout(PHOTO_IDLE, recv.read(&mut one)).await { Ok(Ok(k)) if k > 0 => buf.extend_from_slice(&one[..k]), _ => { let _ = send.shutdown().await; return 0; } }
+    }
+}
 
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 pub struct Active;
@@ -203,16 +281,28 @@ mod tests {
             Ok(match track { "summary" => r#"{"p1":0}"#.to_string(), "services" => r#"[{"name":"db"}]"#.to_string(), "plans" => r#"{"n":0,"plans":[]}"#.to_string(), _ => "[]".to_string() })
         }))
     }
+    fn fake_photo() -> PhotoFetch {
+        Arc::new(|t: String, of: String, size: &'static str| Box::pin(async move {
+            if t.starts_with("dead") { return Err(401); }
+            if of.starts_with("00000000") { return Err(403); }
+            if of.starts_with("11111111") { return Ok(r#"{"none":true}"#.to_string()); }
+            Ok(format!(r#"{{"ok":true,"owner":"{of}","version":3,"mime":"image/webp","size":"{size}","sha256":"{}","b64":"UklGRg=="}}"#, "ab".repeat(32)))
+        }))
+    }
     async fn start(fetch: Fetch) -> Option<(u16, Vec<u8>)> {
         let (c, k) = test_cert()?;
-        let f = std::env::temp_dir().join("desk-wt-test.seed");
-        std::fs::write(&f, "0303030303030303030303030303030303030303030303030303030303030303").unwrap();
-        unsafe { std::env::set_var("DESK_SIGN_SEED_FILE", &f); }
-        signed::init();
+        // once for the whole test binary: two tests writing the seed file at the same moment could let the signer read a half-written file
+        static SEED: std::sync::Once = std::sync::Once::new();
+        SEED.call_once(|| {
+            let f = std::env::temp_dir().join("desk-wt-test.seed");
+            std::fs::write(&f, "0303030303030303030303030303030303030303030303030303030303030303").unwrap();
+            unsafe { std::env::set_var("DESK_SIGN_SEED_FILE", &f); }
+            signed::init();
+        });
         let ep = quinn::Endpoint::server(h3::quic_config(h3::server_config(&c, &k).unwrap()).unwrap(), "127.0.0.1:0".parse().unwrap()).unwrap();
         let port = ep.local_addr().unwrap().port();
         let router = axum::Router::new().route("/desk/v1/health", axum::routing::get(|| async { "ok" }));
-        tokio::spawn(h3::serve(ep, router, "localhost".into(), Some(Arc::new(Cfg { host: "localhost".into(), fetch }))));
+        tokio::spawn(h3::serve(ep, router, "localhost".into(), Some(Arc::new(Cfg { host: "localhost".into(), fetch, photo: Some(fake_photo()) }))));
         Some((port, c))
     }
     /// Connect with `path`, send `hello`, read for up to `wait`.
@@ -343,8 +433,57 @@ mod tests {
         let fetch: Fetch = Arc::new(move |_t: String, track: &'static str| { let n = n.clone(); Box::pin(async move {
             Ok(match track { "summary" => format!("{{\"p1\":{}}}", n.fetch_add(1, Ordering::SeqCst) / 3 % 2), "services" => r#"[{"name":"db","state":"up"}]"#.into(), _ => "[]".into() })
         }) });
-        tokio::spawn(h3::serve(ep, axum::Router::new(), "admindesk.anexomail.com".into(), Some(Arc::new(Cfg { host: "admindesk.anexomail.com".into(), fetch }))));
+        tokio::spawn(h3::serve(ep, axum::Router::new(), "admindesk.anexomail.com".into(), Some(Arc::new(Cfg { host: "admindesk.anexomail.com".into(), fetch, photo: None }))));
         println!("PUB {}", signed::public_hex().unwrap());
         tokio::time::sleep(Duration::from_secs(240)).await;
+    }
+    #[test] fn photo_request_lines_are_closed() {
+        let u = "0a1b2c3d-0000-4000-8000-00000000abcd";
+        assert_eq!(parse_photo_req(format!("PHOTO {u} small").as_bytes()), Some((u.to_string(), "small")));
+        assert_eq!(parse_photo_req(format!("PHOTO {u} big").as_bytes()), Some((u.to_string(), "big")));
+        for bad in [format!("PHOTO {u} huge"), format!("PHOTO {u}"), format!("PHOTO {u} small x"), format!("photo {u} small"), format!("PHOTO {} small", u.to_uppercase()), format!("PHOTO {} small", &u[..35]), format!("PHOTO {} small", u.replace('-', "_")), "PHOTO ' or 1=1 -- small".to_string(), String::new()] {
+            assert_eq!(parse_photo_req(bad.as_bytes()), None, "{bad}");
+        }
+        let d: serde_json::Value = serde_json::from_str(&photo_data(u, "big", Some(r#"{"none":true}"#), "")).unwrap(); assert_eq!(d["photo"]["none"], true); assert_eq!(d["owner"], u);
+        let d: serde_json::Value = serde_json::from_str(&photo_data(u, "small", None, "slow_down")).unwrap(); assert!(d["photo"].is_null()); assert_eq!(d["why"], "slow_down");
+    }
+    /// REAL loopback over QUIC: the Bridge stream runs on the first stream, pictures are asked on a SECOND stream of the same session; every answer is a signed frame with a rising seq.
+    #[tokio::test]
+    async fn photos_come_as_signed_frames_on_a_second_stream_of_the_same_session() {
+        let Some((port, cert)) = start(fake(None)).await else { return };
+        let tok = "c".repeat(64);
+        let cl = client(&cert);
+        let conn = cl.connect(format!("https://localhost:{port}{PATH}")).await.unwrap();
+        let (mut s, mut r) = conn.open_bi().await.unwrap().await.unwrap();
+        s.write_all(hello(&tok, &"11".repeat(16), signed::now_secs()).as_bytes()).await.unwrap();
+        let mut b = [0u8; 4096]; let k = tokio::time::timeout(Duration::from_secs(5), r.read(&mut b)).await.unwrap().unwrap().unwrap(); assert!(k > 0, "the bridge stream answers first");
+        let (mut ps, mut pr) = conn.open_bi().await.unwrap().await.unwrap();
+        let (a, n, z) = ("0a1b2c3d-0000-4000-8000-00000000abcd", "11111111-0000-4000-8000-00000000abcd", "00000000-0000-4000-8000-00000000abcd");
+        ps.write_all(format!("{}PHOTO {a} small\nPHOTO {n} big\nPHOTO {z} small\n", hello(&tok, &"22".repeat(16), signed::now_secs())).as_bytes()).await.unwrap();
+        let mut out = Vec::new(); let end = tokio::time::Instant::now() + Duration::from_secs(5);
+        while out.iter().filter(|c| **c == b'\n').count() < 3 { match tokio::time::timeout_at(end, pr.read(&mut b)).await { Ok(Ok(Some(k))) => out.extend_from_slice(&b[..k]), _ => break } }
+        let text = String::from_utf8(out).unwrap(); let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 3, "{text}");
+        for (i, l) in lines.iter().enumerate() {
+            let bj = verify_line(l).expect("every photo frame carries the Desk signature over the path /wt/bridge/photo");
+            assert_eq!(bj["track"], "photo"); assert_eq!(bj["seq"], (i + 1) as u64);
+        }
+        let d = |i: usize| -> serde_json::Value { let e: serde_json::Value = serde_json::from_str(lines[i]).unwrap(); serde_json::from_str::<serde_json::Value>(e["body"].as_str().unwrap()).unwrap()["data"].clone() };
+        assert_eq!(d(0)["owner"], a); assert_eq!(d(0)["size"], "small"); assert_eq!(d(0)["photo"]["ok"], true); assert_eq!(d(0)["photo"]["owner"], a);
+        assert_eq!(d(1)["photo"]["none"], true);
+        assert!(d(2)["photo"].is_null()); assert_eq!(d(2)["why"], "not_allowed");
+        // a bad line ends the stream with ERR 400 and no frame
+        let (mut bs, mut br) = conn.open_bi().await.unwrap().await.unwrap();
+        bs.write_all(format!("{}PHOTO x y\n", hello(&tok, &"33".repeat(16), signed::now_secs())).as_bytes()).await.unwrap();
+        let k = tokio::time::timeout(Duration::from_secs(5), br.read(&mut b)).await.unwrap().unwrap().unwrap_or(0); assert_eq!(&b[..k], b"ERR 400\n");
+        // a replayed hello and a hello without a valid MAC never get a picture
+        let (mut rs, mut rr) = conn.open_bi().await.unwrap().await.unwrap();
+        rs.write_all(format!("{}PHOTO {a} small\n", hello(&tok, &"22".repeat(16), signed::now_secs())).as_bytes()).await.unwrap();
+        let k = tokio::time::timeout(Duration::from_secs(5), rr.read(&mut b)).await.unwrap().unwrap().unwrap_or(0); assert!(b[..k].starts_with(b"ERR 401"), "{:?}", String::from_utf8_lossy(&b[..k]));
+        // a signed-out session ends with ERR 401
+        let dead = format!("dead{}", "c".repeat(60));
+        let (mut ds, mut dr) = conn.open_bi().await.unwrap().await.unwrap();
+        ds.write_all(format!("{}PHOTO {a} small\n", hello(&dead, &"44".repeat(16), signed::now_secs())).as_bytes()).await.unwrap();
+        let k = tokio::time::timeout(Duration::from_secs(5), dr.read(&mut b)).await.unwrap().unwrap().unwrap_or(0); assert_eq!(&b[..k], b"ERR 401\n");
     }
 }

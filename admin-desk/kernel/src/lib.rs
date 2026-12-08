@@ -31,6 +31,8 @@ pub fn stream_hello(token: &str, nonce_hex: &str, ts: f64) -> Result<String, JsE
 /// Phase C2: verify ONE stream line. Returns the frame JSON {"seq","track","data"} only when signature, track, clock and seq (== last_seq + 1) all pass.
 #[wasm_bindgen]
 pub fn verify_frame(pinned_pub_hex: &str, now: f64, last_seq: f64, line: &str) -> Result<String, JsError> { wire::verify_frame(pinned_pub_hex, now as i64, last_seq as u64, line).map_err(|e| JsError::new(e)) }
+#[wasm_bindgen]
+pub fn verify_photo_frame(pinned_pub_hex: &str, now: f64, last_seq: f64, line: &str) -> Result<String, JsError> { wire::verify_photo_frame(pinned_pub_hex, now as i64, last_seq as u64, line).map_err(|e| JsError::new(e)) }
 
 /// Phase C2: true when a track's last verified frame is older than 12 s.
 #[wasm_bindgen]

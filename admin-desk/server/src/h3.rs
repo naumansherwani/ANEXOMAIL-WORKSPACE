@@ -146,7 +146,25 @@ async fn webtransport(req: Request<()>, mut stream: h3::server::RequestStream<h3
         }
         std::future::pending::<()>().await   // a closed datagram path never ends the signed stream; the stream decides
     };
-    tokio::select! { _ = crate::wt::session(&mut send, &mut recv, &cfg, Some(&pulse)) => {}, _ = pings => {} }
+    // PHOTO OVER WEBTRANSPORT: every further bidirectional stream of this session is a photo stream (wt::photo_session), at most PHOTO_STREAMS at once; it never ends the Bridge stream.
+    // The JoinSet aborts every photo task when this session ends.
+    let photos = async {
+        let mut set = tokio::task::JoinSet::new();
+        loop {
+            match session.accept_bi().await {
+                Ok(Some(h3_webtransport::server::AcceptedBi::BidiStream(_, pb))) => {
+                    while set.try_join_next().is_some() {}
+                    if set.len() >= crate::wt::PHOTO_STREAMS { continue; }   // too many at once: the new stream is dropped (reset), the page falls back to its signed HTTP/3 door
+                    let cfg = cfg.clone();
+                    set.spawn(async move { let (mut pr, mut ps) = tokio::io::split(pb); let _ = crate::wt::photo_session(&mut ps, &mut pr, &cfg).await; });
+                }
+                Ok(Some(_)) => continue,
+                _ => break,
+            }
+        }
+        std::future::pending::<()>().await
+    };
+    tokio::select! { _ = crate::wt::session(&mut send, &mut recv, &cfg, Some(&pulse)) => {}, _ = pings => {}, _ = photos => {} }
     // let the peer read the last frames before the session is dropped
     let _ = tokio::time::timeout(Duration::from_secs(5), async { loop { match session.accept_bi().await { Ok(Some(_)) => continue, _ => break } } }).await;
 }

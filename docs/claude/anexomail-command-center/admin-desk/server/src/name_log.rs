@@ -60,7 +60,7 @@ pub fn verify_head(ed_pub_hex: &str, pq_pub: &[u8], base: &str, ed_sig: &[u8], p
 // ------------------------------------------------------------------ the job
 
 #[derive(Debug, Default, PartialEq)]
-pub struct Summary { pub signed: usize, pub already: usize, pub verified: usize, pub rejected: usize, pub foreign: usize, pub audit: String }
+pub struct Summary { pub signed: usize, pub already: usize, pub verified: usize, pub rejected: usize, pub foreign: usize, pub sql_verified: usize, pub sql_rejected: usize, pub audit: String }
 
 fn jstr<'a>(v: &'a Value, k: &str) -> Result<&'a str, String> { v.get(k).and_then(Value::as_str).ok_or_else(|| format!("ERROR: the work list has no {k}")) }
 fn jint(v: &Value, k: &str) -> Result<i64, String> { v.get(k).and_then(Value::as_i64).ok_or_else(|| format!("ERROR: the work list has no {k}")) }
@@ -99,6 +99,17 @@ pub async fn run(c: &tokio_postgres::Client, ed: &sign::Signer, pqs: &pq::PqSign
         if r.get("duplicate") == Some(&Value::Bool(true)) { continue; }
         if e_ok && p_ok { s.verified += 1; } else { s.rejected += 1; }
     }
+    // 2b) THE DATABASE CHECKS THE ML-DSA-65 HALF ITSELF (AD75 pure PL/pgSQL FIPS 204 verifier): a second, independent receipt per attestation. The public key is bound to the key id inside the attestation.
+    let todo = c.query_one("select desk.fadm_name_head_sql_pending($1)::text", &[&key]).await.map_err(|e| format!("ERROR: database: {e}"))?;
+    let todo: Value = serde_json::from_str(&todo.get::<_, String>(0)).map_err(|e| format!("ERROR: database list: {e}"))?;
+    for at in todo.as_array().ok_or("ERROR: the database list is not a list")? {
+        let at = at.as_i64().ok_or("ERROR: the database list holds a bad id")?;
+        let r = c.query_one("select desk.fadm_name_head_sql_verify($1, $2)::text", &[&at, &pqs.public_bytes()]).await.map_err(|e| format!("ERROR: database: {e}"))?;
+        let r: Value = serde_json::from_str(&r.get::<_, String>(0)).map_err(|e| format!("ERROR: database check answer: {e}"))?;
+        if r.get("ok") != Some(&Value::Bool(true)) { return Err(format!("ERROR: the database refused to check attestation {at}: {}", r.get("why").and_then(Value::as_str).unwrap_or("?"))); }
+        if r.get("duplicate") == Some(&Value::Bool(true)) { continue; }
+        if r.get("result").and_then(Value::as_str) == Some("verified") { s.sql_verified += 1; } else { s.sql_rejected += 1; }
+    }
     // 3) the self-audit (one ledger line per change; counts only)
     let a = one(c, "select desk.fadm_photo_names_audit()::text").await?;
     s.audit = a.get("outcome").and_then(Value::as_str).unwrap_or("?").to_string();
@@ -113,8 +124,8 @@ pub async fn cmd_sign() -> i32 {
     let c = match crate::door::connect().await { Ok(c) => c, Err(e) => { println!("NAME LOG SIGN FAIL: ERROR: database: {e}"); return 4 } };
     match run(&c, ed, pqs).await {
         Ok(r) => {
-            let bad = r.rejected > 0 || matches!(r.audit.as_str(), "log_broken" | "head_broken");
-            println!("NAME LOG SIGN {}: {} signed, {} already signed, {} verified, {} rejected, {} of another key left alone, audit {} (key {})", if bad { "FAIL" } else { "OK" }, r.signed, r.already, r.verified, r.rejected, r.foreign, r.audit, key_id(ed, pqs));
+            let bad = r.rejected > 0 || r.sql_rejected > 0 || matches!(r.audit.as_str(), "log_broken" | "head_broken");
+            println!("NAME LOG SIGN {}: {} signed, {} already signed, {} verified, {} rejected, {} verified by the database itself (ML-DSA-65 in SQL), {} rejected by the database, {} of another key left alone, audit {} (key {})", if bad { "FAIL" } else { "OK" }, r.signed, r.already, r.verified, r.rejected, r.sql_verified, r.sql_rejected, r.foreign, r.audit, key_id(ed, pqs));
             if bad { 3 } else { 0 }
         }
         Err(e) => { println!("NAME LOG SIGN FAIL: {e}"); 4 }
@@ -244,6 +255,36 @@ mod tests {
         let url = std::env::var("DESK_TEST_ADMIN_URL").ok()?;
         let (c, conn) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await.expect("DESK_TEST_ADMIN_URL is set but the connection failed"); tokio::spawn(conn); Some(c)
     }
+    // The database's own ML-DSA-65 verifier (AD75, pure PL/pgSQL, FIPS 204) must give the SAME answer as the Rust verifier for good, tampered, moved and foreign signatures.
+    #[tokio::test] async fn the_sql_mldsa65_verifier_agrees_with_rust_on_real_postgres() {
+        let Some(c) = pg().await else { eprintln!("name_log: no DESK_TEST_ADMIN_URL, SQL ML-DSA test skipped"); return };
+        if one(&c, "select to_jsonb(to_regprocedure('desk.fadm_mldsa65_verify(bytea,bytea,bytea,bytea)') is not null)::text").await.ok() != Some(Value::Bool(true)) { eprintln!("name_log: the SQL verifier is not in the scratch db: skipped"); return; }
+        let hexs = |b: &[u8]| sign::hex(b);
+        let q = |pk: &[u8], m: &[u8], s: &[u8], ctx: &[u8]| format!("select to_jsonb(desk.fadm_mldsa65_verify(decode('{}','hex'), decode('{}','hex'), decode('{}','hex'), decode('{}','hex')))::text", hexs(pk), hexs(m), hexs(s), hexs(ctx));
+        let mut cases = 0;
+        for (n, seed) in ["0e", "21", "5a", "c3"].iter().enumerate() {
+            let p = pq::PqSigner::from_seed_hex(&seed.repeat(32)).unwrap();
+            let base = head_base(5 + n as i64, &hx("cd"), &hx("ab")).unwrap(); let m = base.as_bytes();
+            let sg = p.sign_ctx(m, CTX).unwrap();
+            assert_eq!(one(&c, &q(p.public_bytes(), m, &sg, CTX)).await.unwrap(), Value::Bool(true), "a good signature verifies in SQL (seed {seed})");
+            let mut m2 = m.to_vec(); m2[3] ^= 1;
+            assert_eq!(one(&c, &q(p.public_bytes(), &m2, &sg, CTX)).await.unwrap(), Value::Bool(false), "another message");
+            assert_eq!(one(&c, &q(p.public_bytes(), m, &sg, pq::CTX)).await.unwrap(), Value::Bool(false), "another context");
+            for at in [0usize, 47, 48, 1700, 3247, 3250, 3308] {
+                let mut bad = sg.clone(); bad[at] ^= 0x10;
+                let sql_ok = one(&c, &q(p.public_bytes(), m, &bad, CTX)).await.unwrap(); let rust_ok = pq::verify_ctx(p.public_bytes(), m, &bad, CTX);
+                assert_eq!(sql_ok, Value::Bool(rust_ok), "SQL and Rust agree on a signature changed at byte {at}"); assert!(!rust_ok); cases += 1;
+            }
+            let mut pk2 = p.public_bytes().to_vec(); pk2[40] ^= 1;
+            assert_eq!(one(&c, &q(&pk2, m, &sg, CTX)).await.unwrap(), Value::Bool(false), "another public key");
+            assert_eq!(one(&c, &q(&p.public_bytes()[..100], m, &sg, CTX)).await.unwrap(), Value::Bool(false), "a short key is false, never an error");
+            if n == 0 && std::env::var("NL_PRINT_VECTOR").is_ok() { println!("VECTOR pk={} msg={} sig={} ctx={}", hexs(p.public_bytes()), hexs(m), hexs(&sg), hexs(CTX)); }
+        }
+        // an empty context and a long message
+        let p = pqs(); let long = vec![0x5au8; 3000]; let sg = p.sign_ctx(&long, b"").unwrap();
+        assert_eq!(one(&c, &q(p.public_bytes(), &long, &sg, b"")).await.unwrap(), Value::Bool(true), "empty context, long message");
+        assert!(cases >= 28);
+    }
     #[tokio::test] async fn the_signer_works_on_real_postgres_and_a_tampered_signature_turns_the_audit_red() {
         let Some(c) = pg().await else { eprintln!("name_log: no DESK_TEST_ADMIN_URL, real-PostgreSQL test skipped"); return };
         if one(&c, "select to_jsonb(to_regclass('desk.fadm_name_head_verify') is not null)::text").await.ok() != Some(Value::Bool(true)) { eprintln!("name_log: AD75 is not in the scratch db: skipped"); return; }
@@ -254,7 +295,10 @@ mod tests {
         assert!(r1.rejected == 0 && !r1.audit.is_empty(), "the first pass rejects nothing: {r1:?}");
         let counts = one(&c, &format!("select jsonb_build_object('att', (select count(*) from desk.fadm_name_head_attest), 'rcpt', (select count(*) from desk.fadm_name_head_verify where result = 'verified' and verifier = 'desk-rust.{}'))::text", e.kid())).await.unwrap();
         assert!(counts["att"].as_i64().unwrap() >= 1 && counts["rcpt"].as_i64().unwrap() >= 1, "every head has its hybrid attestation and a verified receipt: {counts}");
-        let r2 = run(&c, &e, &p).await.unwrap(); assert_eq!((r2.signed, r2.already, r2.verified, r2.rejected), (0, 0, 0, 0), "a second pass has nothing to do: {r2:?}");
+        assert_eq!(r1.sql_rejected, 0, "the database verifier rejects nothing: {r1:?}");
+        let sqlr = one(&c, &format!("select to_jsonb((select count(*) from desk.fadm_name_head_verify where result = 'verified' and pq_ok and verifier = 'sql-mldsa65.{}'))::text", p.kid())).await.unwrap();
+        assert!(sqlr.as_i64().unwrap() >= 1, "the database wrote its own ML-DSA-65 receipt for a real head: {sqlr}");
+        let r2 = run(&c, &e, &p).await.unwrap(); assert_eq!((r2.signed, r2.already, r2.verified, r2.rejected, r2.sql_verified, r2.sql_rejected), (0, 0, 0, 0, 0, 0), "a second pass has nothing to do: {r2:?}");
         // a key this process does not hold is never judged: nothing new is written
         let other = sign::Signer::from_seed_hex(&"07".repeat(32)).unwrap(); let other_pq = pq::PqSigner::from_seed_hex(&"08".repeat(32)).unwrap();
         let r3 = run(&c, &other, &other_pq).await.unwrap(); assert_eq!((r3.signed, r3.verified, r3.rejected), (0, 0, 0), "{r3:?}");

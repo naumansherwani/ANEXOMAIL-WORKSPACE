@@ -274,7 +274,7 @@ async fn main() {
             let alt = HeaderValue::from_str(&h3::alt_svc_value(port)).expect("alt-svc");
             app = app.layer(middleware::from_fn(move |req: Request, next: Next| { let alt = alt.clone(); async move { let mut r = next.run(req).await; r.headers_mut().insert(header::HeaderName::from_static("alt-svc"), alt); r } }));
             let fetch: wt::Fetch = std::sync::Arc::new(|t: String, track: &'static str| Box::pin(async move { bridge::track(&t, track).await }));
-            tokio::spawn(h3::serve(ep, app.clone(), hostcfg::host().to_string(), Some(std::sync::Arc::new(wt::Cfg { host: hostcfg::host().to_string(), fetch }))));
+            tokio::spawn(h3::serve(ep, app.clone(), hostcfg::host().to_string(), Some(std::sync::Arc::new(wt::Cfg { host: hostcfg::host().to_string(), fetch, photo: Some(std::sync::Arc::new(|t: String, of: String, size: &'static str| Box::pin(async move { photo::wt_get(&t, &of, size).await }))) }))));
         }
     }
     lmtp::start_from_env().await;   // B11-M: the inbound mail door, off unless DESK_LMTP_SOCK is set
