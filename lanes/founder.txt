@@ -485,6 +485,9 @@ founder-web/src/desk/desk_mailposture_pure.test.ts
 founder-web/src/desk/desk_mailposture_pure.ts
 founder-web/src/desk/desk_packages_pure.test.ts
 founder-web/src/desk/desk_packages_pure.ts
+founder-web/src/desk/desk_photo.ts
+founder-web/src/desk/desk_photo_pure.test.ts
+founder-web/src/desk/desk_photo_pure.ts
 founder-web/src/desk/desk_plain_pure.test.ts
 founder-web/src/desk/desk_plain_pure.ts
 founder-web/src/desk/desk_plan_pure.test.ts

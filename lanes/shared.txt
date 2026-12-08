@@ -363,6 +363,7 @@ admin-desk/server/src/main.rs
 admin-desk/server/src/packages.rs
 admin-desk/server/src/passkey.rs
 admin-desk/server/src/passkey_chromium_fixture.json
+admin-desk/server/src/photo.rs
 admin-desk/server/src/pq.rs
 admin-desk/server/src/pressure.rs
 admin-desk/server/src/probes.rs
@@ -462,6 +463,7 @@ admin-desk/sql/AD70.sql
 admin-desk/sql/AD71.sql
 admin-desk/sql/AD72.sql
 admin-desk/sql/AD73.sql
+admin-desk/sql/AD74.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -544,6 +546,7 @@ admin-desk/sql/checks/AD70-check.sql
 admin-desk/sql/checks/AD71-check.sql
 admin-desk/sql/checks/AD72-check.sql
 admin-desk/sql/checks/AD73-check.sql
+admin-desk/sql/checks/AD74-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

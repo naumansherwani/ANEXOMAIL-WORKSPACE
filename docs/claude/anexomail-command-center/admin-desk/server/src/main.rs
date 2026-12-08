@@ -30,6 +30,7 @@ mod case_correction; mod case_company; mod mailguard;
 mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_cp;
 mod escalations;
 mod hub_settings;
+mod photo;
 mod bridge_screen;
 mod bridge_refused;   // BL-29CC1-D5C U10 (AD71): the Refused crossings screen doors, read only except Mark seen, never a call to Executive Command
 mod level;   // BL-29CC1-EXECWORD: the staff hierarchy doors (AD60), Tokio timeout + join + watch + semaphore
@@ -225,6 +226,10 @@ async fn main() {
         .route("/desk/v1/settings/schedule", post(hub_settings::schedule))
         .route("/desk/v1/settings/list", post(hub_settings::list))
         .route("/desk/v1/settings/act", post(hub_settings::act))
+        .route("/desk/v1/photo/put", post(photo::put))
+        .route("/desk/v1/photo/remove", post(photo::remove))
+        .route("/desk/v1/photo/get", post(photo::get))
+        .route("/desk/v1/photo/meta", post(photo::meta))
         .route("/desk/v1/queues/pressure", post(pressure::queues))
         .route("/desk/v1/queues/risk", post(pressure::risk))
         .route("/desk/v1/security/health", post(security::health))

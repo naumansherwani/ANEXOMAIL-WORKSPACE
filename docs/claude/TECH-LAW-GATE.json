@@ -8872,6 +8872,69 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-148",
+   "why": "PP-1 any normal photo up to 10 MB (jpg, png, webp); too big or not a picture gets a plain message.",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "pickProblem",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-149",
+   "why": "PP-2 square crop with drag and zoom (the maths for the round preview).",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "dragCrop",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-150",
+   "why": "PP-3 the browser re-encodes to two sizes (512 and 96 px), no EXIF and no location; the original never leaves the browser.",
+   "file": "founder-web/src/desk/desk_photo.ts",
+   "must": "createImageBitmap",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-151",
+   "why": "PP-4 the server checks magic bytes, size after shrink, dimensions and scans with ClamAV (fail closed).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/photo.rs",
+   "must": "clamd_scan",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-152",
+   "why": "PP-5 stored in the Desk's own database with SHA-256 in the record; answers carry nosniff and no-store; no public photo address.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/photo.rs",
+   "must": "nosniff",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-153",
+   "why": "PP-6 SQL AD74: append-only hash-chained photo versions, each person writes only their own, forced RLS, selftest, CHECK.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD74.sql",
+   "must": "fadm_photo_chain",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-155",
+   "why": "PP-8 RULE 52: upload door registered behind the sealed router (HTTP/3 only, RFC 9421 both ways, RFC 9530 Content-Digest, hybrid signatures, kernel check).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "/desk/v1/photo/put",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

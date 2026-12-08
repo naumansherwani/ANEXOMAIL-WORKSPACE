@@ -182,4 +182,5 @@ WEB SEARCH (written here at once): (1) commit-confirmed (OpenConfig gNMI page): 
 - PP-7 Shown on the account button, the header, next to the person's actions in the case timeline and on the Team page; initials when no photo. Gate id BL-29CC1-D5C-154.
 - PP-8 RULE 52 ADVANCE: upload door HTTP/3 only, RFC 9530 Content-Digest checked, signed hybrid Ed25519 AND ML-DSA-65, kernel check; ledger line counts only. Gate id BL-29CC1-D5C-155.
 - PP-9 UI law: a demo of both screens first, his pick, then code; 390 / 820 / 1200+, 44 px targets. Gate id BL-29CC1-D5C-156.
+- PP-DESIGN (8 Dec 2026, written with the code): pictures live as bytes in the Hub own table desk.fadm_photo (big 512 px up to 256 KiB, small 96 px up to 32 KiB, WebP or JPEG), base64 inside the signed doors, RFC 9530 Content-Digest covered by signed::guard, dimensions parsed by hand in photo.rs, ClamAV clamd fail closed, id 154 and 156 are added WITH the screen.
 
