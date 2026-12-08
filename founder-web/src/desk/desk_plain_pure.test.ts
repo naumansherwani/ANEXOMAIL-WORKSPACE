@@ -3,7 +3,7 @@ import { BRIDGE, VAULT_LOCK, VERSION_LINE, comingSoon, groupWord, offIsNormal, u
 describe("D5c plain words", () => {
   test("version line and group words", () => {
     expect(VERSION_LINE).toBe("Anexomail Command OS · Release 1.0");
-    expect(groupWord("Restricted Vault Perimeter")).toBe("Security"); expect(groupWord("Unknown")).toBe("Unknown");
+    for (const h of ["Anexomail Workspace", "Customer Operations", "Anexomail Command OS", "Restricted Vault Perimeter"]) expect(groupWord(h)).toBe(h); expect(groupWord("Unknown")).toBe("Unknown");
   });
   test("no banned words on a screen", () => {
     const all = JSON.stringify([BRIDGE, VAULT_LOCK, offIsNormal(true), offIsNormal(false), comingSoon("Cases"), NO_SUCH_PAGE]);

@@ -7,13 +7,8 @@ export const PRODUCT = "Anexomail Command OS";
 export const RELEASE = "Release 1.0";
 export const VERSION_LINE = `${PRODUCT} · ${RELEASE}`;
 
-/** W10: the sidebar shows four plain group names; the stored group values stay as they are (nothing else reads the shown word). */
-const GROUP_WORDS: Record<string, string> = {
-  "Anexomail Workspace": "Workspace",
-  "Customer Operations": "Customers",
-  "Anexomail Command OS": "Command Center",
-  "Restricted Vault Perimeter": "Security",
-};
+/** W10 UNDONE by his word 9 Dec 2026 02:22: the sidebar group headings are the ORIGINAL ones from the first day (Anexomail Workspace, Customer Operations, Anexomail Command OS, Restricted Vault Perimeter). No plain-word rewrite of a heading. The function stays so nothing else changes. */
+const GROUP_WORDS: Record<string, string> = {};
 export const groupWord = (stored: string): string => GROUP_WORDS[stored] ?? stored;
 
 /** W1 to W9: the Bridge screen. The off state is NORMAL, never an alarm. */
