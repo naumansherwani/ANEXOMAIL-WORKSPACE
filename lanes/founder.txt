@@ -192,7 +192,7 @@ founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-YvaXp0Vz.wasm
-founder-web/dist-desk/assets/desk-CCu36O2g.js
+founder-web/dist-desk/assets/desk-BMOm5cUK.js
 founder-web/dist-desk/assets/desk-DfPWxxn6.css
 founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
@@ -421,6 +421,7 @@ founder-web/src/desk/DeskShell.tsx
 founder-web/src/desk/DeskSignIn.tsx
 founder-web/src/desk/DeskSpeed.tsx
 founder-web/src/desk/DeskStaff.tsx
+founder-web/src/desk/DeskTeam.tsx
 founder-web/src/desk/DeskTelemetry.tsx
 founder-web/src/desk/DeskTitle.tsx
 founder-web/src/desk/DeskVault.tsx
@@ -540,6 +541,8 @@ founder-web/src/desk/desk_stream_pure.test.ts
 founder-web/src/desk/desk_stream_pure.ts
 founder-web/src/desk/desk_systems_pure.test.ts
 founder-web/src/desk/desk_systems_pure.ts
+founder-web/src/desk/desk_team_pure.test.ts
+founder-web/src/desk/desk_team_pure.ts
 founder-web/src/desk/desk_title.test.ts
 founder-web/src/desk/desk_trend_pure.test.ts
 founder-web/src/desk/desk_trend_pure.ts

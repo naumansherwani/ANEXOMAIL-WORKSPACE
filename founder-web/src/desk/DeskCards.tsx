@@ -21,7 +21,7 @@ import { DeskBindException } from "./DeskBindException";
 import { DeskConsent } from "./DeskConsent";
 import { DeskQueuePressure, DeskSlaRisk } from "./DeskPressure";
 import { DeskSecurity } from "./DeskSecurity";
-import { DeskStaff } from "./DeskStaff";
+import { DeskTeam } from "./DeskTeam";
 import { DeskCustomers } from "./DeskCustomers";
 import { DeskDeliverability } from "./DeskDeliverability";
 import { DeskReports } from "./DeskReports";
@@ -99,6 +99,7 @@ function AlertItem({ r, act }: { r: AlertRow; act?: (body: object) => Promise<nu
 
 /** /dashboard/<sub>. Alerts and Service health show real stream rows; every other page says what it waits for. */
 export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { sub: string; search: string; hash: string; snap: Snapshot; nav: Nav; role?: string; act?: (body: object) => Promise<number> }) {
+  if (sub === "team") return <Shell title="Anexo Team" back nav={nav}><p>Everyone who works in this Hub: picture, role, who is online and on shift now, and who holds temporary access.</p><DeskTeam /></Shell>;   // his 9 Dec 2026 word: the sidebar item Anexo Team opens its own real screen; the old staff dashboard card opens the same one
   const card = cardById(sub);
   if (!card) {
     const planned = MODULES.find((m) => m.key === sub);
@@ -125,7 +126,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "reports") return <Shell title="Reports" back nav={nav}><p>{card.what}.</p><DeskReports /></Shell>;
   if (card.id === "deliverability") return <Shell title="Deliverability" back nav={nav}><p>{card.what}.</p><DeskDeliverability /><DeskMailPosture /></Shell>;
   if (card.id === "customers") return <Shell title="Customers and plans" back nav={nav}><p>{card.what}.</p><DeskCustomers plansFrame={snap.data.plans} /></Shell>;
-  if (card.id === "staff") return <Shell title="Staff online and shifts" back nav={nav}><p>{card.what}.</p><DeskStaff /></Shell>;
+  if (card.id === "staff") return <Shell title="Anexo Team" back nav={nav}><p>Everyone who works in this Hub: picture, role, who is online and on shift now, and who holds temporary access.</p><DeskTeam /></Shell>;
   if (card.id === "security") return <Shell title="Security Vault" back nav={nav}><KeyTransferFinish /><DeskLock><DeskSecurity /><DeskKeyLog /><DeskVault /><BridgeWindow /></DeskLock></Shell>;
   if (card.id === "queue") return <Shell title="Queue pressure" back nav={nav}><p>{card.what}.</p><DeskQueuePressure /></Shell>;
   if (card.id === "sla") return <Shell title="Live SLA clock" back nav={nav}><p>{card.what}.</p><DeskSlaRisk /></Shell>;

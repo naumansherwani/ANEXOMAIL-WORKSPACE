@@ -18,7 +18,7 @@ export const CARDS: Card[] = [
   { id: "bind", key: "0", label: "Company confirmation", track: "lookup", phase: "B13", wired: true, onBar: false, what: "Tie a case to its customer company by hand: one person proposes, a different person confirms", waits: "" },
   { id: "queue", key: "q", label: "Queue pressure", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Open, waiting and at-risk cases by queue", waits: "" },
   { id: "security", key: "e", label: "Security Vault", track: "lookup", phase: "D6", wired: true, onBar: false, what: VAULT_CARD_WHAT, waits: "" },
-  { id: "staff", key: "t", label: "Staff online and shifts", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Who is online, who is on shift, who holds temporary access right now", waits: "" },
+  { id: "staff", key: "t", label: "Anexo Team", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Everyone who works in this Hub: who is online, who is on shift, who holds temporary access right now", waits: "" },
   { id: "deliverability", key: "v", label: "Deliverability", track: "lookup", phase: "1m-5", wired: true, onBar: false, what: "Which company domains pass SPF, DKIM, DMARC and MX, which checks are stale, and which domains are stuck in verification", waits: "" },
   { id: "settings", key: "", label: "Settings", track: "lookup", phase: "BL-R3A0-MIGRATE", wired: true, onBar: false, what: "Your look on this device: the account button, its soft light and the light speed", waits: "" },
   { id: "movein", key: "m", label: "Managed Move-In", track: null, phase: "P", wired: false, onBar: false, what: "Batches, retries, domain verification", waits: "Not connected yet. Shows when customer move-in starts." },
