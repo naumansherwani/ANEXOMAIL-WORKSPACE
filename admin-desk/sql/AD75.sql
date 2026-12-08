@@ -1,5 +1,6 @@
 -- AD75 = AD01..AD74 CARRIED FORWARD (builds on AD01 desk.fadm_owner (id, display_name, status, active), AD02 desk.fadm_audit + desk.fadm_ledger_kind, AD03 desk.fadm_append_only_guard, AD09 desk.fadm_runbook_staff, AD35 desk.merkle_* (RFC 9162 MTH, audit path, consistency proof, both verifiers), AD53 desk.bridge_append_only, AD74 desk.fadm_photo + the five photo doors + desk.fadm_photo_audit; every older file is untouched)
 -- AD75 (phase BL-29CC1-D5C PART 3f COLLEAGUES' PHOTOS, SIDE: RESOLUTION HUB, his 8 Dec 2026 21:21 + 22:27 orders; REWRITTEN to world-class by his 23:46 order 'AD75 sql edit kero duniya ka advance sql phir se likho, websearch se bhi lo, rule 52 advance technology jitni bhi database main dalo'): the Team page and the case timeline show a colleague's picture next to his name; his question 'ID kahan se aaye ga': the id exists, but those two installed signed answers carry NAMES only, so the bridge from a name to a person must be provably safe.
+-- THIS FILE IS PLAIN ASCII: every hidden or bidirectional character the skeleton must drop is written as an escape (so GitHub shows no hidden-Unicode warning and the file can be copied without a trap).
 -- =====================================================================================================================================================================================================
 -- WHAT IT ADDS (checklist PP-21 + AD75-1..AD75-14, docs/claude/anexomail-command-center/admin-desk/D5C-BL-29CC1-FEATURE-CHECKLIST-07DEC.md):
 --   1) LOOKALIKE-PROOF NAME KEY: desk.fadm_name_skeleton(text) = the Unicode UTS #39 confusable skeleton (NFKC, default-ignorable characters removed, prototype mapping of the best-known Cyrillic / Greek / Latin lookalikes and of I | 0 1, lower case, white space collapsed, NFD). Two people whose names look the same to a human (Cyrillic A for Latin A, zero-width space, double space, fullwidth or maths letters) share ONE skeleton.
@@ -49,7 +50,7 @@ CREATE OR REPLACE FUNCTION desk.fadm_name_skeleton(p_name text) RETURNS text LAN
   SELECT normalize(
            btrim(regexp_replace(
              lower(translate(
-               regexp_replace(normalize(p_name, NFKC), '[­͏؜ᅟᅠ឴឵᠋-᠏​-‏‪-‮⁠-⁯ㅤ︀-️﻿ﾠ\U000E0000-\U000E0FFF]', '', 'g'),
+               regexp_replace(normalize(p_name, NFKC), '[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\U000E0000-\U000E0FFF]', '', 'g'),
                desk.fadm_name_confusable_from(), desk.fadm_name_confusable_to())),
              '\s+', ' ', 'g')),
            NFD)
@@ -436,7 +437,7 @@ BEGIN
   PERFORM pg_temp.ad75_ok(NOT (pg_temp.ad75_person(r, a) ->> 'unique')::boolean AND NOT (pg_temp.ad75_person(r, c) ->> 'unique')::boolean, 'two people with one name (case and end spaces ignored) are both NOT unique');
   PERFORM pg_temp.ad75_ok(NOT (pg_temp.ad75_person(r, b) ->> 'unique')::boolean, 'a colleague with a double space inside the name (no picture) still makes the name not unique: it looks the same on screen');
   PERFORM pg_temp.ad75_ok(NOT (pg_temp.ad75_person(r, g) ->> 'unique')::boolean AND NOT (pg_temp.ad75_person(r, h) ->> 'unique')::boolean AND lower(btrim(nm_g)) <> lower(btrim(nm_h)), 'the Cyrillic-A impersonation: the two names differ byte for byte, both are NOT unique, the browser will show initials for both');
-  PERFORM pg_temp.ad75_ok(NOT (r::text ~* '(b64|@selftest|RIFF|email)') AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'people') e2 WHERE e2 ->> 'owner' IN (d::text, f::text)), 'no picture bytes, no email address, and people without a picture are not listed');
+  PERFORM pg_temp.ad75_ok(position('@' IN r::text) = 0 AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'people') e2 CROSS JOIN LATERAL jsonb_object_keys(e2) ky WHERE ky NOT IN ('owner', 'version', 'sha256', 'name', 'unique')) AND NOT EXISTS (SELECT 1 FROM jsonb_object_keys(r) ky2 WHERE ky2 NOT IN ('people', 'size', 'root', 'log')) AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'people') e2 WHERE e2 ->> 'owner' IN (d::text, f::text)), 'no picture bytes, no email address (only the closed key list, a random hex string can never trip it), and people without a picture are not listed');
   SELECT count(*), array_agg(rr.leaf ORDER BY rr.owner_id) INTO cnt, lv FROM desk.fadm_photo_list_rows() rr;
   PERFORM pg_temp.ad75_ok((r ->> 'size')::int = cnt AND r ->> 'root' = encode(desk.merkle_mth(lv, 0, cnt), 'hex') AND r -> 'log' ->> 'root' = (SELECT encode(hh.root, 'hex') FROM desk.fadm_name_head hh ORDER BY hh.id DESC LIMIT 1), 'the answer carries the RFC 9162 root of the whole list and the newest log head');
   x := desk.fadm_photo_list_inclusion(d, k);
