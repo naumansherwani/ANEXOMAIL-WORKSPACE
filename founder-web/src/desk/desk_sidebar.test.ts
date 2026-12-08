@@ -37,3 +37,7 @@ test("the top edge line is mounted on the home page only", () => {
   const st = readFileSync(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
   expect(st).not.toContain("dsk-topedge");
 });
+// HIS 8 Dec 2026 19:51 WORD: the line runs, but it sits a little lower so it is prominent (12 px from the top, clear of the top bar and of the logo).
+test("the top edge line sits a little below the very top so it is prominent", () => {
+  expect(SIDEBAR_CSS).toContain("top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;height:3px");
+});
