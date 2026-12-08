@@ -7,37 +7,52 @@ import * as P from "./desk_refused_pure";
  *  ONE code for 390 / 820 / 1200+ (fluid grids, 44 px targets, no sideways scroll). Every answer is kernel-verified through deskCall (Rule 52); a bad answer shows "Data unavailable" and keeps nothing.
  *  ONE-WAY LAW: this screen only READS (and marks a problem seen, and checks the record). There is no send-again button and nothing here ever calls Executive Command. All words, states, filters and exports live in desk_refused_pure.ts. */
 const CSS = `
-.drf{display:grid;gap:16px;margin-top:6px}.drf *{box-sizing:border-box}.drf-box{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere}
-.drf-box h3,.drf h3.drf-h{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.drf-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}.drf-head p{margin:4px 0 0;color:var(--mute);max-width:46rem;line-height:1.5}.drf-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.drf-pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;padding:3px 11px;border-radius:999px;font-size:12px;border:1px solid var(--line);min-height:28px}
-.drf-pill[data-t="blue"]{background:rgba(143,184,255,.14);color:#9fc2ff;border-color:rgba(143,184,255,.35)}.drf-pill[data-t="red"]{background:rgba(255,107,122,.14);color:#ff9aa6;border-color:rgba(255,107,122,.35)}
-.drf-pill[data-t="amber"]{background:rgba(230,184,79,.14);color:#e6c36a;border-color:rgba(230,184,79,.35)}.drf-pill[data-t="violet"]{background:rgba(109,91,208,.2);color:#b7a8ff;border-color:rgba(109,91,208,.5)}.drf-pill[data-t="mute"]{color:var(--mute)}
-.drf-btn,.drf-seg button,.drf-chip,.drf-tab,.drf-live{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
-.drf-btn{border-color:rgba(160,200,255,.5);background:rgba(120,170,255,.16)}.drf-btn:disabled{opacity:.5;cursor:default}.drf-btn.alt{background:transparent;border-color:var(--line)}
-.drf-seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.drf-seg button{border:0;border-radius:0}.drf-seg button[aria-pressed="true"],.drf-chip[aria-pressed="true"]{background:rgba(143,184,255,.18);border-color:#8FB8FF}
-.drf-chip{border-radius:999px}.drf-live{display:inline-flex;align-items:center;gap:8px;border-radius:999px}.drf-live i{width:8px;height:8px;border-radius:50%;background:#8FB8FF;box-shadow:0 0 0 0 rgba(143,184,255,.6)}.drf-live[data-on="1"] i{animation:drfp 1.8s infinite}
-:root[data-hub-motion="reduced"] .drf-live i{animation:none}@keyframes drfp{70%{box-shadow:0 0 0 7px rgba(143,184,255,0)}100%{box-shadow:0 0 0 0 rgba(143,184,255,0)}}
-.drf-menu{position:relative}.drf-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:16rem;max-width:calc(100vw - 32px);padding:6px;border:1px solid var(--line);border-radius:14px;background:#0f1530;box-shadow:0 20px 40px rgba(0,0,0,.45);display:grid}
-.drf-pop button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.drf-pop button:hover{background:rgba(143,184,255,.12)}
-.drf-tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}.drf-tile{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0}
-.drf-tile small{display:block;color:var(--mute)}.drf-tile b{display:block;font-size:26px;font-weight:300;letter-spacing:-.01em;margin:4px 0}.drf-tile[data-t="red"] small:last-child{color:#ff9aa6}.drf-tile[data-t="amber"] small:last-child{color:#e6c36a}
-.drf-chart{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.drf-plot{position:relative;height:150px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line)}.drf-plot>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
-.drf-plot i{display:block;width:100%}.drf-plot i.a{background:#4a76c4;border-radius:3px 3px 0 0}.drf-plot i.r{background:#ff9aa6;border-radius:3px 3px 0 0}.drf-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.drf-lab{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}.drf-leg{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:12px}.drf-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.drf-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.drf input,.drf select{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;min-width:0;max-width:100%}
-.drf-alerts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.drf-al{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.drf-al small{display:block;color:var(--mute);margin-top:2px}
-.drf-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}.drf-tab{border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--mute);white-space:nowrap}.drf-tab[aria-selected="true"]{color:inherit;border-bottom-color:#8FB8FF;font-weight:600}
-.drf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.drf-chips{display:flex;flex-wrap:wrap;gap:6px}
-.drf-rows{list-style:none;margin:0;padding:0}.drf-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:12px 4px;min-height:56px;cursor:pointer}
-.drf-row:hover,.drf-row[aria-expanded="true"],.drf-row[data-cur="1"]{background:rgba(143,184,255,.08)}.drf-row .c1{flex:0 0 9rem;font-weight:600;min-width:0}.drf-row .c2{flex:1 1 14rem;min-width:0}.drf-row .c3{flex:0 0 auto}.drf-row .c4{flex:0 1 11rem;text-align:right;margin-left:auto;color:var(--mute)}
-.drf-spark{display:inline-flex;align-items:flex-end;gap:2px;height:20px}.drf-spark i{display:block;width:4px;background:#4a76c4;border-radius:2px}
-.drf-open{padding:6px 4px 16px;border-top:1px dashed var(--line);display:grid;gap:14px}.drf-open h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.drf-jr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px}.drf-jr div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}.drf-jr b{display:flex;gap:8px;align-items:center}.drf-jr small{display:block;color:var(--mute);margin-top:4px}
-.drf-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}.drf-tlx{list-style:none;margin:0;padding:0}.drf-tlx li{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.45}.drf-tlx li span.w{margin-left:auto;color:var(--mute);white-space:nowrap;padding-left:8px}
-.drf-two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.drf-only{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}.drf-only div{padding:12px 14px;border:1px solid rgba(143,184,255,.35);border-radius:14px;background:rgba(74,118,196,.1)}.drf-only b{display:block;margin-bottom:4px}
-.drf-note{color:var(--mute);font-size:13px;line-height:1.6}.drf button:focus-visible,.drf input:focus-visible,.drf select:focus-visible{outline:2px solid #8FB8FF;outline-offset:3px}
-.drf-sw{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.drf-sw input{width:26px;height:26px;min-height:0;padding:0;accent-color:#6FA6F2;color-scheme:dark}
+.drf{display:grid;gap:12px;margin-top:6px}.drf *{box-sizing:border-box}.drf-box{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere;position:relative;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.drf-box::before{content:"";position:absolute;left:-30%;top:0;width:30%;height:1px;background:linear-gradient(90deg,transparent,#8FB8FF,#a78bfa,transparent);animation:drfrun 7s linear infinite}}@keyframes drfrun{to{left:100%}}
+:root[data-hub-motion="reduced"] .drf-box::before{animation:none}
+.drf h2.drf-h2{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.drf-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;justify-content:space-between}.drf-head h1{font-size:26px;margin:0;font-weight:600;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}.drf-head p{margin:2px 0 12px;color:var(--mute);max-width:74ch;line-height:1.5}.drf-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drf-pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);min-height:26px}
+.drf-pill[data-t="blue"]{color:#8FB8FF;border-color:rgba(143,184,255,.5)}.drf-pill[data-t="red"]{color:#ff9aa6;border-color:rgba(255,154,166,.45)}
+.drf-pill[data-t="amber"]{color:#e6c36a;border-color:rgba(230,195,106,.45)}.drf-pill[data-t="violet"]{color:#c9b6ff;border-color:rgba(167,139,250,.5)}.drf-pill[data-t="mute"]{color:var(--mute)}
+.drf-btn,.drf-seg button,.drf-chip,.drf-tab{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.drf-btn{border-color:rgba(143,184,255,.5);background:rgba(143,184,255,.12)}.drf-btn:disabled{opacity:.5;cursor:default}.drf-btn.alt{background:transparent;border-color:var(--line);color:var(--mute)}
+.drf-seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden}.drf-seg button{border:0;border-radius:0;color:var(--mute);white-space:nowrap}.drf-seg button[aria-pressed="true"]{background:linear-gradient(180deg,#1b3157,#14264a);color:inherit}
+.drf-chip{border-radius:999px;color:var(--mute)}.drf-chip[aria-pressed="true"]{background:#1b3157;color:inherit;border-color:#2c4f93}
+.drf-live{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(143,184,255,.4);font-size:13px}.drf-live i{width:8px;height:8px;border-radius:50%;background:#6FA6F2;box-shadow:0 0 8px #6FA6F2}.drf-live[data-on="1"] i{animation:drfp 1.6s ease-in-out infinite}
+:root[data-hub-motion="reduced"] .drf-live i{animation:none}@keyframes drfp{50%{opacity:.35}}
+.drf-menu{position:relative}.drf-pop{position:absolute;right:0;top:48px;z-index:30;min-width:230px;max-width:calc(100vw - 32px);padding:6px;border:1px solid var(--line);border-radius:12px;background:#0d1a36;box-shadow:0 20px 40px rgba(0,0,0,.45);display:grid}
+.drf-pop button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}.drf-pop button:hover{background:rgba(143,184,255,.1)}
+.drf-tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}.drf-tile b{font-size:24px;display:block;line-height:1.15;font-weight:700}.drf-tile span{font-size:12px;color:var(--mute)}.drf-tile small{display:block;font-size:11.5px;color:var(--mute)}
+.drf-tile[data-t="red"] b,.drf-tile[data-t="red"] small:last-child{color:#ff9aa6}.drf-tile[data-t="amber"] small:last-child{color:#e6c36a}.drf-tile small.dn{color:#8FB8FF}
+.drf-g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}@media(max-width:860px){.drf-g2{grid-template-columns:minmax(0,1fr)}}
+.drf-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.drf-plot{position:relative;height:96px;display:flex;align-items:flex-end;gap:3px}.drf-plot>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:100%}
+.drf-plot i{display:block;width:100%;border-radius:2px}.drf-plot i.a{background:rgba(111,166,242,.5)}.drf-plot i.r{background:#ff9aa6}.drf-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.drf-lab{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}.drf-leg{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:12px;margin-top:6px}.drf-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.drf-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.drf input,.drf select{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(6,11,25,.55);color:inherit;font:inherit;min-width:0;max-width:100%}
+.drf-rule{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:13.5px}.drf-rule:first-of-type{border-top:0}.drf-rule small{display:block;color:var(--mute)}
+.drf-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 10px;overflow-x:auto}.drf-tab{border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--mute);white-space:nowrap}.drf-tab[aria-selected="true"]{color:inherit;border-bottom-color:#8FB8FF}
+.drf-find{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.drf-find input{flex:1 1 220px}
+.drf-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.drf-prow{background:var(--glass);border:1px solid var(--line);border-radius:14px;overflow:hidden}.drf-prow[data-open="true"]{border-color:rgba(143,184,255,.45);box-shadow:0 0 18px rgba(74,118,196,.25)}
+.drf-prow>button{display:grid;grid-template-columns:minmax(0,1fr) 92px auto auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;cursor:pointer;border:0;background:transparent;color:inherit;font:inherit;text-align:left}.drf-prow>button:hover,.drf-prow>button[data-cur="1"]{background:rgba(143,184,255,.06)}
+.drf-prow .y b{display:block}.drf-prow .y small{color:var(--mute)}.drf-prow .n{color:var(--mute);font-size:12.5px;white-space:nowrap;text-align:right}
+.drf-spark{display:flex;align-items:flex-end;gap:2px;height:26px}.drf-spark i{display:block;flex:1;background:rgba(143,184,255,.55);border-radius:1px;min-height:2px}
+.drf-arow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px}.drf-arow .c1{flex:0 0 5rem;font-weight:600}.drf-arow .c2{flex:1 1 14rem;min-width:0}.drf-arow .c3{flex:0 0 auto}.drf-arow .c4{flex:0 1 11rem;text-align:right;margin-left:auto;color:var(--mute)}
+.drf-d{border-top:1px solid var(--line);padding:14px}.drf-d h2.drf-h2{margin-bottom:6px}
+.drf-trace{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:6px 0 14px}.drf-trace div{position:relative;padding:22px 8px 0;text-align:center;font-size:12.5px;color:var(--mute);min-width:0}.drf-trace div b{display:block;color:inherit;font-size:13px}.drf-trace div b{color:#E8EEF9}
+.drf-trace div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--c)}.drf-trace div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--dot);box-shadow:0 0 8px var(--dot)}
+@media(max-width:620px){.drf-trace{grid-template-columns:1fr 1fr;row-gap:12px}.drf-prow>button{grid-template-columns:minmax(0,1fr) auto}.drf-prow>button .drf-spark,.drf-prow>button .n{display:none}}
+.drf-dg{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.drf-dg{grid-template-columns:1fr}}
+.drf-tl{border-left:2px solid rgba(160,200,255,.2);margin:8px 0 0 5px;padding-left:14px;display:grid;gap:10px}.drf-tl div{position:relative;font-size:13.5px}.drf-tl div::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--dot)}.drf-tl small{display:block;color:var(--mute)}
+.drf dl{display:grid;grid-template-columns:8.5rem 1fr;gap:6px 10px;margin:8px 0 10px;font-size:13.5px}.drf dt{color:var(--mute)}.drf dd{margin:0;overflow-wrap:anywhere}
+.drf-next{background:rgba(111,166,242,.1);border:1px solid rgba(111,166,242,.3);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.drf-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.drf-only{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:10px;margin-top:2px}.drf-only div{border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute)}.drf-only b{color:#E8EEF9;display:block}
+.drf-note{color:var(--mute);font-size:13px;line-height:1.6}.drf-foot{color:var(--mute);font-size:12.5px;margin:2px 0 0}.drf button:focus-visible,.drf input:focus-visible,.drf select:focus-visible{outline:2px solid #8FB8FF;outline-offset:2px}
+.drf-sw{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;flex:none;white-space:nowrap;font-size:13px;color:var(--mute)}.drf-sw input{width:26px;height:26px;min-height:0;padding:0;accent-color:#6FA6F2;color-scheme:dark}
+.drf-toast{position:fixed;right:16px;bottom:16px;z-index:40;max-width:calc(100vw - 32px);background:#0d1a36;border:1px solid rgba(143,184,255,.5);border-radius:12px;padding:10px 14px;font-size:13.5px}
 `;
 const POLL_MS = 15000;
 const OPEN_FILTER: P.FilterId = "all";
@@ -74,6 +89,9 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   const problems = useMemo(() => (v ? P.filterProblems(v.problems, filter, q) : []), [v, filter, q]);
   const arrivals = useMemo(() => (v ? P.filterArrivals(v.arrivals, q) : []), [v, q]);
   const counts = useMemo(() => (v ? P.filterCounts(v.problems) : { all: 0, open: 0, ack: 0, done: 0 }), [v]);
+  const autoOpened = useRef(false);
+  useEffect(() => { if (autoOpened.current || !v) return; if (v.problems.length > 0) { autoOpened.current = true; if (sel === null && wanted.current === null) { setSel(v.problems[0].pk); setCur(0); } } }, [v, sel]);
+  useEffect(() => { if (!msg) return; const t = window.setTimeout(() => setMsg(""), 6000); return () => window.clearTimeout(t); }, [msg]);
   const chosen = v?.problems.find((p) => p.pk === sel) ?? null;
   const clock = v?.now ?? now;
 
@@ -114,14 +132,13 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   }, [tab, problems, cur, mark, copy]);
 
   const applyView = (s: P.SavedView) => { setTab(s.tab === "v" ? "p" : s.tab); setFilter(s.filter); setQ(s.q); setRange(s.range === "custom" ? "24h" : s.range); setTest(s.test); setMsg(`View "${s.name}" opened.`); };
-  const hasAlert = v ? P.activeAlerts(v) : 0;
-
   return (
     <div className="drf"><style>{CSS}</style>
       <div className="drf-head">
-        <div><h3 className="drf-h" style={{ margin: 0, fontWeight: 500, fontSize: 22, letterSpacing: 0, textTransform: "none", color: "inherit" }}>{P.HEAD.title}</h3><p>{P.HEAD.line}</p></div>
+        <div><h1>{P.HEAD.title}</h1><p>{P.HEAD.line}</p></div>
         <div className="drf-tools">
-          <button type="button" className="drf-live" data-on={live && asOf === null ? "1" : "0"} aria-pressed={live} aria-keyshortcuts="P" onClick={() => setLive(!live)}><i aria-hidden="true" />{asOf !== null ? "Past moment" : live ? "Live" : "Paused"}</button>
+          <span className="drf-live" role="status" data-on={live && asOf === null ? "1" : "0"}><i aria-hidden="true" /><span>{asOf !== null ? "Past moment" : live ? "Live" : "Paused"}</span></span>
+          <button type="button" className="drf-btn alt" aria-keyshortcuts="P" disabled={asOf !== null} onClick={() => setLive(!live)}>{live ? "Pause" : "Resume"}</button>
           <div className="drf-seg" role="group" aria-label="Time shown as">{P.TIME_MODES.map((m) => <button key={m.id} type="button" aria-pressed={tz === m.id} onClick={() => setTz(m.id)}>{m.label}</button>)}</div>
           <div className="drf-menu"><button type="button" className="drf-btn" aria-haspopup="menu" aria-expanded={menu} disabled={!v} onClick={() => setMenu(!menu)}>Export</button>
             {menu && <div className="drf-pop" role="menu">{P.EXPORTS.map((e) => <button key={e.id} type="button" role="menuitem" onClick={() => exportAs(e.id)}>{e.label}</button>)}</div>}</div>
@@ -130,89 +147,89 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
       {bad && <p role="alert" className="drf-box">{P.UNAVAILABLE}. The Hub could not give a verified answer, so nothing is shown.</p>}
       {!v && !bad && <p role="status">Loading…</p>}
       {v && <>
-        {hasAlert > 0 && <p role="status" className="drf-box" style={{ borderColor: "rgba(255,107,122,.45)" }}><span className="drf-pill" data-t="red">{hasAlert} firing</span> {hasAlert === 1 ? "One alert is firing." : `${hasAlert} alerts are firing.`} Details are in the alert box below.</p>}
-        <div className="drf-tiles">{P.tilesView(v).map((t) => <div key={t.id} className="drf-tile" data-t={t.tone}><small>{t.label}</small><b>{t.value}</b><small>{t.note}</small></div>)}</div>
-        <Chart v={v} tz={tz} range={range} setRange={setRange} from={from} to={to} setFrom={setFrom} setTo={setTo} />
-        <section className="drf-box"><h3>Alerts</h3><div className="drf-alerts">{P.alertsView(v, tz).map((a) => <div key={a.id} className="drf-al"><div><b>{a.title}</b><small>{a.note}</small></div><span className="drf-pill" data-t={a.tone}>{a.label}</span></div>)}</div></section>
-        <section className="drf-box">
-          <div className="drf-tabs" role="tablist">{P.TABS.map((t) => <button key={t.id} type="button" role="tab" className="drf-tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}{t.id === "p" ? ` ${counts.all}` : t.id === "a" ? ` ${v.arrivals.length}${v.arrivalsMore ? "+" : ""}` : views.length ? ` ${views.length}` : ""}</button>)}</div>
-          {tab !== "v" && <div style={{ display: "grid", gap: 10, margin: "12px 0" }}>
-            <label style={{ display: "grid", gap: 6, color: "var(--mute)", fontSize: 13 }}>Search request number, company, reason or case<input value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} /></label>
-            <div className="drf-bar">
-              {tab === "p" ? <div className="drf-chips" role="group" aria-label="Filters">{P.FILTERS.map((f) => <button key={f.id} type="button" className="drf-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label} <small>{counts[f.id]}</small></button>)}</div> : <span />}
-              <div className="drf-tools"><button type="button" className="drf-btn alt" onClick={() => { setViews(P.saveView(store(), { tab, filter, q, range, test }, views)); setMsg("View saved on this device."); }}>Save this view</button></div>
+        <div className="drf-tiles">{P.tilesView(v).map((t) => <div key={t.id} className="drf-box drf-tile" data-t={t.tone}><b>{t.value}</b><span>{t.label}</span><small className={t.id === "arrived" ? "dn" : undefined}>{t.note}</small></div>)}</div>
+        <div className="drf-g2">
+          <Chart v={v} tz={tz} range={range} setRange={setRange} from={from} to={to} setFrom={setFrom} setTo={setTo} />
+          <section className="drf-box"><div className="drf-hd"><h2 className="drf-h2">Alerts</h2><span className="drf-pill" data-t={P.alertsChip(v).tone}>{P.alertsChip(v).label}</span></div>
+            {P.alertsView(v, tz).map((a) => <div key={a.id} className="drf-rule"><span>{a.title}<small>{a.note}</small></span><span className="drf-pill" data-t={a.tone}>{a.label}</span></div>)}</section>
+        </div>
+        <div>
+          <div className="drf-tabs" role="tablist">{P.TABS.map((t) => <button key={t.id} type="button" role="tab" className="drf-tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{P.tabLabel(t.id, v, views.length)}</button>)}</div>
+          {tab !== "v" && <>
+            <div className="drf-find">
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={P.SEARCH_WORDS} aria-label="Find" autoComplete="off" spellCheck={false} />
+              {tab === "p" && P.FILTERS.map((f) => <button key={f.id} type="button" className="drf-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
+              <button type="button" className="drf-btn alt" onClick={() => { setViews(P.saveView(store(), { tab, filter, q, range, test }, views)); setMsg("View saved on this device."); }}>Save this view</button>
             </div>
-            <div className="drf-tools" style={{ justifyContent: "space-between" }}>
+            <div className="drf-find" style={{ justifyContent: "space-between", alignItems: "center" }}>
               <label className="drf-sw"><input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> Include test traffic</label>
               <label style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", color: "var(--mute)", fontSize: 13 }}>See this screen as it was at
                 <input type="datetime-local" value={asOf === null ? "" : dateInput(asOf)} max={dateInput(Date.now())} onChange={(e) => { const t = Date.parse(e.target.value); setAsOf(Number.isFinite(t) ? t : null); }} aria-label="Past moment" />
                 {asOf !== null && <button type="button" className="drf-btn alt" onClick={() => setAsOf(null)}>Back to now</button>}</label>
-            </div>
-          </div>}
-          {tab === "p" && <Problems v={v} rows={problems} tz={tz} clock={clock} sel={sel} setSel={(s) => { setSel(s); }} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
+            </div></>}
+          {tab === "p" && <Problems v={v} rows={problems} tz={tz} clock={clock} sel={sel} setSel={setSel} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
           {tab === "a" && <ArrivalsList rows={arrivals} tz={tz} clock={clock} more={v.arrivalsMore} />}
           {tab === "v" && <SavedViews views={views} open={applyView} drop={(n) => setViews(P.dropView(store(), n, views))} />}
-          {msg && <p role="status" className="drf-note" style={{ margin: "10px 0 0" }}>{msg}</p>}
-        </section>
-        <section className="drf-only" aria-label="Only in Anexomail">{P.ONLY_BOXES.map((b) => <div key={b.title}><b>{b.title}</b><span className="drf-note">{b.text}</span></div>)}</section>
-        <p className="drf-note" style={{ margin: 0 }}>{P.KEYS_LINE}</p>
+        </div>
+        <section className="drf-only" aria-label="Only in Anexomail">{P.ONLY_BOXES.map((b) => <div key={b.title}><b>{b.title}</b>{b.text}</div>)}</section>
+        <p className="drf-foot">{P.KEYS_LINE}</p>
       </>}
+      {msg && <div className="drf-toast" role="status">{msg}</div>}
     </div>
   );
 }
 
 function Chart({ v, tz, range, setRange, from, to, setFrom, setTo }: { v: P.View; tz: P.Tz; range: P.Range; setRange: (r: P.Range) => void; from: string; to: string; setFrom: (s: string) => void; setTo: (s: string) => void }) {
   const c = P.chartModel(v, tz);
-  return <section className="drf-box"><div className="drf-bar"><h3 style={{ margin: 0 }}>Arrivals over time</h3>
+  return <section className="drf-box"><div className="drf-hd"><h2 className="drf-h2">{P.CHART_TITLE}</h2>
     <div className="drf-seg" role="group" aria-label="Time range">{P.RANGES.map((r) => <button key={r.id} type="button" aria-pressed={range === r.id} onClick={() => setRange(r.id)}>{r.label}</button>)}</div></div>
-    {range === "custom" && <div className="drf-dates" style={{ margin: "10px 0" }}><label style={{ color: "var(--mute)", fontSize: 13 }}>From <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label style={{ color: "var(--mute)", fontSize: 13 }}>To <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></label>{(!from || !to) && <span className="drf-note">Pick both dates to draw the chart.</span>}</div>}
-    <div className="drf-chart" role="img" aria-label={`Bar chart of arrivals, ${v.tiles.accepted} accepted and ${v.tiles.refused} refused`}>
-      <div className="drf-plot">{c.bars.map((b, i) => <span key={i} title={b.title}><i className="r" style={{ height: `${b.refH}%` }} /><i className="a" style={{ height: `${b.accH}%` }} /></span>)}
-        <svg className="drf-svg" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="240" y1={c.limitY} y2={c.limitY} stroke="#e6c36a" strokeWidth="1" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />{c.line && <polyline points={c.line} fill="none" stroke="#a78bfa" strokeWidth="2" vectorEffect="non-scaling-stroke" />}</svg></div>
+    {range === "custom" && <div className="drf-dates" style={{ margin: "0 0 10px" }}><label style={{ color: "var(--mute)", fontSize: 13 }}>From <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label style={{ color: "var(--mute)", fontSize: 13 }}>To <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></label>{(!from || !to) && <span className="drf-note">Pick both dates to draw the chart.</span>}</div>}
+    <div role="img" aria-label={`Bar chart of arrivals, ${v.tiles.accepted} accepted and ${v.tiles.refused} refused`}>
+      <div className="drf-plot">{c.bars.map((b, i) => <span key={i} title={b.title}>{b.refH > 0 && <i className="r" style={{ height: `${b.refH}%` }} />}<i className="a" style={{ height: `${Math.max(b.accH, 2)}%` }} /></span>)}
+        <svg className="drf-svg" viewBox="0 0 240 96" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="240" y1={c.limitY} y2={c.limitY} stroke="#e6c36a" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />{c.line && <polyline points={c.line} fill="none" stroke="#a78bfa" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}</svg></div>
       <div className="drf-lab"><span>{c.labels[0]}</span><span>{c.labels[1]}</span><span>{c.labels[2]}</span></div>
-      <div className="drf-leg"><span><i style={{ background: "#4a76c4" }} />Accepted</span><span><i style={{ background: "#ff9aa6" }} />Refused</span><span><i style={{ background: "#a78bfa" }} />Refusal rate (0 to {c.axisMax}%)</span><span><i style={{ background: "#e6c36a" }} />{P.LIMIT_PCT}% limit</span></div></div></section>;
+      <div className="drf-leg">{P.LEGEND.map((l) => <span key={l.id}><i style={{ background: l.color }} />{l.label}</span>)}</div></div></section>;
 }
 
 function Problems({ v, rows, tz, clock, sel, setSel, cur, nav, mark, check, chk, copy, busy }: { v: P.View; rows: P.Problem[]; tz: P.Tz; clock: number; sel: string | null; setSel: (s: string | null) => void; cur: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk: Record<string, string>; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   if (rows.length === 0) return <p role="status" className="drf-note"><b>{v.problems.length === 0 ? "No refused crossing in this time range." : "No problem matches."}</b><br />{v.problems.length === 0 ? "Everything Executive Command sent was accepted, or nothing was sent." : "Change the filter or the search."}</p>;
-  const waitingNote = v.tiles.waiting > 0 ? <p className="drf-note" style={{ margin: "0 0 8px" }}><b>Still waiting at sender</b>: {v.tiles.waiting} problem{v.tiles.waiting === 1 ? "" : "s"} did not get through yet. The Hub sees only what arrived; the sender tries again by itself.</p> : null;
-  return <div>{waitingNote}<ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p), open = sel === p.pk; return <li key={p.pk}>
-    <button type="button" className="drf-row" aria-expanded={open} data-cur={cur === i ? "1" : "0"} onClick={() => setSel(open ? null : p.pk)}>
-      <span className="c1">{p.requestId ?? `Key ${p.keyId}`}</span>
-      <span className="c2">{P.problemTitle(p)}<br /><small style={{ color: "var(--mute)" }}>{P.problemDetail(p)}</small></span>
-      <span className="c3 drf-spark" aria-hidden="true">{P.sparkHeights(p.spark).map((h, k) => <i key={k} style={{ height: `${h}%` }} />)}</span>
-      <span className="c3"><span className="drf-pill" data-t={chip.tone}>{chip.label}</span></span>
-      <span className="c4">seen {p.n} time{p.n === 1 ? "" : "s"}<br />last {P.fmtTime(p.lastAt, tz, clock)}</span></button>
-    {open && <Open p={p} tz={tz} clock={clock} nav={nav} mark={mark} check={check} chk={chk[p.pk]} copy={copy} busy={busy} />}</li>; })}</ul></div>;
+  return <ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p), open = sel === p.pk; return <li key={p.pk} className="drf-prow" data-open={open}>
+    <button type="button" aria-expanded={open} data-cur={cur === i ? "1" : "0"} onClick={() => setSel(open ? null : p.pk)}>
+      <span className="y"><b>{P.problemTitle(p)}</b><small>{P.problemDetail(p)}</small></span>
+      <span className="drf-spark" title="Arrivals over the last 8 hours" aria-hidden="true">{P.sparkHeights(p.spark).map((h, k) => <i key={k} style={{ height: `${h}%` }} />)}</span>
+      <span className="n">seen {p.n} time{p.n === 1 ? "" : "s"}<br />last {P.fmtTime(p.lastAt, tz, clock)}</span>
+      <span className="drf-pill" data-t={chip.tone}>{chip.label}</span></button>
+    {open && <Open p={p} tz={tz} clock={clock} nav={nav} mark={mark} check={check} chk={chk[p.pk]} copy={copy} busy={busy} />}</li>; })}</ul>;
 }
 
 function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Problem; tz: P.Tz; clock: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk?: string; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   const j = P.journey(p, tz, clock), t = P.timelineWords(p, tz, clock), go = P.goOf(p), sig = P.sigChips(p);
-  return <div className="drf-open">
-    <div><h4>The whole journey</h4><div className="drf-jr">{j.map((s) => <div key={s.title}><b><i className="drf-dot" style={{ background: P.DOT_COLOR[s.dot] }} aria-hidden="true" />{s.title}</b><small>{s.text}</small></div>)}</div></div>
-    <div className="drf-two">
-      <div><h4>What the Hub saw</h4><ul className="drf-tlx">{t.map((e, i) => <li key={i}><i className="drf-dot" style={{ background: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot], marginTop: 6 }} aria-hidden="true" /><span>{e.text}</span>{e.when && <span className="w">{e.when}</span>}</li>)}</ul></div>
-      <div><h4>Details</h4><div className="drf-note" style={{ lineHeight: 1.8 }}>
-        Reason: <b style={{ color: "inherit" }}>{P.reasonWords(p.why)}</b><br />Request: <b style={{ color: "inherit" }}>{p.requestId ?? "none (read request)"}</b><br />{p.company && <>Company: <b style={{ color: "inherit" }}>{p.company}</b><br /></>}Key: <b style={{ color: "inherit" }}>{p.keyId}</b><br />Record: <b style={{ color: "inherit" }}>{P.recordLine(p)}</b>{p.test && <><br /><span className="drf-pill" data-t="mute">Test traffic</span></>}</div>
-        <div className="drf-chips" style={{ marginTop: 8 }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : s.ok === false ? "red" : "mute"} title={s.text}>{s.ok === true ? "✓ " : s.ok === false ? "✗ " : "– "}{s.text}</span>)}</div></div>
+  return <div className="drf-d">
+    <h2 className="drf-h2">The whole journey</h2>
+    <div className="drf-trace">{j.map((s) => <div key={s.title} style={{ ["--dot" as string]: P.DOT_COLOR[s.dot], ["--c" as string]: `${P.DOT_COLOR[s.dot]}55` }}><b>{s.title}</b>{s.text}</div>)}</div>
+    <div className="drf-dg">
+      <div><h2 className="drf-h2">What the Hub saw</h2><div className="drf-tl">{t.map((e, i) => <div key={i} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
+      <div><h2 className="drf-h2">Details</h2>
+        <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
+        <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}{p.test && <span className="drf-pill" data-t="mute">Test traffic</span>}</div>
+        <div className="drf-next"><b>What happens next</b><br />{P.nextWords(p)}</div>
+        <div className="drf-act">
+          <button type="button" className="drf-btn" aria-keyshortcuts="C" onClick={() => void copy(p.requestId ?? p.pk, "Request number copied.")}>Copy request number</button>
+          {nav && <button type="button" className="drf-btn" onClick={() => nav(go.path)}>{go.label}</button>}
+          <button type="button" className="drf-btn" disabled={busy === "check"} onClick={() => void check(p.pk)}>{busy === "check" ? "Checking…" : "Check record"}</button>
+          {P.canMark(p) && <button type="button" className="drf-btn alt" aria-keyshortcuts="A" disabled={busy === "mark"} onClick={() => void mark(p.pk)}>Mark seen</button>}
+          <button type="button" className="drf-btn alt" onClick={() => { let o = ""; try { o = window.location.origin; } catch { o = ""; } void copy(P.linkFor(o, p.pk), "Link copied."); }}>Copy link</button>
+        </div>
+        {chk && <p role="status" className="drf-note" style={{ margin: "10px 0 0" }}>{chk}</p>}
+        {p.seenAt !== null && <p className="drf-note" style={{ margin: "10px 0 0" }}>Seen by {p.seenBy ?? "the team"} {P.fmtTime(p.seenAt, tz, clock)}. {P.alertStaysLine.replace("Marked seen. ", "")}</p>}
+      </div>
     </div>
-    <div><h4>What happens next</h4><p className="drf-note" style={{ margin: 0 }}>{P.nextWords(p)}</p></div>
-    <div className="drf-chips">
-      <button type="button" className="drf-btn alt" aria-keyshortcuts="C" onClick={() => void copy(p.requestId ?? p.pk, "Request number copied.")}>Copy request number</button>
-      {nav && <button type="button" className="drf-btn alt" onClick={() => nav(go.path)}>{go.label}</button>}
-      <button type="button" className="drf-btn alt" disabled={busy === "check"} onClick={() => void check(p.pk)}>{busy === "check" ? "Checking…" : "Check record"}</button>
-      {P.canMark(p) && <button type="button" className="drf-btn" aria-keyshortcuts="A" disabled={busy === "mark"} onClick={() => void mark(p.pk)}>Mark seen</button>}
-      <button type="button" className="drf-btn alt" onClick={() => { let o = ""; try { o = window.location.origin; } catch { o = ""; } void copy(P.linkFor(o, p.pk), "Link copied."); }}>Copy link</button>
-    </div>
-    {chk && <p role="status" className="drf-note" style={{ margin: 0 }}>{chk}</p>}
-    {p.seenAt !== null && <p className="drf-note" style={{ margin: 0 }}>Seen by {p.seenBy ?? "the team"} {P.fmtTime(p.seenAt, tz, clock)}. {P.alertStaysLine.replace("Marked seen. ", "")}</p>}
-    <p className="drf-note" style={{ margin: 0 }}>{P.NO_SEND_AGAIN}</p>
   </div>;
 }
 
 function ArrivalsList({ rows, tz, clock, more }: { rows: P.Arrival[]; tz: P.Tz; clock: number; more: boolean }) {
   if (rows.length === 0) return <p role="status" className="drf-note"><b>No arrival in this time range.</b></p>;
-  return <div><ul className="drf-rows">{rows.map((a) => { const sg = P.sigChips(a); return <li key={a.id} className="drf-row" style={{ cursor: "default" }}>
+  return <div><ul className="drf-rows">{rows.map((a) => { const sg = P.sigChips(a); return <li key={a.id} className="drf-arow">
     <span className="c1">#{a.id}</span><span className="c2">{a.outcome === "accepted" ? "Accepted" : P.reasonWords(a.why)}<br /><small style={{ color: "var(--mute)" }}>{a.requestId ?? `read request, key ${a.keyId}`}{a.company ? ` · ${a.company}` : ""}{a.caseNo ? ` · case ${a.caseNo}` : ""}</small></span>
     <span className="c3">{sg.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : s.ok === false ? "red" : "mute"} title={s.text} style={{ marginRight: 4 }}>{s.ok === true ? "✓" : s.ok === false ? "✗" : "–"} {s.label}</span>)}</span>
     <span className="c3"><span className="drf-pill" data-t={a.outcome === "accepted" ? "blue" : "red"}>{a.outcome === "accepted" ? "Accepted" : "Refused"}</span></span>
@@ -222,5 +239,5 @@ function ArrivalsList({ rows, tz, clock, more }: { rows: P.Arrival[]; tz: P.Tz; 
 
 function SavedViews({ views, open, drop }: { views: P.SavedView[]; open: (v: P.SavedView) => void; drop: (n: string) => void }) {
   if (views.length === 0) return <p role="status" className="drf-note" style={{ marginTop: 12 }}><b>No saved views yet.</b><br />Set a filter, search or time range, then press Save this view. Views stay on this device only.</p>;
-  return <ul className="drf-rows" style={{ marginTop: 12 }}>{views.map((s) => <li key={s.name} className="drf-row" style={{ cursor: "default" }}><span className="c2" style={{ fontWeight: 600 }}>{s.name}</span><button type="button" className="drf-btn" onClick={() => open(s)}>Open</button><button type="button" className="drf-btn alt" aria-label={`Delete view ${s.name}`} onClick={() => drop(s.name)}>Delete</button></li>)}</ul>;
+  return <ul className="drf-rows">{views.map((s) => <li key={s.name} className="drf-arow"><span className="c2" style={{ fontWeight: 600 }}>{s.name}</span><button type="button" className="drf-btn" onClick={() => open(s)}>Open</button><button type="button" className="drf-btn alt" aria-label={`Delete view ${s.name}`} onClick={() => drop(s.name)}>Delete</button></li>)}</ul>;
 }

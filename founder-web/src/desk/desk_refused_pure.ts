@@ -155,7 +155,7 @@ export function alertsView(v: View, tz: Tz): AlertView[] {
   const by = Object.fromEntries(v.alerts.map((a) => [a.id, a])) as Record<AlertId, Alert>, at = (ms: number | null) => (ms === null ? "" : fmtTime(ms, tz, v.now));
   const r = by.rate, w = by.wait, s = by.silence, k = by.key, ago = (ms: number | null) => (ms === null ? "" : relWords(ms, v.now));
   return [
-    { id: "rate", title: `Refusal rate above ${LIMIT_PCT}% over 10 minutes`, note: r.state === "firing" ? `Active since ${at(r.since)}. ${r.pct}% of ${r.arrived} arrivals refused. Shown here.` : r.arrived > 0 ? `Now ${r.pct ?? 0}% of ${r.arrived} arrivals in the last 10 minutes` : "No arrival in the last 10 minutes", label: r.state === "firing" ? "Firing" : "Fine", tone: r.state === "firing" ? "red" : "blue" },
+    { id: "rate", title: `Refusal rate above ${LIMIT_PCT}% over 10 minutes`, note: r.state === "firing" ? `Active since ${at(r.since)}. Tells the Chairman.` : r.arrived > 0 ? `Now ${r.pct ?? 0}% of ${r.arrived} arrivals in the last 10 minutes` : "No arrival in the last 10 minutes", label: r.state === "firing" ? "Firing" : "Fine", tone: r.state === "firing" ? "red" : "blue" },
     { id: "wait", title: "A message waits at the sender over 30 minutes", note: w.oldestS !== null ? `Oldest now ${secWords(w.oldestS)}` : "Nothing waits", label: w.state === "firing" ? "Firing" : "Fine", tone: w.state === "firing" ? "red" : "blue" },
     { id: "silence", title: "Nothing arrives for 24 hours", note: s.lastAt !== null ? `Last arrival ${ago(s.lastAt)}` : "No arrival yet", label: s.state === "firing" ? "Firing" : "Fine", tone: s.state === "firing" ? "red" : "blue" },
     { id: "key", title: "A key is refused even once", note: k.state === "seen" ? `Last seen ${at(k.lastAt)}` : "Not seen in the last 7 days", label: k.state === "seen" ? "Seen" : "Fine", tone: k.state === "seen" ? "amber" : "blue" },
@@ -173,7 +173,8 @@ export function filterProblems(ps: Problem[], f: FilterId, q: string): Problem[]
 export const filterCounts = (ps: Problem[]): Record<FilterId, number> => ({ all: ps.length, open: filterProblems(ps, "open", "").length, ack: filterProblems(ps, "ack", "").length, done: filterProblems(ps, "done", "").length });
 export function filterArrivals(as: Arrival[], q: string): Arrival[] { const n = q.trim().toLowerCase(); return n === "" ? as : as.filter((a) => `${a.requestId ?? ""} ${reasonWords(a.why)} ${a.company ?? ""} ${a.keyId} ${a.caseNo ?? ""}`.toLowerCase().includes(n)); }
 export const problemTitle = (p: Problem): string => reasonWords(p.why);
-export const problemDetail = (p: Problem): string => `${p.state === "through" ? "Got through later" : DETAIL_WORDS[p.why] ?? DETAIL_WORDS.refused}${p.company ? ` · ${p.company}` : p.requestId ? "" : ` · key ${p.keyId}`}`;
+export const detailOnly = (p: Problem): string => (p.state === "through" ? `Got through ${secWords(Math.max(0, Math.round((p.lastAt - p.firstAt) / 1000)))} later` : DETAIL_WORDS[p.why] ?? DETAIL_WORDS.refused);
+export const problemDetail = (p: Problem): string => `${detailOnly(p)}${p.company ? ` · ${p.company}` : p.requestId ? "" : ` · key ${p.keyId}`}`;
 export const sparkHeights = (sp: number[]): number[] => { const m = Math.max(1, ...sp); return sp.map((c) => (c > 0 ? Math.max(30, Math.round((c / m) * 100)) : 8)); };
 export type Dot = "blue" | "red" | "violet" | "mute";
 export const DOT_COLOR: Record<Dot, string> = { blue: "#6FA6F2", red: "#ff9aa6", violet: "#a78bfa", mute: "#8A93A6" };
@@ -210,7 +211,12 @@ export function sigChips(p: Problem | Arrival): SigChip[] {
 }
 export const canMark = (p: Problem): boolean => p.seenAt === null && p.state !== "through";
 export const alertStaysLine = "Marked seen. The alert stays until it is fixed.";
-export const recordLine = (p: Problem): string => `#${p.line}, in the signed record`;
+export const recordLine = (p: Problem): string => `#${p.line}, proven`;
+export const CHART_TITLE = "Crossings and refusal rate";
+export const LEGEND = [{ id: "acc", label: "Accepted", color: "rgba(111,166,242,.5)" }, { id: "ref", label: "Refused", color: "#ff9aa6" }, { id: "rate", label: "Refusal rate", color: "#a78bfa" }, { id: "limit", label: `Alert limit ${LIMIT_PCT}%`, color: "#e6c36a" }] as const;
+export const SEARCH_WORDS = "Find by request number, reason or company";
+export const alertsChip = (v: View): { label: string; tone: Tone } => { const n = activeAlerts(v); return { label: `${n} active`, tone: n > 0 ? "red" : "blue" }; };
+export const tabLabel = (id: "p" | "a" | "v", v: View, views: number): string => `${TABS.find((t) => t.id === id)?.label ?? ""} ${id === "p" ? v.problems.length : id === "a" ? v.tiles.arrived : views}`;
 
 // ---------------------------------------------------------------- keys ----------------------------------------------------------------
 export type Cmd = "next" | "prev" | "open" | "ack" | "copy" | "pause";

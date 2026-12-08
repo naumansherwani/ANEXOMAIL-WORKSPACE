@@ -8746,6 +8746,42 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-120",
+   "why": "U10-28 AD72: the refusal-rate alert really reaches the alert bell (AFTER INSERT trigger on the arrival record raises ONE open system alert, bridge.refusal_rate, counts and window only, test traffic never, an error never loses an arrival).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD72.sql",
+   "must": "fadm_bridge_arrival_alert",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-121",
+   "why": "U10-29 The alert line reads exactly: Active since T. Tells the Chairman. (true because of AD72).",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "Tells the Chairman.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-122",
+   "why": "U10-30 V3 words and layout in code: Live status pill with a separate Pause button, chart title Crossings and refusal rate, legend Accepted/Refused/Refusal rate/Alert limit 5%, chart and Alerts side by side, N active chip.",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "CHART_TITLE",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-123",
+   "why": "U10-31 V3 rows in code: reason + detail row with spark, seen N times, state chip; first row open; Details list (Request number, Company, Reason, Detail, Arrivals seen, Record line proven); search on one row with the V3 placeholder; tab counts.",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "SEARCH_WORDS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

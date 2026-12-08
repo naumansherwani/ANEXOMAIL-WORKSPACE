@@ -1,0 +1,9 @@
+-- AD72-check: read-only proof that the refusal-rate alert is wired to the alert bell (AD72, BL-29CC1-D5C part 5 U10). Every line must say true.
+SELECT 'the arrival record has the alert trigger' AS check, EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = to_regclass('desk.fadm_bridge_arrival') AND tgname = 'fadm_bridge_arrival_alert' AND NOT tgisinternal) AS ok
+UNION ALL SELECT 'the trigger function pins its search_path and runs as its owner', coalesce((SELECT p.prosecdef AND EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') FROM pg_proc p WHERE p.oid = to_regprocedure('desk.bridge_arrival_alert()')), false)
+UNION ALL SELECT 'PUBLIC cannot run the trigger function or the audit', NOT has_function_privilege('public', 'desk.bridge_arrival_alert()', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.fadm_bridge_alert_audit()', 'EXECUTE')
+UNION ALL SELECT 'the app role has no right on the trigger function', NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'desk_app' AND has_function_privilege('desk_app', 'desk.bridge_arrival_alert()', 'EXECUTE'))
+UNION ALL SELECT 'the self-audit door answers whole', (desk.fadm_bridge_alert_audit() ->> 'trigger_present')::boolean AND (desk.fadm_bridge_alert_audit() ->> 'function_pinned')::boolean AND (desk.fadm_bridge_alert_audit() ->> 'no_public_execute')::boolean
+UNION ALL SELECT 'FACT: at most one open refusal-rate alert at a time', (desk.fadm_bridge_alert_audit() ->> 'open_alerts_of_kind')::int <= 1
+UNION ALL SELECT 'FACT: no refusal-rate alert carries a request number, company or key', NOT EXISTS (SELECT 1 FROM desk.fadm_alert WHERE source = 'system' AND kind = 'bridge.refusal_rate' AND NOT (detail ?& ARRAY['pct', 'arrived', 'refused', 'window_minutes']))
+UNION ALL SELECT 'the arrival chain still recomputes', desk.fadm_bridge_arrival_verify();

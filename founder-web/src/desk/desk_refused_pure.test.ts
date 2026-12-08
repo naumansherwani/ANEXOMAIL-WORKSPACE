@@ -39,7 +39,12 @@ describe("tiles and alerts", () => {
   const v = P.parseRefused(base())!;
   test("six tiles with real numbers", () => { const t = P.tilesView(v); expect(t.length).toBe(6); expect(t[2].tone).toBe("red"); expect(t[4].value).toBe("120 ms"); expect(t[1].value).toBe("90%"); });
   test("empty data is honest", () => { const e = P.parseRefused(base({ tiles: { ...base().tiles, arrived: 0, accepted: 0, refused: 0, arrived_prev: 0, rate_pct: null, waiting: 0, oldest_waiting_s: null, p50_ms: null, p95_ms: null, p99_ms: null, answers: 0, last_at: null, since_last_s: null } }))!; const t = P.tilesView(e); expect(t[1].value).toBe("—"); expect(t[4].note).toBe("No answer measured yet"); expect(t[5].note).toContain("Nothing"); });
-  test("four alerts, firing count", () => { const a = P.alertsView(v, "utc"); expect(a.length).toBe(4); expect(a[0].label).toBe("Firing"); expect(a[0].note).toContain("Active since"); expect(P.activeAlerts(v)).toBe(1); });
+  test("four alerts, firing count", () => { const a = P.alertsView(v, "utc"); expect(a.length).toBe(4); expect(a[0].label).toBe("Firing"); expect(a[0].note).toContain("Active since"); expect(a[0].note.endsWith("Tells the Chairman.")).toBe(true); expect(P.activeAlerts(v)).toBe(1); expect(P.alertsChip(v)).toEqual({ label: "1 active", tone: "red" }); });
+  test("V3 words: chart title, legend, search, tab counts, record line", () => {
+    expect(P.CHART_TITLE).toBe("Crossings and refusal rate"); expect(P.LEGEND.map((l) => l.label)).toEqual(["Accepted", "Refused", "Refusal rate", "Alert limit 5%"]); expect(P.SEARCH_WORDS).toBe("Find by request number, reason or company");
+    expect(P.tabLabel("p", v, 2)).toBe(`Problems ${v.problems.length}`); expect(P.tabLabel("a", v, 2)).toBe(`Every arrival ${v.tiles.arrived}`); expect(P.tabLabel("v", v, 2)).toBe("Saved views 2");
+    const p = v.problems[0]; expect(P.recordLine(p)).toBe(`#${p.line}, proven`); expect(P.detailOnly({ ...p, state: "through", firstAt: 0, lastAt: 540000 })).toBe("Got through 9 min later");
+  });
 });
 
 describe("chart", () => {

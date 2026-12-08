@@ -1,4 +1,4 @@
-# AFTER COMPACTION READ ALL RULES, FOLLOW STRICT: docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md
+> ## >>> RESUME HERE: BL-29CC1-D5C U10 (SIDE: ADMIN DESK): V3 match fixed in code + SQL AD72 written and tested, NOT installed; his installs next, then my live Chrome look (rules-read.py, RESUME-POINT.md line 3, FOUNDER-MAILBOX-REAL-BUILD-PLAN-13NOV.md) <<<
 > ## >>> RULE 52 AUTO-RESEARCH LAW (HIS HEART,FOREVER,AWAM+FOUNDER+HUB): web-search tech INTO Rule 52, APPLY AT ONCE: docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md <<<
 > ## >>> UNIVERSAL LAW TOP (his 2 Dec 2026 16:12): gate finds every feature in REAL CODE else no commit; detailed summary table after each phase; docs/claude/UNIVERSAL-LAW-TOP-02DEC.md WORLD-LEVEL LAW (his 2 Dec 23:48): EVERY screen, word and flow is an international-standard copy of the best software (UK/USA/Switzerland level, Zendesk/Salesforce/Stripe class), plain words, no invented jargon, no rubbish; we adapt it after. <<<
 > ## >>> RULE 75: WIRED TEST first, ALL lines in ONE reply; PULL LINE (his 14:19): reply ENDS WITH install-line.sh line; WORKING-NOW: NO TIME STAMPS (his 14:5x) <<<
