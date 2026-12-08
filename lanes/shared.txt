@@ -256,10 +256,10 @@ admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC-v1-preserved.html
 admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC-v2-colour-light.html
 admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC.html
 admin-desk/demo/SIDEBAR-HOVER-DEMO-08DEC.html
+admin-desk/demo/SIDEBAR-LINE-CONTINUES-DEMO-08DEC.html
 admin-desk/demo/T1-LEVEL-LINE-DEMO-07DEC.html
 admin-desk/demo/T2-ROUND-TRIP-DEMO-07DEC.html
 admin-desk/demo/TOGGLE-FOUNDER-DEMO-08DEC.html
-admin-desk/demo/TOP-EDGE-SHIMMER-DEMO-08DEC.html
 admin-desk/demo/W-PLAIN-WORDS-DEMO-07DEC.html
 admin-desk/docs/00-FOUNDER-TECH-RULE.md
 admin-desk/docs/BLUEPRINT-ABC-01NOV.COPY-21NOV-0825.md
