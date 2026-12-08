@@ -33,12 +33,16 @@ DO $pf$ BEGIN
   END IF;
 END $pf$;
 
--- the GiST equality classes for the no-overlap constraint of the period table (the same precedent as AD20 and AD26: when the server refuses, the guard trigger alone keeps the periods apart and the selftest says so)
+BEGIN;
+
+-- ONE INSTALLER AT A TIME (fix of his editor error XX000 tuple concurrently updated: two sessions, for example the SQL editor and desk-sql-install.sh, or the same run pressed twice, changed the same catalog rows of this file at the same moment). Every later install of AD75 waits here until the first one has committed or rolled back, so its CREATE OR REPLACE, GRANT, REVOKE and ALTER never meet a second writer. Transaction-scoped: released by COMMIT or ROLLBACK, never left behind on a pooled connection. lock_timeout bounds the wait.
+SET LOCAL lock_timeout = '120s';
+SELECT pg_advisory_xact_lock(hashtextextended('desk.sql.install.AD75', 0));
+
+-- (now inside the install lock) the GiST equality classes for the no-overlap constraint of the period table (the same precedent as AD20 and AD26: when the server refuses, the guard trigger alone keeps the periods apart and the selftest says so)
 DO $bg$ BEGIN
   BEGIN CREATE EXTENSION IF NOT EXISTS btree_gist; EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'AD75: btree_gist cannot be created here (%), the guard trigger alone keeps the name periods apart', SQLERRM; END;
 END $bg$;
-
-BEGIN;
 
 -- 0) LEDGER WORDS (the closed list of AD02) ---------------------------------------------------------------------------------------------------------------------------------------------------------
 INSERT INTO desk.fadm_ledger_kind (kind, severity, note) VALUES
