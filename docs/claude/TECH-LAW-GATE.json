@@ -8431,6 +8431,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-85",
+   "why": "D5c part 3b checklist line SR-1 in CODE (his 8 Dec 05:05 word: remaining founder Settings rows moulded for the Hub): row Card animation speed Slow, Medium, Fast, Max, None. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "key: \"appearance.anim\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-86",
+   "why": "D5c part 3b checklist line SR-2 in CODE: row Slim sidebar. Rule 52 hybrid untouched.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "key: \"appearance.slim\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-87",
+   "why": "D5c part 3b checklist line SR-3 in CODE: the CSS that really slims the rail and stills or speeds the cards, apart from every other animation setting.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "html[data-hub-slim=\"on\"] .dsk-rail{width:76px",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
