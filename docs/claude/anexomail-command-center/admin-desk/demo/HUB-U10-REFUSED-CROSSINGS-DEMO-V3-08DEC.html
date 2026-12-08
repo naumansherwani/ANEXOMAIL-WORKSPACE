@@ -1,0 +1,130 @@
+<title>Refused Crossings V3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--line:rgba(160,200,255,.16);--glass:rgba(12,22,46,.62);--blue:#6FA6F2;--sky:#8FB8FF;--amber:#e6c36a;--red:#ff9aa6;--vio:#a78bfa;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#060B19,#0A1730 48%,#0F3460);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding-block:22px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:1160px;margin:0 auto}
+h1{font-size:26px;margin:0;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0;font-weight:600}
+.l{color:var(--mute);margin:2px 0 12px;max-width:74ch}
+.demo{display:inline-block;border:1px dashed rgba(230,195,106,.5);border-radius:99px;padding:3px 12px;color:var(--amber);font-size:12px;margin-bottom:10px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn,.seg button,.tab,.pill{all:unset;box-sizing:border-box;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px;color:var(--ink)}
+.btn{border-radius:10px;border:1px solid rgba(143,184,255,.5);background:rgba(143,184,255,.12)}.btn.q{border-color:var(--line);background:transparent;color:var(--mute)}
+.btn:focus-visible,.seg button:focus-visible,.tab:focus-visible,.pill:focus-visible,.row>button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{color:var(--mute);white-space:nowrap}.seg button[aria-pressed=true]{background:linear-gradient(180deg,#1b3157,#14264a);color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(143,184,255,.4);font-size:13px}.live i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+@media(prefers-reduced-motion:no-preference){.live[data-on=true] i{animation:pu 1.6s ease-in-out infinite}.box::before{animation:run 7s linear infinite}}@keyframes pu{50%{opacity:.35}}@keyframes run{to{left:100%}}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;min-width:0}
+.box::before{content:"";position:absolute;left:-30%;top:0;width:30%;height:1px;background:linear-gradient(90deg,transparent,var(--sky),var(--vio),transparent)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0}@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile b{font-size:24px;display:block;line-height:1.15}.tile span{font-size:12px;color:var(--mute)}.tile small{display:block;font-size:11.5px;color:var(--mute)}.up{color:var(--red)}.dn{color:var(--sky)}
+.g2{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ch{position:relative;height:96px}.bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:3px}.bars i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;min-width:0}.bars u,.bars s{display:block;border-radius:2px}.bars u{background:rgba(111,166,242,.5)}.bars s{background:var(--red)}
+.ch svg{position:absolute;inset:0;width:100%;height:100%}.ax{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rule{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:13.5px}.rule:first-of-type{border-top:0}.rule small{display:block;color:var(--mute)}
+.st{border-radius:99px;padding:3px 10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.s-red{color:var(--red);border-color:rgba(255,154,166,.45)}.s-amb{color:var(--amber);border-color:rgba(230,195,106,.45)}.s-vio{color:#c9b6ff;border-color:rgba(167,139,250,.5)}.s-ok{color:var(--sky);border-color:rgba(143,184,255,.5)}.s-q{color:var(--mute)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 10px;overflow-x:auto}.tab{color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}.tab[aria-selected=true]{color:var(--ink);border-color:var(--sky)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools input{flex:1 1 220px;min-height:44px;background:rgba(6,11,25,.55);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:0 14px;font:inherit}
+.pill{border-radius:99px;border:1px solid var(--line);color:var(--mute)}.pill[aria-pressed=true]{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{background:var(--glass);border:1px solid var(--line);border-radius:14px;overflow:hidden}.row[data-open=true]{border-color:rgba(143,184,255,.45);box-shadow:0 0 18px rgba(74,118,196,.25)}
+.row>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 92px auto auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;cursor:pointer}.row>button:hover{background:rgba(143,184,255,.06)}
+.y b{display:block}.y small{color:var(--mute)}.n{color:var(--mute);font-size:12.5px;white-space:nowrap;text-align:right}
+.spark{display:flex;align-items:flex-end;gap:2px;height:26px}.spark i{flex:1;background:rgba(143,184,255,.55);border-radius:1px;min-height:2px}
+.d{display:none;border-top:1px solid var(--line);padding:14px}.row[data-open=true] .d{display:block}
+.trace{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:6px 0 14px}.trace div{position:relative;padding:22px 8px 0;text-align:center;font-size:12.5px;color:var(--mute)}.trace div b{display:block;color:var(--ink);font-size:13px}
+.trace div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--c,rgba(160,200,255,.2))}.trace div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--dot,#8A93A6);box-shadow:0 0 8px var(--dot,transparent)}
+@media(max-width:620px){.trace{grid-template-columns:1fr 1fr;row-gap:12px}.row>button{grid-template-columns:1fr auto}.row>button .spark,.row>button .n{display:none}}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.dg{grid-template-columns:1fr}}
+.tl{border-left:2px solid rgba(160,200,255,.2);margin-left:5px;padding-left:14px;display:grid;gap:10px}.tl div{position:relative;font-size:13.5px}.tl div::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--dot,#8A93A6)}.tl small{display:block;color:var(--mute)}
+dl{display:grid;grid-template-columns:8.5rem 1fr;gap:6px 10px;margin:8px 0 10px;font-size:13.5px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.next{background:rgba(111,166,242,.10);border:1px solid rgba(111,166,242,.3);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.only{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:900px){.only{grid-template-columns:1fr 1fr}}@media(max-width:520px){.only{grid-template-columns:1fr}}.only div{border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute)}.only b{color:var(--ink);display:block}
+.foot{color:var(--mute);font-size:12.5px;margin-top:12px}
+.menu{position:relative}.menu div{display:none;position:absolute;right:0;top:48px;z-index:5;background:#0d1a36;border:1px solid var(--line);border-radius:12px;padding:6px;min-width:230px}.menu[data-open=true] div{display:grid}.menu div button{all:unset;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer;font-size:13.5px}.menu div button:hover{background:rgba(143,184,255,.1)}
+.toast{position:fixed;right:16px;bottom:16px;background:#0d1a36;border:1px solid rgba(143,184,255,.5);border-radius:12px;padding:10px 14px;font-size:13.5px;display:none}
+</style>
+<div class="w">
+<span class="demo">Demo V3, sample rows. Not built.</span>
+<div class="hdr"><div><h1>Refused crossings</h1><p class="l">Every message from Executive Command that did not get through: grouped by cause, traced end to end, and proven line by line. Nothing here sends anything back; the sender retries by itself.</p></div>
+<div class="bar"><span class="live" id="LV" data-on="true" role="status"><i></i><span>Live</span></span><button class="btn q" id="PA">Pause</button>
+<div class="seg" role="group" aria-label="Time shown as"><button aria-pressed="true" data-tz="local">Local</button><button aria-pressed="false" data-tz="utc">UTC</button><button aria-pressed="false" data-tz="rel">Relative</button></div>
+<div class="menu" id="EX"><button class="btn">Export</button><div><button>List as CSV</button><button>List as JSON</button><button>Proof pack (signed record lines)</button><button>Trace picture of the open row</button></div></div></div></div>
+
+<div class="tiles">
+<div class="box tile"><b>41</b><span>Arrived, 24 h</span><small class="dn">steady</small></div>
+<div class="box tile"><b>92.7%</b><span>Accepted</span><small>38 of 41</small></div>
+<div class="box tile"><b class="up">3</b><span>Refused</span><small class="up">7.3%, limit 5%</small></div>
+<div class="box tile"><b>2</b><span>Still waiting at sender</span><small>oldest 14 min</small></div>
+<div class="box tile"><b>120 ms</b><span>Answer time, typical</span><small>p95 310 ms, p99 400 ms</small></div>
+<div class="box tile"><b>9 min</b><span>Since last arrival</span><small>quiet alarm at 24 h</small></div>
+</div>
+
+<div class="g2">
+<div class="box"><div class="hd"><h2>Crossings and refusal rate</h2><div class="seg" role="group" aria-label="Time range"><button aria-pressed="false">1 h</button><button aria-pressed="true">24 h</button><button aria-pressed="false">7 days</button><button aria-pressed="false">30 days</button><button aria-pressed="false">Pick dates</button></div></div>
+<div class="ch"><div class="bars" id="B"></div><svg viewBox="0 0 240 96" preserveAspectRatio="none" aria-hidden="true"><polyline id="LN" fill="none" stroke="#a78bfa" stroke-width="1.5" vector-effect="non-scaling-stroke"/><line x1="0" x2="240" y1="62" y2="62" stroke="#e6c36a" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="ax"><span>24 h ago</span><span>12 h</span><span>now</span></div>
+<div class="lg"><span><i style="background:rgba(111,166,242,.5)"></i>Accepted</span><span><i style="background:var(--red)"></i>Refused</span><span><i style="background:var(--vio)"></i>Refusal rate</span><span><i style="background:var(--amber)"></i>Alert limit 5%</span></div></div>
+<div class="box"><div class="hd"><h2>Alerts</h2><span class="st s-red">1 active</span></div>
+<div class="rule"><span>Refusal rate above 5% for 10 minutes<small>Active since 06:21. Tells the Chairman.</small></span><span class="st s-red">Firing</span></div>
+<div class="rule"><span>A message waits at the sender over 30 minutes<small>Oldest now 14 min</small></span><span class="st s-ok">Fine</span></div>
+<div class="rule"><span>Nothing arrives for 24 hours<small>Last arrival 9 min ago</small></span><span class="st s-ok">Fine</span></div>
+<div class="rule"><span>A key is refused even once<small>Last seen yesterday 22:40</small></span><span class="st s-amb">Seen</span></div></div>
+</div>
+
+<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" data-t="p">Problems 3</button><button class="tab" role="tab" aria-selected="false" data-t="a">Every arrival 41</button><button class="tab" role="tab" aria-selected="false" data-t="v">Saved views 2</button></div>
+<div class="tools"><input id="Q" type="search" placeholder="Find by request number, reason or company" aria-label="Find">
+<button class="pill" aria-pressed="true" data-f="all">All</button><button class="pill" aria-pressed="false" data-f="open">Open</button><button class="pill" aria-pressed="false" data-f="ack">Seen by team</button><button class="pill" aria-pressed="false" data-f="done">Closed by itself</button><button class="btn q" id="SV">Save this view</button></div>
+<ul id="L"></ul>
+
+<div class="only">
+<div><b>Both signatures on every line</b>Classic and quantum-safe, checked again in your browser before a row is drawn.</div>
+<div><b>Proof, not a log</b>Each arrival is a line in the signed record. Check record proves it was never changed. Kept for good.</div>
+<div><b>The story closes itself</b>When a refused message gets through, the problem closes and links to the case it opened.</div>
+<div><b>See any past moment</b>Open this screen as it stood at an earlier time, from the same signed history.</div>
+</div>
+<p class="foot">Keys: J and K move, Enter opens, A marks seen, C copies the request number, P pauses live. One layout for phone, tablet and laptop. No send-again button by design: the Hub answers, it never calls.</p>
+</div>
+<div class="toast" id="T" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const hrs=[1,2,1,0,2,3,1,2,1,2,3,2,1,0,2,1,3,2,1,2,2,1,3,2],bad={6:1,17:1,22:1};
+hrs.forEach((n,i)=>{const c=document.createElement("i");c.title=`${n} accepted${bad[i]?", "+bad[i]+" refused":""}`;c.innerHTML=(bad[i]?`<s style="height:${bad[i]*16}px"></s>`:"")+`<u style="height:${n*16+2}px"></u>`;$("#B").appendChild(c)});
+$("#LN").setAttribute("points",hrs.map((n,i)=>`${i*10+5},${92-(bad[i]?bad[i]/(n+bad[i])*100:0)*.9}`).join(" "));
+const TM={local:["Today 06:09","Yesterday 22:40","Today 05:43"],utc:["8 Dec 01:09 UTC","7 Dec 17:40 UTC","8 Dec 00:43 UTC"],rel:["12 min ago","7 h ago","38 min ago"]};let tz="local";
+const R=[
+{s:"open",why:"Request too old",det:"Reached the Hub after its 60 second limit",co:"TEST-1",n:2,sp:[0,0,0,0,0,0,1,1],id:"ANEXO-M-REQ-3M8D17",chip:["Still trying","s-amb"],tr:[["Executive Command","Signed 06:07","#6FA6F2"],["On the way","71 s, too slow","#ff9aa6"],["Hub","Refused, too old","#ff9aa6"],["Case","Not opened","#8A93A6"]],
+ tl:[["Arrived 71 s after signing, refused","06:07","#ff9aa6"],["Arrived 64 s after signing, refused","06:09","#ff9aa6"],["The sender signs a fresh copy and tries again by itself","Next","#e6c36a"]],next:"Nothing to press. Two late arrivals in a row point to a clock difference between the two sides.",go:"Open Systems, Clock",sig:[1,1]},
+{s:"ack",why:"Unknown or retired key",det:"The signing key is not on the Hub's list",co:"Northwind Ltd",n:8,sp:[1,1,1,1,1,1,1,1],id:"ANEXO-M-REQ-9B5X02",chip:["Held by sender","s-vio"],tr:[["Executive Command","Signed 22:31","#6FA6F2"],["On the way","0.2 s","#6FA6F2"],["Hub","Refused, key unknown","#ff9aa6"],["Case","Not opened","#8A93A6"]],
+ tl:[["First arrival, key not known, refused","22:31","#ff9aa6"],["Arrivals 2 to 7, same answer","22:31 to 22:39","#ff9aa6"],["Eighth arrival refused. The sender now holds it","22:40","#a78bfa"],["Marked seen by Command Head","22:52","#6FA6F2"]],next:"Register the current key in the Security Vault. Executive Command can then send it again with the same request number, so no second case can open.",go:"Open Security Vault",sig:[0,0]},
+{s:"done",why:"Window was closed",det:"Got through 9 minutes later",co:"TEST-1",n:3,sp:[0,0,0,0,1,1,1,0],id:"ANEXO-M-REQ-5T2K88",chip:["Got through","s-ok"],tr:[["Executive Command","Signed 05:43","#6FA6F2"],["On the way","0.2 s","#6FA6F2"],["Hub","Accepted 05:52","#6FA6F2"],["Case","ANEXO-M-ESC-000041","#6FA6F2"]],
+ tl:[["Arrived while the connection was off, refused","05:43","#ff9aa6"],["Arrived again, still off, refused","05:47","#ff9aa6"],["Connection on. Accepted, case opened. Problem closed by itself","05:52","#6FA6F2"]],next:"Done. The case is in Escalations with its answer time running.",go:"Open case ANEXO-M-ESC-000041",sig:[1,1]}];
+const L=$("#L");let f="all",q="";
+function draw(){L.innerHTML="";R.filter(r=>(f==="all"||r.s===f)&&(r.id+r.why+r.co).toLowerCase().includes(q)).forEach((r,i)=>{const li=document.createElement("li");li.className="row";li.dataset.open="false";const t=TM[tz][R.indexOf(r)];
+li.innerHTML=`<button type="button" aria-expanded="false"><span class="y"><b>${r.why}</b><small>${r.det} · ${r.co}</small></span><span class="spark" title="Arrivals over the last 8 hours">${r.sp.map(v=>`<i style="height:${v?100:8}%"></i>`).join("")}</span><span class="n">seen ${r.n} times<br>last ${t}</span><span class="st ${r.chip[1]}">${r.chip[0]}</span></button>
+<div class="d"><h2>The whole journey</h2><div class="trace">${r.tr.map(x=>`<div style="--dot:${x[2]};--c:${x[2]}55"><b>${x[0]}</b>${x[1]}</div>`).join("")}</div>
+<div class="dg"><div><h2>What the Hub saw</h2><div class="tl" style="margin-top:8px">${r.tl.map(x=>`<div style="--dot:${x[2]}">${x[0]}<small>${x[1]}</small></div>`).join("")}</div></div>
+<div><h2>Details</h2><dl><dt>Request number</dt><dd>${r.id}</dd><dt>Company</dt><dd>${r.co}</dd><dt>Reason</dt><dd>${r.why}</dd><dt>Detail</dt><dd>${r.det}</dd><dt>Arrivals seen</dt><dd>${r.n}</dd><dt>Record line</dt><dd>#${4100+i*7}, proven</dd></dl>
+<div class="act" style="margin:0 0 10px"><span class="st ${r.sig[0]?"s-ok":"s-q"}">Classic signature ${r.sig[0]?"right":"not checked: key unknown"}</span><span class="st ${r.sig[1]?"s-ok":"s-q"}">Quantum-safe signature ${r.sig[1]?"right":"not checked: key unknown"}</span></div>
+<div class="next"><b>What happens next</b><br>${r.next}</div>
+<div class="act"><button class="btn" data-a="copy">Copy request number</button><button class="btn" data-a="go">${r.go}</button><button class="btn" data-a="chk">Check record</button>${r.s==="open"?'<button class="btn q" data-a="ack">Mark seen</button>':""}<button class="btn q" data-a="link">Copy link</button></div></div></div></div>`;
+const b=li.querySelector("button");b.onclick=()=>{const o=li.dataset.open!=="true";li.dataset.open=o;b.setAttribute("aria-expanded",o)};
+li.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==="ack"){r.s="ack";r.chip=["Seen by team","s-ok"];draw();toast("Marked seen. The alert stays until it is fixed.")}else toast({copy:"Request number copied",go:"Would open: "+r.go,chk:"Record line proven. Both signatures right.",link:"Link to this row copied"}[a])});
+L.appendChild(li)})}
+function toast(m){const t=$("#T");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2600)}
+$$(".pill").forEach(b=>b.onclick=()=>{f=b.dataset.f;$$(".pill").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+$("#Q").oninput=e=>{q=e.target.value.toLowerCase();draw()};
+$$(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(b.dataset.tz){tz=b.dataset.tz;draw()}}));
+$$(".tab").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));toast({p:"Problems: arrivals grouped by cause",a:"Every arrival: all 41 lines, accepted and refused",v:"Saved views: Open money matters, Key trouble this week"}[b.dataset.t])});
+$("#PA").onclick=e=>{const on=$("#LV").dataset.on==="true";$("#LV").dataset.on=!on;$("#LV").lastChild.textContent=on?"Paused":"Live";e.target.textContent=on?"Resume":"Pause"};
+$("#EX").firstElementChild.onclick=()=>{const m=$("#EX");m.dataset.open=m.dataset.open!=="true"};$$("#EX div button").forEach(b=>b.onclick=()=>{$("#EX").dataset.open=false;toast("Would save: "+b.textContent)});
+$("#SV").onclick=()=>toast("View saved on this device");
+draw();L.querySelector("button").click();
+</script>
