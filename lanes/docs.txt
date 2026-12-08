@@ -269,7 +269,9 @@ docs/claude/GO-TO-MARKET-AND-CAPACITY-26OCT.md
 docs/claude/GREEN-LIST-06NOV.md
 docs/claude/HAND-CURSOR-LAW-04DEC.md
 docs/claude/HANDOFF-LIVE.md
+docs/claude/HUB-FREEZE.json
 docs/claude/HUB-PLATINUM-RESTRICTED-09DEC.md
+docs/claude/HUB-UNFREEZE-OK.txt
 docs/claude/J8-LEASE-ADVANCED-DESIGN-06NOV.md
 docs/claude/K4-REAL-443-DESIGN-07NOV.md
 docs/claude/K7-DBSC-DESIGN-09NOV.md

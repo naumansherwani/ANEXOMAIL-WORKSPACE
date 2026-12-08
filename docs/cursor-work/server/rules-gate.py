@@ -56,6 +56,12 @@ for f in [c for c in code if c.startswith("founder-web/src") and c.endswith(".js
 _cf = subprocess.run([sys.executable, "docs/cursor-work/server/core-freeze.py"], capture_output=True, text=True) if os.path.exists("docs/claude/CORE-FREEZE.json") else None
 if _cf is not None and _cf.returncode != 0:
     fail("CORE FREEZE", "awam mail/calendar core changed without his word: " + " ".join(l.split(": ", 1)[1] for l in _cf.stdout.splitlines() if l.startswith("FROZEN"))[:300])
+# HUB FREEZE (his 9 Dec 2026 02:59, STRICT): the platinum Resolution Hub (screens, words, Rust doors, SQL AD files, kernel glue, install scripts) changes only with his word in the chat: a line in docs/claude/HUB-UNFREEZE-OK.txt quoting his words, then --refreeze. New files are allowed.
+_hf = subprocess.run([sys.executable, "docs/cursor-work/server/hub-freeze.py"], capture_output=True, text=True) if os.path.exists("docs/claude/HUB-FREEZE.json") else None
+if _hf is None:
+    fail("HUB FREEZE", "docs/claude/HUB-FREEZE.json is missing: the platinum Hub list must exist")
+elif _hf.returncode != 0:
+    fail("HUB FREEZE", "a platinum Hub file changed or was deleted without his word (docs/claude/HUB-PLATINUM-RESTRICTED-09DEC.md): " + " ".join(l.split(": ", 1)[1] for l in _hf.stdout.splitlines() if l.startswith("HUB FROZEN"))[:300])
 # Rule 24: the founder's order + status are recorded with the work; the pull command is updated with the work
 ALL = "--all" in sys.argv
 big = [] if ALL else [f for f in staged if re.match(r"(founder-web/src|server/founder/src|docs/cursor-work/sql)/", f)]
