@@ -18,7 +18,7 @@ export function pickProblem(f: PickFile | null | undefined): string | null {
   return null;
 }
 
-export type Crop = { zoom: number; cx: number; cy: number };   // zoom 1..ZOOM_MAX, cx and cy = the centre of the square as a share (0..1) of the picture
+export type Crop = { zoom: number; cx: number; cy: number; bg?: string };   // zoom 1..ZOOM_MAX, cx and cy = the centre of the square as a share (0..1) of the picture
 export const clampZoom = (z: number): number => (Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : 1);
 /** The square of the source picture that the round preview shows: side = the short edge divided by the zoom, the centre kept inside the picture. */
 export function cropBox(w: number, h: number, c: Crop): { sx: number; sy: number; side: number } {
@@ -29,6 +29,8 @@ export function cropBox(w: number, h: number, c: Crop): { sx: number; sy: number
   return { sx, sy, side };
 }
 /** Where the picture lands inside a px x px square: the part of the source that exists, and the matching part of the square (the rest stays white). */
+/** The margin colour: only a plain #rrggbb the picture itself gave, else white. */
+export const marginColour = (c: Crop): string => (typeof c.bg === "string" && /^#[0-9a-f]{6}$/i.test(c.bg) ? c.bg : "#ffffff");
 export function drawRect(w: number, h: number, b: { sx: number; sy: number; side: number }, px: number): { x: number; y: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number } {
   const x = Math.max(0, b.sx), y = Math.max(0, b.sy), x2 = Math.min(w, b.sx + b.side), y2 = Math.min(h, b.sy + b.side), k = px / b.side;
   return { x, y, sw: Math.max(0, x2 - x), sh: Math.max(0, y2 - y), dx: (x - b.sx) * k, dy: (y - b.sy) * k, dw: Math.max(0, x2 - x) * k, dh: Math.max(0, y2 - y) * k };
@@ -36,7 +38,7 @@ export function drawRect(w: number, h: number, b: { sx: number; sy: number; side
 /** A drag of dx, dy screen pixels over a preview of `view` pixels moves the centre the other way, in picture shares. */
 export function dragCrop(c: Crop, dx: number, dy: number, w: number, h: number, view: number): Crop {
   const { side } = cropBox(w, h, c), k = side / view;   // source pixels per screen pixel
-  return { zoom: clampZoom(c.zoom), cx: Math.min(1, Math.max(0, c.cx - (dx * k) / w)), cy: Math.min(1, Math.max(0, c.cy - (dy * k) / h)) };
+  return { ...c, zoom: clampZoom(c.zoom), cx: Math.min(1, Math.max(0, c.cx - (dx * k) / w)), cy: Math.min(1, Math.max(0, c.cy - (dy * k) / h)) };
 }
 
 export const newPhotoRequestId = (): string => { const b = new Uint8Array(16); crypto.getRandomValues(b); return "ph-" + Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(""); };

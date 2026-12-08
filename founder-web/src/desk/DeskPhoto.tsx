@@ -3,7 +3,8 @@
 // The chosen picture is read only in this browser: it is drawn on a canvas for the preview (no blob: address, so the page policy stays strict), shrunk to two small copies, and only those leave. Esc closes. Opens from the account menu or Settings > Personal (event "desk-photo").
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskAvatar, PHOTO_AV_CSS } from "./DeskAvatar";
-import { ACCEPT, UPLOAD_WORDS, ZOOM_MAX, ZOOM_MIN, drawRect, clampZoom, cropBox, dragCrop, pickProblem, pixelProblem, sniffMatches, type Crop } from "./desk_photo_pure";
+import { autoCrop } from "./desk_photo_auto";
+import { ACCEPT, UPLOAD_WORDS, marginColour, ZOOM_MAX, ZOOM_MIN, drawRect, clampZoom, cropBox, dragCrop, pickProblem, pixelProblem, sniffMatches, type Crop } from "./desk_photo_pure";
 import { removePhoto, shrink, uploadPhoto } from "./desk_photo";
 import { photoVersionOf, refreshPhotos } from "./desk_photo_store";
 
@@ -48,7 +49,7 @@ const Up = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const Bin = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>;
 const draw = (c: HTMLCanvasElement | null, bmp: ImageBitmap | null, crop: Crop, px: number) => {
   if (!c || !bmp) return; c.width = px; c.height = px; const g = c.getContext("2d"); if (!g) return;
-  const { sx, sy, side } = cropBox(bmp.width, bmp.height, crop); g.fillStyle = "#ffffff"; g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high"; { const r = drawRect(bmp.width, bmp.height, { sx, sy, side }, px); if (r.sw > 0 && r.sh > 0) g.drawImage(bmp, r.x, r.y, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); }
+  const { sx, sy, side } = cropBox(bmp.width, bmp.height, crop); g.fillStyle = marginColour(crop); g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high"; { const r = drawRect(bmp.width, bmp.height, { sx, sy, side }, px); if (r.sw > 0 && r.sh > 0) g.drawImage(bmp, r.x, r.y, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh); }
 };
 
 export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null; email: string; role: string } }) {
@@ -70,7 +71,7 @@ export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null
       if (!sniffMatches(f.type, new Uint8Array(await f.slice(0, 16).arrayBuffer()))) { setMsg("That file is not the kind of picture its name says. Choose a JPG, PNG or WebP picture."); setView("error"); return; }
       const b = await createImageBitmap(f, { imageOrientation: "from-image" }); const px = pixelProblem(b.width, b.height);
       if (px) { b.close(); setMsg(px); setView("error"); return; }
-      bmp.current?.close(); bmp.current = b; file.current = f; setCrop({ zoom: 1.4, cx: 0.5, cy: 0.5 }); setView("crop");
+      bmp.current?.close(); bmp.current = b; file.current = f; setCrop(await autoCrop(b)); setView("crop");
     } catch { setMsg("That picture could not be read. Choose another one."); setView("error"); }
   }, []);
 
@@ -112,7 +113,8 @@ export function DeskPhotoDialog({ me }: { me: { id?: string; name: string | null
           <label className="dph-z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg><input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.05} value={crop.zoom} aria-label="Zoom" onChange={(e) => setCrop((c) => ({ ...c, zoom: clampZoom(Number(e.target.value)) }))} /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /></svg></label>
           <div className="dph-prev"><span>How it looks:</span><canvas ref={cA} style={{ width: 72, height: 72 }} aria-hidden="true" /><canvas ref={cB} style={{ width: 32, height: 32 }} aria-hidden="true" /><span>big and on your account button</span></div>
           <div className="dph-pad" role="group" aria-label="Move the picture">{([["Left", "M15 5l-7 7 7 7", 40, 0], ["Up", "M5 15l7-7 7 7", 0, 40], ["Down", "M5 9l7 7 7-7", 0, -40], ["Right", "M9 5l7 7-7 7", -40, 0]] as const).map(([n, d, dx, dy]) => <button key={n} type="button" className="dph-arrow" aria-label={"Move " + n.toLowerCase()} onClick={() => moveBy(dx, dy)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></button>)}</div>
-          <p className="dph-rule">Drag the picture in any direction, or use the four arrows. Slide to the left to see the whole picture, to the right to zoom in.</p>
+          <div className="dph-pad"><button type="button" className="dph-btn" onClick={() => { const b = bmp.current; if (b) void autoCrop(b).then(setCrop); }}>Auto fit</button></div>
+          <p className="dph-rule">The frame fits itself to your picture when you choose it. Auto fit does it again. Drag the picture in any direction, or use the four arrows. Slide to the left to see the whole picture, to the right to zoom in.</p>
           <div className="dph-btns"><button type="button" className="dph-btn go" onClick={() => void save()}>Save photo</button><button type="button" className="dph-btn" onClick={() => input.current?.click()}>Choose another</button><button type="button" className="dph-btn" onClick={reset}>Cancel</button></div></div>}
         {view === "saving" && <div className="dph-in"><ol className="dph-steps">{steps.map((t, i) => <li key={t} className={i + 1 < step || (step === 4 && i === 3) ? "ok" : i + 1 === step ? "now" : "wait"}><b>{i + 1}</b>{t}</li>)}</ol>
           <div className="dph-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={step * 25}><i style={{ width: `${step * 25}%` }} /></div><p className="dph-rule" role="status">Please keep this window open. The picture you chose is never sent, only the smaller copy.</p></div>}
