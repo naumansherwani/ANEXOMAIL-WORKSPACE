@@ -183,4 +183,7 @@ WEB SEARCH (written here at once): (1) commit-confirmed (OpenConfig gNMI page): 
 - PP-8 RULE 52 ADVANCE: upload door HTTP/3 only, RFC 9530 Content-Digest checked, signed hybrid Ed25519 AND ML-DSA-65, kernel check; ledger line counts only. Gate id BL-29CC1-D5C-155.
 - PP-9 UI law: a demo of both screens first, his pick, then code; 390 / 820 / 1200+, 44 px targets. Gate id BL-29CC1-D5C-156.
 - PP-DESIGN (8 Dec 2026, written with the code): pictures live as bytes in the Hub own table desk.fadm_photo (big 512 px up to 256 KiB, small 96 px up to 32 KiB, WebP or JPEG), base64 inside the signed doors, RFC 9530 Content-Digest covered by signed::guard, dimensions parsed by hand in photo.rs, ClamAV clamd fail closed, id 154 and 156 are added WITH the screen.
+- HM-1 (his 8 Dec 2026 19:24 + 19:28 order) HOME PAGE ONLY: the sidebar edge line continues along the top edge of the Dashboard, from the sidebar edge to the right edge (full width on a phone), never over the logo, never on Settings or any other page, not on cards. Gate id BL-29CC1-D5C-157.
+- HM-2 The top edge line has the same colours and timing as the sidebar line, the same switch (Sidebar light) turns it off, and it stands still under reduced motion. Gate id BL-29CC1-D5C-158.
+- ST-1 (his 19:12 order) Settings: the strip "settings on this page, changed, Reset this page" and the chip "of 21 settings differ from the safe default" are REMOVED; every other Settings row, the lights and the per-row Reset stay. Tested by desk_settings_v3.test.ts (no gate id: the gate looks for presence).
 

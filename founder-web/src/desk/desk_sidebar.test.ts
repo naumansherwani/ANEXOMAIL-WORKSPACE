@@ -20,3 +20,20 @@ test("the shell mounts it for every page", () => {
   const src = readFileSync(new URL("./DeskShell.tsx", import.meta.url), "utf8");
   expect(src).toContain("SETTINGS_CSS + SIDEBAR_CSS}");
 });
+// HIS 8 Dec 2026 19:24 + 19:28 WORD: the sidebar edge line continues along the top edge of the HOME PAGE only (never on Settings or any other page), never over the logo.
+test("the top edge line is the sidebar line turned sideways: same colours, same timing, same switch", () => {
+  expect(SIDEBAR_CSS).toContain("@keyframes dskedgeX");
+  expect(SIDEBAR_CSS).toContain("animation:dskedgeX 6s ease-in-out infinite alternate");
+  expect(SIDEBAR_CSS).toContain('html:not([data-hub-sidelight="off"]) .dsk .dsk-topedge');
+  expect(SIDEBAR_CSS).toContain("@media (min-width:820px){html:not([data-hub-sidelight=\"off\"]) .dsk .dsk-topedge{left:230px}}");
+  expect(SIDEBAR_CSS).toContain('html[data-hub-reduce="on"] .dsk .dsk-rail::after,html[data-hub-reduce="on"] .dsk .dsk-topedge{animation:none}');
+  expect(SIDEBAR_CSS).toContain("html .dsk .dsk-rail::after,html .dsk .dsk-topedge{animation:none}");
+  expect(SIDEBAR_CSS).toContain("pointer-events:none");
+});
+test("the top edge line is mounted on the home page only", () => {
+  const src = readFileSync(new URL("./DeskShell.tsx", import.meta.url), "utf8");
+  expect(src).toContain('{!sub && <div className="dsk-topedge" aria-hidden="true" />}');
+  expect(src.split("dsk-topedge").length - 1).toBe(1);
+  const st = readFileSync(new URL("./DeskSettings.tsx", import.meta.url), "utf8");
+  expect(st).not.toContain("dsk-topedge");
+});

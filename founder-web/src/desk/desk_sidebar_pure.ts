@@ -20,6 +20,11 @@ export const SIDEBAR_CSS = `
 html:not([data-hub-sidelight="off"]) .dsk .dsk-nav:not([aria-disabled=true]):not([aria-current=page]):hover::after,html:not([data-hub-sidelight="off"]) .dsk .dsk-nav:not([aria-disabled=true]):not([aria-current=page]):focus-visible::after{opacity:1;animation:dsksweep 1.1s ease-out 1}
 html:not([data-hub-sidelight="off"]) .dsk .dsk-rail::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,var(--sb1) 35%,var(--sb2) 65%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#2c4c79 20%,var(--sb2) 50%,#2c4c79 80%,transparent 100%);box-shadow:0 0 12px var(--sbg);animation:dskedge 6s ease-in-out infinite alternate}
 }
-@media (prefers-reduced-motion:reduce){html .dsk .dsk-rail::after{animation:none}html .dsk .dsk-nav::after{animation:none!important}}
-html[data-hub-reduce="on"] .dsk .dsk-rail::after{animation:none}
+/* HOME PAGE ONLY (his 8 Dec 2026 19:24 + 19:28 word): the sidebar edge line CONTINUES along the top edge of the Dashboard, from the sidebar edge to the right edge of the page; never over the logo, never on another page. Same colours and timing as the sidebar line, drawn sideways; the same switch (Sidebar light) turns it off. */
+@keyframes dskedgeX{0%{background-position:0 0,0 0;--sb1:#f5f8fb;--sb2:#9db8ea;--sbg:rgba(157,184,234,.65)}30%{--sb1:#8FB8FF;--sb2:#4a76c4;--sbg:rgba(143,184,255,.65)}55%{--sb1:#a78bfa;--sb2:#6d5bd0;--sbg:rgba(109,91,208,.7)}100%{background-position:100% 0,0 0;--sb1:#4a76c4;--sb2:#2c4f93;--sbg:rgba(44,79,147,.7)}}
+.dsk .dsk-topedge{display:none}
+html:not([data-hub-sidelight="off"]) .dsk .dsk-topedge{display:block;position:fixed;top:0;left:0;right:0;height:2px;z-index:19;pointer-events:none;opacity:.95;background:linear-gradient(90deg,transparent,var(--sb1) 35%,var(--sb2) 65%,transparent) 0 0/26% 100% no-repeat,linear-gradient(90deg,#2c4c79 0%,var(--sb2) 45%,#2c4c79 80%,transparent 100%);box-shadow:0 0 12px var(--sbg);animation:dskedgeX 6s ease-in-out infinite alternate}
+@media (min-width:820px){html:not([data-hub-sidelight="off"]) .dsk .dsk-topedge{left:230px}}
+@media (prefers-reduced-motion:reduce){html .dsk .dsk-rail::after,html .dsk .dsk-topedge{animation:none}html .dsk .dsk-nav::after{animation:none!important}}
+html[data-hub-reduce="on"] .dsk .dsk-rail::after,html[data-hub-reduce="on"] .dsk .dsk-topedge{animation:none}
 `;

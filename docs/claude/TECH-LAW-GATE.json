@@ -8935,6 +8935,24 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-157",
+   "why": "HM-1 home page only: the sidebar edge line continues along the top edge of the Dashboard (mounted only when no sub page is open).",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "{!sub && <div className=\"dsk-topedge\" aria-hidden=\"true\" />}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-158",
+   "why": "HM-2 the top edge line is the sidebar line turned sideways: same colours and timing, the Sidebar light switch turns it off, still under reduced motion.",
+   "file": "founder-web/src/desk/desk_sidebar_pure.ts",
+   "must": "dskedgeX 6s ease-in-out infinite alternate",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
