@@ -86,6 +86,13 @@ systemctl daemon-reload; systemctl restart $DESKSVC; sleep 3
 echo "== CP 7/7 end-to-end proof (Desk -> HTTP/3 -> Control Plane -> read-only database -> signed answer -> Desk verifies)"
 ORG="$(psqla -c "select id from public.orgs order by created_at limit 1" 2>/dev/null)"
 if [ -z "$ORG" ]; then echo "   note: no company row to look up; end-to-end proof skipped (the Control Plane is up)"; exit 0; fi
+# 9 Dec 2026 fix (his 00:26 order, Control Plane answered 'database unavailable (db error)' right after a SQL install): the SQL install sets a NEW password for the read-only login cp_lookup and a pooled database may need a short time to accept it.
+# So BEFORE the end-to-end proof the installer logs in as cp_lookup with the stored URL and calls the SAME function the Control Plane calls; it waits up to 90 s and, if it still cannot, prints the database's own reason (the password is never printed) and stops with code 7.
+CPURL="$(cat "$ETC/db.url" 2>/dev/null)"
+cp_probe() { env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGSERVICE psql "$CPURL" -X -q -At -v ON_ERROR_STOP=1 -c "select (cp.lookup('$ORG'::text) is not null)" 2>&1 | tr '\n\t' '  ' | sed -e 's#://[^ ]*#://<hidden>#g' | cut -c1-200 | sed -e 's/[[:space:]]*$//'; }
+PRB=""; for N in 1 2 3 4 5 6 7 8 9; do PRB="$(cp_probe)"; case "$PRB" in t|f) break;; esac; [ "$N" -lt 9 ] && { echo "   cp_lookup login not ready yet ($PRB), waiting 10 s"; sleep 10; }; done
+case "$PRB" in t|f) echo "   cp_lookup login + cp.lookup: answered by the database";; *) echo "FAIL: cp_lookup cannot call cp.lookup, the database says: $PRB"; unset CPURL; exit 7;; esac
+unset CPURL
 # B12 side fix (30 Nov 2026): a cold first connection to the database may be slow right after a restart: up to 3 tries, 5 s apart; a real failure still stops the install with code 7
 for TRY in 1 2 3; do
   R="$(env DESK_SIGN_SEED_FILE=/etc/anexomail-desk/sign.seed DESK_CONTROL_PLANE_ADDR=$LISTEN DESK_CONTROL_PLANE_HOST=$HOST DESK_CONTROL_PLANE_CA=$ETC/cert.pem DESK_CONTROL_PLANE_PUBKEY=$CPPUB "$DESKROOT/anexomail-desk" lookup-selftest "$ORG" 2>&1 | tail -1)"
