@@ -49,7 +49,7 @@ describe("Team page (D5c part 3f PP-25)", () => {
   });
   test("the screen uses the signed doors only and the Hub colours (no green)", () => {
     const src = readFileSync(new URL("./DeskTeam.tsx", import.meta.url), "utf8");
-    expect(src).toContain('deskCall("POST", "/desk/v1/staff/board"'); expect(src).toContain("openPhotoDialog"); expect(src).not.toMatch(/fetch\(|5ec79a|#7fd1a0/i);
+    expect(src).toContain('deskCall("POST", "/desk/v1/staff/board"'); expect(src).not.toContain("openPhotoDialog"); expect(src).not.toContain("dtm-cam"); expect(TEAM_WORDS.ownPicture).toContain("account button"); expect(src).not.toMatch(/fetch\(|5ec79a|#7fd1a0/i);
   });
   test("his 9 Dec 04:25 word: the title is written like the logo lockup, the A mark with ANEXO and TEAM spread under it", () => {
     const src = readFileSync(new URL("./DeskTeam.tsx", import.meta.url), "utf8");

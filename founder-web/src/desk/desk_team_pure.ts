@@ -48,7 +48,7 @@ export function profileFacts(p: StaffPerson, me: { id: string | null; email: str
 export const TEAM_WORDS = {
   title: "Anexo Team", mine: "Change my photo", search: "Search by name or role", none: "No one matches", noneHelp: "Try another name, or choose Everyone.",
   seal: "Verified.", sealBody: "The name is signed with both keys (Ed25519 and ML-DSA-65) and checked in your browser before it is shown. A picture shows only after its own check; until then the initials show.",
-  onlySelf: (name: string) => `You can see this picture, but only ${name} can change it.`, copyEmail: "Copy email", copied: "Email copied", copyFailed: "Could not copy. Select the address and copy it.", slashHint: "Press / to search", you: "You", close: "Close", open: (name: string) => `Open ${name}`,
+  onlySelf: (name: string) => `You can see this picture, but only ${name} can change it.`, ownPicture: "You change your own picture from your account button, top right. Nobody else can change it.", copyEmail: "Copy email", copied: "Email copied", copyFailed: "Could not copy. Select the address and copy it.", slashHint: "Press / to search", you: "You", close: "Close", open: (name: string) => `Open ${name}`,
   notYours: "This is for people who manage staff.", notYoursBody: "The team list is shown only to people who may list staff.", unavailable: "The list could not be verified, so nobody is shown.",
 } as const;
 const VIEW_KEY = "hub.team.view";

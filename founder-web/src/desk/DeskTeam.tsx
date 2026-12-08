@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark } from "../signin/BrandMark";
 import { DeskAvatar } from "./DeskAvatar";
 import { deskCall } from "./desk_kernel";
-import { openPhotoDialog } from "./DeskPhoto";
 import { headline, leftWords, NOTE, parseBoard, sourceWords, TREND_WORDS, type StaffBoard, type StaffPerson } from "./desk_staff_pure";
 import { filterCounts, hasHistory, isFounder, isMe, meOf, slashWantsSearch, nameOf, presenceOf, profileFacts, readView, roleOf, statusOf, TEAM_FILTERS, TEAM_WORDS as W, teamHeadline, teamList, writeView, type TeamFilter, type TeamView } from "./desk_team_pure";
 
@@ -32,8 +31,6 @@ const CSS = `
 .dtm-role{display:inline-flex;margin-top:4px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#BFD6FF}
 .dtm-st{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}.dtm-st i{width:9px;height:9px;border-radius:50%;border:2px solid #8A93A6;flex:none}
 .dtm-st[data-s=on] i{border-color:#8FB8FF;background:#8FB8FF}.dtm-st[data-s=gap] i{border-color:#8FB8FF;background:linear-gradient(90deg,#8FB8FF 50%,transparent 50%)}
-.dtm-cam{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(8,16,38,.7);color:var(--ink);display:grid;place-items:center}
-.dtm-cam svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dtm-tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--glass)}.dtm-tw table{border-collapse:collapse;width:100%;min-width:560px}
 .dtm-tw th,.dtm-tw td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}.dtm-tw tr:last-child td{border-bottom:0}
 .dtm-tw th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500}.dtm-tw tbody tr{cursor:pointer}.dtm-tw tbody tr:hover,.dtm-tw tbody tr:focus-visible{background:rgba(143,184,255,.07)}
@@ -48,7 +45,7 @@ const CSS = `
 .dtm-seal{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(143,184,255,.45);border-radius:14px;background:rgba(143,184,255,.07);font-size:13px}
 .dtm-seal svg{width:18px;height:18px;stroke:#BFD6FF;fill:none;stroke-width:2;flex:none;margin-top:2px}.dtm-row{display:flex;gap:10px;flex-wrap:wrap}
 .dtm-sum{padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--glass);min-width:0}.dtm-sum h3,.dtm-tmp h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.dtm-top2{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.dtm-n{font-size:44px;line-height:1}.dtm-sp{flex:1 1 11rem;min-width:0}
+.dtm-top2{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.dtm-n{font-size:44px;line-height:1}.dtm-sp{flex:1 1 11rem;min-width:0}.dtm-sp svg{display:block}
 .dtm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:10px;margin-top:12px}.dtm-stat{padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}.dtm-stat b{display:block;font-size:22px}
 .dtm-tmp{padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--glass);min-width:0}.dtm-el{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .dtm-e{padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}.dtm-e[data-g=y]{border-color:#8FB8FF;box-shadow:0 0 0 1px rgba(143,184,255,.55)}
@@ -61,7 +58,6 @@ const CSS = `
 .dtm-pill{display:inline-flex}
 @media (prefers-reduced-motion:reduce){.dtm-card,.dtm-sk{transition:none;animation:none}.dtm-card:hover{transform:none}}`;
 const POLL_MS = 30000;
-const CAM = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
 
 const whoName = (n: string): string => nameOf({ name: n, role: "agent", online: false, scheduled: false, on_shift: false, signed_in_minutes: null });
 function Line({ v }: { v: (number | null)[] }) {
@@ -122,7 +118,7 @@ export function DeskTeam() {
       {!no && bad && <div className="dtm-box" role="status"><b>Data unavailable</b>{W.unavailable}</div>}
       {!no && !bad && people === null && <div className="dtm-grid" aria-busy="true" aria-label="Loading the team">{[0, 1, 2, 3].map((i) => <div key={i} className="dtm-sk" />)}</div>}
       {people && <>
-        <div className="dtm-head"><p role="status">{teamHeadline(people)}</p><button type="button" className="dtm-btn" onClick={openPhotoDialog}>{W.mine}</button></div>
+        <div className="dtm-head"><p role="status">{teamHeadline(people)}</p></div>
         {board && <section className="dtm-sum" aria-label="Online now"><h3>Online now</h3>
           <div className="dtm-top2"><span className="dtm-n">{board.counts.online}</span><span>{headline(board.counts)}<br /><small>{TREND_WORDS[board.trend]}</small></span>{hasHistory(board.spark) && <div className="dtm-sp"><Line v={board.spark} /><small>Last 24 hours</small></div>}</div>
           <div className="dtm-stats"><div className="dtm-stat"><b>{board.counts.on_shift}</b><small>on shift now</small></div><div className="dtm-stat"><b>{board.counts.covered}</b><small>on shift and online</small></div><div className="dtm-stat"><b>{board.counts.gap}</b><small>on shift, not online</small></div><div className="dtm-stat"><b>{board.counts.elevations + board.counts.breakglass}</b><small>temporary access</small></div></div>
@@ -135,7 +131,6 @@ export function DeskTeam() {
         {rows.length === 0 ? <div className="dtm-box" role="status"><b>{people.length === 0 ? "No active staff account yet" : W.none}</b>{people.length === 0 ? "People show here as soon as their accounts exist." : W.noneHelp}</div>
           : view === "cards" ? <div className="dtm-grid">{rows.map((p, i) => (
             <div key={`${p.id ?? p.name}-${i}`} className="dtm-card" role="button" tabIndex={0} data-me={isMe(p, me.id) ? "1" : undefined} aria-label={W.open(nameOf(p))} onClick={() => open(i)} onKeyDown={(e) => key(e, i)}>
-              {isMe(p, me.id) && <button type="button" className="dtm-cam" aria-label={W.mine} onClick={(e) => { e.stopPropagation(); openPhotoDialog(); }}>{CAM}</button>}
               <Av p={p} px={72} /><b>{nameOf(p)}{isMe(p, me.id) ? ` (${W.you})` : ""}</b>{isMe(p, me.id) && me.email && <span className="dtm-em">{me.email}</span>}{!isFounder(p) && <span className="dtm-role">{roleOf(p)}</span>}<St p={p} />
             </div>))}</div>
             : <div className="dtm-tw"><table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th></tr></thead><tbody>{rows.map((p, i) => (
@@ -154,8 +149,8 @@ export function DeskTeam() {
           <div className="dtm-top"><Av p={picked} px={96} /><div><h3>{nameOf(picked)}</h3>{!isFounder(picked) && <span className="dtm-role">{roleOf(picked)}</span>}<div style={{ marginTop: 6 }}><St p={picked} /></div></div></div>
           <dl className="dtm-facts">{profileFacts(picked, me).map((x) => <div key={x.k} style={{ display: "contents" }}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}</dl>
           <div className="dtm-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" /><path d="m9 12 2 2 4-4" /></svg><div><b>{W.seal}</b> {W.sealBody}</div></div>
-          <div className="dtm-row">{isMe(picked, me.id) && me.email && <button type="button" className="dtm-btn" onClick={() => void copy(me.email as string)}>{W.copyEmail}</button>}{isMe(picked, me.id) && <button type="button" className="dtm-btn" onClick={() => { close(); openPhotoDialog(); }}>{W.mine}</button>}<button type="button" className="dtm-btn" onClick={close}>{W.close}</button></div>
-          {!isMe(picked, me.id) && <small>{W.onlySelf(nameOf(picked))}</small>}
+          <div className="dtm-row">{isMe(picked, me.id) && me.email && <button type="button" className="dtm-btn" onClick={() => void copy(me.email as string)}>{W.copyEmail}</button>}<button type="button" className="dtm-btn" onClick={close}>{W.close}</button></div>
+          <small>{isMe(picked, me.id) ? W.ownPicture : W.onlySelf(nameOf(picked))}</small>
         </aside></div>}
       {toast && <div className="dtm-toast" role="status">{toast}</div>}
     </div>

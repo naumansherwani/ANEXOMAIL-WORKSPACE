@@ -417,7 +417,7 @@
   "founder-web/src/desk/modules/workspace/routing/meta.ts": "b71d51926e2b97ce4648f2350230c3228c38a26b3b2ea7066827cee874ba8c20",
   "founder-web/src/desk/modules/workspace/sla/meta.ts": "fad6cabf94c9d09c21d6fafd8c1c8b73cfeb425b50e67962264631e6e05c1c05",
   "docs/cursor-work/server/hub-freeze.py": "7554ab445cd04b1cbf367e42d8acc23011c205ad39ac676bd41efec9290de38b",
-  "founder-web/src/desk/DeskTeam.tsx": "6f04effef14adc61c599aa84d90dfa543a6ee487bc755f81e83fd50a95fb8be3",
-  "founder-web/src/desk/desk_team_pure.ts": "4a81024534070fbdea0fa727504cd4d136369f64638009e1fe3edd78fd1b78cf"
+  "founder-web/src/desk/DeskTeam.tsx": "4acd0feae356ec69e3e8917aa51343c2e1291c17be418f550f1706b4fbb5440f",
+  "founder-web/src/desk/desk_team_pure.ts": "a9c3eedd2a2926f98861aec7ea8b80c7bf4b41d8236d4f892133059736f91d4a"
  }
 }
