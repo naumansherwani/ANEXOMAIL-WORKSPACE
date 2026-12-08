@@ -612,6 +612,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-D
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V2-08DEC-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V2-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V3-08DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/LINE-ABOVE-SEARCH-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/LISTS-U8-DEMO-08DEC-v2-colours-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/LISTS-U8-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png

@@ -240,6 +240,7 @@ admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-08DEC.html
 admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V2-08DEC-preserved.html
 admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V2-08DEC.html
 admin-desk/demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V3-08DEC.html
+admin-desk/demo/LINE-ABOVE-SEARCH-DEMO-08DEC.html
 admin-desk/demo/LISTS-U8-DEMO-08DEC-v2-colours-preserved.html
 admin-desk/demo/LISTS-U8-DEMO-08DEC.html
 admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280.png
