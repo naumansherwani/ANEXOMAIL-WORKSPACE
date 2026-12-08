@@ -147,3 +147,16 @@ Source of the design: demo/HUB-U10-REFUSED-CROSSINGS-DEMO-V3-08DEC.html (exactly
 - U10-33 Advanced control "See this screen as it was at": quick moments (15 minutes ago, 1 hour ago, Same time yesterday), a date-time picker limited to the last 90 days with a plain message when outside, Back to now, and a sentence saying what is shown. Gate id BL-29CC1-D5C-125.
 - U10-34 Exact times kept: every journey box and timeline line carries the signed time and the arrived time to the second (and the delay) as a hover hint; nothing is invented, the times come from the signed answer. Gate id BL-29CC1-D5C-126.
 
+## PART 6 (SIDE: ADMIN DESK (RESOLUTION HUB)) U11 Reliability + U13 Export: checklist written BEFORE code (8 Dec 2026 17:3x PKT, his "AUR NEXT SHURU KERO")
+WEB SEARCH (read from the pages, written here at once): (1) a published delivery-observability guide: latency average, p95 and p99 per destination; success rate and failure rate; average attempts per event (healthy is close to 1.0); queue depth and age of the oldest waiting item; a 24 hour live series and weeks-to-months trends; alert examples (waiting above a limit for 5 minutes, a normal sender silent for 30 minutes); error groups (destination 5xx, validation 4xx, timeouts, connection); history of every attempt with status and latency; replay filters by time, status, connection; the page does not recommend exporting raw history, only metrics. (2) RFC 9162 section 2.1: Merkle tree hash, inclusion proof (2.1.3), consistency proof (2.1.4), signed tree head: a bundle that carries leaf, path, tree size, root and the head signature can be checked offline. DECISION: counts and timings only, never payloads or customer data; the evidence pack is the signed head plus inclusion path, checked by the kernel offline.
+- U11-1 Reliability tab inside Refused crossings: success rate and refusal rate for 24 hours, 30 days, 90 days, from the real arrival table, test traffic off by default. Gate id BL-29CC1-D5C-127.
+- U11-2 Latency p50, p95, p99 (signed to arrived age) per window, small cells under 3 shown as "Too few to show". Gate id BL-29CC1-D5C-128.
+- U11-3 Attempts per request (average, healthy near 1.0) and oldest waiting age. Gate id BL-29CC1-D5C-129.
+- U11-4 Refusal reasons grouped in plain words with counts and share, same words as the screen. Gate id BL-29CC1-D5C-130.
+- U11-5 Daily history chart for the window with the 5 percent alert limit line; zero is data, never "Not measured yet". Gate id BL-29CC1-D5C-131.
+- U11-6 SQL AD73 read door fadm_bridge_reliability(window, test) signed answer, counts only, selftest, CHECK. Gate id BL-29CC1-D5C-132.
+- U13-1 Export CSV of the shown list (columns of the screen, no payload). Gate id BL-29CC1-D5C-133.
+- U13-2 Export JSON of the same rows with the filter used and the time of export. Gate id BL-29CC1-D5C-134.
+- U13-3 Evidence pack per problem: signed head, tree size, root, leaf, inclusion path (RFC 9162 2.1.3), both signatures; kernel checks it offline and says Proven or Not proven. Gate id BL-29CC1-D5C-135.
+- U13-4 Every export writes one ledger line (counts only, who, when). Gate id BL-29CC1-D5C-136.
+
