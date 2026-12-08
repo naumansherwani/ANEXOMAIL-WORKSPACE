@@ -1,0 +1,29 @@
+<title>Settings Glow Colours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#04070f;--ink:#E8EEF9;--mute:#9FB3D6;--line:rgba(160,200,255,.18);--glass:rgba(12,22,46,.62);--acc:#8FB8FF;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:1100px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}p.l{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+.c{min-width:0}.c h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.p{border:1px solid var(--line);border-radius:18px;padding:22px 18px 26px;min-height:380px;overflow:hidden;position:relative}
+.live{background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%)}
+.demo{background:radial-gradient(520px 320px at 92% -8%,rgba(255,217,168,.10),transparent 60%),radial-gradient(520px 380px at 6% 108%,rgba(74,118,196,.22),transparent 60%),linear-gradient(160deg,#060B19,#0A1730 55%,#0F3460)}
+.t{font-size:28px;font-weight:700;margin:0;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;padding-bottom:8px;position:relative}
+.t::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#8FB8FF,#4a76c4,transparent);box-shadow:0 0 10px rgba(143,184,255,.6)}
+.s{margin:14px 0;background:rgba(6,11,25,.7);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--mute)}
+.b{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.b small{color:var(--mute);display:block}
+.sw{width:46px;height:26px;border-radius:13px;background:linear-gradient(90deg,#2c4f93,#4a76c4);box-shadow:0 0 10px rgba(74,118,196,.6);position:relative;flex:none}.sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+ul{color:var(--mute);padding-left:18px}code{color:var(--ink)}
+</style>
+<div class="w">
+<h1>Settings background: today vs with the demo glows</h1>
+<p class="l">Left is the live Hub background today. Right adds the two glows of your approved Settings demo: a warm amber glow top right and a blue glow bottom left, on a 160 degree gradient. Only the background differs; the shimmer, boxes, switches and every other code stay untouched.</p>
+<div class="g">
+<div class="c"><h2>Today (live)</h2><div class="p live"><p class="t">Settings</p><div class="s">Find a setting, for example text size</div><div class="b"><div>Text size<small>Applies on this device</small></div><span class="sw"></span></div><div class="b"><div>Motion<small>Cards and light</small></div><span class="sw"></span></div></div></div>
+<div class="c"><h2>With the demo glows</h2><div class="p demo"><p class="t">Settings</p><div class="s">Find a setting, for example text size</div><div class="b"><div>Text size<small>Applies on this device</small></div><span class="sw"></span></div><div class="b"><div>Motion<small>Cards and light</small></div><span class="sw"></span></div></div></div>
+</div>
+<ul><li>Gradient: <code>160deg #060B19, #0A1730 55%, #0F3460</code></li><li>Glow 1, top right: amber <code>rgba(255,217,168,.10)</code></li><li>Glow 2, bottom left: blue <code>rgba(74,118,196,.22)</code></li><li>Applies to the Settings page only. Not built; it waits for your word code kero.</li></ul>
+</div>
