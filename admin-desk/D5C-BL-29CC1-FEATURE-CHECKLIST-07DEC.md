@@ -159,4 +159,8 @@ WEB SEARCH (read from the pages, written here at once): (1) a published delivery
 - U13-2 Export JSON of the same rows with the filter used and the time of export. Gate id BL-29CC1-D5C-134.
 - U13-3 Evidence pack per problem: signed head, tree size, root, leaf, inclusion path (RFC 9162 2.1.3), both signatures; kernel checks it offline and says Proven or Not proven. Gate id BL-29CC1-D5C-135.
 - U13-4 Every export writes one ledger line (counts only, who, when). Gate id BL-29CC1-D5C-136.
+- U11-7 RULE 52 ADVANCE: the reliability answer comes over HTTP/3 only, signed Ed25519 AND ML-DSA-65 (composite id-MLDSA65-Ed25519-SHA512, both must verify), RFC 9421 with WIMSE nonce echo; the kernel checks it in the browser, else "Data unavailable". Gate id BL-29CC1-D5C-137.
+- U11-8 RULE 52 ADVANCE: percentiles computed in SQL with percentile_cont over the real arrival rows, small-cell suppression k=3 (statistical disclosure control), the past-moment picker of U10 reused as the bitemporal as-of. Gate id BL-29CC1-D5C-138.
+- U13-5 RULE 52 ADVANCE: every export file carries a signed manifest (SHA-256 of the file, RFC 9530 Content-Digest) signed Ed25519 AND ML-DSA-65, so a copy that was changed is seen at once. Gate id BL-29CC1-D5C-139.
+- U13-6 RULE 52 ADVANCE: the evidence pack also carries an RFC 9162 consistency proof between the head signed earlier and the newest head (the record only grew), checked offline by the kernel; OWASP logging: the export ledger line says who, what, when, counts only. Gate id BL-29CC1-D5C-140.
 
