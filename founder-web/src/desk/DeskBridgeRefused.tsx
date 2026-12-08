@@ -10,7 +10,7 @@ const CSS = `
 .drf{display:grid;gap:12px;margin-top:6px}.drf *{box-sizing:border-box}.drf-box{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere;position:relative;overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.drf-box::before{content:"";position:absolute;left:-30%;top:0;width:30%;height:1px;background:linear-gradient(90deg,transparent,#8FB8FF,#a78bfa,transparent);animation:drfrun 7s linear infinite}}@keyframes drfrun{to{left:100%}}
 :root[data-hub-motion="reduced"] .drf-box::before{animation:none}
-.drf h2.drf-h2{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.drf h3.drf-h3{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .drf-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;justify-content:space-between}.drf-head h1{font-size:26px;margin:0;font-weight:600;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}.drf-head p{margin:2px 0 12px;color:var(--mute);max-width:74ch;line-height:1.5}.drf-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .drf-pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);min-height:26px}
 .drf-pill[data-t="blue"]{color:#8FB8FF;border-color:rgba(143,184,255,.5)}.drf-pill[data-t="red"]{color:#ff9aa6;border-color:rgba(255,154,166,.45)}
@@ -40,7 +40,7 @@ const CSS = `
 .drf-prow .y b{display:block}.drf-prow .y small{color:var(--mute)}.drf-prow .n{color:var(--mute);font-size:12.5px;white-space:nowrap;text-align:right}
 .drf-spark{display:flex;align-items:flex-end;gap:2px;height:26px}.drf-spark i{display:block;flex:1;background:rgba(143,184,255,.55);border-radius:1px;min-height:2px}
 .drf-arow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px}.drf-arow .c1{flex:0 0 5rem;font-weight:600}.drf-arow .c2{flex:1 1 14rem;min-width:0}.drf-arow .c3{flex:0 0 auto}.drf-arow .c4{flex:0 1 11rem;text-align:right;margin-left:auto;color:var(--mute)}
-.drf-d{border-top:1px solid var(--line);padding:14px}.drf-d h2.drf-h2{margin-bottom:6px}
+.drf-d{border-top:1px solid var(--line);padding:14px}.drf-d h3.drf-h3{margin-bottom:6px}
 .drf-trace{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:6px 0 14px}.drf-trace div{position:relative;padding:22px 8px 0;text-align:center;font-size:12.5px;color:var(--mute);min-width:0}.drf-trace div b{display:block;color:inherit;font-size:13px}.drf-trace div b{color:#E8EEF9}
 .drf-trace div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--c)}.drf-trace div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--dot);box-shadow:0 0 8px var(--dot)}
 @media(max-width:620px){.drf-trace{grid-template-columns:1fr 1fr;row-gap:12px}.drf-prow>button{grid-template-columns:minmax(0,1fr) auto}.drf-prow>button .drf-spark,.drf-prow>button .n{display:none}}
@@ -150,7 +150,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
         <div className="drf-tiles">{P.tilesView(v).map((t) => <div key={t.id} className="drf-box drf-tile" data-t={t.tone}><b>{t.value}</b><span>{t.label}</span><small className={t.id === "arrived" ? "dn" : undefined}>{t.note}</small></div>)}</div>
         <div className="drf-g2">
           <Chart v={v} tz={tz} range={range} setRange={setRange} from={from} to={to} setFrom={setFrom} setTo={setTo} />
-          <section className="drf-box"><div className="drf-hd"><h2 className="drf-h2">Alerts</h2><span className="drf-pill" data-t={P.alertsChip(v).tone}>{P.alertsChip(v).label}</span></div>
+          <section className="drf-box"><div className="drf-hd"><h3 className="drf-h3">Alerts</h3><span className="drf-pill" data-t={P.alertsChip(v).tone}>{P.alertsChip(v).label}</span></div>
             {P.alertsView(v, tz).map((a) => <div key={a.id} className="drf-rule"><span>{a.title}<small>{a.note}</small></span><span className="drf-pill" data-t={a.tone}>{a.label}</span></div>)}</section>
         </div>
         <div>
@@ -181,7 +181,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
 
 function Chart({ v, tz, range, setRange, from, to, setFrom, setTo }: { v: P.View; tz: P.Tz; range: P.Range; setRange: (r: P.Range) => void; from: string; to: string; setFrom: (s: string) => void; setTo: (s: string) => void }) {
   const c = P.chartModel(v, tz);
-  return <section className="drf-box"><div className="drf-hd"><h2 className="drf-h2">{P.CHART_TITLE}</h2>
+  return <section className="drf-box"><div className="drf-hd"><h3 className="drf-h3">{P.CHART_TITLE}</h3>
     <div className="drf-seg" role="group" aria-label="Time range">{P.RANGES.map((r) => <button key={r.id} type="button" aria-pressed={range === r.id} onClick={() => setRange(r.id)}>{r.label}</button>)}</div></div>
     {range === "custom" && <div className="drf-dates" style={{ margin: "0 0 10px" }}><label style={{ color: "var(--mute)", fontSize: 13 }}>From <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label style={{ color: "var(--mute)", fontSize: 13 }}>To <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></label>{(!from || !to) && <span className="drf-note">Pick both dates to draw the chart.</span>}</div>}
     <div role="img" aria-label={`Bar chart of arrivals, ${v.tiles.accepted} accepted and ${v.tiles.refused} refused`}>
@@ -205,11 +205,11 @@ function Problems({ v, rows, tz, clock, sel, setSel, cur, nav, mark, check, chk,
 function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Problem; tz: P.Tz; clock: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk?: string; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   const j = P.journey(p, tz, clock), t = P.timelineWords(p, tz, clock), go = P.goOf(p), sig = P.sigChips(p);
   return <div className="drf-d">
-    <h2 className="drf-h2">The whole journey</h2>
+    <h3 className="drf-h3">The whole journey</h3>
     <div className="drf-trace">{j.map((s) => <div key={s.title} style={{ ["--dot" as string]: P.DOT_COLOR[s.dot], ["--c" as string]: `${P.DOT_COLOR[s.dot]}55` }}><b>{s.title}</b>{s.text}</div>)}</div>
     <div className="drf-dg">
-      <div><h2 className="drf-h2">What the Hub saw</h2><div className="drf-tl">{t.map((e, i) => <div key={i} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
-      <div><h2 className="drf-h2">Details</h2>
+      <div><h3 className="drf-h3">What the Hub saw</h3><div className="drf-tl">{t.map((e, i) => <div key={i} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
+      <div><h3 className="drf-h3">Details</h3>
         <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
         <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}{p.test && <span className="drf-pill" data-t="mute">Test traffic</span>}</div>
         <div className="drf-next"><b>What happens next</b><br />{P.nextWords(p)}</div>

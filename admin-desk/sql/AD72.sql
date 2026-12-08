@@ -9,27 +9,37 @@
 -- ADVANCE-RESEARCH: [BL-29CC1-D5C U10] record rec400 + the V3 demo wording: delivery-failure alerting in the best delivery logs fires on a rate over a short window, opens ONE incident that later failures only add to (deduplication), and carries counts and a window, never payloads (OWASP Logging: no secrets in alert text). RULE 52 COMBO: S=yes M=N/A L=yes.
 -- SCHEMA-FIRST: read before writing: AD71 (fadm_bridge_arrival columns outcome, is_test generated; fadm_bridge_alert_rate(timestamptz, boolean) returns jsonb with state/pct/arrived/refused), AD03 (fadm_alert_raise(source, severity, kind, owner, detail, dedupe) returns bigint; closed source list security, access, service, mail, case, plan, system; severity ladder includes high; 300 per source+kind per day flood cap; dedupe on an open alert), AD02 (fadm_alert guard: an alert can only be acknowledged once).
 -- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD72-check.sql
+-- LEDGER: one hash-chained line 'bridge.refusal_alert_raised' (counts only) each time an alert opens; a pg advisory lock serializes the decision.
 -- WHAT IT NEVER DOES: it never changes an arrival line, never reads a key or a signature, never calls the founder side, never raises an alert for test traffic, never raises more than one open alert of this kind.
 -- WHO MAY RUN IT: the installer role (desk-sql-install.sh). PUBLIC and the app role get nothing on the new functions (the trigger runs as its owner).
 
 DO $pf$ BEGIN
-  IF to_regclass('desk.fadm_bridge_arrival') IS NULL OR to_regprocedure('desk.fadm_bridge_alert_rate(timestamptz,boolean)') IS NULL OR to_regprocedure('desk.fadm_alert_raise(text,text,text,uuid,jsonb,text)') IS NULL OR to_regprocedure('desk.bridge_ms(timestamptz)') IS NULL THEN
+  IF to_regclass('desk.fadm_bridge_arrival') IS NULL OR to_regprocedure('desk.fadm_bridge_alert_rate(timestamptz,boolean)') IS NULL OR to_regprocedure('desk.fadm_alert_raise(text,text,text,uuid,jsonb,text)') IS NULL OR to_regprocedure('desk.bridge_ms(timestamptz)') IS NULL OR to_regprocedure('desk.fadm_audit(uuid,text,jsonb)') IS NULL THEN
     RAISE EXCEPTION 'AD72 needs AD02, AD03 and AD71 first' USING ERRCODE = 'P0BF0';
   END IF;
 END $pf$;
 
 BEGIN;
 
+-- 0) THE LEDGER WORD (the ledger accepts only words on its closed list) ------------------------------------------------------------------------------------------------------------------------------------
+INSERT INTO desk.fadm_ledger_kind (kind, severity, note) VALUES
+  ('bridge.refusal_alert_raised', 'notice', 'BL-29CC1-D5C U10 AD72: the refusal-rate alert opened (counts only: percent, arrivals, refused; never a request number, key or company)'),
+  ('ad72.selftest', 'info', 'BL-29CC1-D5C U10 AD72 selftest line')
+ON CONFLICT (kind) DO NOTHING;
+
 -- 1) THE TRIGGER FUNCTION ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION desk.bridge_arrival_alert() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '3s' AS $f$
-DECLARE r jsonb;
+DECLARE r jsonb; was_open boolean;
 BEGIN
   BEGIN
     IF NEW.outcome = 'refused' AND NOT NEW.is_test THEN
+      PERFORM pg_advisory_xact_lock(hashtext('bridge.refusal_rate'));   -- two refusals at the same moment cannot both decide 'no alert is open'
       r := desk.fadm_bridge_alert_rate(clock_timestamp(), false);
       IF r ->> 'state' = 'firing' THEN
+        was_open := EXISTS (SELECT 1 FROM desk.fadm_alert a JOIN desk.fadm_alert_state s ON s.alert_id = a.id WHERE a.source = 'system' AND a.kind = 'bridge.refusal_rate' AND s.closed_at IS NULL);
         PERFORM desk.fadm_alert_raise('system', 'high', 'bridge.refusal_rate', NULL,
           jsonb_build_object('pct', r -> 'pct', 'arrived', r -> 'arrived', 'refused', r -> 'refused', 'window_minutes', 10), 'bridge.refusal_rate');
+        IF NOT was_open THEN PERFORM desk.fadm_audit(NULL, 'bridge.refusal_alert_raised', jsonb_build_object('pct', r -> 'pct', 'arrived', r -> 'arrived', 'refused', r -> 'refused')); END IF;   -- one hash-chained ledger line per alert that opens
       END IF;
     END IF;
   EXCEPTION WHEN OTHERS THEN NULL;   -- the alert is a courtesy: the arrival line (the proof) is never lost because of it
@@ -69,6 +79,16 @@ BEGIN
   PERFORM desk.fadm_bridge_arrival_note(sha256(convert_to('x72' || sfx, 'UTF8')), 'escalate', k, 'refused', 'key', 'req72x' || substr(sfx, 1, 10), 'Real72-' || substr(sfx, 1, 6), now(), 2, NULL, NULL, NULL);
   PERFORM pg_temp.ad72_ok((SELECT count(*) FROM desk.fadm_alert WHERE source = 'system' AND kind = 'bridge.refusal_rate') = a1, 'a further refusal opens no second alert while one is open');
   PERFORM pg_temp.ad72_ok((SELECT detail ?& ARRAY['pct', 'arrived', 'refused', 'window_minutes'] AND NOT (detail::text ~* '(req72|Real72|bridge-key)') FROM desk.fadm_alert WHERE source = 'system' AND kind = 'bridge.refusal_rate' ORDER BY id DESC LIMIT 1), 'the alert carries counts and the window only, never a request number, company or key');
+  PERFORM pg_temp.ad72_ok((SELECT count(*) FROM desk.fadm_ledger WHERE kind = 'bridge.refusal_alert_raised' AND ts > clock_timestamp() - interval '1 minute') = 1, 'ONE hash-chained ledger line for the alert that opened, not one per refusal');
+  PERFORM pg_temp.ad72_ok((SELECT NOT (detail::text ~* '(req72|Real72|bridge-key)') AND detail ?& ARRAY['pct', 'arrived', 'refused'] FROM desk.fadm_ledger WHERE kind = 'bridge.refusal_alert_raised' ORDER BY seq DESC LIMIT 1), 'the ledger line carries counts only');
+  PERFORM pg_temp.ad72_ok((SELECT pg_get_triggerdef(oid) LIKE '%AFTER INSERT%' AND pg_get_triggerdef(oid) LIKE '%FOR EACH ROW%' FROM pg_trigger WHERE tgrelid = to_regclass('desk.fadm_bridge_arrival') AND tgname = 'fadm_bridge_arrival_alert'), 'the trigger runs AFTER INSERT, once per row');
+  PERFORM pg_temp.ad72_ok((SELECT prosrc LIKE '%pg_advisory_xact_lock%' FROM pg_proc WHERE oid = to_regprocedure('desk.bridge_arrival_alert()')), 'the decision is under an advisory lock');
+  PERFORM pg_temp.ad72_ok((SELECT EXISTS (SELECT 1 FROM unnest(proconfig) c WHERE c LIKE 'statement_timeout=%') FROM pg_proc WHERE oid = to_regprocedure('desk.bridge_arrival_alert()')), 'the trigger function has its own time limit');
+  PERFORM pg_temp.ad72_ok((SELECT prorettype = 'trigger'::regtype FROM pg_proc WHERE oid = to_regprocedure('desk.bridge_arrival_alert()')), 'the function is a trigger function');
+  BEGIN PERFORM desk.fadm_alert_raise('system', 'nuclear', 'bridge.refusal_rate', NULL, '{}', NULL); RAISE EXCEPTION 'no refusal'; EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD72 selftest: an alert of a made-up severity was raised'; END IF; END;
+  a1 := (SELECT count(*) FROM desk.fadm_alert WHERE source = 'system' AND kind = 'bridge.refusal_rate');
+  PERFORM desk.fadm_bridge_arrival_note(sha256(convert_to('ok72' || sfx, 'UTF8')), 'escalate', k, 'accepted', 'ok', 'req72ok' || substr(sfx, 1, 10), 'Real72-' || substr(sfx, 1, 6), now(), 2, true, true, NULL);
+  PERFORM pg_temp.ad72_ok((SELECT count(*) FROM desk.fadm_alert WHERE source = 'system' AND kind = 'bridge.refusal_rate') = a1, 'an accepted arrival never raises the alert');
   -- the audit
   au := desk.fadm_bridge_alert_audit();
   PERFORM pg_temp.ad72_ok((au ->> 'trigger_present')::boolean AND (au ->> 'function_pinned')::boolean AND (au ->> 'no_public_execute')::boolean AND (au ->> 'open_alerts_of_kind')::int = 1, 'the self-audit is whole');

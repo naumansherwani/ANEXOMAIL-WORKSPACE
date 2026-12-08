@@ -8687,7 +8687,7 @@
   {
    "id": "BL-29CC1-D5C-113",
    "why": "U10-20 Six tiles, chart with range buttons and the 5% line, alerts box, in Hub colours (no green), 44 px targets, one code for 390 / 820 / 1200+.",
-   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
    "must": "Still waiting at sender",
    "status": "ok",
    "deadline": "2026-12-31",
