@@ -624,6 +624,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-1280
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-DEMO-390.png
 docs/claude/anexomail-command-center/admin-desk/demo/LOGIN-GLOBAL-GRID-TEXT-24NOV.patch
 docs/claude/anexomail-command-center/admin-desk/demo/LOGO-CINEMATIC-DEMO-09DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/LOGO-WORLD-RING-DEMO-09DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/MIG4-KEY-TRANSFER-DEMO-06DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/MIG4D-NEW-VAULT-DEMO-06DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/NOTE-BOX-LIGHT-DEMO-04DEC.html

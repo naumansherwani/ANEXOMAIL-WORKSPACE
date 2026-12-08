@@ -1,0 +1,163 @@
+<title>Logo World Ring Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg1:#060B19;--bg2:#0A1730;--bg3:#0F3460}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2) 48%,var(--bg3));background-color:var(--bg1);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;min-height:100vh}
+.w{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+.note{padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--glass);color:var(--mute);font-size:13.5px}.note b{color:var(--ink)}
+h1{margin:6px 0 0;font-size:clamp(24px,4vw,34px);font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h2{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+h3{margin:0;font-size:16px;font-weight:600}
+p{margin:0}.sub{color:var(--mute);max-width:70ch}
+.card{padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--glass);backdrop-filter:blur(14px);min-width:0}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.stage{position:relative;display:grid;place-items:center;min-height:340px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(60% 60% at 50% 48%,rgba(74,118,196,.24),transparent 70%),rgba(4,9,24,.55)}
+.stage .lab{position:absolute;left:14px;top:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.stage .tag{position:absolute;right:12px;top:10px;font-size:11px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;color:#BFD6FF}
+.mk{display:block;width:clamp(200px,52vw,300px);height:auto;overflow:visible}
+.a{display:block;width:clamp(130px,34vw,200px);height:auto;overflow:visible}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:var(--ink);font:inherit;cursor:pointer}
+button:hover{background:rgba(143,184,255,.2)}button:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
+button[aria-pressed=true]{background:rgba(143,184,255,.28)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.tile{display:grid;gap:10px;align-content:start}.tile .mini{display:grid;place-items:center;min-height:240px;border:1px solid var(--line);border-radius:14px;background:rgba(4,9,24,.5)}
+.tile .mini .mk{width:clamp(170px,40vw,220px)}
+.tile p{color:var(--mute);font-size:13.5px}
+.lock{display:flex;align-items:center;gap:16px}.lock .mk{width:92px;flex:none}
+.wm{display:inline-flex;flex-direction:column;line-height:1}
+.w1{display:block;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-size:30px;background:linear-gradient(170deg,#F4F7FB 0%,#C9D3E2 45%,#8E9BB0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.w2{display:flex;justify-content:space-between;width:100%;margin-top:7px;font-weight:600;font-size:13px;color:#9AA7BC}
+.ladder{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}.ladder figure{margin:0;display:grid;gap:6px;justify-items:center;color:var(--mute);font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
+.ask{border-left:3px solid #8FB8FF;padding:10px 14px;margin-top:10px;background:rgba(143,184,255,.08);border-radius:0 12px 12px 0;color:var(--ink)}
+/* ---- motion, only inside .play ---- */
+.rm *{animation:none!important}.rm .sig{display:none}
+.orb{transform-box:view-box;transform-origin:100px 100px}
+.play .orb{animation:spin 48s linear infinite}
+.play .rg{stroke-dasharray:1;animation:draw 1.4s ease-out both}
+.play .gl{animation:fade 1.2s ease-out 1s both}
+.play .pA{animation:a-in .8s cubic-bezier(.2,.8,.2,1) .5s both}
+.play .pB{animation:a-in .7s cubic-bezier(.2,.8,.2,1) .85s both}
+.play .pR{stroke-dasharray:1;animation:draw .9s ease-out 1.2s both}
+.play .n{transform-box:fill-box;transform-origin:center;animation:ignite .5s cubic-bezier(.3,1.6,.5,1) both}
+.play .n1{animation-delay:1.7s}.play .n2{animation-delay:1.95s}.play .n3{animation-delay:2.2s}
+.play .hb{animation:breathe 5.5s ease-in-out 2.4s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes a-in{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ignite{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes breathe{0%,100%{opacity:.3}50%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.sig{display:none}}
+</style>
+
+<div class="w">
+  <div class="note"><b>DEMO ONLY, nothing is built.</b> The A, its planes, the route line, the three stops and every colour are copied from the logo exactly as it is today. Nothing is redrawn. The ring is new and sits around it: the A is your workspace, the ring is the world around it, and the signals travel from the world into the workspace.</div>
+
+  <div>
+    <h2>Anexomail logo, one idea</h2>
+    <h1>The world, connected to the workspace</h1>
+    <p class="sub">Your concept in one picture: the original A stays in the centre as the workspace. A thin platinum ring around it is the world, with points on it for people and places. A few points send a small light along a straight line into the three stops of the A.</p>
+  </div>
+
+  <div class="hero">
+    <div class="stage"><span class="lab">Today</span><span class="tag">original</span><span id="m0"></span></div>
+    <div class="stage"><span class="lab">With the world ring</span><span class="tag">your concept</span><span id="m1"></span></div>
+  </div>
+  <div class="bar" role="group" aria-label="Demo controls">
+    <button type="button" id="replay">Replay intro</button>
+    <button type="button" id="rm" aria-pressed="false">Reduce motion</button>
+    <button type="button" id="lines" aria-pressed="true">World lines</button>
+    <button type="button" id="sig" aria-pressed="true">Signals into the A</button>
+  </div>
+
+  <div class="card">
+    <h2>What stays exactly the same</h2>
+    <ul><li>The outer A plane, inner wing, route line and three stops: same paths, same navy and platinum colours.</li><li>The words ANEXOMAIL over WORKSPACE, and ANEXO over TEAM.</li><li>Every Hub colour and the sidebar layout.</li></ul>
+  </div>
+
+  <div class="tiles">
+    <div class="card tile"><div class="mini" id="x1"></div><h3>A. Quiet orbit</h3><p>Only the ring and a few points slowly turning around the A. The calmest version, right for a small logo spot.</p></div>
+    <div class="card tile"><div class="mini" id="x2"></div><h3>B. World ring</h3><p>The same ring with faint meridian and latitude lines inside it, so the ring reads as a globe seen from the side.</p></div>
+    <div class="card tile"><div class="mini" id="x3"></div><h3>C. Connection</h3><p>Three points on the ring send a small light along a straight line into the three stops of the A, one after another: the world reaching the workspace.</p></div>
+  </div>
+
+  <div class="two">
+    <div class="card"><h2>With the words</h2>
+      <div style="display:grid;gap:22px;margin-top:12px">
+        <div class="lock" id="lk1"></div>
+      </div></div>
+    <div class="card"><h2>Every size</h2><div class="ladder" id="lad" style="margin-top:12px"></div>
+      <p class="sub" style="margin-top:12px;font-size:13px">Below 48 px the ring is dropped and the plain original A is used, so tabs and buttons stay sharp.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>How you can ask for it</h2>
+    <p class="sub">You do not need technical words. Say the idea and the picture, and it is made from the original A:</p>
+    <p class="ask">Original A ko beech mein rakho. Uske gird ek patli ring jo duniya hai. Ring ke points A ke teen stops se jurein.</p>
+    <p class="sub" style="margin-top:10px">Then say which one you like: A (quiet), B (globe lines) or C (signals). If you want more or less light, or more or fewer points, say that.</p>
+  </div>
+
+  <div class="card">
+    <h2>How it would be built, after your word</h2>
+    <ul><li>One new file for the ring mark. The current logo file and the sidebar stay untouched without your word.</li><li>Plain SVG and CSS, no new library, the same code on 390, 820 and 1200+ screens.</li><li>Motion plays once on page open, then rests. It stops when the tab is hidden and is fully off when Reduce motion is set.</li></ul>
+  </div>
+</div>
+
+<script>
+(function(){
+let n=0;const id=()=>'u'+(n++);
+// the exact original A, same paths and colours as the logo file
+function aInner(u,extra){
+  const A='a'+u,B='b'+u,E='e'+u;
+  return `<defs>
+<linearGradient id="${A}" x1="12" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:oklch(0.50 0.098 258)"/><stop offset="100%" style="stop-color:oklch(0.295 0.066 258)"/></linearGradient>
+<linearGradient id="${B}" x1="20" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:oklch(0.375 0.080 258)"/><stop offset="100%" style="stop-color:oklch(0.245 0.052 258)"/></linearGradient>
+<linearGradient id="${E}" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:oklch(0.975 0.004 250)"/><stop offset="60%" style="stop-color:oklch(0.80 0.012 252)"/><stop offset="100%" style="stop-color:oklch(0.60 0.016 253)"/></linearGradient>
+</defs>
+<path class="pA" d="M32 4 L61 59 L45.5 59 L32 32 L18.5 59 L3 59 Z" fill="url(#${A})" stroke="url(#${E})" stroke-width="1.6" stroke-linejoin="miter"/>
+<path class="pB" d="M32 19 L43 41 L21 41 Z" fill="url(#${B})" stroke="url(#${E})" stroke-width="1.3" stroke-linejoin="miter"/>
+<path class="pR" pathLength="1" d="M9 52 L56 33" stroke="url(#${E})" stroke-width="1.1" stroke-linecap="round" opacity=".9" fill="none"/>
+<circle class="n n1" cx="15" cy="49.6" r="2.4" fill="oklch(0.975 0.004 250)"/><circle class="n n2" cx="32" cy="42.7" r="2.4" fill="oklch(0.975 0.004 250)"/><circle class="n n3" cx="50" cy="35.4" r="2.4" fill="oklch(0.975 0.004 250)"/>`;
+}
+function plainA(){const u=id();return `<svg class="a" viewBox="0 0 64 64" role="img" aria-label="Anexomail">${aInner(u)}</svg>`;}
+// the A placed in the centre of a 200 x 200 world: scale 1.5, stops land at (74.5,129.2) (100,118.8) (127,107.9)
+function mark(o){
+  o=o||{};const u=id(),R='rg'+u;
+  const pts=[[100,12],[162,38],[188,100],[162,162],[100,188+0],[38,162],[12,100],[38,38]];
+  const fixed=[[26,148],[100,188],[185,122]];
+  const orbit=pts.filter((p,i)=>![4,5,2].includes(i)||!o.sig).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="#BFD6FF" opacity=".85"/>`).join('');
+  const lines=o.lines?`<g class="gl" stroke="#9FB3D6" stroke-width=".7" fill="none" opacity=".28"><ellipse cx="100" cy="100" rx="88" ry="30"/><ellipse cx="100" cy="100" rx="88" ry="58" /><ellipse cx="100" cy="100" rx="30" ry="88"/><ellipse cx="100" cy="100" rx="58" ry="88"/><line x1="12" y1="100" x2="188" y2="100"/><line x1="100" y1="12" x2="100" y2="188"/></g>`:'';
+  const spokes=o.sig?`<g class="sigs">${[[fixed[0],[74.5,129.2],'0s'],[fixed[1],[100,118.8],'1.3s'],[fixed[2],[127,107.9],'2.6s']].map(s=>{const d=`M${s[0][0]} ${s[0][1]} L${s[1][0]} ${s[1][1]}`;return `<path d="${d}" stroke="#7FA6E6" stroke-width=".7" stroke-dasharray="2 3" opacity=".45" fill="none"/><circle cx="${s[0][0]}" cy="${s[0][1]}" r="3" fill="#E8EEF9"/><circle class="sig" r="2" fill="#E8F1FF" opacity="0"><animateMotion dur="3.9s" begin="${s[2]}" repeatCount="indefinite" path="${d}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.9s" begin="${s[2]}" repeatCount="indefinite"/></circle>`}).join('')}</g>`:'';
+  return `<svg class="mk" viewBox="0 0 200 200" role="img" aria-label="Anexomail, the world connected to the workspace">
+<defs><linearGradient id="${R}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F7FB"/><stop offset=".55" stop-color="#9FB3D6"/><stop offset="1" stop-color="#4A76C4"/></linearGradient>
+<radialGradient id="h${u}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4A76C4" stop-opacity=".5"/><stop offset="1" stop-color="#4A76C4" stop-opacity="0"/></radialGradient></defs>
+<circle class="hb" cx="100" cy="102" r="96" fill="url(#h${u})" opacity=".3"/>
+${lines}
+<circle class="rg" pathLength="1" cx="100" cy="100" r="88" fill="none" stroke="url(#${R})" stroke-width="1.4"/>
+<g class="orb">${orbit}</g>
+${spokes}
+<g transform="translate(52 54.75) scale(1.5)">${aInner(u)}</g>
+</svg>`;
+}
+const put=(s,h)=>{document.querySelector(s).innerHTML=h};
+put('#m0',plainA());
+put('#m1',mark({lines:true,sig:true}));
+put('#x1',mark({}));put('#x2',mark({lines:true}));put('#x3',mark({sig:true}));
+const word=(a,b)=>`<span class="wm"><span class="w1">${a}</span><span class="w2" aria-hidden="true">${[...b].map(c=>`<span>${c}</span>`).join('')}</span></span>`;
+put('#lk1',mark({sig:true})+word('ANEXOMAIL','WORKSPACE'));
+put('#lad',[16,24,32].map(s=>`<figure><div style="width:${s}px">${plainA().replace('class="a"','class="a" style="width:100%"')}</div>${s} px</figure>`).join('')+[64,120,200].map(s=>`<figure><div style="width:${s}px">${mark({sig:s>=120}).replace('class="mk"','class="mk" style="width:100%"')}</div>${s} px</figure>`).join(''));
+const movers=()=>[...document.querySelectorAll('.mk')];
+function play(){movers().forEach(s=>{s.classList.remove('play');void s.getBoundingClientRect();s.classList.add('play');});}
+play();
+document.getElementById('replay').onclick=play;
+const toggle=(btn,fn)=>{btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',String(on));fn(on);}};
+toggle(document.getElementById('rm'),on=>{document.body.classList.toggle('rm',on);if(!on)play();});
+toggle(document.getElementById('lines'),on=>{document.querySelectorAll('#m1 .gl').forEach(e=>e.style.display='none');if(on)document.querySelector('#m1').innerHTML=mark({lines:true,sig:document.getElementById('sig').getAttribute('aria-pressed')==='true'}),play();else document.querySelector('#m1').innerHTML=mark({lines:false,sig:document.getElementById('sig').getAttribute('aria-pressed')==='true'}),play();});
+toggle(document.getElementById('sig'),on=>{document.querySelector('#m1').innerHTML=mark({lines:document.getElementById('lines').getAttribute('aria-pressed')==='true',sig:on});play();});
+document.addEventListener('visibilitychange',()=>{document.querySelectorAll('svg').forEach(s=>{try{document.hidden?s.pauseAnimations():s.unpauseAnimations();}catch(e){}});});
+})();
+</script>
