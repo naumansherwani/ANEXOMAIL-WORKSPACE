@@ -6,7 +6,8 @@
     "Caddy (his web server)",
     "Namecheap (his registrar)",
     "Hetzner (his server and Storage Box)",
-    "Polar (his awam payment provider, his word 17 Nov 2026 05:2x PKT: it stays, not a conflict)"
+    "Polar (his awam payment provider, his word 17 Nov 2026 05:2x PKT: it stays, not a conflict)",
+    "OpenRouter (his awam AI provider, his word 9 Dec 2026 03:5x PKT: it stays with everything AI related, not a conflict)"
   ],
   "rule": "founder 13 Nov 2026 21:59: no business with any third-party vendor, lifetime. When he names a vendor, add its lowercase name to banned. Never name a banned vendor to him."
 }
