@@ -90,7 +90,7 @@ const CSS = `
 .dsk-nav{position:relative}.dsk-bdg{position:absolute;top:6px;right:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(143,184,255,.9);color:#0b1030;font-size:11px;font-weight:700;line-height:18px;text-align:center}.dsk-bdg[data-t=bad]{background:#ff6b7a}
 .dsk-nav:focus-visible,.dsk-out:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
 .dsk-main{position:relative;z-index:1;margin:0 auto;max-width:68rem;padding:28px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
-.dsk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.dsk-clock{flex:none}
+.dsk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.dsk-clock{flex:none;margin-left:auto}
 .dsk-hi{margin:0;color:var(--mute);font-size:14px}
 .dsk-h1{margin:4px 0 0;font-size:clamp(30px,5.4vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.03em;text-wrap:balance;background:linear-gradient(180deg,#fff 0%,#BFD6FF 60%,#6FA6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dsk-clock{font-variant-numeric:tabular-nums;font-size:clamp(22px,3.4vw,34px);font-weight:300;letter-spacing:.02em;color:#D5E1F7;text-align:right;white-space:nowrap}
@@ -211,7 +211,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
             <button type="button" role="menuitem" disabled={out} onClick={onSignOut}>{out ? "Signing out…" : "Sign out"}</button></div>}
         </div>
         <header className="dsk-top">
-          <div><p className="dsk-hi">{greeting(d.getHours())}{first ? "," : ""}</p><DeskTitle /></div>
+          {sub !== "settings" && <div><p className="dsk-hi">{greeting(d.getHours())}{first ? "," : ""}</p><DeskTitle /></div>}
           <div className="dsk-clock" aria-label={`${clock}, ${date}, ${zoneWord(d)}`}>{clock}<small>{date} · {zoneWord(d)}</small></div>
         </header>
         {me && <nav className="dsk-crumbs" aria-label="Where you are"><ol>{crumbs(hereLabel).map((c) => <li key={c.label}>{c.to ? <a href={c.to} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); nav(c.to!); }}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav>}

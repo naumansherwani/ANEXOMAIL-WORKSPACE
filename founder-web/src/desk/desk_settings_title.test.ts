@@ -7,3 +7,9 @@ test("the Settings page has its own tab title and path word", () => {
   expect(src).toContain('sub === "settings" ? "Settings" : ""');
   expect(tabTitle("Settings")).toBe("Settings · Anexomail Command Center OS");
 });
+// His 8 Dec word: the Anexomail hero (greeting + wordmark) is NOT drawn on the Settings page; every other page keeps it.
+test("the hero block is hidden on Settings only", () => {
+  const src = readFileSync(new URL("./DeskShell.tsx", import.meta.url), "utf8");
+  expect(src).toContain('{sub !== "settings" && <div><p className="dsk-hi">');
+  expect(src).toContain(".dsk-clock{flex:none;margin-left:auto}");
+});
