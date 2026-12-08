@@ -174,7 +174,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   useEffect(() => { if (!me) return; let on = true; const go = async () => { try { const r = await deskCall("POST", "/desk/v1/bridge/badge", {}); if (on) setBb(r.status === 200 ? parseBadge(r.json) : null); } catch { if (on) setBb(null); } }; void go(); const t = window.setInterval(() => void go(), 60000); return () => { on = false; window.clearInterval(t); }; }, [me]);
   const [kb, setKb] = useState<"" | "palette" | "help">("");
   useEffect(() => { const on = (e: Event) => setKb((e as CustomEvent<"palette" | "help">).detail); window.addEventListener("desk-keys", on); return () => window.removeEventListener("desk-keys", on); }, []);
-  const here = navList.find((n) => n.key === (sub || "dashboard")), hereLabel = here ? here.label : "";
+  const here = navList.find((n) => n.key === (sub || "dashboard")), hereLabel = here ? here.label : sub === "settings" ? "Settings" : "";
   useEffect(() => { document.title = tabTitle(hereLabel); }, [hereLabel]);
   const kbItems: KeyItem[] = navList.map((n) => ({ id: n.key, label: n.label, keys: keyLabel(n.key) }));
   // his 22 Nov 07:49: the ANEXOMAIL brand is a link. On a sub page it goes back to the dashboard; already on the dashboard it refreshes the page. Modified clicks fall through to the browser.
