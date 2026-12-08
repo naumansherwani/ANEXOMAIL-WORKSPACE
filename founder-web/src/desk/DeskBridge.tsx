@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import { BRIDGE } from "./desk_plain_pure";
 import type { Nav } from "./DeskNav";
+import { DeskBridgeRefused } from "./DeskBridgeRefused";
 import { loadState, tap } from "./desk_vault";
 import { pickKey } from "./desk_vault_lock_pure";
 import {
@@ -63,6 +64,7 @@ export function DeskBridge({ role = "", nav }: { role?: string; nav?: Nav }) {
       {s && cur === "overview" && <Overview s={s} av={av} now={now} admin={admin} />}
       {s && (cur === "overview" || cur === "escalations") && <Cases s={s} now={now} filter={filter} setFilter={setFilter} q={q} setQ={setQ} sel={sel} setSel={setSel} nav={nav} />}
       {s && cur === "activity" && <Activity s={s} now={now} />}
+      {cur === "refused" && <DeskBridgeRefused nav={nav} />}
       <details className="dbr-how"><summary>{BRIDGE.howTitle}</summary><p className="dbr-note">{BRIDGE.howBody}</p></details>
       {picked && <Drawer c={picked} now={now} close={() => setSel(null)} />}
     </div>

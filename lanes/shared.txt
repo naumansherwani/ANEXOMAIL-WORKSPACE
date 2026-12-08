@@ -335,6 +335,7 @@ admin-desk/server/src/bind_exception.rs
 admin-desk/server/src/bridge.rs
 admin-desk/server/src/bridge_door.rs
 admin-desk/server/src/bridge_lease.rs
+admin-desk/server/src/bridge_refused.rs
 admin-desk/server/src/bridge_screen.rs
 admin-desk/server/src/case_company.rs
 admin-desk/server/src/case_correction.rs
@@ -457,6 +458,7 @@ admin-desk/sql/AD67.sql
 admin-desk/sql/AD68.sql
 admin-desk/sql/AD69.sql
 admin-desk/sql/AD70.sql
+admin-desk/sql/AD71.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -536,6 +538,7 @@ admin-desk/sql/checks/AD67-check.sql
 admin-desk/sql/checks/AD68-check.sql
 admin-desk/sql/checks/AD69-check.sql
 admin-desk/sql/checks/AD70-check.sql
+admin-desk/sql/checks/AD71-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql

@@ -2,8 +2,8 @@
 // (2) the founder colours on the main buttons. The colours are copied from the founder Dual-OS Command Bridge button (.cc-go in
 // command_center.css: navy gradient, pale border, soft blue glow); founder files are only READ, never imported or edited.
 // Specificity `.dsk X` beats every component style block, whatever order the blocks sit in.
-const MAIN = [".dbx-btn", ".dbr-btn", ".dco-btn", ".des-btn", ".drb-btn", ".dpl-go", ".dkv-btn", ".dkl-btn"];
-const SIDE = [".dcp-act", ".dst-btn", ".des-pb", ".dsk-out", ".dcu-back", ".dbr-chip"];
+const MAIN = [".dbx-btn", ".dbr-btn", ".drf-btn", ".dco-btn", ".des-btn", ".drb-btn", ".dpl-go", ".dkv-btn", ".dkl-btn"];
+const SIDE = [".dcp-act", ".dst-btn", ".des-pb", ".dsk-out", ".dcu-back", ".dbr-chip", ".drf-chip"];
 const PRESS = ["button", "a[href]", "select", "summary", "label[for]", "[role=button]", "[role=tab]", "[role=menuitem]", "[role=option]", "input[type=checkbox]", "input[type=radio]", "input[type=submit]", "input[type=file]", ".dcc-card", ".dsk-nav", ".dsk-av"];
 const on = (l: string[], s = "") => l.map((c) => `.dsk ${c}${s}`).join(",");
 export const HAND_CSS = `

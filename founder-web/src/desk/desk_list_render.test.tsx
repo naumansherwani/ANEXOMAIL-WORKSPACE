@@ -8,3 +8,12 @@ describe("D5C U8 list screen", () => {
     expect(/owner|founder|administrator|admin desk/i.test(h)).toBe(false);
   });
 });
+
+import { DeskBridgeRefused } from "./DeskBridgeRefused";
+describe("D5C U10 refused crossings screen", () => {
+  test("renders its loading state in Hub words, no send-again, no banned word", () => {
+    const h = renderToString(<DeskBridgeRefused />);
+    for (const w of ["Refused crossings", "Live", "Local", "UTC", "Relative", "Export", "Loading"]) expect(h).toContain(w);
+    expect(/owner|founder|administrator|admin desk|send again|resend/i.test(h)).toBe(false);
+  });
+});

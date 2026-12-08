@@ -135,7 +135,47 @@ fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 pub async fn glance(req: Request) -> Response { door(req, PATH).await }
 /// POST /desk/v1/bridge/escalate (BL-29CC1-D3): the same hybrid door, the same order; the SQL call differs (the crossing is written first, then the case).
 pub async fn escalate(req: Request) -> Response { door(req, PATH_ESC).await }
+/// BL-29CC1-D5C U10 (checklist U10-5): what the arrival line needs to know, filled by the door core. A call that never parsed (garbage bytes, wrong version) is not an arrival and leaves this empty.
+#[derive(Default)]
+pub struct Rec { key: Option<String>, nonce: String, created: i64, escalate: bool, req: Option<(String, String)>, flags: Option<(bool, bool)>, case_no: Option<String> }
+impl Rec {
+    fn set(&mut self, p: &Parsed, escalate: bool) { self.key = Some(p.keyid.clone()); self.nonce = p.nonce.clone(); self.created = p.created; self.escalate = escalate; self.req = p.esc.as_ref().map(|e| (e.request_id.clone(), e.company.clone())); }
+}
+/// The two halves of the hybrid check, each on its own (the Hub shows staff which half failed; the sender only ever gets one closed word).
+pub fn verify_flags(p: &Parsed) -> (bool, bool) {
+    let ed_ok = VerifyingKey::from_bytes(&p.pk_ed).ok().zip(Signature::from_slice(&p.sig_ed).ok()).is_some_and(|(k, s)| k.verify_strict(p.base_ed.as_bytes(), &s).is_ok());
+    let pq_ok = pq::verify_ctx(&p.pk_pq, p.base_pq.as_bytes(), &p.sig_pq, CTX_REQ);
+    (ed_ok, pq_ok)
+}
+/// The closed reason words of the arrival record (AD71); anything else is written as the word refused.
+const ARRIVAL_WORDS: [&str; 16] = ["ok", "off", "key", "sig", "stale", "replay", "rate", "purpose", "bad_input", "digest", "conflict", "no_principal", "no_signer", "db_unavailable", "audit_unavailable", "refused"];
+pub fn arrival_word(w: &str) -> &'static str { ARRIVAL_WORDS.iter().find(|x| **x == w).copied().unwrap_or("refused") }
+fn opt(v: Option<&str>) -> String { v.map(crate::door::lit).unwrap_or_else(|| "NULL".to_string()) }
+/// The SQL call that writes one arrival line (AD71 fadm_bridge_arrival_note). Every text is passed through lit(); the SQL door checks the shapes again.
+pub fn note_sql(r: &Rec, why: &str, ms: u128) -> Option<String> {
+    let key = r.key.as_deref()?;
+    let nh = Sha256::digest(r.nonce.as_bytes());
+    let ok = why == "ok";
+    let (ed, pqf) = match r.flags { Some((a, b)) => (a.to_string(), b.to_string()), None => ("NULL".to_string(), "NULL".to_string()) };
+    Some(format!("select desk.fadm_bridge_arrival_note('\\x{}'::bytea, {}, {}, {}, {}, {}, {}, to_timestamp({}), {}, {}, {}, {})::text",
+        hex(&nh), crate::door::lit(if r.escalate { "escalate" } else { "glance" }), crate::door::lit(key), crate::door::lit(if ok { "accepted" } else { "refused" }), crate::door::lit(arrival_word(why)),
+        opt(r.req.as_ref().map(|x| x.0.as_str())), opt(r.req.as_ref().map(|x| x.1.as_str())), r.created, ms.min(600_000), ed, pqf, opt(r.case_no.as_deref())))
+}
+/// The wrapper: the door core answers exactly as before; afterwards ONE arrival line is written in the background (fail-open: a failed note never blocks or changes an answer, the reply record of AD54 stays the fail-closed audit).
 async fn door(req: Request, path: &str) -> Response {
+    let t0 = std::time::Instant::now();
+    let mut rec = Rec::default();
+    let resp = door_core(req, path, &mut rec).await;
+    if rec.key.is_none() { return resp; }
+    let (parts, body) = resp.into_parts();
+    let bytes = axum::body::to_bytes(body, 65536).await.unwrap_or_default();
+    let why = if parts.status == StatusCode::OK { "ok".to_string() } else { serde_json::from_slice::<serde_json::Value>(&bytes).ok().and_then(|j| j.get("why").and_then(|w| w.as_str()).map(str::to_string)).unwrap_or_else(|| "refused".to_string()) };
+    if let Some(q) = note_sql(&rec, &why, t0.elapsed().as_millis()) {
+        tokio::spawn(async move { match connect().await { Ok(c) => { if let Err(e) = rows(&c, &q).await { eprintln!("desk bridge arrival note: db: {e}"); } } Err(e) => eprintln!("desk bridge arrival note: connect: {e}") } });
+    }
+    Response::from_parts(parts, Body::from(bytes))
+}
+async fn door_core(req: Request, path: &str, rec: &mut Rec) -> Response {
     if req.version() != Version::HTTP_3 { return word(StatusCode::UPGRADE_REQUIRED, "h3_only"); }   // D2-1: HTTP/3 ONLY
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     let (ct, digest, si, sg) = (req.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string(), hv(&req, "content-digest"), hv(&req, "signature-input"), hv(&req, "signature"));
@@ -143,6 +183,7 @@ async fn door(req: Request, path: &str) -> Response {
     if parts.method != axum::http::Method::POST || parts.uri.path() != path { return word(StatusCode::BAD_REQUEST, "bad_input"); }
     let Ok(body) = axum::body::to_bytes(body, MAX_BODY).await else { return word(StatusCode::PAYLOAD_TOO_LARGE, "bad_input") };
     let p = match parse_at(path, now, &ct, &digest, &si, &sg, &body) { Ok(p) => p, Err(w) => return word(status_of(w), w) };
+    rec.set(&p, path == PATH_ESC);   // U10-5: from here on this is an arrival line
     if !prelimit_ok(now) { return word(StatusCode::TOO_MANY_REQUESTS, "rate"); }
     let Ok(c) = connect().await else { return word(StatusCode::SERVICE_UNAVAILABLE, "db_unavailable") };
     // registered fingerprint (AD54); NULL = off, unknown or retired key
@@ -151,7 +192,7 @@ async fn door(req: Request, path: &str) -> Response {
         Err(_) => return word(StatusCode::SERVICE_UNAVAILABLE, "db_unavailable"),
     };
     let Some(fp) = fp else { return word(StatusCode::FORBIDDEN, "key") };
-    if let Err(w) = verify(&p, &fp) { return word(status_of(w), w); }
+    if let Err(w) = verify(&p, &fp) { if w == "sig" { rec.flags = Some(verify_flags(&p)); } return word(status_of(w), w); }
     // the Desk must be able to sign BEFORE a crossing is written (no crossing without an answer)
     let (Some(ed), Some(pqs)) = (crate::signed::signer(), pq::signer()) else { return word(StatusCode::SERVICE_UNAVAILABLE, "no_signer") };
     let nh = Sha256::digest(p.nonce.as_bytes());
@@ -166,6 +207,7 @@ async fn door(req: Request, path: &str) -> Response {
     let Some(mut j) = counts else { return word(StatusCode::BAD_GATEWAY, "refused") };
     let why = j.get("why").and_then(|w| w.as_str()).unwrap_or("refused").to_string();
     if why != "ok" { return word(status_of(&why), &why); }
+    rec.flags = Some((true, true)); rec.case_no = j.get("case_no").and_then(|c| c.as_str()).map(str::to_string);
     j["nonce_echo"] = serde_json::Value::String(p.nonce.clone());   // counts + the echo, nothing else (D2-12)
     let body_out = j.to_string().into_bytes();
     let Ok(a) = sign_answer(ed, pqs, now, &body_out, &p.nonce) else { return word(StatusCode::SERVICE_UNAVAILABLE, "no_signer") };
@@ -291,4 +333,39 @@ mod tests {
         assert_eq!(parse_at(PATH, NOW, &r.ct, &r.digest, &r.si, &r.sg, &r.body).err(), Some("bad_input"));
     }
     #[test] fn escalate_words_map_to_closed_statuses() { assert_eq!(status_of("conflict"), StatusCode::UNPROCESSABLE_ENTITY); assert_eq!(status_of("no_principal"), StatusCode::SERVICE_UNAVAILABLE); assert_eq!(status_of("replay"), StatusCode::CONFLICT); }
+}
+
+#[cfg(test)]
+mod arrival_tests {
+    use super::*;
+    fn rec(escalate: bool) -> Rec { let mut r = Rec::default(); r.key = Some("bridge-key-1".into()); r.nonce = "n0nce".into(); r.created = 1_800_000_000; r.escalate = escalate; r }
+    /// U10-5 the closed word list: an unknown word is written as refused, never as free text.
+    #[test] fn unknown_words_become_refused() { assert_eq!(arrival_word("sig"), "sig"); assert_eq!(arrival_word("ok"), "ok"); assert_eq!(arrival_word("drop table"), "refused"); assert_eq!(arrival_word("h3_only"), "refused"); }
+    /// U10-5 a call that never parsed writes no line.
+    #[test] fn no_key_no_line() { assert!(note_sql(&Rec::default(), "bad_input", 3).is_none()); }
+    /// U10-5 an accepted glance: both flags true, no request number, no company, the SQL text is quoted.
+    #[test] fn accepted_glance_line() {
+        let mut r = rec(false); r.flags = Some((true, true));
+        let q = note_sql(&r, "ok", 120).unwrap();
+        assert!(q.contains("'glance'") && q.contains("'accepted'") && q.contains("'ok'") && q.contains("true, true") && q.contains("NULL, NULL"), "{q}");
+        assert!(q.starts_with("select desk.fadm_bridge_arrival_note('\\x"));
+    }
+    /// U10-5 a refused escalation carries its request number and company, a signature half that failed, and a quote in a company cannot break out of the text.
+    #[test] fn refused_escalation_line_quotes_everything() {
+        let mut r = rec(true); r.req = Some(("req'; drop table x; --".into(), "Acme".into())); r.flags = Some((true, false));
+        let q = note_sql(&r, "sig", 5).unwrap();
+        assert!(q.contains("'refused'") && q.contains("'sig'") && q.contains("true, false") && q.contains("'req''; drop table x; --'"), "{q}");
+    }
+    /// U10-5 the answer time is capped at the SQL limit and the line holds no signature, key or nonce text, only the nonce digest.
+    #[test] fn answer_time_is_capped_and_no_secret_text() {
+        let r = rec(false); let q = note_sql(&r, "key", 9_999_999).unwrap();
+        assert!(q.contains(", 600000, NULL, NULL, NULL)"), "{q}");
+        assert!(!q.contains("n0nce"));
+    }
+    /// U10-5 the wrapper is fail-open: the note is spawned, never awaited before the answer.
+    #[test] fn note_is_spawned_not_awaited() {
+        let t = std::fs::read_to_string(file!()).or_else(|_| std::fs::read_to_string("src/bridge_door.rs")).unwrap_or_default();
+        let w = t.split("async fn door(req: Request, path: &str)").nth(1).unwrap_or("").split("async fn door_core").next().unwrap_or("");
+        assert!(w.contains("tokio::spawn") && w.contains("Response::from_parts"));
+    }
 }

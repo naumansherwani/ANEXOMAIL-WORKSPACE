@@ -8539,6 +8539,213 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-97",
+   "why": "U10-4 Every arrival at the bridge door (accepted AND refused) is one line in a new append-only, hash-chained record (AD71 fadm_bridge_arrival): time, purpose, key id, outcome, closed reason word, request number, company, both ",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_bridge_arrival",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-98",
+   "why": "U10-5 The Rust door writes that line for every arrival it parsed, fail-open (a failed note never blocks an answer), with the answer time it measured and which signature half failed.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "fadm_bridge_arrival_note",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-99",
+   "why": "U10-6 Six tiles from the real record: arrived, accepted share with 'N of M', refused with rate and the 5% limit, still waiting at sender with the oldest age, answer time typical p50 plus p95 and p99, time since the last arriva",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "percentile_cont(0.95)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-100",
+   "why": "U10-7 Chart data: accepted and refused per bucket for 1 h, 24 h, 7 days, 30 days and picked dates, with the refusal rate per bucket and the 5% limit line.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "'series'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-101",
+   "why": "U10-8 Four alert rules computed from the record: refusal rate above 5% over 10 minutes (firing, with its start), a message waiting at the sender over 30 minutes, nothing arrives for 24 hours, a key refused even once (seen, wit",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "fadm_bridge_alert_rate",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-102",
+   "why": "U10-9 Problems grouped by cause: one problem per request number (or per key for glance), reason, company, times seen, first and last seen, an 8-hour histogram, state Still trying / Held by sender (8 refused arrivals, the sende",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "'held'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-103",
+   "why": "U10-10 Mark seen: an append-only record (fadm_bridge_problem_seen), one line per staff member and problem, any active staff, a ledger line bridge.problem_seen; the alert stays until the problem is fixed.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_bridge_problem_seen",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-104",
+   "why": "U10-11 The story closes itself: when a refused request later gets through, the problem becomes Got through and links to the case number it opened.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "'through'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-105",
+   "why": "U10-12 See any past moment: the read door takes an as-of time (up to 90 days back) and shows the screen as it stood then, from the same record.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "p_as_of",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-106",
+   "why": "U10-13 TEST- traffic is left out of every count and list by default; an own switch 'Include test traffic' (default off) shows it, marked test.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "is_test",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-107",
+   "why": "U10-14 Export proof pack: the record lines of a range or of one problem with prev hash and row hash, the chain head, and the plain rule to recompute them; the answer is kernel-verified before it can be saved.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "fadm_bridge_arrival_proof",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-108",
+   "why": "U10-15 Check record: recomputes the whole arrival chain and answers true or false with rows and head; the row shows its record line number.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD71.sql",
+   "must": "fadm_bridge_arrival_check",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-109",
+   "why": "U10-16 Rust doors in a new file: POST /desk/v1/bridge/refused (read), /refused/seen (mark), /refused/proof (export), /refused/check; HTTP/3 only, closed small bodies, closed answer shapes, any active staff, never a call to Exec",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_refused.rs",
+   "must": "pub async fn screen",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-110",
+   "why": "U10-17 Routes mounted in the Desk router.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "bridge_refused::screen",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-111",
+   "why": "U10-18 Pure module with every word and rule of the screen: refusal words in plain language, state words, time shown Local / UTC / Relative, tile and alert words, filters, search, keys, CSV and JSON export text, trace picture.",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "export function parseRefused",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-112",
+   "why": "U10-19 The screen inside the Bridge page as the tab Refused crossings: header with Live and Pause chip, time switch Local / UTC / Relative, Export menu (List as CSV, List as JSON, Proof pack, Trace picture).",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "Proof pack",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-113",
+   "why": "U10-20 Six tiles, chart with range buttons and the 5% line, alerts box, in Hub colours (no green), 44 px targets, one code for 390 / 820 / 1200+.",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "Still waiting at sender",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-114",
+   "why": "U10-21 Tabs Problems / Every arrival / Saved views; search by request number, reason or company; filters All / Open / Seen by team / Closed by itself; Save this view (per device).",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "Save this view",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-115",
+   "why": "U10-22 Open row: The whole journey (Executive Command, On the way, Hub, Case), What the Hub saw timeline, Details, both signature chips (classic, quantum-safe), What happens next, buttons Copy request number, link to the fixing",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "The whole journey",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-116",
+   "why": "U10-23 Four only-Anexomail boxes: both signatures on every line, proof not a log kept for good, the story closes itself, see any past moment (with a time picker).",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "Proof, not a log",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-117",
+   "why": "U10-24 Keys J K Enter A C P and the deep link per row; Live and Pause with its own switch for the pulse motion (own-settings law), reduced motion keeps it still.",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "aria-keyshortcuts",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-118",
+   "why": "U10-25 Never a Send again or bulk retry button and never a guessed next-try time; the Hub only answers.",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "NO_SEND_AGAIN",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-119",
+   "why": "U10-26 Tests: SQL selftest and AD71 check file; Rust door tests; bun tests for the pure module and the render.",
+   "file": "founder-web/src/desk/desk_refused_pure.test.ts",
+   "must": "NO_SEND_AGAIN",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
