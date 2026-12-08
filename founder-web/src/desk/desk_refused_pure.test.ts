@@ -43,7 +43,7 @@ describe("tiles and alerts", () => {
   test("V3 words: chart title, legend, search, tab counts, record line", () => {
     expect(P.CHART_TITLE).toBe("Crossings and refusal rate"); expect(P.LEGEND.map((l) => l.label)).toEqual(["Accepted", "Refused", "Refusal rate", "Alert limit 5%"]); expect(P.SEARCH_WORDS).toBe("Find by request number, reason or company");
     expect(P.tabLabel("p", v, 2)).toBe(`Problems ${v.problems.length}`); expect(P.tabLabel("a", v, 2)).toBe(`Every arrival ${v.tiles.arrived}`); expect(P.tabLabel("v", v, 2)).toBe("Saved views 2");
-    const p = v.problems[0]; expect(P.recordLine(p)).toBe(`#${p.line}, proven`); expect(P.detailOnly({ ...p, state: "through", firstAt: 0, lastAt: 540000 })).toBe("Got through 9 min later");
+    const p = v.problems[0]; expect(P.recordLine(p)).toBe(`#${p.line}, proven`); expect(P.detailOnly({ ...p, state: "through", firstAt: 0, lastAt: 540000 })).toBe("Got through 9 minutes later");
   });
 });
 
@@ -65,7 +65,7 @@ describe("problems list", () => {
   test("filters and counts", () => { expect(P.filterProblems(v.problems, "open", "").length).toBe(1); expect(P.filterProblems(v.problems, "done", "").length).toBe(1); expect(P.filterProblems(v.problems, "ack", "").length).toBe(1); expect(P.filterCounts(v.problems).all).toBe(3); });
   test("search by request number, reason, company, case", () => { expect(P.filterProblems(v.problems, "all", "c-9").length).toBe(1); expect(P.filterProblems(v.problems, "all", "acme").length).toBe(3); expect(P.filterProblems(v.problems, "all", "unknown or retired").length).toBe(1); expect(P.filterProblems(v.problems, "all", "zzz").length).toBe(0); });
   test("journey has four stops and next words never invite a send", () => { const j = P.journey(v.problems[0], "utc", NOW); expect(j.map((s) => s.title)).toEqual(["Executive Command", "On the way", "Hub", "Case"]); expect(j[1].dot).toBe("red"); expect(j[3].text).toBe("Not opened"); for (const p of v.problems) expect(P.nextWords(p)).not.toMatch(/send again|resend/i); });
-  test("timeline closes itself on success and mentions held", () => { const t = P.timelineWords(P.parseRefused(base({ problems: [prob({ state: "held", n: 12 })] }))!.problems[0], "utc", NOW); expect(t.some((x) => x.text.includes("holds this one"))).toBe(true); expect(t[0].text).toContain("11 earlier"); });
+  test("timeline closes itself on success and mentions held", () => { const t = P.timelineWords(P.parseRefused(base({ problems: [prob({ state: "held", n: 12 })] }))!.problems[0], "utc", NOW); expect(t.some((x) => x.text.endsWith("arrival refused. The sender now holds it"))).toBe(true); expect(t[0].text).toContain("11 earlier"); });
   test("sig chips: unchecked is not a pass", () => { const c = P.sigChips(P.parseRefused(base({ arrivals: [arr()] }))!.arrivals[0]); expect(c[0].ok).toBe(true); expect(c[1].ok).toBeNull(); expect(c[1].text).toContain("not checked"); });
   test("where to go next", () => { expect(P.goOf(v.problems[1]).path).toBe("/dashboard/escalations"); expect(P.goOf(prob({ why: "key" }) as never)).toBeDefined(); });
   test("mark rules", () => { expect(P.canMark(v.problems[0])).toBe(true); expect(P.canMark(v.problems[1])).toBe(false); expect(P.canMark(v.problems[2])).toBe(false); });
@@ -91,4 +91,27 @@ describe("exports", () => {
   test("proof pack parse is strict", () => { const ok = { why: "ok", v: 1, lines: [{ a: 1 }], count: 1, more: false, rows_total: 5, head: "abcd", rule: "Hash each line", exported_at: NOW }; expect(P.parseProof(ok)).not.toBeNull(); expect(P.parseProof({ ...ok, count: 2 })).toBeNull(); expect(P.parseProof({ ...ok, why: "no" })).toBeNull(); expect(JSON.parse(P.proofJson(P.parseProof(ok)!)).chain_head).toBe("abcd"); });
   test("trace picture escapes text", () => { const p = P.parseRefused(base({ problems: [prob({ request_id: "<script>" , pk: "x1" })] }))!.problems[0]; const s = P.traceSvg(p, "utc", NOW); expect(s.startsWith("<svg")).toBe(true); expect(s).not.toContain("<script>"); expect(s).toContain("&lt;script&gt;"); });
   test("file stamp", () => { expect(P.fileStamp(NOW)).toBe("2026-12-08T12-00-00"); });
+});
+
+describe("V3 sentences (demo V3 word for word)", () => {
+  const T0 = Date.UTC(2026, 11, 8, 6, 30), U = (dd: number, h: number, m: number, sec = 0) => Date.UTC(2026, 11, 8 + dd, h, m, sec);
+  const ent = (at: number, why: string, outcome = "refused", age = 200) => ({ at, outcome, why, sent_at: at - age, age_ms: age });
+  const mk = (o: Record<string, unknown>) => ({ pk: "ANEXO-M-REQ-9B5X02", request_id: "ANEXO-M-REQ-9B5X02", why: "key", company: "Northwind Ltd", purpose: "escalate", key_id: "k", n: 8, refused_n: 8, first_at: U(-1, 22, 31), last_at: U(-1, 22, 40), state: "held", line: 4107, spark: [1, 1, 1, 1, 1, 1, 1, 1], seen_at: U(-1, 22, 52), seen_by: "Command Head", ed_ok: null, pq_ok: null, case_no: null, test: false, ...o });
+  const view = (probs: unknown[], alerts?: unknown[]) => P.parseRefused({ ...base(), now: T0, problems: probs, alerts: alerts ?? [{ id: "rate", state: "firing", since: U(0, 6, 21), pct: 7.3, arrived: 41, refused: 3 }, { id: "wait", state: "fine", oldest_s: 840 }, { id: "silence", state: "fine", last_at: T0 - 540000 }, { id: "key", state: "seen", last_at: U(-1, 22, 40) }] })!;
+  test("alert words", () => { const a = P.alertsView(view([]), "utc"); expect(a[0].title).toBe("Refusal rate above 5% for 10 minutes"); expect(a[0].note).toBe("Active since 8 Dec 06:21 UTC. Tells the Chairman."); expect(a[1].note).toBe("Oldest now 14 min"); expect(a[2].note).toBe("Last arrival 9 min ago"); });
+  test("held problem reads like V3", () => {
+    const tl = [[22, 31, 0], [22, 31, 20], [22, 32, 0], [22, 34, 0], [22, 36, 0], [22, 37, 0], [22, 39, 0], [22, 40, 0]].map(([h, m, s]) => ent(U(-1, h, m, s), "key"));
+    const p = view([mk({ timeline: tl })]).problems[0]; const t = P.timelineWords(p, "utc", T0);
+    expect(t.map((x) => x.text)).toEqual(["First arrival, key not known, refused", "Arrivals 2 to 7, same answer", "Eighth arrival refused. The sender now holds it", "Marked seen by Command Head"]);
+    expect(t.map((x) => x.when)).toEqual(["22:31 UTC", "22:31 UTC to 22:39 UTC", "22:40 UTC", "22:52 UTC"]);
+    expect(P.journey(p, "utc", T0).map((x) => x.text)).toEqual(["Signed 22:30 UTC", "0.2 s", "Refused, key unknown", "Not opened"]);
+  });
+  test("stale and window-closed problems read like V3", () => {
+    const st = view([mk({ pk: "R1", request_id: "R1", why: "stale", state: "trying", n: 2, seen_at: null, seen_by: null, ed_ok: true, pq_ok: true, last_at: U(0, 6, 9), timeline: [ent(U(0, 6, 8, 11), "stale", "refused", 71000), ent(U(0, 6, 9, 4), "stale", "refused", 64000)] })]).problems[0];
+    expect(P.timelineWords(st, "utc", T0).map((x) => x.text)).toEqual(["Arrived 71 s after signing, refused", "Arrived 64 s after signing, refused", "The sender signs a fresh copy and tries again by itself"]);
+    expect(P.journey(st, "utc", T0)[1].text).toBe("71 s, too slow"); expect(P.journey(st, "utc", T0)[2].text).toBe("Refused, too old");
+    const off = view([mk({ pk: "R3", request_id: "R3", why: "off", state: "through", n: 3, seen_at: null, seen_by: null, ed_ok: true, pq_ok: true, case_no: "ANEXO-M-ESC-000041", first_at: U(0, 5, 43), last_at: U(0, 5, 52), timeline: [ent(U(0, 5, 43, 30), "off"), ent(U(0, 5, 47, 30), "off"), ent(U(0, 5, 52, 30), "ok", "accepted")] })]).problems[0];
+    expect(P.timelineWords(off, "utc", T0).map((x) => x.text)).toEqual(["Arrived while the connection was off, refused", "Arrived again, still off, refused", "Connection on. Accepted, case opened. Problem closed by itself"]);
+    expect(P.problemDetail(off)).toContain("Got through 9 minutes later");
+  });
 });

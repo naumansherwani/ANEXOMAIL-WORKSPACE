@@ -117,6 +117,10 @@ export function fmtTime(ms: number, tz: Tz, now: number, off = new Date(ms).getT
   const day = (x: Date) => Math.floor(x.getTime() / 86400000);
   if (day(d) === day(n)) return `Today ${hm}`; if (day(d) === day(n) - 1) return `Yesterday ${hm}`; return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${hm}`;
 }
+/** V3 shows a time inside a sentence without the word Today ("Active since 06:21"); other days keep their day word. */
+export const dayless = (ms: number, tz: Tz, now: number): string => { const t = fmtTime(ms, tz, now); return t.startsWith("Today ") ? t.slice(6) : t; };
+export const inSentence = (ms: number, tz: Tz, now: number): string => dayless(ms, tz, now).replace(/^Yesterday /, "yesterday ");
+export function longWords(s: number): string { if (s < 90) return `${s} second${s === 1 ? "" : "s"}`; const m = Math.round(s / 60); if (m < 90) return `${m} minute${m === 1 ? "" : "s"}`; const h = Math.round(m / 60); if (h < 48) return `${h} hours`; return `${Math.round(h / 24)} days`; }
 export function secWords(s: number): string { if (s < 90) return `${s} s`; const m = Math.round(s / 60); if (m < 90) return `${m} min`; const h = Math.round(m / 60); if (h < 48) return `${h} h`; return `${Math.round(h / 24)} days`; }
 export function lagWords(ms: number): string { if (ms < 1000) return `${(ms / 1000).toFixed(1)} s`; return secWords(Math.round(ms / 1000)); }
 export const isoUtc = (ms: number): string => new Date(ms).toISOString();
@@ -152,10 +156,10 @@ export function chartModel(v: View, tz: Tz): ChartModel {
 // ---------------------------------------------------------------- alerts ----------------------------------------------------------------
 export type AlertView = { id: AlertId; title: string; note: string; label: string; tone: Tone };
 export function alertsView(v: View, tz: Tz): AlertView[] {
-  const by = Object.fromEntries(v.alerts.map((a) => [a.id, a])) as Record<AlertId, Alert>, at = (ms: number | null) => (ms === null ? "" : fmtTime(ms, tz, v.now));
+  const by = Object.fromEntries(v.alerts.map((a) => [a.id, a])) as Record<AlertId, Alert>, at = (ms: number | null) => (ms === null ? "" : inSentence(ms, tz, v.now));
   const r = by.rate, w = by.wait, s = by.silence, k = by.key, ago = (ms: number | null) => (ms === null ? "" : relWords(ms, v.now));
   return [
-    { id: "rate", title: `Refusal rate above ${LIMIT_PCT}% over 10 minutes`, note: r.state === "firing" ? `Active since ${at(r.since)}. Tells the Chairman.` : r.arrived > 0 ? `Now ${r.pct ?? 0}% of ${r.arrived} arrivals in the last 10 minutes` : "No arrival in the last 10 minutes", label: r.state === "firing" ? "Firing" : "Fine", tone: r.state === "firing" ? "red" : "blue" },
+    { id: "rate", title: `Refusal rate above ${LIMIT_PCT}% for 10 minutes`, note: r.state === "firing" ? `Active since ${at(r.since)}. Tells the Chairman.` : r.arrived > 0 ? `Now ${r.pct ?? 0}% of ${r.arrived} arrivals in the last 10 minutes` : "No arrival in the last 10 minutes", label: r.state === "firing" ? "Firing" : "Fine", tone: r.state === "firing" ? "red" : "blue" },
     { id: "wait", title: "A message waits at the sender over 30 minutes", note: w.oldestS !== null ? `Oldest now ${secWords(w.oldestS)}` : "Nothing waits", label: w.state === "firing" ? "Firing" : "Fine", tone: w.state === "firing" ? "red" : "blue" },
     { id: "silence", title: "Nothing arrives for 24 hours", note: s.lastAt !== null ? `Last arrival ${ago(s.lastAt)}` : "No arrival yet", label: s.state === "firing" ? "Firing" : "Fine", tone: s.state === "firing" ? "red" : "blue" },
     { id: "key", title: "A key is refused even once", note: k.state === "seen" ? `Last seen ${at(k.lastAt)}` : "Not seen in the last 7 days", label: k.state === "seen" ? "Seen" : "Fine", tone: k.state === "seen" ? "amber" : "blue" },
@@ -173,32 +177,47 @@ export function filterProblems(ps: Problem[], f: FilterId, q: string): Problem[]
 export const filterCounts = (ps: Problem[]): Record<FilterId, number> => ({ all: ps.length, open: filterProblems(ps, "open", "").length, ack: filterProblems(ps, "ack", "").length, done: filterProblems(ps, "done", "").length });
 export function filterArrivals(as: Arrival[], q: string): Arrival[] { const n = q.trim().toLowerCase(); return n === "" ? as : as.filter((a) => `${a.requestId ?? ""} ${reasonWords(a.why)} ${a.company ?? ""} ${a.keyId} ${a.caseNo ?? ""}`.toLowerCase().includes(n)); }
 export const problemTitle = (p: Problem): string => reasonWords(p.why);
-export const detailOnly = (p: Problem): string => (p.state === "through" ? `Got through ${secWords(Math.max(0, Math.round((p.lastAt - p.firstAt) / 1000)))} later` : DETAIL_WORDS[p.why] ?? DETAIL_WORDS.refused);
+export const detailOnly = (p: Problem): string => (p.state === "through" ? `Got through ${longWords(Math.max(0, Math.round((p.lastAt - p.firstAt) / 1000)))} later` : DETAIL_WORDS[p.why] ?? DETAIL_WORDS.refused);
 export const problemDetail = (p: Problem): string => `${detailOnly(p)}${p.company ? ` · ${p.company}` : p.requestId ? "" : ` · key ${p.keyId}`}`;
 export const sparkHeights = (sp: number[]): number[] => { const m = Math.max(1, ...sp); return sp.map((c) => (c > 0 ? Math.max(30, Math.round((c / m) * 100)) : 8)); };
 export type Dot = "blue" | "red" | "violet" | "mute";
 export const DOT_COLOR: Record<Dot, string> = { blue: "#6FA6F2", red: "#ff9aa6", violet: "#a78bfa", mute: "#8A93A6" };
+/** Inside one problem a time is shown without its day when it falls on the same day as the problem's last arrival (V3 shows 22:31, not Yesterday 22:31). */
+export function whenOf(p: Problem, tz: Tz, now: number): (ms: number) => string {
+  const day = (ms: number) => fmtTime(ms, tz, now).replace(/\d\d:\d\d.*$/, "");
+  return (ms) => (tz !== "rel" && day(ms) === day(p.lastAt) ? fmtTime(ms, tz, now).replace(/^.*?(\d\d:\d\d)/, "$1") : dayless(ms, tz, now));
+}
+const SHORT_WHY: Record<string, string> = { stale: "too old", key: "key unknown" };
 export function journey(p: Problem, tz: Tz, now: number): { title: string; text: string; dot: Dot }[] {
-  const last = p.timeline[p.timeline.length - 1], firstRef = p.timeline.find((x) => x.outcome === "refused") ?? last;
-  const lag = last ? lagWords(last.ageMs) : "";
+  const last = p.timeline[p.timeline.length - 1], firstRef = p.timeline.find((x) => x.outcome === "refused") ?? last, way = p.state === "through" ? last : firstRef, at = whenOf(p, tz, now);
+  const lag = way ? lagWords(way.ageMs) : "";
   return [
-    { title: "Executive Command", text: firstRef ? `Signed ${fmtTime(firstRef.sentAt, tz, now)}` : "Signed", dot: "blue" },
-    { title: "On the way", text: last ? (last.why === "stale" ? `${lag}, too slow` : lag) : "—", dot: last && last.why === "stale" ? "red" : "blue" },
-    { title: "Hub", text: p.state === "through" ? `Accepted ${fmtTime(p.lastAt, tz, now)}` : `Refused, ${reasonWords(p.why).toLowerCase()}`, dot: p.state === "through" ? "blue" : p.state === "held" ? "violet" : "red" },
+    { title: "Executive Command", text: firstRef ? `Signed ${at(firstRef.sentAt)}` : "Signed", dot: "blue" },
+    { title: "On the way", text: way ? (way.why === "stale" ? `${lag}, too slow` : lag) : "—", dot: way && way.why === "stale" ? "red" : "blue" },
+    { title: "Hub", text: p.state === "through" ? `Accepted ${at(p.lastAt)}` : `Refused, ${SHORT_WHY[p.why] ?? reasonWords(p.why).toLowerCase()}`, dot: p.state === "through" ? "blue" : p.state === "held" ? "violet" : "red" },
     { title: "Case", text: p.caseNo ?? "Not opened", dot: p.caseNo ? "blue" : "mute" },
   ];
 }
+const ORD = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth"];
+const FIRST_WORDS: Record<string, string> = { off: "Arrived while the connection was off, refused", key: "First arrival, key not known, refused", sig: "First arrival, a signature did not match, refused" };
 export function timelineWords(p: Problem, tz: Tz, now: number): { text: string; when: string; dot: Dot }[] {
-  const out: { text: string; when: string; dot: Dot }[] = [];
-  if (p.n > p.timeline.length) out.push({ text: `${p.n - p.timeline.length} earlier arrival${p.n - p.timeline.length === 1 ? "" : "s"} are in the record, not drawn here`, when: "", dot: "mute" });
-  for (const e of p.timeline) {
-    const lateWords = e.why === "stale" ? ` ${lagWords(e.ageMs)} after signing,` : "";
-    out.push(e.outcome === "accepted" ? { text: p.caseNo ? `Accepted, case ${p.caseNo} opened. Problem closed by itself` : "Accepted. Problem closed by itself", when: fmtTime(e.at, tz, now), dot: "blue" }
-      : { text: `Arrived${lateWords} refused: ${reasonWords(e.why).toLowerCase()}`, when: fmtTime(e.at, tz, now), dot: "red" });
+  const out: { text: string; when: string; dot: Dot }[] = [], T = p.timeline, base = Math.max(0, p.n - T.length), held = p.state === "held", at = whenOf(p, tz, now);
+  if (base > 0) out.push({ text: `${base} earlier arrival${base === 1 ? "" : "s"} are in the record, not drawn here`, when: "", dot: "mute" });
+  let i = 0;
+  while (i < T.length) {
+    const e = T[i], num = base + i + 1, last = i === T.length - 1, why = reasonWords(e.why).toLowerCase();
+    if (e.outcome === "accepted") { out.push({ text: `${p.why === "off" ? "Connection on. " : ""}Accepted, case opened. Problem closed by itself`, when: at(e.at), dot: "blue" }); i++; continue; }
+    if (last && held) { out.push({ text: `${ORD[num] ?? `${num}th`} arrival refused. The sender now holds it`, when: at(e.at), dot: "violet" }); i++; continue; }
+    if (e.why === "stale") { out.push({ text: `Arrived ${lagWords(e.ageMs)} after signing, refused`, when: at(e.at), dot: "red" }); i++; continue; }
+    if (e.why === "off") { out.push({ text: num === 1 ? FIRST_WORDS.off : "Arrived again, still off, refused", when: at(e.at), dot: "red" }); i++; continue; }
+    let j = i; const lim = held ? T.length - 1 : T.length;
+    while (j + 1 < lim && T[j + 1].outcome === "refused" && T[j + 1].why === e.why && e.why !== "stale" && e.why !== "off") j++;
+    out.push({ text: num === 1 ? FIRST_WORDS[e.why] ?? `First arrival, ${why}, refused` : `Arrival ${num}, ${why}, refused`, when: at(e.at), dot: "red" });
+    if (j > i) { const run = j - i; out.push(run === 1 ? { text: `Arrival ${num + 1}, same answer`, when: at(T[j].at), dot: "red" } : { text: `Arrivals ${num + 1} to ${num + run}, same answer`, when: `${at(T[i + 1].at)} to ${at(T[j].at)}`, dot: "red" }); }
+    i = j + 1;
   }
-  if (p.state === "held") out.push({ text: `The sender stops after ${HELD_AFTER} refused arrivals. It now holds this one`, when: fmtTime(p.lastAt, tz, now), dot: "violet" });
   if (p.state === "trying") out.push({ text: "The sender signs a fresh copy and tries again by itself", when: "Next", dot: "amber" as never });
-  if (p.seenAt !== null) out.push({ text: `Marked seen by ${p.seenBy ?? "the team"}`, when: fmtTime(p.seenAt, tz, now), dot: "blue" });
+  if (p.seenAt !== null) out.push({ text: `Marked seen by ${p.seenBy ?? "the team"}`, when: at(p.seenAt), dot: "blue" });
   return out;
 }
 export const nextWords = (p: Problem): string => (p.state === "through" ? "Done. The case is in Escalations with its answer time running." : NEXT_WORDS[p.why] ?? FALLBACK_NEXT);

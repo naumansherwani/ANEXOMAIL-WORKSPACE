@@ -24,12 +24,12 @@ const CSS = `
 .drf-menu{position:relative}.drf-pop{position:absolute;right:0;top:48px;z-index:30;min-width:230px;max-width:calc(100vw - 32px);padding:6px;border:1px solid var(--line);border-radius:12px;background:#0d1a36;box-shadow:0 20px 40px rgba(0,0,0,.45);display:grid}
 .drf-pop button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}.drf-pop button:hover{background:rgba(143,184,255,.1)}
 .drf-tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}.drf-tile b{font-size:24px;display:block;line-height:1.15;font-weight:700}.drf-tile span{font-size:12px;color:var(--mute)}.drf-tile small{display:block;font-size:11.5px;color:var(--mute)}
-.drf-tile[data-t="red"] b,.drf-tile[data-t="red"] small:last-child{color:#ff9aa6}.drf-tile[data-t="amber"] small:last-child{color:#e6c36a}.drf-tile small.dn{color:#8FB8FF}
+.drf-tile[data-t="red"] b{color:#ff9aa6}
 .drf-g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}@media(max-width:860px){.drf-g2{grid-template-columns:minmax(0,1fr)}}
 .drf-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .drf-plot{position:relative;height:96px;display:flex;align-items:flex-end;gap:3px}.drf-plot>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:100%}
 .drf-plot i{display:block;width:100%;border-radius:2px}.drf-plot i.a{background:rgba(111,166,242,.5)}.drf-plot i.r{background:#ff9aa6}.drf-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.drf-lab{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}.drf-leg{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:12px;margin-top:6px}.drf-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.drf-lab{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}.drf-leg{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:12px;margin-top:6px}.drf-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .drf-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.drf input,.drf select{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(6,11,25,.55);color:inherit;font:inherit;min-width:0;max-width:100%}
 .drf-rule{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:13.5px}.drf-rule:first-of-type{border-top:0}.drf-rule small{display:block;color:var(--mute)}
 .drf-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 10px;overflow-x:auto}.drf-tab{border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--mute);white-space:nowrap}.drf-tab[aria-selected="true"]{color:inherit;border-bottom-color:#8FB8FF}
@@ -66,7 +66,7 @@ const store = (): P.Store | null => { try { return window.localStorage; } catch 
 export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   const [v, setV] = useState<P.View | null>(null), [bad, setBad] = useState(false), [live, setLive] = useState(true), [tz, setTz] = useState<P.Tz>("local"), [range, setRange] = useState<P.Range>("24h"), [test, setTest] = useState(false);
   const [asOf, setAsOf] = useState<number | null>(null), [from, setFrom] = useState(""), [to, setTo] = useState(""), [tab, setTab] = useState<P.TabId>("p"), [filter, setFilter] = useState<P.FilterId>(OPEN_FILTER), [q, setQ] = useState("");
-  const [sel, setSel] = useState<string | null>(null), [cur, setCur] = useState(-1), [menu, setMenu] = useState(false), [msg, setMsg] = useState(""), [views, setViews] = useState<P.SavedView[]>(() => P.loadViews(store())), [busy, setBusy] = useState("");
+  const [openKeys, setOpenKeys] = useState<string[]>([]), [cur, setCur] = useState(-1), [menu, setMenu] = useState(false), [msg, setMsg] = useState(""), [views, setViews] = useState<P.SavedView[]>(() => P.loadViews(store())), [busy, setBusy] = useState("");
   const [chk, setChk] = useState<Record<string, string>>({}), [now, setNow] = useState(Date.now());
   const wanted = useRef<string | null>(null);
   useEffect(() => { try { wanted.current = P.pkFromSearch(window.location.search); } catch { wanted.current = null; } }, []);
@@ -79,7 +79,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   }, [range, test, asOf, from, to]);
   const load = useCallback(async () => {
     if (!body) return;
-    try { const r = await deskCall("POST", "/desk/v1/bridge/refused", body); const p = r.status === 200 ? P.parseRefused(r.json) : null; if (p) { setV(p); setBad(false); if (wanted.current && p.problems.some((x) => x.pk === wanted.current)) { setSel(wanted.current); wanted.current = null; } } else { setV(null); setBad(true); } } catch { setV(null); setBad(true); }
+    try { const r = await deskCall("POST", "/desk/v1/bridge/refused", body); const p = r.status === 200 ? P.parseRefused(r.json) : null; if (p) { setV(p); setBad(false); if (wanted.current && p.problems.some((x) => x.pk === wanted.current)) { setOpenKeys([wanted.current]); wanted.current = null; } } else { setV(null); setBad(true); } } catch { setV(null); setBad(true); }
     setNow(Date.now());
   }, [body]);
   useEffect(() => { void load(); }, [load]);
@@ -90,9 +90,10 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   const arrivals = useMemo(() => (v ? P.filterArrivals(v.arrivals, q) : []), [v, q]);
   const counts = useMemo(() => (v ? P.filterCounts(v.problems) : { all: 0, open: 0, ack: 0, done: 0 }), [v]);
   const autoOpened = useRef(false);
-  useEffect(() => { if (autoOpened.current || !v) return; if (v.problems.length > 0) { autoOpened.current = true; if (sel === null && wanted.current === null) { setSel(v.problems[0].pk); setCur(0); } } }, [v, sel]);
+  useEffect(() => { if (autoOpened.current || !v) return; if (v.problems.length > 0) { autoOpened.current = true; if (wanted.current === null) { setOpenKeys((o) => (o.length === 0 ? [v.problems[0].pk] : o)); setCur(0); } } }, [v]);
   useEffect(() => { if (!msg) return; const t = window.setTimeout(() => setMsg(""), 6000); return () => window.clearTimeout(t); }, [msg]);
-  const chosen = v?.problems.find((p) => p.pk === sel) ?? null;
+  const toggle = useCallback((pk: string) => setOpenKeys((o) => (o.includes(pk) ? o.filter((x) => x !== pk) : [...o, pk])), []);
+  const chosen = v ? [...openKeys].reverse().map((k) => v.problems.find((p) => p.pk === k)).find((p) => !!p) ?? null : null;
   const clock = v?.now ?? now;
 
   const copy = useCallback(async (text: string, done: string) => { try { await navigator.clipboard.writeText(text); setMsg(done); } catch { setMsg("The browser did not allow copying. Select the text and copy it yourself."); } }, []);
@@ -124,12 +125,12 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
       if (c === "pause") { setLive((x) => !x); return; }
       if (tab !== "p") return;
       if (c === "next" || c === "prev") { e.preventDefault(); setCur((i) => P.moveIndex(i, problems.length, c)); }
-      else if (c === "open") { const p = problems[cur]; if (p) setSel((s) => (s === p.pk ? null : p.pk)); }
+      else if (c === "open") { const p = problems[cur]; if (p) toggle(p.pk); }
       else if (c === "ack") { const p = problems[cur]; if (p && P.canMark(p)) void mark(p.pk); }
       else if (c === "copy") { const p = problems[cur]; if (p) void copy(p.requestId ?? p.pk, "Request number copied."); }
     };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
-  }, [tab, problems, cur, mark, copy]);
+  }, [tab, problems, cur, mark, copy, toggle]);
 
   const applyView = (s: P.SavedView) => { setTab(s.tab === "v" ? "p" : s.tab); setFilter(s.filter); setQ(s.q); setRange(s.range === "custom" ? "24h" : s.range); setTest(s.test); setMsg(`View "${s.name}" opened.`); };
   return (
@@ -147,7 +148,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
       {bad && <p role="alert" className="drf-box">{P.UNAVAILABLE}. The Hub could not give a verified answer, so nothing is shown.</p>}
       {!v && !bad && <p role="status">Loading…</p>}
       {v && <>
-        <div className="drf-tiles">{P.tilesView(v).map((t) => <div key={t.id} className="drf-box drf-tile" data-t={t.tone}><b>{t.value}</b><span>{t.label}</span><small className={t.id === "arrived" ? "dn" : undefined}>{t.note}</small></div>)}</div>
+        <div className="drf-tiles">{P.tilesView(v).map((t) => <div key={t.id} className="drf-box drf-tile" data-t={t.tone}><b>{t.value}</b><span>{t.label}</span><small>{t.note}</small></div>)}</div>
         <div className="drf-g2">
           <Chart v={v} tz={tz} range={range} setRange={setRange} from={from} to={to} setFrom={setFrom} setTo={setTo} />
           <section className="drf-box"><div className="drf-hd"><h3 className="drf-h3">Alerts</h3><span className="drf-pill" data-t={P.alertsChip(v).tone}>{P.alertsChip(v).label}</span></div>
@@ -160,18 +161,18 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={P.SEARCH_WORDS} aria-label="Find" autoComplete="off" spellCheck={false} />
               {tab === "p" && P.FILTERS.map((f) => <button key={f.id} type="button" className="drf-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
               <button type="button" className="drf-btn alt" onClick={() => { setViews(P.saveView(store(), { tab, filter, q, range, test }, views)); setMsg("View saved on this device."); }}>Save this view</button>
-            </div>
-            <div className="drf-find" style={{ justifyContent: "space-between", alignItems: "center" }}>
-              <label className="drf-sw"><input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> Include test traffic</label>
-              <label style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", color: "var(--mute)", fontSize: 13 }}>See this screen as it was at
-                <input type="datetime-local" value={asOf === null ? "" : dateInput(asOf)} max={dateInput(Date.now())} onChange={(e) => { const t = Date.parse(e.target.value); setAsOf(Number.isFinite(t) ? t : null); }} aria-label="Past moment" />
-                {asOf !== null && <button type="button" className="drf-btn alt" onClick={() => setAsOf(null)}>Back to now</button>}</label>
             </div></>}
-          {tab === "p" && <Problems v={v} rows={problems} tz={tz} clock={clock} sel={sel} setSel={setSel} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
+          {tab === "p" && <Problems v={v} rows={problems} tz={tz} clock={clock} open={openKeys} toggle={toggle} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
           {tab === "a" && <ArrivalsList rows={arrivals} tz={tz} clock={clock} more={v.arrivalsMore} />}
           {tab === "v" && <SavedViews views={views} open={applyView} drop={(n) => setViews(P.dropView(store(), n, views))} />}
         </div>
         <section className="drf-only" aria-label="Only in Anexomail">{P.ONLY_BOXES.map((b) => <div key={b.title}><b>{b.title}</b>{b.text}</div>)}</section>
+            <div className="drf-find" style={{ justifyContent: "space-between", alignItems: "center", margin: "12px 0 0" }} role="group" aria-label="Test traffic and past moment">
+              <label className="drf-sw"><input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> Include test traffic</label>
+              <label style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", color: "var(--mute)", fontSize: 13 }}>See this screen as it was at
+                <input type="datetime-local" value={asOf === null ? "" : dateInput(asOf)} max={dateInput(Date.now())} onChange={(e) => { const t = Date.parse(e.target.value); setAsOf(Number.isFinite(t) ? t : null); }} aria-label="Past moment" />
+                {asOf !== null && <button type="button" className="drf-btn alt" onClick={() => setAsOf(null)}>Back to now</button>}</label>
+            </div>
         <p className="drf-foot">{P.KEYS_LINE}</p>
       </>}
       {msg && <div className="drf-toast" role="status">{msg}</div>}
@@ -191,10 +192,10 @@ function Chart({ v, tz, range, setRange, from, to, setFrom, setTo }: { v: P.View
       <div className="drf-leg">{P.LEGEND.map((l) => <span key={l.id}><i style={{ background: l.color }} />{l.label}</span>)}</div></div></section>;
 }
 
-function Problems({ v, rows, tz, clock, sel, setSel, cur, nav, mark, check, chk, copy, busy }: { v: P.View; rows: P.Problem[]; tz: P.Tz; clock: number; sel: string | null; setSel: (s: string | null) => void; cur: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk: Record<string, string>; copy: (t: string, d: string) => Promise<void>; busy: string }) {
+function Problems({ v, rows, tz, clock, open: openKeys, toggle, cur, nav, mark, check, chk, copy, busy }: { v: P.View; rows: P.Problem[]; tz: P.Tz; clock: number; open: string[]; toggle: (s: string) => void; cur: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk: Record<string, string>; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   if (rows.length === 0) return <p role="status" className="drf-note"><b>{v.problems.length === 0 ? "No refused crossing in this time range." : "No problem matches."}</b><br />{v.problems.length === 0 ? "Everything Executive Command sent was accepted, or nothing was sent." : "Change the filter or the search."}</p>;
-  return <ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p), open = sel === p.pk; return <li key={p.pk} className="drf-prow" data-open={open}>
-    <button type="button" aria-expanded={open} data-cur={cur === i ? "1" : "0"} onClick={() => setSel(open ? null : p.pk)}>
+  return <ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p), open = openKeys.includes(p.pk); return <li key={p.pk} className="drf-prow" data-open={open}>
+    <button type="button" aria-expanded={open} data-cur={cur === i ? "1" : "0"} onClick={() => toggle(p.pk)}>
       <span className="y"><b>{P.problemTitle(p)}</b><small>{P.problemDetail(p)}</small></span>
       <span className="drf-spark" title="Arrivals over the last 8 hours" aria-hidden="true">{P.sparkHeights(p.spark).map((h, k) => <i key={k} style={{ height: `${h}%` }} />)}</span>
       <span className="n">seen {p.n} time{p.n === 1 ? "" : "s"}<br />last {P.fmtTime(p.lastAt, tz, clock)}</span>
@@ -211,7 +212,7 @@ function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Proble
       <div><h3 className="drf-h3">What the Hub saw</h3><div className="drf-tl">{t.map((e, i) => <div key={i} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
       <div><h3 className="drf-h3">Details</h3>
         <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
-        <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}{p.test && <span className="drf-pill" data-t="mute">Test traffic</span>}</div>
+        <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}</div>
         <div className="drf-next"><b>What happens next</b><br />{P.nextWords(p)}</div>
         <div className="drf-act">
           <button type="button" className="drf-btn" aria-keyshortcuts="C" onClick={() => void copy(p.requestId ?? p.pk, "Request number copied.")}>Copy request number</button>
@@ -221,7 +222,6 @@ function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Proble
           <button type="button" className="drf-btn alt" onClick={() => { let o = ""; try { o = window.location.origin; } catch { o = ""; } void copy(P.linkFor(o, p.pk), "Link copied."); }}>Copy link</button>
         </div>
         {chk && <p role="status" className="drf-note" style={{ margin: "10px 0 0" }}>{chk}</p>}
-        {p.seenAt !== null && <p className="drf-note" style={{ margin: "10px 0 0" }}>Seen by {p.seenBy ?? "the team"} {P.fmtTime(p.seenAt, tz, clock)}. {P.alertStaysLine.replace("Marked seen. ", "")}</p>}
       </div>
     </div>
   </div>;
