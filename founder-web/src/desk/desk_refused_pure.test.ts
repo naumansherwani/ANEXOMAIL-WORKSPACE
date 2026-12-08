@@ -115,3 +115,21 @@ describe("V3 sentences (demo V3 word for word)", () => {
     expect(P.problemDetail(off)).toContain("Got through 9 minutes later");
   });
 });
+
+describe("advanced: past moment, test switch, exact times", () => {
+  const NOWX = Date.UTC(2026, 11, 8, 12, 0, 0);
+  test("past presets and bounds", () => {
+    expect(P.pastAt(NOWX, "15m")).toBe(NOWX - 900000); expect(P.pastAt(NOWX, "1h")).toBe(NOWX - 3600000); expect(P.pastAt(NOWX, "1d")).toBe(NOWX - 86400000);
+    expect(P.pastValid(NOWX - 3600000, NOWX)).toBe(true); expect(P.pastValid(NOWX + 1000, NOWX)).toBe(false); expect(P.pastValid(NOWX - 91 * 86400000, NOWX)).toBe(false); expect(P.pastValid(NaN, NOWX)).toBe(false);
+    expect(P.pastWords(null, "utc", NOWX)).toContain("90 days"); expect(P.pastWords(NOWX - 3600000, "utc", NOWX)).toContain("11:00 UTC");
+    expect(P.TEST_SWITCH.label).toBe("Include test traffic");
+  });
+  test("exact time to the second, local and UTC", () => { expect(P.exactTime(Date.UTC(2026, 11, 8, 6, 7, 9), "utc")).toBe("06:07:09 UTC"); expect(P.exactTime(Date.UTC(2026, 11, 8, 6, 7, 9), "local", 0)).toBe("06:07:09"); });
+  test("timeline lines and journey boxes carry exact signed and arrived times as hints", () => {
+    const e = { at: Date.UTC(2026, 11, 8, 6, 8, 11), outcome: "refused", why: "stale", sent_at: Date.UTC(2026, 11, 8, 6, 7, 0), age_ms: 71000 };
+    const p = P.parseRefused({ ...base(), now: NOWX, problems: [{ pk: "R1", request_id: "R1", why: "stale", company: null, purpose: "escalate", key_id: "k", n: 1, refused_n: 1, first_at: e.at, last_at: e.at, state: "trying", line: 1, spark: [1], seen_at: null, seen_by: null, ed_ok: true, pq_ok: true, case_no: null, test: false, timeline: [e] }] })!.problems[0];
+    expect(P.timelineWords(p, "utc", NOWX)[0].hint).toBe("Signed 06:07:00 UTC, arrived 06:08:11 UTC, 71 s later");
+    const j = P.journey(p, "utc", NOWX); expect(j[0].hint).toBe("Signed at 06:07:00 UTC"); expect(j[1].hint).toBe("Signed 06:07:00 UTC, arrived 06:08:11 UTC");
+  });
+});
+

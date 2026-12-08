@@ -8782,6 +8782,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-124",
+   "why": "U10-32 Include test traffic switch with its note, off by default.",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "TEST_SWITCH",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-125",
+   "why": "U10-33 See this screen as it was at: presets, 90 day limit, validation, sentence.",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "pastValid",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-126",
+   "why": "U10-34 Exact signed and arrived times as hints on journey boxes and timeline lines.",
+   "file": "founder-web/src/desk/desk_refused_pure.ts",
+   "must": "exactTime",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

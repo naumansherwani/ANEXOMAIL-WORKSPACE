@@ -123,6 +123,8 @@ export const inSentence = (ms: number, tz: Tz, now: number): string => dayless(m
 export function longWords(s: number): string { if (s < 90) return `${s} second${s === 1 ? "" : "s"}`; const m = Math.round(s / 60); if (m < 90) return `${m} minute${m === 1 ? "" : "s"}`; const h = Math.round(m / 60); if (h < 48) return `${h} hours`; return `${Math.round(h / 24)} days`; }
 export function secWords(s: number): string { if (s < 90) return `${s} s`; const m = Math.round(s / 60); if (m < 90) return `${m} min`; const h = Math.round(m / 60); if (h < 48) return `${h} h`; return `${Math.round(h / 24)} days`; }
 export function lagWords(ms: number): string { if (ms < 1000) return `${(ms / 1000).toFixed(1)} s`; return secWords(Math.round(ms / 1000)); }
+/** Exact time with seconds, for hover hints: the sender signs at one moment and the Hub sees it later, so both are shown to the second. */
+export function exactTime(ms: number, tz: Tz, off = new Date(ms).getTimezoneOffset()): string { const d = new Date(tz === "utc" ? ms : ms - off * 60000); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}${tz === "utc" ? " UTC" : ""}`; }
 export const isoUtc = (ms: number): string => new Date(ms).toISOString();
 
 // ---------------------------------------------------------------- the six tiles ----------------------------------------------------------------
@@ -188,20 +190,20 @@ export function whenOf(p: Problem, tz: Tz, now: number): (ms: number) => string 
   return (ms) => (tz !== "rel" && day(ms) === day(p.lastAt) ? fmtTime(ms, tz, now).replace(/^.*?(\d\d:\d\d)/, "$1") : dayless(ms, tz, now));
 }
 const SHORT_WHY: Record<string, string> = { stale: "too old", key: "key unknown" };
-export function journey(p: Problem, tz: Tz, now: number): { title: string; text: string; dot: Dot }[] {
+export function journey(p: Problem, tz: Tz, now: number): { title: string; text: string; dot: Dot; hint?: string }[] {
   const last = p.timeline[p.timeline.length - 1], firstRef = p.timeline.find((x) => x.outcome === "refused") ?? last, way = p.state === "through" ? last : firstRef, at = whenOf(p, tz, now);
   const lag = way ? lagWords(way.ageMs) : "";
   return [
-    { title: "Executive Command", text: firstRef ? `Signed ${at(firstRef.sentAt)}` : "Signed", dot: "blue" },
-    { title: "On the way", text: way ? (way.why === "stale" ? `${lag}, too slow` : lag) : "—", dot: way && way.why === "stale" ? "red" : "blue" },
+    { title: "Executive Command", text: firstRef ? `Signed ${at(firstRef.sentAt)}` : "Signed", dot: "blue", hint: firstRef ? `Signed at ${exactTime(firstRef.sentAt, tz)}` : undefined },
+    { title: "On the way", hint: way ? `Signed ${exactTime(way.sentAt, tz)}, arrived ${exactTime(way.at, tz)}` : undefined, text: way ? (way.why === "stale" ? `${lag}, too slow` : lag) : "—", dot: way && way.why === "stale" ? "red" : "blue" },
     { title: "Hub", text: p.state === "through" ? `Accepted ${at(p.lastAt)}` : `Refused, ${SHORT_WHY[p.why] ?? reasonWords(p.why).toLowerCase()}`, dot: p.state === "through" ? "blue" : p.state === "held" ? "violet" : "red" },
     { title: "Case", text: p.caseNo ?? "Not opened", dot: p.caseNo ? "blue" : "mute" },
   ];
 }
 const ORD = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth"];
 const FIRST_WORDS: Record<string, string> = { off: "Arrived while the connection was off, refused", key: "First arrival, key not known, refused", sig: "First arrival, a signature did not match, refused" };
-export function timelineWords(p: Problem, tz: Tz, now: number): { text: string; when: string; dot: Dot }[] {
-  const out: { text: string; when: string; dot: Dot }[] = [], T = p.timeline, base = Math.max(0, p.n - T.length), held = p.state === "held", at = whenOf(p, tz, now);
+export function timelineWords(p: Problem, tz: Tz, now: number): { text: string; when: string; dot: Dot; hint?: string }[] {
+  const out: { text: string; when: string; dot: Dot; hint?: string }[] = [], T = p.timeline, base = Math.max(0, p.n - T.length), held = p.state === "held", at = whenOf(p, tz, now);
   if (base > 0) out.push({ text: `${base} earlier arrival${base === 1 ? "" : "s"} are in the record, not drawn here`, when: "", dot: "mute" });
   let i = 0;
   while (i < T.length) {
@@ -218,6 +220,7 @@ export function timelineWords(p: Problem, tz: Tz, now: number): { text: string; 
   }
   if (p.state === "trying") out.push({ text: "The sender signs a fresh copy and tries again by itself", when: "Next", dot: "amber" as never });
   if (p.seenAt !== null) out.push({ text: `Marked seen by ${p.seenBy ?? "the team"}`, when: at(p.seenAt), dot: "blue" });
+  for (const o of out) { const e = T.find((x) => at(x.at) === o.when.split(" to ")[0]); if (e && o.dot !== "mute" && o.when !== "Next") o.hint = `Signed ${exactTime(e.sentAt, tz)}, arrived ${exactTime(e.at, tz)}, ${lagWords(e.ageMs)} later`; }
   return out;
 }
 export const nextWords = (p: Problem): string => (p.state === "through" ? "Done. The case is in Escalations with its answer time running." : NEXT_WORDS[p.why] ?? FALLBACK_NEXT);
@@ -300,3 +303,12 @@ export function traceSvg(p: Problem, tz: Tz, now: number): string {
   const stops = j.map((s, i) => `<g><circle cx="${i * step + step / 2}" cy="52" r="8" fill="${DOT_COLOR[s.dot]}"/><text x="${i * step + step / 2}" y="86" text-anchor="middle" fill="#E8EEF9" font-size="14" font-family="Inter,Arial,sans-serif" font-weight="600">${esc(s.title)}</text><text x="${i * step + step / 2}" y="108" text-anchor="middle" fill="#9FB3D6" font-size="12" font-family="Inter,Arial,sans-serif">${esc(s.text)}</text></g>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" rx="14" fill="#0A1730"/><line x1="${step / 2}" y1="52" x2="${W - step / 2}" y2="52" stroke="#2c4f93" stroke-width="2"/>${stops}<text x="16" y="136" fill="#9FB3D6" font-size="11" font-family="Inter,Arial,sans-serif">${esc(p.requestId ?? `key ${p.keyId}`)} · ${esc(reasonWords(p.why))} · record line #${p.line}</text></svg>`;
 }
+
+// ---------------------------------------------------------------- the past-moment control and the test-traffic switch ----------------------------------------------------------------
+export const PAST_PRESETS = [{ id: "15m", label: "15 minutes ago", ms: 15 * 60000 }, { id: "1h", label: "1 hour ago", ms: 3600000 }, { id: "1d", label: "Same time yesterday", ms: 86400000 }] as const;
+export const PAST_LIMIT_DAYS = 90;
+export const TEST_SWITCH = { label: "Include test traffic", note: "TEST- companies, left out unless this is on" };
+export const pastAt = (now: number, id: (typeof PAST_PRESETS)[number]["id"]): number => now - (PAST_PRESETS.find((x) => x.id === id)?.ms ?? 0);
+export const pastBounds = (now: number): { min: number; max: number } => ({ min: now - PAST_LIMIT_DAYS * 86400000 + 60000, max: now });
+export const pastValid = (ms: number, now: number): boolean => Number.isFinite(ms) && ms >= pastBounds(now).min && ms <= pastBounds(now).max;
+export const pastWords = (asOf: number | null, tz: Tz, now: number): string => (asOf === null ? "Showing now. Pick a past moment to see the screen as it stood then (up to 90 days back)." : `Showing the screen as it stood at ${fmtTime(asOf, tz === "rel" ? "local" : tz, now)}. Nothing here changes the record.`);

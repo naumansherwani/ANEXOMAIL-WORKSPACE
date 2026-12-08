@@ -167,12 +167,14 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
           {tab === "v" && <SavedViews views={views} open={applyView} drop={(n) => setViews(P.dropView(store(), n, views))} />}
         </div>
         <section className="drf-only" aria-label="Only in Anexomail">{P.ONLY_BOXES.map((b) => <div key={b.title}><b>{b.title}</b>{b.text}</div>)}</section>
-            <div className="drf-find" style={{ justifyContent: "space-between", alignItems: "center", margin: "12px 0 0" }} role="group" aria-label="Test traffic and past moment">
-              <label className="drf-sw"><input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> Include test traffic</label>
-              <label style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", color: "var(--mute)", fontSize: 13 }}>See this screen as it was at
-                <input type="datetime-local" value={asOf === null ? "" : dateInput(asOf)} max={dateInput(Date.now())} onChange={(e) => { const t = Date.parse(e.target.value); setAsOf(Number.isFinite(t) ? t : null); }} aria-label="Past moment" />
-                {asOf !== null && <button type="button" className="drf-btn alt" onClick={() => setAsOf(null)}>Back to now</button>}</label>
-            </div>
+        <div className="drf-find drf-past" style={{ alignItems: "center", margin: "12px 0 0" }} role="group" aria-label="Test traffic and past moment">
+          <label className="drf-sw"><input type="checkbox" role="switch" checked={test} onChange={(e) => setTest(e.target.checked)} /><span>{P.TEST_SWITCH.label}<small style={{ display: "block", color: "var(--mute)", fontSize: 11.5 }}>{P.TEST_SWITCH.note}</small></span></label>
+          <span className="drf-note" style={{ margin: "0 4px 0 auto" }}>See this screen as it was at</span>
+          <div className="drf-seg" role="group" aria-label="Quick past moments">{P.PAST_PRESETS.map((x) => <button key={x.id} type="button" aria-pressed={false} onClick={() => setAsOf(P.pastAt(clock, x.id))}>{x.label}</button>)}</div>
+          <input type="datetime-local" value={asOf === null ? "" : dateInput(asOf)} min={dateInput(P.pastBounds(clock).min)} max={dateInput(P.pastBounds(clock).max)} onChange={(e) => { const m = Date.parse(e.target.value); if (!Number.isFinite(m)) setAsOf(null); else if (P.pastValid(m, clock)) setAsOf(m); else setMsg("Pick a moment between 90 days ago and now."); }} aria-label="Past moment" />
+          {asOf !== null && <button type="button" className="drf-btn alt" onClick={() => setAsOf(null)}>Back to now</button>}
+          <p className="drf-note" style={{ margin: 0, flex: "1 1 100%" }}>{P.pastWords(asOf, tz, clock)}</p>
+        </div>
         <p className="drf-foot">{P.KEYS_LINE}</p>
       </>}
       {msg && <div className="drf-toast" role="status">{msg}</div>}
@@ -207,9 +209,9 @@ function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Proble
   const j = P.journey(p, tz, clock), t = P.timelineWords(p, tz, clock), go = P.goOf(p), sig = P.sigChips(p);
   return <div className="drf-d">
     <h3 className="drf-h3">The whole journey</h3>
-    <div className="drf-trace">{j.map((s) => <div key={s.title} style={{ ["--dot" as string]: P.DOT_COLOR[s.dot], ["--c" as string]: `${P.DOT_COLOR[s.dot]}55` }}><b>{s.title}</b>{s.text}</div>)}</div>
+    <div className="drf-trace">{j.map((s) => <div key={s.title} title={s.hint} style={{ ["--dot" as string]: P.DOT_COLOR[s.dot], ["--c" as string]: `${P.DOT_COLOR[s.dot]}55` }}><b>{s.title}</b>{s.text}</div>)}</div>
     <div className="drf-dg">
-      <div><h3 className="drf-h3">What the Hub saw</h3><div className="drf-tl">{t.map((e, i) => <div key={i} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
+      <div><h3 className="drf-h3">What the Hub saw</h3><div className="drf-tl">{t.map((e, i) => <div key={i} title={e.hint} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
       <div><h3 className="drf-h3">Details</h3>
         <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
         <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}</div>
