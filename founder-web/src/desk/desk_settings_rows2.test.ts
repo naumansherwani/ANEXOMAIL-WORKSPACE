@@ -10,5 +10,6 @@ test("two new Appearance rows exist, with closed values and safe defaults", () =
 test("the css really slows, speeds, stills the cards and slims the rail", () => {
   expect(SETTINGS_CSS).toContain('html[data-hub-anim="none"] .dsk-card{animation:none!important}');
   expect(SETTINGS_CSS).toContain('html[data-hub-slim="on"] .dsk-rail{width:76px');
+  expect(SETTINGS_CSS).toContain('html[data-hub-slim="on"] .dsk-nav{min-width:44px}');
   expect(SETTINGS_CSS).toContain('html[data-hub-slim="on"] .dsk-main{margin-left:76px}');
 });
