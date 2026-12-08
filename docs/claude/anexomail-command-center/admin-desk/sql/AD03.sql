@@ -411,24 +411,28 @@ BEGIN
   -- the flood cap: 300 per source+kind per 24 hours, then NULL
   FOR n IN 1..300 LOOP PERFORM desk.fadm_alert_raise('mail', 'notice', 'flood.test', NULL, '{}', NULL); END LOOP;
   PERFORM pg_temp.ad3_ok(desk.fadm_alert_raise('mail', 'notice', 'flood.test', NULL, '{}', NULL) IS NULL, 'the 301st alert of a kind in a day is not created');
-  -- service state is honest: unknown, then operational, degraded, outage, recovery
-  PERFORM pg_temp.ad3_ok(desk.fadm_service_state('clamav') = 'unknown', 'a service with no probe is unknown, never green');
-  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('clamav', true, 40) = 'operational', 'a fast pass is operational');
-  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('clamav', true, 5000) = 'degraded', 'a slow pass is degraded');
-  PERFORM desk.fadm_probe_record('clamav', false, NULL, '{"err":"timeout"}'); PERFORM desk.fadm_probe_record('clamav', false);
-  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('clamav', false) = 'outage', 'three failures in a row is an outage');
-  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_alert WHERE source = 'service' AND dedupe_key = 'svc:clamav' AND severity = 'critical') = 1, 'one critical alert for the outage (clamav is a critical service)');
-  PERFORM desk.fadm_probe_record('clamav', false);
-  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_alert WHERE source = 'service' AND dedupe_key = 'svc:clamav') = 1, 'a longer outage does not raise a second alert');
+  -- service state is honest: unknown, then operational, degraded, outage, recovery. The selftest uses its OWN service row (rolled back with everything else): the real services of a running Desk
+  -- carry live probes, so the real ones can never be asserted unknown (his 8 Dec 2026 server paste: the clamav probe is live, the old selftest failed on it).
+  INSERT INTO desk.fadm_service (service, label, critical, probe_every_s, degraded_ms) VALUES ('selftest_svc', 'Selftest service', true, 60, 2000);
+  BEGIN INSERT INTO desk.fadm_service (service, label, critical, probe_every_s, degraded_ms) VALUES ('Bad Name!', 'x', false, 60, 2000); RAISE EXCEPTION 'no refusal' USING ERRCODE = 'P0AD3'; EXCEPTION WHEN check_violation THEN NULL; END;   -- a service name outside the closed pattern is refused
+  PERFORM pg_temp.ad3_ok(desk.fadm_service_state('selftest_svc') = 'unknown', 'a service with no probe is unknown, never green');
+  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('selftest_svc', true, 40) = 'operational', 'a fast pass is operational');
+  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('selftest_svc', true, 5000) = 'degraded', 'a slow pass is degraded');
+  PERFORM desk.fadm_probe_record('selftest_svc', false, NULL, '{"err":"timeout"}'); PERFORM desk.fadm_probe_record('selftest_svc', false);
+  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('selftest_svc', false) = 'outage', 'three failures in a row is an outage');
+  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_alert WHERE source = 'service' AND dedupe_key = 'svc:selftest_svc' AND severity = 'critical') = 1, 'one critical alert for the outage (the selftest service is a critical service)');
+  PERFORM desk.fadm_probe_record('selftest_svc', false);
+  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_alert WHERE source = 'service' AND dedupe_key = 'svc:selftest_svc') = 1, 'a longer outage does not raise a second alert');
   r := desk.fadm_bridge_summary(s);
-  PERFORM pg_temp.ad3_ok((r->>'p1_open')::int >= 1 AND (r->'services'->>'clamav') = 'outage' AND (r->>'ledger_ok')::boolean, 'the command bar summary shows the P1 and the outage');
-  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('clamav', true, 30) <> 'outage', 'the first pass after an outage leaves the outage');
-  PERFORM pg_temp.ad3_ok((SELECT closed_at IS NOT NULL FROM desk.fadm_alert_state s2 JOIN desk.fadm_alert x ON x.id = s2.alert_id WHERE x.dedupe_key = 'svc:clamav'), 'the outage alert closes itself on recovery');
+  PERFORM pg_temp.ad3_ok((r->>'p1_open')::int >= 1 AND (r->'services'->>'selftest_svc') = 'outage' AND (r->>'ledger_ok')::boolean, 'the command bar summary shows the P1 and the outage');
+  PERFORM pg_temp.ad3_ok(desk.fadm_probe_record('selftest_svc', true, 30) <> 'outage', 'the first pass after an outage leaves the outage');
+  PERFORM pg_temp.ad3_ok((SELECT closed_at IS NOT NULL FROM desk.fadm_alert_state s2 JOIN desk.fadm_alert x ON x.id = s2.alert_id WHERE x.dedupe_key = 'svc:selftest_svc'), 'the outage alert closes itself on recovery');
   BEGIN PERFORM desk.fadm_probe_record('nosuch', true); RAISE EXCEPTION 'no refusal 12' USING ERRCODE = 'P0AD3'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
   BEGIN UPDATE desk.fadm_probe SET ok = true; RAISE EXCEPTION 'no refusal 13' USING ERRCODE = 'P0AD3'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN DELETE FROM desk.fadm_probe; RAISE EXCEPTION 'no refusal 14' USING ERRCODE = 'P0AD3'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-  PERFORM pg_temp.ad3_ok(desk.fadm_probe_prune() = 0, 'pruning keeps everything younger than 30 days');
-  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_bridge_services(s) WHERE service = 'clamav' AND state <> 'unknown' AND probes_24h = 7) = 1, 'the services table shows the live state and the 24 hour count');
+  n := desk.fadm_probe_prune();
+  PERFORM pg_temp.ad3_ok(n >= 0 AND (SELECT count(*) FROM desk.fadm_probe WHERE service = 'selftest_svc') = 7, 'pruning keeps everything younger than 30 days');
+  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_bridge_services(s) WHERE service = 'selftest_svc' AND state <> 'unknown' AND probes_24h = 7) = 1, 'the services table shows the live state and the 24 hour count');
   -- incidents: opened by a supervisor, updates append, closing is final except for the report
   BEGIN PERFORM desk.fadm_incident_open(l, 'dns', 'advisory', 'selftest'); RAISE EXCEPTION 'no refusal 15' USING ERRCODE = 'P0AD3'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   i := desk.fadm_incident_open(o, 'dns', 'incident', 'DNS answers slow');
@@ -444,7 +448,7 @@ BEGIN
   PERFORM desk.fadm_watch_set(s, 'service', 'critical');
   a3 := desk.fadm_alert_raise('service', 'critical', 'service.outage', NULL, '{}', 'selftest2:' || sfx);
   PERFORM desk.fadm_alert_raise('mail', 'notice', 'inbox.test', NULL, '{}', 'x' || sfx);
-  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_alert_list(s, true, 50, true)) = 1 AND (SELECT id FROM desk.fadm_alert_list(s, true, 50, true)) = a3, 'the inbox shows only what the watch asks for');
+  PERFORM pg_temp.ad3_ok((SELECT count(*) FROM desk.fadm_alert_list(s, true, 500, true) WHERE id = a3) = 1 AND NOT EXISTS (SELECT 1 FROM desk.fadm_alert_list(s, true, 500, true) WHERE source <> 'service'), 'the inbox shows only what the watch asks for');
   -- zero-trust: a joiner and a suspended person see nothing
   BEGIN PERFORM desk.fadm_bridge_summary(gen_random_uuid()); RAISE EXCEPTION 'no refusal 19' USING ERRCODE = 'P0AD3'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   -- closed ledger and privileges
