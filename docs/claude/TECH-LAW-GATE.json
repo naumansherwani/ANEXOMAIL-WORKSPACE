@@ -9118,9 +9118,9 @@
   },
   {
    "id": "BL-29CC1-D5C-181",
-   "why": "PP-21 AD75 SQL: the photo list door also says each person's display name and whether it is unique among the active staff (no bytes, no email, grants as AD74).",
+   "why": "PP-21 AD75 SQL (v2): the photo list door says each person's display name and whether it is UNIQUE BY SKELETON among the active staff (a lookalike is not unique), no bytes, no email, same grants as AD74.",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
-   "must": "'unique', (SELECT count(*) FROM desk.fadm_owner q",
+   "must": "'unique', r.uq",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -9157,6 +9157,150 @@
    "why": "PP-21 AD75 self-audit of the name bridge: a door (installer and CHECK only, closed to the app role and PUBLIC) answers with a closed outcome word all_clear or name_clash and says how many pictures are hidden because two active people share a name.",
    "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
    "must": "CREATE OR REPLACE FUNCTION desk.fadm_photo_names_audit()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-186",
+   "why": "AD75-1 Unicode UTS #39 confusable skeleton: NFKC, default-ignorable characters removed, prototype mapping of the best-known lookalikes, lower case, white space collapsed, NFD (internal comparison only).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_name_skeleton(p_name text)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-187",
+   "why": "AD75-2 the lookalike map is two aligned strings kept in functions and proven aligned by the selftest (translate would silently delete a character without a partner).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_name_confusable_from()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-188",
+   "why": "AD75-3 bitemporal name history: append-only forced-RLS table, valid time + server-set recorded time, closed kinds, foreign key to the owner.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_name_event (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-189",
+   "why": "AD75-4 the name history is a SHA-256 hash chain, written under an advisory lock (no fork), recomputable by a verifier function.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_name_event_hash(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-190",
+   "why": "AD75-5 the owner table writes its own history by itself: insert, rename, deactivate, reactivate (a trigger, no application code can forget it); existing people are back-filled once, idempotent.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE TRIGGER fadm_owner_name_event AFTER INSERT OR UPDATE ON desk.fadm_owner",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-191",
+   "why": "AD75-6 AS OF door: who held this name at a past valid time as known at a past recorded time (one, none or ambiguous, never a guess).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_name_as_of(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-192",
+   "why": "AD75-7 RFC 9162 transparency log: a head is accepted only if the tree grows, is not larger than the log and its root is the Merkle tree hash of the event hashes (CONIKS-style chained heads).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_name_head_chain()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-193",
+   "why": "AD75-8 the audit of the whole log recomputes every head chain link, every root and every RFC 9162 consistency proof between consecutive heads.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "desk.merkle_verify_consistency(prev_size",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-194",
+   "why": "AD75-9 hybrid attestation of a head: Ed25519 64 bytes AND ML-DSA-65 3309 bytes, both or nothing, bound to the head hash by a composite foreign key, append-only.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_name_head_attest (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-195",
+   "why": "AD75-10 composite signature algorithm id id-MLDSA65-Ed25519-SHA512 (IETF LAMPS) is the only one the attestation table accepts.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "alg = 'id-MLDSA65-Ed25519-SHA512'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-196",
+   "why": "AD75-11 RFC 9162 inclusion proof of one person in the picture list, verifiable by the kernel or an outside monitor.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_photo_list_inclusion(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-197",
+   "why": "AD75-12 the picture list answer carries the RFC 9162 Merkle root of the whole list, its size and the newest name-log head.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "'root', encode(desk.merkle_mth(lv, 0, n), 'hex')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-198",
+   "why": "AD75-13 closed outcome words for the self-audit (all_clear, name_clash, lookalike_clash, invisible_name, head_broken, log_broken); broken evidence beats a clash, an unknown input is never all_clear.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_photo_names_classify(",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-199",
+   "why": "AD75-14 OWASP logging: the self-audit writes ONE ledger line only when the outcome CHANGES, counts only never a name, and a broken log is written as the high-severity kind.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "last_oc IS DISTINCT FROM oc",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-200",
+   "why": "AD75-15 hardening: every SECURITY DEFINER door pins search_path with pg_catalog first and pg_temp LAST; every new function and table is closed to PUBLIC and to the app role.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "SET search_path = pg_catalog, desk, pg_temp",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-201",
+   "why": "AD75-16 tamper evidence proven in the selftest: a rewritten event is caught by the chain and the audit says log_broken with the high-severity ledger line.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "a rewritten event is caught by the chain",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
