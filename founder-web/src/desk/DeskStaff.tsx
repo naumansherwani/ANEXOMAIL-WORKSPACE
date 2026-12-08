@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DeskAvatar } from "./DeskAvatar";
 import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { headline, leftWords, NOT_YOURS, NOTE, parseBoard, personWords, signedInWords, sortedPeople, sourceWords, TREND_WORDS, type StaffBoard } from "./desk_staff_pure";
@@ -12,6 +13,7 @@ const CSS = `
 .dst-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:10px;margin-top:12px}.dst-stat{padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}.dst-stat b{display:block;font-size:22px}
 .dst-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.dst-p{padding:12px 14px;min-height:44px;border:1px solid var(--line);border-radius:12px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .dst-p[data-gap=y]{border-color:#8FB8FF;box-shadow:0 0 0 1px rgba(143,184,255,.55),0 0 18px rgba(143,184,255,.22)}
+.dst-who{display:flex;align-items:center;gap:10px;min-width:0}.dst-who>span:last-child{min-width:0;overflow-wrap:anywhere}
 .dst-dot{width:10px;height:10px;border-radius:99px;border:2px solid #8FB8FF;background:transparent}.dst-dot[data-on=y]{background:#8FB8FF;box-shadow:0 0 8px rgba(143,184,255,.7)}
 .dst-e{padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.dst-e[data-g=y]{border-color:#8FB8FF;box-shadow:0 0 0 1px rgba(143,184,255,.55)}`;
 
@@ -53,12 +55,12 @@ export function DeskStaff() {
         <section className="dst-box"><h3>People</h3>
           {v.people.length === 0 ? <small>No active staff account yet.</small> :
             <ul className="dst-list">{sortedPeople(v.people).map((p, i) => (
-              <li key={`${p.name}-${i}`} className="dst-p" data-gap={p.on_shift && !p.online ? "y" : "n"}><span className="dst-dot" data-on={p.online ? "y" : "n"} aria-hidden="true" /><span><b>{p.name}</b><br /><small>{p.role === "owner" ? "Owner" : "Staff"} · {personWords(p)}</small></span><small>{signedInWords(p.signed_in_minutes)}</small></li>))}</ul>}
+              <li key={`${p.name}-${i}`} className="dst-p" data-gap={p.on_shift && !p.online ? "y" : "n"}><span className="dst-dot" data-on={p.online ? "y" : "n"} aria-hidden="true" /><span className="dst-who"><DeskAvatar name={p.name} px={30} /><span><b>{p.name}</b><br /><small>{p.role === "owner" ? "Owner" : "Staff"} · {personWords(p)}</small></span></span><small>{signedInWords(p.signed_in_minutes)}</small></li>))}</ul>}
         </section>
         <section className="dst-box"><h3>Temporary access right now</h3>
           {v.elevations.length === 0 ? <small>Nobody holds temporary access or break-glass right now.</small> :
             <ul className="dst-list">{v.elevations.map((e, i) => (
-              <li key={`${e.who}-${i}`} className="dst-e" data-g={e.source === "breakglass" ? "y" : "n"}><span><b>{e.who}</b><br /><small>{sourceWords(e.source)} · {e.relation} on {e.unit}</small></span><span>{leftWords(e.minutes_left)}</span></li>))}</ul>}
+              <li key={`${e.who}-${i}`} className="dst-e" data-g={e.source === "breakglass" ? "y" : "n"}><span className="dst-who"><DeskAvatar name={e.who} px={30} /><span><b>{e.who}</b><br /><small>{sourceWords(e.source)} · {e.relation} on {e.unit}</small></span></span><span>{leftWords(e.minutes_left)}</span></li>))}</ul>}
           <p style={{ margin: "10px 0 0" }}><small>{NOTE}</small></p>
         </section></>}
     </div>

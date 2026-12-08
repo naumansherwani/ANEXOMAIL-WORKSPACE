@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { DeskAvatar } from "./DeskAvatar";
 import { deskCall } from "./desk_kernel";
 import { UNAVAILABLE_TEXT } from "./desk_lookup_pure";
 import { reasonLabel } from "./desk_case_pure";
@@ -12,7 +13,7 @@ const CSS = `
 .dcd{display:grid;gap:14px;color-scheme:dark}
 .dcd-head{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(10,23,48,.92);backdrop-filter:blur(10px)}
 .dcd-h1{margin:0;font-size:22px;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
-.dcd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dcd-chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--mute)}
+.dcd-by{display:inline-flex;align-items:center;gap:6px}.dcd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dcd-chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--mute)}
 .dcd-chip[data-p=urgent]{color:#ff9aa6;border-color:#ff9aa6}.dcd-chip[data-p=high]{color:#e6c36a;border-color:#e6c36a}.dcd-chip[data-p=normal]{color:#8FB8FF;border-color:#8FB8FF}
 .dcd-btns{display:flex;flex-wrap:wrap;gap:8px}.dcd button,.dcd input{min-height:44px;font:inherit;color:inherit}
 .dcd button{padding:0 14px;border-radius:12px;border:1px solid rgba(143,184,255,.4);background:rgba(143,184,255,.08);cursor:pointer}.dcd button:disabled{opacity:.45;cursor:not-allowed}
@@ -81,7 +82,7 @@ export function DeskCaseDetail({ publicNo, nav }: { publicNo: string; nav: Nav }
         <div style={{ minWidth: 0 }}>
           <h3 className="dcd-h1">{cs.publicNo}</h3>
           <div className="dcd-chips"><span className="dcd-chip">{cs.company}</span><span className="dcd-chip">{reasonLabel(cs.reason)}</span><span className="dcd-chip" data-p={cs.priority}>{cs.priority[0].toUpperCase() + cs.priority.slice(1)}</span>
-            <span className="dcd-chip">{cs.route === "executive_command" ? "Goes to Executive Command" : "Stays with your team"}</span><span className="dcd-chip">Opened by {cs.by}</span>{!cs.live && <span className="dcd-chip" data-p="high">As of {time(cs.asOf)}</span>}</div>
+            <span className="dcd-chip">{cs.route === "executive_command" ? "Goes to Executive Command" : "Stays with your team"}</span><span className="dcd-chip dcd-by"><DeskAvatar name={cs.by} px={20} />Opened by {cs.by}</span>{!cs.live && <span className="dcd-chip" data-p="high">As of {time(cs.asOf)}</span>}</div>
           {view && <div className="dcd-view" role="status">{view}</div>}
           <div className="dcd-btns" style={{ marginTop: 8 }}><button type="button" onClick={() => copy(cs.publicNo, "Number copied.")} aria-keyshortcuts="C">Copy number</button><button type="button" onClick={() => copy(location.origin + caseLink(cs.publicNo), "Link copied.")}>Copy link</button></div>
           {msg && <p className="dcd-mute" role="status">{msg}</p>}
@@ -105,7 +106,7 @@ export function DeskCaseDetail({ publicNo, nav }: { publicNo: string; nav: Nav }
           <div className="dcd-btns"><input type="datetime-local" aria-label="Earlier time" min={local(min)} max={local(now)} value={asOf ? local(Date.parse(asOf)) : local(now)} onChange={(e) => setAsOf(asOfIso(new Date(e.target.value).getTime(), Date.now()))} /><button type="button" disabled={!asOf} onClick={() => setAsOf(null)}>Now</button></div>
           <div className="dcd-tabs" role="tablist" style={{ marginTop: 10 }}>{([["activity", "Activity"], ["crossings", "Crossings"], ["proof", "Proof"]] as const).map(([k, l], i) => <button key={k} type="button" role="tab" aria-selected={tab === k} aria-keyshortcuts={String(i + 1)} onClick={() => setTab(k)}>{l}</button>)}</div>
           {tab === "activity" && <><div className="dcd-tabs">{WHO_TABS.map(([k, l]) => <button key={k} type="button" aria-pressed={who === k} aria-selected={who === k} onClick={() => setWho(k)}>{l}</button>)}</div>
-            <ol>{filterEvents(cs.events, who).length === 0 ? <li><span /><span /><span className="dcd-mute">Nothing in this view.</span></li> : filterEvents(cs.events, who).map((e, i) => <li key={i}><time dateTime={e.at}>{time(e.at)}</time><i className="dcd-dot" data-dot={dotOf(e)} style={{ background: DOT_COLOURS[dotOf(e)] }} role="img" aria-label={DOT_WORDS[dotOf(e)]} title={DOT_WORDS[dotOf(e)]} /><span>{KIND_WORDS[e.kind]}<br /><span className="dcd-mute">{e.by}</span></span></li>)}</ol></>}
+            <ol>{filterEvents(cs.events, who).length === 0 ? <li><span /><span /><span className="dcd-mute">Nothing in this view.</span></li> : filterEvents(cs.events, who).map((e, i) => <li key={i}><time dateTime={e.at}>{time(e.at)}</time><i className="dcd-dot" data-dot={dotOf(e)} style={{ background: DOT_COLOURS[dotOf(e)] }} role="img" aria-label={DOT_WORDS[dotOf(e)]} title={DOT_WORDS[dotOf(e)]} /><span>{KIND_WORDS[e.kind]}<br /><span className="dcd-mute dcd-by"><DeskAvatar name={e.by} px={22} />{e.by}</span></span></li>)}</ol></>}
           {tab === "crossings" && <dl><dt>How it came</dt><dd>{crossingWords(cs)}</dd>{cs.crossing && <><dt>Arrived</dt><dd>{time(cs.crossing.at)}</dd></>}<dt>Retries</dt><dd>The sender tries again by itself. Nothing to press here.</dd></dl>}
           {tab === "proof" && <dl><dt>Record</dt><dd>{proofWords(cs)}</dd><dt>Signatures</dt><dd>This answer was signed by the Command Center OS and checked in your browser with both signatures.</dd><dt>Your look</dt><dd>Written to the read record of this case.</dd></dl>}
         </div>

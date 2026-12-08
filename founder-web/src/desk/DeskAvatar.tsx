@@ -1,11 +1,11 @@
 // HUB PART 3f PROFILE PHOTO (SIDE: RESOLUTION HUB): the round picture of a person, or the initials when there is none. One component for the account button, the dialog and any list that knows a person's id.
 import { useSyncExternalStore } from "react";
 import { initials } from "./desk_photo_pure";
-import { photoUrlOf, photosVersion, subscribePhotos } from "./desk_photo_store";
+import { photoOwnerOfName, photoUrlOf, photosVersion, subscribePhotos } from "./desk_photo_store";
 
-export function DeskAvatar({ owner, name, size = "small", px = 32 }: { owner: string | null | undefined; name: string | null | undefined; size?: "small" | "big"; px?: number }) {
+export function DeskAvatar({ owner, name, size = "small", px = 32 }: { owner?: string | null; name: string | null | undefined; size?: "small" | "big"; px?: number }) {
   useSyncExternalStore(subscribePhotos, photosVersion, photosVersion);
-  const src = photoUrlOf(owner, size);
+  const src = photoUrlOf(owner ?? photoOwnerOfName(name), size);   // a list that knows only a NAME (Team page, case timeline) gets the picture only when the name is unique
   return (
     <span className="dph-av" style={{ width: px, height: px, fontSize: Math.max(10, Math.round(px * 0.36)) }} data-photo={src ? "1" : "0"} aria-hidden="true">
       {src ? <img src={src} alt="" width={px} height={px} draggable={false} referrerPolicy="no-referrer" decoding="async" /> : initials(name)}

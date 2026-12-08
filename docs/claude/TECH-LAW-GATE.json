@@ -9117,6 +9117,51 @@
    "fail_after": "2099-01-01"
   },
   {
+   "id": "BL-29CC1-D5C-181",
+   "why": "PP-21 AD75 SQL: the photo list door also says each person's display name and whether it is unique among the active staff (no bytes, no email, grants as AD74).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "'unique', (SELECT count(*) FROM desk.fadm_owner q",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-182",
+   "why": "PP-21 the browser joins a name to a picture only when the name is unique and exactly one listed person has it; any doubt = initials.",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "export function ownerByName",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-183",
+   "why": "PP-21 the Team page (staff and elevations) shows the colleague's picture beside the name.",
+   "file": "founder-web/src/desk/DeskStaff.tsx",
+   "must": "dst-who",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-184",
+   "why": "PP-21 the case timeline and the Opened by chip show the colleague's picture beside the name.",
+   "file": "founder-web/src/desk/DeskCaseDetail.tsx",
+   "must": "dcd-by",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-185",
+   "why": "PP-21 AD75 self-audit of the name bridge: a door (installer and CHECK only, closed to the app role and PUBLIC) answers with a closed outcome word all_clear or name_clash and says how many pictures are hidden because two active people share a name.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_photo_names_audit()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
    "id": "BL-29CC1-D5C-173",
    "why": "SB-1 his 21:30 photo: one soft blue scroll bar only. The Hub frame .dsk is not a scroll container of its own (overflow-x clip, not hidden, which made it a second scroller), and the blue override covers every element.",
    "file": "founder-web/src/desk/DeskShell.tsx",

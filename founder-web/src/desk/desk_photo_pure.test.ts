@@ -80,3 +80,13 @@ t2("his 22:18 word: the window drags by its title and always stays on the screen
   const tall = cm(0, -9999, { left: 300, top: 60, right: 860, bottom: 1400 }, 1160, 800); e2(tall.y).toBe(-52);   // taller than the screen: the title stays reachable
   e2(cm(NaN, Infinity, nat, 1160, 800).x).toBe(0);
 });
+import { ownerByName as obn, parseMeta as pm } from "./desk_photo_pure";
+t2("PP-21 a colleague's picture beside a NAME only when the name is unique; any doubt = initials", () => {
+  const A = "11111111-1111-4111-8111-111111111111", B = "22222222-2222-4222-8222-222222222222", C = "33333333-3333-4333-8333-333333333333", h = "a".repeat(64);
+  const list = pm({ people: [{ owner: A, version: 1, sha256: h, name: "Ayesha Khan", unique: true }, { owner: B, version: 2, sha256: h, name: "Bilal R.", unique: false }, { owner: C, version: 1, sha256: h, name: "Bilal R.", unique: false }] })!;
+  e2(obn(list, "Ayesha Khan")).toBe(A); e2(obn(list, "  ayesha khan ")).toBe(A);
+  e2(obn(list, "Bilal R.")).toBeNull(); e2(obn(list, "Nobody")).toBeNull(); e2(obn(list, null)).toBeNull(); e2(obn(list, "")).toBeNull();
+  e2(obn(pm({ people: [{ owner: A, version: 1, sha256: h }] })!, "Ayesha Khan")).toBeNull();   // an older answer without names: never a guess
+  e2(obn(pm({ people: [{ owner: A, version: 1, sha256: h, name: "Ayesha Khan", unique: true }, { owner: B, version: 1, sha256: h, name: "ayesha khan", unique: true }] })!, "Ayesha Khan")).toBeNull();   // two listed with the same name: refuse even if the flag says unique
+  e2(pm({ people: [{ owner: A, version: 1, sha256: h, name: 5 }] })).toBeNull(); e2(pm({ people: [{ owner: A, version: 1, sha256: h, unique: "yes" }] })).toBeNull();
+});

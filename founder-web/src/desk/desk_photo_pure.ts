@@ -52,12 +52,12 @@ export function initials(name: string | null | undefined): string {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHA = /^[0-9a-f]{64}$/;
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
-export type PhotoMeta = { owner: string; version: number; sha256: string };
+export type PhotoMeta = { owner: string; version: number; sha256: string; name?: string; unique?: boolean };
 /** The answer of /photo/meta, read strictly: any doubt = null (the screen then shows initials, never a guess). */
 export function parseMeta(j: unknown): PhotoMeta[] | null {
   if (!isObj(j) || !Array.isArray(j.people) || j.people.length > 5000) return null;
   const out: PhotoMeta[] = [];
-  for (const p of j.people) { if (!isObj(p) || typeof p.owner !== "string" || !UUID.test(p.owner) || typeof p.version !== "number" || !Number.isInteger(p.version) || p.version < 1 || typeof p.sha256 !== "string" || !SHA.test(p.sha256)) return null; out.push({ owner: p.owner, version: p.version, sha256: p.sha256 }); }
+  for (const p of j.people) { if (!isObj(p) || typeof p.owner !== "string" || !UUID.test(p.owner) || typeof p.version !== "number" || !Number.isInteger(p.version) || p.version < 1 || typeof p.sha256 !== "string" || !SHA.test(p.sha256)) return null; if (p.name !== undefined && (typeof p.name !== "string" || p.name.length > 80)) return null; if (p.unique !== undefined && typeof p.unique !== "boolean") return null; out.push({ owner: p.owner, version: p.version, sha256: p.sha256, ...(typeof p.name === "string" ? { name: p.name } : {}), ...(typeof p.unique === "boolean" ? { unique: p.unique } : {}) }); }
   return out;
 }
 export type PhotoGet = { none: true } | { none: false; owner: string; version: number; mime: "image/webp" | "image/jpeg"; size: "small" | "big"; sha256: string; b64: string };
@@ -122,4 +122,11 @@ export function clampMove(x: number, y: number, nat: { left: number; top: number
   const minX = m - nat.left, maxX = lo(vw - m - nat.right, 1e9), minY = m - nat.top, maxY = Math.max(minY, vh - m - nat.bottom);
   const fx = Number.isFinite(x) ? x : 0, fy = Number.isFinite(y) ? y : 0;
   return { x: Math.round(Math.min(Math.max(minX, maxX), Math.max(Math.min(minX, maxX), fx))), y: Math.round(Math.min(maxY, Math.max(minY, fy))) };
+}
+
+/** The one person a NAME belongs to, for the two older answers that carry names only: the server says the name is unique among the active staff, and exactly one listed person has it. Any doubt = null (initials). */
+export function ownerByName(list: PhotoMeta[], name: string | null | undefined): string | null {
+  const k = (name ?? "").trim().toLowerCase(); if (!k) return null;
+  const hit = list.filter((m) => typeof m.name === "string" && m.name.trim().toLowerCase() === k);
+  return hit.length === 1 && hit[0].unique === true ? hit[0].owner : null;
 }

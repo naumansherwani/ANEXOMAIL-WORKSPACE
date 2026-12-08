@@ -1,6 +1,6 @@
 // HUB PART 3f PROFILE PHOTO (SIDE: RESOLUTION HUB), the small shared store the screens read: who has a picture (signed meta answer) and the verified picture address. Only while signed in; any doubt = no picture = initials.
 import { loadMeta, loadPhotoUrl } from "./desk_photo";
-import type { PhotoMeta } from "./desk_photo_pure";
+import { ownerByName, type PhotoMeta } from "./desk_photo_pure";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -14,6 +14,8 @@ export const subscribePhotos = (l: Listener): (() => void) => { listeners.add(l)
 export const photosVersion = (): number => version;
 /** The current version of one person's picture, or 0 when there is none. */
 export const photoVersionOf = (owner: string | null | undefined): number => (owner ? metaList.find((m) => m.owner === owner)?.version ?? 0 : 0);
+/** The id of the colleague a name belongs to, only when the server says the name is unique (see ownerByName), else null. */
+export const photoOwnerOfName = (name: string | null | undefined): string | null => ownerByName(metaList, name);
 /** Ask the server who has a picture now (signed and checked answer). A changed picture shows at once because its version changed. */
 export async function refreshPhotos(): Promise<void> {
   const m = await loadMeta();

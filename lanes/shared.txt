@@ -467,6 +467,7 @@ admin-desk/sql/AD71.sql
 admin-desk/sql/AD72.sql
 admin-desk/sql/AD73.sql
 admin-desk/sql/AD74.sql
+admin-desk/sql/AD75.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -550,6 +551,7 @@ admin-desk/sql/checks/AD71-check.sql
 admin-desk/sql/checks/AD72-check.sql
 admin-desk/sql/checks/AD73-check.sql
 admin-desk/sql/checks/AD74-check.sql
+admin-desk/sql/checks/AD75-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql
