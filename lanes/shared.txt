@@ -298,6 +298,7 @@ admin-desk/scripts/bridge-proof.sh
 admin-desk/scripts/bridge-setup.sh
 admin-desk/scripts/caddy-consent.sh
 admin-desk/scripts/cp-install.sh
+admin-desk/scripts/cp-refresh.sh
 admin-desk/scripts/cp5-look.sh
 admin-desk/scripts/cr-install.sh
 admin-desk/scripts/customer-screen-sync.sh
@@ -363,6 +364,7 @@ admin-desk/server/src/lookup.rs
 admin-desk/server/src/mailguard.rs
 admin-desk/server/src/mailposture.rs
 admin-desk/server/src/main.rs
+admin-desk/server/src/name_log.rs
 admin-desk/server/src/packages.rs
 admin-desk/server/src/passkey.rs
 admin-desk/server/src/passkey_chromium_fixture.json

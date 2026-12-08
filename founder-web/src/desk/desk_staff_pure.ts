@@ -1,13 +1,16 @@
 // ADMIN DESK 1m-3 (card B8 Staff online and shifts), 23 Nov 2026. Pure parsing of the one read-only door /desk/v1/staff/board. Fail-closed: anything that is not exactly the agreed shape is null and the screen says "Data unavailable".
 // Names and counts only (never an e-mail, IP, device or key). No money, no promises.
 export type StaffCounts = { staff: number; online: number; scheduled: number; on_shift: number; covered: number; gap: number; extra: number; elevations: number; breakglass: number };
-export type StaffPerson = { name: string; role: "owner" | "agent"; online: boolean; scheduled: boolean; on_shift: boolean; signed_in_minutes: number | null };
-export type StaffElevation = { who: string; relation: string; unit: string; source: "elevation" | "breakglass"; minutes_left: number };
+export type StaffPerson = { name: string; role: "owner" | "agent"; online: boolean; scheduled: boolean; on_shift: boolean; signed_in_minutes: number | null; id?: string | null };
+export type StaffElevation = { who: string; relation: string; unit: string; source: "elevation" | "breakglass"; minutes_left: number; whoId?: string | null };
 export type StaffTrend = "up" | "steady" | "down" | "unknown";
 export type StaffBoard = { counts: StaffCounts; people: StaffPerson[]; elevations: StaffElevation[]; spark: (number | null)[]; trend: StaffTrend };
 export const COUNT_KEYS = ["staff", "online", "scheduled", "on_shift", "covered", "gap", "extra", "elevations", "breakglass"] as const;
 const nat = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0;
 const txt = (x: unknown): x is string => typeof x === "string" && x.length > 0 && x.length <= 80;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** His 9 Dec 2026 order: the stable actor id beside the name. Absent or null = none (the picture then falls back to the name rule); not a lower-case uuid = undefined (the whole answer is refused). */
+const idOf = (v: unknown): string | null | undefined => (v === undefined || v === null ? null : typeof v === "string" && UUID_RE.test(v) ? v : undefined);
 export function parseBoard(j: unknown): StaffBoard | null {
   const o = j as Record<string, unknown> | null;
   const c = (o?.counts ?? null) as Record<string, unknown> | null;
@@ -16,15 +19,18 @@ export function parseBoard(j: unknown): StaffBoard | null {
   if (!(n.online <= n.staff && n.scheduled <= n.staff && n.on_shift <= n.scheduled && n.covered + n.gap === n.on_shift && n.covered <= n.online)) return null;
   if (!Array.isArray(o.people) || o.people.length > 50 || !Array.isArray(o.elevations) || o.elevations.length > 20) return null;
   const people: StaffPerson[] = [];
-  for (const p of o.people as Record<string, unknown>[]) {
+  let pids: (string | null)[] | null = null;   // the ids come in their own list (people_ids), in the same order as the people, so every person keeps exactly the six keys; a list of another length is refused
+  if (o.people_ids !== undefined) { if (!Array.isArray(o.people_ids) || o.people_ids.length !== o.people.length) return null; pids = []; for (const v of o.people_ids) { const k = idOf(v); if (k === undefined) return null; pids.push(k); } }
+  for (const [pi, p] of (o.people as Record<string, unknown>[]).entries()) {
     if (!p || Object.keys(p).length !== 6 || !txt(p.name) || !["owner", "agent"].includes(p.role as string) || typeof p.online !== "boolean" || typeof p.scheduled !== "boolean" || typeof p.on_shift !== "boolean") return null;
     if (!(p.signed_in_minutes === null || nat(p.signed_in_minutes))) return null;
-    people.push({ name: p.name, role: p.role as "owner" | "agent", online: p.online, scheduled: p.scheduled, on_shift: p.on_shift, signed_in_minutes: p.signed_in_minutes as number | null });
+    people.push({ name: p.name, role: p.role as "owner" | "agent", online: p.online, scheduled: p.scheduled, on_shift: p.on_shift, signed_in_minutes: p.signed_in_minutes as number | null, id: pids ? pids[pi] : null });
   }
   const elevations: StaffElevation[] = [];
   for (const e of o.elevations as Record<string, unknown>[]) {
     if (!e || !txt(e.who) || !txt(e.relation) || !txt(e.unit) || !["elevation", "breakglass"].includes(e.source as string) || !nat(e.minutes_left)) return null;
-    elevations.push({ who: e.who, relation: e.relation, unit: e.unit, source: e.source as "elevation" | "breakglass", minutes_left: e.minutes_left });
+    const wid = idOf(e.who_id); if (wid === undefined) return null;
+    elevations.push({ who: e.who, relation: e.relation, unit: e.unit, source: e.source as "elevation" | "breakglass", minutes_left: e.minutes_left, whoId: wid });
   }
   if (!Array.isArray(o.spark) || o.spark.length !== 24 || !o.spark.every((x) => x === null || nat(x))) return null;
   if (!["up", "steady", "down", "unknown"].includes(o.trend as string)) return null;

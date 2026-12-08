@@ -29,3 +29,14 @@ describe("case page (U9)", () => {
   test("a time in the future means now", () => { expect(asOfIso(Date.parse(t0), Date.parse("2026-12-09T00:00:00Z"))).toBe("2026-12-08T01:00:00.000Z"); expect(asOfIso(Date.now() + 9e6, Date.now())).toBeNull(); });
   test("no banned word on the page", () => { const words = Object.values(KIND_WORDS).join(" ") + readFileSync(new URL("./DeskCaseDetail.tsx", import.meta.url), "utf8"); for (const w of [/\bowner\b/i, /founder/i, /Administrator/, /Admin Desk/, /admindesk/, /#[0-9a-f]{0,2}(7fd6a4|22c55e)/i]) expect(w.test(words)).toBe(false); });
 });
+
+describe("case page actor ids (his 9 Dec 2026 order: no name join)", () => {
+  const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const withIds = () => ({ ...good, by_id: A, events: good.events.map((e, i) => ({ ...e, by_id: i === 1 ? null : i === 0 ? A : B })), viewer_ids: [B] });
+  test("the old answer parses and every id is null", () => { const r = parseCase(good)!; expect(r.kind).toBe("ok"); if (r.kind === "ok") { expect(r.c.byId).toBeNull(); expect(r.c.events.every((e) => e.byId === null)).toBe(true); expect(r.c.viewerIds).toEqual([null]); } });
+  test("the new answer gives the maker, every step and every viewer his id", () => { const r = parseCase(withIds())!; if (r.kind !== "ok") throw new Error("not ok"); expect(r.c.byId).toBe(A); expect(r.c.events.map((e) => e.byId)).toEqual([A, null, B, B]); expect(r.c.viewerIds).toEqual([B]); });
+  test("an id that is not a lower-case uuid refuses the whole answer", () => { for (const bad of ["x", A.toUpperCase(), 5, A + "0"]) { expect(parseCase({ ...withIds(), by_id: bad })).toBeNull(); expect(parseCase({ ...withIds(), viewer_ids: [bad] })).toBeNull(); expect(parseCase({ ...withIds(), events: good.events.map((e) => ({ ...e, by_id: bad })) })).toBeNull(); } });
+  test("viewer_ids of another length than the names are refused", () => { expect(parseCase({ ...withIds(), viewer_ids: [] })).toBeNull(); expect(parseCase({ ...withIds(), viewer_ids: [A, B] })).toBeNull(); expect(parseCase({ ...withIds(), viewer_ids: "x" })).toBeNull(); });
+  test("the page hands the ids to the avatar and never joins by name when it has one", () => { const t = readFileSync(new URL("./DeskCaseDetail.tsx", import.meta.url), "utf8"); expect(t.includes("actor={cs.byId}") && t.includes("actor={e.byId}")).toBe(true); const u = readFileSync(new URL("./DeskStaff.tsx", import.meta.url), "utf8"); expect(u.includes("actor={p.id}") && u.includes("actor={e.whoId}")).toBe(true); });
+});
+

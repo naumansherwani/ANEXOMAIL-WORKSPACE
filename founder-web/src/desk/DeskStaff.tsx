@@ -55,12 +55,12 @@ export function DeskStaff() {
         <section className="dst-box"><h3>People</h3>
           {v.people.length === 0 ? <small>No active staff account yet.</small> :
             <ul className="dst-list">{sortedPeople(v.people).map((p, i) => (
-              <li key={`${p.name}-${i}`} className="dst-p" data-gap={p.on_shift && !p.online ? "y" : "n"}><span className="dst-dot" data-on={p.online ? "y" : "n"} aria-hidden="true" /><span className="dst-who"><DeskAvatar name={p.name} px={30} /><span><b>{p.name}</b><br /><small>{p.role === "owner" ? "Owner" : "Staff"} · {personWords(p)}</small></span></span><small>{signedInWords(p.signed_in_minutes)}</small></li>))}</ul>}
+              <li key={`${p.name}-${i}`} className="dst-p" data-gap={p.on_shift && !p.online ? "y" : "n"}><span className="dst-dot" data-on={p.online ? "y" : "n"} aria-hidden="true" /><span className="dst-who"><DeskAvatar actor={p.id} name={p.name} px={30} /><span><b>{p.name}</b><br /><small>{p.role === "owner" ? "Owner" : "Staff"} · {personWords(p)}</small></span></span><small>{signedInWords(p.signed_in_minutes)}</small></li>))}</ul>}
         </section>
         <section className="dst-box"><h3>Temporary access right now</h3>
           {v.elevations.length === 0 ? <small>Nobody holds temporary access or break-glass right now.</small> :
             <ul className="dst-list">{v.elevations.map((e, i) => (
-              <li key={`${e.who}-${i}`} className="dst-e" data-g={e.source === "breakglass" ? "y" : "n"}><span className="dst-who"><DeskAvatar name={e.who} px={30} /><span><b>{e.who}</b><br /><small>{sourceWords(e.source)} · {e.relation} on {e.unit}</small></span></span><span>{leftWords(e.minutes_left)}</span></li>))}</ul>}
+              <li key={`${e.who}-${i}`} className="dst-e" data-g={e.source === "breakglass" ? "y" : "n"}><span className="dst-who"><DeskAvatar actor={e.whoId} name={e.who} px={30} /><span><b>{e.who}</b><br /><small>{sourceWords(e.source)} · {e.relation} on {e.unit}</small></span></span><span>{leftWords(e.minutes_left)}</span></li>))}</ul>}
           <p style={{ margin: "10px 0 0" }}><small>{NOTE}</small></p>
         </section></>}
     </div>

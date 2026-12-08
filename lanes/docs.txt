@@ -672,6 +672,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/bridge-proof.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/bridge-setup.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/caddy-consent.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/cp-install.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/cp-refresh.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/cp5-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/cr-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/customer-screen-sync.sh
@@ -737,6 +738,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/lookup.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/mailposture.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/main.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/name_log.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/packages.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/passkey_chromium_fixture.json

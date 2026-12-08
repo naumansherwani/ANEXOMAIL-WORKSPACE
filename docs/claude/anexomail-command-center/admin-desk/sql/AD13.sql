@@ -92,7 +92,7 @@ END $f$;
 
 -- 3) the door: only a person who may list staff
 CREATE OR REPLACE FUNCTION desk.fadm_staff_board(p_actor uuid) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk AS $f$
-DECLARE c jsonb; sp jsonb; ppl jsonb; el jsonb; cur int; prv int; tr text; hb timestamptz := date_trunc('hour', now());
+DECLARE c jsonb; sp jsonb; ppl jsonb; pid jsonb; el jsonb; cur int; prv int; tr text; hb timestamptz := date_trunc('hour', now());
 BEGIN
   IF NOT desk.fadm_runbook_staff(p_actor) THEN RETURN NULL; END IF;
   IF NOT COALESCE((SELECT allowed FROM desk.fadm_authorize(p_actor, 'staff.read', desk.fadm_unit_id('department','desk'), NULL)), false) THEN RETURN NULL; END IF;
@@ -101,8 +101,8 @@ BEGIN
   SELECT COALESCE(jsonb_agg(z.v ORDER BY z.g), '[]'::jsonb) INTO sp FROM (SELECT g, (SELECT s.online_n FROM desk.fadm_staff_sample s WHERE s.bucket = hb - make_interval(hours => 23 - g)) AS v FROM generate_series(0, 23) g) z;
   SELECT s.online_n INTO prv FROM desk.fadm_staff_sample s WHERE s.bucket BETWEEN hb - interval '25 hours' AND hb - interval '23 hours' ORDER BY abs(extract(epoch FROM s.bucket - (hb - interval '24 hours'))) LIMIT 1;
   tr := CASE WHEN prv IS NULL THEN 'unknown' WHEN cur > prv THEN 'up' WHEN cur < prv THEN 'down' ELSE 'steady' END;
-  SELECT COALESCE(jsonb_agg(q.j ORDER BY q.online DESC, q.nm), '[]'::jsonb) INTO ppl FROM (
-    SELECT o.display_name AS nm,
+  SELECT COALESCE(jsonb_agg(q.j ORDER BY q.online DESC, q.nm, q.oid), '[]'::jsonb), COALESCE(jsonb_agg(to_jsonb(q.oid) ORDER BY q.online DESC, q.nm, q.oid), '[]'::jsonb) INTO ppl, pid FROM (   -- the stable actor ids ride in their OWN list in the same order, so the six keys of every person stay exactly as the screens already read them
+    SELECT o.display_name AS nm, o.id AS oid,
       EXISTS (SELECT 1 FROM desk.fadm_session x WHERE x.owner_id = o.id AND x.revoked_at IS NULL AND x.expires_at > now()) AS online,
       jsonb_build_object('name', o.display_name, 'role', o.role,
         'online', EXISTS (SELECT 1 FROM desk.fadm_session x WHERE x.owner_id = o.id AND x.revoked_at IS NULL AND x.expires_at > now()),
@@ -112,11 +112,11 @@ BEGIN
     FROM desk.fadm_owner o WHERE o.active AND o.status = 'active' ORDER BY 2 DESC, 1 LIMIT 50) q;
   SELECT COALESCE(jsonb_agg(e.j ORDER BY e.left_m), '[]'::jsonb) INTO el FROM (
     SELECT ceil(extract(epoch FROM r.expires_at - now()) / 60)::int AS left_m,
-      jsonb_build_object('who', o.display_name, 'relation', r.relation, 'unit', u.name, 'source', r.source, 'minutes_left', ceil(extract(epoch FROM r.expires_at - now()) / 60)::int) AS j
+      jsonb_build_object('who', o.display_name, 'who_id', o.id, 'relation', r.relation, 'unit', u.name, 'source', r.source, 'minutes_left', ceil(extract(epoch FROM r.expires_at - now()) / 60)::int) AS j
     FROM desk.fadm_rel r JOIN desk.fadm_owner o ON o.id = r.subject_id JOIN desk.fadm_unit u ON u.id = r.object_id
     WHERE r.source IN ('elevation','breakglass') AND r.revoked_at IS NULL AND r.expires_at > now() AND r.subject_type = 'owner' AND r.object_type = 'unit'
     ORDER BY r.expires_at LIMIT 20) e;
-  RETURN jsonb_build_object('generated_at', now(), 'counts', c, 'people', ppl, 'elevations', el, 'spark', sp, 'trend', tr);
+  RETURN jsonb_build_object('generated_at', now(), 'counts', c, 'people', ppl, 'people_ids', pid, 'elevations', el, 'spark', sp, 'trend', tr);
 END $f$;
 
 REVOKE ALL ON FUNCTION desk.fadm_staff_counts(), desk.fadm_staff_sample_take(), desk.fadm_staff_sample_chain_verify(), desk.fadm_staff_board(uuid) FROM PUBLIC;
@@ -165,11 +165,13 @@ BEGIN
   PERFORM pg_temp.ad13_ok(r::text !~* '(@selftest|token|argon|cred|public_key|aaguid|"ip"|user_agent)', 'no e-mail, token, hash, key, ip or device in the answer');
   PERFORM pg_temp.ad13_ok((SELECT count(*) FROM jsonb_array_elements(r->'elevations') e WHERE e->>'source' = 'breakglass' AND (e->>'minutes_left')::int BETWEEN 9 AND 10) >= 1 AND (SELECT count(*) FROM jsonb_array_elements(r->'elevations') e WHERE e->>'source' = 'elevation' AND (e->>'minutes_left')::int BETWEEN 29 AND 30) >= 1, 'elevation and break-glass show their minutes left');
   PERFORM pg_temp.ad13_ok((SELECT count(*) FROM jsonb_array_elements(r->'people') p WHERE p->>'name' = 'AD13 Agent two' AND (p->>'online')::boolean AND (p->>'scheduled')::boolean AND NOT (p->>'on_shift')::boolean) = 1, 'the person who signed in outside his shift is online, scheduled and not on shift');
+  PERFORM pg_temp.ad13_ok(jsonb_array_length(r->'people_ids') = jsonb_array_length(r->'people') AND (SELECT count(*) FROM jsonb_array_elements(r->'people') WITH ORDINALITY p(v, n) WHERE (SELECT o.display_name FROM desk.fadm_owner o WHERE o.id::text = (r->'people_ids'->>((p.n - 1)::int))) = p.v->>'name') = jsonb_array_length(r->'people') AND (SELECT count(*) FROM jsonb_array_elements(r->'people') p WHERE (SELECT count(*) FROM jsonb_object_keys(p)) <> 6) = 0 AND (SELECT count(*) FROM jsonb_array_elements(r->'people_ids') i WHERE i #>> '{}' = a2::text) = 1 AND (SELECT count(*) FROM jsonb_array_elements(r->'elevations') e WHERE e->>'who_id' = a2::text AND e->>'source' = 'elevation') = 1, 'every person has a stable actor id in the same position (people_ids), each person still has exactly the six keys the screens read, and every elevation carries who_id, so a screen never has to join by name (his 9 Dec 2026 order)');
   -- the series: one row per hour, append-only, chain verifies
   PERFORM pg_temp.ad13_ok(desk.fadm_staff_sample_take() = 0 AND (SELECT count(*) FROM desk.fadm_staff_sample WHERE bucket = b0) = 1, 'the first reader wrote this hour once, the second wrote nothing');
   BEGIN UPDATE desk.fadm_staff_sample SET online_n = 1; RAISE EXCEPTION 'no refusal 1' USING ERRCODE = 'P0AM1'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN DELETE FROM desk.fadm_staff_sample; RAISE EXCEPTION 'no refusal 2' USING ERRCODE = 'P0AM1'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN TRUNCATE desk.fadm_staff_sample; RAISE EXCEPTION 'no refusal 3' USING ERRCODE = 'P0AM1'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN UPDATE desk.fadm_staff_sample SET staff_n = staff_n + 1; RAISE EXCEPTION 'no refusal'; EXCEPTION WHEN OTHERS THEN IF SQLERRM = 'no refusal' THEN RAISE EXCEPTION 'AD13 selftest: a sample row was edited'; END IF; END;
   BEGIN INSERT INTO desk.fadm_staff_sample (bucket, staff_n, online_n, scheduled_n, on_shift_n, covered_n, elev_n, glass_n) VALUES (b0 - interval '90 minutes', 1, 0, 0, 0, 0, 0, 0); RAISE EXCEPTION 'no refusal 4' USING ERRCODE = 'P0AM1'; EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN INSERT INTO desk.fadm_staff_sample (bucket, staff_n, online_n, scheduled_n, on_shift_n, covered_n, elev_n, glass_n) VALUES (b0 - interval '3 hours', 1, 2, 0, 0, 0, 0, 0); RAISE EXCEPTION 'no refusal 5' USING ERRCODE = 'P0AM1'; EXCEPTION WHEN check_violation THEN NULL; END;
   PERFORM pg_temp.ad13_ok(desk.fadm_staff_sample_chain_verify(), 'the staff series chain verifies');

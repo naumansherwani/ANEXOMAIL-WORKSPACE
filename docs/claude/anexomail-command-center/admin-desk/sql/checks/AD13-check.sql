@@ -11,4 +11,5 @@ UNION ALL SELECT 'no AD13 function is executable by PUBLIC',
   NOT EXISTS (SELECT 1 FROM pg_proc p WHERE p.pronamespace = 'desk'::regnamespace AND p.proname IN ('fadm_staff_board','fadm_staff_counts','fadm_staff_sample_take','fadm_staff_sample_chain_verify','fadm_staff_sample_chain','fadm_staff_sample_frozen') AND has_function_privilege('public', p.oid, 'EXECUTE'))
 UNION ALL SELECT 'an unknown person gets NULL from the door', desk.fadm_staff_board(gen_random_uuid()) IS NULL
 UNION ALL SELECT 'the staff series chain verifies', desk.fadm_staff_sample_chain_verify()
-UNION ALL SELECT 'the main ledger hash chain still verifies', desk.fadm_ledger_verify();
+UNION ALL SELECT 'the main ledger hash chain still verifies', desk.fadm_ledger_verify()
+UNION ALL SELECT 'the staff board carries the stable actor id of every person (own list, same order) and every elevation (no name join)', pg_get_functiondef('desk.fadm_staff_board(uuid)'::regprocedure) LIKE '%''people_ids'', pid%' AND pg_get_functiondef('desk.fadm_staff_board(uuid)'::regprocedure) LIKE '%''who_id'', o.id%';

@@ -11,9 +11,11 @@ else echo "   Storage Box is NOT mounted at $BOX right now: the local signed cop
 [ -x "$ROOT/anexomail-desk" ] || { echo "FAIL: $ROOT/anexomail-desk missing (run desk-install first)"; exit 2; }
 timeout 5 "$ROOT/anexomail-desk" ledger-verify /nonexistent-folder >/dev/null 2>&1; [ $? = 3 ] || { echo "FAIL: this Desk binary has no ledger-export (run desk-install again)"; exit 2; }
 timeout 5 "$ROOT/anexomail-desk" audit-verify /nonexistent-folder >/dev/null 2>&1; [ $? = 3 ] || { echo "FAIL: this Desk binary has no audit-export (run desk-install again)"; exit 2; }
+# 9 Dec 2026 (his 00:39 order, AD75): the name history heads are signed by the same timer (Ed25519 AND ML-DSA-65); the binary must carry the signer
+NLS="$(timeout 20 "$ROOT/anexomail-desk" name-log-selftest 2>&1 | tail -1)"; case "$NLS" in "NAME LOG SELFTEST OK"*) echo "   name-log signer in this binary: $NLS";; *) echo "FAIL: this Desk binary has no name-log signer (run desk-install again): $NLS"; exit 2;; esac
 echo "== AUDIT 2/4 unit + timer (own unit, same signing key and database login as the Desk, nothing else)"
 D=/etc/systemd/system/$AU.service.d; mkdir -p "$D"
-for f in sign.conf db.conf; do [ -f /etc/systemd/system/$SVC.service.d/$f ] && cp -f /etc/systemd/system/$SVC.service.d/$f "$D/$f"; done
+for f in sign.conf db.conf pq.conf; do [ -f /etc/systemd/system/$SVC.service.d/$f ] && cp -f /etc/systemd/system/$SVC.service.d/$f "$D/$f"; done   # pq.conf (9 Dec 2026): the ML-DSA seed credential, so the name-log signer can sign with both algorithms
 [ -f "$D/sign.conf" ] && [ -f "$D/db.conf" ] || { echo "FAIL: the Desk's sign.conf or db.conf drop-in is missing (run desk-install first)"; exit 2; }
 cat >/etc/systemd/system/$AU.service <<U
 [Unit]
@@ -29,6 +31,8 @@ ExecStartPost=/bin/sh -c 'exec $ROOT/anexomail-desk ledger-export $LLOCAL'
 ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-ledger && exec $ROOT/anexomail-desk ledger-export $LLOCAL $BOX/desk-ledger; else echo "LEDGER EXPORT: Storage Box not mounted, local notes only"; fi'
 # the Storage Box copy runs with the mount's rights (the + prefix); skipped, with a clear line, when the box is not mounted
 ExecStartPost=+/bin/sh -c 'if mountpoint -q $BOX; then install -d -m 750 $BOX/desk-audit && exec $ROOT/anexomail-desk audit-export $BOX/desk-audit; else echo "AUDIT EXPORT: Storage Box not mounted, local copy only"; fi'
+# 9 Dec 2026 (AD75, LAST on purpose: a failure here must never skip the outside copies above): the hybrid signature of every name-log head and the receipt that checks it again; no post-quantum key = nothing is signed (exit 4), a rejected half = exit 3
+ExecStartPost=/bin/sh -c 'exec $ROOT/anexomail-desk name-log-sign'
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

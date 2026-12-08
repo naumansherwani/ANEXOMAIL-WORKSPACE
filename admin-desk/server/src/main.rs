@@ -31,6 +31,7 @@ mod lmtp; mod registry; mod tenant_cp; mod consent; mod consent_cp; mod resolve_
 mod escalations;
 mod hub_settings;
 mod photo;
+mod name_log;   // BL-29CC1-D5C part 3f (AD75): the hybrid head signer of the name history + the as-of and inclusion doors
 mod bridge_screen;
 mod bridge_refused;   // BL-29CC1-D5C U10 (AD71): the Refused crossings screen doors, read only except Mark seen, never a call to Executive Command
 mod level;   // BL-29CC1-EXECWORD: the staff hierarchy doors (AD60), Tokio timeout + join + watch + semaphore
@@ -122,6 +123,8 @@ async fn main() {
     if a.get(1).map(String::as_str) == Some("key-add") && a.len() == 7 { std::process::exit(wkd::cmd_add(&a[2..]).await); }
     if a.get(1).map(String::as_str) == Some("key-head") && a.len() == 2 { std::process::exit(wkd::cmd_head().await); }
     if a.get(1).map(String::as_str) == Some("audit-export") && a.len() == 3 { std::process::exit(audit::cmd_export(&a[2]).await); }
+    if a.get(1).map(String::as_str) == Some("name-log-sign") && a.len() == 2 { std::process::exit(name_log::cmd_sign().await); }
+    if a.get(1).map(String::as_str) == Some("name-log-selftest") && a.len() == 2 { std::process::exit(name_log::cmd_selftest()); }
     if a.get(1).map(String::as_str) == Some("ledger-export") && a.len() >= 3 { std::process::exit(ledger_cp::cmd_export(&a[2..]).await); }
     if a.get(1).map(String::as_str) == Some("ledger-verify") && (a.len() == 3 || a.len() == 4) { std::process::exit(ledger_cp::cmd_verify(&a[2], a.get(3).map(String::as_str))); }
     if a.get(1).map(String::as_str) == Some("audit-verify") && (a.len() == 3 || a.len() == 4) { std::process::exit(audit::cmd_verify(&a[2], a.get(3).map(String::as_str))); }
@@ -230,6 +233,8 @@ async fn main() {
         .route("/desk/v1/photo/remove", post(photo::remove))
         .route("/desk/v1/photo/get", post(photo::get))
         .route("/desk/v1/photo/meta", post(photo::meta))
+        .route("/desk/v1/photo/asof", post(name_log::asof))
+        .route("/desk/v1/photo/inclusion", post(name_log::inclusion))
         .route("/desk/v1/queues/pressure", post(pressure::queues))
         .route("/desk/v1/queues/risk", post(pressure::risk))
         .route("/desk/v1/security/health", post(security::health))

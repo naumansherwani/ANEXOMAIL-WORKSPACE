@@ -9306,6 +9306,177 @@
    "fail_after": "2099-01-01"
   },
   {
+   "id": "BL-29CC1-D5C-202",
+   "why": "AD75-17 the FULL Unicode UTS #39 confusables table (Unicode 18.0.0, 6712 entries, his 00:39 order) is loaded into a frozen, append-only, SHA-256 pinned table by one door that checks the hash first.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "fadm_name_confusable_load(p_data text, p_sha text, p_version text, p_date text, p_source text)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-203",
+   "why": "AD75-18 the table is proven against the blob it came from: a fingerprint over every row, a verify function, and the audit refuses a log whose table was changed.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "fadm_name_confusable_fingerprint",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-204",
+   "why": "AD75-19 PostgreSQL temporal idea (PG 18 WITHOUT OVERLAPS is the same exclusion constraint): one person cannot hold two overlapping name periods, written as a GiST exclusion constraint when btree_gist exists.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "EXCLUDE USING gist (owner_id WITH =, valid WITH &&)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-205",
+   "why": "AD75-20 the same rule without the extension: an always-on guard trigger refuses an overlapping period (exclusion_violation), so the rule never depends on one server version.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "fadm_name_period_nooverlap",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-206",
+   "why": "AD75-21 the as-of door: who held this name at a past valid time (and as known at a past recorded time), only for an active staff member.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "fadm_photo_names_asof",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-207",
+   "why": "AD75-22 ML-DSA cannot be verified inside PostgreSQL (no such code in the server or pgcrypto): the verifier is the Rust signer and the table keeps its append-only RECEIPT, verified only when both halves are true.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "fadm_name_head_verify_put",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-208",
+   "why": "AD75-23 the work list of the Rust signer: unsigned heads and unverified attestations with size and root, newest first.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "fadm_name_head_pending",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-209",
+   "why": "AD75-24 one rejected receipt is tamper evidence: the head audit turns red with the word signature_rejected.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql",
+   "must": "signature_rejected",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-210",
+   "why": "PP-21c the Rust head signer: Ed25519 AND ML-DSA-65 over one C2SP-shaped text, no classical-only head, timer subcommand name-log-sign.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/name_log.rs",
+   "must": "pub async fn cmd_sign",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-211",
+   "why": "PP-21d the Rust verifier evaluates both halves every time (no early exit) and a signature never moves to another head or purpose (own FIPS 204 context).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/name_log.rs",
+   "must": "pub fn verify_head",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-212",
+   "why": "PP-21e Rust door POST /desk/v1/photo/asof (sealed router, hmac-sha512 only on the photo prefix, HTTP/3 only).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "/desk/v1/photo/asof",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-213",
+   "why": "PP-21f Rust door POST /desk/v1/photo/inclusion: the RFC 9162 inclusion proof of one person in the picture list.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": "/desk/v1/photo/inclusion",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-214",
+   "why": "PP-21g the Team page answer (AD13) carries the stable actor id of every person in its own list in the same order (the six keys of a person stay), and of every elevation.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD13.sql",
+   "must": "'people_ids', pid",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-215",
+   "why": "PP-21h the case page answers (AD70) carry the actor id of the maker, of every step and of every viewer (by_id, viewer_ids).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD70.sql",
+   "must": "'viewer_ids', vids",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-216",
+   "why": "PP-21i the browser reads the case ids strictly (lower-case uuid, same length as the names) and hands them to the avatar, never a name join when an id exists.",
+   "file": "founder-web/src/desk/desk_case_detail_pure.ts",
+   "must": "viewer_ids",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-217",
+   "why": "PP-21j the browser reads the Team page ids strictly (people_ids, who_id) and hands them to the avatar.",
+   "file": "founder-web/src/desk/desk_staff_pure.ts",
+   "must": "people_ids",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-218",
+   "why": "PP-21k the SQL install gives the running Control Plane its fresh read-only login (cp.env refreshed atomically, never printed) and restarts it, so it never runs on a stale password.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/cp-refresh.sh",
+   "must": "OK: Control Plane restarted, running on the fresh read-only login",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-219",
+   "why": "PP-21l the SQL install command runs that refresh right after the awam database step.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/desk-sql-install.sh",
+   "must": "cp-refresh.sh",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-220",
+   "why": "PP-21m the audit timer runs the name-log signer LAST, so a failure there never skips the outside copies.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/audit-export-install.sh",
+   "must": "name-log-sign",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
    "id": "BL-29CC1-D5C-173",
    "why": "SB-1 his 21:30 photo: one soft blue scroll bar only. The Hub frame .dsk is not a scroll container of its own (overflow-x clip, not hidden, which made it a second scroller), and the blue override covers every element.",
    "file": "founder-web/src/desk/DeskShell.tsx",

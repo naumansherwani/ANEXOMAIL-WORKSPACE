@@ -173,13 +173,13 @@ BEGIN
   RETURN jsonb_build_object('why', 'ok', 'case_no', c.case_no, 'public_no', c.public_no, 'company_ref', c.company_ref, 'reason', c.reason, 'priority', c.priority,
     'status', coalesce(ev -> (jsonb_array_length(ev) - 1) ->> 'kind', 'created'), 'created_at', c.created_at,
     'due_at', c.created_at + make_interval(mins => desk.fadm_escalation_target_min(c.priority)), 'target_minutes', desk.fadm_escalation_target_min(c.priority),
-    'route', desk.fadm_intake_route(c.reason), 'by', (SELECT o.display_name FROM desk.fadm_owner o WHERE o.id = c.actor), 'events', ev);
+    'route', desk.fadm_intake_route(c.reason), 'by', (SELECT o.display_name FROM desk.fadm_owner o WHERE o.id = c.actor), 'by_id', c.actor, 'events', ev);
 END $f$;
 
 -- 4) THE CASE PAGE DOOR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION desk.fadm_escalation_case(p_actor uuid, p_no text, p_as_of timestamptz) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, desk SET statement_timeout = '5s' SET lock_timeout = '2s' SET TimeZone = 'UTC' AS $f$
 DECLARE c desk.fadm_escalation%ROWTYPE; no text := desk.fadm_escalation_no_norm(p_no); chair boolean; recent int; t timestamptz := coalesce(p_as_of, clock_timestamp());
-  ev jsonb; st text; seen timestamptz; closed_at timestamptz; tgt int; rel jsonb; n_open int; n_closed int; xing jsonb; viewers jsonb; pv text; nx text; dg bytea; proof jsonb;
+  ev jsonb; st text; seen timestamptz; closed_at timestamptz; tgt int; rel jsonb; n_open int; n_closed int; xing jsonb; viewers jsonb; vids jsonb; pv text; nx text; dg bytea; proof jsonb;
 BEGIN
   IF p_actor IS NULL OR NOT desk.fadm_runbook_staff(p_actor) THEN RETURN NULL; END IF;
   IF no IS NULL OR t > clock_timestamp() + interval '5 seconds' THEN RETURN jsonb_build_object('why', 'bad_input'); END IF;
@@ -191,14 +191,14 @@ BEGIN
   IF c.company_ref LIKE 'TEST-%' AND NOT chair AND c.actor <> p_actor THEN RETURN jsonb_build_object('why', 'unknown_case'); END IF;
   dg := sha256(convert_to('detail|' || c.case_no, 'UTF8'));
   -- who else opened this case in the last two minutes (read BEFORE this look is written)
-  SELECT coalesce(jsonb_agg(v.display_name ORDER BY v.display_name), '[]'::jsonb) INTO viewers
-    FROM (SELECT DISTINCT o.display_name FROM desk.fadm_escalation_read r JOIN desk.fadm_owner o ON o.id = r.actor
-          WHERE r.page_digest = dg AND r.actor <> p_actor AND r.at > clock_timestamp() - interval '2 minutes' ORDER BY o.display_name LIMIT 5) v;
+  SELECT coalesce(jsonb_agg(v.display_name ORDER BY v.display_name, v.id), '[]'::jsonb), coalesce(jsonb_agg(v.id ORDER BY v.display_name, v.id), '[]'::jsonb) INTO viewers, vids   -- the names for the old screen and the stable ids in the same order (his 9 Dec 2026 order)
+    FROM (SELECT DISTINCT o.id, o.display_name FROM desk.fadm_escalation_read r JOIN desk.fadm_owner o ON o.id = r.actor
+          WHERE r.page_digest = dg AND r.actor <> p_actor AND r.at > clock_timestamp() - interval '2 minutes' ORDER BY o.display_name, o.id LIMIT 5) v;
   INSERT INTO desk.fadm_escalation_read (actor, scope, dir, size, sort, page_digest) VALUES (p_actor, CASE WHEN chair THEN 'all' ELSE 'company' END, 'first', 25, 'created', dg);
   tgt := desk.fadm_escalation_target_min(c.priority);
   -- as-of history: a moment before the case existed has nothing to show
   IF t < c.created_at THEN RETURN jsonb_build_object('why', 'not_yet', 'public_no', c.public_no, 'created_at', c.created_at, 'as_of', t); END IF;
-  SELECT coalesce(jsonb_agg(jsonb_build_object('kind', e.kind, 'at', e.at, 'by', coalesce(o.display_name, 'System')) ORDER BY e.id), '[]'::jsonb),
+  SELECT coalesce(jsonb_agg(jsonb_build_object('kind', e.kind, 'at', e.at, 'by', coalesce(o.display_name, 'System'), 'by_id', e.actor) ORDER BY e.id), '[]'::jsonb),
          min(e.at) FILTER (WHERE e.kind IN ('received', 'in_review', 'decided', 'returned', 'closed')), max(e.at) FILTER (WHERE e.kind = 'closed')
     INTO ev, seen, closed_at FROM desk.fadm_escalation_event e LEFT JOIN desk.fadm_owner o ON o.id = e.actor WHERE e.case_id = c.id AND e.at <= t;
   st := coalesce(ev -> (jsonb_array_length(ev) - 1) ->> 'kind', 'created');
@@ -217,9 +217,9 @@ BEGIN
   proof := desk.fadm_escalation_case_proof(c.id);   -- proves every event of THIS case, also the ones after the as-of moment
   RETURN jsonb_build_object('why', 'ok', 'case_no', c.case_no, 'public_no', c.public_no, 'company_ref', c.company_ref, 'reason', c.reason, 'priority', c.priority, 'status', st,
     'created_at', c.created_at, 'as_of', t, 'live', p_as_of IS NULL, 'target_minutes', tgt, 'due_at', c.created_at + make_interval(mins => tgt),
-    'first_seen_at', seen, 'route', desk.fadm_intake_route(c.reason), 'by', (SELECT o.display_name FROM desk.fadm_owner o WHERE o.id = c.actor),
+    'first_seen_at', seen, 'route', desk.fadm_intake_route(c.reason), 'by', (SELECT o.display_name FROM desk.fadm_owner o WHERE o.id = c.actor), 'by_id', c.actor,
     'guide', c.runbook_key, 'events', ev, 'related', rel, 'related_open', n_open, 'related_closed_90', n_closed, 'crossing', xing,
-    'viewers', viewers, 'prev_no', pv, 'next_no', nx, 'record_ok', (proof ->> 'ok')::boolean, 'events_checked', jsonb_array_length(ev),
+    'viewers', viewers, 'viewer_ids', vids, 'prev_no', pv, 'next_no', nx, 'record_ok', (proof ->> 'ok')::boolean, 'events_checked', jsonb_array_length(ev),
     'proof_events', (proof ->> 'events')::int, 'proof_digest', left(proof ->> 'digest', 16),
     'first_answer_met', CASE WHEN seen IS NULL THEN NULL ELSE seen <= c.created_at + make_interval(mins => tgt) END,
     'past_due', CASE WHEN closed_at IS NOT NULL THEN closed_at > c.created_at + make_interval(mins => tgt) ELSE t > c.created_at + make_interval(mins => tgt) END);
@@ -292,6 +292,7 @@ BEGIN
   PERFORM pg_temp.ad70_ok(r ->> 'why' = 'ok' AND r ->> 'case_no' = nb AND r ->> 'public_no' = desk.fadm_escalation_public_form(b) AND r ->> 'status' = 'in_review' AND (r ->> 'live')::boolean, 'the case opens by its public number with its state of now');
   PERFORM pg_temp.ad70_ok(NOT (r ? 'note') AND NOT (r ? 'audit_ref') AND r::text NOT LIKE '%secret70%' AND r::text NOT LIKE '%private note%', 'the answer never holds the note or the audit reference');
   PERFORM pg_temp.ad70_ok(jsonb_array_length(r -> 'events') = 4 AND r -> 'events' -> 1 ->> 'by' = 'System' AND r -> 'events' -> 2 ->> 'by' = 'AD70 Second' AND (r ->> 'events_checked')::int = 4, 'every event comes with who did it, a step without a person says System');
+  PERFORM pg_temp.ad70_ok(r ->> 'by_id' = o::text AND r -> 'events' -> 0 ->> 'by_id' = o::text AND r -> 'events' -> 1 -> 'by_id' = 'null'::jsonb AND r -> 'events' -> 2 ->> 'by_id' = o2::text AND jsonb_array_length(r -> 'viewer_ids') = 0, 'the case and every event carry the stable actor id (a step without a person has a null id), so the screen never joins by name');
   PERFORM pg_temp.ad70_ok((r ->> 'first_seen_at')::timestamptz = now() AND (r ->> 'target_minutes')::int = 240 AND (r ->> 'due_at')::timestamptz = t0 + interval '240 minutes', 'the first answer time, the target and the due time are right');
   PERFORM pg_temp.ad70_ok((r ->> 'related_open')::int = 1 AND (r ->> 'related_closed_90')::int = 1 AND jsonb_array_length(r -> 'related') = 2 AND r -> 'related' -> 0 ->> 'status' = 'closed', 'the other cases of the company are counted by their state of now');
   PERFORM pg_temp.ad70_ok(r ->> 'prev_no' = pa AND r ->> 'next_no' = (SELECT public_no FROM desk.fadm_escalation WHERE id = c3), 'previous and next are the neighbours inside the same company for staff');
@@ -304,7 +305,7 @@ BEGIN
   PERFORM pg_temp.ad70_ok((SELECT count(*) FROM desk.fadm_escalation_read) = n0 + 3 AND (desk.fadm_escalation_read_verify() ->> 'ok')::boolean, 'one chained read row is written for every look (three here) and the chain still recomputes');
   -- who else is viewing
   r := desk.fadm_escalation_case(o2, nb, NULL);
-  PERFORM pg_temp.ad70_ok(r -> 'viewers' = jsonb_build_array('AD70 Agent'), 'the second member is told that the first one has the case open');
+  PERFORM pg_temp.ad70_ok(r -> 'viewers' = jsonb_build_array('AD70 Agent') AND r -> 'viewer_ids' = jsonb_build_array(o::text), 'the second member is told that the first one has the case open, by name and by id');
   -- as-of history
   r := desk.fadm_escalation_case(o, nb, t0 + interval '13 minutes');
   PERFORM pg_temp.ad70_ok(r ->> 'why' = 'ok' AND r ->> 'status' = 'created' AND jsonb_array_length(r -> 'events') = 0 AND r ->> 'first_seen_at' IS NULL AND NOT (r ->> 'live')::boolean, 'as of minute 13 the case existed, nothing had happened yet and nobody had seen it');
@@ -318,7 +319,7 @@ BEGIN
   r := desk.fadm_escalation_case(chair, nb, NULL);
   PERFORM pg_temp.ad70_ok(r ->> 'why' = 'ok' AND coalesce(r ->> 'next_no', '') NOT IN (SELECT public_no FROM desk.fadm_escalation WHERE company_ref LIKE 'TEST-%') AND coalesce(r ->> 'prev_no', '') NOT IN (SELECT public_no FROM desk.fadm_escalation WHERE company_ref LIKE 'TEST-%'), 'the Chairman walks every company but never lands on a TEST- case from a real one');
   -- the old detail door takes the new mark, and the audits
-  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_detail(o, pa) ->> 'why' = 'ok' AND desk.fadm_escalation_detail(o, 'ANEXOM-' || na) ->> 'case_no' = na, 'the AD69 detail door opens by the new and by the old mark');
+  PERFORM pg_temp.ad70_ok(desk.fadm_escalation_detail(o, pa) ->> 'why' = 'ok' AND desk.fadm_escalation_detail(o, 'ANEXOM-' || na) ->> 'case_no' = na AND desk.fadm_escalation_detail(o, pa) ->> 'by_id' = o::text, 'the AD69 detail door opens by the new and by the old mark and carries the maker id');
   r := desk.fadm_escalation_case_audit();
   -- FIX after his live editor run (8 Dec 03:23): the selftest judged facts about the WHOLE real table (old chain, every real case) and stopped the install on one of them without saying which.
   -- Now the selftest proves only what it made itself and the mark; facts about the real table are separate named lines of AD70-check, and a failing line names itself.

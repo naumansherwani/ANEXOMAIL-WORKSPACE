@@ -10,13 +10,16 @@ const iso = (s: unknown): s is string => typeof s === "string" && s.length >= 10
 const str = (s: unknown, max: number): s is string => typeof s === "string" && s.length <= max;
 const nat = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
 const pubOk = (s: unknown): s is string => typeof s === "string" && PUB_RE.test(s);   // his 8 Dec 03:45 word: ANEXO-M-ESC- and one auto number
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** His 9 Dec 2026 order: the stable actor id travels beside every name (by_id, viewer_ids). Absent or null = no id (the old answer, the picture then falls back to the name rule); a value that is not a lower-case uuid = undefined (the caller refuses the whole answer). */
+export const idOf = (v: unknown): string | null | undefined => (v === undefined || v === null ? null : typeof v === "string" && UUID_RE.test(v) ? v : undefined);
 
-export type Ev = { kind: Kind; at: string; by: string };
+export type Ev = { kind: Kind; at: string; by: string; byId?: string | null };
 export type Rel = { publicNo: string; reason: string; status: Kind };
 export type Case = {
   caseNo: string; publicNo: string; company: string; reason: string; priority: "urgent" | "high" | "normal"; status: Kind; createdAt: string; asOf: string; live: boolean;
-  targetMin: number; dueAt: string; firstSeenAt: string | null; route: "executive_command" | "staff"; by: string; guide: string | null; events: Ev[];
-  related: Rel[]; relatedOpen: number; relatedClosed90: number; crossing: { at: string; tries: number } | null; viewers: string[]; prevNo: string | null; nextNo: string | null;
+  targetMin: number; dueAt: string; firstSeenAt: string | null; route: "executive_command" | "staff"; by: string; byId?: string | null; guide: string | null; events: Ev[];
+  related: Rel[]; relatedOpen: number; relatedClosed90: number; crossing: { at: string; tries: number } | null; viewers: string[]; viewerIds?: (string | null)[]; prevNo: string | null; nextNo: string | null;
   recordOk: boolean; eventsChecked: number; proofEvents: number; proofDigest: string; firstAnswerMet: boolean | null; pastDue: boolean;
 };
 export type Answer = { kind: "ok"; c: Case } | { kind: "not_yet"; publicNo: string; createdAt: string } | { kind: "word"; why: "bad_input" | "unknown_case" | "slow_down" };
@@ -32,10 +35,13 @@ export function parseCase(j: unknown): Answer | null {
   if (!str(x.by, 120) || !(x.guide === null || str(x.guide, 40)) || typeof x.record_ok !== "boolean" || !nat(x.events_checked) || !nat(x.related_open) || !nat(x.related_closed_90)) return null;
   if (!Array.isArray(x.events) || x.events.length > 500 || !Array.isArray(x.related) || x.related.length > 5 || !Array.isArray(x.viewers) || x.viewers.length > 5) return null;
   const events: Ev[] = [];
-  for (const e of x.events as Record<string, unknown>[]) { if (e === null || typeof e !== "object" || !KSET.has(String(e.kind)) || !iso(e.at) || !str(e.by, 120)) return null; events.push({ kind: e.kind as Kind, at: e.at, by: e.by }); }
+  for (const e of x.events as Record<string, unknown>[]) { if (e === null || typeof e !== "object" || !KSET.has(String(e.kind)) || !iso(e.at) || !str(e.by, 120)) return null; const bi = idOf(e.by_id); if (bi === undefined) return null; events.push({ kind: e.kind as Kind, at: e.at, by: e.by, byId: bi }); }
   const related: Rel[] = [];
   for (const r of x.related as Record<string, unknown>[]) { if (r === null || typeof r !== "object" || !pubOk(r.public_no) || !str(r.reason, 40) || !KSET.has(String(r.status))) return null; related.push({ publicNo: r.public_no, reason: r.reason, status: r.status as Kind }); }
   const viewers: string[] = []; for (const v of x.viewers) { if (!str(v, 120)) return null; viewers.push(v); }
+  const bid = idOf(x.by_id); if (bid === undefined) return null;
+  let viewerIds: (string | null)[] = viewers.map(() => null);   // the ids come in their own list, in the same order as the names; a list of another length is refused
+  if (x.viewer_ids !== undefined) { if (!Array.isArray(x.viewer_ids) || x.viewer_ids.length !== viewers.length) return null; const vi: (string | null)[] = []; for (const v of x.viewer_ids) { const k = idOf(v); if (k === undefined) return null; vi.push(k); } viewerIds = vi; }
   let crossing: Case["crossing"] = null;
   if (x.crossing !== null) { const k = x.crossing as Record<string, unknown>; if (k === undefined || typeof k !== "object" || !iso(k.at) || !nat(k.tries) || k.tries < 1) return null; crossing = { at: k.at, tries: k.tries }; }
   const nb = (v: unknown): string | null | undefined => (v === null || v === undefined ? null : pubOk(v) ? v : undefined);
@@ -43,8 +49,8 @@ export function parseCase(j: unknown): Answer | null {
   if (x.events_checked !== events.length) return null;
   if (!nat(x.proof_events) || x.proof_events < events.length || typeof x.proof_digest !== "string" || !/^[0-9a-f]{16}$/.test(x.proof_digest) || !(x.first_answer_met === null || typeof x.first_answer_met === "boolean") || typeof x.past_due !== "boolean") return null;
   return { kind: "ok", c: { caseNo: x.case_no, publicNo: x.public_no, company: x.company_ref, reason: x.reason, priority: x.priority as Case["priority"], status: x.status as Kind,
-    createdAt: x.created_at, asOf: x.as_of, live: x.live, targetMin: x.target_minutes, dueAt: x.due_at, firstSeenAt: x.first_seen_at as string | null, route: x.route, by: x.by,
-    guide: x.guide as string | null, events, related, relatedOpen: x.related_open, relatedClosed90: x.related_closed_90, crossing, viewers, prevNo, nextNo, recordOk: x.record_ok, eventsChecked: x.events_checked,
+    createdAt: x.created_at, asOf: x.as_of, live: x.live, targetMin: x.target_minutes, dueAt: x.due_at, firstSeenAt: x.first_seen_at as string | null, route: x.route, by: x.by, byId: bid,
+    guide: x.guide as string | null, events, related, relatedOpen: x.related_open, relatedClosed90: x.related_closed_90, crossing, viewers, viewerIds, prevNo, nextNo, recordOk: x.record_ok, eventsChecked: x.events_checked,
     proofEvents: x.proof_events, proofDigest: x.proof_digest, firstAnswerMet: x.first_answer_met as boolean | null, pastDue: x.past_due } };
 }
 

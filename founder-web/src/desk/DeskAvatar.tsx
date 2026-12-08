@@ -3,9 +3,9 @@ import { useSyncExternalStore } from "react";
 import { initials } from "./desk_photo_pure";
 import { photoOwnerOfName, photoUrlOf, photosVersion, subscribePhotos } from "./desk_photo_store";
 
-export function DeskAvatar({ owner, name, size = "small", px = 32 }: { owner?: string | null; name: string | null | undefined; size?: "small" | "big"; px?: number }) {
+export function DeskAvatar({ owner, actor, name, size = "small", px = 32 }: { owner?: string | null; actor?: string | null; name: string | null | undefined; size?: "small" | "big"; px?: number }) {   // actor = the stable actor id that the Team page and the case page answers carry beside a name (his 9 Dec 2026 order); owner is the same id where a screen already knew it
   useSyncExternalStore(subscribePhotos, photosVersion, photosVersion);
-  const src = photoUrlOf(owner ?? photoOwnerOfName(name), size);   // a list that knows only a NAME (Team page, case timeline) gets the picture only when the name is unique
+  const src = photoUrlOf(owner ?? actor ?? photoOwnerOfName(name), size);   // a list that knows only a NAME (Team page, case timeline) gets the picture only when the name is unique
   return (
     <span className="dph-av" style={{ width: px, height: px, fontSize: Math.max(10, Math.round(px * 0.36)) }} data-photo={src ? "1" : "0"} aria-hidden="true">
       {src ? <img src={src} alt="" width={px} height={px} draggable={false} referrerPolicy="no-referrer" decoding="async" /> : initials(name)}

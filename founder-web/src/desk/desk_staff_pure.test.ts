@@ -39,3 +39,15 @@ describe("staff board", () => {
     expect(sortedPeople([p("Z", false, false), p("B", true, true), p("A", false, true)]).map((x) => x.name)).toEqual(["A", "B", "Z"]);
   });
 });
+
+const U1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", U2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+describe("staff board actor ids (his 9 Dec 2026 order: no name join)", () => {
+  test("the old answer has no ids and still parses, every person keeps id null", () => { const p = parseBoard(good())!; expect(p.people.every((x) => x.id === null)).toBe(true); expect(p.elevations[0].whoId).toBeNull(); });
+  test("people_ids in the same order give every person his id, each person keeps exactly six keys", () => {
+    const a = good() as Record<string, unknown>; a.people_ids = [U1, U2]; const p = parseBoard(a)!; expect(p.people.map((x) => x.id)).toEqual([U1, U2]); expect(Object.keys((a.people as Record<string, unknown>[])[0]).length).toBe(6);
+  });
+  test("elevations carry who_id", () => { const a = good() as Record<string, unknown>; (a.elevations as Record<string, unknown>[])[0].who_id = U1; expect(parseBoard(a)!.elevations[0].whoId).toBe(U1); });
+  test("a null id is allowed, a list of another length is refused", () => { const a = good() as Record<string, unknown>; a.people_ids = [U1, null]; expect(parseBoard(a)!.people.map((x) => x.id)).toEqual([U1, null]); const b = good() as Record<string, unknown>; b.people_ids = [U1]; expect(parseBoard(b)).toBeNull(); const c = good() as Record<string, unknown>; c.people_ids = "x"; expect(parseBoard(c)).toBeNull(); });
+  test("an id that is not a lower-case uuid refuses the whole answer", () => { for (const bad of ["x", U1.toUpperCase(), U1 + "0", 7, "11111111-1111-4111-8111-11111111111'"]) { const a = good() as Record<string, unknown>; a.people_ids = [bad, U2]; expect(parseBoard(a)).toBeNull(); const b = good() as Record<string, unknown>; (b.elevations as Record<string, unknown>[])[0].who_id = bad; expect(parseBoard(b)).toBeNull(); } });
+});
+
