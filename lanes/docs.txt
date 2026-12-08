@@ -603,7 +603,6 @@ docs/claude/anexomail-command-center/admin-desk/demo/F4-FOUNDER-BRIDGE-DEMO-03DE
 docs/claude/anexomail-command-center/admin-desk/demo/HAND-FOUNDER-COLOURS-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO2-FOUNDER-SEARCH-07DEC.html
-docs/claude/anexomail-command-center/admin-desk/demo/HOME-TOP-SHIMMER-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
@@ -632,6 +631,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/SIDEBAR-HOVER-DEMO-08DEC.ht
 docs/claude/anexomail-command-center/admin-desk/demo/T1-LEVEL-LINE-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/T2-ROUND-TRIP-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/TOGGLE-FOUNDER-DEMO-08DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/TOP-EDGE-SHIMMER-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/W-PLAIN-WORDS-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/docs/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/docs/BLUEPRINT-ABC-01NOV.COPY-21NOV-0825.md
