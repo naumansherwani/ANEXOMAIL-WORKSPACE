@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import { PAGES, SETTINGS_CSS, changedRows, drift, readLog, readRow, resetAll, rowOf, rowsOf, setRow, undoChange, valueWord, type PageId, type Row } from "./desk_settings_pure";
+import { PAGES, ROWS, SETTINGS_CSS, changedOn, changedRows, drift, isChanged, readLog, readRow, resetAll, resetPage, resetRow, rowOf, rowsOf, searchRows, setRow, undoChange, valueWord, type PageId, type Row } from "./desk_settings_pure";
+import { SETTINGS_LOOK_CSS } from "./desk_settings_look";
 import { readShowSpeed, setShowSpeed } from "./desk_speed_pure";
 import { LANGS, THEMES, readLang, readTheme, setLang, setTheme } from "./desk_header_pure";
 import { VERSION_LINE } from "./desk_plain_pure";
@@ -36,28 +37,35 @@ const Seg = ({ value, options, label, set }: { value: string; options: readonly 
 function RowView({ r, v }: { r: Row; v: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <div className="dst-row"><div><b>{r.title}</b><small>{r.text}</small>{r.later && <small className="dst-later">{r.later}</small>}</div>
+    <div className="dst-row"><div><b>{r.title}{isChanged(r) && <span className="dst-chg"><i aria-hidden="true" />Changed</span>}</b><small>{r.text}</small>{r.later && <small className="dst-later">{r.later}</small>}</div>
+      <div className="dst-ctl">
       {r.kind === "toggle" && <Switch on={v === "1"} label={r.title} set={(x) => setRow(r.key, x ? "1" : "0")} />}
       {r.kind === "choice" && <Seg value={v} options={r.options ?? []} label={r.title} set={(x) => setRow(r.key, x)} />}
       {r.kind === "text" && <span><input className="dst-fld" aria-label={r.title} value={draft ?? v} maxLength={r.max} onChange={(e) => setDraft(e.target.value)} /> <button type="button" className="dst-btn" disabled={draft === null || draft === v} onClick={() => { setRow(r.key, draft ?? ""); setDraft(null); }}>Save</button></span>}
+      {isChanged(r) && <button type="button" className="dst-rs" aria-label={"Reset " + r.title} onClick={() => resetRow(r.key)}>Reset</button>}
+      </div>
     </div>
   );
 }
 /** Hub Settings: the list of pages on the left, the open page on the right (the pattern of the existing Settings, in the Hub look). AI settings do not exist here. */
 export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
   const [page, setPage] = useState<PageId>("appearance");
+  const [q, setQ] = useState("");
   useSyncExternalStore(sub, () => JSON.stringify([readLog().length, changedRows().length]), () => "");
   const look = useSyncExternalStore(sub, readLook, readLook), light = useSyncExternalStore(sub, readLight, readLight), speed = useSyncExternalStore(sub, readSpeed, readSpeed), showSpeed = useSyncExternalStore(sub, readShowSpeed, readShowSpeed), theme = useSyncExternalStore(sub, readTheme, readTheme), lang = useSyncExternalStore(sub, readLang, readLang);
   const rows = (p: PageId) => rowsOf(p).map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />);
-  const log = readLog(), d = drift();
+  const log = readLog(), d = drift(), hits = searchRows(q), searching = q.trim().length >= 2, shown = (id: PageId) => !searching && page === id, SUM: PageId[] = ["personal", "workspace", "appearance", "notifications", "privacy"], nOn = changedOn(page);
   return (
-    <div className="dst"><style>{css + SETTINGS_CSS}</style>
+    <div className="dst"><style>{css + SETTINGS_CSS + SETTINGS_LOOK_CSS}</style>
+      <div className="dst-top"><input className="dst-srch" type="search" aria-label="Find a setting" placeholder="Find a setting, for example text size" value={q} onChange={(e) => setQ(e.target.value)} /><span className="dst-chip" role="status">{d.changed > 0 ? <><b>{d.changed}</b> of {d.total} settings differ from the safe default</> : "All settings are at the safe default"}</span></div>
       <div className="dst-grid">
-        <nav className="dst-nav" aria-label="Settings sections">{PAGES.map((p) => <button key={p.id} type="button" className="dst-item" aria-current={page === p.id ? "page" : undefined} onClick={() => setPage(p.id)}><b>{p.title}</b><small>{p.note}</small></button>)}</nav>
+        <nav className="dst-nav" aria-label="Settings sections">{PAGES.map((p) => <button key={p.id} type="button" className="dst-item" aria-current={page === p.id ? "page" : undefined} onClick={() => { setPage(p.id); setQ(""); }}><b>{p.title}{changedOn(p.id) > 0 && <span className="dst-dot" title={changedOn(p.id) + " changed"} />}</b><small>{p.note}</small></button>)}</nav>
         <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
-          {page === "personal" && <><h3>Profile</h3><div className="dst-box">{rows("personal").slice(0, 1)}<div className="dst-row"><div><b>Sign-in address</b><small>The address you sign in with. Only the Chairman can change it.</small></div><span>resolutionhub@anexomail.com</span></div></div><h3>Time zone</h3><div className="dst-box">{rows("personal").slice(1, 2)}</div><h3>Sending</h3><div className="dst-box">{rows("personal").slice(2)}</div></>}
-          {page === "workspace" && <><h3>Company-wide behaviour</h3><div className="dst-box">{rows("workspace")}</div></>}
-          {page === "appearance" && <><h3>This device</h3><div className="dst-box">
+          {searching && <><h3>{hits.length} found</h3><div className="dst-box">{hits.length === 0 ? <div className="dst-empty">No setting matches. Try a shorter word.</div> : hits.map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />)}</div></>}
+          {!searching && SUM.includes(page) && <div className="dst-sum"><span className="dst-ringw" data-z={nOn ? 0 : 1}><span className="dst-ring" /><span className="dst-n2">{rowsOf(page).length}</span></span><span>settings on this page{nOn > 0 ? <> · <b style={{ color: "#FFD9A8" }}>{nOn} changed</b> <button type="button" className="dst-rs" onClick={() => resetPage(page)}>Reset this page</button></> : " · all at the safe default"}</span></div>}
+          {shown("personal") && <><h3>Profile</h3><div className="dst-box">{rows("personal").slice(0, 1)}<div className="dst-row"><div><b>Sign-in address</b><small>The address you sign in with. Only the Chairman can change it.</small></div><span>resolutionhub@anexomail.com</span></div></div><h3>Time zone</h3><div className="dst-box">{rows("personal").slice(1, 2)}</div><h3>Sending</h3><div className="dst-box">{rows("personal").slice(2)}</div></>}
+          {shown("workspace") && <><h3>Company-wide behaviour</h3><div className="dst-box">{rows("workspace")}</div></>}
+          {shown("appearance") && <><h3>This device</h3><div className="dst-box">
             <div className="dst-row"><div><b>Account button look</b><small>Which look the account button at the top right uses.</small></div><Seg value={look} options={LOOKS.map((l) => [l.value, l.label] as const)} label="Account button look" set={(v) => setLook(v as "glass" | "seal")} /></div>
             <div className="dst-row"><div><b>Account button light</b><small>A soft light fades round the button. Off keeps it still. This device only.</small></div><Switch on={light} label="Account button light" set={setLight} /></div>
             <div className="dst-row"><div><b>Account button light speed</b><small>One soft breath takes {breathSeconds(speed)} s at {SPEEDS.find((x) => x.value === speed)?.label}. The light only fades, so it stays smooth.</small></div><Seg value={speed} options={SPEEDS.map((x) => [x.value, x.label] as const)} label="Account button light speed" set={(v) => setSpeed(v as "slow" | "medium" | "fast" | "max")} /></div>
@@ -65,11 +73,11 @@ export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
             <div className="dst-row"><div><b>Appearance</b><small>Dark is the default. Light changes the shell colours; some inner screens are still dark. This device only.</small></div><div className="dst-seg" role="group" aria-label="Appearance">{THEMES.map((t) => <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)}>{t.label}</button>)}</div></div>
             <div className="dst-row"><div><b>Language</b><small>Urdu turns the page right to left. Screen words stay English until they are translated. This device only.</small></div><Seg value={lang} options={LANGS.map((l) => [l.value, l.label] as const)} label="Language" set={(v) => setLang(v as "en" | "ur")} /></div>
             {rows("appearance")}</div></>}
-          {page === "notifications" && <><h3>Who may interrupt you</h3><div className="dst-box">{rows("notifications")}</div></>}
-          {page === "privacy" && <><h3>Tracking and read receipts</h3><div className="dst-box"><div className="dst-row"><div><b>Read receipts</b><small>The Command Center OS never tells a sender when you open their mail. There is nothing to switch on.</small></div><span>Never sent</span></div>{rows("privacy")}</div><h3>Your keys and session</h3><div className="dst-box"><div className="dst-row"><div><b>Security keys</b><small>Add or check the keys that open the Security Vault.</small></div><button type="button" className="dst-btn" onClick={() => nav?.("/dashboard/security")}>Open Security Vault</button></div><div className="dst-row"><div><b>Devices and sessions</b><small>Every device that holds a session for this account. Coming soon.</small></div><span>Coming soon</span></div></div></>}
-          {page === "history" && <><h3>Every change, one click to undo</h3><div className="dst-box">{log.length === 0 ? <div className="dst-row"><div><b>No changes yet</b><small>When you change a setting on this device it shows here with its old value.</small></div></div> : <ul className="dst-hist">{log.map((c, i) => { const r = rowOf(c.key); return r ? <li key={c.at + c.key}><span><b>{r.title}</b><small> {valueWord(r, c.from)} to {valueWord(r, c.to)} · {new Date(c.at).toLocaleString()}</small></span><button type="button" className="dst-btn" onClick={() => undoChange(i)}>Undo</button></li> : null; })}</ul>}</div></>}
-          {page === "drift" && <><h3>How far you are from the safe defaults</h3><div className="dst-box"><div className="dst-row"><div><b>{d.word}</b><small>{d.changed} of {d.total} settings on this device differ from the safe default.</small></div><button type="button" className="dst-btn" disabled={d.changed === 0} onClick={() => resetAll()}>Back to safe defaults</button></div>{changedRows().map((r) => <div className="dst-row" key={r.key}><div><b>{r.title}</b><small>Now {valueWord(r, readRow(r.key))}, safe default {valueWord(r, r.def)}</small></div><button type="button" className="dst-btn" onClick={() => setRow(r.key, r.def)}>Put back</button></div>)}</div></>}
-          {page === "about" && <><h3>About</h3><div className="dst-box"><div className="dst-row"><div><b>Version</b><small>{VERSION_LINE}</small></div></div></div></>}
+          {shown("notifications") && <><h3>Who may interrupt you</h3><div className="dst-box">{rows("notifications")}</div></>}
+          {shown("privacy") && <><h3>Tracking and read receipts</h3><div className="dst-box"><div className="dst-row"><div><b>Read receipts</b><small>The Command Center OS never tells a sender when you open their mail. There is nothing to switch on.</small></div><span>Never sent</span></div>{rows("privacy")}</div><h3>Your keys and session</h3><div className="dst-box"><div className="dst-row"><div><b>Security keys</b><small>Add or check the keys that open the Security Vault.</small></div><button type="button" className="dst-btn" onClick={() => nav?.("/dashboard/security")}>Open Security Vault</button></div><div className="dst-row"><div><b>Devices and sessions</b><small>Every device that holds a session for this account. Coming soon.</small></div><span>Coming soon</span></div></div></>}
+          {shown("history") && <><h3>Every change, one click to undo</h3><div className="dst-box">{log.length === 0 ? <div className="dst-row"><div><b>No changes yet</b><small>When you change a setting on this device it shows here with its old value.</small></div></div> : <ul className="dst-hist">{log.map((c, i) => { const r = rowOf(c.key); return r ? <li key={c.at + c.key}><span><b>{r.title}</b><small> {valueWord(r, c.from)} to {valueWord(r, c.to)} · {new Date(c.at).toLocaleString()}</small></span><button type="button" className="dst-btn" onClick={() => undoChange(i)}>Undo</button></li> : null; })}</ul>}</div></>}
+          {shown("drift") && <><h3>How far you are from the safe defaults</h3><div className="dst-box"><div className="dst-row"><div><b>{d.word}</b><small>{d.changed} of {d.total} settings on this device differ from the safe default.</small></div><button type="button" className="dst-btn" disabled={d.changed === 0} onClick={() => resetAll()}>Back to safe defaults</button></div>{changedRows().map((r) => <div className="dst-row" key={r.key}><div><b>{r.title}</b><small>Now {valueWord(r, readRow(r.key))}, safe default {valueWord(r, r.def)}</small></div><button type="button" className="dst-btn" onClick={() => setRow(r.key, r.def)}>Put back</button></div>)}</div></>}
+          {shown("about") && <><h3>About</h3><div className="dst-box"><div className="dst-row"><div><b>Version</b><small>{VERSION_LINE}</small></div></div></div></>}
         </div>
       </div>
     </div>

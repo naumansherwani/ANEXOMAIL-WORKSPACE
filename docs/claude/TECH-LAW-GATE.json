@@ -8485,6 +8485,60 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-91",
+   "why": "ST-1 Settings search in CODE (his 8 Dec 2026 word: demo V3 approved, real codes).",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "export const searchRows",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-92",
+   "why": "ST-2 Changed mark on a row and a dot on the page name in CODE.",
+   "file": "founder-web/src/desk/DeskSettings.tsx",
+   "must": "className=\"dst-chg\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-93",
+   "why": "ST-3 one-click Reset of a row and of a page in CODE.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "export const resetPage",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-94",
+   "why": "ST-4 the page summary with the turning ring and the cinematic look in CODE, toggle size untouched.",
+   "file": "founder-web/src/desk/desk_settings_look.ts",
+   "must": "dst-ringw",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-95",
+   "why": "AMB-1 Ambient looks row (Aurora, Calm, None), moulded from the founder row, in CODE.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "key: \"appearance.ambient\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-96",
+   "why": "SL-1 own switch Settings page light, apart from every other animation setting, in CODE.",
+   "file": "founder-web/src/desk/desk_settings_pure.ts",
+   "must": "key: \"appearance.setlight\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
