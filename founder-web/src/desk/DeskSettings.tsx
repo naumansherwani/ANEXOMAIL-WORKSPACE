@@ -1,3 +1,4 @@
+import { openPhotoDialog } from "./DeskPhoto";
 import { useState, useSyncExternalStore } from "react";
 import { PAGES, ROWS, SETTINGS_CSS, changedOn, changedRows, drift, isChanged, readLog, readRow, resetAll, resetRow, rowOf, rowsOf, searchRows, setRow, undoChange, valueWord, type PageId, type Row } from "./desk_settings_pure";
 import { SETTINGS_LOOK_CSS } from "./desk_settings_look";
@@ -48,7 +49,7 @@ function RowView({ r, v }: { r: Row; v: string }) {
     </div>
   );
 }
-const COMING: readonly (readonly [string, string, string])[] = [["Profile photo", "A photo for the account button and next to your actions, for every employee.", "part 3f"]];
+const COMING: readonly (readonly [string, string, string])[] = [];
 /** Hub Settings: the list of pages on the left, the open page on the right (the pattern of the existing Settings, in the Hub look). AI settings do not exist here. */
 export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
   const [page, setPage] = useState<PageId>("appearance");
@@ -66,7 +67,7 @@ export function DeskSettings({ nav }: { nav?: (to: string) => void }) {
           {searching && <><h3>{hits.length} found</h3><div className="dst-box">{hits.length === 0 ? <div className="dst-empty">No setting matches. Try a shorter word.</div> : hits.map((r) => <RowView key={r.key} r={r} v={readRow(r.key)} />)}</div></>}
           {shown("personal") && <><h3>Profile</h3><div className="dst-box">{rows("personal").slice(0, 1)}<div className="dst-row"><div><b>Sign-in address</b><small>The address you sign in with. Only the Chairman can change it.</small></div><span>resolutionhub@anexomail.com</span></div></div><h3>Time zone</h3><div className="dst-box">{rows("personal").slice(1, 2)}</div><h3>Sending</h3><div className="dst-box">{rows("personal").slice(2)}</div></>}
           {shown("personal") && <DeskLater />}
-          {shown("personal") && <>{COMING.map((c) => <div className="dst-soon" key={c[0]}><div><b>{c[0]}</b>{c[1]}</div><span>Coming · {c[2]}</span></div>)}</>}
+          {shown("personal") && <>{COMING.map((c) => <div className="dst-soon" key={c[0]}><div><b>{c[0]}</b>{c[1]}</div><span>Coming · {c[2]}</span></div>)}<div className="dst-row"><div><b>Profile photo</b><small>A photo for the account button, for every employee. Any normal picture up to 10 MB; it is made smaller on this device and the location data is removed.</small></div><div className="dst-ctl"><button type="button" className="dst-btn" onClick={() => openPhotoDialog()}>Change photo</button></div></div></>}
           {shown("workspace") && <><h3>Company-wide behaviour</h3><div className="dst-box">{rows("workspace")}</div></>}
           {shown("appearance") && <><h3>This device</h3><div className="dst-box">
             <div className="dst-row"><div><b>Account button look</b><small>Which look the account button at the top right uses.</small></div><Seg value={look} options={LOOKS.map((l) => [l.value, l.label] as const)} label="Account button look" set={(v) => setLook(v as "glass" | "seal")} /></div>

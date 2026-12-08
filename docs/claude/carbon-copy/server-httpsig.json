@@ -12,6 +12,10 @@
   {
    "old": "    const KERNEL_SIG512: &str = \"NbVHf1CBO/2zQaOHjSYheNJwfALL9mbxMRl9G22HFrBHjCvxbF5xUekknkkY8y7Zre+jnF6In6b1k6lsfKQeXg==\";",
    "new": "    const KERNEL_SIG512: &str = \"ye84Am9RYtZ7zpThoElbcR8Cvr9O1Gx8g7wY+jQ5/Mu11wFJ6pe2EhtLcJlP4Xf+qwOhx1LkZ6/HTl//imZHDw==\";"
+  },
+  {
+   "old": "    const PHOTO_SIG512: &str = \"PnrCVPn5MauPJ1IUVG16s8tUyzdTkPJmZBg33bAVPwXyeUpdaPFToXI2JoqaKFMOYeXPnjNw4K2fPo+3HyeKKw==\";",
+   "new": "    const PHOTO_SIG512: &str = \"N7CZf8ki1eXkU4oR7+BgKQtvxVkBorKavfqe5vmvTOAupZ/XIuDahQIUbeeQTuA5kCDSuKbEgJCogl4JqNSHwQ==\";   // the same rule for the founder path /founder/v1/photo/put (founder has no photo doors; the rule is copied with the Desk file)"
   }
  ]
 }

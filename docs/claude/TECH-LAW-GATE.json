@@ -8937,6 +8937,123 @@
    "fail_after": "2099-01-01"
   },
   {
+   "id": "BL-29CC1-D5C-154",
+   "why": "PP-7 the round picture (or the initials) is on the account button of the signed-in person.",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "<DeskAvatar owner={me.id}",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-156",
+   "why": "PP-9 the screens of his picked demo: Profile and photo, Move and zoom, Saving, Saved, plain refusal (DeskPhoto.tsx), opened from the account menu and from Settings > Personal.",
+   "file": "founder-web/src/desk/DeskPhoto.tsx",
+   "must": "Move and zoom",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-159",
+   "why": "PP-10 RULE 52 SECURITY: the first bytes (magic bytes) of the chosen file decide its kind, never the name; SVG, GIF and a renamed file are refused in the browser.",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "sniffMime",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-160",
+   "why": "PP-11 RULE 52 SECURITY: decompression-bomb guard, a picture of more than 48 megapixels is refused before any drawing.",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "MAX_PIXELS",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-161",
+   "why": "PP-12 RULE 52 SECURITY: a stored picture is shown only when its SHA-256 equals the digest of the signed answer AND its first bytes are the kind the answer named.",
+   "file": "founder-web/src/desk/desk_photo.ts",
+   "must": "safeToShow(g.mime, bytes)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-162",
+   "why": "PP-13 RULE 52 SECURITY: the strict page policy stays (img-src self and data: only, no blob:); pictures are shown as data: addresses.",
+   "file": "founder-web/src/desk/desk_photo_pure.ts",
+   "must": "export const dataUrl",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-163",
+   "why": "PP-14 RULE 52 ADVANCE: the photo doors demand HMAC-SHA512 (own HKDF-SHA512 key) on the server, like the vault; hmac-sha256 is refused there.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
+   "must": "PHOTO_PREFIX",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-164",
+   "why": "PP-15 RULE 52 ADVANCE: the Rust WASM kernel signs every photo request with HMAC-SHA512 (same vector as the server, byte for byte).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
+   "must": "PHOTO_PREFIX",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-165",
+   "why": "PP-16 RULE 52 ADVANCE: a photo request without the literal RFC 9421 signature is refused (sig_required); the old MAC alone is never enough.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/signed.rs",
+   "must": "sha512_only(path.as_str())",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-166",
+   "why": "PP-17 /desk/v1/auth/me carries the person's id so the account button can ask for the person's own picture.",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/door.rs",
+   "must": "\"id\": r.get(4)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-167",
+   "why": "PP-18 RULE 52 ADVANCE: every photo call goes through the kernel (RFC 9421 signed both ways, Ed25519 AND ML-DSA-65 answer check, RFC 9530 Content-Digest, WIMSE nonce echo), over HTTP/3 only.",
+   "file": "founder-web/src/desk/desk_photo.ts",
+   "must": "deskCall",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-168",
+   "why": "PP-19 TOKIO: the photo doors run on the Tokio async runtime with a timeout on every database call and the ClamAV stream (fail closed).",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/photo.rs",
+   "must": "tokio::time::timeout",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-169",
+   "why": "PP-20 the browser shrinks the picture itself: crop maths, preview equals the saved picture, drag by mouse, touch and arrow keys, zoom by slider and wheel.",
+   "file": "founder-web/src/desk/DeskPhoto.tsx",
+   "must": "onWheel",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
    "id": "BL-29CC1-D5C-157",
    "why": "HM-1 home page only: the sidebar edge line continues along the top edge of the Dashboard (mounted only when no sub page is open).",
    "file": "founder-web/src/desk/DeskShell.tsx",

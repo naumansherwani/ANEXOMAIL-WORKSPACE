@@ -14,6 +14,10 @@ pub const ALG: &str = "hmac-sha256";
 /// B12 vault (30 Nov 2026): the inner shield of the sealed vault. Every request under VAULT_PREFIX MUST carry hmac-sha512 (own HKDF-SHA512 key, info "http-sig-9421-512"); hmac-sha256 is refused there (sig_unknown_alg).
 pub const ALG512: &str = "hmac-sha512";
 pub const VAULT_PREFIX: &str = "/desk/v1/vault/";
+/// Hub PART 3f profile photo (his 8 Dec 2026 20:53 order, Rule 52 ADVANCE): the photo doors carry pictures, so they get the SAME inner shield as the vault: hmac-sha512 only (own HKDF-SHA512 key); hmac-sha256 is refused there (sig_unknown_alg).
+pub const PHOTO_PREFIX: &str = "/desk/v1/photo/";
+/// The paths that must be signed with hmac-sha512 and carry the literal RFC 9421 signature (kernel wire.rs has the same rule, same vectors).
+pub fn sha512_only(path: &str) -> bool { path.starts_with(VAULT_PREFIX) || path.starts_with(PHOTO_PREFIX) }
 pub const MAX_LIFE: i64 = 300;
 pub const FUTURE_SKEW: i64 = 30;
 const DOMAIN: &str = "anexo-desk-v1";
@@ -71,7 +75,7 @@ pub fn verify(token: &str, method: &str, path: &str, content_type: Option<&str>,
     let (p, params_str) = parse_input(sig_input)?;
     // t4f_allowed_alg: the allowed set is {hmac-sha256, hmac-sha512}; under the vault prefix ONLY hmac-sha512 (vault_alg_sha512_only); tag and key id are ours only
     if p.alg != ALG && p.alg != ALG512 { return Err("sig_unknown_alg"); }
-    if path.starts_with(VAULT_PREFIX) && p.alg != ALG512 { return Err("sig_unknown_alg"); }
+    if sha512_only(path) && p.alg != ALG512 { return Err("sig_unknown_alg"); }
     let given = parse_signature(sig, if p.alg == ALG512 { 64 } else { 32 })?;
     if p.tag != TAG { return Err("sig_bad_tag"); }
     if p.keyid != keyid(token) { return Err("sig_bad_keyid"); }
@@ -174,6 +178,17 @@ mod tests {
         let (i4, s4, d4) = make_alg("POST", vp, Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG512);              // a sha512 signature moved to another path
         assert_eq!(verify(TOK, "POST", "/desk/v1/vault/put", Some("application/json"), d4.as_deref(), b"{\"a\":1}", NONCE, &i4, &s4, 1010), Err("sig_mismatch"));
         assert_eq!(verify(TOK, "POST", vp, Some("application/json"), d4.as_deref(), b"{\"a\":1}", NONCE, &i4, &format!("{LABEL}=:{}:", B64.encode([7u8; 32])), 1010), Err("sig_bad_signature_header"));
+    }
+    const PHOTO_SIG512: &str = "PnrCVPn5MauPJ1IUVG16s8tUyzdTkPJmZBg33bAVPwXyeUpdaPFToXI2JoqaKFMOYeXPnjNw4K2fPo+3HyeKKw==";
+    #[test] fn photo_paths_demand_hmac_sha512_like_the_vault_and_match_the_kernel() {
+        let pp = "/desk/v1/photo/put";
+        let (i, s, d) = make_alg("POST", pp, Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG512);
+        assert_eq!(s, format!("{LABEL}=:{PHOTO_SIG512}:"));                                                                        // byte for byte what the kernel builds
+        assert_eq!(verify(TOK, "POST", pp, Some("application/json"), d.as_deref(), b"{\"a\":1}", NONCE, &i, &s, 1010), Ok(()));
+        let (i2, s2, d2) = make_alg("POST", pp, Some("application/json"), b"{\"a\":1}", NONCE, 1000, 1120, TOK, ALG);               // sha256 on a photo path
+        assert_eq!(verify(TOK, "POST", pp, Some("application/json"), d2.as_deref(), b"{\"a\":1}", NONCE, &i2, &s2, 1010), Err("sig_unknown_alg"));
+        assert!(sha512_only("/desk/v1/photo/get") && sha512_only("/desk/v1/vault/open") && !sha512_only("/desk/v1/photograph") && !sha512_only("/desk/v1/me"));
+        assert_eq!(verify(TOK, "POST", "/desk/v1/photo/remove", Some("application/json"), d.as_deref(), b"{\"a\":1}", NONCE, &i, &s, 1010), Err("sig_mismatch"));   // moved to another photo door
     }
     #[test] fn a_refusal_word_never_carries_a_secret() {
         for w in ["sig_bad_input", "sig_bad_signature_header", "sig_unknown_alg", "sig_bad_tag", "sig_bad_keyid", "sig_nonce_mismatch", "sig_missing_digest", "sig_bad_digest", "sig_bad_content_type", "sig_future", "sig_expired", "sig_too_long", "sig_mismatch"] { assert!(w.starts_with("sig_") && !w.contains(TOK)); }

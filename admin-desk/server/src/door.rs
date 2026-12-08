@@ -125,9 +125,9 @@ pub async fn me(req: Request) -> Response {
     let Some(t) = token_of(req.headers()) else { return json(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"no_session"})) };
     if !crate::dbsc::enforce_ok(req.headers(), &auth::token_hash(&t)).await { return json(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"dbsc_required"})); }
     let Ok(c) = connect().await else { return json(StatusCode::SERVICE_UNAVAILABLE, serde_json::json!({"error":"db_unavailable"})) };
-    match rows(&c, &format!("select email, display_name, role, expires_at::text from desk.fadm_session_lookup('\\x{}'::bytea)", hex(&auth::token_hash(&t)))).await {
+    match rows(&c, &format!("select email, display_name, role, expires_at::text, owner_id::text from desk.fadm_session_lookup('\\x{}'::bytea)", hex(&auth::token_hash(&t)))).await {
         Ok(v) => match v.first() {
-            Some(r) => json(StatusCode::OK, serde_json::json!({"email": r.get(0), "name": r.get(1), "role": r.get(2), "expires_at": r.get(3), "aud": auth::AUD})),
+            Some(r) => json(StatusCode::OK, serde_json::json!({"email": r.get(0), "name": r.get(1), "role": r.get(2), "expires_at": r.get(3), "id": r.get(4), "aud": auth::AUD})),
             None => json(StatusCode::UNAUTHORIZED, serde_json::json!({"error":"no_session"})) },
         Err(_) => json(StatusCode::SERVICE_UNAVAILABLE, serde_json::json!({"error":"db_unavailable"})),
     }

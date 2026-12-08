@@ -2,7 +2,7 @@
 // Every call goes through deskCall (RFC 9421 signed both ways, Ed25519 AND ML-DSA-65, RFC 9530 Content-Digest, WIMSE nonce echo, kernel checked). A picture is shown only after its SHA-256 equals the digest in the signed answer; any doubt = initials.
 import { deskCall } from "./desk_kernel";
 import type { Call } from "./desk_settings_sync";
-import { BIG_PX, SMALL_PX, cropBox, newPhotoRequestId, parseGet, parseMeta, parsePut, whyWords, type Crop, type PhotoMeta } from "./desk_photo_pure";
+import { BIG_PX, SMALL_PX, cropBox, dataUrl, newPhotoRequestId, parseGet, parseMeta, parsePut, pickProblem, pixelProblem, safeToShow, sniffMatches, whyWords, type Crop, type PhotoMeta } from "./desk_photo_pure";
 
 export type Shrunk = { mime: "image/webp" | "image/jpeg"; big: Uint8Array; small: Uint8Array };
 const b64 = (u: Uint8Array): string => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -17,8 +17,11 @@ async function encode(c: HTMLCanvasElement, mime: "image/webp" | "image/jpeg", q
 }
 /** The chosen file -> the two pictures. The original is read only here, in this browser, and never sent. */
 export async function shrink(file: File, crop: Crop): Promise<Shrunk> {
+  const problem = pickProblem(file); if (problem) throw new Error(problem);
+  if (!sniffMatches(file.type, new Uint8Array(await file.slice(0, 16).arrayBuffer()))) throw new Error("That file is not the kind of picture its name says. Choose a JPG, PNG or WebP picture.");   // RULE 52 SECURITY: the first bytes decide, never the name
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });   // honours the camera rotation, then the metadata is gone for good
   try {
+    const px = pixelProblem(bmp.width, bmp.height); if (px) throw new Error(px);   // RULE 52 SECURITY: too many pixels = refused before any drawing
     const { sx, sy, side } = cropBox(bmp.width, bmp.height, crop);
     const make = async (px: number, mime: "image/webp" | "image/jpeg", q: number) => {
       const c = document.createElement("canvas"); c.width = px; c.height = px;
@@ -51,8 +54,8 @@ export async function removePhoto(call: Call = deskCall as Call, requestId: stri
 export async function loadMeta(call: Call = deskCall as Call): Promise<PhotoMeta[] | null> {
   try { const r = await call("POST", "/desk/v1/photo/meta", {}); return r.status === 200 ? parseMeta(r.json) : null; } catch { return null; }
 }
-const urls = new Map<string, string>();   // owner:version:size -> blob URL (a new version = a new key, so a changed photo shows at once)
-/** A colleague's picture as a blob URL, only when its SHA-256 equals the digest in the signed answer; null = show initials. */
+const urls = new Map<string, string>();   // owner:version:size -> data address (a new version = a new key, so a changed photo shows at once)
+/** A colleague's picture as a data: address (the page policy allows only 'self' and data: for pictures, so it is never loosened for blob:), only when its SHA-256 equals the digest in the signed answer AND its first bytes are the kind the answer named; null = show initials. */
 export async function loadPhotoUrl(owner: string, version: number, size: "small" | "big", call: Call = deskCall as Call): Promise<string | null> {
   const key = `${owner}:${version}:${size}`; const hit = urls.get(key); if (hit) return hit;
   try {
@@ -60,7 +63,7 @@ export async function loadPhotoUrl(owner: string, version: number, size: "small"
     const g = r.status === 200 ? parseGet(r.json) : null;
     if (!g || g.none || g.owner !== owner || g.size !== size) return null;
     const bytes = unb64(g.b64);
-    if ((await sha256Hex(bytes)) !== g.sha256) return null;
-    const u = URL.createObjectURL(new Blob([bytes as BlobPart], { type: g.mime })); urls.set(`${owner}:${g.version}:${size}`, u); return u;
+    if ((await sha256Hex(bytes)) !== g.sha256 || !safeToShow(g.mime, bytes)) return null;
+    const u = dataUrl(g.mime, g.b64); urls.set(`${owner}:${g.version}:${size}`, u); return u;
   } catch { return null; }
 }

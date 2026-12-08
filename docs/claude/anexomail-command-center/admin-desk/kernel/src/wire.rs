@@ -123,6 +123,8 @@ pub const SIG_LIFE_SECS: i64 = 120;
 const COV_BODY: &str = "(\"@method\" \"@path\" \"@query\" \"content-type\" \"content-digest\")";
 const COV_NOBODY: &str = "(\"@method\" \"@path\" \"@query\")";
 pub const VAULT_PREFIX: &str = "/desk/v1/vault/";
+/// Hub PART 3f profile photo (Rule 52 ADVANCE, his 8 Dec 2026 20:53 order): the photo doors are signed with hmac-sha512 like the vault (server http_sig.rs sha512_only is the same rule).
+pub const PHOTO_PREFIX: &str = "/desk/v1/photo/";
 fn sig_key512(token: &str) -> [u8; 64] { let mut k = [0u8; 64]; Hkdf::<Sha512>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421-512", &mut k).expect("64 bytes"); k }
 fn sig_key(token: &str) -> [u8; 32] { let mut k = [0u8; 32]; Hkdf::<Sha256>::new(Some(DOMAIN.as_bytes()), token.as_bytes()).expand(b"http-sig-9421", &mut k).expect("32 bytes"); k }
 /// t4f_content_digest: RFC 9530 value sha-256=:base64:
@@ -140,7 +142,7 @@ pub fn signature_headers(token: &str, method: &str, path: &str, content_type: &s
     let has_body = !body.is_empty();
     if has_body && (content_type.is_empty() || content_type.len() > 100 || !content_type.bytes().all(|b| b.is_ascii_graphic() || b == b' ')) { return Err("bad_content_type"); }
     // t4f_signature_input; vault_alg_by_path: every path under the vault prefix is signed with hmac-sha512, everything else keeps hmac-sha256
-    let sha512 = path.starts_with(VAULT_PREFIX); let alg = if sha512 { "hmac-sha512" } else { "hmac-sha256" };
+    let sha512 = path.starts_with(VAULT_PREFIX) || path.starts_with(PHOTO_PREFIX); let alg = if sha512 { "hmac-sha512" } else { "hmac-sha256" };
     let params = format!("{};created={created};expires={};nonce=\"{nonce_hex}\";tag=\"{SIG_TAG}\";alg=\"{alg}\";keyid=\"{}\"", if has_body { COV_BODY } else { COV_NOBODY }, created + SIG_LIFE_SECS, sig_keyid(token));
     let digest = content_digest(body);
     let mut base = format!("\"@method\": {method}\n\"@path\": {path}\n\"@query\": ?\n");
@@ -297,5 +299,13 @@ mod tests {
         assert_eq!(h["signature"].as_str().unwrap(), format!("desk=:{VAULT_SIG512}:"));
         let o: serde_json::Value = serde_json::from_str(&signature_headers(&tok, "POST", "/desk/v1/x", "application/json", "00112233445566778899aabbccddeeff", 1000, b"{\"a\":1}").unwrap()).unwrap();
         assert!(o["signature-input"].as_str().unwrap().contains("alg=\"hmac-sha256\""));   // outside the vault prefix nothing changes
+    }
+    const PHOTO_SIG512: &str = "PnrCVPn5MauPJ1IUVG16s8tUyzdTkPJmZBg33bAVPwXyeUpdaPFToXI2JoqaKFMOYeXPnjNw4K2fPo+3HyeKKw==";
+    // same fixed inputs as the server test photo_paths_demand_hmac_sha512_like_the_vault_and_match_the_kernel (server/src/http_sig.rs)
+    #[test] fn photo_requests_are_signed_with_hmac_sha512() {
+        let tok = "ab".repeat(32);
+        let h: serde_json::Value = serde_json::from_str(&signature_headers(&tok, "POST", "/desk/v1/photo/put", "application/json", "00112233445566778899aabbccddeeff", 1000, b"{\"a\":1}").unwrap()).unwrap();
+        assert!(h["signature-input"].as_str().unwrap().contains("alg=\"hmac-sha512\""));
+        assert_eq!(h["signature"].as_str().unwrap(), format!("desk=:{PHOTO_SIG512}:"));
     }
 }

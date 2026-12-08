@@ -83,3 +83,25 @@ export function whyWords(status: number, j: unknown): string {
   if (status === 429) return WHY_WORDS.slow_down;
   return WHY_WORDS.data_unavailable;
 }
+
+// RULE 52 ADVANCE + SECURITY for the photo screens (his 8 Dec 2026 20:51 order). WEB SEARCH (written here at once, OWASP upload guidance + image-library security notes): (1) never trust the name or the type the browser says, read the first bytes (magic bytes) of the real content, and again before showing a stored picture; (2) a small file can unpack into a huge picture (decompression bomb): refuse by pixel count before drawing; (3) refuse SVG and animated files (script or frames hide inside), accept only JPEG, PNG, WebP; (4) re-encode in the browser so metadata and location are gone; (5) show a picture only from bytes whose SHA-256 equals the signed digest, as a data: address, so the strict page policy (img-src 'self' data:) never has to be loosened for blob:.
+export const MAX_PIXELS = 48_000_000;   // 48 megapixels, about an 8000 x 6000 camera picture; more is refused before any drawing
+/** What the first bytes really say. null = not one of the three kinds we accept (SVG, GIF, HEIC, a renamed document ...). */
+export function sniffMime(b: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return "image/png";
+  if (b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  return null;
+}
+/** Plain message when the picture is too many pixels (or has none), else null. */
+export function pixelProblem(w: number, h: number): string | null {
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w < 1 || h < 1) return "That picture could not be read. Choose another one.";
+  if (w * h > MAX_PIXELS) return "That picture has too many pixels. Choose a smaller one.";
+  if (Math.min(w, h) < 64) return "That picture is too small. Choose one at least 64 pixels wide and high.";
+  return null;
+}
+/** The file the person chose really is what it says: its first bytes must match the kind the browser reported. */
+export function sniffMatches(claimed: string, head: Uint8Array): boolean { const k = sniffMime(head); return k !== null && k === claimed; }
+/** A stored picture may be shown only when its kind (first bytes) is the one the signed answer named (WebP or JPEG). */
+export function safeToShow(mime: string, bytes: Uint8Array): boolean { return (mime === "image/webp" || mime === "image/jpeg") && sniffMime(bytes) === mime; }
+export const dataUrl = (mime: "image/webp" | "image/jpeg", b64: string): string => `data:${mime};base64,${b64}`;
