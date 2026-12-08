@@ -1,3 +1,5 @@
 # HUB UNFREEZE (founder 9 Dec 2026). One line per file he allowed to change, written ONLY after his words in the chat:
 # <path> | <date like 9 Dec 2026> | HIS WORD: "<his own words, copied>"
 # After the change: python3 docs/cursor-work/server/hub-freeze.py --refreeze (clears every line, re-hashes). Claude never writes a line here on his own.
+founder-web/src/desk/DeskShell.tsx | 9 Dec 2026 | HIS WORD: "EK TOH YEH SIDE BAR THORA CHUDA KERO PEHLE TOH"
+docs/cursor-work/server/hub-freeze.py | 9 Dec 2026 | HIS WORD: "STRUCT BANANA DO. VERNA YEH SOFTWARE COMPROMISE HO JAYE GA"

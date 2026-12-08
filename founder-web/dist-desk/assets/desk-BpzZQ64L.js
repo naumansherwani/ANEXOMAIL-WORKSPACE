@@ -622,10 +622,10 @@ html::-webkit-scrollbar-thumb:hover,html *::-webkit-scrollbar-thumb:hover,.dsk *
  .dsk-row{position:relative;display:flex;align-items:center}.dsk-row .dsk-nav{flex:1}
  .dsk-pin{display:grid;place-items:center;position:absolute;right:6px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;opacity:0}
  .dsk-row:hover .dsk-pin,.dsk-row:focus-within .dsk-pin,.dsk-pin[aria-pressed=true]{opacity:1}.dsk-pin[aria-pressed=true]{color:#BFD6FF}.dsk-pin:focus-visible{outline:2px solid #BFD6FF}
- .dsk-rail{top:0;right:auto;bottom:0;width:232px;flex-direction:column;justify-content:flex-start;gap:6px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
+ .dsk-rail{top:0;right:auto;bottom:0;width:264px;flex-direction:column;justify-content:flex-start;gap:6px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
  .dsk-brand{display:block;margin:0 6px 10px}
  .dsk-nav{flex:0 0 auto;width:100%;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px;text-align:left}
- .dsk-main{margin-left:232px;max-width:none;padding:40px 40px 48px}
+ .dsk-main{margin-left:264px;max-width:none;padding:40px 40px 48px}
  .dsk-main>*{max-width:62rem}
  .dsk-main>.dsk-bar,.dsk-main>.dsk-top{max-width:none}
  .dsk-main>*:has(.dl),.dsk-main>*:has(.dcd){max-width:none}   /* his 8 Dec photo: the case list and the case page use the whole width; other pages keep the reading line */

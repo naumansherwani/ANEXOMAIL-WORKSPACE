@@ -308,7 +308,7 @@
   "founder-web/src/desk/DeskScene.tsx": "2e61218dd80155dc74219563258aef5d1f7801ad4361c4b44ce0f6f38a257bcb",
   "founder-web/src/desk/DeskSecurity.tsx": "907d05195f3671d5c82d537ce2ac85df6b1d18e90cfcd542690ca03a7775ad17",
   "founder-web/src/desk/DeskSettings.tsx": "d666eb5bb934e78df17d0ae6ea3287fddb5fe50307cc262d87d920ed7f7e79fd",
-  "founder-web/src/desk/DeskShell.tsx": "e81aa71638a232277370f64229dfb7936766ceb5ce7bfb0034115f545c317b21",
+  "founder-web/src/desk/DeskShell.tsx": "47131e21f2abcc90de614f8539ad841a70775826b01c0f7ec080a0c649dde07e",
   "founder-web/src/desk/DeskSignIn.tsx": "4882586e7cd3462e6e6755adf0aa9f28a650246945ed4546a01036de52d02e46",
   "founder-web/src/desk/DeskSpeed.tsx": "8f66621a50c1f0d67eb7eb83bcf167bba57e1c82a736d8f548563c35ea39bf54",
   "founder-web/src/desk/DeskStaff.tsx": "253c663e68d0b3cfc2ab06539e56edd3845d3ed892596fa82042cfaa805690ce",
@@ -415,6 +415,7 @@
   "founder-web/src/desk/modules/workspace/inboxes/meta.ts": "30a2d846cb51838ac034de0129719c3f6f99b12fa47e6d4c781e9de88144d3f3",
   "founder-web/src/desk/modules/workspace/macros/meta.ts": "5c875bf2383cc4d3a5cbf14b81eb640c2ef8ae05d82df45975dcecf450ce3cd4",
   "founder-web/src/desk/modules/workspace/routing/meta.ts": "b71d51926e2b97ce4648f2350230c3228c38a26b3b2ea7066827cee874ba8c20",
-  "founder-web/src/desk/modules/workspace/sla/meta.ts": "fad6cabf94c9d09c21d6fafd8c1c8b73cfeb425b50e67962264631e6e05c1c05"
+  "founder-web/src/desk/modules/workspace/sla/meta.ts": "fad6cabf94c9d09c21d6fafd8c1c8b73cfeb425b50e67962264631e6e05c1c05",
+  "docs/cursor-work/server/hub-freeze.py": "7554ab445cd04b1cbf367e42d8acc23011c205ad39ac676bd41efec9290de38b"
  }
 }

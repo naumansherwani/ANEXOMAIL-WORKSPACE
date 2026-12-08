@@ -16,10 +16,15 @@ def tracked():
         elif f.startswith((AD + "/server/", AD + "/kernel/", AD + "/sql/", AD + "/scripts/")) and "/target/" not in f and not f.endswith(".md"): keep.append(f)
         elif f in ("docs/cursor-work/server/hub-freeze.py",): keep.append(f)
     return sorted(keep)
+def head(path):
+    r = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
 def allowances():
-    ok = {}
+    # SINGLE USE (his 9 Dec 2026 03:3x strict order): only lines NEW in this commit (not already in HEAD's file) count, so an old line never opens a file again.
+    ok = {}; old = set((head(OK) or "").splitlines())
     if os.path.exists(OK):
         for l in open(OK):
+            if l.rstrip("\n") in old: continue
             if not l.strip() or l.startswith("#"): continue
             m = re.match(r'^(\S+) \| (\d{1,2} [A-Z][a-z]{2} 20\d\d) \| HIS WORD: "(.{8,})"\s*$', l.strip())
             if m: ok[m.group(1)] = l.strip()
@@ -29,13 +34,15 @@ if "--init" in sys.argv:
     json.dump({"_why": "HUB FREEZE (founder 9 Dec 2026): the platinum state of the Resolution Hub. Law docs/claude/HUB-PLATINUM-RESTRICTED-09DEC.md. Backup branch backup/hub-platinum-20261209. A change needs his word in chat, then a line in docs/claude/HUB-UNFREEZE-OK.txt, then --refreeze.", "files": files}, open(FZ, "w"), indent=1)
     print("frozen", len(files)); sys.exit(0)
 d = json.load(open(FZ)); allow = allowances()
+_hj = head(FZ)
+if _hj and "--refreeze" not in sys.argv:
+    d = json.loads(_hj)   # the baseline is the COMMITTED list: editing the list in the working tree hides nothing
 if "--refreeze" in sys.argv:
     d["files"] = {f: h(f) for f in d["files"] if os.path.exists(f)}
     for f in tracked():
         d["files"].setdefault(f, h(f))
     json.dump(d, open(FZ, "w"), indent=1)
-    keep = [l for l in open(OK) if l.startswith("#") or not l.strip()] if os.path.exists(OK) else []
-    open(OK, "w").write("".join(keep)); print("refrozen", len(d["files"]), "allowances cleared"); sys.exit(0)
+    print("refrozen", len(d["files"]), "(the allowance lines stay as the audit trail of his words)"); sys.exit(0)
 bad = [f for f, x in d["files"].items() if h(f) != x and f not in allow]
 for f in bad: print("HUB FROZEN CHANGED:", f)
 print("hub-freeze:", len(d["files"]), "files,", len(bad), "changed without his word"); sys.exit(1 if bad else 0)
