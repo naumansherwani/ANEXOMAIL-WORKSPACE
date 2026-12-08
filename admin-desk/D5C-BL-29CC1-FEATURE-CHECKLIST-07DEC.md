@@ -99,3 +99,8 @@ RULE 52 COMBO: S=yes M=N/A L=yes.
 - SB-1 Hub sidebar: the 2 px edge light on the right of the rail changes colour along its way (platinum at the top, sky blue, violet in the centre, deep blue at the bottom, and back), its glow follows (his demo column 2, FINAL). Web search: none new, the colour technique is registered CSS colour properties. Gate id BL-29CC1-D5C-88.
 - SB-2 Hub sidebar: the founder look (calm blue-grey icons, active row gradient with glow, group labels) and the cinematic hover (navy-to-blue wash, one soft shimmer sweep, glowing icon), also on keyboard focus. Gate id BL-29CC1-D5C-89.
 - SB-3 its own switch Settings > Appearance > Sidebar light, default on; reduced motion and Reduce motion keep it still. Gate id BL-29CC1-D5C-90.
+- ST-1 (part 3d, PLAN, demo first, gate ids are added WITH the code) Settings new design: a search box on top that finds a setting by its title or its text, across every page.
+- ST-2 a Changed mark on every row that differs from its safe default, and the same mark as a dot on the page name in the list.
+- ST-3 a one-click Reset on every changed row and a Reset this page link; the existing Time machine undo stays.
+- ST-4 a summary on top of each page (how many settings, how many changed); Drift page shows the same count.
+- ST-5 the remaining founder rows, each on his word: Ambient looks and Profile photo (file storage), Apply later with automatic return (a server record); Devices and sessions stays Coming soon. Demo: demo/HUB-SETTINGS-UI-DEMO-V2-08DEC.html.
