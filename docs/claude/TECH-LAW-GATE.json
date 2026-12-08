@@ -8758,9 +8758,9 @@
   },
   {
    "id": "BL-29CC1-D5C-121",
-   "why": "U10-29 The alert line reads exactly: Active since T. Tells the Chairman. (true because of AD72).",
+   "why": "U10-29 The alert line reads exactly: Active since T. Shown in Urgent alerts. (true because of AD72).",
    "file": "founder-web/src/desk/desk_refused_pure.ts",
-   "must": "Tells the Chairman.",
+   "must": "Shown in Urgent alerts.",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
