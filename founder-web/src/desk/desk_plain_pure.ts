@@ -36,13 +36,12 @@ export function offIsNormal(administrator: boolean): string {
 }
 
 /** W11: the Security Vault lock screen speaks to a person, not at him. */
+/** W11 UNDONE by his word 9 Dec 2026 02:40: the Security Vault lock screen carries its ORIGINAL words (3 Dec 2026 state, same as the founder side naming): heading Restricted Vault Perimeter, the Zero-Trust paragraph, the plain button Stop requiring device-bound session. */
 export const VAULT_LOCK = {
-  title: "Security Vault",
-  body: "Only the Chairman can open this area. Your keys stay on your devices.",
-  advanced: "Advanced",
-  advancedNote: "This lowers a protection. Only the Chairman should use it.",
+  title: "Restricted Vault Perimeter",
+  body: "Security posture and key custody telemetry are sealed under Zero-Trust governance. Executive clearance only; operators must remain outside this red zone and never attempt access.",
 } as const;
-export const VAULT_CARD_WHAT = "Security Vault: only the Chairman can open it";
+export const VAULT_CARD_WHAT = "Restricted Vault Perimeter: executive clearance only";
 
 /** W12 and W14: the first connection chip, the dashboard lines that used builder words. */
 export const CONNECTING_CHIP = "Connecting securely…";

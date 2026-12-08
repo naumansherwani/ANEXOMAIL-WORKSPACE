@@ -7705,9 +7705,9 @@
   },
   {
    "id": "BL-29CC1-D5C-4",
-   "why": "BL-29CC1-D5C checklist line in CODE (his 7 Dec word, demo v4 approved): W11 Security Vault lock speaks plainly, weaker-security button behind Advanced. Rule 52 hybrid untouched: words only.",
+   "why": "BL-29CC1-D5C checklist line in CODE (his 9 Dec 02:40 word REPLACES the 7 Dec W11): the Security Vault lock screen keeps its ORIGINAL words (Restricted Vault Perimeter, Zero-Trust paragraph, plain Stop requiring device-bound session button), read from VAULT_LOCK. Rule 52 hybrid untouched: words only.",
    "file": "founder-web/src/desk/DeskLock.tsx",
-   "must": "VAULT_LOCK.advanced",
+   "must": "VAULT_LOCK.title",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

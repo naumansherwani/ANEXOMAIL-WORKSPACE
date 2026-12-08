@@ -9,7 +9,7 @@ import type { Pk } from "./desk_vault_pure";
  *  The content is not even requested while locked (the server answers 423 / 404). A hidden tab, a closed page or the 5 minutes lock it again. 390 / 820 / 1200+: one column, 44 px buttons. */
 const CSS = `.dkl{display:grid;gap:12px;margin-top:14px;max-width:560px}.dkl-box{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0;overflow-wrap:anywhere}
 .dkl-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}.dkl-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #8FB8FF;background:rgba(143,184,255,.12);color:inherit;font:inherit;cursor:pointer}
-.dkl-adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:13px}.dkl-adv p{margin:4px 0 8px;color:var(--mute);font-size:13px}
+
 .dkl-act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}.dkl-btn:disabled{opacity:.5;cursor:default}.dkl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-top:14px}.dkl small{color:var(--mute)}`;
 export function DeskLock({ children }: { children: ReactNode }) {
   const [s, setS] = useState<LockStatus | "loading">("loading"); const [left, setLeft] = useState(0); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [stalePq, setStalePq] = useState(false);
@@ -43,7 +43,7 @@ export function DeskLock({ children }: { children: ReactNode }) {
     <p>{VAULT_LOCK.body}</p>
     {s.keys < s.needsKeys && <div className="dkl-act"><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("phone")}>Add phone (QR)</button><button type="button" className="dkl-btn" disabled={busy} onClick={() => void add("computer")}>Add this computer</button></div>}
     <div className="dkl-act">
-    {s.dbscRequired && <details className="dkl-adv"><summary>{VAULT_LOCK.advanced}</summary><p>{VAULT_LOCK.advancedNote}</p><button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, false))}>Stop requiring device-bound session</button></details>}
+    {s.dbscRequired && <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => setDbscRule(k.cred, false))}>Stop requiring device-bound session</button>}
     {!s.pqKey ? <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run((k) => registerPq(k.cred))}>{busy ? "Waiting…" : "Set up"}</button>
       : <button type="button" className="dkl-btn" disabled={busy || s.keys < s.needsKeys} onClick={() => void run(async (k) => { const n = await unlockVault(k.cred); end.current = Date.now() + n * 1000; setLeft(n); })}>{busy ? "Waiting…" : "Unlock"}</button>}
     {stalePq && s.pqKey && <button type="button" className="dkl-btn" disabled={busy} onClick={() => void run(async (k) => { await registerPq(k.cred); setStalePq(false); setMsg("The post-quantum key is set up again for this address. Press Unlock."); })}>{busy ? "Waiting…" : "Set up post-quantum key again"}</button>}
