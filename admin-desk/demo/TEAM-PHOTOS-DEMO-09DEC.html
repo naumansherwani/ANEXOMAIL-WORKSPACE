@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Photos Demo</title>
+<style>
+:root{--bg:#060b19;--fg:#eceff4;--mute:#8da4cc;--line:rgba(110,162,255,.25);--card:rgba(15,28,58,.55);--p:#4a76c4;--ok:#5ec79a}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#0f3460 0,transparent 60%),var(--bg);color:var(--fg);font:14px Inter,system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.wrap{max-width:1100px;margin:0 auto}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;margin:0 0 18px;min-width:0}
+.opt>h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9cc0ff;margin:0 0 4px}.opt>small{display:block;color:var(--mute);margin-bottom:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar input,.bar select{min-height:44px;min-width:0;flex:1 1 160px;border-radius:12px;border:1px solid var(--line);background:rgba(8,16,38,.7);color:var(--fg);padding:0 12px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pc{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;justify-items:center;gap:6px;text-align:center;background:rgba(8,16,38,.45);min-width:0}
+.av{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:24px;color:#eaf2ff;background:linear-gradient(135deg,#2c4f93,#6d5bd0);flex:none}
+.av.s{width:40px;height:40px;font-size:14px}
+.av i{position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-radius:50%;border:2px solid #0b1430;background:var(--ok)}
+.av i.off{background:#5b6785}
+.pc b{font-size:15px;overflow-wrap:anywhere}.pc em,.rl em{font-style:normal;color:var(--mute);font-size:12px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(143,180,255,.1);color:var(--fg);font:inherit;cursor:pointer}
+.btn.p{background:linear-gradient(90deg,#2c4f93,#4a76c4);border-color:#4a76c4}
+.you{outline:1px solid var(--p)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.who{display:flex;align-items:center;gap:10px}
+.dlg{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(8,16,38,.7);display:grid;gap:12px;max-width:520px}
+.crop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sq{width:120px;height:120px;border-radius:14px;border:1px dashed #6ea2ff;display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;padding:6px}
+.pv{display:flex;gap:10px;align-items:flex-end}
+.note{color:var(--mute);font-size:12px;line-height:1.5}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:#9cc0ff}
+</style></head><body><div class="wrap">
+<h1>Team page with colleagues' photos</h1>
+<p class="sub">DEMO ONLY, nothing is built. Names and pictures below are samples. Pick one option (1 or 2) and the picture dialog (3), then say "code kero". The pictures come from the doors already written: photo get, put, remove, meta and the staff board.</p>
+
+<section class="opt"><h2>Option 1 · Cards</h2><small>Photo first, like a people directory. Best on phone and tablet.</small>
+<div class="bar"><input placeholder="Search by name or email" aria-label="Search"><select aria-label="Role"><option>All roles</option></select><select aria-label="Last sign-in"><option>Any last sign-in</option></select></div>
+<div class="grid">
+<div class="pc you"><div class="av">CH<i></i></div><b>Command Head</b><em>resolutionhub@anexomail.com</em><span class="tag">You</span><button class="btn">Change my photo</button></div>
+<div class="pc"><div class="av">AK<i></i></div><b>Sample Colleague A</b><em>Support lead · online</em></div>
+<div class="pc"><div class="av">BM<i class="off"></i></div><b>Sample Colleague B</b><em>Agent · last seen 2 h ago</em></div>
+<div class="pc"><div class="av">CR<i class="off"></i></div><b>Sample Colleague C</b><em>Agent · last seen yesterday</em></div>
+</div></section>
+
+<section class="opt"><h2>Option 2 · List</h2><small>Compact table, like Zendesk Team members: name, role, last sign-in. Photo is a small round picture.</small>
+<div class="tw"><table><thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Last sign-in</th></tr></thead><tbody>
+<tr><td><div class="who"><div class="av s">CH</div><div class="rl"><b>Command Head</b><br><em>resolutionhub@anexomail.com</em></div></div></td><td>Command Head</td><td>Online</td><td>Now</td></tr>
+<tr><td><div class="who"><div class="av s">AK</div><div class="rl"><b>Sample Colleague A</b></div></div></td><td>Support lead</td><td>Online</td><td>2 min ago</td></tr>
+<tr><td><div class="who"><div class="av s">BM</div><div class="rl"><b>Sample Colleague B</b></div></div></td><td>Agent</td><td>Away</td><td>2 h ago</td></tr>
+</tbody></table></div></section>
+
+<section class="opt"><h2>3 · Change my photo (same in both options)</h2><small>You change only your own picture. Colleagues see it at once.</small>
+<div class="dlg">
+<div class="crop"><div class="sq">Drop a picture here or choose a file</div><div class="pv"><div class="av">CH</div><div class="av s">CH</div></div></div>
+<div class="note">Square crop. Kept small on your device first (large 512 px, small 96 px), location and camera data removed. WebP or JPEG, up to 256 KB. Checked again for viruses before it is saved. Until you add a photo, your initials show.</div>
+<div class="row2"><button class="btn p">Save photo</button><button class="btn">Remove photo</button><button class="btn">Cancel</button></div>
+</div></section>
+<p class="note">Why this shape (web search 9 Dec 2026): Zendesk Team members page = search by name or email, filters (role, group, last sign-in), alphabetical list. Intercom = teammate photo can be removed and the default avatar returns; the person changes their own picture. Initials fallback keeps every row looking whole when no photo exists.</p>
+</div></body></html>
