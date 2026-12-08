@@ -40,15 +40,15 @@ export const isMe = (p: StaffPerson, meId: string | null): boolean => !!meId && 
 /** The facts of the profile panel, in order; only what the signed answer really carries. The sign-in address is shown ONLY for the person himself (it comes from his own session, not from the list). */
 export function profileFacts(p: StaffPerson, me: { id: string | null; email: string | null }): { k: string; v: string }[] {
   const out: { k: string; v: string }[] = [{ k: "Role", v: roleOf(p) }, { k: "Status", v: isFounder(p) ? CHAIR_STATUS : personWords(p) }];
-  const s = signedInWords(p.signed_in_minutes); if (s) out.push({ k: "Sign-in", v: s });
+  const s = signedInWords(p.signed_in_minutes); if (s) out.push({ k: "Last sign-in", v: s });
   out.push({ k: "Shift hours", v: p.scheduled ? (p.on_shift ? "On shift now" : "Outside shift hours now") : "No shift hours set" });
-  if (isMe(p, me.id) && me.email) out.push({ k: "Sign-in address", v: me.email });
+  if (isMe(p, me.id) && me.email) out.push({ k: "Email", v: me.email });
   return out;
 }
 export const TEAM_WORDS = {
   title: "Anexo Team", mine: "Change my photo", search: "Search by name or role", none: "No one matches", noneHelp: "Try another name, or choose Everyone.",
-  seal: "Verified.", sealBody: "This list is a signed answer from the Command Center OS, checked in your browser before it is shown. A picture is shown only after its own check; until then the initials show.",
-  onlySelf: (name: string) => `Only ${name} can change this picture.`, you: "You", close: "Close", open: (name: string) => `Open ${name}`,
+  seal: "Verified.", sealBody: "The name is signed with both keys (Ed25519 and ML-DSA-65) and checked in your browser before it is shown. A picture shows only after its own check; until then the initials show.",
+  onlySelf: (name: string) => `You can see this picture, but only ${name} can change it.`, copyEmail: "Copy email", copied: "Email copied", copyFailed: "Could not copy. Select the address and copy it.", slashHint: "Press / to search", you: "You", close: "Close", open: (name: string) => `Open ${name}`,
   notYours: "This is for people who manage staff.", notYoursBody: "The team list is shown only to people who may list staff.", unavailable: "The list could not be verified, so nobody is shown.",
 } as const;
 const VIEW_KEY = "hub.team.view";
@@ -61,3 +61,8 @@ export function meOf(j: unknown): { id: string | null; email: string | null } {
   const email = o && typeof o.email === "string" && o.email.length <= 254 && o.email.includes("@") ? o.email : null;
   return { id, email };
 }
+
+/** The 24 hour line is drawn only when at least two hours in a row carry a count; otherwise the screen says there is no history yet and draws nothing (no stray dash). */
+export function hasHistory(spark: (number | null)[]): boolean { return spark.some((n, i) => n !== null && i > 0 && spark[i - 1] !== null); }
+/** The slash key jumps to the search, but never while the person is typing in a field or has a panel open. */
+export function slashWantsSearch(key: string, ctrl: boolean, meta: boolean, alt: boolean, tag: string, editable: boolean, panelOpen: boolean): boolean { return key === "/" && !ctrl && !meta && !alt && !editable && !panelOpen && !["INPUT", "TEXTAREA", "SELECT"].includes(tag.toUpperCase()); }

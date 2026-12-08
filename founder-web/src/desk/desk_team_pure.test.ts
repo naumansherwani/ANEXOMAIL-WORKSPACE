@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import type { StaffPerson } from "./desk_staff_pure";
-import { filterCounts, CHAIR_WORD, isFounder, isMe, matchesSearch, meOf, nameOf, presenceOf, PRESENCE_WORDS, profileFacts, readView, roleOf, roleWord, statusOf, TEAM_WORDS, teamHeadline, teamList, writeView } from "./desk_team_pure";
+import { filterCounts, hasHistory, slashWantsSearch, CHAIR_WORD, isFounder, isMe, matchesSearch, meOf, nameOf, presenceOf, PRESENCE_WORDS, profileFacts, readView, roleOf, roleWord, statusOf, TEAM_WORDS, teamHeadline, teamList, writeView } from "./desk_team_pure";
 const P = (name: string, o: Partial<StaffPerson> = {}): StaffPerson => ({ name, role: "agent", online: false, scheduled: false, on_shift: false, signed_in_minutes: null, id: null, ...o });
 const ME = "11111111-1111-4111-8111-111111111111";
 const team = [P("Zed", { online: true }), P("Command Head", { role: "owner", online: true, id: ME, signed_in_minutes: 3 }), P("Amna", { scheduled: true, on_shift: true }), P("Bilal")];
@@ -37,8 +37,8 @@ describe("Team page (D5c part 3f PP-25)", () => {
   });
   test("presence is a shape and a word", () => { expect(presenceOf(team[0])).toBe("on"); expect(presenceOf(team[2])).toBe("gap"); expect(presenceOf(team[3])).toBe("off"); expect(PRESENCE_WORDS.gap).toBe("On shift, not online"); });
   test("the sign-in address shows only for the person himself; a colleague never gets one", () => {
-    const mine = profileFacts(team[1], { id: ME, email: "resolutionhub@anexomail.com" }); expect(mine.find((x) => x.k === "Sign-in address")?.v).toBe("resolutionhub@anexomail.com"); expect(mine.find((x) => x.k === "Sign-in")?.v).toBe("Signed in 3 min ago");
-    expect(profileFacts(team[0], { id: ME, email: "resolutionhub@anexomail.com" }).some((x) => x.k === "Sign-in address")).toBe(false);
+    const mine = profileFacts(team[1], { id: ME, email: "resolutionhub@anexomail.com" }); expect(mine.find((x) => x.k === "Email")?.v).toBe("resolutionhub@anexomail.com"); expect(mine.find((x) => x.k === "Last sign-in")?.v).toBe("Signed in 3 min ago");
+    expect(profileFacts(team[0], { id: ME, email: "resolutionhub@anexomail.com" }).some((x) => x.k === "Email")).toBe(false);
     expect(isMe(P("x"), ME)).toBe(false); expect(isMe(team[1], null)).toBe(false);
   });
   test("headline, own account answer and the remembered view fail safe", () => {
@@ -50,5 +50,22 @@ describe("Team page (D5c part 3f PP-25)", () => {
   test("the screen uses the signed doors only and the Hub colours (no green)", () => {
     const src = readFileSync(new URL("./DeskTeam.tsx", import.meta.url), "utf8");
     expect(src).toContain('deskCall("POST", "/desk/v1/staff/board"'); expect(src).toContain("openPhotoDialog"); expect(src).not.toMatch(/fetch\(|5ec79a|#7fd1a0/i);
+  });
+  test("his 9 Dec 04:25 word: the title is written like the logo lockup, the A mark with ANEXO and TEAM spread under it", () => {
+    const src = readFileSync(new URL("./DeskTeam.tsx", import.meta.url), "utf8");
+    expect(src).toContain("BrandMark compact"); expect(src).toContain("ANEXO"); expect(src).toContain('"TEAM".split("")'); expect(src).toContain("ax-platinum-text"); expect(src).toContain('aria-label="Anexo Team"');
+  });
+  test("demo V2 match: slash key, copy email, last sign-in, the founder card has no second badge", () => {
+    const src = readFileSync(new URL("./DeskTeam.tsx", import.meta.url), "utf8");
+    expect(src).toContain("slashWantsSearch"); expect(src).toContain("W.copyEmail"); expect(src).toContain("clipboard.writeText"); expect(src).toContain("!isFounder(p) && <span className=\"dtm-role\">"); expect(TEAM_WORDS.onlySelf("Amna")).toBe("You can see this picture, but only Amna can change it.");
+    expect(profileFacts(team[1], { id: ME, email: "a@b.c" }).map((x) => x.k)).toContain("Last sign-in");
+  });
+  test("the slash key jumps to the search only when nobody is typing and no panel is open", () => {
+    expect(slashWantsSearch("/", false, false, false, "BODY", false, false)).toBe(true);
+    expect(slashWantsSearch("/", false, false, false, "INPUT", false, false)).toBe(false); expect(slashWantsSearch("/", false, false, false, "div", true, false)).toBe(false);
+    expect(slashWantsSearch("/", true, false, false, "BODY", false, false)).toBe(false); expect(slashWantsSearch("/", false, false, false, "BODY", false, true)).toBe(false); expect(slashWantsSearch("a", false, false, false, "BODY", false, false)).toBe(false);
+  });
+  test("the 24 hour line is drawn only with two hours in a row", () => {
+    expect(hasHistory([null, null, 0, null, 1, null])).toBe(false); expect(hasHistory([])).toBe(false); expect(hasHistory([null, 1, 2, null])).toBe(true);
   });
 });
