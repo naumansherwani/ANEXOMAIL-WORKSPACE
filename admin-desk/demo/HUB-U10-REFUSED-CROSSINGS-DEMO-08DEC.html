@@ -1,0 +1,46 @@
+<title>Refused Crossings Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#060B19;--ink:#E8EEF9;--mute:#9FB3D6;--line:rgba(160,200,255,.16);--glass:rgba(12,22,46,.62);--blue:#6FA6F2;--amber:#e6c36a;--red:#f08a8a;--ok:#7fd1a8;color-scheme:dark}
+body{margin:0;background:linear-gradient(180deg,#060B19,#0A1730 48%,#0F3460);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding-block:22px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:900px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;background:linear-gradient(90deg,#E8EEF9,#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.l{color:var(--mute);margin:0 0 16px;max-width:68ch}
+.note{border:1px dashed rgba(230,195,106,.5);border-radius:12px;padding:10px 14px;color:var(--mute);margin:0 0 16px;font-size:13.5px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}@media(max-width:600px){.kp{grid-template-columns:1fr}}
+.k{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.k b{font-size:26px;display:block}.k span{color:var(--mute);font-size:12.5px}
+.ch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.ch button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;cursor:pointer}.ch button[aria-pressed=true]{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.r{background:var(--glass);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.r>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.5rem 1fr auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:12px 14px;cursor:pointer}
+.r>button:focus-visible{outline:2px solid #8FB8FF;outline-offset:-2px}
+.r>button:hover{background:rgba(143,184,255,.06)}
+.t{color:var(--mute);font-size:13px}.why{font-weight:600}.why small{display:block;color:var(--mute);font-weight:400}
+.chip{border-radius:99px;padding:3px 10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.c-ref{color:var(--red);border-color:rgba(240,138,138,.45)}.c-wait{color:var(--amber);border-color:rgba(230,195,106,.45)}.c-held{color:#c9b6ff;border-color:rgba(167,139,250,.5)}.c-ok{color:var(--ok);border-color:rgba(127,209,168,.45)}
+.d{display:none;padding:2px 14px 14px;border-top:1px solid var(--line);color:var(--mute)}.r[data-open=true] .d{display:block}
+dl{display:grid;grid-template-columns:9rem 1fr;gap:6px 12px;margin:10px 0}@media(max-width:560px){dl{grid-template-columns:1fr}}dt{color:var(--mute)}dd{margin:0;color:var(--ink);word-break:break-all}
+.next{background:rgba(111,166,242,.10);border:1px solid rgba(111,166,242,.3);border-radius:10px;padding:10px 12px;color:var(--ink)}
+@media(max-width:560px){.r>button{grid-template-columns:1fr auto}.r>button .t{grid-column:1/-1}}
+</style>
+<div class="w">
+<h1>Refused crossings</h1>
+<p class="l">Inside Bridge, the Hub shows every message from the Founder side that did not get through, with the plain reason, the time and the request number. Nothing here can be pressed: the Hub never calls the Founder side.</p>
+<p class="note">Demo only, made-up rows. Not built. It waits for your pick and your word code kero.</p>
+<div class="kp"><div class="k"><b>3</b><span>Refused in the last 24 hours</span></div><div class="k"><b>1</b><span>Sender still trying by itself</span></div><div class="k"><b>1</b><span>Held by the sender after 8 tries</span></div></div>
+<div class="ch" role="group" aria-label="Filter"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="ref">Refused</button><button aria-pressed="false" data-f="wait">Still trying</button><button aria-pressed="false" data-f="held">Held</button></div>
+<ul id="L"></ul>
+<p class="l" style="margin-top:14px;font-size:13px">Why no button: the Hub only answers; it never sends anything to the Founder side. The sender there retries by itself with the same request number, so a repeat can never open a second case.</p>
+</div>
+<script>
+const R=[
+{k:"ref",t:"06:21",why:"Window was closed",sub:"The connection was switched off when the message arrived",chip:"Refused",id:"ANEXOM-REQ-7K2Q-41",next:"Open the connection window in Bridge, then the sender delivers it by itself on its next try. Nothing to press on this row.",last:"Today 06:21 (GMT+5), last arrival seen"},
+{k:"wait",t:"06:09",why:"Request too old",sub:"It reached the Hub after its time limit of 60 seconds",chip:"Sender still trying",id:"ANEXOM-REQ-3M8D-17",next:"The sender builds a fresh signed copy with the same request number and tries again with growing waits, up to 8 times.",last:"Today 06:09 (GMT+5), last arrival seen"},
+{k:"held",t:"Yesterday 22:40",why:"Unknown or retired key",sub:"The signing key is not on the Hub's list",chip:"Held by sender",id:"ANEXOM-REQ-9B5X-02",next:"After 8 tries the sender holds the row. Register the current key in Bridge, then the Founder side can send it again.",last:"Yesterday 22:40 (GMT+5), last arrival seen"}];
+const L=document.getElementById("L");let f="all";
+const cls={ref:"c-ref",wait:"c-wait",held:"c-held"};
+function draw(){L.innerHTML="";R.filter(r=>f==="all"||r.k===f).forEach((r,i)=>{const li=document.createElement("li");li.className="r";li.dataset.open="false";
+li.innerHTML=`<button type="button" aria-expanded="false"><span class="t">${r.t}</span><span class="why">${r.why}<small>${r.sub}</small></span><span class="chip ${cls[r.k]}">${r.chip}</span></button><div class="d"><dl><dt>Request number</dt><dd>${r.id}</dd><dt>Last arrival seen</dt><dd>${r.last}</dd><dt>Reason</dt><dd>${r.why}</dd></dl><div class="next"><b>What happens next</b><br>${r.next}</div></div>`;
+const b=li.querySelector("button");b.onclick=()=>{const o=li.dataset.open!=="true";li.dataset.open=o;b.setAttribute("aria-expanded",o)};L.appendChild(li)})}
+document.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll(".ch button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});draw();
+</script>
