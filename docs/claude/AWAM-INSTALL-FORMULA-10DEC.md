@@ -1,0 +1,23 @@
+# AWAM INSTALL FORMULA (his 10 Dec 2026 01:58 PKT, STANDING, SAME FOR EVERY PACKAGE: Max, Premium, Business Pro, Business, Pro, Basic)
+
+His order: keep only TWO main installs (SQL and WEB), plus ONE restart. Verified in the scripts' own headers on 10 Dec.
+Awam never uses the Desk lines (desk-install.sh, desk-sql-install.sh). Those belong to the Hub only.
+
+1. SQL (awam database, E-series only). Run ONLY when the step added a new E-number SQL file.
+   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/sql-run.sh) 2>&1 | tail -25
+   Runs new E37+ files in number order from the sha ledger (/var/lib/anexomail/sql-applied.tsv), then their CHECK_E files. A file already applied never runs again. E28 and E36 (test-account seeds) are NOT in AUTO: they need a password and have their own script (for Max: max-account.sh).
+
+2. WEB (awam website). Run for EVERY screen or TypeScript change.
+   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/pull.sh) 2>&1 | tail -15
+   Syncs docs, applies DEPLOY-MANIFEST.txt files with a sha guard, builds, ALWAYS runs pm2 restart anexomail-web and pm2 save, then the health check. Web only: it never touches Rust (anexomail-rust) or the Brain.
+
+3. RUST (awam advance technology, same formula as the Hub). Run ONLY when a server/rust/* file changed.
+   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/rust-engine-install.sh) 2>&1 | tail -15
+   One backup, one build, ONE restart of anexomail-rust, one /rpc/health check, rollback to the old binary if health is not 200. So the restart is INSIDE this command.
+
+4. THE ONE RESTART LINE (only when Rust must restart WITHOUT a new build, for example after an env change; never after command 3, which already restarts):
+   pm2 restart anexomail-rust --update-env && pm2 save && sleep 3 && curl -s -o /dev/null -w "rust /rpc/health %{http_code}\n" --max-time 5 http://127.0.0.1:3200/rpc/health
+
+ORDER when several apply: 1 SQL, then 3 RUST, then 2 WEB (SQL first so the tables exist; Rust before web so the screen finds its door).
+Every reply says plainly which of the three are needed and which are NOT needed (Rule 75B, ONE line each, no quotes, no heredoc).
+Read-only look scripts (for example max-account-look.sh) run first and he pastes the output before any seed.
