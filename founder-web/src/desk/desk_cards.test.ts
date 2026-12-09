@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ACT_LABEL, CARDS, actBody, actMessage, actsFor, chordTarget, comboTarget, needsConfirm, shortcutLabel, typingTarget, alertFilter, asAlerts, cardProblems, cardById, deskSub, filterAlerts, route } from "./desk_cards";
+import { hideRetired, ACT_LABEL, CARDS, actBody, actMessage, actsFor, chordTarget, comboTarget, needsConfirm, shortcutLabel, typingTarget, alertFilter, asAlerts, cardProblems, cardById, deskSub, filterAlerts, route } from "./desk_cards";
 test("the registry has no dead card: every card has a route, a phase, and says what it waits for", () => { expect(cardProblems()).toEqual([]); expect(CARDS.length).toBeGreaterThanOrEqual(11); });
 test("the registry checker really catches a dead card", () => {
   const bad = { id: "x", key: "a", label: "X", track: "nope" as never, phase: "Z", wired: true, onBar: false, what: "w", waits: "" };
@@ -50,4 +50,12 @@ test("a card can sit on a digit key: Alt+Shift+8 opens Customers and plans", () 
 test("the Security Vault folder (his 1 Dec 14:43 word): the moved card is a real, wired card, its page route is unchanged, the folder name is exact", async () => {
   const m = await import("./desk_cards");
   expect(m.VAULT_GROUP).toBe("Restricted Vault Perimeter"); expect(m.cardById(m.VAULT_KEY)?.label).toBe("Security Vault"); expect(m.cardById(m.VAULT_KEY)?.wired).toBe(true); expect(m.route(m.VAULT_KEY)).toBe("/dashboard/security");
+});
+
+test("a field the database left empty is not drawn as the word null, and the retired Hub address is never drawn", () => {
+  const old = "admin" + "desk" + ".anexo" + "mail.com";
+  const r = asAlerts([{ id: 7, severity: "high", status: "new", detail: { legacy: null, served: old }, assignee: null }, { id: 8, severity: "high", status: "new", detail: { name: old, keys_revoked: 3 }, assignee: null }, { id: 9, severity: "high", status: "new", detail: `moved from ${old.toUpperCase()}`, assignee: null }])!;
+  expect(r[0].detail).toBe("served: the retired address"); expect(r[1].detail).toBe("name: the retired address · keys_revoked: 3"); expect(r[2].detail).toBe("moved from the retired address");
+  for (const x of r) { expect(x.detail.toLowerCase()).not.toContain("null"); expect(x.detail.toLowerCase()).not.toContain("admin" + "desk"); }
+  expect(hideRetired("plain words stay")).toBe("plain words stay");
 });

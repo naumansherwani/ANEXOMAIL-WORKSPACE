@@ -7,7 +7,7 @@ import { DeskCardGrid, DeskSubPage } from "./DeskCards";
 import type { Nav } from "./DeskNav";
 import type { Snapshot } from "./desk_stream";
 import { canSeeTech, systemsModel } from "./desk_systems_pure";
-import { route } from "./desk_cards";
+import { route, cardById } from "./desk_cards";
 import type { Bar } from "./desk_bridge_pure";
 import { DeskKeys, type KeyItem } from "./DeskKeys";
 import { keyLabel } from "./desk_keys";
@@ -181,7 +181,8 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
   const [kb, setKb] = useState<"" | "palette" | "help">("");
   useEffect(() => { const on = (e: Event) => setKb((e as CustomEvent<"palette" | "help">).detail); window.addEventListener("desk-keys", on); return () => window.removeEventListener("desk-keys", on); }, []);
   const here = navList.find((n) => n.key === (sub || "dashboard")), hereLabel = here ? here.label : sub === "settings" ? "Settings" : "";
-  useEffect(() => { document.title = tabTitle(hereLabel); }, [hereLabel]);
+  const shownLabel = hereLabel || (cardById(sub)?.label ?? "");   // a page opened from a card (Service health, Reports ...) has no sidebar item: its tab title and breadcrumb take the card name, not the bare product name (his 9 Dec 2026 strict look)
+  useEffect(() => { document.title = tabTitle(shownLabel); }, [shownLabel]);
   const kbItems: KeyItem[] = navList.map((n) => ({ id: n.key, label: n.label, keys: keyLabel(n.key) }));
   // his 22 Nov 07:49: the ANEXOMAIL brand is a link. On a sub page it goes back to the dashboard; already on the dashboard it refreshes the page. Modified clicks fall through to the browser.
   const goHome = (e: ReactMouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); if (sub) nav("/dashboard"); else window.location.reload(); };
@@ -221,7 +222,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
           {sub !== "settings" && <div><p className="dsk-hi">{greeting(d.getHours())}{first ? "," : ""}</p><DeskTitle /></div>}
           <div className="dsk-clock" aria-label={`${clock}, ${date}, ${zoneWord(d)}`}>{clock}<small>{date} · {zoneWord(d)}</small></div>
         </header>
-        {me && <nav className="dsk-crumbs" aria-label="Where you are"><ol>{crumbs(hereLabel).map((c) => <li key={c.label}>{c.to ? <a href={c.to} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); nav(c.to!); }}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav>}
+        {me && <nav className="dsk-crumbs" aria-label="Where you are"><ol>{crumbs(shownLabel).map((c) => <li key={c.label}>{c.to ? <a href={c.to} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); nav(c.to!); }}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav>}
         {err && <p role="alert" className="dsk-err">{err}</p>}
         {me && bar && !sub && <><DeskCommandBar bar={bar} nav={nav} tech={canSeeTech(me.role)} sys={systemsModel(live, snap?.data ?? {}, me.role)} /><DeskCardGrid nav={nav} /></>}
         {me && sub && snap && <DeskSubPage sub={sub} search={search} hash={hash} snap={snap} nav={nav} role={me.role} act={act} />}

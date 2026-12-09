@@ -61,9 +61,13 @@ export function filterAlerts(rows: AlertRow[], f: ReturnType<typeof alertFilter>
   const closed = (s: string) => s === "resolved" || s === "false_positive";
   return rows.filter((r) => (f.severity === "urgent" ? r.severity === "critical" && !closed(r.status) : true) && (f.status === "unacked" ? r.status === "new" : true));
 }
+/** His 6 Dec 2026 order (BL-R3A0-MIGRATE): the retired Hub address is never seen on any screen. A ledger line keeps what was written, so the screen hides it when it draws the line. The pattern is written with one-letter classes so the built file never carries the name whole. */
+const RETIRED_ADDRESS = /adm[i]n[d]esk\.anexomail\.com/gi;
+export const hideRetired = (s: string): string => s.replace(RETIRED_ADDRESS, "the retired address");
+/** A field the database left empty (null) is not a fact, so it is not drawn as the word null (his 9 Dec 2026 strict look at Alerts). */
 const detailText = (d: unknown): string => {
-  if (typeof d === "string") return d;
-  if (d && typeof d === "object") return Object.entries(d as Record<string, unknown>).slice(0, 4).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(" · ").slice(0, 300);
+  if (typeof d === "string") return hideRetired(d);
+  if (d && typeof d === "object") return hideRetired(Object.entries(d as Record<string, unknown>).filter(([, v]) => v !== null && v !== undefined).slice(0, 4).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(" · ")).slice(0, 300);
   return "";
 };
 /** Alert rows from the stream. The database sends id as a number (bigint) and detail as a JSON object: both are accepted; anything else is refused. */

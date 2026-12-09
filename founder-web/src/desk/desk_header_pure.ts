@@ -116,6 +116,7 @@ export const HEADER_CSS = `
 .dsk-crumbs{margin:10px 0 10px;font-size:13px;color:var(--mute)}
 .dsk-crumbs ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.dsk-crumbs li+li::before{content:"›";margin-inline-end:6px;opacity:.7}
 .dsk-crumbs a{display:inline-flex;align-items:center;min-height:24px;color:var(--mute);text-decoration:none}.dsk-crumbs a:hover{color:var(--ink);text-decoration:underline}
+@media (pointer:coarse),(max-width:820px){.dsk-crumbs a{min-height:44px}}
 .dsk-crumbs [aria-current=page]{color:var(--ink);font-weight:600}
 .dsk-menu .dsk-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.dsk-menu .dsk-mrow span{color:var(--mute);font-size:13px}
 .dkb-g{list-style:none;margin:6px 12px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8FB8FF}
