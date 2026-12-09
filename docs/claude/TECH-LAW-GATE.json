@@ -11171,6 +11171,36 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 02:21 PKT: the WEB install is too slow, it must compile and finish in under 3 minutes (pull.sh now batches the per-file work and prints a TIME line per step)."
+  },
+  {
+   "id": "BL-AWAM-MX-57",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "register_test_account",
+   "status": "ok",
+   "why": "the two .test accounts are registered in the E76 test registry BEFORE the seed claims the address (first run failed with handle_reserved)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:54 PKT: where is the password, the account seed failed on his server (handle_reserved), the E76 test registry step was missing."
+  },
+  {
+   "id": "BL-AWAM-MX-58",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "KUCH GALAT (upar dekho)",
+   "status": "ok",
+   "why": "the seed script never says DONE or points to a password file when a seed failed (the first run printed DONE after two FAILs)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:54 PKT: where is the password, the account seed failed on his server (handle_reserved), the E76 test registry step was missing."
+  },
+  {
+   "id": "BL-AWAM-MX-59",
+   "file": "docs/cursor-work/server/sql-run.sh",
+   "must": "test_accounts_step",
+   "status": "ok",
+   "why": "the test accounts are made by the SQL line itself (also on a rerun with no new E-file), so the awam install stays exactly two lines",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:55 PKT: why three lines, the pattern is SQL then WEB only; the test accounts are made by the SQL line."
   }
  ]
 }

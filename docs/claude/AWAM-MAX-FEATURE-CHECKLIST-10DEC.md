@@ -67,3 +67,6 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-54 WEB pull speed (his word 10 Dec 02:21, under 3 minutes): the manifest sha guard runs in one process with one git cat-file batch, same lines, same guard. Code: docs/cursor-work/server/pull.sh.
 - MX-55 WEB pull speed: the docs sync and the server==repo proof hash every file in one process (git hash-object --stdin-paths). Code: docs/cursor-work/server/pull.sh.
 - MX-56 WEB pull prints a TIME line (status, docs-sync, manifest, build, proof, total) so the real slow step is seen on his paste, never guessed. Code: docs/cursor-work/server/pull.sh.
+- MX-57 The two .test accounts are put in the E76 test registry (register_test_account) before the E28 seed claims the address; a name ending in .test is otherwise refused as handle_reserved. Code: docs/cursor-work/server/max-account.sh.
+- MX-58 The seed script says DONE and points to the password file only when both seeds really worked; on a failure it prints KUCH GALAT and exits non-zero. Code: docs/cursor-work/server/max-account.sh.
+- MX-59 The test accounts are made by the SQL line itself (sql-run.sh test_accounts_step, also on a rerun with no new E-file): the awam install stays exactly two lines, SQL then WEB. Code: docs/cursor-work/server/sql-run.sh.

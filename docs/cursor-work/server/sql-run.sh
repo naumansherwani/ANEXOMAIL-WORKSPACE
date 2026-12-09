@@ -19,6 +19,21 @@ SRC_DIR="${SRC_DIR:-}"   # sirf test ke liye: git ki jagah folder se padho
 command -v psql >/dev/null || { echo "FAIL: psql nahi mila"; exit 2; }
 mkdir -p "$(dirname "$LEDGER")" 2>/dev/null; touch "$LEDGER" 2>/dev/null || { echo "FAIL: $LEDGER likh nahi sakta"; exit 2; }
 [ -n "$SRC_DIR" ] || git -C "$REPO" fetch -q origin main 2>/dev/null
+# TEST ACCOUNTS (his 10 Dec 2026 02:55 word: awam install = EXACTLY TWO lines, SQL then WEB, never a third): the Business Max and Business Premium test accounts
+# are made at the END of the AUTO run (also when there is no new E-file, so a failed first try is retried), after the E-files that widen the plan lists (E219, E220).
+# max-account.sh is idempotent ("pehle se hai"), registers the .test names in the E76 registry first, seeds with the E28 seed, and keeps the passwords ONLY in
+# /root/test-accounts (chmod 600), never on the screen.
+test_accounts_step() {
+  [ -z "$SRC_DIR" ] || return 0
+  local TS out mrc; TS="$(mktemp)"
+  if git -C "$REPO" show "origin/main:docs/cursor-work/server/max-account.sh" >"$TS" 2>/dev/null && [ -s "$TS" ]; then
+    echo "== TEST ACCOUNTS (Business Max + Business Premium)"
+    out="$(bash "$TS" 2>&1 </dev/null)"; mrc=$?
+    echo "$out" | tail -8
+    if [ $mrc -ne 0 ]; then echo "!! TEST ACCOUNTS FAIL (upar ki lines Claude ko bhejein)"; rm -f "$TS"; return 1; fi
+  fi
+  rm -f "$TS"; return 0
+}
 APPLIED=""
 T="$(mktemp)"; trap 'rm -f "$T"' EXIT
 AUTO=0
@@ -38,7 +53,7 @@ if [ $# -eq 0 ]; then
     [ -n "$h2" ] && grep -q "^$f	$h2	" "$LEDGER" && continue
     set -- "$@" "$f"
   done
-  [ $# -gt 0 ] || { echo "AUTO: koi nayi SQL nahi — sab kuch ledger mein pehle se chali hui hai."; exit 0; }
+  [ $# -gt 0 ] || { echo "AUTO: koi nayi SQL nahi — sab kuch ledger mein pehle se chali hui hai."; test_accounts_step; exit $?; }
   echo "AUTO: nayi SQL tarteeb se: $*"
   NEWSQL="$*"
 fi
@@ -103,5 +118,6 @@ if [ "$AUTO" = 1 ] && [ $rc -eq 0 ]; then
     echo "$out" | grep -q ' | f$' && { echo "!! CHECK_$num mein FAIL row hai"; rc=1; }
   done
 fi
+if [ "$AUTO" = 1 ] && [ $rc -eq 0 ]; then test_accounts_step || rc=1; fi
 [ $rc -eq 0 ] && echo "DONE: sab theek." || echo "DONE: lekin upar FAIL hai."
 exit $rc
