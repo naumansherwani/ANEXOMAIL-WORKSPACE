@@ -192,7 +192,7 @@ founder-web/dist-desk/assets/Inter-Medium-DofoG70T.woff2
 founder-web/dist-desk/assets/Inter-Regular-DK7peppx.woff2
 founder-web/dist-desk/assets/Inter-SemiBold-CF8ghLaY.woff2
 founder-web/dist-desk/assets/anexomail_desk_kernel_bg-YvaXp0Vz.wasm
-founder-web/dist-desk/assets/desk-CMheoiGB.js
+founder-web/dist-desk/assets/desk-CO2-_b5T.js
 founder-web/dist-desk/assets/desk-DfPWxxn6.css
 founder-web/dist-desk/assets/kernel.worker-BBbvh1gZ.js
 founder-web/dist-desk/assets/three.module-C0S06CcT.js
@@ -383,6 +383,7 @@ founder-web/src/desk/DeskAvatar.tsx
 founder-web/src/desk/DeskBindException.tsx
 founder-web/src/desk/DeskBoot.tsx
 founder-web/src/desk/DeskBridge.tsx
+founder-web/src/desk/DeskBridgePeers.tsx
 founder-web/src/desk/DeskBridgeRefused.tsx
 founder-web/src/desk/DeskBridgeReliability.tsx
 founder-web/src/desk/DeskCards.tsx
@@ -489,6 +490,8 @@ founder-web/src/desk/desk_mailposture_pure.test.ts
 founder-web/src/desk/desk_mailposture_pure.ts
 founder-web/src/desk/desk_packages_pure.test.ts
 founder-web/src/desk/desk_packages_pure.ts
+founder-web/src/desk/desk_peers_pure.test.ts
+founder-web/src/desk/desk_peers_pure.ts
 founder-web/src/desk/desk_photo.ts
 founder-web/src/desk/desk_photo_auto.test.ts
 founder-web/src/desk/desk_photo_auto.ts

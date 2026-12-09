@@ -728,6 +728,7 @@ docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs
+docs/claude/anexomail-command-center/admin-desk/server/src/bridge_peers.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge_refused.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge_reliability.rs
 docs/claude/anexomail-command-center/admin-desk/server/src/bridge_screen.rs
@@ -864,6 +865,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD79.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -952,6 +954,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD76-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD77-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD78-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD79-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD80-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql

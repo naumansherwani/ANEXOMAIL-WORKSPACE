@@ -10204,6 +10204,267 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-290",
+   "why": "U11-51 peer screen V2 in real code: the read door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_peers(p_actor uuid, p_window text DEFAULT '24h', p_test boolean DEFAULT false)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-291",
+   "why": "U11-52 peer screen V2 in real code: small cell honesty",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.bridge_peer_cell(p_whole bigint, p_value bigint)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-292",
+   "why": "U11-53 peer screen V2 in real code: typical delay is the middle value, never an average",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "'typical_ms', desk.bridge_rel_q(pp.lags, 0.5, desk.bridge_rel_min('p50'))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-293",
+   "why": "U11-54 peer screen V2 in real code: the program card data",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "'key', CASE WHEN k.key_id IS NULL THEN 'unlisted' WHEN k.retired_at IS NOT NULL THEN 'retired' ELSE 'live' END,",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-294",
+   "why": "U11-55 peer screen V2 in real code: where labels begin",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "SELECT jsonb_build_object('begin', desk.bridge_ms(min(noted_at)), 'lines', count(*)) INTO lab FROM desk.fadm_bridge_arrival_peer",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-295",
+   "why": "U11-56 peer screen V2 in real code: sealed days of the program record",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_bridge_peer_day (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-296",
+   "why": "U11-57 peer screen V2 in real code: a day can only be sealed when it is over, in order, with numbers made by the database",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.bridge_peer_day_chain() RETURNS trigger",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-297",
+   "why": "U11-58 peer screen V2 in real code: the sealed days cannot be changed or cut",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE TRIGGER bridge_peer_day_ro BEFORE UPDATE OR DELETE ON desk.fadm_bridge_peer_day FOR EACH ROW EXECUTE FUNCTION desk.bridge_append_only();",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-298",
+   "why": "U11-59 peer screen V2 in real code: sealing happens by itself, never by a caller's number",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.bridge_peer_freeze_due(p_actor uuid, p_max integer DEFAULT 7)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-299",
+   "why": "U11-60 peer screen V2 in real code: coherence audit between ad79 and ad80",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.bridge_peer_audit() RETURNS jsonb",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-300",
+   "why": "U11-61 peer screen V2 in real code: check record, five methods",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_peers_check(p_actor uuid) RETURNS jsonb",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-301",
+   "why": "U11-62 peer screen V2 in real code: the sealed days verify themselves",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_peer_day_verify() RETURNS boolean",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-302",
+   "why": "U11-63 peer screen V2 in real code: rights: public nothing, the app login only the two doors",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql",
+   "must": "REVOKE ALL ON FUNCTION desk.bridge_peer_cell(bigint, bigint), desk.bridge_peer_calc(timestamptz, text, boolean)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-303",
+   "why": "U11-64 peer screen V2 in real code: the rust doors",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_peers.rs",
+   "must": "pub const PEERS_FIELDS: [&str; 9] = [\"why\", \"v\", \"now\", \"test\", \"window\", \"min_n\", \"programs\", \"problems\", \"labels\"];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-304",
+   "why": "U11-65 peer screen V2 in real code: the routes are mounted",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/bridge/peers\", post(bridge_peers::peers))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-305",
+   "why": "U11-66 peer screen V2 in real code: rule 52 for this phase, stated in code and tested",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_peers.rs",
+   "must": "pub const RULE52_PEERS: &str = \"Ed25519 AND ML-DSA-65 signed answers verified by the Rust WASM kernel;",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-306",
+   "why": "U11-67 peer screen V2 in real code: the screen reads the answer strictly",
+   "file": "founder-web/src/desk/desk_peers_pure.ts",
+   "must": "export function parsePeers(j: unknown): View | null {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-307",
+   "why": "U11-68 peer screen V2 in real code: the screen checks the hub's small-cell honesty",
+   "file": "founder-web/src/desk/desk_peers_pure.ts",
+   "must": "function cell(o: Record<string, unknown>, k: string, small: boolean): number | null | undefined {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-308",
+   "why": "U11-69 peer screen V2 in real code: a program not known yet is never called not recorded",
+   "file": "founder-web/src/desk/desk_peers_pure.ts",
+   "must": "export const peerOf = (v: View | null, pk: string): Peer | null =>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-309",
+   "why": "U11-70 peer screen V2 in real code: the program answer reaches as far back as the problem list",
+   "file": "founder-web/src/desk/desk_peers_pure.ts",
+   "must": "export function windowForRange(range: string): WindowId {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-310",
+   "why": "U11-71 peer screen V2 in real code: v2 section 1 in real code: the program map at the top of the reliability tab",
+   "file": "founder-web/src/desk/DeskBridgeReliability.tsx",
+   "must": "<PeerPanel a={peers} asOf={asOf} />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-311",
+   "why": "U11-72 peer screen V2 in real code: v2 section 3 in real code: the ruler and the seal",
+   "file": "founder-web/src/desk/DeskBridgeReliability.tsx",
+   "must": "<PeerSeal a={peers} asOf={asOf} utc={utc} />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-312",
+   "why": "U11-73 peer screen V2 in real code: the seal checks by itself once",
+   "file": "founder-web/src/desk/DeskBridgePeers.tsx",
+   "must": "useEffect(() => { if (haveV && asOf === null && !ran.current) { ran.current = true; void check(); } }, [haveV, asOf, check]);",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-313",
+   "why": "U11-74 peer screen V2 in real code: v2 section 2 in real code: the program filter",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "<ProgramFilter v={peers} pks={base.map((x) => x.pk)} value={prog} onChange={setProg} />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-314",
+   "why": "U11-75 peer screen V2 in real code: v2 section 2 in real code: the program card in the open row",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "PeerRows v={peers} pk={p.pk} keyId={p.keyId} utc={tz === \"utc\"} />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-315",
+   "why": "U11-76 peer screen V2 in real code: the label sentence under the list",
+   "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
+   "must": "<LabelNote v={peers} />",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-316",
+   "why": "U11-77 peer screen V2 in real code: the screen asks again once for what it does not know",
+   "file": "founder-web/src/desk/DeskBridgePeers.tsx",
+   "must": "export function useAskAgain(v: P.View | null, pks: string[], reload: () => void): void {",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-317",
+   "why": "U11-78 peer screen V2 in real code: one call at a time, a bad answer keeps nothing, a 429 keeps the screen",
+   "file": "founder-web/src/desk/DeskBridgePeers.tsx",
+   "must": "export function usePeers(win: WindowId, test: boolean, on: boolean)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-318",
+   "why": "U11-79 peer screen V2 in real code: the words of demo v2 are the words of the screen, tested against the demo file",
+   "file": "founder-web/src/desk/desk_peers_pure.test.ts",
+   "must": "describe(\"the words of demo V2 are the words of the screen\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

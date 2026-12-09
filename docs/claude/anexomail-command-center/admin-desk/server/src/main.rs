@@ -35,6 +35,7 @@ mod name_log;   // BL-29CC1-D5C part 3f (AD75): the hybrid head signer of the na
 mod bridge_screen;
 mod bridge_refused;   // BL-29CC1-D5C U10 (AD71): the Refused crossings screen doors, read only except Mark seen, never a call to Executive Command
 mod bridge_reliability;   // BL-29CC1-D5C U11 (AD76): the Reliability tab door, read only, HTTP/3 only, closed shapes, never a call to Executive Command
+mod bridge_peers;   // BL-29CC1-D5C U11 peer screen (AD80): the sending program of every arrival line, read only, HTTP/3 only, closed shapes, never a call to Executive Command
 mod level;   // BL-29CC1-EXECWORD: the staff hierarchy doors (AD60), Tokio timeout + join + watch + semaphore
 mod pressure;
 mod security;
@@ -185,7 +186,7 @@ async fn main() {
         .route("/desk/v1/level/me", post(level::me)).route("/desk/v1/level/overview", post(level::overview))   // BL-29CC1-EXECWORD (AD60): own level and the matrix, any active staff, read only
         .route("/desk/v1/level/roster", post(level::roster)).route("/desk/v1/level/review", post(level::review)).route("/desk/v1/level/root", post(level::root)).route("/desk/v1/level/proof", post(level::proof))   // chairman only, open vault
         .route("/desk/v1/level/set", post(level::set))   // chairman only, open vault, ONE fresh hardware touch
-        .route("/desk/v1/bridge/refused", post(bridge_refused::screen)).route("/desk/v1/bridge/refused/seen", post(bridge_refused::seen)).route("/desk/v1/bridge/refused/proof", post(bridge_refused::proof)).route("/desk/v1/bridge/refused/check", post(bridge_refused::check)).route("/desk/v1/bridge/reliability", post(bridge_reliability::reliability))   // BL-29CC1-D5C U10 (AD71): any active staff, HTTP/3 only, closed shapes
+        .route("/desk/v1/bridge/refused", post(bridge_refused::screen)).route("/desk/v1/bridge/refused/seen", post(bridge_refused::seen)).route("/desk/v1/bridge/refused/proof", post(bridge_refused::proof)).route("/desk/v1/bridge/refused/check", post(bridge_refused::check)).route("/desk/v1/bridge/reliability", post(bridge_reliability::reliability)).route("/desk/v1/bridge/peers", post(bridge_peers::peers)).route("/desk/v1/bridge/peers/check", post(bridge_peers::check))   // BL-29CC1-D5C U10 (AD71): any active staff, HTTP/3 only, closed shapes
         .route("/desk/v1/bridge/screen", post(bridge_screen::screen))   // BL-29CC1-D5: the Bridge screen read door (any active staff, read only, HTTP/3 only)
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import type { Nav } from "./DeskNav";
 import * as P from "./desk_refused_pure";
+import * as PE from "./desk_peers_pure";
+import { LabelNote, PeerRows, ProgramFilter, useAskAgain, usePeers } from "./DeskBridgePeers";
 
 /** ADMIN DESK / RESOLUTION HUB BL-29CC1-D5C part 5 U10 (8 Dec 2026): the REFUSED CROSSINGS screen = demo V3 as real code.
  *  ONE code for 390 / 820 / 1200+ (fluid grids, 44 px targets, no sideways scroll). Every answer is kernel-verified through deskCall (Rule 52); a bad answer shows "Data unavailable" and keeps nothing.
@@ -70,6 +72,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   const [asOf, setAsOf] = useState<number | null>(null), [from, setFrom] = useState(""), [to, setTo] = useState(""), [tab, setTab] = useState<P.TabId>("p"), [filter, setFilter] = useState<P.FilterId>(OPEN_FILTER), [q, setQ] = useState("");
   const [openKeys, setOpenKeys] = useState<string[]>([]), [cur, setCur] = useState(-1), [menu, setMenu] = useState(false), [msg, setMsg] = useState(""), [views, setViews] = useState<P.SavedView[]>(() => P.loadViews(store())), [busy, setBusy] = useState("");
   const [chk, setChk] = useState<Record<string, string>>({}), [now, setNow] = useState(Date.now());
+  const [prog, setProg] = useState<PE.Filter>("all"), peerAns = usePeers(PE.windowForRange(range), test, asOf === null), peers = asOf === null ? peerAns.v : null;
   const wanted = useRef<string | null>(null);
   useEffect(() => { try { wanted.current = P.pkFromSearch(window.location.search); } catch { wanted.current = null; } }, []);
 
@@ -88,7 +91,9 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   useEffect(() => { if (!live || asOf !== null) return; const t = window.setInterval(() => void load(), POLL_MS); return () => window.clearInterval(t); }, [live, asOf, load]);
   useEffect(() => { const c = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(c); }, []);
 
-  const problems = useMemo(() => (v ? P.filterProblems(v.problems, filter, q) : []), [v, filter, q]);
+  const base = useMemo(() => (v ? P.filterProblems(v.problems, filter, q) : []), [v, filter, q]);
+  const problems = useMemo(() => PE.filterByProgram(base, peers, prog), [base, peers, prog]);
+  useAskAgain(peers, base.map((x) => x.pk), peerAns.reload);
   const arrivals = useMemo(() => (v ? P.filterArrivals(v.arrivals, q) : []), [v, q]);
   const counts = useMemo(() => (v ? P.filterCounts(v.problems) : { all: 0, open: 0, ack: 0, done: 0 }), [v]);
   const autoOpened = useRef(false);
@@ -164,7 +169,9 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
               {tab === "p" && P.FILTERS.map((f) => <button key={f.id} type="button" className="drf-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
               <button type="button" className="drf-btn alt" onClick={() => { setViews(P.saveView(store(), { tab, filter, q, range, test }, views)); setMsg("View saved on this device."); }}>Save this view</button>
             </div></>}
-          {tab === "p" && <Problems v={v} rows={problems} tz={tz} clock={clock} open={openKeys} toggle={toggle} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
+          {tab === "p" && <ProgramFilter v={peers} pks={base.map((x) => x.pk)} value={prog} onChange={setProg} />}
+          {tab === "p" && <Problems v={v} peers={peers} rows={problems} tz={tz} clock={clock} open={openKeys} toggle={toggle} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
+          {tab === "p" && <LabelNote v={peers} />}
           {tab === "a" && <ArrivalsList rows={arrivals} tz={tz} clock={clock} more={v.arrivalsMore} />}
           {tab === "v" && <SavedViews views={views} open={applyView} drop={(n) => setViews(P.dropView(store(), n, views))} />}
         </div>
@@ -196,7 +203,7 @@ function Chart({ v, tz, range, setRange, from, to, setFrom, setTo }: { v: P.View
       <div className="drf-leg">{P.LEGEND.map((l) => <span key={l.id}><i style={{ background: l.color }} />{l.label}</span>)}</div></div>}</section>;
 }
 
-function Problems({ v, rows, tz, clock, open: openKeys, toggle, cur, nav, mark, check, chk, copy, busy }: { v: P.View; rows: P.Problem[]; tz: P.Tz; clock: number; open: string[]; toggle: (s: string) => void; cur: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk: Record<string, string>; copy: (t: string, d: string) => Promise<void>; busy: string }) {
+function Problems({ v, peers, rows, tz, clock, open: openKeys, toggle, cur, nav, mark, check, chk, copy, busy }: { v: P.View; peers: PE.View | null; rows: P.Problem[]; tz: P.Tz; clock: number; open: string[]; toggle: (s: string) => void; cur: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk: Record<string, string>; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   if (rows.length === 0) return <p role="status" className="drf-note"><b>{v.problems.length === 0 ? "No refused crossing in this time range." : "No problem matches."}</b><br />{v.problems.length === 0 ? "Everything Executive Command sent was accepted, or nothing was sent." : "Change the filter or the search."}</p>;
   return <ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p, clock), open = openKeys.includes(p.pk); return <li key={p.pk} className="drf-prow" data-open={open}>
     <button type="button" aria-expanded={open} data-cur={cur === i ? "1" : "0"} onClick={() => toggle(p.pk)}>
@@ -204,10 +211,10 @@ function Problems({ v, rows, tz, clock, open: openKeys, toggle, cur, nav, mark, 
       <span className="drf-spark" title="Arrivals over the last 8 hours" aria-hidden="true">{P.sparkHeights(p.spark).map((h, k) => <i key={k} style={{ height: `${h}%` }} />)}</span>
       <span className="n">seen {p.n} time{p.n === 1 ? "" : "s"}<br />last {P.fmtTime(p.lastAt, tz, clock)}</span>
       <span className="drf-pill" data-t={chip.tone}>{chip.label}</span></button>
-    {open && <Open p={p} tz={tz} clock={clock} nav={nav} mark={mark} check={check} chk={chk[p.pk]} copy={copy} busy={busy} />}</li>; })}</ul>;
+    {open && <Open p={p} peers={peers} tz={tz} clock={clock} nav={nav} mark={mark} check={check} chk={chk[p.pk]} copy={copy} busy={busy} />}</li>; })}</ul>;
 }
 
-function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Problem; tz: P.Tz; clock: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk?: string; copy: (t: string, d: string) => Promise<void>; busy: string }) {
+function Open({ p, peers, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Problem; peers: PE.View | null; tz: P.Tz; clock: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk?: string; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   const j = P.journey(p, tz, clock), t = P.timelineWords(p, tz, clock), go = P.goOf(p), sig = P.sigChips(p);
   return <div className="drf-d">
     <h3 className="drf-h3">The whole journey</h3>
@@ -215,7 +222,7 @@ function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Proble
     <div className="drf-dg">
       <div><h3 className="drf-h3">What the Hub saw</h3><div className="drf-tl">{t.map((e, i) => <div key={i} title={e.hint} style={{ ["--dot" as string]: e.when === "Next" ? "#e6c36a" : P.DOT_COLOR[e.dot] }}>{e.text}{e.when && <small>{e.when}</small>}</div>)}</div></div>
       <div><h3 className="drf-h3">Details</h3>
-        <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
+        <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><PeerRows v={peers} pk={p.pk} keyId={p.keyId} utc={tz === "utc"} /><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
         <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}</div>
         <div className="drf-next"><b>What happens next</b><br />{P.nextWords(p, clock)}</div>
         <div className="drf-act">

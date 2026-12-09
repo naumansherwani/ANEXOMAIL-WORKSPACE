@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { deskCall } from "./desk_kernel";
 import type { Nav } from "./DeskNav";
 import * as P from "./desk_reliability_pure";
+import { PeerPanel, PeerSeal, usePeers } from "./DeskBridgePeers";
 
 /** ADMIN DESK / RESOLUTION HUB BL-29CC1-D5C part 6 step 1 U11 (9 Dec 2026): the RELIABILITY tab of the Executive Command link.
  *  ONE code for 390 / 820 / 1200+ (fluid grids, 44 px targets, no sideways scroll). Every answer is kernel-verified through deskCall (Rule 52: Ed25519 AND ML-DSA-65); a bad answer shows "Data unavailable" and keeps nothing.
@@ -55,6 +56,7 @@ export function DeskBridgeReliability({ nav }: { nav?: Nav }) {
   const [win, setWin] = useState<P.WindowId>(() => { try { const s = store()?.getItem(KEY); return s === "30d" || s === "90d" ? s : "24h"; } catch { return "24h"; } });
   const [test, setTest] = useState(false), [asOf, setAsOf] = useState<number | null>(null), [pick, setPick] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const seq = useRef(0), inflight = useRef(false), again = useRef(false);
+  const peers = usePeers(win, test, asOf === null);
 
   const body = useMemo(() => P.requestBody(win, test, asOf, Date.now()), [win, test, asOf]);
   const load = useCallback(async () => {
@@ -105,6 +107,7 @@ export function DeskBridgeReliability({ nav }: { nav?: Nav }) {
       {bad && <p role="alert" className="drl-box">{bad}</p>}
       {!v && !bad && <p role="status">Loading…</p>}
       {v && chart && <>
+        <PeerPanel a={peers} asOf={asOf} />
         <div className="drl-tiles">{tiles.map((t) => <div key={t.id} className="drl-box drl-tile" data-t={t.tone}><b>{t.value}</b><span>{t.label}</span><small>{t.note}</small></div>)}</div>
         <div className="drl-g2">
           <section className="drl-box" aria-label="Refusal limit"><div className="drl-hd"><h3 className="drl-h3">Refusal limit ({P.LIMIT_PCT} in 100)</h3>{v.success.band && <span className="drl-pill" data-t={P.BAND_WORDS[v.success.band].tone}>{P.BAND_WORDS[v.success.band].label}</span>}</div>
@@ -145,6 +148,7 @@ export function DeskBridgeReliability({ nav }: { nav?: Nav }) {
             {P.qualityLines(v).map((l) => <p key={l} className="drl-note">{l}</p>)}
             {P.NOTES.map((n) => <p key={n} className="drl-note">{n}</p>)}</section>
         </div>
+        <PeerSeal a={peers} asOf={asOf} utc={utc} />
         <p className="drl-foot">{P.FOOT} Keys: P pauses live.</p>
       </>}
       {msg && <div role="status" className="drl-toast">{msg}</div>}
