@@ -220,6 +220,18 @@ echo "server==repo: src same=$same differ=$differ missing=$missing"
 echo "backup      : $BK"
 echo "TIME (seconds): status=${T_STATUS:-0} docs-sync=${T_DOCS:-0} manifest=${T_MANIFEST:-0} build=${T_BUILD:-0} proof=${T_PROOF:-0} total=$((SECONDS - T_ALL))"
 if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
+  # TEST ACCOUNTS (his 10 Dec 2026 03:23 word: the password is asked by the WEB install, twice, like the Hub; the SQL line stays untouched). max-account.sh comes from
+  # origin/main, asks only when an account is missing or its password was not yet given, and never stores the password. It does not change this script's exit code.
+  if [ -z "${SKIP_TEST_ACCOUNTS:-}" ]; then
+    MAS="$(mktemp)"
+    if git -C "$W" show "origin/main:docs/cursor-work/server/max-account.sh" >"$MAS" 2>/dev/null && [ -s "$MAS" ]; then
+      echo "== TEST ACCOUNTS (Business Max + Business Premium)"
+      mout="$(bash "$MAS" 2>&1 </dev/null)"; mrc=$?
+      echo "$mout" | tail -12
+      [ "$mrc" -eq 0 ] || echo "!! TEST ACCOUNTS FAIL (upar ki lines Claude ko bhejein; web install khud theek hai)"
+    fi
+    rm -f "$MAS"
+  fi
   echo "OK - memory taza, server taza. Browser mein Ctrl+Shift+R."
 else
   echo "KUCH GALAT (upar dekho) - yeh poora output claude ko paste karo."

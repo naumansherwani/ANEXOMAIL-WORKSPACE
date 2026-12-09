@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ANEXOMAIL AWAM — TEST accounts business.max.test and business.premium.test (10 Dec 2026, his words 02:21 and 03:11). Same E28 seed as basic/pro/business/bpro.buyer.
-#   Normally it runs BY ITSELF at the end of the SQL line (sql-run.sh test_accounts_step), his rule: awam install = two lines, SQL then WEB. Direct form, only for a retry:
+#   It runs BY ITSELF at the end of the WEB line (pull.sh test_accounts, his 10 Dec 03:23 word: the WEB install asks the password, twice, like the Hub; the SQL line stays untouched). The install stays two lines, SQL then WEB. Direct form, only for a retry:
 #   git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/max-account.sh) 2>&1 | tail -25
 # Maqsad: in accounts se dekhna ke awam ko Business Max aur Business Premium kaisa dikhta hai (UI/UX ki ghaltiyan saamne). Plan ids business_max, business_premium (E201).
 # PASSWORD = WAHI UNIVERSAL TAREEKA jo Hub aur bizpro-login-fix.sh ka hai (his 03:11 word: web install, phir do bar password poochta hai, phir main login karta hoon):
@@ -28,9 +28,9 @@ trap 'unset PW PW2 pw_esc 2>/dev/null' EXIT
 [ -n "${WORKING_URL:-}" ] || { echo "FAIL: WORKING_URL khali ($SYNC_ENV)"; exit 2; }
 command -v psql >/dev/null || { echo "FAIL: psql nahi"; exit 2; }
 P(){ psql "$WORKING_URL" -X -Atq "$@"; }
-[ "$(P -c "select count(*) from public.workspace_plans where id in ('business_max','business_premium')")" = 2 ] || { echo "FAIL: workspace_plans mein business_max ya business_premium nahi (E201 pehle: sql-run.sh)"; exit 3; }
-[ "$(P -c "select count(*) from pg_constraint where conname='trial_accounts_plan_check' and pg_get_constraintdef(oid) ilike '%business_max%'")" = 1 ] || { echo "FAIL: E219 nahi chali (plan checks business_max ko mana karte hain): pehle SQL line chalayen"; exit 3; }
-[ "$(P -c "select count(*) from pg_constraint where conname='trial_accounts_plan_check' and pg_get_constraintdef(oid) ilike '%business_premium%'")" = 1 ] || { echo "FAIL: E220 nahi chali (plan checks business_premium ko mana karte hain): pehle SQL line chalayen"; exit 3; }
+[ "$(P -c "select count(*) from public.workspace_plans where id in ('business_max','business_premium')")" = 2 ] || { echo "FAIL: workspace_plans mein business_max ya business_premium nahi (E201 pehle: SQL line)"; exit 3; }
+[ "$(P -c "select count(*) from pg_constraint where conname='trial_accounts_plan_check' and pg_get_constraintdef(oid) ilike '%business_max%'")" = 1 ] || { echo "FAIL: E219 nahi chali (plan checks business_max ko mana karte hain): pehle SQL line chalayen, phir WEB line"; exit 3; }
+[ "$(P -c "select count(*) from pg_constraint where conname='trial_accounts_plan_check' and pg_get_constraintdef(oid) ilike '%business_premium%'")" = 1 ] || { echo "FAIL: E220 nahi chali (plan checks business_premium ko mana karte hain): pehle SQL line chalayen, phir WEB line"; exit 3; }
 git -C "$G" fetch -q origin main 2>/dev/null
 T="$(mktemp -d)"; trap 'rm -rf "$T"; unset PW PW2 pw_esc 2>/dev/null' EXIT
 git -C "$G" show origin/main:docs/cursor-work/sql/E28_seed_buyer_test_account.sql > "$T/E28.sql" || { echo "FAIL: E28 nahi mili"; exit 2; }
@@ -52,7 +52,7 @@ for row in "${ACCOUNTS[@]}"; do
 done
 
 if [ "$NEED" = 1 ]; then
-  [ -r /dev/tty ] || { echo "FAIL: terminal nahi — yeh script password poochti hai, SQL line ko terminal se chalayen (kuch nahi badla)"; exit 2; }
+  [ -r /dev/tty ] || { echo "FAIL: terminal nahi — yeh script password poochti hai, WEB line ko terminal se chalayen (kuch nahi badla)"; exit 2; }
   printf '%s\n' "Business Max + Business Premium test accounts: ek password rakhein (6 se zyada akshar), screen par nahi dikhega, kahin save nahi hota." >/dev/tty
   printf '%s' "   password: " >/dev/tty;       read -rs PW  </dev/tty; echo >/dev/tty
   printf '%s' "   dobara wohi: " >/dev/tty;    read -rs PW2 </dev/tty; echo >/dev/tty

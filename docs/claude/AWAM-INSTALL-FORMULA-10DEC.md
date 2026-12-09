@@ -1,4 +1,4 @@
-> 10 Dec 2026 02:55 PKT (his word, in anger: no third line): the awam install is EXACTLY TWO lines, SQL then WEB, for every package. The test accounts (business.max.test, business.premium.test) are made BY the SQL line at its end (sql-run.sh test_accounts_step runs max-account.sh, idempotent, retried on every run); passwords only in /root/test-accounts, never printed. Never give a separate third line for them again.
+> 10 Dec 2026 03:2x PKT (his word, 03:23: the password comes from the WEB install, twice, like the Hub; SQL stays intact): the awam install is EXACTLY TWO lines, SQL then WEB, for every package. The SQL line (sql-run.sh) has NO account step. The test accounts (business.max.test, business.premium.test) are made at the END of the WEB line (pull.sh runs max-account.sh from origin/main): it asks the password twice from a silent prompt, only when an account is missing or its password was not yet given, never stores it. Never give a separate third line for them again.
 
 # AWAM INSTALL FORMULA (his 10 Dec 2026 01:58 PKT, STANDING, SAME FOR EVERY PACKAGE: Max, Premium, Business Pro, Business, Pro, Basic)
 

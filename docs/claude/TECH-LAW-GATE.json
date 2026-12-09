@@ -11194,13 +11194,13 @@
   },
   {
    "id": "BL-AWAM-MX-59",
-   "file": "docs/cursor-work/server/sql-run.sh",
-   "must": "test_accounts_step",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "TEST ACCOUNTS (Business Max + Business Premium)",
    "status": "ok",
-   "why": "the test accounts are made by the SQL line itself (also on a rerun with no new E-file), so the awam install stays exactly two lines",
+   "why": "the test accounts step runs at the end of the WEB line (the web install asks the password twice, like the Hub); the SQL line stays untouched, the install stays exactly two lines",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
-   "live": "HIS WORDS 10 Dec 2026 02:55 PKT: why three lines, the pattern is SQL then WEB only; the test accounts are made by the SQL line."
+   "live": "HIS WORDS 10 Dec 2026 03:23 PKT: the password comes from the WEB install, not from SQL; SQL stays intact."
   },
  {
    "id": "BL-AWAM-MX-60",
