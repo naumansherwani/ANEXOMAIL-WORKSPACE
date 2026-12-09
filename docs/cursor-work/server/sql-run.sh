@@ -29,7 +29,7 @@ test_accounts_step() {
   if git -C "$REPO" show "origin/main:docs/cursor-work/server/max-account.sh" >"$TS" 2>/dev/null && [ -s "$TS" ]; then
     echo "== TEST ACCOUNTS (Business Max + Business Premium)"
     out="$(bash "$TS" 2>&1 </dev/null)"; mrc=$?
-    echo "$out" | tail -8
+    echo "$out" | tail -12
     if [ $mrc -ne 0 ]; then echo "!! TEST ACCOUNTS FAIL (upar ki lines Claude ko bhejein)"; rm -f "$TS"; return 1; fi
   fi
   rm -f "$TS"; return 0

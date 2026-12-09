@@ -11015,7 +11015,7 @@
   {
    "id": "BL-AWAM-MX-41",
    "file": "docs/cursor-work/server/max-account.sh",
-   "must": "-v plan=$PLAN",
+   "must": "-v plan=\"$PLAN\"",
    "status": "ok",
    "why": "Business Max: Max login test account script",
    "deadline": "2026-12-16",
@@ -11201,6 +11201,26 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 02:55 PKT: why three lines, the pattern is SQL then WEB only; the test accounts are made by the SQL line."
+  },
+ {
+   "id": "BL-AWAM-MX-60",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "dobara wohi:",
+   "status": "ok",
+   "why": "the test accounts ask the password TWICE from a silent prompt on the terminal (the repo universal way); no random password file any more",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 03:11 PKT: the universal way is the install asks the password twice and then he logs in; it was repeated a hundred times, the repo has the way written (bizpro-login-fix.sh, desk-owner.sh)."
+  },
+ {
+   "id": "BL-AWAM-MX-61",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "set pw '${pw_esc}'",
+   "status": "ok",
+   "why": "the password reaches SQL only through stdin (never the command line or ps) and is hashed with crypt(); error text masks it as <password>",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 03:11 PKT: the universal way is the install asks the password twice and then he logs in; it was repeated a hundred times, the repo has the way written (bizpro-login-fix.sh, desk-owner.sh)."
   }
  ]
 }
