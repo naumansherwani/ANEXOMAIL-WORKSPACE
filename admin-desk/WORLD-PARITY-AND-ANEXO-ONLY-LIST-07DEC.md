@@ -62,4 +62,5 @@ MUST-HAVE FROM THE TOP 3 FOR RELEASE 1.0: cases, routing by skill, SLA clocks an
 7 Setup wizard U12: TEST- tagged traffic kept out of counts, HTTP/3 QUIC, datagram pulse, idempotent request id.
 8 Case work U14, alerts U15, roles U16: advisory locks, level hierarchy AD60 fadm_level_can, reply collision pause, alerts through the signed bell badge; no WebSocket.
 9 Closed items U17 to U20: nothing new.
+### ORDER OF THE U SERIES BY HIS WORD (9 Dec 2026 19:16, STANDING): numbering is never broken: U12 setup wizard FIRST, then U13 export, then U14, U15 (goes into the sidebar Alerts screen), U16; U17, U18, U19 are closed; U20 is his own looks. This replaces the parts 6 and 7 order above.
 ### ORDER BY HIS WORD (7 Dec 2026 22:4x): D5c parts 4 to 9 FIRST; when all are GREEN, THEN BL-HUB-TIMEMACHINE (planned, not open).
