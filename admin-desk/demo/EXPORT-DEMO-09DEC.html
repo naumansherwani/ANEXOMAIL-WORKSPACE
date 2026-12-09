@@ -1,0 +1,210 @@
+<title>Export Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg:#060B19;--blue:#6FA6F2;--blue2:#8FB8FF;--amber:#e6c36a;--pink:#ff9aa6;--grey:#8A93A6;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0B1B3A 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:24px 0 8px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:72ch}
+a{color:var(--blue2)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}.ctl span{color:var(--mute);font-size:13px}
+.ctl button,.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+.btn.go{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.frame{border:1px dashed rgba(160,200,255,.3);border-radius:16px;padding:12px;margin:0 auto 14px;max-width:100%;overflow-x:auto}
+.tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tag.fix{background:rgba(111,166,242,.16);color:#9cc2ff}.tag.now{background:rgba(255,154,166,.14);color:var(--pink)}
+.sample{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:rgba(230,195,106,.14);color:var(--amber);font-size:11.5px;font-weight:600;letter-spacing:.05em}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid rgba(230,195,106,.4);border-radius:12px;background:rgba(230,195,106,.08);color:var(--amber);font-size:13px;margin:0 0 12px}
+.banner.real{border-color:var(--line);background:var(--glass);color:var(--mute)}
+.key{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;color:var(--mute);font-size:13px}.key span{display:inline-flex;align-items:center;gap:8px}.key i{display:inline-block;width:22px;height:12px;border-radius:3px}
+.key .k1{outline:1px dashed rgba(143,184,255,.9);background:rgba(143,184,255,.12)}.key .k2{outline:1px dashed rgba(230,195,106,.9);background:rgba(230,195,106,.1)}
+.new{outline:1px dashed rgba(143,184,255,.7);outline-offset:3px;border-radius:6px}
+.later{outline:1px dashed rgba(230,195,106,.8);outline-offset:3px;border-radius:6px}
+/* ----- the Hub's own tab strip (DeskBridge.tsx) ----- */
+.dbr-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:12px}.dbr-tab{min-height:44px;padding:0 16px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mute);font:inherit;white-space:nowrap}.dbr-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:#8FB8FF}
+/* ----- the Hub's own boxes (DeskBridgeReliability.tsx / DeskBridgePeers.tsx) ----- */
+.drl-box{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere;margin:0 0 12px}
+.drl-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.drl-h3{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.drl-note{color:var(--mute);font-size:13px;line-height:1.6;margin:6px 0 0}
+.chip{display:inline-block;border:1px solid rgba(230,195,106,.5);color:var(--amber);border-radius:999px;padding:3px 12px;font-size:12.5px;white-space:nowrap}
+.chip.ok{border-color:rgba(143,184,255,.55);color:var(--blue2)}.chip.r{border-color:rgba(255,154,166,.55);color:var(--pink)}.chip.m{border-color:var(--line);color:var(--mute)}
+.id{display:inline-block;padding:1px 8px;border-radius:6px;background:rgba(143,184,255,.1);border:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+/* ----- Setup (new): window strip, steps, run panel, trace ----- */
+.dsu-win{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);margin:0 0 12px}
+.dsu-win b{display:block}.dsu-win small{color:var(--mute);font-size:12.5px}
+.dsu-steps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.dsu-step{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.dsu-step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;border:1px solid var(--line);color:var(--mute)}
+.dsu-step.ok .n{background:rgba(111,166,242,.18);border-color:rgba(143,184,255,.6);color:var(--blue2)}
+.dsu-step.w .n{border-color:rgba(230,195,106,.6);color:var(--amber)}.dsu-step.r .n{border-color:rgba(255,154,166,.6);color:var(--pink)}
+.dsu-step b{display:block}.dsu-step p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.dsu-ev{margin-top:6px;display:grid;gap:3px;font-size:13px}.dsu-ev span{color:var(--mute)}.dsu-ev em{font-style:normal;color:var(--ink)}
+.dsu-run{border-color:rgba(143,184,255,.45);box-shadow:0 0 18px rgba(74,118,196,.2)}
+.dsu-pre{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.dsu-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
+.dsu-why{color:var(--amber);font-size:13px}
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));row-gap:14px;margin:10px 0 12px}
+.tr div{position:relative;padding:22px 6px 0;text-align:center;font-size:12.5px;color:var(--mute);min-width:0}.tr div b{display:block;font-size:13px;color:var(--ink)}
+.tr div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:rgba(160,200,255,.25)}
+.tr div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--grey)}
+.tr div.ok::after{background:var(--blue);box-shadow:0 0 8px var(--blue)}.tr div.w::after{background:var(--amber);box-shadow:0 0 8px var(--amber)}.tr div.r::after{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.dsu-dg{display:grid;gap:6px;font-size:13.5px;margin:6px 0 0}.dsu-dg div{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:8px}.dsu-dg span{color:var(--mute)}
+@media(max-width:620px){.dsu-step{grid-template-columns:36px minmax(0,1fr)}.dsu-step .chip{grid-column:2;justify-self:start}.dsu-dg div{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.src{margin:0;padding:0;list-style:none;display:grid;gap:8px}.src li{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass);font-size:13px;color:var(--mute)}.src li b{color:var(--ink)}
+
+.dsu-run{position:relative;overflow:hidden}
+.dsu-run::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a)}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}.cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.cmp td:first-child{white-space:normal;color:var(--ink);min-width:9rem}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+.only{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 12px}
+.only>div{padding:12px 14px;border:1px solid rgba(143,184,255,.4);border-radius:14px;background:linear-gradient(180deg,rgba(74,118,196,.14),rgba(12,22,46,.62));min-width:0}
+.only b{display:block;margin-bottom:4px}.only p{margin:0;color:var(--mute);font-size:13px}
+.only .vs{margin-top:6px;font-size:12.5px;color:var(--amber)}
+
+/* ----- Export demo only: the Refused Crossings header, the Export menu, the new boxes ----- */
+.drf-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.drf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}
+.drf-btn,.drf-seg button,.drf-chip{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.drf-btn{border-color:rgba(143,184,255,.5);background:rgba(143,184,255,.12)}.drf-btn.alt{background:transparent;border-color:var(--line);color:var(--mute)}.drf-btn:disabled{opacity:.5;cursor:default}
+.drf-seg{display:inline-flex;gap:2px}.drf-seg button[aria-pressed="true"]{background:#1b3157;border-color:#2c4f93}
+.drf-menu{position:relative}
+.drf-pop{position:absolute;right:0;top:48px;z-index:30;min-width:270px;max-width:calc(100vw - 48px);padding:6px;border:1px solid var(--line);border-radius:12px;background:#0d1a36;box-shadow:0 20px 40px rgba(0,0,0,.45);display:grid}
+.drf-pop button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.drf-pop button:hover{background:rgba(143,184,255,.1)}.drf-pop hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.mf{display:grid;gap:6px;font-size:13.5px;margin:8px 0 0}.mf div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:8px}.mf span{color:var(--mute)}.mf em{font-style:normal;word-break:break-all}
+.fp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.sig{display:inline-flex;align-items:center;gap:6px;margin-right:8px}.sig i{width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:8px 0}
+.pick div{padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:rgba(6,11,25,.4)}.pick small{display:block;color:var(--mute);margin-top:2px}
+.res{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);margin:8px 0;background:var(--glass)}
+.res b{display:block}.res p{margin:2px 0 0;color:var(--mute);font-size:13px}.res.ok{border-color:rgba(143,184,255,.55)}.res.bad{border-color:rgba(255,154,166,.55)}
+.res .mark{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700}.res.ok .mark{background:rgba(111,166,242,.18);color:var(--blue2)}.res.bad .mark{background:rgba(255,154,166,.16);color:var(--pink)}
+.hist{width:100%;border-collapse:collapse;font-size:13px}.hist th,.hist td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.hist th{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.empty{color:var(--mute);padding:12px 2px}
+.seal{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.4);font-size:13px}
+.pack{display:grid;gap:4px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.4);font-size:13px}.pack div{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:8px}.pack span{color:var(--mute)}
+@media(max-width:620px){.mf div,.pack div{grid-template-columns:1fr}.hist{display:block;overflow-x:auto}}
+</style>
+
+<div class="wrap">
+<h1>Export: files you can prove</h1>
+<p class="lead">No new screen and no new sidebar item. It grows the Export menu that already exists on Refused Crossings (the four old entries stay exactly as they are), puts the same menu on Reliability, and adds two boxes inside the Bridge screen: Check a downloaded file and Export history. Every file gets a small signed manifest beside it, so a copy that was changed is seen at once, by anyone, with no upload.</p>
+<div class="key"><span><i class="k1"></i>Already in the Hub (stays as it is)</span><span><i class="k2"></i>New in U13</span></div>
+<div class="ctl" role="group" aria-label="What to show"><span>Show:</span><button type="button" id="b-r" aria-pressed="true">Real today</button><button type="button" id="b-s" aria-pressed="false">Other states, for looks only</button></div>
+
+<div id="v-r">
+<div class="banner real">Real today: no export has been made with the manifest yet, so the history is empty and no file or number is invented. The old menu works today.</div>
+<span class="tag fix">Refused Crossings, header and Export menu</span>
+<div class="frame">
+<div class="drf-hd"><h3 class="drl-h3">Refused Crossings</h3>
+<div class="drf-bar"><span class="chip ok">Live</span><button class="drf-btn alt" type="button">Pause</button>
+<div class="drf-seg" role="group" aria-label="Time shown as"><button type="button" aria-pressed="true">Local</button><button type="button" aria-pressed="false">UTC</button><button type="button" aria-pressed="false">Relative</button></div>
+<div class="drf-menu"><button class="drf-btn" type="button" aria-haspopup="menu" aria-expanded="true">Export</button>
+<div class="drf-pop" role="menu">
+<button type="button" role="menuitem">List as CSV</button>
+<button type="button" role="menuitem">List as JSON</button>
+<button type="button" role="menuitem">Proof pack (signed record lines)</button>
+<button type="button" role="menuitem">Trace picture of the open row</button>
+<hr>
+<button type="button" role="menuitem" class="new">Evidence pack (a folder with its proofs) <span class="chip ok">New</span></button>
+<button type="button" role="menuitem" class="new">Check a downloaded file <span class="chip ok">New</span></button>
+</div></div></div></div>
+<p class="drl-note" style="margin-top:300px">The first four are the entries of today. The two under the line are new. Each file made from the first three, and the evidence pack, is saved with its manifest.</p>
+</div>
+
+<span class="tag fix">After a save: one line and the manifest</span>
+<div class="frame"><div class="drl-box new"><div class="drl-hd"><h3 class="drl-h3">Saved</h3><span class="chip m">Shown after an export</span></div>
+<p class="drl-note" style="margin:0">List saved as CSV, and its manifest next to it (refused-crossings-….csv and refused-crossings-….manifest.json). Keep the two together.</p>
+<p class="drl-note">What the manifest says, in plain words: the file name, the kind of export, the dates, the filter, how many rows, the fingerprint of the file, the time, the number in the Export history, whether test traffic is in, and two signatures from the Hub (Ed25519 and ML-DSA-65). It never says what is inside a row.</p></div></div>
+
+<span class="tag fix">Bridge screen, box Check a downloaded file</span>
+<div class="frame"><div class="drl-box new"><div class="drl-hd"><h3 class="drl-h3">Check a downloaded file</h3><span class="chip m">Nothing is uploaded</span></div>
+<p class="drl-note" style="margin:0 0 6px">Pick the file and the manifest that was saved with it. This page works out the fingerprint itself and checks both signatures here in your browser. It asks the Hub nothing.</p>
+<div class="pick"><div><b>File</b><small>choose the .csv, .json or the pack folder file</small></div><div><b>Manifest</b><small>choose the .manifest.json</small></div></div>
+<div class="dsu-act"><button class="btn go" type="button" disabled>Check</button><span class="dsu-why">Choose both files first.</span></div>
+<p class="drl-note">Real today there is nothing to check yet: the first manifest is made by the first export after the install.</p></div></div>
+
+<span class="tag fix">Bridge screen, box Export history</span>
+<div class="frame"><div class="drl-box later"><div class="drl-hd"><h3 class="drl-h3">Export history</h3><span class="chip m">No export yet</span></div>
+<div class="empty">No export yet. Every export is written here: when, who, what kind, which dates, how many rows and the fingerprint of the file. Never the rows themselves.</div>
+<div class="seal"><span>Export record: no lines yet, so there is nothing to check.</span><button class="drf-btn alt" type="button" disabled>Check again</button></div></div></div>
+</div>
+
+<div id="v-s" hidden>
+<div class="banner">OTHER STATES, FOR LOOKS ONLY: the file names, the numbers and the fingerprints below are samples <span class="sample">SAMPLE</span>. They are never in the real screen.</div>
+<span class="tag now">After a CSV export (sample)</span>
+<div class="frame"><div class="drl-box"><div class="drl-hd"><h3 class="drl-h3">Manifest <span class="sample">SAMPLE</span></h3><span class="chip ok">Signed by both</span></div>
+<div class="mf">
+<div><span>File</span><em class="fp">refused-crossings-2026-12-10T09-14-02.csv</em></div>
+<div><span>Kind</span><em>List as CSV, Problems tab</em></div>
+<div><span>Dates</span><em>9 Dec 00:00 to 10 Dec 09:14 UTC, test traffic off</em></div>
+<div><span>Rows</span><em>14</em></div>
+<div><span>File fingerprint</span><em class="fp">sha-256 5b1e…c9a4 (full value in the manifest)</em></div>
+<div><span>Content-Digest</span><em class="fp">sha-256=:W0xj…=:</em></div>
+<div><span>Export history number</span><em>No. 7</em></div>
+<div><span>History head</span><em class="fp">merkle 3f9a…0d21 over 7 lines</em></div>
+<div><span>Signed by</span><em><span class="sig"><i></i>Ed25519</span><span class="sig"><i></i>ML-DSA-65</span></em></div>
+<div><span>Time</span><em>The Hub's own signed head carries the time. No outside time-stamp company is used.</em></div></div></div></div>
+
+<span class="tag now">Check a downloaded file: three results (sample)</span>
+<div class="frame">
+<div class="res ok"><span class="mark">✓</span><div><b>Proven</b><p>This is the file the Hub exported on 10 Dec 09:14 UTC, 14 rows, and both signatures check. Not one byte has changed.</p></div></div>
+<div class="res bad"><span class="mark">!</span><div><b>Not proven: the file changed</b><p>The fingerprint of this file is not the one in the manifest. The file was edited or damaged after it was saved.</p></div></div>
+<div class="res bad"><span class="mark">!</span><div><b>Not proven: wrong manifest</b><p>The manifest is genuine but it belongs to a different file. Choose the manifest that was saved with this file.</p></div></div>
+<div class="res bad"><span class="mark">!</span><div><b>Not proven: a signature did not check</b><p>The manifest itself was changed, or one of the two signatures is missing. The screen says which one.</p></div></div></div>
+
+<span class="tag now">Evidence pack: what is in the folder (sample)</span>
+<div class="frame"><div class="drl-box"><div class="drl-hd"><h3 class="drl-h3">Evidence pack <span class="sample">SAMPLE</span></h3><span class="chip ok">Checked by the Hub first</span></div>
+<div class="pack">
+<div><b>data.json</b><span>The record lines of the dates you chose. No body, no address.</span></div>
+<div><b>manifest.json</b><span>Fingerprint of every file, the history head, both signatures.</span></div>
+<div><b>signer-keys.json</b><span>The two public keys that signed, with their fingerprints.</span></div>
+<div><b>export-history.json</b><span>The history lines of the same days.</span></div>
+<div><b>proofs.json</b><span>Inclusion proof and consistency proof (the record only grew), RFC 9162.</span></div>
+<div><b>signed-head.json</b><span>The newest day head, signed by both algorithms.</span></div>
+<div><b>README.txt</b><span>The steps to check it by hand, in plain words.</span></div></div>
+<p class="drl-note">Open Check a downloaded file and choose the manifest: it does all of this in your browser.</p></div></div>
+
+<span class="tag now">Export history with lines (sample)</span>
+<div class="frame"><div class="drl-box"><div class="drl-hd"><h3 class="drl-h3">Export history <span class="sample">SAMPLE</span></h3><span class="chip ok">Export record checks out</span></div>
+<div class="tw"><table class="hist"><thead><tr><th>No.</th><th>When</th><th>Who</th><th>Kind</th><th>Dates</th><th>Rows</th><th>File</th></tr></thead><tbody>
+<tr><td>7</td><td>10 Dec 09:14</td><td>Command Head</td><td>List as CSV</td><td>9 Dec to 10 Dec</td><td>14</td><td class="fp">5b1e…c9a4</td></tr>
+<tr><td>6</td><td>10 Dec 09:02</td><td>Command Head</td><td>Evidence pack</td><td>1 Dec to 9 Dec</td><td>212</td><td class="fp">a07d…13be</td></tr>
+<tr><td>5</td><td>9 Dec 17:40</td><td>Command Head</td><td>Reliability JSON</td><td>30 days</td><td>30</td><td class="fp">c4f2…7788</td></tr></tbody></table></div>
+<div class="seal"><span>Export record checks out. Newest day head signed 10 Dec 00:00 UTC by Ed25519 and ML-DSA-65.</span><button class="drf-btn alt" type="button">Check again</button></div></div></div>
+</div>
+
+<h2>The Reliability tab gets the same menu</h2>
+<div class="frame"><div class="drl-box"><div class="drl-hd"><h3 class="drl-h3">Reliability</h3><div class="drf-menu"><button class="drf-btn" type="button">Export</button></div></div>
+<p class="drl-note" style="margin:0">Numbers of the window you chose (24 hours, 30 days, 90 days) as CSV or JSON, with the same manifest. Real today: Too few to show is exported as Too few to show, never as zero.</p></div></div>
+
+<h2>What every top site has, and what only Anexomail has</h2>
+<p class="lead">From the pages I opened on 9 Dec 2026 (listed at the end). Not proof that nobody else has any of this: only that I did not find it on those pages.</p>
+<div class="tw"><table class="cmp"><thead><tr><th>Thing</th><th>What the pages show</th><th>Anexomail</th></tr></thead><tbody>
+<tr><td>CSV and JSON of what you see</td><td>Every console has it (a cloud audit manager, an admin console).</td><td>Yes, and it stays as it is.</td></tr>
+<tr><td>Limit on size</td><td>An admin console: 10,000 activities per export, 180 days, the mail link dies after one day. A cloud service splits big files.</td><td>10,000 rows per file, narrow the dates, never a link that lives on.</td></tr>
+<tr><td>A fingerprint of the file</td><td>A cloud query service: SHA-256 per file in a signature file. A Rust crate: hash sidecar files only.</td><td>Yes, in the manifest.</td></tr>
+<tr><td>A signature over the fingerprints</td><td>A cloud query service: one RSA signature and a verify command. The Rust crate writes none.</td><td>Two signatures, Ed25519 and ML-DSA-65.</td></tr>
+<tr><td>Hash columns so it is evidence, not just a log</td><td>A vault page says without them an export is a log, not evidence.</td><td>Yes: chain and Merkle head in the pack.</td></tr>
+<tr><td>CSV formula protection</td><td>OWASP: = + - @ tab, CR, LF and the full-width forms; quote every cell.</td><td>The whole list, tested.</td></tr></tbody></table></div>
+<div class="only" style="margin-top:12px">
+<div><b>Checked in your own browser, by the Rust kernel</b><p>The file and the manifest are checked on your computer with the same kernel that checks every Hub answer. Nothing is uploaded and no door is asked.</p><div class="vs">Pages read: the check is a command line or a Hub service.</div></div>
+<div><b>Post-quantum signature on every file</b><p>Ed25519 AND ML-DSA-65 on the manifest, both must check.</p><div class="vs">Pages read: one classical signature.</div></div>
+<div><b>An export record that proves itself</b><p>Every export is a chained line under a Merkle head that the Hub signs every day.</p><div class="vs">Pages read: a log line at most.</div></div>
+<div><b>The Hub keeps no copy of your file</b><p>The file is built in your browser. Only its fingerprint is kept.</p><div class="vs">Pages read: files sit in a bucket or behind a mail link.</div></div>
+<div><b>No outside time-stamp company</b><p>The Hub's own signed head carries the time. Your law of no third-party vendor holds.</p><div class="vs">Pages read: a time-stamp token from an outside authority.</div></div></div>
+<h2>Sources read (demo only, never on the screen)</h2>
+<ul class="src"><li><b>OWASP CSV Injection</b>: community.owasp.org/attacks/CSV_Injection</li><li><b>Cloud query-result integrity</b>: docs.aws.amazon.com cloudtrail-query-results-validation, and the audit-manager evidence finder export page</li><li><b>Admin console audit export</b>: support.atlassian.com (Japanese page)</li><li><b>Vault audit evidence</b>: docs.typo3.org nr-vault AuditEvidence</li><li><b>Rust audit export crate</b>: docs.rs csaf-core audit_export.rs</li><li><b>Chain-of-custody report</b>: dev.to beefedai article</li><li><b>Tamper-proof chain-of-custody CSV proposal</b>: gitlab.com issue 213397</li><li>Not readable: a Chinese developer article (it showed only Please wait). Japanese, Korean and Taiwan searches gave help pages with CSV export but no integrity step.</li></ul>
+</div>
+<script>
+(function(){var r=document.getElementById('v-r'),s=document.getElementById('v-s'),br=document.getElementById('b-r'),bs=document.getElementById('b-s');
+function show(x){r.hidden=x!=='r';s.hidden=x!=='s';br.setAttribute('aria-pressed',x==='r');bs.setAttribute('aria-pressed',x==='s')}
+br.addEventListener('click',function(){show('r')});bs.addEventListener('click',function(){show('s')});})();
+</script>
