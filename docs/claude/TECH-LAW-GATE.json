@@ -9664,6 +9664,249 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-127",
+   "why": "U11-1 the Reliability tab reads the signed door and shows success and refusal for 24h, 30d, 90d, test lines off by default",
+   "file": "founder-web/src/desk/DeskBridgeReliability.tsx",
+   "must": "\"/desk/v1/bridge/reliability\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-128",
+   "why": "U11-2 p50 p95 p99 from the raw arrival rows in SQL, too few cells are NULL",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "percentile_cont",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-129",
+   "why": "U11-3 attempts per request and the oldest waiting age in the answer",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'attempts', jsonb_build_object('requests', rq",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-130",
+   "why": "U11-4 refusal reasons with count and share, shown in the same plain words as the Refused screen",
+   "file": "founder-web/src/desk/desk_reliability_pure.ts",
+   "must": "reasonWords(r.why)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-131",
+   "why": "U11-5 history per bucket with the 5 percent limit; zero is data",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'history', hist",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-132",
+   "why": "U11-6 the read door and its self-check door exist in SQL AD76",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_reliability_check",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-137",
+   "why": "U11-7 the Rust door POST /desk/v1/bridge/reliability over the HTTP/3 router, closed answer shape",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/bridge/reliability\", post(bridge_reliability::reliability))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-138",
+   "why": "U11-8 small-cell suppression k=3 in SQL (minimum per kind)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.bridge_rel_min",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-238",
+   "why": "U11-9 limit used (burn-rate style) next to the refusal rate",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FUNCTION desk.bridge_rel_used",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-239",
+   "why": "U11-10 the screen says Too few to show for a number the Hub left out",
+   "file": "founder-web/src/desk/desk_reliability_pure.ts",
+   "must": "export const TOO_FEW = \"Too few to show\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-240",
+   "why": "U11-11 the self-check door recomputes the windows two ways and reports the first difference",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'windows', windows",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-241",
+   "why": "U11-12 one ledger line per view with the window word only",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "bridge.reliability_view",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-242",
+   "why": "U11-13 budget left with the four words comfortable tight low over",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FUNCTION desk.bridge_rel_band",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-243",
+   "why": "U11-14 requests that got through are counted per request number",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "bool_or(x.outcome = 'accepted') AS thr",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-244",
+   "why": "U11-15 latency success and attempts per purpose, glance and escalate",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FOREACH pr IN ARRAY ARRAY['glance', 'escalate']",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-245",
+   "why": "U11-16 slow share (over 5 seconds)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'slow_pct'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-246",
+   "why": "U11-17 tail ratio p99 to p50 and the retry rate",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'tail_ratio'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-247",
+   "why": "U11-18 Wilson 95 percent interval of the refusal rate and its verdict",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FUNCTION desk.bridge_rel_wilson",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-248",
+   "why": "U11-19 hybrid halves: one half failing is named",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'one_half_failing'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-249",
+   "why": "U11-20 data quality beside the numbers",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "'clock_ahead'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-250",
+   "why": "U11-21 unusual points by the modified z-score (median and MAD)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FUNCTION desk.bridge_rel_unusual",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-251",
+   "why": "U11-22 mergeable DDSketch in SQL",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FUNCTION desk.bridge_rel_sk_make",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-252",
+   "why": "U11-23 frozen days: append-only hash-chained table with forced RLS",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_bridge_rel_day",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-253",
+   "why": "U11-24 RFC 9162 Merkle: the inclusion path verify algorithm in SQL",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "FUNCTION desk.bridge_rel_verify_path",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-254",
+   "why": "U11-25 bulkhead: one call in flight per member, else slow_down",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "pg_try_advisory_xact_lock(hashtextextended('bridge.reliability.run.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-255",
+   "why": "U11-26 three-method self-check names the first difference",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "first_difference",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-256",
+   "why": "U11-27 hardening proof: the frozen table refuses update, delete and truncate; the selftest passes every rule",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql",
+   "must": "ALL RULES PASSED",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

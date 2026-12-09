@@ -82,7 +82,7 @@
   "docs/claude/anexomail-command-center/admin-desk/server/src/lookup.rs": "2f815aeb7ee5636276d82d5dc3497729e0b18c62b981e6e7a0705c4f6cd90082",
   "docs/claude/anexomail-command-center/admin-desk/server/src/mailguard.rs": "292d26a7a7b6487f151ffb4dcdb80928ac999c9d39076fc0008319d18fcc1c06",
   "docs/claude/anexomail-command-center/admin-desk/server/src/mailposture.rs": "7761ec3cc536debb3f1ad0e094543bb0bc6b276676de1e46d68398ec7b30a743",
-  "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs": "48299a3db8dd22de062049b3cd49ec556576a11770002595f5b3e86dc151534c",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs": "ae143c3e8d46a5a67fa5d92ff55935dd42151890722aa3b23b06929e91296cb3",
   "docs/claude/anexomail-command-center/admin-desk/server/src/name_log.rs": "2b5f983262833769dea80f096871152b80347f3bc6bf3315c2e910bcfb409d7b",
   "docs/claude/anexomail-command-center/admin-desk/server/src/packages.rs": "ab5393237a6c7e1e8372105e4f9bf976ef58812b33b5f42130fd95842d695ac8",
   "docs/claude/anexomail-command-center/admin-desk/server/src/passkey.rs": "b104a80954a003362494e7aaba9988ebf5f5125688a3e272c8da8ee068f365a6",
@@ -273,7 +273,7 @@
   "founder-web/src/desk/DeskAvatar.tsx": "b5e18477013ee8c1db7e598fecd5909aee1697464f37500b15740ec817ab00a3",
   "founder-web/src/desk/DeskBindException.tsx": "4d58b903f3da3342c99fc5586783e8625edc01ee1bf5ca5fe171a7ce0ffc5a81",
   "founder-web/src/desk/DeskBoot.tsx": "df0c5cceff16e15b91b90d24384cafff6f2626988b175f167026fbb6244fc7a1",
-  "founder-web/src/desk/DeskBridge.tsx": "d883cca2b589235f02246d65cdb34993901101a02dd1fa0df9e49f1e634ee4dc",
+  "founder-web/src/desk/DeskBridge.tsx": "c36fee5193b9be49fe9c5ee84c59a3ab472d5c4fa824c584de65ae88282473f1",
   "founder-web/src/desk/DeskBridgeRefused.tsx": "a5cd4a36260f839232195569a8bfa51b7fc9bc4f74dc15650821102d352e2ba6",
   "founder-web/src/desk/DeskCards.tsx": "000ab8884c9301b900c1518c3225f953ded938140c3e581409b2c361cc2a5c2d",
   "founder-web/src/desk/DeskCaseCompany.tsx": "96047dac9c1fd7eb7574bb34b2f3c9ae8ce28084246371029f20bdd60cfe4074",
@@ -319,7 +319,7 @@
   "founder-web/src/desk/desk_account_pure.ts": "16521c7fd6aac7d8cc57c141415481a129c6da29feb29929517de08c1d1978fc",
   "founder-web/src/desk/desk_bind_pure.ts": "90c0363f9e506bccab45c5fccdc28b30252fd5d93e53377fc47823de0ab64a30",
   "founder-web/src/desk/desk_bridge_pure.ts": "f23dbee30f1eec2ea7e3873c0b7ca7e5ffcccf903066422ef4ef6a36e096568b",
-  "founder-web/src/desk/desk_bridge_screen_pure.ts": "14214f48d235210454e4feae143263725478526ed940e436feaa030c697590df",
+  "founder-web/src/desk/desk_bridge_screen_pure.ts": "bc95eb41cbdeec1b15161e7b4f13f3bb02abe1bc06295f98077b89d02c0cd6c0",
   "founder-web/src/desk/desk_cards.ts": "9616a397a3b39516a3b95de2c7b8676cfa3d2a820970ba078e93849df05e8a85",
   "founder-web/src/desk/desk_case_company_pure.ts": "0e30d804fde63f07f2b981d9ca4e43d80ba4fe71e0846cbaddbd510a6e92cf46",
   "founder-web/src/desk/desk_case_detail_pure.ts": "0c4a22deedd7f534dc96e07258807fbbf252668339a3a3691a42d0a5c6b286e6",
@@ -418,6 +418,11 @@
   "founder-web/src/desk/modules/workspace/sla/meta.ts": "fad6cabf94c9d09c21d6fafd8c1c8b73cfeb425b50e67962264631e6e05c1c05",
   "docs/cursor-work/server/hub-freeze.py": "7554ab445cd04b1cbf367e42d8acc23011c205ad39ac676bd41efec9290de38b",
   "founder-web/src/desk/DeskTeam.tsx": "4acd0feae356ec69e3e8917aa51343c2e1291c17be418f550f1706b4fbb5440f",
-  "founder-web/src/desk/desk_team_pure.ts": "a9c3eedd2a2926f98861aec7ea8b80c7bf4b41d8236d4f892133059736f91d4a"
+  "founder-web/src/desk/desk_team_pure.ts": "a9c3eedd2a2926f98861aec7ea8b80c7bf4b41d8236d4f892133059736f91d4a",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_reliability.rs": "90253cb42cff82a0dc3b0bd29b9efe42aa949124b0df97314662a08ea81cb95c",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql": "1e6862ed6644d6f7f05184810fc0a0ebd0ffe7d385608d85034e42d688ee6865",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD76-check.sql": "1919300fa6fa34165ea80fa275ffbd4f90654fec3dc9d958bd1763ccfd6e34a1",
+  "founder-web/src/desk/DeskBridgeReliability.tsx": "b570f70f55befa40e420d82ab01ae2ad57e5cac9c154b1357d46eb9bdb894d25",
+  "founder-web/src/desk/desk_reliability_pure.ts": "eea1eb3e732fbe54cd659c5ebd025005e9e97d4ba7aff40b03805407cd4793da"
  }
 }
