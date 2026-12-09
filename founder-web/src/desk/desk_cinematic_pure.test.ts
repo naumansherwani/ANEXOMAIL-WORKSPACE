@@ -26,4 +26,10 @@ describe("cinematic text colours of Bridge Setup Wizard and Security Vault", () 
     expect(cards).toContain("<style>{CSS + CINEMATIC_CSS}</style>");
     expect(cards).toMatch(/card\.id === "security"[^\n]*<DeskLock><DeskSecurity \/>/);
   });
+  test("the line under the Bridge Setup Wizard heading is removed (his 23:20 word); the Guided words live only in the lock box", () => {
+    const cards = readFileSync(new URL("./DeskCards.tsx", import.meta.url), "utf8");
+    const line = cards.split("\n").find((l) => l.includes('card.id === "setup"')) ?? "";
+    expect(line).toContain('<Shell title="Bridge Setup Wizard" back nav={nav}><DeskLock words={SETUP_LOCK}>');
+    expect(line).not.toContain("card.what");
+  });
 });

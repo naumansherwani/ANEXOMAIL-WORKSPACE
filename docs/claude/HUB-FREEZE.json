@@ -275,7 +275,7 @@
   "founder-web/src/desk/DeskBoot.tsx": "df0c5cceff16e15b91b90d24384cafff6f2626988b175f167026fbb6244fc7a1",
   "founder-web/src/desk/DeskBridge.tsx": "c36fee5193b9be49fe9c5ee84c59a3ab472d5c4fa824c584de65ae88282473f1",
   "founder-web/src/desk/DeskBridgeRefused.tsx": "590685cc82aa39582def01fb91b01223c7a9d6e619da78dbe6d6bc3de78f55db",
-  "founder-web/src/desk/DeskCards.tsx": "4536825a22c1fb9f719a6ce8d816b5068d6736386c61be3aee8ebc42ab1f2eb5",
+  "founder-web/src/desk/DeskCards.tsx": "583db3b5081a816bd7b5bd58b83d19bb8b1e33248160855bc071d34ec13ff6aa",
   "founder-web/src/desk/DeskCaseCompany.tsx": "96047dac9c1fd7eb7574bb34b2f3c9ae8ce28084246371029f20bdd60cfe4074",
   "founder-web/src/desk/DeskCaseCorrection.tsx": "06999321957c042ffd69cfade316417521ae834c7da7e4f2fd8a27d266e671ef",
   "founder-web/src/desk/DeskCaseDetail.tsx": "8c79188f92d40d8b8ed8bd15e25565b86cc6fdacc3a89d5f44908e3207e5412f",
@@ -442,6 +442,7 @@
   "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql": "99bad6e2004a5cf628e45d4e2f030d74f938ba27455e9a58e215257bb531c4d5",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD81-check.sql": "805ff23e05863fd67fa452f88dbc4517d9884b70ff8d01bdedd797855610a43f",
   "founder-web/src/desk/DeskSetup.tsx": "a24160c714cb9b0916eda6fb250bbfdff57dbac012637f034d10b1f532a3adc6",
-  "founder-web/src/desk/desk_setup_pure.ts": "1e5738896ada5d29fefd7a5912d2672564a0f15505fd8eb8558d51b804d4ddbb"
+  "founder-web/src/desk/desk_setup_pure.ts": "1e5738896ada5d29fefd7a5912d2672564a0f15505fd8eb8558d51b804d4ddbb",
+  "founder-web/src/desk/desk_cinematic_pure.ts": "2393bea21cc0f3659993f5ccf807aa2a5a366f91c50f9a1bb44b20829bc0eb52"
  }
 }
