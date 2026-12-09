@@ -1,0 +1,180 @@
+<title>Setup Wizard Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg:#060B19;--blue:#6FA6F2;--blue2:#8FB8FF;--amber:#e6c36a;--pink:#ff9aa6;--grey:#8A93A6;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0B1B3A 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:24px 0 8px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:72ch}
+a{color:var(--blue2)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}.ctl span{color:var(--mute);font-size:13px}
+.ctl button,.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+.btn.go{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.frame{border:1px dashed rgba(160,200,255,.3);border-radius:16px;padding:12px;margin:0 auto 14px;max-width:100%;overflow-x:auto}
+.tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tag.fix{background:rgba(111,166,242,.16);color:#9cc2ff}.tag.now{background:rgba(255,154,166,.14);color:var(--pink)}
+.sample{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:rgba(230,195,106,.14);color:var(--amber);font-size:11.5px;font-weight:600;letter-spacing:.05em}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid rgba(230,195,106,.4);border-radius:12px;background:rgba(230,195,106,.08);color:var(--amber);font-size:13px;margin:0 0 12px}
+.banner.real{border-color:var(--line);background:var(--glass);color:var(--mute)}
+.key{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;color:var(--mute);font-size:13px}.key span{display:inline-flex;align-items:center;gap:8px}.key i{display:inline-block;width:22px;height:12px;border-radius:3px}
+.key .k1{outline:1px dashed rgba(143,184,255,.9);background:rgba(143,184,255,.12)}.key .k2{outline:1px dashed rgba(230,195,106,.9);background:rgba(230,195,106,.1)}
+.new{outline:1px dashed rgba(143,184,255,.7);outline-offset:3px;border-radius:6px}
+.later{outline:1px dashed rgba(230,195,106,.8);outline-offset:3px;border-radius:6px}
+/* ----- the Hub's own tab strip (DeskBridge.tsx) ----- */
+.dbr-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:12px}.dbr-tab{min-height:44px;padding:0 16px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mute);font:inherit;white-space:nowrap}.dbr-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:#8FB8FF}
+/* ----- the Hub's own boxes (DeskBridgeReliability.tsx / DeskBridgePeers.tsx) ----- */
+.drl-box{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere;margin:0 0 12px}
+.drl-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.drl-h3{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.drl-note{color:var(--mute);font-size:13px;line-height:1.6;margin:6px 0 0}
+.chip{display:inline-block;border:1px solid rgba(230,195,106,.5);color:var(--amber);border-radius:999px;padding:3px 12px;font-size:12.5px;white-space:nowrap}
+.chip.ok{border-color:rgba(143,184,255,.55);color:var(--blue2)}.chip.r{border-color:rgba(255,154,166,.55);color:var(--pink)}.chip.m{border-color:var(--line);color:var(--mute)}
+.id{display:inline-block;padding:1px 8px;border-radius:6px;background:rgba(143,184,255,.1);border:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+/* ----- Setup (new): window strip, steps, run panel, trace ----- */
+.dsu-win{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);margin:0 0 12px}
+.dsu-win b{display:block}.dsu-win small{color:var(--mute);font-size:12.5px}
+.dsu-steps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.dsu-step{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.dsu-step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;border:1px solid var(--line);color:var(--mute)}
+.dsu-step.ok .n{background:rgba(111,166,242,.18);border-color:rgba(143,184,255,.6);color:var(--blue2)}
+.dsu-step.w .n{border-color:rgba(230,195,106,.6);color:var(--amber)}.dsu-step.r .n{border-color:rgba(255,154,166,.6);color:var(--pink)}
+.dsu-step b{display:block}.dsu-step p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.dsu-ev{margin-top:6px;display:grid;gap:3px;font-size:13px}.dsu-ev span{color:var(--mute)}.dsu-ev em{font-style:normal;color:var(--ink)}
+.dsu-run{border-color:rgba(143,184,255,.45);box-shadow:0 0 18px rgba(74,118,196,.2)}
+.dsu-pre{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.dsu-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
+.dsu-why{color:var(--amber);font-size:13px}
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));row-gap:14px;margin:10px 0 12px}
+.tr div{position:relative;padding:22px 6px 0;text-align:center;font-size:12.5px;color:var(--mute);min-width:0}.tr div b{display:block;font-size:13px;color:var(--ink)}
+.tr div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:rgba(160,200,255,.25)}
+.tr div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:var(--grey)}
+.tr div.ok::after{background:var(--blue);box-shadow:0 0 8px var(--blue)}.tr div.w::after{background:var(--amber);box-shadow:0 0 8px var(--amber)}.tr div.r::after{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.dsu-dg{display:grid;gap:6px;font-size:13.5px;margin:6px 0 0}.dsu-dg div{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:8px}.dsu-dg span{color:var(--mute)}
+@media(max-width:620px){.dsu-step{grid-template-columns:36px minmax(0,1fr)}.dsu-step .chip{grid-column:2;justify-self:start}.dsu-dg div{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.src{margin:0;padding:0;list-style:none;display:grid;gap:8px}.src li{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass);font-size:13px;color:var(--mute)}.src li b{color:var(--ink)}
+
+.dsu-run{position:relative;overflow:hidden}
+.dsu-run::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#1b2f66,#2c4f93,#4a76c4,#6d5bd0,#4a3a9a)}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}.cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.cmp td:first-child{white-space:normal;color:var(--ink);min-width:9rem}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+.only{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 12px}
+.only>div{padding:12px 14px;border:1px solid rgba(143,184,255,.4);border-radius:14px;background:linear-gradient(180deg,rgba(74,118,196,.14),rgba(12,22,46,.62));min-width:0}
+.only b{display:block;margin-bottom:4px}.only p{margin:0;color:var(--mute);font-size:13px}
+.only .vs{margin-top:6px;font-size:12.5px;color:var(--amber)}
+</style>
+<div class="wrap">
+<h1>Setup: five checks and the test escalation</h1>
+<p class="lead">A new tab on the Bridge screen, for the Administrator. It does not ask anyone to believe the link works: each check reads a record the Hub already keeps (or one small new read), and the test follows one real signed matter through six stages. Hub colours, no green, no chart, no invented number. The Hub only answers, it never calls Executive Command, so the test is started here and sent from Executive Command.</p>
+<div class="key"><span><i class="k1"></i>Already in the Hub's records (the screen only reads it)</span><span><i class="k2"></i>Needs one small new read or record in SQL</span></div>
+<div class="ctl" role="group" aria-label="What to show"><span>Show:</span><button type="button" id="b-r" aria-pressed="true">Real today</button><button type="button" id="b-s" aria-pressed="false">Other states, for looks only</button></div>
+
+<div id="v-r">
+<div class="banner real">Every fact below is from your own pastes and my live look of 9 Dec 2026, or from the 4 Dec record. Nothing is invented.</div>
+<span class="tag fix">Bridge, new tab Setup</span>
+<div class="frame">
+<div class="dbr-tabs" role="tablist"><button class="dbr-tab" role="tab" aria-selected="false">Overview</button><button class="dbr-tab" role="tab" aria-selected="false">Escalations</button><button class="dbr-tab" role="tab" aria-selected="false">Activity</button><button class="dbr-tab" role="tab" aria-selected="false">Refused Crossings</button><button class="dbr-tab" role="tab" aria-selected="false">Reliability</button><button class="dbr-tab" role="tab" aria-selected="true">Setup</button></div>
+
+<div class="drl-hd"><h3 class="drl-h3">Setup</h3><span class="chip ok">Set up on 4 Dec, no receipt yet</span></div>
+
+<div class="dsu-win new"><div><b>Link window: closed</b><small>Opened only by the Administrator with a fresh passkey touch, from Overview. This tab never opens it.</small></div><span class="chip">Closed since 4 Dec 14:01</span></div>
+
+<ol class="dsu-steps">
+<li class="dsu-step ok new"><span class="n">1</span><div><b>Program key</b><p>The key the founder program signs with is registered and live.</p><div class="dsu-ev"><div><span>Key </span><em class="id">founder-bridge-1</em></div><div><span>Registered </span><em>3 Dec 21:06 UTC, 6 days old</em></div><div><span>Age level </span><em>Fine (warns at 80 days, critical at 90)</em></div></div></div><span class="chip ok">Live</span></li>
+<li class="dsu-step w later"><span class="n">2</span><div><b>Network pin</b><p>Only the founder server address is let in, before any signature work.</p><div class="dsu-ev"><div><span>Proof today </span><em>Crossings were accepted on 4 Dec, so the pin let the founder address in then.</em></div><div><span>Right now </span><em>The Hub cannot show its own pin list yet. One small read will say set or not set, never the address itself.</em></div></div></div><span class="chip">Not read yet</span></li>
+<li class="dsu-step ok new"><span class="n">3</span><div><b>Signed daily glance</b><p>The founder program asked for the daily counts and the Hub accepted it.</p><div class="dsu-ev"><div><span>Accepted </span><em>59 daily glances, newest 4 Dec 13:41 UTC</em></div><div><span>Checked each time </span><em>Both signatures, Ed25519 and ML-DSA-65</em></div></div></div><span class="chip ok">Passed</span></li>
+<li class="dsu-step ok new"><span class="n">4</span><div><b>Test escalation</b><p>A test matter crossed, became a case, closed itself and stayed out of every count.</p><div class="dsu-ev"><div><span>Case </span><em class="id">ESC-261204-00095</em></div><div><span>When </span><em>4 Dec, from the 4 Dec record</em></div><div><span>Counted </span><em>No, test cases are left out of the counts</em></div></div></div><span class="chip ok">Passed</span></li>
+<li class="dsu-step w later"><span class="n">5</span><div><b>Setup receipt</b><p>One sealed line that says all of the above, so it can be shown to anyone later.</p><div class="dsu-ev"><div><span>Today </span><em>No receipt yet. The 4 Dec test was before this tab existed. The next passed test run writes the first one.</em></div></div></div><span class="chip">None yet</span></li>
+</ol>
+
+<div class="drl-box dsu-run later">
+<div class="drl-hd"><h3 class="drl-h3">Send test escalation</h3><span class="chip m">No run open</span></div>
+<p class="drl-note" style="margin:0 0 8px">The Hub gives you a run code. In Executive Command you send one matter whose company name is <span class="id">TEST-</span> followed by that code. The Hub follows it through the six stages below and keeps it out of every count. Pressing Start twice gives the same open run, never a second one.</p>
+<div class="dsu-pre"><span class="chip ok">Key is live</span><span class="chip">Pin not read yet</span><span class="chip r">Window is closed</span></div>
+<div class="tr" aria-label="The six stages of a test"><div class="m"><b>Arrived</b>not started</div><div class="m"><b>Two signatures</b>not started</div><div class="m"><b>Accepted</b>not started</div><div class="m"><b>Case made</b>not started</div><div class="m"><b>Closed itself</b>not started</div><div class="m"><b>Left out of counts</b>not started</div></div>
+<div class="dsu-act"><button class="btn go" type="button" disabled>Start a test run</button><span class="dsu-why">Open the link window first (Overview, needs your passkey).</span></div>
+<p class="drl-note">A pass means the Hub received, checked and recorded one signed test matter. It does not show what Executive Command displays; that is looked at there.</p>
+</div>
+
+<div class="drl-box later"><div class="drl-hd"><h3 class="drl-h3">If a test does not pass: the plain reason</h3><span class="chip m">Same words as Refused Crossings</span></div>
+<div class="dsu-dg"><div><span>Window was closed</span><em>The link switch was off. Open it from Overview and run again.</em></div><div><span>Key not accepted</span><em>The Hub did not accept the key. Check it in the Security Vault (only if the window was open).</em></div><div><span>A signature did not check</span><em>One of the two signatures failed. The screen names which one.</em></div><div><span>Old request</span><em>The signing time was too old. The sender's clock may be off.</em></div><div><span>Repeated request</span><em>The one-time number was already used.</em></div><div><span>Wrong address</span><em>The request came from an address that is not pinned.</em></div><div><span>Body changed on the way</span><em>The content fingerprint did not match the body.</em></div><div><span>No test arrived</span><em>Nothing reached the Hub in 15 minutes.</em></div></div>
+<p class="drl-note">One plain sentence per reason, never a bare number such as 403 on its own. The raw status is kept in small type for support.</p></div>
+
+<div class="drl-box later"><div class="drl-hd"><h3 class="drl-h3">What the Hub expects from the founder program</h3></div>
+<div class="dsu-dg"><div><span>Kind of request</span><em>Daily glance or escalation, nothing else</em></div><div><span>Program key</span><em>The registered key id</em></div><div><span>Signing time</span><em>Must be fresh, an old one is refused</em></div><div><span>One-time number</span><em>A repeat is refused</em></div><div><span>Content fingerprint</span><em>Must match the body</em></div><div><span>Two signatures</span><em>Ed25519 and ML-DSA-65, both must check</em></div><div><span>Where from</span><em>Only the pinned founder address</em></div></div>
+<p class="drl-note">Field names only, never a value or a secret. The list is read from the same table the door uses, so this page cannot say something the door does not do. The Hub only answers: it never calls out to any address, so there is no address a test could be pointed at.</p></div>
+</div>
+</div>
+
+<div id="v-s" hidden>
+<div class="banner"><span class="sample" style="margin:0">SAMPLE, FOR LOOKS ONLY</span> None of these runs exist. They show the three states the Run panel can be in. Nothing is drawn from them.</div>
+<div class="cards">
+<div><span class="tag fix">Waiting for the test</span>
+<div class="drl-box dsu-run"><div class="drl-hd"><h3 class="drl-h3">Send test escalation</h3><span class="chip">Waiting</span></div>
+<div class="dsu-dg"><div><span>Run code</span><em class="id">7F3A</em></div><div><span>Send from Executive Command</span><em class="id">TEST-7F3A</em></div><div><span>Window</span><em>Open, 41 min left</em></div><div><span>This run ends</span><em>in 14 min if nothing arrives</em></div></div>
+<div class="tr"><div class="w"><b>Arrived</b>waiting</div><div class="m"><b>Two signatures</b>next</div><div class="m"><b>Accepted</b>next</div><div class="m"><b>Case made</b>next</div><div class="m"><b>Closed itself</b>next</div><div class="m"><b>Left out of counts</b>next</div></div>
+<div class="dsu-act"><button class="btn" type="button" disabled>Run is open</button></div></div></div>
+<div><span class="tag fix">Passed</span>
+<div class="drl-box dsu-run"><div class="drl-hd"><h3 class="drl-h3">Send test escalation</h3><span class="chip ok">Passed</span></div>
+<div class="dsu-dg"><div><span>Run code</span><em class="id">7F3A</em></div><div><span>Case</span><em class="id">ESC-demo-0001</em></div><div><span>Whole run</span><em>1.6 s from arrival to the case</em></div></div>
+<div class="tr"><div class="ok"><b>Arrived</b>+0.0 s</div><div class="ok"><b>Two signatures</b>+0.5 s</div><div class="ok"><b>Accepted</b>+0.6 s</div><div class="ok"><b>Case made</b>+1.1 s</div><div class="ok"><b>Closed itself</b>+1.4 s</div><div class="ok"><b>Left out of counts</b>+1.6 s</div></div>
+<p class="drl-note">Setup receipt sealed: five checks, their times and the run code, signed with Ed25519 and ML-DSA-65 and chained to the line before it. Checked again in your own browser by the Rust kernel, not taken on the server's word.</p>
+<div class="dsu-act"><button class="btn" type="button" disabled>Check receipt again</button></div></div></div>
+<div><span class="tag now">Did not pass</span>
+<div class="drl-box dsu-run"><div class="drl-hd"><h3 class="drl-h3">Send test escalation</h3><span class="chip r">Stopped at stage 1</span></div>
+<div class="dsu-dg"><div><span>Run code</span><em class="id">7F3A</em></div><div><span>Why</span><em>Window was closed</em></div><div><span>What to do</span><em>Open the window from Overview, then start a new run.</em></div></div>
+<div class="tr"><div class="r"><b>Arrived</b>refused</div><div class="m"><b>Two signatures</b>not reached</div><div class="m"><b>Accepted</b>not reached</div><div class="m"><b>Case made</b>not reached</div><div class="m"><b>Closed itself</b>not reached</div><div class="m"><b>Left out of counts</b>not reached</div></div>
+<p class="drl-note">The other plain reasons are the same words as Refused Crossings: Key not accepted, A signature did not check, Old request, Repeated request. A run that nothing reaches in 15 minutes says No test arrived.</p>
+<div class="dsu-act"><button class="btn go" type="button" disabled>Start a new run</button></div></div></div>
+</div>
+</div>
+
+<h2>What every top site has: the wizard has all of it (demo only, not on the screen)</h2>
+<p class="lead">Read from the pages of Stripe, GitHub, Slack, Twilio, SendGrid, OpenAI, Svix (USA), Adyen, Mollie, GoCardless, Checkout.com (Europe), LINE, Volcengine, ctyun, Kakao, ECPay (Asia) and others.</p>
+<div class="tw"><table class="cmp"><thead><tr><th>What they all do</th><th>Who, where</th><th>In this wizard</th></tr></thead><tbody>
+<tr><td>A button that sends one test event</td><td>Stripe, Mollie (<span class="id">/ping</span>), OpenAI (<span class="id">/test</span>), SendGrid, GoCardless, Svix; LINE Verify (Japan)</td><td>Start a test run (one open run, one code)</td></tr>
+<tr><td>A handshake the first time</td><td>Slack answers a challenge with 200; LINE sends an empty signed request</td><td>Step 3, the signed daily glance is the smallest signed request</td></tr>
+<tr><td>A result with the status the endpoint gave</td><td>OpenAI returns <span class="id">status_code</span>; Stripe lists Delivered, Pending, Failed</td><td>Six stages, the first one that stopped is named</td></tr>
+<tr><td>A table of failures with the fix</td><td>Stripe: cannot connect, 3xx, 4xx, 5xx, TLS, timed out, each with a fix</td><td>"If a test does not pass", eight plain reasons</td></tr>
+<tr><td>Signature check on the exact body</td><td>Stripe, Twilio, Adyen, Svix, Checkout.com (shared-secret HMAC); Twilio also appends a SHA-256 of the body</td><td>Content fingerprint plus two signatures</td></tr>
+<tr><td>Only HTTPS, TLS 1.2 or higher</td><td>Stripe, Adyen, GoCardless, Twilio</td><td>The door is TLS 1.3 only, shown as a fact on this tab</td></tr>
+<tr><td>Same event twice is one event</td><td>Stripe, Adyen, GoCardless, Checkout.com (at least once, may be out of order)</td><td>One-time number, repeat refused, and a repeated Start gives the same run</td></tr>
+<tr><td>Retry for days, and a way to resend</td><td>Stripe retries up to 3 days and lists events for 30; GitHub redelivers within 3 days; Checkout.com retries 8 times (5 min up to 12 h); Svix resends</td><td>Not on this tab: the sender already retries up to eight times (Refused Crossings says so)</td></tr>
+<tr><td>Rotate the secret, overlap for a while</td><td>Stripe: old secret stays up to 7 days; Adyen: keep the old key for a while; GoCardless: change in the dashboard</td><td>Key age with warn (80 days) and critical (90 days) levels in step 1</td></tr>
+<tr><td>Test mode kept apart from live</td><td>Mollie <span class="id">testmode</span>; Stripe test and live; GoCardless sandbox simulators; ECPay SimulatePaid; Google Ads is_test</td><td>TEST- matter, closed by itself, left out of every count</td></tr>
+<tr><td>A pass is not a promise</td><td>ctyun: status 800 only means the URL answered 200; Google: a green test alone proves nothing</td><td>The sentence under the six stages</td></tr>
+</tbody></table></div>
+
+<h2>What only Anexomail has (demo only, not on the screen)</h2>
+<p class="lead">Honest wording: in the 58 pages I opened I found none of these. That is not proof that nobody has them.</p>
+<div class="only">
+<div><b>1. The answer is checked in your browser</b><p>Every Setup answer carries two signatures, Ed25519 and ML-DSA-65, and the Rust kernel in your browser verifies both before any word is drawn. A page that is wrong or tampered shows nothing, never a green tick.</p><div class="vs">The senders above prove themselves with one shared-secret HMAC, checked on the server.</div></div>
+<div><b>2. A setup receipt that can be shown to an auditor</b><p>One sealed line per passed run: the five checks, their times, the run code, both signatures, chained by SHA-256 to the line before and counted into an RFC 9162 Merkle head.</p><div class="vs">No page I read gives a signed, chained record of "setup passed".</div></div>
+<div><b>3. The Hub cannot be pointed at an address</b><p>The Hub only answers. Nothing here asks it to call a URL, so the test cannot be turned into a request to somewhere else (the old SSRF trick).</p><div class="vs">Every send-test button above works by calling the address you type, because that is their job.</div></div>
+<div><b>4. The test cannot reach a count</b><p>The Hub itself keeps TEST- matters out of every number and chart, and a read-only check proves it at the end (stage six). Nobody has to remember a flag.</p><div class="vs">Others mark a test with a flag the caller must set (SimulatePaid, is_test, testmode).</div></div>
+<div><b>5. The honest reason, from the link's own history</b><p>When the link was closed the screen says Window was closed, taken from the switch history at that moment, not a bare 403. The Hub's door answers the same to every stranger on purpose, so only the Hub's own record can tell the cause.</p><div class="vs">Others show the status code and leave you to guess.</div></div>
+<div><b>6. Setup never touches live settings</b><p>No policy, window or alert is changed to run a test. A Japanese ops guide tells people to flip a live threshold and restore it after; here that step does not exist.</p><div class="vs">Starting twice gives the same run; a run closes itself after 15 minutes.</div></div>
+</div>
+
+<h2>Where else each idea comes from (demo only)</h2>
+<ul class="src">
+<li><b>Verify with an empty signed request.</b> LINE (Japan). Used for step 3.</li>
+<li><b>Show the layer that failed.</b> Volcengine (ByteDance cloud) separates transport status from the other side's own code; Stripe shows Delivered, Pending, Failed with the next try. Used: six named stages.</li>
+<li><b>Preview before sending.</b> Kakao (Korea): the test tool shows the request even when no URL is registered. Used: the card What the Hub expects.</li>
+<li><b>One request, one id, a fresh signature per try.</b> IETF idempotency-key draft (still a draft), LINE and the open signing standard for push calls. Used: one open run and a fresh signing time on every try.</li>
+<li><b>Re-check on a schedule.</b> X (Twitter) re-checks a push-call address every hour. Later, not now: the founder program already asks every 20 seconds while its page is open.</li>
+<li><b>Keys and replay.</b> OWASP push-call security sheet: constant-time compare, fresh timestamp, remember ids twice as long as the tolerance. The Hub already does these.</li>
+<li><b>Not usable:</b> Sinch (robots disallow), DingTalk, Zabbix (Japanese), iThome, Checkout.com has no test button in the page I read, GitHub's page does not say what a delivery shows.</li>
+</ul>
+<p class="drl-note">Pages read: 58 opened, 52 with usable text (China 8, Japan 10, Korea 4, Taiwan 2, USA 7, Europe 4, rest worldwide). Only two Taiwanese sources, both ECPay.</p>
+</div>
+<script>
+(function(){var r=document.getElementById('v-r'),s=document.getElementById('v-s'),br=document.getElementById('b-r'),bs=document.getElementById('b-s');
+function show(x){r.hidden=x!=='r';s.hidden=x!=='s';br.setAttribute('aria-pressed',x==='r');bs.setAttribute('aria-pressed',x==='s')}
+br.addEventListener('click',function(){show('r')});bs.addEventListener('click',function(){show('s')});})();
+</script>

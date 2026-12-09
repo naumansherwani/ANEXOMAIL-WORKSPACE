@@ -259,6 +259,7 @@ admin-desk/demo/SCROLLBAR-LOOKS-DEMO-08DEC-v1-preserved.html
 admin-desk/demo/SCROLLBAR-LOOKS-DEMO-08DEC.html
 admin-desk/demo/SEND-BUTTON-COLOUR-DEMO-04DEC.html
 admin-desk/demo/SETTINGS-BACKGROUND-GLOWS-DEMO-08DEC.html
+admin-desk/demo/SETUP-WIZARD-DEMO-09DEC.html
 admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC-v1-preserved.html
 admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC-v2-colour-light.html
 admin-desk/demo/SIDEBAR-FOUNDER-LOOK-DEMO-08DEC.html
