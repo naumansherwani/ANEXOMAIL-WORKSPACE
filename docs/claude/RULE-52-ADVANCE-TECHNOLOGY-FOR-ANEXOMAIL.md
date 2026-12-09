@@ -1,3 +1,5 @@
+> ## >>> RULE 52 HMAC LOCK (his 9 Dec 2026 17:4x PKT, STANDING, TOP OF RULE 52): Vault and Photo doors = HMAC-SHA-512 (own HKDF-SHA512 key); every other Desk door = HMAC-SHA-256 (fast); the choice is made INSIDE THE RUST WASM KERNEL (wire.rs) and checked by the server (http_sig.rs sha512_only); real signatures stay Ed25519 AND ML-DSA-65; chains and Merkle heads stay plain SHA-256. Law: docs/claude/RULE-52-HMAC-LOCK-09DEC.md, gate ids BL-29CC1-D5C-266..269. <<<
+
 # RULE 52 = ADVANCE TECHNOLOGY FOR ANEXOMAIL (his order 23 Nov 2026 02:38 PKT; the rule's NAME is now "ADVANCE TECHNOLOGY FOR ANEXOMAIL")
 ## RULE 52 COMBO (his order 24 Nov 2026 11:11 PKT, STANDING FOR FOUNDER, AWAM AND ADMIN DESK OS: "ab se yehi standard follow hoga")
 Rule 52 now carries FOUR web-researched standards as ONE combo. Every phase of the founder, awam and Desk blueprints is built with the letters that apply to it, and its contract in docs/claude/tech-contracts/CURRENT.md MUST say so (line `RULE 52 COMBO: S=yes|N/A (reason) M=yes|N/A (reason) L=yes|N/A (reason)`); the gate "RULE 52 COMBO" stops a commit without it.

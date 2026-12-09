@@ -9988,6 +9988,42 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-266",
+   "why": "Rule 52 HMAC lock: the kernel signs Vault and Photo doors with hmac-sha512 and every other door with hmac-sha256, chosen by path inside the WASM kernel",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
+   "must": "let sha512 = path.starts_with(VAULT_PREFIX) || path.starts_with(PHOTO_PREFIX); let alg = if sha512 { \"hmac-sha512\" } else { \"hmac-sha256\" };",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-267",
+   "why": "Rule 52 HMAC lock: the kernel sha512 branch uses its own HKDF-SHA512 key and Hmac<Sha512>",
+   "file": "docs/claude/anexomail-command-center/admin-desk/kernel/src/wire.rs",
+   "must": "<Hmac<Sha512> as Mac>::new_from_slice(&sig_key512(token))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-268",
+   "why": "Rule 52 HMAC lock: the server accepts only hmac-sha512 under the Vault and Photo prefixes",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
+   "must": "pub fn sha512_only(path: &str) -> bool { path.starts_with(VAULT_PREFIX) || path.starts_with(PHOTO_PREFIX) }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-269",
+   "why": "Rule 52 HMAC lock: the server refuses a hmac-sha256 signature on a Vault or Photo door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/http_sig.rs",
+   "must": "if sha512_only(path) && p.alg != ALG512 { return Err(\"sig_unknown_alg\"); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
