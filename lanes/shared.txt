@@ -252,6 +252,7 @@ admin-desk/demo/MIG4-KEY-TRANSFER-DEMO-06DEC.html
 admin-desk/demo/MIG4D-NEW-VAULT-DEMO-06DEC.html
 admin-desk/demo/NOTE-BOX-LIGHT-DEMO-04DEC.html
 admin-desk/demo/PEER-SCREEN-DEMO-09DEC.html
+admin-desk/demo/PEER-SCREEN-DEMO-V2-09DEC.html
 admin-desk/demo/PROFILE-PHOTO-SCREENS-DEMO-08DEC.html
 admin-desk/demo/REFUSED-CROSSINGS-BOX-DEMO-09DEC.html
 admin-desk/demo/SCROLLBAR-LOOKS-DEMO-08DEC-v1-preserved.html

@@ -1,0 +1,114 @@
+<title>Sending Program Demo V2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg:#060B19;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0B1B3A 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 8px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}.ctl span{color:var(--mute);font-size:13px}
+.ctl button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+.frame{border:1px dashed rgba(160,200,255,.3);border-radius:16px;padding:12px;margin:0 auto;max-width:100%;overflow-x:auto}
+.tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tag.now{background:rgba(255,154,166,.14);color:#ff9aa6}.tag.fix{background:rgba(111,166,242,.16);color:#9cc2ff}
+/* ----- the Hub's own tab strip (DeskBridge.tsx) ----- */
+.dbr-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:12px}.dbr-tab{min-height:44px;padding:0 16px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mute);font:inherit;white-space:nowrap}.dbr-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:#8FB8FF}
+/* ----- the Hub's own rows (DeskBridgeRefused.tsx), copied unchanged ----- */
+.drf-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.drf-prow{background:var(--glass);border:1px solid var(--line);border-radius:14px;overflow:hidden;border-color:rgba(143,184,255,.45);box-shadow:0 0 18px rgba(74,118,196,.25)}
+.drf-prow>button{display:grid;grid-template-columns:minmax(0,1fr) 92px auto auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;cursor:pointer;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+.drf-prow .y b{display:block}.drf-prow .y small{color:var(--mute)}.drf-prow .n{color:var(--mute);font-size:12.5px;white-space:nowrap;text-align:right}
+.drf-spark{display:flex;align-items:flex-end;gap:2px;height:26px}.drf-spark i{display:block;flex:1;background:rgba(143,184,255,.55);border-radius:1px;min-height:2px}
+.chip{display:inline-block;border:1px solid rgba(230,195,106,.5);color:#e6c36a;border-radius:999px;padding:3px 12px;font-size:12.5px;white-space:nowrap}
+.drf-d{border-top:1px solid var(--line);padding:14px}.drf-h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.drf-trace{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 14px}.drf-trace div{position:relative;padding:22px 8px 0;text-align:center;font-size:12.5px;color:var(--mute);min-width:0}.drf-trace div b{display:block;font-size:13px;color:#E8EEF9}
+.drf-trace div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:rgba(160,200,255,.25)}.drf-trace div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:#6FA6F2;box-shadow:0 0 8px #6FA6F2}
+.drf-trace div.r::after{background:#ff9aa6;box-shadow:0 0 8px #ff9aa6}.drf-trace div.m::after{background:#8A93A6;box-shadow:none}
+.drf-dg{display:grid;gap:6px;font-size:13.5px}.drf-dg div{display:grid;grid-template-columns:9rem 1fr;gap:8px}.drf-dg span{color:var(--mute)}
+@media(max-width:620px){.drf-trace{grid-template-columns:1fr 1fr;row-gap:12px}.drf-prow>button{grid-template-columns:minmax(0,1fr) auto}.drf-prow>button .drf-spark,.drf-prow>button .n{display:none}}
+
+.drf-prow{display:block;container-type:inline-size}
+@container (max-width:620px){.drf-prow>button{grid-template-columns:minmax(0,1fr) auto !important}.drf-prow>button .drf-spark{display:none}.drf-prow>button .chip{grid-column:2;grid-row:1}.drf-prow>button .n{display:block;grid-column:1/-1;grid-row:2;text-align:left;white-space:normal}.drf-trace{grid-template-columns:1fr 1fr;row-gap:12px}.drf-dg div{grid-template-columns:1fr}}
+.drl-box{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere}
+.drl-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.drl h3.drl-h3,.drl-h3{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.drl-note{color:var(--mute);font-size:13px;line-height:1.6;margin:6px 0 0}
+.drl-prow{display:grid;grid-template-columns:minmax(7rem,1.2fr) repeat(3,minmax(0,1fr));gap:8px 12px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:13.5px}.drl-prow.h{color:var(--mute);font-size:12px;min-height:30px;border-top:0}
+@media(max-width:620px){.drl-prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.drl-prow.h{display:none}.drl-prow>span:first-child{grid-column:1/-1;font-weight:600}.drl-prow>span[data-k]::before{content:attr(data-k) ": ";color:var(--mute)}}
+.by{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;border:1px solid rgba(143,184,255,.5);color:#8FB8FF;font-size:12px;white-space:nowrap}
+.by.old{border-color:var(--line);color:var(--mute)}
+.new{outline:1px dashed rgba(143,184,255,.7);outline-offset:3px;border-radius:6px}
+.sample{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:rgba(230,195,106,.14);color:#e6c36a;font-size:11.5px;font-weight:600;letter-spacing:.05em}
+
+.drf-prow>button{grid-template-columns:minmax(0,1fr) auto auto}
+.later{outline:1px dashed rgba(230,195,106,.8);outline-offset:3px;border-radius:6px}
+.key{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;color:var(--mute);font-size:13px}.key span{display:inline-flex;align-items:center;gap:8px}.key i{display:inline-block;width:22px;height:12px;border-radius:3px}
+.key .k1{outline:1px dashed rgba(143,184,255,.9);background:rgba(143,184,255,.12)}.key .k2{outline:1px dashed rgba(230,195,106,.9);background:rgba(230,195,106,.1)}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid rgba(230,195,106,.4);border-radius:12px;background:rgba(230,195,106,.08);color:#e6c36a;font-size:13px;margin:0 0 12px}
+.banner.real{border-color:var(--line);background:var(--glass);color:var(--mute)}
+.fil{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.fil button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;cursor:pointer}.fil button[aria-pressed="true"]{background:#1b3157;color:var(--ink);border-color:#2c4f93}.fil b{color:var(--ink);margin-left:6px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:0;margin:4px 0 14px}
+.node{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:0}.node small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.node b{display:block}
+.edge{position:relative;height:2px;background:rgba(160,200,255,.35)}.edge::after{content:"";position:absolute;right:-1px;top:-4px;border-left:8px solid rgba(160,200,255,.6);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.red{display:grid;grid-template-columns:minmax(7rem,1.3fr) repeat(4,minmax(0,1fr));gap:8px 12px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:13.5px}.red.h{color:var(--mute);font-size:12px;min-height:30px;border-top:0}
+@media(max-width:620px){.red{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.red.h{display:none}.red>span:first-child{grid-column:1/-1;font-weight:600}.red>span[data-k]::before{content:attr(data-k) ": ";color:var(--mute)}.map{grid-template-columns:1fr;gap:8px}.edge{width:2px;height:24px;margin:0 auto}.edge::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top:8px solid rgba(160,200,255,.6);border-left:5px solid transparent}}
+.ruler{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:6px 0 4px}.ruler i{display:block}.ruler .a{flex:29;background:rgba(138,147,166,.25)}.ruler .b{flex:1;background:#6FA6F2}
+.rl{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;gap:8px;flex-wrap:wrap}
+.seal{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid rgba(143,184,255,.4);border-radius:12px;color:var(--ink)}.seal button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;cursor:pointer}
+.id{display:inline-block;padding:1px 8px;border-radius:6px;background:rgba(143,184,255,.1);border:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+</style>
+<div class="wrap">
+<h1>Who sent it, version 2: the sending program, shown the way big operations screens show it</h1>
+<p class="lead">Version 1 stays as it was (the Sent by line and the By sending program box). Version 2 keeps both and adds four things taken from how large operations screens show callers: a <b>program map</b> with exact counts per kind of request, a <b>program filter</b>, a <b>program card</b> in the open row, and a <b>seal</b> that proves the program record has not been touched. Hub colours, no green, no chart: a chart appears only when real traffic is 20 arrivals or more, and this screen draws none.</p>
+<div class="key"><span><i class="k1"></i>Already recorded today by AD79 (the screen only reads it)</span><span><i class="k2"></i>Needs one small new read in SQL, nothing new is recorded</span></div>
+<div class="ctl" role="group" aria-label="What to show"><span>Show:</span><button type="button" id="b-s" aria-pressed="true">Sample, for looks only</button><button type="button" id="b-r" aria-pressed="false">Real today (nothing yet)</button></div>
+
+<div id="v-s">
+<div class="banner"><span class="sample" style="margin:0">SAMPLE NUMBERS, FOR LOOKS ONLY</span> None of these numbers exist on your Hub. Nothing is drawn from them.</div>
+
+<h2>1. Program map (the new top of Reliability)</h2>
+<span class="tag fix">Who sends to the Hub, and how it went</span>
+<div class="frame new"><div class="map"><div class="node"><b>Founder program</b><small>program id founder-bridge</small></div><div class="edge" aria-hidden="true"></div><div class="node"><b>Hub door</b><small>closed requests only, HTTP/3</small></div></div>
+<div class="drl-box"><div class="drl-hd"><h3 class="drl-h3">By sending program and kind of request</h3></div>
+<div class="red h"><span>Program / request</span><span>Arrived</span><span>Got through</span><span>Refused</span><span class="later">Average delay</span></div>
+<div class="red"><span>Founder program</span><span data-k="Arrived">27</span><span data-k="Got through">25</span><span data-k="Refused">2</span><span data-k="Average delay">0.9 s</span></div>
+<div class="red"><span>&nbsp;&nbsp;Daily glance</span><span data-k="Arrived">24</span><span data-k="Got through">22</span><span data-k="Refused">2</span><span data-k="Average delay">0.9 s</span></div>
+<div class="red"><span>&nbsp;&nbsp;Escalation</span><span data-k="Arrived">3</span><span data-k="Got through">3</span><span data-k="Refused">0</span><span data-k="Average delay">1.1 s</span></div>
+<div class="red"><span>Not recorded</span><span data-k="Arrived">Too few to show</span><span data-k="Got through">Too few to show</span><span data-k="Refused">Too few to show</span><span data-k="Average delay">Too few to show</span></div>
+<p class="drl-note">Counts and times only, never message text. Under 3 lines a cell says Too few to show, never a guess. Lines that were retired are left out. A program row opens into its kinds of request, as in the upstream view of large monitoring suites.</p></div></div>
+
+<h2>2. Refused Crossings: filter by program, and the program card</h2>
+<span class="tag fix">One filter row, one card in the open row</span>
+<div class="fil new" role="group" aria-label="Program"><button type="button" data-f="all" aria-pressed="true">All programs<b>2</b></button><button type="button" data-f="founder" aria-pressed="false">Founder program<b>1</b></button><button type="button" data-f="none" aria-pressed="false">Not recorded<b>1</b></button></div>
+<div class="frame"><ul class="drf-rows" id="rows"><li class="drf-prow" data-prog="founder" data-open="true"><button type="button" aria-expanded="true"><span class="y"><b>Key not accepted</b><small>The Hub did not accept the key · key founder-bridge-1</small></span><span class="n">seen 2 times<br>last Today 11:02</span><span class="chip">No new try</span></button><div class="drf-d"><h3 class="drf-h3">The whole journey</h3><div class="drf-trace"><div><b>Sender</b>Signed 11:02</div><div><b>On the way</b>0.9 s</div><div class="r"><b>Hub</b>Refused, key not accepted</div><div class="m"><b>Case</b>Not opened</div></div><div class="drf-dg"><div class="new"><span>Sent by</span><b><span class="by ">Founder program</span></b></div><div class="new"><span>Program id</span><b><span class="id">founder-bridge</span> &nbsp;key <span class="id">founder-bridge-1</span></b></div><div class="new"><span>Key</span><b>Registered 3 Dec 21:06, live</b></div><div class="later"><span>First and last seen</span><b>3 Dec 21:18 to Today 11:02</b></div><div><span>Reason</span><b>Key not accepted</b></div><div><span>Arrivals seen</span><b>2</b></div><div><span>Record line</span><b>#612, proven</b></div></div></div></li><li class="drf-prow" data-prog="none" data-open="true"><button type="button" aria-expanded="true"><span class="y"><b>Key not accepted</b><small>The Hub did not accept the key · key founder-bridge-1</small></span><span class="n">seen 2 times<br>last Yesterday 19:40</span><span class="chip">No new try</span></button><div class="drf-d"><h3 class="drf-h3">The whole journey</h3><div class="drf-trace"><div><b>Sender</b>Signed 11:02</div><div><b>On the way</b>0.9 s</div><div class="r"><b>Hub</b>Refused, key not accepted</div><div class="m"><b>Case</b>Not opened</div></div><div class="drf-dg"><div class="new"><span>Sent by</span><b><span class="by old">Not recorded</span></b></div><div class="new"><span>Program id</span><b>Not recorded</b></div><div><span>Key</span><b>founder-bridge-1</b></div><div><span>Reason</span><b>Key not accepted</b></div><div><span>Arrivals seen</span><b>2</b></div><div><span>Record line</span><b>#388, proven</b></div></div></div></li></ul></div>
+<p class="drl-note">The program is the label the sender put on its own request. The two signatures, Classic and Quantum-safe, are the proof, not the label. A request whose label is not on the Hub's closed list is shown as Not recorded, never guessed.</p>
+
+<h2>3. Where labels begin, and the seal</h2>
+<span class="tag fix">A ruler and one line</span>
+<div class="drl-box new"><div class="drl-hd"><h3 class="drl-h3">Program labels, last 30 days</h3></div>
+<div class="ruler" role="img" aria-label="Labels exist from 9 Dec only"><i class="a"></i><i class="b"></i></div>
+<div class="rl"><span>9 Nov</span><span>Labels begin 9 Dec 14:01 UTC</span><span>Today</span></div>
+<p class="drl-note">Before the blue part, lines say Not recorded and stay that way for ever. The Hub never fills the past with a guess.</p>
+<div class="seal" style="margin-top:10px"><span>Program record checks out: 14 lines, nothing changed after it was written.</span><button type="button" id="verify">Check again</button></div>
+<p class="drl-note" id="vmsg" aria-live="polite"></p></div>
+<h2>Where each idea comes from</h2>
+<p class="drl-note">Program row with its kinds of request and the three counts of requests, errors and time: the upstream and downstream view of Alibaba Cloud ARMS (page read). A caller named by the program itself, with a name and a group: the OpenTelemetry service resource (page read). Seal and Check again: the Saved days seal already on your Reliability tab. The LY Corporation page I opened did not cover service maps, so nothing here is taken from it.</p>
+</div>
+
+<div id="v-r" hidden>
+<div class="banner real">This is what your Hub has today: no line carries a program label yet, because no new line has arrived since AD79 was installed.</div>
+<h2>Program map</h2><div class="frame"><section class="drl-box"><div class="drl-hd"><h3 class="drl-h3">By sending program and kind of request</h3></div><p class="drl-note">Nothing arrived in this time range, so there is no program to show yet. The first program appears when its first line arrives.</p></section></div>
+<h2>Refused Crossings</h2><div class="frame"><section class="drl-box"><p class="drl-note">No refused crossing in this time range. The program filter appears with the first line.</p></section></div>
+<h2>Labels and seal</h2><div class="drl-box"><p class="drl-note">Program record: no lines yet, so there is nothing to check. Labels begin 9 Dec 14:01 UTC.</p></div>
+</div>
+</div>
+<script>
+(function(){var s=document.getElementById("b-s"),r=document.getElementById("b-r"),vs=document.getElementById("v-s"),vr=document.getElementById("v-r");
+function show(x){vs.hidden=!x;vr.hidden=x;s.setAttribute("aria-pressed",x);r.setAttribute("aria-pressed",!x)}
+s.onclick=function(){show(true)};r.onclick=function(){show(false)};
+var fb=document.querySelectorAll(".fil button"),rows=document.querySelectorAll("#rows li");
+fb.forEach(function(b){b.onclick=function(){fb.forEach(function(o){o.setAttribute("aria-pressed",o===b)});var f=b.getAttribute("data-f");rows.forEach(function(li){li.hidden=!(f==="all"||li.getAttribute("data-prog")===f)})}});
+document.getElementById("verify").onclick=function(){document.getElementById("vmsg").textContent="Checked just now (sample): all 14 program lines match the arrival lines they name."};
+})();
+</script>
