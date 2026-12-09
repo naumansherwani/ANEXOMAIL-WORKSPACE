@@ -27,6 +27,7 @@ const CSS = `
 .dcb-rl{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}.dcb-rs{margin:2px 0 0;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
 .dcb-frame{position:fixed;inset:0;z-index:40;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(255,70,70,.85),inset 0 0 90px rgba(255,40,40,.35)}
 .dcl{color:inherit;text-decoration:none}.dcb-card:has(.dcl){cursor:pointer;user-select:text;-webkit-user-select:text}.dcl:focus-visible{outline:2px solid #8FB8FF;outline-offset:3px}.dcb-up{position:relative;z-index:1;color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (pointer:coarse),(max-width:820px){.dcl{position:relative}.dcl::after,.dcb-up::after{content:"";position:absolute;inset:-15px -8px}}   /* his 9 Dec 2026 strict look: the small card links reach a 44 px touch area on phone and tablet; the look does not change */
 .dcb-card:has(.dcl):hover{border-color:rgba(160,200,255,.5)}.dcb-rowlink{display:flex;align-items:flex-start;gap:10px;min-height:44px;width:100%;color:inherit;text-decoration:none;border-radius:10px}.dcb-rowlink:hover .dcb-rl{text-decoration:underline}.dcb-rowlink:focus-visible{outline:2px solid #8FB8FF;outline-offset:2px}
 @media (forced-colors:active){.dcb-card{border:1px solid CanvasText}.dcb-frame{box-shadow:none;border:3px solid Mark}}
 `;
