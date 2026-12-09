@@ -10825,6 +10825,33 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-359",
+   "why": "U12-41 Bridge Setup Wizard in real code: the settings title colour on bridge setup wizard and security vault",
+   "file": "founder-web/src/desk/desk_cinematic_pure.ts",
+   "must": "background:linear-gradient(90deg,#E8EEF9,#8FB8FF)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-360",
+   "why": "U12-42 Bridge Setup Wizard in real code: the settings glass box and its running light on the lock box",
+   "file": "founder-web/src/desk/desk_cinematic_pure.ts",
+   "must": "html[data-hub-setlight=\"on\"] .dcp[aria-label=",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-361",
+   "why": "U12-43 Bridge Setup Wizard in real code: the cinematic colours are mounted once in the shared page shell",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "<style>{CSS + CINEMATIC_CSS}</style>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

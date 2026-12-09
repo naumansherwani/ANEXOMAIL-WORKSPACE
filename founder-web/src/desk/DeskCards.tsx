@@ -23,6 +23,7 @@ import { DeskQueuePressure, DeskSlaRisk } from "./DeskPressure";
 import { DeskSecurity } from "./DeskSecurity";
 import { DeskSetup } from "./DeskSetup";
 import { SETUP_LOCK } from "./desk_setup_pure";
+import { CINEMATIC_CSS } from "./desk_cinematic_pure";
 import { DeskTeam } from "./DeskTeam";
 import { DeskCustomers } from "./DeskCustomers";
 import { DeskDeliverability } from "./DeskDeliverability";
@@ -77,7 +78,7 @@ export function DeskCardGrid({ nav }: { nav: Nav }) {
 }
 
 function Shell({ title, back, nav, children }: { title: string; back: boolean; nav: Nav; children: ReactNode }) {
-  return <section className="dcp" aria-label={title}><style>{CSS}</style><div role="heading" aria-level={2} className="dcp-title">{title}</div>{children}</section>;
+  return <section className="dcp" aria-label={title}><style>{CSS + CINEMATIC_CSS}</style><div role="heading" aria-level={2} className="dcp-title">{title}</div>{children}</section>;
 }
 
 /** One alert with its buttons (D2). Closing (Resolve / False alarm) asks once more inside the row. The database decides who may do what; its answer is shown in plain words. */
