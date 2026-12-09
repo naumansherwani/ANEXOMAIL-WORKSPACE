@@ -110,7 +110,7 @@ try:
 except Exception:
     print("?")' "$APP")"
 
-# 5) ADVANCE TECHNOLOGY PROOF (his 10 Dec 2026 02:02 word: WEB PULL MEIN SAB ADVANCE TECHNOLOGY AYE JAISE HUB AUR FOUNDER). READ-ONLY lines, they never change the exit code.
+# 5) ADVANCE TECHNOLOGY PROOF (his 10 Dec 2026 02:02 and 02:11 word: the WEB pull carries the advance technology like the Hub install and has NOTHING to do with the Rust engine). READ-ONLY lines, they never change the exit code.
 pin="$(git show origin/main:src/lib/kernel/pin.gen.ts 2>/dev/null </dev/null)"
 kurl="$(printf '%s\n' "$pin" | sed -n 's/.*url: "\([^"]*\)".*/\1/p' | head -1)"
 ksha="$(printf '%s\n' "$pin" | sed -n 's/.*sha256: "\([0-9a-f]*\)".*/\1/p' | head -1)"
@@ -119,24 +119,9 @@ if [ -n "$kurl" ] && [ -n "$ksha" ]; then
   kgot="$(curl -s --max-time 8 "http://127.0.0.1:3000$kurl" 2>/dev/null </dev/null | sha256sum | cut -d' ' -f1)"
   if [ "$kgot" = "$ksha" ]; then kproof="SAME (Rust WASM kernel $kver, served sha ${ksha:0:12} = repo pin)"; else kproof="DIFFERENT or not reachable (served ${kgot:0:12}, repo pin ${ksha:0:12})"; fi
 else kproof="repo pin not readable"; fi
-rs_same=0; rs_diff=0; rs_list=()
-RT="${RT:-/opt/anexomail-rust}"
-if [ -d "$RT/src" ]; then
-  while IFS= read -r -d '' rec; do
-    meta="${rec%%$'\t'*}"; path="${rec#*$'\t'}"; want="${meta##* }"; base="${path##*/}"
-    case "$base" in *_core.rs|*_glue.rs) ;; *) continue ;; esac
-    if [ -f "$RT/src/$base" ] && [ "$(git hash-object -- "$RT/src/$base" 2>/dev/null </dev/null)" = "$want" ]; then rs_same=$((rs_same + 1)); else rs_diff=$((rs_diff + 1)); rs_list+=("$base"); fi
-  done < <(git ls-tree -r -z origin/main -- server/rust </dev/null)
-  rproof="installed engine files same=$rs_same differ=$rs_diff"
-else rproof="engine folder $RT/src not found (not checked)"; fi
 echo "--- ADVANCE TECHNOLOGY PROOF (read only)"
 echo "   PROOF kernel : $kproof"
-echo "   PROOF rust   : $rproof"
-if [ "$rs_diff" -gt 0 ]; then
-  printf '      differs: %s\n' "${rs_list[*]:0:12}"
-  echo "      the Rust engine on the server is older than the repo. Only if a step said Rust is needed, run:"
-  echo "      git -C $W fetch -q origin main && bash <(git -C $W show origin/main:docs/cursor-work/server/rust-engine-install.sh) 2>&1 | tail -15"
-fi
+echo "   PROOF source : web files on the server vs origin/main: same=$same differ=$differ missing=$missing"
 echo "   TECH (awam footer): Rust WASM kernel verifies answers in the browser, Rust/Tokio/Axum engine, WebTransport/QUIC/HTTP3 with honest poll fallback, TLS 1.3 AES-256-GCM with X25519MLKEM768, Ed25519 + ML-DSA-65 hybrid signatures, PostgreSQL 16 row level security, hash chains and Merkle logs, React 19, TanStack, Tailwind 4. WebSocket, Bun runtime and Node are not part of a Max screen."
 
 echo "================ RESULT"

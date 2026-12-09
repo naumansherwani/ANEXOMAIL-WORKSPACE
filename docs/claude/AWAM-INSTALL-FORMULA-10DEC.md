@@ -9,7 +9,7 @@ These two lines are the FINAL awam install for EVERY package (Max, Premium, Busi
 git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/sql-run.sh) 2>&1 | tail -25
 2 WEB:
 git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/pull.sh) 2>&1 | tail -30
-The WEB line ends with the advance technology proof (PROOF kernel, PROOF rust, TECH line). The Rust line and the standalone restart appear only when a step changed a server/rust file.
+The WEB line has NOTHING to do with the Rust engine (his 10 Dec 02:11 word). It ends with the advance technology proof (PROOF kernel = the served Rust WASM kernel against the repo pin, PROOF source = web files against origin/main, TECH line). The Rust line and the standalone restart appear only when a step changed a server/rust file.
 
 ## SIMPLE RULE (his 10 Dec 02:01 word: EK WEB PULL, EK SQL, JAISE PEHLE FOUNDER AUR HUB KA RULE THA, SIMPLE RAKHO)
 Every reply gives him exactly TWO lines, in this order, and says plainly "no Rust needed" or names the Rust line only when a server/rust file changed:

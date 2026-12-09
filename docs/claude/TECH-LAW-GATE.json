@@ -11065,9 +11065,9 @@
   {
    "id": "BL-AWAM-MX-46",
    "file": "docs/cursor-work/server/pull.sh",
-   "must": "PROOF rust",
+   "must": "PROOF source",
    "status": "ok",
-   "why": "The web pull prints the advance technology proof: installed Rust engine files against origin/main",
+   "why": "The web pull prints the advance technology proof: web files on the server against origin/main (the web pull has nothing to do with the Rust engine, his 02:11 word)",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORD 10 Dec 2026 02:01, 02:02 and 02:04 PKT: EK WEB PULL, EK SQL, SIMPLE; the web pull carries the advance technology proof; these two lines are FINAL for every awam package."
