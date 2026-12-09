@@ -5,6 +5,7 @@
 // HONEST LAW (his fake-graph rule): NO chart, NO invented number. Every fact below is read from a record the Hub keeps; a missing record says None yet, never a made-up value. The six stages of a run are read from the arrival line, the case, its closed event, the TEST- tag and the counting rule.
 // The words are the words of the approved demo SETUP-WIZARD-DEMO-09DEC.html; every difference is NAMED in DIFFERENCES below and locked by a test.
 import { UNAVAILABLE, fmtCount, fmtMoment } from "./desk_reliability_pure";
+import { VAULT_LOCK } from "./desk_plain_pure";
 
 export const TITLE = "Bridge Setup Wizard";
 export const CARD_ID = "setup";
@@ -29,8 +30,8 @@ export const STEP_TEXT: Record<number, { title: string; text: string }> = {
   4: { title: "Test escalation", text: "A test matter crossed, became a case, closed itself and stayed out of every count." },
   5: { title: "Setup receipt", text: "One sealed line that says all of the above, so it can be shown to anyone later." },
 };
-/** His 9 Dec 2026 23:07 word: the lock box of THIS page carries these words in place of Restricted Vault Perimeter (the Security Vault keeps its own, VAULT_LOCK, untouched). */
-export const SETUP_LOCK = { title: "Guided cryptographic link setup and end-to-end escalation verification", body: "Executive clearance only; this red zone is strictly sealed against operator access." } as const;
+/** His 9 Dec 2026 23:07 word: the lock box of THIS page keeps the heading Restricted Vault Perimeter INTACT (his 23:13 word, in anger) and carries these words in place of the Zero-Trust paragraph under it (the Security Vault keeps its own, VAULT_LOCK, untouched). */
+export const SETUP_LOCK = { title: VAULT_LOCK.title, body: "Guided cryptographic link setup and end-to-end escalation verification. Executive clearance only; this red zone is strictly sealed against operator access." } as const;
 export const RUN_TITLE = "Send test escalation";
 export const RUN_NOTE_PRE = "The Hub gives you a run code. In Executive Command you send one matter whose company name is";
 export const RUN_NOTE_POST = "followed by that code. The Hub follows it through the six stages below and keeps it out of every count. Pressing Start twice gives the same open run, never a second one.";

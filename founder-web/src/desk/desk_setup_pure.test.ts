@@ -205,7 +205,7 @@ describe("the page is registered like the Security Vault: owner only, behind the
     expect(cards).toContain("<DeskLock words={SETUP_LOCK}><DeskSetup />");
     expect(cards).toMatch(/card\.id === "security"[^\n]*<DeskLock><DeskSecurity \/>/);
     expect(lock).toContain("words = VAULT_LOCK");
-    expect(S.SETUP_LOCK.title + ". " + S.SETUP_LOCK.body).toBe("Guided cryptographic link setup and end-to-end escalation verification. Executive clearance only; this red zone is strictly sealed against operator access.");
+    expect(S.SETUP_LOCK.title).toBe("Restricted Vault Perimeter"); expect(S.SETUP_LOCK.body).toBe("Guided cryptographic link setup and end-to-end escalation verification. Executive clearance only; this red zone is strictly sealed against operator access."); expect(S.SETUP_LOCK.body).not.toContain("Zero-Trust");
   });
   test("the sidebar item sits in Restricted Vault Perimeter beside the Security Vault; the page is inside the lock and has no Dashboard tile", () => {
     const shell = read("DeskShell.tsx"), cards = read("DeskCards.tsx");

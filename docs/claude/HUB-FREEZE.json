@@ -442,6 +442,6 @@
   "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql": "99bad6e2004a5cf628e45d4e2f030d74f938ba27455e9a58e215257bb531c4d5",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD81-check.sql": "805ff23e05863fd67fa452f88dbc4517d9884b70ff8d01bdedd797855610a43f",
   "founder-web/src/desk/DeskSetup.tsx": "a24160c714cb9b0916eda6fb250bbfdff57dbac012637f034d10b1f532a3adc6",
-  "founder-web/src/desk/desk_setup_pure.ts": "da2108f9aaa4a6942ab59ed7664873081db71c015832783ad2879d5714033963"
+  "founder-web/src/desk/desk_setup_pure.ts": "1e5738896ada5d29fefd7a5912d2672564a0f15505fd8eb8558d51b804d4ddbb"
  }
 }
