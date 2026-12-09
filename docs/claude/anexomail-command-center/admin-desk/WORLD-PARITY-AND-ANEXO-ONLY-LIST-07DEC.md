@@ -64,3 +64,4 @@ MUST-HAVE FROM THE TOP 3 FOR RELEASE 1.0: cases, routing by skill, SLA clocks an
 9 Closed items U17 to U20: nothing new.
 ### ORDER OF THE U SERIES BY HIS WORD (9 Dec 2026 19:16, STANDING): numbering is never broken: U12 setup wizard FIRST, then U13 export, then U14, U15 (goes into the sidebar Alerts screen), U16; U17, U18, U19 are closed; U20 is his own looks. This replaces the parts 6 and 7 order above.
 ### ORDER BY HIS WORD (7 Dec 2026 22:4x): D5c parts 4 to 9 FIRST; when all are GREEN, THEN BL-HUB-TIMEMACHINE (planned, not open).
+### PARKED BY HIS WORD (10 Dec 2026 00:09 PKT): the U series stops after U12; U13 export, U14, U15, U16 and U20 are parked, and the Hub blueprint is parked for the awam month. Law: docs/claude/HUB-PARKED-AWAM-MONTH-10DEC.md

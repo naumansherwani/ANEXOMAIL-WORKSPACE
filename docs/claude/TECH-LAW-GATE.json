@@ -2727,12 +2727,11 @@
   },
   {
    "id": "BL-29CC1-T1",
-   "file": "admin-desk/server/src/cc_bridge.rs",
-   "must": "nonce",
-   "status": "open",
+   "file": "admin-desk/server/src/bridge_door.rs",
+   "must": "\"replay\" => StatusCode::CONFLICT",
+   "status": "ok",
    "why": "BL-29CC1-D3: bridge request carries created, expires, nonce, keyid, tag (RFC 9421) and a replayed nonce is refused.",
-   "fail_after": "2026-12-10",
-   "live": ""
+   "live": "HIS WORD 10 Dec 2026 00:18 PKT: \"LAGA DO\" (answer to: put BL-29CC1-T1 on the real code bridge_door.rs, same check, nothing loosened). The door parses created, expires, nonce, tag, keyid (RFC 9421) and a repeated nonce is refused by AD53 (unique nonce hash) and answered 409. The old file cc_bridge.rs was never written."
   },
   {
    "id": "BL-29CC1-T2",
@@ -10852,6 +10851,16 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-T1B",
+   "file": "admin-desk/server/src/bridge_door.rs",
+   "must": "strip_prefix(\"expires=\")",
+   "status": "ok",
+   "why": "BL-29CC1-D3: the bridge door reads created, expires, nonce, tag and keyid from the RFC 9421 signature parameters (second half of T1, checked in the same real file)",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 00:18 PKT: \"LAGA DO\" (answer to: put BL-29CC1-T1 on the real code bridge_door.rs, same check, nothing loosened)."
   }
  ]
 }

@@ -28,3 +28,5 @@ Gates (one SQL function, one line to change): distinct emoji per mail 5/5/12/25,
 
 ## 4. PACKAGES THAT REMAIN (his word 20 Nov 05:13)
 ONLY Basic, Business and Business Pro. Premium and MAX are out of the live plan (preserved code, built = false). So the migration order is Basic, Business, Business Pro; the Premium/MAX dates in section 3 and the D4A Premium/MAX plan-name proof no longer apply unless he brings them back.
+
+## 10 Dec 2026 00:09 PKT, HIS WORD: PREMIUM AND MAX ARE BACK. New demo UI first (UI law), then his "code kero"; all awam code that already exists stays INTACT. This replaces the note above that only Basic, Business and Business Pro remain. The awam month (all packages plus ANEXOCHAT, then launch) and the parked Hub: docs/claude/HUB-PARKED-AWAM-MONTH-10DEC.md
