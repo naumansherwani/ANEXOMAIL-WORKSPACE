@@ -14,7 +14,7 @@ export type Screen = { open: boolean; secondsLeft: number; lastCrossingAt: strin
 /** Tabs in display order. `admin` = only the Administrator sees it (the server refuses the doors behind it for anyone else, too). */
 export const TABS = [
   { id: "overview", label: "Overview", admin: false }, { id: "escalations", label: "Escalations", admin: false },
-  { id: "activity", label: "Activity", admin: false }, { id: "refused", label: "Refused crossings", admin: false }, { id: "reliability", label: "Reliability", admin: false },
+  { id: "activity", label: "Activity", admin: false }, { id: "refused", label: "Refused Crossings", admin: false }, { id: "reliability", label: "Reliability", admin: false },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 /** Case filters; `test` is a pure predicate over one case and the clock. */

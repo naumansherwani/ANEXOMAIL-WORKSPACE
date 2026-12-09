@@ -686,6 +686,8 @@ docs/claude/anexomail-command-center/admin-desk/scripts/cr-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/customer-screen-sync.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-alias-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-appdb.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-ledger-look.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-cert-sync.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-dbsc-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-h3-check.sh
