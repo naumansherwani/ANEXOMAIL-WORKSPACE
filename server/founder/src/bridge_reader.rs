@@ -239,6 +239,18 @@ async fn h3_post(cfg: &Cfg, path: &str, roots: rustls::RootCertStore, rq: &Req) 
 fn window_ok(w: &Mutex<(i64, u32)>, now: i64) -> bool { let mut g = w.lock().unwrap_or_else(|e| e.into_inner()); if g.0 != now / 60 { *g = (now / 60, 0); } if g.1 >= MAX_PER_MIN { return false; } g.1 += 1; true }
 static WINDOW: Mutex<(i64, u32)> = Mutex::new((0, 0));
 static FLIGHT: tokio::sync::Mutex<Option<(Instant, Value)>> = tokio::sync::Mutex::const_new(None);
+/// BL-29CC1-D5C closed-link probe (his 9 Dec 2026 word: both sides, one true understanding): while the other side answers that the link is OFF, this side does not knock again at every refresh.
+/// It remembers the word for a short, growing wait (30 s, 60 s, then 120 s at most) and answers the page from that memory. The first good answer clears it. The other side counts such a knock as a closed try, never as a refusal.
+static CLOSED: Mutex<(i64, u32)> = Mutex::new((0, 0));
+pub const CLOSED_WAITS_S: [i64; 3] = [30, 60, 120];
+/// The wait in seconds after the `level`-th closed answer in a row (level 0 is the first).
+pub fn closed_wait_s(level: u32) -> i64 { CLOSED_WAITS_S[(level as usize).min(CLOSED_WAITS_S.len() - 1)] }
+/// True while a remembered closed answer is still inside its wait: the call must NOT cross.
+pub fn closed_hold(until: i64, now: i64) -> bool { until > now }
+/// One closed answer: the next hold ends `closed_wait_s(level)` seconds from `now`, and the level grows by one.
+pub fn closed_next(level: u32, now: i64) -> (i64, u32) { (now + closed_wait_s(level), level.saturating_add(1).min(8)) }
+fn closed_held_now() -> bool { let g = CLOSED.lock().unwrap_or_else(|e| e.into_inner()); closed_hold(g.0, now_s()) }
+fn closed_note(word: &str) { let mut g = CLOSED.lock().unwrap_or_else(|e| e.into_inner()); if word == "off" { *g = closed_next(g.1, now_s()); } else { *g = (0, 0); } }
 static STATE: OnceLock<Option<(Cfg, Keys)>> = OnceLock::new();
 
 /// The closed word of a refused status. glance keeps its F2 mapping; escalate maps the Desk door statuses (503 off, 403 key, 400 bad_input, 422 conflict, 409 replay, 429 rate, 408 stale).
@@ -551,9 +563,10 @@ pub async fn glance(State(st): State<S>, h: HeaderMap, body: axum::body::Bytes) 
     let Some((cfg, k)) = STATE.get().and_then(|s| s.as_ref()) else { return crate::signed(&st, json!({"why": "off"})); };
     let mut g = FLIGHT.lock().await;   // single flight: one call at a time, the rest wait and share the answer
     if let Some((t, v)) = g.as_ref() { if t.elapsed().as_secs() < CACHE_S { return crate::signed(&st, json!({"why": "ok", "counts": v, "cached": true})); } }
+    if closed_held_now() { return crate::signed(&st, json!({"why": "off"})); }   // closed-link probe: the link was just answered OFF, so no call crosses until the short wait ends
     match glance_call(&sb, cfg, k, web_roots()).await {
-        Ok(v) => { *g = Some((Instant::now(), v.clone())); crate::signed(&st, json!({"why": "ok", "counts": v, "cached": false})) }
-        Err(w) => crate::signed(&st, json!({"why": if ["off", "key", "stale", "rate", "replay", "purpose", "timeout", "unreachable", "sig", "echo", "shape", "digest", "too_big", "bad_answer", "stale_answer", "tls", "failed"].contains(&w.as_str()) { w.as_str() } else { "failed" }})),
+        Ok(v) => { closed_note("ok"); *g = Some((Instant::now(), v.clone())); crate::signed(&st, json!({"why": "ok", "counts": v, "cached": false})) }
+        Err(w) => { closed_note(w.as_str()); crate::signed(&st, json!({"why": if ["off", "key", "stale", "rate", "replay", "purpose", "timeout", "unreachable", "sig", "echo", "shape", "digest", "too_big", "bad_answer", "stale_answer", "tls", "failed"].contains(&w.as_str()) { w.as_str() } else { "failed" }})) }
     }
 }
 
@@ -774,6 +787,11 @@ mod tests {
     }
     #[test] fn the_receipt_door_input_and_selftest_are_closed() { let k = keys(); receipt_selftest(&k, NOW).unwrap(); let p = include_str!("bridge_reader.rs").split("#[cfg(test)]").next().unwrap(); assert!(p.contains("o.len() == 1") && p.contains("never hand out what our own verifier would refuse")); }
     #[test] fn the_installer_selftest_passes() { assert!(selftest().unwrap().starts_with("bridge-selftest OK")); }
+    // BL-29CC1-D5C closed-link probe: no knock while the wait runs, a growing wait, the first good answer clears it
+    #[test] fn closed_waits_grow_and_stop_at_two_minutes() { assert_eq!(closed_wait_s(0), 30); assert_eq!(closed_wait_s(1), 60); assert_eq!(closed_wait_s(2), 120); assert_eq!(closed_wait_s(7), 120); assert_eq!(closed_wait_s(u32::MAX), 120); }
+    #[test] fn a_closed_answer_holds_the_next_call_until_the_wait_ends() { let (until, lvl) = closed_next(0, 1000); assert_eq!((until, lvl), (1030, 1)); assert!(closed_hold(until, 1000) && closed_hold(until, 1029)); assert!(!closed_hold(until, 1030) && !closed_hold(until, 5000)); let (u2, l2) = closed_next(lvl, 1030); assert_eq!((u2, l2), (1090, 2)); }
+    #[test] fn nothing_held_before_the_first_closed_answer_and_the_level_is_capped() { assert!(!closed_hold(0, now_s())); let mut l = 0; for _ in 0..50 { l = closed_next(l, 10).1; } assert_eq!(l, 8); }
+    #[test] fn only_the_closed_word_starts_a_wait_and_the_glance_door_wires_it() { let p = include_str!("bridge_reader.rs").split("#[cfg(test)]").next().unwrap(); assert!(p.contains("if word == \"off\" { *g = closed_next(g.1, now_s()); } else { *g = (0, 0); }") && p.contains("if closed_held_now() { return crate::signed(&st, json!({\"why\": \"off\"})); }") && p.contains("Ok(v) => { closed_note(\"ok\");")); }
     #[test] fn this_source_never_names_the_desk_door_its_tables_or_its_cookie() { let s = include_str!("bridge_reader.rs"); let p = s.split("#[cfg(test)]").next().unwrap(); for banned in [["/desk", "/v"].concat(), ["fad", "m_"].concat(), ["anexo.desk", ".session"].concat()] { assert!(!p.contains(banned.as_str()), "{banned}"); } }
     #[test] fn the_client_is_http3_only_with_the_post_quantum_group_and_no_older_protocol() { let p = include_str!("bridge_reader.rs").split("#[cfg(test)]").next().unwrap(); assert!(p.contains("alpn_protocols = vec![b\"h3\"") && p.contains("X25519MLKEM768") && p.contains("TLS13_AES_256_GCM_SHA384")); assert!(!p.contains("http2") && !p.contains("reqwest") && !p.contains("hyper") && !p.contains(["w", "ss://"].concat().as_str())); }
     // F2-18 GOLDEN VECTORS: made ONCE by the Desk's own code (sign_answer with its seeds), embedded as DATA; the founder reader must accept it. The founder request of the same day was accepted by the Desk's own parse + verify (his Desk tree, tested 1 Dec 2026 23:5x).

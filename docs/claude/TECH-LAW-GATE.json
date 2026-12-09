@@ -10024,6 +10024,87 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-270",
+   "why": "AD78 U11-37: one rule says what a closed try is (refused, word off or key, link closed at that moment)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "SELECT p_outcome = 'refused' AND p_why IN ('off', 'key') AND NOT desk.bridge_link_on_at(p_at)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-271",
+   "why": "AD78 U11-38: the refusal alert counts a closed try neither as arrived nor as refused",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "WHERE NOT desk.bridge_closed_try(w.outcome, w.why, w.at);",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-272",
+   "why": "AD78 U11-38: the alert history scan uses the same rule, so the alert since-time is true too",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "AND NOT desk.bridge_closed_try(x.outcome, x.why, x.at)) AS r2 FROM m),",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-273",
+   "why": "AD78 U11-39: closed tries are counted apart, never hidden",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "SELECT count(*) FROM desk.bridge_arrival_win(p_from, p_to, p_test) w WHERE desk.bridge_closed_try(w.outcome, w.why, w.at)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-274",
+   "why": "AD78 U11-40..42: selftest proves the closed and the open link, a refused signature still counts, nothing is rewritten, no right for PUBLIC or the app role",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "'a refused signature counts in the alert with the link closed or open'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-275",
+   "why": "Founder side U11-43: after the Hub answers off the founder program waits 30, 60, then 120 seconds before it knocks again",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub const CLOSED_WAITS_S: [i64; 3] = [30, 60, 120];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-276",
+   "why": "Founder side U11-44: the glance door answers from the closed memory and sends no call while the wait runs",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "if closed_held_now() { return crate::signed(&st, json!({\"why\": \"off\"})); }",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-277",
+   "why": "AD78 U11-40: a closed try writes one counts-only ledger line per 10 minutes and opens no alert",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "PERFORM desk.fadm_audit(NULL, 'bridge.closed_try_seen'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-278",
+   "why": "AD78 U11-40: the closed-try ledger line is written under one advisory lock",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql",
+   "must": "PERFORM pg_advisory_xact_lock(hashtext('bridge.closed_try_seen'));",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
