@@ -20,6 +20,9 @@ pub const PATH: &str = "/desk/v1/bridge/glance";
 pub const PATH_ESC: &str = "/desk/v1/bridge/escalate";
 pub const TAG: &str = "anexo-founder-bridge";
 pub const RTAG: &str = "anexo-desk-bridge";
+/// BL-29CC1-D5C U11 follow-up (checklist U11-45..50, SQL AD79): the CLOSED LIST of peers. The RFC 9421 tag parameter names the application a signature is for; the parser above accepts only the tags listed here, and the arrival line learns which program sent a call from it. The word is a label the sender chooses, the two signatures (not the tag) prove who sent it. A new program needs a new entry here AND a new word in desk.bridge_peer_ok (AD79).
+pub const PEERS: [(&str, &str); 1] = [(TAG, "founder-bridge")];
+pub fn peer_of(tag: &str) -> Option<&'static str> { PEERS.iter().find(|(t, _)| *t == tag).map(|(_, w)| *w) }
 /// FIPS 204 contexts: a signature made for another purpose never verifies here.
 pub const CTX_REQ: &[u8] = b"anexo-bridge-req-v1";
 pub const CTX_RESP: &[u8] = b"anexo-bridge-resp-v1";
@@ -137,9 +140,9 @@ pub async fn glance(req: Request) -> Response { door(req, PATH).await }
 pub async fn escalate(req: Request) -> Response { door(req, PATH_ESC).await }
 /// BL-29CC1-D5C U10 (checklist U10-5): what the arrival line needs to know, filled by the door core. A call that never parsed (garbage bytes, wrong version) is not an arrival and leaves this empty.
 #[derive(Default)]
-pub struct Rec { key: Option<String>, nonce: String, created: i64, escalate: bool, req: Option<(String, String)>, flags: Option<(bool, bool)>, case_no: Option<String> }
+pub struct Rec { key: Option<String>, nonce: String, created: i64, escalate: bool, req: Option<(String, String)>, flags: Option<(bool, bool)>, case_no: Option<String>, peer: Option<&'static str> }
 impl Rec {
-    fn set(&mut self, p: &Parsed, escalate: bool) { self.key = Some(p.keyid.clone()); self.nonce = p.nonce.clone(); self.created = p.created; self.escalate = escalate; self.req = p.esc.as_ref().map(|e| (e.request_id.clone(), e.company.clone())); }
+    fn set(&mut self, p: &Parsed, escalate: bool) { self.key = Some(p.keyid.clone()); self.nonce = p.nonce.clone(); self.created = p.created; self.escalate = escalate; self.req = p.esc.as_ref().map(|e| (e.request_id.clone(), e.company.clone())); self.peer = peer_of(TAG); }   // the parser accepted this call only because its tag is in the closed list
 }
 /// The two halves of the hybrid check, each on its own (the Hub shows staff which half failed; the sender only ever gets one closed word).
 pub fn verify_flags(p: &Parsed) -> (bool, bool) {
@@ -161,6 +164,12 @@ pub fn note_sql(r: &Rec, why: &str, ms: u128) -> Option<String> {
         hex(&nh), crate::door::lit(if r.escalate { "escalate" } else { "glance" }), crate::door::lit(key), crate::door::lit(if ok { "accepted" } else { "refused" }), crate::door::lit(arrival_word(why)),
         opt(r.req.as_ref().map(|x| x.0.as_str())), opt(r.req.as_ref().map(|x| x.1.as_str())), r.created, ms.min(600_000), ed, pqf, opt(r.case_no.as_deref())))
 }
+/// The SQL call that records WHICH PROGRAM sent the line (AD79 fadm_bridge_arrival_peer_note): the same nonce hash as the arrival line, one closed peer word; None when the call never parsed or its tag is not in the list.
+pub fn peer_sql(r: &Rec) -> Option<String> {
+    let peer = r.peer?; r.key.as_deref()?;
+    let nh = Sha256::digest(r.nonce.as_bytes());
+    Some(format!("select desk.fadm_bridge_arrival_peer_note('\\x{}'::bytea, {})::text", hex(&nh), crate::door::lit(peer)))
+}
 /// The wrapper: the door core answers exactly as before; afterwards ONE arrival line is written in the background (fail-open: a failed note never blocks or changes an answer, the reply record of AD54 stays the fail-closed audit).
 async fn door(req: Request, path: &str) -> Response {
     let t0 = std::time::Instant::now();
@@ -171,7 +180,8 @@ async fn door(req: Request, path: &str) -> Response {
     let bytes = axum::body::to_bytes(body, 65536).await.unwrap_or_default();
     let why = if parts.status == StatusCode::OK { "ok".to_string() } else { serde_json::from_slice::<serde_json::Value>(&bytes).ok().and_then(|j| j.get("why").and_then(|w| w.as_str()).map(str::to_string)).unwrap_or_else(|| "refused".to_string()) };
     if let Some(q) = note_sql(&rec, &why, t0.elapsed().as_millis()) {
-        tokio::spawn(async move { match connect().await { Ok(c) => { if let Err(e) = rows(&c, &q).await { eprintln!("desk bridge arrival note: db: {e}"); } } Err(e) => eprintln!("desk bridge arrival note: connect: {e}") } });
+        let pq_line = peer_sql(&rec);
+        tokio::spawn(async move { match connect().await { Ok(c) => { if let Err(e) = rows(&c, &q).await { eprintln!("desk bridge arrival note: db: {e}"); } else if let Some(pq) = pq_line { if let Err(e) = rows(&c, &pq).await { eprintln!("desk bridge peer note: db: {e}"); } } } Err(e) => eprintln!("desk bridge arrival note: connect: {e}") } });
     }
     Response::from_parts(parts, Body::from(bytes))
 }
@@ -342,6 +352,18 @@ mod arrival_tests {
     /// U10-5 the closed word list: an unknown word is written as refused, never as free text.
     #[test] fn unknown_words_become_refused() { assert_eq!(arrival_word("sig"), "sig"); assert_eq!(arrival_word("ok"), "ok"); assert_eq!(arrival_word("drop table"), "refused"); assert_eq!(arrival_word("h3_only"), "refused"); }
     /// U10-5 a call that never parsed writes no line.
+    /// U11-45..47 the peer list is closed: the founder tag maps to the founder word, any other tag to nothing.
+    #[test] fn peer_list_is_closed() { assert_eq!(peer_of(TAG), Some("founder-bridge")); assert_eq!(peer_of("someone-else"), None); assert_eq!(peer_of(""), None); assert_eq!(PEERS.len(), 1); }
+    /// U11-47 the peer line carries the same nonce hash as the arrival line and the closed word, quoted; a call with no key or no peer writes none.
+    #[test] fn peer_sql_shape() {
+        let mut r = rec(false); r.peer = peer_of(TAG);
+        let q = peer_sql(&r).unwrap();
+        let nh = hex(&Sha256::digest(r.nonce.as_bytes()));
+        assert!(q.starts_with("select desk.fadm_bridge_arrival_peer_note('\\x") && q.contains(&nh) && q.contains("'founder-bridge'"), "{q}");
+        assert!(note_sql(&r, "ok", 1).unwrap().contains(&nh));
+        assert!(peer_sql(&Rec::default()).is_none());
+        let mut r2 = rec(false); r2.peer = None; assert!(peer_sql(&r2).is_none());
+    }
     #[test] fn no_key_no_line() { assert!(note_sql(&Rec::default(), "bad_input", 3).is_none()); }
     /// U10-5 an accepted glance: both flags true, no request number, no company, the SQL text is quoted.
     #[test] fn accepted_glance_line() {

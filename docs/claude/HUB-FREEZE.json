@@ -56,7 +56,7 @@
   "docs/claude/anexomail-command-center/admin-desk/server/src/auth.rs": "87adbf7422f5fe1cf08aa6225a2187703078728f676bfa1f20ed25a43f75acc0",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bind_exception.rs": "21784d60dfd9cd1f181e2fab42a8ffbd659a5fdfad8aea4ca8134b1892fcc848",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge.rs": "fe7d5b310a2bfeb9d5f91a9b785ad6408b173710d34100c515eaeb019c23b0a2",
-  "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs": "5ca78a9bac74866be76fe8b4dd4b9605296c77d752fa50bb6a22bfe68c132fca",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs": "add780fb97f795dec3fdfd7eacbd1bfeaf276e0fc745cd819f975309994e2e14",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_lease.rs": "2e34e529a63944195a2f0324b504ba48dab322820e575124929d02f404d6b711",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_refused.rs": "5867cfee3c0b0514dbb7497050bdb9bd48dd8ebbc453b6f0ae788421d58ba347",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_screen.rs": "4c57c61798d9c2b0140291f4dfade1d137af107bc65c6ee1203706d46b71e7ab",
@@ -425,6 +425,11 @@
   "founder-web/src/desk/DeskBridgeReliability.tsx": "b570f70f55befa40e420d82ab01ae2ad57e5cac9c154b1357d46eb9bdb894d25",
   "founder-web/src/desk/desk_reliability_pure.ts": "eea1eb3e732fbe54cd659c5ebd025005e9e97d4ba7aff40b03805407cd4793da",
   "docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-ledger-look.sh": "a45ee9415f6763e2341fd14d509c256e23c2e247fe4f023e3c36dd32154b6d98",
-  "docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-look.sh": "33cc1f3e017570cc6c699e870f6acd06f7adf725764a6a12288eb65c2b248f25"
+  "docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-look.sh": "33cc1f3e017570cc6c699e870f6acd06f7adf725764a6a12288eb65c2b248f25",
+  "docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-journal-look.sh": "7ef1f444dfefe50a96eadd3c10e075c5bc306d7986866ab7e5542cf19107cbe6",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql": "209c881401f8fd684c5d26a6ec0be816cdf8bcec2783aea41e875c86b235a164",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD78.sql": "81f864b0b1e745e6c15557f423d141ecd526b229c451d9803d2eae8be27e06ac",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD77-check.sql": "745db2865d9a0b49811f977adebcfbc9d4ca1b777d7c5f91d7805ee92a2fddf4",
+  "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD78-check.sql": "291cd1e376deb9b9c5973cea3c1d2acdee770b65f6003049438680505271dcd0"
  }
 }

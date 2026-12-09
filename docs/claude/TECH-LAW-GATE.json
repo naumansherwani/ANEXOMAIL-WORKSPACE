@@ -10105,6 +10105,69 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-279",
+   "why": "AD79 U11-45: the closed list of peers (only the founder program today)",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD79.sql",
+   "must": "p_peer IS NOT NULL AND p_peer IN ('founder-bridge')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-280",
+   "why": "AD79 U11-46: the peer line is bound to its arrival line by a foreign key and carries a hash chain",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD79.sql",
+   "must": "arrival_id bigint PRIMARY KEY REFERENCES desk.fadm_bridge_arrival (id)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-281",
+   "why": "AD79 U11-47: the one writer is idempotent and takes an advisory lock",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD79.sql",
+   "must": "ON CONFLICT (arrival_id) DO NOTHING;   -- IDEMPOTENT",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-282",
+   "why": "AD79 U11-48: a line from before AD79 honestly says unrecorded",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD79.sql",
+   "must": "coalesce((SELECT peer FROM desk.fadm_bridge_arrival_peer WHERE arrival_id = p_arrival_id), 'unrecorded')",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-283",
+   "why": "AD79 U11-49: the peer chain is recomputed against the arrival line it names",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD79.sql",
+   "must": "CREATE OR REPLACE FUNCTION desk.fadm_bridge_peer_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-284",
+   "why": "U11-50: the Rust door keeps a closed list of RFC 9421 tags and maps the accepted tag to the peer word",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "pub const PEERS: [(&str, &str); 1] = [(TAG, \"founder-bridge\")];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-285",
+   "why": "U11-50: the door writes the peer line in the same background task as the arrival line",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_door.rs",
+   "must": "let pq_line = peer_sql(&rec);",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
