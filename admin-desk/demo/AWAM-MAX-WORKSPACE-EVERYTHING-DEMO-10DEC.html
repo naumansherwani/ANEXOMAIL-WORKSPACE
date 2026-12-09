@@ -1,6 +1,6 @@
 <title>Max Everything Built</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Demo: what Anexomail Business Max gets from the awam that is already built, with the real Rust and Lovable state read from the repo.">
+<meta name="claude:search" content="Demo: Anexomail Business Max as the built awam packages plus Max, with colour app icons and the real Rust state from the repo.">
 <style>
 /* Awam tokens copied from src/styles.css :root (one deliberate dark look) */
 :root{color-scheme:dark;--background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--muted:oklch(0.225 0.010 264);--muted-foreground:oklch(0.665 0.014 253);--primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--destructive:oklch(0.61 0.19 25);--border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--amber:oklch(0.78 0.13 80);--ok:oklch(0.72 0.12 250);--radius:.75rem;--ax-1:.25rem;--ax-2:.5rem;--ax-3:.75rem;--ax-4:1rem;--ax-5:1.5rem;
@@ -79,42 +79,40 @@ body[data-light=off] .mx::before,body[data-light=off] .runl,body[data-light=off]
 .src{border:1px dashed var(--border);border-radius:var(--radius);padding:var(--ax-4)}
 [hidden]{display:none!important}
 
-/* second demo: what Max gets from the already built awam */
-.shell{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ax-4);margin-top:var(--ax-4)}
-.sum{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{background:transparent;color:var(--mx-soft);border:1px solid rgba(160,200,255,.34);border-radius:999px;padding:0 14px;min-height:44px;font:inherit;cursor:pointer}
 .chip[aria-pressed=true]{background:rgba(95,168,255,.2);color:var(--mx-text);border-color:var(--mx-acc2)}
-.areas{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:12px;padding:0;list-style:none}
-.area{border:1px solid rgba(160,200,255,.26);border-radius:12px;background:linear-gradient(160deg,rgba(18,28,52,.55),rgba(6,11,25,.75));padding:12px;min-width:0;display:grid;gap:6px;align-content:start}
-.area button.head{all:unset;cursor:pointer;display:grid;gap:4px;min-height:44px;box-sizing:border-box}
-.area button.head:focus-visible{outline:2px solid var(--mx-acc2);outline-offset:3px;border-radius:8px}
-.area b{color:var(--mx-text);font-size:13px}
-.st{font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid;width:fit-content}
-.st.r{color:#9CCBFF;border-color:#5FA8FF}
-.st.m{color:#FFC47A;border-color:rgba(255,170,70,.7)}
-.st.b{color:#FF9D8A;border-color:rgba(255,130,110,.6)}
-.bar2{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--mx-acc),var(--mx-acc3));width:0;transition:width 1.2s ease}
-.det{display:none;border-top:1px solid rgba(160,200,255,.2);padding-top:8px;font-size:12.5px;color:var(--mx-soft)}
-.area[data-open=true] .det{display:block}
-.det ul{margin:6px 0 0;gap:4px}
-.det li{font-size:12.5px}
-.ord{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none;counter-reset:o}
-.ord li{counter-increment:o;border:1px solid rgba(160,200,255,.22);border-radius:10px;padding:9px 12px 9px 40px;position:relative;font-size:13px;color:var(--mx-text)}
-.ord li::before{content:counter(o);position:absolute;left:12px;top:9px;color:var(--mx-acc2);font-weight:600}
-.mx .ord li::before{width:auto;height:auto;background:none;border-radius:0;left:12px;top:9px}
-.ord li::after{display:none}
-.nomax{opacity:.7}
-@media (prefers-reduced-motion:reduce){.bar2 i{transition:none}}
+.sum{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:12px}
+.mx .launch li{padding-left:0}
+.mx .launch li::before{display:none}
+.launch{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin:12px 0 0;padding:0;list-style:none}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:6px;text-align:center;padding:12px 6px;border-radius:14px;min-height:44px;width:100%;border:1px solid transparent}
+.tile:hover,.tile[aria-pressed=true]{background:rgba(160,200,255,.1);border-color:rgba(160,200,255,.34)}
+.tile:focus-visible{outline:2px solid var(--mx-acc2);outline-offset:2px}
+.ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.ic svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-size:12.5px;color:var(--mx-text);font-weight:500}
+.tile .cap{font-size:11px;color:var(--mx-soft)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot.r{background:#5FA8FF}.dot.m{background:#FFC47A}.dot.b{background:#FF9D8A}
+.detail{margin-top:12px;min-height:60px}
+.detail ul{margin:6px 0 0;gap:4px}
+.mtx{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.mtx th,.mtx td{border-bottom:1px solid rgba(160,200,255,.2);padding:8px 6px;text-align:center;color:var(--mx-text)}
+.mtx th:first-child,.mtx td:first-child{text-align:left}
+.mtx th{font-weight:500;color:var(--mx-soft);font-size:12px}
+.mtx th.max,.mtx td.max{background:rgba(95,168,255,.12);color:var(--mx-acc3)}
+.tw{overflow-x:auto}
+.yes{color:var(--mx-acc2)}.no{color:rgba(169,186,214,.55)}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mx-acc2);margin:16px 0 0}
+@media (prefers-reduced-motion:reduce){.ic{transition:none}}
 </style>
 <body data-light="on">
-<main data-view="real">
+<main>
 <header>
-<h1>Business Max: everything already built in the awam</h1>
-<p class="note">A demo only. Same awam colours and the same Max sky as the first Max demo, which stays as it is. Every number below is read from the repo (ENDPOINTS-awam.csv and the sidebar), none is made up.</p>
+<h1>Business Max: the awam as it is built, plus Max</h1>
+<p class="note">A demo only. Same awam colours and the same Max sky as the first Max demo, which stays as it is. Max keeps the whole built package pattern (read from src/lib/plan-surface.ts and the real Pro account) and adds its own parts on top.</p>
 <div class="bar" style="margin-top:10px">
-<span class="seg" role="group" aria-label="View"><button type="button" id="v-area" aria-pressed="true">By area</button><button type="button" id="v-order" aria-pressed="false">Order of work</button></span>
 <span class="seg" role="group" aria-label="Light"><button type="button" id="l-on" aria-pressed="true">Light on</button><button type="button" id="l-off" aria-pressed="false">Light off</button></span>
 <span class="flag">Demo. No site code.</span>
 </div>
@@ -123,118 +121,95 @@ body[data-light=off] .mx::before,body[data-light=off] .runl,body[data-light=off]
 <section class="mx" aria-labelledby="t">
 <span class="runl" aria-hidden="true"></span>
 <div class="eyebrow">Anexomail Business Max</div>
-<h2 class="title" id="t">Everything the awam already has, in one workspace</h2>
-<p>Max gets every screen that exists in the app. Each feature is written once behind the one plan function, so the lower plans later receive a shorter list from the same code. Nothing is promised here that is not in the repo today.</p>
+<h2 class="title" id="t">Your whole company, in one workspace</h2>
+<p>Every app of the built packages, with nothing taken away, and the Max parts on top.</p>
 
+<p class="lab">Apps</p>
+<div class="chips" role="group" aria-label="Group of apps"><button class="chip" type="button" data-g="all" aria-pressed="true">All</button><button class="chip" type="button" data-g="talk" aria-pressed="false">Talk</button><button class="chip" type="button" data-g="work" aria-pressed="false">Work</button><button class="chip" type="button" data-g="co" aria-pressed="false">Company</button></div>
+<ul class="launch" id="apps"></ul>
+<div class="glass detail" id="detail" aria-live="polite"><p class="fine">Pick an app to see what sits behind it.</p></div>
+
+<p class="lab">Same pattern as every package</p>
+<div class="tw"><table class="mtx" id="mtx"></table></div>
+
+<p class="lab">Only on Max</p>
+<ul class="launch" id="extras"></ul>
+
+<p class="lab">Behind the apps</p>
 <div class="sum" id="sum" aria-live="polite"></div>
-
-<div id="pane-area">
-<div class="chips" role="group" aria-label="Filter by state">
-<button class="chip" type="button" data-f="all" aria-pressed="true">All areas</button>
-<button class="chip" type="button" data-f="rust" aria-pressed="false">Rust twin written</button>
-<button class="chip" type="button" data-f="mixed" aria-pressed="false">Partly</button>
-<button class="chip" type="button" data-f="bun" aria-pressed="false">Gold still to convert</button>
-</div>
-<ul class="areas" id="areas"></ul>
-</div>
-
-<div id="pane-order" hidden>
-<h3 style="margin-top:14px">The order of the awam month (from the migration plan)</h3>
-<ol class="ord">
-<li>Foundation: sign-in, passkeys, organisation, settings, security</li>
-<li>Mail, People, Calendar</li>
-<li>Files and storage, billing</li>
-<li>AI</li>
-<li>ANEXOChat, the largest file, last</li>
-</ol>
-<p class="fine">Honest warning from the plan: 306 Bun-only endpoints in about three weeks, one proof at a time, is very tight. If the proofs do not fit, the list stays open and the date is told plainly, never written green.</p>
-</div>
-
-<div class="glass" style="margin-top:14px">
-<h3>What is new for Max only</h3>
-<p class="fine">Not in the repo yet. They live in the first Max demo and in the Max checklist.</p>
-<ul>
-<li>Capacity meters and the strict 125,000 users per company limit</li>
-<li>Many domains and addresses on the company's own domain</li>
-<li>Access transparency checked in the company's own browser</li>
-<li>One-button company export, named contact, key vault (design open)</li>
-</ul>
-</div>
-</section>
-
-<section class="real-only" aria-label="What is not true yet">
-<h2>What this page does not claim</h2>
-<ul>
-<li>Pro is the only package 100 percent green. No area here is written green.</li>
-<li>"Rust twin written" means the Rust code exists and the app tries it first, with the old Bun code as fallback. It is not proof.</li>
-<li>Work, Domains, Search and Consent have screens but no Lovable file of their own, so they are not a card here; their endpoints sit inside the files above.</li>
-<li>The state counts are from the 3 Nov table. Each area is counted again when its phase starts.</li>
-</ul>
-</section>
 </main>
-
 <script>
 (function(){
-var A=[
-{n:"Dashboard",s:1,f:[["dashboard.ts",5,5]]},
-{n:"Mail",s:5,f:[["mail.ts",14,13],["mail-compose.ts",17,17],["mail-predict.ts",3,3]]},
-{n:"People",s:1,f:[["contacts.ts",10,10],["people-import.ts",3,3]]},
-{n:"Calendar",s:1,f:[["calendar.ts",17,17]]},
-{n:"CRM",s:11,f:[["crm.ts",22,13]]},
-{n:"Org",s:11,f:[["org.ts",23,3]]},
-{n:"Analytics",s:8,f:[["analytics.ts",1,1],["revenue.ts",1,1]]},
-{n:"Safety, security and sign-in",s:10,f:[["security.ts",12,10],["auth.ts",25,2],["auth-passkey.ts",9,9]]},
-{n:"ANEXOChat",s:2,f:[["chat.ts",141,0]]},
-{n:"AI",s:3,f:[["ai.ts",21,0],["ai-automation.ts",14,0],["ai-credits.ts",10,0],["ai-studio.ts",9,0]]},
-{n:"Speed",s:7,f:[["perf.ts",8,0],["glitch.ts",3,0]]},
-{n:"Files and storage",s:1,f:[["files.ts",11,0],["storage.ts",8,6]]},
-{n:"Billing and plans",s:2,f:[["billing-sync.ts",12,7],["polar.ts",7,2]]},
-{n:"Move-In",s:2,f:[["movein.ts",5,3]]},
-{n:"Account: delete and export",s:1,f:[["account-deletion.ts",3,3]]},
-{n:"Company admin",s:14,f:[["admin.ts",10,0]]},
-{n:"Settings and integrations",s:9,f:[["settings.ts",12,6],["integrations.ts",12,10]]},
-{n:"Trial",s:0,f:[["trial.ts",9,7]],no:true},
-{n:"Release, support, handoff, language, workspace",s:0,f:[["release.ts",2,2],["support.ts",3,3],["handoff.ts",5,5],["locale.ts",4,4],["workspace.ts",4,4]]}
-];
-function tot(a){var t=0,r=0;a.f.forEach(function(x){t+=x[1];r+=x[2]});return{t:t,r:r}}
-function state(a){var o=tot(a);return o.r===o.t?"rust":(o.r===0?"bun":"mixed")}
-var T=0,R=0;A.forEach(function(a){var o=tot(a);T+=o.t;R+=o.r});
+var IC={"mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/>", "people": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16.5 14.6c2.6 0 4.5 1.7 4.5 4.4\"/>", "cal": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"2\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "work": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "crm": "<rect x=\"3.5\" y=\"4\" width=\"5\" height=\"16\" rx=\"1.5\"/><rect x=\"9.5\" y=\"4\" width=\"5\" height=\"10\" rx=\"1.5\"/><rect x=\"15.5\" y=\"4\" width=\"5\" height=\"13\" rx=\"1.5\"/>", "org": "<path d=\"M4 20V6l8-3 8 3v14\"/><path d=\"M9 20v-5h6v5M8 9h2M14 9h2M8 12h2M14 12h2\"/>", "bars": "<path d=\"M5 20V11M12 20V5M19 20v-7\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/>", "shield": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "home": "<path d=\"M4 11l8-7 8 7v9H4z\"/><path d=\"M10 20v-6h4v6\"/>", "movein": "<path d=\"M12 3v12M7 10l5 5 5-5\"/><path d=\"M4 17v3h16v-3\"/>", "store": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"3\"/><path d=\"M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3\"/>", "card": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "gear": "<path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6\"/>", "gauge": "<path d=\"M4 16a8 8 0 1116 0\"/><path d=\"M12 16l4-5\"/>", "export": "<path d=\"M12 15V4M7 9l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "help": "<path d=\"M4 14v-2a8 8 0 0116 0v2\"/><rect x=\"3\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/>", "svc": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1\"/>"};
+function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-var sum=document.getElementById("sum");
-function meter(label,val,of,txt){var m=el("div","meter");var ring=el("div","ring");var i=el("i",null,txt);ring.appendChild(i);ring.setAttribute("data-p",Math.round(val/of*100));var d=el("div");d.appendChild(el("b",null,label));d.appendChild(el("span","cap",val+" of "+of));m.appendChild(ring);m.appendChild(d);return m}
-sum.appendChild(meter("Endpoints in the Lovable gold",T,T,String(T)));
-sum.appendChild(meter("Rust twin written",R,T,Math.round(R/T*100)+"%"));
-sum.appendChild(meter("Gold still to convert",T-R,T,Math.round((T-R)/T*100)+"%"));
-var list=document.getElementById("areas");
-var labels={rust:["Rust twin written","r"],mixed:["Partly","m"],bun:["Gold still to convert","b"]};
-A.forEach(function(a,ix){
- var o=tot(a),st=state(a);
- var li=el("li","area");li.setAttribute("data-st",st);li.setAttribute("data-open","false");
- var h=el("button","head");h.type="button";h.setAttribute("aria-expanded","false");h.setAttribute("aria-controls","d"+ix);
- h.appendChild(el("b",null,a.n));
- var s=el("span","st "+labels[st][1],labels[st][0]);h.appendChild(s);
- h.appendChild(el("span","cap",o.r+" of "+o.t+" endpoints have a Rust twin"));
- var b=el("div","bar2");b.setAttribute("aria-hidden","true");var bi=el("i");bi.setAttribute("data-w",Math.round(o.r/o.t*100));b.appendChild(bi);h.appendChild(b);
- li.appendChild(h);
- var d=el("div","det");d.id="d"+ix;
- d.appendChild(el("div",null,a.no?"Not part of Business Max (trial only).":"Included in Business Max."));
- var ul=el("ul");a.f.forEach(function(x){ul.appendChild(el("li",null,x[0]+": "+x[2]+" of "+x[1]+" with a Rust twin"))});
- d.appendChild(ul);d.appendChild(el("div","fine",a.s?a.s+" screen file"+(a.s>1?"s":"")+" in the repo":"no screen route of its own, only components and endpoints"));
- li.appendChild(d);
- if(a.no)li.classList.add("nomax");
- h.addEventListener("click",function(){var open=li.getAttribute("data-open")==="true";li.setAttribute("data-open",open?"false":"true");h.setAttribute("aria-expanded",open?"false":"true")});
- list.appendChild(li);
-});
-function paint(){document.querySelectorAll(".ring").forEach(function(r){r.style.setProperty("--p",r.getAttribute("data-p"))});document.querySelectorAll(".bar2 i").forEach(function(i){i.style.width=i.getAttribute("data-w")+"%"})}
-setTimeout(paint,60);
-document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){
- document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x===c?"true":"false")});
- var f=c.getAttribute("data-f");
- document.querySelectorAll(".area").forEach(function(a){a.hidden=!(f==="all"||a.getAttribute("data-st")===f)});
+var APPS=[
+{n:"Dashboard",i:"home",c:["#4F8DF7","#2F5FD0"],f:[["dashboard.ts",5,5]]},
+{n:"Mail",i:"mail",c:["#F0654D","#C23B2A"],f:[["mail.ts",14,13],["mail-compose.ts",17,17],["mail-predict.ts",3,3]]},
+{n:"People",i:"people",c:["#27B28A","#17806B"],f:[["contacts.ts",10,10]]},
+{n:"Calendar",i:"cal",c:["#E8A23A","#BD7A12"],f:[["calendar.ts",17,17]]},
+{n:"Work",i:"work",c:["#6C7BF2","#4651C4"],f:[],note:"Its endpoints sit inside the other files, it has no Lovable file of its own."},
+{n:"CRM",i:"crm",c:["#B35CE0","#8036B0"],f:[["crm.ts",22,13]]},
+{n:"Org",i:"org",c:["#2FA6C9","#1B7491"],f:[["org.ts",23,3]]},
+{n:"Analytics",i:"bars",c:["#5BBF5A","#3B8D3A"],f:[["analytics.ts",1,1]]},
+{n:"Domains",i:"globe",c:["#2BB5B0","#1B827E"],f:[],note:"Its endpoints sit inside the other files, it has no Lovable file of its own."},
+{n:"Safety and sign-in",i:"shield",c:["#E2557B","#B02F55"],f:[["security.ts",12,10],["auth.ts",25,2],["auth-passkey.ts",9,9]]},
+{n:"ANEXOChat",i:"chat",c:["#7A68F0","#5143C2"],f:[["chat.ts",141,0]]},
+{n:"Move-In",i:"movein",c:["#F08A3C","#BF5F17"],f:[["movein.ts",5,3],["people-import.ts",3,3]]},
+{n:"Storage",i:"store",c:["#5E86C9","#3D5F9E"],f:[["storage.ts",8,6]]},
+{n:"Billing",i:"card",c:["#D4A82E","#9C7A12"],f:[["billing-sync.ts",12,7],["polar.ts",7,2]]},
+{n:"Settings",i:"gear",c:["#8A94A8","#5B6579"],f:[["settings.ts",12,6],["integrations.ts",12,10]]},
+{n:"Account",i:"user",c:["#4DAF7C","#2F7D54"],f:[["account-deletion.ts",3,3]]},
+{n:"Everyday services",i:"svc",c:["#6B9AD9","#456FAA"],f:[["release.ts",2,2],["support.ts",3,3],["handoff.ts",5,5],["locale.ts",4,4],["workspace.ts",4,4]]}
+];
+var EXTRAS=[
+{n:"Capacity meters",i:"gauge",c:["#5FA8FF","#2F6FD0"],t:"The strict limit of 125,000 users per company, with a near-limit warning at 90 and 95 percent and no block."},
+{n:"Own domains",i:"globe",c:["#2BB5B0","#1B827E"],t:"Mailboxes made by the company on its own domain. How many domains and addresses per user is still open."},
+{n:"Access record",i:"eye",c:["#9CCBFF","#4F8DF7"],t:"A record of who looked at company data, checked in the company's own browser. Planned, not built."},
+{n:"Export everything",i:"export",c:["#F08A3C","#BF5F17"],t:"One button builds the whole company package in the company's private storage folder. Planned, not built."},
+{n:"Key vault",i:"lock",c:["#B35CE0","#8036B0"],t:"The company holds its own keys. Design is still open."},
+{n:"Named contact",i:"help",c:["#27B28A","#17806B"],t:"A named person for the company. The response time is still open."}
+];
+var detail=document.getElementById("detail");
+function tot(a){var t=0,r=0;a.f.forEach(function(x){t+=x[1];r+=x[2]});return{t:t,r:r}}
+function tile(a,box,fn){
+ var li=el("li");var b=el("button","tile");b.type="button";b.setAttribute("aria-pressed","false");
+ var ic=el("span","ic");ic.style.background="linear-gradient(145deg,"+a.c[0]+","+a.c[1]+")";ic.innerHTML=svg(a.i);b.appendChild(ic);
+ b.appendChild(el("b",null,a.n));
+ if(fn)fn(a,b);
+ b.addEventListener("click",function(){document.querySelectorAll(".tile").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});show(a)});
+ li.appendChild(b);box.appendChild(li);
+}
+function show(a){
+ detail.textContent="";detail.appendChild(el("h3",null,a.n));
+ if(a.t){detail.appendChild(el("p",null,a.t));return}
+ var o=tot(a);
+ if(!a.f.length){detail.appendChild(el("p",null,a.note));return}
+ var st=o.r===o.t?"Every endpoint has a Rust twin written.":(o.r===0?"No Rust twin yet: the old gold code is still to be converted.":o.r+" of "+o.t+" endpoints have a Rust twin written.");
+ detail.appendChild(el("p",null,st));
+ var ul=el("ul");a.f.forEach(function(x){ul.appendChild(el("li",null,x[0]+": "+x[2]+" of "+x[1]))});detail.appendChild(ul);
+ detail.appendChild(el("p","fine","For Max there is no fallback to the old code: an endpoint without a green Rust twin shows not available yet."));
+}
+var GR={Mail:"talk",ANEXOChat:"talk",People:"talk",Calendar:"talk",Work:"work",CRM:"work",Org:"work",Analytics:"work"};
+var apps=document.getElementById("apps");
+APPS.forEach(function(a){a.g=GR[a.n]||"co";tile(a,apps,function(a,b){
+ if(a.f.length){var o=tot(a);var k=o.r===o.t?"r":(o.r===0?"b":"m");var c=el("span","cap");var d=el("span","dot "+k);d.setAttribute("aria-hidden","true");c.appendChild(d);c.appendChild(document.createTextNode(k==="r"?"Rust ready":(k==="b"?"To convert":"Partly")));b.appendChild(c)}
 })});
-function view(v){document.getElementById("pane-area").hidden=v!=="area";document.getElementById("pane-order").hidden=v!=="order";document.getElementById("v-area").setAttribute("aria-pressed",v==="area");document.getElementById("v-order").setAttribute("aria-pressed",v==="order")}
-document.getElementById("v-area").onclick=function(){view("area")};
-document.getElementById("v-order").onclick=function(){view("order")};
+document.querySelectorAll("[data-g]").forEach(function(c){c.addEventListener("click",function(){document.querySelectorAll("[data-g]").forEach(function(x){x.setAttribute("aria-pressed",x===c?"true":"false")});var g=c.getAttribute("data-g");var i=0;APPS.forEach(function(a){apps.children[i].hidden=!(g==="all"||a.g===g);i++})})});
+var ex=document.getElementById("extras");
+EXTRAS.forEach(function(a){tile(a,ex,function(a,b){b.appendChild(el("span","cap","Planned"))})});
+var M=[["Dashboard",1,1,1,1],["Mail",1,1,1,1],["People",1,1,1,1],["Calendar",1,1,1,1],["Analytics",1,1,1,1],["Domains",1,1,1,1],["Work",0,1,1,1],["CRM",0,1,1,1],["Org",0,0,1,1],["ANEXOChat",0,0,1,1],["Safety",0,0,0,1]];
+var tb=document.getElementById("mtx");
+var hd="<thead><tr><th scope='col'>App</th><th scope='col'>Basic</th><th scope='col'>Pro</th><th scope='col'>Business</th><th scope='col'>Business Pro</th><th scope='col' class='max'>Max</th></tr></thead><tbody>";
+M.forEach(function(r){hd+="<tr><td>"+r[0]+"</td>";for(var i=1;i<5;i++)hd+="<td class='"+(r[i]?"yes":"no")+"'>"+(r[i]?"Yes":"No")+"</td>";hd+="<td class='max yes'>Yes</td></tr>"});
+tb.innerHTML=hd+"</tbody>";
+var T=0,R=0;APPS.forEach(function(a){var o=tot(a);T+=o.t;R+=o.r});
+function meter(label,val,of,txt){var m=el("div","meter");var ring=el("div","ring");ring.appendChild(el("i",null,txt));ring.setAttribute("data-p",Math.round(val/of*100));var d=el("div");d.appendChild(el("b",null,label));d.appendChild(el("span","cap",val+" of "+of));m.appendChild(ring);m.appendChild(d);return m}
+var sum=document.getElementById("sum");
+sum.appendChild(meter("Endpoints behind these apps",T,T,String(T)));
+sum.appendChild(meter("Rust twin written",R,T,Math.round(R/T*100)+"%"));
+sum.appendChild(meter("Still to convert",T-R,T,Math.round((T-R)/T*100)+"%"));
+setTimeout(function(){document.querySelectorAll(".ring").forEach(function(r){r.style.setProperty("--p",r.getAttribute("data-p"))})},60);
 function light(on){document.body.setAttribute("data-light",on?"on":"off");document.getElementById("l-on").setAttribute("aria-pressed",on);document.getElementById("l-off").setAttribute("aria-pressed",!on)}
 document.getElementById("l-on").onclick=function(){light(true)};
 document.getElementById("l-off").onclick=function(){light(false)};
