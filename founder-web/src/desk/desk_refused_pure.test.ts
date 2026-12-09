@@ -48,8 +48,9 @@ describe("tiles and alerts", () => {
 });
 
 describe("chart", () => {
-  test("bars, line, 5% limit line and labels", () => { const v = P.parseRefused(base())!; const c = P.chartModel(v, "utc"); expect(c.bars.length).toBe(2); expect(c.line.split(" ").length).toBe(2); expect(c.axisMax).toBeGreaterThanOrEqual(20); expect(c.limitY).toBeLessThan(92); expect(c.labels[0]).toBe("24 h ago"); });
-  test("empty series does not crash", () => { const v = P.parseRefused(base({ series: [] }))!; expect(P.chartModel(v, "local").line).toBe(""); });
+  test("bars, line, 5% limit line and labels", () => { const v = P.parseRefused(base())!; const c = P.chartModel(v, "utc"); expect(c.bars.length).toBe(2); expect(c.runs.length + c.dots.length).toBeGreaterThan(0); expect(c.axisMax).toBeGreaterThanOrEqual(20); expect(c.limitY).toBeLessThan(92); expect(c.labels[0]).toBe("24 h ago"); });
+  test("empty series does not crash", () => { const v = P.parseRefused(base({ series: [] }))!; const c = P.chartModel(v, "local"); expect(c.runs).toEqual([]); expect(c.dots).toEqual([]); });
+  test("empty hours are never joined: one lone arrival is one dot and no slope", () => { const s = Array.from({ length: 24 }, (_, i) => ({ t: 1000 + i * 3600, acc: 0, ref: i === 12 ? 2 : 0 })); const v = P.parseRefused(base({ series: s }))!; const c = P.chartModel(v, "utc"); expect(c.runs).toEqual([]); expect(c.dots.length).toBe(1); const two = Array.from({ length: 24 }, (_, i) => ({ t: 1000 + i * 3600, acc: i === 5 || i === 6 ? 1 : 0, ref: i === 6 ? 1 : 0 })); const c2 = P.chartModel(P.parseRefused(base({ series: two }))!, "utc"); expect(c2.runs.length).toBe(1); expect(c2.runs[0].split(" ").length).toBe(2); expect(c2.dots.length).toBe(0); });
 });
 
 describe("time", () => {

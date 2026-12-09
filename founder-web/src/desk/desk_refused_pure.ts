@@ -145,14 +145,16 @@ export function tilesView(v: View): TileView[] {
 }
 
 // ---------------------------------------------------------------- the chart ----------------------------------------------------------------
-export type ChartModel = { bars: { acc: number; ref: number; accH: number; refH: number; title: string }[]; line: string; limitY: number; axisMax: number; labels: [string, string, string] };
+export type ChartModel = { bars: { acc: number; ref: number; accH: number; refH: number; title: string }[]; runs: string[]; dots: { x: number; y: number }[]; limitY: number; axisMax: number; labels: [string, string, string] };
 export function chartModel(v: View, tz: Tz): ChartModel {
   const top = Math.max(1, ...v.series.map((b) => b.acc + b.ref)), rates = v.series.map((b) => (b.acc + b.ref > 0 ? (b.ref * 100) / (b.acc + b.ref) : 0));
   const axisMax = Math.max(20, Math.ceil(Math.max(0, ...rates) / 10) * 10), y = (p: number) => Math.round((92 - (p / axisMax) * 88) * 10) / 10, k = v.series.length || 1;
   const bars = v.series.map((b) => ({ acc: b.acc, ref: b.ref, accH: Math.round((b.acc / top) * 90), refH: Math.round((b.ref / top) * 90), title: `${fmtTime(b.t * 1000, tz === "rel" ? "local" : tz, v.now)}: ${b.acc} accepted${b.ref ? `, ${b.ref} refused` : ""}` }));
-  const line = v.series.map((_, i) => `${Math.round(((i + 0.5) * 240) / k)},${y(rates[i])}`).join(" ");
+  // The refusal rate is drawn only where arrivals really happened: a run of hours that all had arrivals is a line, one lone hour is one dot. Empty hours are never counted as 0 percent and never joined, so one real arrival cannot grow a made-up slope (his 9 Dec 2026 word: no fake graph, only the real one).
+  const pts = v.series.map((b, i) => ({ has: b.acc + b.ref > 0, x: Math.round(((i + 0.5) * 240) / k), y: y(rates[i]) })), runs: string[] = [], dots: { x: number; y: number }[] = [];
+  for (let i = 0; i < pts.length;) { if (!pts[i].has) { i++; continue; } let j = i; while (j + 1 < pts.length && pts[j + 1].has) j++; if (j > i) runs.push(pts.slice(i, j + 1).map((q) => `${q.x},${q.y}`).join(" ")); else dots.push({ x: pts[i].x, y: pts[i].y }); i = j + 1; }
   const L: Record<Range, [string, string, string]> = { "1h": ["1 h ago", "30 min", "now"], "24h": ["24 h ago", "12 h", "now"], "7d": ["7 days ago", "3 days", "now"], "30d": ["30 days ago", "15 days", "now"], custom: [fmtTime(v.from, "utc", v.now).replace(/ \d\d:\d\d UTC/, ""), "", fmtTime(v.to, "utc", v.now).replace(/ \d\d:\d\d UTC/, "")] };
-  return { bars, line, limitY: y(LIMIT_PCT), axisMax, labels: L[v.range] };
+  return { bars, runs, dots, limitY: y(LIMIT_PCT), axisMax, labels: L[v.range] };
 }
 
 // ---------------------------------------------------------------- alerts ----------------------------------------------------------------
