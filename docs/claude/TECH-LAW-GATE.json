@@ -11015,7 +11015,7 @@
   {
    "id": "BL-AWAM-MX-41",
    "file": "docs/cursor-work/server/max-account.sh",
-   "must": "-v plan=business_max",
+   "must": "-v plan=$PLAN",
    "status": "ok",
    "why": "Business Max: Max login test account script",
    "deadline": "2026-12-16",
@@ -11101,6 +11101,76 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages; his server look paste 10 Dec 02:05 PKT named the six refusing plan lists."
+  },
+  {
+   "id": "BL-AWAM-MX-50",
+   "file": "docs/cursor-work/sql/E220_plan_checks_business_premium.sql",
+   "must": "business_premium",
+   "status": "ok",
+   "why": "Business Premium: SQL E220 widens the six closed plan lists for business_premium (only widened, selftest, one transaction)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: test accounts business.max.test@anexomail.com and business.premium.test@anexomail.com; E219 installed and CHECKed on his server at 02:20."
+  },
+  {
+   "id": "BL-AWAM-MX-51",
+   "file": "docs/cursor-work/sql/CHECK_E220.sql",
+   "must": "E220 trial_accounts accepts",
+   "status": "ok",
+   "why": "Business Premium: CHECK_E220 reads the six lists",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: test accounts business.max.test@anexomail.com and business.premium.test@anexomail.com; E219 installed and CHECKed on his server at 02:20."
+  },
+  {
+   "id": "BL-AWAM-MX-52",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "business.premium.test",
+   "status": "ok",
+   "why": "Business Premium: test account business.premium.test is seeded by the same script (plan business_premium)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: test accounts business.max.test@anexomail.com and business.premium.test@anexomail.com; E219 installed and CHECKed on his server at 02:20."
+  },
+  {
+   "id": "BL-AWAM-MX-53",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "E220 nahi chali",
+   "status": "ok",
+   "why": "Business Premium: the seed stops with a plain line when E220 was not run",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: test accounts business.max.test@anexomail.com and business.premium.test@anexomail.com; E219 installed and CHECKed on his server at 02:20."
+  },
+  {
+   "id": "BL-AWAM-MX-54",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "git cat-file --batch",
+   "status": "ok",
+   "why": "WEB pull: the manifest sha guard runs in ONE process (cat-file batch) instead of 4,500 small ones",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: the WEB install is too slow, it must compile and finish in under 3 minutes (pull.sh now batches the per-file work and prints a TIME line per step)."
+  },
+  {
+   "id": "BL-AWAM-MX-55",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "git hash-object --stdin-paths",
+   "status": "ok",
+   "why": "WEB pull: the docs sync and the server==repo proof hash all files in ONE process",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: the WEB install is too slow, it must compile and finish in under 3 minutes (pull.sh now batches the per-file work and prints a TIME line per step)."
+  },
+  {
+   "id": "BL-AWAM-MX-56",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "TIME (seconds)",
+   "status": "ok",
+   "why": "WEB pull: prints a TIME line (status, docs-sync, manifest, build, proof, total) so the next paste shows where the minutes go",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 02:21 PKT: the WEB install is too slow, it must compile and finish in under 3 minutes (pull.sh now batches the per-file work and prints a TIME line per step)."
   }
  ]
 }

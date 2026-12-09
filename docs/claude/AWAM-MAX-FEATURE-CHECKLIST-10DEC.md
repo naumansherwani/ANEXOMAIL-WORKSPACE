@@ -60,3 +60,10 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-42 Read-only look before the seed (does the database accept business_max). Code: docs/cursor-work/server/max-account-look.sh.
 - MX-47 SQL E219: the plan id business_max is added to the six closed plan lists his look of 10 Dec 02:05 showed refusing it (revenue_accounts, plan_promises, plan_catalog, plan_interop, founder_reply_queue, trial_accounts); lists only widened, one transaction, selftest, nothing else touched. Code: docs/cursor-work/sql/E219_plan_checks_business_max.sql.
 - MX-48 CHECK_E219: reads only, seven rows (six lists accept business_max, the three functions untouched on purpose). Code: docs/cursor-work/sql/CHECK_E219.sql.
+- MX-50 SQL E220: business_premium added to the same six closed plan lists (E219 did business_max). Code: docs/cursor-work/sql/E220_plan_checks_business_premium.sql.
+- MX-51 CHECK_E220: reads only, seven rows. Code: docs/cursor-work/sql/CHECK_E220.sql.
+- MX-52 Two test accounts by his word 10 Dec 02:21: business.max.test@anexomail.com (business_max) and business.premium.test@anexomail.com (business_premium), same E28 seed as the other packages, passwords only on his server. Code: docs/cursor-work/server/max-account.sh.
+- MX-53 The seed stops with a plain line when E219 or E220 was not run. Code: docs/cursor-work/server/max-account.sh.
+- MX-54 WEB pull speed (his word 10 Dec 02:21, under 3 minutes): the manifest sha guard runs in one process with one git cat-file batch, same lines, same guard. Code: docs/cursor-work/server/pull.sh.
+- MX-55 WEB pull speed: the docs sync and the server==repo proof hash every file in one process (git hash-object --stdin-paths). Code: docs/cursor-work/server/pull.sh.
+- MX-56 WEB pull prints a TIME line (status, docs-sync, manifest, build, proof, total) so the real slow step is seen on his paste, never guessed. Code: docs/cursor-work/server/pull.sh.

@@ -19,61 +19,136 @@ BK="${BK:-/root/i9/sync-$(date +%Y%m%d-%H%M%S)}"
 MANIFEST="docs/cursor-work/server/DEPLOY-MANIFEST.txt"
 MEMORY="docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md"
 
+T_ALL=$SECONDS
 cd "$W" || { echo "FAIL: $W nahi mila"; exit 1; }
 git fetch -q origin main </dev/null || { echo "FAIL: git fetch nahi chala (network?)"; exit 1; }
 echo "origin/main = $(git rev-parse --short origin/main) · $(git log -1 --format=%s origin/main | cut -c1-80)"
 
+T_START=$SECONDS
 echo "--- server tree: badli hui files (git status --short, pehli 40)"
 git status --short </dev/null | head -40
 echo "--- server vs repo (src, bun.lock): jo file origin/main se alag hai (sync SE PEHLE ka haal)"
 git diff --stat origin/main -- src bun.lock </dev/null | tail -25
 echo "---"
+T_STATUS=$((SECONDS - T_START))
 
 mkdir -p "$BK"
 
-# 1) memory + qaide (docs only; build ki zaroorat nahi)
+# 1) memory + qaide (docs only; build ki zaroorat nahi). 10 Dec: ek hi git hash-object process (pehle har file par git show + cmp = ~2000 process, slow)
+T_START=$SECONDS
 docs_changed=0
-while IFS= read -r -d '' f; do
-  tmp="$(mktemp)"
-  git show "origin/main:$f" > "$tmp" 2>/dev/null </dev/null || { rm -f "$tmp"; continue; }
-  if [ ! -f "$f" ] || ! cmp -s "$tmp" "$f"; then
+dP=(); dW=(); dX=()
+while IFS= read -r -d '' rec; do
+  meta="${rec%%$'\t'*}"; path="${rec#*$'\t'}"
+  dP+=("$path"); dW+=("${meta##* }")
+  if [ -f "$path" ]; then dX+=("$path"); fi
+done < <(git ls-tree -r -z origin/main -- AGENTS.md docs .cursor/rules </dev/null)
+dH=(); if [ "${#dX[@]}" -gt 0 ]; then mapfile -t dH < <(printf '%s\n' "${dX[@]}" | git hash-object --stdin-paths 2>/dev/null); fi
+declare -A dLOCAL=()
+for i in "${!dX[@]}"; do dLOCAL["${dX[$i]}"]="${dH[$i]:-}"; done
+for i in "${!dP[@]}"; do
+  f="${dP[$i]}"
+  if [ "${dLOCAL[$f]:-}" != "${dW[$i]}" ]; then
+    tmp="$(mktemp)"
+    git show "origin/main:$f" > "$tmp" 2>/dev/null </dev/null || { rm -f "$tmp"; continue; }
     if [ -f "$f" ]; then mkdir -p "$BK/$(dirname "$f")"; cp -p "$f" "$BK/$f"; fi
     mkdir -p "$(dirname "$f")"
     cp "$tmp" "$f"
     docs_changed=$((docs_changed + 1))
+    rm -f "$tmp"
   fi
-  rm -f "$tmp"
-done < <(git ls-tree -r -z --name-only origin/main -- AGENTS.md docs .cursor/rules </dev/null)
+done
 echo "memory/docs: $docs_changed file(s) taza kiye"
+T_DOCS=$((SECONDS - T_START))
 
 # 2) code (manifest): sha-guarded, build, restore-on-fail
+# 10 Dec: ek hi python3 process + ek git cat-file --batch (pehle 1487 files x (git show + sha256sum + cmp) = ~4500 process, slow). Wahi sha guard, wahi lines.
+T_START=$SECONDS
 changed=()
 had_backup=()
 fail=0
+manifest_fast() {
+python3 - "$MANIFEST" "$BK" <<'PY'
+import hashlib, os, shutil, subprocess, sys
+manifest, bk = sys.argv[1], sys.argv[2]
+raw = subprocess.run(["git", "show", "origin/main:" + manifest], capture_output=True).stdout.decode("utf-8", "replace")
+ents = []
+for line in raw.splitlines():
+    s = line.strip()
+    if not s or s.startswith("#"):
+        continue
+    parts = s.split()
+    ents.append((parts[0], parts[1] if len(parts) > 1 else ""))
+cat = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+def blob(path):
+    cat.stdin.write(("origin/main:" + path + "\n").encode()); cat.stdin.flush()
+    head = cat.stdout.readline().split()
+    if len(head) < 3 or head[1] != b"blob":
+        return None
+    data = cat.stdout.read(int(head[2])); cat.stdout.read(1)
+    return data
+for p, want in ents:
+    data = blob(p)
+    if data is None:
+        print("MISSING\t" + p); continue
+    got = hashlib.sha256(data).hexdigest()[:16]
+    if got != want:
+        print("MISMATCH\t%s\t%s\t%s" % (p, want, got)); continue
+    if os.path.isfile(p):
+        with open(p, "rb") as f:
+            if f.read() == data:
+                print("SAME\t" + p); continue
+        d = os.path.join(bk, os.path.dirname(p)); os.makedirs(d, exist_ok=True)
+        shutil.copy2(p, os.path.join(bk, p))
+        print("BACKUP\t" + p)
+    d = os.path.dirname(p)
+    if d: os.makedirs(d, exist_ok=True)
+    with open(p, "wb") as f:
+        f.write(data)
+    print("WROTE\t" + p)
+cat.stdin.close(); cat.wait()
+PY
+}
+manifest_slow() {
 while read -r p want _; do
   case "${p:-}" in ''|'#'*) continue ;; esac
   tmp="$(mktemp)"
   if ! git show "origin/main:$p" > "$tmp" 2>/dev/null </dev/null; then
-    echo "MISSING repo mein: $p"; fail=1; rm -f "$tmp"; continue
+    printf 'MISSING\t%s\n' "$p"; rm -f "$tmp"; continue
   fi
   got="$(sha256sum "$tmp" | cut -c1-16)"
   if [ "$got" != "${want:-}" ]; then
-    echo "SHA MISMATCH $p (manifest $want, repo $got) - chhoda"; fail=1; rm -f "$tmp"; continue
+    printf 'MISMATCH\t%s\t%s\t%s\n' "$p" "${want:-}" "$got"; rm -f "$tmp"; continue
   fi
   if [ -f "$p" ] && cmp -s "$tmp" "$p"; then
-    echo "same   $p"; rm -f "$tmp"; continue
+    printf 'SAME\t%s\n' "$p"; rm -f "$tmp"; continue
   fi
-  if [ -f "$p" ]; then mkdir -p "$BK/$(dirname "$p")"; cp -p "$p" "$BK/$p"; had_backup+=("$p"); fi
+  if [ -f "$p" ]; then mkdir -p "$BK/$(dirname "$p")"; cp -p "$p" "$BK/$p"; printf 'BACKUP\t%s\n' "$p"; fi
   mkdir -p "$(dirname "$p")"
   cp "$tmp" "$p"; rm -f "$tmp"
-  changed+=("$p"); echo "wrote  $p"
+  printf 'WROTE\t%s\n' "$p"
 done < <(git show "origin/main:$MANIFEST" 2>/dev/null </dev/null)
+}
+if command -v python3 >/dev/null 2>&1; then runner=manifest_fast; else runner=manifest_slow; fi
+while IFS=$'\t' read -r kind p w g; do
+  case "$kind" in
+    SAME)     echo "same   $p" ;;
+    BACKUP)   had_backup+=("$p") ;;
+    WROTE)    changed+=("$p"); echo "wrote  $p" ;;
+    MISSING)  echo "MISSING repo mein: $p"; fail=1 ;;
+    MISMATCH) echo "SHA MISMATCH $p (manifest $w, repo $g) - chhoda"; fail=1 ;;
+  esac
+done < <($runner)
+T_MANIFEST=$((SECONDS - T_START))
 
 build="skipped (code nahi badla)"
+T_BUILD=0
 if [ "${#changed[@]}" -gt 0 ]; then
   # a new dependency in package.json (QC1e: emojibase-data) must be installed BEFORE the build, else the build fails and the files are rolled back
   case " ${changed[*]} " in *" package.json "*) echo "--- package.json badli: bun install"; bun install > "$BK/install.log" 2>&1 </dev/null || { echo "bun install FAIL, aakhri 8 lines:"; tail -8 "$BK/install.log"; }; ;; esac
+  T_START=$SECONDS
   if bun run build:bun > "$BK/build.log" 2>&1 </dev/null; then
+    T_BUILD=$((SECONDS - T_START))
     build="OK"
   else
     echo "--- build log (aakhri 15 lines)"; tail -15 "$BK/build.log"
@@ -94,12 +169,23 @@ d="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:3000/
 
 # 4) server == repo saboot (sync KE BAAD): src/ ki har file ka git-blob sha origin/main se
 same=0; differ=0; missing=0; dl=()
+T_START=$SECONDS
+sP=(); sW=(); sX=()
 while IFS= read -r -d '' rec; do
-  meta="${rec%%$'\t'*}"; path="${rec#*$'\t'}"; want="${meta##* }"
+  meta="${rec%%$'\t'*}"; path="${rec#*$'\t'}"
   case "$path" in *.md) continue;; esac   # rule/readme files are repo-only, never synced: not part of the server==repo proof (11 Nov: 38 false MISSING lines)
-  if [ ! -f "$path" ]; then missing=$((missing + 1)); dl+=("MISSING $path"); continue; fi
-  if [ "$(git hash-object -- "$path" 2>/dev/null </dev/null)" = "$want" ]; then same=$((same + 1)); else differ=$((differ + 1)); dl+=("DIFF    $path"); fi
+  sP+=("$path"); sW+=("${meta##* }")
+  if [ -f "$path" ]; then sX+=("$path"); fi
 done < <(git ls-tree -r -z origin/main -- src </dev/null)
+sH=(); if [ "${#sX[@]}" -gt 0 ]; then mapfile -t sH < <(printf '%s\n' "${sX[@]}" | git hash-object --stdin-paths 2>/dev/null); fi
+declare -A sLOCAL=()
+for i in "${!sX[@]}"; do sLOCAL["${sX[$i]}"]="${sH[$i]:-}"; done
+for i in "${!sP[@]}"; do
+  path="${sP[$i]}"
+  if [ ! -f "$path" ]; then missing=$((missing + 1)); dl+=("MISSING $path"); continue; fi
+  if [ "${sLOCAL[$path]:-}" = "${sW[$i]}" ]; then same=$((same + 1)); else differ=$((differ + 1)); dl+=("DIFF    $path"); fi
+done
+T_PROOF=$((SECONDS - T_START))
 echo "--- server vs repo (SYNC KE BAAD): src/ same=$same differ=$differ missing=$missing"
 if [ "${#dl[@]}" -gt 0 ]; then printf '    %s\n' "${dl[@]:0:25}"; fi
 up="$(pm2 jlist 2>/dev/null </dev/null | python3 -c 'import json,sys,time
@@ -132,6 +218,7 @@ echo "web /health : ${h:-?}   /app/domains : ${d:-?}"
 echo "pm2 $APP : ${up:-?}   (uptime chhota = abhi restart hua, purana cache nikal gaya)"
 echo "server==repo: src same=$same differ=$differ missing=$missing"
 echo "backup      : $BK"
+echo "TIME (seconds): status=${T_STATUS:-0} docs-sync=${T_DOCS:-0} manifest=${T_MANIFEST:-0} build=${T_BUILD:-0} proof=${T_PROOF:-0} total=$((SECONDS - T_ALL))"
 if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
   echo "OK - memory taza, server taza. Browser mein Ctrl+Shift+R."
 else

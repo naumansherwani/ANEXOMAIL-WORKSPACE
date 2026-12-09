@@ -486,6 +486,7 @@ docs/cursor-work/sql/CHECK_E216.sql
 docs/cursor-work/sql/CHECK_E217.sql
 docs/cursor-work/sql/CHECK_E218.sql
 docs/cursor-work/sql/CHECK_E219.sql
+docs/cursor-work/sql/CHECK_E220.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -571,6 +572,7 @@ docs/cursor-work/sql/E201_awam_package_caps_final.sql
 docs/cursor-work/sql/E202_awam_price_migration_final.sql
 docs/cursor-work/sql/E20_personal_plan_pending.sql
 docs/cursor-work/sql/E219_plan_checks_business_max.sql
+docs/cursor-work/sql/E220_plan_checks_business_premium.sql
 docs/cursor-work/sql/E22_plan_replacement.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E24_account_deletion.sql
