@@ -1,0 +1,67 @@
+<title>Refused Crossings Box Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--bg:#060B19;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0B1B3A 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 8px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}.ctl span{color:var(--mute);font-size:13px}
+.ctl button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:#1b3157;color:var(--ink);border-color:#2c4f93}
+.frame{border:1px dashed rgba(160,200,255,.3);border-radius:16px;padding:12px;margin:0 auto;max-width:100%;overflow-x:auto}
+.tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tag.now{background:rgba(255,154,166,.14);color:#ff9aa6}.tag.fix{background:rgba(111,166,242,.16);color:#9cc2ff}
+/* ----- the Hub's own tab strip (DeskBridge.tsx) ----- */
+.dbr-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:12px}.dbr-tab{min-height:44px;padding:0 16px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mute);font:inherit;white-space:nowrap}.dbr-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:#8FB8FF}
+/* ----- the Hub's own rows (DeskBridgeRefused.tsx), copied unchanged ----- */
+.drf-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.drf-prow{background:var(--glass);border:1px solid var(--line);border-radius:14px;overflow:hidden;border-color:rgba(143,184,255,.45);box-shadow:0 0 18px rgba(74,118,196,.25)}
+.drf-prow>button{display:grid;grid-template-columns:minmax(0,1fr) 92px auto auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;cursor:pointer;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+.drf-prow .y b{display:block}.drf-prow .y small{color:var(--mute)}.drf-prow .n{color:var(--mute);font-size:12.5px;white-space:nowrap;text-align:right}
+.drf-spark{display:flex;align-items:flex-end;gap:2px;height:26px}.drf-spark i{display:block;flex:1;background:rgba(143,184,255,.55);border-radius:1px;min-height:2px}
+.chip{display:inline-block;border:1px solid rgba(230,195,106,.5);color:#e6c36a;border-radius:999px;padding:3px 12px;font-size:12.5px;white-space:nowrap}
+.drf-d{border-top:1px solid var(--line);padding:14px}.drf-h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.drf-trace{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 14px}.drf-trace div{position:relative;padding:22px 8px 0;text-align:center;font-size:12.5px;color:var(--mute);min-width:0}.drf-trace div b{display:block;font-size:13px;color:#E8EEF9}
+.drf-trace div::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:rgba(160,200,255,.25)}.drf-trace div::after{content:"";position:absolute;top:1px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:#6FA6F2;box-shadow:0 0 8px #6FA6F2}
+.drf-trace div.r::after{background:#ff9aa6;box-shadow:0 0 8px #ff9aa6}.drf-trace div.m::after{background:#8A93A6;box-shadow:none}
+.drf-dg{display:grid;gap:6px;font-size:13.5px}.drf-dg div{display:grid;grid-template-columns:9rem 1fr;gap:8px}.drf-dg span{color:var(--mute)}
+@media(max-width:620px){.drf-trace{grid-template-columns:1fr 1fr;row-gap:12px}.drf-prow>button{grid-template-columns:minmax(0,1fr) auto}.drf-prow>button .drf-spark,.drf-prow>button .n{display:none}}
+/* ----- THE CAUSE on your screen today: a global list-item rule of the Hub that also hits every row ----- */
+.today li{display:grid;grid-template-columns:1fr auto}
+/* ----- THE FIX: the row is a plain block, so the box takes the full width and the detail goes under the title ----- */
+.fixed .drf-prow{display:block;container-type:inline-size}
+/* the row now reacts to ITS OWN width (not the screen width): in a narrow box the meta line drops under the title and the chip stays beside it */
+@container (max-width:620px){.fixed .drf-prow>button{grid-template-columns:minmax(0,1fr) auto}.fixed .drf-prow>button .drf-spark{display:none}.fixed .drf-prow>button .chip{grid-column:2;grid-row:1}.fixed .drf-prow>button .n{display:block;grid-column:1/-1;grid-row:2;text-align:left;white-space:normal}.fixed .drf-trace{grid-template-columns:1fr 1fr;row-gap:12px}.fixed .drf-dg div{grid-template-columns:1fr}}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0;max-width:75ch}
+</style>
+<div class="wrap">
+  <h1>Refused Crossings: the box, bigger</h1>
+  <p class="lead">Demo only. It shows two things on the same row that is on your screen now: the tab name with a capital C, and the open row at full width instead of one word per line. Colours, fonts, tiles, journey and buttons are the Hub's own and are not changed.</p>
+  <div class="ctl" role="group" aria-label="Screen width"><span>Screen width</span>
+    <button type="button" data-w="1000" aria-pressed="true">Laptop</button><button type="button" data-w="760" aria-pressed="false">Tablet</button><button type="button" data-w="358" aria-pressed="false">Phone</button></div>
+
+  <h2>1. The tab name</h2>
+  <div class="frame"><span class="tag now">Today</span>
+    <div class="dbr-tabs" role="tablist"><button class="dbr-tab" role="tab" aria-selected="false">Activity</button><button class="dbr-tab" role="tab" aria-selected="true">Refused crossings</button><button class="dbr-tab" role="tab" aria-selected="false">Reliability</button></div>
+    <span class="tag fix">With your word</span>
+    <div class="dbr-tabs" role="tablist"><button class="dbr-tab" role="tab" aria-selected="false">Activity</button><button class="dbr-tab" role="tab" aria-selected="true" id="t2">Refused Crossings</button><button class="dbr-tab" role="tab" aria-selected="false">Reliability</button></div>
+    <p class="note">The page heading inside the screen would read Refused Crossings too.</p></div>
+
+  <h2>2. The open row</h2>
+  <div class="frame" id="f1"><span class="tag now">Today: the title column is squeezed</span>
+    <ul class="drf-rows today" id="a"></ul></div>
+  <div class="frame" id="f2" style="margin-top:14px"><span class="tag fix">Fixed: full width, detail under the title</span>
+    <ul class="drf-rows fixed" id="b"></ul></div>
+  <p class="note">Cause: one Hub-wide rule makes every list item a two-column grid (1fr and auto). The open row has the title button and the detail panel as its two children, so the detail panel took its natural width and left the title about a third. The fix: this row becomes a plain block, and it reacts to its own width, so even in a narrow box the title keeps a full line and the meta line drops under it.</p>
+</div>
+<script>
+var ROW='<li class="drf-prow" data-open="true"><button type="button" aria-expanded="true"><span class="y"><b>Unknown or retired key</b><small>The signing key is not on the Hub\'s list · key founder-bridge-1</small></span><span class="drf-spark"><i style="height:30%"></i><i style="height:8%"></i><i style="height:100%"></i><i style="height:8%"></i></span><span class="n">seen 2 times<br>last Yesterday 18:40</span><span class="chip">Still trying</span></button>'
++'<div class="drf-d"><h3 class="drf-h3">The whole journey</h3><div class="drf-trace"><div><b>Executive Command</b>Signed 18:40</div><div><b>On the way</b>0.9 s</div><div class="r"><b>Hub</b>Refused, key unknown</div><div class="m"><b>Case</b>Not opened</div></div>'
++'<div class="drf-dg"><div><span>Request number</span><b>None (read request)</b></div><div><span>Reason</span><b>Unknown or retired key</b></div><div><span>Detail</span><b>The signing key is not on the Hub\'s list</b></div><div><span>Arrivals seen</span><b>2</b></div><div><span>Record line</span><b>#431, proven</b></div></div></div></li>';
+document.getElementById('a').innerHTML=ROW;document.getElementById('b').innerHTML=ROW;
+function setW(w){['f1','f2'].forEach(function(id){document.getElementById(id).style.width=(w+26)+'px'})}
+document.querySelectorAll('.ctl button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.ctl button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');setW(+b.dataset.w)})});
+setW(1000);
+</script>
