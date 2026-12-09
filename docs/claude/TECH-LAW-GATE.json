@@ -11221,6 +11221,26 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 03:11 PKT: the universal way is the install asks the password twice and then he logs in; it was repeated a hundred times, the repo has the way written (bizpro-login-fix.sh, desk-owner.sh)."
+  },
+ {
+   "id": "BL-AWAM-MX-62",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "WEBSITE RASTA",
+   "status": "ok",
+   "why": "the account step also reads (no password) what the website asks after login: Brain /api/auth/session and Rust /rpc/billing.subscription for the test accounts and for pro.buyer, so the place where the login stops shows in one paste",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 03:3x PKT: the account step is GREEN, the way must be saved in a folder; login does not happen, the price gate stops it."
+  },
+ {
+   "id": "BL-AWAM-MX-63",
+   "file": "docs/claude/AWAM-TEST-ACCOUNT-WAY-10DEC.md",
+   "must": "Mistakes never to repeat",
+   "status": "ok",
+   "why": "the proven way to make awam test accounts and their password is saved in a repo folder file, so a compaction cannot lose it",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 03:3x PKT: the account step is GREEN, the way must be saved in a folder; login does not happen, the price gate stops it."
   }
  ]
 }

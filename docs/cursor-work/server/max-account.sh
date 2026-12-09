@@ -110,6 +110,86 @@ except Exception: print("jawab samajh nahi aya")')"; rc=5; fi
   else echo "   (login saboot chhoda: $APP_ENV mein SUPABASE4_URL / SUPABASE4_ANON_KEY nahi mili)"; fi
 fi
 
+# 2b) WEBSITE RASTA DEKHNA (koi password nahi, sirf padhna): server ki apni service key se har account ka session token banta hai (Supabase admin magic-link, wahi tareeka
+#     login-probe.sh ka), phir wohi calls jo website login ke baad karti hai: Brain /api/auth/session aur Rust /rpc/billing.subscription. Sirf sab ki HTTP code aur plan/price ki
+#     sidhi fields chhapti hain (token, key, password kabhi nahi). Maqsad: aap ka "login nahi hota / price gate" ek hi paste mein kahan ruka wo saamne aaye.
+#     Mukabla ke liye ek purana theek account (pro.buyer) bhi dekhta hai. Isse DONE ya exit code nahi badalta.
+website_look() {
+  command -v curl >/dev/null && command -v python3 >/dev/null || return 0
+  local URL KEY em LINK HASH SESS TOK
+  envv2(){ for f in /opt/anexomail/.env "$SYNC_ENV"; do [ -r "$f" ] && grep -m1 -E "^$1=" "$f" | cut -d= -f2- | sed -e "s/^[\"']//" -e "s/[\"']$//"; done | head -1; }
+  URL="$(envv2 SUPABASE4_URL)"; [ -n "$URL" ] || URL="$(envv2 SUPABASE_URL)"
+  KEY="$(envv2 SUPABASE4_SERVICE_ROLE_KEY)"; [ -n "$KEY" ] || KEY="$(envv2 SUPABASE_SERVICE_ROLE_KEY)"
+  [ -n "$URL" ] && [ -n "$KEY" ] || { echo "   (website rasta dekhna chhoda: service key nahi mili)"; return 0; }
+  URL="${URL%/}"; BRAIN="${BRAIN:-http://127.0.0.1:3100}"; RUST="${RUST:-http://127.0.0.1:3200}"
+  echo "== WEBSITE RASTA (padhna, koi password nahi): login ke baad website jo calls karti hai"
+  for em in business.max.test@anexomail.com business.premium.test@anexomail.com pro.buyer@anexomail.com; do
+    LINK="$(curl -s -m 20 -H "apikey: $KEY" -H "authorization: Bearer $KEY" -H 'content-type: application/json' -d "{\"type\":\"magiclink\",\"email\":\"$em\"}" "$URL/auth/v1/admin/generate_link")"
+    HASH="$(printf '%s' "$LINK" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("hashed_token",""))
+except Exception: print("")')"
+    [ -n "$HASH" ] || { echo "   $em: login token nahi bana (account hai?)"; continue; }
+    SESS="$(curl -s -m 20 -H "apikey: $KEY" -H 'content-type: application/json' -d "{\"type\":\"magiclink\",\"token_hash\":\"$HASH\"}" "$URL/auth/v1/verify")"
+    TOK="$(printf '%s' "$SESS" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("access_token",""))
+except Exception: print("")')"
+    [ -n "$TOK" ] || { echo "   $em: session token nahi mila"; continue; }
+    echo "   -- $em"
+    local B R BC RC
+    B="$(curl -s -m 20 -w '\n%{http_code}' -H "authorization: Bearer $TOK" "$BRAIN/api/auth/session")"; BC="${B##*$'\n'}"
+    printf '%s' "${B%$'\n'*}" | python3 -c '
+import sys,json
+code=sys.argv[1]
+try: d=json.loads(sys.stdin.read())
+except Exception: print("      Brain /api/auth/session HTTP "+code+" (jawab JSON nahi)"); sys.exit()
+keep=("plan","billed","featurePlan","hasChosenPlan","onboarded","anexomail_address","account_kind","kind","is_founder","state")
+out=[]
+def walk(o,dep,pre):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if isinstance(v,(str,int,bool)) or v is None:
+                if any(k==x or k.lower()==x.lower() for x in keep): out.append("%s%s=%s"%(pre,k,v))
+            elif dep<2: walk(v,dep+1,pre+k+".")
+walk(d,0,"")
+print("      Brain /api/auth/session HTTP "+code+": "+(", ".join(out[:14]) if out else "plan fields nahi mili"))
+if isinstance(d,dict) and d.get("error"): print("      error="+str(d.get("error"))[:100])' "$BC"
+    R="$(curl -s -m 20 -w '\n%{http_code}' -H "authorization: Bearer $TOK" "$RUST/rpc/billing.subscription")"; RC="${R##*$'\n'}"
+    printf '%s' "${R%$'\n'*}" | python3 -c '
+import sys,json
+code=sys.argv[1]
+raw=sys.stdin.read()
+try: d=json.loads(raw)
+except Exception: print("      Rust /rpc/billing.subscription HTTP "+code+" (jawab: "+raw[:80].replace("\n"," ")+")"); sys.exit()
+if isinstance(d,dict) and "plan" in d:
+    keys=("plan","kind","display_name","state","price_per_seat","user_cap","seats","interval")
+    print("      Rust /rpc/billing.subscription HTTP "+code+": "+", ".join("%s=%s"%(k,d.get(k)) for k in keys))
+else: print("      Rust /rpc/billing.subscription HTTP "+code+": "+raw[:140].replace("\n"," "))' "$RC"
+    # the rest of the first calls after login (login-probe.sh list): passkey status and trial state; plus the account class from the E76 registry. Scalars only, never a token or key field.
+    local PATHX
+    for PATHX in /api/auth/passkey/status /api/trial/state; do
+      curl -s -m 20 -w '\n%{http_code}' -H "authorization: Bearer $TOK" "$BRAIN$PATHX" | python3 -c '
+import sys,json
+raw=sys.stdin.read(); body,_,code=raw.rpartition("\n")
+bad=("token","secret","key","hash","password","cookie")
+try: d=json.loads(body)
+except Exception: print("      Brain "+sys.argv[1]+" HTTP "+code+" (jawab: "+body[:80].replace("\n"," ")+")"); sys.exit()
+out=[]
+def walk(o,dep,pre):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if any(b in k.lower() for b in bad): continue
+            if isinstance(v,(str,int,bool)) or v is None: out.append("%s%s=%s"%(pre,k,str(v)[:40]))
+            elif dep<1: walk(v,dep+1,pre+k+".")
+walk(d,0,"")
+print("      Brain "+sys.argv[1]+" HTTP "+code+": "+(", ".join(out[:12]) if out else body[:100]))' "$PATHX"
+    done
+    echo "      account class (E76): $(P -c "select public.account_class('$em')" 2>/dev/null)"
+    unset TOK SESS LINK HASH
+  done
+  unset KEY
+}
+website_look
+
 if [ "$rc" -ne 0 ]; then echo "KUCH GALAT (upar dekho): password ka marker nahi likha, dobara chalana safe hai. Yeh poora output claude ko paste karo."; exit "$rc"; fi
 
 # 3) sab theek: sirf handle marker (koi secret nahi), phir purani random password files (agar is script ne pehle banayi thi) hata do
