@@ -167,6 +167,7 @@ body[data-light=off] .mx::before,body[data-light=off] .runl,body[data-light=off]
 <ul>
 <li>Pro is the only package 100 percent green. No area here is written green.</li>
 <li>"Rust twin written" means the Rust code exists and the app tries it first, with the old Bun code as fallback. It is not proof.</li>
+<li>Work, Domains, Search and Consent have screens but no Lovable file of their own, so they are not a card here; their endpoints sit inside the files above.</li>
 <li>The state counts are from the 3 Nov table. Each area is counted again when its phase starts.</li>
 </ul>
 </section>
@@ -187,13 +188,13 @@ var A=[
 {n:"AI",s:3,f:[["ai.ts",21,0],["ai-automation.ts",14,0],["ai-credits.ts",10,0],["ai-studio.ts",9,0]]},
 {n:"Speed",s:7,f:[["perf.ts",8,0],["glitch.ts",3,0]]},
 {n:"Files and storage",s:1,f:[["files.ts",11,0],["storage.ts",8,6]]},
-{n:"Billing and plans",s:3,f:[["billing-sync.ts",12,7],["polar.ts",7,2]]},
+{n:"Billing and plans",s:2,f:[["billing-sync.ts",12,7],["polar.ts",7,2]]},
 {n:"Move-In",s:2,f:[["movein.ts",5,3]]},
 {n:"Account: delete and export",s:1,f:[["account-deletion.ts",3,3]]},
 {n:"Company admin",s:14,f:[["admin.ts",10,0]]},
 {n:"Settings and integrations",s:9,f:[["settings.ts",12,6],["integrations.ts",12,10]]},
-{n:"Trial",s:1,f:[["trial.ts",9,7]],no:true},
-{n:"Release, support, handoff, language, workspace",s:1,f:[["release.ts",2,2],["support.ts",3,3],["handoff.ts",5,5],["locale.ts",4,4],["workspace.ts",4,4]]}
+{n:"Trial",s:0,f:[["trial.ts",9,7]],no:true},
+{n:"Release, support, handoff, language, workspace",s:0,f:[["release.ts",2,2],["support.ts",3,3],["handoff.ts",5,5],["locale.ts",4,4],["workspace.ts",4,4]]}
 ];
 function tot(a){var t=0,r=0;a.f.forEach(function(x){t+=x[1];r+=x[2]});return{t:t,r:r}}
 function state(a){var o=tot(a);return o.r===o.t?"rust":(o.r===0?"bun":"mixed")}
@@ -218,7 +219,7 @@ A.forEach(function(a,ix){
  var d=el("div","det");d.id="d"+ix;
  d.appendChild(el("div",null,a.no?"Not part of Business Max (trial only).":"Included in Business Max."));
  var ul=el("ul");a.f.forEach(function(x){ul.appendChild(el("li",null,x[0]+": "+x[2]+" of "+x[1]+" with a Rust twin"))});
- d.appendChild(ul);d.appendChild(el("div","fine",a.s+" screen file"+(a.s>1?"s":"")+" in the repo"));
+ d.appendChild(ul);d.appendChild(el("div","fine",a.s?a.s+" screen file"+(a.s>1?"s":"")+" in the repo":"no screen route of its own, only components and endpoints"));
  li.appendChild(d);
  if(a.no)li.classList.add("nomax");
  h.addEventListener("click",function(){var open=li.getAttribute("data-open")==="true";li.setAttribute("data-open",open?"false":"true");h.setAttribute("aria-expanded",open?"false":"true")});
