@@ -11071,6 +11071,36 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORD 10 Dec 2026 02:01, 02:02 and 02:04 PKT: EK WEB PULL, EK SQL, SIMPLE; the web pull carries the advance technology proof; these two lines are FINAL for every awam package."
+  },
+  {
+   "id": "BL-AWAM-MX-47",
+   "file": "docs/cursor-work/sql/E219_plan_checks_business_max.sql",
+   "must": "plan_interop_chk",
+   "status": "ok",
+   "why": "Business Max: SQL E219 widens the six closed plan lists (only widened, selftest, one transaction)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages; his server look paste 10 Dec 02:05 PKT named the six refusing plan lists."
+  },
+  {
+   "id": "BL-AWAM-MX-48",
+   "file": "docs/cursor-work/sql/CHECK_E219.sql",
+   "must": "E219 trial_accounts accepts business_max",
+   "status": "ok",
+   "why": "Business Max: CHECK_E219 reads the six lists and the three untouched functions",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages; his server look paste 10 Dec 02:05 PKT named the six refusing plan lists."
+  },
+  {
+   "id": "BL-AWAM-MX-49",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "E219 nahi chali",
+   "status": "ok",
+   "why": "Business Max: the seed stops with a plain line when E219 was not run",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages; his server look paste 10 Dec 02:05 PKT named the six refusing plan lists."
   }
  ]
 }

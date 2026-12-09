@@ -58,3 +58,5 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-40 Plain Not available yet words instead of a quiet Bun fallback. Code: src/components/app/dashboard/MaxLauncher.tsx.
 - MX-41 Business Max login test account script (E28 seed, plan business_max, password only on his server, one transaction, rolls back on any refusal). Code: docs/cursor-work/server/max-account.sh.
 - MX-42 Read-only look before the seed (does the database accept business_max). Code: docs/cursor-work/server/max-account-look.sh.
+- MX-47 SQL E219: the plan id business_max is added to the six closed plan lists his look of 10 Dec 02:05 showed refusing it (revenue_accounts, plan_promises, plan_catalog, plan_interop, founder_reply_queue, trial_accounts); lists only widened, one transaction, selftest, nothing else touched. Code: docs/cursor-work/sql/E219_plan_checks_business_max.sql.
+- MX-48 CHECK_E219: reads only, seven rows (six lists accept business_max, the three functions untouched on purpose). Code: docs/cursor-work/sql/CHECK_E219.sql.

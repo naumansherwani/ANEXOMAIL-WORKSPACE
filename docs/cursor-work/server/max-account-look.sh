@@ -8,7 +8,7 @@ set -uo pipefail
 command -v psql >/dev/null || { echo "FAIL: psql nahi"; exit 2; }
 P(){ psql "$WORKING_URL" -X -Atq "$@"; }
 echo "== 1 plan row (E201): workspace_plans business_max"
-P -c "select id||' | '||name||' | '||price||' | active='||active from public.workspace_plans where id in ('business_pro','business_max') order by id" 2>&1 | head -5
+P -c "select id||' | active='||active from public.workspace_plans where id in ('business_pro','business_max') order by id" 2>&1 | head -5
 echo "== 2 seat cap and facts (E201)"
 P -c "select 'cap '||plan||'='||seat_cap from public.package_seat_cap where plan in ('business_pro','business_max') order by plan" 2>&1 | head -5
 echo "== 3 CHECK constraints in public that name business_pro but NOT business_max (these may refuse a Max account)"

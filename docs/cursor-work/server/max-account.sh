@@ -12,6 +12,7 @@ command -v psql >/dev/null || { echo "FAIL: psql nahi"; exit 2; }
 P(){ psql "$WORKING_URL" -X -Atq "$@"; }
 mkdir -p /root/test-accounts; chmod 700 /root/test-accounts
 [ "$(P -c "select count(*) from public.workspace_plans where id='business_max'")" = 1 ] || { echo "FAIL: workspace_plans mein business_max nahi (E201 pehle: sql-run.sh)"; exit 3; }
+[ "$(P -c "select count(*) from pg_constraint where conname='trial_accounts_plan_check' and pg_get_constraintdef(oid) ilike '%business_max%'")" = 1 ] || { echo "FAIL: E219 nahi chali (plan checks business_max ko mana karte hain): pehle SQL line (sql-run.sh) chalayen"; exit 3; }
 git -C "$G" fetch -q origin main 2>/dev/null
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 git -C "$G" show origin/main:docs/cursor-work/sql/E28_seed_buyer_test_account.sql > "$T/E28.sql" || { echo "FAIL: E28 nahi mili"; exit 2; }
