@@ -1,0 +1,209 @@
+<title>Business Max Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A demo of the Anexomail Business Max plan: the cinematic plan card on the Plans page and the Max company workspace (capacity, own-domain mailboxes, access transparency, company export, named support). Awam colours with the preserved Premium and Max sky. Real today view and a looks-only view with SAMPLE numbers.">
+<style>
+/* Awam tokens copied from src/styles.css :root (one deliberate dark look) */
+:root{color-scheme:dark;--background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--muted:oklch(0.225 0.010 264);--muted-foreground:oklch(0.665 0.014 253);--primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--destructive:oklch(0.61 0.19 25);--border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--amber:oklch(0.78 0.13 80);--ok:oklch(0.72 0.12 250);--radius:.75rem;--ax-1:.25rem;--ax-2:.5rem;--ax-3:.75rem;--ax-4:1rem;--ax-5:1.5rem;
+/* Preserved Premium and Max sky (DESK-PALETTE-PREMIUM-MAX.md) */
+--sky1:#060B19;--sky2:#0A1730;--sky3:#0F3460;--mx-acc:#5FA8FF;--mx-acc2:#9CCBFF;--mx-acc3:#BFE0FF;--mx-text:#E8EEF9;--mx-soft:#A9BAD6;--mx-fine:#8FA6CC;--mx-rim:rgba(255,170,70,.4)}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1080px;margin:0 auto;display:grid;gap:var(--ax-5);min-width:0}
+h1{font-size:1.15rem;margin:0;letter-spacing:-.01em}
+h2{font-size:.9rem;margin:0 0 6px;letter-spacing:-.006em}
+h3{font-size:.8125rem;margin:0 0 4px}
+p{margin:6px 0}
+.note,.cap{color:var(--muted-foreground);font-size:12px;margin:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted-foreground);border:0;padding:0 14px;min-height:44px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--muted);color:var(--foreground)}
+.flag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);border:1px dashed var(--amber);border-radius:6px;padding:2px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:calc(var(--radius) - 2px);border:1px solid var(--border);background:transparent;color:var(--foreground);font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.need{outline:1px dashed var(--amber);outline-offset:3px}
+.known{outline:1px dashed var(--ok);outline-offset:3px}
+.sample-only{display:none}
+main[data-view=sample] .sample-only{display:revert}
+main[data-view=sample] .real-only{display:none}
+main[data-view=sample] ul.sample-only{display:grid}
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted-foreground);white-space:nowrap}
+/* plans row */
+.plans{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.pc{border:1px solid var(--border);background:var(--card);border-radius:var(--radius);padding:var(--ax-4);min-width:0}
+.pc b{display:block;font-size:13px}
+.pc .pr{font-size:1.25rem;font-weight:600;margin-top:4px}
+.pc .cap{margin-top:2px}
+/* Max card: the cinematic layer */
+.mx{position:relative;isolation:isolate;overflow:hidden;border-radius:calc(var(--radius) + 10px);border:1px solid rgba(160,200,255,.34);background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 45%,var(--sky3) 100%);color:var(--mx-text);padding:clamp(18px,4vw,36px);min-width:0}
+.mx::before{content:"";position:absolute;inset:-30%;z-index:-2;background:radial-gradient(40% 35% at 20% 25%,rgba(95,168,255,.35),transparent 70%),radial-gradient(35% 30% at 80% 15%,rgba(156,203,255,.22),transparent 70%),radial-gradient(45% 40% at 60% 85%,rgba(74,58,154,.35),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+.mx::after{content:"";position:absolute;left:8%;right:8%;bottom:-70px;height:140px;z-index:-1;background:radial-gradient(closest-side,var(--mx-rim),transparent);filter:blur(8px)}
+.runl{position:absolute;left:0;right:0;top:0;height:2px;z-index:1;background:linear-gradient(90deg,transparent 0,transparent 30%,var(--mx-acc2) 50%,transparent 70%,transparent 100%);background-size:200% 100%;animation:run 5s linear infinite}
+@keyframes drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+@keyframes run{from{background-position:200% 0}to{background-position:-200% 0}}
+body[data-light=off] .mx::before,body[data-light=off] .runl,body[data-light=off] .ring{animation:none}
+@media (prefers-reduced-motion:reduce){.mx::before,.runl{animation:none}.ring{transition:none}}
+.mx h2,.mx h3{color:var(--mx-text)}
+.mx .cap,.mx .note,.mx p{color:var(--mx-soft)}
+.mx .fine{color:var(--mx-fine);font-size:12px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mx-acc2)}
+.title{font-size:clamp(1.5rem,5vw,2.4rem);line-height:1.1;margin:6px 0 0;font-weight:600;letter-spacing:-.02em;background:linear-gradient(90deg,var(--mx-text),#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.price{font-size:clamp(2rem,7vw,3.4rem);font-weight:600;letter-spacing:-.03em;color:var(--mx-text);margin:10px 0 0;line-height:1}
+.price small{font-size:14px;color:var(--mx-soft);font-weight:400;letter-spacing:0}
+.mxgrid{display:grid;gap:var(--ax-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:var(--ax-4)}
+.glass{background:linear-gradient(160deg,rgba(18,28,52,.62),rgba(6,11,25,.78));backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(160,200,255,.28);border-radius:var(--radius);padding:var(--ax-4);min-width:0}
+.mx ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.mx li{padding-left:18px;position:relative;color:var(--mx-text);font-size:13px}
+.mx li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,var(--mx-acc3),var(--mx-acc))}
+.btn.mxb{background:linear-gradient(180deg,var(--mx-acc2),var(--mx-acc));color:#04122b;border-color:transparent;font-weight:600}
+.btn.ghost{border-color:rgba(160,200,255,.34);color:var(--mx-text)}
+/* meters */
+.meters{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:10px}
+.meter{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;min-width:0}
+.ring{--p:0;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--mx-acc2) calc(var(--p)*1%),rgba(255,255,255,.09) 0);display:grid;place-items:center;transition:--p 1.4s ease}
+.ring i{width:58px;height:58px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--mx-text)}
+.meter b{font-size:13px;color:var(--mx-text);display:block}
+.empty{border:1px dashed rgba(160,200,255,.34);border-radius:10px;padding:12px;color:var(--mx-soft);font-size:13px}
+.rows{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.rows li{border:1px solid rgba(160,200,255,.22);border-radius:10px;padding:9px 12px;display:grid;gap:2px;min-width:0;padding-left:12px}
+.rows li::before{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:11px;border:1px solid rgba(160,200,255,.3);border-radius:999px;padding:1px 8px;color:var(--mx-acc3)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
+.stack{display:grid;gap:4px;margin-top:8px;font-size:12px;color:var(--mx-soft)}
+.stack div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:10px}
+.stack b{color:var(--mx-text);font-weight:500}
+@media (max-width:560px){.stack div{grid-template-columns:1fr;gap:0}}
+.src{border:1px dashed var(--border);border-radius:var(--radius);padding:var(--ax-4)}
+[hidden]{display:none!important}
+</style>
+<body data-light="on">
+<main data-view="real">
+<h1>Business Max (demo, Plans page and Max workspace)</h1>
+<div class="bar">
+  <div class="seg" role="group" aria-label="View"><button type="button" data-v="real" aria-pressed="true">Real today</button><button type="button" data-v="sample" aria-pressed="false">Other states, looks only</button></div>
+  <div class="seg" role="group" aria-label="Billing"><button type="button" data-b="m" aria-pressed="true">Monthly</button><button type="button" data-b="y" aria-pressed="false">Yearly</button></div>
+  <button class="btn" type="button" id="light" aria-pressed="true">Light: on</button>
+  <span class="flag sample-only">Sample numbers, for looks only</span>
+</div>
+<p class="note">Awam colours are kept everywhere. Only the Max card and the Max workspace carry the cinematic layer. Blue dashed = a screen with this name already exists in the repo and stays intact. Amber dashed = new, needs code and a real record.</p>
+
+<section aria-labelledby="pl">
+  <h2 id="pl">Plans page</h2>
+  <div class="plans" aria-label="The other plans">
+    <div class="pc known"><b>Basic</b><div class="pr">£40</div><p class="cap">5 users, flat price</p></div>
+    <div class="pc known"><b>Pro</b><div class="pr">£105</div><p class="cap">20 users, flat price</p></div>
+    <div class="pc"><b>Business</b><div class="pr">£360</div><p class="cap">60 users, flat price</p></div>
+    <div class="pc"><b>Business Pro</b><div class="pr">£2,850</div><p class="cap">570 users, flat price</p></div>
+    <div class="pc need"><b>Business Premium</b><div class="pr">£21,000</div><p class="cap">7,000 users, flat price</p></div>
+  </div>
+  <article class="mx need" style="margin-top:var(--ax-4)" aria-labelledby="mxt">
+    <span class="runl" aria-hidden="true"></span>
+    <div class="eyebrow">Business Max</div>
+    <h3 class="title" id="mxt">One price for your whole company.</h3>
+    <p class="price"><span id="pv">£125,000</span> <small id="pu">/ month</small></p>
+    <p class="fine" id="pn">Billed monthly. Pay yearly and the first 3 months are free.</p>
+    <div class="mxgrid">
+      <div class="glass"><h3>What is inside</h3>
+        <ul>
+          <li>Unlimited users, one flat price for the whole company</li>
+          <li>Everything in Basic, Pro, Business and Business Pro</li>
+          <li>Mailboxes on your own domain, created by your company</li>
+          <li>Shared storage and monthly transfer pools, sized in your contract</li>
+          <li>A named person for your move and for support</li>
+        </ul></div>
+      <div class="glass"><h3>What only you can see</h3>
+        <ul>
+          <li>Every time Anexomail staff read or act on your data, it is written in your own record</li>
+          <li>You can check that record in your browser</li>
+          <li>Export your whole company with one button</li>
+          <li>Your own key vault (design in progress)</li>
+        </ul></div>
+    </div>
+    <div class="bar" style="margin-top:var(--ax-4)"><a class="btn mxb" href="#ws">Talk to us about Max</a><a class="btn ghost" href="#ws">See the Max workspace</a></div>
+    <p class="fine" style="margin-top:10px">Business Max is arranged by contract, not by card. Storage and transfer sizes are agreed in writing with you.</p>
+  </article>
+  <p class="cap need" style="margin-top:8px">Yearly total shown is 9 paid months (3 free). The 3 free months are his decided offer; the yearly total is our arithmetic and waits for his OK. Storage and transfer numbers are not on the public card until Hetzner confirms them in writing.</p>
+</section>
+
+<section aria-labelledby="ws">
+  <h2 id="ws">Max workspace, company admin home</h2>
+  <article class="mx need" aria-labelledby="wst">
+    <span class="runl" aria-hidden="true"></span>
+    <div class="eyebrow">Business Max workspace</div>
+    <h3 class="title" id="wst"><span class="real-only">Your company</span><span class="sample-only">Sample Company Ltd</span></h3>
+    <p class="fine">Plan: Business Max · flat price for the whole company</p>
+
+    <div class="glass" style="margin-top:var(--ax-4)">
+      <h3>Capacity</h3>
+      <p class="cap">Your agreed cap is 125,000 users. It is reviewed with you as you grow. Seats warn at 90% and 95% and never stop working. Pools warn at 70% and 85%; at 100% big transfers slow down, mail keeps working, nothing is deleted and there is no surprise bill.</p>
+      <div class="meters">
+        <div class="meter"><div class="ring" role="img" aria-label="Seats used" data-p="0"><i class="v">0%</i></div><div><b>Seats</b><span class="cap real-only">No users yet</span><span class="cap sample-only">SAMPLE: 38,400 of 125,000</span></div></div>
+        <div class="meter"><div class="ring" role="img" aria-label="Storage pool used" data-p="0"><i class="v">0%</i></div><div><b>Storage pool</b><span class="cap real-only">Size set in your contract</span><span class="cap sample-only">SAMPLE: 112 of 250 TB</span></div></div>
+        <div class="meter"><div class="ring" role="img" aria-label="Transfer this month" data-p="0"><i class="v">0%</i></div><div><b>Transfer this month</b><span class="cap real-only">Size set in your contract</span><span class="cap sample-only">SAMPLE: 351 of 500 TB</span></div></div>
+      </div>
+    </div>
+
+    <div class="mxgrid">
+      <div class="glass known"><h3>Domains and mailboxes</h3>
+        <p class="cap">Your company creates the mailboxes for its people, on your own domain.</p>
+        <div class="empty real-only">No domain yet. Add your domain, then we check it with DMARC, MTA-STS and DANE.</div>
+        <ul class="rows sample-only"><li><b>mail.sample-company.example</b><span class="chips"><span class="chip">DMARC checked</span><span class="chip">MTA-STS checked</span><span class="chip">DANE checked</span></span></li><li><b>sample-group.example</b><span class="chips"><span class="chip">DMARC checked</span><span class="chip">MTA-STS waiting</span></span></li></ul>
+        <div class="bar" style="margin-top:10px"><button class="btn ghost" type="button">Add domain</button><button class="btn ghost" type="button">Create mailbox</button></div></div>
+
+      <div class="glass need"><h3>Access transparency</h3>
+        <p class="cap">Every time Anexomail staff read or act on your company's data, it is written here. Only your company can read this record, and your browser can check it.</p>
+        <div class="empty real-only">No entries yet. Nothing has been read or changed by us.</div>
+        <ul class="rows sample-only"><li><span class="mono">SAMPLE · 09 Dec 14:02 UTC</span><span>Support looked at one mailbox setting, case SAMPLE-1042</span></li><li><span class="mono">SAMPLE · 06 Dec 09:40 UTC</span><span>Named contact opened the migration plan</span></li></ul>
+        <p class="cap sample-only">SAMPLE: Checked in your browser. Proven. 2 signatures agree.</p>
+        <div class="bar" style="margin-top:10px"><button class="btn ghost" type="button">Check this record</button></div></div>
+
+      <div class="glass known"><h3>Export company data</h3>
+        <p class="cap">One button. Your files are prepared in your company's own private folder, and you download them with a one-time link. We only carry them. We never read them.</p>
+        <div class="bar" style="margin-top:10px"><button class="btn mxb" type="button">Export company data</button></div>
+        <p class="cap real-only" style="margin-top:8px">No export yet.</p><p class="cap sample-only" style="margin-top:8px">SAMPLE: last export 02 Dec, 1.8 TB, link used and removed.</p></div>
+
+      <div class="glass need"><h3>Your named contact</h3>
+        <div class="empty real-only">Your named contact for the move and for support is shown here when your contract is signed.</div>
+        <ul class="rows sample-only"><li><b>SAMPLE NAME, Migration lead</b><span class="cap">Reachable by the address in your contract</span></li><li><b>SAMPLE NAME, Support lead</b><span class="cap">Response time is written in your contract</span></li></ul></div>
+
+      <div class="glass need"><h3>Company key vault</h3>
+        <p class="cap">Your key, your data. If you revoke it, your data is deleted for good and you get a signed receipt. This is in design; it does not work yet.</p>
+        <div class="bar" style="margin-top:10px"><button class="btn ghost" type="button" disabled>Design in progress</button></div></div>
+
+      <div class="glass known"><h3>People and security</h3>
+        <p class="cap">Sign-ins, devices and passkeys are counted from your own signed records. There is no score and no number we made up.</p>
+        <div class="empty real-only">Nothing to count yet.</div>
+        <ul class="rows sample-only"><li><span>SAMPLE: 1,204 sign-ins this week</span></li><li><span>SAMPLE: 3 devices removed by admin</span></li></ul></div>
+    </div>
+
+    <div class="glass" style="margin-top:var(--ax-4)"><h3>Built with</h3>
+      <div class="stack">
+        <div><b>In your browser</b><span>A Rust WebAssembly kernel checks every answer</span></div>
+        <div><b>Engine</b><span>Rust, Tokio, Axum</span></div>
+        <div><b>Network</b><span>WebTransport, QUIC, HTTP/3, Media over QUIC, HTTP Message Signatures</span></div>
+        <div><b>Transport security</b><span>TLS 1.3 AES-256-GCM, X25519MLKEM768</span></div>
+        <div><b>Signatures</b><span>Ed25519 and ML-DSA together, OpenPGP PQC</span></div>
+        <div><b>Mail trust</b><span>MTA-STS, DANE, DMARC</span></div>
+        <div><b>Data and files</b><span>PostgreSQL row-level security, hash chains, Merkle logs, Hetzner Storage Box, ClamAV</span></div>
+      </div></div>
+  </article>
+</section>
+
+<section class="src" aria-label="Demo notes"><h3>Demo notes (not part of the screen)</h3>
+<p class="cap">Prices of Basic, Pro, Business and Business Pro are from src/lib/plans.ts. Premium and Max numbers are from his decided words (AWAM-PACKAGES-PROPOSAL-07NOV.md). Web search 10 Dec (pages read): Google Workspace Enterprise Plus, Microsoft Customer Key, Proton for Business Enterprise. The Real today view holds only decided facts; every count is empty because no Max company exists. Sample numbers appear only in the looks-only view.</p></section>
+</main>
+<script>
+(function(){
+var main=document.querySelector('main'),rings=[].slice.call(document.querySelectorAll('.ring'));
+var sample={0:31,1:45,2:70};
+function paint(){var s=main.getAttribute('data-view')==='sample';rings.forEach(function(r,i){var v=s?sample[i]:0;r.style.setProperty('--p',v);r.querySelector('.v').textContent=v+'%'})}
+[].forEach.call(document.querySelectorAll('[data-v]'),function(b){b.addEventListener('click',function(){main.setAttribute('data-view',b.dataset.v);[].forEach.call(document.querySelectorAll('[data-v]'),function(x){x.setAttribute('aria-pressed',String(x===b))});paint()})});
+[].forEach.call(document.querySelectorAll('[data-b]'),function(b){b.addEventListener('click',function(){var y=b.dataset.b==='y';[].forEach.call(document.querySelectorAll('[data-b]'),function(x){x.setAttribute('aria-pressed',String(x===b))});document.getElementById('pv').textContent=y?'£1,125,000':'£125,000';document.getElementById('pu').textContent=y?'/ year':'/ month';document.getElementById('pn').textContent=y?'Billed yearly: 9 paid months, the first 3 months are free.':'Billed monthly. Pay yearly and the first 3 months are free.'})});
+var lb=document.getElementById('light');lb.addEventListener('click',function(){var on=document.body.getAttribute('data-light')!=='off';document.body.setAttribute('data-light',on?'off':'on');lb.setAttribute('aria-pressed',String(!on));lb.textContent='Light: '+(on?'off':'on')});
+paint();
+})();
+</script>
+</body>

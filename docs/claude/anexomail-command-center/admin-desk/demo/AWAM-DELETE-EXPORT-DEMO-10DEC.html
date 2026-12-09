@@ -1,6 +1,6 @@
 <title>Awam Delete and Export Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A demo of the Anexomail customer Account page: Your data (Download my data today, Export everything new) with history and a file check, and Delete account with a waiting period, automatic deletion and a signed receipt. Dark page in the product's own colours. Real today view and a looks-only view with sample states.">
+<meta name="claude:search" content="A demo of the Anexomail customer Account page: Export my data (the one button, with history and a file check), and Delete account with a waiting period, automatic deletion and a signed receipt. Dark page in the product's own colours. Real today view and a looks-only view with sample states.">
 
 <style>
 /* Awam tokens copied from src/styles.css :root (dark first, one deliberate look) */
@@ -52,9 +52,8 @@ input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--borde
 </div>
 
 <section class="s" aria-labelledby="ex">
-<h2 id="ex" class="ax-label">Your data</h2>
+<h2 id="ex" class="ax-label">Export my data</h2>
 <p class="cap known">Download everything that is yours as one ZIP: all mail (.mbox), attachments, contacts (.csv and .vcf) and calendar (.ics). It is yours to keep or move — nothing is sent anywhere.</p>
-<div class="row"><button class="btn" type="button">Download my data</button><span class="cap known">This button is on the page today and stays exactly as it is.</span></div>
 <p class="cap">Large mailboxes take longer.</p>
 <div class="inc known" aria-label="What is inside">
 <div><b>Mail</b><span>mbox, every folder</span></div>
@@ -65,7 +64,7 @@ input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--borde
 <div class="need"><b>Fingerprint list</b><span>proves nothing was changed</span></div>
 </div>
 <p class="cap need">It covers what you gave us and what you did here. It does not cover other people's data or scores we worked out ourselves. Export is always free.</p>
-<div class="row"><button class="btn pri" type="button">Export everything</button><span class="cap">One button. You touch your passkey first.</span></div>
+<div class="row"><button class="btn pri" type="button">Export my data</button><span class="cap">One button. You touch your passkey first.</span></div>
 <p class="cap need">Your files are prepared in your own private folder on our storage and you download them from there with a one-time link. We only carry them. We never read them, and the folder is removed after you download.</p>
 
 <h2 style="margin-top:16px">Export history</h2>
@@ -99,7 +98,7 @@ input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--borde
 <div id="dNone">
 <p class="cap known">This permanently removes your sign-in, your @anexomail.com address and all mail and data in workspaces where you are the only member. There is a 7-day waiting period and you can cancel any time before it ends. After that it cannot be undone.</p>
 <p class="cap need">When the 7 days end, the deletion runs by itself, you do not have to ask again. It is finished within one month at the latest.</p>
-<div class="row"><button class="btn" type="button">Download my data first</button></div>
+<div class="row"><button class="btn" type="button">Export my data first</button></div>
 <ul class="list">
 <li class="need"><b>What happens to copies</b><span class="cap">Your live data is removed at once. Backup copies are put beyond use, never read, and are gone after <span class="mono">N days</span>. N is read from the real backup job before this line is written.</span></li>
 <li class="known"><b>What we keep</b><span class="cap">Billing receipts with you removed, and the signed record that a deletion happened. Your address is kept reserved so nobody else can take it.</span></li>
@@ -113,7 +112,7 @@ input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--borde
 <div id="dSched" hidden>
 <p class="cap known">Your account is scheduled to be deleted on <b>sample date</b> (5 days left). Until then everything works as usual and you can change your mind.</p>
 <p class="cap need">On that day it is deleted by itself.</p>
-<div class="row"><button class="btn" type="button">Cancel deletion</button><button class="btn" type="button">Download my data first</button></div>
+<div class="row"><button class="btn" type="button">Cancel deletion</button><button class="btn" type="button">Export my data first</button></div>
 </div>
 
 <div id="dDone" hidden>
