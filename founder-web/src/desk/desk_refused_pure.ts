@@ -60,7 +60,7 @@ export const ONLY_BOXES = [
   { title: "See any past moment", text: "Open this screen as it stood at an earlier time, from the same signed history." },
 ] as const;
 export const KEYS_LINE = "Keys: J and K move, Enter opens, A marks seen, C copies the request number, P pauses live. One layout for phone, tablet and laptop. " + NO_SEND_AGAIN;
-export const HEAD = { title: "Refused Crossings", line: "Every message from Executive Command that did not get through: grouped by cause, traced end to end, and proven line by line. Nothing here sends anything back; the sender retries by itself." };
+export const HEAD = { title: "Refused Crossings", line: "Every message from Executive Command that did not get through: grouped by cause, traced end to end, and proven line by line. Nothing here sends anything back. The sender tries again by itself, up to eight times, unless the Hub refused the message for good." };
 
 // ---------------------------------------------------------------- parsing (strict, closed shape) ----------------------------------------------------------------
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);

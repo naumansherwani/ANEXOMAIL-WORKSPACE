@@ -158,4 +158,7 @@ describe("honest words (his 9 Dec word: first the true cause of a key refusal, t
     expect(P.chipOf({ ...first, state: "held", lastAt: 1 }, late).label).toBe("Held by sender"); expect(P.chipOf({ ...first, state: "through", lastAt: 1 }, late).label).toBe("Got through");
     expect(P.chipOf({ ...first, state: "trying", seenAt: 5, lastAt: 1 }, late).label).toBe("Seen by team");
   });
+  test("the screen never promises more than the sender does: eight tries at most, none after a refusal for good", () => {
+    expect(P.HEAD.line).toContain("up to eight times"); expect(P.HEAD.line).toContain("unless the Hub refused the message for good"); expect(P.HEAD.line).not.toContain("retries by itself");
+  });
 });
