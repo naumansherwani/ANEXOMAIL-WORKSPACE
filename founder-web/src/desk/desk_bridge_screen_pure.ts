@@ -31,7 +31,7 @@ const CLOSED = ["closed", "decided", "returned"];
 const STATUS_WORDS: Record<string, string> = { created: "Received", queued: "Received", received: "Received", in_review: "Being reviewed", decided: "Answered", returned: "Answered", closed: "Closed", stuck: "Stuck, needs attention" };
 const PRIORITY_WORDS: Record<Priority, string> = { urgent: "Urgent", high: "High", normal: "Normal" };
 /** Plain words for the refusal reasons the Desk records (closed list of the bridge door; an unknown word shows as "Other"). */
-const REFUSAL_WORDS: Record<string, string> = { off: "Window was closed", replay: "Repeated request", purpose: "Not an allowed request", stale: "Request too old", rate: "Asked too often", key: "Unknown or retired key", other: "Other" };
+const REFUSAL_WORDS: Record<string, string> = { off: "Window was closed", replay: "Repeated request", purpose: "Not an allowed request", stale: "Request too old", rate: "Asked too often", key: "Key not accepted", other: "Other" };
 const PURPOSE_WORDS: Record<string, string> = { glance: "Counts", escalate: "Escalation" };
 export const SECURITY_WORDS: Record<string, string> = { ok: "Your change is saved.", not_owner: "Only the Chairman can do this.", bad_input: "Check the key fingerprint and the length.", no_live_key: "That key is not registered or is retired.", no_fresh_touch: "A fresh passkey touch is needed.", touch_reused: "That touch was already used. Touch again.", use_lease: "Use Open window.", refused: "The Desk did not accept that.", off: "The window is closed.", cancelled: "Cancelled." };
 

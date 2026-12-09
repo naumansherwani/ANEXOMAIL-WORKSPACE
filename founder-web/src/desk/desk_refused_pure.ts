@@ -20,18 +20,18 @@ export type View = { now: number; asOf: number | null; range: Range; test: boole
 
 // ---------------------------------------------------------------- words (CONFIG: one new line here = one new word) ----------------------------------------------------------------
 export const REASON_WORDS: Record<string, string> = {
-  ok: "Accepted", off: "Window was closed", key: "Unknown or retired key", sig: "A signature did not match", stale: "Request too old", replay: "Repeated request", rate: "Asked too often", purpose: "Not an allowed request",
+  ok: "Accepted", off: "Window was closed", key: "Key not accepted", sig: "A signature did not match", stale: "Request too old", replay: "Repeated request", rate: "Asked too often", purpose: "Not an allowed request",
   bad_input: "Request was malformed", digest: "Body did not match its fingerprint", conflict: "Same request number, different content", no_principal: "The Hub could not open a case", no_signer: "The Hub could not sign its answer",
   db_unavailable: "The Hub could not reach its records", audit_unavailable: "The Hub could not write its proof", refused: "Refused",
 };
 export const DETAIL_WORDS: Record<string, string> = {
-  off: "The connection was off when it arrived", key: "The signing key is not on the Hub's list", sig: "At least one of the two signatures did not check out", stale: "Reached the Hub after its 60 second limit", replay: "The same one-time number came twice",
+  off: "The connection was off when it arrived", key: "The Hub did not accept the key. It answers the same way while the link is closed, so the key may be registered", sig: "At least one of the two signatures did not check out", stale: "Reached the Hub after its 60 second limit", replay: "The same one-time number came twice",
   rate: "More arrivals than the Hub accepts in a minute", purpose: "The request asked for something the link does not allow", bad_input: "The request did not have the shape the Hub accepts", digest: "The body changed on the way", conflict: "The request number was used before with other content",
   no_principal: "The Hub could not open the case for it", no_signer: "The Hub could not sign, so it did not answer", db_unavailable: "The Hub could not reach its records, so it did not answer", audit_unavailable: "The Hub could not write its proof line, so it did not answer", refused: "Refused",
 };
 const NEXT_WORDS: Record<string, string> = {
   stale: "Nothing to press. Two late arrivals in a row point to a clock difference between the two sides.",
-  key: "Register the current key in the Security Vault. Executive Command can then send it again with the same request number, so no second case can open.",
+  key: "First look at the link switch at the top of this screen. If the link was closed when this arrived, it is accepted once the Chairman turns the link on and the sender tries again. If the link was on, check in the Security Vault that the current key is registered; Executive Command can then send it again with the same request number, so no second case can open.",
   sig: "Nothing to press. A signature that does not match means the key or the message changed; check the key in the Security Vault.",
   off: "Nothing to press. It is accepted as soon as a window is open and the sender tries again.",
   replay: "Nothing to press. A repeated one-time number is refused on purpose; the sender signs a fresh copy.",
@@ -41,6 +41,10 @@ const FALLBACK_NEXT = "Nothing to press. The sender tries again by itself; the H
 export const reasonWords = (w: string): string => REASON_WORDS[w] ?? "Refused";
 export const STATE_WORDS: Record<State | "seen", { label: string; tone: Tone }> = { trying: { label: "Still trying", tone: "amber" }, held: { label: "Held by sender", tone: "violet" }, through: { label: "Got through", tone: "blue" }, seen: { label: "Seen by team", tone: "blue" } };
 export const HELD_AFTER = 8;
+/** A refused problem is only called "still trying" while its newest arrival is younger than this; after that the screen stops promising a retry the data does not show. */
+export const QUIET_AFTER_MS = 30 * 60 * 1000;
+export const QUIET_CHIP: { label: string; tone: Tone } = { label: "No new try", tone: "mute" };
+export const isQuiet = (p: Problem, now: number): boolean => p.state === "trying" && now - p.lastAt > QUIET_AFTER_MS;
 export const RANGES: { id: Range; label: string }[] = [{ id: "1h", label: "1 h" }, { id: "24h", label: "24 h" }, { id: "7d", label: "7 days" }, { id: "30d", label: "30 days" }, { id: "custom", label: "Pick dates" }];
 export const TIME_MODES: { id: Tz; label: string }[] = [{ id: "local", label: "Local" }, { id: "utc", label: "UTC" }, { id: "rel", label: "Relative" }];
 export const TABS = [{ id: "p", label: "Problems" }, { id: "a", label: "Every arrival" }, { id: "v", label: "Saved views" }] as const;
@@ -176,7 +180,7 @@ export function alertsView(v: View, tz: Tz): AlertView[] {
 export const activeAlerts = (v: View): number => v.alerts.filter((a) => a.state === "firing").length;
 
 // ---------------------------------------------------------------- problems: state chip, filters, search, journey, timeline, next step ----------------------------------------------------------------
-export function chipOf(p: Problem): { label: string; tone: Tone } { if (p.state === "trying" && p.seenAt !== null) return STATE_WORDS.seen; return STATE_WORDS[p.state]; }
+export function chipOf(p: Problem, now?: number): { label: string; tone: Tone } { if (p.state === "trying" && p.seenAt !== null) return STATE_WORDS.seen; if (now !== undefined && isQuiet(p, now)) return QUIET_CHIP; return STATE_WORDS[p.state]; }
 export function filterProblems(ps: Problem[], f: FilterId, q: string): Problem[] {
   const n = q.trim().toLowerCase();
   return ps.filter((p) => (f === "all" || (f === "open" && p.state !== "through" && p.seenAt === null) || (f === "ack" && p.seenAt !== null) || (f === "done" && p.state === "through"))
@@ -195,7 +199,7 @@ export function whenOf(p: Problem, tz: Tz, now: number): (ms: number) => string 
   const day = (ms: number) => fmtTime(ms, tz, now).replace(/\d\d:\d\d.*$/, "");
   return (ms) => (tz !== "rel" && day(ms) === day(p.lastAt) ? fmtTime(ms, tz, now).replace(/^.*?(\d\d:\d\d)/, "$1") : dayless(ms, tz, now));
 }
-const SHORT_WHY: Record<string, string> = { stale: "too old", key: "key unknown" };
+const SHORT_WHY: Record<string, string> = { stale: "too old", key: "key not accepted" };
 export function journey(p: Problem, tz: Tz, now: number): { title: string; text: string; dot: Dot; hint?: string }[] {
   const last = p.timeline[p.timeline.length - 1], firstRef = p.timeline.find((x) => x.outcome === "refused") ?? last, way = p.state === "through" ? last : firstRef, at = whenOf(p, tz, now);
   const lag = way ? lagWords(way.ageMs) : "";
@@ -207,7 +211,7 @@ export function journey(p: Problem, tz: Tz, now: number): { title: string; text:
   ];
 }
 const ORD = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth"];
-const FIRST_WORDS: Record<string, string> = { off: "Arrived while the connection was off, refused", key: "First arrival, key not known, refused", sig: "First arrival, a signature did not match, refused" };
+const FIRST_WORDS: Record<string, string> = { off: "Arrived while the connection was off, refused", key: "First arrival, key not accepted, refused", sig: "First arrival, a signature did not match, refused" };
 export function timelineWords(p: Problem, tz: Tz, now: number): { text: string; when: string; dot: Dot; hint?: string }[] {
   const out: { text: string; when: string; dot: Dot; hint?: string }[] = [], T = p.timeline, base = Math.max(0, p.n - T.length), held = p.state === "held", at = whenOf(p, tz, now);
   if (base > 0) out.push({ text: `${base} earlier arrival${base === 1 ? "" : "s"} are in the record, not drawn here`, when: "", dot: "mute" });
@@ -224,17 +228,18 @@ export function timelineWords(p: Problem, tz: Tz, now: number): { text: string; 
     if (j > i) { const run = j - i; out.push(run === 1 ? { text: `Arrival ${num + 1}, same answer`, when: at(T[j].at), dot: "red" } : { text: `Arrivals ${num + 1} to ${num + run}, same answer`, when: `${at(T[i + 1].at)} to ${at(T[j].at)}`, dot: "red" }); }
     i = j + 1;
   }
-  if (p.state === "trying") out.push({ text: "The sender signs a fresh copy and tries again by itself", when: "Next", dot: "amber" as never });
+  if (isQuiet(p, now)) out.push({ text: "No new try since the last arrival. The Hub only answers; it cannot ask the sender", when: "Now", dot: "mute" });
+  else if (p.state === "trying") out.push({ text: "The sender signs a fresh copy and tries again by itself", when: "Next", dot: "amber" as never });
   if (p.seenAt !== null) out.push({ text: `Marked seen by ${p.seenBy ?? "the team"}`, when: at(p.seenAt), dot: "blue" });
   for (const o of out) { const e = T.find((x) => at(x.at) === o.when.split(" to ")[0]); if (e && o.dot !== "mute" && o.when !== "Next") o.hint = `Signed ${exactTime(e.sentAt, tz)}, arrived ${exactTime(e.at, tz)}, ${lagWords(e.ageMs)} later`; }
   return out;
 }
-export const nextWords = (p: Problem): string => (p.state === "through" ? "Done. The case is in Escalations with its answer time running." : NEXT_WORDS[p.why] ?? FALLBACK_NEXT);
+export const nextWords = (p: Problem, now?: number): string => (p.state === "through" ? "Done. The case is in Escalations with its answer time running." : `${now !== undefined && isQuiet(p, now) ? "No new arrival has come since this one. " : ""}${NEXT_WORDS[p.why] ?? FALLBACK_NEXT}`);
 export type Go = { label: string; path: string };
 export function goOf(p: Problem): Go { if (p.state === "through" && p.caseNo) return { label: `Open case ${p.caseNo}`, path: "/dashboard/escalations" }; if (["key", "sig", "off"].includes(p.why)) return { label: "Open Security Vault", path: "/dashboard/security" }; if (p.why === "stale") return { label: "Open Systems, Clock", path: "/dashboard/services" }; return { label: "Open Bridge activity", path: "/dashboard/bridge" }; }
 export type SigChip = { label: string; ok: boolean | null; text: string };
 export function sigChips(p: Problem | Arrival): SigChip[] {
-  const w = (name: string, v: boolean | null) => ({ label: name, ok: v, text: v === true ? `${name} signature right` : v === false ? `${name} signature did not match` : `${name} signature not checked: key unknown` });
+  const w = (name: string, v: boolean | null) => ({ label: name, ok: v, text: v === true ? `${name} signature right` : v === false ? `${name} signature did not match` : `${name} signature not checked: refused before the check` });
   return [w("Classic", p.edOk), w("Quantum-safe", p.pqOk)];
 }
 export const canMark = (p: Problem): boolean => p.seenAt === null && p.state !== "through";

@@ -65,7 +65,7 @@ describe("time", () => {
 describe("problems list", () => {
   const v = P.parseRefused(base({ problems: [prob(), prob({ pk: "B", request_id: "B", state: "through", why: "key", case_no: "C-9" }), prob({ pk: "D", request_id: "D", seen_at: NOW, seen_by: "Aysha" })] }))!;
   test("filters and counts", () => { expect(P.filterProblems(v.problems, "open", "").length).toBe(1); expect(P.filterProblems(v.problems, "done", "").length).toBe(1); expect(P.filterProblems(v.problems, "ack", "").length).toBe(1); expect(P.filterCounts(v.problems).all).toBe(3); });
-  test("search by request number, reason, company, case", () => { expect(P.filterProblems(v.problems, "all", "c-9").length).toBe(1); expect(P.filterProblems(v.problems, "all", "acme").length).toBe(3); expect(P.filterProblems(v.problems, "all", "unknown or retired").length).toBe(1); expect(P.filterProblems(v.problems, "all", "zzz").length).toBe(0); });
+  test("search by request number, reason, company, case", () => { expect(P.filterProblems(v.problems, "all", "c-9").length).toBe(1); expect(P.filterProblems(v.problems, "all", "acme").length).toBe(3); expect(P.filterProblems(v.problems, "all", "key not accepted").length).toBe(1); expect(P.filterProblems(v.problems, "all", "zzz").length).toBe(0); });
   test("journey has four stops and next words never invite a send", () => { const j = P.journey(v.problems[0], "utc", NOW); expect(j.map((s) => s.title)).toEqual(["Executive Command", "On the way", "Hub", "Case"]); expect(j[1].dot).toBe("red"); expect(j[3].text).toBe("Not opened"); for (const p of v.problems) expect(P.nextWords(p)).not.toMatch(/send again|resend/i); });
   test("timeline closes itself on success and mentions held", () => { const t = P.timelineWords(P.parseRefused(base({ problems: [prob({ state: "held", n: 12 })] }))!.problems[0], "utc", NOW); expect(t.some((x) => x.text.endsWith("arrival refused. The sender now holds it"))).toBe(true); expect(t[0].text).toContain("11 earlier"); });
   test("sig chips: unchecked is not a pass", () => { const c = P.sigChips(P.parseRefused(base({ arrivals: [arr()] }))!.arrivals[0]); expect(c[0].ok).toBe(true); expect(c[1].ok).toBeNull(); expect(c[1].text).toContain("not checked"); });
@@ -104,9 +104,9 @@ describe("V3 sentences (demo V3 word for word)", () => {
   test("held problem reads like V3", () => {
     const tl = [[22, 31, 0], [22, 31, 20], [22, 32, 0], [22, 34, 0], [22, 36, 0], [22, 37, 0], [22, 39, 0], [22, 40, 0]].map(([h, m, s]) => ent(U(-1, h, m, s), "key"));
     const p = view([mk({ timeline: tl })]).problems[0]; const t = P.timelineWords(p, "utc", T0);
-    expect(t.map((x) => x.text)).toEqual(["First arrival, key not known, refused", "Arrivals 2 to 7, same answer", "Eighth arrival refused. The sender now holds it", "Marked seen by Command Head"]);
+    expect(t.map((x) => x.text)).toEqual(["First arrival, key not accepted, refused", "Arrivals 2 to 7, same answer", "Eighth arrival refused. The sender now holds it", "Marked seen by Command Head"]);
     expect(t.map((x) => x.when)).toEqual(["22:31 UTC", "22:31 UTC to 22:39 UTC", "22:40 UTC", "22:52 UTC"]);
-    expect(P.journey(p, "utc", T0).map((x) => x.text)).toEqual(["Signed 22:30 UTC", "0.2 s", "Refused, key unknown", "Not opened"]);
+    expect(P.journey(p, "utc", T0).map((x) => x.text)).toEqual(["Signed 22:30 UTC", "0.2 s", "Refused, key not accepted", "Not opened"]);
   });
   test("stale and window-closed problems read like V3", () => {
     const st = view([mk({ pk: "R1", request_id: "R1", why: "stale", state: "trying", n: 2, seen_at: null, seen_by: null, ed_ok: true, pq_ok: true, last_at: U(0, 6, 9), timeline: [ent(U(0, 6, 8, 11), "stale", "refused", 71000), ent(U(0, 6, 9, 4), "stale", "refused", 64000)] })]).problems[0];
@@ -135,3 +135,27 @@ describe("advanced: past moment, test switch, exact times", () => {
   });
 });
 
+describe("honest words (his 9 Dec word: first the true cause of a key refusal, then no promise the data does not show)", () => {
+  const first = P.parseRefused(base())!.problems[0];
+  test("a key refusal never claims the key is unknown: it is also what the door says while the link is closed", () => {
+    expect(P.reasonWords("key")).toBe("Key not accepted");
+    expect(P.DETAIL_WORDS.key).toContain("link is closed");
+    expect(P.nextWords({ ...first, why: "key" })).toContain("link switch");
+    for (const w of [P.reasonWords("key"), P.DETAIL_WORDS.key, P.nextWords({ ...first, why: "key" })]) { expect(w.toLowerCase()).not.toContain("unknown or retired"); expect(w).not.toContain("not on the Hub's list"); }
+    expect(P.sigChips({ ...first, edOk: null, pqOk: null }).map((c) => c.text).join(" ")).not.toContain("key unknown");
+  });
+  test("Still trying only while the newest arrival is young; after 30 minutes it says No new try and promises nothing", () => {
+    const p = { ...first, state: "trying" as const, seenAt: null, lastAt: 1_000_000 };
+    expect(P.isQuiet(p, p.lastAt + P.QUIET_AFTER_MS)).toBe(false); expect(P.chipOf(p, p.lastAt + P.QUIET_AFTER_MS).label).toBe("Still trying");
+    expect(P.isQuiet(p, p.lastAt + P.QUIET_AFTER_MS + 1)).toBe(true); expect(P.chipOf(p, p.lastAt + P.QUIET_AFTER_MS + 1).label).toBe("No new try");
+    const late = p.lastAt + 22 * 3_600_000, tl = P.timelineWords(p, "utc", late);
+    expect(tl[tl.length - 1]).toMatchObject({ when: "Now", dot: "mute" }); expect(tl.map((x) => x.text).join(" ")).not.toContain("tries again by itself");
+    expect(P.nextWords(p, late)).toContain("No new arrival has come since this one");
+    expect(P.chipOf(p).label).toBe("Still trying");
+  });
+  test("held, through and seen problems are never turned into No new try", () => {
+    const late = 9_000_000_000;
+    expect(P.chipOf({ ...first, state: "held", lastAt: 1 }, late).label).toBe("Held by sender"); expect(P.chipOf({ ...first, state: "through", lastAt: 1 }, late).label).toBe("Got through");
+    expect(P.chipOf({ ...first, state: "trying", seenAt: 5, lastAt: 1 }, late).label).toBe("Seen by team");
+  });
+});

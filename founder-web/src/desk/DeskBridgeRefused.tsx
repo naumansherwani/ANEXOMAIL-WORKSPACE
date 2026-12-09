@@ -198,7 +198,7 @@ function Chart({ v, tz, range, setRange, from, to, setFrom, setTo }: { v: P.View
 
 function Problems({ v, rows, tz, clock, open: openKeys, toggle, cur, nav, mark, check, chk, copy, busy }: { v: P.View; rows: P.Problem[]; tz: P.Tz; clock: number; open: string[]; toggle: (s: string) => void; cur: number; nav?: Nav; mark: (pk: string) => Promise<void>; check: (pk: string) => Promise<void>; chk: Record<string, string>; copy: (t: string, d: string) => Promise<void>; busy: string }) {
   if (rows.length === 0) return <p role="status" className="drf-note"><b>{v.problems.length === 0 ? "No refused crossing in this time range." : "No problem matches."}</b><br />{v.problems.length === 0 ? "Everything Executive Command sent was accepted, or nothing was sent." : "Change the filter or the search."}</p>;
-  return <ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p), open = openKeys.includes(p.pk); return <li key={p.pk} className="drf-prow" data-open={open}>
+  return <ul className="drf-rows">{rows.map((p, i) => { const chip = P.chipOf(p, clock), open = openKeys.includes(p.pk); return <li key={p.pk} className="drf-prow" data-open={open}>
     <button type="button" aria-expanded={open} data-cur={cur === i ? "1" : "0"} onClick={() => toggle(p.pk)}>
       <span className="y"><b>{P.problemTitle(p)}</b><small>{P.problemDetail(p)}</small></span>
       <span className="drf-spark" title="Arrivals over the last 8 hours" aria-hidden="true">{P.sparkHeights(p.spark).map((h, k) => <i key={k} style={{ height: `${h}%` }} />)}</span>
@@ -217,7 +217,7 @@ function Open({ p, tz, clock, nav, mark, check, chk, copy, busy }: { p: P.Proble
       <div><h3 className="drf-h3">Details</h3>
         <dl><dt>Request number</dt><dd>{p.requestId ?? "None (read request)"}</dd><dt>Company</dt><dd>{p.company ?? "None"}</dd><dt>Reason</dt><dd>{P.reasonWords(p.why)}</dd><dt>Detail</dt><dd>{P.detailOnly(p)}</dd><dt>Arrivals seen</dt><dd>{p.n}</dd><dt>Record line</dt><dd>{P.recordLine(p)}</dd></dl>
         <div className="drf-act" style={{ margin: "0 0 10px" }}>{sig.map((s) => <span key={s.label} className="drf-pill" data-t={s.ok === true ? "blue" : "mute"} title={s.text}>{s.text}</span>)}</div>
-        <div className="drf-next"><b>What happens next</b><br />{P.nextWords(p)}</div>
+        <div className="drf-next"><b>What happens next</b><br />{P.nextWords(p, clock)}</div>
         <div className="drf-act">
           <button type="button" className="drf-btn" aria-keyshortcuts="C" onClick={() => void copy(p.requestId ?? p.pk, "Request number copied.")}>Copy request number</button>
           {nav && <button type="button" className="drf-btn" onClick={() => nav(go.path)}>{go.label}</button>}
