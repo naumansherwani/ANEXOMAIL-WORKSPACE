@@ -51,7 +51,7 @@ function CrmDashboard() {
   const bookTitle =
     kind === "personal"
       ? "Your book"
-      : billed === "business_pro"
+      : billed === "business_pro" || billed === "business_max"
         ? "Company book"
         : billed === "business"
           ? "Shared book"
@@ -59,7 +59,7 @@ function CrmDashboard() {
   const bookHint =
     kind === "personal"
       ? "Private intelligence next to your mail — leads, pipeline, activity and every recorded touch."
-      : billed === "business_pro"
+      : billed === "business_pro" || billed === "business_max"
         ? "Leads, pipeline, shared work and every recorded touch."
         : billed === "business"
           ? "Leads, pipeline and shared work for the company."

@@ -8,7 +8,7 @@
  * presentation alag (no Org / company centre). LEO zero on anexomail.com.
  */
 
-export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro";
+export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "business_max";
 
 export type AccountKind = "personal" | "business";
 
@@ -36,6 +36,7 @@ export function normalizeWorkspacePlan(plan: string | null | undefined): Workspa
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
+  if (p === "business_max" || p === "businessmax") return "business_max";
   if (p === "business_pro" || p === "businesspro") return "business_pro";
   if (p === "business") return "business";
   if (p === "pro") return "pro";
@@ -57,6 +58,7 @@ export function packageCopyName(
   const k = kind ?? resolveAccountKind(null, plan);
   // Personal packages are retired (2 Nov 2026): every account, whatever its workspace kind, shows the Business-ladder name.
   void k;
+  if (plan === "business_max") return "Business Max";
   if (plan === "business_pro") return "Business Pro";
   if (plan === "business") return "Business";
   if (plan === "pro") return "Pro";
@@ -71,6 +73,7 @@ export function hasAiPlan(aiPlan: string | null | undefined): boolean {
 }
 
 function planRank(plan: WorkspacePlanId): number {
+  if (plan === "business_max") return 5;
   if (plan === "business_pro") return 4;
   if (plan === "business") return 3;
   if (plan === "pro") return 2;
@@ -153,9 +156,20 @@ export function surfaceFromSession(
   };
 }
 
+/** Business Pro or Business Max: the top of the ladder (Max = Business Pro set + its own parts). */
+export function isTopPlan(plan: string | null | undefined): boolean {
+  const id = normalizeWorkspacePlan(plan);
+  return id === "business_pro" || id === "business_max";
+}
+
+/** Business Max only: no Bun fallback, its own surface. */
+export function isMaxPlan(plan: string | null | undefined): boolean {
+  return normalizeWorkspacePlan(plan) === "business_max";
+}
+
 export function hasBusinessPlan(plan: string | null | undefined): boolean {
   const id = normalizeWorkspacePlan(plan);
-  return id === "business" || id === "business_pro";
+  return id === "business" || id === "business_pro" || id === "business_max";
 }
 
 export function showDashboard(): boolean {
@@ -211,7 +225,7 @@ export function showCrm(
   kind: KindArg = null,
 ): boolean {
   const k = resolveAccountKind(kind, workspacePlan);
-  if (k === "personal") return powerOf(workspacePlan, aiPlan, k) === "business_pro";
+  if (k === "personal") return isTopPlan(powerOf(workspacePlan, aiPlan, k));
   return showWork(workspacePlan, aiPlan, k);
 }
 
@@ -230,7 +244,7 @@ export function showCrmLedger(
   aiPlan: string | null | undefined = null,
   kind: KindArg = null,
 ): boolean {
-  return powerOf(workspacePlan, aiPlan, kind) === "business_pro";
+  return isTopPlan(powerOf(workspacePlan, aiPlan, kind));
 }
 
 /** Work ledgers (files, calls, recovery) — same power rule as CRM collab. */
@@ -338,7 +352,7 @@ export function showSafety(
   aiPlan: string | null | undefined = null,
   kind: KindArg = null,
 ): boolean {
-  return powerOf(workspacePlan, aiPlan, kind) === "business_pro";
+  return isTopPlan(powerOf(workspacePlan, aiPlan, kind));
 }
 
 /** LEO / AI Center — AI host only. Workspace cards have no AI. */

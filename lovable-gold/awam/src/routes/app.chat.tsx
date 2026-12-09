@@ -64,7 +64,7 @@ import {
 } from "@/lib/chat-continuity";
 import { deepLinkConversation, isPaneMode, popOutConversation } from "@/lib/chat-multitask";
 import { useAuth } from "@/lib/auth";
-import { surfaceFromSession } from "@/lib/plan-surface";
+import { isTopPlan, surfaceFromSession } from "@/lib/plan-surface";
 
 export const Route = createFileRoute("/app/chat")({
   head: () => ({
@@ -125,7 +125,7 @@ function ChatPage() {
   // power = featurePlan (Personal Pro/Premium = business_pro power). SQL gate bhi hai.
   const { session, organisation } = useAuth();
   const { power } = surfaceFromSession(session?.user, organisation?.slug);
-  const anytimeDelete = power === "business_pro";
+  const anytimeDelete = isTopPlan(power);
   const extended48Delete = power === "business";
   const deleteAnytime = useDeleteMessageAnytime(openId);
   const delete48h = useDeleteMessage48h(openId);

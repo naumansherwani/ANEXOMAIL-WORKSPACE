@@ -13,6 +13,7 @@
 
 import { ApiError, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
+import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -78,7 +79,11 @@ export async function rpcOrRest<T>(
     return await rpc<T>(procedure, input);
   } catch (e) {
     const err = e as ApiError;
-    const fallbackable = [404, 501, 502, 503, 0].includes(err.status);
+    // Business Max: no Bun fallback. A missing Rust answer is said plainly, never run on Bun.
+    if (isMaxMode() && FALLBACKABLE_STATUSES.includes(err.status)) {
+      throw new ApiError(MAX_NOT_AVAILABLE_YET, 501, MAX_NO_FALLBACK_CODE);
+    }
+    const fallbackable = mayFallBack(err.status);
     if (!fallbackable) throw err;
     return api<T>(rest.path, {
       method: rest.method ?? (rest.body ? "POST" : "GET"),

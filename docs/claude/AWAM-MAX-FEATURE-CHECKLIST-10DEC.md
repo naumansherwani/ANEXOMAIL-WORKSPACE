@@ -39,3 +39,22 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-23 RULE 52 AND ALL RULES THE SAME AS FOUNDER/PRO: kernel pins, hybrid signatures where signed, the awam gate is the same for every package; only UI, colours and what each plan gets differ.
 - MX-24 AWAM WEBSITE PROMISES (docs/claude/WEBSITE-PROMISES.md) are kept and never deleted to hide a gap: P2 (TLS 1.3 AES-256 sentence, open until K5b), P3 Managed Move-In prices and proof report, P4 Priority Support (named founder contact, response in 2 business days, quarterly review; terms still to be written; Max named contact is built on it), P8-P17 the BUILT WITH list on /auth (each line closed by its own phase proof).
 - MX-25 AWAM INSTALLS ARE SEPARATE FROM THE DESK: awam SQL by sql-run.sh (E-series), awam web by pull.sh; the Desk lines (desk-sql-install.sh, desk-install.sh) are never used for awam.
+
+## ADDED 10 DEC 2026 01:5x PKT: MAX DASHBOARD (his 01:31 + 01:37 orders; gate ids BL-AWAM-MX-n, each found in real code)
+- MX-26 Business Max plan id business_max in plan-surface.ts (type, name, rank 5, top-plan helpers). Code: src/lib/plan-surface.ts.
+- MX-27 Max keeps the Business Pro set: the old === business_pro checks became isTopPlan, old plans unchanged. Code: src/lib/plan-surface.ts.
+- MX-28 NO Bun fallback for Max: rpcOrRest stops at the fallback in Max mode. Code: src/lib/rpc.ts.
+- MX-29 Max mode module: mayFallBack is false in Max mode, old statuses unchanged for other plans. Code: src/lib/max-mode.ts.
+- MX-30 AppShell sets Max mode from the billed plan while rendering. Code: src/components/app/AppShell.tsx.
+- MX-31 Users shown as Unlimited on the page; the strict 125,000 cap stays in backend and SQL (E201) and is never shown to the company (his 01:47 word). Code: src/lib/max-dashboard-pure.ts.
+- MX-32 The user count is shown only when it is a real whole number; zero is real. Code: src/lib/max-dashboard-pure.ts.
+- MX-33 Launcher list comes from the same rule as the sidebar (railItemVisible). Code: src/lib/max-dashboard-pure.ts.
+- MX-34 Approved coloured gradient icons with line glyphs. Code: src/lib/max-dashboard-pure.ts.
+- MX-35 Honest readiness read from the real endpoint counts, never says green. Code: src/lib/max-dashboard-pure.ts.
+- MX-36 Honest live chip: WebTransport or poll, never a false live. Code: src/lib/max-dashboard-pure.ts.
+- MX-37 Max launcher mounted ABOVE the old widgets, only for Business Max, old widgets intact. Code: src/routes/app.index.tsx.
+- MX-38 Max sky, light switch, reduced motion stops all motion. Code: src/components/app/dashboard/MaxLauncher.tsx.
+- MX-39 The user count reads only the real subscription number. Code: src/components/app/dashboard/MaxLauncher.tsx.
+- MX-40 Plain Not available yet words instead of a quiet Bun fallback. Code: src/components/app/dashboard/MaxLauncher.tsx.
+- MX-41 Business Max login test account script (E28 seed, plan business_max, password only on his server, one transaction, rolls back on any refusal). Code: docs/cursor-work/server/max-account.sh.
+- MX-42 Read-only look before the seed (does the database accept business_max). Code: docs/cursor-work/server/max-account-look.sh.

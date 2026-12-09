@@ -73,7 +73,7 @@ function Integrations() {
   // 20 Oct galti: yeh tab sab workspace plans se hata diya tha — Business ka paid feature chhup gaya tha.
   const { session, organisation } = useAuth();
   const { billed } = surfaceFromSession(session?.user, organisation?.slug);
-  const hasActions = isAiHost() || billed === "business" || billed === "business_pro";
+  const hasActions = isAiHost() || billed === "business" || billed === "business_pro" || billed === "business_max";
   const tabs = hasActions ? TABS : TABS.filter((t) => t.id !== "actions");
 
   return (

@@ -12,7 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
 
-export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro";
+export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "business_max";
 
 export type Subscription = {
   plan: WorkspacePlanId | null;
@@ -225,6 +225,7 @@ export const PLAN_LABEL: Record<WorkspacePlanId, string> = {
   pro: "Pro — £105",
   business: "Business — £360",
   business_pro: "Business Pro — £2,850",
+  business_max: "Business Max — £125,000",
 };
 
 export const gbp = (v: number) => `£${v.toFixed(2)}`;

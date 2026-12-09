@@ -10861,6 +10861,176 @@
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01",
    "live": "HIS WORD 10 Dec 2026 00:18 PKT: \"LAGA DO\" (answer to: put BL-29CC1-T1 on the real code bridge_door.rs, same check, nothing loosened)."
+  },
+  {
+   "id": "BL-AWAM-MX-26",
+   "file": "src/lib/plan-surface.ts",
+   "must": "export function isTopPlan",
+   "status": "ok",
+   "why": "Business Max Dashboard: Business Max plan id business_max in plan-surface.ts (type, name, rank 5, top-plan helpers)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-27",
+   "file": "src/lib/plan-surface.ts",
+   "must": "isTopPlan(powerOf(workspacePlan, aiPlan, kind))",
+   "status": "ok",
+   "why": "Business Max Dashboard: Max keeps the Business Pro set: the old === business_pro checks became isTopPlan, old plans unchanged",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-28",
+   "file": "src/lib/rpc.ts",
+   "must": "isMaxMode() && FALLBACKABLE_STATUSES.includes(err.status)",
+   "status": "ok",
+   "why": "Business Max Dashboard: NO Bun fallback for Max: rpcOrRest stops at the fallback in Max mode",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-29",
+   "file": "src/lib/max-mode.ts",
+   "must": "export function mayFallBack",
+   "status": "ok",
+   "why": "Business Max Dashboard: Max mode module: mayFallBack is false in Max mode, old statuses unchanged for other plans",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-30",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "setMaxMode(billed === \"business_max\")",
+   "status": "ok",
+   "why": "Business Max Dashboard: AppShell sets Max mode from the billed plan while rendering",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-31",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "export const USERS_UNLIMITED_WORDS = \"Unlimited users\"",
+   "status": "ok",
+   "why": "Business Max Dashboard: Users are shown as Unlimited on the page; the strict 125,000 cap stays in the backend and SQL (E201) and is never shown to the company",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31, 01:37 and 01:47 PKT: Dashboard first, awam features the same; users limit NOT shown, shown as unlimited, 125,000 only in the backend."
+  },
+  {
+   "id": "BL-AWAM-MX-32",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "export function usersCount",
+   "status": "ok",
+   "why": "Business Max Dashboard: The user count is shown only when it is a real whole number; zero is real",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31, 01:37 and 01:47 PKT: Dashboard first, awam features the same; users limit NOT shown, shown as unlimited, 125,000 only in the backend."
+  },
+  {
+   "id": "BL-AWAM-MX-33",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "railItemVisible(a.rail",
+   "status": "ok",
+   "why": "Business Max Dashboard: Launcher list comes from the same rule as the sidebar (railItemVisible)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-34",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "export const GLYPHS",
+   "status": "ok",
+   "why": "Business Max Dashboard: Approved coloured gradient icons with line glyphs",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-35",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "export function readiness",
+   "status": "ok",
+   "why": "Business Max Dashboard: Honest readiness read from the real endpoint counts, never says green",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-36",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "export function liveChip",
+   "status": "ok",
+   "why": "Business Max Dashboard: Honest live chip: WebTransport or poll, never a false live",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-37",
+   "file": "src/routes/app.index.tsx",
+   "must": "billed === \"business_max\" ? (",
+   "status": "ok",
+   "why": "Business Max Dashboard: Max launcher mounted ABOVE the old widgets, only for Business Max, old widgets intact",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-38",
+   "file": "src/components/app/dashboard/MaxLauncher.tsx",
+   "must": "prefers-reduced-motion:reduce",
+   "status": "ok",
+   "why": "Business Max Dashboard: Max sky, light switch, reduced motion stops all motion",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-39",
+   "file": "src/components/app/dashboard/MaxLauncher.tsx",
+   "must": "usersCount(sub.data.seats_used)",
+   "status": "ok",
+   "why": "Business Max Dashboard: The user count reads only the real subscription number",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31, 01:37 and 01:47 PKT: Dashboard first, awam features the same; users limit NOT shown, shown as unlimited, 125,000 only in the backend."
+  },
+  {
+   "id": "BL-AWAM-MX-40",
+   "file": "src/components/app/dashboard/MaxLauncher.tsx",
+   "must": "MAX_NO_FALLBACK_CODE",
+   "status": "ok",
+   "why": "Business Max Dashboard: Plain Not available yet words instead of a quiet Bun fallback",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+  },
+  {
+   "id": "BL-AWAM-MX-41",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "-v plan=business_max",
+   "status": "ok",
+   "why": "Business Max: Max login test account script",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages, to see what the awam gets."
+  },
+  {
+   "id": "BL-AWAM-MX-42",
+   "file": "docs/cursor-work/server/max-account-look.sh",
+   "must": "not ilike '%business_max%'",
+   "status": "ok",
+   "why": "Business Max: Read-only look before the seed",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages, to see what the awam gets."
   }
  ]
 }

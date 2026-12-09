@@ -1,3 +1,4 @@
+import { setMaxMode } from "@/lib/max-mode";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PullRefresh } from "@/components/app/PullRefresh";
 import { TouchScrollbar } from "@/components/app/TouchScrollbar";
@@ -132,6 +133,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       })
     : primary;
   const { billed, kind, copyName } = surfaceFromSession(session?.user, organisation?.slug);
+  // Business Max: no Bun fallback. Set while rendering so the children's first queries already see it.
+  setMaxMode(billed === "business_max");
   const visiblePrimary = allowed.filter((item) =>
     railItemVisible(item.to, {
       plan: billed,
@@ -305,7 +308,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="block pt-1">
                   <span
                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      billed === "business_pro"
+                      billed === "business_max"
+                        ? "bg-sky-400/15 text-sky-300"
+                        : billed === "business_pro"
                         ? "bg-amber-500/15 text-amber-400"
                         : billed === "business"
                           ? "bg-primary/15 text-primary"
@@ -412,7 +417,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {t(copyName)}
                     </span>
                     <span className="shrink-0 text-[10px] font-semibold text-primary">
-                      {billed === "business_pro" ? t("Billing") : t("Upgrade")}
+                      {billed === "business_pro" || billed === "business_max" ? t("Billing") : t("Upgrade")}
                     </span>
                   </>
                 )}
@@ -421,7 +426,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {!collapsed && (
               <p className="px-1 pb-2 text-[11px] leading-relaxed text-muted-foreground">
                 {t(
-                  billed === "business_pro"
+                  billed === "business_max"
+                    ? "Full stack and the Max parts — email · chat · video · governance · promise engine."
+                    : billed === "business_pro"
                     ? "Full stack — email · chat · video · governance · promise engine."
                     : billed === "business"
                       ? "Governance, departments, audit ledger and ANEXOChat — one workspace."

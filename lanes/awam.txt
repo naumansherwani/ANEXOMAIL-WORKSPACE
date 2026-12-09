@@ -247,6 +247,8 @@ docs/cursor-work/server/mail-sandbox-proof.py
 docs/cursor-work/server/mail_patch.py
 docs/cursor-work/server/mailbox-facts.sh
 docs/cursor-work/server/mailbox-retire.sh
+docs/cursor-work/server/max-account-look.sh
+docs/cursor-work/server/max-account.sh
 docs/cursor-work/server/membership_guard.py
 docs/cursor-work/server/mig-live-test.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
@@ -1151,6 +1153,7 @@ src/components/app/dashboard/DashboardCard.tsx
 src/components/app/dashboard/ExpiryWatch.tsx
 src/components/app/dashboard/Greeting.tsx
 src/components/app/dashboard/InstallHint.tsx
+src/components/app/dashboard/MaxLauncher.tsx
 src/components/app/dashboard/Panels.tsx
 src/components/app/dashboard/SetupChecklist.tsx
 src/components/app/dashboard/TeamTime.tsx
@@ -1454,6 +1457,9 @@ src/lib/mail-thread.test.ts
 src/lib/mail.ts
 src/lib/markets.test.ts
 src/lib/markets.ts
+src/lib/max-dashboard-pure.test.ts
+src/lib/max-dashboard-pure.ts
+src/lib/max-mode.ts
 src/lib/migration-report.ts
 src/lib/migration.ts
 src/lib/movein.ts

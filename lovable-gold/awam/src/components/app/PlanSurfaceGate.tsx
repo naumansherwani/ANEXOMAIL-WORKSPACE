@@ -29,8 +29,8 @@ import {
 // paid package above the one the person has and take the first that opens the path. If none does (Org / Domains on a
 // Personal account — locked by account kind; Admin / Speed / AI — not a package feature) there is no upgrade to sell,
 // so no card is shown rather than a button that cannot help.
-const UPGRADE_ORDER: WorkspacePlanId[] = ["pro", "business", "business_pro"];
-const RANK: Record<WorkspacePlanId, number> = { basic: 1, pro: 2, business: 3, business_pro: 4 };
+const UPGRADE_ORDER: WorkspacePlanId[] = ["pro", "business", "business_pro", "business_max"];
+const RANK: Record<WorkspacePlanId, number> = { basic: 1, pro: 2, business: 3, business_pro: 4, business_max: 5 };
 
 function planThatUnlocks(
   pathname: string,

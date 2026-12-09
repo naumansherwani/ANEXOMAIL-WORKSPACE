@@ -118,7 +118,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
               ? showCrm(billed, null, kind)
                 ? t("Private command of mail, people, calendar, work, CRM and chat — one surface.")
                 : t("Private command of mail, people, calendar and work — one surface.")
-              : billed === "business" || billed === "business_pro"
+              : billed === "business" || billed === "business_pro" || billed === "business_max"
                 ? t("Company mail, org, chat and the shared book — one surface.")
                 : billed === "pro"
                   ? t("Company mail, shared inbox, tasks and the shared book — one surface.")
