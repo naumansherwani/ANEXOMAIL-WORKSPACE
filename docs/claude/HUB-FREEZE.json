@@ -420,7 +420,7 @@
   "founder-web/src/desk/DeskTeam.tsx": "4acd0feae356ec69e3e8917aa51343c2e1291c17be418f550f1706b4fbb5440f",
   "founder-web/src/desk/desk_team_pure.ts": "a9c3eedd2a2926f98861aec7ea8b80c7bf4b41d8236d4f892133059736f91d4a",
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_reliability.rs": "90253cb42cff82a0dc3b0bd29b9efe42aa949124b0df97314662a08ea81cb95c",
-  "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql": "1e6862ed6644d6f7f05184810fc0a0ebd0ffe7d385608d85034e42d688ee6865",
+  "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql": "c801b9f732a44cc291bd55f15329ff5a873518af9b05c7f469bb553f518ed699",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD76-check.sql": "1919300fa6fa34165ea80fa275ffbd4f90654fec3dc9d958bd1763ccfd6e34a1",
   "founder-web/src/desk/DeskBridgeReliability.tsx": "b570f70f55befa40e420d82ab01ae2ad57e5cac9c154b1357d46eb9bdb894d25",
   "founder-web/src/desk/desk_reliability_pure.ts": "eea1eb3e732fbe54cd659c5ebd025005e9e97d4ba7aff40b03805407cd4793da"

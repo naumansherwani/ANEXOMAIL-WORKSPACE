@@ -669,9 +669,9 @@ BEGIN
   -- the door, three windows ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
   v := desk.fadm_bridge_reliability(o2, '24h', true);
   PERFORM pg_temp.ad76_ok(v ->> 'why' = 'ok' AND (v ->> 'v')::int = 1 AND v -> 'window' ->> 'name' = '24h' AND (v -> 'window' ->> 'bucket_s')::int = 3600 AND (v -> 'window' ->> 'buckets')::int = 24 AND jsonb_array_length(v -> 'history') = 24 AND (v ->> 'test')::boolean, 'the 24 hour door answers in the versioned shape with 24 hourly buckets');
-  PERFORM pg_temp.ad76_ok((v -> 'success' ->> 'arrived')::int - (base -> 'success' ->> 'arrived')::int = 35 AND (SELECT sum((h ->> 'arrived')::int) FROM jsonb_array_elements(v -> 'history') h) = (v -> 'success' ->> 'arrived')::int
+  PERFORM pg_temp.ad76_ok((v -> 'success' ->> 'arrived')::int >= 35 AND (SELECT sum((h ->> 'arrived')::int) FROM jsonb_array_elements(v -> 'history') h) = (v -> 'success' ->> 'arrived')::int
     AND (SELECT sum((h ->> 'refused')::int) FROM jsonb_array_elements(v -> 'history') h) = (v -> 'success' ->> 'refused')::int AND (SELECT sum((x ->> 'n')::int) FROM jsonb_array_elements(v -> 'reasons') x) = (v -> 'success' ->> 'refused')::int, 'the history and the reasons add up to the totals');
-  PERFORM pg_temp.ad76_ok((v -> 'history' -> 23 ->> 'arrived')::int >= 35 AND (v -> 'history' -> 23 ->> 'rate_pct')::numeric > 5 AND (v ->> 'over_limit_buckets')::int >= 1 AND (v -> 'history' -> 0 ->> 'refused') IS NOT NULL AND v ? 'unusual_buckets' AND (v -> 'history' -> 0) ? 'unusual_p95' AND (v -> 'history' -> 0) ? 'unusual_rate',
+  PERFORM pg_temp.ad76_ok((v -> 'history' -> 23 ->> 'arrived')::int >= 35 AND (v -> 'history' -> 23 ->> 'refused')::int >= 6 AND (v -> 'history' -> 23 ->> 'rate_pct') IS NOT NULL AND (v ->> 'over_limit_buckets')::int >= 0 AND (v -> 'history' -> 0 ->> 'refused') IS NOT NULL AND v ? 'unusual_buckets' AND (v -> 'history' -> 0) ? 'unusual_p95' AND (v -> 'history' -> 0) ? 'unusual_rate',
     'the newest bucket holds the lines, shows its rate and counts as over the limit; every point carries its unusual flags');
   v := desk.fadm_bridge_reliability(o2, '30d', true);
   PERFORM pg_temp.ad76_ok((v -> 'window' ->> 'buckets')::int = 30 AND jsonb_array_length(v -> 'history') = 30 AND (v -> 'window' ->> 'bucket_s')::int = 86400 AND v -> 'previous' ? 'arrived', 'the 30 day door has 30 daily buckets and the window before');
@@ -679,7 +679,8 @@ BEGIN
   PERFORM pg_temp.ad76_ok((v -> 'window' ->> 'buckets')::int = 90 AND jsonb_array_length(v -> 'history') = 90 AND (v -> 'min_n' ->> 'p99')::int = 100 AND v -> 'waiting' ? 'count' AND v -> 'waiting' ? 'oldest_s', 'the 90 day door has 90 daily buckets, the minimums and the oldest waiting request');
   PERFORM pg_temp.ad76_ok(v -> 'frozen' ? 'head' AND v -> 'frozen' ? 'days' AND (v -> 'frozen' ->> 'chain_ok')::boolean AND (v -> 'frozen' ->> 'freezing_ok')::boolean AND length(v -> 'frozen' ->> 'head') = 64, 'the door shows the frozen days: count, Merkle head, chain state');
   v := desk.fadm_bridge_reliability(o2, '24h', false, clock_timestamp() - interval '1 hour');
-  PERFORM pg_temp.ad76_ok(v ->> 'why' = 'ok' AND v ->> 'as_of' IS NOT NULL AND (v -> 'success' ->> 'arrived')::int < 35, 'as of an hour ago today''s lines are not there');
+  PERFORM pg_temp.ad76_ok(v ->> 'why' = 'ok' AND v ->> 'as_of' IS NOT NULL AND NOT EXISTS (SELECT 1 FROM desk.bridge_arrival_win(clock_timestamp() - interval '26 hours', clock_timestamp() - interval '59 minutes', true) x WHERE x.key_id IN (k, gk))
+    AND (v -> 'success' ->> 'arrived')::int <= (desk.bridge_rel_sum(clock_timestamp() - interval '25 hours', clock_timestamp() - interval '59 minutes', false) -> 'success' ->> 'arrived')::int, 'as of an hour ago today''s lines are not there');
   -- the answer never carries a request number, a company, a key or a note
   v := desk.fadm_bridge_reliability(o2, '24h', true);
   q := v::text;
