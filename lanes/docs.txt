@@ -686,6 +686,7 @@ docs/claude/anexomail-command-center/admin-desk/scripts/cr-install.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/customer-screen-sync.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-alias-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-appdb.sh
+docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-journal-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-ledger-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-look.sh
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-cert-sync.sh
@@ -856,6 +857,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD73.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD74.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD75.sql
 docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql
+docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql
 docs/claude/anexomail-command-center/admin-desk/sql/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD01-check.sql
@@ -941,6 +943,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD73-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD74-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD75-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD76-check.sql
+docs/claude/anexomail-command-center/admin-desk/sql/checks/AD77-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/checks/README.md
 docs/claude/anexomail-command-center/admin-desk/sql/checks/legacy-rename-check.sql
 docs/claude/anexomail-command-center/admin-desk/sql/legacy-rename.sql

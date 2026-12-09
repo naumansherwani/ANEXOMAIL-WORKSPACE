@@ -9907,6 +9907,87 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-257",
+   "why": "U11-28 the true cause from the link history: a refused key line recorded while the link was closed is shown as off (Window was closed), the stored line is never rewritten",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "NOT desk.bridge_link_on_at(a.at) THEN 'off'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-258",
+   "why": "U11-29 cause receipt: SHA-256 over the arrival row hash and the switch row in force (id, enabled, lease end), repeatable and different per line",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "AD77.cause.v1",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-259",
+   "why": "U11-30 retire door: only a refused line with no customer request, never younger than an hour, a link_closed note only when the link history proves closed, all checks before any write, one ledger word",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "desk.bridge_arrival_retire_do",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-260",
+   "why": "U11-31 retire log: append-only, hash-chained, forced RLS, leaf hash read by the trigger, chain verify and RFC 9162 Merkle head",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "desk.bridge_retire_head()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-261",
+   "why": "U11-32 one-time retire of lines 430 and 431 (key founder-bridge-1, closed link), guarded by their own facts, a second run changes nothing",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "a.id IN (430, 431)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-262",
+   "why": "U11-33 chart rule: a history bucket shows a refusal rate only with at least 20 arrivals",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "bridge_rel_bucket_min() THEN desk.bridge_rel_share",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-263",
+   "why": "U11-34 self-check grows: the chart rule, the retire chain, and a saved day compared with the lines visible when it was saved",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "a bucket below the minimum shows a rate",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-264",
+   "why": "U11-35 rights: PUBLIC and the app role have nothing on the retire log, the retire doors or the cause helpers",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "REVOKE ALL ON desk.fadm_bridge_arrival_retire FROM desk_app",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-265",
+   "why": "U11-36 selftest of AD77 passes every rule, including the link-closed and the link-open paths, tamper tests and the Merkle proof",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD77.sql",
+   "must": "AD77 selftest passed, rolling back",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }
