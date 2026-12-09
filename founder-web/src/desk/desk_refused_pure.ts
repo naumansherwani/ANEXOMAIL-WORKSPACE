@@ -145,7 +145,10 @@ export function tilesView(v: View): TileView[] {
 }
 
 // ---------------------------------------------------------------- the chart ----------------------------------------------------------------
-export type ChartModel = { bars: { acc: number; ref: number; accH: number; refH: number; title: string }[]; runs: string[]; dots: { x: number; y: number }[]; limitY: number; axisMax: number; labels: [string, string, string] };
+/** The chart is drawn only when there is enough real traffic to draw (the same small-cell idea as the Reliability tab): below this many arrivals in the chosen time range the screen says so in words and draws nothing (his 9 Dec 2026 word: no fake graph while there are no users). The tiles above stay exact counts. */
+export const CHART_MIN = 20;
+export const chartTooFew = (n: number): string => `Too few to draw: ${n} ${n === 1 ? "arrival" : "arrivals"} in this time range, the chart needs at least ${CHART_MIN}. The numbers above are exact counts.`;
+export type ChartModel = { enough: boolean; seen: number; bars: { acc: number; ref: number; accH: number; refH: number; title: string }[]; runs: string[]; dots: { x: number; y: number }[]; limitY: number; axisMax: number; labels: [string, string, string] };
 export function chartModel(v: View, tz: Tz): ChartModel {
   const top = Math.max(1, ...v.series.map((b) => b.acc + b.ref)), rates = v.series.map((b) => (b.acc + b.ref > 0 ? (b.ref * 100) / (b.acc + b.ref) : 0));
   const axisMax = Math.max(20, Math.ceil(Math.max(0, ...rates) / 10) * 10), y = (p: number) => Math.round((92 - (p / axisMax) * 88) * 10) / 10, k = v.series.length || 1;
@@ -154,7 +157,8 @@ export function chartModel(v: View, tz: Tz): ChartModel {
   const pts = v.series.map((b, i) => ({ has: b.acc + b.ref > 0, x: Math.round(((i + 0.5) * 240) / k), y: y(rates[i]) })), runs: string[] = [], dots: { x: number; y: number }[] = [];
   for (let i = 0; i < pts.length;) { if (!pts[i].has) { i++; continue; } let j = i; while (j + 1 < pts.length && pts[j + 1].has) j++; if (j > i) runs.push(pts.slice(i, j + 1).map((q) => `${q.x},${q.y}`).join(" ")); else dots.push({ x: pts[i].x, y: pts[i].y }); i = j + 1; }
   const L: Record<Range, [string, string, string]> = { "1h": ["1 h ago", "30 min", "now"], "24h": ["24 h ago", "12 h", "now"], "7d": ["7 days ago", "3 days", "now"], "30d": ["30 days ago", "15 days", "now"], custom: [fmtTime(v.from, "utc", v.now).replace(/ \d\d:\d\d UTC/, ""), "", fmtTime(v.to, "utc", v.now).replace(/ \d\d:\d\d UTC/, "")] };
-  return { bars, runs, dots, limitY: y(LIMIT_PCT), axisMax, labels: L[v.range] };
+  const seen = v.tiles.arrived;
+  return { enough: seen >= CHART_MIN, seen, bars, runs, dots, limitY: y(LIMIT_PCT), axisMax, labels: L[v.range] };
 }
 
 // ---------------------------------------------------------------- alerts ----------------------------------------------------------------
