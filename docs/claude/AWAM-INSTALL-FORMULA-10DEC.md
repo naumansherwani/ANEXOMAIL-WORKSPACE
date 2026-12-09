@@ -3,6 +3,14 @@
 His order: keep only TWO main installs (SQL and WEB), plus ONE restart. Verified in the scripts' own headers on 10 Dec.
 Awam never uses the Desk lines (desk-install.sh, desk-sql-install.sh). Those belong to the Hub only.
 
+## FINAL (his 10 Dec 2026 02:04 PKT: GATES KO BATAO KE YEH FINAL HAI, PACKAGES KE HISAB SE SAB AWAM PE SAME USE HOGA)
+These two lines are the FINAL awam install for EVERY package (Max, Premium, Business Pro, Business, Pro, Basic). Gate ids BL-AWAM-MX-43..46 read this file and pull.sh for them.
+1 SQL:
+git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/sql-run.sh) 2>&1 | tail -25
+2 WEB:
+git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/pull.sh) 2>&1 | tail -30
+The WEB line ends with the advance technology proof (PROOF kernel, PROOF rust, TECH line). The Rust line and the standalone restart appear only when a step changed a server/rust file.
+
 ## SIMPLE RULE (his 10 Dec 02:01 word: EK WEB PULL, EK SQL, JAISE PEHLE FOUNDER AUR HUB KA RULE THA, SIMPLE RAKHO)
 Every reply gives him exactly TWO lines, in this order, and says plainly "no Rust needed" or names the Rust line only when a server/rust file changed:
   1 SQL  = sql-run.sh (AUTO; says "no new SQL" and does nothing when there is none)

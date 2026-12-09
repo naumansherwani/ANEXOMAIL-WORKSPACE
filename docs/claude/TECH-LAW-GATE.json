@@ -11031,6 +11031,46 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 01:15 and 01:43 PKT: a Max login account like the other packages, to see what the awam gets."
+  },
+  {
+   "id": "BL-AWAM-MX-43",
+   "file": "docs/claude/AWAM-INSTALL-FORMULA-10DEC.md",
+   "must": "sql-run.sh) 2>&1 | tail -25",
+   "status": "ok",
+   "why": "Awam install FINAL line 1 (SQL, E-series) written in the standing formula for every package",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 02:01, 02:02 and 02:04 PKT: EK WEB PULL, EK SQL, SIMPLE; the web pull carries the advance technology proof; these two lines are FINAL for every awam package."
+  },
+  {
+   "id": "BL-AWAM-MX-44",
+   "file": "docs/claude/AWAM-INSTALL-FORMULA-10DEC.md",
+   "must": "pull.sh) 2>&1 | tail -30",
+   "status": "ok",
+   "why": "Awam install FINAL line 2 (WEB pull) written in the standing formula for every package",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 02:01, 02:02 and 02:04 PKT: EK WEB PULL, EK SQL, SIMPLE; the web pull carries the advance technology proof; these two lines are FINAL for every awam package."
+  },
+  {
+   "id": "BL-AWAM-MX-45",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "PROOF kernel",
+   "status": "ok",
+   "why": "The web pull prints the advance technology proof: served Rust WASM kernel against the repo pin",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 02:01, 02:02 and 02:04 PKT: EK WEB PULL, EK SQL, SIMPLE; the web pull carries the advance technology proof; these two lines are FINAL for every awam package."
+  },
+  {
+   "id": "BL-AWAM-MX-46",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "PROOF rust",
+   "status": "ok",
+   "why": "The web pull prints the advance technology proof: installed Rust engine files against origin/main",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 02:01, 02:02 and 02:04 PKT: EK WEB PULL, EK SQL, SIMPLE; the web pull carries the advance technology proof; these two lines are FINAL for every awam package."
   }
  ]
 }
