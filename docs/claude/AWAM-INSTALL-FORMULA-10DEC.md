@@ -3,6 +3,13 @@
 His order: keep only TWO main installs (SQL and WEB), plus ONE restart. Verified in the scripts' own headers on 10 Dec.
 Awam never uses the Desk lines (desk-install.sh, desk-sql-install.sh). Those belong to the Hub only.
 
+## SIMPLE RULE (his 10 Dec 02:01 word: EK WEB PULL, EK SQL, JAISE PEHLE FOUNDER AUR HUB KA RULE THA, SIMPLE RAKHO)
+Every reply gives him exactly TWO lines, in this order, and says plainly "no Rust needed" or names the Rust line only when a server/rust file changed:
+  1 SQL  = sql-run.sh (AUTO; says "no new SQL" and does nothing when there is none)
+  2 WEB  = pull.sh (builds, restarts itself)
+Rust (rust-engine-install.sh) and the standalone restart line stay out of the reply unless a Rust file really changed.
+A test account (E28 seed, needs a password) is the one exception: it has its own script and is given only after his word. For Max: max-account.sh runs in ONE transaction and rolls back with the real error line, so it is safe without a separate look.
+
 1. SQL (awam database, E-series only). Run ONLY when the step added a new E-number SQL file.
    git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/sql-run.sh) 2>&1 | tail -25
    Runs new E37+ files in number order from the sha ledger (/var/lib/anexomail/sql-applied.tsv), then their CHECK_E files. A file already applied never runs again. E28 and E36 (test-account seeds) are NOT in AUTO: they need a password and have their own script (for Max: max-account.sh).
