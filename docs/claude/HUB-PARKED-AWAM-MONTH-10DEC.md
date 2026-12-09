@@ -41,3 +41,6 @@ PROPOSAL, waiting for his "haan" (his question was "kya khayal hai"): one awam p
 
 ## 7. HOW TO RESUME
 Read this file, then RESUME-POINT.md top block, then AWAM-MAILBOX-UI-INHERIT-LAW-16NOV.md and AWAM-D4-CLOSE-AND-ORDER-20NOV.md. Address him only as Aap, short Roman Urdu, no repeated recaps. Every awam phase obeys the same laws as before (tech law, gates, demo first, WIRED YES / REAL YES, 390/820/1200+).
+
+## 8. PHASE DX STARTED (his 10 Dec 00:21 word "shuru kero")
+Awam Delete and Export phase: checklist docs/claude/AWAM-DX-FEATURE-CHECKLIST-10DEC.md (DX-1..16, Hub HX-1..4), demo docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html. No site code yet; waits for his "code kero". The paired Hub U13 wakes with it.

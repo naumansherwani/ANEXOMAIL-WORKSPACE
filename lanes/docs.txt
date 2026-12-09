@@ -120,6 +120,7 @@ docs/claude/AUTOFIX-LAW-21NOV.md
 docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md
 docs/claude/AWAM-BLUEPRINT-CLEAN-17NOV.md
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md
+docs/claude/AWAM-DX-FEATURE-CHECKLIST-10DEC.md
 docs/claude/AWAM-E201-GATE-CHECKLIST-24NOV.md
 docs/claude/AWAM-ENGINE-BLUEPRINT-02NOV.md
 docs/claude/AWAM-FEATURES-BUN-TO-LATEST-03NOV.md
@@ -533,6 +534,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/00-FOUNDER-TECH-RULE.md
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-demo-390.png

@@ -1,0 +1,129 @@
+<title>Awam Delete and Export Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A demo of the Anexomail customer Account page: Export my data with history and a file check, and Delete account with a waiting period, automatic deletion and a signed receipt. Dark page in the product's own colours. Real today view and a looks-only view with sample states.">
+
+<style>
+/* Awam tokens copied from src/styles.css :root (dark first, one deliberate look) */
+:root{color-scheme:dark;--background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--muted:oklch(0.225 0.010 264);--muted-foreground:oklch(0.665 0.014 253);--primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--destructive:oklch(0.61 0.19 25);--border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--amber:oklch(0.78 0.13 80);--ok:oklch(0.72 0.12 250);--radius:.75rem;--ax-1:.25rem;--ax-2:.5rem;--ax-3:.75rem;--ax-4:1rem;--ax-5:1.5rem}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;display:grid;gap:var(--ax-4);min-width:0}
+h1{font-size:1.15rem;margin:0;letter-spacing:-.01em}
+.note{color:var(--muted-foreground);font-size:12px;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted-foreground);border:0;padding:0 14px;min-height:44px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--muted);color:var(--foreground)}
+.demo-flag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);border:1px dashed var(--amber);border-radius:6px;padding:2px 8px}
+section.s{border:1px solid var(--border);background:var(--card);border-radius:var(--radius);padding:var(--ax-4);min-width:0}
+section.s.del{border-color:color-mix(in oklch,var(--destructive) 40%,transparent)}
+h2{font-size:.8125rem;font-weight:600;letter-spacing:-.006em;margin:0 0 6px}
+h2.red{color:var(--destructive)}
+p{margin:6px 0}
+.cap{font-size:12px;color:var(--muted-foreground)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:calc(var(--radius) - 2px);border:1px solid var(--border);background:transparent;color:var(--foreground);font:inherit;cursor:pointer}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn.dan{border-color:var(--destructive);color:var(--destructive)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.list li{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
+.inc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.inc div{background:var(--muted);border-radius:10px;padding:10px;min-width:0}
+.inc b{display:block;font-size:12px}
+.inc span{font-size:12px;color:var(--muted-foreground)}
+.need{outline:1px dashed var(--amber);outline-offset:3px}
+.known{outline:1px dashed var(--ok);outline-offset:3px}
+.ok{color:var(--ok)} .bad{color:var(--destructive)}
+.empty{border:1px dashed var(--border);border-radius:10px;padding:14px;color:var(--muted-foreground)}
+input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--background);color:var(--foreground);padding:0 12px;font:inherit;max-width:100%;width:100%}
+.hub{border:1px dashed var(--border);border-radius:var(--radius);padding:var(--ax-4);background:transparent}
+[hidden]{display:none!important}
+</style>
+<main>
+<div>
+<h1>Account: Your data (Delete and Export, demo)</h1>
+<p class="note">Awam Account page, same colours and spacing as the real awam styles. Everything already on this page today stays; blue dashed outline = already in the code, amber dashed outline = needs a real number or a new record before code. This is a demo, no site code.</p>
+</div>
+<div class="bar">
+<div class="seg" role="group" aria-label="View"><button id="vReal" aria-pressed="true" type="button">Real today</button><button id="vOther" aria-pressed="false" type="button">Other states, looks only</button></div>
+<span id="flag" class="demo-flag" hidden>SAMPLE, FOR LOOKS ONLY</span>
+</div>
+
+<section class="s" aria-labelledby="ex">
+<h2 id="ex" class="ax-label">Export my data</h2>
+<p class="cap known">Your mail, contacts, calendar and account details in one file you can keep. Large mailboxes take longer.</p>
+<div class="inc known" aria-label="What is inside">
+<div><b>Mail</b><span>mbox, every folder</span></div>
+<div><b>Contacts</b><span>vCard</span></div>
+<div><b>Calendar</b><span>iCalendar</span></div>
+<div class="need"><b>Account details</b><span>JSON, readable by other programs</span></div>
+<div class="need"><b>Fingerprint list</b><span>proves nothing was changed</span></div>
+</div>
+<p class="cap need">It covers what you gave us and what you did here. It does not cover other people's data or scores we worked out ourselves. Export is always free.</p>
+<div class="row"><button class="btn pri" type="button">Export my data</button><span class="cap">You touch your passkey first.</span></div>
+
+<h2 style="margin-top:16px">Export history</h2>
+<div id="histEmpty" class="empty need">No export yet. When you make one, its date, size and fingerprint appear here.</div>
+<ul id="histSample" class="list need" hidden>
+<li><span>Export made, <b>sample date</b>, 1.2 GB</span><span class="mono">fingerprint 9f2c...e41a (sample)</span></li>
+</ul>
+
+<h2 style="margin-top:16px">Check my export file</h2>
+<p class="cap need">Pick the file you downloaded. Your browser checks it here, nothing is uploaded.</p>
+<div class="row"><button class="btn" type="button">Choose file</button></div>
+<div id="chkSample" hidden>
+<p class="ok">Proven. Every file matches its fingerprint and the list is signed. (sample)</p>
+<p class="bad">Not proven. One file changed after it was made: mail/Inbox.mbox. (sample)</p>
+</div>
+</section>
+
+<section class="s del" aria-labelledby="dl">
+<h2 id="dl" class="red ax-label">Delete account</h2>
+
+<div id="dNone">
+<p class="cap known">This permanently removes your sign-in, your @anexomail.com address and all mail and data in workspaces where you are the only member. There is a 7-day waiting period and you can cancel any time before it ends. After that it cannot be undone.</p>
+<p class="cap need">When the 7 days end, the deletion runs by itself, you do not have to ask again. It is finished within one month at the latest.</p>
+<div class="row"><button class="btn" type="button">Export my data first</button></div>
+<ul class="list">
+<li class="need"><b>What happens to copies</b><span class="cap">Your live data is removed at once. Backup copies are put beyond use, never read, and are gone after <span class="mono">N days</span>. N is read from the real backup job before this line is written.</span></li>
+<li class="known"><b>What we keep</b><span class="cap">Billing receipts with you removed, and the signed record that a deletion happened. Your address is kept reserved so nobody else can take it.</span></li>
+<li class="need"><b>Your receipt</b><span class="cap">When it is done we send a signed receipt to the recovery address you saved.</span></li>
+</ul>
+<p class="cap" style="margin-top:12px">Type your email to confirm</p>
+<input type="text" value="" aria-label="Your email" placeholder="you@anexomail.com">
+<div class="row"><button class="btn dan" type="button" disabled>Delete my account</button><span class="cap">You touch your passkey after this.</span></div>
+</div>
+
+<div id="dSched" hidden>
+<p class="cap known">Your account is scheduled to be deleted on <b>sample date</b> (5 days left). Until then everything works as usual and you can change your mind.</p>
+<p class="cap need">On that day it is deleted by itself.</p>
+<div class="row"><button class="btn" type="button">Cancel deletion</button><button class="btn" type="button">Export my data first</button></div>
+</div>
+
+<div id="dDone" hidden>
+<p><b>Your account is deleted.</b> (sample receipt, shown at the end and sent to your recovery address)</p>
+<ul class="list need">
+<li><span>Deleted on <b>sample date</b></span><span class="mono">receipt 4b7e...90c1, signed two ways, address kept only as a fingerprint</span></li>
+<li><span class="cap">Check this receipt: your browser proves the signatures, nothing is uploaded.</span></li>
+</ul>
+</div>
+</section>
+
+<section class="hub" aria-label="Hub half, not part of the awam page">
+<h2>Hub half of the same phase (separate screen, other side, not seen by customers)</h2>
+<p class="cap">Sidebar item "Data requests" in the Resolution Hub. It shows only counts: open delete requests, open export requests, the oldest one against the one month clock. No names, no content, no rows. Its own signed export of that log comes with the Hub export. The Hub never opens an account and the awam never calls the Hub.</p>
+</section>
+<p class="note">Demo only. The amber lines wait for real facts before code: the backup days and the recovery address rule. Sample words are marked and never go into the real page.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function set(other){
+  $('vReal').setAttribute('aria-pressed',String(!other));$('vOther').setAttribute('aria-pressed',String(other));
+  $('flag').hidden=!other;
+  $('histEmpty').hidden=other;$('histSample').hidden=!other;$('chkSample').hidden=!other;
+  $('dNone').hidden=other;$('dSched').hidden=!other;$('dDone').hidden=!other;
+}
+$('vReal').onclick=()=>set(false);$('vOther').onclick=()=>set(true);
+</script>

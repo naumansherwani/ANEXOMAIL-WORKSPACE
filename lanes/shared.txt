@@ -153,6 +153,7 @@ admin-desk/demo/00-FOUNDER-TECH-RULE.md
 admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-08DEC.html
 admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08DEC.html
 admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
+admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-demo-390.png
