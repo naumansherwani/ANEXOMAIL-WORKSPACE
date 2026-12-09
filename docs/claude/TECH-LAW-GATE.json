@@ -10168,6 +10168,42 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-286",
+   "why": "U17 closed (GREEN): the founder program signs the real wire request, bound to its body digest",
+   "file": "server/founder/src/bridge_reader.rs",
+   "must": "pub fn content_digest(body: &[u8]) -> String",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-287",
+   "why": "U18 closed (GREEN): the founder connection panel headline code stays",
+   "file": "founder-web/src/command_center_pure.ts",
+   "must": "export function connHeadline(c: Conn): string",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-288",
+   "why": "U19 closed (GREEN): the Desk draws ONE h1 (DeskTitle), no h2 title",
+   "file": "founder-web/src/desk/DeskTitle.tsx",
+   "must": "<h1 ref={h} className=\"dsk-ttl\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-289",
+   "why": "U17 U18 U19 are touched again ONLY when the Chairman/Founder says so (law file)",
+   "file": "docs/claude/CLOSED-U17-U18-U19-TOUCH-ONLY-ON-HIS-WORD-09DEC.md",
+   "must": "ONLY WHEN THE CHAIRMAN/FOUNDER SAYS SO",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

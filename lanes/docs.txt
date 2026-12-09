@@ -158,6 +158,7 @@ docs/claude/CEO-DECISIONS-AND-FIX-PHASES-26OCT.md
 docs/claude/CINEMATIC-FRONTEND-STACK-27OCT.md
 docs/claude/CLEAN-PUSH-LAW-21NOV.md
 docs/claude/CLOSE-THE-GAPS-07NOV.md
+docs/claude/CLOSED-U17-U18-U19-TOUCH-ONLY-ON-HIS-WORD-09DEC.md
 docs/claude/CODE-BACKUP-LAW-22NOV.md
 docs/claude/CODES-WRITTEN-LEDGER-27OCT.md
 docs/claude/COMPACTION-SURVIVAL.md
@@ -629,6 +630,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/LOGO-WORLD-RING-DEMO-09DEC.
 docs/claude/anexomail-command-center/admin-desk/demo/MIG4-KEY-TRANSFER-DEMO-06DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/MIG4D-NEW-VAULT-DEMO-06DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/NOTE-BOX-LIGHT-DEMO-04DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/PEER-SCREEN-DEMO-09DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/PROFILE-PHOTO-SCREENS-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/REFUSED-CROSSINGS-BOX-DEMO-09DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/SCROLLBAR-LOOKS-DEMO-08DEC-v1-preserved.html
