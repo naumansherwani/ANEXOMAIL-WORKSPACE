@@ -52,3 +52,16 @@ THE GAP (read in code, not guessed): the page says "After that it cannot be undo
 2. The recovery address for the receipt exists only if the user saved one; with none, the receipt is shown on screen at the end of the wait and kept in the export history.
 3. The export "ZIP under 4 GB" limit of export_core.rs stays.
 4. Gmail and Outlook move-in is not part of DX.
+
+## ADDED BY HIS WORD 10 Dec 2026 00:24 PKT: THE FACILITATOR DESIGN (U13 reopened, directly connected to the awam)
+His words: "ABHI U 13 REOPEN KIYA HAI, PHASE YEH AWAM SE DIRECTLY CONNECTED HAI. YEH AISE DESIGN KERNA HAI KE AWAM EK BUTTON SE SAB EXPORT HOJAYE AUR HUMRAY STORAGE BOX MAIN AWAM KA AA JAYE. SOFTWARE KA ROLE HAI KE YEH FACILITATE KA ROLE PLAY KARAY."
+PRINCIPLE: the software CARRIES the user's data, it never reads, keeps or sells it. The user starts everything from their own account with one button; the data goes straight between the user and their own private folder on the Hetzner Storage Box (allowed vendor); the Hub only sees counts and signed records, never content.
+| # | Feature | Advance technology |
+|---|---|---|
+| DX-17 | ONE button "Export everything" builds the whole package (mail, contacts, calendar, account JSON, manifest) in the user's private folder on the Storage Box; the user downloads it from there with a one-time link | Rust Tokio worker, existing E44 ticket idea (hash only in the database), opaque folder id, single-use link |
+| DX-18 | The package is sealed so only the one-time link opens it; the software never reads the content | AES-256-GCM per chunk sealed by the kernel (stream@1 idea of the founder mailbox plan), ML-KEM key wrap where the kernel allows |
+| DX-19 | The folder is removed after the download or after N days, and a signed record says so | Tokio timer worker (advisory lock leader), receipt as DX-2; N decided with the real storage rule |
+| DX-20 | ONE button "Bring my data in": the user picks the export file they made at Google or Microsoft; it goes in chunks straight into their private folder, then a worker puts mail, contacts and calendar into their Anexomail space and deletes the source file with a signed receipt | WebTransport chunk upload, resumable, Rust worker, E35 walled garden rules (dedupe, SHA-256 chain, no password anywhere) |
+| DX-21 | Honest limit written on the screen: Google and Microsoft each have their own export button; the user presses that first. Anexomail does not log in to Gmail or Outlook (no OAuth, no third-party vendor) unless he says so | words only |
+| DX-22 | Supported today in the plan: Google Takeout (mbox, vCard, iCalendar). Outlook .pst files are checked next (OPEN research: a safe Rust reader is not chosen yet, nothing is promised) | research first, no promise |
+| DX-23 | Hub side (HX): the Hub sees only counts and signed evidence of requests, never the folder, never the content | counts through the Control Plane, own keys, no mixing |
