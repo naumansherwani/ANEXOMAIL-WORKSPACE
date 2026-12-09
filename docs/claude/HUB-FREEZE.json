@@ -274,7 +274,7 @@
   "founder-web/src/desk/DeskBindException.tsx": "4d58b903f3da3342c99fc5586783e8625edc01ee1bf5ca5fe171a7ce0ffc5a81",
   "founder-web/src/desk/DeskBoot.tsx": "df0c5cceff16e15b91b90d24384cafff6f2626988b175f167026fbb6244fc7a1",
   "founder-web/src/desk/DeskBridge.tsx": "c36fee5193b9be49fe9c5ee84c59a3ab472d5c4fa824c584de65ae88282473f1",
-  "founder-web/src/desk/DeskBridgeRefused.tsx": "c2b8d8b6bc74769dbcfe545693fb204cafc0e43f2056e8532fb8af123ea6e573",
+  "founder-web/src/desk/DeskBridgeRefused.tsx": "590685cc82aa39582def01fb91b01223c7a9d6e619da78dbe6d6bc3de78f55db",
   "founder-web/src/desk/DeskCards.tsx": "000ab8884c9301b900c1518c3225f953ded938140c3e581409b2c361cc2a5c2d",
   "founder-web/src/desk/DeskCaseCompany.tsx": "96047dac9c1fd7eb7574bb34b2f3c9ae8ce28084246371029f20bdd60cfe4074",
   "founder-web/src/desk/DeskCaseCorrection.tsx": "06999321957c042ffd69cfade316417521ae834c7da7e4f2fd8a27d266e671ef",
@@ -422,7 +422,7 @@
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_reliability.rs": "90253cb42cff82a0dc3b0bd29b9efe42aa949124b0df97314662a08ea81cb95c",
   "docs/claude/anexomail-command-center/admin-desk/sql/AD76.sql": "c801b9f732a44cc291bd55f15329ff5a873518af9b05c7f469bb553f518ed699",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD76-check.sql": "1919300fa6fa34165ea80fa275ffbd4f90654fec3dc9d958bd1763ccfd6e34a1",
-  "founder-web/src/desk/DeskBridgeReliability.tsx": "92adfcfe34f755b09ce10e17fd3ed05660825569ee2aec80ee4f97255eb0f324",
+  "founder-web/src/desk/DeskBridgeReliability.tsx": "e272de4aca8a9715d54101d4fd413ce1ff78a9f2a8a36b0fd5b663d9b70ad88e",
   "founder-web/src/desk/desk_reliability_pure.ts": "eea1eb3e732fbe54cd659c5ebd025005e9e97d4ba7aff40b03805407cd4793da",
   "docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-ledger-look.sh": "a45ee9415f6763e2341fd14d509c256e23c2e247fe4f023e3c36dd32154b6d98",
   "docs/claude/anexomail-command-center/admin-desk/scripts/desk-arrivals-look.sh": "33cc1f3e017570cc6c699e870f6acd06f7adf725764a6a12288eb65c2b248f25",
@@ -436,7 +436,7 @@
   "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_peers.rs": "a894c23ae379872fa7b8e5b049cdcd4e3885ea26ca6175ddbf595affefedcf10",
   "docs/claude/anexomail-command-center/admin-desk/sql/AD80.sql": "23186de56c26d245b6d28148d3415ca47ac8087f655dafe684aa6f75a03feee5",
   "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD80-check.sql": "5e9b9024de770bbba3fa5e720c6431711d88fdc2aaca01e6a7b42e46637f062c",
-  "founder-web/src/desk/DeskBridgePeers.tsx": "e42c379f6150a55bdd26ff735f5fd929a3f338f0fe0f491aa5b9f65a101d031d",
-  "founder-web/src/desk/desk_peers_pure.ts": "f4ad07c720248f2f2aef066709a632b49bda4f3f5f6828656d939886ac856aa3"
+  "founder-web/src/desk/DeskBridgePeers.tsx": "4a119243b00f08efe4bedae3596e2b3e0a72b0b61c3d5d132d126c5109fa6734",
+  "founder-web/src/desk/desk_peers_pure.ts": "82d139ab452422f3f731e45fd7c948ec6d95c248900fd8b1db12269b8b3d2c97"
  }
 }

@@ -10434,7 +10434,7 @@
    "id": "BL-29CC1-D5C-315",
    "why": "U11-76 peer screen V2 in real code: the label sentence under the list",
    "file": "founder-web/src/desk/DeskBridgeRefused.tsx",
-   "must": "<LabelNote v={peers} />",
+   "must": "<LabelNote v={peers} empty={base.length === 0} />",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
@@ -10452,7 +10452,7 @@
    "id": "BL-29CC1-D5C-317",
    "why": "U11-78 peer screen V2 in real code: one call at a time, a bad answer keeps nothing, a 429 keeps the screen",
    "file": "founder-web/src/desk/DeskBridgePeers.tsx",
-   "must": "export function usePeers(win: WindowId, test: boolean, on: boolean)",
+   "must": "export function usePeers(win: WindowId, test: boolean, on: boolean, poll: boolean = true)",
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"

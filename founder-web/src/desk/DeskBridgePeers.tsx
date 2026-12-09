@@ -29,7 +29,7 @@ export const PeerStyle = () => <style>{CSS}</style>;
 const POLL_MS = 60000;
 
 /** ONE read of the peer door: one call at a time (the Hub allows one in flight per person), a bad answer keeps nothing, a 429 keeps what is on screen. */
-export function usePeers(win: WindowId, test: boolean, on: boolean): { v: P.View | null; bad: string | null; busy: boolean; reload: () => void } {
+export function usePeers(win: WindowId, test: boolean, on: boolean, poll: boolean = true): { v: P.View | null; bad: string | null; busy: boolean; reload: () => void } {
   const [v, setV] = useState<P.View | null>(null), [bad, setBad] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const seq = useRef(0), inflight = useRef(false), again = useRef(false);
   const body = useMemo(() => P.requestBody(win, test), [win, test]);
@@ -45,7 +45,7 @@ export function usePeers(win: WindowId, test: boolean, on: boolean): { v: P.View
     finally { inflight.current = false; setBusy(false); if (again.current) { again.current = false; void load(); } }
   }, [body, on]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { if (!on) return; const t = window.setInterval(() => void load(), POLL_MS); return () => window.clearInterval(t); }, [on, load]);
+  useEffect(() => { if (!on || !poll) return; const t = window.setInterval(() => void load(), POLL_MS); return () => window.clearInterval(t); }, [on, poll, load]);
   const reload = useCallback(() => void load(), [load]);
   return { v, bad, busy, reload };
 }
@@ -60,17 +60,17 @@ export type PeerAnswer = ReturnType<typeof usePeers>;
 
 /** The program map at the very top of the Reliability tab (demo V2, section 1): Founder program to Hub door, then a table whose program row opens into its kinds of request. Hidden while the screen shows a past moment. */
 export function PeerPanel({ a, asOf }: { a: PeerAnswer; asOf: number | null }) {
-  const { v, bad, busy, reload } = a;
+  const { v, bad } = a;
   const [open, setOpen] = useState<string[]>([]);
   const groups = useMemo(() => (v ? P.mapGroups(v) : []), [v]);
   const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   if (asOf !== null) return <section className="drl-box dpe" aria-label="Sending programs"><PeerStyle /><p className="dpe-note">{P.asOfNote}</p></section>;
   return <section className="drl-box dpe" aria-label="Sending programs"><PeerStyle />
-    <div className="drl-hd"><h3 className="drl-h3">{P.MAP_TITLE}</h3>{v && <button type="button" className="drl-btn alt" disabled={busy} onClick={reload}>{busy ? "Refreshing…" : "Refresh"}</button>}</div>
+    <div className="drl-hd"><h3 className="drl-h3">{P.MAP_TITLE}</h3></div>
     {bad && <p role="alert" className="dpe-note">{bad}</p>}
     {!v && !bad && <p role="status" className="dpe-note">Loading…</p>}
     {v && <>
-      <div className="dpe-map"><div className="dpe-node"><b>{P.peerLabel("founder-bridge")}</b><small>program id {P.PEERS["founder-bridge"].id}</small></div><div className="dpe-edge" aria-hidden="true" /><div className="dpe-node"><b>Hub door</b><small>closed requests only, HTTP/3</small></div></div>
+      <div className="dpe-map"><div className="dpe-node"><b>{P.peerLabel("founder-bridge")}</b><small>{P.nodeIdLine(P.PEERS["founder-bridge"].id)}</small></div><div className="dpe-edge" aria-hidden="true" /><div className="dpe-node"><b>Hub door</b><small>closed requests only, HTTP/3</small></div></div>
       {P.mapIsEmpty(v) ? <p className="dpe-note">{P.MAP_EMPTY}</p> : <div role="table" aria-label={P.MAP_TITLE}>
         <div className="drl-prow h" role="row"><span>Program / request</span><span>Arrived</span><span>Got through</span><span>Refused</span><span>Typical delay</span></div>
         {groups.map((g) => { const isOpen = open.includes(g.peer); return <div key={g.peer} role="rowgroup">
@@ -113,13 +113,13 @@ export function PeerSeal({ a, asOf, utc }: { a: PeerAnswer; asOf: number | null;
 /** The Refused Crossings screen part: one filter row, All programs / Founder program / Not recorded, each with its count (demo V2, section 2). With no problem in the range the screen already says so; this adds only the new sentence. */
 export function ProgramFilter({ v, pks, value, onChange }: { v: P.View | null; pks: string[]; value: P.Filter; onChange: (f: P.Filter) => void }) {
   if (!v) return null;
-  if (pks.length === 0) return <p className="dpe-note"><PeerStyle />{P.FILTER_EMPTY_TAIL}</p>;
+  if (pks.length === 0) return null;
   return <div className="dpe-fil" role="group" aria-label="Program"><PeerStyle />{P.chips(v, pks).map((c) => <button key={c.id} type="button" aria-pressed={value === c.id} onClick={() => onChange(c.id)}>{c.label}<b>{c.n}</b></button>)}</div>;
 }
 
 /** The sentence under the list: the label is the sender's own word, the two signatures are the proof. Shown only when the Hub gave a verified answer. */
-export function LabelNote({ v }: { v: P.View | null }) {
-  return v ? <p className="dpe-note"><PeerStyle />{P.LABEL_NOTE}</p> : null;
+export function LabelNote({ v, empty = false }: { v: P.View | null; empty?: boolean }) {
+  return v ? <p className="dpe-note"><PeerStyle />{empty ? P.FILTER_EMPTY_TAIL + " " : ""}{P.LABEL_NOTE}</p> : null;
 }
 
 /** The program card as rows of the Details list, in the order of demo V2: Sent by, Program id with its key id, Key, First and last seen. A row the Hub did not list in this answer shows nothing: a program is never guessed. */

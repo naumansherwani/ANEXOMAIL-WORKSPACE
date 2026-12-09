@@ -16,7 +16,7 @@ export type Check = { result: "ok" | "broken"; rows: number; checkedAt: number }
 
 // ---------------------------------------------------------------- words (CONFIG: one new line here = one new word) ----------------------------------------------------------------
 export const PEERS: Record<Peer, { label: string; id: string }> = {
-  "founder-bridge": { label: "Founder program", id: "founder-bridge" },
+  "founder-bridge": { label: "Founder Program", id: "founder-bridge" },
   unrecorded: { label: "Not recorded", id: "Not recorded" },
 };
 export const MAP_TITLE = "By sending program and kind of request";
@@ -31,6 +31,8 @@ export const RULER_DAYS = 30;
 export const FILTERS: { id: Filter; label: string }[] = [{ id: "all", label: "All programs" }, { id: "founder-bridge", label: PEERS["founder-bridge"].label }, { id: "unrecorded", label: PEERS.unrecorded.label }];
 export const KEY_WORDS: Record<Key, string> = { live: "live", retired: "retired", unlisted: "not on the Hub's list" };
 export const peerLabel = (p: Peer): string => PEERS[p].label;
+/** The line under the program name in the map node: the capital letters are his word (Program, Bridge); the real id the Hub stores stays in small letters in the card, an id is case sensitive. */
+export const nodeIdLine = (id: string): string => "Program id " + id.replace(/-([a-z])/g, (_m, c: string) => "-" + c.toUpperCase());
 export const kindLabel = (k: string): string => PURPOSE_WORDS[k] ?? k;
 export const errorWords = (status: number): string =>
   status === 403 ? "You do not have access to this page." : status === 429 ? "Too many requests. Wait a moment and open this page again." : UNAVAILABLE + ". The Hub could not give a verified answer, so nothing is shown.";

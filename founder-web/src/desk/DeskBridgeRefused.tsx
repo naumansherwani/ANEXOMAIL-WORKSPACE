@@ -72,7 +72,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
   const [asOf, setAsOf] = useState<number | null>(null), [from, setFrom] = useState(""), [to, setTo] = useState(""), [tab, setTab] = useState<P.TabId>("p"), [filter, setFilter] = useState<P.FilterId>(OPEN_FILTER), [q, setQ] = useState("");
   const [openKeys, setOpenKeys] = useState<string[]>([]), [cur, setCur] = useState(-1), [menu, setMenu] = useState(false), [msg, setMsg] = useState(""), [views, setViews] = useState<P.SavedView[]>(() => P.loadViews(store())), [busy, setBusy] = useState("");
   const [chk, setChk] = useState<Record<string, string>>({}), [now, setNow] = useState(Date.now());
-  const [prog, setProg] = useState<PE.Filter>("all"), peerAns = usePeers(PE.windowForRange(range), test, asOf === null), peers = asOf === null ? peerAns.v : null;
+  const [prog, setProg] = useState<PE.Filter>("all"), peerAns = usePeers(PE.windowForRange(range), test, asOf === null, live), peers = asOf === null ? peerAns.v : null;
   const wanted = useRef<string | null>(null);
   useEffect(() => { try { wanted.current = P.pkFromSearch(window.location.search); } catch { wanted.current = null; } }, []);
 
@@ -171,7 +171,7 @@ export function DeskBridgeRefused({ nav }: { nav?: Nav }) {
             </div></>}
           {tab === "p" && <ProgramFilter v={peers} pks={base.map((x) => x.pk)} value={prog} onChange={setProg} />}
           {tab === "p" && <Problems v={v} peers={peers} rows={problems} tz={tz} clock={clock} open={openKeys} toggle={toggle} cur={cur} nav={nav} mark={mark} check={check} chk={chk} copy={copy} busy={busy} />}
-          {tab === "p" && <LabelNote v={peers} />}
+          {tab === "p" && <LabelNote v={peers} empty={base.length === 0} />}
           {tab === "a" && <ArrivalsList rows={arrivals} tz={tz} clock={clock} more={v.arrivalsMore} />}
           {tab === "v" && <SavedViews views={views} open={applyView} drop={(n) => setViews(P.dropView(store(), n, views))} />}
         </div>

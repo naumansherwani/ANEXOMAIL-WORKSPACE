@@ -45,7 +45,7 @@ describe("parsePeers", () => {
 describe("the program map", () => {
   const v = P.parsePeers(base())!;
   test("a recorded program comes first, Not recorded last, kinds in words", () => {
-    const g = P.mapGroups(v); expect(g.map((x) => x.head.label)).toEqual(["Founder program", "Not recorded"]);
+    const g = P.mapGroups(v); expect(g.map((x) => x.head.label)).toEqual(["Founder Program", "Not recorded"]);
     expect(g[0].kinds.map((k) => k.label)).toEqual(["Daily glance", "Escalation"]);
     expect(g[0].head.arrived).toBe("27"); expect(g[0].head.through).toBe("25"); expect(g[0].head.refused).toBe("2"); expect(g[0].head.typical).toBe("950 ms"); expect(g[0].kinds[1].typical).toBe("1.10 s");
   });
@@ -66,11 +66,14 @@ describe("the program of each problem", () => {
   test("the problems this answer does not know yet are named so the screen can ask once more", () => { expect(P.missingPks(v, ["glance:founder-bridge-1", "ANEXO-M-REQ-XXXX"])).toEqual(["ANEXO-M-REQ-XXXX"]); expect(P.missingPks(null, ["a"])).toEqual([]); });
   test("the chips count and the filter keeps exactly those rows", () => {
     const rows = [{ pk: "glance:founder-bridge-1" }, { pk: "glance:old-key" }, { pk: "ANEXO-M-REQ-XXXX" }];
-    expect(P.chips(v, rows.map((r) => r.pk)).map((c) => [c.label, c.n])).toEqual([["All programs", 3], ["Founder program", 1], ["Not recorded", 1]]);
+    expect(P.chips(v, rows.map((r) => r.pk)).map((c) => [c.label, c.n])).toEqual([["All programs", 3], ["Founder Program", 1], ["Not recorded", 1]]);
     expect(P.filterByProgram(rows, v, "all").length).toBe(3); expect(P.filterByProgram(rows, v, "founder-bridge").map((r) => r.pk)).toEqual(["glance:founder-bridge-1"]); expect(P.filterByProgram(rows, v, "unrecorded").map((r) => r.pk)).toEqual(["glance:old-key"]);
   });
+  test("the map node writes Program and Bridge with capital letters, the stored id keeps its small letters", () => {
+    expect(P.peerLabel("founder-bridge")).toBe("Founder Program"); expect(P.nodeIdLine("founder-bridge")).toBe("Program id founder-Bridge"); expect(P.PEERS["founder-bridge"].id).toBe("founder-bridge");
+  });
   test("the card says Sent by, the program id, the key and when it was seen", () => {
-    const c = P.card(v, "glance:founder-bridge-1", true, "founder-bridge-1")!; expect(c.sentBy).toBe("Founder program"); expect(c.recorded).toBe(true); expect(c.programId).toBe("founder-bridge"); expect(c.keyId).toBe("founder-bridge-1"); expect(c.key).toContain("Registered"); expect(c.key).toContain("live"); expect(c.seen).toContain(" to "); expect(c.note).toBe("");
+    const c = P.card(v, "glance:founder-bridge-1", true, "founder-bridge-1")!; expect(c.sentBy).toBe("Founder Program"); expect(c.recorded).toBe(true); expect(c.programId).toBe("founder-bridge"); expect(c.keyId).toBe("founder-bridge-1"); expect(c.key).toContain("Registered"); expect(c.key).toContain("live"); expect(c.seen).toContain(" to "); expect(c.note).toBe("");
   });
   test("a problem before the labels says Not recorded and does not name a program id", () => {
     const c = P.card(v, "glance:old-key", true, "founder-bridge-1")!; expect(c.sentBy).toBe("Not recorded"); expect(c.recorded).toBe(false); expect(c.programId).toBe("Not recorded"); expect(c.keyId).toBe("founder-bridge-1"); expect(c.key.startsWith("founder-bridge-1 · ")).toBe(true); expect(c.note).toBe("");
@@ -117,5 +120,5 @@ describe("the words of demo V2 are the words of the screen", () => {
     expect(d).toContain(P.MAP_NOTE.split(" Typical delay")[0]);
     for (const w of ["Program / request", "Got through", "All programs", "Founder program", "Not recorded", "Too few to show", "Hub door", "closed requests only, HTTP/3", "Sent by", "Program id", "First and last seen", "Program record checks out", "Check again", "Labels begin"]) expect(d).toContain(w);
   });
-  test("the only words that differ from the demo are named: Typical delay (the real number is the middle value, not an average)", () => { expect(d).toContain("Average delay"); expect(P.MAP_NOTE).toContain("Typical delay is the middle value of the real rows, never an average."); });
+  test("the only words that differ from the demo are named: Typical delay (the real number is the middle value, not an average) and the capital letters of Founder Program and founder-Bridge (his word)", () => { expect(d).toContain("Average delay"); expect(d).toContain("Founder program"); expect(d).toContain("program id founder-bridge"); expect(P.MAP_NOTE).toContain("Typical delay is the middle value of the real rows, never an average."); });
 });

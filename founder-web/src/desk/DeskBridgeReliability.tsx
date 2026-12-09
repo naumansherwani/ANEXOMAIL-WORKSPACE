@@ -56,7 +56,7 @@ export function DeskBridgeReliability({ nav }: { nav?: Nav }) {
   const [win, setWin] = useState<P.WindowId>(() => { try { const s = store()?.getItem(KEY); return s === "30d" || s === "90d" ? s : "24h"; } catch { return "24h"; } });
   const [test, setTest] = useState(false), [asOf, setAsOf] = useState<number | null>(null), [pick, setPick] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const seq = useRef(0), inflight = useRef(false), again = useRef(false);
-  const peers = usePeers(win, test, asOf === null);
+  const peers = usePeers(win, test, asOf === null, live);
 
   const body = useMemo(() => P.requestBody(win, test, asOf, Date.now()), [win, test, asOf]);
   const load = useCallback(async () => {
@@ -92,7 +92,7 @@ export function DeskBridgeReliability({ nav }: { nav?: Nav }) {
         <div className="drl-tools">
           <span className="drl-live" role="status" data-on={live && asOf === null ? "1" : "0"}><i aria-hidden="true" /><span>{asOf !== null ? "Past moment" : live ? "Live" : "Paused"}</span></span>
           <button type="button" className="drl-btn alt" aria-keyshortcuts="P" disabled={asOf !== null} onClick={() => setLive(!live)}>{live ? "Pause" : "Resume"}</button>
-          <button type="button" className="drl-btn alt" disabled={busy} onClick={() => void load()}>{busy ? "Refreshing…" : "Refresh"}</button>
+          <button type="button" className="drl-btn alt" disabled={busy} onClick={() => { void load(); peers.reload(); }}>{busy ? "Refreshing…" : "Refresh"}</button>
           <div className="drl-seg" role="group" aria-label="Time shown as">{[{ id: false, label: "Local" }, { id: true, label: "UTC" }].map((m) => <button key={String(m.id)} type="button" aria-pressed={utc === m.id} onClick={() => setUtc(m.id)}>{m.label}</button>)}</div>
         </div>
       </div>
