@@ -131,6 +131,7 @@ docs/claude/AWAM-LOOPHOLE-PHASES-24NOV.md
 docs/claude/AWAM-LOVABLE-MIGRATION-15NOV.md
 docs/claude/AWAM-MAILBOX-UI-INHERIT-LAW-16NOV.md
 docs/claude/AWAM-MAX-FEATURE-CHECKLIST-10DEC.md
+docs/claude/AWAM-MAX-GETS-EVERYTHING-BUILT-10DEC.md
 docs/claude/AWAM-MOBILE-LOGIN-COUNTRY-REQUIREMENT-01NOV.md
 docs/claude/AWAM-NO-2FA-10NOV.md
 docs/claude/AWAM-PACKAGE-ORDER-AND-MAX-10DEC.md
@@ -538,6 +539,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08D
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-demo-390.png

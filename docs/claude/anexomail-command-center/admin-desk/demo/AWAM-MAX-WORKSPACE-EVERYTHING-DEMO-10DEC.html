@@ -1,0 +1,242 @@
+<title>Max Everything Built</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Demo: what Anexomail Business Max gets from the awam that is already built, with the real Rust and Lovable state read from the repo.">
+<style>
+/* Awam tokens copied from src/styles.css :root (one deliberate dark look) */
+:root{color-scheme:dark;--background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--muted:oklch(0.225 0.010 264);--muted-foreground:oklch(0.665 0.014 253);--primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--destructive:oklch(0.61 0.19 25);--border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--amber:oklch(0.78 0.13 80);--ok:oklch(0.72 0.12 250);--radius:.75rem;--ax-1:.25rem;--ax-2:.5rem;--ax-3:.75rem;--ax-4:1rem;--ax-5:1.5rem;
+/* Preserved Premium and Max sky (DESK-PALETTE-PREMIUM-MAX.md) */
+--sky1:#060B19;--sky2:#0A1730;--sky3:#0F3460;--mx-acc:#5FA8FF;--mx-acc2:#9CCBFF;--mx-acc3:#BFE0FF;--mx-text:#E8EEF9;--mx-soft:#A9BAD6;--mx-fine:#8FA6CC;--mx-rim:rgba(255,170,70,.4)}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1080px;margin:0 auto;display:grid;gap:var(--ax-5);min-width:0}
+h1{font-size:1.15rem;margin:0;letter-spacing:-.01em}
+h2{font-size:.9rem;margin:0 0 6px;letter-spacing:-.006em}
+h3{font-size:.8125rem;margin:0 0 4px}
+p{margin:6px 0}
+.note,.cap{color:var(--muted-foreground);font-size:12px;margin:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted-foreground);border:0;padding:0 14px;min-height:44px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--muted);color:var(--foreground)}
+.flag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);border:1px dashed var(--amber);border-radius:6px;padding:2px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:calc(var(--radius) - 2px);border:1px solid var(--border);background:transparent;color:var(--foreground);font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.need{outline:1px dashed var(--amber);outline-offset:3px}
+.known{outline:1px dashed var(--ok);outline-offset:3px}
+.sample-only{display:none}
+main[data-view=sample] .sample-only{display:revert}
+main[data-view=sample] .real-only{display:none}
+main[data-view=sample] ul.sample-only{display:grid}
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted-foreground);white-space:nowrap}
+/* plans row */
+.plans{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.pc{border:1px solid var(--border);background:var(--card);border-radius:var(--radius);padding:var(--ax-4);min-width:0}
+.pc b{display:block;font-size:13px}
+.pc .pr{font-size:1.25rem;font-weight:600;margin-top:4px}
+.pc .cap{margin-top:2px}
+/* Max card: the cinematic layer */
+.mx{position:relative;isolation:isolate;overflow:hidden;border-radius:calc(var(--radius) + 10px);border:1px solid rgba(160,200,255,.34);background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 45%,var(--sky3) 100%);color:var(--mx-text);padding:clamp(18px,4vw,36px);min-width:0}
+.mx::before{content:"";position:absolute;inset:-30%;z-index:-2;background:radial-gradient(40% 35% at 20% 25%,rgba(95,168,255,.35),transparent 70%),radial-gradient(35% 30% at 80% 15%,rgba(156,203,255,.22),transparent 70%),radial-gradient(45% 40% at 60% 85%,rgba(74,58,154,.35),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+.mx::after{content:"";position:absolute;left:8%;right:8%;bottom:-70px;height:140px;z-index:-1;background:radial-gradient(closest-side,var(--mx-rim),transparent);filter:blur(8px)}
+.runl{position:absolute;left:0;right:0;top:0;height:2px;z-index:1;background:linear-gradient(90deg,transparent 0,transparent 30%,var(--mx-acc2) 50%,transparent 70%,transparent 100%);background-size:200% 100%;animation:run 5s linear infinite}
+@keyframes drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+@keyframes run{from{background-position:200% 0}to{background-position:-200% 0}}
+body[data-light=off] .mx::before,body[data-light=off] .runl,body[data-light=off] .ring{animation:none}
+@media (prefers-reduced-motion:reduce){.mx::before,.runl{animation:none}.ring{transition:none}}
+.mx h2,.mx h3{color:var(--mx-text)}
+.mx .cap,.mx .note,.mx p{color:var(--mx-soft)}
+.mx .fine{color:var(--mx-fine);font-size:12px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mx-acc2)}
+.title{font-size:clamp(1.5rem,5vw,2.4rem);line-height:1.1;margin:6px 0 0;font-weight:600;letter-spacing:-.02em;background:linear-gradient(90deg,var(--mx-text),#8FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.price{font-size:clamp(2rem,7vw,3.4rem);font-weight:600;letter-spacing:-.03em;color:var(--mx-text);margin:10px 0 0;line-height:1}
+.price small{font-size:14px;color:var(--mx-soft);font-weight:400;letter-spacing:0}
+.mxgrid{display:grid;gap:var(--ax-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:var(--ax-4)}
+.glass{background:linear-gradient(160deg,rgba(18,28,52,.62),rgba(6,11,25,.78));backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(160,200,255,.28);border-radius:var(--radius);padding:var(--ax-4);min-width:0}
+.mx ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.mx li{padding-left:18px;position:relative;color:var(--mx-text);font-size:13px}
+.mx li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,var(--mx-acc3),var(--mx-acc))}
+.btn.mxb{background:linear-gradient(180deg,var(--mx-acc2),var(--mx-acc));color:#04122b;border-color:transparent;font-weight:600}
+.btn.ghost{border-color:rgba(160,200,255,.34);color:var(--mx-text)}
+/* meters */
+.meters{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:10px}
+.meter{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;min-width:0}
+.ring{--p:0;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--mx-acc2) calc(var(--p)*1%),rgba(255,255,255,.09) 0);display:grid;place-items:center;transition:--p 1.4s ease}
+.ring i{width:58px;height:58px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--mx-text)}
+.meter b{font-size:13px;color:var(--mx-text);display:block}
+.empty{border:1px dashed rgba(160,200,255,.34);border-radius:10px;padding:12px;color:var(--mx-soft);font-size:13px}
+.rows{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.rows li{border:1px solid rgba(160,200,255,.22);border-radius:10px;padding:9px 12px;display:grid;gap:2px;min-width:0;padding-left:12px}
+.rows li::before{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:11px;border:1px solid rgba(160,200,255,.3);border-radius:999px;padding:1px 8px;color:var(--mx-acc3)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
+.stack{display:grid;gap:4px;margin-top:8px;font-size:12px;color:var(--mx-soft)}
+.stack div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:10px}
+.stack b{color:var(--mx-text);font-weight:500}
+@media (max-width:560px){.stack div{grid-template-columns:1fr;gap:0}}
+.src{border:1px dashed var(--border);border-radius:var(--radius);padding:var(--ax-4)}
+[hidden]{display:none!important}
+
+/* second demo: what Max gets from the already built awam */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ax-4);margin-top:var(--ax-4)}
+.sum{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:transparent;color:var(--mx-soft);border:1px solid rgba(160,200,255,.34);border-radius:999px;padding:0 14px;min-height:44px;font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:rgba(95,168,255,.2);color:var(--mx-text);border-color:var(--mx-acc2)}
+.areas{display:grid;gap:var(--ax-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:12px;padding:0;list-style:none}
+.area{border:1px solid rgba(160,200,255,.26);border-radius:12px;background:linear-gradient(160deg,rgba(18,28,52,.55),rgba(6,11,25,.75));padding:12px;min-width:0;display:grid;gap:6px;align-content:start}
+.area button.head{all:unset;cursor:pointer;display:grid;gap:4px;min-height:44px;box-sizing:border-box}
+.area button.head:focus-visible{outline:2px solid var(--mx-acc2);outline-offset:3px;border-radius:8px}
+.area b{color:var(--mx-text);font-size:13px}
+.st{font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid;width:fit-content}
+.st.r{color:#9CCBFF;border-color:#5FA8FF}
+.st.m{color:#FFC47A;border-color:rgba(255,170,70,.7)}
+.st.b{color:#FF9D8A;border-color:rgba(255,130,110,.6)}
+.bar2{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--mx-acc),var(--mx-acc3));width:0;transition:width 1.2s ease}
+.det{display:none;border-top:1px solid rgba(160,200,255,.2);padding-top:8px;font-size:12.5px;color:var(--mx-soft)}
+.area[data-open=true] .det{display:block}
+.det ul{margin:6px 0 0;gap:4px}
+.det li{font-size:12.5px}
+.ord{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none;counter-reset:o}
+.ord li{counter-increment:o;border:1px solid rgba(160,200,255,.22);border-radius:10px;padding:9px 12px 9px 40px;position:relative;font-size:13px;color:var(--mx-text)}
+.ord li::before{content:counter(o);position:absolute;left:12px;top:9px;color:var(--mx-acc2);font-weight:600}
+.mx .ord li::before{width:auto;height:auto;background:none;border-radius:0;left:12px;top:9px}
+.ord li::after{display:none}
+.nomax{opacity:.7}
+@media (prefers-reduced-motion:reduce){.bar2 i{transition:none}}
+</style>
+<body data-light="on">
+<main data-view="real">
+<header>
+<h1>Business Max: everything already built in the awam</h1>
+<p class="note">A demo only. Same awam colours and the same Max sky as the first Max demo, which stays as it is. Every number below is read from the repo (ENDPOINTS-awam.csv and the sidebar), none is made up.</p>
+<div class="bar" style="margin-top:10px">
+<span class="seg" role="group" aria-label="View"><button type="button" id="v-area" aria-pressed="true">By area</button><button type="button" id="v-order" aria-pressed="false">Order of work</button></span>
+<span class="seg" role="group" aria-label="Light"><button type="button" id="l-on" aria-pressed="true">Light on</button><button type="button" id="l-off" aria-pressed="false">Light off</button></span>
+<span class="flag">Demo. No site code.</span>
+</div>
+</header>
+
+<section class="mx" aria-labelledby="t">
+<span class="runl" aria-hidden="true"></span>
+<div class="eyebrow">Anexomail Business Max</div>
+<h2 class="title" id="t">Everything the awam already has, in one workspace</h2>
+<p>Max gets every screen that exists in the app. Each feature is written once behind the one plan function, so the lower plans later receive a shorter list from the same code. Nothing is promised here that is not in the repo today.</p>
+
+<div class="sum" id="sum" aria-live="polite"></div>
+
+<div id="pane-area">
+<div class="chips" role="group" aria-label="Filter by state">
+<button class="chip" type="button" data-f="all" aria-pressed="true">All areas</button>
+<button class="chip" type="button" data-f="rust" aria-pressed="false">Rust twin written</button>
+<button class="chip" type="button" data-f="mixed" aria-pressed="false">Partly</button>
+<button class="chip" type="button" data-f="bun" aria-pressed="false">Gold still to convert</button>
+</div>
+<ul class="areas" id="areas"></ul>
+</div>
+
+<div id="pane-order" hidden>
+<h3 style="margin-top:14px">The order of the awam month (from the migration plan)</h3>
+<ol class="ord">
+<li>Foundation: sign-in, passkeys, organisation, settings, security</li>
+<li>Mail, People, Calendar</li>
+<li>Files and storage, billing</li>
+<li>AI</li>
+<li>ANEXOChat, the largest file, last</li>
+</ol>
+<p class="fine">Honest warning from the plan: 306 Bun-only endpoints in about three weeks, one proof at a time, is very tight. If the proofs do not fit, the list stays open and the date is told plainly, never written green.</p>
+</div>
+
+<div class="glass" style="margin-top:14px">
+<h3>What is new for Max only</h3>
+<p class="fine">Not in the repo yet. They live in the first Max demo and in the Max checklist.</p>
+<ul>
+<li>Capacity meters and the strict 125,000 users per company limit</li>
+<li>Many domains and addresses on the company's own domain</li>
+<li>Access transparency checked in the company's own browser</li>
+<li>One-button company export, named contact, key vault (design open)</li>
+</ul>
+</div>
+</section>
+
+<section class="real-only" aria-label="What is not true yet">
+<h2>What this page does not claim</h2>
+<ul>
+<li>Pro is the only package 100 percent green. No area here is written green.</li>
+<li>"Rust twin written" means the Rust code exists and the app tries it first, with the old Bun code as fallback. It is not proof.</li>
+<li>The state counts are from the 3 Nov table. Each area is counted again when its phase starts.</li>
+</ul>
+</section>
+</main>
+
+<script>
+(function(){
+var A=[
+{n:"Dashboard",s:1,f:[["dashboard.ts",5,5]]},
+{n:"Mail",s:5,f:[["mail.ts",14,13],["mail-compose.ts",17,17],["mail-predict.ts",3,3]]},
+{n:"People",s:1,f:[["contacts.ts",10,10],["people-import.ts",3,3]]},
+{n:"Calendar",s:1,f:[["calendar.ts",17,17]]},
+{n:"CRM",s:11,f:[["crm.ts",22,13]]},
+{n:"Org",s:11,f:[["org.ts",23,3]]},
+{n:"Analytics",s:8,f:[["analytics.ts",1,1],["revenue.ts",1,1]]},
+{n:"Safety, security and sign-in",s:10,f:[["security.ts",12,10],["auth.ts",25,2],["auth-passkey.ts",9,9]]},
+{n:"ANEXOChat",s:2,f:[["chat.ts",141,0]]},
+{n:"AI",s:3,f:[["ai.ts",21,0],["ai-automation.ts",14,0],["ai-credits.ts",10,0],["ai-studio.ts",9,0]]},
+{n:"Speed",s:7,f:[["perf.ts",8,0],["glitch.ts",3,0]]},
+{n:"Files and storage",s:1,f:[["files.ts",11,0],["storage.ts",8,6]]},
+{n:"Billing and plans",s:3,f:[["billing-sync.ts",12,7],["polar.ts",7,2]]},
+{n:"Move-In",s:2,f:[["movein.ts",5,3]]},
+{n:"Account: delete and export",s:1,f:[["account-deletion.ts",3,3]]},
+{n:"Company admin",s:14,f:[["admin.ts",10,0]]},
+{n:"Settings and integrations",s:9,f:[["settings.ts",12,6],["integrations.ts",12,10]]},
+{n:"Trial",s:1,f:[["trial.ts",9,7]],no:true},
+{n:"Release, support, handoff, language, workspace",s:1,f:[["release.ts",2,2],["support.ts",3,3],["handoff.ts",5,5],["locale.ts",4,4],["workspace.ts",4,4]]}
+];
+function tot(a){var t=0,r=0;a.f.forEach(function(x){t+=x[1];r+=x[2]});return{t:t,r:r}}
+function state(a){var o=tot(a);return o.r===o.t?"rust":(o.r===0?"bun":"mixed")}
+var T=0,R=0;A.forEach(function(a){var o=tot(a);T+=o.t;R+=o.r});
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var sum=document.getElementById("sum");
+function meter(label,val,of,txt){var m=el("div","meter");var ring=el("div","ring");var i=el("i",null,txt);ring.appendChild(i);ring.setAttribute("data-p",Math.round(val/of*100));var d=el("div");d.appendChild(el("b",null,label));d.appendChild(el("span","cap",val+" of "+of));m.appendChild(ring);m.appendChild(d);return m}
+sum.appendChild(meter("Endpoints in the Lovable gold",T,T,String(T)));
+sum.appendChild(meter("Rust twin written",R,T,Math.round(R/T*100)+"%"));
+sum.appendChild(meter("Gold still to convert",T-R,T,Math.round((T-R)/T*100)+"%"));
+var list=document.getElementById("areas");
+var labels={rust:["Rust twin written","r"],mixed:["Partly","m"],bun:["Gold still to convert","b"]};
+A.forEach(function(a,ix){
+ var o=tot(a),st=state(a);
+ var li=el("li","area");li.setAttribute("data-st",st);li.setAttribute("data-open","false");
+ var h=el("button","head");h.type="button";h.setAttribute("aria-expanded","false");h.setAttribute("aria-controls","d"+ix);
+ h.appendChild(el("b",null,a.n));
+ var s=el("span","st "+labels[st][1],labels[st][0]);h.appendChild(s);
+ h.appendChild(el("span","cap",o.r+" of "+o.t+" endpoints have a Rust twin"));
+ var b=el("div","bar2");b.setAttribute("aria-hidden","true");var bi=el("i");bi.setAttribute("data-w",Math.round(o.r/o.t*100));b.appendChild(bi);h.appendChild(b);
+ li.appendChild(h);
+ var d=el("div","det");d.id="d"+ix;
+ d.appendChild(el("div",null,a.no?"Not part of Business Max (trial only).":"Included in Business Max."));
+ var ul=el("ul");a.f.forEach(function(x){ul.appendChild(el("li",null,x[0]+": "+x[2]+" of "+x[1]+" with a Rust twin"))});
+ d.appendChild(ul);d.appendChild(el("div","fine",a.s+" screen file"+(a.s>1?"s":"")+" in the repo"));
+ li.appendChild(d);
+ if(a.no)li.classList.add("nomax");
+ h.addEventListener("click",function(){var open=li.getAttribute("data-open")==="true";li.setAttribute("data-open",open?"false":"true");h.setAttribute("aria-expanded",open?"false":"true")});
+ list.appendChild(li);
+});
+function paint(){document.querySelectorAll(".ring").forEach(function(r){r.style.setProperty("--p",r.getAttribute("data-p"))});document.querySelectorAll(".bar2 i").forEach(function(i){i.style.width=i.getAttribute("data-w")+"%"})}
+setTimeout(paint,60);
+document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){
+ document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x===c?"true":"false")});
+ var f=c.getAttribute("data-f");
+ document.querySelectorAll(".area").forEach(function(a){a.hidden=!(f==="all"||a.getAttribute("data-st")===f)});
+})});
+function view(v){document.getElementById("pane-area").hidden=v!=="area";document.getElementById("pane-order").hidden=v!=="order";document.getElementById("v-area").setAttribute("aria-pressed",v==="area");document.getElementById("v-order").setAttribute("aria-pressed",v==="order")}
+document.getElementById("v-area").onclick=function(){view("area")};
+document.getElementById("v-order").onclick=function(){view("order")};
+function light(on){document.body.setAttribute("data-light",on?"on":"off");document.getElementById("l-on").setAttribute("aria-pressed",on);document.getElementById("l-off").setAttribute("aria-pressed",!on)}
+document.getElementById("l-on").onclick=function(){light(true)};
+document.getElementById("l-off").onclick=function(){light(false)};
+})();
+</script>
+</body>
