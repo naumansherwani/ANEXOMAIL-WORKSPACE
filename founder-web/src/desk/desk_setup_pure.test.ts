@@ -200,11 +200,18 @@ describe("the page is registered like the Security Vault: owner only, behind the
     const nav = [{ key: "alerts" }, { key: "security" }, { key: "setup" }];
     expect(navFor(nav, "owner").map((n) => n.key)).toEqual(["alerts", "security", "setup"]); expect(navFor(nav, "agent").map((n) => n.key)).toEqual(["alerts"]); expect(navFor(nav, undefined).map((n) => n.key)).toEqual(["alerts"]);
   });
+  test("the lock box of the setup page carries his 23:07 words and the Security Vault lock keeps its own", () => {
+    const cards = read("DeskCards.tsx"), lock = read("DeskLock.tsx");
+    expect(cards).toContain("<DeskLock words={SETUP_LOCK}><DeskSetup />");
+    expect(cards).toMatch(/card\.id === "security"[^\n]*<DeskLock><DeskSecurity \/>/);
+    expect(lock).toContain("words = VAULT_LOCK");
+    expect(S.SETUP_LOCK.title + ". " + S.SETUP_LOCK.body).toBe("Guided cryptographic link setup and end-to-end escalation verification. Executive clearance only; this red zone is strictly sealed against operator access.");
+  });
   test("the sidebar item sits in Restricted Vault Perimeter beside the Security Vault; the page is inside the lock and has no Dashboard tile", () => {
     const shell = read("DeskShell.tsx"), cards = read("DeskCards.tsx");
     expect(shell).toContain('{ key: "setup", group: VAULT_GROUP, label: "Bridge Setup Wizard"'); expect(VAULT_GROUP).toBe("Restricted Vault Perimeter");
     expect(shell.indexOf('label: "Security Vault"')).toBeLessThan(shell.indexOf('label: "Bridge Setup Wizard"'));
-    expect(cards).toContain('card.id === "setup"'); expect(cards).toMatch(/title="Bridge Setup Wizard"[^\n]*<DeskLock><DeskSetup \/><\/DeskLock>/); expect(cards).toContain("!VAULT_ONLY.includes(c.id)");
+    expect(cards).toContain('card.id === "setup"'); expect(cards).toMatch(/title="Bridge Setup Wizard"[^\n]*<DeskLock words=\{SETUP_LOCK\}><DeskSetup \/><\/DeskLock>/); expect(cards).toContain("!VAULT_ONLY.includes(c.id)");
   });
   test("the screen calls only the three doors under the vault prefix and never another side", () => {
     for (const p of [S.PATH_STATE, S.PATH_START, S.PATH_CHECK]) expect(p.startsWith("/desk/v1/vault/setup/")).toBe(true);
