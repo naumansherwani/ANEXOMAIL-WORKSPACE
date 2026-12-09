@@ -53,6 +53,8 @@ const NAV: NavItem[] = [
   // his 1 Dec 2026 14:43 word: the Security health (all of it, as built) MOVES into ONE folder at the END of the rail named SECURITY VAULT. Nothing is rebuilt: the same page, the same /dashboard/security route, the same code.
   // (the lock, so that only he opens it, is the NEXT step he gives; this step is the move only)
   { key: VAULT_KEY, group: VAULT_GROUP, label: "Security Vault", glyph: ico("M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"), live: true },
+  // his 9 Dec 2026 22:03 and 22:08 words: the Bridge Setup Wizard (U12) sits beside the Security Vault in Restricted Vault Perimeter, for the Chairman alone (navFor hides it from staff), behind the same passkey lock.
+  { key: "setup", group: VAULT_GROUP, label: "Bridge Setup Wizard", glyph: ico("M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"), live: true },
 ];
 const PIN_KEY = "anexo.desk.pins";
 const readPins = (): string[] => { try { const v = JSON.parse(window.localStorage.getItem(PIN_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };

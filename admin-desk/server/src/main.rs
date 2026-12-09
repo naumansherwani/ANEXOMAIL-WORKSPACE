@@ -36,6 +36,7 @@ mod bridge_screen;
 mod bridge_refused;   // BL-29CC1-D5C U10 (AD71): the Refused crossings screen doors, read only except Mark seen, never a call to Executive Command
 mod bridge_reliability;   // BL-29CC1-D5C U11 (AD76): the Reliability tab door, read only, HTTP/3 only, closed shapes, never a call to Executive Command
 mod bridge_peers;   // BL-29CC1-D5C U11 peer screen (AD80): the sending program of every arrival line, read only, HTTP/3 only, closed shapes, never a call to Executive Command
+mod bridge_setup;   // BL-29CC1-D5C U12 Bridge Setup Wizard (AD81): owner only behind the vault lock, three doors under /desk/v1/vault/setup/ (HMAC-SHA-512), the Hub only answers, the receipt is signed by Ed25519 AND ML-DSA-65
 mod level;   // BL-29CC1-EXECWORD: the staff hierarchy doors (AD60), Tokio timeout + join + watch + semaphore
 mod pressure;
 mod security;
@@ -188,6 +189,7 @@ async fn main() {
         .route("/desk/v1/level/set", post(level::set))   // chairman only, open vault, ONE fresh hardware touch
         .route("/desk/v1/bridge/refused", post(bridge_refused::screen)).route("/desk/v1/bridge/refused/seen", post(bridge_refused::seen)).route("/desk/v1/bridge/refused/proof", post(bridge_refused::proof)).route("/desk/v1/bridge/refused/check", post(bridge_refused::check)).route("/desk/v1/bridge/reliability", post(bridge_reliability::reliability)).route("/desk/v1/bridge/peers", post(bridge_peers::peers)).route("/desk/v1/bridge/peers/check", post(bridge_peers::check))   // BL-29CC1-D5C U10 (AD71): any active staff, HTTP/3 only, closed shapes
         .route("/desk/v1/bridge/screen", post(bridge_screen::screen))   // BL-29CC1-D5: the Bridge screen read door (any active staff, read only, HTTP/3 only)
+        .route("/desk/v1/vault/setup/state", post(bridge_setup::state)).route("/desk/v1/vault/setup/start", post(bridge_setup::start)).route("/desk/v1/vault/setup/check", post(bridge_setup::check))   // BL-29CC1-D5C U12 Bridge Setup Wizard (AD81)
         .route("/desk/v1/vault/lock/status", post(vault_gate::status))
         .route("/desk/v1/vault/lock/pq-register", post(vault_gate::pq_register))
         .route("/desk/v1/vault/unlock", post(vault_gate::unlock))

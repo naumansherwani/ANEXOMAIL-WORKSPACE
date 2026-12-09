@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { hideRetired, ACT_LABEL, CARDS, actBody, actMessage, actsFor, chordTarget, comboTarget, needsConfirm, shortcutLabel, typingTarget, alertFilter, asAlerts, cardProblems, cardById, deskSub, filterAlerts, route } from "./desk_cards";
+import { NO_SHORTCUT, VAULT_ONLY, navFor, hideRetired, ACT_LABEL, CARDS, actBody, actMessage, actsFor, chordTarget, comboTarget, needsConfirm, shortcutLabel, typingTarget, alertFilter, asAlerts, cardProblems, cardById, deskSub, filterAlerts, route } from "./desk_cards";
 test("the registry has no dead card: every card has a route, a phase, and says what it waits for", () => { expect(cardProblems()).toEqual([]); expect(CARDS.length).toBeGreaterThanOrEqual(11); });
 test("the registry checker really catches a dead card", () => {
   const bad = { id: "x", key: "a", label: "X", track: "nope" as never, phase: "Z", wired: true, onBar: false, what: "w", waits: "" };
@@ -19,7 +19,7 @@ test("shortcuts: g arms, then a letter opens its card, g d goes home, keys are u
   expect(chordTarget(false, "g")).toBe("arm"); expect(chordTarget(false, "a")).toBeNull();
   expect(chordTarget(true, "a")).toBe("/dashboard/alerts"); expect(chordTarget(true, "S")).toBe("/dashboard/services"); expect(chordTarget(true, "d")).toBe("/dashboard"); expect(chordTarget(true, "z")).toBeNull();
   expect(shortcutLabel("alerts")).toBe("Alt+Shift+A"); expect(shortcutLabel("home")).toBe("Alt+Shift+D");
-  expect(new Set(CARDS.map((c) => c.key)).size).toBe(CARDS.length);
+  { const keyed = CARDS.filter((c) => !NO_SHORTCUT.includes(c.id)); expect(new Set(keyed.map((c) => c.key)).size).toBe(keyed.length); expect(CARDS.filter((c) => NO_SHORTCUT.includes(c.id)).every((c) => c.key === "")).toBe(true); }   // the cards with no shortcut (Settings, Bridge Setup Wizard) carry an empty key by rule; every other key is unique
   expect(typingTarget({ tagName: "INPUT" })).toBe(true); expect(typingTarget({ tagName: "DIV" })).toBe(false); expect(typingTarget(null)).toBe(false);
 });
 

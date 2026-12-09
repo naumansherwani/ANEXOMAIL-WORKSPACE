@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import type { Snapshot } from "./desk_stream";
 import { asServices, ago } from "./desk_bridge_pure";
 import { trendOf, trendWords, sparkSegments } from "./desk_trend_pure";
-import { VAULT_KEY, ACT_LABEL, CARDS, actBody, actMessage, actsFor, needsConfirm, type AlertAct, type AlertRow, alertFilter, asAlerts, cardById, filterAlerts, route, shortcutLabel } from "./desk_cards";
+import { VAULT_ONLY, ACT_LABEL, CARDS, actBody, actMessage, actsFor, needsConfirm, type AlertAct, type AlertRow, alertFilter, asAlerts, cardById, filterAlerts, route, shortcutLabel } from "./desk_cards";
 import { DeskLink, type Nav } from "./DeskNav";
 import { canSeeTech, systemsModel, type Level } from "./desk_systems_pure";
 import { barModel } from "./desk_bridge_pure";
@@ -21,6 +21,7 @@ import { DeskBindException } from "./DeskBindException";
 import { DeskConsent } from "./DeskConsent";
 import { DeskQueuePressure, DeskSlaRisk } from "./DeskPressure";
 import { DeskSecurity } from "./DeskSecurity";
+import { DeskSetup } from "./DeskSetup";
 import { DeskTeam } from "./DeskTeam";
 import { DeskCustomers } from "./DeskCustomers";
 import { DeskDeliverability } from "./DeskDeliverability";
@@ -64,7 +65,7 @@ const Arrow = () => <span className="dcc-go" aria-hidden="true">→</span>;
 export function DeskCardGrid({ nav }: { nav: Nav }) {
   return (
     <section className="dcc" aria-label="Desk areas"><style>{CSS}</style>
-      {CARDS.filter((c) => !c.onBar && c.id !== VAULT_KEY).map((c) => (
+      {CARDS.filter((c) => !c.onBar && !VAULT_ONLY.includes(c.id)).map((c) => (
         <DeskLink key={c.id} to={route(c.id)} nav={nav} className="dcc-card" keys={shortcutLabel(c.id)} badge>
           <p className="dcc-k">{c.label}<Arrow /></p>
           <p className="dcc-v">{c.wired ? c.what : c.waits}</p>
@@ -128,6 +129,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "deliverability") return <Shell title="Deliverability" back nav={nav}><p>{card.what}.</p><DeskDeliverability /><DeskMailPosture /></Shell>;
   if (card.id === "customers") return <Shell title="Customers and plans" back nav={nav}><p>{card.what}.</p><DeskCustomers plansFrame={snap.data.plans} /></Shell>;
   if (card.id === "staff") return <Shell title="Anexo Team" back nav={nav}><DeskTeam /></Shell>;
+  if (card.id === "setup") return <Shell title="Bridge Setup Wizard" back nav={nav}><p>{card.what}.</p><DeskLock><DeskSetup /></DeskLock></Shell>;   // his 9 Dec 2026 U12: owner only, behind the same passkey lock as the Security Vault, no Dashboard tile
   if (card.id === "security") return <Shell title="Security Vault" back nav={nav}><KeyTransferFinish /><DeskLock><DeskSecurity /><DeskKeyLog /><DeskVault /><BridgeWindow /></DeskLock></Shell>;
   if (card.id === "queue") return <Shell title="Queue pressure" back nav={nav}><p>{card.what}.</p><DeskQueuePressure /></Shell>;
   if (card.id === "sla") return <Shell title="Live SLA clock" back nav={nav}><p>{card.what}.</p><DeskSlaRisk /></Shell>;

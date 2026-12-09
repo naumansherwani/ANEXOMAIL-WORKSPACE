@@ -10465,6 +10465,366 @@
    "status": "ok",
    "deadline": "2026-12-31",
    "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-319",
+   "why": "U12-1 Bridge Setup Wizard in real code: the run record",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_setup_run (",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-320",
+   "why": "U12-2 Bridge Setup Wizard in real code: the end of a run is its own sealed row",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_setup_run_end",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-321",
+   "why": "U12-3 Bridge Setup Wizard in real code: the setup receipt",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "CREATE TABLE IF NOT EXISTS desk.fadm_setup_receipt",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-322",
+   "why": "U12-4 Bridge Setup Wizard in real code: owner alone",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_owner_ok(p uuid)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-323",
+   "why": "U12-5 Bridge Setup Wizard in real code: key age levels",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_key_level(p_days integer)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-324",
+   "why": "U12-6 Bridge Setup Wizard in real code: the six stages are read only from records the hub already keeps",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_stages(p_run bigint",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-325",
+   "why": "U12-7 Bridge Setup Wizard in real code: the plain reason comes from the link's own history",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_reason(p_why text, p_link_on boolean)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-326",
+   "why": "U12-8 Bridge Setup Wizard in real code: window was closed is a real word of the hub",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "WHEN p_why = 'off' THEN 'window_closed'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-327",
+   "why": "U12-9 Bridge Setup Wizard in real code: start twice gives the same run",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.fadm_setup_start(p_actor uuid",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-328",
+   "why": "U12-10 Bridge Setup Wizard in real code: the state door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.fadm_setup_state(p_actor uuid",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-329",
+   "why": "U12-11 Bridge Setup Wizard in real code: the receipt body is recomputed by sql at the seal",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_receipt_body(p_run bigint",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-330",
+   "why": "U12-12 Bridge Setup Wizard in real code: two algorithms, two different signatures",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "CHECK (ed_sig_digest <> pq_sig_digest)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-331",
+   "why": "U12-13 Bridge Setup Wizard in real code: the seal door",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.fadm_setup_seal(p_actor uuid",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-332",
+   "why": "U12-14 Bridge Setup Wizard in real code: the run chain",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "CREATE TRIGGER setup_run_tr BEFORE INSERT ON desk.fadm_setup_run ",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-333",
+   "why": "U12-15 Bridge Setup Wizard in real code: the receipt chain",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "CREATE TRIGGER setup_receipt_tr BEFORE INSERT",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-334",
+   "why": "U12-16 Bridge Setup Wizard in real code: nothing can be changed or cut",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "BEFORE UPDATE OR DELETE ON desk.%I FOR EACH ROW EXECUTE FUNCTION desk.bridge_append_only()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-335",
+   "why": "U12-17 Bridge Setup Wizard in real code: a run closes itself after 15 minutes",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_run_close(p_run bigint)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-336",
+   "why": "U12-18 Bridge Setup Wizard in real code: the setup record verifies itself",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.fadm_setup_verify()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-337",
+   "why": "U12-19 Bridge Setup Wizard in real code: coherence audit",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "FUNCTION desk.setup_audit()",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-338",
+   "why": "U12-20 Bridge Setup Wizard in real code: the check door has a row-count guard",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "why := 'shrunk'",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-339",
+   "why": "U12-21 Bridge Setup Wizard in real code: bulkhead and rights",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "pg_try_advisory_xact_lock(hashtextextended('bridge.setup.start.",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-340",
+   "why": "U12-22 Bridge Setup Wizard in real code: the app login only the five doors",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD81.sql",
+   "must": "GRANT EXECUTE ON FUNCTION desk.fadm_setup_state(uuid, text)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-341",
+   "why": "U12-23 Bridge Setup Wizard in real code: the rust doors",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_setup.rs",
+   "must": "pub async fn state(h: HeaderMap, body: Bytes) -> Response",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-342",
+   "why": "U12-24 Bridge Setup Wizard in real code: closed request and closed answer shapes",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_setup.rs",
+   "must": "pub const STATE_FIELDS: [&str; 12]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-343",
+   "why": "U12-25 Bridge Setup Wizard in real code: the network pin is only said set or not set",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_setup.rs",
+   "must": "pub fn pin_word_of(list: &str)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-344",
+   "why": "U12-26 Bridge Setup Wizard in real code: the receipt is signed by both algorithms or not at all",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_setup.rs",
+   "must": "let (Some(ed), Some(pqs)) = (crate::signed::signer(), crate::pq::signer()) else { return false };",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-345",
+   "why": "U12-27 Bridge Setup Wizard in real code: the ml-dsa-65 signature has its own domain",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_setup.rs",
+   "must": "pub const CTX_SETUP: &[u8] = b\"anexo-desk-setup-receipt-v1\";",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-346",
+   "why": "U12-28 Bridge Setup Wizard in real code: rule 52 for this phase, stated in code",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/bridge_setup.rs",
+   "must": "pub const RULE52_SETUP: &str",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-347",
+   "why": "U12-29 Bridge Setup Wizard in real code: the three routes are mounted",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/vault/setup/state\", post(bridge_setup::state))",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-348",
+   "why": "U12-30 Bridge Setup Wizard in real code: the screen reads every answer strictly",
+   "file": "founder-web/src/desk/desk_setup_pure.ts",
+   "must": "export function parseState(j: unknown): View | null",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-349",
+   "why": "U12-31 Bridge Setup Wizard in real code: the send test escalation panel in every state",
+   "file": "founder-web/src/desk/desk_setup_pure.ts",
+   "must": "export function runPanel(v: View, run: Run | null",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-350",
+   "why": "U12-32 Bridge Setup Wizard in real code: the plain reason never a bare number",
+   "file": "founder-web/src/desk/desk_setup_pure.ts",
+   "must": "export function plainReason(run: Run)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-351",
+   "why": "U12-33 Bridge Setup Wizard in real code: the differences from the demo are named",
+   "file": "founder-web/src/desk/desk_setup_pure.ts",
+   "must": "export const DIFFERENCES: string[]",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-352",
+   "why": "U12-34 Bridge Setup Wizard in real code: the screen starts one run and nothing else",
+   "file": "founder-web/src/desk/DeskSetup.tsx",
+   "must": "deskCall(\"POST\", S.PATH_START, {})",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-353",
+   "why": "U12-35 Bridge Setup Wizard in real code: check receipt again, in the browser",
+   "file": "founder-web/src/desk/DeskSetup.tsx",
+   "must": "S.parseCheck(r.json)",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-354",
+   "why": "U12-36 Bridge Setup Wizard in real code: the card is owner only, not a dashboard tile",
+   "file": "founder-web/src/desk/desk_cards.ts",
+   "must": "export const VAULT_ONLY: readonly string[] = [VAULT_KEY, \"setup\"];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-355",
+   "why": "U12-37 Bridge Setup Wizard in real code: no new dashboard shortcut",
+   "file": "founder-web/src/desk/desk_cards.ts",
+   "must": "export const NO_SHORTCUT: readonly string[] = [\"settings\", \"setup\"];",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-356",
+   "why": "U12-38 Bridge Setup Wizard in real code: the sidebar name is bridge setup wizard",
+   "file": "founder-web/src/desk/DeskShell.tsx",
+   "must": "label: \"Bridge Setup Wizard\"",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-357",
+   "why": "U12-39 Bridge Setup Wizard in real code: behind the same passkey lock",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "<DeskLock><DeskSetup /></DeskLock>",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-29CC1-D5C-358",
+   "why": "U12-40 Bridge Setup Wizard in real code: the words of the approved demo are the words of the screen, tested against the demo file",
+   "file": "founder-web/src/desk/desk_setup_pure.test.ts",
+   "must": "SETUP-WIZARD-DEMO-09DEC.html",
+   "status": "ok",
+   "deadline": "2026-12-31",
+   "fail_after": "2099-01-01"
   }
  ]
 }

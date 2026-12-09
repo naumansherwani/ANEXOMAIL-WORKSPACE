@@ -18,6 +18,7 @@ export const CARDS: Card[] = [
   { id: "bind", key: "0", label: "Company confirmation", track: "lookup", phase: "B13", wired: true, onBar: false, what: "Tie a case to its customer company by hand: one person proposes, a different person confirms", waits: "" },
   { id: "queue", key: "q", label: "Queue pressure", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Open, waiting and at-risk cases by queue", waits: "" },
   { id: "security", key: "e", label: "Security Vault", track: "lookup", phase: "D6", wired: true, onBar: false, what: VAULT_CARD_WHAT, waits: "" },
+  { id: "setup", key: "", label: "Bridge Setup Wizard", track: "lookup", phase: "BL-29CC1-D5C", wired: true, onBar: false, what: "The Chairman's check that the link to Executive Command is set up and works: the program key, the network pin, a signed daily glance, a test escalation and a sealed receipt", waits: "" },
   { id: "staff", key: "t", label: "Anexo Team", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Everyone who works in this Hub: who is online, who is on shift, who holds temporary access right now", waits: "" },
   { id: "deliverability", key: "v", label: "Deliverability", track: "lookup", phase: "1m-5", wired: true, onBar: false, what: "Which company domains pass SPF, DKIM, DMARC and MX, which checks are stale, and which domains are stuck in verification", waits: "" },
   { id: "settings", key: "", label: "Settings", track: "lookup", phase: "BL-R3A0-MIGRATE", wired: true, onBar: false, what: "Your look on this device: the account button, its soft light and the light speed", waits: "" },
@@ -27,8 +28,10 @@ export const CARDS: Card[] = [
 ];
 /** his 1 Dec 2026 14:43 word: the Security health MOVES from the dashboard grid into the folder SECURITY VAULT at the end of the rail. Same card, same page, same code; only its place changes. */
 export const VAULT_GROUP = "Restricted Vault Perimeter", VAULT_KEY = "security";
+/** U12 (his 9 Dec 2026 22:03 and 22:08 words): the Bridge Setup Wizard lives in the same folder as the Security Vault, for the Chairman alone, behind the same passkey lock, and has NO tile on the Dashboard ("DASHBOARD PE KOI SHORT CUTS AB AUR NAHI BANYE GA"). Every place that hides the Security Vault from staff or from the Dashboard grid uses this one list. */
+export const VAULT_ONLY: readonly string[] = [VAULT_KEY, "setup"];
 /** Cards with no keyboard shortcut: all 36 letters and digits are taken, so Settings opens by click (his 6 Dec 2026 Settings page). */
-export const NO_SHORTCUT: readonly string[] = ["settings"];
+export const NO_SHORTCUT: readonly string[] = ["settings", "setup"];
 export const route = (id: string) => `/dashboard/${id}`;
 export const cardById = (id: string) => CARDS.find((c) => c.id === id) ?? null;
 /** /dashboard/<sub> -> "<sub>"; "" for the home dashboard. */
@@ -133,4 +136,4 @@ export function typingTarget(t: { tagName?: string; isContentEditable?: boolean 
 }
 
 /** SV-3: the Security Vault folder exists in the rail ONLY for the owner role (the server answers 404 to anyone else; this is not the lock, only the absence of a dead link). */
-export function navFor<T extends { key: string }>(nav: T[], role: string | undefined): T[] { return role === "owner" ? nav : nav.filter((n) => n.key !== VAULT_KEY); }
+export function navFor<T extends { key: string }>(nav: T[], role: string | undefined): T[] { return role === "owner" ? nav : nav.filter((n) => !VAULT_ONLY.includes(n.key)); }
