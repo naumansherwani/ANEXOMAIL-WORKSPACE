@@ -256,6 +256,13 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
       rm -f "$RS"
     fi
     echo "TIME rust (seconds): $((SECONDS - T_RUST_START))"
+    # P4 AW-R52-A proof (read only, prints only the PUBLIC key id): the dashboard answers carry Ed25519 AND ML-DSA-65 signatures the browser kernel checks
+    ak="$(curl -s --max-time 6 "${RPC:-http://127.0.0.1:3200}/rpc/answer-keys" 2>/dev/null </dev/null)"
+    akid="$(printf '%s' "$ak" | sed -n 's/.*"kid":"\([0-9a-f]*\)".*/\1/p')"
+    aalg="$(printf '%s' "$ak" | sed -n 's/.*"alg":"\([^"]*\)".*/\1/p')"
+    ahdr="$(curl -s -D - -o /dev/null --max-time 8 -X POST -H 'content-type: application/json' -H 'x-ax-nonce: 00112233445566778899aabbccddeeff' -d '{}' "${RPC:-http://127.0.0.1:3200}/rpc/dashboard.summary" 2>/dev/null </dev/null | grep -ci '^x-ax-sig: v1\.')"
+    if [ -n "$akid" ] && [ "${ahdr:-0}" -ge 1 ]; then echo "   PROOF answers: dashboard answers signed ($aalg), key id $akid; the browser kernel checks both signatures (Data unavailable if one fails)"
+    else echo "   PROOF answers: NOT signed yet (key page: ${akid:-none}, signed header: ${ahdr:-0}); the dashboard shows Data unavailable until the Rust step is installed. Send these lines to Claude."; fi
   fi
   # TEST ACCOUNTS (his 10 Dec 2026 03:23 word: the password is asked by the WEB install, twice, like the Hub; the SQL line stays untouched). max-account.sh comes from
   # origin/main, asks only when an account is missing or its password was not yet given, and never stores the password. It does not change this script's exit code.

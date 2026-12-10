@@ -11611,6 +11611,168 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORD 11 Dec 2026 00:10 PKT: YEH AWAM SE VAADA HAI MERA, TOP PE LIKHO TAAKAY CLAUDE STRICTLY FOLLOW KARAY."
+  },
+  {
+   "id": "BL-AWAM-MX-102",
+   "file": "server/rust/ansign_core.rs",
+   "must": "anexo-awam-answer-v1",
+   "status": "ok",
+   "why": "P4 AW-R52-A: The one message that is signed and the doors that are signed",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-103",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "k.pq.try_sign(",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Both signatures on every signed answer, never one alone",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-104",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "fn keys_page",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Public keys for the browser kernel",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-105",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "mode(0o600)",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Private keys never leave the server and are never in the repo",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-106",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "ansign_glue::mw",
+   "status": "ok",
+   "why": "P4 AW-R52-A: The signer reaches the server in the ONE web line",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-107",
+   "file": "docs/cursor-work/server/cargo_migration_deps.py",
+   "must": "NEED_ANSIGN",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Pure Rust crates, no C",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-108",
+   "file": "web-wasm/src/answer.rs",
+   "must": "pub fn verify(",
+   "status": "ok",
+   "why": "P4 AW-R52-A: The footer promise: a Rust WebAssembly kernel verifies every answer",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-109",
+   "file": "web-wasm/src/lib.rs",
+   "must": "answer_verify",
+   "status": "ok",
+   "why": "P4 AW-R52-A: The kernel exposes the verify to the site",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-110",
+   "file": "src/lib/kernel/pin.gen.ts",
+   "must": "0.27.0",
+   "status": "ok",
+   "why": "P4 AW-R52-A: One kernel, one build for awam and founder",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-111",
+   "file": "src/lib/kernel/kernel.ts",
+   "must": "answerVerify",
+   "status": "ok",
+   "why": "P4 AW-R52-A: The site can ask the kernel",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-112",
+   "file": "src/lib/answer-verify.ts",
+   "must": "Data unavailable",
+   "status": "ok",
+   "why": "P4 AW-R52-A: A failed check shows Data unavailable, never a number",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-113",
+   "file": "src/lib/rpc.ts",
+   "must": "isVerifiedProcedure(procedure)",
+   "status": "ok",
+   "why": "P4 AW-R52-A: The dashboard of every package is verified",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-114",
+   "file": "src/lib/answer-verify.ts",
+   "must": "ANSWER_UNVERIFIED_STATUS = 598",
+   "status": "ok",
+   "why": "P4 AW-R52-A: No downgrade to an unsigned path",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-115",
+   "file": "src/lib/answer-verify.test.ts",
+   "must": "SIGNED_PREFIXES",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Server and browser cannot drift apart",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-116",
+   "file": "web-wasm/src/answer_vector.txt",
+   "must": "VECTOR_HEADER=",
+   "status": "ok",
+   "why": "P4 AW-R52-A: A different implementation verifies what the server signed",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-117",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "PROOF answers",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Seen on his server paste",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-118",
+   "file": "docs/claude/RULE-52-COMBO-LAW-24NOV.md",
+   "must": "NINETEENTH ENTRY (awam answer signing",
+   "status": "ok",
+   "why": "P4 AW-R52-A: Rule 52 auto-research law",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
+  },
+  {
+   "id": "BL-AWAM-MX-119",
+   "file": "founder-web/src/kernel.pin.ts",
+   "must": "0.27.0",
+   "status": "ok",
+   "why": "P4 AW-R52-A: One kernel",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01"
   }
  ]
 }

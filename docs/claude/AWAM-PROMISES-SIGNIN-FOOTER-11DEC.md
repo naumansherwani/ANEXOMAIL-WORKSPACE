@@ -30,7 +30,7 @@ Sign-in box: Enter The Global Grid; Email; Password; Save password; Sign in; For
 ## Honest state per promise (11 Dec 2026, from code and his pastes; update this table in the same step as any change)
 | Promise line | State today | Phase that delivers it |
 |---|---|---|
-| A Rust WebAssembly kernel verifies every answer | OPEN. The kernel is served and used (attachments, chat files, live ticks) but no screen verifies an answer; only hmac_verify exists in kernel.ts. The awam kernel pin is 0.17.0 while the crate is 0.26.0 (two kernel tests fail today) | P4 AW-R52-A, STARTED 11 Dec |
+| A Rust WebAssembly kernel verifies every answer | OPEN. The kernel is served and used (attachments, chat files, live ticks) but no screen verifies an answer; only hmac_verify exists in kernel.ts. The awam kernel pin is 0.17.0 while the crate is 0.26.0 (two kernel tests fail today) | P4 AW-R52-A, STARTED 11 Dec. CODE WRITTEN + TESTED 11 Dec (dashboard doors, all packages): server signs with Ed25519 AND ML-DSA-65, kernel 0.27.0 answer@1 checks both, failed check = Data unavailable. NOT INSTALLED, NOT GREEN until his web line and my live Chrome look. Other areas are not verified yet (not claimed) |
 | Rust + Tokio + Axum engine | PARTLY. 162 of 386 awam endpoints have a Rust twin; 224 are still Bun | P7 migration by area, Org first |
 | Live WebTransport over UDP, QUIC | PARTLY. The shared WebTransport session exists (B4); the Max dashboard live feed still shows a 30 second poll | P5 |
 | HTTP/3 | OPEN. awam is Caddy HTTP/2 (WEBSITE-PROMISES P2 open until K5b) | P6 |

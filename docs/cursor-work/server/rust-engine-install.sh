@@ -15,6 +15,7 @@
 #   security -> server/rust/security_core.rs + security_glue.rs (Security page: asli sessions/devices/logins + live TLS)  [pehle E39 SQL]
 #   evidence -> server/rust/evidence_core.rs + evidence_glue.rs (attach_core.rs saath) (appeal ke saboot: screenshots/PDF/docs — tokio stream upload, clamd, allowlist; appeal 20,000 characters; `appeal.device.open`)  [pehle E72 SQL; attach ke saath]
 #   dav    -> server/rust/dav_core.rs    + dav_glue.rs    (CalDAV C1 sirf padhna: /dav/*, app password procs + secret calendar link /dav/feed/<key>.ics; Caddy alag: caddy-caldav.sh)  [pehle E80 + E81 SQL + .env CALDAV_PEPPER]
+#   ansign  -> server/rust/ansign_core.rs + ansign_glue.rs (P4 AW-R52-A: dashboard answers signed with Ed25519 AND ML-DSA-65, keys at GET /rpc/answer-keys; 2 crates ed25519-dalek + fips204)  [koi SQL nahi]
 #   latency -> server/rust/latency_core.rs + latency_glue.rs (AX9b: p50/p95/p99 middleware, numbers 127.0.0.1:3601/latency)  [koi SQL nahi]
 #   wtrpc  -> server/rust/wtrpc_core.rs + wtrpc_glue.rs (WebTransport `/wt/rpc`: WASM kernel ka EK transport, har proc wohi dispatcher se; koi proc nahi rakhta)  [koi SQL nahi]
 #   analytics -> server/rust/analytics_core.rs + analytics_glue.rs (Analytics Center: response debt, thread economics, deep work, leaks, promise SLA, forecast, team, founder overview)  [pehle E89 SQL]
@@ -58,7 +59,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; signx) echo "vault_core.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -229,6 +230,14 @@ CFG={
               '        .layer(axum::middleware::from_fn(latency_glue::mw))\n        .layer(cors);\n',
               'router: latency middleware cors se andar', 'latency_glue::mw')
            ]},
+ # ansign (P4 AW-R52-A, Rule 52, 11 Dec 2026): the answers of the dashboard doors are signed with Ed25519 AND ML-DSA-65 (header x-ax-sig), the browser kernel checks BOTH.
+ # ONE axum middleware layer (same anchor as latency, placed in front of it) + std-only core; GET /rpc/answer-keys serves the public keys. No proc, no SQL. Seeds are made at first start in /var/lib/anexomail/answer-keys (chmod 600).
+ "ansign": {"public": False, "label": "ansign", "procs": [],
+           "late_replace": [
+             ('        .layer(cors);\n',
+              '        .layer(axum::middleware::from_fn(ansign_glue::mw))\n        .layer(cors);\n',
+              'router: answer signing middleware cors se andar', 'ansign_glue::mw')
+           ]},
  # attach (G38): bheji jane wali mail ke attachments (stream upload, org-ke-andar SHA-256 dedup, clamd, quota). SQL E48 PEHLE.
  # Routes: POST /file/attach (upload), GET /file/attach/get?id= (download). Thread read ka `url` (jo server ka disk_path de deta tha) band + `stored` flag.
  "attach": {"public": False, "label": "attach",    "procs": ['"mail.attach.limits"','"mail.attach.remove"'],
@@ -359,7 +368,8 @@ done
 NEED_CARGO=0
 NEED_EMOJI=0
 case " $MODS " in *" mig "*|*" security "*) NEED_CARGO=1;; esac
-case " $MODS " in *" emoji "*) NEED_CARGO=1; NEED_EMOJI=1;; esac   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
+case " $MODS " in *" emoji "*) NEED_CARGO=1; NEED_EMOJI=1;; esac
+case " $MODS " in *" ansign "*) NEED_CARGO=1; NEED_ANSIGN=1;; esac   # ansign: ed25519-dalek + fips204 (pure Rust)   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
 # FAST BUILD (his 10 Dec 2026 20:58 PKT word: FIX THE COMPILE TIME): the release profile (opt-level z + fat LTO + 1 codegen unit) made one build ~257 s.
 # cargo_fast_profile.py sets opt-level 2, thin LTO, 16 codegen units on the COPY (idempotent); the normal Cargo.toml backup, install and rollback below carry it.
 NEED_CARGO=1
@@ -372,6 +382,7 @@ if [ "$NEED_CARGO" -eq 1 ]; then
   crc=0
   case " $MODS " in *" mig "*|*" security "*) python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try"; crc=$?;; esac
   if [ "$crc" -eq 0 ] && [ "$NEED_EMOJI" -eq 1 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" emoji; crc=$?; fi
+  if [ "$crc" -eq 0 ] && [ "${NEED_ANSIGN:-0}" -eq 1 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" ansign; crc=$?; fi
   if [ "$crc" -eq 0 ]; then
     show docs/cursor-work/server/cargo_fast_profile.py >"$T/cargo_fast_profile.py"
     [ -s "$T/cargo_fast_profile.py" ] || { echo "FAIL: repo (origin/main) mein docs/cursor-work/server/cargo_fast_profile.py nahi — git fetch hua?"; exit 2; }
@@ -652,6 +663,9 @@ for m in $MODS; do
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> calfile: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> calfile: jawab upar dekhein";;
       esac;;
+    ansign)
+      echo "   -> ansign: dashboard jawab par x-ax-sig laga. Keys: curl -s http://127.0.0.1:3200/rpc/answer-keys  (alg ed25519+ml-dsa-65, kid)."
+      ;;
     latency)
       echo "   -> latency: middleware /rpc/* par laga. Numbers: curl -s http://127.0.0.1:3601/latency  (kuch requests ke baad p50/p95/p99 aate hain)."
       ;;

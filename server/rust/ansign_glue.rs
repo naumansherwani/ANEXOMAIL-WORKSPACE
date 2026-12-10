@@ -1,0 +1,279 @@
+// ansign_glue — P4 AW-R52-A (Rule 52): ONE axum middleware that signs the answers of the verified awam doors with Ed25519 AND ML-DSA-65 (FIPS 204).
+// Rust only, no database, no SQL, ONE hook in main.rs (the layer, put in by the installer like latency_glue). Pure rules: ansign_core.rs.
+// How it works: the browser sends a one-call nonce (x-ax-nonce) on a signed door; the answer carries ONE header x-ax-sig = v1.<kid>.<ts>.<ed sig>.<ml-dsa sig>
+// over "anexo-awam-answer-v1 / METHOD / PATH / NONCE / TS / sha256(body)". The Rust WASM kernel in the browser checks BOTH signatures; one alone is never enough.
+// The public keys are served at GET /rpc/answer-keys (public by design). The two seeds live only in files on the server (chmod 600), made from /dev/urandom at first
+// start, never printed, never in the repo. If the key folder cannot be used, signing is OFF: answers go out unsigned and the verified screens say "Data unavailable".
+// Honest limits: only the doors listed in ansign_core are signed; /wt/rpc (WebTransport) answers are not covered (P5); the browser gets the keys over TLS on first use
+// (no pinned awam key inside the kernel yet).
+use crate::ansign_core as c;
+use axum::{
+    body::{to_bytes, Body},
+    extract::Request,
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::Next,
+    response::{IntoResponse, Response},
+};
+use ed25519_dalek::{Signer as _, SigningKey};
+use fips204::ml_dsa_65 as m;
+use fips204::traits::{KeyGen, SerDes, Signer as _};
+use sha2::{Digest, Sha256};
+use std::io::Read;
+use std::sync::OnceLock;
+
+pub struct Keys {
+    ed: SigningKey,
+    ed_pub: [u8; 32],
+    pq: m::PrivateKey,
+    pq_pub: [u8; m::PK_LEN],
+    kid: String,
+}
+
+static KEYS: OnceLock<Option<Keys>> = OnceLock::new();
+
+fn key_dir() -> std::path::PathBuf {
+    std::env::var("ANEXO_ANSWER_KEY_DIR").ok().filter(|s| !s.is_empty()).map(Into::into).unwrap_or_else(|| "/var/lib/anexomail/answer-keys".into())
+}
+
+/// The id of the key pair: first 8 bytes of SHA-256 over the Ed25519 key followed by the ML-DSA-65 key (16 hex). The browser recomputes it from the keys it fetched.
+pub fn kid_of(ed_pub: &[u8], pq_pub: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(ed_pub);
+    h.update(pq_pub);
+    c::hex_encode(&h.finalize()[..8])
+}
+
+/// 32 bytes from a seed file (64 hex characters); a missing file is made from /dev/urandom with mode 600. Any problem => None (signing off), never a guess.
+fn seed_from(path: &std::path::Path) -> Option<[u8; 32]> {
+    if let Ok(txt) = std::fs::read_to_string(path) {
+        let t = txt.trim();
+        if t.len() != 64 || !t.bytes().all(|b| b.is_ascii_hexdigit()) { return None; }
+        let mut out = [0u8; 32];
+        for (i, o) in out.iter_mut().enumerate() { *o = u8::from_str_radix(&t[i * 2..i * 2 + 2], 16).ok()?; }
+        return Some(out);
+    }
+    let mut out = [0u8; 32];
+    std::fs::File::open("/dev/urandom").ok()?.read_exact(&mut out).ok()?;
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path).ok()?;
+    f.write_all(format!("{}\n", c::hex_encode(&out)).as_bytes()).ok()?;
+    Some(out)
+}
+
+pub fn keys_from_seeds(ed_seed: &[u8; 32], pq_seed: &[u8; 32]) -> Keys {
+    let ed = SigningKey::from_bytes(ed_seed);
+    let ed_pub = ed.verifying_key().to_bytes();
+    let (pk, pq) = m::KG::keygen_from_seed(pq_seed);
+    let pq_pub = pk.into_bytes();
+    let kid = kid_of(&ed_pub, &pq_pub);
+    Keys { ed, ed_pub, pq, pq_pub, kid }
+}
+
+fn load_keys() -> Option<Keys> {
+    let dir = key_dir();
+    std::fs::create_dir_all(&dir).ok()?;
+    let ed = seed_from(&dir.join("ed.seed"))?;
+    let pq = seed_from(&dir.join("pq.seed"))?;
+    Some(keys_from_seeds(&ed, &pq))
+}
+
+fn keys() -> Option<&'static Keys> {
+    KEYS.get_or_init(load_keys).as_ref()
+}
+
+pub fn owns(_proc: &str) -> bool {
+    false
+}
+pub async fn dispatch(proc: &str, _token: &str, _input: &serde_json::Value) -> Response {
+    crate::err(StatusCode::NOT_FOUND, "unknown_proc", proc).into_response()
+}
+
+/// The whole signed header for one answer. `rnd` = None gives the normal HEDGED ML-DSA signature (fresh randomness); Some(seed) is for tests only (repeatable).
+pub fn sign_header(k: &Keys, method: &str, path: &str, nonce: &str, ts: i64, body: &[u8], rnd: Option<[u8; 32]>) -> Option<String> {
+    let msg = c::message(method, path, nonce, ts, &c::hex_encode(&Sha256::digest(body)));
+    let ed_sig = k.ed.sign(msg.as_bytes()).to_bytes();
+    let pq_sig: [u8; m::SIG_LEN] = match rnd {
+        None => k.pq.try_sign(msg.as_bytes(), c::PQ_CTX).ok()?,
+        Some(r) => k.pq.try_sign_with_seed(&r, msg.as_bytes(), c::PQ_CTX).ok()?,
+    };
+    Some(c::format_header(&k.kid, ts, &ed_sig, &pq_sig))
+}
+
+fn now_s() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+}
+
+fn keys_page() -> Response {
+    let Some(k) = keys() else {
+        return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
+    };
+    let body = format!(
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\"}}",
+        c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER
+    );
+    ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
+}
+
+async fn sign_response(res: Response, path: &str, nonce: &str) -> Response {
+    let Some(k) = keys() else { return res };
+    let (mut parts, body) = res.into_parts();
+    let Ok(bytes) = to_bytes(body, c::MAX_BODY).await else {
+        return (StatusCode::BAD_GATEWAY, [(header::CACHE_CONTROL, "no-store")], "{\"error\":{\"code\":\"answer_too_large\"}}").into_response();
+    };
+    if let Some(h) = sign_header(k, "POST", path, nonce, now_s(), &bytes, None) {
+        if let Ok(v) = HeaderValue::from_str(&h) {
+            parts.headers.insert(c::SIG_HEADER, v);
+        }
+    }
+    parts.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    Response::from_parts(parts, Body::from(bytes))
+}
+
+/// The layer. GET /rpc/answer-keys answers by itself; a POST on a signed door that carries a valid one-call nonce gets its answer signed; everything else passes untouched.
+pub async fn mw(req: Request, next: Next) -> Response {
+    let path = req.uri().path().to_string();
+    if req.method() == Method::GET && path == c::KEYS_PATH {
+        return keys_page();
+    }
+    let nonce = if req.method() == Method::POST && c::is_signed_path(&path) {
+        req.headers().get(c::NONCE_HEADER).and_then(|v| v.to_str().ok()).filter(|n| c::valid_nonce(n)).map(str::to_string)
+    } else {
+        None
+    };
+    let res = next.run(req).await;
+    match nonce {
+        Some(n) => sign_response(res, &path, &n).await,
+        None => res,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::{Signature, VerifyingKey};
+    use fips204::traits::Verifier;
+
+    const NONCE: &str = "00112233445566778899aabbccddeeff";
+
+    fn fixed() -> Keys {
+        keys_from_seeds(&[7u8; 32], &[9u8; 32])
+    }
+
+    fn check(k: &Keys, method: &str, path: &str, nonce: &str, now: i64, body: &[u8], header: &str) -> bool {
+        let Some((kid, ts, ed, pq)) = c::parse_header(header) else { return false };
+        if kid != kid_of(&k.ed_pub, &k.pq_pub) || !c::within_window(now, ts) { return false; }
+        let msg = c::message(method, path, nonce, ts, &c::hex_encode(&Sha256::digest(body)));
+        let ed_ok = <[u8; 64]>::try_from(ed.as_slice()).ok().is_some_and(|s| VerifyingKey::from_bytes(&k.ed_pub).unwrap().verify_strict(msg.as_bytes(), &Signature::from_bytes(&s)).is_ok());
+        let pq_ok = <[u8; m::SIG_LEN]>::try_from(pq.as_slice()).ok().is_some_and(|s| m::PublicKey::try_from_bytes(k.pq_pub).unwrap().verify(msg.as_bytes(), &s, c::PQ_CTX));
+        ed_ok && pq_ok
+    }
+
+    #[test]
+    fn both_signatures_verify_and_one_changed_byte_breaks_them() {
+        let k = fixed();
+        let body = b"{\"result\":{\"data\":{\"unread\":3}}}";
+        let h = sign_header(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, None).unwrap();
+        assert!(check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_010, body, &h));
+        assert!(!check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_010, b"{\"result\":{\"data\":{\"unread\":4}}}", &h), "a changed body");
+        assert!(!check(&k, "POST", "/rpc/dashboard.activity", NONCE, 1_700_000_010, body, &h), "another door");
+        assert!(!check(&k, "POST", "/rpc/dashboard.summary", "ffeeddccbbaa99887766554433221100", 1_700_000_010, body, &h), "another call's nonce");
+        assert!(!check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000 + c::SKEW_S + 1, body, &h), "too old");
+    }
+
+    #[test]
+    fn stripping_or_damaging_either_half_refuses() {
+        let k = fixed();
+        let body = b"x";
+        let h = sign_header(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, None).unwrap();
+        let p: Vec<&str> = h.split('.').collect();
+        let bad_ed = format!("{}.{}.{}.{}.{}", p[0], p[1], p[2], c::b64url_encode(&[0u8; 64]), p[4]);
+        assert!(!check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &bad_ed), "ed half forged");
+        let bad_pq = format!("{}.{}.{}.{}.{}", p[0], p[1], p[2], p[3], c::b64url_encode(&[0u8; m::SIG_LEN]));
+        assert!(!check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &bad_pq), "pq half forged");
+        let only_ed = format!("{}.{}.{}.{}.", p[0], p[1], p[2], p[3]);
+        assert!(!check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &only_ed), "pq half stripped");
+    }
+
+    #[test]
+    fn the_key_id_follows_both_keys() {
+        let a = keys_from_seeds(&[7u8; 32], &[9u8; 32]);
+        let b = keys_from_seeds(&[7u8; 32], &[10u8; 32]);
+        let d = keys_from_seeds(&[8u8; 32], &[9u8; 32]);
+        assert!(c::valid_kid(&a.kid));
+        assert_ne!(a.kid, b.kid);
+        assert_ne!(a.kid, d.kid);
+    }
+
+    #[test]
+    fn seed_files_are_made_once_with_mode_600_and_read_back() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("ansign-t-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("x.seed");
+        let a = seed_from(&f).unwrap();
+        assert_eq!(std::fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(seed_from(&f).unwrap(), a, "second start reads the same seed");
+        std::fs::write(&f, "not hex\n").unwrap();
+        assert!(seed_from(&f).is_none(), "a damaged seed switches signing off, never a guess");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Prints the cross-implementation vector the browser kernel test embeds (repeatable: fixed seeds and a fixed ML-DSA signing seed).
+    #[test]
+    fn print_vector_for_the_kernel() {
+        let k = fixed();
+        let body = b"{\"result\":{\"data\":{\"ok\":true}}}";
+        let h = sign_header(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, Some([3u8; 32])).unwrap();
+        println!("VECTOR_ED_PUB={}", c::b64url_encode(&k.ed_pub));
+        println!("VECTOR_PQ_PUB={}", c::b64url_encode(&k.pq_pub));
+        println!("VECTOR_NONCE={NONCE}");
+        println!("VECTOR_BODY={}", String::from_utf8_lossy(body));
+        println!("VECTOR_HEADER={h}");
+        assert!(check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &h));
+    }
+
+    /// The real layer on a real HTTP server: keys page, a signed door with a nonce, a door without a nonce, a door that is not signed, and a bad nonce.
+    #[tokio::test]
+    async fn the_layer_signs_only_signed_doors_that_carry_a_nonce() {
+        let dir = std::env::temp_dir().join(format!("ansign-mw-{}", std::process::id()));
+        // SAFETY: this is the only test that touches the key folder and it runs before the keys are first loaded in this process.
+        unsafe { std::env::set_var("ANEXO_ANSWER_KEY_DIR", &dir) };
+        let app = axum::Router::new()
+            .route("/rpc/{proc}", axum::routing::post(|| async { "{\"result\":{\"data\":{\"n\":1}}}" }))
+            .layer(axum::middleware::from_fn(mw));
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = l.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+        let cli = reqwest::Client::new();
+        let base = format!("http://{addr}");
+
+        let keys: serde_json::Value = cli.get(format!("{base}/rpc/answer-keys")).send().await.unwrap().json().await.unwrap();
+        assert_eq!(keys["alg"], "ed25519+ml-dsa-65");
+        let kid = keys["kid"].as_str().unwrap().to_string();
+        assert!(c::valid_kid(&kid));
+        let ed_pub = c::b64url_decode(keys["ed25519"].as_str().unwrap()).unwrap();
+        let pq_pub = c::b64url_decode(keys["ml_dsa_65"].as_str().unwrap()).unwrap();
+        assert_eq!(kid_of(&ed_pub, &pq_pub), kid, "the browser can recompute the key id from the keys");
+
+        let r = cli.post(format!("{base}/rpc/dashboard.summary")).header(c::NONCE_HEADER, NONCE).body("{}").send().await.unwrap();
+        let hdr = r.headers().get(c::SIG_HEADER).expect("signed").to_str().unwrap().to_string();
+        let body = r.bytes().await.unwrap();
+        let (hk, ts, ed, pq) = c::parse_header(&hdr).unwrap();
+        assert_eq!(hk, kid);
+        let msg = c::message("POST", "/rpc/dashboard.summary", NONCE, ts, &c::hex_encode(&Sha256::digest(&body)));
+        let vk = VerifyingKey::from_bytes(&<[u8; 32]>::try_from(ed_pub.as_slice()).unwrap()).unwrap();
+        assert!(vk.verify_strict(msg.as_bytes(), &Signature::from_bytes(&<[u8; 64]>::try_from(ed.as_slice()).unwrap())).is_ok());
+        let pk = m::PublicKey::try_from_bytes(<[u8; m::PK_LEN]>::try_from(pq_pub.as_slice()).unwrap()).unwrap();
+        assert!(pk.verify(msg.as_bytes(), &<[u8; m::SIG_LEN]>::try_from(pq.as_slice()).unwrap(), c::PQ_CTX));
+
+        for (path, nonce) in [("/rpc/dashboard.summary", None), ("/rpc/mail.list", Some(NONCE)), ("/rpc/dashboard.summary", Some("BAD"))] {
+            let mut rq = cli.post(format!("{base}{path}")).body("{}");
+            if let Some(n) = nonce { rq = rq.header(c::NONCE_HEADER, n); }
+            let r = rq.send().await.unwrap();
+            assert!(r.headers().get(c::SIG_HEADER).is_none(), "{path} {nonce:?} must go out unsigned");
+            assert_eq!(r.text().await.unwrap(), "{\"result\":{\"data\":{\"n\":1}}}", "the body is never changed");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

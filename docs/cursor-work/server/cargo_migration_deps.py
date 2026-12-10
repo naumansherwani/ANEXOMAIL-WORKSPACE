@@ -19,6 +19,10 @@ NEED_EMOJI = [   # QC1e D4A (awam only, his word 20 Nov 2026 03:2x: "2 crate jod
     ("image-webp", 'image-webp = "0.2"'),
     ("png", 'png = "0.18"'),
 ]
+NEED_ANSIGN = [   # P4 AW-R52-A (his word 11 Dec 2026, Rule 52 hybrid): signing of the dashboard answers, pure Rust, no C
+    ("ed25519-dalek", 'ed25519-dalek = { version = "2", default-features = false }'),
+    ("fips204", 'fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "default-rng"] }'),
+]
 NEED = [
     ("rustls", 'rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }'),
     ("webpki-roots", 'webpki-roots = "0.26"'),
@@ -63,7 +67,7 @@ def main(argv):
         print("Cargo.toml padh nahi saka: %s" % e)
         return 4
     try:
-        new, added, present = patch(text, NEED_EMOJI if len(argv) > 2 and argv[2] == 'emoji' else None)
+        new, added, present = patch(text, NEED_EMOJI if len(argv) > 2 and argv[2] == 'emoji' else NEED_ANSIGN if len(argv) > 2 and argv[2] == 'ansign' else None)
     except ValueError as e:
         print("PATCH FAIL: %s" % e)
         return 4

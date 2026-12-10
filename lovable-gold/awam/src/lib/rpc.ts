@@ -13,6 +13,7 @@
 
 import { ApiError, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
+import { isVerifiedProcedure, rpcVerified } from "./answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -22,6 +23,9 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   if (!BASE && typeof window === "undefined") {
     throw new ApiError("API base URL is not configured (VITE_API_URL).", 0, "no_api_url");
   }
+
+  // P4 AW-R52-A: a verified door (dashboard.*) is called with a one-call nonce and shown only when the kernel confirms BOTH signatures (Ed25519 AND ML-DSA-65).
+  if (isVerifiedProcedure(procedure)) return rpcVerified<T>(procedure, input);
 
   // WASM kernel (Rule 52): ek QUIC connection, wahi server dispatcher. Kernel tayyar na ho / session na ho => neeche purana fetch.
   const viaKernel = await kernelRpc(procedure.replace(/^\//, ""), input);

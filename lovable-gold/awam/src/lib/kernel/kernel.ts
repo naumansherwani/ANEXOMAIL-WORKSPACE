@@ -60,6 +60,7 @@ type Exports = {
   sha256_drop(h: number): void;
   hmac_sha256(kp: number, kl: number, mp: number, ml: number): number;
   hmac_verify(kp: number, kl: number, mp: number, ml: number, tp: number, tl: number): number;
+  answer_verify(ptr: number, len: number, nowS: number, skewS: number): number;
   sniff_check(np: number, nl: number, hp: number, hl: number): number;
   rank_run(qp: number, ql: number, ip: number, il: number, limit: number): number;
   intent_scan(tp: number, tl: number, nowUnix: bigint, tzMin: number): number;
@@ -327,6 +328,23 @@ export class Kernel {
   /** Constant-time tag check. */
   hmacVerify(key: Uint8Array, msg: Uint8Array, tag: Uint8Array): boolean {
     return this.withBytes(key, (k) => this.withBytes(msg, (m) => this.withBytes(tag, (t) => this.x.hmac_verify(k.ptr, k.len, m.ptr, m.len, t.ptr, t.len)))) === 1;
+  }
+
+  /**
+   * P4 AW-R52-A: checks one answer of the awam Rust engine. BOTH signatures (Ed25519 AND ML-DSA-65) must verify over
+   * "anexo-awam-answer-v1 / METHOD / PATH / NONCE / TS / sha256(body)". Returns 0 when the answer is genuine, else the reason code (see answer.rs).
+   */
+  answerVerify(a: { edPub: Uint8Array; pqPub: Uint8Array; method: string; path: string; nonce: string; nowS: number; skewS: number; body: Uint8Array; header: string }): number {
+    const parts = [a.edPub, a.pqPub, enc.encode(a.method), enc.encode(a.path), enc.encode(a.nonce), a.body, enc.encode(a.header)];
+    const packed = new Uint8Array(parts.reduce((n, p) => n + 4 + p.length, 0));
+    const dv = new DataView(packed.buffer);
+    let at = 0;
+    for (const p of parts) {
+      dv.setUint32(at, p.length, true);
+      packed.set(p, at + 4);
+      at += 4 + p.length;
+    }
+    return this.withBytes(packed, (p) => this.x.answer_verify(p.ptr, p.len, Math.floor(a.nowS), Math.floor(a.skewS)));
   }
 
   /** 0 ok · 1 naam/bytes mismatch · 2 executable · 3 anjaan type (server dekhega). */

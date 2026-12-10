@@ -262,7 +262,7 @@ founder-web/public/flare-sw.js
 founder-web/public/icon-180.png
 founder-web/public/icon-192.png
 founder-web/public/icon-512.png
-founder-web/public/kernel/anexo-kernel-0.26.0.wasm
+founder-web/public/kernel/anexo-kernel-0.27.0.wasm
 founder-web/public/manifest.webmanifest
 founder-web/s1280.png
 founder-web/s390.png

@@ -891,6 +891,8 @@ server/rust/Cargo.toml
 server/rust/READ-FIRST-FOUNDER-LAW.md
 server/rust/analytics_core.rs
 server/rust/analytics_glue.rs
+server/rust/ansign_core.rs
+server/rust/ansign_glue.rs
 server/rust/attach_core.rs
 server/rust/attach_glue.rs
 server/rust/authx_core.rs
@@ -1372,6 +1374,8 @@ src/lib/ai-studio.ts
 src/lib/ai-workspace.ts
 src/lib/analytics.ts
 src/lib/anexomail-address.ts
+src/lib/answer-verify.test.ts
+src/lib/answer-verify.ts
 src/lib/api-refresh.test.ts
 src/lib/api.ts
 src/lib/appeal-evidence-core.test.ts

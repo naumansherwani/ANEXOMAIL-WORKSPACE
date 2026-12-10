@@ -3,4 +3,5 @@
 // 1 Dec 2026: founder kernel 0.24.0 = 0.23.0 + httpsig@1 (FV-15: literal RFC 9421 hmac-sha512 signer for the vault doors, copy of the Desk wire.rs signer, vectors equal to the server http_sig.rs).
 // 3 Dec 2026: founder kernel 0.25.0 = 0.24.0 + envelope@2 (F4-21..27, Rule 52 HYBRID answer: Ed25519 AND ML-DSA-65, pinned ML-DSA key hash; the user site pin is unchanged).
 // 3 Dec 2026: founder kernel 0.26.0 = 0.25.0 + receipt@1 (F4-OPEN-2 follow-up, Rule 52: the browser checks a money-matter receipt itself, Ed25519 AND ML-DSA-65, RFC 9162 inclusion path; the user site pin is unchanged).
-export const KERNEL = { version: "0.26.0", url: "/_cc/kernel/anexo-kernel-0.26.0.wasm", sha256: "a8c2ab2760910cfcbbee14e77352629b186e0ee1d9dca9c3102963c2c020785d" } as const;
+// 11 Dec 2026: kernel 0.27.0 = 0.26.0 + answer@1 (P4 AW-R52-A, Rule 52: the awam answer, Ed25519 AND ML-DSA-65 in one header; the awam site moves to the same build, one kernel). Additive: the founder pages do not call it.
+export const KERNEL = { version: "0.27.0", url: "/_cc/kernel/anexo-kernel-0.27.0.wasm", sha256: "1da7ca0a0bf3e29bfda479b07073527316fc28a43cacb0ac9da5614f7f7b151a" } as const;
