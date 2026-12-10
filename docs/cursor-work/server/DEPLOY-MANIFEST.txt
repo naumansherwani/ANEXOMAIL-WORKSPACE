@@ -6,7 +6,7 @@ src/routes/app.domains.tsx eefe3bee7a5bd158
 src/components/app/dashboard/SetupChecklist.tsx aa2fdac16a9d78ae
 src/routes/app.index.tsx 6308297aedeb90c4
 src/components/app/MobileNav.tsx 40082022a276ad41
-src/components/app/AppShell.tsx d755afea3ea9c941
+src/components/app/AppShell.tsx a0f354173c00376e
 src/components/app/ComposeOverlay.tsx 808edc681e7ab2e2
 src/components/ui/sheet.tsx bcde440d4e49c1cf
 src/routes/__root.tsx accbdda84ae313f9
@@ -1174,7 +1174,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 f65547afe4e4780d
+lovable-gold/MANIFEST.sha256 ca27587bd286b4cd
 lovable-gold/awam/server/routes/auth.ts 9c8c54887bf1467e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts 56edae51cbc2b4ef
 lovable-gold/awam/src/lib/kernel/pin.gen.ts fd8d245a15ca9082
@@ -1188,12 +1188,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv d31b3ce63b76a1b7
-lanes/awam.txt 0937b71589f4e133
+lanes/ALL-FILES.csv f65da41ec565841a
+lanes/awam.txt 4230ed39408f5659
 lanes/docs.txt ea00806217f7ea07
 lanes/founder.txt 62405f8967822851
 lanes/shared.txt 5a9f77f13b02a838
-lovable-gold/README.md 4572a113ecd4b278
+lovable-gold/README.md d1d5200a7141adcb
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1259,7 +1259,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 846719b88e5bd198
 docs/claude/RESUME-POINT.md 73781204b358443e
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json bdd94c71d5580f5d
+docs/claude/TECH-LAW-GATE.json be2c172aa4c91932
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1314,7 +1314,7 @@ server/founder/src/fmail_rich_ep.rs ad8e7243fdc1cbb3
 server/founder/src/fmail_mime.rs 1dc561dbd4284236
 docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
-lanes/lovable-awam.txt 7976e74ad80d4f00
+lanes/lovable-awam.txt 5da7c924282466e8
 lanes/lovable-founder.txt fed4cf55e1a215b6
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 6795487786c7aab5
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
@@ -1498,3 +1498,5 @@ src/lib/greeting-emoji-art.ts 2329335c4846a668
 src/components/app/settings/MaxLookSettings.tsx 1f42ce7f614dd34a
 src/lib/max-look-prefs.test.ts a94c417f50eea907
 src/lib/max-look-prefs.ts 3b86e7292e9dff40
+src/lib/brand-refresh-pure.test.ts dd673797b238c41b
+src/lib/brand-refresh-pure.ts a99b9d2444413ebb

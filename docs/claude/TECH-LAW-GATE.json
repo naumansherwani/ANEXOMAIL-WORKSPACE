@@ -11521,6 +11521,16 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 20:12 PKT: the light must show along the whole line, and the Max look feature list goes into Settings, Appearance."
+  },
+  {
+   "id": "BL-AWAM-MX-93",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "window.location.assign(brandHome)",
+   "status": "ok",
+   "why": "a plain click on the ANEXOMAIL Workspace mark refreshes the workspace for every package",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 20:30 PKT: on every awam package, clicking ANEXOMAIL WORKSPACE refreshes the page."
   }
  ]
 }

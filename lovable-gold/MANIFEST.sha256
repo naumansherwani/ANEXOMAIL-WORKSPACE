@@ -236,7 +236,7 @@ a88c03fdb0a07758a04fb8316b38503e24870698c49be972b8e50c5b02a1a63e  awam/sql/verif
 06110b1dec7be2098b5828c600a348f23e010f80eae8506bdb830ff3e5f4e966  awam/src/assets/land-110m.json
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/00-FOUNDER-TECH-RULE.md
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/00-FOUNDER-TECH-RULE.md
-d755afea3ea9c94119612fcb31a39309e3027af628bac5c7b5c0257f3ed4c8fd  awam/src/components/app/AppShell.tsx
+a0f354173c00376e4fe7fbcbdd1b5cbed7c9ac51948a7a39031208009bb9cb2f  awam/src/components/app/AppShell.tsx
 8d5c662279c6202c3121575a0c9f28ffcbb6ccd0201b486c2c83de62b1d49d13  awam/src/components/app/AwamKeys.tsx
 12a0fd1cf3105c1afc54047908ffe4f1991dad647ff8a8698eeb34cf229d9182  awam/src/components/app/CommandPalette.tsx
 808edc681e7ab2e220180981a821fe6b24ffdf7f22f32993c7d6c81ec2c5df62  awam/src/components/app/ComposeOverlay.tsx
@@ -555,6 +555,8 @@ ce9336ae3cd7e5f1facd072df0fe553e9555a54c600589bcb3837b9939d2b90a  awam/src/lib/a
 49f39c8d5f7cbd20b1c3a5cc13725d7d32d2527fda75d928b7ed2645f72cd7d0  awam/src/lib/awam-keys.ts
 9c5f41cca1333c7e381ef2afbad9ad7f1a54e8e2e269c7a0a9c2febc97f3ef72  awam/src/lib/billing-platform.ts
 8cf0adac9e81414507d488c3ede4ae78ba36b1cde5c3015c3fd89ae1807d6097  awam/src/lib/booking.ts
+dd673797b238c41b456bb75bd7bd19b5680c6dc7daf38121d8f4baaee9ae0a70  awam/src/lib/brand-refresh-pure.test.ts
+a99b9d2444413ebbbbced32cc89e4993f9778d92f19eb3bac164e871e8855f60  awam/src/lib/brand-refresh-pure.ts
 a2bd6308a50958ba68ec763b7541cc39c0e5fd80853946949a7107ad9b222e69  awam/src/lib/caldav.test.ts
 b9639d2aadaa98ee5734a968f84895eb5be48e0e93055f165261b399f381e063  awam/src/lib/caldav.ts
 849ddcf2e5c03f74e210dd6e3eaa952530f9ac0125789020eb82535a3b3d0bcb  awam/src/lib/calendar-files.test.ts

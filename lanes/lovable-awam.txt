@@ -538,6 +538,8 @@ src/lib/awam-keys.test.ts
 src/lib/awam-keys.ts
 src/lib/billing-platform.ts
 src/lib/booking.ts
+src/lib/brand-refresh-pure.test.ts
+src/lib/brand-refresh-pure.ts
 src/lib/caldav.test.ts
 src/lib/caldav.ts
 src/lib/calendar-files.test.ts

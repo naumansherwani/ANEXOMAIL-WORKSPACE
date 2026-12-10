@@ -35,6 +35,7 @@ import { installDragScroll } from "@/lib/use-drag-scroll";
 
 import { MobileNav } from "@/components/app/MobileNav";
 import { BrandMark } from "@/components/site/BrandMark";
+import { isPlainBrandClick } from "@/lib/brand-refresh-pure";
 import { LanguagePicker } from "@/components/site/LanguagePicker";
 import { ReminderWatcher } from "@/components/app/calendar/ReminderWatcher";
 import { CommandPalette, useCommandPalette } from "@/components/app/CommandPalette";
@@ -250,7 +251,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           paddingRight: "max(1rem, env(safe-area-inset-right, 0px))",
         }}
       >
-        <Link to={brandHome} className="shrink-0" aria-label="ANEXOMAIL workspace">
+        <Link
+          to={brandHome}
+          className="shrink-0"
+          aria-label="ANEXOMAIL workspace"
+          onClick={(e) => {
+            // His 10 Dec 2026 word, every package: a plain click on the mark refreshes the workspace.
+            if (isPlainBrandClick(e)) {
+              e.preventDefault();
+              window.location.assign(brandHome);
+            }
+          }}
+        >
           <BrandMark home={false} />
         </Link>
 
