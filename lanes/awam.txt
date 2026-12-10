@@ -354,6 +354,7 @@ docs/cursor-work/server/vault-match.py
 docs/cursor-work/server/workspace-api-check.sh
 docs/cursor-work/server/wsx-live-test.sh
 docs/cursor-work/server/wt-n7-fix.sh
+docs/cursor-work/server/wt-proof.sh
 docs/cursor-work/server/wt7_patch.py
 docs/cursor-work/server/wt_n7_patch.py
 docs/cursor-work/server/wtcheck/00-FOUNDER-TECH-RULE.md

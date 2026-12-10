@@ -11780,6 +11780,9 @@
   {"id": "BL-AWAM-MX-123", "file": "web-wasm/Cargo.toml", "must": "founder = [", "status": "ok", "why": "slim awam kernel: founder-only modules behind the founder feature", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-124", "file": "web-wasm/src/lib.rs", "must": "\"answer@1\", \"envelope@1\"", "status": "ok", "why": "slim kernel keeps answer@1 and the hybrid verify", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-125", "file": "founder-web/kernel-sync.sh", "must": "founder-web/kernel", "status": "ok", "why": "founder has its own kernel crate, separate from awam and Hub", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-126", "file": "founder-web/kernel/Cargo.toml", "must": "anexo-kernel", "status": "ok", "why": "founder has its own kernel crate", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-126", "file": "founder-web/kernel/Cargo.toml", "must": "anexo-kernel", "status": "ok", "why": "founder has its own kernel crate", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-127", "file": "docs/cursor-work/server/wt-proof.sh", "must": "PROOF webtransport", "status": "ok", "why": "P5 step 1 read-only proof of the server side of WebTransport", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-128", "file": "docs/cursor-work/server/pull.sh", "must": "wt-proof.sh", "status": "ok", "why": "the one web install prints the WebTransport proof", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-129", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-11DEC.md", "must": "BUN RETIRE", "status": "ok", "why": "his implementation order, one line per item", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }
