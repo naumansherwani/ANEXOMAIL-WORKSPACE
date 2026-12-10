@@ -11,7 +11,7 @@ P4  AW-R52-A the footer promise "Rust WASM kernel verifies every answer": HMAC +
 P5  AW-R52-B WebTransport primary; the 30 second refresh stays as the honest fallback for EVERY plan.
 P6  AW-R52-C HTTP/3 with AES-256-only and X25519MLKEM768 on awam (today Caddy HTTP/2).
 P7  AW-MIGRATE count of direct api() calls on the Pro eight areas (Max has no Bun fallback), then Org (23 endpoints, 3 twins), Safety (12, 10), ANEXOChat (141, 0).
-P8  AW-BILL E223 get_billing_subscription for Max and Premium (price and limits only from his decided facts; E222 is the money wall).
+P8  (PARKED by his word 11 Dec 03:43: he creates the Polar products for Premium and Max and gives the ids, same pattern as the existing plans, Polar code never touched; the priority now is Lovable gold to the right place and Bun to zero) AW-BILL E224+ get_billing_subscription for Max and Premium (price and limits only from his decided facts; E222 is the money wall).
 P9  AW-ONB account creation and first run, from the Google Workspace and Zoho study (docs/claude/AWAM-ONB-GOOGLE-ZOHO-LOOK-10DEC.md): P8-1 first field label and name order; P8-2 password length (hint says 6 to 15, forbids a passphrase); P8-3 live DNS green-tick check on the domain step; P8-4 "first things to do" list on the empty dashboard. Each with his demo first, same for every package. The original sign-up stays intact until his word.
 P10 AW-PREM Premium skin and dashboard (own demo), then Business Pro, then Business by price restrictions.
 P11 AW-R52-D MoQ (IETF Media over QUIC, COMMITTED by his word 10 Dec 23:53, added in every case) and ANEXOChat on the technology of December 2026 and 2027, zero compromise. MLS / end-to-end chat stays his own product decision, asked only when this phase starts.

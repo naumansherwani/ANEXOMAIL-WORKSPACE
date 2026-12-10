@@ -25,3 +25,5 @@ UPDATE 11 Dec 2026 02:5x PKT (his 02:30 word: the first E223 was casual, write i
 P5 AW-R52-B (11 Dec 03:3x PKT): certificate refresh GREEN by his paste (valid 31 days, one restart, daily job) and my live Chrome WebTransport connect to anexochat.anexomail.com:3443 ready in 565 ms. NOT claimed: the app live-state string seen on screen, quieter poll text, other browsers, his 390/820 looks. Poll stays the honest fallback.
 
 P5 AW-R52-B (11 Dec 03:3x PKT): GREEN by his word. Proof = his paste (certificate valid, one restart, daily job, UDP 3443 listening) + my live Chrome WebTransport connect (ready in 565 ms). No launcher chip built. Not looked at by me, closed by his word: app live-state string, Firefox, Safari 26.4+, UDP-blocking network, 390/820. Poll text quieter = tiny later item.
+
+P6 AW-R52-C (11 Dec 03:5x PKT): STARTED read only. Look script awam-tls-h3-look.sh written + tested, NOT run on his server yet. Billing and Polar (P8) PARKED by his word: he creates the Polar products and gives the ids; same pattern as the existing plans; priority = Lovable gold to the right place, Bun to zero, footer advance technology.

@@ -11804,6 +11804,9 @@
   {"id": "BL-AWAM-MX-147", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "putting the old pair back", "status": "ok", "why": "P5: restart only on change, old pair restored when health fails", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-148", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "anexomail-wt-cert", "status": "ok", "why": "P5: daily job keeps the certificate fresh for ever", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-149", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "NOT FIXED", "status": "ok", "why": "P5: honest cause line, nothing guessed, nothing changed", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-150", "file": "docs/cursor-work/server/pull.sh", "must": "wt-cert-refresh.sh", "status": "ok", "why": "P5: certificate refresh wired into the one web install", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-150", "file": "docs/cursor-work/server/pull.sh", "must": "wt-cert-refresh.sh", "status": "ok", "why": "P5: certificate refresh wired into the one web install", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-151", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "Cipher is [A-Z]", "status": "ok", "why": "P6: read-only look of what a client really gets", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-152", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "alt-svc", "status": "ok", "why": "P6: HTTP/3, DNS HTTPS record and firewall in the same look", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-153", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "Cipher is \\(NONE\\)", "status": "ok", "why": "P6: a failed handshake is never printed as accepted", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }
