@@ -1,0 +1,14 @@
+# AWAM PHASE ORDER, ONE LIST, STRICT, ONE PHASE AT A TIME (his 10 Dec 2026 19:49 PKT order: the earlier list of footer promises and loopholes stays FIRST and intact; the Google and Zoho findings are put INSIDE the order, they do not push anything ahead)
+
+Principle (his words, standing): MAX FIRST = the whole website; every other package follows by price restrictions on gates, endpoints and plans. Basic, Pro, Business, Business Pro stay intact; Premium and Max = same pattern, new colours and UI/UX; the real work is the migration of the Lovable gold code to Rule 52. No new phase starts while a closable gap of the one before is open.
+
+P1  AW-MAX look (sidebar tiles, Max colour tokens, own plan sentence, used-only storage, real greeting art, cinematic layer, axonetis domain fix). Installed. GREEN by his photo: domain fix. WAITING for his live look: shimmer and emoji art.
+P2  AW-WALL test is never real. P2-1 SQL E222 = GREEN (his paste 10 Dec: CHECK_E222 6 of 6 OK). P2-2 read-only look = DONE (his paste: revenue_accounts has no rows at all, so nothing leaked, nothing to quarantine; the customers table shows 8 real, 6 family or founder, 7 test, so any census must read only the real views). P2-3 every screen and the future Hub census read only real_revenue_accounts, real_customer_accounts and real_plan_counts222 (code, next). P2-4 revoke the authenticated write on revenue_accounts after a look.
+P3  AW-R52-A the footer promise "Rust WASM kernel verifies every answer": HMAC + SHA-2 + Ed25519 AND ML-DSA-65. A1 awam Rust answers signed with both; A2 kernel wrapper exposes the hybrid verify; A3 dashboard path first, then the Pro eight areas; A4 a failed check shows "Data unavailable", never a number.
+P4  AW-R52-B WebTransport primary; the 30 second refresh stays as the honest fallback for EVERY plan.
+P5  AW-R52-C HTTP/3 with AES-256-only and X25519MLKEM768 on awam (today Caddy HTTP/2).
+P6  AW-MIGRATE count of direct api() calls on the Pro eight areas (Max has no Bun fallback), then Org (23 endpoints, 3 twins), Safety (12, 10), ANEXOChat (141, 0).
+P7  AW-BILL E223 get_billing_subscription for Max and Premium (price and limits only from his decided facts; E222 is the money wall).
+P8  AW-ONB account creation and first run, from the Google Workspace and Zoho study (docs/claude/AWAM-ONB-GOOGLE-ZOHO-LOOK-10DEC.md): P8-1 first field label and name order; P8-2 password length (hint says 6 to 15, forbids a passphrase); P8-3 live DNS green-tick check on the domain step; P8-4 "first things to do" list on the empty dashboard. Each with his demo first, same for every package. The original sign-up stays intact until his word.
+P9  AW-PREM Premium skin and dashboard (own demo), then Business Pro, then Business by price restrictions.
+P10 AW-R52-D MoQ and ANEXOChat on the technology of December 2026 and 2027, zero compromise.

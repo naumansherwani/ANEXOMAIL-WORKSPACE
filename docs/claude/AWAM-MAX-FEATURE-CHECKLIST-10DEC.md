@@ -99,3 +99,4 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-86 CHECK E222 has six rows including a live probe that writes and rolls back (test refused, +tag alias refused, test job refused, real company passes, chain verifies). Code: docs/cursor-work/sql/CHECK_E222.sql. Gate id BL-AWAM-MX-86.
 - MX-87 read-only server look class-wall-look.sh: test accounts, plan counts and money rows by class on his real database, nothing changed. Code: docs/cursor-work/server/class-wall-look.sh. Gate id BL-AWAM-MX-87.
 - MX-88 the named phases of the awam promises (Rule 52 four items, test-is-never-real wall, onboarding vs Google Workspace and Zoho) are written with names. Code: docs/claude/AWAM-MAX-PHASES-NAMED-10DEC.md. Gate id BL-AWAM-MX-88.
+- MX-89 one strict phase order of the awam promises, loopholes and the Google and Zoho findings. Code: docs/claude/AWAM-PHASE-ORDER-10DEC.md. Gate id BL-AWAM-MX-89.

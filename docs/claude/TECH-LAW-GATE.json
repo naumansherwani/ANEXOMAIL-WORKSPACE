@@ -11481,6 +11481,16 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 19:27 PKT: phases and sub-phases with names in the awam side, then tell him."
+  },
+  {
+   "id": "BL-AWAM-MX-89",
+   "file": "docs/claude/AWAM-PHASE-ORDER-10DEC.md",
+   "must": "P3  AW-R52-A",
+   "status": "ok",
+   "why": "one strict phase order of the awam promises, loopholes and the Google and Zoho findings, so a compaction cannot reorder it",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:49 PKT: the earlier list stays first, the new findings go inside the order, strict order one phase at a time."
   }
  ]
 }
