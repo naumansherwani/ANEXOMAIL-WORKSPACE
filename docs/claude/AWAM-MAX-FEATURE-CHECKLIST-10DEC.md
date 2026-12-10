@@ -135,5 +135,5 @@ Response-time number for Max support; number of domains and addresses per user; 
 
 ## Package technology matrix (his order 11 Dec 2026 00:32 PKT, docs only)
 - MX-120 THE ONE STRICT PACKAGE TECHNOLOGY TABLE: six packages with price, user cap, what each ADDS (ladder L1 to L6) and what is NOT included, with the honest state of every layer; no duplicate table decides who gets which technology. Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-120.
-- MX-121 IETF SCOPE LOCK: draft-hardt-httpbis-signature-key-09 (Signature-Key, jkt-jwt, Signature-Key-Cache) only on ANEXOChat doors; the rest of the workspace keeps its protocols. Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-121.
+- MX-121 IETF SCOPE IS NOT LOCKED (correction, his 11 Dec 00:49 word: the ANEXOChat-only scope was never his, it came from pasted text; mail technology stays world-advanced). Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-121.
 - MX-122 TIME MACHINE ONLY BUSINESS PREMIUM AND BUSINESS MAX (awam phase, separate from Hub) and plan_tier enforced on the server at every door and screen, applied in the restrictions phase. Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-122.
