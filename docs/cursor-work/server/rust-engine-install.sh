@@ -360,15 +360,23 @@ NEED_CARGO=0
 NEED_EMOJI=0
 case " $MODS " in *" mig "*|*" security "*) NEED_CARGO=1;; esac
 case " $MODS " in *" emoji "*) NEED_CARGO=1; NEED_EMOJI=1;; esac   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
+# FAST BUILD (his 10 Dec 2026 20:58 PKT word: FIX THE COMPILE TIME): the release profile (opt-level z + fat LTO + 1 codegen unit) made one build ~257 s.
+# cargo_fast_profile.py sets opt-level 2, thin LTO, 16 codegen units on the COPY (idempotent); the normal Cargo.toml backup, install and rollback below carry it.
+NEED_CARGO=1
 cp "$TARGET/Cargo.toml" "$T/Cargo.toml.try"
 if [ "$NEED_CARGO" -eq 1 ]; then
-  echo "== 1b) Cargo.toml (sirf mig): 2 crate judte hain — copy par try"
+  echo "== 1b) Cargo.toml: build profile tez (opt 2, thin LTO, 16 units) + mig/security/emoji ke crate jahan maange hon — copy par try"
   show docs/cursor-work/server/cargo_migration_deps.py >"$T/cargo_migration_deps.py"
   [ -s "$T/cargo_migration_deps.py" ] || { echo "FAIL: repo (origin/main) mein docs/cursor-work/server/cargo_migration_deps.py nahi — git fetch hua?"; exit 2; }
   # mig/security wale 2 crate sirf tab jab un modules mein se koi maanga ho; emoji ke 2 crate alag (argument "emoji")
   crc=0
   case " $MODS " in *" mig "*|*" security "*) python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try"; crc=$?;; esac
   if [ "$crc" -eq 0 ] && [ "$NEED_EMOJI" -eq 1 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" emoji; crc=$?; fi
+  if [ "$crc" -eq 0 ]; then
+    show docs/cursor-work/server/cargo_fast_profile.py >"$T/cargo_fast_profile.py"
+    [ -s "$T/cargo_fast_profile.py" ] || { echo "FAIL: repo (origin/main) mein docs/cursor-work/server/cargo_fast_profile.py nahi — git fetch hua?"; exit 2; }
+    python3 -I "$T/cargo_fast_profile.py" "$T/Cargo.toml.try"; crc=$?
+  fi
   [ "$crc" -eq 0 ] || { echo "!! Cargo.toml safe tareeqe se nahi badal sakta — kuch install nahi hua. Upar wali lines Claude ko paste karein."; exit 4; }
 fi
 

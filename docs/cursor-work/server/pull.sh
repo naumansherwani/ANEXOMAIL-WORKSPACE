@@ -226,7 +226,11 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
   # back by itself and does NOT change this script's exit code. SKIP_RUST=1 skips it. This replaces his 10 Dec 02:11 word that the web line has nothing to do with Rust.
   if [ -z "${SKIP_RUST:-}" ]; then
     RMARK="${RUST_MARK:-/var/lib/anexomail/rust-installed.tree}"
+    # the marker covers the engine sources AND the installer and its Cargo helpers, so a faster build profile or an installer fix also reaches the server in this one line
     rtree="$(git -C "$W" rev-parse "origin/main:server/rust" 2>/dev/null </dev/null)"
+    if [ -n "$rtree" ]; then
+      rtree="$({ printf '%s\n' "$rtree"; for rf in rust-engine-install.sh cargo_fast_profile.py cargo_migration_deps.py; do git -C "$W" rev-parse "origin/main:docs/cursor-work/server/$rf" 2>/dev/null </dev/null; done; } | sha1sum | cut -c1-40)"
+    fi
     rhave="$(cat "$RMARK" 2>/dev/null </dev/null)"
     T_RUST_START=$SECONDS
     if [ -z "$rtree" ]; then
