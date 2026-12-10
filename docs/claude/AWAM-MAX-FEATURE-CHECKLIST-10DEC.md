@@ -107,3 +107,5 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-94 P3: the Rust revenue pipeline and the command-centre numbers read the real_revenue_accounts view (SQL E222) with the real column status, never the raw table; a live account is status active (fixes the old state column that the table never had). Code: server/rust/b5_glue.rs. Gate id BL-AWAM-MX-94.
 - MX-95 P3: the revenue overview reads the real_revenue_accounts view only. Code: server/routes/revenue.ts. Gate id BL-AWAM-MX-95.
 - MX-96 P3: the release pipeline reads the real_revenue_accounts view only, with status active. Code: server/routes/release.ts. Gate id BL-AWAM-MX-96.
+- MX-97 ONE WEB INSTALL: pull.sh installs the Rust engine inside the same line when server/rust changed (marker tree id, installer keeps tests, backup, build, one restart, health, rollback; failure does not change the web exit code; no separate Rust line). Code: docs/cursor-work/server/pull.sh. Gate id BL-AWAM-MX-97.
+- MX-98 The install formula file states the one-line rule in words: NO separate Rust line, ever. Code: docs/claude/AWAM-INSTALL-FORMULA-10DEC.md. Gate id BL-AWAM-MX-98.

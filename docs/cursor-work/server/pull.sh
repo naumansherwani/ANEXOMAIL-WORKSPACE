@@ -9,7 +9,7 @@
 #   2. memory/qaide taza karta hai: AGENTS.md, docs/, .cursor/rules/ (jo file badli uska backup),
 #   3. DEPLOY-MANIFEST.txt ki code files sha-guard se lagata hai (badli ho to build; fail ho to purani wapas),
 #   4. HAMESHA `pm2 restart anexomail-web --update-env && pm2 save`, phir health check.
-# Sirf web (/opt/anexomail-web). Rust (anexomail-rust) aur Brain (anexomail-leo) ke deploy alag block hote hain.
+# Web (/opt/anexomail-web) AUR, sirf jab server/rust badla ho, Rust engine bhi isi ek line mein (his 10 Dec 2026 20:46 word: EK hi web install). Brain (anexomail-leo) alag.
 # polar-rust-payment ko yeh script kabhi nahi chhuta.
 set -u -o pipefail
 
@@ -220,6 +220,39 @@ echo "server==repo: src same=$same differ=$differ missing=$missing"
 echo "backup      : $BK"
 echo "TIME (seconds): status=${T_STATUS:-0} docs-sync=${T_DOCS:-0} manifest=${T_MANIFEST:-0} build=${T_BUILD:-0} proof=${T_PROOF:-0} total=$((SECONDS - T_ALL))"
 if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
+  # RUST ENGINE INSIDE THE WEB LINE (his 10 Dec 2026 20:46 word, in anger: ONE web install carries EVERY awam change, the advance technology included; he does not run two
+  # lines). Rust is installed only when server/rust on origin/main differs from the tree last installed here (marker holds the git tree id, no secret). The installer
+  # (rust-engine-install.sh from origin/main) keeps its own unit tests, backup, build, one restart, health check and rollback; a failed Rust step prints a plain line, rolls
+  # back by itself and does NOT change this script's exit code. SKIP_RUST=1 skips it. This replaces his 10 Dec 02:11 word that the web line has nothing to do with Rust.
+  if [ -z "${SKIP_RUST:-}" ]; then
+    RMARK="${RUST_MARK:-/var/lib/anexomail/rust-installed.tree}"
+    rtree="$(git -C "$W" rev-parse "origin/main:server/rust" 2>/dev/null </dev/null)"
+    rhave="$(cat "$RMARK" 2>/dev/null </dev/null)"
+    T_RUST_START=$SECONDS
+    if [ -z "$rtree" ]; then
+      echo "== RUST ENGINE: server/rust origin/main par nahi mila, chhod diya"
+    elif [ "$rtree" = "$rhave" ]; then
+      echo "== RUST ENGINE: already same (server/rust tree ${rtree:0:12}), kuch install nahi karna"
+    else
+      echo "== RUST ENGINE: server/rust badla (${rhave:0:12} -> ${rtree:0:12}), isi line mein install ho raha hai (tests, backup, build, restart, health, rollback)"
+      RS="$(mktemp)"
+      if git -C "$W" show "origin/main:docs/cursor-work/server/rust-engine-install.sh" >"$RS" 2>/dev/null && [ -s "$RS" ]; then
+        rout="$(bash "$RS" 2>&1 </dev/null)"; rrc=$?
+        echo "$rout" | tail -14
+        rh="$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 "${RPC:-http://127.0.0.1:3200}/rpc/health" 2>/dev/null)"
+        if [ "$rrc" -eq 0 ] && [ "${rh:-}" = "200" ]; then
+          mkdir -p "$(dirname "$RMARK")" 2>/dev/null; printf '%s\n' "$rtree" >"$RMARK" 2>/dev/null
+          echo "   PROOF rust   : engine installed = origin/main server/rust (tree ${rtree:0:12}), /rpc/health $rh"
+        else
+          echo "!! RUST ENGINE FAIL (rc=$rrc, health ${rh:-?}): installer ne khud rollback kiya; upar ki lines Claude ko bhejein. Web install khud theek hai."
+        fi
+      else
+        echo "!! RUST ENGINE: installer origin/main se nahi aaya, chhod diya (web install khud theek hai)"
+      fi
+      rm -f "$RS"
+    fi
+    echo "TIME rust (seconds): $((SECONDS - T_RUST_START))"
+  fi
   # TEST ACCOUNTS (his 10 Dec 2026 03:23 word: the password is asked by the WEB install, twice, like the Hub; the SQL line stays untouched). max-account.sh comes from
   # origin/main, asks only when an account is missing or its password was not yet given, and never stores the password. It does not change this script's exit code.
   if [ -z "${SKIP_TEST_ACCOUNTS:-}" ]; then

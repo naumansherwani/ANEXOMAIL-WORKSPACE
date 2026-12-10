@@ -11561,6 +11561,26 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS ORDER 10 Dec 2026: P3 AW-WALL-SCREENS, every money census reads only the real view of the E222 wall."
+  },
+  {
+   "id": "BL-AWAM-MX-97",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "RUST ENGINE INSIDE THE WEB LINE",
+   "status": "ok",
+   "why": "One web install carries every awam change: the web pull installs the Rust engine inside the same line when server/rust changed",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 20:46 PKT, in anger: EK SIRF EK WEB INSTALL, ADVANCE TECHNOLOGY BHI WEB INSTALL MAIN HI HOGI, DO DO INSTALL NAHI."
+  },
+  {
+   "id": "BL-AWAM-MX-98",
+   "file": "docs/claude/AWAM-INSTALL-FORMULA-10DEC.md",
+   "must": "NO separate Rust line, ever",
+   "status": "ok",
+   "why": "The standing install formula says the reply gives SQL only when a new E-file exists and ONE web line, never a separate Rust line",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 10 Dec 2026 20:46 PKT: ONE web install for every awam change."
   }
  ]
 }
