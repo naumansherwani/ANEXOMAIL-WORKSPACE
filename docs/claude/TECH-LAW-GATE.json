@@ -11411,6 +11411,76 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 19:07 PKT: none of the demo shimmer is in the live page, check and fix."
+  },
+  {
+   "id": "BL-AWAM-MX-82",
+   "file": "docs/cursor-work/sql/E222_account_class_money_wall.sql",
+   "must": "money_real_only222",
+   "status": "ok",
+   "why": "every money door (revenue_accounts, revenue_jobs, workspace_subscriptions) refuses a founder, family or test address quietly and writes it to an append-only SHA-256 chain; ENABLE ALWAYS so even session_replication_role = replica cannot bypass it; a +tag alias of a test address is refused too",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: audit the loophole and fix it from the root; a test account must never be counted with real users or real money."
+  },
+  {
+   "id": "BL-AWAM-MX-83",
+   "file": "docs/cursor-work/sql/E222_account_class_money_wall.sql",
+   "must": "real_customer_accounts",
+   "status": "ok",
+   "why": "the only sources a census may read: views real_revenue_accounts and real_customer_accounts and the function real_plan_counts222; anon loses every write right on the money tables",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: audit the loophole and fix it from the root; a test account must never be counted with real users or real money."
+  },
+  {
+   "id": "BL-AWAM-MX-84",
+   "file": "docs/cursor-work/sql/E222_account_class_money_wall.sql",
+   "must": "account_class_quarantine222",
+   "status": "ok",
+   "why": "leak function account_class_leaks222 shows rows and MRR of non-real classes that sit in the money table from before the wall; quarantine function is a DRY RUN by default and with apply only pauses and copies, never deletes",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: audit the loophole and fix it from the root; a test account must never be counted with real users or real money."
+  },
+  {
+   "id": "BL-AWAM-MX-85",
+   "file": "docs/cursor-work/sql/E222_account_class_money_wall.sql",
+   "must": "account_class_exclusions_head222",
+   "status": "ok",
+   "why": "the chain head function account_class_exclusions_head222 gives the SHA-256 head so the Rust signer can sign it with Ed25519 AND ML-DSA-65 off the database",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: audit the loophole and fix it from the root; a test account must never be counted with real users or real money."
+  },
+  {
+   "id": "BL-AWAM-MX-86",
+   "file": "docs/cursor-work/sql/CHECK_E222.sql",
+   "must": "account_class_wall_probe222",
+   "status": "ok",
+   "why": "CHECK E222 has six rows including a live probe that writes and rolls back (test refused, +tag alias refused, test job refused, real company passes, chain verifies)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: audit the loophole and fix it from the root; a test account must never be counted with real users or real money."
+  },
+  {
+   "id": "BL-AWAM-MX-87",
+   "file": "docs/cursor-work/server/class-wall-look.sh",
+   "must": "DONE: read only",
+   "status": "ok",
+   "why": "read-only server look class-wall-look.sh: test accounts, plan counts and money rows by class on his real database, nothing changed",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: audit the loophole and fix it from the root; a test account must never be counted with real users or real money."
+  },
+  {
+   "id": "BL-AWAM-MX-88",
+   "file": "docs/claude/AWAM-MAX-PHASES-NAMED-10DEC.md",
+   "must": "AW-R52-A",
+   "status": "ok",
+   "why": "the named phases of the awam promises are written so a compaction cannot lose them",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:27 PKT: phases and sub-phases with names in the awam side, then tell him."
   }
  ]
 }
