@@ -53,6 +53,12 @@ describe("Max look: the switch", () => {
     expect(css).toContain("rgba(255,170,70,.4)");
     expect(css).toContain("@media (prefers-reduced-motion:reduce)");
     for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]::after{display:none}`);
+    // his word 10 Dec 20:00: the running light sits ON the header line, not on the screen edge; the aurora is as strong as in the demo
+    expect(css).toContain(`body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-topbar]::after{content:"";position:absolute;left:0;right:0;bottom:-1px`);
+    expect(css).not.toContain(`${MAX_SKIN_VALUE}"]::before`);
+    expect(css).toContain("opacity:1;mix-blend-mode:screen");
+    for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-topbar]::after{animation:none}`);
+    expect(require("node:fs").readFileSync("src/components/app/AppShell.tsx", "utf8")).toContain('data-ax-topbar=""');
     expect(css).toContain("pointer-events:none");
     expect(css).not.toMatch(/z-index:\s*(9\d|\d{3,})/);
   });

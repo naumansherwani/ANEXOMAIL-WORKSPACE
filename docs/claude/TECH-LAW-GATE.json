@@ -11485,12 +11485,22 @@
   {
    "id": "BL-AWAM-MX-89",
    "file": "docs/claude/AWAM-PHASE-ORDER-10DEC.md",
-   "must": "P3  AW-R52-A",
+   "must": "P4  AW-R52-A",
    "status": "ok",
    "why": "one strict phase order of the awam promises, loopholes and the Google and Zoho findings, so a compaction cannot reorder it",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 19:49 PKT: the earlier list stays first, the new findings go inside the order, strict order one phase at a time."
+  },
+  {
+   "id": "BL-AWAM-MX-90",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3",
+   "status": "ok",
+   "why": "the Max running light sits on the header line he marked, not on the screen edge",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 20:00 PKT: the shimmer must run on the line already there under the top bar, same as the demo."
   }
  ]
 }

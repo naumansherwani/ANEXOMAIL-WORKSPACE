@@ -240,6 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Top bar — brand, org, one search entry for the entire product */}
       <header
         dir="ltr"
+        data-ax-topbar=""
         className="flex shrink-0 items-center gap-3 border-b border-border"
         style={{
           // notch / status bar (viewport-fit=cover) ke neeche; landscape mein side cut-out se bhi bachao.

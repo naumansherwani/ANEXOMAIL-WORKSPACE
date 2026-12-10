@@ -236,7 +236,7 @@ a88c03fdb0a07758a04fb8316b38503e24870698c49be972b8e50c5b02a1a63e  awam/sql/verif
 06110b1dec7be2098b5828c600a348f23e010f80eae8506bdb830ff3e5f4e966  awam/src/assets/land-110m.json
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/00-FOUNDER-TECH-RULE.md
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/00-FOUNDER-TECH-RULE.md
-ba77fa75cc47fe907b32f0008cab0af446fd1f04bc5b8eac4a8c9c3680f74c8e  awam/src/components/app/AppShell.tsx
+d755afea3ea9c94119612fcb31a39309e3027af628bac5c7b5c0257f3ed4c8fd  awam/src/components/app/AppShell.tsx
 8d5c662279c6202c3121575a0c9f28ffcbb6ccd0201b486c2c83de62b1d49d13  awam/src/components/app/AwamKeys.tsx
 12a0fd1cf3105c1afc54047908ffe4f1991dad647ff8a8698eeb34cf229d9182  awam/src/components/app/CommandPalette.tsx
 808edc681e7ab2e220180981a821fe6b24ffdf7f22f32993c7d6c81ec2c5df62  awam/src/components/app/ComposeOverlay.tsx
@@ -653,8 +653,8 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 15e56e1bac4d086b23e2470620e03e324b1c36aedbb723e2e33c62bbc2818bdc  awam/src/lib/max-dashboard-pure.test.ts
 362484ef250d4d67b3bcd0cedb9761720a2d537550f34cf8557968998eb97349  awam/src/lib/max-dashboard-pure.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-d3ef5f00a67767dee8fff4b95f93bb1bf97318064f23cf709408f448de266d4d  awam/src/lib/max-skin-pure.test.ts
-f1330c4d88e86fab3988060b0bef7925814698695e24792e7dabc55f37655265  awam/src/lib/max-skin-pure.ts
+9e1f564020b9f40c82cacf336681aee540fe23310b89ae438878c36a3967870a  awam/src/lib/max-skin-pure.test.ts
+a230ee7928926c23d1fd8858ed2ab6ee308e4543763d60b1e2953ef533bb000f  awam/src/lib/max-skin-pure.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
 d0b8fbc0336aea9c818b785677e7652fb3181e3f946b8372edba75bf5efed4d3  awam/src/lib/migration.ts
 dc7bcb28cd703f5cfb50a084db3a16f7b8ce9d6bfef2d8df9fea0057adef1706  awam/src/lib/movein.ts

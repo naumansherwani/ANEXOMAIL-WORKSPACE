@@ -100,3 +100,4 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-87 read-only server look class-wall-look.sh: test accounts, plan counts and money rows by class on his real database, nothing changed. Code: docs/cursor-work/server/class-wall-look.sh. Gate id BL-AWAM-MX-87.
 - MX-88 the named phases of the awam promises (Rule 52 four items, test-is-never-real wall, onboarding vs Google Workspace and Zoho) are written with names. Code: docs/claude/AWAM-MAX-PHASES-NAMED-10DEC.md. Gate id BL-AWAM-MX-88.
 - MX-89 one strict phase order of the awam promises, loopholes and the Google and Zoho findings. Code: docs/claude/AWAM-PHASE-ORDER-10DEC.md. Gate id BL-AWAM-MX-89.
+- MX-90 the Max running light travels ON the header bottom line (his green mark, 10 Dec 20:00) and the aurora is at demo strength; it stops with his own motion switches. Code: src/lib/max-skin-pure.ts. Gate id BL-AWAM-MX-90.
