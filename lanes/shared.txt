@@ -155,6 +155,7 @@ admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08DEC.html
 admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
 admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
 admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10DEC.html
+admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DEMO-10DEC.html
 admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png

@@ -1,0 +1,162 @@
+<title>Business Max Dashboard Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Page chrome around the demo follows the viewer theme; the product frame inside is the awam stage (always dark, as in src/styles.css). */
+:root{--bg:#f4f5f8;--fg:#14161c;--mut:#5b6272;--line:#d9dce4;--card:#fff;--acc:#2a4f86}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c10;--fg:#ecedf0;--mut:#9aa1b2;--line:#2a2d36;--card:#14161c;--acc:#8fb8ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0c10;--fg:#ecedf0;--mut:#9aa1b2;--line:#2a2d36;--card:#14161c;--acc:#8fb8ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:22px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--mut);max-width:78ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab,.sw{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
+.tab[aria-selected="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.tab:focus-visible,.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 16px}
+.legend div{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-width:0}
+.legend b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.legend ul{margin:0;padding-left:18px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+
+/* ===== the product frame: awam stage tokens (src/styles.css) ===== */
+.frame{--background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--surface2:oklch(0.225 0.010 264);
+ --border:oklch(0.285 0.011 264);--muted:oklch(0.665 0.014 253);--primary:oklch(0.455 0.093 258);--platinum:oklch(0.885 0.008 250);
+ --s1:#060B19;--s2:#0A1730;--s3:#0F3460;--a1:#5FA8FF;--a2:#9CCBFF;--sf:#A9BAD6;--rim:rgba(255,170,70,.4);
+ display:grid;grid-template-columns:230px minmax(0,1fr);min-height:640px;border-radius:16px;overflow:hidden;border:1px solid var(--border);
+ background:var(--background);color:var(--foreground);color-scheme:dark;position:relative}
+.side{border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1.5px solid var(--platinum);color:var(--platinum);font:800 18px/1 inherit}
+.brand b{display:block;font-size:13px;letter-spacing:.08em}.brand small{display:block;font-size:9px;letter-spacing:.42em;color:var(--muted)}
+.rail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail li{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
+.rail li.on{background:var(--surface2);color:var(--foreground)}
+.ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+.ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.collapse{font-size:12px;color:var(--muted);padding:0 10px}
+.plancard{margin-top:auto;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted)}
+.plancard b{display:block;color:var(--foreground);font-size:13px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.search{flex:1;min-width:0;max-width:520px;min-height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:13px}
+.search svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lang{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.body{padding:24px 24px 32px;min-width:0}
+.body h2{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.body .plan{margin:4px 0 0;font-size:12px;font-weight:600;color:var(--a1)}
+.body .lead{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
+.ctr{display:flex;align-items:center;gap:12px}
+.lbl{font-size:12px;color:var(--muted)}.val{font-size:22px;font-weight:700;line-height:1.2}
+.strip{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12.5px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h3{margin:0;font-size:14px}.card .hint{margin:2px 0 10px;font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stats div{border:1px solid var(--border);border-radius:10px;padding:8px 10px}.stats span{display:block;font-size:11px;color:var(--muted)}.stats b{font-size:16px}
+.empty{padding:14px;border:1px dashed var(--border);border-radius:10px;font-size:13px;color:var(--muted)}.empty b{display:block;color:var(--foreground);margin-bottom:2px}
+.q{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.q li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--border);font-size:13px}
+
+
+/* MAX: the same screen in the Max skin (colour and icons only) */
+.frame[data-plan="max"]{background:radial-gradient(120% 70% at 85% -10%,var(--s3) 0%,transparent 55%),linear-gradient(170deg,var(--s2),var(--s1));border-color:rgba(156,203,255,.22);box-shadow:0 30px 80px -40px rgba(15,52,96,.9)}
+.frame[data-plan="max"]::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:2;background:linear-gradient(90deg,transparent,var(--a1),var(--a2),var(--rim),transparent);background-size:220% 100%}
+.frame[data-plan="max"][data-light="on"]::before{animation:run 6s linear infinite}
+@keyframes run{from{background-position:120% 0}to{background-position:-120% 0}}
+.frame[data-plan="max"] .side,.frame[data-plan="max"] .top{border-color:rgba(156,203,255,.16)}
+.frame[data-plan="max"] .card,.frame[data-plan="max"] .search,.frame[data-plan="max"] .plancard,.frame[data-plan="max"] .q li,.frame[data-plan="max"] .stats div{background:rgba(10,23,48,.55);border-color:rgba(156,203,255,.16);backdrop-filter:blur(6px)}
+.frame[data-plan="max"] .rail li.on{background:rgba(95,168,255,.14);color:#fff}
+.frame[data-plan="max"] .ic{background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.frame[data-plan="max"] .body h2{background:linear-gradient(90deg,#E8EEF9,#9CCBFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.launch{margin-top:18px;border-radius:18px;padding:18px;border:1px solid rgba(156,203,255,.2);background:rgba(6,11,25,.45)}
+.ltop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ltop h3{margin:0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(156,203,255,.25);font-size:12px;color:var(--sf)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--a1)}
+.frame .sw{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(156,203,255,.3);background:rgba(10,23,48,.6);color:#E8EEF9;font:600 12.5px/1 inherit;cursor:pointer}
+.launch .cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.launch .cap .big{margin-top:4px;font-size:22px;font-weight:700}
+.launch .cap b{font-size:12px;font-weight:600;color:var(--sf);letter-spacing:.04em;text-transform:uppercase}
+.launch .note{margin-top:6px;font-size:12.5px;color:var(--sf)}
+.grp{margin-top:16px}.grp h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sf)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:6px;min-height:84px;padding:12px;border-radius:14px;border:1px solid rgba(156,203,255,.2);background:rgba(10,23,48,.55);min-width:0}
+.tile .ic{width:34px;height:34px;border-radius:10px}.tile .ic svg{width:21px;height:21px}
+.tile .n{font-size:13.5px;font-weight:700}.tile .r{font-size:11.5px;color:var(--sf)}
+
+@media (max-width:860px){
+ .frame{grid-template-columns:minmax(0,1fr)}
+ .side{border-right:0;border-bottom:1px solid var(--border);padding:10px}
+ .rail{flex-direction:row;overflow-x:auto;gap:4px}
+ .plancard{display:none}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ .body{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.frame[data-plan="max"]::before{animation:none!important}}
+</style>
+
+<div class="wrap">
+<h1>Business Max dashboard: your real page, with coloured icons</h1>
+<p class="sub">This is the dashboard of your Business Max test account as it is today (your photo of 10 Dec), with one change: the icons are coloured, in the sidebar and on every widget. Every word, widget and place is the real one, on an empty account, so every number is a real zero. Nothing of Business Pro is on this page.</p>
+
+<div class="frame" id="frame" data-plan="max" data-light="on">
+ <aside class="side">
+  <div class="brand"><span class="mark">A</span><span><b>ANEXOMAIL</b><small>WORKSPACE</small></span></div>
+  <ul class="rail"><li class=on><span class="ic" style="--c1:#6C7BF2;--c2:#4651C4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/></svg></span><span>Dashboard</span></li><li><span class="ic" style="--c1:#F0654D;--c2:#C23B2A"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span>Mail</span></li><li><span class="ic" style="--c1:#27B28A;--c2:#17806B"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.6 0 4.5 1.7 4.5 4.4"/></svg></span><span>People</span></li><li><span class="ic" style="--c1:#E8A23A;--c2:#BD7A12"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span>Calendar</span></li><li><span class="ic" style="--c1:#6C7BF2;--c2:#4651C4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></span><span>Work</span></li><li><span class="ic" style="--c1:#B35CE0;--c2:#8036B0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="15.5" y="4" width="5" height="13" rx="1.5"/></svg></span><span>CRM</span></li><li><span class="ic" style="--c1:#2FA6C9;--c2:#1B7491"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5M8 9h2M14 9h2M8 12h2M14 12h2"/></svg></span><span>Org</span></li><li><span class="ic" style="--c1:#5BBF5A;--c2:#3B8D3A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg></span><span>Analytics</span></li><li><span class="ic" style="--c1:#2BB5B0;--c2:#1B827E"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span>Domains</span></li><li><span class="ic" style="--c1:#E2557B;--c2:#B02F55"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Safety</span></li><li><span class="ic" style="--c1:#7A68F0;--c2:#5143C2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span>ANEXOChat</span></li></ul>
+  <div class="plancard"><b>Business Max <small style="float:right;font-weight:500;color:var(--a1)">Billing</small></b>Full stack and the Max parts — email · chat · video · governance · promise engine.</div><div class="collapse">« Collapse</div>
+ </aside>
+ <section class="main">
+  <div class="top"><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Search mail, people, calendar, work…</div><span class="lang">GB English</span></div>
+  <div class="body">
+   <h2>Good evening, Business 🌆</h2>
+   <p class="plan">Business Max</p>
+   <p class="lead">Company mail, org, chat and the shared book — one surface.</p>
+
+   <section class="launch" aria-labelledby="lh">
+    <div class="ltop"><h3 id="lh">Your Business Max workspace</h3><div class="chips"><span class="chip" role="status"><i></i>Refreshing every 30 seconds</span><button class="sw" id="light" type="button" aria-pressed="true">Light on</button></div></div>
+    <div class="cap">
+     <div class="card"><b>Users</b><div class="big">Unlimited users</div><div class="note">1 user in your company</div></div>
+     <div class="card"><b>Storage</b><div class="big">0 KB of 16.1 GB</div></div>
+    </div>
+    <div class="grp"><h3>Talk</h3><ul class="tiles"><li class="tile"><span class="ic" style="--c1:#F0654D;--c2:#C23B2A"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="n">Mail</span></li><li class="tile"><span class="ic" style="--c1:#27B28A;--c2:#17806B"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.6 0 4.5 1.7 4.5 4.4"/></svg></span><span class="n">People</span></li><li class="tile"><span class="ic" style="--c1:#E8A23A;--c2:#BD7A12"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="n">Calendar</span></li><li class="tile"><span class="ic" style="--c1:#7A68F0;--c2:#5143C2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="n">ANEXOChat</span><span class="r">Not available yet</span></li></ul></div><div class="grp"><h3>Work</h3><ul class="tiles"><li class="tile"><span class="ic" style="--c1:#6C7BF2;--c2:#4651C4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></span><span class="n">Work</span></li><li class="tile"><span class="ic" style="--c1:#B35CE0;--c2:#8036B0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="15.5" y="4" width="5" height="13" rx="1.5"/></svg></span><span class="n">CRM</span></li><li class="tile"><span class="ic" style="--c1:#5BBF5A;--c2:#3B8D3A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg></span><span class="n">Analytics</span></li><li class="tile"><span class="ic" style="--c1:#2BB5B0;--c2:#1B827E"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="n">Domains</span></li></ul></div><div class="grp"><h3>Company</h3><ul class="tiles"><li class="tile"><span class="ic" style="--c1:#2FA6C9;--c2:#1B7491"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5M8 9h2M14 9h2M8 12h2M14 12h2"/></svg></span><span class="n">Org</span></li><li class="tile"><span class="ic" style="--c1:#E2557B;--c2:#B02F55"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="n">Safety and sign-in</span></li><li class="tile"><span class="ic" style="--c1:#F08A3C;--c2:#BF5F17"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></span><span class="n">Move-In</span></li><li class="tile"><span class="ic" style="--c1:#5E86C9;--c2:#3D5F9E"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span><span class="n">Storage</span></li><li class="tile"><span class="ic" style="--c1:#D4A82E;--c2:#9C7A12"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="n">Billing</span></li><li class="tile"><span class="ic" style="--c1:#8A94A8;--c2:#5B6579"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span class="n">Settings</span></li></ul></div>
+   </section>
+
+   <div class="grid4"><div class="card ctr"><span class="ic" style="--c1:#F0654D;--c2:#C23B2A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg></span><div><div class="lbl">Unread</div><div class="val">0</div></div></div><div class="card ctr"><span class="ic" style="--c1:#E8A23A;--c2:#BD7A12"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><div class="lbl">Waiting</div><div class="val">0</div></div></div><div class="card ctr"><span class="ic" style="--c1:#5FA8FF;--c2:#2C6CC9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/></svg></span><div><div class="lbl">Sent today</div><div class="val">0</div></div></div><div class="card ctr"><span class="ic" style="--c1:#7A68F0;--c2:#5143C2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 11l2 2 4-4"/></svg></span><div><div class="lbl">Assigned to me</div><div class="val">0</div></div></div></div>
+   <div class="strip"><span>Storage 0 KB</span><span>·</span><span>ANEXOMAIL hosted</span><span>·</span><span>Connect your domain</span><span>·</span><span>Domain not verified</span></div>
+
+   <div class="cols">
+    <div class="stack">
+     <div class="card"><h3>Email analytics</h3><p class="hint">Volume and response speed.</p>
+      <div class="stats"><div><span>Received</span><b>0</b></div><div><span>Sent</span><b>0</b></div><div><span>First reply</span><b>—</b></div><div><span>Send success</span><b>—</b></div></div></div>
+     <div class="card"><h3>Recent activity</h3><p class="hint">Every action in this workspace, newest first.</p>
+      <div class="empty"><b>No activity yet</b>As soon as mail moves or someone joins, it shows up here.</div></div>
+    </div>
+    <div class="stack">
+     <div class="card"><h3>Quick actions</h3><p class="hint">One keystroke away from the work.</p><ul class="q"><li><span class="ic" style="--c1:#F0654D;--c2:#C23B2A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>New email</span></li><li><span class="ic" style="--c1:#5FA8FF;--c2:#2C6CC9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg></span><span>Open inbox</span></li><li><span class="ic" style="--c1:#2BB5B0;--c2:#1B827E"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span><span>Search everything</span></li></ul></div>
+     <div class="card"><h3>Upcoming</h3><p class="hint">Next events on your calendar.</p><div class="empty"><b>Nothing scheduled</b>Invitations accepted from mail land here automatically.</div></div>
+     <div class="card"><h3>Team time</h3><p class="hint">Who is in their own day, next 24 hours (each person's own working hours).</p><div class="empty"><b>You</b>Plan a meeting</div></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<div class="legend" style="margin-top:16px">
+ <div><b>What is new here</b><ul><li>Coloured icons in the sidebar, on the four counters and on Quick actions, in the same places as today.</li><li>Nothing else moves: the launcher block (your word: the idea is good), the widgets and every word are as in your photo.</li></ul></div>
+ <div><b>Honest limits <span class="tag">not decided</span></b><ul><li>Storage shows the account's own limit today (16.1 GB, as in your photo). A Max pool needs your word and Hetzner in writing.</li><li>ANEXOChat says Not available yet until its Rust service is written (Max has no Bun fallback).</li></ul></div>
+</div>
+</div>
+<script>
+(function(){
+ var f=document.getElementById('frame'),lt=document.getElementById('light');
+ lt.addEventListener('click',function(){var on=f.getAttribute('data-light')!=='on';f.setAttribute('data-light',on?'on':'off');lt.setAttribute('aria-pressed',String(on));lt.textContent=on?'Light on':'Light off';});
+})();
+</script>
+
