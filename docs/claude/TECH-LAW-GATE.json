@@ -11799,6 +11799,11 @@
   {"id": "BL-AWAM-MX-142", "file": "src/lib/answer-verify.ts", "must": "mac_bad", "status": "ok", "why": "P4-4 HMAC on the answer: the browser check (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-143", "file": "src/lib/kernel/boot.ts", "must": "answerSession", "status": "ok", "why": "P4-4 HMAC on the answer: the session accessor (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-144", "file": "web-wasm/src/answer_vector.txt", "must": "VECTOR_MAC", "status": "ok", "why": "P4-4 HMAC on the answer: the server vector for the kernel (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-145", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "needs module wtrpc", "status": "ok", "why": "P4-4 HMAC on the answer: ansign needs wtrpc (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-145", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "needs module wtrpc", "status": "ok", "why": "P4-4 HMAC on the answer: ansign needs wtrpc (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-146", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "usable()", "status": "ok", "why": "P5: certificate copy refresh keeps only a usable certificate (expired, wrong name, key mismatch refused)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-147", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "putting the old pair back", "status": "ok", "why": "P5: restart only on change, old pair restored when health fails", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-148", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "anexomail-wt-cert", "status": "ok", "why": "P5: daily job keeps the certificate fresh for ever", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-149", "file": "docs/cursor-work/server/wt-cert-refresh.sh", "must": "NOT FIXED", "status": "ok", "why": "P5: honest cause line, nothing guessed, nothing changed", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-150", "file": "docs/cursor-work/server/pull.sh", "must": "wt-cert-refresh.sh", "status": "ok", "why": "P5: certificate refresh wired into the one web install", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

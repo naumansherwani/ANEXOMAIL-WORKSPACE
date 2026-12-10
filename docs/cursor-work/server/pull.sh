@@ -264,10 +264,22 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     if [ -n "$akid" ] && [ "${ahdr:-0}" -ge 1 ]; then echo "   PROOF answers: dashboard answers signed ($aalg), key id $akid; the browser kernel checks both signatures (Data unavailable if one fails)"
     else echo "   PROOF answers: NOT signed yet (key page: ${akid:-none}, signed header: ${ahdr:-0}); the dashboard shows Data unavailable until the Rust step is installed. Send these lines to Claude."; fi
   fi
+  # P5 AW-R52-B certificate refresh (his 11 Dec 2026 words: P5 starts after P3 and P4 are green; the live feed must run on WebTransport). The Rust engine listens on UDP 3443 with a
+  # one-time copy of Caddy's certificate that went stale (-28 days on 11 Dec). wt-cert-refresh.sh (from origin/main, idempotent) copies Caddy's renewed certificate when the copy is
+  # missing, expired or older, restarts the engine ONCE only if the copy changed, and installs a daily job so nobody has to do it again. It never changes this script's exit code.
+  # SKIP_WT_CERT=1 skips it. It runs BEFORE the proof below so the proof shows the result.
+  if [ -z "${SKIP_WT_CERT:-}" ]; then
+    WCR="$(mktemp)"
+    if git -C "$W" show "origin/main:docs/cursor-work/server/wt-cert-refresh.sh" >"$WCR" 2>/dev/null && [ -s "$WCR" ]; then
+      echo "== WEBTRANSPORT CERTIFICATE (copy of Caddy's certificate for the Rust engine)"
+      bash "$WCR" 2>&1 </dev/null | tail -9
+    fi
+    rm -f "$WCR"
+  fi
   # P5 AW-R52-B proof (read only, no secret, never changes the exit code): is the server side of WebTransport ready, and if not, which part is missing.
   WTP="$(mktemp)"
   if git -C "$W" show "origin/main:docs/cursor-work/server/wt-proof.sh" >"$WTP" 2>/dev/null && [ -s "$WTP" ]; then
-    bash "$WTP" 2>&1 </dev/null | tail -3
+    bash "$WTP" 2>&1 </dev/null | tail -6
   fi
   rm -f "$WTP"
   # TEST ACCOUNTS (his 10 Dec 2026 03:23 word: the password is asked by the WEB install, twice, like the Hub; the SQL line stays untouched). max-account.sh comes from
