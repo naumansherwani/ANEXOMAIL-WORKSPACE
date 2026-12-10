@@ -11241,6 +11241,36 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 03:3x PKT: the account step is GREEN, the way must be saved in a folder; login does not happen, the price gate stops it."
+  },
+ {
+   "id": "BL-AWAM-MX-64",
+   "file": "docs/cursor-work/sql/E221_contract_plan_activation.sql",
+   "must": "activate_contract_account",
+   "status": "ok",
+   "why": "new function that makes a Max or Premium account active only while entitlement_state holds the same plan, so the website does not send it to the price step; the three refusing functions are untouched",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026: the website login of the Max and Premium test accounts stops at the price step; WEBSITE RASTA paste showed trial state pending_plan with no plan."
+  },
+ {
+   "id": "BL-AWAM-MX-65",
+   "file": "docs/cursor-work/sql/E221_contract_plan_activation.sql",
+   "must": "entitlement_activates_contract_account_trg",
+   "status": "ok",
+   "why": "a trigger on entitlement_state so every future Max or Premium account becomes active by itself, never failing the write",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026: the website login of the Max and Premium test accounts stops at the price step; WEBSITE RASTA paste showed trial state pending_plan with no plan."
+  },
+ {
+   "id": "BL-AWAM-MX-66",
+   "file": "docs/cursor-work/sql/CHECK_E221.sql",
+   "must": "still refuse Max and Premium on purpose",
+   "status": "ok",
+   "why": "the CHECK proves the contract functions work and that the old payment functions still refuse Max and Premium",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026: the website login of the Max and Premium test accounts stops at the price step; WEBSITE RASTA paste showed trial state pending_plan with no plan."
   }
  ]
 }
