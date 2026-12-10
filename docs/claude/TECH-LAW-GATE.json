@@ -11391,6 +11391,26 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 18:49 PKT: web search which emoji art the big messengers use, give that class of icon, write the code straight away. Result: WhatsApp, Messenger/Facebook and Apple emoji are their owners own art and cannot be copied; Microsoft Fluent Emoji is MIT licensed, so it is used with its notice."
+  },
+  {
+   "id": "BL-AWAM-MX-80",
+   "file": "docs/cursor-work/server/max-account.sh",
+   "must": "align_domain",
+   "status": "ok",
+   "why": "the two test accounts carry a neutral company domain, never the founder own company name; idempotent fix for accounts made earlier",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:07 PKT: the axonetis name is his other website, it must never show on a customer account; a fresh account must look like a new user."
+  },
+  {
+   "id": "BL-AWAM-MX-81",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "@keyframes axmx-drift",
+   "status": "ok",
+   "why": "the cinematic layer of the approved Max demo (running light, drifting aurora, amber rim) is live code, Max only, stopped by the motion switches",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 19:07 PKT: none of the demo shimmer is in the live page, check and fix."
   }
  ]
 }

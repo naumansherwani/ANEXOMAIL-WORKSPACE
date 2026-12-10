@@ -32,3 +32,7 @@ Awam site, email = the handle@anexomail.com, password = what he typed at the WEB
 - A third install line.
 - Writing the step before reading the repo way.
 Gate ids: BL-AWAM-MX-57 (registry), 58, 59 (pull.sh runs the step), 60 (prompt twice), 61 (stdin hash), 62 (website look), 63 (this file).
+
+## Company domain of a test account (10 Dec 2026 19:1x PKT, his word)
+A test account must look like a NEW CUSTOMER, never like the founder. The test company domains are neutral (maxcompany.example.com, premiumcompany.example.com); the founder's own company name (axonetis) is never used for a customer-style account. max-account.sh runs `align_domain` on every WEB install: it fixes an account made earlier, only while its domain still ends with .axonetis.com and only for the two registered test accounts. The dashboard strip "Domain not verified / Finish setup" is the ORIGINAL awam behaviour for every new business user who types their own company domain; it is not changed.
+

@@ -49,11 +49,14 @@ export const MAX_SKIN_TOKENS: Readonly<Record<string, string>> = {
   "--sidebar-foreground": "#E8EEF9",
 };
 
+/** The user's own switches (Settings > Appearance: graphics off, calm mode, no motion) stop the moving layers, as they do for the ambient edge. */
+export const MAX_SKIN_OFF_SWITCHES = [`html[data-ax-fx="off"]`, `html[data-ax-calm]`, `html[data-ax-motion="none"]`, `html[data-ax-motion="reduced"]`] as const;
+
 const SCOPE = `body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]`;
 
 /**
  * The whole stylesheet of the Max look. It holds ONLY: the token block under the Max scope, the page ground
- * (the --background token already paints the shell), the thin still light along the top, and the icon tile rule. Nothing else (no widget selector, no content).
+ * (the --background token already paints the shell), the running light along the top, the drifting aurora and the amber rim (moving parts stop with the user's own motion switches), and the icon tile rule. Nothing else (no widget selector, no content).
  */
 export function maxSkinCss(): string {
   const tokens = Object.entries(MAX_SKIN_TOKENS)
@@ -62,7 +65,15 @@ export function maxSkinCss(): string {
   return [
     `${SCOPE}{${tokens}}`,
     `html:has(${SCOPE}){background:#060B19}`,
-    `${SCOPE}::before{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:60;pointer-events:none;background:linear-gradient(90deg,transparent,#5FA8FF,#9CCBFF,rgba(255,170,70,.4),transparent)}`,
+    // The approved cinematic demo (AWAM-MAX-CINEMATIC-DEMO-10DEC): a running light along the top, a slowly drifting sapphire aurora and a thin amber rim at the bottom.
+    // CSS only (GPU transform / background-position), pointer-events none, under the content layer of the ambient edge, Max scope only.
+    `${SCOPE}::before{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:60;pointer-events:none;background:linear-gradient(90deg,transparent 0,transparent 30%,#9CCBFF 50%,transparent 70%,transparent 100%),linear-gradient(90deg,transparent,rgba(95,168,255,.45),rgba(255,170,70,.4),transparent);background-size:200% 100%,100% 100%;animation:axmx-run 5s linear infinite}`,
+    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:4;pointer-events:none;opacity:.5;mix-blend-mode:screen;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.35),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.22),transparent),radial-gradient(40% 40% at 60% 85%,rgba(74,58,154,.35),transparent),radial-gradient(45% 8% at 50% 82%,rgba(255,170,70,.4),transparent);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
+    `@keyframes axmx-run{from{background-position:200% 0,0 0}to{background-position:-200% 0,0 0}}`,
+    `@keyframes axmx-drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}`,
+    `@media (prefers-reduced-motion:reduce){${SCOPE}::before,${SCOPE}::after{animation:none}}`,
+    ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${SCOPE}::after{display:none}`),
+    ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${SCOPE}::before{animation:none}`),
     `${SCOPE} .axmx-tile{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;flex:none;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}`,
     `${SCOPE} .axmx-tile svg{width:17px;height:17px;stroke-width:1.7}`,
     `${SCOPE} .axmx-tile-lg{width:32px;height:32px;border-radius:9px}`,

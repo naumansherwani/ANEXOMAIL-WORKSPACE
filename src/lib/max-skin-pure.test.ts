@@ -9,6 +9,7 @@ import {
   GREETING_ICONS,
   RAIL_TILE_COLORS,
   isMaxSkin,
+  MAX_SKIN_OFF_SWITCHES,
   maxSkinCss,
   railTileColors,
   tileStyle,
@@ -33,8 +34,27 @@ describe("Max look: the switch", () => {
     const scope = `body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]`;
     for (const rule of css.split("\n")) {
       const sel = rule.slice(0, rule.indexOf("{"));
-      expect(sel.startsWith(scope) || sel === `html:has(${scope})`).toBe(true);
+      const ok =
+        sel.startsWith(scope) ||
+        sel === `html:has(${scope})` ||
+        /^@keyframes axmx-(run|drift)$/.test(sel) ||
+        sel === "@media (prefers-reduced-motion:reduce)" ||
+        (sel.startsWith("html[data-ax-") && sel.includes(` ${scope}`));
+      expect(ok).toBe(true);
     }
+  });
+
+  test("the cinematic layer of the approved demo is in the code: running light, drifting aurora, amber rim, and it stops with the user's motion switches", () => {
+    const css = maxSkinCss();
+    expect(css).toContain("@keyframes axmx-run");
+    expect(css).toContain("@keyframes axmx-drift");
+    expect(css).toContain("animation:axmx-run 5s linear infinite");
+    expect(css).toContain("animation:axmx-drift 22s ease-in-out infinite alternate");
+    expect(css).toContain("rgba(255,170,70,.4)");
+    expect(css).toContain("@media (prefers-reduced-motion:reduce)");
+    for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]::after{display:none}`);
+    expect(css).toContain("pointer-events:none");
+    expect(css).not.toMatch(/z-index:\s*(9\d|\d{3,})/);
   });
 });
 

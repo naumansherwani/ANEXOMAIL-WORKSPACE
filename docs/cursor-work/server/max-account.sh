@@ -37,8 +37,8 @@ git -C "$G" show origin/main:docs/cursor-work/sql/E28_seed_buyer_test_account.sq
 
 # handle | display name | org name | test domain | plan
 ACCOUNTS=(
-  "business.max.test|Business Max Test|Business Max Test|businessmaxtest.axonetis.com|business_max"
-  "business.premium.test|Business Premium Test|Business Premium Test|businesspremiumtest.axonetis.com|business_premium"
+  "business.max.test|Business Max Test|Business Max Test|maxcompany.example.com|business_max"
+  "business.premium.test|Business Premium Test|Business Premium Test|premiumcompany.example.com|business_premium"
 )
 mkdir -p "$STATE_DIR" 2>/dev/null
 have_done(){ [ "$RESET" != "1" ] && [ -r "$DONE_FILE" ] && grep -qx "$1" "$DONE_FILE" 2>/dev/null; }
@@ -64,6 +64,16 @@ fi
 
 rc=0
 mask(){ local s; s="$(cat)"; [ -n "$PW" ] && s="${s//"$PW"/<password>}"; printf '%s\n' "$s"; }
+# align_domain: the first seed used the founder's own company name (axonetis) as the test company domain. A new customer must see
+# a neutral company domain, never the founder's. Runs every time, touches ONLY the organisation owned by this registered test
+# account and ONLY while its domain still ends with .axonetis.com, so a later real domain is never overwritten.
+align_domain(){  # user id, new domain, email
+  local U="$1" DOM="$2" EM="$3" N
+  [ -n "$U" ] || return 0
+  N="$(P -c "with o as (update public.organisations set domain='$DOM' where owner_id='$U' and domain ilike '%.axonetis.com' returning id), a as (update public.account_organisations a set domain='$DOM' from o where a.id=o.id returning a.id) select count(*) from o" 2>&1)" \
+    || { echo "FAIL: $EM company domain theek nahi hua ($(printf '%s\n' "$N" | head -c 160))"; rc=4; return; }
+  [ "$N" = "0" ] || echo "   company domain theek kiya: $EM -> $DOM"
+}
 seed(){  # handle, display name, org name, domain, plan
   local H="$1" NM="$2" ORG="$3" DOM="$4" PLAN="$5"; local EM="$H@anexomail.com"
   # E76 (account class wall): a name ending in .test is a founder test name, so it must be in the test registry BEFORE the seed claims the address
@@ -83,6 +93,7 @@ seed(){  # handle, display name, org name, domain, plan
     echo "$EM: aap ka password laga diya"
   else echo "$EM pehle se hai (password aap ka diya hua)"; fi
   local U; U="$(P -c "select id from auth.users where email='$EM'")"
+  align_domain "$U" "$DOM" "$EM"
   echo "   plan (entitlement): $(P -c "select plan from public.entitlement_state where user_id='$U'")"
 }
 for row in "${ACCOUNTS[@]}"; do

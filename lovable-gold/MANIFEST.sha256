@@ -653,8 +653,8 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 15e56e1bac4d086b23e2470620e03e324b1c36aedbb723e2e33c62bbc2818bdc  awam/src/lib/max-dashboard-pure.test.ts
 362484ef250d4d67b3bcd0cedb9761720a2d537550f34cf8557968998eb97349  awam/src/lib/max-dashboard-pure.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-bba996029ff90a60f6a87c5eb180619bce3f07797c514315552b095f943e638c  awam/src/lib/max-skin-pure.test.ts
-9350d48c7ded95ea894787347373b638c28322dc8e17e8af32ca14169970c879  awam/src/lib/max-skin-pure.ts
+d3ef5f00a67767dee8fff4b95f93bb1bf97318064f23cf709408f448de266d4d  awam/src/lib/max-skin-pure.test.ts
+f1330c4d88e86fab3988060b0bef7925814698695e24792e7dabc55f37655265  awam/src/lib/max-skin-pure.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
 d0b8fbc0336aea9c818b785677e7652fb3181e3f946b8372edba75bf5efed4d3  awam/src/lib/migration.ts
 dc7bcb28cd703f5cfb50a084db3a16f7b8ce9d6bfef2d8df9fea0057adef1706  awam/src/lib/movein.ts
