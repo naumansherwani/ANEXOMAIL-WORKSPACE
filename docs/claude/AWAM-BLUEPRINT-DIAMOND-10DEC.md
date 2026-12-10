@@ -1,4 +1,5 @@
 # AWAM BLUEPRINT, CLEAN AND CURRENT (10 Dec 2026 22:4x PKT). Awam only. Never mixed with the founder or Hub files. One page of truth; the detail of each decision stays in the files named in the last column.
+> **WHO GETS WHICH TECHNOLOGY: the single strict table is docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md (his order 11 Dec 2026 00:32 PKT). The package table below keeps the endpoint counts; for the technology split that file wins.**
 
 > ## >>> AWAM PROMISES (his 11 Dec 2026 00:10 PKT, STANDING, STRICT): the sign-in page and footer text of the awam site is a PROMISE to customers; the exact text and the honest state of every line is in docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md. Every awam phase says which line it moves; a line is LIVE only with his server paste or my live Chrome proof; no new technology sentence on any screen. <<<
 

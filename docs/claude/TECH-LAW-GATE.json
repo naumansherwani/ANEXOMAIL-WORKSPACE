@@ -11773,6 +11773,9 @@
    "why": "P4 AW-R52-A: One kernel",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01"
-  }
+  },
+  {"id": "BL-AWAM-MX-120", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "THE ONE STRICT TABLE", "status": "ok", "why": "11 Dec package matrix: the one strict table, six packages, ladder L1 to L6", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-121", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "STRICT IETF SCOPE, ANEXOCHAT ONLY", "status": "ok", "why": "11 Dec package matrix: Signature-Key draft only on ANEXOChat doors", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-122", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "TIME MACHINE ONLY BUSINESS PREMIUM AND BUSINESS MAX", "status": "ok", "why": "11 Dec package matrix: Time Machine only Premium and Max, plan_tier enforced on the server", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

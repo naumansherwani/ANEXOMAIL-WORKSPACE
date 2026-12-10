@@ -132,3 +132,8 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-117 THE WEB LINE PRINTS THE PROOF: key id (public) and whether a dashboard answer carries the signature. Code: docs/cursor-work/server/pull.sh. Gate id BL-AWAM-MX-117.
 - MX-118 WEB SEARCH FINDINGS written with where they became code or why not (RFC 9421, draft-hardt-httpbis-signature-key-09 of 13 Sep 2026 which names ML-DSA-65 and bans polymorphic EdDSA, hedged ML-DSA, AND-composition). Code: docs/claude/RULE-52-COMBO-LAW-24NOV.md. Gate id BL-AWAM-MX-118.
 - MX-119 THE FOUNDER PIN FOLLOWS THE SAME BYTES (additive module, founder pages do not call it). Code: founder-web/src/kernel.pin.ts. Gate id BL-AWAM-MX-119.
+
+## Package technology matrix (his order 11 Dec 2026 00:32 PKT, docs only)
+- MX-120 THE ONE STRICT PACKAGE TECHNOLOGY TABLE: six packages with price, user cap, what each ADDS (ladder L1 to L6) and what is NOT included, with the honest state of every layer; no duplicate table decides who gets which technology. Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-120.
+- MX-121 IETF SCOPE LOCK: draft-hardt-httpbis-signature-key-09 (Signature-Key, jkt-jwt, Signature-Key-Cache) only on ANEXOChat doors; the rest of the workspace keeps its protocols. Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-121.
+- MX-122 TIME MACHINE ONLY BUSINESS PREMIUM AND BUSINESS MAX (awam phase, separate from Hub) and plan_tier enforced on the server at every door and screen, applied in the restrictions phase. Code: docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md. Gate id BL-AWAM-MX-122.

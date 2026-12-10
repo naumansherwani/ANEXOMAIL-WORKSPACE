@@ -1,4 +1,5 @@
 # AWAM BUSINESS PACKAGES: WHICH RULE 52 / FOOTER TECHNOLOGY APPLIES WHERE, MATCHED TO THE HUB (his 10 Dec 2026 22:05 PKT word, STANDING)
+> **WHO GETS WHICH TECHNOLOGY: the single strict table is docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md (his order 11 Dec 2026 00:32 PKT). This map keeps the Hub vs awam comparison; for the package split that file wins.**
 
 HIS WORD: THE WHOLE HUB SYSTEM APPLIES TO THE BUSINESS PACKAGES TOO, IN TERMS OF RULE 52 AND THE FOOTER ADVANCE TECHNOLOGY. Founder, awam and Hub code is never mixed: a technology that fits two sides is built twice as a COPY, never as an import. Sources read: RULE-52-ADVANCE-TECHNOLOGY-FOR-ANEXOMAIL.md, RULE-52-TECHNOLOGY-FIT-REPORT-08DEC.md, RULE-52-HMAC-LOCK-09DEC.md, RULE-52-COMBO-LAW-24NOV.md, WEBSITE-PROMISES.md, blueprint AW0..AW6.
 
