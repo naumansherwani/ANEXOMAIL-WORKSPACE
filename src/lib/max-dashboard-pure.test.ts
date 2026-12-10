@@ -132,6 +132,11 @@ describe("launcher", () => {
     expect(readiness(by("chat"))).toBe("none");
     expect(readiness(by("work"))).toBe("unknown");
     expect(readinessWords("none")).toBe("Not available yet");
+    // build status is internal: a customer never sees these words on a tile
+    for (const r of ["ready", "partial", "unknown"] as const) {
+      expect(readinessWords(r)).toBe("");
+      expect(readinessWords(r)).not.toMatch(/rust|progress/i);
+    }
     for (const r of ["ready", "partial", "none", "unknown"] as const) expect(readinessWords(r).toLowerCase()).not.toContain("green");
   });
   test("the endpoint counts add up to the re-count in the records (379 / 161) for the apps listed", () => {

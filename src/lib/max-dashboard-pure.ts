@@ -87,10 +87,12 @@ export function readiness(a: AppDef): Readiness {
   return "partial";
 }
 
-/** Small words on a tile. "ready" = every endpoint has a Rust twin WRITTEN (not proven green). */
+/**
+ * Small words on a tile, for the customer. Build status such as "Rust" or "In progress" is internal and is
+ * never shown (10 Dec 2026, his photo of the real Max page). The only word a customer needs is the honest one:
+ * an app with no Rust twin cannot run on Max (no Bun fallback), so its tile says it is not available yet.
+ */
 export function readinessWords(r: Readiness): string {
-  if (r === "ready") return "Rust";
-  if (r === "partial") return "In progress";
   if (r === "none") return "Not available yet";
   return "";
 }
