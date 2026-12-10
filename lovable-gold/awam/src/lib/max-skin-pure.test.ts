@@ -128,12 +128,17 @@ describe("Max look: wiring in the real files", () => {
     expect(src).not.toMatch(/localStorage|fetch\(|api\(/);
   });
 
-  test("the greeting: Max gets a real line icon for every part of the day, other plans keep the emoji", () => {
+  test("the greeting: Max gets the real emoji art for every part of the day, other plans keep the emoji", () => {
     expect(Object.keys(GREETING_ICONS).sort()).toEqual(["afternoon", "evening", "morning", "night"]);
-    expect(GREETING_ICONS.evening.icon).toBe("sunset");
+    expect(GREETING_ICONS.evening.art).toBe("cityscape-at-dusk");
     const g = read("../components/app/dashboard/Greeting.tsx");
-    expect(g).toContain("isMaxSkin(billed) ? <GreetingIcon part={part} /> : greeting.emoji");
+    expect(g).toContain("isMaxSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji");
+    expect(g).toContain('import("@/lib/greeting-emoji-art")');
     expect(g).toContain('emoji: "🌆"');
+    const art = read("./greeting-emoji-art.ts");
+    expect(art).toContain("MIT License - Copyright (c) Microsoft Corporation");
+    for (const k of Object.values(GREETING_ICONS)) expect(art).toContain(JSON.stringify(k.art) + ":");
+    expect(art).not.toMatch(/<script|onload|onerror|href=/i);
   });
 
   test("the old launcher box is no longer on the page; its facts sit in the storage strip; Dashboard wears Home on Max", () => {

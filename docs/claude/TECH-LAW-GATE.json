@@ -11347,7 +11347,7 @@
    "file": "src/components/app/dashboard/Greeting.tsx",
    "must": "GreetingIcon",
    "status": "ok",
-   "why": "on Max the greeting shows a real line icon (sunrise, sun, sunset, moon) instead of the emoji; other plans keep the original emoji",
+   "why": "on Max the greeting shows the real emoji art (Fluent Emoji, MIT: sunrise, sun, city at dusk, crescent moon) loaded on demand instead of the emoji; other plans keep the original emoji",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
@@ -11381,6 +11381,16 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 18:37 PKT: launcher box removed, its facts adjusted into the original storage strip, Dashboard icon Home, Max ambient colours instead of Basic blue; the original dashboard stays intact."
+  },
+ {
+   "id": "BL-AWAM-MX-79",
+   "file": "src/lib/greeting-emoji-art.ts",
+   "must": "MIT License - Copyright (c) Microsoft Corporation",
+   "status": "ok",
+   "why": "the four greeting emoji artworks (sunrise, sun, city at dusk, crescent moon) with the MIT notice kept in the file; loaded on demand only on Max",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:49 PKT: web search which emoji art the big messengers use, give that class of icon, write the code straight away. Result: WhatsApp, Messenger/Facebook and Apple emoji are their owners own art and cannot be copied; Microsoft Fluent Emoji is MIT licensed, so it is used with its notice."
   }
  ]
 }

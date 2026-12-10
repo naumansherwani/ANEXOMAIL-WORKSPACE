@@ -107,9 +107,9 @@ export function tileStyle(label: string): Record<string, string> | null {
  * per part of the day, the same colours as the approved tiles. Other plans keep the original emoji.
  */
 export type DayPartKey = "morning" | "afternoon" | "evening" | "night";
-export const GREETING_ICONS: Readonly<Record<DayPartKey, { icon: "sunrise" | "sun" | "sunset" | "moon"; color: string }>> = {
-  morning: { icon: "sunrise", color: "#E8A23A" },
-  afternoon: { icon: "sun", color: "#F0C24D" },
-  evening: { icon: "sunset", color: "#F08A3C" },
-  night: { icon: "moon", color: "#9CCBFF" },
+export const GREETING_ICONS: Readonly<Record<DayPartKey, { art: "sunrise" | "sun" | "cityscape-at-dusk" | "crescent-moon" }>> = {
+  morning: { art: "sunrise" },
+  afternoon: { art: "sun" },
+  evening: { art: "cityscape-at-dusk" },
+  night: { art: "crescent-moon" },
 };

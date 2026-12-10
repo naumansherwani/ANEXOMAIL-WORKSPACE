@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MailPlus, Moon, Sun, Sunrise, Sunset } from "lucide-react";
+import { MailPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
@@ -10,11 +10,32 @@ import { useLocale } from "@/lib/i18n";
 import { showCrm, surfaceFromSession } from "@/lib/plan-surface";
 import { formatDuration, useAnalytics, useSummary, useUpcoming } from "@/lib/dashboard";
 
-/** Business Max only: a real line icon in place of the greeting emoji (his 10 Dec 2026 word). */
-function GreetingIcon({ part }: { part: DayPartKey }) {
-  const g = GREETING_ICONS[part];
-  const Icon = g.icon === "sunrise" ? Sunrise : g.icon === "sun" ? Sun : g.icon === "sunset" ? Sunset : Moon;
-  return <Icon aria-hidden="true" className="inline-block size-[0.85em] align-[-0.08em]" style={{ color: g.color }} />;
+/**
+ * Business Max only: the real emoji art (Fluent Emoji, MIT) in place of the greeting emoji (his 10 Dec 2026 word).
+ * The art is loaded on demand, so no other plan downloads it; until it arrives the plain emoji shows.
+ */
+function GreetingIcon({ part, fallback }: { part: DayPartKey; fallback: string }) {
+  const [body, setBody] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("@/lib/greeting-emoji-art")
+      .then((m) => {
+        if (live) setBody(m.GREETING_EMOJI_BODY[GREETING_ICONS[part].art] ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [part]);
+  if (!body) return <>{fallback}</>;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 32 32"
+      className="inline-block size-[0.95em] align-[-0.12em]"
+      dangerouslySetInnerHTML={{ __html: body }}
+    />
+  );
 }
 
 function minutesUntil(iso: string): number {
@@ -108,7 +129,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
         {session?.user.is_founder ? <p className="ax-eyebrow">{t("Command center")}</p> : null}
         <h2 className={`ax-display text-foreground ${session?.user.is_founder ? "mt-2" : ""}`}>
           {greeting.text}
-          {firstName ? `, ${firstName}` : ""} {isMaxSkin(billed) ? <GreetingIcon part={part} /> : greeting.emoji}
+          {firstName ? `, ${firstName}` : ""} {isMaxSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji}
         </h2>
         {session ? <p className="ax-caption mt-1.5 text-cyan-accent/90">{t(copyName)}</p> : null}
         {strips.length > 0 ? (

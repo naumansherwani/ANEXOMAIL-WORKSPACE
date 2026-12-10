@@ -1438,6 +1438,7 @@ src/lib/fx.ts
 src/lib/globe-geo.ts
 src/lib/goal.test.ts
 src/lib/goal.ts
+src/lib/greeting-emoji-art.ts
 src/lib/greeting.test.ts
 src/lib/greeting.ts
 src/lib/handoff.ts

@@ -85,7 +85,8 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-72 phone navigation takes the same tiles only for Max (one build for all four devices); the ANEXOChat link takes tile = false by default. Code: src/components/app/MobileNav.tsx. Gate id BL-AWAM-MX-72.
 - MX-73 the Max launcher Storage card shows only the used amount, never the account limit (a number is written only when the capacity is verified). Code: src/lib/max-dashboard-pure.ts. Gate id BL-AWAM-MX-73.
 - MX-74 tests: scope, tokens only, no technology word, tile colours equal the launcher palette, wiring in the real files. Code: src/lib/max-skin-pure.test.ts. Gate id BL-AWAM-MX-74.
-- MX-75 on Max the greeting shows a real line icon (sunrise, sun, sunset, moon) instead of the emoji; other plans keep the original emoji. Code: src/components/app/dashboard/Greeting.tsx. Gate id BL-AWAM-MX-75.
+- MX-75 on Max the greeting shows the real emoji art (Fluent Emoji, MIT: sunrise, sun, city at dusk, crescent moon, loaded on demand) instead of the emoji; other plans keep the original emoji. Code: src/components/app/dashboard/Greeting.tsx. Gate id BL-AWAM-MX-75.
 - MX-76 on Max the original storage strip says the used amount and Unlimited users (no limit number, no bar); other plans unchanged. Code: src/components/app/dashboard/Panels.tsx. Gate id BL-AWAM-MX-76.
 - MX-77 on Max the Dashboard rail item wears the Home icon (rail and phone navigation). Code: src/components/app/AppShell.tsx. Gate id BL-AWAM-MX-77.
 - MX-78 Max has its own ambient colours (sapphire, thin amber rim) instead of the Basic blue fallback that made the live shimmer look bright blue. Code: src/lib/fx.ts. Gate id BL-AWAM-MX-78.
+- MX-79 the four greeting emoji artworks with the MIT notice kept in the file. Code: src/lib/greeting-emoji-art.ts. Gate id BL-AWAM-MX-79.
