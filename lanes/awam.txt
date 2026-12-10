@@ -253,6 +253,7 @@ docs/cursor-work/server/max-account-look.sh
 docs/cursor-work/server/max-account.sh
 docs/cursor-work/server/membership_guard.py
 docs/cursor-work/server/mig-live-test.sh
+docs/cursor-work/server/money-write-look.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
 docs/cursor-work/server/org-authz-check.sh
 docs/cursor-work/server/passkey-proof.py
@@ -492,6 +493,7 @@ docs/cursor-work/sql/CHECK_E219.sql
 docs/cursor-work/sql/CHECK_E220.sql
 docs/cursor-work/sql/CHECK_E221.sql
 docs/cursor-work/sql/CHECK_E222.sql
+docs/cursor-work/sql/CHECK_E223.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -580,6 +582,7 @@ docs/cursor-work/sql/E219_plan_checks_business_max.sql
 docs/cursor-work/sql/E220_plan_checks_business_premium.sql
 docs/cursor-work/sql/E221_contract_plan_activation.sql
 docs/cursor-work/sql/E222_account_class_money_wall.sql
+docs/cursor-work/sql/E223_money_write_lockdown.sql
 docs/cursor-work/sql/E22_plan_replacement.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E24_account_deletion.sql

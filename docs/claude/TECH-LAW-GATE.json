@@ -11783,6 +11783,9 @@
   {"id": "BL-AWAM-MX-126", "file": "founder-web/kernel/Cargo.toml", "must": "anexo-kernel", "status": "ok", "why": "founder has its own kernel crate", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-127", "file": "docs/cursor-work/server/wt-proof.sh", "must": "PROOF webtransport", "status": "ok", "why": "P5 step 1 read-only proof of the server side of WebTransport", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-128", "file": "docs/cursor-work/server/pull.sh", "must": "wt-proof.sh", "status": "ok", "why": "the one web install prints the WebTransport proof", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-129", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-11DEC.md", "must": "BUN RETIRE", "status": "ok", "why": "his implementation order, one line per item", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-129", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-11DEC.md", "must": "BUN RETIRE", "status": "ok", "why": "his implementation order, one line per item", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-130", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_write_lock223_guard", "status": "ok", "why": "P3 part 2: no client token writes a money table, a later GRANT is refused", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-131", "file": "docs/cursor-work/server/money-write-look.sh", "must": "read only, nothing was changed", "status": "ok", "why": "the read-only look before E223", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-132", "file": "docs/claude/AWAM-P3-P4-CLOSING-LINES-11DEC.md", "must": "P4-4 HMAC-SHA256 on the answer", "status": "ok", "why": "P3 and P4 closing lines, P5 waits for them", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

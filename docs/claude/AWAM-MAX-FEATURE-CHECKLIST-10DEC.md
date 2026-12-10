@@ -146,3 +146,7 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-127 P5 STEP 1, PROOF webtransport (read only): docs/cursor-work/server/wt-proof.sh prints UDP 3443 listening, firewall, certificate (names, days left) and DNS, and says plainly whether the server side is ready. Code: docs/cursor-work/server/wt-proof.sh. Gate id BL-AWAM-MX-127.
 - MX-128 THE ONE WEB INSTALL RUNS IT: pull.sh fetches wt-proof.sh from origin/main and prints its lines before the test accounts step; never changes the exit code. Code: docs/cursor-work/server/pull.sh. Gate id BL-AWAM-MX-128.
 - MX-129 IMPLEMENTATION ORDER, ONE LINE PER ITEM, BUN RETIRE rules, awam first, ask per phase: docs/claude/AWAM-IMPLEMENTATION-ORDER-11DEC.md. Gate id BL-AWAM-MX-129.
+- MX-130 P3 PART 2, SQL E223 MONEY WRITE LOCKDOWN: revoke insert, update, delete, truncate from anon and authenticated on the six money tables, status function, DDL guard against a later GRANT, selftest inside; CHECK_E223 five rows. Code: docs/cursor-work/sql/E223_money_write_lockdown.sql. Gate id BL-AWAM-MX-130.
+- MX-131 THE READ-ONLY LOOK BEFORE E223: docs/cursor-work/server/money-write-look.sh prints who can write each money table, the policies and the row counts, changes nothing. Code: docs/cursor-work/server/money-write-look.sh. Gate id BL-AWAM-MX-131.
+- MX-132 P3 AND P4 CLOSING LINES, one line each, P5 starts only when they are GREEN: docs/claude/AWAM-P3-P4-CLOSING-LINES-11DEC.md. Gate id BL-AWAM-MX-132.
+
