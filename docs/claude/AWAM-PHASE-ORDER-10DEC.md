@@ -1,5 +1,7 @@
 # AWAM PHASE ORDER, ONE LIST, STRICT, ONE PHASE AT A TIME (his 10 Dec 2026 19:49 PKT order: the earlier list of footer promises and loopholes stays FIRST and intact; the Google and Zoho findings are put INSIDE the order, they do not push anything ahead)
 
+> ## >>> AWAM PROMISES (his 11 Dec 2026 00:10 PKT, STANDING, STRICT): the sign-in page and footer text of the awam site is a PROMISE to customers; the exact text and the honest state of every line is in docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md. Every awam phase says which line it moves; a line is LIVE only with his server paste or my live Chrome proof; no new technology sentence on any screen. <<<
+
 Principle (his words, standing): MAX FIRST = the whole website; every other package follows by price restrictions on gates, endpoints and plans. Basic, Pro, Business, Business Pro stay intact; Premium and Max = same pattern, new colours and UI/UX; the real work is the migration of the Lovable gold code to Rule 52. No new phase starts while a closable gap of the one before is open.
 
 P1  AW-MAX look (sidebar tiles, Max colour tokens, own plan sentence, used-only storage, real greeting art, cinematic layer, axonetis domain fix). Installed. GREEN by his photo: domain fix. WAITING for his live look: shimmer and emoji art.

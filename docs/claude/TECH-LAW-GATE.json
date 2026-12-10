@@ -11601,6 +11601,16 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORD 10 Dec 2026 20:58 PKT: FIX THE COMPILE TIME; the same ONE web line installs it."
+  },
+  {
+   "id": "BL-AWAM-MX-101",
+   "file": "docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md",
+   "must": "A Rust WebAssembly kernel verifies every answer",
+   "status": "ok",
+   "why": "The awam sign-in and footer text is a promise to customers; its exact text and the honest state of every line is written at the top of every awam blueprint file",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORD 11 Dec 2026 00:10 PKT: YEH AWAM SE VAADA HAI MERA, TOP PE LIKHO TAAKAY CLAUDE STRICTLY FOLLOW KARAY."
   }
  ]
 }

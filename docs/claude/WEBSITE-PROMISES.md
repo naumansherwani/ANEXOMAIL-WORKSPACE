@@ -1,4 +1,6 @@
 # WEBSITE PROMISES (founder Nauman Sherwani, 17 Nov 2026 04:11): "what I write on the website, I deliver. It is my promise."
+
+> AWAM sign-in and footer promises, exact text and honest state per line (his 11 Dec 2026 00:10 PKT): docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md
 Rule: every security or technology sentence that appears on a page or footer is a PROMISE. It is written only with its proof, or it is listed here as OPEN with the exact work that closes it and nothing public says it before that. A promise is never deleted to hide a gap; it is closed by work.
 
 | # | Sentence | Where | State | Proof / what closes it |

@@ -1,0 +1,55 @@
+# AWAM PROMISES: THE SIGN-IN PAGE AND FOOTER TEXT, HIS WORD, TOP OF EVERY AWAM BLUEPRINT (his 11 Dec 2026 00:10 PKT, STANDING FOR EVERY CLAUDE AFTER COMPACTION)
+
+His words: "YEH AWAM SE VAADA HAI MERA KE UN KO YEH DUN GA. YEH AWAM KE BLUEPRINT KE TOP PE LIKHO, AUR YEH SAB IMPORTANT JAGA PE LIKHO TOP PE TAAKAY CLAUDE IS KO STRICTLY FOLLOW KARAY."
+Meaning: every line below is printed on the awam website. It is a promise to paying customers (Business Max is 125,000 pounds a month). A line is DELIVERED in real code, seen working, or it is OPEN. Nothing is ever softened, removed or called done without proof (WIRED: YES / REAL: YES). Gate: BL-AWAM-PROMISE-1 looks for this file.
+
+## The text, exactly as it is on the site (sign-in page and footer)
+Built with
+Built into your browser
+A Rust WebAssembly kernel: one kernel for the whole site
+
+Backend Engine: Rust · Tokio Async runtime · Axum
+Advance Network Layer: Live WebTransport over UDP · QUIC Native Pipeline · HTTP/3 · Media over QUIC (MoQ, IETF Standards Track) with Seamless Cross-Protocol HTTP Fallback
+Website: React 19 · TypeScript · TanStack Start & Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend
+Data & files: PostgreSQL with row-level security · Hetzner Storage Box for attachments · ClamAV virus scanning
+
+Inside the Global Grid. Real-time conversations. Seamlessly connected.
+* A Rust WebAssembly kernel verifies every answer
+* Rust + Tokio + Axum engine
+* WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE
+* TLS 1.3 with AES-256-GCM
+* X25519MLKEM768 post-quantum key exchange
+* Ed25519 + ML-DSA hybrid signatures
+* OpenPGP PQC (RFC 9980)
+* MTA-STS · DANE · DMARC (RFC 7489)
+* Passkeys · DBSC device-bound sessions
+* PostgreSQL 16 row-level security
+* Hash chains · Merkle logs (RFC 6962)
+Sign-in box: Enter The Global Grid; Email; Password; Save password; Sign in; Forgot your password?; Continue with a passkey; Email me a sign-in link; Lost your passkey? Use a recovery code; New here? Create your account for workspace.
+
+## Honest state per promise (11 Dec 2026, from code and his pastes; update this table in the same step as any change)
+| Promise line | State today | Phase that delivers it |
+|---|---|---|
+| A Rust WebAssembly kernel verifies every answer | OPEN. The kernel is served and used (attachments, chat files, live ticks) but no screen verifies an answer; only hmac_verify exists in kernel.ts. The awam kernel pin is 0.17.0 while the crate is 0.26.0 (two kernel tests fail today) | P4 AW-R52-A, STARTED 11 Dec |
+| Rust + Tokio + Axum engine | PARTLY. 162 of 386 awam endpoints have a Rust twin; 224 are still Bun | P7 migration by area, Org first |
+| Live WebTransport over UDP, QUIC | PARTLY. The shared WebTransport session exists (B4); the Max dashboard live feed still shows a 30 second poll | P5 |
+| HTTP/3 | OPEN. awam is Caddy HTTP/2 (WEBSITE-PROMISES P2 open until K5b) | P6 |
+| Media over QUIC (IETF MoQ), HTTP Message Signatures RFC 9421, IETF WIMSE | OPEN. MoQ is COMMITTED by his word (10 Dec 23:53, added in every case); RFC 9421 / WIMSE not on any awam door yet | P11 (MoQ), signed doors from the Org phase |
+| TLS 1.3 with AES-256-GCM | OPEN on awam (Hub and founder have it) | P6 |
+| X25519MLKEM768 | OPEN on awam | P6 |
+| Ed25519 + ML-DSA hybrid signatures | OPEN on awam answers | P4 (answers), Org (audit heads and write doors) |
+| OpenPGP PQC (RFC 9980) | NOT PROVEN on awam (it lives in the kernel crate for the founder Vault); needs a read of what the awam mail does | mail phase (AW4) |
+| MTA-STS, DANE, DMARC (RFC 7489) | NOT PROVEN on awam by a look on his server | mail phase (AW4), read-only look first |
+| Passkeys | LIVE (sign-in works with passkey) | done |
+| DBSC device-bound sessions | OPEN on awam (Hub and founder have it) | later phase, his order |
+| PostgreSQL with row-level security (the footer says PostgreSQL 16) | LIVE (forced RLS); the version in the sentence must be checked against his server before it is called true | read-only look |
+| Hash chains | LIVE for billing (E222 wall chain, billing ledger); Org audit and chat still to come | Org phase, ANEXOChat |
+| Merkle logs (the footer says RFC 6962) | OPEN on awam. NOTE: Hub uses RFC 9162 (it replaces 6962); the footer number is his wording to decide | Org phase (signed head) |
+| Hetzner Storage Box for attachments, ClamAV virus scanning | LIVE per the attachment engine (G38); proof lines on his server stay in the install paste | done, keep proving |
+| Three.js 3D, GSAP, Framer Motion, Vite 8, React 19, Tailwind 4 | LIVE (stack of the site) | done |
+
+## How every Claude must follow this
+1. Before ANY awam technology claim on a screen, read this file and docs/claude/WEBSITE-PROMISES.md; add no new technology sentence.
+2. Every awam phase says which promise line it moves, and the table above is updated in the same step.
+3. A promise line is never marked LIVE from code alone: it needs his server paste or my live Chrome proof.
+4. The order is his strict phase file (AWAM-PHASE-ORDER-10DEC.md); the promises are WHAT must be true, the phases are WHEN.

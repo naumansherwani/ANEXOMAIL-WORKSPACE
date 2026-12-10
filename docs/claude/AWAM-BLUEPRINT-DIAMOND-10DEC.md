@@ -1,5 +1,7 @@
 # AWAM BLUEPRINT, CLEAN AND CURRENT (10 Dec 2026 22:4x PKT). Awam only. Never mixed with the founder or Hub files. One page of truth; the detail of each decision stays in the files named in the last column.
 
+> ## >>> AWAM PROMISES (his 11 Dec 2026 00:10 PKT, STANDING, STRICT): the sign-in page and footer text of the awam site is a PROMISE to customers; the exact text and the honest state of every line is in docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md. Every awam phase says which line it moves; a line is LIVE only with his server paste or my live Chrome proof; no new technology sentence on any screen. <<<
+
 > DIAMOND CODES FORMULA (read first, runs after every compaction): docs/claude/AWAM-DIAMOND-CODES-FORMULA-10DEC.md. Gold = Lovable code (frozen spec). Platinum = migrated (Rust twin + steel SQL, parity). Diamond = platinum + the Hub-pattern layers, proven on his server and in my live Chrome. GREEN = Diamond only.
 
 ## 1. Principle (his words, standing)
