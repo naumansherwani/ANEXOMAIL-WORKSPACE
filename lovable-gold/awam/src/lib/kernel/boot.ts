@@ -150,6 +150,15 @@ function loadPending(): boolean {
 }
 
 
+/**
+ * P4-4: the E90 session ticket and its session key for the answer check (the key stays in this module's memory and goes only into the kernel hmac@1 call).
+ * null = no session or the ticket could not be had: the verified screens then say "Data unavailable".
+ */
+export async function answerSession(): Promise<{ ticket: string; key: Uint8Array } | null> {
+  await ensureTicket();
+  return tk && tk.expMs - Date.now() > 5_000 ? { ticket: tk.ticket, key: tk.key } : null;
+}
+
 /** Kernel ke WebTransport par ek proc. `null` = kernel tayyar nahi / session nahi => caller fetch par jaye. */
 export async function kernelRpc(proc: string, input: unknown): Promise<KernelReply | null> {
   const token = sessionToken.get();

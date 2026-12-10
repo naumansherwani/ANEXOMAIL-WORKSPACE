@@ -11793,6 +11793,12 @@
   {"id": "BL-AWAM-MX-136", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_write_lock223_apply", "status": "ok", "why": "repair function, dry run by default", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-137", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_jobs_class_look223", "status": "ok", "why": "read-only look at revenue_jobs by class", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-138", "file": "docs/cursor-work/sql/CHECK_E223.sql", "must": "E223 wall 4", "status": "ok", "why": "CHECK_E223 thirteen rows", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-139", "file": "docs/cursor-work/server/money-write-look.sh", "must": "to_regprocedure", "status": "ok", "why": "the look script does not error before E223", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-139", "file": "docs/cursor-work/server/money-write-look.sh", "must": "to_regprocedure", "status": "ok", "why": "the look script does not error before E223", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-140", "file": "server/rust/ansign_core.rs", "must": "MAC_DOMAIN", "status": "ok", "why": "P4-4 HMAC on the answer: the mac rules (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-141", "file": "server/rust/ansign_glue.rs", "must": "x-ax-mac", "status": "ok", "why": "P4-4 HMAC on the answer: the mac maker and the session key (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-142", "file": "src/lib/answer-verify.ts", "must": "mac_bad", "status": "ok", "why": "P4-4 HMAC on the answer: the browser check (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-143", "file": "src/lib/kernel/boot.ts", "must": "answerSession", "status": "ok", "why": "P4-4 HMAC on the answer: the session accessor (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-144", "file": "web-wasm/src/answer_vector.txt", "must": "VECTOR_MAC", "status": "ok", "why": "P4-4 HMAC on the answer: the server vector for the kernel (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-145", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "needs module wtrpc", "status": "ok", "why": "P4-4 HMAC on the answer: ansign needs wtrpc (p4-4)", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

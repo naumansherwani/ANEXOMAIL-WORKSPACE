@@ -4,6 +4,9 @@
 // over "anexo-awam-answer-v1 / METHOD / PATH / NONCE / TS / sha256(body)". The Rust WASM kernel in the browser checks BOTH signatures; one alone is never enough.
 // The public keys are served at GET /rpc/answer-keys (public by design). The two seeds live only in files on the server (chmod 600), made from /dev/urandom at first
 // start, never printed, never in the repo. If the key folder cannot be used, signing is OFF: answers go out unsigned and the verified screens say "Data unavailable".
+// P4-4 (his word 11 Dec 2026): when the browser also sends its E90 session ticket (x-ax-ticket), the answer carries a THIRD proof, x-ax-mac = HMAC-SHA256 over the same
+// lines plus the whole x-ax-sig header, made with the session key of that ticket (SQL E91 kernel_session_key, cached by wtrpc_glue). No ticket, a bad ticket or no key = no MAC,
+// and the browser then refuses the answer ("Data unavailable", never the old Bun path).
 // Honest limits: only the doors listed in ansign_core are signed; /wt/rpc (WebTransport) answers are not covered (P5); the browser gets the keys over TLS on first use
 // (no pinned awam key inside the kernel yet).
 use crate::ansign_core as c;
@@ -17,6 +20,7 @@ use axum::{
 use ed25519_dalek::{Signer as _, SigningKey};
 use fips204::ml_dsa_65 as m;
 use fips204::traits::{KeyGen, SerDes, Signer as _};
+use hmac::{Hmac, Mac};
 use sha2::{Digest, Sha256};
 use std::io::Read;
 use std::sync::OnceLock;
@@ -100,6 +104,32 @@ pub fn sign_header(k: &Keys, method: &str, path: &str, nonce: &str, ts: i64, bod
     Some(c::format_header(&k.kid, ts, &ed_sig, &pq_sig))
 }
 
+/// HMAC-SHA256 of `msg` with `key` (the E90 session key bytes: the hex text as UTF-8, exactly what the browser kernel uses). None only if the key is unusable.
+pub fn mac_hex(key: &[u8], msg: &str) -> Option<String> {
+    let mut m = <Hmac<Sha256> as Mac>::new_from_slice(key).ok()?;
+    m.update(msg.as_bytes());
+    Some(c::hex_encode(&m.finalize().into_bytes()))
+}
+
+#[cfg(test)]
+pub const TEST_TICKET: &str = "v1.11111111-2222-3333-4444-555555555555.4102444800.00112233aabbccdd.kid1.deadbeef";
+#[cfg(test)]
+pub const TEST_SESSION_KEY: &[u8] = b"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+/// The session key of a ticket: the database checks the ticket (E91), wtrpc_glue keeps the answer in memory until the ticket ends. Anything wrong => None (no MAC).
+async fn resolve_key(ticket: &str, host: &str) -> Option<Vec<u8>> {
+    #[cfg(test)]
+    {
+        if ticket == TEST_TICKET && host == "anexomail.com" {
+            return Some(TEST_SESSION_KEY.to_vec());
+        }
+        if ticket.starts_with("v1.test-") {
+            return None;
+        }
+    }
+    crate::wtrpc_glue::session_key(ticket, host).await
+}
+
 fn now_s() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
@@ -115,13 +145,22 @@ fn keys_page() -> Response {
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
 }
 
-async fn sign_response(res: Response, path: &str, nonce: &str) -> Response {
+async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u8>>) -> Response {
     let Some(k) = keys() else { return res };
     let (mut parts, body) = res.into_parts();
     let Ok(bytes) = to_bytes(body, c::MAX_BODY).await else {
         return (StatusCode::BAD_GATEWAY, [(header::CACHE_CONTROL, "no-store")], "{\"error\":{\"code\":\"answer_too_large\"}}").into_response();
     };
-    if let Some(h) = sign_header(k, "POST", path, nonce, now_s(), &bytes, None) {
+    let ts = now_s();
+    if let Some(h) = sign_header(k, "POST", path, nonce, ts, &bytes, None) {
+        if let Some(key) = key.as_deref() {
+            let msg = c::mac_message("POST", path, nonce, ts, &c::hex_encode(&Sha256::digest(&bytes)), &h);
+            if let Some(mac) = mac_hex(key, &msg) {
+                if let Ok(v) = HeaderValue::from_str(&c::format_mac(&mac)) {
+                    parts.headers.insert(c::MAC_HEADER, v);
+                }
+            }
+        }
         if let Ok(v) = HeaderValue::from_str(&h) {
             parts.headers.insert(c::SIG_HEADER, v);
         }
@@ -141,9 +180,23 @@ pub async fn mw(req: Request, next: Next) -> Response {
     } else {
         None
     };
+    // The session key is looked up only for a call that asks for a signature AND carries a well-formed ticket; the host is the one the browser asked the ticket for.
+    let key = match nonce {
+        Some(_) => {
+            let ticket = req.headers().get(c::TICKET_HEADER).and_then(|v| v.to_str().ok()).filter(|t| c::valid_ticket(t)).map(str::to_string);
+            let origin = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok());
+            let authority = req.headers().get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("");
+            let host = crate::wtrpc_glue::host_of(origin, authority);
+            match ticket {
+                Some(t) if c::valid_host(&host) => resolve_key(&t, &host).await,
+                _ => None,
+            }
+        }
+        None => None,
+    };
     let res = next.run(req).await;
     match nonce {
-        Some(n) => sign_response(res, &path, &n).await,
+        Some(n) => sign_response(res, &path, &n, key).await,
         None => res,
     }
 }
@@ -155,6 +208,14 @@ mod tests {
     use fips204::traits::Verifier;
 
     const NONCE: &str = "00112233445566778899aabbccddeeff";
+
+    /// True when a signed door answers WITHOUT a mac header (and still with a signature) for this ticket header.
+    async fn r_no_mac(cli: &reqwest::Client, base: &str, ticket: Option<&str>) -> bool {
+        let mut rq = cli.post(format!("{base}/rpc/dashboard.summary")).header(c::NONCE_HEADER, NONCE).header("origin", "https://anexomail.com").body("{}");
+        if let Some(t) = ticket { rq = rq.header(c::TICKET_HEADER, t); }
+        let r = rq.send().await.unwrap();
+        r.headers().get(c::MAC_HEADER).is_none() && r.headers().get(c::SIG_HEADER).is_some()
+    }
 
     fn fixed() -> Keys {
         keys_from_seeds(&[7u8; 32], &[9u8; 32])
@@ -230,6 +291,10 @@ mod tests {
         println!("VECTOR_NONCE={NONCE}");
         println!("VECTOR_BODY={}", String::from_utf8_lossy(body));
         println!("VECTOR_HEADER={h}");
+        // P4-4: the browser kernel checks the HMAC the server made with the session key of a ticket (key text = hex string, used as UTF-8 bytes like the E90 request tag).
+        let mac = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, &c::hex_encode(&Sha256::digest(body)), &h)).unwrap();
+        println!("VECTOR_SESSION_KEY={}", std::str::from_utf8(TEST_SESSION_KEY).unwrap());
+        println!("VECTOR_MAC={}", c::format_mac(&mac));
         assert!(check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &h));
     }
 
@@ -266,6 +331,27 @@ mod tests {
         assert!(vk.verify_strict(msg.as_bytes(), &Signature::from_bytes(&<[u8; 64]>::try_from(ed.as_slice()).unwrap())).is_ok());
         let pk = m::PublicKey::try_from_bytes(<[u8; m::PK_LEN]>::try_from(pq_pub.as_slice()).unwrap()).unwrap();
         assert!(pk.verify(msg.as_bytes(), &<[u8; m::SIG_LEN]>::try_from(pq.as_slice()).unwrap(), c::PQ_CTX));
+
+        // P4-4: no ticket => signed but NO mac (the browser refuses it); a bad ticket => no mac; the good ticket => a mac that verifies and breaks with any change.
+        assert!(r_no_mac(&cli, &base, None).await, "no ticket, no mac");
+        assert!(r_no_mac(&cli, &base, Some("v1.test-a.b.c.d.e")).await, "a ticket the database does not know, no mac");
+        assert!(r_no_mac(&cli, &base, Some("not a ticket")).await, "a malformed ticket, no mac");
+        let r = cli.post(format!("{base}/rpc/dashboard.summary")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
+        let sig = r.headers().get(c::SIG_HEADER).unwrap().to_str().unwrap().to_string();
+        let mac_h = r.headers().get(c::MAC_HEADER).expect("a mac for a good ticket").to_str().unwrap().to_string();
+        let body2 = r.bytes().await.unwrap();
+        let (_, ts2, _, _) = c::parse_header(&sig).unwrap();
+        let want = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, ts2, &c::hex_encode(&Sha256::digest(&body2)), &sig)).unwrap();
+        assert_eq!(c::parse_mac(&mac_h), Some(want.as_str()), "the mac verifies with the session key");
+        let other_body = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, ts2, &c::hex_encode(&Sha256::digest(b"{}")), &sig)).unwrap();
+        let other_sig = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, ts2, &c::hex_encode(&Sha256::digest(&body2)), "v1.x.1.a.b")).unwrap();
+        let other_key = mac_hex(b"another session key", &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, ts2, &c::hex_encode(&Sha256::digest(&body2)), &sig)).unwrap();
+        for (what, bad) in [("another body", other_body), ("another signature header", other_sig), ("another session key", other_key)] {
+            assert_ne!(c::parse_mac(&mac_h), Some(bad.as_str()), "{what} must break the mac");
+        }
+        // a door that is not signed never gets a mac, even with a good ticket
+        let r = cli.post(format!("{base}/rpc/mail.list")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
+        assert!(r.headers().get(c::MAC_HEADER).is_none() && r.headers().get(c::SIG_HEADER).is_none());
 
         for (path, nonce) in [("/rpc/dashboard.summary", None), ("/rpc/mail.list", Some(NONCE)), ("/rpc/dashboard.summary", Some("BAD"))] {
             let mut rq = cli.post(format!("{base}{path}")).body("{}");

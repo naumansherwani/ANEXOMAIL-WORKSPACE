@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { ApiError } from "./api";
 import { Kernel } from "./kernel/kernel";
 import { KERNEL_PIN } from "./kernel/pin.gen";
-import { ANSWER_UNVERIFIED_CODE, ANSWER_UNVERIFIED_STATUS, DATA_UNAVAILABLE, VERIFIED_PREFIXES, isVerifiedProcedure, resetAnswerKeys, rpcVerifiedWith, type VerifyDeps } from "./answer-verify";
+import { MAC_DOMAIN, ANSWER_UNVERIFIED_CODE, ANSWER_UNVERIFIED_STATUS, DATA_UNAVAILABLE, VERIFIED_PREFIXES, isVerifiedProcedure, resetAnswerKeys, rpcVerifiedWith, type VerifyDeps } from "./answer-verify";
 import { FALLBACKABLE_STATUSES } from "./max-mode";
 
 // The vector is made by the SERVER Rust code (server/rust/ansign_glue.rs test print_vector_for_the_kernel): the browser kernel verifies what the server signed.
 const vec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const kernel = await Kernel.load({ bytes: new Uint8Array(readFileSync(`public/kernel/anexo-kernel-${KERNEL_PIN.version}.wasm`)), sha256: KERNEL_PIN.sha256 });
 
-function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean }> = {}): { d: VerifyDeps; calls: string[] } {
+function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean }> = {}): { d: VerifyDeps; calls: string[] } {
   const calls: string[] = [];
   const fetchFn = (async (u: string, i?: RequestInit) => {
     calls.push(`${i?.method ?? "GET"} ${u}`);
@@ -18,11 +18,14 @@ function deps(over: Partial<{ body: string; header: string; status: number; keys
       if (over.keysOk === false) return new Response("{}", { status: 503 });
       return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: vec["ED_PUB"], ml_dsa_65: vec["PQ_PUB"] }), { status: 200 });
     }
-    return new Response(over.body ?? vec["BODY"], { status: over.status ?? 200, headers: { "x-ax-sig": over.header ?? vec["HEADER"] ?? "" } });
+    const h: Record<string, string> = { "x-ax-sig": over.header ?? vec["HEADER"] ?? "" };
+    const mac = over.mac === undefined ? vec["MAC"] : over.mac;
+    if (mac) h["x-ax-mac"] = mac;
+    return new Response(over.body ?? vec["BODY"], { status: over.status ?? 200, headers: h });
   }) as unknown as typeof fetch;
   return {
     calls,
-    d: { fetchFn, kernel: async () => (over.kernelNull ? null : kernel), nonce: () => vec["NONCE"] ?? "", nowS: () => over.now ?? 1_700_000_005, base: "", token: () => "tok" },
+    d: { fetchFn, kernel: async () => (over.kernelNull ? null : kernel), nonce: () => vec["NONCE"] ?? "", nowS: () => over.now ?? 1_700_000_005, base: "", token: () => "tok", session: async () => (over.noSession ? null : { ticket: "v1.t", key: new TextEncoder().encode(over.sessionKey ?? vec["SESSION_KEY"] ?? "") }) },
   };
 }
 
@@ -32,7 +35,7 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
   test("a genuine answer (signed by the server code, both signatures) is shown", async () => {
     const { d, calls } = deps();
     const out = await rpcVerifiedWith<{ ok: boolean }>(d, "dashboard.summary");
-    expect(out).toEqual({ ok: true });
+    expect(out).toEqual({ ok: true }); // both signatures AND the HMAC made by the server code with the session key
     expect(calls).toContain("GET /rpc/answer-keys");
     expect(calls).toContain("POST /rpc/dashboard.summary");
   });
@@ -72,5 +75,62 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
     const rust = readFileSync("server/rust/ansign_core.rs", "utf8");
     const server = [...(rust.match(/SIGNED_PREFIXES: &\[&str\] = &\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"\/rpc\/([^"]+)"/g)].map((m) => m[1]);
     expect(server).toEqual([...VERIFIED_PREFIXES]);
+  });
+});
+
+describe("P4-4: the HMAC is part of the check", () => {
+  const refused = async (o: Parameters<typeof deps>[0]) => {
+    resetAnswerKeys();
+    const { d, calls } = deps(o);
+    const e = (await rpcVerifiedWith(d, "dashboard.summary").catch((x) => x)) as ApiError;
+    return { e, calls };
+  };
+
+  test("a missing MAC is refused even when both signatures are good", async () => {
+    const { e } = await refused({ mac: null });
+    expect(e.message).toBe(DATA_UNAVAILABLE);
+    expect(e.code).toBe(`${ANSWER_UNVERIFIED_CODE}:mac_missing`);
+    expect(e.status).toBe(ANSWER_UNVERIFIED_STATUS);
+  });
+
+  test("a wrong MAC, a MAC of another length or case, and a MAC with another version are refused", async () => {
+    const good = (vec["MAC"] ?? "").slice(3);
+    for (const bad of [`v1.${"0".repeat(64)}`, `v1.${good.slice(0, 63)}`, `v1.${good.toUpperCase()}`, `v2.${good}`, good]) {
+      const { e } = await refused({ mac: bad });
+      expect(e.message).toBe(DATA_UNAVAILABLE);
+    }
+    const { e } = await refused({ mac: `v1.${"0".repeat(64)}` });
+    expect(e.code).toBe(`${ANSWER_UNVERIFIED_CODE}:mac_bad`);
+  });
+
+  test("a MAC made with another session key is refused", async () => {
+    const { e } = await refused({ sessionKey: "f".repeat(64) });
+    expect(e.code).toBe(`${ANSWER_UNVERIFIED_CODE}:mac_bad`);
+  });
+
+  test("no session ticket means the call is not even made, and the refusal can never reach Bun", async () => {
+    const { e, calls } = await refused({ noSession: true });
+    expect(e.code).toBe(`${ANSWER_UNVERIFIED_CODE}:no_ticket`);
+    expect(calls.some((c) => c.startsWith("POST"))).toBe(false);
+    expect(FALLBACKABLE_STATUSES.includes(e.status)).toBe(false);
+  });
+
+  test("the browser sends its ticket in x-ax-ticket", async () => {
+    const seen: string[] = [];
+    const { d } = deps();
+    const f = d.fetchFn;
+    d.fetchFn = (async (u: string, i?: RequestInit) => {
+      if (i?.method === "POST") seen.push(new Headers(i.headers).get("x-ax-ticket") ?? "");
+      return f(u, i);
+    }) as typeof fetch;
+    await rpcVerifiedWith(d, "dashboard.summary");
+    expect(seen).toEqual(["v1.t"]);
+  });
+
+  test("the MAC text and the header names equal the server's (ansign_core.rs)", () => {
+    const rust = readFileSync("server/rust/ansign_core.rs", "utf8");
+    expect(rust).toContain(`MAC_DOMAIN: &str = "${MAC_DOMAIN}"`);
+    expect(rust).toContain('TICKET_HEADER: &str = "x-ax-ticket"');
+    expect(rust).toContain('MAC_HEADER: &str = "x-ax-mac"');
   });
 });

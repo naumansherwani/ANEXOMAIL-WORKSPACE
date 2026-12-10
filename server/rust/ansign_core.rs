@@ -20,6 +20,42 @@ pub const KEYS_PATH: &str = "/rpc/answer-keys";
 /// Largest answer that is buffered for signing (bytes); a bigger answer goes out UNSIGNED and the browser refuses it (fail closed).
 pub const MAX_BODY: usize = 4 * 1024 * 1024;
 
+/// P4-4 (his word 11 Dec 2026: HMAC is part of the answer check). Besides the two signatures every answer of a signed door that carried a session ticket also carries
+/// ONE header x-ax-mac = v1.<hex of HMAC-SHA256>. The key is the E90 session key of that ticket (the same key the browser kernel already uses to tag its requests);
+/// the MAC covers the same six lines as the signatures PLUS the whole x-ax-sig header, so the body, the call, the nonce, the time and both signatures are tied to this session.
+pub const MAC_DOMAIN: &str = "anexo-awam-answer-mac-v1";
+/// The request header that carries the session ticket (E90) of the browser; without it no MAC is made and the verified screens say "Data unavailable".
+pub const TICKET_HEADER: &str = "x-ax-ticket";
+/// The response header that carries the HMAC.
+pub const MAC_HEADER: &str = "x-ax-mac";
+pub const MAC_VERSION: &str = "v1";
+
+/// A ticket is the E90 text "v1.<uuid>.<exp>.<nonce>.<kid>.<tag>": six dot parts, letters, digits, dot, hyphen, underscore, at most 400 bytes. The database checks the rest.
+pub fn valid_ticket(t: &str) -> bool {
+    t.len() >= 20 && t.len() <= 400 && t.split('.').count() == 6 && t.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
+/// A host name for the ticket check: lowercase letters, digits, dot, hyphen, 1 to 253 bytes.
+pub fn valid_host(h: &str) -> bool {
+    !h.is_empty() && h.len() <= 253 && h.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'-'))
+}
+
+/// The exact bytes the HMAC covers: the six signed lines, then the whole x-ax-sig header.
+pub fn mac_message(method: &str, path: &str, nonce: &str, ts: i64, body_sha256_hex: &str, sig_header: &str) -> String {
+    format!("{MAC_DOMAIN}\n{}\n{path}\n{nonce}\n{ts}\n{body_sha256_hex}\n{sig_header}", method.to_ascii_uppercase())
+}
+
+/// "v1.<64 lowercase hex>"
+pub fn format_mac(mac_hex: &str) -> String {
+    format!("{MAC_VERSION}.{mac_hex}")
+}
+
+/// The 64 hex characters of a MAC header; anything else (version, length, upper case) is refused.
+pub fn parse_mac(h: &str) -> Option<&str> {
+    let hex = h.strip_prefix("v1.")?;
+    (hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).then_some(hex)
+}
+
 /// The doors that are signed today. The first screens to be verified are the dashboard ones (P4 order, A3); more areas are added only when they are wired in the browser too.
 const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard."];
 
@@ -168,5 +204,28 @@ mod tests {
         assert!(parse_header("v1.0011223344556677.x.AQID.BAUG").is_none());
         assert!(parse_header("v1.0011223344556677.1..BAUG").is_none());
         assert!(parse_header("v1.short.1.AQID.BAUG").is_none());
+    }
+    #[test]
+    fn mac_rules_have_one_exact_shape() {
+        let m = mac_message("post", "/rpc/dashboard.summary", "0123456789abcdef0123456789abcdef", 1_700_000_000, "ab", "v1.k.1.e.p");
+        assert_eq!(m.lines().count(), 7);
+        assert!(m.starts_with("anexo-awam-answer-mac-v1\nPOST\n/rpc/dashboard.summary\n"));
+        assert!(m.ends_with("\nab\nv1.k.1.e.p"), "the whole signature header is covered");
+        let hex = "0".repeat(64);
+        assert_eq!(parse_mac(&format_mac(&hex)), Some(hex.as_str()));
+        assert!(parse_mac("v2.".to_string().as_str()).is_none());
+        assert!(parse_mac(&format!("v1.{}", "0".repeat(63))).is_none());
+        assert!(parse_mac(&format!("v1.{}", "A".repeat(64))).is_none());
+        assert!(parse_mac(&format!("v0.{hex}")).is_none());
+    }
+
+    #[test]
+    fn ticket_and_host_shapes_are_strict() {
+        assert!(valid_ticket("v1.11111111-2222-3333-4444-555555555555.1700000900.00112233aabbccdd.kid1.deadbeef"));
+        assert!(!valid_ticket("v1.too.few.parts"));
+        assert!(!valid_ticket("v1.11111111-2222-3333-4444-555555555555.1700000900.00112233aabbccdd.kid1.dead beef"));
+        assert!(!valid_ticket(&format!("v1.{}.1.2.3.4", "a".repeat(400))));
+        assert!(valid_host("anexomail.com") && valid_host("a-b.c1.example.com"));
+        assert!(!valid_host("") && !valid_host("Anexomail.com") && !valid_host("a b") && !valid_host("a/b") && !valid_host(&"a".repeat(254)));
     }
 }

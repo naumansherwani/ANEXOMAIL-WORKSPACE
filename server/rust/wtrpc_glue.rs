@@ -90,7 +90,7 @@ fn tag_mode() -> c::TagMode {
 }
 
 /// Origin header ("https://anexomail.com") ya authority se host (port hata kar, lowercase). Kuch na mile => "".
-fn host_of(origin: Option<&str>, authority: &str) -> String {
+pub(crate) fn host_of(origin: Option<&str>, authority: &str) -> String {
     let raw = origin.filter(|o| !o.is_empty()).unwrap_or(authority);
     let no_scheme = raw.split("://").last().unwrap_or(raw);
     no_scheme.split('/').next().unwrap_or("").split(':').next().unwrap_or("").trim().to_lowercase()
@@ -103,7 +103,7 @@ fn unhex(h: &str) -> Option<Vec<u8>> {
     (0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16).ok()).collect()
 }
 
-async fn session_key(ticket: &str, host: &str) -> Option<Vec<u8>> {
+pub(crate) async fn session_key(ticket: &str, host: &str) -> Option<Vec<u8>> {
     let now = now_secs();
     let ck = format!("{host}|{ticket}");
     if let Some(m) = KEYS.get() {

@@ -3,12 +3,16 @@
  * The server (server/rust/ansign_glue.rs) signs the answer with Ed25519 AND ML-DSA-65; the kernel (answer@1) checks BOTH.
  * A failed check shows "Data unavailable", never a number: the answer is dropped and the error is NOT one that falls back to the old Bun path.
  *
+ * P4-4 (his word 11 Dec 2026): HMAC is part of the check. The browser sends its E90 session ticket (x-ax-ticket); the server answers with x-ax-mac = HMAC-SHA256 over the
+ * same lines plus the whole x-ax-sig header, made with the session key of that ticket. The kernel (hmac@1, constant time) checks it AFTER both signatures. No ticket, no MAC,
+ * a wrong MAC or a wrong key all end in "Data unavailable" and never in the old Bun path.
+ *
  * Honest limits: only the doors in VERIFIED_PREFIXES are verified (they match ansign_core.rs, a test keeps both lists equal); the keys are fetched from
  * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet); WebTransport answers are not covered (P5), so a verified door
  * always uses the signed HTTP call.
  */
 import { ApiError, sessionToken } from "./api";
-import { getKernel } from "./kernel/boot";
+import { answerSession, getKernel } from "./kernel/boot";
 import type { Kernel } from "./kernel/kernel";
 
 /** Doors whose answers are verified. Equal to SIGNED_PREFIXES in server/rust/ansign_core.rs (without the /rpc/ part). */
@@ -18,6 +22,10 @@ export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
 /** Not one of the statuses that may fall back to Bun (404, 501, 502, 503, 0): an answer that fails its check never reaches the old path. */
 export const ANSWER_UNVERIFIED_STATUS = 598;
 export const SKEW_S = 120;
+/** Same text as MAC_DOMAIN in server/rust/ansign_core.rs (a test keeps both equal). */
+export const MAC_DOMAIN = "anexo-awam-answer-mac-v1";
+export const TICKET_HEADER = "x-ax-ticket";
+export const MAC_HEADER = "x-ax-mac";
 
 export function isVerifiedProcedure(procedure: string): boolean {
   const p = procedure.replace(/^\//, "");
@@ -40,7 +48,9 @@ function b64urlToBytes(s: string): Uint8Array {
 
 export type VerifyDeps = {
   fetchFn: typeof fetch;
-  kernel: () => Promise<Pick<Kernel, "answerVerify"> | null>;
+  kernel: () => Promise<Pick<Kernel, "answerVerify" | "sha256Bytes" | "hmacVerify"> | null>;
+  /** The E90 session ticket and key (P4-4). null = none: the answer is refused. */
+  session: () => Promise<{ ticket: string; key: Uint8Array } | null>;
   nonce: () => string;
   nowS: () => number;
   base: string;
@@ -61,6 +71,16 @@ export function resetAnswerKeys(): void {
   keysPromise = null;
 }
 
+/** The lines the HMAC covers: the same six lines as the signatures, then the whole x-ax-sig header. Equal to mac_message in server/rust/ansign_core.rs. */
+export function macMessage(path: string, nonce: string, ts: number, bodySha256Hex: string, sigHeader: string): string {
+  return `${MAC_DOMAIN}\nPOST\n${path}\n${nonce}\n${ts}\n${bodySha256Hex}\n${sigHeader}`;
+}
+
+function hexToBytes(h: string): Uint8Array | null {
+  if (!/^[0-9a-f]{64}$/.test(h)) return null;
+  return Uint8Array.from(h.match(/../g) ?? [], (x) => parseInt(x, 16));
+}
+
 const unavailable = (why: string) => new ApiError(`${DATA_UNAVAILABLE}`, ANSWER_UNVERIFIED_STATUS, `${ANSWER_UNVERIFIED_CODE}:${why}`);
 
 /** One signed call: the answer is returned only when the kernel confirms both signatures. */
@@ -69,6 +89,10 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   const path = `/rpc/${proc}`;
   const nonce = d.nonce();
   const headers = new Headers({ "content-type": "application/json", "x-ax-nonce": nonce });
+  // P4-4: no session ticket, no answer that can be trusted: the call is not even made.
+  const session = await d.session();
+  if (!session) throw unavailable("no_ticket");
+  headers.set(TICKET_HEADER, session.ticket);
   const token = d.token();
   if (token) headers.set("authorization", `Bearer ${token}`);
 
@@ -80,6 +104,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   }
   const body = new Uint8Array(await res.arrayBuffer());
   const header = res.headers.get("x-ax-sig") ?? "";
+  const macHeader = res.headers.get(MAC_HEADER) ?? "";
 
   const k = await d.kernel();
   if (!k) throw unavailable("no_kernel");
@@ -97,6 +122,14 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     if (code === 3) keysPromise = null;
     throw unavailable(`code_${code}`);
   }
+  // Third proof (P4-4): the HMAC with the session key. Checked after both signatures, in the kernel, in constant time.
+  const macHex = /^v1\.([0-9a-f]{64})$/.exec(macHeader)?.[1];
+  const tag = macHex ? hexToBytes(macHex) : null;
+  if (!tag) throw unavailable("mac_missing");
+  const ts = Number(header.split(".")[2]);
+  if (!Number.isSafeInteger(ts)) throw unavailable("mac_ts");
+  const msg = new TextEncoder().encode(macMessage(path, nonce, ts, k.sha256Bytes(body), header));
+  if (!k.hmacVerify(session.key, msg, tag)) throw unavailable("mac_bad");
 
   const text = new TextDecoder().decode(body);
   let json: unknown = null;
@@ -117,7 +150,7 @@ const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\
 
 export function rpcVerified<T>(procedure: string, input?: unknown): Promise<T> {
   return rpcVerifiedWith<T>(
-    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get() },
+    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get() },
     procedure,
     input,
   );

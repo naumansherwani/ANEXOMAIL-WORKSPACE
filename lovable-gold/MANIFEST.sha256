@@ -544,8 +544,8 @@ df7fc891bab8df5f95c03e47300341d4c420d9af17f0d2fe5b2e1f6116bca737  awam/src/lib/a
 af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/ai-workspace.ts
 7307acb5154ada65d9eeb678f2dc88bab221ce10b0b191b006fcd707be629196  awam/src/lib/analytics.ts
 718ef22d6c070a2d579d4e8502504f8fd71216e27330d0c2ad5439349724b1cf  awam/src/lib/anexomail-address.ts
-60f8127c03b5ec476c9aeb72eff462a0c3976e4d6da49f763595306fe0b95e3f  awam/src/lib/answer-verify.test.ts
-bf054f3c36c4f7dde6ed9f87d3e68e11cea4d170e54c3492c8c65c222c63ccf4  awam/src/lib/answer-verify.ts
+b665830ca4980e736dfdd0f50e738998ab3f1c24325fd2cc239c81563bab9d11  awam/src/lib/answer-verify.test.ts
+0dc8fb8c79730e021d305ce616228fd5bf6d50c3089f198794a46848271f0fab  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 571d1ad7a84ec613e8f96cbbc0156bbc8255904bb347aece0be4e9c8c5349c94  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
@@ -634,7 +634,7 @@ da79a8e10a34830b4eab5190195def15a315f3bcfcf75ab61b9ca9a1335bc6da  awam/src/lib/i
 e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/ics.ts
 3a5925950c2b5547c62c02a5e0a242538ad3524af17cfdef74392907926777c3  awam/src/lib/integrations.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/lib/kernel/00-FOUNDER-TECH-RULE.md
-e4d44a95c9d7182f37ca5f039fbc2b153add84477606648d5660052050f211c2  awam/src/lib/kernel/boot.ts
+94aabe083ff27034a788132cd828da5f3147e8cb826f3ba0662c0ef90228ff1e  awam/src/lib/kernel/boot.ts
 264668492ca06a889276f2959645a204c75f828e606f21d37a976642d56acab6  awam/src/lib/kernel/kernel.test.ts
 6b8393ae90346fd7d3e5aa188801c6fb77a72565957b22eb4cc7f0371bce24f0  awam/src/lib/kernel/kernel.ts
 b6d99ab8631b61c8360d8a187c411e5a6a9579cdd31a790797f073e420738750  awam/src/lib/kernel/pin.gen.ts
