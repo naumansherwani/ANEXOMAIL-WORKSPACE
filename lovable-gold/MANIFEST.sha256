@@ -717,7 +717,7 @@ d6f94676fa89e94f73abd79d0cd8be7b50801333a7888ca5463a8797e8397782  awam/src/lib/v
 f63f9f717972c4d48dffba39d7f2436c641209fc273d655ae898252ce6eff6e3  awam/src/lib/wt-url.ts
 06d457bdbbec95325dbfb9b9f7826b5b4c5d57ca1454638bf04938ed796474d0  awam/src/lib/zoom-prefs.test.ts
 3c76b835203e66e377fee58361ea89b44c24e94e7f0eea5fd3d70a60c1d15a49  awam/src/lib/zoom-prefs.ts
-0b49c9a3b5d4a893daf1aa941ffdb2899ca86542dfe51317af30465a8617b98d  awam/src/routeTree.gen.ts
+6a36cd1d578e9181d693d0896724e3b11250eb795fe910eb157890af97a82275  awam/src/routeTree.gen.ts
 3b7aceb40294eb299c842019a841df995b6165d1ad6cda78753df9dc70272f0f  awam/src/router.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/routes/00-FOUNDER-TECH-RULE.md
 edbd5d3cd5a427882c60b7b7dcdd12c7031f2f8ac0c085d20d2f6abec719e95d  awam/src/routes/README.md

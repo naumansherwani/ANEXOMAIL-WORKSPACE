@@ -63,6 +63,7 @@ import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppBillingRouteImport } from './routes/app.billing'
 import { Route as AppCalendarRouteImport } from './routes/app.calendar'
 import { Route as AppChatRouteImport } from './routes/app.chat'
+import { Route as AppConsentRouteImport } from './routes/app.consent'
 import { Route as AppCrmRouteImport } from './routes/app.crm'
 import { Route as AppDevicesRouteImport } from './routes/app.devices'
 import { Route as AppDomainsRouteImport } from './routes/app.domains'
@@ -456,6 +457,11 @@ const AppCalendarRoute = AppCalendarRouteImport.update({
 const AppChatRoute = AppChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConsentRoute = AppConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCrmRoute = AppCrmRouteImport.update({
@@ -1137,6 +1143,7 @@ export interface FileRoutesByFullPath {
   '/app/billing': typeof AppBillingRouteWithChildren
   '/app/calendar': typeof AppCalendarRoute
   '/app/chat': typeof AppChatRoute
+  '/app/consent': typeof AppConsentRoute
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/devices': typeof AppDevicesRoute
   '/app/domains': typeof AppDomainsRoute
@@ -1314,6 +1321,7 @@ export interface FileRoutesByTo {
   '/app/billing': typeof AppBillingRouteWithChildren
   '/app/calendar': typeof AppCalendarRoute
   '/app/chat': typeof AppChatRoute
+  '/app/consent': typeof AppConsentRoute
   '/app/devices': typeof AppDevicesRoute
   '/app/domains': typeof AppDomainsRoute
   '/app/founder': typeof AppFounderRoute
@@ -1487,6 +1495,7 @@ export interface FileRoutesById {
   '/app/billing': typeof AppBillingRouteWithChildren
   '/app/calendar': typeof AppCalendarRoute
   '/app/chat': typeof AppChatRoute
+  '/app/consent': typeof AppConsentRoute
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/devices': typeof AppDevicesRoute
   '/app/domains': typeof AppDomainsRoute
@@ -1669,6 +1678,7 @@ export interface FileRouteTypes {
     | '/app/billing'
     | '/app/calendar'
     | '/app/chat'
+    | '/app/consent'
     | '/app/crm'
     | '/app/devices'
     | '/app/domains'
@@ -1846,6 +1856,7 @@ export interface FileRouteTypes {
     | '/app/billing'
     | '/app/calendar'
     | '/app/chat'
+    | '/app/consent'
     | '/app/devices'
     | '/app/domains'
     | '/app/founder'
@@ -2018,6 +2029,7 @@ export interface FileRouteTypes {
     | '/app/billing'
     | '/app/calendar'
     | '/app/chat'
+    | '/app/consent'
     | '/app/crm'
     | '/app/devices'
     | '/app/domains'
@@ -2578,6 +2590,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/app/chat'
       preLoaderRoute: typeof AppChatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/consent': {
+      id: '/app/consent'
+      path: '/consent'
+      fullPath: '/app/consent'
+      preLoaderRoute: typeof AppConsentRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/crm': {
@@ -3723,6 +3742,7 @@ interface AppRouteChildren {
   AppBillingRoute: typeof AppBillingRouteWithChildren
   AppCalendarRoute: typeof AppCalendarRoute
   AppChatRoute: typeof AppChatRoute
+  AppConsentRoute: typeof AppConsentRoute
   AppCrmRoute: typeof AppCrmRouteWithChildren
   AppDevicesRoute: typeof AppDevicesRoute
   AppDomainsRoute: typeof AppDomainsRoute
@@ -3772,6 +3792,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBillingRoute: AppBillingRouteWithChildren,
   AppCalendarRoute: AppCalendarRoute,
   AppChatRoute: AppChatRoute,
+  AppConsentRoute: AppConsentRoute,
   AppCrmRoute: AppCrmRouteWithChildren,
   AppDevicesRoute: AppDevicesRoute,
   AppDomainsRoute: AppDomainsRoute,
