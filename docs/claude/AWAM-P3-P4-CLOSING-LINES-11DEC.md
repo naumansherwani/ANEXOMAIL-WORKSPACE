@@ -18,3 +18,6 @@ P4-4 HMAC-SHA256 on the answer (his 11 Dec 02:09 word "HMAC KO HISA BANAO"): NOT
 P4-5 The other verified doors: only dashboard.* is verified today; each further door group is added one at a time (list kept equal on server and browser by a test), never claimed before it is installed and seen.
 P4-6 Pinned awam key inside the kernel (today the keys come over TLS on first use): OPEN, proposed after P4-4.
 P4-7 GREEN only when P4-4 is installed and seen live; P4-5 and P4-6 are listed as OPEN under P4 and do not block P5 unless he says so.
+
+
+UPDATE 11 Dec 2026 02:5x PKT (his 02:30 word: the first E223 was casual, write it at steel level): E223 is rewritten as FOUR WALLS: (1) privilege revoke, (2) RESTRICTIVE deny policies, (3) row wall with a hash-chained append-only evidence ledger and a chain head for the signer, (4) a DDL guard event trigger; plus a repair function (dry run by default), a revenue_jobs class look and a selftest with a live client probe. CHECK_E223 has thirteen rows. P3-5 and P3-6 stay NOT GREEN until his SQL paste shows E223 and CHECK_E223 on his server and my live Chrome look. P4-4 HMAC is still the next code after E223.

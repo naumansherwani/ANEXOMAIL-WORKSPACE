@@ -11786,6 +11786,13 @@
   {"id": "BL-AWAM-MX-129", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-11DEC.md", "must": "BUN RETIRE", "status": "ok", "why": "his implementation order, one line per item", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-130", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_write_lock223_guard", "status": "ok", "why": "P3 part 2: no client token writes a money table, a later GRANT is refused", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-131", "file": "docs/cursor-work/server/money-write-look.sh", "must": "read only, nothing was changed", "status": "ok", "why": "the read-only look before E223", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-132", "file": "docs/claude/AWAM-P3-P4-CLOSING-LINES-11DEC.md", "must": "P4-4 HMAC-SHA256 on the answer", "status": "ok", "why": "P3 and P4 closing lines, P5 waits for them", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-132", "file": "docs/claude/AWAM-P3-P4-CLOSING-LINES-11DEC.md", "must": "P4-4 HMAC-SHA256 on the answer", "status": "ok", "why": "P3 and P4 closing lines, P5 waits for them", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-133", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_deny_ins223", "status": "ok", "why": "wall 2: restrictive deny policies on every money table", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-134", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_write_refusals223", "status": "ok", "why": "wall 3: row wall with a hash-chained append-only evidence ledger", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-135", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_refusals_head223", "status": "ok", "why": "the chain head for the Rust signer", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-136", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_write_lock223_apply", "status": "ok", "why": "repair function, dry run by default", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-137", "file": "docs/cursor-work/sql/E223_money_write_lockdown.sql", "must": "money_jobs_class_look223", "status": "ok", "why": "read-only look at revenue_jobs by class", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-138", "file": "docs/cursor-work/sql/CHECK_E223.sql", "must": "E223 wall 4", "status": "ok", "why": "CHECK_E223 thirteen rows", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-139", "file": "docs/cursor-work/server/money-write-look.sh", "must": "to_regprocedure", "status": "ok", "why": "the look script does not error before E223", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

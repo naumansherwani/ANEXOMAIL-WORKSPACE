@@ -12,6 +12,8 @@ echo "== 2 row level security policies that name a client role (cmd, role)"
 P -c "select tablename||' | '||policyname||' | '||cmd||' | roles='||array_to_string(roles,',') from pg_policies where schemaname='public' and tablename in ('revenue_leads','revenue_accounts','revenue_jobs','revenue_partners','revenue_targets','workspace_subscriptions') order by 1" 2>&1 | head -20
 echo "== 3 rows in the money tables (counts only)"
 P -c "select 'revenue_accounts='||(select count(*) from public.revenue_accounts)||' revenue_jobs='||(select count(*) from public.revenue_jobs)||' workspace_subscriptions='||(select count(*) from public.workspace_subscriptions)" 2>&1 | head -3
-echo "== 4 E223 already in the database?"
-P -c "select coalesce((select 'yes, status ok='||(public.money_write_lock223_status()->>'ok') where to_regprocedure('public.money_write_lock223_status()') is not null),'not yet')"
+echo "== 4 E223 already in the database? (to_regprocedure keeps this look free of errors when it is not)"
+P -c "select coalesce((select 'yes, status ok='||(public.money_write_lock223_status()->>'ok')||', chain verifies='||(public.money_write_lock223_status()->>'chain_verifies')||', guard armed='||(public.money_write_lock223_status()->>'guard_armed') where to_regprocedure('public.money_write_lock223_status()') is not null),'not yet')"
+echo "== 5 revenue_jobs rows by class (read only, nothing is moved; E222 function account_class_strict222 reads the class)"
+P -c "select coalesce((select count(*)||' row(s), classes: '||coalesce(string_agg(c||'='||n, ', '),'none') from (select public.account_class_strict222(company) c, count(*) n from public.revenue_jobs group by 1) q where to_regprocedure('public.account_class_strict222(text)') is not null),'E222 not yet in the database')" 2>&1 | head -3
 echo "DONE: read only, nothing was changed"
