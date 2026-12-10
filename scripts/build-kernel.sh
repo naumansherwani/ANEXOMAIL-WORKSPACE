@@ -6,7 +6,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export CARGO_HTTP_CAINFO="${CARGO_HTTP_CAINFO:-/root/.ccr/ca-bundle.crt}"
 OFFLINE="${KERNEL_OFFLINE:---offline}"
-( cd web-wasm && cargo test $OFFLINE -q 2>&1 | tail -3 && cargo build --release --target wasm32-unknown-unknown $OFFLINE -q )
+# AWAM SLIM KERNEL (11 Dec 2026, his word: awam first, the 3.4 MB wasm is too slow): the user site ships the kernel built WITHOUT the founder feature
+# (only the modules the site calls: sha256, hmac, sniff, rank, live, rpc, intent, filectx, ed25519, answer, envelope, mldsa, flive); founder-web/kernel-sync.sh builds the FULL one.
+# Both feature sets are tested here; same crate, same source, one kernel (Rule 52).
+( cd web-wasm && cargo test $OFFLINE -q 2>&1 | tail -3 && cargo test $OFFLINE -q --no-default-features 2>&1 | tail -3 && cargo build --release --no-default-features --target wasm32-unknown-unknown $OFFLINE -q )
 VER="$(grep -m1 '^version' web-wasm/Cargo.toml | cut -d'"' -f2)"
 OUT="public/kernel/anexo-kernel-$VER.wasm"
 mkdir -p public/kernel

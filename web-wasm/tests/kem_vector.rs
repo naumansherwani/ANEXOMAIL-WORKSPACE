@@ -1,3 +1,4 @@
+#![cfg(feature = "founder")]
 //! DK-a cross-proof: a vector made by the SERVER's real fmail_kem::wrap + fmail_seal::seal (server/founder/src/fmail_kem.rs test emit_kem_vector)
 //! must open in the kernel module kemopen@1, byte for byte, and tampering must be refused.
 use anexo_kernel::kemopen;

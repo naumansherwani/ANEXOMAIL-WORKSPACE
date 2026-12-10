@@ -7,14 +7,13 @@ import { KERNEL } from "./kernel.pin";
 const bytes = readFileSync(`public/kernel/anexo-kernel-${KERNEL.version}.wasm`);
 const h = (s: string) => Uint8Array.from(s.match(/../g)!.map((x) => parseInt(x, 16)));
 
-test("the shipped wasm is the pinned kernel; the user site runs the SAME crate: the same build, or an older version of it (never a fork)", () => {
+test("the shipped wasm is the pinned kernel, and the founder kernel is its OWN crate (founder-web/kernel), never shared with the user site", () => {
   expect(createHash("sha256").update(bytes).digest("hex")).toBe(KERNEL.sha256);
-  // 18 Nov 2026 (Q-contacts-kernel): the founder kernel may be NEWER than the awam one (additive module contacts@1, one crate in web-wasm). The awam pin is untouched until its own turn.
-  const awam = /version: "(\d+)\.(\d+)\.(\d+)"/.exec(readFileSync("../src/lib/kernel/pin.gen.ts", "utf8"))!.slice(1).map(Number), mine = KERNEL.version.split(".").map(Number);
-  const cmp = mine[0] - awam[0] || mine[1] - awam[1] || mine[2] - awam[2];
-  expect(cmp).toBeGreaterThanOrEqual(0); // founder >= awam
-  if (cmp === 0) expect(createHash("sha256").update(readFileSync(`../public/kernel/anexo-kernel-${KERNEL.version}.wasm`)).digest("hex")).toBe(KERNEL.sha256); // equal versions must be the same bytes
-  else expect(readFileSync(`../public/kernel/anexo-kernel-${awam.join(".")}.wasm`).length).toBeGreaterThan(0); // the older awam build is still where its site expects it
+  // 11 Dec 2026, his word: Founder, Hub and Awam each have their own wasm kernel, nobody affects anybody. The founder kernel version is its OWN line in founder-web/kernel/Cargo.toml.
+  const own = /^version\s*=\s*"([^"]+)"/m.exec(readFileSync("kernel/Cargo.toml", "utf8"))![1];
+  expect(own).toBe(KERNEL.version);
+  expect(readFileSync("kernel/Cargo.toml", "utf8")).not.toContain("web-wasm");
+  expect(readFileSync("kernel-sync.sh", "utf8")).not.toContain("web-wasm");
 });
 
 test("ed25519_verify in the real wasm: RFC 8032 vector passes, one changed byte fails", async () => {
@@ -206,7 +205,7 @@ test("lease@1 in the real wasm: RFC 5869 style key schedule is stable, a live le
 });
 
 test("contacts@1 in the REAL wasm: the shipped kernel gives the same hits as book.ts for every shared vector (Q-contacts-kernel)", async () => {
-  const v = JSON.parse(readFileSync("../web-wasm/src/contacts_vectors.json", "utf8")) as { cases: { name: string; input: unknown; hits: { i: number; why: string; score: number }[] }[] };
+  const v = JSON.parse(readFileSync("kernel/src/contacts_vectors.json", "utf8")) as { cases: { name: string; input: unknown; hits: { i: number; why: string; score: number }[] }[] };
   const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
   const ex = instance.exports as any;
   expect(v.cases.length).toBeGreaterThanOrEqual(12);
@@ -226,7 +225,7 @@ test("contacts@1 in the REAL wasm: the shipped kernel gives the same hits as boo
 test("kem_open in the real wasm opens the server's sealed vector; a changed byte or a wrong aad is refused with a plain reason", async () => {
   const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
   const ex = instance.exports as any;
-  const vec = JSON.parse(readFileSync("../web-wasm/tests/kem_vector.json", "utf8"));
+  const vec = JSON.parse(readFileSync("kernel/tests/kem_vector.json", "utf8"));
   const run = (o: unknown) => {
     const x = new TextEncoder().encode(JSON.stringify(o)), p = ex.kernel_alloc(x.length); new Uint8Array(ex.memory.buffer, p, x.length).set(x);
     const ok = ex.kem_open(p, x.length); return [ok, new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ex.kernel_out_ptr(), ex.kernel_out_len()).slice())] as const;
@@ -243,7 +242,7 @@ test("kem_open in the real wasm opens the server's sealed vector; a changed byte
 test("mail_parse in the real wasm gives the server's golden JSON for every case (References, Reply-To, text, attachments)", async () => {
   const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
   const ex = instance.exports as any;
-  const cases = JSON.parse(readFileSync("../web-wasm/tests/mail_golden.json", "utf8"));
+  const cases = JSON.parse(readFileSync("kernel/tests/mail_golden.json", "utf8"));
   for (const c of cases) {
     const raw = c.raw ? h(c.raw) : new Uint8Array(), p = ex.kernel_alloc(Math.max(raw.length, 1)); new Uint8Array(ex.memory.buffer, p, raw.length).set(raw);
     ex.mail_parse(p, raw.length);
@@ -263,9 +262,9 @@ test("kem_keygen in the real wasm: deterministic, right sizes, and the server's 
   const k = JSON.parse(out); expect(k.dk.length).toBe(2400 * 2); expect(k.x.length).toBe(64); expect(k.pub.length).toBe(1216 * 2);
   expect(call("kem_keygen", seeds)[1]).toBe(out); expect(call("kem_keygen", { ...seeds, d: "04".repeat(32) })[1]).not.toBe(out);
   expect(call("kem_keygen", { d: "00".repeat(32), z: seeds.z, x: seeds.x })[0]).toBe(0); expect(call("kem_keygen", {})[0]).toBe(0);
-  if (process.env.DK3_EMIT) writeFileSync("../web-wasm/tests/kem_keygen_vector.json", JSON.stringify({ ...seeds, pub: k.pub }, null, 2));
-  if (existsSync("../web-wasm/tests/kem_vector_dk3.json")) {
-    const v = JSON.parse(readFileSync("../web-wasm/tests/kem_vector_dk3.json", "utf8"));
+  if (process.env.DK3_EMIT) writeFileSync("kernel/tests/kem_keygen_vector.json", JSON.stringify({ ...seeds, pub: k.pub }, null, 2));
+  if (existsSync("kernel/tests/kem_vector_dk3.json")) {
+    const v = JSON.parse(readFileSync("kernel/tests/kem_vector_dk3.json", "utf8"));
     const [ok2, plain] = call("kem_open", { ...v, dk: k.dk, x: k.x, pub: k.pub }); expect(ok2).toBe(1); expect(plain).toBe(v.plain);
     expect(call("kem_open", { ...v, dk: k.dk, x: k.x, pub: k.pub.slice(0, -2) + "00" })[0]).toBe(0);
   }
@@ -288,7 +287,7 @@ test("kem_seal in the real wasm (QC7b): seals to the public key from browser ran
 test("F4-46 receipt_verify in the real wasm: a receipt made by the server code proves, every change is refused", async () => {
   const { instance } = await WebAssembly.instantiate(bytes, { env: { host_wake() {}, host_call() {}, host_emit() {} } });
   const ex = instance.exports as any;
-  const g = JSON.parse(readFileSync(new URL("../../web-wasm/tests/f4_receipt_golden.json", import.meta.url), "utf8"));
+  const g = JSON.parse(readFileSync(new URL("../kernel/tests/f4_receipt_golden.json", import.meta.url), "utf8"));
   const run = (o: unknown) => { const b = new TextEncoder().encode(JSON.stringify(o)); const p = ex.kernel_alloc(b.length); new Uint8Array(ex.memory.buffer, p, b.length).set(b); ex.receipt_verify(p, b.length); return JSON.parse(new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ex.kernel_out_ptr(), ex.kernel_out_len()).slice())); };
   const good = run({ file: g.file, ed_pk: g.ed_pk, pq_pk: g.pq_pk });
   expect(good).toMatchObject({ ok: true, case_no: "CASE-42", index: 3, size: 5 });

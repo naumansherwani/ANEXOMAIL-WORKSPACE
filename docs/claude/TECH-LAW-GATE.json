@@ -11687,9 +11687,9 @@
   {
    "id": "BL-AWAM-MX-110",
    "file": "src/lib/kernel/pin.gen.ts",
-   "must": "0.27.0",
+   "must": "0.28.0",
    "status": "ok",
-   "why": "P4 AW-R52-A: One kernel, one build for awam and founder",
+   "why": "awam slim kernel pin; supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01"
   },
@@ -11776,6 +11776,10 @@
   },
   {"id": "BL-AWAM-MX-120", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "THE ONE STRICT TABLE", "status": "ok", "why": "11 Dec package matrix: the one strict table, six packages, ladder L1 to L6", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-121", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "IETF SCOPE IS NOT LOCKED", "status": "ok", "why": "11 Dec package matrix: correction, the Signature-Key draft is NOT locked to ANEXOChat (his word 00:49)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-122", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "TIME MACHINE ONLY BUSINESS PREMIUM AND BUSINESS MAX", "status": "ok", "why": "11 Dec package matrix: Time Machine only Premium and Max, plan_tier enforced on the server", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-122", "file": "docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md", "must": "TIME MACHINE ONLY BUSINESS PREMIUM AND BUSINESS MAX", "status": "ok", "why": "11 Dec package matrix: Time Machine only Premium and Max, plan_tier enforced on the server", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-123", "file": "web-wasm/Cargo.toml", "must": "founder = [", "status": "ok", "why": "slim awam kernel: founder-only modules behind the founder feature", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-124", "file": "web-wasm/src/lib.rs", "must": "\"answer@1\", \"envelope@1\"", "status": "ok", "why": "slim kernel keeps answer@1 and the hybrid verify", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-125", "file": "founder-web/kernel-sync.sh", "must": "founder-web/kernel", "status": "ok", "why": "founder has its own kernel crate, separate from awam and Hub", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-126", "file": "founder-web/kernel/Cargo.toml", "must": "anexo-kernel", "status": "ok", "why": "founder has its own kernel crate", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

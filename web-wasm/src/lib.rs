@@ -17,31 +17,47 @@ pub mod hash;
 pub mod intent;
 pub mod host;
 pub mod live;
+#[cfg(feature = "founder")]
 pub mod portable;
+#[cfg(feature = "founder")]
 #[path = "../../server/rust/checkpoint_core.rs"]
 #[allow(dead_code)]
 pub mod checkpoint;
+#[cfg(feature = "founder")]
 #[path = "../../server/rust/anchor_core.rs"]
 #[allow(dead_code)]
 pub mod anchor;
+#[cfg(feature = "founder")]
 pub mod action;
+#[cfg(feature = "founder")]
 pub mod lease;
+#[cfg(feature = "founder")]
 pub mod htmltext;
+#[cfg(feature = "founder")]
 pub mod kemopen;
+#[cfg(feature = "founder")]
 pub mod mailparse;
+#[cfg(feature = "founder")]
 pub mod mailledger;
+#[cfg(feature = "founder")]
 pub mod auditproof;
 pub mod mldsa;
+#[cfg(feature = "founder")]
 #[path = "../../server/rust/merkle_core.rs"]
 pub mod merkle;
 pub mod rank;
+#[cfg(feature = "founder")]
 pub mod contacts;
 pub mod rpc;
 pub mod sniff;
 pub mod sys;
+#[cfg(feature = "founder")]
 pub mod vault;
+#[cfg(feature = "founder")]
 pub mod keylog;
+#[cfg(feature = "founder")]
 pub mod receipt;
+#[cfg(feature = "founder")]
 pub mod httpsig;
 
 use std::cell::{Cell, RefCell};
@@ -49,9 +65,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 27, 0);
+pub const VERSION: (u32, u32, u32) = (0, 28, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
+#[cfg(feature = "founder")]
 pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+#[cfg(not(feature = "founder"))]
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -152,6 +171,7 @@ pub extern "C" fn sha256_drop(h: u32) {
 
 /* ------------------------------------------------- merkle@1 (F2c / step 5K) */
 /// 1 = row hash + path lead to root, 0 = no (any malformed input too). Path text: `L:<64 hex>,R:<64 hex>,...` (empty = zero hops). All hex lowercase.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn merkle_verify(row: u32, rl: u32, path: u32, pl: u32, root: u32, ol: u32) -> u32 {
     merkle::verify_text(unsafe { text(row, rl) }, unsafe { text(path, pl) }, unsafe { text(root, ol) }) as u32
@@ -160,6 +180,7 @@ pub extern "C" fn merkle_verify(row: u32, rl: u32, path: u32, pl: u32, root: u32
 /* ------------------------------------------------- merkle@2 (G5a: RFC 9162 consistency proofs) */
 /// 1 = the tree of `second` leaves (root `sr`) extends the tree of `first` leaves (root `fr`) without changing any of them, 0 = no (any malformed input too).
 /// Roots: 64 lowercase hex. Proof text: `<64 hex>,<64 hex>,...` (empty only when first == second). The SIZES are bound by the signed seal (G5b), not by this check.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn merkle_consistency_verify(first: u32, second: u32, fr: u32, frl: u32, sr: u32, srl: u32, proof: u32, pl: u32) -> u32 {
     merkle::verify_consistency_text(first as u64, second as u64, unsafe { text(fr, frl) }, unsafe { text(sr, srl) }, unsafe { text(proof, pl) }) as u32
@@ -168,6 +189,7 @@ pub extern "C" fn merkle_consistency_verify(first: u32, second: u32, fr: u32, fr
 /* ------------------------------------------------- checkpoint@1 (G5b: C2SP signed note / tlog-checkpoint) */
 /// 1 = the note is a well-formed, canonical checkpoint for (name, size, root), carrying a valid Ed25519 signature from the audit-log key `pub_hex`; 0 = anything else.
 /// Strings: note (UTF-8 text), name (key name = origin), pub_hex / root_hex (64 lowercase hex), size (canonical decimal). The same Rust file the founder server signs and self-checks with.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn checkpoint_verify(note: u32, nl: u32, name: u32, nnl: u32, pk: u32, pkl: u32, size: u32, sl: u32, root: u32, rl: u32) -> u32 {
     let pkb = unsafe { text(pk, pkl) };
@@ -180,6 +202,7 @@ pub extern "C" fn checkpoint_verify(note: u32, nl: u32, name: u32, nnl: u32, pk:
 /* ------------------------------------------------- anchor@1 (G5c: outside time anchors — RFC 3161 token / OpenTimestamps proof) */
 /// kind 1 = RFC 3161 token, 2 = OpenTimestamps file; `ev` = the evidence as lowercase hex, `dg` = sha256 of the signed note (64 hex). 1 = the evidence really binds that digest (TSTInfo / commitment chain);
 /// the claim is then in the out buffer (see `anchor::inspect`). 0 = anything else. The CMS signature is checked by the founder server (ring), not here: the kernel has no RSA/ECDSA.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn anchor_inspect(kind: u32, ev: u32, evl: u32, dg: u32, dgl: u32) -> u32 {
     match anchor::inspect(kind, unsafe { text(ev, evl) }, unsafe { text(dg, dgl) }) { Some(o) => { set_out(o.into_bytes()); 1 } None => { set_out(Vec::new()); 0 } }
@@ -239,6 +262,7 @@ pub extern "C" fn mldsa65_verify(pk: u32, pkl: u32, msg: u32, ml: u32, sig: u32,
 /* ------------------------------------------------------- portable@1 (G5d part 3) */
 /// 1 = the WHOLE portable-pin bundle holds (sha256 of the text, horizon + head Ed25519 notes, >= 2 different time-stamp authorities or Bitcoin, ONE RFC 9162 proof); 0 = anything else.
 /// `text` = the canonical bundle text exactly as the server sent it, `sha` = the 64-hex sha256 the server committed to. The JSON report (passed steps, facts or the first problem) is in the out buffer either way.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn portable_verify(text_ptr: u32, text_len: u32, sha_ptr: u32, sha_len: u32) -> u32 {
     let (ok, rep) = portable::verify(unsafe { text(text_ptr, text_len) }, unsafe { text(sha_ptr, sha_len) });
@@ -248,6 +272,7 @@ pub extern "C" fn portable_verify(text_ptr: u32, text_len: u32, sha_ptr: u32, sh
 
 /* ------------------------------------------------------- action@1 (J3) */
 /// 1 = the action's canonical text, SHA-256 digest and WebAuthn challenge are exactly what the server claimed (same rules as SQL `_fp_canonical`); 0 = anything else. JSON report in the out buffer either way.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn action_check(ptr: u32, len: u32) -> u32 {
     let (ok, rep) = action::check(unsafe { text(ptr, len) });
@@ -258,6 +283,7 @@ pub extern "C" fn action_check(ptr: u32, len: u32) -> u32 {
 /* ------------------------------------------------------- mailledger@1 (QUI-H3) */
 /// 1 = every row of this page of the founder mail ledger re-hashes to its row_hash with the SQL formula, links to the row before it, and (if given) the server's claimed head is a real row; 0 = anything else.
 /// JSON report (checked rows, last seq, head hash, or the first bad seq and the plain-language problem) in the out buffer either way.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn mail_ledger_check(ptr: u32, len: u32) -> u32 {
     let (ok, rep) = mailledger::check(unsafe { text(ptr, len) });
@@ -267,6 +293,7 @@ pub extern "C" fn mail_ledger_check(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- vault@1 (FV3, founder security vault) */
 /// FV3: the founder SECURITY VAULT in the one kernel. JSON in (see vault.rs `call`): seed, make, seal, open, prove, wipe. 1 = JSON answer in the out buffer; 0 = a closed reason word. The secret key never leaves the kernel.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn vault_call(ptr: u32, len: u32) -> u32 {
     let (ok, out) = vault::call(unsafe { text(ptr, len) });
@@ -276,6 +303,7 @@ pub extern "C" fn vault_call(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- keylog@1 (FV9, founder key transparency, copy of the Desk keylog.rs) */
 /// FV9: the browser CHECKS the founder key log itself: RFC 9162 inclusion + consistency proofs and the Ed25519 AND ML-DSA-65 signed C2SP head. Input JSON {pub, pq_pub, signed, inclusions, prev, cons} (all strings, pq_pub "" = no post-quantum key pinned yet); the JSON verdict is in the out buffer, 1 = a verdict was made, 0 = bad input.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn keylog_view(ptr: u32, len: u32) -> u32 {
     let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
@@ -287,6 +315,7 @@ pub extern "C" fn keylog_view(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- receipt@1 (BL-29CC1-F4 F4-OPEN-2, Rule 52: the browser checks a money-matter receipt itself) */
 /// Input JSON {file, ed_pk, pq_pk} (all strings, keys base64); JSON verdict out {"ok":true,...} or {"ok":false,"why":word}. 1 = verdict in the out buffer.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn receipt_verify(ptr: u32, len: u32) -> u32 {
     let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
@@ -297,6 +326,7 @@ pub extern "C" fn receipt_verify(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- httpsig@1 (FV-15, RFC 9421 hmac-sha512 for the founder vault doors, copy of the Desk wire.rs signer) */
 /// FV-15: JSON in {token (64 hex), method, path, ct, nonce (32 hex), created (secs), body_hex}; JSON out {content-digest?, signature-input, signature}. 1 = JSON in the out buffer, 0 = a closed word.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn httpsig_headers(ptr: u32, len: u32) -> u32 {
     let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
@@ -310,6 +340,7 @@ pub extern "C" fn httpsig_headers(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- kemopen@1 (DK-a) */
 /// DK-a: open a post-quantum sealed mail inside the kernel. JSON in (hex): dk, x, pub, key_id, wrap, nonce, aad[], sealed. 1 = the plain bytes are in the out buffer; 0 = a plain-language reason is in the out buffer.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn kem_open(ptr: u32, len: u32) -> u32 {
     let (ok, out) = kemopen::open_json(unsafe { text(ptr, len) });
@@ -318,6 +349,7 @@ pub extern "C" fn kem_open(ptr: u32, len: u32) -> u32 {
 }
 
 /// DK3: make a device key pair from browser seeds (kemopen@1 keygen). 1 = hex JSON {dk, x, pub} in the out buffer; 0 = a plain reason.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn kem_keygen(ptr: u32, len: u32) -> u32 {
     let (ok, out) = kemopen::keygen_json(unsafe { text(ptr, len) });
@@ -326,6 +358,7 @@ pub extern "C" fn kem_keygen(ptr: u32, len: u32) -> u32 {
 }
 
 /// QC7b: seal bytes to the device's PUBLIC key from browser-supplied random values (kemopen@1 seal), byte-compatible with kem_open. 1 = hex JSON {wrap, nonce, sealed}; 0 = a plain reason.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn kem_seal(ptr: u32, len: u32) -> u32 {
     let (ok, out) = kemopen::seal_json(unsafe { text(ptr, len) });
@@ -335,6 +368,7 @@ pub extern "C" fn kem_seal(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- mailparse@1 (DK-a) */
 /// DK-a: read one raw mail (bytes in the kernel memory) -> JSON {"summary","view"} in the out buffer, length wapas. Never fails: an unreadable message still gives a summary "(unreadable message)".
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn mail_parse(ptr: u32, len: u32) -> u32 {
     set_out(mailparse::parse_json(unsafe { bytes(ptr, len) }).into_bytes())
@@ -342,6 +376,7 @@ pub extern "C" fn mail_parse(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- auditproof@1 (QUI-H4) */
 /// 1 = the mail ledger row re-hashes, its founder_audit anchor row re-hashes (E102 formula), the anchor names this ledger row, and the RFC 6962 path leads to the named root; 0 = any step fails. JSON report either way.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn audit_anchor_check(ptr: u32, len: u32) -> u32 {
     let (ok, rep) = auditproof::check(unsafe { text(ptr, len) });
@@ -350,6 +385,7 @@ pub extern "C" fn audit_anchor_check(ptr: u32, len: u32) -> u32 {
 }
 
 /// contacts@1 (Q-contacts-kernel): the address-book filter + frecency rank. JSON in, JSON out (kernel_out), length wapas. Twin of founder-web/src/book.ts.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn contacts_suggest(ptr: u32, len: u32) -> u32 {
     set_out(contacts::suggest_json(unsafe { text(ptr, len) }).into_bytes())
@@ -357,6 +393,7 @@ pub extern "C" fn contacts_suggest(ptr: u32, len: u32) -> u32 {
 
 /* ------------------------------------------------------- lease@1 (J8c) */
 /// 1 = the vault lease is good for this device right now (shape, serial, clock skew, monotonic time left); 0 = refused or expired. JSON report in the out buffer either way.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn lease_check(ptr: u32, len: u32) -> u32 {
     let (ok, rep) = lease::check(unsafe { text(ptr, len) });
@@ -364,6 +401,7 @@ pub extern "C" fn lease_check(ptr: u32, len: u32) -> u32 {
     ok as u32
 }
 /// Input JSON {local, half, device_id}; 1 = the 32-byte vault key (base64url) is in the out buffer, 0 = bad input.
+#[cfg(feature = "founder")]
 #[unsafe(no_mangle)]
 pub extern "C" fn lease_vault_key(ptr: u32, len: u32) -> u32 {
     let v: serde_json::Value = serde_json::from_str(unsafe { text(ptr, len) }).unwrap_or(serde_json::Value::Null);
@@ -519,8 +557,16 @@ mod tests {
         let ver = j.iter().find(|(k, _)| k == "version").unwrap().1.clone();
         assert_eq!(ver, env!("CARGO_PKG_VERSION"), "VERSION bump Cargo.toml ke saath");
         assert!(info_json().contains("\"abi\":1"));
-        for m in ["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "envelope@1", "envelope@2", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "mailledger@1", "action@1", "lease@1"] {
+        for m in ["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"] {
             assert!(info_json().contains(m), "{m}");
+        }
+        #[cfg(feature = "founder")]
+        for m in ["merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "mailledger@1", "action@1", "lease@1"] {
+            assert!(info_json().contains(m), "{m}");
+        }
+        #[cfg(not(feature = "founder"))]
+        for m in ["merkle@1", "mailledger@1", "lease@1", "vault@1"] {
+            assert!(!info_json().contains(m), "slim kernel must not carry {m}");
         }
     }
 

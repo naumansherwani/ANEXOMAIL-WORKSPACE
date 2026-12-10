@@ -1,3 +1,4 @@
+#![cfg(feature = "founder")]
 //! DK-a parity: every golden case was made by the SERVER's real fmail_core::summarize() + render(); the kernel module mailparse@1 must give the SAME JSON, value for value.
 use anexo_kernel::mailparse;
 
