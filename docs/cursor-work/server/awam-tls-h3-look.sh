@@ -34,8 +34,10 @@ fi
 say "== 4b/9 who ends TLS for $H and does Caddy serve it (names and counts only)"
 (timeout $T curl -sI -m $T "https://$H/" 2>/dev/null | grep -iE '^(server|via|x-powered-by):' | head -3 | tr -d '\r' | sed 's/^/h2 header: /') || true
 (ss -tn state established 2>/dev/null | grep -E ':(18443|8444|8445)\b' | wc -l | sed 's/^/established tcp connections to Caddy ports: /') || true
-(P="$(pgrep -x anexomail-found | head -1)"; [ -n "$P" ] && tr '\0' '\n' < /proc/$P/environ 2>/dev/null | grep -E '^(FRONT|SNI|CADDY|UPSTREAM)[A-Z_]*=' | sed -E 's/=.*(token|key|secret).*/=<hidden>/I' | head -8 | sed 's/^/founder front env: /') || true
+(P="$(pgrep -x anexomail-found | head -1)"; [ -n "$P" ] && tr '\0' '\n' < /proc/$P/environ 2>/dev/null | grep -E '^(FOUNDER_FRONT|FRONT|SNI|CADDY|UPSTREAM)[A-Z_]*=' | sed -E 's/=.*(token|key|secret).*/=<hidden>/I' | head -8 | sed 's/^/founder front env: /') || true
 (journalctl -u caddy --since '-10min' --no-pager 2>/dev/null | grep -oE '"proto":"HTTP/[0-9.]+"' | sort | uniq -c | sed 's/^ */caddy 10 min proto: /') || true
+(journalctl -u anexomail-awam-edge --since '-10min' --no-pager 2>/dev/null | tail -2 | cut -c1-200 | sed 's/^/awam edge journal: /') || true
+(systemctl is-active anexomail-awam-edge 2>/dev/null | sed 's/^/awam edge service: /'; ss -tlnH 2>/dev/null | awk '{print $4}' | grep -E ':18081$' | sed 's/^/awam edge listens on: /') || true
 say "== 5/9 what a client really gets (openssl: $OSSL)"
 probe() { # $1 = label, rest = openssl flags; returns 0 when a real cipher was negotiated
   local label="$1"; shift

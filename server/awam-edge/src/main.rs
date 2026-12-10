@@ -25,6 +25,8 @@ const AES256: SupportedCipherSuite = rp::cipher_suite::TLS13_AES_256_GCM_SHA384;
 pub(crate) fn provider(suites: Vec<SupportedCipherSuite>) -> Arc<CryptoProvider> {
     let mut p = rp::default_provider();
     p.cipher_suites = suites;
+    // P6: the hybrid post-quantum group goes FIRST; X25519 and the other classic groups stay behind it, so an older browser still connects.
+    p.kx_groups.insert(0, rustls_post_quantum::X25519MLKEM768);
     Arc::new(p)
 }
 
@@ -370,6 +372,14 @@ mod tests {
         TlsConnector::from(Arc::new(c))
     }
 
+    fn client_groups(groups: Vec<&'static dyn rustls::crypto::SupportedKxGroup>, root: CertificateDer<'static>) -> TlsConnector {
+        let mut roots = RootCertStore::empty(); roots.add(root).unwrap();
+        let mut p = (*provider(vec![AES256])).clone(); p.kx_groups = groups;
+        let mut c = ClientConfig::builder_with_provider(Arc::new(p)).with_protocol_versions(&[&rustls::version::TLS13]).unwrap().with_root_certificates(roots).with_no_client_auth();
+        c.alpn_protocols = vec![b"h2".to_vec()];
+        TlsConnector::from(Arc::new(c))
+    }
+
     async fn tunnel(dir: &Path, upstream: SocketAddr, px_in: bool) -> SocketAddr {
         let certs = Arc::new(HostCerts::default()); certs.reload(dir, now_unix()).unwrap();
         let l = TcpListener::bind("127.0.0.1:0").await.unwrap(); let addr = l.local_addr().unwrap();
@@ -462,6 +472,25 @@ mod tests {
         assert!(matches!(from_env(), Some(Err(e)) if e.contains("loopback")));
         unsafe { std::env::remove_var("AWAM_EDGE_ADDR"); std::env::remove_var("AWAM_EDGE_DIR"); std::env::remove_var("AWAM_EDGE_UPSTREAM"); }
     }
+    #[tokio::test]
+    async fn post_quantum_hybrid_group_is_negotiated_and_classic_clients_still_work() {
+        let d = tmp("pq");
+        if !mkcert(&d, "a.test", "2") { eprintln!("openssl missing: skipped"); return; }
+        let (up, _seen) = fake_caddy(&d).await;
+        let t = tunnel(&d, up, false).await;
+        // a browser that offers the hybrid group: it is the one negotiated
+        let tcp = TcpStream::connect(t).await.unwrap();
+        let c = client_groups(vec![rustls_post_quantum::X25519MLKEM768], der(&d, "a.test")).connect(ServerName::try_from("a.test").unwrap(), tcp).await.unwrap();
+        assert!(format!("{:?}", c.get_ref().1.negotiated_key_exchange_group().unwrap().name()).contains("MLKEM768"));
+        assert_eq!(format!("{:?}", c.get_ref().1.negotiated_cipher_suite().unwrap().suite()), "TLS13_AES_256_GCM_SHA384");
+        // an older client with only X25519: it still connects, on AES-256
+        let tcp = TcpStream::connect(t).await.unwrap();
+        let c = client_groups(vec![rp::kx_group::X25519], der(&d, "a.test")).connect(ServerName::try_from("a.test").unwrap(), tcp).await.unwrap();
+        assert!(format!("{:?}", c.get_ref().1.negotiated_key_exchange_group().unwrap().name()).contains("X25519"));
+        assert!(!format!("{:?}", c.get_ref().1.negotiated_key_exchange_group().unwrap().name()).contains("MLKEM"));
+        assert_eq!(format!("{:?}", c.get_ref().1.negotiated_cipher_suite().unwrap().suite()), "TLS13_AES_256_GCM_SHA384");
+    }
+
 }
 
 #[cfg(test)]

@@ -264,6 +264,40 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     if [ -n "$akid" ] && [ "${ahdr:-0}" -ge 1 ]; then echo "   PROOF answers: dashboard answers signed ($aalg), key id $akid; the browser kernel checks both signatures (Data unavailable if one fails)"
     else echo "   PROOF answers: NOT signed yet (key page: ${akid:-none}, signed header: ${ahdr:-0}); the dashboard shows Data unavailable until the Rust step is installed. Send these lines to Claude."; fi
   fi
+  # P6 AW-R52-C awam edge (his 11 Dec 2026 words: AWAM KA VAADA PURA KERNA HAI, ONE WEB LINE FOR EVERYTHING). The awam TLS terminator (server/awam-edge, K5a, AES-256-only) gets the
+  # post-quantum group X25519MLKEM768. This step runs awam-edge-update.sh from origin/main ONLY when the awam-edge tree or that script changed (marker holds a git tree id, no secret):
+  # tests first (a failure installs nothing), one build, one restart of the SAME service on the SAME port, a proof on the public path, rollback of the binary on failure.
+  # It never changes this script's exit code. SKIP_AWAM_EDGE=1 skips it.
+  if [ -z "${SKIP_AWAM_EDGE:-}" ]; then
+    AMARK="${AWAM_EDGE_MARK:-/var/lib/anexomail/awam-edge-installed.tree}"
+    atree="$(git -C "$W" rev-parse "origin/main:server/awam-edge" 2>/dev/null </dev/null)"
+    if [ -n "$atree" ]; then
+      atree="$({ printf '%s\n' "$atree"; git -C "$W" rev-parse "origin/main:docs/cursor-work/server/awam-edge-update.sh" 2>/dev/null </dev/null; } | sha1sum | cut -c1-40)"
+    fi
+    ahave="$(cat "$AMARK" 2>/dev/null </dev/null)"
+    T_AE_START=$SECONDS
+    if [ -z "$atree" ]; then
+      echo "== AWAM EDGE: server/awam-edge origin/main par nahi mila, chhod diya"
+    elif [ "$atree" = "$ahave" ]; then
+      echo "== AWAM EDGE: already same (tree ${atree:0:12}), kuch install nahi karna"
+    else
+      echo "== AWAM EDGE: server/awam-edge badla (${ahave:0:12} -> ${atree:0:12}), isi line mein update ho raha hai (tests, build, ONE restart, proof, rollback)"
+      AS="$(mktemp)"
+      if git -C "$W" show "origin/main:docs/cursor-work/server/awam-edge-update.sh" >"$AS" 2>/dev/null && [ -s "$AS" ]; then
+        aout="$(REPO="$W" bash "$AS" 2>&1 </dev/null)"; arc=$?
+        echo "$aout" | tail -14
+        if [ "$arc" -eq 0 ]; then
+          mkdir -p "$(dirname "$AMARK")" 2>/dev/null; printf '%s\n' "$atree" >"$AMARK" 2>/dev/null
+        else
+          echo "!! AWAM EDGE FAIL (rc=$arc): purana binary wapas ya chhua nahi gaya; upar ki lines Claude ko bhejein. Web install khud theek hai."
+        fi
+      else
+        echo "!! AWAM EDGE: updater origin/main se nahi aaya, chhod diya (web install khud theek hai)"
+      fi
+      rm -f "$AS"
+    fi
+    echo "TIME awam-edge (seconds): $((SECONDS - T_AE_START))"
+  fi
   # P5 AW-R52-B certificate refresh (his 11 Dec 2026 words: P5 starts after P3 and P4 are green; the live feed must run on WebTransport). The Rust engine listens on UDP 3443 with a
   # one-time copy of Caddy's certificate that went stale (-28 days on 11 Dec). wt-cert-refresh.sh (from origin/main, idempotent) copies Caddy's renewed certificate when the copy is
   # missing, expired or older, restarts the engine ONCE only if the copy changed, and installs a daily job so nobody has to do it again. It never changes this script's exit code.
