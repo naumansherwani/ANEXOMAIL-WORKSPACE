@@ -12,4 +12,4 @@ P7  AW-MIGRATE count of direct api() calls on the Pro eight areas (Max has no Bu
 P8  AW-BILL E223 get_billing_subscription for Max and Premium (price and limits only from his decided facts; E222 is the money wall).
 P9  AW-ONB account creation and first run, from the Google Workspace and Zoho study (docs/claude/AWAM-ONB-GOOGLE-ZOHO-LOOK-10DEC.md): P8-1 first field label and name order; P8-2 password length (hint says 6 to 15, forbids a passphrase); P8-3 live DNS green-tick check on the domain step; P8-4 "first things to do" list on the empty dashboard. Each with his demo first, same for every package. The original sign-up stays intact until his word.
 P10 AW-PREM Premium skin and dashboard (own demo), then Business Pro, then Business by price restrictions.
-P11 AW-R52-D MoQ and ANEXOChat on the technology of December 2026 and 2027, zero compromise.
+P11 AW-R52-D MoQ (IETF Media over QUIC, COMMITTED by his word 10 Dec 23:53, added in every case) and ANEXOChat on the technology of December 2026 and 2027, zero compromise. MLS / end-to-end chat stays his own product decision, asked only when this phase starts.

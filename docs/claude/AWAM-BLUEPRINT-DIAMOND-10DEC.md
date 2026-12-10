@@ -6,13 +6,17 @@
 Max first = the whole website. Basic, Pro, Business, Business Pro are the pattern and stay intact; Premium and Max = same pattern with new colours and UI/UX. Every other package follows by price restrictions on gates, endpoints and plans, which come LAST. The real work = migrate the Lovable gold code of the Business packages to the Rule 52 / footer technology. Pro is migrated and GREEN and goes into Max as it stands. Polar is never touched. AI is NOT part of the awam (a separate product, looked at in July 2027).
 
 ## 2. Package table (awam endpoints only; source docs/claude/ENDPOINT-PACKAGE-MAP.csv, 523 rows; founder 77, AI 56 and internal 4 are not awam)
-| Package | Total | Rust twin built | Still Bun-only | Bun fallback |
-|---|---|---|---|---|
-| Basic | 142 | 107 | 35 (auth 23, billing-sync 5, Polar 5 untouched, trial 2) | off only when its areas are green |
-| Pro | 51 | 51 | 0 | stays (Pro only) |
-| Business | 188 | 4 | 184 (ANEXOChat 141, Org 17, files 11, crm 7, settings 6, security 2) | off when its areas are green |
-| Business Pro | 5 | 0 | 5 (Org 3, crm 2) | off when its areas are green |
-| Awam total | 386 | 162 | 224 | |
+| Package | New at this package | Customer sees (all up to here) | Rust twin built (of those seen) | Still Bun-only (of those seen) | Bun fallback |
+|---|---|---|---|---|---|
+| Basic | 142 | 142 | 107 | 35 (auth 23, billing-sync 5, Polar 5 untouched, trial 2) | off only when its areas are green |
+| Pro | 51 | 193 | 158 | 35 | stays (Pro only) |
+| Business | 188 | 381 | 162 | 219 (ANEXOChat 141, Org 17, files 11, crm 7, settings 6, security 2, plus the Basic 35) | off when its areas are green |
+| Business Pro | 5 | 386 | 162 | 224 (adds Org 3, crm 2) | off when its areas are green |
+| Business Premium | 0 new (same pattern as Business Pro, own colours and UI; plan lists in SQL E220) | up to 386, exact set by price restriction, which comes LAST and needs his word on limits (nothing invented) | 162 | 224 | off when its areas are green |
+| Business Max | 0 new (the whole awam website, Unlimited users on the card; strict 125,000 in SQL E201) | 386 | 162 | 224 | OFF NOW (Max has no Bun fallback: a missing Rust twin shows Not available yet) |
+| Awam total (distinct endpoints) | 386 | | 162 | 224 | |
+
+Reading: the first column counts the endpoints that START at that package (ENDPOINT-PACKAGE-MAP.csv, 523 rows; founder 77, AI 56 and internal 4 are not awam); the next columns add up everything the customer of that package can reach. Premium and Max add no new endpoint, they are the same website with a different libaas and different limits; the Bun-only 224 are the migration work, and Max shows each of them as Not available yet until its Rust twin is green.
 
 ## 3. The engineer's order
 | # | Work | State |
@@ -40,7 +44,7 @@ The Hub and founder mailbox pattern moulded for awam: Rust mail-auth, ClamAV sca
 ## 6. ANEXOChat technology (141 endpoints, built LAST; web search 10 Dec 2026, pages read)
 - Delivery, typing, read ticks: WebTransport streams (QUIC) with the SSE fallback; every message envelope verified by the kernel (Rule 52) and every message line written into a hash-chained, Merkle-headed ledger signed by Ed25519 AND ML-DSA-65.
 - Group chat end to end: MLS (RFC 9420) with the post-quantum cipher suites of [draft-ietf-mls-pq-ciphersuites-06](https://www.ietf.org/archive/id/draft-ietf-mls-pq-ciphersuites-06.html) (published 21 July 2026, expires 22 Jan 2027, still a draft): the suites with ML-KEM-768 + X25519 match the X25519MLKEM768 already used on the transport; suites with ML-DSA-65 exist but with ML-KEM-768 alone. The AND-hybrid signature of Rule 52 is not in the draft, so it would sign the group head outside MLS. NOT APPLIED, TOLD TO HIM: end-to-end means the company cannot read or export chat for Org compliance; it is his product decision, nothing is built until his word.
-- Live voice rooms and broadcast: Media over QUIC, [draft-ietf-moq-transport-23](https://datatracker.ietf.org/doc/draft-ietf-moq-transport/23/) (2 Nov 2026, working group draft, publish/subscribe over QUIC and WebTransport). Still a draft, so it comes last and is re-checked at its phase start; Rust moq-rs is the matching library family.
+- Live voice rooms, broadcast and live message streams: Media over QUIC (IETF MoQ), [draft-ietf-moq-transport-23](https://datatracker.ietf.org/doc/draft-ietf-moq-transport/23/) (2 Nov 2026, working group draft, publish/subscribe over QUIC and WebTransport). COMMITTED BY HIS WORD (10 Dec 2026 23:53, Chairman): MoQ is the life of ANEXOChat and is added in every case (it is also a footer and sign-in promise). It is built in P11 on the draft revision current at that phase start (re-read then, pinned in the checklist); Rust moq-rs is the matching library family; every MoQ object carries the same two signatures and kernel check as the rest of ANEXOChat.
 - Voice notes: WebCodecs (Opus) for lower battery use.
 - Only-Anexomail idea, proposed: a signed delivery receipt per message (both signatures + Merkle inclusion proof, offline verifiable by the kernel), the same as the Hub escalation receipt (S1) of the Hub plan, post-quantum from day one.
 
