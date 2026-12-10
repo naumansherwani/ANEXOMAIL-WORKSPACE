@@ -942,9 +942,11 @@ async fn release_run(uid: &str, input: &Value) -> axum::response::Response {
 
 /// Committed recurring revenue from live accounts + Priority Support + active partners. One definition, used by the
 /// pipeline page AND the command centre so the two can never disagree.
+/// Source: the real_revenue_accounts view (SQL E222) only, so a test, family or founder address can never be counted (his 10 Dec 2026 wall).
+/// A live account is status = active, the same definition as the Founder bridge and the revenue overview.
 /// Returns (live accounts, subscription MRR, SLA accounts, SLA MRR, partner MRR, total).
 fn committed_numbers(accounts: &[Value], partners: &[Value]) -> (usize, f64, i64, i64, f64, f64) {
-    let live: Vec<&Value> = accounts.iter().filter(|a| jstr(a, "state") != "cancelled").collect();
+    let live: Vec<&Value> = accounts.iter().filter(|a| jstr(a, "status") == "active").collect();
     let subs_mrr: f64 = live.iter().map(|a| a.get("mrr_gbp").map(jnum).unwrap_or(0.0)).sum();
     let sla_n = live.iter().filter(|a| matches!(a.get("sla_addon"), Some(Value::Bool(true)))).count() as i64;
     let sla_mrr = sla_n * c::SLA_MRR_PER_ACCOUNT;
@@ -958,7 +960,7 @@ fn committed_numbers(accounts: &[Value], partners: &[Value]) -> (usize, f64, i64
 
 async fn revenue_pipeline() -> axum::response::Response {
     let (acc_q, lead_q, tgt_q, partner_q, pipe_q) = tokio::join!(
-        rows("revenue_accounts?select=plan,seats,mrr_gbp,sla_addon,state"),
+        rows("real_revenue_accounts?select=plan,seats,mrr_gbp,sla_addon,status"),
         rows("revenue_leads?select=id,reference,company,kind,stage,seats,quote_gbp,created_at&order=created_at.desc&limit=100"),
         rows("revenue_targets?select=target_gbp&order=month.desc&limit=1"),
         rows("revenue_partners?select=company,tier,live_seats,commission_gbp,stage"),
@@ -1034,7 +1036,7 @@ async fn founder_command() -> axum::response::Response {
         crate::sb_rpc("movein_cockpit", json!({})),
         crate::sb_count("mail_outbox?select=*&state=in.(queued,failed)"),
         rows("revenue_leads?select=created_at&stage=eq.new&order=created_at.asc&limit=200"),
-        rows("revenue_accounts?select=plan,seats,mrr_gbp,sla_addon,state"),
+        rows("real_revenue_accounts?select=plan,seats,mrr_gbp,sla_addon,status"),
         rows("revenue_targets?select=target_gbp&order=month.desc&limit=1"),
         rows("revenue_partners?select=stage,commission_gbp"),
     );

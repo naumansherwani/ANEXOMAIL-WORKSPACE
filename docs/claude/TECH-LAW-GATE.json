@@ -11531,6 +11531,36 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 20:30 PKT: on every awam package, clicking ANEXOMAIL WORKSPACE refreshes the page."
+  },
+  {
+   "id": "BL-AWAM-MX-94",
+   "file": "server/rust/b5_glue.rs",
+   "must": "real_revenue_accounts?select=plan,seats,mrr_gbp,sla_addon,status",
+   "status": "ok",
+   "why": "the Rust revenue pipeline reads only the real revenue view",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS ORDER 10 Dec 2026: P3 AW-WALL-SCREENS, every money census reads only the real view of the E222 wall."
+  },
+  {
+   "id": "BL-AWAM-MX-95",
+   "file": "server/routes/revenue.ts",
+   "must": "from(\"real_revenue_accounts\")",
+   "status": "ok",
+   "why": "the revenue overview reads only the real revenue view",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS ORDER 10 Dec 2026: P3 AW-WALL-SCREENS, every money census reads only the real view of the E222 wall."
+  },
+  {
+   "id": "BL-AWAM-MX-96",
+   "file": "server/routes/release.ts",
+   "must": "from(\"real_revenue_accounts\")",
+   "status": "ok",
+   "why": "the release pipeline reads only the real revenue view",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS ORDER 10 Dec 2026: P3 AW-WALL-SCREENS, every money census reads only the real view of the E222 wall."
   }
  ]
 }

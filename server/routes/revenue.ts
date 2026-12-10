@@ -6,7 +6,7 @@
 //   # select all -> paste -> Ctrl+O, Ctrl+X
 //
 // 4 money roads (AI ke bina):
-//   1. Core subscriptions  — revenue_accounts se asli MRR
+//   1. Core subscriptions  — real_revenue_accounts (E222 wall: no test, family or founder row) se asli MRR
 //   2. Migration service   — revenue_jobs, £568–£3,350 one-off
 //   3. White-label partner — revenue_partners, 20/25/30% recurring
 //   4. Enterprise SLA      — £790/mo add-on flag
@@ -173,7 +173,7 @@ founderRouter.get("/revenue/overview", async (req, res) => {
         .select("target_gbp, month")
         .order("month", { ascending: false })
         .limit(1),
-      db!.from("revenue_accounts").select("plan, seats, mrr_gbp, sla_addon, status"),
+      db!.from("real_revenue_accounts").select("plan, seats, mrr_gbp, sla_addon, status"),
       db!.from("revenue_jobs").select("amount_gbp, stage, created_at"),
       db!
         .from("revenue_leads")

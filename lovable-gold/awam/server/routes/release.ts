@@ -865,7 +865,7 @@ founderRouter.get("/revenue/pipeline", async (req, res) => {
   if (!user) return;
   try {
     const [accQ, leadQ, tgtQ, partnerQ, pipeQ] = await Promise.all([
-      db!.from("revenue_accounts").select("plan, seats, mrr_gbp, sla_addon, state"),
+      db!.from("real_revenue_accounts").select("plan, seats, mrr_gbp, sla_addon, status"),
       db!
         .from("revenue_leads")
         .select("id, reference, company, kind, stage, seats, quote_gbp, created_at")
@@ -881,7 +881,7 @@ founderRouter.get("/revenue/pipeline", async (req, res) => {
     ]);
 
     const accounts = (accQ.data ?? []) as any[];
-    const live = accounts.filter((a) => a.state !== "cancelled");
+    const live = accounts.filter((a) => a.status === "active"); // real_revenue_accounts only (E222 wall); live = active, same as the Rust twin
     const subsMrr = live.reduce((s, a) => s + Number(a.mrr_gbp || 0), 0);
     const slaMrr = live.filter((a) => a.sla_addon).length * 790; // Priority Support = £790/mo per account (locked price; was a stale 500)
     const partners = (partnerQ.data ?? []) as any[];

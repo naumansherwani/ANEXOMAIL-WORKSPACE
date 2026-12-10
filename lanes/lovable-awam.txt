@@ -665,6 +665,7 @@ src/lib/public-locale.ts
 src/lib/pull-refresh.test.ts
 src/lib/pull-refresh.ts
 src/lib/pwa.ts
+src/lib/real-views-only.test.ts
 src/lib/recurrence.ts
 src/lib/release.ts
 src/lib/report-figures.ts
