@@ -104,6 +104,16 @@ if os.path.exists("lanes/lane-sync.py"):
     if r.returncode != 0 and not any(x.startswith("FAIL") for x in r.stdout.splitlines()):
         fails.append("FAIL [73 lanes] lane-sync --check crashed: " + r.stderr[-200:])
 
+# AWAM NO-MIX (his 10 Dec 2026 22:2x PKT, DIAMOND CODES law): an awam file takes the PATTERN of the Hub or the founder, it never reaches into their files: no path, no include, no crate use of admin-desk/, server/founder/ or founder-web/ in a NEW line of an awam file.
+_nomix = re.compile(r"(admin-desk/|server/founder/|founder-web/|anexomail_desk|anexomail_founder|#\[path\s*=\s*\"[^\"]*(admin-desk|founder))")
+for f in staged:
+    if re.match(r"(src/(routes|components|lib)|server/(routes|rust|lib))/.*\.(rs|ts|tsx)$", f) and os.path.exists(f):
+        _d = subprocess.run(["git", "diff", "--cached", "-U0", "--", f], capture_output=True, text=True).stdout
+        for _l in _d.splitlines():
+            if _l.startswith("+") and not _l.startswith("+++") and _nomix.search(_l):
+                fail("AWAM NO-MIX", f"{f}: a new awam line points into Hub or founder code (take the pattern, never the file): " + _l[1:100])
+                break
+
 pc = "docs/claude/founder/PULL-COMMANDS.md"
 if os.path.exists(pc):
     t = open(pc).read()

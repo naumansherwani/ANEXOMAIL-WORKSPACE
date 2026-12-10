@@ -1,0 +1,48 @@
+# AWAM BLUEPRINT, CLEAN AND CURRENT (10 Dec 2026 22:4x PKT). Awam only. Never mixed with the founder or Hub files. One page of truth; the detail of each decision stays in the files named in the last column.
+
+> DIAMOND CODES FORMULA (read first, runs after every compaction): docs/claude/AWAM-DIAMOND-CODES-FORMULA-10DEC.md. Gold = Lovable code (frozen spec). Platinum = migrated (Rust twin + steel SQL, parity). Diamond = platinum + the Hub-pattern layers, proven on his server and in my live Chrome. GREEN = Diamond only.
+
+## 1. Principle (his words, standing)
+Max first = the whole website. Basic, Pro, Business, Business Pro are the pattern and stay intact; Premium and Max = same pattern with new colours and UI/UX. Every other package follows by price restrictions on gates, endpoints and plans, which come LAST. The real work = migrate the Lovable gold code of the Business packages to the Rule 52 / footer technology. Pro is migrated and GREEN and goes into Max as it stands. Polar is never touched. AI is NOT part of the awam (a separate product, looked at in July 2027).
+
+## 2. Package table (awam endpoints only; source docs/claude/ENDPOINT-PACKAGE-MAP.csv, 523 rows; founder 77, AI 56 and internal 4 are not awam)
+| Package | Total | Rust twin built | Still Bun-only | Bun fallback |
+|---|---|---|---|---|
+| Basic | 142 | 107 | 35 (auth 23, billing-sync 5, Polar 5 untouched, trial 2) | off only when its areas are green |
+| Pro | 51 | 51 | 0 | stays (Pro only) |
+| Business | 188 | 4 | 184 (ANEXOChat 141, Org 17, files 11, crm 7, settings 6, security 2) | off when its areas are green |
+| Business Pro | 5 | 0 | 5 (Org 3, crm 2) | off when its areas are green |
+| Awam total | 386 | 162 | 224 | |
+
+## 3. The engineer's order
+| # | Work | State |
+|---|---|---|
+| P1 | Max look | installed, his 390/820 looks and the emoji art look pending |
+| P2 | Money wall E222 | GREEN |
+| P3 | Screens and census read only the real views | installed; money-data look and write revoke pending |
+| NOW | ORG (first Business phase, his go): 19 Rust twins, spec lovable-gold/awam/server/routes/org.ts, frontend unchanged (all calls go through rpcOrRest) | started, not GREEN |
+| P7 | The rest of the migration by area: Business leftovers (settings, security, crm), files, Basic foundation (auth, billing-sync, trial), ANEXOChat last | after Org |
+| P4 | Kernel verifies every answer (HMAC + SHA-2 + Ed25519 + ML-DSA-65) | layer on the migrated areas |
+| P5 | WebTransport primary, honest 30 s poll fallback for every plan | layer |
+| P6 | HTTP/3 + TLS 1.3 AES-256-GCM + X25519MLKEM768 (closes footer promise P2) | layer |
+| P8 | E223 billing for Max and Premium (only his decided facts) | later |
+| P9 | Sign-up from the Google Workspace and Zoho study (his demo first) | later |
+| P10 | Premium skin, then Business Pro and Business by price restrictions | last |
+| P11 | MoQ and ANEXOChat live technology | last |
+His strict phase file docs/claude/AWAM-PHASE-ORDER-10DEC.md keeps the numbering; only he reorders it.
+
+## 4. Technology map Hub to Business
+Full table: docs/claude/AWAM-BUSINESS-RULE52-TECH-MAP-10DEC.md. Short: engine Rust/Tokio/axum; browser Rust WASM kernel; hybrid Ed25519 AND ML-DSA-65; RFC 9421 + 9530 + WIMSE signed doors; SQL hash chains + RFC 9162 Merkle + signed heads; SHA-256 fast doors, SHA-512 secrets and pictures; HTTP/3 + TLS 1.3 AES-256-GCM + X25519MLKEM768; WebTransport; passkey + DBSC. Today on awam: only the Rust engine, passkey sign-in, RLS and the billing chain are live; the rest is OPEN and is never claimed on a screen before it is real.
+
+## 5. Mailbox (AW4, target, nothing claimed as live)
+The Hub and founder mailbox pattern moulded for awam: Rust mail-auth, ClamAV scan, AES-256-GCM sealing with ML-KEM-768 key wrap, DKIM Ed25519 + RSA, trust ring SPF / DKIM / DMARC (RFC 7489 alignment, letter M) / ARC / TLS, delete asks first, sending ON/OFF, employee mailboxes on the company's own domain for Premium and Max. Its own phase after Org.
+
+## 6. ANEXOChat technology (141 endpoints, built LAST; web search 10 Dec 2026, pages read)
+- Delivery, typing, read ticks: WebTransport streams (QUIC) with the SSE fallback; every message envelope verified by the kernel (Rule 52) and every message line written into a hash-chained, Merkle-headed ledger signed by Ed25519 AND ML-DSA-65.
+- Group chat end to end: MLS (RFC 9420) with the post-quantum cipher suites of [draft-ietf-mls-pq-ciphersuites-06](https://www.ietf.org/archive/id/draft-ietf-mls-pq-ciphersuites-06.html) (published 21 July 2026, expires 22 Jan 2027, still a draft): the suites with ML-KEM-768 + X25519 match the X25519MLKEM768 already used on the transport; suites with ML-DSA-65 exist but with ML-KEM-768 alone. The AND-hybrid signature of Rule 52 is not in the draft, so it would sign the group head outside MLS. NOT APPLIED, TOLD TO HIM: end-to-end means the company cannot read or export chat for Org compliance; it is his product decision, nothing is built until his word.
+- Live voice rooms and broadcast: Media over QUIC, [draft-ietf-moq-transport-23](https://datatracker.ietf.org/doc/draft-ietf-moq-transport/23/) (2 Nov 2026, working group draft, publish/subscribe over QUIC and WebTransport). Still a draft, so it comes last and is re-checked at its phase start; Rust moq-rs is the matching library family.
+- Voice notes: WebCodecs (Opus) for lower battery use.
+- Only-Anexomail idea, proposed: a signed delivery receipt per message (both signatures + Merkle inclusion proof, offline verifiable by the kernel), the same as the Hub escalation receipt (S1) of the Hub plan, post-quantum from day one.
+
+## 7. Standing rules (short)
+Founder, awam and Hub never mixed (section 4 of the formula file, gate AWAM NO-MIX); lovable-gold is frozen; applied E-files are never edited; one SQL line only when a new E-file exists and ONE WEB line (Rust inside); no pull line when nothing new is installable; no new technology sentence on any awam screen (WEBSITE-PROMISES); the package table above is given after every updated phase; GREEN only with WIRED: YES / REAL: YES.
