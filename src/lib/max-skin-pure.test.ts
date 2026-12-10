@@ -13,6 +13,7 @@ import {
   railTileColors,
   tileStyle,
 } from "./max-skin-pure";
+import { orbFor } from "./fx";
 import { railItemVisible, type WorkspacePlanId } from "./plan-surface";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -133,5 +134,24 @@ describe("Max look: wiring in the real files", () => {
     const g = read("../components/app/dashboard/Greeting.tsx");
     expect(g).toContain("isMaxSkin(billed) ? <GreetingIcon part={part} /> : greeting.emoji");
     expect(g).toContain('emoji: "🌆"');
+  });
+
+  test("the old launcher box is no longer on the page; its facts sit in the storage strip; Dashboard wears Home on Max", () => {
+    const idx = read("../routes/app.index.tsx");
+    expect(idx).not.toContain("<MaxLauncher");
+    expect(idx).not.toContain('import { MaxLauncher }');
+    const panels = read("../components/app/dashboard/Panels.tsx");
+    expect(panels).toContain('const isMax = surface.billed === "business_max";');
+    expect(panels).toContain('{t("used")} · {t("Unlimited users")}');
+    expect(panels).toContain("{!isMax && (");
+    const shell = read("../components/app/AppShell.tsx");
+    expect(shell).toContain('item.to === "/app" ? { ...item, icon: Home } : item');
+  });
+
+  test("Business Max has its own ambient colours, the other plans keep theirs", () => {
+    expect(orbFor("business_max").label).toBe("Business Max");
+    expect(orbFor("business_max").core).toBe("#2F6FD0");
+    expect(orbFor("business_pro").label).toBe("Business Pro");
+    expect(orbFor("basic").core).toBe("#3B82F6");
   });
 });

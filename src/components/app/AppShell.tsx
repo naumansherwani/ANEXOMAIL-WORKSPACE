@@ -14,6 +14,7 @@ import {
   Crown,
   Gauge,
   Globe,
+  Home,
   Inbox,
   KanbanSquare,
   LogOut,
@@ -138,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Business Max: no Bun fallback. Set while rendering so the children's first queries already see it.
   setMaxMode(billed === "business_max");
   const isMax = isMaxSkin(billed);
-  const visiblePrimary = allowed.filter((item) =>
+  const visiblePrimaryAll = allowed.filter((item) =>
     railItemVisible(item.to, {
       plan: billed,
       kind,
@@ -148,6 +149,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       aiHost,
     }),
   );
+  // Business Max: the Dashboard item wears the Home icon (his 10 Dec 2026 word); other plans keep their own icon.
+  const visiblePrimary = isMax
+    ? visiblePrimaryAll.map((item) => (item.to === "/app" ? { ...item, icon: Home } : item))
+    : visiblePrimaryAll;
   const brandHome = "/app";
   const founderBlocked = pathname.startsWith("/app/founder") && !founderHost;
   // Rail pin state — expanded by default on desktop, collapsed on tablet.

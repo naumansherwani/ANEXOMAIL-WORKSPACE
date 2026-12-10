@@ -19,6 +19,8 @@ export const PLAN_ORB: Record<string, { core: string; glow: string; ring?: strin
   pro: { core: "#8B5CF6", glow: "#A78BFA", layers: 2, label: "Pro" },
   business: { core: "#D4A017", glow: "#F2C94C", ring: "#F2D58A", layers: 3, label: "Business" },
   business_pro: { core: "#9B1B30", glow: "#E11D48", ring: "#E5E4E2", layers: 4, label: "Business Pro" },
+  // Business Max: its own sapphire ambient with a thin amber rim (the approved Max skin); before this it fell back to the Basic blue.
+  business_max: { core: "#2F6FD0", glow: "#5FA8FF", ring: "#FFAA46", layers: 5, label: "Business Max" },
 };
 
 export function orbFor(plan: string | null | undefined) {

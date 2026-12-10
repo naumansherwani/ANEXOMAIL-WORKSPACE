@@ -10975,12 +10975,12 @@
   {
    "id": "BL-AWAM-MX-37",
    "file": "src/routes/app.index.tsx",
-   "must": "billed === \"business_max\" ? (",
+   "must": "the old launcher box is removed",
    "status": "ok",
-   "why": "Business Max Dashboard: Max launcher mounted ABOVE the old widgets, only for Business Max, old widgets intact",
+   "why": "Business Max Dashboard: the launcher box is NO LONGER mounted (his word 10 Dec 18:37: remove it whole, the original dashboard stays intact); the old widgets stay and the demo v2 is the target",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
-   "live": "HIS WORDS 10 Dec 2026 01:31 and 01:37 PKT: demo approved, Dashboard first, launcher above the old widgets, no Bun fallback."
+   "live": "HIS WORDS 10 Dec 2026 18:37 PKT: YEH PURA HATA DO, 2ND IMAGE (the original dashboard) INTACT, features adjusted into it; earlier 01:31 and 01:37 approval of the launcher is superseded by this word."
   },
   {
    "id": "BL-AWAM-MX-38",
@@ -11351,6 +11351,36 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-76",
+   "file": "src/components/app/dashboard/Panels.tsx",
+   "must": "Unlimited users",
+   "status": "ok",
+   "why": "on Max the original storage strip says used amount and Unlimited users (no limit number, no bar); other plans keep the strip exactly as before",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:37 PKT: launcher box removed, its facts adjusted into the original storage strip, Dashboard icon Home, Max ambient colours instead of Basic blue; the original dashboard stays intact."
+  },
+ {
+   "id": "BL-AWAM-MX-77",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "icon: Home",
+   "status": "ok",
+   "why": "on Max the Dashboard rail item wears the Home icon (rail and phone navigation); other plans keep their icon",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:37 PKT: launcher box removed, its facts adjusted into the original storage strip, Dashboard icon Home, Max ambient colours instead of Basic blue; the original dashboard stays intact."
+  },
+ {
+   "id": "BL-AWAM-MX-78",
+   "file": "src/lib/fx.ts",
+   "must": "business_max:",
+   "status": "ok",
+   "why": "Max has its own ambient colours (sapphire with a thin amber rim) instead of the Basic blue fallback; the other plans are untouched",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:37 PKT: launcher box removed, its facts adjusted into the original storage strip, Dashboard icon Home, Max ambient colours instead of Basic blue; the original dashboard stays intact."
   }
  ]
 }

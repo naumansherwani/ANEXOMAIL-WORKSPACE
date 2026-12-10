@@ -96,6 +96,7 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
   // A Personal account is one person with one ANEXOMAIL address: no teammates to assign threads to, no domain to
   // verify, no extra mailboxes. Those Business ideas must not show up on a Personal dashboard.
   const personal = surface.kind === "personal";
+  const isMax = surface.billed === "business_max";
 
   return (
     <CardBody
@@ -165,14 +166,24 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
                 <div className="flex flex-wrap items-center gap-ax-3">
                   <Shield aria-hidden="true" className="size-4 text-steel" />
                   <p className="ax-caption text-muted-foreground">
-                    {t("Storage")} {formatBytes(data.storage_used_bytes)} /{" "}
-                    {formatBytes(data.storage_limit_bytes)}
-                    {data.storage_model === "per_mailbox" &&
-                    data.storage_per_mailbox_bytes &&
-                    data.storage_mailbox_limit &&
-                    !personal
-                      ? ` · ${formatBytes(data.storage_per_mailbox_bytes)} × ${data.storage_mailbox_limit} ${t("mailboxes")}`
-                      : ""}
+                    {isMax ? (
+                      /* Business Max (his 10 Dec 2026 word): only the used amount and "Unlimited users"; the account's own
+                         limit is not a verified Max capacity, so no limit number is written. */
+                      <>
+                        {t("Storage")} {formatBytes(data.storage_used_bytes)} {t("used")} · {t("Unlimited users")}
+                      </>
+                    ) : (
+                      <>
+                        {t("Storage")} {formatBytes(data.storage_used_bytes)} /{" "}
+                        {formatBytes(data.storage_limit_bytes)}
+                        {data.storage_model === "per_mailbox" &&
+                        data.storage_per_mailbox_bytes &&
+                        data.storage_mailbox_limit &&
+                        !personal
+                          ? ` · ${formatBytes(data.storage_per_mailbox_bytes)} × ${data.storage_mailbox_limit} ${t("mailboxes")}`
+                          : ""}
+                      </>
+                    )}
                   </p>
                   {data.domain_hosted || personal ? (
                     <span className="ax-status ml-auto flex items-center gap-2 text-xs font-semibold text-muted-foreground">
@@ -199,6 +210,7 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
                     </span>
                   )}
                 </div>
+                {!isMax && (
                 <div
                   role="progressbar"
                   aria-label="Storage used"
@@ -219,6 +231,7 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
                     }}
                   />
                 </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

@@ -52,7 +52,7 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-34 Approved coloured gradient icons with line glyphs. Code: src/lib/max-dashboard-pure.ts.
 - MX-35 Honest readiness read from the real endpoint counts, never says green. Code: src/lib/max-dashboard-pure.ts.
 - MX-36 Honest live chip: WebTransport or poll, never a false live. Code: src/lib/max-dashboard-pure.ts.
-- MX-37 Max launcher mounted ABOVE the old widgets, only for Business Max, old widgets intact. Code: src/routes/app.index.tsx.
+- MX-37 (re-pointed by his 18:37 word) the Max launcher box is REMOVED from the dashboard; the original dashboard stays intact. Code: src/routes/app.index.tsx. Gate id BL-AWAM-MX-37.
 - MX-38 Max sky, light switch, reduced motion stops all motion. Code: src/components/app/dashboard/MaxLauncher.tsx.
 - MX-39 The user count reads only the real subscription number. Code: src/components/app/dashboard/MaxLauncher.tsx.
 - MX-40 Plain Not available yet words instead of a quiet Bun fallback. Code: src/components/app/dashboard/MaxLauncher.tsx.
@@ -86,3 +86,6 @@ Response-time number for Max support; number of domains and addresses per user; 
 - MX-73 the Max launcher Storage card shows only the used amount, never the account limit (a number is written only when the capacity is verified). Code: src/lib/max-dashboard-pure.ts. Gate id BL-AWAM-MX-73.
 - MX-74 tests: scope, tokens only, no technology word, tile colours equal the launcher palette, wiring in the real files. Code: src/lib/max-skin-pure.test.ts. Gate id BL-AWAM-MX-74.
 - MX-75 on Max the greeting shows a real line icon (sunrise, sun, sunset, moon) instead of the emoji; other plans keep the original emoji. Code: src/components/app/dashboard/Greeting.tsx. Gate id BL-AWAM-MX-75.
+- MX-76 on Max the original storage strip says the used amount and Unlimited users (no limit number, no bar); other plans unchanged. Code: src/components/app/dashboard/Panels.tsx. Gate id BL-AWAM-MX-76.
+- MX-77 on Max the Dashboard rail item wears the Home icon (rail and phone navigation). Code: src/components/app/AppShell.tsx. Gate id BL-AWAM-MX-77.
+- MX-78 Max has its own ambient colours (sapphire, thin amber rim) instead of the Basic blue fallback that made the live shimmer look bright blue. Code: src/lib/fx.ts. Gate id BL-AWAM-MX-78.

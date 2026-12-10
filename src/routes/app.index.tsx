@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ComposeOverlay } from "@/components/app/ComposeOverlay";
 import { ExpiryWatch } from "@/components/app/dashboard/ExpiryWatch";
 import { Greeting } from "@/components/app/dashboard/Greeting";
-import { MaxLauncher } from "@/components/app/dashboard/MaxLauncher";
 import { InstallHint } from "@/components/app/dashboard/InstallHint";
 import { SetupChecklist } from "@/components/app/dashboard/SetupChecklist";
 import { TeamTime } from "@/components/app/dashboard/TeamTime";
@@ -63,13 +62,7 @@ function DashboardPage() {
         <SetupChecklist enabled={enabled} onCompose={() => setComposing(true)} />
         <InstallHint />
 
-        {/* Business Max only: the approved coloured apps launcher sits ABOVE the old widgets, which stay intact. */}
-        {billed === "business_max" ? (
-          <div className="mt-ax-7">
-            <MaxLauncher enabled={enabled} plan={billed} kind={kind === "personal" ? "personal" : "business"} />
-          </div>
-        ) : null}
-
+        {/* Business Max: the old launcher box is removed (his 10 Dec 2026 word); its facts (used storage, Unlimited users) sit in the storage strip below, the apps are the coloured sidebar tiles. */}
         <div className="mt-ax-7">
           <WidgetGrid enabled={enabled} />
         </div>
