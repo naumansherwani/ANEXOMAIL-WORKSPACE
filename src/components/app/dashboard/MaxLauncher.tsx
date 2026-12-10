@@ -21,7 +21,7 @@ import {
   liveChip,
   readiness,
   readinessWords,
-  storageWords,
+  storageUsedWords,
   usersCount,
   type AppDef,
 } from "@/lib/max-dashboard-pure";
@@ -138,7 +138,7 @@ export function MaxLauncher({ enabled, plan, kind }: { enabled: boolean; plan: W
   // The strict company cap is a backend and Hub matter and never appears here.
   const users = sub.data ? usersCount(sub.data.seats_used) : null;
   const subNotYet = (sub.error as { code?: string } | null)?.code === MAX_NO_FALLBACK_CODE;
-  const storage = summary.data ? storageWords(summary.data.storage_used_bytes, summary.data.storage_limit_bytes) : null;
+  const storage = summary.data ? storageUsedWords(summary.data.storage_used_bytes) : null;
   const sumNotYet = (summary.error as { code?: string } | null)?.code === MAX_NO_FALLBACK_CODE;
 
   return (

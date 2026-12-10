@@ -1,5 +1,6 @@
 import { MessageSquare } from "lucide-react";
 
+import { MaxTile } from "@/components/app/MaxSkin";
 import { useChatUnread } from "@/lib/chat";
 
 /**
@@ -9,7 +10,7 @@ import { useChatUnread } from "@/lib/chat";
  * Badge sirf DB ka asli unread count (chat_unread_total) dikhata hai;
  * entitlement na ho to koi number nahi — kuch invent nahi hota.
  */
-export function ChatRailLink({ collapsed, active }: { collapsed: boolean; active: boolean }) {
+export function ChatRailLink({ collapsed, active, tile = false }: { collapsed: boolean; active: boolean; tile?: boolean }) {
   const unread = useChatUnread();
   const count = unread.data?.unread ?? 0;
   const href = (import.meta.env["VITE_ANEXOCHAT_URL"] as string | undefined) || "/app/chat";
@@ -30,7 +31,13 @@ export function ChatRailLink({ collapsed, active }: { collapsed: boolean; active
       }`}
     >
       <span className="relative flex shrink-0 items-center">
-        <MessageSquare className="size-4" />
+        {tile ? (
+          <MaxTile label="ANEXOChat">
+            <MessageSquare className="size-4" />
+          </MaxTile>
+        ) : (
+          <MessageSquare className="size-4" />
+        )}
         {collapsed && count > 0 ? (
           <span className="absolute -right-1.5 -top-1.5 size-2 rounded-full bg-primary" />
         ) : null}

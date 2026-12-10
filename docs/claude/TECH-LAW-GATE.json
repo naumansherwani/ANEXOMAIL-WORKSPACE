@@ -11271,6 +11271,86 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026: the website login of the Max and Premium test accounts stops at the price step; WEBSITE RASTA paste showed trial state pending_plan with no plan."
+  },
+ {
+   "id": "BL-AWAM-MX-68",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "MAX_SKIN_TOKENS",
+   "status": "ok",
+   "why": "pure module: the approved Max colour tokens (custom properties only) scoped to body[data-axplan=business_max], plus the tile rule; no widget selector, no content, no technology word",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-69",
+   "file": "src/components/app/MaxSkin.tsx",
+   "must": "body.setAttribute(MAX_SKIN_ATTR, MAX_SKIN_VALUE)",
+   "status": "ok",
+   "why": "component sets one body attribute only for Max and removes it again; renders one style block; MaxTile draws the gradient icon tile",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-70",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "{isMax ? <MaxSkin /> : null}",
+   "status": "ok",
+   "why": "AppShell mounts the Max look only for business_max (one line) and gives the rail items the coloured tiles; other plans render as before",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-71",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "The whole workspace for your company, unlimited users",
+   "status": "ok",
+   "why": "Max has its OWN plan-card sentence (no Business Pro sentence, no 'Max parts' invention); Business Pro keeps its original sentence; no technology claim",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-72",
+   "file": "src/components/app/MobileNav.tsx",
+   "must": "tiles = false",
+   "status": "ok",
+   "why": "phone navigation takes the same tiles only for Max (one build for all four devices); the ANEXOChat link takes tile = false by default",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-73",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "export function storageUsedWords",
+   "status": "ok",
+   "why": "the Max launcher Storage card shows only the used amount, never the account limit (a number is written only when the capacity is verified)",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-74",
+   "file": "src/lib/max-skin-pure.test.ts",
+   "must": "AI, Speed, Admin and Founder never get a tile",
+   "status": "ok",
+   "why": "tests: scope, tokens only, no technology word, tile colours equal the launcher palette, wiring in the real files",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
+  },
+ {
+   "id": "BL-AWAM-MX-75",
+   "file": "src/components/app/dashboard/Greeting.tsx",
+   "must": "GreetingIcon",
+   "status": "ok",
+   "why": "on Max the greeting shows a real line icon (sunrise, sun, sunset, moon) instead of the emoji; other plans keep the original emoji",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 18:16-18:22: LIKHO CODES; the Max look (coloured sidebar tiles, Max colours by token override, Max's own plan sentence, storage shows only the used amount, Good evening greeting gets a real icon instead of an emoji); packages' data stays intact; no technology claim added."
   }
  ]
 }

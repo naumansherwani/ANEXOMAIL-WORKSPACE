@@ -9,6 +9,7 @@ import {
   liveChip,
   readiness,
   readinessWords,
+  storageUsedWords,
   storageWords,
   USERS_UNLIMITED_WORDS,
   usersCount,
@@ -100,6 +101,21 @@ describe("users: unlimited on the page, the cap only in the backend", () => {
     expect(storageWords(undefined, 5)).toBeNull();
     expect(storageWords(-1, 5)).toBeNull();
     expect(storageWords(3_200_000, 300e9)).toBe("3.2 MB of 300.0 GB");
+  });
+  test("storage used words: only the used amount, never a limit, zero is real, junk is nothing", () => {
+    expect(storageUsedWords(0)).toBe("0 KB used");
+    expect(storageUsedWords(3_200_000)).toBe("3.2 MB used");
+    expect(storageUsedWords(2.5e12)).toBe("2.5 TB used");
+    expect(storageUsedWords(-1)).toBeNull();
+    expect(storageUsedWords(NaN)).toBeNull();
+    expect(storageUsedWords("3")).toBeNull();
+    expect(storageUsedWords(undefined)).toBeNull();
+    expect(storageUsedWords(3_200_000)).not.toContain(" of ");
+  });
+  test("the Max launcher calls the used-only words and never reads the limit", () => {
+    const comp = readFileSync(new URL("../components/app/dashboard/MaxLauncher.tsx", import.meta.url), "utf8");
+    expect(comp).toContain("storageUsedWords(summary.data.storage_used_bytes)");
+    expect(comp).not.toContain("storage_limit_bytes");
   });
 });
 

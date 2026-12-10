@@ -134,6 +134,18 @@ export function liveChip(transport: "webtransport" | "poll" | null | undefined):
   return { text: "Connecting", live: false };
 }
 
+/**
+ * Storage line on the Max launcher card (his 10 Dec 2026 word, from the Lovable brief): ONLY the used amount.
+ * The limit is not shown, because the account's own limit is not a verified Max capacity and a number may be
+ * written only when the capacity is verified. Zero is a real number ("0 KB used"). Wrong input gives null.
+ */
+export function storageUsedWords(usedBytes: unknown): string | null {
+  if (typeof usedBytes !== "number" || !Number.isFinite(usedBytes) || usedBytes < 0) return null;
+  const b = usedBytes;
+  const size = b >= 1e12 ? `${(b / 1e12).toFixed(1)} TB` : b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`;
+  return `${size} used`;
+}
+
 /** Storage line of the card: the real used and the real limit of this account, nothing added. */
 export function storageWords(usedBytes: unknown, limitBytes: unknown): string | null {
   if (typeof usedBytes !== "number" || typeof limitBytes !== "number") return null;

@@ -1,13 +1,21 @@
 import { motion } from "framer-motion";
-import { MailPlus } from "lucide-react";
+import { MailPlus, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
+import { GREETING_ICONS, isMaxSkin, type DayPartKey } from "@/lib/max-skin-pure";
 import { useCalPrefs } from "@/lib/calprefs";
 import { dayPart } from "@/lib/greeting";
 import { useLocale } from "@/lib/i18n";
 import { showCrm, surfaceFromSession } from "@/lib/plan-surface";
 import { formatDuration, useAnalytics, useSummary, useUpcoming } from "@/lib/dashboard";
+
+/** Business Max only: a real line icon in place of the greeting emoji (his 10 Dec 2026 word). */
+function GreetingIcon({ part }: { part: DayPartKey }) {
+  const g = GREETING_ICONS[part];
+  const Icon = g.icon === "sunrise" ? Sunrise : g.icon === "sun" ? Sun : g.icon === "sunset" ? Sunset : Moon;
+  return <Icon aria-hidden="true" className="inline-block size-[0.85em] align-[-0.08em]" style={{ color: g.color }} />;
+}
 
 function minutesUntil(iso: string): number {
   return Math.round((new Date(iso).getTime() - Date.now()) / 60_000);
@@ -100,7 +108,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
         {session?.user.is_founder ? <p className="ax-eyebrow">{t("Command center")}</p> : null}
         <h2 className={`ax-display text-foreground ${session?.user.is_founder ? "mt-2" : ""}`}>
           {greeting.text}
-          {firstName ? `, ${firstName}` : ""} {greeting.emoji}
+          {firstName ? `, ${firstName}` : ""} {isMaxSkin(billed) ? <GreetingIcon part={part} /> : greeting.emoji}
         </h2>
         {session ? <p className="ax-caption mt-1.5 text-cyan-accent/90">{t(copyName)}</p> : null}
         {strips.length > 0 ? (

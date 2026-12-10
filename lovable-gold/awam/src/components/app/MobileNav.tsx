@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, LayoutGrid, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 
+import { MaxTile } from "@/components/app/MaxSkin";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -32,12 +33,15 @@ export function MobileNav({
   orgs = [],
   activeOrgId,
   onSwitchOrg,
+  tiles = false,
 }: {
   items: NavItem[];
   isActive: (item: NavItem) => boolean;
   orgs?: NavOrg[];
   activeOrgId?: string | null;
   onSwitchOrg?: (id: string) => void;
+  /** Business Max only: the coloured icon tile (same tiles as the desktop rail). */
+  tiles?: boolean;
 }) {
   const { t } = useLocale();
   const [more, setMore] = useState(false);
@@ -66,7 +70,13 @@ export function MobileNav({
               {active && (
                 <span aria-hidden="true" className="absolute inset-x-[28%] top-0 h-[2px] rounded-full bg-primary" />
               )}
-              <item.icon className="size-5 shrink-0" aria-hidden="true" />
+              {tiles ? (
+                <MaxTile label={item.label}>
+                  <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                </MaxTile>
+              ) : (
+                <item.icon className="size-5 shrink-0" aria-hidden="true" />
+              )}
               <span className="max-w-full truncate">{t(item.label)}</span>
             </Link>
           );
@@ -114,7 +124,13 @@ export function MobileNav({
                           : "border-border text-muted-foreground",
                       )}
                     >
-                      <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                      {tiles ? (
+                        <MaxTile label={item.label}>
+                          <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                        </MaxTile>
+                      ) : (
+                        <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                      )}
                       <span className="max-w-full truncate">{t(item.label)}</span>
                     </Link>
                   </li>

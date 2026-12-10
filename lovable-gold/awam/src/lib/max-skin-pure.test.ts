@@ -1,0 +1,137 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+
+import { APPS } from "./max-dashboard-pure";
+import {
+  MAX_SKIN_ATTR,
+  MAX_SKIN_TOKENS,
+  MAX_SKIN_VALUE,
+  GREETING_ICONS,
+  RAIL_TILE_COLORS,
+  isMaxSkin,
+  maxSkinCss,
+  railTileColors,
+  tileStyle,
+} from "./max-skin-pure";
+import { railItemVisible, type WorkspacePlanId } from "./plan-surface";
+
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+
+describe("Max look: the switch", () => {
+  test("only the business_max plan id switches the Max look on", () => {
+    expect(isMaxSkin("business_max")).toBe(true);
+    for (const p of ["basic", "pro", "business", "business_pro", "business_premium", "", null, undefined, 5]) {
+      expect(isMaxSkin(p)).toBe(false);
+    }
+    expect(MAX_SKIN_ATTR).toBe("data-axplan");
+    expect(MAX_SKIN_VALUE).toBe("business_max");
+  });
+
+  test("the style is scoped to the Max attribute: every rule starts with the Max scope or html:has of it", () => {
+    const css = maxSkinCss();
+    const scope = `body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]`;
+    for (const rule of css.split("\n")) {
+      const sel = rule.slice(0, rule.indexOf("{"));
+      expect(sel.startsWith(scope) || sel === `html:has(${scope})`).toBe(true);
+    }
+  });
+});
+
+describe("Max look: colour tokens only, no widget touched, no technology claim", () => {
+  test("the token block holds custom properties only and the approved navy values", () => {
+    for (const k of Object.keys(MAX_SKIN_TOKENS)) expect(k.startsWith("--")).toBe(true);
+    expect(MAX_SKIN_TOKENS["--background"]).toBe("#060B19");
+    expect(MAX_SKIN_TOKENS["--primary"]).toBe("#2F6FD0");
+    expect(MAX_SKIN_TOKENS["--sidebar"]).toBe("#070E20");
+    expect(MAX_SKIN_TOKENS["--ring"]).toBe("#5FA8FF");
+  });
+
+  test("the stylesheet names no widget class, no content and no technology word", () => {
+    const css = maxSkinCss();
+    expect(css).not.toMatch(/content:"[^"]/);
+    expect(css.toLowerCase()).not.toMatch(/rust|quic|webtransport|post-quantum|ml-dsa|tls|kernel|verified/);
+    const classes = css.match(/\.[a-z][\w-]*/g) ?? [];
+    for (const c of classes) expect(c.startsWith(".axmx-tile")).toBe(true);
+  });
+});
+
+describe("Max look: the sidebar icon tiles", () => {
+  test("every rail item of the Business Pro set has approved colours", () => {
+    const rail = [
+      ["/app", "Dashboard"],
+      ["/app/mail/inbox", "Mail"],
+      ["/app/people", "People"],
+      ["/app/calendar", "Calendar"],
+      ["/app/work", "Work"],
+      ["/app/crm", "CRM"],
+      ["/app/org", "Org"],
+      ["/app/analytics", "Analytics"],
+      ["/app/domains", "Domains"],
+      ["/app/safety", "Safety"],
+      ["/app/chat", "ANEXOChat"],
+    ] as const;
+    for (const [to, label] of rail) {
+      expect(railItemVisible(to, { plan: "business_max" as WorkspacePlanId, kind: "company" } as never)).toBe(true);
+      expect(railTileColors(label)).not.toBeNull();
+    }
+  });
+
+  test("the tile colours of the shared apps equal the launcher colours (one palette, two places)", () => {
+    const pairs: Array<[string, string]> = [
+      ["Mail", "mail"], ["People", "people"], ["Calendar", "calendar"], ["Work", "work"], ["CRM", "crm"],
+      ["Org", "org"], ["Analytics", "analytics"], ["Domains", "domains"], ["Safety", "safety"], ["ANEXOChat", "chat"],
+    ];
+    for (const [label, id] of pairs) {
+      const app = APPS.find((a) => a.id === id)!;
+      expect([...railTileColors(label)!]).toEqual([...app.colors]);
+    }
+  });
+
+  test("AI, Speed, Admin and Founder never get a tile (they are never in an awam package)", () => {
+    for (const label of ["AI", "Speed", "Admin", "Founder"]) expect(railTileColors(label)).toBeNull();
+    expect(Object.keys(RAIL_TILE_COLORS)).toHaveLength(11);
+    expect(tileStyle("AI")).toBeNull();
+    expect(tileStyle("Mail")).toEqual({ "--c1": "#F0654D", "--c2": "#C23B2A" });
+  });
+
+  test("a junk label is not a colour (no prototype lookup)", () => {
+    expect(railTileColors("constructor")).toBeNull();
+    expect(railTileColors("__proto__")).toBeNull();
+    expect(railTileColors("")).toBeNull();
+  });
+});
+
+describe("Max look: wiring in the real files", () => {
+  test("AppShell mounts the skin and tiles only for Max; Max has its OWN plan sentence, Business Pro keeps its original", () => {
+    const shell = read("../components/app/AppShell.tsx");
+    expect(shell).toContain("const isMax = isMaxSkin(billed);");
+    expect(shell).toContain("{isMax ? <MaxSkin /> : null}");
+    expect(shell).toContain("tiles={isMax}");
+    expect(shell).toContain("tile={isMax}");
+    expect(shell).not.toContain("the Max parts");
+    expect(shell).toContain("The whole workspace for your company, unlimited users — email, people, calendar, work, CRM, org, analytics, domains and safety.");
+    expect(shell).toContain('billed === "business_pro"\n                    ? "Full stack — email · chat · video · governance · promise engine."');
+  });
+
+  test("the phone navigation and the chat link take the tile only when asked, default off", () => {
+    const mob = read("../components/app/MobileNav.tsx");
+    const chat = read("../components/app/chat/ChatRailLink.tsx");
+    expect(mob).toContain("tiles = false");
+    expect(chat).toContain("tile = false");
+  });
+
+  test("the skin component touches only the body attribute and removes it again", () => {
+    const src = read("../components/app/MaxSkin.tsx");
+    expect(src).toContain("body.setAttribute(MAX_SKIN_ATTR, MAX_SKIN_VALUE)");
+    expect(src).toContain("body.removeAttribute(MAX_SKIN_ATTR)");
+    expect(src).not.toMatch(/localStorage|fetch\(|api\(/);
+  });
+
+  test("the greeting: Max gets a real line icon for every part of the day, other plans keep the emoji", () => {
+    expect(Object.keys(GREETING_ICONS).sort()).toEqual(["afternoon", "evening", "morning", "night"]);
+    expect(GREETING_ICONS.evening.icon).toBe("sunset");
+    const g = read("../components/app/dashboard/Greeting.tsx");
+    expect(g).toContain("isMaxSkin(billed) ? <GreetingIcon part={part} /> : greeting.emoji");
+    expect(g).toContain('emoji: "🌆"');
+  });
+});

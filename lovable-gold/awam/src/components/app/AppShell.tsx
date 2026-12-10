@@ -38,6 +38,8 @@ import { LanguagePicker } from "@/components/site/LanguagePicker";
 import { ReminderWatcher } from "@/components/app/calendar/ReminderWatcher";
 import { CommandPalette, useCommandPalette } from "@/components/app/CommandPalette";
 import { ChatRailLink } from "@/components/app/chat/ChatRailLink";
+import { MaxSkin, MaxTile } from "@/components/app/MaxSkin";
+import { isMaxSkin } from "@/lib/max-skin-pure";
 import { TrialStrip } from "@/components/app/trial/TrialStrip";
 import { PasskeyGate } from "@/components/app/security/PasskeyGate";
 import { IntegrityGate } from "@/components/app/security/IntegrityGate";
@@ -135,6 +137,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { billed, kind, copyName } = surfaceFromSession(session?.user, organisation?.slug);
   // Business Max: no Bun fallback. Set while rendering so the children's first queries already see it.
   setMaxMode(billed === "business_max");
+  const isMax = isMaxSkin(billed);
   const visiblePrimary = allowed.filter((item) =>
     railItemVisible(item.to, {
       plan: billed,
@@ -224,6 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PullRefresh />
       <TouchScrollbar />
       <FxAmbient plan={billed} />
+      {isMax ? <MaxSkin /> : null}
       <CommandPalette open={open} onOpenChange={setOpen} />
       {awamKeys.help}
       <ReminderWatcher />
@@ -362,7 +366,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               const active = isActive(item);
               // PHASE 6: ANEXOChat naye tab mein khulta hai + real unread badge
               if (item.to === "/app/chat") {
-                return <ChatRailLink key={item.to} collapsed={collapsed} active={active} />;
+                return <ChatRailLink key={item.to} collapsed={collapsed} active={active} tile={isMax} />;
               }
               return (
                 <Link
@@ -374,10 +378,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-keyshortcuts={awamKeyLabel(item.to) || undefined}
                   className={`relative flex items-center gap-2.5 rounded-lg py-2 text-[13px] font-medium transition-opacity ${
                     collapsed ? "justify-center px-2" : "px-3"
-                  } ${
+                  } ${isMax ? "min-h-10" : ""} ${
                     active
-                      ? "text-foreground"
-                      : "text-muted-foreground opacity-60 hover:opacity-100"
+                      ? isMax
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-foreground"
+                      : isMax
+                        ? "text-muted-foreground hover:text-foreground"
+                        : "text-muted-foreground opacity-60 hover:opacity-100"
                   }`}
                 >
                   {active && !collapsed && (
@@ -392,7 +400,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className="absolute bottom-1 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-primary"
                     />
                   )}
-                  <item.icon className="size-[1.0625rem] shrink-0" />
+                  {isMax ? (
+                    <MaxTile label={item.label}>
+                      <item.icon className="size-[1.0625rem] shrink-0" />
+                    </MaxTile>
+                  ) : (
+                    <item.icon className="size-[1.0625rem] shrink-0" />
+                  )}
                   {!collapsed && <span className="truncate">{t(item.label)}</span>}
                 </Link>
               );
@@ -427,7 +441,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="px-1 pb-2 text-[11px] leading-relaxed text-muted-foreground">
                 {t(
                   billed === "business_max"
-                    ? "Full stack and the Max parts — email · chat · video · governance · promise engine."
+                    ? "The whole workspace for your company, unlimited users — email, people, calendar, work, CRM, org, analytics, domains and safety."
                     : billed === "business_pro"
                     ? "Full stack — email · chat · video · governance · promise engine."
                     : billed === "business"
@@ -499,6 +513,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         orgs={session?.organisations ?? []}
         activeOrgId={session?.active_organisation_id ?? null}
         onSwitchOrg={(id) => void switchOrg(id)}
+        tiles={isMax}
       />
     </div>
   );
