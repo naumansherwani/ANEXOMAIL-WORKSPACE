@@ -27,19 +27,24 @@ say "== 3b/9 quic-steer (the Hub program that sends udp 443 QUIC flows to anothe
 say "== 4/9 Caddyfile lines about TLS and protocols (names and settings only)"
 CF=/etc/caddy/Caddyfile
 if [ -r "$CF" ]; then
-  grep -nE '^[a-zA-Z0-9.*,: -]+\{|protocols|ciphers|curves|tls_|servers|strict_sni|experimental_http3|h3|reverse_proxy|bind|https_port|http_port|default_bind|alt_svc|Alt-Svc' "$CF" 2>/dev/null | grep -viE 'key|token|secret|password|api' | head -30
+  grep -nE '^[a-zA-Z0-9.*,: -]+\{|protocols|ciphers|curves|tls_|servers|strict_sni|experimental_http3|h3|bind|https_port|http_port|default_bind|alt_svc|Alt-Svc' "$CF" 2>/dev/null | grep -viE 'key|token|secret|password|api' | head -24
 else
   say "Caddyfile not readable here ($CF)"
 fi
+say "== 4b/9 who ends TLS for $H and does Caddy serve it (names and counts only)"
+(timeout $T curl -sI -m $T "https://$H/" 2>/dev/null | grep -iE '^(server|via|x-powered-by):' | head -3 | tr -d '\r' | sed 's/^/h2 header: /') || true
+(ss -tn state established 2>/dev/null | grep -E ':(18443|8444|8445)\b' | wc -l | sed 's/^/established tcp connections to Caddy ports: /') || true
+(P="$(pgrep -x anexomail-found | head -1)"; [ -n "$P" ] && tr '\0' '\n' < /proc/$P/environ 2>/dev/null | grep -E '^(FRONT|SNI|CADDY|UPSTREAM)[A-Z_]*=' | sed -E 's/=.*(token|key|secret).*/=<hidden>/I' | head -8 | sed 's/^/founder front env: /') || true
+(journalctl -u caddy --since '-10min' --no-pager 2>/dev/null | grep -oE '"proto":"HTTP/[0-9.]+"' | sort | uniq -c | sed 's/^ */caddy 10 min proto: /') || true
 say "== 5/9 what a client really gets (openssl: $OSSL)"
 probe() { # $1 = label, rest = openssl flags; returns 0 when a real cipher was negotiated
   local label="$1"; shift
   local out; out="$(echo | timeout $T openssl s_client -connect "$H:$PORT" -servername "$H" "$@" 2>&1)"
   if echo "$out" | grep -qE 'Cipher is [A-Z]|Cipher    : [A-Z]' && ! echo "$out" | grep -qE 'Cipher is \(NONE\)|Cipher    : 0000'; then
-    say "$label: ACCEPTED -> $(echo "$out" | grep -E '^ *Protocol|Cipher is|Cipher    :|Negotiated TLS1.3 group|Server Temp Key' | tr -s ' ' | tr '\n' ';' | cut -c1-230)"
+    say "$label: ACCEPTED -> $(echo "$out" | grep -E '^ *Protocol|Cipher is|Cipher    :|Negotiated TLS1.3 group|Server Temp Key|Peer Temp Key|Negotiated group' | tr -s ' ' | tr '\n' ';' | cut -c1-230)"
     LASTOUT="$out"; return 0
   fi
-  WHY="$(echo "$out" | grep -iE 'alert|handshake failure|no ciphers|unsupported|wrong version|unknown|timed out|connect|errno' | head -1 | tr -s ' ' | cut -c1-110)"
+  WHY="$(echo "$out" | grep -v 'Connecting to' | grep -iE 'alert|handshake failure|no ciphers|unsupported|wrong version|unknown|timed out|errno|error' | head -1 | tr -s ' ' | cut -c1-110)"
   say "$label: refused or no answer (${WHY:-no reason line, maybe a time out})"; LASTOUT=""; return 1
 }
 probe "default client      " -tls1_3 && D=1 || D=0
@@ -48,7 +53,7 @@ probe "TLS 1.3 AES-256 only" -tls1_3 -ciphersuites TLS_AES_256_GCM_SHA384 && A25
 probe "TLS 1.2             " -tls1_2 && T12=1 || T12=0
 probe "post-quantum group only          " -tls1_3 -groups X25519MLKEM768 && PQ=1 || PQ=0
 probe "post-quantum group, X25519 spare " -tls1_3 -groups X25519MLKEM768:X25519 && PQ2=1 || PQ2=0
-GRP="$(echo "$LASTOUT" | grep -oE 'Negotiated TLS1.3 group: *[A-Za-z0-9_-]+|Server Temp Key: *[A-Za-z0-9_-]+' | head -1 | sed 's/.*: *//')"
+GRP="$(echo "$LASTOUT" | grep -oE '(Negotiated TLS1.3 group|Negotiated group|Server Temp Key|Peer Temp Key): *[A-Za-z0-9_-]+' | head -1 | sed 's/.*: *//')"
 say "== 6/9 HTTP/3 and the alt-svc advert"
 H3=0
 if curl --version 2>/dev/null | grep -qi http3; then
