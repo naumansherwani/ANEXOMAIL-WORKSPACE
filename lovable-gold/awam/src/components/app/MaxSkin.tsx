@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 
+import { clearMaxLook, paintMaxLook, readMaxLook } from "@/lib/max-look-prefs";
 import { MAX_SKIN_ATTR, MAX_SKIN_VALUE, maxSkinCss, tileStyle } from "@/lib/max-skin-pure";
 
 /**
@@ -13,7 +14,15 @@ export function MaxSkin() {
     const body = document.body;
     const before = body.getAttribute(MAX_SKIN_ATTR);
     body.setAttribute(MAX_SKIN_ATTR, MAX_SKIN_VALUE);
+    // his own Settings > Appearance switches for the Max look (device only); only a switched-off item is painted
+    paintMaxLook(readMaxLook());
+    const repaint = () => paintMaxLook(readMaxLook());
+    window.addEventListener("ax:maxlook", repaint);
+    window.addEventListener("storage", repaint);
     return () => {
+      window.removeEventListener("ax:maxlook", repaint);
+      window.removeEventListener("storage", repaint);
+      clearMaxLook();
       if (before === null) body.removeAttribute(MAX_SKIN_ATTR);
       else body.setAttribute(MAX_SKIN_ATTR, before);
     };

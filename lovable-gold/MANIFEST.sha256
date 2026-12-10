@@ -244,7 +244,7 @@ d755afea3ea9c94119612fcb31a39309e3027af628bac5c7b5c0257f3ed4c8fd  awam/src/compo
 5fb21ae76a267d26cf383e2591412995e5e4cb213971bf2c8af6cef16eee58df  awam/src/components/app/CrossPlatformBar.tsx
 f0ae35c8646cb436d6f72eaf9cfc33ccc4e41efe5e3ae304c1696d0e95a09f8d  awam/src/components/app/FeatureGate.tsx
 e34a9413af2e25dddb270d93cada6ca004a50c8f26611e6db635e4f5c25c8a3c  awam/src/components/app/HScroll.tsx
-7599313cb1cb0f274e7e31acad8a3b36a52626dee10f5fa2f5e3e207e2128288  awam/src/components/app/MaxSkin.tsx
+704d25e16ea53b4fcbbe38925959e05f2d0d957f402777111b44e7c53e531e90  awam/src/components/app/MaxSkin.tsx
 40082022a276ad411d78015c062a51a3a58279245bf89accb52953deda000c85  awam/src/components/app/MobileNav.tsx
 3d4c4614fbadc34f51f978db6ac122ed8762d17937b4bfa8e4e21525004e57b5  awam/src/components/app/Panel.tsx
 e3b1f30b17e7cc6c62012f0049d77af9abc1844b98df3352cd2ef905649e63a2  awam/src/components/app/PlanSurfaceGate.tsx
@@ -386,6 +386,7 @@ ac8ed46c20c7229d860bb14066b3b48021a27657fdede6142e9ffa7f63108c36  awam/src/compo
 f2048d4ab0db90db0c1319fd7468c5d30e2f6493196ae310775769b444cf203e  awam/src/components/app/security/TwoStepCard.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/settings/00-FOUNDER-TECH-RULE.md
 c72033766d739ff2dff285537d18f206ba21ffed7e86e16d4bf3ce5f5753fa26  awam/src/components/app/settings/HomePlace.tsx
+1f42ce7f614dd34a645f6931b10ac9e19f23dd46e2fe4e9b2dc3b47f12f2a620  awam/src/components/app/settings/MaxLookSettings.tsx
 34207b0ce33787a96b0e90a5a2d4e27f92d8e1c0d022406c3168bb68667a0acd  awam/src/components/app/settings/SettingsBits.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/trial/00-FOUNDER-TECH-RULE.md
 e4ab1c06059abe5b6191618580b6cbe2c6dfd616ff7c094f2647a38d572b043f  awam/src/components/app/trial/TrialStrip.tsx
@@ -652,9 +653,11 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 2ade39953decaadca7e247e0fa79106ce217dc90f6a01d65e93b5b18ec733786  awam/src/lib/markets.ts
 15e56e1bac4d086b23e2470620e03e324b1c36aedbb723e2e33c62bbc2818bdc  awam/src/lib/max-dashboard-pure.test.ts
 362484ef250d4d67b3bcd0cedb9761720a2d537550f34cf8557968998eb97349  awam/src/lib/max-dashboard-pure.ts
+a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/max-look-prefs.test.ts
+3b86e7292e9dff400ca594cd4512e726d2a4f9439fcb99d1ccaef236129d4091  awam/src/lib/max-look-prefs.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-9e1f564020b9f40c82cacf336681aee540fe23310b89ae438878c36a3967870a  awam/src/lib/max-skin-pure.test.ts
-a230ee7928926c23d1fd8858ed2ab6ee308e4543763d60b1e2953ef533bb000f  awam/src/lib/max-skin-pure.ts
+94b638745d404df441ba5aa72a5ac1db83725869c8f7d217ea0b8c957f2a8fb1  awam/src/lib/max-skin-pure.test.ts
+89beab3bf9827cf51d01e04b020eb4e398baf8e4c8d5b21932bb14c8861385d5  awam/src/lib/max-skin-pure.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
 d0b8fbc0336aea9c818b785677e7652fb3181e3f946b8372edba75bf5efed4d3  awam/src/lib/migration.ts
 dc7bcb28cd703f5cfb50a084db3a16f7b8ce9d6bfef2d8df9fea0057adef1706  awam/src/lib/movein.ts
@@ -851,7 +854,7 @@ f5eaf7c1c672796366c2f3619a817cea98746836088e77cd4e64e507f4ddd3e6  awam/src/route
 1cdb0dda364fcb4065a1c60de58772150895ddac0ffe6b355b74836fb6fc12ed  awam/src/routes/app.security.tsx
 f5280c62b670a394ece1b2a11c7a80436b0f55d13777a895edc08634d9d28a29  awam/src/routes/app.security.vault.tsx
 67d3e1596be41f2ac94d1058d89689abd8ba552c77ea3539045ed4a0180712b8  awam/src/routes/app.settings.ai.tsx
-abd01bb625047637dc90c92405545f199a437c9bd74767ce77c5d216fac1c896  awam/src/routes/app.settings.appearance.tsx
+cc597d31fc7a114d39fd4e2f5fbbd75d649dc9cd406889a0fe29919d31e4f042  awam/src/routes/app.settings.appearance.tsx
 54b589e2fd6209a0cb516639da216cb349be5a241d37ece71892386aa447aff3  awam/src/routes/app.settings.health.tsx
 03be8235023ba573105b387d1043b8995d6d73ea60371c1d38f8e5eb2bbb2f1e  awam/src/routes/app.settings.history.tsx
 7cc97c2932e86ea664820e6e95adbc256ff58ff1439f213178b787a51c60e200  awam/src/routes/app.settings.index.tsx

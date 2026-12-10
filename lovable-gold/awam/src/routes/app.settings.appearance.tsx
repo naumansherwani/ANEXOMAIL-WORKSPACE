@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 
+import { MaxLookSettings } from "@/components/app/settings/MaxLookSettings";
 import { SettingsScope } from "@/components/app/settings/SettingsBits";
 import { Segmented, Toggle } from "@/components/app/premium/PremiumBits";
 import { celebrate, useExperience, type Animations, type Speed } from "@/lib/experience";
@@ -129,6 +130,8 @@ function AppearancePage() {
           · motion currently{" "}
           <span className="text-foreground">{exp.motionAllowed ? "allowed" : "suppressed"}</span>
         </p>
+
+        <MaxLookSettings />
       </div>
 
       <SettingsScope

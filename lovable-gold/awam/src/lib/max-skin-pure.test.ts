@@ -39,7 +39,7 @@ describe("Max look: the switch", () => {
         sel === `html:has(${scope})` ||
         /^@keyframes axmx-(run|drift)$/.test(sel) ||
         sel === "@media (prefers-reduced-motion:reduce)" ||
-        (sel.startsWith("html[data-ax-") && sel.includes(` ${scope}`));
+        ((sel.startsWith("html[data-ax-") || sel.startsWith("html[data-axmx-")) && sel.includes(` ${scope}`));
       expect(ok).toBe(true);
     }
   });
@@ -59,6 +59,13 @@ describe("Max look: the switch", () => {
     expect(css).toContain("opacity:1;mix-blend-mode:screen");
     for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-topbar]::after{animation:none}`);
     expect(require("node:fs").readFileSync("src/components/app/AppShell.tsx", "utf8")).toContain('data-ax-topbar=""');
+    // his word 10 Dec 20:12: the light crosses the WHOLE line (a comet over a full-length base), not one corner
+    expect(css).toContain("@keyframes axmx-run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}");
+    expect(css).toContain("0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38))");
+    // his own Settings > Appearance switches for the Max look
+    expect(css).toContain(`html[data-axmx-light="off"] body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-topbar]::after{animation:none`);
+    expect(css).toContain(`html[data-axmx-glow="off"] body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]::after{display:none}`);
+    expect(css).toContain(`html[data-axmx-tiles="off"] body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] .axmx-tile{background:none`);
     expect(css).toContain("pointer-events:none");
     expect(css).not.toMatch(/z-index:\s*(9\d|\d{3,})/);
   });

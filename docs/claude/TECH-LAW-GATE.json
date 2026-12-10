@@ -11501,6 +11501,26 @@
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01",
    "live": "HIS WORDS 10 Dec 2026 20:00 PKT: the shimmer must run on the line already there under the top bar, same as the demo."
+  },
+  {
+   "id": "BL-AWAM-MX-91",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "0 0/36% 100% no-repeat",
+   "status": "ok",
+   "why": "the Max running light crosses the whole header line",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 20:12 PKT: the light must show along the whole line, and the Max look feature list goes into Settings, Appearance."
+  },
+  {
+   "id": "BL-AWAM-MX-92",
+   "file": "src/components/app/settings/MaxLookSettings.tsx",
+   "must": "MAX_LOOK_FEATURES",
+   "status": "ok",
+   "why": "the Max look feature list with switches lives in Settings Appearance",
+   "deadline": "2026-12-16",
+   "fail_after": "2099-01-01",
+   "live": "HIS WORDS 10 Dec 2026 20:12 PKT: the light must show along the whole line, and the Max look feature list goes into Settings, Appearance."
   }
  ]
 }

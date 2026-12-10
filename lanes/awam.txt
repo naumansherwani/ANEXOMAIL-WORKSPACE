@@ -1214,6 +1214,7 @@ src/components/app/security/RecoveryCodesPanel.tsx
 src/components/app/security/TwoStepCard.tsx
 src/components/app/settings/00-FOUNDER-TECH-RULE.md
 src/components/app/settings/HomePlace.tsx
+src/components/app/settings/MaxLookSettings.tsx
 src/components/app/settings/SettingsBits.tsx
 src/components/app/trial/00-FOUNDER-TECH-RULE.md
 src/components/app/trial/TrialStrip.tsx
@@ -1470,6 +1471,8 @@ src/lib/markets.test.ts
 src/lib/markets.ts
 src/lib/max-dashboard-pure.test.ts
 src/lib/max-dashboard-pure.ts
+src/lib/max-look-prefs.test.ts
+src/lib/max-look-prefs.ts
 src/lib/max-mode.ts
 src/lib/max-skin-pure.test.ts
 src/lib/max-skin-pure.ts

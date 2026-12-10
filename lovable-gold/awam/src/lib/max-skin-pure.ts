@@ -50,6 +50,9 @@ export const MAX_SKIN_TOKENS: Readonly<Record<string, string>> = {
 };
 
 /** The user's own switches (Settings > Appearance: graphics off, calm mode, no motion) stop the moving layers, as they do for the ambient edge. */
+/** The three Max look switches in Settings > Appearance (device only): one attribute each on <html>, value "off" when switched off. */
+export const MAX_LOOK_ATTR = { light: "data-axmx-light", glow: "data-axmx-glow", tiles: "data-axmx-tiles" } as const;
+
 export const MAX_SKIN_OFF_SWITCHES = [`html[data-ax-fx="off"]`, `html[data-ax-calm]`, `html[data-ax-motion="none"]`, `html[data-ax-motion="reduced"]`] as const;
 
 const SCOPE = `body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]`;
@@ -72,13 +75,17 @@ export function maxSkinCss(): string {
     // CSS only (GPU transform / background-position), pointer-events none, under the content layer of the ambient edge, Max scope only.
     // HIS WORD 10 Dec 20:00: the running light travels ON the line the header already has (the bottom border of the top bar), not along the screen edge.
     `${SCOPE} ${TOPLINE}{position:relative}`,
-    `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent 0,transparent 30%,#9CCBFF 50%,transparent 70%,transparent 100%),linear-gradient(90deg,transparent,rgba(95,168,255,.45),rgba(255,170,70,.4),transparent);background-size:200% 100%,100% 100%;animation:axmx-run 5s linear infinite}`,
+    `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));animation:axmx-run 5s linear infinite}`,
     `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:4;pointer-events:none;opacity:1;mix-blend-mode:screen;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.35),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.22),transparent),radial-gradient(40% 40% at 60% 85%,rgba(74,58,154,.35),transparent),radial-gradient(45% 8% at 50% 82%,rgba(255,170,70,.4),transparent);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
-    `@keyframes axmx-run{from{background-position:200% 0,0 0}to{background-position:-200% 0,0 0}}`,
+    `@keyframes axmx-run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}`,
     `@keyframes axmx-drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}`,
     `@media (prefers-reduced-motion:reduce){${SCOPE} ${TOPLINE}::after,${SCOPE}::after{animation:none}}`,
     ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${SCOPE}::after{display:none}`),
     ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${SCOPE} ${TOPLINE}::after{animation:none}`),
+    // Settings > Appearance > Business Max look: his own switches (device only), one attribute each on <html>.
+    `html[${MAX_LOOK_ATTR.light}="off"] ${SCOPE} ${TOPLINE}::after{animation:none;background:linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38))}`,
+    `html[${MAX_LOOK_ATTR.glow}="off"] ${SCOPE}::after{display:none}`,
+    `html[${MAX_LOOK_ATTR.tiles}="off"] ${SCOPE} .axmx-tile{background:none;box-shadow:none;color:inherit}`,
     `${SCOPE} .axmx-tile{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;flex:none;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}`,
     `${SCOPE} .axmx-tile svg{width:17px;height:17px;stroke-width:1.7}`,
     `${SCOPE} .axmx-tile-lg{width:32px;height:32px;border-radius:9px}`,
