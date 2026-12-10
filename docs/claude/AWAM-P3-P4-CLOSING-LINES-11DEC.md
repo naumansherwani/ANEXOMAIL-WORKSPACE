@@ -21,3 +21,5 @@ P4-7 GREEN 11 Dec 03:1x PKT (P4-4 installed and seen live); P4-5 and P4-6 are li
 
 
 UPDATE 11 Dec 2026 02:5x PKT (his 02:30 word: the first E223 was casual, write it at steel level): E223 is rewritten as FOUR WALLS: (1) privilege revoke, (2) RESTRICTIVE deny policies, (3) row wall with a hash-chained append-only evidence ledger and a chain head for the signer, (4) a DDL guard event trigger; plus a repair function (dry run by default), a revenue_jobs class look and a selftest with a live client probe. CHECK_E223 has thirteen rows. P3-5 and P3-6 stay NOT GREEN until his SQL paste shows E223 and CHECK_E223 on his server and my live Chrome look. P4-4 HMAC is still the next code after E223.
+
+P5 AW-R52-B (11 Dec 03:3x PKT): certificate refresh GREEN by his paste (valid 31 days, one restart, daily job) and my live Chrome WebTransport connect to anexochat.anexomail.com:3443 ready in 565 ms. NOT claimed: the app live-state string seen on screen, quieter poll text, other browsers, his 390/820 looks. Poll stays the honest fallback.
