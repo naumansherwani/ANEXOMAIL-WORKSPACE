@@ -11809,6 +11809,7 @@
   {"id": "BL-AWAM-MX-152", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "alt-svc", "status": "ok", "why": "P6: HTTP/3, DNS HTTPS record and firewall in the same look", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-153", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "Cipher is \\(NONE\\)", "status": "ok", "why": "P6: a failed handshake is never printed as accepted", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-154", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "VERDICT P2 on awam", "status": "ok", "why": "P6: verdict lines first, P2 never claimed without the browser proof", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-155", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "X25519MLKEM768:X25519", "status": "ok", "why": "P6: post-quantum probe with a spare group, the negotiated group is read", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-155", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "X25519MLKEM768:X25519", "status": "ok", "why": "P6: post-quantum probe with a spare group, the negotiated group is read", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-156", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "quic-steer service", "status": "ok", "why": "P6: the look shows the quic-steer state and the owner of UDP 18443, read only", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

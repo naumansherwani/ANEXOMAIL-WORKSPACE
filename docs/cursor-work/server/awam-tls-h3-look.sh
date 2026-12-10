@@ -3,7 +3,7 @@
 # Question it answers: what does the awam site (anexomail.com) really speak today? Who owns the front ports (80, 443, 8443, 3200, 18443),
 # which Caddy, which TLS settings Caddy has for the awam name, which TLS version, cipher and key exchange a client really gets,
 # is AES-128 refused, is TLS 1.2 refused, is the post-quantum group X25519MLKEM768 negotiated, does HTTP/3 answer, which port the alt-svc advert names,
-# what the DNS HTTPS record says, firewall UDP 443. The VERDICT lines come FIRST so a short tail still shows them.
+# what the DNS HTTPS record says, firewall UDP 443. The VERDICT lines come LAST (his commands read the tail); the whole output stays under about 90 lines, so use tail -90.
 # The answers decide the P6 plan (Caddy cannot pin TLS 1.3 to AES-256 only: the Go library fixes those suites; the repo plan for that is K5b, the Rust terminator).
 H="${HOST:-anexomail.com}"; PORT="${TLS_PORT:-443}"; T=7
 say() { printf '%s\n' "$*"; }
@@ -17,10 +17,17 @@ say "== 2/9 caddy"
 systemctl is-active caddy 2>/dev/null | sed 's/^/caddy service: /' || true
 say "== 3/9 NAT or redirect rules that touch 80, 443, 8443, 3200 (names of rules only)"
 (iptables -t nat -S 2>/dev/null | grep -E '443|3200|8443|dport 80' | head -8; nft list ruleset 2>/dev/null | grep -E 'redirect|dnat' | head -8) || true
+say "== 3b/9 quic-steer (the Hub program that sends udp 443 QUIC flows to another local port by server name): state and names only, never a key"
+(systemctl is-active quic-steer 2>/dev/null | sed 's/^/quic-steer service: /') || true
+(nft list tables 2>/dev/null | grep -i steer | sed 's/^/nft table: /') || true
+(nft list table inet quic_steer 2>/dev/null | grep -E 'redirect|queue|mark' | head -6) || true
+(grep -E '^(host|queue|hold_ms|max_flows)' /etc/quic-steer/quic-steer.conf 2>/dev/null | head -8 | sed 's/^/steer list: /') || true
+(ss -ulpn 2>/dev/null | grep -E ':18443\b' | awk '{print "udp 18443 owner:", $5, $7}' | head -3) || true
+(ufw status 2>/dev/null | grep -E '18443' | head -3 | sed 's/^/ufw 18443: /') || true
 say "== 4/9 Caddyfile lines about TLS and protocols (names and settings only)"
 CF=/etc/caddy/Caddyfile
 if [ -r "$CF" ]; then
-  grep -nE '^[a-zA-Z0-9.*,: -]+\{|protocols|ciphers|curves|tls_|servers|strict_sni|experimental_http3|h3|reverse_proxy|bind' "$CF" 2>/dev/null | grep -viE 'key|token|secret|password|api' | head -50
+  grep -nE '^[a-zA-Z0-9.*,: -]+\{|protocols|ciphers|curves|tls_|servers|strict_sni|experimental_http3|h3|reverse_proxy|bind|https_port|http_port|default_bind|alt_svc|Alt-Svc' "$CF" 2>/dev/null | grep -viE 'key|token|secret|password|api' | head -30
 else
   say "Caddyfile not readable here ($CF)"
 fi
@@ -59,7 +66,8 @@ say "== 8/9 firewall for UDP 443"
 say "== 9/9 rule for his footer promise P2 (HTTP/3, TLS 1.3 AES-256-GCM, X25519MLKEM768)"
 say "P2 is DELIVERED only if: HTTP/3 answers AND AES-128 is refused AND TLS 1.2 is refused AND the post-quantum group is negotiated."
 exec >&3 3>&-
-say "== VERDICT (read this first; the numbered sections follow)"
+cat "$TMP"
+say "== VERDICT (the answer in short; the numbered sections are above)"
 say "VERDICT TLS 1.3 default client       : $([ $D = 1 ] && echo yes || echo no)"
 say "VERDICT AES-128 refused               : $([ $A128 = 0 ] && echo yes || echo NO)"
 say "VERDICT AES-256 accepted              : $([ $A256 = 1 ] && echo yes || echo NO)"
@@ -68,5 +76,4 @@ say "VERDICT post-quantum group negotiated : $( [ "$PQ2" = 1 ] && echo "$GRP" | 
 say "VERDICT HTTP/3 answered by curl       : $([ $H3 = 1 ] && echo yes || echo "not shown (curl without h3, or no answer)")"
 say "VERDICT alt-svc advert                : ${ALT:-none}"
 say "VERDICT P2 on awam                    : NOT DELIVERED unless every line above says yes and the browser proof (nextHopProtocol h3) agrees"
-cat "$TMP"
 say "DONE: read only, nothing was changed"
