@@ -36,3 +36,5 @@ HTTPS 18443, HTTP 18080, admin 127.0.0.1:12019. They stay a proposal until his f
 - 22 Nov 2026 21:20 PKT (his fresh `ss -ulnp | head -60` paste, 20:59 PKT): nothing new listening; anexomail-desk UDP *:4400 confirmed. UDP 4410 is free and absent from this file: RESERVED, loopback 127.0.0.1 only, for the Desk's Control Plane lookup responder (D5a-3b, own Rust binary).
 
 - 29 Nov 2026 21:2x PKT (his web install paste + fresh ss -tlnp | head -40): TCP 127.0.0.1:4420 = anexomail-customer-relay (Z4c-4), loopback only, proven by the 401 line of cr-install.sh. Never reuse. Caddy route /api/consent/* still owed (needs his Caddyfile view).
+
+- 11 Dec 2026 03:5x PKT (his `ss -tulnp | head -60` paste for the P6 look): the list is cut at 60 lines (the last line is still TCP), so TCP 80, 443, 3200, 3500, 18443 are not in it; nothing new listening; anexomail-rust UDP 3443 and 3501, caddy UDP 18443, anexomail-found UDP 443 and TCP 8443, anexomail-desk UDP and TCP 4400, anexomail-custo TCP 4420 all as before; a node process on 127.0.0.1:5679 is seen (not ours to touch, observation only). No port is used or changed by P6 before his fresh paste and his word.

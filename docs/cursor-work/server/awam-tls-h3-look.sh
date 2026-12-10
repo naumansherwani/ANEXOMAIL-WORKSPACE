@@ -1,50 +1,72 @@
 #!/bin/bash
-# P6 AW-R52-C READ-ONLY LOOK (his order 11 Dec 2026: two read-only commands first). Changes NOTHING, prints no key, token or password.
-# Question it answers: what does the awam site (anexomail.com) really speak today? Who owns port 443 (TCP and UDP), which Caddy,
-# which TLS settings Caddy has for the awam name, which TLS version, cipher and key exchange a client really gets, is AES-128 refused,
-# is TLS 1.2 refused, is the post-quantum group X25519MLKEM768 accepted, does HTTP/3 answer, what the DNS HTTPS record says, firewall UDP 443.
+# P6 AW-R52-C READ-ONLY LOOK (his order 11 Dec 2026: read-only look first). Changes NOTHING, prints no key, token or password.
+# Question it answers: what does the awam site (anexomail.com) really speak today? Who owns the front ports (80, 443, 8443, 3200, 18443),
+# which Caddy, which TLS settings Caddy has for the awam name, which TLS version, cipher and key exchange a client really gets,
+# is AES-128 refused, is TLS 1.2 refused, is the post-quantum group X25519MLKEM768 negotiated, does HTTP/3 answer, which port the alt-svc advert names,
+# what the DNS HTTPS record says, firewall UDP 443. The VERDICT lines come FIRST so a short tail still shows them.
 # The answers decide the P6 plan (Caddy cannot pin TLS 1.3 to AES-256 only: the Go library fixes those suites; the repo plan for that is K5b, the Rust terminator).
 H="${HOST:-anexomail.com}"; PORT="${TLS_PORT:-443}"; T=7
 say() { printf '%s\n' "$*"; }
 OSSL="$(openssl version 2>/dev/null | head -1)"
-say "== 1/8 who owns 443 (tcp and udp)"
-ss -tulnp 2>/dev/null | grep -E ':443\b' | awk '{print $1, $5, $7}' | head -8 || true
-say "== 2/8 caddy"
+TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT
+exec 3>&1; exec >"$TMP"
+say "== 1/9 who owns the front ports (tcp and udp: 80, 443, 8443, 3200, 18443)"
+ss -tulnp 2>/dev/null | grep -E ':(80|443|8443|3200|18443)\b' | awk '{print $1, $5, $7}' | head -12 || true
+say "== 2/9 caddy"
 (caddy version 2>/dev/null | head -1) || say "caddy: version not readable"
 systemctl is-active caddy 2>/dev/null | sed 's/^/caddy service: /' || true
-say "== 3/8 Caddyfile lines about TLS and protocols (names and settings only)"
+say "== 3/9 NAT or redirect rules that touch 80, 443, 8443, 3200 (names of rules only)"
+(iptables -t nat -S 2>/dev/null | grep -E '443|3200|8443|dport 80' | head -8; nft list ruleset 2>/dev/null | grep -E 'redirect|dnat' | head -8) || true
+say "== 4/9 Caddyfile lines about TLS and protocols (names and settings only)"
 CF=/etc/caddy/Caddyfile
 if [ -r "$CF" ]; then
-  grep -nE '^[a-zA-Z0-9.*,: -]+\{|protocols|ciphers|curves|tls_|servers|strict_sni|experimental_http3|h3' "$CF" 2>/dev/null | grep -viE 'key|token|secret|password|api' | head -40
+  grep -nE '^[a-zA-Z0-9.*,: -]+\{|protocols|ciphers|curves|tls_|servers|strict_sni|experimental_http3|h3|reverse_proxy|bind' "$CF" 2>/dev/null | grep -viE 'key|token|secret|password|api' | head -50
 else
   say "Caddyfile not readable here ($CF)"
 fi
-say "== 4/8 what a client really gets (openssl: $OSSL)"
-probe() { # $1 = label, rest = openssl flags
+say "== 5/9 what a client really gets (openssl: $OSSL)"
+probe() { # $1 = label, rest = openssl flags; returns 0 when a real cipher was negotiated
   local label="$1"; shift
   local out; out="$(echo | timeout $T openssl s_client -connect "$H:$PORT" -servername "$H" "$@" 2>&1)"
   if echo "$out" | grep -qE 'Cipher is [A-Z]|Cipher    : [A-Z]' && ! echo "$out" | grep -qE 'Cipher is \(NONE\)|Cipher    : 0000'; then
     say "$label: ACCEPTED -> $(echo "$out" | grep -E '^ *Protocol|Cipher is|Cipher    :|Negotiated TLS1.3 group|Server Temp Key' | tr -s ' ' | tr '\n' ';' | cut -c1-230)"
-  else
-    say "$label: refused or no answer"
+    LASTOUT="$out"; return 0
   fi
+  WHY="$(echo "$out" | grep -iE 'alert|handshake failure|no ciphers|unsupported|wrong version|unknown|timed out|connect|errno' | head -1 | tr -s ' ' | cut -c1-110)"
+  say "$label: refused or no answer (${WHY:-no reason line, maybe a time out})"; LASTOUT=""; return 1
 }
-probe "default client      " -tls1_3
-probe "TLS 1.3 AES-128 only" -tls1_3 -ciphersuites TLS_AES_128_GCM_SHA256
-probe "TLS 1.3 AES-256 only" -tls1_3 -ciphersuites TLS_AES_256_GCM_SHA384
-probe "TLS 1.2             " -tls1_2
-probe "post-quantum group  " -tls1_3 -groups X25519MLKEM768
-say "== 5/8 HTTP/3 and the alt-svc advert"
+probe "default client      " -tls1_3 && D=1 || D=0
+probe "TLS 1.3 AES-128 only" -tls1_3 -ciphersuites TLS_AES_128_GCM_SHA256 && A128=1 || A128=0
+probe "TLS 1.3 AES-256 only" -tls1_3 -ciphersuites TLS_AES_256_GCM_SHA384 && A256=1 || A256=0
+probe "TLS 1.2             " -tls1_2 && T12=1 || T12=0
+probe "post-quantum group only          " -tls1_3 -groups X25519MLKEM768 && PQ=1 || PQ=0
+probe "post-quantum group, X25519 spare " -tls1_3 -groups X25519MLKEM768:X25519 && PQ2=1 || PQ2=0
+GRP="$(echo "$LASTOUT" | grep -oE 'Negotiated TLS1.3 group: *[A-Za-z0-9_-]+|Server Temp Key: *[A-Za-z0-9_-]+' | head -1 | sed 's/.*: *//')"
+say "== 6/9 HTTP/3 and the alt-svc advert"
+H3=0
 if curl --version 2>/dev/null | grep -qi http3; then
   timeout $T curl -sI --http3-only -m $T "https://$H/" 2>&1 | head -3 | sed 's/^/h3: /'
+  timeout $T curl -sI --http3-only -m $T "https://$H/" 2>/dev/null | grep -q '^HTTP/3' && H3=1
 else
   say "h3: this curl has no HTTP/3 (not a server fault)"
 fi
+ALT="$(timeout $T curl -sI -m $T "https://$H/" 2>/dev/null | grep -i '^alt-svc' | head -1 | tr -d '\r')"
 timeout $T curl -sI -m $T "https://$H/" 2>&1 | grep -iE '^HTTP/|^alt-svc' | head -3 | sed 's/^/h2: /'
-say "== 6/8 DNS HTTPS record (RFC 9460) for $H"
+say "== 7/9 DNS HTTPS record (RFC 9460) for $H"
 R="$( (dig +short HTTPS "$H" 2>/dev/null || host -t type65 "$H" 2>/dev/null) | head -3)"; say "${R:-<none>}"
-say "== 7/8 firewall for UDP 443"
+say "== 8/9 firewall for UDP 443"
 (ufw status 2>/dev/null | grep -E '443' | head -4; iptables -S 2>/dev/null | grep -E 'udp.*443' | head -3) || true
-say "== 8/8 what this means for his footer promise P2 (HTTP/3, TLS 1.3 AES-256-GCM, X25519MLKEM768)"
-say "Promise P2 is DELIVERED only if: HTTP/3 answers AND AES-128 is refused AND TLS 1.2 is refused AND the post-quantum group is accepted. Read the lines above."
+say "== 9/9 rule for his footer promise P2 (HTTP/3, TLS 1.3 AES-256-GCM, X25519MLKEM768)"
+say "P2 is DELIVERED only if: HTTP/3 answers AND AES-128 is refused AND TLS 1.2 is refused AND the post-quantum group is negotiated."
+exec >&3 3>&-
+say "== VERDICT (read this first; the numbered sections follow)"
+say "VERDICT TLS 1.3 default client       : $([ $D = 1 ] && echo yes || echo no)"
+say "VERDICT AES-128 refused               : $([ $A128 = 0 ] && echo yes || echo NO)"
+say "VERDICT AES-256 accepted              : $([ $A256 = 1 ] && echo yes || echo NO)"
+say "VERDICT TLS 1.2 refused               : $([ $T12 = 0 ] && echo yes || echo NO)"
+say "VERDICT post-quantum group negotiated : $( [ "$PQ2" = 1 ] && echo "$GRP" | grep -qi mlkem && echo "yes ($GRP)" || echo "NO (negotiated: ${GRP:-none})")"
+say "VERDICT HTTP/3 answered by curl       : $([ $H3 = 1 ] && echo yes || echo "not shown (curl without h3, or no answer)")"
+say "VERDICT alt-svc advert                : ${ALT:-none}"
+say "VERDICT P2 on awam                    : NOT DELIVERED unless every line above says yes and the browser proof (nextHopProtocol h3) agrees"
+cat "$TMP"
 say "DONE: read only, nothing was changed"
