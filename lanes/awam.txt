@@ -261,6 +261,7 @@ docs/cursor-work/server/money-write-look.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
 docs/cursor-work/server/org-authz-check.sh
 docs/cursor-work/server/org-heads-proof.sh
+docs/cursor-work/server/org-witness-box.sh
 docs/cursor-work/server/org-witness-install.sh
 docs/cursor-work/server/passkey-proof.py
 docs/cursor-work/server/passkey_patch.py

@@ -306,7 +306,7 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     OWMARK="${ORG_WITNESS_MARK:-/var/lib/anexomail/org-witness-installed.tree}"
     owtree="$(git -C "$W" rev-parse "origin/main:server/org-witness" 2>/dev/null </dev/null)"
     if [ -n "$owtree" ]; then
-      owtree="$({ printf '%s\n' "$owtree"; for owf in server/rust/merkle_core.rs server/rust/orghead_core.rs server/rust/orghead_journal.rs server/rust/orghead_sig.rs docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; } | sha1sum | cut -c1-40)"
+      owtree="$({ printf '%s\n' "$owtree"; for owf in server/rust/merkle_core.rs server/rust/orghead_core.rs server/rust/orghead_journal.rs server/rust/orghead_sig.rs docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; printf 'witness-b-env=%s\n' "$( [ -s "${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" ] && sha1sum <"${ORG_WITNESS_ETC:-/etc/anexomail}/org-witness-b.env" | cut -c1-40 || echo none )"; } | sha1sum | cut -c1-40)"
     fi
     owhave="$(cat "$OWMARK" 2>/dev/null </dev/null)"
     T_OW_START=$SECONDS

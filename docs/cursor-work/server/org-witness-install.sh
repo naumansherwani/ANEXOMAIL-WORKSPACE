@@ -62,6 +62,16 @@ ENV
   mkdir -p "$STATE"; chown "$USR:$USR" "$STATE"; chmod 700 "$STATE"
   # the Storage Box key (instance b) must be readable by the instance user only
   KEYF="$(grep -m1 '^ORG_WITNESS_MIRROR_KEY=' "$ENVF" | cut -d= -f2-)"; if [ -n "$KEYF" ] && [ -r "$KEYF" ]; then chown "$USR:$USR" "$KEYF" 2>/dev/null; chmod 600 "$KEYF" 2>/dev/null; fi
+  # the Storage Box identity (11 Dec 2026): the witness checks the box against ITS OWN known_hosts file in its state folder (StrictHostKeyChecking=yes, nothing is trusted on the fly).
+  # Made ONCE here from a scan of the box host key; the fingerprints are printed so the owner can compare them by eye with the Hetzner Console before trusting the box.
+  MIR="$(grep -m1 '^ORG_WITNESS_MIRROR=' "$ENVF" | cut -d= -f2-)"
+  if [ -n "$MIR" ] && [ ! -s "$STATE/known_hosts" ]; then
+    MH="${MIR#*@}"; MH="${MH%%:*}"; MPT="$(grep -m1 '^ORG_WITNESS_MIRROR_PORT=' "$ENVF" | cut -d= -f2-)"; case "$MPT" in ''|*[!0-9]*) MPT=23;; esac
+    if printf '%s' "$MH" | grep -Eq '^[a-z0-9.-]+$' && ssh-keyscan -p "$MPT" -t ed25519,ecdsa,rsa "$MH" > "$STATE/known_hosts.new" 2>/dev/null && [ -s "$STATE/known_hosts.new" ]; then
+      mv "$STATE/known_hosts.new" "$STATE/known_hosts"; chown "$USR:$USR" "$STATE/known_hosts"; chmod 600 "$STATE/known_hosts"
+      echo "   Storage Box host key pinned for $MH (compare with the Hetzner Console before you trust it):"; ssh-keygen -lf "$STATE/known_hosts" 2>/dev/null | sed 's/^/      /'
+    else rm -f "$STATE/known_hosts.new"; echo "   WARN: could not read the host key of the Storage Box ($MH port $MPT): the copy will fail until SSH answers there (Hetzner Console: SSH support ON)"; fi
+  fi
   RUNAS(){ runuser -u "$USR" -- env $(grep -E '^ORG_WITNESS_[A-Z_]+=' "$ENVF" | xargs) "$@"; }
   REG="$(RUNAS "$BIN" init 2>&1)" || { echo "FAIL: init: $(printf '%s' "$REG" | head -c 200)"; RC=4; continue; }
   printf '%s' "$REG" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || { echo "FAIL: init did not print the registration"; RC=4; continue; }

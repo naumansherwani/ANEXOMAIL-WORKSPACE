@@ -328,11 +328,18 @@ async fn poll_once(c: &Cfg, jr: &mut oj::Journal) -> Result<usize, String> {
     Ok(done)
 }
 
+/// The ssh command line for the Storage Box copy. The box identity is checked against OUR OWN known_hosts file inside the state folder (made once by the installer from a scan the
+/// owner compares by eye); StrictHostKeyChecking stays yes, so a different machine answering on the box address is refused, never trusted on the fly (11 Dec 2026).
+fn ssh_command(port: &str, key: Option<&str>, known_hosts: &std::path::Path) -> String {
+    let mut s = format!("ssh -p {port} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile={} -o GlobalKnownHostsFile=/dev/null -o IdentitiesOnly=yes", known_hosts.display());
+    if let Some(k) = key { s.push_str(&format!(" -i {k}")); }
+    s
+}
+
 /// Copy the state folder to the Storage Box (rsync over SSH port 23, an argument vector: no shell, nothing from the network is ever put in it). A failure is journaled, never fatal.
 async fn mirror(c: &Cfg, jr: &mut oj::Journal, last_fail_at: &mut i64) {
     let Some(dest) = &c.mirror else { return };
-    let mut ssh = format!("ssh -p {} -o BatchMode=yes -o StrictHostKeyChecking=yes", c.mirror_port);
-    if let Some(k) = &c.mirror_key { ssh.push_str(&format!(" -i {k}")); }
+    let ssh = ssh_command(&c.mirror_port, c.mirror_key.as_deref(), &c.state.join("known_hosts"));
     let src = format!("{}/", c.state.display());
     let run = tokio::process::Command::new("rsync")
         .args(["-a", "--partial", "--exclude", "token", "--exclude", "ed.seed", "--exclude", "pq.seed", "--exclude", "*.tmp*", "-e", &ssh, &src, dest])
@@ -622,5 +629,14 @@ mod tests {
         let reg = registration(&c, &k, &t);
         assert!(!reg.to_string().contains(&t), "the registration never carries the token");
         assert_eq!(st(&reg, "token_sha512"), sha512_hex(t.as_bytes()));
+    }
+
+    #[test]
+    fn mirror_ssh_command_pins_the_box_identity() {
+        let s = ssh_command("23", Some("/etc/anexomail/box.key"), std::path::Path::new("/var/lib/w/known_hosts"));
+        assert!(s.contains("StrictHostKeyChecking=yes") && s.contains("BatchMode=yes"));
+        assert!(s.contains("UserKnownHostsFile=/var/lib/w/known_hosts") && s.contains("GlobalKnownHostsFile=/dev/null"));
+        assert!(s.contains("IdentitiesOnly=yes") && s.contains("-i /etc/anexomail/box.key") && s.contains("-p 23"));
+        assert!(!ssh_command("23", None, std::path::Path::new("/k")).contains(" -i "));
     }
 }
