@@ -15,7 +15,6 @@ import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { exportErrorMessage, startExport } from "@/lib/account-export";
 import { enrolPasskey, PASSKEY_STATUS_KEY, regenerateRecoveryCodes, usePasskeyStatus } from "@/lib/passkey";
-import { TwoStepCard } from "@/components/app/security/TwoStepCard";
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
 
 export const Route = createFileRoute("/app/account")({
@@ -359,7 +358,7 @@ function AccountPage() {
               Add this device's fingerprint
             </Button>
           </div>
-          <TwoStepCard />
+          {/* his 10 Nov 2026 law (docs/claude/AWAM-NO-2FA-10NOV.md): awam has NO 2FA, not even optional. The card file stays on disk, it is no longer mounted. */}
         </section>
 
         <section className="rounded-xl border border-border bg-card p-ax-4">

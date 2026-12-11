@@ -666,6 +666,7 @@ a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/m
 d0b8fbc0336aea9c818b785677e7652fb3181e3f946b8372edba75bf5efed4d3  awam/src/lib/migration.ts
 dc7bcb28cd703f5cfb50a084db3a16f7b8ce9d6bfef2d8df9fea0057adef1706  awam/src/lib/movein.ts
 b393f26dbba8645d74349eb99e336dbf01be41bdaaaa6c9a26e513190217f611  awam/src/lib/network.ts
+80843fcda3c4bacae1fe8ede729873b849fd8b242b80ca95202ad809a6bd29d9  awam/src/lib/no-two-step.test.ts
 acad585448b140118fe3a989e96291c6d4e32d2baa714cd43de3d16e2865d322  awam/src/lib/notify.ts
 2d14d739b85f7beb3117ec40527e95ed54c368418d786522562b6c2b883a4f02  awam/src/lib/offline.ts
 221df989c49693756a89a5324a9bd054add669dbd4bd7b5fba0172dbc5275155  awam/src/lib/org-export.ts
@@ -743,7 +744,7 @@ b66da64d14f010b46d0d74844b731d3418cd57fc36f4b7878c4395215594e7ac  awam/src/route
 7c84de05263183d76eeb66447a64fcf08ec6b9ab124eeb7583a5a686339c8d1e  awam/src/routes/analytics.tsx
 bd39cb7bbbdcd535aa30fbfb9e40e4345ff9decb43adb25d94aa8e925a4b8023  awam/src/routes/anexochat.tsx
 a0ac7268bd4ade313444807b004502481ec69124f1977bace59d6688a078dbb2  awam/src/routes/anexovideocall.tsx
-bcd3268530f8874170ef14cc72ab6ba329e9e905edf5e09ef5d29c903239d6ab  awam/src/routes/app.account.tsx
+4d3a1f7aede7c26d742ecc1b1cbbb878f8b3b41cb840a430d5732e8d12673054  awam/src/routes/app.account.tsx
 cb8efe1f397d00f0b4469b3108e292aaec1112d3407b5210542915e918ca102f  awam/src/routes/app.admin.addresses.tsx
 c7884b9e5e926572f0a9ca779e49f48e85ce8d3db06c30b956293e64dc68c3ab  awam/src/routes/app.admin.audit.tsx
 74d7869da9bcda74d628de46c1f135f82f3bef2f6b28be2b194368b07432428b  awam/src/routes/app.admin.diagnostics.tsx

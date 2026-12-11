@@ -646,6 +646,7 @@ src/lib/migration-report.ts
 src/lib/migration.ts
 src/lib/movein.ts
 src/lib/network.ts
+src/lib/no-two-step.test.ts
 src/lib/notify.ts
 src/lib/offline.ts
 src/lib/org-export.ts
