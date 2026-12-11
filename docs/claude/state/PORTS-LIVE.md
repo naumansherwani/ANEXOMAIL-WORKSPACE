@@ -10,6 +10,8 @@ Full law + older history: docs/claude/SERVER-PORTS-RED-LINE-08NOV.md. QC1e D4A (
 
 ## HIS FRESH `ss -ulnp | head -60` PASTE 22 Nov 2026 21:20 PKT (real clock 20:59 PKT): UDP listeners = turnserver 3478/5349; anexomail-rust 3501 + 3443; founder-dns 53 (62.238.98.98 + IPv6); axon_core 9200/9300; caddy 18443; anexomail-desk *:4400 (pid 536885); anexomail-found *:443; chronyd 323; systemd-resolve 53. NOT in the list: UDP 4410. D5a-3b Control Plane responder = UDP 127.0.0.1:4410 (loopback only, never public), RESERVED by this step.
 
+## 11 Dec 2026 16:3x PKT (his enable-script paste): UDP [::]:444 = anexomail-awam-edge (awam HTTP/3 front, Chrome follows Alt-Svc only to ports below 1024); UDP 4460 free again; never reuse 444.
+
 ## AWAM Rust engine = process `anexomail-rust` (pid 3145875 at 20 Nov 03:30)
 | Proto | Address:Port | Meaning |
 |---|---|---|
