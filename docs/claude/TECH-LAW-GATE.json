@@ -11940,6 +11940,7 @@
   {"id": "BL-AWAM-ORG-107", "file": "docs/cursor-work/sql/E230_package_limit_door.sql", "must": "package_limit_ladder230", "status": "ok", "why": "P7 Org: the ladder rule", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-108", "file": "docs/cursor-work/sql/CHECK_E230.sql", "must": "package_rows_missing230", "status": "ok", "why": "P7 Org: CHECK_E230 demands no silent gap", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-109", "file": "docs/cursor-work/sql/E230_package_limit_door.sql", "must": "P0E30", "status": "ok", "why": "P7 Org: E230 selftest rolled back with its own SQLSTATE", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-110", "file": "docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md", "must": "package_limit_set230", "status": "ok", "why": "P7 Org: the how-to in the repo", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-110", "file": "docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md", "must": "package_limit_set230", "status": "ok", "why": "P7 Org: the how-to in the repo", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-111", "file": "src/routes/app.safety.tsx", "must": "surfaceFromSession(session?.user, organisation?.slug)", "status": "ok", "why": "P7 Org: the Safety centre label names the account own package", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

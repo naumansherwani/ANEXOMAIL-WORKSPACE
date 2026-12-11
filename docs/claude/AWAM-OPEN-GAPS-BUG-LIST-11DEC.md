@@ -59,3 +59,6 @@ F-19 | E228 failed on the live file_plan_limits shape (generated columns of phas
 F-20 | no simple way to raise a package limit or add a package (his 12 Dec 01:35 word) | FIXED in code: E230 one door + plan sites scanner and gate + map + how-to | needs his SQL line, then a real use is his word (the door writes only with apply = true)
 F-21 | Bun twins read business_max and business_premium as basic | FIXED in code 12 Dec (server/lib/plan.ts, server/routes/crm.ts, test) | arrives with the WEB line
 O-31 | src/routes/app.billing.tsx rank list lacks Max and Premium (a Max customer is offered Upgrade for every plan) | billing and Polar parked by his word | with P8
+
+F-17 / F-18 / F-19 / F-20 | CLOSED GREEN 12 Dec 02:4x: his paste (E228 10 of 10, E229 12 of 12, E230 9 of 9, plan-data-look: file_plan_for business_max, promise_recovery, decision_ledger, safety_review, work_chain all allowed, census 0, drift 0) AND my live Chrome (Work: no wall, real empty ledger; Safety: no wall; CRM: no wall) | done
+F-22 | the Safety centre label said Business Pro on a Max account | FIXED in code (app.safety.tsx + test) | arrives with the WEB line

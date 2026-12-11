@@ -1564,6 +1564,7 @@ src/lib/rooms.ts
 src/lib/rpc-contract.test.ts
 src/lib/rpc-contract.ts
 src/lib/rpc.ts
+src/lib/safety-plan-label.test.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
 src/lib/signx.ts

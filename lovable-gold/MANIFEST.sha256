@@ -699,6 +699,7 @@ a3c8183960511157d13e5566a345b4c42450fbc5698a9c170da804441f037ed8  awam/src/lib/r
 0587e9715a9304bba0b0ca43187360e8861cbaebd474c5ac294cae83d305a7fc  awam/src/lib/rpc-contract.test.ts
 f3a94954beb19c2e19ada3269924a01dcda3d41260daf2a394aae64aa45d2169  awam/src/lib/rpc-contract.ts
 81a3693391ad68553546693412f22cfdad9a2e27cb107e7ec1f7437b30672978  awam/src/lib/rpc.ts
+52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
 07ac92a17bb72b47c959a2867163fc2a7883b992c5e73de7173784c263844987  awam/src/lib/security-platform.ts
 b6ed27fd6d2c994a8eeb0816f041794ab54ee668cb02645503901dc063d6969b  awam/src/lib/settings.ts
 e4790f01c5617024d1ec80a6872f9bb1e5d1ff0d865864e000f83a3d75cc8a2f  awam/src/lib/signx.ts
@@ -850,7 +851,7 @@ e15ee580f0c2ddf737cc2e0bb58c16a78c6bc3103ced0a644a68190e74dd81fe  awam/src/route
 2da04c58ff52b764baf1e2994a097771856c67512ae860986af32dfc7f5f2f12  awam/src/routes/app.perf.regressions.tsx
 2e8edefb08f8ba8d4708bceea35c398825f7a215b201499d40c66e2c82676eb6  awam/src/routes/app.perf.search.tsx
 4c23afb532e2236cc31addc626e4dae69be1aeaa99439777e57d5967caa6bb97  awam/src/routes/app.perf.tsx
-5b3baa7dce93791b506a36edbd67ffb5c10bbe7cc7c24f2c5fda70434eb0c6cb  awam/src/routes/app.safety.tsx
+a6bef2dc6c1bb3ffa5c0e2b9cb109495112d8afc0654922f63024b61225d5155  awam/src/routes/app.safety.tsx
 6f74a251778663b71a5d8e118653feed8733bf8e9167bc98f205ec9f092cff38  awam/src/routes/app.search.tsx
 e12f1ce906a04603589080b87781105ba417b8a536753727d7a59e34ceaee184  awam/src/routes/app.security.devices.tsx
 c636796f57fdf71b35bc3163abd3f5703212ff70d512665322991e774d73584a  awam/src/routes/app.security.encryption.tsx

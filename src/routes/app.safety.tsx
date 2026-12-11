@@ -31,8 +31,10 @@ import {
   type DeviceAppeal,
 } from "@/lib/promise-engine";
 import { useLocale } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
+import { surfaceFromSession } from "@/lib/plan-surface";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/safety")({
@@ -180,6 +182,9 @@ function DeviceAppealsPanel() {
 /* ── Page ─────────────────────────────────────────────────────────── */
 function SafetyPage() {
   const { t } = useLocale();
+  // 12 Dec 2026: the small label above the heading names the account's OWN package (a Business Max account was told "Business Pro")
+  const { session, organisation } = useAuth();
+  const { copyName } = surfaceFromSession(session?.user, organisation?.slug);
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-4xl space-y-ax-6 px-6 py-8 md:px-8">
@@ -190,7 +195,7 @@ function SafetyPage() {
         >
           <p className="ax-eyebrow flex items-center gap-2">
             <ShieldCheck className="size-3.5 text-cyan-accent" />
-            {t("Business Pro")}
+            {t(copyName)}
           </p>
           <h2 className="ax-h2 mt-1 text-foreground">{t("Safety centre")}</h2>
           <p className="ax-caption mt-2 text-muted-foreground">
