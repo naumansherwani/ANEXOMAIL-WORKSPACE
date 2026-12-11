@@ -20,7 +20,7 @@ pub fn pro_only(proc: &str) -> Option<&'static str> {
 
 pub fn plan_allows_pro(plan: &str) -> bool {
     let p = plan.trim().to_lowercase().replace([' ', '-'], "_");
-    p.starts_with("ai_") || matches!(p.as_str(), "pro" | "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium")
+    p.starts_with("ai_") || matches!(p.as_str(), "pro" | "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax")
 }
 
 /// Bun STAGE_PROB.
@@ -208,7 +208,7 @@ mod tests {
         }
         assert!(pro_only("work.tasks.list").is_none() && pro_only("mail.threads").is_none());
         assert!(!plan_allows_pro("basic") && !plan_allows_pro("") && !plan_allows_pro("Basic"));
-        for p in ["pro", "business", "business_pro", "Business Pro", "enterprise", "ai_pro"] {
+        for p in ["pro", "business", "business_pro", "Business Pro", "enterprise", "ai_pro", "business_premium", "business_max", "Business Max"] {
             assert!(plan_allows_pro(p), "{p}");
         }
     }

@@ -30,7 +30,7 @@ pub fn plan_rank(plan: &str) -> u8 {
         return 2;
     }
     match p.as_str() {
-        "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" => 2,
+        "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax" => 2,
         "pro" => 1,
         _ => 0,
     }
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn business_and_up_get_everything() {
-        for plan in ["business", "business_pro", "Business Pro", "enterprise", "ai_executive", "ai_pro", "ai"] {
+        for plan in ["business", "business_pro", "Business Pro", "enterprise", "ai_executive", "ai_pro", "ai", "business_premium", "business_max", "Business Max"] {
             assert!(allowed(Need::Business, plan).is_ok(), "{plan}");
             assert!(allowed(Need::Pro, plan).is_ok(), "{plan}");
         }

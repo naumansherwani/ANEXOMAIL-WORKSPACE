@@ -29,6 +29,18 @@ for I in a b; do
   W="/var/lib/anexomail-org-witness-$I"; SV="anexomail-org-witness-$I"; [ -d "$W" ] || continue
   echo "   witness $I: service $(systemctl is-active "$SV" 2>/dev/null || echo not-found), journal lines: $( [ -r "$W/journal.jsonl" ] && wc -l < "$W/journal.jsonl" || echo unreadable )"
 done
+# Storage Box copy of witness b (11 Dec 2026): proves the copy really arrives, with the SAME pinned host key and job-only key the witness uses; read only (ls), never prints a key.
+BENV="/etc/anexomail/org-witness-b.env"
+if [ -r "$BENV" ]; then
+  BM="$(grep -m1 '^ORG_WITNESS_MIRROR=' "$BENV" | cut -d= -f2-)"; BK="$(grep -m1 '^ORG_WITNESS_MIRROR_KEY=' "$BENV" | cut -d= -f2-)"; BS="$(grep -m1 '^ORG_WITNESS_STATE=' "$BENV" | cut -d= -f2-)"
+  if [ -n "$BM" ] && [ -r "$BK" ] && [ -s "$BS/known_hosts" ]; then
+    BU="${BM%%:*}"; BD="${BM#*:}"
+    BN="$(ssh -p 23 -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$BS/known_hosts" -o GlobalKnownHostsFile=/dev/null -o IdentitiesOnly=yes -i "$BK" "$BU" ls "$BD" 2>/dev/null | wc -l)"
+    if [ "${BN:-0}" -gt 0 ]; then echo "   Storage Box copy of witness b: $BN file(s) are on the box (the copy arrives)"; else echo "   Storage Box copy of witness b: NO file on the box yet (it copies after a poll, about 30 seconds; if it stays empty send this line to Claude)"; fi
+    echo "   Storage Box host key pinned (compare with the Hetzner Console once):"; ssh-keygen -lf "$BS/known_hosts" 2>/dev/null | sed 's/^/      /'
+    MF="$( [ -r "$BS/journal.jsonl" ] && grep -c mirror_failed "$BS/journal.jsonl" || echo 0 )"; [ "${MF:-0}" != "0" ] && echo "   !! witness b journal records $MF failed copy(ies) to the box"
+  else echo "   Storage Box copy of witness b: settings or key or pinned host key missing (run the box script, then the WEB line)"; fi
+fi
 SP="$(Q -c "select count(*) from public.org_split_view225")"
 if [ "${SP:-0}" != "0" ]; then echo "   !! split views recorded: $SP (a witness saw another root than the published head): send this to Claude"; fi
 if [ "${HD:-0}" = "0" ]; then echo "   PROOF org heads: the signer and the witnesses are installed; no company has an admin action yet, so there is nothing to sign (nothing is faked to show otherwise)"

@@ -16,7 +16,7 @@ pub fn pro_only(proc: &str) -> bool {
 
 pub fn plan_allows_pro(plan: &str) -> bool {
     let p = plan.trim().to_lowercase().replace([' ', '-'], "_");
-    p.starts_with("ai_") || matches!(p.as_str(), "pro" | "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium")
+    p.starts_with("ai_") || matches!(p.as_str(), "pro" | "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax")
 }
 
 /// -1 = unlimited (SQL p_cap).
@@ -32,7 +32,7 @@ pub fn limits(plan: &str) -> Option<Limits> {
     match p.as_str() {
         "pro" => Some(Limits { pipelines: 1, fields: 5, forms: 1 }),
         "business" => Some(Limits { pipelines: 5, fields: 25, forms: 10 }),
-        "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" => Some(Limits { pipelines: -1, fields: -1, forms: -1 }),
+        "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax" => Some(Limits { pipelines: -1, fields: -1, forms: -1 }),
         s if s.starts_with("ai_") => Some(Limits { pipelines: -1, fields: -1, forms: -1 }),
         _ => None,
     }
@@ -265,9 +265,13 @@ mod tests {
     fn caps_follow_the_founder_table_and_pro_is_below_business() {
         assert_eq!(limits("pro"), Some(Limits { pipelines: 1, fields: 5, forms: 1 }));
         assert_eq!(limits("Business"), Some(Limits { pipelines: 5, fields: 25, forms: 10 }));
-        for p in ["business_pro", "Business Pro", "enterprise", "ai_pro"] {
+        for p in ["business_pro", "Business Pro", "enterprise", "ai_pro", "business_premium", "business_max", "Business Max"] {
             assert_eq!(limits(p), Some(Limits { pipelines: -1, fields: -1, forms: -1 }), "{p}");
         }
+        for p in ["pro", "business", "business_pro", "business_premium", "business_max", "Business Max", "business-max"] {
+            assert!(plan_allows_pro(p), "{p}");
+        }
+        assert!(!plan_allows_pro("basic") && !plan_allows_pro(""));
         assert_eq!(limits("basic"), None);
         assert_eq!(limits(""), None);
         let (p, b) = (limits("pro").unwrap(), limits("business").unwrap());
