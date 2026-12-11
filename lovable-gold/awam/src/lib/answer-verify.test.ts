@@ -8,24 +8,27 @@ import { FALLBACKABLE_STATUSES } from "./max-mode";
 
 // The vector is made by the SERVER Rust code (server/rust/ansign_glue.rs test print_vector_for_the_kernel): the browser kernel verifies what the server signed.
 const vec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+// ORG-S1 review: the same kind of vector for an Org door with capital letters in its name, made by the SERVER code (print_org_vector_for_the_kernel).
+const orgVec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector_org.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const kernel = await Kernel.load({ bytes: new Uint8Array(readFileSync(`public/kernel/anexo-kernel-${KERNEL_PIN.version}.wasm`)), sha256: KERNEL_PIN.sha256 });
 
-function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean }> = {}): { d: VerifyDeps; calls: string[] } {
+function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean; v: Record<string, string> }> = {}): { d: VerifyDeps; calls: string[] } {
   const calls: string[] = [];
+  const V = over.v ?? vec;
   const fetchFn = (async (u: string, i?: RequestInit) => {
     calls.push(`${i?.method ?? "GET"} ${u}`);
     if (u.endsWith("/rpc/answer-keys")) {
       if (over.keysOk === false) return new Response("{}", { status: 503 });
-      return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: vec["ED_PUB"], ml_dsa_65: vec["PQ_PUB"] }), { status: 200 });
+      return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: V["ED_PUB"], ml_dsa_65: V["PQ_PUB"] }), { status: 200 });
     }
-    const h: Record<string, string> = { "x-ax-sig": over.header ?? vec["HEADER"] ?? "" };
-    const mac = over.mac === undefined ? vec["MAC"] : over.mac;
+    const h: Record<string, string> = { "x-ax-sig": over.header ?? V["HEADER"] ?? "" };
+    const mac = over.mac === undefined ? V["MAC"] : over.mac;
     if (mac) h["x-ax-mac"] = mac;
-    return new Response(over.body ?? vec["BODY"], { status: over.status ?? 200, headers: h });
+    return new Response(over.body ?? V["BODY"], { status: over.status ?? 200, headers: h });
   }) as unknown as typeof fetch;
   return {
     calls,
-    d: { fetchFn, kernel: async () => (over.kernelNull ? null : kernel), nonce: () => vec["NONCE"] ?? "", nowS: () => over.now ?? 1_700_000_005, base: "", token: () => "tok", session: async () => (over.noSession ? null : { ticket: "v1.t", key: new TextEncoder().encode(over.sessionKey ?? vec["SESSION_KEY"] ?? "") }) },
+    d: { fetchFn, kernel: async () => (over.kernelNull ? null : kernel), nonce: () => V["NONCE"] ?? "", nowS: () => over.now ?? 1_700_000_005, base: "", token: () => "tok", session: async () => (over.noSession ? null : { ticket: "v1.t", key: new TextEncoder().encode(over.sessionKey ?? V["SESSION_KEY"] ?? "") }) },
   };
 }
 
@@ -70,6 +73,26 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
     expect(e.message).toBe(DATA_UNAVAILABLE);
     expect(e.status).toBe(ANSWER_UNVERIFIED_STATUS);
     expect(FALLBACKABLE_STATUSES).not.toContain(e.status);
+  });
+
+  test("ORG-S1 review: an answer the SERVER code signed for a camelCase Org door is accepted (both signatures and the HMAC), nothing else", async () => {
+    const door = (orgVec["PATH"] ?? "").replace("/rpc/", "");
+    expect(door).toBe("org.members.blastRadius");
+    const { d, calls } = deps({ v: orgVec });
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(d, door)).toEqual({ ok: true, org: 1 });
+    expect(calls).toContain("POST /rpc/org.members.blastRadius");
+    // the same bytes presented for another Org door, for the dashboard, with a changed number or with a wrong HMAC are all refused
+    for (const [what, call, over] of [
+      ["another Org door", "org.members.revoke", {}],
+      ["the dashboard", "dashboard.summary", {}],
+      ["a changed number", door, { body: '{"result":{"data":{"ok":true,"org":2}}}' }],
+      ["a wrong HMAC", door, { mac: "v1." + "0".repeat(64) }],
+    ] as const) {
+      resetAnswerKeys();
+      const e = (await rpcVerifiedWith(deps({ v: orgVec, ...over }).d, call).catch((x) => x)) as ApiError;
+      expect(e.message, what).toBe(DATA_UNAVAILABLE);
+      expect(e.status, what).toBe(ANSWER_UNVERIFIED_STATUS);
+    }
   });
 
   test("ORG-S1: rpc.ts sends every verified door, Org included, through the check", () => {

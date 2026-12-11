@@ -25,7 +25,7 @@ SIDE: AWAM main line. This is THE table for what makes Business Max itself. It s
 |---|---|---|---|---|
 | A1.1 | Price | GBP 125,000 per company per month, flat, sold by contract (workspace_plans active = false) | his word 24 Nov 08:03 and 11 Dec 00:56 (FINAL) | GREEN in E201 |
 | A1.2 | Users on the card | Unlimited users | his word 10 Dec 01:47 | GREEN; seen live on the dashboard |
-| A1.3 | Users, strict cap in backend and SQL | 125,000 per company, near-cap alert 90 percent yellow and 95 percent high, never a block | E201 package_seat_cap and package_cap_ledger (hash chained) | GREEN in SQL; the Org overview shows Seats used 1/1 (seen live 11 Dec, cause not proven) |
+| A1.3 | Users, strict cap in backend and SQL | 125,000 per company, near-cap alert 90 percent yellow and 95 percent high, never a block | E201 package_seat_cap and package_cap_ledger (hash chained) | GREEN in SQL; the Org overview shows Seats used 1/1 (seen live 11 Dec, cause not proven); org.members shows at most 2,000 rows (ORG-S1 review) |
 | A1.4 | Mailboxes | NOT DECIDED (the Domains page shows 0 of 3 today because storage_plans has no Max row; Business Pro's row is unlimited) | proposal only: same as Business Pro, bounded by A1.3 | OPEN, AW-LIMITS |
 | A1.5 | Shared storage pool | NOT DECIDED (250 TB is marked unverified in the package proposal; needs his word and Hetzner in writing) | docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md | OPEN |
 | A1.6 | Email attachment size | NOT DECIDED (250 MB marked unverified) | same | OPEN |

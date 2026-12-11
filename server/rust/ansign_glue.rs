@@ -298,6 +298,27 @@ mod tests {
         assert!(check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &h));
     }
 
+    /// ORG-S1 review: the same cross-implementation vector for an Org door whose name has capital letters (the screens call org.members.blastRadius, org.breakGlass.grant, org.privilegeRadar):
+    /// the server code signs it, the browser kernel must accept it. Printed for web-wasm/src/answer_vector_org.txt (fixed seeds, so repeatable).
+    #[test]
+    fn print_org_vector_for_the_kernel() {
+        let k = fixed();
+        let path = "/rpc/org.members.blastRadius";
+        let body = b"{\"result\":{\"data\":{\"ok\":true,\"org\":1}}}";
+        let h = sign_header(&k, "POST", path, NONCE, 1_700_000_000, body, Some([5u8; 32])).unwrap();
+        println!("VECTOR_ED_PUB={}", c::b64url_encode(&k.ed_pub));
+        println!("VECTOR_PQ_PUB={}", c::b64url_encode(&k.pq_pub));
+        println!("VECTOR_PATH={path}");
+        println!("VECTOR_NONCE={NONCE}");
+        println!("VECTOR_BODY={}", String::from_utf8_lossy(body));
+        println!("VECTOR_HEADER={h}");
+        let mac = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", path, NONCE, 1_700_000_000, &c::hex_encode(&Sha256::digest(body)), &h)).unwrap();
+        println!("VECTOR_SESSION_KEY={}", std::str::from_utf8(TEST_SESSION_KEY).unwrap());
+        println!("VECTOR_MAC={}", c::format_mac(&mac));
+        assert!(c::is_signed_path(path), "the Org door is a signed door");
+        assert!(check(&k, "POST", path, NONCE, 1_700_000_000, body, &h));
+    }
+
     /// The real layer on a real HTTP server: keys page, a signed door with a nonce, a door without a nonce, a door that is not signed, and a bad nonce.
     #[tokio::test]
     async fn the_layer_signs_only_signed_doors_that_carry_a_nonce() {

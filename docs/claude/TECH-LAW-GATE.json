@@ -11865,6 +11865,8 @@
   {"id": "BL-AWAM-ORG-32", "file": "src/lib/answer-verify.test.ts", "must": "ORG-S1: a dashboard answer cannot be passed off as an Org answer", "status": "ok", "why": "P7 Org ORG-S1: browser tests for the Org doors", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-33", "file": "server/rust/ansign_glue.rs", "must": "an Org door must be signed and carry the mac", "status": "ok", "why": "P7 Org ORG-S1: real-HTTP server test for the Org doors", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-34", "file": "docs/claude/RULE-52-COMBO-LAW-24NOV.md", "must": "TWENTY-EIGHTH ENTRY (11 Dec 2026, awam ORG-S1", "status": "ok", "why": "P7 Org ORG-S1: Rule 52 auto-research entry", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-35", "file": "docs/claude/AWAM-MAX-TABLE-11DEC.md", "must": "AWAM BUSINESS MAX TABLE", "status": "ok", "why": "P7 Org: the Max table he ordered (18:56), compared with before any Max change", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-35", "file": "docs/claude/AWAM-MAX-TABLE-11DEC.md", "must": "AWAM BUSINESS MAX TABLE", "status": "ok", "why": "P7 Org: the Max table he ordered (18:56), compared with before any Max change", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-36", "file": "src/lib/answer-verify.test.ts", "must": "an answer the SERVER code signed for a camelCase Org door is accepted", "status": "ok", "why": "P7 Org ORG-S1 review: a camel-case Org door answer made by the server code passes the kernel check", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-37", "file": "server/rust/ansign_glue.rs", "must": "print_org_vector_for_the_kernel", "status": "ok", "why": "P7 Org ORG-S1 review: the server code makes the Org cross vector", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

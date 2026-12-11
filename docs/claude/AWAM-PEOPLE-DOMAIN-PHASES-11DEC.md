@@ -81,6 +81,7 @@ THE REGISTER (every migration phase appends here; at P10 it is the to-do list). 
 - SQL get_billing_subscription (E202): answers Basic for Max and Premium (the numbers need his decided facts).
 - Rust plan lists: analytics_core, cal_core, crmx_core, workx_core, mailx_core, people_core, mail_inline_core, main.rs (read-only finding of 10 Dec, to be touched area by area inside the migration, never as a separate rebuild).
 - Screens: Org overview seat limit (1/1) and Domains mailbox limit (0 of 3).
+- Lists with a fixed size seen in the ORG-S1 review: org.members returns at most 2,000 rows (server/rust/livex_glue.rs limit=2000), so a Max company above 2,000 people would see only the first 2,000 (needs paging at AW-LIMITS).
 METHOD AT P10: his decided numbers first (nothing invented; the older proposal marks the Max storage figures as unverified), one read-only look on his server to prove the cause, then ONE SQL extension in the E219 to E221 style (never an edit of an applied file), then each Rust list through its own area's gate, then a live Chrome look for every package at 390, 820 and 1200+.
 
 ## 10. WHAT IS NOT DONE
