@@ -1,0 +1,289 @@
+<title>Org buttons demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A demo of the next step of the Anexomail Organisation Center: a signed head panel with a receipt viewer, an End access now button for break-glass, a risk scan button, an Anexomail staff access list and a who-was-who date view. It uses the real awam Org look on a new, empty company, with no sample numbers. Dark UI, four views to switch between.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout concept: the real awam Org screens (dark tokens copied from src/styles.css), a thin demo bar on top that is NOT part of the product.
+   Colour: awam's own tokens only. Type: Inter, same as the product. Nothing here is sample data: braces like {n} are filled by the server. */
+:root{
+  --background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--surface-2:oklch(0.225 0.010 264);
+  --steel:oklch(0.735 0.017 252);--primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--secondary:oklch(0.225 0.010 264);
+  --muted-foreground:oklch(0.665 0.014 253);--success:oklch(0.70 0.115 165);--warning:oklch(0.775 0.135 75);--danger:oklch(0.635 0.204 25);
+  --border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--radius:0.75rem;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;border-color:var(--border)}
+html{background:var(--background)}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.demo-bar{max-width:64rem;margin:0 auto;padding:14px 0 10px;display:flex;flex-direction:column;gap:10px}
+.demo-bar p{margin:0;font-size:12.5px;color:var(--muted-foreground);max-width:70ch}
+.demo-bar b{color:var(--foreground)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted-foreground)}
+.tab[aria-selected="true"]{background:var(--surface-2);color:var(--foreground);border-color:var(--ring)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.frame{max-width:64rem;margin:0 auto 40px;padding:28px 0 8px}
+.view{display:none}.view.on{display:block}
+.ax-heading{font-size:1.0625rem;font-weight:700;letter-spacing:-.014em;line-height:1.35;color:var(--foreground)}
+.ax-caption{font-size:.75rem;line-height:1.5;color:var(--muted-foreground)}
+.ax-title{margin-bottom:12px}.ax-title .ax-caption{margin-top:4px}
+.plane{background:linear-gradient(180deg,var(--surface-2) 0%,var(--card) 58%,var(--card) 100%);border:1px solid var(--border);border-radius:1rem;padding:20px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.grow{flex:1 1 15rem;min-width:0}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--secondary);cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--ring)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.btn.danger{border-color:color-mix(in oklab,var(--danger) 55%,transparent);color:var(--danger);background:transparent}
+.btn svg,.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;border:1px solid var(--border);color:var(--muted-foreground);border-radius:999px;padding:2px 8px;line-height:1.5}
+.chip.good{border-color:color-mix(in oklab,var(--success) 40%,transparent);background:color-mix(in oklab,var(--success) 10%,transparent);color:var(--success)}
+.chip.warn{border-color:color-mix(in oklab,var(--warning) 40%,transparent);background:color-mix(in oklab,var(--warning) 10%,transparent);color:var(--warning)}
+.chip.bad{border-color:color-mix(in oklab,var(--danger) 40%,transparent);background:color-mix(in oklab,var(--danger) 10%,transparent);color:var(--danger)}
+.note{border:1px solid var(--border);border-radius:1rem;padding:14px 16px}
+.note.good{border-color:color-mix(in oklab,var(--success) 40%,transparent);background:color-mix(in oklab,var(--success) 5%,transparent)}
+.note.bad{border-color:color-mix(in oklab,var(--danger) 40%,transparent);background:color-mix(in oklab,var(--danger) 5%,transparent)}
+.note.warn{border-color:color-mix(in oklab,var(--warning) 40%,transparent);background:color-mix(in oklab,var(--warning) 5%,transparent)}
+.note p{margin:0}.note .t{font-size:13px;font-weight:700}
+.stack{display:flex;flex-direction:column;gap:12px}
+.sec{margin-top:36px}
+.entry{border:1px solid var(--border);border-radius:.75rem;padding:8px 12px}
+.entry .l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.entry .l b{font-size:13px;font-weight:600}
+.entry .h{margin:4px 0 0;font-family:var(--mono);font-size:.75rem;color:var(--muted-foreground);overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted-foreground)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--foreground);border-color:var(--ring)}
+.preview{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.preview .ax-caption{margin:0}
+input[type=date]{min-height:44px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--foreground);padding:0 12px;font:inherit;color-scheme:dark}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.75rem;font-weight:600;color:var(--muted-foreground);letter-spacing:.02em}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:1rem}
+.tw table{min-width:36rem}
+code{font-family:var(--mono);font-size:12px}
+.hint{font-size:.75rem;color:var(--muted-foreground)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="demo-bar">
+  <p><b>Demo of the next step (not built).</b> These are the real Organisation Center screens of a new, empty company. Nothing here is a sample: where a number or a name would be, the page shows <code>{n}</code> or <code>{person}</code>, which the server fills in. Switch the views below, then use the small “Preview the state” rows to see every wording.</p>
+  <div class="tabs" role="tablist" aria-label="Demo views">
+    <button class="tab" role="tab" aria-selected="true" data-v="audit">Audit ledger</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="security">Security</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="members">Members</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="words">All wording</button>
+  </div>
+</div>
+
+<main class="frame">
+
+<!-- ===================== AUDIT LEDGER ===================== -->
+<section class="view on" id="v-audit" aria-label="Audit ledger">
+  <div class="row" style="align-items:flex-end;margin-bottom:16px">
+    <div class="grow ax-title" style="margin:0">
+      <h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Audit ledger</h2>
+      <p class="ax-caption">Append-only and tamper-evident. Each entry carries the hash of the one before it, so an edited entry breaks the chain and shows up the moment you verify.</p>
+    </div>
+    <button class="btn" id="verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span id="verifyT">Verify chain</span></button>
+  </div>
+  <div id="verdict" class="note good" role="status" hidden style="margin-bottom:16px">
+    <p class="t">Chain intact</p><p class="ax-caption" style="margin-top:4px">0 entries checked · verified just now</p>
+  </div>
+
+  <!-- NEW: signed head -->
+  <div class="plane stack" id="head">
+    <div class="row">
+      <div class="grow"><h3 class="ax-heading">Signed head</h3>
+      <p class="ax-caption">A signed summary of your whole chain. Your browser checks it here, on this device.</p></div>
+    </div>
+    <div class="preview"><span class="ax-caption">Preview the state:</span>
+      <div class="seg" id="headSeg" role="group" aria-label="Preview the signed head state">
+        <button aria-pressed="true" data-s="empty">Today (empty company)</button>
+        <button aria-pressed="false" data-s="good">Signed and witnessed</button>
+        <button aria-pressed="false" data-s="bad">Check failed</button>
+      </div>
+    </div>
+    <div id="headBody"></div>
+  </div>
+
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Entries</h2></div>
+    <p class="ax-caption" id="emptyLine">Nothing recorded yet. Member revokes, policy changes, session kills, break-glass grants, new mailboxes and exports appear here the moment they happen.</p>
+    <div class="preview" style="margin-top:14px"><span class="ax-caption">What a line looks like once the first action happens:</span></div>
+    <div class="entry" aria-label="Example of the line layout (placeholders only)">
+      <div class="l"><span class="chip">#{seq}</span><b>{action}</b>
+        <span class="ax-caption" style="min-width:0;overflow-wrap:anywhere">{actor} → {target}</span>
+        <span class="ax-caption" style="margin-left:auto">{time}</span></div>
+      <p class="h">{hash} ← {previous hash}</p>
+      <div class="row" style="margin-top:8px"><button class="btn" id="openReceipt" style="min-height:44px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Receipt</button></div>
+    </div>
+  </div>
+
+  <!-- NEW: receipt viewer -->
+  <div class="plane stack sec" id="receipt" hidden>
+    <div class="row"><div class="grow"><h3 class="ax-heading">Receipt for entry #{seq}</h3>
+    <p class="ax-caption">Proof that this line is part of your chain. It can be checked offline, without trusting our server.</p></div>
+    <button class="btn" id="closeReceipt">Close</button></div>
+    <div class="preview"><span class="ax-caption">Preview the state:</span>
+      <div class="seg" id="recSeg" role="group" aria-label="Preview the receipt state">
+        <button aria-pressed="true" data-s="good">Passed</button>
+        <button aria-pressed="false" data-s="bad">Check failed</button>
+      </div>
+    </div>
+    <div id="recBody"></div>
+  </div>
+</section>
+
+<!-- ===================== SECURITY ===================== -->
+<section class="view" id="v-security" aria-label="Security">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Security</h2>
+    <p class="ax-caption">The existing Security page keeps all its panels. Three things are added at the bottom.</p></div>
+
+  <div class="sec" style="margin-top:20px">
+    <div class="ax-title"><h2 class="ax-heading">Break-glass access</h2>
+    <p class="ax-caption">Emergency admin power for 30 minutes. Everyone is notified and the ledger keeps a permanent red entry.</p></div>
+    <div class="plane stack">
+      <div class="row">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--steel)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>
+        <p class="grow" style="margin:0;font-weight:600;font-size:13px">Open emergency access</p>
+        <button class="btn" disabled>Break glass (30 min)</button>
+      </div>
+      <div class="preview"><span class="ax-caption">Preview the state:</span>
+        <div class="seg" id="bgSeg" role="group" aria-label="Preview the break-glass state">
+          <button aria-pressed="true" data-s="none">Today (never used)</button>
+          <button aria-pressed="false" data-s="open">A grant is open</button>
+        </div>
+      </div>
+      <div id="bgBody"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Risk scan</h2>
+    <p class="ax-caption">Looks for impossible travel, admins without a second check, and admins who have gone quiet. It runs by itself; run it now if you want an answer today.</p></div>
+    <div class="plane stack">
+      <div class="row"><p class="grow" style="margin:0;font-size:13px;font-weight:600">Last scan: <span class="ax-caption" style="font-size:13px">never run</span></p>
+        <button class="btn" id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span id="scanT">Run scan now</span></button></div>
+      <div id="scanOut" role="status"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Anexomail staff access</h2>
+    <p class="ax-caption">Every time someone from Anexomail touches your data, a line appears here on your own chain. Staff can only do this while you have an emergency grant open.</p></div>
+    <div class="plane"><p class="ax-caption" style="margin:0">Nobody from Anexomail has touched your data.</p></div>
+  </div>
+</section>
+
+<!-- ===================== MEMBERS ===================== -->
+<section class="view" id="v-members" aria-label="Members">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Members</h2>
+    <p class="ax-caption">The existing Members list stays exactly as it is. A new section is added under it.</p></div>
+  <div class="sec" style="margin-top:20px">
+    <div class="ax-title"><h2 class="ax-heading">Who was who</h2>
+    <p class="ax-caption">See your people and their roles as they were on any past day. Changes are recorded as they happen and can not be rewritten.</p></div>
+    <div class="plane stack">
+      <div class="row"><label class="ax-caption" for="asof" style="font-size:13px;font-weight:600;color:var(--foreground)">Day</label>
+        <input type="date" id="asof"><button class="btn primary" id="showAsOf">Show people</button></div>
+      <div id="asOut" role="status"><p class="ax-caption" style="margin:0">Pick a day and press Show people.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WORDING ===================== -->
+<section class="view" id="v-words" aria-label="All wording">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Every state, in words</h2>
+    <p class="ax-caption">Every button answers in one of four ways. A green tick is shown only after the check on your own device has passed.</p></div>
+  <div class="tw" style="margin-top:16px"><table>
+    <thead><tr><th>Answer</th><th>What the page says</th><th>What the person can do</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip good">Done</span></td><td>“Access ended. The ledger has a permanent entry.”</td><td>Nothing. The list updates by itself.</td></tr>
+      <tr><td><span class="chip bad">Check failed</span></td><td>“This did not pass the check on this device. Do not rely on it.” No tick is shown.</td><td>Try again. If it fails again, contact support.</td></tr>
+      <tr><td><span class="chip warn">Result unknown</span></td><td>“We could not confirm the result. It may already be saved.”</td><td>Press Refresh to see the real state.</td></tr>
+      <tr><td><span class="chip">No permission</span></td><td>“Only a workspace owner or admin can do this. Ask your owner.”</td><td>Ask an owner. The button is not shown to others.</td></tr>
+    </tbody></table></div>
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Which package gets which button</h2>
+    <p class="ax-caption">Built once for everyone; the restriction by package is applied last, with the other price restrictions.</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>Button</th><th>Basic</th><th>Pro</th><th>Business</th><th>Business Pro</th><th>Business Premium</th><th>Business Max</th></tr></thead>
+      <tbody>
+        <tr><td>Run scan now</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>End access now</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Who was who</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Signed head, witnesses, receipt</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Anexomail staff access list</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      </tbody></table></div>
+    <p class="hint" style="margin-top:8px">Basic and Pro have no Organisation Center, so they get none of these.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var all=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function seg(el,fn){all("button",el).forEach(function(b){b.addEventListener("click",function(){all("button",el).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});fn(b.getAttribute("data-s"))})})}
+  // views
+  all(".tab").forEach(function(t){t.addEventListener("click",function(){
+    all(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
+    all(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+t.getAttribute("data-v"))});
+    try{history.replaceState(null,"","#"+t.getAttribute("data-v"))}catch(e){}
+  })});
+  var h=(location.hash||"").slice(1); if(h){var t=$('.tab[data-v="'+h+'"]'); if(t) t.click();}
+  // verify chain (existing button, real answer for an empty chain)
+  $("#verify").addEventListener("click",function(){
+    var b=this; b.disabled=true; $("#verifyT").textContent="Verifying…";
+    setTimeout(function(){b.disabled=false;$("#verifyT").textContent="Verify chain";$("#verdict").hidden=false},500);
+  });
+  // signed head
+  var headHtml={
+    empty:'<div class="note"><p class="t">No signed head yet</p><p class="ax-caption" style="margin-top:4px">The first signed head appears after the first admin action in your organisation: a member revoke, a policy switch or a break-glass grant.</p></div><div class="row"><button class="btn" disabled>Download evidence pack</button><span class="ax-caption">Nothing to export yet.</span></div>',
+    good:'<div class="note good" role="status"><div class="row"><p class="t grow">Signed head · {size} entries</p><span class="chip good">Ed25519 · checked here</span><span class="chip good">ML-DSA-65 · checked here</span><span class="chip good">Witnessed by {n} of {m}</span></div><p class="ax-caption" style="margin-top:6px">Both signatures and every witness signature were checked on this device just now, not by our server. Witnesses are only Anexomail’s own servers and storage.</p></div><div class="row"><button class="btn" id="hdReceipt">Open receipt for the latest entry</button><button class="btn">Download evidence pack</button></div>',
+    bad:'<div class="note bad" role="alert"><div class="row"><p class="t grow">This head did not pass the check on this device</p><span class="chip bad">Check failed</span></div><p class="ax-caption" style="margin-top:6px">Do not rely on it. Nothing in your organisation was changed. Try again; if it fails again, contact support.</p></div><div class="row"><button class="btn" id="hdRetry">Check again</button></div>'
+  };
+  function setHead(s){ $("#headBody").innerHTML=headHtml[s]; var r=$("#hdReceipt"); if(r) r.addEventListener("click",function(){$("#receipt").hidden=false;$("#receipt").scrollIntoView({block:"nearest"})}); }
+  seg($("#headSeg"),setHead); setHead("empty");
+  // receipt
+  var recHtml={
+    good:'<div class="note good" role="status"><p class="t">Receipt passed the check on this device</p><ul class="ax-caption" style="margin:6px 0 0;padding-left:18px"><li>This line is inside your chain (inclusion proof, RFC 9162): passed</li><li>The head that contains it is signed by Ed25519 and ML-DSA-65: passed</li><li>Witnessed by {n} of {m}</li></ul></div><div class="row"><button class="btn">Save receipt</button><span class="ax-caption">The file can be checked later, offline.</span></div>',
+    bad:'<div class="note bad" role="alert"><div class="row"><p class="t grow">This receipt did not pass the check</p><span class="chip bad">Check failed</span></div><p class="ax-caption" style="margin-top:6px">Do not rely on it. Try again; if it fails again, contact support.</p></div>'
+  };
+  function setRec(s){ $("#recBody").innerHTML=recHtml[s] }
+  seg($("#recSeg"),setRec); setRec("good");
+  $("#openReceipt").addEventListener("click",function(){$("#receipt").hidden=false;$("#receipt").scrollIntoView({block:"nearest"})});
+  $("#closeReceipt").addEventListener("click",function(){$("#receipt").hidden=true});
+  // break glass
+  function bg(s){
+    var b=$("#bgBody");
+    if(s==="none"){ b.innerHTML='<p class="ax-caption" style="margin:0">Never used. That is the number you want to keep.</p>'; return; }
+    b.innerHTML='<div class="entry" style="border-color:color-mix(in oklab,var(--danger) 30%,transparent)"><div class="l"><b>{person}</b><span class="chip bad" id="bgState">active</span><span class="ax-caption" style="min-width:0;overflow-wrap:anywhere">{reason}</span><span class="ax-caption" style="margin-left:auto">{time left}</span></div><div class="row" style="margin-top:8px"><button class="btn danger" id="bgEnd">End access now</button></div><div id="bgAsk" hidden class="note warn" style="margin-top:10px"><p class="t">End emergency access now?</p><p class="ax-caption" style="margin-top:4px">Everyone is notified and the ledger keeps a permanent entry. You can open it again later.</p><div class="row" style="margin-top:10px"><button class="btn danger" id="bgYes">End access</button><button class="btn" id="bgNo">Keep it open</button></div></div><div id="bgMsg" role="status"></div></div>';
+    $("#bgEnd").addEventListener("click",function(){$("#bgAsk").hidden=false});
+    $("#bgNo").addEventListener("click",function(){$("#bgAsk").hidden=true});
+    $("#bgYes").addEventListener("click",function(){
+      $("#bgAsk").hidden=true; $("#bgEnd").disabled=true;
+      $("#bgMsg").innerHTML='<div class="note good" style="margin-top:10px"><p class="t">Access ended</p><p class="ax-caption" style="margin-top:4px">The ledger has a permanent entry. The list above updates by itself.</p></div>';
+      var st=$("#bgState"); st.textContent="revoked"; st.className="chip";
+    });
+  }
+  seg($("#bgSeg"),bg); bg("none");
+  // scan
+  $("#scan").addEventListener("click",function(){
+    var b=this; b.disabled=true; $("#scanT").textContent="Scanning…";
+    setTimeout(function(){b.disabled=false;$("#scanT").textContent="Run scan now";
+      $("#scanOut").innerHTML='<div class="note good"><p class="t">Scan finished. No new alerts.</p><p class="ax-caption" style="margin-top:4px">If something is found, an alert opens in Anomalies above and the owner is notified.</p></div>'},600);
+  });
+  // who was who
+  var d=new Date(); var iso=d.toISOString().slice(0,10); $("#asof").value=iso; $("#asof").max=iso;
+  $("#showAsOf").addEventListener("click",function(){
+    var v=$("#asof").value; if(!v){$("#asOut").innerHTML='<p class="ax-caption" style="margin:0">Pick a day first.</p>';return}
+    $("#asOut").innerHTML='<div class="note"><p class="t">On '+v+'</p><p class="ax-caption" style="margin-top:4px">Each line shows the person, the role they had that day and who set it. A person who joined later is not listed.</p></div><div class="entry" aria-label="Line layout (placeholders only)"><div class="l"><b>{person}</b><span class="chip">{role}</span><span class="ax-caption" style="min-width:0;overflow-wrap:anywhere">set by {who} · {time}</span></div></div><p class="ax-caption" style="margin:0">If you pick a day before your organisation was created, the page says: Nobody was recorded on this day. Your organisation did not exist yet.</p>';
+  });
+})();
+</script>
