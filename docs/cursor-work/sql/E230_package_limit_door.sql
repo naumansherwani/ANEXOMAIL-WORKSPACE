@@ -27,7 +27,21 @@
 --      when the Business Pro source row was missing).
 --   5) SELFTEST: asserted facts, run twice: dry run writes nothing, a real raise reaches every place, the guard is satisfied in the right order, the other plans are untouched (hash), parity of file_chart, ladder and input refusals, rolled back.
 -- HOW TO RAISE A LIMIT AFTER THIS FILE (docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md): select public.package_limit_set230('business_premium', 'storage_gb', 80000, 'his word 12 Dec 2026: Premium pool raised', false); look; then the same with true.
--- Needs E225, E227, E228, E229 and E201 (the file stops with a plain line when one is missing).
+-- Needs E201, E225, E226, E227, E228 and E229 (the file stops with a plain line when one is missing).
+-- EDITED 12 Dec 2026 02:4x PKT (his words in anger and capitals: FIND THE ROOT SOLUTION, LOOK AT THE TOP SITES; and 02:43: DO NOT WRITE SQL ON SQL, EDIT THE SQL THAT EXISTS AND MAKE IT THE WORLD'S MOST ADVANCED): this file is now the ONE PACKAGE DOOR: it RAISES or LOWERS
+--   a limit (package_limit_set230, above) AND it ADDS a package (package_plan_add230, below). No new E-file was written for it.
+--   ROOT CAUSE FOUND IN THE REPO: a plan lives in FIFTEEN places; seven are DATA (workspace_plans, package_fact, package_seat_cap, file_plan_limits, chat_phase_entitlements, storage_plans, plan_catalog with its interop matrix, chat_plans226), six are CLOSED LISTS
+--   inside CHECK constraints (E219, E220), two are FUNCTIONS WITH A FIXED LIST of plan names (file_chart, plan_rank227) and three are FIXED LISTS in guards (storage_plans_guard227, plan_data_guard228, package_file_chart_rows230). Adding Business Premium and
+--   Business Max needed seven files for that reason. WEB (12 Dec 2026, Stripe, Stigg, Lago, Chargebee; RULE-52-COMBO-LAW THIRTIETH ENTRY): a plan is a bundle of entitlement rows; the application asks for a feature and a limit, never for a plan name; packaging
+--   is data, not code; a custom deal is an override on one account; every change is audited. APPLIED HERE: (6) the rank list is GENERATED from the chart prices; (7) package_plan_check230, the decision for a new plan (name, clone, free rank or a shift, price
+--   order against rank order, the E230 ladder on every number); (8) package_closed_lists230 widens every closed list that names the clone, and package_code_sites230 names the functions that still name only the clone (code the database cannot rewrite);
+--   (9) a census demanded EMPTY: package_plan_rows_missing230, package_closed_lists_missing230, package_plan_drift230; (10) package_plan_add230: DRY RUN by default; with apply: one lock, the closed lists, the plan row (active false, not for sale), the chart,
+--   file_chart then file_plan_limits, chat entitlements, storage, catalog (shift when asked), the whole interop matrix, the chat list, the rank list, one ledger line (SHA-256 and SHA-512), four read-backs that RAISE so the whole call rolls back;
+--   (11) a DDL guard: a fixed list of plan names can not come back in the three guards; the three fixed lists are EDITED where they live (E227 storage_plans_guard227, E228 plan_data_guard228, section 2 here), so a re-run of E227, E228 or this file keeps them
+--   read from package_fact. HONEST LIMITS: the Rust and TypeScript plan lists, the support hours of enqueue_founder_reply, the billing function and the public plans page are CODE; the door returns them by name in still_names_clone. A clone must have a pooled
+--   storage row (Business Pro, Business Premium, Business Max). A rank between two neighbours needs the shift (the catalog allows ranks 0 to 10).
+-- HOW TO ADD A PACKAGE AFTER THIS EDIT: select public.package_plan_add230('business_plus', 'business_premium', 'Business Plus', 5, 7000, 30000, 80, 2.5, 100000, 2000, 'his word <date>: Business Plus between Business Pro and Premium', false, true); look; then
+--   the same call with apply = true.
 set search_path = public, extensions;
 
 do $needs$
@@ -38,6 +52,9 @@ begin
   if to_regprocedure('public.plan_norm227(text)') is null or to_regprocedure('public.plan_data_census228()') is null
      or to_regprocedure('public.plan_chart229(text)') is null or to_regprocedure('public.package_limit_report229()') is null then
     raise exception 'E230 needs E227, E228 and E229 first: run the SQL line again, it runs the files in number order';
+  end if;
+  if to_regprocedure('public.chat_plan_set226(text,boolean,text)') is null or to_regclass('public.chat_plans226') is null then
+    raise exception 'E230 needs E226 first (the chat plan list): run the SQL line again, it runs the files in number order';
   end if;
   if to_regclass('public.package_fact') is null or to_regclass('public.package_seat_cap') is null then
     raise exception 'E230 needs E201 first (package_fact, package_seat_cap): run the SQL line again, it runs the files in number order';
@@ -109,7 +126,10 @@ as $$
 declare p text;
 begin
   if to_regprocedure('public.file_chart(text)') is null then return; end if;
-  foreach p in array array['business', 'ai_pro', 'business_pro', 'ai_business', 'business_premium', 'business_max', 'enterprise', 'ai_executive'] loop
+  -- the plan names are READ: the eight names file_chart knew, and every plan of package_fact (a fixed list would drop the row of a plan added by the door on the next rebuild)
+  foreach p in array coalesce((select array_agg(q.x order by q.x)
+                                 from (select unnest(array['business', 'ai_pro', 'business_pro', 'ai_business', 'business_premium', 'business_max', 'enterprise', 'ai_executive']) as x
+                                       union select f.plan from public.package_fact f) q), array[]::text[]) loop
     return query execute 'select $1, c.max_file_bytes, c.max_users from public.file_chart($1) c' using p;
   end loop;
 end;
@@ -300,7 +320,7 @@ revoke all on function public.package_rows_missing230() from public, anon, authe
 grant execute on function public.package_rows_missing230() to service_role;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
--- 5. SELFTEST: asserted facts, parity of file_chart, other plans untouched, refusals, everything rolled back (SQLSTATE P0E30)
+-- 4b. SELFTEST of the limit door: asserted facts, parity of file_chart, other plans untouched, refusals, everything rolled back (SQLSTATE P0E30)
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- a temp SEQUENCE counts the facts: a sequence is not rolled back with the sub-block, a setting or a row would be
 drop sequence if exists pg_temp.e230_facts;
@@ -398,5 +418,781 @@ begin
     raise exception 'E230 selftest: only % facts were asserted, at least 20 are needed', n;
   end if;
   raise notice 'E230 selftest: % facts passed', n;
+end
+$selftest$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 5. the pure name rule of a new plan
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.package_plan_name_ok230(_plan text)
+returns text
+language sql
+immutable
+parallel safe
+set search_path = pg_catalog, pg_temp
+as $$
+  select case when _plan is null or length(_plan) < 3 or length(_plan) > 40 then 'name_length'
+              when _plan !~ '^[a-z][a-z0-9]*(_[a-z0-9]+)*$' then 'name_shape'
+              when _plan in ('trial', 'personal', 'enterprise', 'founder', 'family', 'free', 'test', 'none', 'null', 'default') or _plan like 'ai\_%' then 'name_reserved'
+              else 'ok' end;
+$$;
+revoke all on function public.package_plan_name_ok230(text) from public, anon, authenticated;
+grant execute on function public.package_plan_name_ok230(text) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 6. the rank list read from the chart (the three fixed lists themselves are edited in their own files: E227, E228 and section 2 of this file)
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- the rank list of plan_rank227 is GENERATED from the chart prices (cheaper = lower); the six sold plans keep the numbers 0 to 5 they had
+create or replace function public.package_rank_rebuild230()
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare vals text;
+begin
+  select string_agg(format('when %L then %s', q.plan, q.rn - 1), E'\n           ' order by q.rn) into vals
+    from (select f.plan, row_number() over (order by f.price_gbp_month, f.plan) as rn from public.package_fact f) q;
+  if vals is null or position('''business_max''' in vals) = 0 or position('''business_premium''' in vals) = 0 then
+    raise exception 'E230: the rank list would lose business_premium or business_max' using errcode = 'data_exception';
+  end if;
+  execute format($fn$
+    create or replace function public.plan_rank227(_plan text)
+    returns integer language sql immutable parallel safe set search_path = public, pg_temp as $b$
+      select case coalesce(_plan, '')
+               %s
+               else -1
+             end
+    $b$
+  $fn$, vals);
+  return vals;
+end;
+$$;
+revoke all on function public.package_rank_rebuild230() from public, anon, authenticated;
+grant execute on function public.package_rank_rebuild230() to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 7. the decision for a NEW plan (no writes)
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.package_plan_ladder230(_price numeric, _key text, _value numeric)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare lower_v numeric; upper_v numeric;
+begin
+  with v as (
+    select f.price_gbp_month as pr,
+           case _key when 'storage_gb' then f.storage_gb::numeric when 'attach_mb' then f.attach_mb::numeric when 'chat_file_gb' then f.chat_file_gb
+                     when 'pool_gb' then f.pool_gb::numeric when 'seats' then c.seat_cap::numeric end as x
+    from public.package_fact f join public.package_seat_cap c on c.plan = f.plan
+  )
+  select (select max(x) from v where pr < _price and x is not null), (select min(x) from v where pr > _price and x is not null) into lower_v, upper_v;
+  return public.package_limit_ladder230(_value, lower_v, upper_v);
+end;
+$$;
+revoke all on function public.package_plan_ladder230(numeric, text, numeric) from public, anon, authenticated;
+grant execute on function public.package_plan_ladder230(numeric, text, numeric) to service_role;
+
+create or replace function public.package_plan_check230(_plan text, _clone text, _rank integer, _price numeric, _storage numeric, _attach numeric, _chat numeric, _pool numeric, _seats numeric, _shift boolean default false)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare p text := public.plan_norm227(_plan); c text := public.plan_norm227(_clone); v text; cf public.package_fact; k text; x numeric;
+begin
+  v := public.package_plan_name_ok230(p);
+  if v <> 'ok' then return v; end if;
+  if exists (select 1 from public.package_fact f where f.plan = p) or exists (select 1 from public.workspace_plans w where w.id = p)
+     or exists (select 1 from public.plan_catalog g where g.plan = p) or exists (select 1 from public.package_seat_cap s where s.plan = p) then
+    return 'plan_exists';
+  end if;
+  select * into cf from public.package_fact f where f.plan = c;
+  if not found then return 'unknown_clone'; end if;
+  if not exists (select 1 from public.plan_catalog g where g.plan = c) then return 'clone_not_in_catalog'; end if;
+  if to_regclass('public.file_plan_limits') is not null and not exists (select 1 from public.file_plan_limits f where f.plan = c) then return 'clone_row_missing:file_plan_limits'; end if;
+  if to_regclass('public.storage_plans') is not null and not exists (select 1 from public.storage_plans s where s.plan_id = c and s.pooled_bytes is not null) then return 'clone_not_pooled'; end if;
+  if _rank is null or _rank < 0 or _rank > 10 then return 'rank_out_of_range'; end if;
+  if not coalesce(_shift, false) and exists (select 1 from public.plan_catalog g where g.rank = _rank) then return 'rank_taken'; end if;
+  if coalesce(_shift, false) and exists (select 1 from public.plan_catalog g where g.rank >= _rank) and (select max(g.rank) from public.plan_catalog g) + 1 > 10 then return 'rank_overflow'; end if;
+  if _price is null or _price <= 0 or _price <> round(_price, 2) or _price > 100000000 then return 'price_bad'; end if;
+  if exists (select 1 from public.package_fact f where f.price_gbp_month = _price) then return 'price_taken'; end if;
+  -- the rank order must be the price order (a cheaper plan has a lower rank, a dearer one a higher rank), counted AFTER the shift
+  if exists (select 1 from public.package_fact q join public.plan_catalog g on g.plan = q.plan
+              where (q.price_gbp_month < _price and g.rank + case when coalesce(_shift, false) and g.rank >= _rank then 1 else 0 end >= _rank)
+                 or (q.price_gbp_month > _price and g.rank + case when coalesce(_shift, false) and g.rank >= _rank then 1 else 0 end <= _rank)) then
+    return 'rank_against_price';
+  end if;
+  foreach k in array array['storage_gb', 'attach_mb', 'pool_gb', 'seats'] loop
+    x := case k when 'storage_gb' then _storage when 'attach_mb' then _attach when 'pool_gb' then _pool else _seats end;
+    if x is null or x <= 0 then return 'value_not_positive:' || k; end if;
+    if x <> trunc(x) then return 'value_not_whole:' || k; end if;
+    if x > (case k when 'seats' then 1000000 else 2000000000 end) then return 'value_out_of_range:' || k; end if;
+  end loop;
+  if cf.chat_file_gb is not null then
+    if _chat is null then return 'chat_file_required'; end if;
+    if _chat <= 0 or _chat >= 10000 or _chat <> round(_chat, 2) then return 'value_out_of_range:chat_file_gb'; end if;
+  elsif _chat is not null then
+    return 'chat_file_not_on_this_clone';
+  end if;
+  foreach k in array array['storage_gb', 'attach_mb', 'chat_file_gb', 'pool_gb', 'seats'] loop
+    x := case k when 'storage_gb' then _storage when 'attach_mb' then _attach when 'chat_file_gb' then _chat when 'pool_gb' then _pool else _seats end;
+    if x is not null then
+      v := public.package_plan_ladder230(_price, k, x);
+      if v <> 'ok' then return v || ':' || k; end if;
+    end if;
+  end loop;
+  return 'ok';
+end;
+$$;
+revoke all on function public.package_plan_check230(text, text, integer, numeric, numeric, numeric, numeric, numeric, numeric, boolean) from public, anon, authenticated;
+grant execute on function public.package_plan_check230(text, text, integer, numeric, numeric, numeric, numeric, numeric, numeric, boolean) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 8. the closed lists (only WIDENED) and the code that still names the clone
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.package_closed_lists230(_clone text, _new text)
+returns table (tbl text, conname text, newdef text)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare r record; a text; na text; d text; qc text := quote_literal(_clone) || '::text'; qn text := quote_literal(_new) || '::text';
+begin
+  for r in select c.conrelid::regclass::text as t, c.conname::text as n, pg_get_constraintdef(c.oid) as def
+             from pg_constraint c join pg_class k on k.oid = c.conrelid
+            where c.contype = 'c' and c.connamespace = 'public'::regnamespace and k.relkind in ('r', 'p')
+              and position(qc in pg_get_constraintdef(c.oid)) > 0 and position('ARRAY[' in pg_get_constraintdef(c.oid)) > 0
+            order by 1, 2 loop
+    d := r.def;
+    for a in select distinct (rm.mm)[1] from regexp_matches(r.def, '(ARRAY\[[^\]]*\])', 'g') as rm(mm) loop
+      if position(qc in a) > 0 and position(qn in a) = 0 then
+        na := replace(a, qc, qc || ', ' || qn);
+        d := replace(d, a, na);
+      end if;
+    end loop;
+    if d <> r.def then
+      tbl := r.t; conname := r.n; newdef := d;
+      return next;
+    end if;
+  end loop;
+end;
+$$;
+revoke all on function public.package_closed_lists230(text, text) from public, anon, authenticated;
+grant execute on function public.package_closed_lists230(text, text) to service_role;
+
+create or replace function public.package_code_sites230(_clone text, _new text)
+returns table (fn text)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select p.oid::regprocedure::text
+    from pg_proc p
+   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
+     and position(quote_literal(public.plan_norm227(_clone)) in p.prosrc) > 0
+     and position(quote_literal(public.plan_norm227(_new)) in p.prosrc) = 0
+     and p.proname !~ '^package_.*230$' and p.proname not in ('file_chart', 'plan_rank227', 'package_file_chart_rows230', 'storage_plans_guard227', 'plan_data_guard228')
+   order by 1;
+$$;
+revoke all on function public.package_code_sites230(text, text) from public, anon, authenticated;
+grant execute on function public.package_code_sites230(text, text) to service_role;
+
+-- file_chart: the SAME function with one more row (every row that is there stays byte for byte)
+create or replace function public.package_file_chart_add230(_plan text, _file_bytes bigint, _users integer)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare vals text;
+begin
+  if to_regprocedure('public.file_chart(text)') is null then raise exception 'E230: file_chart does not exist here (phase61 is not installed)' using errcode = 'undefined_function'; end if;
+  select string_agg(format('(%L, %s::bigint, %s)', q.plan, q.max_file_bytes, q.max_users), E',\n        ' order by q.plan) into vals
+    from (select r.plan, r.max_file_bytes, r.max_users from public.package_file_chart_rows230() r where r.plan <> _plan
+          union all select _plan, _file_bytes, _users) q;
+  execute format($fn$
+    create or replace function public.file_chart(p_plan text) returns table (max_file_bytes bigint, max_users integer)
+    language sql immutable parallel safe set search_path = pg_catalog, public as $b$
+      select v.f, v.u from (values
+        %s
+      ) as v(p, f, u) where v.p = lower(coalesce(p_plan, ''))
+    $b$
+  $fn$, vals);
+end;
+$$;
+revoke all on function public.package_file_chart_add230(text, bigint, integer) from public, anon, authenticated;
+grant execute on function public.package_file_chart_add230(text, bigint, integer) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 9. the census (read only, CHECK_E230 demands every one EMPTY on the live data)
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.package_plan_rows_missing230()
+returns table (plan text, missing_in text)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare r record; bp numeric; n int;
+begin
+  select f.price_gbp_month into bp from public.package_fact f where f.plan = 'business_pro';
+  select count(*) into n from public.plan_catalog;
+  for r in select f.plan, f.price_gbp_month, f.chat_file_gb from public.package_fact f order by f.plan loop
+    if not exists (select 1 from public.workspace_plans w where w.id = r.plan) then plan := r.plan; missing_in := 'workspace_plans'; return next; end if;
+    if not exists (select 1 from public.package_seat_cap s where s.plan = r.plan) then plan := r.plan; missing_in := 'package_seat_cap'; return next; end if;
+    if not exists (select 1 from public.plan_catalog g where g.plan = r.plan) then plan := r.plan; missing_in := 'plan_catalog'; return next; end if;
+    if to_regclass('public.file_plan_limits') is not null and not exists (select 1 from public.file_plan_limits x where x.plan = r.plan) then plan := r.plan; missing_in := 'file_plan_limits'; return next; end if;
+    if to_regclass('public.storage_plans') is not null and not exists (select 1 from public.storage_plans x where x.plan_id = r.plan) then plan := r.plan; missing_in := 'storage_plans'; return next; end if;
+    if to_regprocedure('public.file_chart(text)') is not null and r.chat_file_gb is not null and r.price_gbp_month >= coalesce(bp, 0)
+       and not exists (select 1 from public.package_file_chart_rows230() c where c.plan = r.plan) then plan := r.plan; missing_in := 'file_chart'; return next; end if;
+    if to_regclass('public.plan_interop') is not null and (select count(*) from public.plan_interop i where i.from_plan = r.plan) < 5 * n then plan := r.plan; missing_in := 'plan_interop'; return next; end if;
+    if public.plan_rank227(r.plan) < 0 then plan := r.plan; missing_in := 'plan_rank227'; return next; end if;
+    if to_regclass('public.chat_phase_entitlements') is not null and bp is not null and r.price_gbp_month >= bp
+       and exists (select 1 from public.chat_phase_entitlements b where b.plan = 'business_pro' and not exists (select 1 from public.chat_phase_entitlements x where x.plan = r.plan and x.feature = b.feature)) then
+      plan := r.plan; missing_in := 'chat_phase_entitlements'; return next;
+    end if;
+  end loop;
+end;
+$$;
+revoke all on function public.package_plan_rows_missing230() from public, anon, authenticated;
+grant execute on function public.package_plan_rows_missing230() to service_role;
+
+create or replace function public.package_closed_lists_missing230()
+returns table (tbl text, conname text, plan text)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare r record; a text; q text;
+begin
+  for r in select c.conrelid::regclass::text as t, c.conname::text as n, pg_get_constraintdef(c.oid) as def
+             from pg_constraint c join pg_class k on k.oid = c.conrelid
+            where c.contype = 'c' and c.connamespace = 'public'::regnamespace and k.relkind in ('r', 'p') and position('ARRAY[' in pg_get_constraintdef(c.oid)) > 0 order by 1, 2 loop
+    for a in select distinct (rm.mm)[1] from regexp_matches(r.def, '(ARRAY\[[^\]]*\])', 'g') as rm(mm) loop
+      -- a list that names at least four of the sold plans is a plan list; every sold plan must be in it
+      if (select count(*) from public.package_fact f where position(quote_literal(f.plan) in a) > 0) >= 4 then
+        for q in select f.plan from public.package_fact f where position(quote_literal(f.plan) in a) = 0 order by 1 loop
+          tbl := r.t; conname := r.n; plan := q;
+          return next;
+        end loop;
+      end if;
+    end loop;
+  end loop;
+end;
+$$;
+revoke all on function public.package_closed_lists_missing230() from public, anon, authenticated;
+grant execute on function public.package_closed_lists_missing230() to service_role;
+
+create or replace function public.package_plan_drift230()
+returns table (plan text, limit_key text, enforced_in text, chart numeric, applied numeric, status text)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select r.plan, r.limit_key, r.enforced_in, r.chart, r.applied, r.status
+  from public.package_limit_report229() r
+  where r.status <> 'match'
+    and (r.plan in ('business_premium', 'business_max') or exists (select 1 from public.org_system_ledger225 l where l.kind = 'package.plan.add' and l.subject = r.plan))
+    -- the interop registry holds the ANEXOChat file only as a whole GB and only where the catalog row carries the key (E100 ladder, E229 header); file_chart and file_plan_limits enforce it
+    and not (r.enforced_in = 'plan_catalog' and r.limit_key = 'chat_file_gb' and not exists (select 1 from public.plan_catalog g where g.plan = r.plan and g.limits ? 'chat_file_gb'))
+    and not (r.enforced_in = 'plan_catalog' and r.limit_key = 'chat_file_gb' and r.chart <> trunc(r.chart))
+    and (r.enforced_in <> 'file_chart' or to_regprocedure('public.file_chart(text)') is not null)
+    and (r.enforced_in <> 'file_plan_limits' or to_regclass('public.file_plan_limits') is not null)
+    and (r.enforced_in <> 'storage_plans' or to_regclass('public.storage_plans') is not null);
+$$;
+revoke all on function public.package_plan_drift230() from public, anon, authenticated;
+grant execute on function public.package_plan_drift230() to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 10. the door that ADDS a plan
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.package_plan_add230(_plan text, _clone_from text, _label text, _rank integer, _price numeric, _storage_gb numeric, _attach_mb numeric,
+                                                      _chat_file_gb numeric, _pool_gb numeric, _seats numeric, _reason text, _apply boolean default false, _shift boolean default false)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  p text := public.plan_norm227(_plan); c text := public.plan_norm227(_clone_from); verdict text; cf public.package_fact; gib constant bigint := 1073741824;
+  cl record; lists jsonb := '[]'::jsonb; steps jsonb := '[]'::jsonb; still jsonb; charted boolean; has_users boolean; cols text; over jsonb; lim jsonb; n_cat int; n_chat int; n_int int;
+  before_audit int := 0; after_audit int := 0; miss jsonb; drift jsonb; seq bigint; canon text; s256 text; s512 text; v_label text := btrim(coalesce(_label, ''));
+begin
+  if _reason is null or length(btrim(_reason)) < 10 or length(_reason) > 400 then
+    if not coalesce(_apply, false) then return jsonb_build_object('ok', false, 'dry_run', true, 'applied', false, 'refused', 'reason_missing'); end if;
+    raise exception 'E230: a reason of 10 to 400 characters is needed (whose word, and why)' using errcode = 'check_violation';
+  end if;
+  if length(v_label) < 2 or length(v_label) > 60 then
+    if not coalesce(_apply, false) then return jsonb_build_object('ok', false, 'dry_run', true, 'applied', false, 'refused', 'label_bad'); end if;
+    raise exception 'E230: the label of the plan must be 2 to 60 characters' using errcode = 'check_violation';
+  end if;
+  verdict := public.package_plan_check230(_plan, _clone_from, _rank, _price, _storage_gb, _attach_mb, _chat_file_gb, _pool_gb, _seats, _shift);
+  if verdict <> 'ok' then
+    if not coalesce(_apply, false) then return jsonb_build_object('ok', false, 'dry_run', true, 'applied', false, 'refused', verdict, 'plan', p, 'clone_from', c); end if;
+    raise exception 'E230: refused (%): % cloned from % is not allowed', verdict, coalesce(p, '?'), coalesce(c, '?') using errcode = 'check_violation';
+  end if;
+  select * into cf from public.package_fact f where f.plan = c;
+  charted := cf.chat_file_gb is not null;
+  has_users := to_regclass('public.file_plan_limits') is not null and exists (select 1 from pg_attribute a where a.attrelid = 'public.file_plan_limits'::regclass and a.attname = 'max_users' and not a.attisdropped);
+
+  select coalesce(jsonb_agg(jsonb_build_object('table', l.tbl, 'constraint', l.conname)), '[]'::jsonb) into lists from public.package_closed_lists230(c, p) l;
+  select count(*) into n_cat from public.plan_catalog;
+  select count(*) into n_chat from public.chat_phase_entitlements e where e.plan = c;
+  select count(*) into n_int from public.plan_interop i where i.from_plan = c or i.to_plan = c;
+  steps := steps || jsonb_build_object('place', 'closed lists', 'count', jsonb_array_length(lists));
+  steps := steps || jsonb_build_object('place', 'workspace_plans', 'note', 'one row, not for sale (active false), no price in billing');
+  steps := steps || jsonb_build_object('place', 'package_fact and package_seat_cap', 'to', jsonb_build_object('price', _price, 'storage_gb', _storage_gb, 'attach_mb', _attach_mb, 'chat_file_gb', _chat_file_gb, 'pool_gb', _pool_gb, 'seats', _seats));
+  if charted then steps := steps || jsonb_build_object('place', 'file_chart', 'to', jsonb_build_object('file', round(_chat_file_gb * gib)::bigint, 'users', _seats::integer)); end if;
+  steps := steps || jsonb_build_object('place', 'file_plan_limits', 'note', 'a copy of the clone row, file size, user cap and pool from the chart');
+  steps := steps || jsonb_build_object('place', 'chat_phase_entitlements', 'rows', n_chat);
+  steps := steps || jsonb_build_object('place', 'storage_plans', 'to', _storage_gb::bigint * gib);
+  steps := steps || jsonb_build_object('place', 'plan_catalog', 'rank', _rank, 'shift', coalesce(_shift, false), 'ranks_that_move', (select count(*) from public.plan_catalog g where coalesce(_shift, false) and g.rank >= _rank));
+  steps := steps || jsonb_build_object('place', 'plan_interop', 'rows', 5 * (2 * n_cat + 1), 'note', 'the whole matrix of the new plan, copied from the clone');
+  steps := steps || jsonb_build_object('place', 'chat_plans226', 'on', exists (select 1 from public.chat_plans226 x where x.plan = c and x.retired_at is null));
+  steps := steps || jsonb_build_object('place', 'plan_rank227', 'note', 'rebuilt from the chart prices');
+  select coalesce(jsonb_agg(s.fn), '[]'::jsonb) into still from public.package_code_sites230(c, p) s;
+
+  if not coalesce(_apply, false) then
+    return jsonb_build_object('ok', true, 'applied', false, 'dry_run', true, 'plan', p, 'clone_from', c, 'rank', _rank, 'price', _price, 'changes', steps, 'closed_lists', lists, 'still_names_clone', still);
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended('package_plan_add230', 0));
+  perform set_config('anexo.package_cap_migration', 'E201', true);         -- transaction local: the chart tables change only inside a numbered SQL object, this is one
+  if to_regprocedure('public.plan_interop_audit()') is not null then select count(*) into before_audit from public.plan_interop_audit(); end if;
+
+  -- 1) the closed lists (only widened)
+  for cl in select * from public.package_closed_lists230(c, p) loop
+    execute format('alter table %s drop constraint %I', cl.tbl, cl.conname);
+    execute format('alter table %s add constraint %I %s', cl.tbl, cl.conname, cl.newdef);
+  end loop;
+  -- 2) the plan row (not for sale) and the chart
+  insert into public.workspace_plans (id, label, price, currency, mailboxes_included, sort_order, active)
+    select p, v_label, _price, 'GBP', null, coalesce(max(w.sort_order), 0) + 1, false from public.workspace_plans w;
+  insert into public.package_seat_cap (plan, seat_cap, source) values (p, _seats::integer, left('door E230: ' || btrim(_reason), 200));
+  insert into public.package_fact (plan, price_gbp_month, storage_gb, attach_mb, chat_file_gb, pool_gb, yearly_free_months, own_domain_mailboxes, seats_unlimited_card, starred, note, source)
+    values (p, _price, _storage_gb::integer, _attach_mb::integer, _chat_file_gb, _pool_gb::integer, cf.yearly_free_months, cf.own_domain_mailboxes, false, '{}',
+            left('added by the door E230, behaves like ' || c, 400), left('door E230: ' || btrim(_reason), 200));
+  -- 3) file_chart first (the phase61 guard compares the row with it), then the file_plan_limits row: file size and user cap TOGETHER with the pool
+  if charted and to_regprocedure('public.file_chart(text)') is not null then
+    perform public.package_file_chart_add230(p, round(_chat_file_gb * gib)::bigint, _seats::integer);
+  end if;
+  if to_regclass('public.file_plan_limits') is not null then
+    over := jsonb_build_object('plan', p, 'pool_bytes', _storage_gb::bigint * gib);
+    if charted then over := over || jsonb_build_object('max_file_bytes', round(_chat_file_gb * gib)::bigint); end if;
+    if has_users then over := over || jsonb_build_object('max_users', _seats::integer); end if;
+    select string_agg(quote_ident(a.attname), ', ' order by a.attnum) into cols from pg_attribute a
+     where a.attrelid = 'public.file_plan_limits'::regclass and a.attnum > 0 and not a.attisdropped and a.attgenerated = '';
+    execute format('insert into public.file_plan_limits (%1$s) select %1$s from jsonb_populate_record(null::public.file_plan_limits, (select to_jsonb(f) from public.file_plan_limits f where f.plan = $1) || $2)', cols) using c, over;
+  end if;
+  -- 4) the chat entitlements, the storage row (pooled), the catalog row (a shift of the ranks above it when asked)
+  if to_regclass('public.chat_phase_entitlements') is not null then
+    insert into public.chat_phase_entitlements (plan, feature, allowed, limit_value, note) select p, e.feature, e.allowed, e.limit_value, e.note from public.chat_phase_entitlements e where e.plan = c;
+  end if;
+  if to_regclass('public.storage_plans') is not null then
+    insert into public.storage_plans (plan_id, per_mailbox_bytes, mailbox_limit, pooled_bytes, max_send_bytes)
+      select p, s.per_mailbox_bytes, s.mailbox_limit, _storage_gb::bigint * gib, s.max_send_bytes from public.storage_plans s where s.plan_id = c;
+  end if;
+  if coalesce(_shift, false) then update public.plan_catalog g set rank = g.rank + 1 where g.rank >= _rank; end if;
+  select g.limits into lim from public.plan_catalog g where g.plan = c;
+  lim := lim || jsonb_build_object('users', _seats::integer);
+  if lim ? 'storage_gb' then lim := lim || jsonb_build_object('storage_gb', _storage_gb::integer); end if;
+  if lim ? 'attach_mb' then lim := lim || jsonb_build_object('attach_mb', _attach_mb::integer); end if;
+  if lim ? 'chat_file_gb' then
+    if _chat_file_gb is null then lim := lim - 'chat_file_gb'; else lim := lim || jsonb_build_object('chat_file_gb', trunc(_chat_file_gb)::integer); end if;
+  end if;
+  insert into public.plan_catalog (plan, rank, label, limits, source) values (p, _rank, v_label, lim, 'package_fact (door E230, behaves like ' || c || ')');
+  -- 5) the whole interop matrix of the new plan: (new to everyone), (new to new), (everyone to new), (clone to new); the 5 actions each
+  insert into public.plan_interop (from_plan, to_plan, action, allowed, gate, note)
+    select p, i.to_plan, i.action, i.allowed, i.gate, i.note from public.plan_interop i where i.from_plan = c
+    union all select p, p, i.action, i.allowed, i.gate, i.note from public.plan_interop i where i.from_plan = c and i.to_plan = c
+    union all select i.from_plan, p, i.action, i.allowed, i.gate, i.note from public.plan_interop i where i.to_plan = c and i.from_plan <> c
+    union all select c, p, i.action, i.allowed, i.gate, i.note from public.plan_interop i where i.from_plan = c and i.to_plan = c
+    on conflict do nothing;
+  -- 6) the chat plan list, the rank list
+  if exists (select 1 from public.chat_plans226 x where x.plan = c and x.retired_at is null) then
+    perform public.chat_plan_set226(p, true, 'door E230, behaves like ' || c);
+  end if;
+  perform public.package_rank_rebuild230();
+
+  -- 7) read-backs that RAISE (the whole call rolls back): rows exist, the interop audit did not grow, the chart equals what is enforced, the plan resolves to itself
+  select jsonb_agg(to_jsonb(m)) into miss from public.package_plan_rows_missing230() m where m.plan = p;
+  if miss is not null then raise exception 'E230 read-back: rows are missing for the new plan: %', miss using errcode = 'data_exception'; end if;
+  if to_regprocedure('public.plan_interop_audit()') is not null then
+    select count(*) into after_audit from public.plan_interop_audit();
+    if after_audit > before_audit then raise exception 'E230 read-back: the interop audit grew from % to % lines (the E100 ladder or the matrix is broken by this plan; look at plan_interop_audit())', before_audit, after_audit using errcode = 'data_exception'; end if;
+  end if;
+  select jsonb_agg(to_jsonb(r)) into drift from public.package_limit_report229() r
+   where r.plan = p and r.status <> 'match'
+     and not (r.enforced_in = 'file_plan_limits' and r.limit_key = 'pool_gb' and exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.file_plan_limits') and g.tgname = 'file_plan_limits_chart' and not g.tgisinternal))
+     and not (r.enforced_in = 'plan_catalog' and r.limit_key = 'chat_file_gb' and _chat_file_gb is not null and _chat_file_gb <> trunc(_chat_file_gb))
+     and not (r.enforced_in = 'plan_catalog' and r.limit_key = 'chat_file_gb' and not (lim ? 'chat_file_gb'));
+  if drift is not null then raise exception 'E230 read-back: the chart and what is enforced differ for the new plan: %', drift using errcode = 'data_exception'; end if;
+  if public.resolve_plan_pure227(null, p, null) is distinct from p then raise exception 'E230 read-back: the plan % does not resolve to itself (the rank list is wrong)', p using errcode = 'data_exception'; end if;
+
+  -- 8) one line on the governance chain, with a hash of the canonical text on BOTH hashes
+  canon := p || '|' || c || '|' || _rank::text || '|' || _price::text || '|' || _storage_gb::text || '|' || _attach_mb::text || '|' || coalesce(_chat_file_gb::text, '') || '|' || _pool_gb::text || '|' || _seats::text || '|' || btrim(_reason);
+  s256 := encode(sha256(convert_to(canon, 'UTF8')), 'hex');
+  s512 := encode(sha512(convert_to(canon, 'UTF8')), 'hex');
+  seq := public.org_ledger_append225('package.plan.add', p, jsonb_build_object('clone_from', c, 'rank', _rank, 'shift', coalesce(_shift, false), 'price', _price, 'reason', btrim(_reason), 'closed_lists', lists, 'sha256', s256, 'sha512', s512));
+  perform set_config('anexo.package_cap_migration', '', true);
+  select coalesce(jsonb_agg(s.fn), '[]'::jsonb) into still from public.package_code_sites230(c, p) s;
+  return jsonb_build_object('ok', true, 'applied', true, 'plan', p, 'clone_from', c, 'rank', _rank, 'price', _price, 'changes', steps, 'closed_lists', lists, 'ledger_seq', seq, 'still_names_clone', still);
+end;
+$$;
+revoke all on function public.package_plan_add230(text, text, text, integer, numeric, numeric, numeric, numeric, numeric, numeric, text, boolean, boolean) from public, anon, authenticated;
+grant execute on function public.package_plan_add230(text, text, text, integer, numeric, numeric, numeric, numeric, numeric, numeric, text, boolean, boolean) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 11. the DDL guard: a fixed list can not come back
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.package_plan_guard230_ddl() returns event_trigger
+language plpgsql set search_path = public, pg_temp as $$
+declare r record; pr record;
+begin
+  if tg_event = 'sql_drop' then
+    for r in select object_type, object_identity from pg_event_trigger_dropped_objects() loop
+      if r.object_type = 'function' and (r.object_identity like 'public.package_plan_add230(%' or r.object_identity like 'public.package_rank_rebuild230(%'
+                                         or r.object_identity like 'public.package_closed_lists230(%' or r.object_identity like 'public.package_plan_rows_missing230(%') then
+        raise exception 'E230 guard: % may not be dropped (the door that adds a plan needs it); disable the event trigger package_plan_guard230 on purpose first', r.object_identity using errcode = '42501';
+      end if;
+    end loop;
+  else
+    for r in select objid, object_type from pg_event_trigger_ddl_commands() where object_type = 'function' loop
+      select p.proname, p.prosrc, n.nspname into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = r.objid;
+      if pr.nspname = 'public' and pr.proname = 'get_billing_subscription' and pr.prosrc not like '%package_fact%'
+         and exists (select 1 from public.org_system_ledger225 l where l.kind = 'plan.function' and l.subject = 'get_billing_subscription' and l.payload ->> 'op' = 'package_display') then
+        raise exception 'E230 guard: public.get_billing_subscription must keep reading package_fact (an old body would show Business Max and Business Premium the Basic price again)' using errcode = '42501';
+      end if;
+      if pr.nspname = 'public' and pr.proname in ('package_file_chart_rows230', 'storage_plans_guard227', 'plan_data_guard228') and pr.prosrc not like '%package_fact%' then
+        raise exception 'E230 guard: public.% must read its plan list from package_fact (a fixed list of plan names would forget every plan added by the door; E230 add door)', pr.proname using errcode = '42501';
+      end if;
+    end loop;
+  end if;
+end;
+$$;
+revoke all on function public.package_plan_guard230_ddl() from public, anon, authenticated;
+
+do $guard$
+begin
+  begin
+    drop event trigger if exists package_plan_guard230;
+    create event trigger package_plan_guard230 on ddl_command_end when tag in ('CREATE FUNCTION', 'ALTER FUNCTION') execute function public.package_plan_guard230_ddl();
+    drop event trigger if exists package_plan_guard230_drop;
+    create event trigger package_plan_guard230_drop on sql_drop execute function public.package_plan_guard230_ddl();
+  exception when insufficient_privilege then
+    raise notice 'E230: the database owner cannot create event triggers here; the functions stand, the DDL guard is not armed';
+  end;
+end
+$guard$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 13. billing shows every package its OWN data (his 12 Dec 2026 02:52 word: Business Max, Premium or any package must see its own real data; his live look 02:4x: the Max account read "No active plan, GBP 40, 15 GB")
+--     The live get_billing_subscription (E202) knows four plans and gives everything else the Basic numbers. It is edited on its LIVE text (the E228 way): a package of the chart that its branches do not know shows the
+--     name, flat price, user cap and shared storage READ from package_fact, package_seat_cap and workspace_plans; a package sold by contract (active false) is active while its account is active, never from Polar (Polar is not touched);
+--     "unlimited" on the card (Business Max) shows no seat count, the strict cap stays in the backend (his 10 Dec word). Nothing changes for Basic, Pro, Business and Business Pro.
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+do $billing$
+declare
+  fn regprocedure := to_regprocedure('public.get_billing_subscription(uuid)'); src text; def text; newdef text;
+  a1 text := $q$  lifetime     boolean := false;$q$;
+  n1 text := $q$  lifetime     boolean := false;
+  pkg_for_sale boolean := true;   -- E230: a package of the chart that is not for sale (active false) is sold by contract
+  pkg_active   boolean := false;  -- E230: its account is active (trial_accounts), so the card says Active without a Polar subscription$q$;
+  a2 text := $q$  cancel_at := case when st = 'cancelled' then renews_at else null end;$q$;
+  n2 text := $q$  -- E230 (12 Dec 2026, his word: every package sees its OWN real data): a package of the chart that the branches above do not know (Business Premium, Business Max and every package the door E230 adds)
+  -- shows its own name, flat monthly price, user cap and shared storage READ from package_fact, package_seat_cap and workspace_plans; "unlimited" on the card shows no seat count.
+  if plan_id is not null and plan_id not in ('basic', 'pro', 'business', 'business_pro') and to_regclass('public.package_fact') is not null
+     and exists (select 1 from public.package_fact pf where pf.plan = plan_id) then
+    select coalesce(wp.label, initcap(replace(plan_id, '_', ' '))), pf.price_gbp_month::integer, case when pf.seats_unlimited_card then null else pc.seat_cap end, pf.storage_gb, coalesce(wp.active, true)
+      into display_name, price, user_cap, pool_gb, pkg_for_sale
+      from public.package_fact pf join public.package_seat_cap pc on pc.plan = pf.plan left join public.workspace_plans wp on wp.id = pf.plan
+     where pf.plan = plan_id;
+    kind    := 'business';
+    storage := null;
+    seats   := coalesce(user_cap, 0);
+    intv    := 'month';
+    if st = 'none' and not pkg_for_sale then
+      begin
+        execute 'select count(*) > 0 from public.trial_accounts t where t.user_id = $1 and t.plan = $2'
+                || case when exists (select 1 from information_schema.columns ic where ic.table_schema = 'public' and ic.table_name = 'trial_accounts' and ic.column_name = 'state') then ' and t.state = ''active''' else '' end
+          into pkg_active using p_user_id, plan_id;
+      exception when others then
+        pkg_active := false;
+      end;
+      if pkg_active then st := 'active'; end if;
+    end if;
+  end if;
+
+  cancel_at := case when st = 'cancelled' then renews_at else null end;$q$;
+begin
+  if fn is null then
+    raise notice 'E230: get_billing_subscription does not exist here; the package display is skipped';
+    return;
+  end if;
+  select p.prosrc into src from pg_proc p where p.oid = fn;
+  if src like '%every package sees its OWN real data%' then
+    raise notice 'E230: get_billing_subscription already reads the chart for every package (idempotent: nothing to do)';
+    return;
+  end if;
+  if position(a1 in src) = 0 or position(a2 in src) = 0 then
+    raise notice 'E230: the live get_billing_subscription is not the text this file expects; the package display is skipped, send the function text to Claude';
+    return;
+  end if;
+  def := pg_get_functiondef(fn);
+  newdef := replace(replace(def, a1, n1), a2, n2);
+  execute newdef;
+  perform public.org_ledger_append225('plan.function', 'get_billing_subscription', jsonb_build_object('op', 'package_display',
+    'sha256', (select encode(sha256(convert_to(p.prosrc, 'UTF8')), 'hex') from pg_proc p where p.oid = fn),
+    'sha512', (select encode(sha512(convert_to(p.prosrc, 'UTF8')), 'hex') from pg_proc p where p.oid = fn)));
+end
+$billing$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 12. SELFTEST of the add door: asserted facts, run twice, everything rolled back (SQLSTATE P0E3B)
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+drop sequence if exists pg_temp.e230b_facts;
+create temp sequence e230b_facts;
+create or replace function pg_temp.e230b_ok(_ok boolean, _what text) returns void language plpgsql as $$
+begin
+  if _ok is not true then
+    raise exception 'E230 selftest (add): %', _what;
+  end if;
+  perform nextval('pg_temp.e230b_facts');
+end
+$$;
+
+create or replace function pg_temp.e230b_refused(_sql text) returns boolean language plpgsql as $$
+begin
+  execute _sql;
+  return false;
+exception when check_violation or insufficient_privilege or undefined_function or data_exception then
+  return true;
+end
+$$;
+
+-- one hash of every plan table, optionally without the rows of the plans that the test itself adds
+create or replace function pg_temp.e230b_hash(_skip text[]) returns text language plpgsql as $$
+declare h text := '';
+begin
+  h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.id), '')) from public.workspace_plans t where t.id <> all (_skip));
+  h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan), '')) from public.package_fact t where t.plan <> all (_skip));
+  h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan), '')) from public.package_seat_cap t where t.plan <> all (_skip));
+  h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan, t.rank), '')) from public.plan_catalog t where t.plan <> all (_skip));
+  h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.from_plan, t.to_plan, t.action), '')) from public.plan_interop t where t.from_plan <> all (_skip) and t.to_plan <> all (_skip));
+  if to_regclass('public.file_plan_limits') is not null then
+    h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan), '')) from public.file_plan_limits t where t.plan <> all (_skip));
+  end if;
+  if to_regclass('public.storage_plans') is not null then
+    h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan_id), '')) from public.storage_plans t where t.plan_id <> all (_skip));
+  end if;
+  if to_regclass('public.chat_phase_entitlements') is not null then
+    h := h || (select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan, t.feature), '')) from public.chat_phase_entitlements t where t.plan <> all (_skip));
+  end if;
+  return md5(h);
+end
+$$;
+
+do $selftest$
+declare
+  r jsonb; h0 text; hstart text; lines0 bigint; lines1 bigint; n int; rank0 text; fc0 text; wrong int; lists0 int; clone_chat int;
+  has_fc boolean := to_regprocedure('public.file_chart(text)') is not null; has_fpl boolean := to_regclass('public.file_plan_limits') is not null;
+  -- the test numbers are COMPUTED from the live chart, so the selftest stays true after his own plans are added (nothing below assumes a fixed number of plans)
+  r_top int; r_bp int; r_max int; p_max numeric; p_bp numeric; top record; lo record; up record; mid_price numeric; ranks0 jsonb; n_top int;
+begin
+  select coalesce(max(g.rank), -1) + 1 into r_top from public.plan_catalog g;
+  select g.rank into r_bp from public.plan_catalog g where g.plan = 'business_pro';
+  select g.rank into r_max from public.plan_catalog g where g.plan = 'business_max';
+  select max(f.price_gbp_month) into p_max from public.package_fact f;
+  select f.price_gbp_month into p_bp from public.package_fact f where f.plan = 'business_pro';
+  -- a plan above every plan: each number a step above the highest of its key
+  select max(f.price_gbp_month) + 75000 as price, max(f.storage_gb) + 50000 as storage, max(f.attach_mb) + 50 as attach, max(f.chat_file_gb) + 2 as chat, max(f.pool_gb) + 100000 as pool, max(c.seat_cap) + 5000 as seats
+    into top from public.package_fact f join public.package_seat_cap c on c.plan = f.plan;
+  -- a plan between Business Pro and the next dearer plan: each number halfway between the two
+  select f.price_gbp_month as price, f.storage_gb as storage, f.attach_mb as attach, f.chat_file_gb as chat, f.pool_gb as pool, c.seat_cap as seats
+    into lo from public.package_fact f join public.package_seat_cap c on c.plan = f.plan where f.plan = 'business_pro';
+  select f.price_gbp_month as price, f.storage_gb as storage, f.attach_mb as attach, f.chat_file_gb as chat, f.pool_gb as pool, c.seat_cap as seats
+    into up from public.package_fact f join public.package_seat_cap c on c.plan = f.plan where f.price_gbp_month > p_bp order by f.price_gbp_month limit 1;
+  mid_price := round((lo.price + up.price) / 2, 2);
+
+  -- the pure name rule
+  perform pg_temp.e230b_ok(public.package_plan_name_ok230('business_plus') = 'ok' and public.package_plan_name_ok230('x1') = 'name_length' and public.package_plan_name_ok230('a__b') = 'name_shape'
+                          and public.package_plan_name_ok230('1plan') = 'name_shape' and public.package_plan_name_ok230('enterprise') = 'name_reserved' and public.package_plan_name_ok230('ai_gold') = 'name_reserved', 'the name rule is wrong');
+  -- the decision refuses every kind of wrong input
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_max', 'business_pro', r_top, top.price, top.storage, top.attach, top.chat, top.pool, top.seats) = 'plan_exists', 'REFUSAL missing: an existing plan name was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'platinum', r_top, top.price, top.storage, top.attach, top.chat, top.pool, top.seats) = 'unknown_clone', 'REFUSAL missing: an unknown clone was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business', r_top, top.price, top.storage, top.attach, top.chat, top.pool, top.seats) like 'clone_not_pooled%', 'REFUSAL missing: a per-mailbox clone was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', r_max, top.price, top.storage, top.attach, top.chat, top.pool, top.seats) = 'rank_taken', 'REFUSAL missing: the rank of Max was accepted without a shift');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', 11, top.price, top.storage, top.attach, top.chat, top.pool, top.seats) = 'rank_out_of_range', 'REFUSAL missing: rank 11 was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', 0, top.price, top.storage, top.attach, top.chat, top.pool, top.seats, true) = 'rank_against_price', 'REFUSAL missing: rank 0 for the dearest plan was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', r_top, p_bp, top.storage, top.attach, top.chat, top.pool, top.seats) = 'price_taken', 'REFUSAL missing: the price of Business Pro was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', 0, top.price, top.storage - 50001, top.attach, top.chat, top.pool, top.seats, true) in ('rank_against_price', 'below_cheaper_package:storage_gb'), 'REFUSAL missing: a storage below a cheaper plan was accepted');
+  perform pg_temp.e230b_ok(public.package_plan_ladder230(top.price, 'storage_gb', top.storage - 50001) = 'below_cheaper_package', 'REFUSAL missing: the ladder accepted a storage below the dearest plan for a plan above it');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', 0, top.price, top.storage, top.attach, top.chat, top.pool, 0, true) like 'value_not_positive:seats' or public.package_plan_check230('business_xdoor', 'business_premium', 0, top.price, top.storage, top.attach, top.chat, top.pool, 0, true) = 'rank_against_price', 'REFUSAL missing: zero seats');
+  perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', 11, top.price, top.storage, top.attach, top.chat, top.pool, 0) = 'rank_out_of_range', 'the rank is checked before the numbers');
+  if r_top <= 10 then
+    perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', r_top, top.price, top.storage, top.attach, top.chat, top.pool, 0) = 'value_not_positive:seats', 'REFUSAL missing: zero seats were accepted');
+    perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', r_top, top.price, top.storage, top.attach, null, top.pool, top.seats) = 'chat_file_required', 'REFUSAL missing: a clone with an ANEXOChat file accepted a plan without one');
+    perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', r_top, p_bp + 0.01, top.storage, top.attach, top.chat, top.pool, top.seats) = 'rank_against_price', 'REFUSAL missing: a top rank for a price just above Business Pro was accepted');
+    perform pg_temp.e230b_ok(public.package_plan_check230('business_xdoor', 'business_premium', r_top, top.price, top.storage, top.attach, top.chat, top.pool, top.seats) = 'ok', 'a plan above every plan with higher numbers everywhere should be allowed');
+  end if;
+
+  -- DRY RUN writes nothing (a hash of every plan table and the ledger) and names its changes and the code that still names the clone
+  select count(*) into lines0 from public.org_system_ledger225;
+  h0 := pg_temp.e230b_hash(array['-']);
+  hstart := h0;
+  select count(*) into lists0 from public.package_closed_lists230('business_premium', 'business_xdoor');
+  r := public.package_plan_add230('business_xdoor', 'business_premium', 'Business X', least(r_top, 10), top.price, top.storage, top.attach, top.chat, top.pool, top.seats, 'selftest: dry run of a plan above every plan', false);
+  perform pg_temp.e230b_ok((r ->> 'dry_run')::boolean and not (r ->> 'applied')::boolean and pg_temp.e230b_hash(array['-']) = h0 and (select count(*) from public.org_system_ledger225) = lines0, 'the dry run wrote something');
+  if r_top <= 10 then
+    perform pg_temp.e230b_ok((r ->> 'ok')::boolean and jsonb_array_length(r -> 'changes') >= 8 and jsonb_array_length(r -> 'closed_lists') = lists0, 'the dry run listed too few changes or not the closed lists');
+    perform pg_temp.e230b_ok(not exists (select 1 from jsonb_array_elements_text(r -> 'still_names_clone') e where e like 'package\_%230(%'), 'the door lists its own functions as old code');
+  end if;
+  r := public.package_plan_add230('business_max', 'business_premium', 'Business X', 10, top.price, top.storage, top.attach, top.chat, top.pool, top.seats, 'selftest: an existing plan name', false);
+  perform pg_temp.e230b_ok((r ->> 'refused') = 'plan_exists' and not (r ->> 'ok')::boolean, 'the dry run did not report a refusal as data');
+  perform pg_temp.e230b_ok(pg_temp.e230b_refused(format($q$select public.package_plan_add230('business_xdoor', 'business_premium', 'Business X', 10, %s, 1, 1, 1, 1, 1, 'short', true)$q$, top.price)), 'REFUSAL missing: a reason of five letters was accepted');
+  perform pg_temp.e230b_ok(pg_temp.e230b_refused($q$select public.package_plan_add230('business_max', 'business_premium', 'Business X', 10, 1, 1, 1, 1, 1, 1, 'selftest: an existing plan, applied', true)$q$), 'REFUSAL missing: an existing plan was applied over');
+  perform pg_temp.e230b_ok(not has_function_privilege('anon', 'public.package_plan_add230(text,text,text,integer,numeric,numeric,numeric,numeric,numeric,numeric,text,boolean,boolean)', 'execute')
+                          and not has_function_privilege('authenticated', 'public.package_plan_add230(text,text,text,integer,numeric,numeric,numeric,numeric,numeric,numeric,text,boolean,boolean)', 'execute')
+                          and has_function_privilege('service_role', 'public.package_plan_add230(text,text,text,integer,numeric,numeric,numeric,numeric,numeric,numeric,text,boolean,boolean)', 'execute'), 'a client role can run the door');
+
+  -- before: what the rank list and the file chart look like, so that the rollback can be proven
+  rank0 := (select p.prosrc from pg_proc p where p.oid = 'public.plan_rank227(text)'::regprocedure);
+  if has_fc then fc0 := (select string_agg(r2.plan || r2.max_file_bytes || '/' || r2.max_users, ',' order by r2.plan) from public.package_file_chart_rows230() r2); end if;
+  select count(*) into n from public.package_fact;
+  select count(*) into clone_chat from public.chat_phase_entitlements e where e.plan = 'business_premium';
+  select jsonb_object_agg(g.plan, g.rank) into ranks0 from public.plan_catalog g;
+
+  -- TEST A: a plan ABOVE every plan, in a sub-block that is rolled back
+  if r_top <= 10 then
+  begin
+    h0 := pg_temp.e230b_hash(array['business_testdoor']);
+    r := public.package_plan_add230('Business Testdoor', 'business_premium', 'Business Test', r_top, top.price, top.storage, top.attach, top.chat, top.pool, top.seats, 'selftest: a plan above every plan', true);
+    perform pg_temp.e230b_ok((r ->> 'ok')::boolean and (r ->> 'applied')::boolean and (r ->> 'plan') = 'business_testdoor' and (r ->> 'ledger_seq')::bigint > 0, 'the add was not applied');
+    perform pg_temp.e230b_ok((select active is false and label = 'Business Test' from public.workspace_plans where id = 'business_testdoor') and (select seat_cap = top.seats from public.package_seat_cap where plan = 'business_testdoor')
+                            and (select price_gbp_month = top.price and storage_gb = top.storage and attach_mb = top.attach and chat_file_gb = top.chat and pool_gb = top.pool and not seats_unlimited_card from public.package_fact where plan = 'business_testdoor'), 'the chart rows of the new plan are wrong or the plan is for sale');
+    perform pg_temp.e230b_ok((select count(*) from public.package_closed_lists230('business_premium', 'business_testdoor')) = 0
+                            and (select count(*) from pg_constraint c where c.connamespace = 'public'::regnamespace and c.contype = 'c' and position('''business_testdoor''::text' in pg_get_constraintdef(c.oid)) > 0) = lists0, 'a closed list was not widened (or too many)');
+    perform pg_temp.e230b_ok((select count(*) from public.package_closed_lists_missing230()) = 0, 'a closed list that names four sold plans misses the new plan');
+    if has_fc then perform pg_temp.e230b_ok((select max_file_bytes = round(top.chat * 1073741824)::bigint and max_users = top.seats from public.file_chart('business_testdoor')), 'file_chart does not carry the new plan'); end if;
+    if has_fpl then
+      perform pg_temp.e230b_ok((select max_file_bytes = round(top.chat * 1073741824)::bigint and pool_bytes = top.storage::bigint * 1073741824 from public.file_plan_limits where plan = 'business_testdoor'), 'the file_plan_limits row of the new plan is wrong (the guard order)');
+      perform pg_temp.e230b_ok(pg_temp.e230b_refused($q$delete from public.file_plan_limits where plan = 'business_testdoor'$q$), 'REFUSAL missing: the file_plan_limits row of the new plan could be deleted');
+    end if;
+    perform pg_temp.e230b_ok((select count(*) from public.chat_phase_entitlements where plan = 'business_testdoor') = clone_chat, 'the chat entitlements were not copied row for row');
+    perform pg_temp.e230b_ok((select pooled_bytes = top.storage::bigint * 1073741824 from public.storage_plans where plan_id = 'business_testdoor') and pg_temp.e230b_refused($q$delete from public.storage_plans where plan_id = 'business_testdoor'$q$), 'the storage row of the new plan is wrong or can be deleted');
+    perform pg_temp.e230b_ok((select rank = r_top and (limits ->> 'users')::int = top.seats and (limits ->> 'storage_gb')::int = top.storage and (limits ->> 'attach_mb')::int = top.attach from public.plan_catalog where plan = 'business_testdoor'), 'the catalog row of the new plan is wrong');
+    perform pg_temp.e230b_ok((select count(*) from public.plan_interop where from_plan = 'business_testdoor') = 5 * (select count(*) from public.plan_catalog)
+                            and (select count(*) from public.plan_interop where to_plan = 'business_testdoor') = 5 * (select count(*) from public.plan_catalog), 'the interop matrix of the new plan is not complete');
+    perform pg_temp.e230b_ok(exists (select 1 from public.chat_plans226 where plan = 'business_testdoor' and retired_at is null) and public.chat_plan_ok226('business_testdoor'), 'the new plan is not on the chat plan list');
+    perform pg_temp.e230b_ok(public.plan_rank227('business_testdoor') = n and not exists (select 1 from public.package_fact f where f.plan <> 'business_testdoor' and public.plan_rank227(f.plan) >= n), 'the rank list did not put the dearest plan last');
+    perform pg_temp.e230b_ok(public.resolve_plan_pure227(null, 'business_testdoor', null) = 'business_testdoor' and public.resolve_plan_pure227('basic', 'business_testdoor', null) = 'basic', 'the new plan does not resolve to itself');
+    perform pg_temp.e230b_ok((select count(*) from public.org_system_ledger225 l where l.kind = 'package.plan.add' and l.subject = 'business_testdoor' and l.payload ->> 'sha256' is not null and l.payload ->> 'sha512' is not null) = 1
+                            and coalesce((public.org_ledger_verify225() ->> 'ok')::boolean, false), 'the ledger line is missing, has no both hashes or the chain does not verify');
+    perform pg_temp.e230b_ok((select count(*) from public.package_plan_rows_missing230()) = 0 and (select count(*) from public.package_plan_drift230()) = 0, 'the census is not empty after the add');
+    perform pg_temp.e230b_ok(pg_temp.e230b_hash(array['business_testdoor']) = h0, 'PROPERTY broken: a plan that was not named changed (hash of every plan table)');
+    perform pg_temp.e230b_ok((r -> 'still_names_clone') ? 'enqueue_founder_reply(uuid,text,text,uuid,timestamp with time zone)' or to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)') is null, 'the support rule was not named as code that the database does not rewrite');
+    -- the billing card shows the package its OWN data (only where the live billing function was edited by this file; the test rows need the scratch shape of trial_accounts, else it is skipped with a notice)
+    if exists (select 1 from pg_proc p where p.oid = to_regprocedure('public.get_billing_subscription(uuid)') and p.prosrc like '%every package sees its OWN real data%') then
+      declare u uuid := gen_random_uuid(); um uuid := gen_random_uuid(); b jsonb; bm jsonb; made boolean := true;
+      begin
+        perform set_config('request.jwt.claim.role', 'service_role', true);
+        perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        begin
+          insert into public.entitlement_state (user_id, plan) values (u, 'business_testdoor'), (um, 'business_max');
+          insert into public.trial_accounts (user_id, plan) values (u, 'business_testdoor'), (um, 'business_max');
+        exception when others then
+          made := false;
+          raise notice 'E230 selftest (add): the billing display test is skipped here (the test rows do not fit this shape of trial_accounts or entitlement_state)';
+        end;
+        if made then
+          b := public.get_billing_subscription(u);
+          bm := public.get_billing_subscription(um);
+          perform pg_temp.e230b_ok(b ->> 'display_name' = 'Business Test' and (b ->> 'price_per_seat')::numeric = top.price and (b ->> 'user_cap')::int = top.seats and (b ->> 'storage_pooled_gb')::int = top.storage
+                                  and b ->> 'state' = 'active' and b ->> 'kind' = 'business', 'the billing card of the new plan does not show its own name, price, users, storage and state: ' || b::text);
+          perform pg_temp.e230b_ok(bm ->> 'display_name' = 'Business Max' and (bm ->> 'price_per_seat')::numeric = (select price_gbp_month from public.package_fact where plan = 'business_max')
+                                  and bm -> 'user_cap' = 'null'::jsonb and (bm ->> 'seats')::int = 0 and (bm ->> 'storage_pooled_gb')::int = (select storage_gb from public.package_fact where plan = 'business_max')
+                                  and bm ->> 'state' = 'active', 'the billing card of Business Max still shows another package (or a seat count on an unlimited card): ' || bm::text);
+        end if;
+      end;
+    end if;
+    -- E230 raises the seats of the NEW plan through file_chart (a fixed list of eight names could not find its row) ...
+    r := public.package_limit_set230('business_testdoor', 'seats', top.seats + 1000, 'selftest: the seats of the new plan raised through E230', true);
+    perform pg_temp.e230b_ok((r ->> 'ok')::boolean and (select seat_cap = top.seats + 1000 from public.package_seat_cap where plan = 'business_testdoor'), 'E230 could not raise the seats of the new plan');
+    if has_fc then perform pg_temp.e230b_ok((select max_users = top.seats + 1000 from public.file_chart('business_testdoor')), 'the seat raise of the new plan did not reach file_chart'); end if;
+    -- ... and a file_chart rebuild for ANOTHER plan keeps the row of the new plan (a fixed list would drop it)
+    r := public.package_limit_set230('business_max', 'seats', (select seat_cap + 1 from public.package_seat_cap where plan = 'business_max'), 'selftest: Max seats plus one, a rebuild of file_chart', true);
+    perform pg_temp.e230b_ok((r ->> 'ok')::boolean, 'E230 failed for Max after a plan was added');
+    if has_fc then perform pg_temp.e230b_ok((select max_users = top.seats + 1000 from public.file_chart('business_testdoor')), 'the E230 rebuild for Max dropped or changed the file_chart row of the new plan'); end if;
+    -- the old fixed body is refused by the DDL guard (needs the owner right to create event triggers)
+    if exists (select 1 from pg_event_trigger where evtname = 'package_plan_guard230') then
+      perform pg_temp.e230b_ok(pg_temp.e230b_refused($q$create or replace function public.package_file_chart_rows230() returns table (plan text, max_file_bytes bigint, max_users integer) language sql as 'select ''x''::text, 1::bigint, 1' $q$), 'REFUSAL missing: an old fixed-list body of package_file_chart_rows230 was accepted');
+      perform pg_temp.e230b_ok(pg_temp.e230b_refused($q$create or replace function public.plan_data_guard228() returns trigger language plpgsql as 'begin return old; end' $q$), 'REFUSAL missing: an old fixed-list body of plan_data_guard228 was accepted');
+    end if;
+    raise exception 'E230 selftest (add) block A done' using errcode = 'P0E3B';
+  exception when sqlstate 'P0E3B' then
+    null;     -- everything above is rolled back
+  end;
+  end if;
+  perform pg_temp.e230b_ok((select count(*) from public.package_fact) = n and (select count(*) from public.org_system_ledger225) = lines0 and pg_temp.e230b_hash(array['-']) = hstart
+                          and (select p.prosrc from pg_proc p where p.oid = 'public.plan_rank227(text)'::regprocedure) = rank0, 'the rolled-back block A left a trace');
+
+  -- TEST B: a plan BETWEEN Business Pro and the next dearer plan, with the shift (every rank above it moves one up)
+  if up.price is not null and mid_price > lo.price and mid_price < up.price and not exists (select 1 from public.package_fact f where f.price_gbp_month = mid_price)
+     and (select max(g.rank) from public.plan_catalog g) < 10 then
+  begin
+    h0 := pg_temp.e230b_hash(array['business_middoor']);
+    r := public.package_plan_add230('business_middoor', 'business_premium', 'Business Mid', r_bp + 1, mid_price, floor((lo.storage + up.storage) / 2.0)::numeric, floor((lo.attach + up.attach) / 2.0)::numeric, round((lo.chat + up.chat) / 2, 2),
+                                    floor((lo.pool + up.pool) / 2.0)::numeric, floor((lo.seats + up.seats) / 2.0)::numeric, 'selftest: a plan between Business Pro and the next dearer plan', true, true);
+    perform pg_temp.e230b_ok((r ->> 'ok')::boolean and (r ->> 'applied')::boolean, 'the shifted add was not applied');
+    select count(*) into wrong from public.plan_catalog g where g.plan <> 'business_middoor'
+       and g.rank <> (ranks0 ->> g.plan)::int + case when (ranks0 ->> g.plan)::int >= r_bp + 1 then 1 else 0 end;
+    perform pg_temp.e230b_ok(wrong = 0 and (select rank from public.plan_catalog where plan = 'business_middoor') = r_bp + 1, 'the ranks above the new plan did not move by exactly one (or a rank below moved)');
+    -- PROPERTY over every pair of sold plans: price order = plan_rank227 order = catalog rank order
+    select count(*) into wrong from public.package_fact a join public.package_fact b on a.price_gbp_month < b.price_gbp_month
+      join public.plan_catalog ca on ca.plan = a.plan join public.plan_catalog cb on cb.plan = b.plan
+     where public.plan_rank227(a.plan) >= public.plan_rank227(b.plan) or ca.rank >= cb.rank;
+    perform pg_temp.e230b_ok(wrong = 0, 'PROPERTY broken: the price order, the rank list and the catalog rank disagree for a pair of plans');
+    perform pg_temp.e230b_ok(public.plan_rank227('business_middoor') = public.plan_rank227('business_pro') + 1, 'the rank list did not place the new plan right after Business Pro');
+    perform pg_temp.e230b_ok((select count(*) from public.package_plan_rows_missing230()) = 0 and pg_temp.e230b_hash(array['business_middoor']) is not null, 'the census has lines after the shifted add');
+    perform pg_temp.e230b_ok(public.resolve_plan_pure227(null, 'business_middoor', null) = 'business_middoor' and public.resolve_plan_pure227(null, 'business_middoor', 'ai_executive') = 'business_middoor', 'a plan between two others does not resolve to itself');
+    raise exception 'E230 selftest (add) block B done' using errcode = 'P0E3B';
+  exception when sqlstate 'P0E3B' then
+    null;
+  end;
+  end if;
+  select count(*) into lines1 from public.org_system_ledger225;
+  perform pg_temp.e230b_ok(lines1 = lines0 and pg_temp.e230b_hash(array['-']) = hstart and (select count(*) from public.package_fact) = n
+                          and (select jsonb_object_agg(g.plan, g.rank) from public.plan_catalog g) = ranks0
+                          and (select p.prosrc from pg_proc p where p.oid = 'public.plan_rank227(text)'::regprocedure) = rank0, 'the rolled-back selftest left a trace');
+  if has_fc then
+    perform pg_temp.e230b_ok((select string_agg(r2.plan || r2.max_file_bytes || '/' || r2.max_users, ',' order by r2.plan) from public.package_file_chart_rows230() r2) = fc0, 'file_chart is not as it was after the rollback');
+  end if;
+  -- PARITY of the generated rank list with the list that is there now (for every plan of the chart, and -1 for anything else), proved by running the rebuild itself in a rolled-back block
+  begin
+    select count(*) into wrong from public.package_fact f where public.plan_rank227(f.plan) is distinct from (select x.rn from (select g.plan, row_number() over (order by g.price_gbp_month, g.plan) - 1 as rn from public.package_fact g) x where x.plan = f.plan);
+    perform pg_temp.e230b_ok(wrong = 0, 'PARITY: the rank list that is there now is not the price order of the chart');
+    perform public.package_rank_rebuild230();
+    perform pg_temp.e230b_ok((select p.prosrc from pg_proc p where p.oid = 'public.plan_rank227(text)'::regprocedure) <> '' and public.plan_rank227('basic') = 0
+                            and public.plan_rank227('free') = -1 and public.plan_rank227('') = -1 and public.plan_rank227(null) = -1
+                            and not exists (select 1 from public.package_fact a join public.package_fact b on a.price_gbp_month < b.price_gbp_month where public.plan_rank227(a.plan) >= public.plan_rank227(b.plan)),
+                            'PARITY: the rebuilt rank list is not the price order');
+    raise exception 'E230 selftest (add) parity done' using errcode = 'P0E3B';
+  exception when sqlstate 'P0E3B' then
+    null;
+  end;
+  select last_value into n from pg_temp.e230b_facts;
+  if n < 30 then
+    raise exception 'E230 selftest (add): only % facts were asserted, at least 30 are needed', n;
+  end if;
+  raise notice 'E230 selftest (add): % facts passed', n;
 end
 $selftest$;

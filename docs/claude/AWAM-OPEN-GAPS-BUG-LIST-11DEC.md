@@ -62,3 +62,8 @@ O-31 | src/routes/app.billing.tsx rank list lacks Max and Premium (a Max custome
 
 F-17 / F-18 / F-19 / F-20 | CLOSED GREEN 12 Dec 02:4x: his paste (E228 10 of 10, E229 12 of 12, E230 9 of 9, plan-data-look: file_plan_for business_max, promise_recovery, decision_ledger, safety_review, work_chain all allowed, census 0, drift 0) AND my live Chrome (Work: no wall, real empty ledger; Safety: no wall; CRM: no wall) | done
 F-22 | the Safety centre label said Business Pro on a Max account | FIXED in code (app.safety.tsx + test) | arrives with the WEB line
+
+F-22 | CLOSED GREEN 12 Dec 02:4x: his WEB paste (pull.sh ran) and my own-tab live look: the Safety label of the Max test account reads BUSINESS MAX, no wall on Work and Safety
+F-23 | the billing card of Business Max (and Premium) read "No active plan, GBP 40, 15 GB" (this closes O-01) | FIXED in code 12 Dec 02:5x: E230 section 13 edits the live get_billing_subscription (name, price, users, storage from package_fact; active by contract; the four old plans answer exactly as before, parity proved) + planNameFor in src/lib/plans.ts and app.billing.tsx | needs the SQL line and the WEB line, then my live look
+F-24 | adding a package was eight hand steps, three fixed lists forgot every new plan (his 12 Dec 02:34 word: the ROOT solution, for every package and the future) | FIXED in code 12 Dec 02:5x: E230 edited (package_plan_add230, one call, one transaction), E227 and E228 guards read package_fact, DDL guard; scratch proof 60 facts run twice | needs the SQL line; a real add only on his word
+O-01 | CLOSED by F-23 (Max 125,000 and Premium 21,000 are his chart numbers in package_fact)

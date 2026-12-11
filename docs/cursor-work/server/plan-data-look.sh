@@ -57,4 +57,16 @@ if [ -n "$UID_" ] && [ "${#UID_}" -ge 32 ]; then
 else
   echo "Max test account nahi mila (ya email alag hai)"
 fi
+echo "== 9 E230 package door (12 Dec 2026): census khali chahiye; billing card har package ka apna"
+P -c "select 'plan rows missing: '||coalesce((select count(*)::text from public.package_plan_rows_missing230()),'function nahi')" | head -2
+P -c "select 'closed lists missing a plan: '||coalesce((select count(*)::text from public.package_closed_lists_missing230()),'function nahi')" | head -2
+P -c "select 'drift (Premium, Max, door plans): '||coalesce((select count(*)::text from public.package_plan_drift230()),'function nahi')" | head -2
+P -c "select 'plans added by the door: '||coalesce((select string_agg(subject, ', ') from public.org_system_ledger225 where kind = 'package.plan.add'),'none')" | head -2
+P -c "select 'code that still names only business_premium: '||coalesce((select string_agg(fn, ', ') from public.package_code_sites230('business_premium','x_new_plan')),'function nahi')" | cut -c1-600 | head -2
+for em in business.max.test@anexomail.com business.premium.test@anexomail.com; do
+  U2="$(P -c "select id from auth.users where lower(email)='$em' limit 1")"
+  if [ -n "$U2" ] && [ "${#U2}" -ge 32 ]; then
+    echo "billing card $em: $(P -c "select (b->>'display_name')||' | GBP '||(b->>'price_per_seat')||' | state '||(b->>'state')||' | users '||coalesce(b->>'user_cap','(unlimited card)')||' | storage GB '||coalesce(b->>'storage_pooled_gb','-') from (select public.get_billing_subscription('$U2') as b from (select set_config('request.jwt.claim.role','service_role',true)) s) x" | head -1)"
+  fi
+done
 echo "DONE: read only, nothing was changed"

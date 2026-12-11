@@ -17,6 +17,8 @@ Written after his 01:35 word in anger. Generated facts come from `docs/cursor-wo
 
 ## 2. Where each number is ENFORCED (SQL), in the order a change must follow
 
+UPDATE 12 Dec 2026 02:5x: the order below is now inside ONE door for each job: `package_limit_set230` raises a limit, `package_plan_add230` adds a package (E230, edited, no new file). The three fixed lists (`package_file_chart_rows230`, `storage_plans_guard227`, `plan_data_guard228`) read `package_fact`; `plan_rank227` is generated from the chart prices; `get_billing_subscription` shows every package its own numbers. Census: `package_plan_rows_missing230`, `package_closed_lists_missing230`, `package_plan_drift230` (CHECK_E230 rows 12 to 14 demand them empty).
+
 | Order | Place | File | Holds |
 |---|---|---|---|
 | 1 | `package_fact`, `package_seat_cap` | E201 | the chart |

@@ -31,4 +31,30 @@ union all select 8, 'E230 file_chart keeps all of its rows (the rebuild function
 union all select 9, 'E230 every raise is one line on the governance chain with SHA-256 AND SHA-512 and the double chain verifies (no raise yet is fine)',
   not exists (select 1 from public.org_system_ledger225 l where l.kind = 'package.limit' and (coalesce(l.payload ->> 'sha256', '') !~ '^[0-9a-f]{64}$' or coalesce(l.payload ->> 'sha512', '') !~ '^[0-9a-f]{128}$'))
   and coalesce((public.org_ledger_verify225() ->> 'ok')::boolean, false)
+union all select 10, 'E230 ADD DOOR: the add door and its helpers exist, have a pinned search_path, and no client role (anon, authenticated) can run them; the service role can',
+  (select count(*) = 11 and bool_and(p.proconfig is not null and exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%'))
+          and bool_and(not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute') and has_function_privilege('service_role', p.oid, 'execute'))
+     from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('package_plan_name_ok230', 'package_rank_rebuild230', 'package_plan_ladder230', 'package_plan_check230', 'package_closed_lists230', 'package_code_sites230',
+                        'package_file_chart_add230', 'package_plan_rows_missing230', 'package_closed_lists_missing230', 'package_plan_drift230', 'package_plan_add230'))
+union all select 11, 'E230 ADD DOOR: the three lists that used to name six plans now READ package_fact (file_chart rows, the storage_plans delete guard of E227, the plan data delete guard of E228)',
+  (select count(*) = 3 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('package_file_chart_rows230', 'storage_plans_guard227', 'plan_data_guard228') and p.prosrc like '%package_fact%')
+union all select 12, 'E230 ADD DOOR, LIVE DATA, no silent gap: every plan of package_fact has its row in every plan table, its whole interop matrix, its file_chart row and its rank; package_plan_rows_missing230() is EMPTY',
+  not exists (select 1 from public.package_plan_rows_missing230())
+union all select 13, 'E230 ADD DOOR, LIVE DATA: every closed plan list (a CHECK constraint naming at least four sold plans) names every sold plan; package_closed_lists_missing230() is EMPTY',
+  not exists (select 1 from public.package_closed_lists_missing230())
+union all select 14, 'E230 ADD DOOR, LIVE DATA: the chart of Premium, Max and every plan the door added equals what every table enforces; package_plan_drift230() is EMPTY',
+  not exists (select 1 from public.package_plan_drift230())
+union all select 15, 'E230 ADD DOOR, LIVE DATA: price order = rank order, in the rank list (plan_rank227) and in the catalog (plan_catalog.rank), for every pair of sold plans',
+  not exists (select 1 from public.package_fact a join public.package_fact b on a.price_gbp_month < b.price_gbp_month
+                join public.plan_catalog ca on ca.plan = a.plan join public.plan_catalog cb on cb.plan = b.plan
+               where public.plan_rank227(a.plan) >= public.plan_rank227(b.plan) or ca.rank >= cb.rank)
+union all select 16, 'E230 ADD DOOR: a DRY RUN of the add door writes nothing (the number of plans and of ledger lines is the same afterwards) and answers dry_run',
+  (select (x.r ->> 'dry_run')::boolean and (select count(*) from public.package_fact) = x.nf and (select count(*) from public.org_system_ledger225) = x.nl
+     from (select (select count(*) from public.package_fact) as nf, (select count(*) from public.org_system_ledger225) as nl,
+                  public.package_plan_add230('check_e230_dry', 'business_premium', 'CHECK dry', 10, (select max(price_gbp_month) + 1 from public.package_fact), 2000000, 1000, 100, 2000000, 1000000,
+                                             'CHECK_E230 dry run only, writes nothing', false) as r) x)
+union all select 17, 'E230 ADD DOOR: every plan the door added is one line on the governance chain with SHA-256 AND SHA-512 (none yet is fine) and the DDL guard of the fixed lists is armed (or event triggers are not allowed here)',
+  not exists (select 1 from public.org_system_ledger225 l where l.kind = 'package.plan.add' and (coalesce(l.payload ->> 'sha256', '') !~ '^[0-9a-f]{64}$' or coalesce(l.payload ->> 'sha512', '') !~ '^[0-9a-f]{128}$'))
+  and (exists (select 1 from pg_event_trigger where evtname = 'package_plan_guard230') or not exists (select 1 from pg_event_trigger where evtname = 'plan_limits_guard229'))
 ) t order by n;

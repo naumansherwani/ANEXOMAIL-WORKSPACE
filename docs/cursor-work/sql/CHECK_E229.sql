@@ -3,11 +3,16 @@
 select item, ok from (
 select 1 as n, 'E229 LIVE DATA: the chart numbers of Business Premium and Business Max (seats, storage, ANEXOChat file, monthly pool, attachment) equal what every table enforces; the drift report is EMPTY' as item,
   not exists (select 1 from public.package_limit_drift229()) as ok
-union all select 2, 'E229 the package chart is read from ONE source: package_fact plus package_seat_cap answer for all six packages and for no other name',
-  (select count(*) = 6 from public.package_fact f cross join lateral public.plan_chart229(f.plan) c) and (select count(*) = 0 from public.plan_chart229('free'))
-union all select 3, 'E229 plan_catalog has Business Premium (rank 6, users 7000, storage 70000, attachment 100) and Business Max (rank 7, no users key, storage 250000, attachment 250, ANEXOChat file 10)',
-  exists (select 1 from public.plan_catalog c where c.plan = 'business_premium' and c.rank = 6 and (c.limits ->> 'users')::int = 7000 and (c.limits ->> 'storage_gb')::int = 70000 and (c.limits ->> 'attach_mb')::int = 100)
-  and exists (select 1 from public.plan_catalog c where c.plan = 'business_max' and c.rank = 7 and not (c.limits ? 'users') and (c.limits ->> 'storage_gb')::int = 250000 and (c.limits ->> 'attach_mb')::int = 250 and (c.limits ->> 'chat_file_gb')::int = 10)
+union all select 2, 'E229 the package chart is read from ONE source: package_fact plus package_seat_cap answer for every package of the chart (the six, and since 12 Dec 2026 every package the door E230 adds) and for no other name',
+  (select count(*) from public.package_fact f cross join lateral public.plan_chart229(f.plan) c) = (select count(*) from public.package_fact) and (select count(*) >= 6 from public.package_fact)
+  and (select count(*) = 0 from public.plan_chart229('free'))
+union all select 3, 'E229 plan_catalog has Business Premium and Business Max with the chart numbers (Premium: users, storage, attachment; Max: no users key, storage, attachment, ANEXOChat file) and the rank order Business Pro < Premium < Max (since 12 Dec 2026 read from the chart, so a raise through E230 or a package added between them keeps this row true)',
+  exists (select 1 from public.plan_catalog c join public.package_fact f on f.plan = c.plan join public.package_seat_cap s on s.plan = c.plan where c.plan = 'business_premium'
+           and (c.limits ->> 'users')::int = s.seat_cap and (c.limits ->> 'storage_gb')::int = f.storage_gb and (c.limits ->> 'attach_mb')::int = f.attach_mb)
+  and exists (select 1 from public.plan_catalog c join public.package_fact f on f.plan = c.plan where c.plan = 'business_max' and not (c.limits ? 'users')
+           and (c.limits ->> 'storage_gb')::int = f.storage_gb and (c.limits ->> 'attach_mb')::int = f.attach_mb and (c.limits ->> 'chat_file_gb')::int = trunc(f.chat_file_gb)::int)
+  and (select rank from public.plan_catalog where plan = 'business_pro') < (select rank from public.plan_catalog where plan = 'business_premium')
+  and (select rank from public.plan_catalog where plan = 'business_premium') < (select rank from public.plan_catalog where plan = 'business_max')
 union all select 4, 'E229 file_chart knows Business Max (10 GiB file, 125,000 users) and still answers exactly as before for the old plans',
   case when to_regprocedure('public.file_chart(text)') is null then true
        else (select max_file_bytes = 10737418240 and max_users = 125000 from public.file_chart('business_max'))

@@ -76,7 +76,8 @@ begin
   if tg_op = 'TRUNCATE' then
     raise exception 'E228 guard: % may not be truncated (every plan gate falls back to basic without its rows)', tg_table_name using errcode = '42501';
   end if;
-  if old.plan in ('basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max') then
+  -- EDITED 12 Dec 2026 (his word: edit the SQL that exists): the protected plans are READ from package_fact, so a plan added by the door E230 is protected too
+  if exists (select 1 from public.package_fact f where f.plan = old.plan) then
     raise exception 'E228 guard: the % row of the sold plan % may not be deleted (change its numbers instead; a gate falls back to basic without it)', tg_table_name, old.plan using errcode = '42501';
   end if;
   return old;

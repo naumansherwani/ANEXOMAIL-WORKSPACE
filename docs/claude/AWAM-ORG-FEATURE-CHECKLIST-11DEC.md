@@ -127,3 +127,31 @@ Every line below is found IN CODE by the gate (TECH-LAW-GATE.json ids BL-AWAM-OR
 - ORG-110 THE MAP AND THE HOW-TO IN THE REPO: docs/claude/AWAM-PLAN-LIMITS-MAP-12DEC.md (the chart, where each number is enforced and in what order, every code file that names Premium or Max, the allowlist with reasons, the open differences) and docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md (raise a limit with one call; add a package in eight ordered steps).
 
 - ORG-111 THE SAFETY CENTRE LABEL NAMES THE ACCOUNT'S OWN PACKAGE: found in my live look 12 Dec 02:4x, the small label above the heading of /app/safety was the fixed word Business Pro, so a Business Max account was told Business Pro; src/routes/app.safety.tsx now takes the name from surfaceFromSession (Business Max for Max, Business Pro for Business Pro); test src/lib/safety-plan-label.test.ts (2 pass).
+
+- ORG-112 ONE CALL ADDS A PACKAGE: package_plan_add230 in E230 (edited, his 12 Dec 02:43 word: no SQL on SQL): DRY RUN by default, refusals answered as data, apply in one transaction with an advisory lock
+
+- ORG-113 THE DECISION FOR A NEW PACKAGE: package_plan_check230 (name rule, existing plan, clone, pooled clone, free rank or shift, rank_against_price, price_taken, the E230 ladder on every number)
+
+- ORG-114 CLOSED LISTS WIDENED BY THE DOOR: package_closed_lists230 finds every CHECK constraint whose plan list names the clone and returns the definition that also names the new plan; the door drops and adds it in the same transaction
+
+- ORG-115 THE RANK LIST IS GENERATED FROM THE CHART PRICES: package_rank_rebuild230 rebuilds plan_rank227 (cheaper = lower), the six sold plans keep 0 to 5 (parity proved), CHECK_E227 row 5 checks the price order instead of fixed numbers
+
+- ORG-116 THE STORAGE DELETE GUARD READS package_fact: E227 storage_plans_guard227 edited (trial stays protected)
+
+- ORG-117 THE PLAN DATA DELETE GUARD READS package_fact: E228 plan_data_guard228 edited
+
+- ORG-118 file_chart ROWS READ package_fact: E230 package_file_chart_rows230 edited, so a raise of another package never drops the file_chart row of a new package (proved in the selftest)
+
+- ORG-119 THE BILLING CARD SHOWS EVERY PACKAGE ITS OWN DATA: E230 section 13 edits the live get_billing_subscription text: name, flat price, user cap (none on the unlimited Max card), shared storage from package_fact, active by contract from the account; the four old plans answer exactly as before (parity proved)
+
+- ORG-120 THE PLAN CARD NAME COMES FROM THE SERVER: planNameFor in src/lib/plans.ts, used by src/routes/app.billing.tsx (test src/lib/plan-name-for.test.ts)
+
+- ORG-121 THE BILLING PAGE USES planNameFor(s.plan, s.display_name, currentPlanName)
+
+- ORG-122 DDL GUARD: event trigger package_plan_guard230 refuses an old fixed-list body of the three lists and an old billing body after the display edit
+
+- ORG-123 CENSUS DEMANDED EMPTY: package_plan_rows_missing230, package_closed_lists_missing230, package_plan_drift230 (CHECK_E230 rows 10 to 17)
+
+- ORG-124 THE READ-ONLY LOOK: plan-data-look.sh section 9 prints the census, the plans added by the door, the code that still names only the clone, and the billing card of each test account
+
+- ORG-125 RULE 52 THIRTIETH ENTRY: entitlement model of the top products written and applied

@@ -37,9 +37,11 @@ union all select 4, 'E227 an AI grant only raises a plan: Basic and Pro rise, Pr
   and public.resolve_plan_pure227(null, 'business_max', 'ai_executive') = 'business_max'
   and public.resolve_plan_pure227(null, 'business_max', 'AI_PRO') = 'business_max'
   and public.resolve_plan_pure227('pro', 'business_max', null) = 'pro'
-union all select 5, 'E227 the plan ranks are ordered basic, pro, business, business_pro, business_premium, business_max, anything else is -1, and the normaliser folds case, spaces, dashes and run-together names',
-  public.plan_rank227('basic') = 0 and public.plan_rank227('pro') = 1 and public.plan_rank227('business') = 2 and public.plan_rank227('business_pro') = 3
-  and public.plan_rank227('business_premium') = 4 and public.plan_rank227('business_max') = 5
+union all select 5, 'E227 the plan ranks are ordered basic, pro, business, business_pro, business_premium, business_max (and since 12 Dec 2026 every plan the door E230 adds sits in its price place: cheaper = lower), anything else is -1, and the normaliser folds case, spaces, dashes and run-together names',
+  public.plan_rank227('basic') = 0 and public.plan_rank227('basic') < public.plan_rank227('pro') and public.plan_rank227('pro') < public.plan_rank227('business')
+  and public.plan_rank227('business') < public.plan_rank227('business_pro') and public.plan_rank227('business_pro') < public.plan_rank227('business_premium')
+  and public.plan_rank227('business_premium') < public.plan_rank227('business_max')
+  and not exists (select 1 from public.package_fact a join public.package_fact b on a.price_gbp_month < b.price_gbp_month where public.plan_rank227(a.plan) >= public.plan_rank227(b.plan) or public.plan_rank227(a.plan) < 0)
   and public.plan_rank227('') = -1 and public.plan_rank227(null) = -1 and public.plan_rank227('free') = -1
   and public.plan_norm227('Business - Max') = 'business_max' and public.plan_norm227('BUSINESSPREMIUM') = 'business_premium' and public.plan_norm227(null) = ''
 union all select 6, 'E227 the storage plan table has a row for every sold plan, Premium and Max included (the dashboard, the Domains mailbox count and the chat storage fall back to trial without one)',

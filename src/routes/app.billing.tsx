@@ -32,7 +32,7 @@ import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { Button } from "@/components/ui/button";
 import { gbp, useInvoices, useSubscription } from "@/lib/billing-platform";
 import { useLocale } from "@/lib/i18n";
-import { money, priceFor, WORKSPACE_PLANS, type BillingCycle, type PricedPlan } from "@/lib/plans";
+import { money, planNameFor, priceFor, WORKSPACE_PLANS, type BillingCycle, type PricedPlan } from "@/lib/plans";
 import { useAuth } from "@/lib/auth";
 import { surfaceFromSession } from "@/lib/plan-surface";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
@@ -295,7 +295,7 @@ function WorkspaceBilling() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[15px] font-bold text-foreground">
-                      {s.plan ? currentPlanName : t("No active plan")}
+                      {s.plan ? planNameFor(s.plan, s.display_name, currentPlanName) : t("No active plan")}
                     </span>
                     {s.state === "active" && (
                       <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">

@@ -409,3 +409,15 @@ export const AI_PRICED_PLANS: AiPricedPlan[] = [
     ],
   },
 ];
+
+/**
+ * E230 (12 Dec 2026, his word: Business Max, Premium or any package must see its OWN real data): the name on the plan card.
+ * A package of the public list keeps its list name; any other package (Business Premium, Business Max, every package the
+ * door E230 adds) shows the name the SERVER reads from the chart, never another package's name and never "No active plan".
+ */
+export function planNameFor(plan: string | null | undefined, serverName: string | null | undefined, listName: string): string {
+  if (!plan) return listName;
+  const known = WORKSPACE_PLANS.find((p) => p.id === plan)?.name;
+  if (known) return known;
+  return serverName && serverName.trim() ? serverName.trim() : listName;
+}

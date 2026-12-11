@@ -31,6 +31,8 @@ export type Subscription = {
   user_cap?: number | null;
   /** E87: shared pool GB (Basic = 15); null = per-mailbox model. */
   storage_pooled_gb?: number | null;
+  /** E230 (12 Dec 2026): the package name the server reads from the chart (package_fact, workspace_plans) for every package, Business Premium and Business Max included. */
+  display_name?: string | null;
 };
 
 export type Invoice = {

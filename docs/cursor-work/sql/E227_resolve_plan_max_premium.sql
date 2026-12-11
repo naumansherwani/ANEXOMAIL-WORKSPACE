@@ -174,7 +174,8 @@ begin
   if tg_op = 'TRUNCATE' then
     raise exception 'E227 guard: storage_plans may not be truncated (every plan reader falls back to trial without its rows)' using errcode = '42501';
   end if;
-  if old.plan_id in ('trial', 'basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max') then
+  -- EDITED 12 Dec 2026 (his word: edit the SQL that exists): the protected plans are READ from package_fact, so a plan added by the door E230 is protected too; trial stays
+  if old.plan_id = 'trial' or exists (select 1 from public.package_fact f where f.plan = old.plan_id) then
     raise exception 'E227 guard: the storage row of the sold plan % may not be deleted (change its numbers instead; every reader falls back to trial without it)', old.plan_id using errcode = '42501';
   end if;
   return old;

@@ -1546,6 +1546,7 @@ src/lib/passkey.ts
 src/lib/perf.ts
 src/lib/places.test.ts
 src/lib/places.ts
+src/lib/plan-name-for.test.ts
 src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
 src/lib/plans.ts

@@ -30,15 +30,27 @@ The chart is data, but a limit is ENFORCED in six places and they have an order:
 | `plan_catalog`, `plan_interop` (E100) | interop gate: attachment, users, storage, chat file | whole numbers; matrix must be complete (`plan_interop_audit`) |
 | Rust and TypeScript plan lists | who may use a feature | `docs/cursor-work/server/plan-sites-scan.py` lists them |
 
-## C. Add a NEW package (a seventh plan, or the two top packages again) - the checklist, in order
+## C. Add a NEW package: ONE CALL (E230 edited 12 Dec 2026 02:5x, his words: find the ROOT solution; do not write SQL on SQL, edit the SQL that exists)
 
-1. `workspace_plans` row (pattern: E201 section 1).
-2. `package_fact` and `package_seat_cap` rows (E201 pattern, with the migration flag).
-3. The plan name in the closed lists: `E219`/`E220` (the six constraints), `plan_norm227`, `plan_rank227` (E227), `resolve_plan_pure227`.
-4. Plan data rows: `file_plan_limits` (copy skipping generated columns, file size and users from `file_chart`), `chat_phase_entitlements` (E228 pattern), `storage_plans`, `plan_catalog` + `plan_interop` matrix (E229 pattern), `file_chart` row (E229 pattern).
-5. `enqueue_founder_reply` support hours (E228 pattern), `chat_plans226` row (E226 pattern).
-6. Rust and TypeScript lists: run `python3 docs/cursor-work/server/plan-sites-scan.py`; every file that names `business_pro` must name the new plan or be in `docs/claude/PLAN-SITES-ALLOWLIST.json` with a reason. The gate (`PLAN SITES`) refuses the commit otherwise. `server/rust/cal_core.rs` is frozen (`docs/claude/CORE-UNFREEZE-OK.txt`, his own words, backup first).
-7. Prove: `package_limit_report229()` (chart next to enforced), `package_limit_drift229()` empty, `package_rows_missing230()` empty, `plan_data_census228()` empty, `plan_interop_audit` empty.
-8. Live: `docs/cursor-work/server/plan-data-look.sh` (read only) on his server, then my own Chrome look at Work, Safety, CRM and Domains.
+The root cause (read in the repo): a plan lived in FIFTEEN places: seven DATA tables, six CLOSED LISTS in CHECK constraints, two functions with a FIXED LIST of plan names (`file_chart`, `plan_rank227`) and three FIXED LISTS in guards (`storage_plans_guard227`, `plan_data_guard228`, `package_file_chart_rows230`). The top SaaS products (Stripe, Stigg, Lago, Chargebee; RULE-52-COMBO-LAW THIRTIETH ENTRY) keep a plan as a bundle of entitlement rows and the application asks for a limit, never for a plan name. So now:
 
-Rules that never bend: an E-file that already ran is never edited after it ran on his server (a new E-number extends it); billing and Polar stay parked (his word); Hub and awam code are never mixed.
+```sql
+-- 1) look (writes nothing, answers every place and every refusal as data)
+select public.package_plan_add230('business_plus', 'business_premium', 'Business Plus', 5, 7000, 30000, 80, 2.5, 100000, 2000,
+                                  'his word <date>: Business Plus between Business Pro and Premium', false, true);
+-- 2) the same call with apply = true (the 12th argument); the last argument true = move the ranks above it one up
+```
+
+Arguments: plan id, the package it behaves like (Business Pro, Business Premium or Business Max: a pooled plan), the name on the card, the catalog rank (0 to 10), price GBP per month, storage GB, attachment MB, ANEXOChat file GB, monthly pool GB, seats, the reason (10 to 400 characters), apply, shift.
+
+What the ONE call does, in one transaction (all or nothing): widens every closed list that names the clone; the plan row (not for sale: active false); `package_fact` + `package_seat_cap`; `file_chart` then the `file_plan_limits` row (the phase61 guard order); the chat entitlements; the storage row; the catalog row (and the shift); the whole interop matrix; the chat plan list; the rank list `plan_rank227` rebuilt from the chart prices; one ledger line with SHA-256 and SHA-512; four read-backs that roll everything back if one fails (rows exist, the interop audit did not grow, the E229 report says match, the plan resolves to itself). The three fixed lists now READ `package_fact`, so they never forget a new plan, and a DDL guard refuses an old fixed body. The billing card shows every package its own name, price, users and storage (section 13 of E230 + `planNameFor` in `src/lib/plans.ts`).
+
+What it REFUSES (as data on a dry run): a bad or reserved name, an existing plan, an unknown or per-mailbox clone, a taken rank without the shift, a rank against the price order, a price that another plan has, a number that breaks the ladder (a dearer package never gets less), a missing reason.
+
+What stays CODE (the answer lists it by name in `still_names_clone`): the support hours of `enqueue_founder_reply`, the Rust and TypeScript plan lists (`plan-surface.ts` and the Rust gates; run `python3 docs/cursor-work/server/plan-sites-scan.py`), the public plans page. His 10 Dec word stands: no new plan table in Rust; every area migrated in P7 asks the database for a limit, never for a plan name.
+
+Prove after: `plan-data-look.sh` section 9 (census empty, the billing card of each test account), then my own Chrome look.
+
+Raise a limit of any package (also a new one): section A, `package_limit_set230`.
+
+Rules that never bend: the SQL that exists is EDITED (his 12 Dec 02:43 word), never a new file on top; a changed file runs again through the SQL line, so every file is idempotent and is run twice on a scratch database built from the real files before it reaches him; billing and Polar payment code stay untouched (only the display reads the chart); Hub and awam code are never mixed.
