@@ -11,7 +11,7 @@ Max first = the whole website. Basic, Pro, Business, Business Pro are the patter
 ## 2. Package table (awam endpoints only; source docs/claude/ENDPOINT-PACKAGE-MAP.csv, 523 rows; founder 77, AI 56 and internal 4 are not awam)
 | Package | New at this package | Customer sees (all up to here) | Rust twin built (of those seen) | Still Bun-only (of those seen) | Bun fallback |
 |---|---|---|---|---|---|
-| Basic | 142 | 142 | 107 | 35 (auth 23, billing-sync 5, Polar 5 untouched, trial 2) | off only when its areas are green |
+| Basic | 142 | 142 | 107 | 35 (auth 23, billing-sync 5, Polar 5 untouched, trial 2 PARKED: rebuilt from zero after all packages, his 12 Dec word) | off only when its areas are green |
 | Pro | 51 | 193 | 158 | 35 | stays (Pro only) |
 | Business | 188 | 381 | 162 | 219 (ANEXOChat 141, Org 17, files 11, crm 7, settings 6, security 2, plus the Basic 35) | off when its areas are green |
 | Business Pro | 5 | 386 | 162 | 224 (adds Org 3, crm 2) | off when its areas are green |
@@ -30,7 +30,7 @@ Reading: the first column counts the endpoints that START at that package (ENDPO
 | NOW | ORG (first Business phase, his go): 19 Rust twins + 6 thin ones + SQL E224 (1,217 lines), spec lovable-gold/awam/server/routes/org.ts, frontend unchanged (all calls go through rpcOrRest) | GREEN (11 Dec 18:1x, his paste + my live Chrome): E224 installed, CHECK_E224 21 of 21; Rust orgx installed; all nine Org pages load with real data on the Max account and Verify chain answers. Write doors, signed heads and receipts are proven on scratch databases and real Rust, not exercised live (no write made to his account). NEXT = ORG-S1 |
 | QUEUED, PROMISED (his 11 Dec 18:23 and 18:41 orders) | AW-ONB people and domain: AW-PEOPLE-A add a person, AW-PEOPLE-B passkey-link first sign-in, AW-DOMAIN-A first-person hand-over, AW-PEOPLE-C CSV with preview, AW-PEOPLE-D leaving with hand-over, AW-RECEIPT, AW-DOMAIN-B one-click DNS; AW-DOMAIN-C parked; then P10 AW-LIMITS (Max and Premium own numbers, register of plan lists). FULL METHOD: docs/claude/AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md. PRIORITY LAW: after the Lovable cleanup (Bun to zero, gates), never before | proposal only, his word and his demo first, NOT built |
 | ORG-S1..S4 | Org sub-phases: S1 browser verifies Org answers = GREEN (11 Dec 19:4x, his paste + my live Chrome), NEXT S2 on his shuru kero: S2 head signer and own witnesses, S3 buttons (his demo first), S4 Hub writes staff access (Hub lane) | planned, nothing built; package split in AWAM-PHASE-ORDER-10DEC.md (Basic and Pro get none of the four: they have no Org area) |
-| P7 | The rest of the migration by area: Business leftovers (settings, security, crm), files, Basic foundation (auth, billing-sync, trial), ANEXOChat last | after Org |
+| P7 | The rest of the migration by area: Business leftovers (settings, security, crm), files, Basic foundation (auth, billing-sync; the trial is NOT migrated, it is rebuilt from zero after all packages are ready, docs/packages/TRIAL-48H-DESIGN.md), ANEXOChat last | after Org |
 | P4 | Kernel verifies every answer (HMAC + SHA-2 + Ed25519 + ML-DSA-65) | layer on the migrated areas |
 | P5 | WebTransport primary, honest 30 s poll fallback for every plan | layer |
 | P6 | HTTP/3 + TLS 1.3 AES-256-GCM + X25519MLKEM768 (closes footer promise P2) | layer |
