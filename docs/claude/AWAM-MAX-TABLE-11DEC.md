@@ -46,6 +46,8 @@ SIDE: AWAM main line. This is THE table for what makes Business Max itself. It s
 
 ## C. DECISION LOG (newest first; a row above changes only with a line here)
 
+- 12 Dec 2026 01:1x PKT: his words in anger: GIVE MAX THE MAX LEVEL; I HAVE NOTED EVERYTHING FOR MAX, PREMIUM AND ALL PACKAGES, READ THE REPO IN DETAIL. Done: row A2 (own plan name in every list) moved forward by E227 (resolver, storage rows) and E228 (file_plan_limits, chat_phase_entitlements, support rule); the numbers copied from Business Pro are PLACEHOLDERS (rows A1.4 to A1.8 stay NOT DECIDED); the open lists are in the register of docs/claude/AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 9.
+
 - 11 Dec 2026 18:56 PKT: his word: write the Max things in a table in the repo, follow it, compare before adding or removing. Written: this file. Nothing in a row was changed by this entry.
 - 11 Dec 2026 18:41 PKT: his word: the Max and Premium limit problems are small Max-individual things; first the Lovable cleanup, then they are fixed; written as AW-LIMITS (P10) with a register.
 - 11 Dec 2026 00:56 PKT: Max price GBP 125,000 is FINAL.
