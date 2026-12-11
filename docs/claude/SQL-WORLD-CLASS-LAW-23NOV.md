@@ -1,3 +1,5 @@
+> **SQL SUPER ADVANCE LAW (his 12 Dec 2026, STANDING): every SQL in the repo is written at the world's super advance level AFTER reading the old E-series and keeping it in front; header line `-- E-SERIES-READ:`, the toolbox and the gate check are in docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md.**
+
 # SQL WORLD-CLASS LAW (Chairman Nauman Sherwani, 23 Nov 2026 06:01 PKT, STRICT, EVERY SQL of the whole website)
 His word: "agar sql jab bhi aye gate ko bata do, sab jagah locked kero. Duniya ka advance sql likhna hai hamesha, beshak yeh founder side account ka ho ya users/awam side ka. Yeh rule gate walay rule sari website ke liye hain. Web research pehle, phir list rows, ADVANCE-RESEARCH line, CURRENT.md: woh intact rahay, bus us main add kero ke yeh awam aur founder pe bhi apply hoga Claude ke uper."
 APPLIES TO: founder (docs/cursor-work/sql E-series), awam/user, Admin Desk (docs/claude/anexomail-command-center/admin-desk/sql AD-series), shared. No folder is outside it.

@@ -513,7 +513,7 @@ if _desk_code and os.path.exists(cur):
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -623,6 +623,50 @@ for _sf in _sqlnew:
         fail("SQL ADVANCE DEPTH", f"{_sf}: only {len(_hit)} of 9 advance markers ({', '.join(_hit)}); world-class Desk SQL needs at least 6 of: {', '.join(_adm)}")
     if re.search(r"UNION ALL SELECT '[^']*',\s*0(::\w+)?\s*(\n|$)", _st) or re.search(r"\bOR true,\s*'", _st):
         fail("SQL ADVANCE DEPTH", f"{_sf}: a fake signal (a hard-coded zero as a measured value, or an always-true selftest). Zero must come from real rows; a test must be able to fail (his FUTURE-PROOF law)")
+
+# E-SERIES ADVANCE DEPTH (his 12 Dec 2026 00:42 PKT, STANDING, every NEW awam or founder docs/cursor-work/sql/E<n>_*.sql from E228; his words: "SQL HAMESHA DUNIYA KA SUPER ADVANCE, PICHLAY E-SERIES SAB READ KERO, PHIR UN KO SAMNE RAKH KE SQL LIKHA JAYE GA"): the same depth the Desk AD files already must show (SQL ADVANCE DEPTH) now holds for the E-series.
+# A NEW E-file needs (1) a header line '-- E-SERIES-READ:' (first 60 lines, continuation lines start with '--   ') that names at least 3 OLDER E numbers whose files exist, (2) at least 6 of 12 advance markers in its CODE (comment lines do not count),
+# (3) at least 10 asserted selftest facts and a REFUSAL test, (4) no fake signal (a hard-coded zero as a measured value, an always-true test), (5) a CHECK file with at least 8 rows. Adding checks only; nothing is loosened.
+import glob as _eg
+_eadv = {"closed list or CHECK constraint": r"\bCHECK \(", "pinned search_path": r"SET SEARCH_PATH", "REVOKE FROM PUBLIC": r"REVOKE[^;]*FROM PUBLIC", "hash-chain ledger line": r"ORG_LEDGER_APPEND225|PREV_HASH|_LEDGER_APPEND|HASH CHAIN",
+         "SHA-512 beside SHA-256": r"SHA512|SHA-512", "DDL guard (event trigger)": r"CREATE EVENT TRIGGER", "ENABLE ALWAYS trigger or RESTRICTIVE policy": r"ENABLE ALWAYS TRIGGER|AS RESTRICTIVE", "lock or idempotent writer": r"PG_ADVISORY_XACT_LOCK|FOR UPDATE|IDEMPOTENT",
+         "forced row level security": r"FORCE ROW LEVEL SECURITY", "parity or property proof": r"PARITY|PROPERTY|PROPERTIES", "dry run or rolled-back probe": r"DRY.?RUN|ROLLBACK", "drift census or self-audit invariant": r"DRIFT|_AUDIT\(|INVARIANT"}
+for _sf in _sqlnew:
+    _em = re.search(r"docs/cursor-work/sql/E(\d+)_[^/]*\.sql$", _sf.replace("\\", "/"))
+    if not _em or int(_em.group(1)) < 228:
+        continue
+    try:
+        _st = open(_sf, errors="ignore").read()
+    except OSError:
+        continue
+    _own = int(_em.group(1))
+    _ls = _st.splitlines()[:60]
+    _ri = next((i for i, l in enumerate(_ls) if l.startswith("-- E-SERIES-READ:")), None)
+    if _ri is None:
+        fail("E-SERIES ADVANCE DEPTH", f"{_sf}: the first 60 lines need '-- E-SERIES-READ: <older E files read and what was taken from each>' (his 12 Dec 2026 law: read the old E-series first, then write)")
+    else:
+        _rt = _ls[_ri]
+        _rj = _ri + 1
+        while _rj < len(_ls) and _ls[_rj].startswith("--   "):
+            _rt += " " + _ls[_rj]
+            _rj += 1
+        _nums = sorted({int(x) for x in re.findall(r"\bE(\d{1,3})\b", _rt) if int(x) < _own and _eg.glob(f"docs/cursor-work/sql/E{int(x)}_*.sql")})
+        if len(_nums) < 3:
+            fail("E-SERIES ADVANCE DEPTH", f"{_sf}: E-SERIES-READ names only {len(_nums)} older E file(s) that exist ({_nums}); at least 3 older E numbers with a file are needed (his 12 Dec law)")
+    _code = "\n".join(l for l in _st.splitlines() if not l.lstrip().startswith("--")).upper()
+    _eh = [n for n, pat in _eadv.items() if re.search(pat, _code)]
+    if len(_eh) < 6:
+        fail("E-SERIES ADVANCE DEPTH", f"{_sf}: only {len(_eh)} of 12 advance markers in the CODE ({', '.join(_eh)}); world-class E-series SQL needs at least 6 of: {', '.join(_eadv)}")
+    _facts = len(re.findall(r"PG_TEMP\.\w*_OK\(", _code)) + len(re.findall(r"RAISE EXCEPTION", _code))
+    if _facts < 10 or "REFUS" not in _code:
+        fail("E-SERIES ADVANCE DEPTH", f"{_sf}: the selftest asserts {_facts} facts and {'has' if 'REFUS' in _code else 'has NO'} refusal test; at least 10 asserted facts and one REFUSAL test are needed")
+    if re.search(r"UNION ALL SELECT '[^']*',\s*0(::\w+)?\s*(\n|$)", _st) or re.search(r"\bOR true,\s*'", _st):
+        fail("E-SERIES ADVANCE DEPTH", f"{_sf}: a fake signal (a hard-coded zero as a measured value, or an always-true test); a test must be able to fail")
+    _cmm = re.search(r"-- CHECK-FILE: (\S+)", "\n".join(_ls))
+    if _cmm and os.path.exists(_cmm.group(1)):
+        _ct = open(_cmm.group(1), errors="ignore").read().upper()
+        if _ct.count("UNION ALL SELECT") + 1 < 8 and _ct.count("SELECT '") < 8:
+            fail("E-SERIES ADVANCE DEPTH", f"{_cmm.group(1)}: the CHECK file has fewer than 8 rows")
 
 # SQL RECEIPT + TEST QUALITY (his 29 Nov 2026 18:50, in anger: "fake test jhoota kaam cheating nahi chalay ga ... jab tak gate approve na kare ke yeh duniya ka advance sql hai tab tak no commit"): list = docs/claude/anexomail-command-center/admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
 # Every ADDED or CHANGED canonical Desk AD*.sql needs (1) a receipt line in tests/SIM-RECEIPT.txt with the SHA-256 of the file as it is now (written only by tests/sim-twice.sh from a real fresh-PG16 run twice + selftest), (2) a selftest with at least 15 asserted facts and at least one refusal,

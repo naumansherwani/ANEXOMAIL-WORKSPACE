@@ -1,3 +1,5 @@
+> **SQL SUPER ADVANCE LAW (his 12 Dec 2026, STANDING): every SQL in the repo is written at the world's super advance level AFTER reading the old E-series and keeping it in front; header line `-- E-SERIES-READ:`, the toolbox and the gate check are in docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md.**
+
 # SQL SCHEMA-FIRST LAW (founder 20 Nov 2026 20:35 PKT, STRICT, founder AND awam)
 
 Before ANY new SQL file is written, in ANY folder of the repo:
