@@ -12,6 +12,9 @@
 | L7 | 822 frozen Lovable files (475 endpoints) still run on Bun: banned for the website server | AW1 |
 | L8 | Landing page may link to the AI product before July 2027 (must show only "Coming soon") | AWAM-BLUEPRINT-ALPHABETIC section A |
 | L9 | Swiss company and Swiss data-protection program not written anywhere | this file, section SWISS |
+| L10 | A new employee's first sign-in has no password-free road: Google's bulk upload hands each person a password by hand; ours has no employee invitation screen, so a password would have to be passed on (the /join page, team.invites.* and the passkey and email-link sign-in exist, but nothing joins them for a company's people) | his 11 Dec 18:41 order, AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 3, AWAM-USER-AND-DOMAIN-EASE-GAPS-11DEC.md G8 |
+| L11 | Max and Premium use another package's numbers: the Max Domains page says 0 of 3 mailboxes, the Org overview says Seats used 1/1, storage_plans has no row for business_max or business_premium, several SQL and Rust plan lists do not know them (cause of the mailbox number not yet proven on his live database) | seen in my live Chrome 11 Dec, sql/phase48_storage_quota.sql, AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 9 (the register) |
+| L12 | A company owner cannot bring a person in: Org Members has only Revoke, the invitation screen is on the founder host's admin page, and Create address makes an address without a person, a personal email, an invitation or a first login | seen in my live Chrome 11 Dec, src/lib/domains.ts, src/lib/team.ts, AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 2 |
 ## THE ORDER (each phase GREEN only with WIRED: YES / REAL: YES / TECH-LAW CHECKED, seen at 390 / 820 / 1200+; awam gate and awam pull, never mixed with the founder or the Desk)
 | Phase | Fixes | Work | Advance technology |
 |---|---|---|---|
@@ -24,6 +27,9 @@
 | AWL-7 | L7 | Lovable-to-Rust migration with a loophole pass per file (AW1) | Rust twins, parity tests, loophole pass per file |
 | AWL-8 | L8 | Landing: no AI links, "Coming soon" only | static check + gate rule |
 | AWL-9 | L9 | SWISS program (below) | legal + technical records |
+| AWL-10 | L10 | AW-PEOPLE-B: first sign-in by a passkey link, recovery codes shown once, email link for a device without passkey, no password ever handed over (method and loopholes: AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 3). Starts only after the Lovable cleanup, his word and his demo | WebAuthn registration, team_invite_accept SQL door, DBSC, generic errors, Rule 52 |
+| AWL-11 | L11 | AW-LIMITS: Max and Premium own numbers, at the END (P10), through the register in AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 9; every migration phase appends the plan lists it meets | PostgreSQL extension in the E219 to E221 style, Rust area gates, live Chrome at 390, 820, 1200+ |
+| AWL-12 | L12 | AW-PEOPLE-A Add a person, AW-DOMAIN-A hand-over line, AW-PEOPLE-C CSV with preview, AW-PEOPLE-D leaving with hand-over (sections 2, 4, 5, 6 of the same file) | atomic SQL doors (E224 style), signed Rust procedures, kernel-verified answers, React 19 |
 ## SWISS (L9): what is verified and what is NOT
 VERIFIED (Swiss government SME portal kmu.admin.ch, page "New Federal Act on Data Protection (nFADP)", read 24 Nov 2026): keep a record of processing activities (SMEs may be exempt where processing has limited risk); notify the FDPIC promptly of a data security breach; privacy by design; privacy by default (products configured to protect data without user action); genetic and biometric data are sensitive; profiling is covered.
 NOT VERIFIED (the page does not say, and no legal source was read): data protection impact assessments, processor contracts, fines, cross-border transfer rules, Swiss representative for foreign companies, data protection advisor. These need a Swiss lawyer. NOT legal advice.
