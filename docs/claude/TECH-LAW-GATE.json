@@ -11895,6 +11895,9 @@
   {"id": "BL-AWAM-ORG-62", "file": "docs/cursor-work/server/org-heads-proof.sh", "must": "no company has an admin action yet, so there is nothing to sign", "status": "ok", "why": "P7 Org ORG-S2: READ-ONLY PROOF IN PLAIN WORDS", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-63", "file": "server/rust/orgx_glue.rs", "must": "head_state", "status": "ok", "why": "P7 Org ORG-S2: ORG.AUDIT ADDITIVE FIELD", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-64", "file": "server/org-witness/e2e/e2e.py", "must": "equivocation: reported with the witness' signature as evidence", "status": "ok", "why": "P7 Org ORG-S2: END-TO-END TEST", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-65", "file": "docs/claude/RULE-52-COMBO-LAW-24NOV.md", "must": "TWENTY-NINTH ENTRY (11 Dec 2026, awam ORG-S2", "status": "ok", "why": "P7 Org ORG-S2: RULE 52 COMBO LAW, TWENTY-NINTH ENTRY (awam ORG-S2)", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-65", "file": "docs/claude/RULE-52-COMBO-LAW-24NOV.md", "must": "TWENTY-NINTH ENTRY (11 Dec 2026, awam ORG-S2", "status": "ok", "why": "P7 Org ORG-S2: RULE 52 COMBO LAW, TWENTY-NINTH ENTRY (awam ORG-S2)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-66", "file": "docs/claude/AWAM-TEST-ACCOUNT-IS-A-REAL-USER-11DEC.md", "must": "A TEST ACCOUNT IS A REAL USER", "status": "ok", "why": "P7 Org: his standing mindset, a test account is a real user, only the payment differs", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-67", "file": "docs/claude/AWAM-TEST-ACCOUNT-WAY-10DEC.md", "must": "A TEST ACCOUNT IS A REAL USER", "status": "ok", "why": "P7 Org: the test account way file points to the mindset", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-68", "file": "docs/claude/AWAM-MAX-TABLE-11DEC.md", "must": "A TEST ACCOUNT IS A REAL USER", "status": "ok", "why": "P7 Org: the Max table points to the mindset", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

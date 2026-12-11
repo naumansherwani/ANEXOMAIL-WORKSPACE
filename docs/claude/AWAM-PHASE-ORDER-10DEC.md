@@ -1,4 +1,6 @@
 # AWAM PHASE ORDER, ONE LIST, STRICT, ONE PHASE AT A TIME (his 10 Dec 2026 19:49 PKT order: the earlier list of footer promises and loopholes stays FIRST and intact; the Google and Zoho findings are put INSIDE the order, they do not push anything ahead)
+> **A TEST ACCOUNT IS A REAL USER (his 11 Dec 2026 word, standing):** the only difference is that it logs in without paying; no fake, mock or seeded data, ever; an empty workspace with a live wire is the real thing. Full rule and the list of differences: docs/claude/AWAM-TEST-ACCOUNT-IS-A-REAL-USER-11DEC.md
+
 
 > ## >>> AWAM PROMISES (his 11 Dec 2026 00:10 PKT, STANDING, STRICT): the sign-in page and footer text of the awam site is a PROMISE to customers; the exact text and the honest state of every line is in docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md. Every awam phase says which line it moves; a line is LIVE only with his server paste or my live Chrome proof; no new technology sentence on any screen. <<<
 

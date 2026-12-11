@@ -1,4 +1,6 @@
 # AWAM TEST ACCOUNTS: THE WAY (saved 10 Dec 2026 03:5x PKT by his word: TAREEKA KO SAVE KERO KISI FOLDER MAIN)
+> **A TEST ACCOUNT IS A REAL USER (his 11 Dec 2026 word, standing):** the only difference is that it logs in without paying; no fake, mock or seeded data, ever; an empty workspace with a live wire is the real thing. Full rule and the list of differences: docs/claude/AWAM-TEST-ACCOUNT-IS-A-REAL-USER-11DEC.md
+
 
 This is the ONE way every awam package test account is made and given its password. It is the Hub / Lovable-gold way. It was proven on his server on 10 Dec 2026
 (business.max.test and business.premium.test: password set, GoTrue password-grant HTTP 200 for both). Never invent another way.

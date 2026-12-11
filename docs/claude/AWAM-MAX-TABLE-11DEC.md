@@ -1,4 +1,6 @@
 # AWAM BUSINESS MAX TABLE (his 11 Dec 2026 18:56 PKT order: "write these things in a Max table in the repo; we follow the table; whenever something is added or removed we compare, and decide with the code and the table in front of us")
+> **A TEST ACCOUNT IS A REAL USER (his 11 Dec 2026 word, standing):** the only difference is that it logs in without paying; no fake, mock or seeded data, ever; an empty workspace with a live wire is the real thing. Full rule and the list of differences: docs/claude/AWAM-TEST-ACCOUNT-IS-A-REAL-USER-11DEC.md
+
 
 SIDE: AWAM main line. This is THE table for what makes Business Max itself. It sits beside the technology-by-package table (docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md) and the package chart (docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md); where the three differ, his word and the dated decision log at the bottom of this file win.
 
