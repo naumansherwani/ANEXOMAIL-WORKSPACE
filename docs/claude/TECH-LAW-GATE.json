@@ -11858,6 +11858,7 @@
   {"id": "BL-AWAM-ORG-25", "file": "docs/claude/RULE-52-COMBO-LAW-24NOV.md", "must": "TWENTY-SEVENTH ENTRY", "status": "ok", "why": "P7 Org: combo law entry", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-26", "file": "docs/cursor-work/sql/E224_org_atomic_doors.sql", "must": "witness_host_not_own", "status": "ok", "why": "P7 Org: zero-vendor witness rule (own servers and Hetzner Storage Box only)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-27", "file": "docs/cursor-work/sql/E224_org_atomic_doors.sql", "must": "org_orgid_sync224", "status": "ok", "why": "P7 Org: legacy-schema guard (org_id missing on an old table)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-28", "file": "docs/cursor-work/sql/E224_org_atomic_doors.sql", "must": "lower(m.role::text)", "status": "ok", "why": "P7 Org: enum-type guard (org_role enum on the live org_members)", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-28", "file": "docs/cursor-work/sql/E224_org_atomic_doors.sql", "must": "lower(m.role::text)", "status": "ok", "why": "P7 Org: enum-type guard (org_role enum on the live org_members)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-29", "file": "docs/cursor-work/sql/E224_org_atomic_doors.sql", "must": "revoke update, delete, truncate, references, trigger on public.org_chain_heads224 from service_role", "status": "ok", "why": "P7 Org: platform default-privilege guard (service role keeps no update, delete or truncate on the evidence tables)", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

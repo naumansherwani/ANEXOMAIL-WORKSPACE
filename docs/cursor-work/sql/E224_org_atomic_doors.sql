@@ -449,6 +449,8 @@ alter table public.org_chain_heads224 enable row level security;
 alter table public.org_chain_heads224 force row level security;
 revoke all on public.org_chain_heads224 from public, anon, authenticated;
 grant select, insert on public.org_chain_heads224 to service_role;
+-- 11 Dec 2026 (his live Supabase): the platform hands the service role every right on a NEW table by default privileges, so the grant above alone leaves update, delete and truncate in place. Take them back explicitly.
+revoke update, delete, truncate, references, trigger on public.org_chain_heads224 from service_role;
 drop policy if exists org_chain_heads224_service on public.org_chain_heads224;
 do $$ begin execute format('create policy org_chain_heads224_service on public.org_chain_heads224 for all to service_role, %I using (true) with check (true)', current_user); end $$;
 
@@ -741,6 +743,7 @@ alter table public.org_witnesses224 enable row level security;
 alter table public.org_witnesses224 force row level security;
 revoke all on public.org_witnesses224 from public, anon, authenticated;
 grant select, insert, update on public.org_witnesses224 to service_role;
+revoke delete, truncate, references, trigger on public.org_witnesses224 from service_role;   -- update stays: only the one-time retirement stamp, the guard trigger enforces that
 drop policy if exists org_witnesses224_service on public.org_witnesses224;
 do $$ begin execute format('create policy org_witnesses224_service on public.org_witnesses224 for all to service_role, %I using (true) with check (true)', current_user); end $$;
 
@@ -792,6 +795,7 @@ alter table public.org_chain_cosigs224 enable row level security;
 alter table public.org_chain_cosigs224 force row level security;
 revoke all on public.org_chain_cosigs224 from public, anon, authenticated;
 grant select, insert on public.org_chain_cosigs224 to service_role;
+revoke update, delete, truncate, references, trigger on public.org_chain_cosigs224 from service_role;
 drop policy if exists org_chain_cosigs224_service on public.org_chain_cosigs224;
 do $$ begin execute format('create policy org_chain_cosigs224_service on public.org_chain_cosigs224 for all to service_role, %I using (true) with check (true)', current_user); end $$;
 
@@ -878,6 +882,7 @@ alter table public.org_member_events224 enable row level security;
 alter table public.org_member_events224 force row level security;
 revoke all on public.org_member_events224 from public, anon, authenticated;
 grant select, insert on public.org_member_events224 to service_role;
+revoke update, delete, truncate, references, trigger on public.org_member_events224 from service_role;
 drop policy if exists org_member_events224_service on public.org_member_events224;
 do $$ begin execute format('create policy org_member_events224_service on public.org_member_events224 for all to service_role, %I using (true) with check (true)', current_user); end $$;
 
