@@ -27,7 +27,8 @@ Reading: the first column counts the endpoints that START at that package (ENDPO
 | P1 | Max look | installed, his 390/820 looks and the emoji art look pending |
 | P2 | Money wall E222 | GREEN |
 | P3 | Screens and census read only the real views | installed; money-data look and write revoke pending |
-| NOW | ORG (first Business phase, his go): 19 Rust twins, spec lovable-gold/awam/server/routes/org.ts, frontend unchanged (all calls go through rpcOrRest) | started, not GREEN |
+| NOW | ORG (first Business phase, his go): 19 Rust twins + 6 thin ones + SQL E224 (1,217 lines), spec lovable-gold/awam/server/routes/org.ts, frontend unchanged (all calls go through rpcOrRest) | written and tested, NOT installed, not GREEN |
+| ORG-S1..S4 | Org sub-phases, NEXT after his install paste: S1 browser verifies Org answers, S2 head signer and own witnesses, S3 buttons (his demo first), S4 Hub writes staff access (Hub lane) | planned, nothing built; package split in AWAM-PHASE-ORDER-10DEC.md (Basic and Pro get none of the four: they have no Org area) |
 | P7 | The rest of the migration by area: Business leftovers (settings, security, crm), files, Basic foundation (auth, billing-sync, trial), ANEXOChat last | after Org |
 | P4 | Kernel verifies every answer (HMAC + SHA-2 + Ed25519 + ML-DSA-65) | layer on the migrated areas |
 | P5 | WebTransport primary, honest 30 s poll fallback for every plan | layer |
