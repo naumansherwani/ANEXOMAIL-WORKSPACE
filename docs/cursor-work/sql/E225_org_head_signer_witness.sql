@@ -62,7 +62,7 @@ language sql immutable parallel safe set search_path = public, pg_temp as $$
 $$;
 
 create or replace function public.org_e225_frozen() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public, pg_temp as $$
 begin
   raise exception 'this E225 table is append-only (% blocked)', tg_op using errcode = '42501';
 end;
@@ -70,7 +70,7 @@ $$;
 
 -- the only change a row may ever have: retired_at goes from null to a time
 create or replace function public.org_e225_retire_only() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public, pg_temp as $$
 begin
   if tg_op = 'UPDATE' and old.retired_at is null and new.retired_at is not null and to_jsonb(new) - 'retired_at' = to_jsonb(old) - 'retired_at' then return new; end if;
   raise exception 'this E225 table only allows the one-time retirement stamp (% blocked)', tg_op using errcode = '42501';
@@ -442,7 +442,7 @@ create table if not exists public.org_witness_auth_fail225 (
   primary key (witness, bucket)
 );
 create or replace function public.org_e225_counter_only() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public, pg_temp as $$
 begin
   if tg_op = 'UPDATE' and new.n = old.n + 1 and new.witness = old.witness and new.bucket = old.bucket then return new; end if;
   raise exception 'the failure counter only counts up by one (% blocked)', tg_op using errcode = '42501';

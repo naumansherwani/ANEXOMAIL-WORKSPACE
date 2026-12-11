@@ -1,5 +1,5 @@
 
--- CHECK E225 (22 rows): every row ok = true. Read only (nothing is written, no right is granted). An unknown witness name never writes a failure row.
+-- CHECK E225 (23 rows): every row ok = true. Read only (nothing is written, no right is granted). An unknown witness name never writes a failure row.
 select item, ok from (
 select 1 as n, 'E225 the nine new tables exist, row level security is ON and FORCED for every one of them' as item,
   (select count(*) from pg_class c where c.relname in ('org_system_ledger225','org_head_keys225','org_head_seals225','org_split_view225','org_witness_tokens225','org_witness_auth_fail225','org_quorum_policy225')
@@ -61,4 +61,6 @@ union all select 21, 'E225 the head guard refuses a head with an unregistered ke
   (public.org_head_publish225('00000000-0000-0000-0000-00000000e225', 1, repeat('0', 64), '2222222222222222', repeat('e', 128), repeat('f', 6618)) ->> 'error') = 'key_not_registered'
 union all select 22, 'E225 no witness in the registry is outside the two own kinds (zero-vendor rule of E224 still holds)',
   not exists (select 1 from public.org_witnesses224 w where not ((w.kind = 'own_server' and w.host ~ '^([a-z0-9-]+\.)+anexomail\.com$') or (w.kind = 'storage_box' and w.host ~ '^[a-z0-9-]+\.your-storagebox\.de$')))
+union all select 23, 'E225 every function of this file has its search_path pinned (the E65 rule: a function without it is changed by the E65 sweep)',
+  not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '(225|e225)' and (p.proconfig is null or array_to_string(p.proconfig, ' ') not like '%search_path=%'))
 ) q order by n;
