@@ -47,10 +47,28 @@ What the ONE call does, in one transaction (all or nothing): widens every closed
 
 What it REFUSES (as data on a dry run): a bad or reserved name, an existing plan, an unknown or per-mailbox clone, a taken rank without the shift, a rank against the price order, a price that another plan has, a number that breaks the ladder (a dearer package never gets less), a missing reason.
 
-What stays CODE (the answer lists it by name in `still_names_clone`): the support hours of `enqueue_founder_reply`, the Rust and TypeScript plan lists (`plan-surface.ts` and the Rust gates; run `python3 docs/cursor-work/server/plan-sites-scan.py`), the public plans page. His 10 Dec word stands: no new plan table in Rust; every area migrated in P7 asks the database for a limit, never for a plan name.
+What stays CODE (the answer lists it by name in `still_names_clone`): the Rust and TypeScript plan lists (`plan-surface.ts` and the Rust gates; run `python3 docs/cursor-work/server/plan-sites-scan.py`), the public plans page. His 10 Dec word stands: no new plan table in Rust; every area migrated in P7 asks the database for a limit, never for a plan name.
 
 Prove after: `plan-data-look.sh` section 9 (census empty, the billing card of each test account), then my own Chrome look.
 
 Raise a limit of any package (also a new one): section A, `package_limit_set230`.
 
 Rules that never bend: the SQL that exists is EDITED (his 12 Dec 02:43 word), never a new file on top; a changed file runs again through the SQL line, so every file is idempotent and is run twice on a scratch database built from the real files before it reaches him; billing and Polar payment code stay untouched (only the display reads the chart); Hub and awam code are never mixed.
+
+
+## D. Support hours of a package: DATA, ONE CALL (E230 section 14, 12 Dec 2026 03:3x, his 03:14 word: the four code places need the world's solution)
+
+Before: `enqueue_founder_reply` carried the plan names and their hours as a fixed list, so every new package got the Basic 72 hours. Now the hours live in `package_support_hours230` (walled table, forced row level security, three ENABLE ALWAYS walls, every change one line on the governance chain with SHA-256 AND SHA-512). The function reads the table and names no plan. A contract plan is a plan of `workspace_plans` with `active = false` (the E201 rule). The add door copies the hours of the plan the new one behaves like.
+
+```sql
+-- look first (writes nothing; says if the reply queue list of hours would widen)
+select public.package_support_set230('business_max', 8, 'his word <date>: Max answers in 8 hours', false);
+-- then the same call with true
+select public.package_support_set230('business_max', 8, 'his word <date>: Max answers in 8 hours', true);
+```
+
+Refusals (as data): unknown plan, hours outside 1 to 168, a reason under 10 characters, a dearer package slower than a cheaper one (`slower_than_cheaper:<plan>`), a cheaper package faster than a dearer one (`faster_than_dearer:<plan>`). The reply queue keeps a CLOSED list of hours (phase63: 12, 24, 48, 72); a number outside it would make the queue refuse the row and the customer would get no reply clock, so the door only WIDENS that list first (one ledger line).
+
+## E. The capability law for the Rust and TypeScript code (the last two code places)
+
+The world's way (Stigg, Lago, Salable, Stripe's active entitlement summary): code asks "what may this customer do, how much", never "which plan is this". The database now answers that in ONE call: `package_entitlements230(plan)` returns every number, feature and support hour of a package from data. In P7, area by area (his 10 Dec word: no new plan table in Rust), each migrated area asks this answer (or the area's own SQL door that reads it) instead of carrying a list of plan names; the PLAN SITES gate already refuses a new file that names Business Pro and forgets Premium and Max. The public plans page (`WORKSPACE_PLANS` in `src/lib/plans.ts`) is a marketing page that he words himself; it is not a gate and stays as it is unless he says.

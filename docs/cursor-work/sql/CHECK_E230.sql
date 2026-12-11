@@ -57,4 +57,31 @@ union all select 16, 'E230 ADD DOOR: a DRY RUN of the add door writes nothing (t
 union all select 17, 'E230 ADD DOOR: every plan the door added is one line on the governance chain with SHA-256 AND SHA-512 (none yet is fine) and the DDL guard of the fixed lists is armed (or event triggers are not allowed here)',
   not exists (select 1 from public.org_system_ledger225 l where l.kind = 'package.plan.add' and (coalesce(l.payload ->> 'sha256', '') !~ '^[0-9a-f]{64}$' or coalesce(l.payload ->> 'sha512', '') !~ '^[0-9a-f]{128}$'))
   and (exists (select 1 from pg_event_trigger where evtname = 'package_plan_guard230') or not exists (select 1 from pg_event_trigger where evtname = 'plan_limits_guard229'))
+union all select 18, 'E230 SUPPORT RULE IS DATA: package_support_hours230 exists, row level security on and forced, its three walls ENABLE ALWAYS, no client role can read it, the service role can only read it, and every package of the chart has a row',
+  to_regclass('public.package_support_hours230') is not null
+  and (select relrowsecurity and relforcerowsecurity from pg_class where oid = to_regclass('public.package_support_hours230'))
+  and (select count(*) = 3 from pg_trigger g where g.tgrelid = to_regclass('public.package_support_hours230') and g.tgname in ('psh230_guard', 'psh230_trunc', 'psh230_ledger') and g.tgenabled = 'A')
+  and not has_table_privilege('anon', 'public.package_support_hours230', 'select') and not has_table_privilege('authenticated', 'public.package_support_hours230', 'select')
+  and not has_table_privilege('service_role', 'public.package_support_hours230', 'insert,update,delete')
+  and not exists (select 1 from public.package_fact f where not exists (select 1 from public.package_support_hours230 s where s.plan = f.plan))
+  and not exists (select 1 from public.package_support_unqueueable230())
+union all select 19, 'E230 LIVE DATA, the support ladder: a package that costs more never answers slower than a package that costs less (census EMPTY)',
+  to_regprocedure('public.package_support_ladder230()') is not null and not exists (select 1 from public.package_support_ladder230())
+union all select 20, 'E230 enqueue_founder_reply reads its hours and its contract plans from data (package_support_hours230, workspace_plans.active) and names no plan; one ledger line with SHA-256 AND SHA-512 recorded the edit',
+  case when to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)') is null then true
+       else coalesce((select p.prosrc like '%package_support_hours230%' and p.prosrc not like '%business_max%' and p.prosrc not like '%when ''pro'' then 48%'
+                      from pg_proc p where p.oid = 'public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)'::regprocedure), false)
+            and exists (select 1 from public.org_system_ledger225 l where l.kind = 'plan.function' and l.subject = 'enqueue_founder_reply' and l.payload ->> 'op' = 'support_from_data'
+                        and (l.payload ->> 'sha256') ~ '^[0-9a-f]{64}$' and (l.payload ->> 'sha512') ~ '^[0-9a-f]{128}$') end
+union all select 21, 'E230 the support door: package_support_set230 is service role only, and a dry run that would make the dearest package slower than a cheaper one is refused as data and writes nothing',
+  not has_function_privilege('anon', 'public.package_support_set230(text,integer,text,boolean)', 'execute') and not has_function_privilege('authenticated', 'public.package_support_set230(text,integer,text,boolean)', 'execute')
+  and has_function_privilege('service_role', 'public.package_support_set230(text,integer,text,boolean)', 'execute')
+  and ((select public.package_support_set230(f.plan, 168, 'CHECK_E230 dry run only, writes nothing', false) from public.package_fact f order by f.price_gbp_month desc limit 1) ->> 'applied')::boolean is false
+union all select 22, 'E230 ENTITLEMENT SUMMARY: package_entitlements230 answers every package of the chart with its own numbers and support hours (service role only), and nothing for an unknown plan',
+  to_regprocedure('public.package_entitlements230(text)') is not null
+  and not has_function_privilege('anon', 'public.package_entitlements230(text)', 'execute') and not has_function_privilege('authenticated', 'public.package_entitlements230(text)', 'execute')
+  and not exists (select 1 from public.package_fact f where public.package_entitlements230(f.plan) is null
+                    or (public.package_entitlements230(f.plan) ->> 'storage_gb')::numeric is distinct from f.storage_gb
+                    or (public.package_entitlements230(f.plan) ->> 'support_hours') is null)
+  and public.package_entitlements230('check_e230_no_such_plan') is null
 ) t order by n;

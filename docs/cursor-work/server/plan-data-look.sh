@@ -69,4 +69,10 @@ for em in business.max.test@anexomail.com business.premium.test@anexomail.com; d
     echo "billing card $em: $(P -c "select (b->>'display_name')||' | GBP '||(b->>'price_per_seat')||' | state '||(b->>'state')||' | users '||coalesce(b->>'user_cap','(unlimited card)')||' | storage GB '||coalesce(b->>'storage_pooled_gb','-') from (select public.get_billing_subscription('$U2') as b from (select set_config('request.jwt.claim.role','service_role',true)) s) x" | head -1)"
   fi
 done
+echo "== 10 support rule as data (E230 section 14)"
+P -c "select 'support hours: '||coalesce((select string_agg(plan||'='||hours, ', ' order by hours desc, plan) from public.package_support_hours230),'table nahi (E230 section 14 abhi nahi chali)')" | head -1
+P -c "select 'reply queue accepts hours: '||coalesce(array_to_string(public.package_support_queue_hours230(), ','),'function nahi')" 2>/dev/null | head -1
+P -c "select 'support ladder breaks: '||count(*) from public.package_support_ladder230()" 2>/dev/null | head -1
+P -c "select 'enqueue_founder_reply reads the table: '||(prosrc like '%package_support_hours230%')::text||' | still names business_max: '||(prosrc like '%business_max%')::text from pg_proc where proname='enqueue_founder_reply' limit 1" | head -1
+P -c "select 'entitlement summary business_max: '||coalesce((public.package_entitlements230('business_max') - 'features')::text,'function nahi')" 2>/dev/null | cut -c1-400 | head -1
 echo "DONE: read only, nothing was changed"

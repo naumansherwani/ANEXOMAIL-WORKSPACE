@@ -28,6 +28,10 @@
 --   5) SELFTEST: asserted facts, run twice: dry run writes nothing, a real raise reaches every place, the guard is satisfied in the right order, the other plans are untouched (hash), parity of file_chart, ladder and input refusals, rolled back.
 -- HOW TO RAISE A LIMIT AFTER THIS FILE (docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md): select public.package_limit_set230('business_premium', 'storage_gb', 80000, 'his word 12 Dec 2026: Premium pool raised', false); look; then the same with true.
 -- Needs E201, E225, E226, E227, E228 and E229 (the file stops with a plain line when one is missing).
+-- EDITED AGAIN 12 Dec 2026 03:3x PKT (his 03:14 word: the four code places need the world's solution, the database way; keep the codes intact): section 14 makes the SUPPORT RULE data:
+--   package_support_hours230 (walled, forced RLS, ENABLE ALWAYS, ledger SHA-256 AND SHA-512), the one door package_support_set230 (dry run, ladder, it only WIDENS the reply queue's closed list of hours),
+--   enqueue_founder_reply reads the table and names no plan (parity: the six packages answer exactly the old hours), the add door copies the hours, package_entitlements230 = the entitlement
+--   summary of one package (every number, feature and support hour in one answer) that the Rust and TypeScript code is meant to ask, area by area in P7. Selftest 39 more facts, CHECK rows 18 to 22.
 -- EDITED 12 Dec 2026 02:4x PKT (his words in anger and capitals: FIND THE ROOT SOLUTION, LOOK AT THE TOP SITES; and 02:43: DO NOT WRITE SQL ON SQL, EDIT THE SQL THAT EXISTS AND MAKE IT THE WORLD'S MOST ADVANCED): this file is now the ONE PACKAGE DOOR: it RAISES or LOWERS
 --   a limit (package_limit_set230, above) AND it ADDS a package (package_plan_add230, below). No new E-file was written for it.
 --   ROOT CAUSE FOUND IN THE REPO: a plan lives in FIFTEEN places; seven are DATA (workspace_plans, package_fact, package_seat_cap, file_plan_limits, chat_phase_entitlements, storage_plans, plan_catalog with its interop matrix, chat_plans226), six are CLOSED LISTS
@@ -38,7 +42,7 @@
 --   (9) a census demanded EMPTY: package_plan_rows_missing230, package_closed_lists_missing230, package_plan_drift230; (10) package_plan_add230: DRY RUN by default; with apply: one lock, the closed lists, the plan row (active false, not for sale), the chart,
 --   file_chart then file_plan_limits, chat entitlements, storage, catalog (shift when asked), the whole interop matrix, the chat list, the rank list, one ledger line (SHA-256 and SHA-512), four read-backs that RAISE so the whole call rolls back;
 --   (11) a DDL guard: a fixed list of plan names can not come back in the three guards; the three fixed lists are EDITED where they live (E227 storage_plans_guard227, E228 plan_data_guard228, section 2 here), so a re-run of E227, E228 or this file keeps them
---   read from package_fact. HONEST LIMITS: the Rust and TypeScript plan lists, the support hours of enqueue_founder_reply, the billing function and the public plans page are CODE; the door returns them by name in still_names_clone. A clone must have a pooled
+--   read from package_fact. HONEST LIMITS: the Rust and TypeScript plan lists and the public plans page are CODE (the support hours became DATA in section 14, the billing card in section 13); the door returns them by name in still_names_clone. A clone must have a pooled
 --   storage row (Business Pro, Business Premium, Business Max). A rank between two neighbours needs the shift (the catalog allows ranks 0 to 10).
 -- HOW TO ADD A PACKAGE AFTER THIS EDIT: select public.package_plan_add230('business_plus', 'business_premium', 'Business Plus', 5, 7000, 30000, 80, 2.5, 100000, 2000, 'his word <date>: Business Plus between Business Pro and Premium', false, true); look; then
 --   the same call with apply = true.
@@ -654,6 +658,7 @@ begin
        and not exists (select 1 from public.package_file_chart_rows230() c where c.plan = r.plan) then plan := r.plan; missing_in := 'file_chart'; return next; end if;
     if to_regclass('public.plan_interop') is not null and (select count(*) from public.plan_interop i where i.from_plan = r.plan) < 5 * n then plan := r.plan; missing_in := 'plan_interop'; return next; end if;
     if public.plan_rank227(r.plan) < 0 then plan := r.plan; missing_in := 'plan_rank227'; return next; end if;
+    if to_regclass('public.package_support_hours230') is not null and not exists (select 1 from public.package_support_hours230 x where x.plan = r.plan) then plan := r.plan; missing_in := 'package_support_hours230'; return next; end if;
     if to_regclass('public.chat_phase_entitlements') is not null and bp is not null and r.price_gbp_month >= bp
        and exists (select 1 from public.chat_phase_entitlements b where b.plan = 'business_pro' and not exists (select 1 from public.chat_phase_entitlements x where x.plan = r.plan and x.feature = b.feature)) then
       plan := r.plan; missing_in := 'chat_phase_entitlements'; return next;
@@ -822,6 +827,16 @@ begin
     perform public.chat_plan_set226(p, true, 'door E230, behaves like ' || c);
   end if;
   perform public.package_rank_rebuild230();
+  -- 6b) the support rule (section 14): the new plan answers as fast as the plan it behaves like, never slower than a cheaper package
+  if to_regclass('public.package_support_hours230') is not null then
+    perform set_config('anexo.support_reason', 'door E230: ' || p || ' behaves like ' || c, true);
+    insert into public.package_support_hours230 (plan, hours)
+    select p, least(s.hours, coalesce((select min(s2.hours) from public.package_support_hours230 s2 join public.package_fact f2 on f2.plan = s2.plan
+                                        where f2.price_gbp_month <= (select f.price_gbp_month from public.package_fact f where f.plan = p)), s.hours))
+      from public.package_support_hours230 s where s.plan = c
+    on conflict (plan) do nothing;
+    perform set_config('anexo.support_reason', '', true);
+  end if;
 
   -- 7) read-backs that RAISE (the whole call rolls back): rows exist, the interop audit did not grow, the chart equals what is enforced, the plan resolves to itself
   select jsonb_agg(to_jsonb(m)) into miss from public.package_plan_rows_missing230() m where m.plan = p;
@@ -861,7 +876,9 @@ begin
   if tg_event = 'sql_drop' then
     for r in select object_type, object_identity from pg_event_trigger_dropped_objects() loop
       if r.object_type = 'function' and (r.object_identity like 'public.package_plan_add230(%' or r.object_identity like 'public.package_rank_rebuild230(%'
-                                         or r.object_identity like 'public.package_closed_lists230(%' or r.object_identity like 'public.package_plan_rows_missing230(%') then
+                                         or r.object_identity like 'public.package_closed_lists230(%' or r.object_identity like 'public.package_plan_rows_missing230(%'
+                                         or r.object_identity like 'public.package_support_set230(%' or r.object_identity like 'public.package_support_ladder230(%')
+         or (r.object_type = 'table' and r.object_identity = 'public.package_support_hours230') then
         raise exception 'E230 guard: % may not be dropped (the door that adds a plan needs it); disable the event trigger package_plan_guard230 on purpose first', r.object_identity using errcode = '42501';
       end if;
     end loop;
@@ -871,6 +888,10 @@ begin
       if pr.nspname = 'public' and pr.proname = 'get_billing_subscription' and pr.prosrc not like '%package_fact%'
          and exists (select 1 from public.org_system_ledger225 l where l.kind = 'plan.function' and l.subject = 'get_billing_subscription' and l.payload ->> 'op' = 'package_display') then
         raise exception 'E230 guard: public.get_billing_subscription must keep reading package_fact (an old body would show Business Max and Business Premium the Basic price again)' using errcode = '42501';
+      end if;
+      if pr.nspname = 'public' and pr.proname = 'enqueue_founder_reply' and pr.prosrc not like '%package_support_hours230%'
+         and exists (select 1 from public.org_system_ledger225 l where l.kind = 'plan.function' and l.subject = 'enqueue_founder_reply' and l.payload ->> 'op' = 'support_from_data') then
+        raise exception 'E230 guard: public.enqueue_founder_reply must keep reading package_support_hours230 (a fixed list of plans would give every new package the Basic 72 hours)' using errcode = '42501';
       end if;
       if pr.nspname = 'public' and pr.proname in ('package_file_chart_rows230', 'storage_plans_guard227', 'plan_data_guard228') and pr.prosrc not like '%package_fact%' then
         raise exception 'E230 guard: public.% must read its plan list from package_fact (a fixed list of plan names would forget every plan added by the door; E230 add door)', pr.proname using errcode = '42501';
@@ -955,6 +976,390 @@ begin
     'sha512', (select encode(sha512(convert_to(p.prosrc, 'UTF8')), 'hex') from pg_proc p where p.oid = fn)));
 end
 $billing$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 14. the SUPPORT RULE is DATA (his 12 Dec 2026 03:14 word: the four code places need the world's solution; Rule 52 THIRTY-FIRST ENTRY: the entitlements pattern of Salable, Stigg and Lago,
+--     code asks "how many hours for this plan" and never names a plan; the plan to number map is a walled table, changed only through one door, every change a line on the governance chain).
+--     enqueue_founder_reply carried TWO fixed lists (the plans it knows and their hours) and one fixed list of contract plans; a plan added by the door got the Basic 72 hours. Now:
+--     package_support_hours230 holds the hours of every package (seeded with exactly the old numbers: basic 72, pro 48, business 24, business_pro 12, business_premium 12, business_max 12),
+--     the function reads it, a contract plan is a plan of workspace_plans with active = false (the E201 rule), and the add door copies the hours of the plan the new one behaves like.
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create table if not exists public.package_support_hours230 (
+  plan       text primary key check (plan ~ '^[a-z][a-z0-9_]{1,39}$'),
+  hours      integer not null check (hours between 1 and 168),
+  updated_at timestamptz not null default clock_timestamp()
+);
+alter table public.package_support_hours230 enable row level security;
+alter table public.package_support_hours230 force row level security;
+revoke all on table public.package_support_hours230 from public, anon, authenticated, service_role;
+grant select on table public.package_support_hours230 to service_role;
+do $psh_pol$
+begin
+  drop policy if exists psh230_service_read on public.package_support_hours230;
+  create policy psh230_service_read on public.package_support_hours230 for select to service_role using (true);
+  drop policy if exists psh230_owner on public.package_support_hours230;
+  execute format('create policy psh230_owner on public.package_support_hours230 for all to %I using (true) with check (true)', current_user);
+end
+$psh_pol$;
+
+-- the walls: a sold plan's row is never deleted, a plan name never changes, the table is never truncated, every added row and every changed number is one ledger line (SHA-256 AND SHA-512)
+create or replace function public.package_support_guard230() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if tg_op = 'DELETE' then
+    if exists (select 1 from public.package_fact f where f.plan = old.plan) then
+      raise exception 'E230 wall: the support hours of a sold package (%) may not be deleted', old.plan using errcode = '42501';
+    end if;
+    return old;
+  end if;
+  if tg_op = 'UPDATE' then
+    if new.plan <> old.plan then
+      raise exception 'E230 wall: a support row keeps its plan name (% stays %)', old.plan, old.plan using errcode = '42501';
+    end if;
+    new.updated_at := clock_timestamp();
+  end if;
+  return new;
+end;
+$$;
+create or replace function public.package_support_trunc230() returns trigger
+language plpgsql set search_path = public, pg_temp as $$
+begin
+  raise exception 'E230 wall: package_support_hours230 may not be truncated' using errcode = '42501';
+end;
+$$;
+create or replace function public.package_support_ledger230() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare body text;
+begin
+  if tg_op = 'UPDATE' and new.hours = old.hours then return new; end if;
+  body := new.plan || '|' || new.hours::text;
+  perform public.org_ledger_append225('package.support', new.plan, jsonb_build_object(
+    'op', lower(tg_op), 'hours', new.hours, 'old_hours', case when tg_op = 'UPDATE' then old.hours end,
+    'reason', nullif(current_setting('anexo.support_reason', true), ''),
+    'sha256', encode(sha256(convert_to(body, 'UTF8')), 'hex'), 'sha512', encode(sha512(convert_to(body, 'UTF8')), 'hex')));
+  return new;
+end;
+$$;
+revoke all on function public.package_support_guard230(), public.package_support_trunc230(), public.package_support_ledger230() from public, anon, authenticated;
+drop trigger if exists psh230_guard on public.package_support_hours230;
+create trigger psh230_guard before update or delete on public.package_support_hours230 for each row execute function public.package_support_guard230();
+drop trigger if exists psh230_trunc on public.package_support_hours230;
+create trigger psh230_trunc before truncate on public.package_support_hours230 for each statement execute function public.package_support_trunc230();
+drop trigger if exists psh230_ledger on public.package_support_hours230;
+create trigger psh230_ledger after insert or update on public.package_support_hours230 for each row execute function public.package_support_ledger230();
+alter table public.package_support_hours230 enable always trigger psh230_guard;
+alter table public.package_support_hours230 enable always trigger psh230_trunc;
+alter table public.package_support_hours230 enable always trigger psh230_ledger;
+
+-- the seed: EXACTLY the old numbers for the six packages (insert only, a number of his own is never overwritten), then every other package of the chart in price order gets
+-- the hours of the dearest cheaper package (never slower than a cheaper one), 72 when there is none
+do $psh_seed$
+declare r record; h int;
+begin
+  perform set_config('anexo.support_reason', 'E230 seed: the numbers of the old enqueue_founder_reply', true);
+  insert into public.package_support_hours230 (plan, hours) values
+    ('basic', 72), ('pro', 48), ('business', 24), ('business_pro', 12), ('business_premium', 12), ('business_max', 12)
+  on conflict (plan) do nothing;
+  for r in select f.plan, f.price_gbp_month from public.package_fact f where not exists (select 1 from public.package_support_hours230 s where s.plan = f.plan) order by f.price_gbp_month, f.plan loop
+    select min(s.hours) into h from public.package_support_hours230 s join public.package_fact f2 on f2.plan = s.plan where f2.price_gbp_month <= r.price_gbp_month;
+    insert into public.package_support_hours230 (plan, hours) values (r.plan, coalesce(h, 72)) on conflict (plan) do nothing;
+  end loop;
+  perform set_config('anexo.support_reason', '', true);
+end
+$psh_seed$;
+
+-- the census: a package that costs more never answers slower than a package that costs less (CHECK_E230 demands it EMPTY on the live data)
+create or replace function public.package_support_ladder230()
+returns table (cheaper text, cheaper_hours integer, dearer text, dearer_hours integer)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select a.plan, sa.hours, b.plan, sb.hours
+    from public.package_fact a join public.package_support_hours230 sa on sa.plan = a.plan
+    join public.package_fact b on b.price_gbp_month > a.price_gbp_month join public.package_support_hours230 sb on sb.plan = b.plan
+   where sb.hours > sa.hours
+   order by a.price_gbp_month, b.price_gbp_month;
+$$;
+revoke all on function public.package_support_ladder230() from public, anon, authenticated;
+grant execute on function public.package_support_ladder230() to service_role;
+
+-- the reply queue keeps a CLOSED list of hours (phase63: founder_reply_queue_response_due_hours_check, today 12, 24, 48, 72); a number outside it makes the queue refuse the row
+-- and the customer's message gets NO reply clock (phase63 says the delivery trigger swallows that error). So every number of the table must be on that list, and the door only WIDENS it.
+create or replace function public.package_support_queue_hours230() returns integer[]
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare d text; arr int[];
+begin
+  if to_regclass('public.founder_reply_queue') is null then return null; end if;
+  select pg_get_constraintdef(k.oid) into d
+    from pg_constraint k join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
+   where k.conrelid = 'public.founder_reply_queue'::regclass and k.contype = 'c' and a.attname = 'response_due_hours'
+   order by k.conname limit 1;
+  if d is null then return null; end if;               -- no list: every whole hour is accepted
+  select array_agg(distinct (m[1])::int order by (m[1])::int) into arr from regexp_matches(d, '([0-9]+)', 'g') m;
+  return arr;
+end;
+$$;
+revoke all on function public.package_support_queue_hours230() from public, anon, authenticated;
+grant execute on function public.package_support_queue_hours230() to service_role;
+
+create or replace function public.package_support_unqueueable230()
+returns table (plan text, hours integer)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select s.plan, s.hours from public.package_support_hours230 s
+   where public.package_support_queue_hours230() is not null and not (s.hours = any (public.package_support_queue_hours230()))
+   order by s.plan;
+$$;
+revoke all on function public.package_support_unqueueable230() from public, anon, authenticated;
+grant execute on function public.package_support_unqueueable230() to service_role;
+
+create or replace function public.package_support_queue_widen230(_hours integer) returns boolean
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare cn text; cur int[];
+begin
+  cur := public.package_support_queue_hours230();
+  if cur is null or _hours = any (cur) then return false; end if;
+  select k.conname into cn
+    from pg_constraint k join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
+   where k.conrelid = 'public.founder_reply_queue'::regclass and k.contype = 'c' and a.attname = 'response_due_hours'
+   order by k.conname limit 1;
+  execute format('alter table public.founder_reply_queue drop constraint %I, add constraint %I check (response_due_hours in (%s))',
+                 cn, cn, (select string_agg(x::text, ', ' order by x) from (select unnest(cur) x union select _hours) s));
+  perform public.org_ledger_append225('package.support', 'founder_reply_queue', jsonb_build_object('op', 'widen_hours_list', 'added', _hours,
+    'sha256', encode(sha256(convert_to(array_to_string(cur || _hours, ','), 'UTF8')), 'hex'), 'sha512', encode(sha512(convert_to(array_to_string(cur || _hours, ','), 'UTF8')), 'hex')));
+  return true;
+end;
+$$;
+revoke all on function public.package_support_queue_widen230(integer) from public, anon, authenticated;
+
+-- the ONE door to change the hours of a package: DRY RUN by default, refusals answered as data, the ladder kept, one ledger line with the reason
+create or replace function public.package_support_set230(_plan text, _hours integer, _reason text, _apply boolean default false)
+returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare p text := lower(btrim(coalesce(_plan, ''))); pr numeric; cur int; bad text; refusals text[] := array[]::text[];
+begin
+  select f.price_gbp_month into pr from public.package_fact f where f.plan = p;
+  if pr is null then refusals := refusals || 'unknown_plan'::text; end if;
+  if _hours is null or _hours < 1 or _hours > 168 then refusals := refusals || 'hours_out_of_range'::text; end if;
+  if length(btrim(coalesce(_reason, ''))) < 10 then refusals := refusals || 'reason_too_short'::text; end if;
+  if pr is not null and _hours between 1 and 168 then
+    for bad in select f.plan from public.package_fact f join public.package_support_hours230 s on s.plan = f.plan where f.price_gbp_month < pr and s.hours < _hours and f.plan <> p order by f.price_gbp_month loop
+      refusals := refusals || ('slower_than_cheaper:' || bad)::text;
+    end loop;
+    for bad in select f.plan from public.package_fact f join public.package_support_hours230 s on s.plan = f.plan where f.price_gbp_month > pr and s.hours > _hours and f.plan <> p order by f.price_gbp_month loop
+      refusals := refusals || ('faster_than_dearer:' || bad)::text;
+    end loop;
+  end if;
+  select s.hours into cur from public.package_support_hours230 s where s.plan = p;
+  if cardinality(refusals) > 0 then
+    return jsonb_build_object('ok', false, 'plan', p, 'refused', to_jsonb(refusals), 'applied', false);
+  end if;
+  if not coalesce(_apply, false) then
+    return jsonb_build_object('ok', true, 'plan', p, 'from', cur, 'to', _hours, 'applied', false, 'note', 'dry run: nothing written',
+                              'queue_list_widens', public.package_support_queue_hours230() is not null and not (_hours = any (public.package_support_queue_hours230())));
+  end if;
+  perform pg_advisory_xact_lock(hashtext('anexo.package.support230'));
+  perform public.package_support_queue_widen230(_hours);   -- only WIDENS the queue's list of hours, so the queue never refuses this package's reply clock
+  perform set_config('anexo.support_reason', btrim(_reason), true);
+  insert into public.package_support_hours230 (plan, hours) values (p, _hours) on conflict (plan) do update set hours = excluded.hours;
+  perform set_config('anexo.support_reason', '', true);
+  if (select s.hours from public.package_support_hours230 s where s.plan = p) is distinct from _hours or exists (select 1 from public.package_support_ladder230())
+     or exists (select 1 from public.package_support_unqueueable230()) then
+    raise exception 'E230 support read-back: the hours of % are not % or the ladder broke', p, _hours using errcode = 'data_exception';
+  end if;
+  return jsonb_build_object('ok', true, 'plan', p, 'from', cur, 'to', _hours, 'applied', true);
+end;
+$$;
+revoke all on function public.package_support_set230(text, integer, text, boolean) from public, anon, authenticated;
+grant execute on function public.package_support_set230(text, integer, text, boolean) to service_role;
+
+-- the ENTITLEMENT SUMMARY of one package (the "active entitlement summary" shape of the top billing products): every number and every feature of a package in ONE answer, read from data.
+-- This is the one place the Rust and TypeScript code is meant to ask (P7, area by area, his 10 Dec word: no plan table in Rust): code asks for a key, never for a plan name.
+create or replace function public.package_entitlements230(_plan text)
+returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select case when f.plan is null then null else jsonb_build_object(
+    'plan', f.plan,
+    'label', coalesce(w.label, initcap(replace(f.plan, '_', ' '))),
+    'for_sale', coalesce(w.active, true),
+    'price_gbp_month', f.price_gbp_month,
+    'seats_unlimited_card', f.seats_unlimited_card,
+    'seat_cap', c.seat_cap,
+    'storage_gb', f.storage_gb,
+    'attach_mb', f.attach_mb,
+    'chat_file_gb', f.chat_file_gb,
+    'pool_gb', f.pool_gb,
+    'own_domain_mailboxes', f.own_domain_mailboxes,
+    'support_hours', s.hours,
+    'tier_order', public.plan_rank227(f.plan),   -- 0 = cheapest (plan_rank227, read from the chart prices)
+    'features', coalesce((select jsonb_object_agg(e.feature, jsonb_build_object('allowed', e.allowed, 'limit', e.limit_value))
+                            from public.chat_phase_entitlements e where e.plan = f.plan), '{}'::jsonb)) end
+    from (select lower(btrim(coalesce(_plan, ''))) as p) q
+    left join public.package_fact f on f.plan = q.p
+    left join public.package_seat_cap c on c.plan = f.plan
+    left join public.workspace_plans w on w.id = f.plan
+    left join public.package_support_hours230 s on s.plan = f.plan;
+$$;
+revoke all on function public.package_entitlements230(text) from public, anon, authenticated;
+grant execute on function public.package_entitlements230(text) to service_role;
+
+-- enqueue_founder_reply reads the table (edited on its LIVE text, the E228 way; parity is proved before the edit: the six packages answer exactly the old hours)
+do $support$
+declare
+  fn regprocedure := to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)'); src text; def text; newdef text; p text; old_h int; new_h int;
+  a1 text := $q$v_plan := coalesce(v_plan, case when public.resolve_plan(coalesce(v_user_id, p_user_id), p_customer_email) in ('business_premium', 'business_max') then public.resolve_plan(coalesce(v_user_id, p_user_id), p_customer_email) end, 'basic');$q$;
+  n1 text := $q$v_plan := coalesce(v_plan, (select r.p from (select public.resolve_plan(coalesce(v_user_id, p_user_id), p_customer_email) as p) r join public.workspace_plans wp on wp.id = r.p and wp.active = false where exists (select 1 from public.package_support_hours230 s where s.plan = r.p)), 'basic');$q$;
+  a2 text := $q$if v_plan not in ('basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max') then v_plan := 'basic'; end if;$q$;
+  n2 text := $q$if not exists (select 1 from public.package_support_hours230 s where s.plan = v_plan) then v_plan := 'basic'; end if;$q$;
+  a3 text := $q$v_hours := case v_plan when 'business_max' then 12 when 'business_premium' then 12 when 'business_pro' then 12 when 'business' then 24 when 'pro' then 48 else 72 end;$q$;
+  n3 text := $q$v_hours := coalesce((select s.hours from public.package_support_hours230 s where s.plan = v_plan), 72);  -- E230: the support rule is DATA (package_support_hours230)$q$;
+begin
+  if fn is null then
+    raise notice 'E230: enqueue_founder_reply does not exist here; the support rule is skipped';
+    return;
+  end if;
+  select pr.prosrc into src from pg_proc pr where pr.oid = fn;
+  if src like '%package_support_hours230%' then
+    raise notice 'E230: enqueue_founder_reply already reads the support table (idempotent: nothing to do)';
+    return;
+  end if;
+  if position(a1 in src) = 0 or position(a2 in src) = 0 or position(a3 in src) = 0 then
+    raise notice 'E230: the live enqueue_founder_reply is not the E228 text this file expects; the support rule is skipped, send the function text to Claude';
+    return;
+  end if;
+  -- PARITY before the edit: every package the old text knew answers the same hours from the table (a number of his own already in the table stops the edit with a plain line)
+  foreach p in array array['basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max'] loop
+    old_h := case p when 'business_max' then 12 when 'business_premium' then 12 when 'business_pro' then 12 when 'business' then 24 when 'pro' then 48 else 72 end;
+    select s.hours into new_h from public.package_support_hours230 s where s.plan = p;
+    if new_h is distinct from old_h then
+      raise notice 'E230: the support table says % hours for % but the live function says %; the edit is skipped so no customer changes, send this line to Claude', new_h, p, old_h;
+      return;
+    end if;
+  end loop;
+  def := pg_get_functiondef(fn);
+  newdef := replace(replace(replace(def, a1, n1), a2, n2), a3, n3);
+  execute newdef;
+  perform public.org_ledger_append225('plan.function', 'enqueue_founder_reply', jsonb_build_object('op', 'support_from_data',
+    'sha256', (select encode(sha256(convert_to(pr.prosrc, 'UTF8')), 'hex') from pg_proc pr where pr.oid = fn),
+    'sha512', (select encode(sha512(convert_to(pr.prosrc, 'UTF8')), 'hex') from pg_proc pr where pr.oid = fn)));
+end
+$support$;
+
+-- SELFTEST of the support rule: asserted facts, run twice, everything rolled back (SQLSTATE P0E3C)
+drop sequence if exists pg_temp.e230s_facts;
+create temporary sequence e230s_facts;
+create or replace function pg_temp.e230s_ok(_ok boolean, _what text) returns void language plpgsql as $$
+begin
+  if _ok is not true then raise exception 'E230 selftest (support): %', _what; end if;
+  perform nextval('pg_temp.e230s_facts');
+end
+$$;
+create or replace function pg_temp.e230s_refused(_sql text) returns boolean language plpgsql as $$
+begin
+  execute _sql;
+  return false;
+exception when check_violation or insufficient_privilege or data_exception or raise_exception then
+  return true;
+end
+$$;
+do $e230s$
+declare
+  fn regprocedure := to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)'); src text; r jsonb; l0 bigint; l1 bigint; p text; n int;
+  bp_h int; prem_h int; biz_h int; max_h int; cheap text; dear text; qid uuid;
+begin
+  -- the table and its walls
+  perform pg_temp.e230s_ok((select relrowsecurity and relforcerowsecurity from pg_class where oid = 'public.package_support_hours230'::regclass), 'row level security is not on and forced');
+  perform pg_temp.e230s_ok((select count(*) = 3 from pg_trigger g where g.tgrelid = 'public.package_support_hours230'::regclass and g.tgname in ('psh230_guard', 'psh230_trunc', 'psh230_ledger') and g.tgenabled = 'A'), 'the three walls are not ENABLE ALWAYS');
+  perform pg_temp.e230s_ok(not has_table_privilege('anon', 'public.package_support_hours230', 'select') and not has_table_privilege('authenticated', 'public.package_support_hours230', 'select')
+                           and not has_table_privilege('service_role', 'public.package_support_hours230', 'insert,update,delete'), 'a client role can read the table or the service role can write it directly');
+  perform pg_temp.e230s_ok(not has_function_privilege('anon', 'public.package_support_set230(text,integer,text,boolean)', 'execute') and not has_function_privilege('authenticated', 'public.package_support_set230(text,integer,text,boolean)', 'execute')
+                           and has_function_privilege('service_role', 'public.package_support_set230(text,integer,text,boolean)', 'execute'), 'the door rights are wrong');
+  -- every package has hours and the ladder holds
+  perform pg_temp.e230s_ok(not exists (select 1 from public.package_fact f where not exists (select 1 from public.package_support_hours230 s where s.plan = f.plan)), 'a package of the chart has no support hours');
+  perform pg_temp.e230s_ok(not exists (select 1 from public.package_support_ladder230()), 'a dearer package answers slower than a cheaper one');
+  -- the function reads the table and names no plan any more
+  if fn is not null then
+    select pr.prosrc into src from pg_proc pr where pr.oid = fn;
+    if src like '%package_support_hours230%' then
+      perform pg_temp.e230s_ok(src not like '%business_max%' and src not like '%business_premium%' and src not like '%when ''pro'' then 48%', 'the support function still carries a fixed list of plans');
+      perform pg_temp.e230s_ok(src like '%wp.active = false%', 'a contract plan is not read from workspace_plans.active');
+    end if;
+  end if;
+  -- the entitlement summary: one answer per package, equal to the chart; an unknown plan answers nothing; clients can not call it
+  for p in select f.plan from public.package_fact f loop
+    r := public.package_entitlements230(p);
+    perform pg_temp.e230s_ok(r ->> 'plan' = p and (r ->> 'storage_gb')::numeric = (select f.storage_gb from public.package_fact f where f.plan = p)
+                             and (r ->> 'support_hours')::int = (select s.hours from public.package_support_hours230 s where s.plan = p)
+                             and (r ->> 'seat_cap')::int = (select c.seat_cap from public.package_seat_cap c where c.plan = p), 'the entitlement summary of ' || p || ' does not equal the chart');
+  end loop;
+  perform pg_temp.e230s_ok(public.package_entitlements230('no_such_plan') is null and public.package_entitlements230(null) is null, 'an unknown plan got an entitlement summary');
+  perform pg_temp.e230s_ok(not has_function_privilege('anon', 'public.package_entitlements230(text)', 'execute') and not has_function_privilege('authenticated', 'public.package_entitlements230(text)', 'execute')
+                           and has_function_privilege('service_role', 'public.package_entitlements230(text)', 'execute'), 'the entitlement summary rights are wrong');
+  perform pg_temp.e230s_ok(public.package_entitlements230('business_max') -> 'seats_unlimited_card' = 'true'::jsonb or not exists (select 1 from public.package_fact where plan = 'business_max'), 'Business Max is not unlimited on the card');
+  -- PARITY of the contract pick: for every plan of workspace_plans the old fixed list and the new rule pick the same plan
+  for p in select w.id from public.workspace_plans w where w.id in ('basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max') loop
+    perform pg_temp.e230s_ok((case when p in ('business_premium', 'business_max') then p end) is not distinct from
+                             (select w.id from public.workspace_plans w where w.id = p and w.active = false and exists (select 1 from public.package_support_hours230 s where s.plan = w.id)),
+                             'PARITY: the contract pick of ' || p || ' changed');
+  end loop;
+
+  select s.hours into bp_h from public.package_support_hours230 s where s.plan = 'business_pro';
+  select s.hours into biz_h from public.package_support_hours230 s where s.plan = 'business';
+  select s.hours into prem_h from public.package_support_hours230 s where s.plan = 'business_premium';
+  select s.hours into max_h from public.package_support_hours230 s where s.plan = 'business_max';
+  select l.plan into cheap from public.package_fact l order by l.price_gbp_month asc limit 1;
+  select l.plan into dear from public.package_fact l order by l.price_gbp_month desc limit 1;
+  begin
+    -- REFUSALS answered as data
+    r := public.package_support_set230('no_such_plan', 12, 'selftest unknown plan', false);
+    perform pg_temp.e230s_ok(not (r ->> 'ok')::boolean and r -> 'refused' ? 'unknown_plan', 'an unknown plan was not refused');
+    r := public.package_support_set230('business', 0, 'selftest zero hours', false);
+    perform pg_temp.e230s_ok(r -> 'refused' ? 'hours_out_of_range', 'zero hours were not refused');
+    r := public.package_support_set230('business', biz_h, 'short', false);
+    perform pg_temp.e230s_ok(r -> 'refused' ? 'reason_too_short', 'a short reason was not refused');
+    r := public.package_support_set230(dear, 168, 'selftest dearest made slow', false);
+    perform pg_temp.e230s_ok((r ->> 'ok')::boolean is false and exists (select 1 from jsonb_array_elements_text(r -> 'refused') x where x like 'slower_than_cheaper:%') or (select max(hours) from public.package_support_hours230) = 168,
+                             'the dearest package was allowed to answer slower than a cheaper one');
+    r := public.package_support_set230(cheap, 1, 'selftest cheapest made fast', false);
+    perform pg_temp.e230s_ok((r ->> 'ok')::boolean is false and exists (select 1 from jsonb_array_elements_text(r -> 'refused') x where x like 'faster_than_dearer:%') or (select min(hours) from public.package_support_hours230) = 1,
+                             'the cheapest package was allowed to answer faster than a dearer one');
+    -- a dry run writes nothing
+    select count(*) into l0 from public.org_system_ledger225 where kind = 'package.support';
+    r := public.package_support_set230('business_max', max_h, 'selftest dry run of the same number', false);
+    select count(*) into l1 from public.org_system_ledger225 where kind = 'package.support';
+    perform pg_temp.e230s_ok((r ->> 'ok')::boolean and not (r ->> 'applied')::boolean and l1 = l0, 'a dry run wrote something');
+    -- a real change is exactly one ledger line with the reason and both hashes, and the ladder still holds
+    r := public.package_support_set230('business_max', least(max_h, prem_h, bp_h), 'selftest: the Max support rule is set again', true);
+    select count(*) into l1 from public.org_system_ledger225 where kind = 'package.support';
+    perform pg_temp.e230s_ok((r ->> 'applied')::boolean, 'a valid change was not applied: ' || r::text);
+    perform pg_temp.e230s_ok(l1 - l0 = case when least(max_h, prem_h, bp_h) = max_h then 0 else 1 end, 'a change was not exactly one ledger line');
+    perform pg_temp.e230s_ok(coalesce((public.org_ledger_verify225() ->> 'ok')::boolean, false), 'the governance ledger does not verify');
+    -- every number of the table is on the queue's list; a new number WIDENS the list (old numbers stay) and is accepted by the queue
+    perform pg_temp.e230s_ok(not exists (select 1 from public.package_support_unqueueable230()), 'a package has hours that the reply queue would refuse');
+    if public.package_support_queue_hours230() is not null and not (11 = any (public.package_support_queue_hours230())) and least(max_h, prem_h, bp_h) >= 11 then
+      r := public.package_support_set230('business_max', 11, 'selftest: a number outside the queue list widens it', true);
+      perform pg_temp.e230s_ok((r ->> 'applied')::boolean and 11 = any (public.package_support_queue_hours230()) and 12 = any (public.package_support_queue_hours230())
+                               and 72 = any (public.package_support_queue_hours230()), 'the queue list was not widened (or lost an old number): ' || r::text);
+    end if;
+    -- the walls refuse
+    perform pg_temp.e230s_ok(pg_temp.e230s_refused($q$delete from public.package_support_hours230 where plan = 'business_max'$q$), 'a sold package''s support row was deleted');
+    perform pg_temp.e230s_ok(pg_temp.e230s_refused($q$update public.package_support_hours230 set plan = 'renamed_plan' where plan = 'business'$q$), 'a support row changed its plan name');
+    perform pg_temp.e230s_ok(pg_temp.e230s_refused($q$truncate public.package_support_hours230$q$), 'the support table was truncated');
+    perform pg_temp.e230s_ok(pg_temp.e230s_refused($q$insert into public.package_support_hours230 (plan, hours) values ('selftest_plan', 999)$q$), 'an hour outside 1 to 168 was stored');
+    -- a REAL call of enqueue_founder_reply for a stranger answers the Basic hours read from the table
+    if fn is not null and src like '%package_support_hours230%' and to_regclass('public.founder_reply_queue') is not null then
+      begin
+        qid := public.enqueue_founder_reply(gen_random_uuid(), 'selftest-' || md5(random()::text) || '@example.invalid', 'selftest', null, now());
+        select q.response_due_hours into n from public.founder_reply_queue q where q.id = qid;
+        perform pg_temp.e230s_ok(n = (select s.hours from public.package_support_hours230 s where s.plan = 'basic'), 'a stranger did not get the Basic hours from the table');
+      exception when foreign_key_violation or not_null_violation or check_violation or undefined_column or undefined_table then
+        raise notice 'E230 selftest: founder_reply_queue refused the test row here (%); the live call is proved on the scratch database', sqlerrm;
+      end;
+    end if;
+    raise exception 'E230 support selftest rollback' using errcode = 'P0E3C';
+  exception when sqlstate 'P0E3C' then
+    null;
+  end;
+  raise notice 'E230 selftest (support): ALL % FACTS PASSED (writes rolled back)', currval('pg_temp.e230s_facts');
+end
+$e230s$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 12. SELFTEST of the add door: asserted facts, run twice, everything rolled back (SQLSTATE P0E3B)
@@ -1099,7 +1504,12 @@ begin
                             and coalesce((public.org_ledger_verify225() ->> 'ok')::boolean, false), 'the ledger line is missing, has no both hashes or the chain does not verify');
     perform pg_temp.e230b_ok((select count(*) from public.package_plan_rows_missing230()) = 0 and (select count(*) from public.package_plan_drift230()) = 0, 'the census is not empty after the add');
     perform pg_temp.e230b_ok(pg_temp.e230b_hash(array['business_testdoor']) = h0, 'PROPERTY broken: a plan that was not named changed (hash of every plan table)');
-    perform pg_temp.e230b_ok((r -> 'still_names_clone') ? 'enqueue_founder_reply(uuid,text,text,uuid,timestamp with time zone)' or to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)') is null, 'the support rule was not named as code that the database does not rewrite');
+    -- the support rule: while enqueue_founder_reply still names plans the door must say so; once section 14 made it read package_support_hours230 it names no plan and must NOT be listed
+    perform pg_temp.e230b_ok(to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)') is null
+                             or ((select p.prosrc like '%package_support_hours230%' from pg_proc p where p.oid = 'public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)'::regprocedure)
+                                 and not ((r -> 'still_names_clone') ? 'enqueue_founder_reply(uuid,text,text,uuid,timestamp with time zone)'))
+                             or (r -> 'still_names_clone') ? 'enqueue_founder_reply(uuid,text,text,uuid,timestamp with time zone)',
+                             'the support rule was named wrongly (listed although it reads the support table, or not listed although it still names plans)');
     -- the billing card shows the package its OWN data (only where the live billing function was edited by this file; the test rows need the scratch shape of trial_accounts, else it is skipped with a notice)
     if exists (select 1 from pg_proc p where p.oid = to_regprocedure('public.get_billing_subscription(uuid)') and p.prosrc like '%every package sees its OWN real data%') then
       declare u uuid := gen_random_uuid(); um uuid := gen_random_uuid(); b jsonb; bm jsonb; made boolean := true;

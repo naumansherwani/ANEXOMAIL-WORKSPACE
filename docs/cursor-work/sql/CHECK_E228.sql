@@ -21,9 +21,11 @@ union all select 5, 'E228 the four wall triggers (ledger on insert, ledger on up
 union all select 6, 'E228 the copy of the rows is on the governance ledger (kind plan.data, with a SHA-512 digest) and the double chain verifies',
   exists (select 1 from public.org_system_ledger225 l where l.kind = 'plan.data' and (l.payload ->> 'sha512') ~ '^[0-9a-f]{128}$')
   and coalesce((public.org_ledger_verify225() ->> 'ok')::boolean, false)
-union all select 7, 'E228 enqueue_founder_reply knows Business Premium and Business Max (support rule 12 hours, never worse than Business Pro) and the support hours of the four old plans are unchanged',
+union all select 7, 'E228 enqueue_founder_reply knows Business Premium and Business Max (support rule 12 hours, never worse than Business Pro) and the support hours of the four old plans are unchanged, OR (after E230 section 14) it reads package_support_hours230 and every package has a row there',
   case when to_regprocedure('public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)') is null then true
-       else coalesce((select p.prosrc like '%business_max%' and p.prosrc like '%business_premium%' and p.prosrc like '%when ''business_pro'' then 12 when ''business'' then 24 when ''pro'' then 48 else 72 end%'
+       else coalesce((select (p.prosrc like '%business_max%' and p.prosrc like '%business_premium%' and p.prosrc like '%when ''business_pro'' then 12 when ''business'' then 24 when ''pro'' then 48 else 72 end%')
+                             or (p.prosrc like '%package_support_hours230%' and to_regclass('public.package_support_hours230') is not null
+                                 and not exists (select 1 from public.package_fact f where not exists (select 1 from public.package_support_hours230 s where s.plan = f.plan)))
                       from pg_proc p where p.oid = 'public.enqueue_founder_reply(uuid,text,text,uuid,timestamptz)'::regprocedure), false) end
 union all select 8, 'E228 the DDL guard exists and is armed (a disabled wall trigger, a dropped helper or an old support function is refused)',
   exists (select 1 from pg_event_trigger e where e.evtname = 'plan_data_guard228' and e.evtenabled in ('O', 'A'))

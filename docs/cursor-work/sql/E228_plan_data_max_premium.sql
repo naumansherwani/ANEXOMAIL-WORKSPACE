@@ -205,6 +205,10 @@ begin
     return;
   end if;
   select p.prosrc into src from pg_proc p where p.oid = fn;
+  if src like '%package_support_hours230%' then
+    raise notice 'E228: enqueue_founder_reply already reads the support table of E230 section 14 (every package, data not a list): nothing to do';
+    return;
+  end if;
   if src like '%business_max%' then
     raise notice 'E228: enqueue_founder_reply already knows business_max (idempotent: nothing to do)';
     return;
@@ -241,7 +245,7 @@ begin
     for r in select objid, object_type from pg_event_trigger_ddl_commands() where object_type in ('function', 'table') loop
       if r.object_type = 'function' then
         select p.proname, p.prosrc, n.nspname into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = r.objid;
-        if pr.nspname = 'public' and pr.proname = 'enqueue_founder_reply' and pr.prosrc not like '%business_max%' then
+        if pr.nspname = 'public' and pr.proname = 'enqueue_founder_reply' and pr.prosrc not like '%business_max%' and pr.prosrc not like '%package_support_hours230%' then
           raise exception 'E228 guard: public.enqueue_founder_reply must keep business_premium and business_max (an old body would give a Max customer the basic 72 hour support rule)' using errcode = '42501';
         end if;
       else

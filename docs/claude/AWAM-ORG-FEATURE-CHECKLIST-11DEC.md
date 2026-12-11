@@ -155,3 +155,16 @@ Every line below is found IN CODE by the gate (TECH-LAW-GATE.json ids BL-AWAM-OR
 - ORG-124 THE READ-ONLY LOOK: plan-data-look.sh section 9 prints the census, the plans added by the door, the code that still names only the clone, and the billing card of each test account
 
 - ORG-125 RULE 52 THIRTIETH ENTRY: entitlement model of the top products written and applied
+
+- ORG-126 SUPPORT RULE IS DATA: package_support_hours230 (forced RLS, three ENABLE ALWAYS walls, ledger SHA-256 AND SHA-512), seeded with exactly the old hours
+
+- ORG-127 enqueue_founder_reply reads its hours and its contract plans from data and names no plan; parity proved before the edit; the E230 guard refuses the old body
+
+- ORG-128 ONE SUPPORT DOOR: package_support_set230 (dry run, ladder, refusals as data) and it only WIDENS the reply queue list of hours (package_support_queue_widen230)
+
+- ORG-129 the add door copies the support hours of the plan the new one behaves like (never slower than a cheaper package); the census names a missing support row
+
+- ORG-130 ENTITLEMENT SUMMARY: package_entitlements230(plan) answers every number, feature and support hour of a package in one call (service role only)
+
+- ORG-131 PLATINUM PRESERVE: docs/claude/AWAM-PACKAGE-DOOR-PLATINUM-PRESERVE-12DEC.md lists the platinum door files, calls and the floor every later edit keeps
+
