@@ -67,6 +67,51 @@ create table if not exists public.org_compliance   (org_id uuid primary key);
 create table if not exists public.org_break_glass  (id uuid primary key default gen_random_uuid(), org_id uuid not null, actor text not null default '', reason text not null default '');
 create table if not exists public.org_switches     (key text primary key, value jsonb);
 
+-- LEGACY-SCHEMA GUARD (found on his live database 11 Dec 2026: "column org_id does not exist"): a Lovable-era table that already exists may have no org_id (it may name the organisation organisation_id or organization_id) and may lack
+-- the base columns the Org code reads. So, for every table of the Org area that EXISTS: (1) the base columns are added if they are missing (nullable or with a default, nothing is altered or dropped); (2) when org_id is missing it is
+-- added and filled from organisation_id or organization_id; (3) a BEFORE INSERT/UPDATE trigger keeps org_id filled for an old writer that still writes only the old column name. A table that does not exist is created above.
+create or replace function public.org_orgid_sync224() returns trigger
+language plpgsql set search_path = public, pg_temp as $$
+declare j jsonb := to_jsonb(new); v text;
+begin
+  if new.org_id is null then
+    v := coalesce(j ->> 'organisation_id', j ->> 'organization_id');
+    if v is not null then new.org_id := v::uuid; end if;
+  end if;
+  return new;
+end;
+$$;
+do $$
+declare t text; legacy text;
+begin
+  foreach t in array array['org_departments','org_policies','org_sessions','org_anomalies','org_dns_proof','org_privilege_usage','org_graph_edges','org_compliance','org_break_glass'] loop
+    if to_regclass('public.' || t) is null then continue; end if;
+    if not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t and c.column_name = 'org_id') then
+      execute format('alter table public.%I add column org_id uuid', t);
+      foreach legacy in array array['organisation_id', 'organization_id'] loop
+        if exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t and c.column_name = legacy) then
+          execute format('update public.%I set org_id = %I::uuid where org_id is null', t, legacy);
+          execute format('drop trigger if exists org_orgid_sync224 on public.%I', t);
+          execute format('create trigger org_orgid_sync224 before insert or update on public.%I for each row execute function public.org_orgid_sync224()', t);
+        end if;
+      end loop;
+      raise notice 'E224: % had no org_id, added and filled from the old organisation column', t;
+    end if;
+  end loop;
+end $$;
+-- base columns of the tables that may pre-exist without them (additive)
+alter table public.org_departments add column if not exists name text not null default '';
+alter table public.org_policies add column if not exists name text not null default '';
+alter table public.org_sessions add column if not exists user_id uuid;
+alter table public.org_anomalies add column if not exists kind text not null default '';
+alter table public.org_dns_proof add column if not exists key text not null default '';
+alter table public.org_dns_proof add column if not exists state text not null default 'warn';
+alter table public.org_privilege_usage add column if not exists user_id uuid;
+alter table public.org_graph_edges add column if not exists from_user_id uuid;
+alter table public.org_graph_edges add column if not exists to_user_id uuid;
+alter table public.org_break_glass add column if not exists actor text not null default '';
+alter table public.org_break_glass add column if not exists reason text not null default '';
+
 alter table public.org_members add column if not exists display_name text;
 alter table public.org_members add column if not exists department text;
 alter table public.org_members add column if not exists mfa boolean not null default false;
@@ -968,7 +1013,7 @@ begin
       for i in 1..5 loop insert into public.org_members (org_id, user_id, email, role, status) values (o, xs[i], 'x' || i || '@selftest.invalid', 'member', 'active'); end loop;
       insert into public.org_policies (id, org_id, name, kind, enabled) values (pol, o, 'selftest policy', 'access', false);
       insert into public.org_sessions (id, org_id, user_id, email) values (ses, o, mem, 'mem@selftest.invalid');
-    exception when foreign_key_violation or not_null_violation or check_violation then
+    exception when foreign_key_violation or not_null_violation or check_violation or undefined_column or datatype_mismatch or invalid_text_representation or unique_violation then
       seeded := false;
       raise notice 'E224 selftest: fake rows refused by this schema (%): the atomic doors are checked by CHECK_E224 only', sqlerrm;
     end;
@@ -1169,7 +1214,7 @@ begin
     -- TIME TRAVEL FOR PEOPLE and the RISK SCAN need member rows; a live schema with a foreign key skips them (CHECK_E224 carries the rest)
     begin
       insert into public.org_members (org_id, user_id, email, role, status) values (o, own, 'own2@selftest.invalid', 'owner', 'active'), (o, adm, 'adm2@selftest.invalid', 'admin', 'active'), (o, u1, 'u1@selftest.invalid', 'member', 'active');
-    exception when foreign_key_violation or not_null_violation or check_violation then
+    exception when foreign_key_violation or not_null_violation or check_violation or undefined_column or datatype_mismatch or invalid_text_representation or unique_violation then
       seeded := false;
       raise notice 'E224 selftest 2: fake rows refused by this schema (%): history and risk scan are checked by CHECK_E224 only', sqlerrm;
     end;
