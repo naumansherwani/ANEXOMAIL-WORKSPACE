@@ -28,11 +28,11 @@ SIDE: AWAM main line. This is THE table for what makes Business Max itself. It s
 | A1.1 | Price | GBP 125,000 per company per month, flat, sold by contract (workspace_plans active = false) | his word 24 Nov 08:03 and 11 Dec 00:56 (FINAL) | GREEN in E201 |
 | A1.2 | Users on the card | Unlimited users | his word 10 Dec 01:47 | GREEN; seen live on the dashboard |
 | A1.3 | Users, strict cap in backend and SQL | 125,000 per company, near-cap alert 90 percent yellow and 95 percent high, never a block | E201 package_seat_cap and package_cap_ledger (hash chained) | GREEN in SQL; the Org overview shows Seats used 1/1 (seen live 11 Dec, cause not proven); org.members shows at most 2,000 rows (ORG-S1 review) |
-| A1.4 | Mailboxes | NOT DECIDED (the Domains page shows 0 of 3 today because storage_plans has no Max row; Business Pro's row is unlimited) | proposal only: same as Business Pro, bounded by A1.3 | OPEN, AW-LIMITS |
-| A1.5 | Shared storage pool | NOT DECIDED (250 TB is marked unverified in the package proposal; needs his word and Hetzner in writing) | docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md | OPEN |
-| A1.6 | Email attachment size | NOT DECIDED (250 MB marked unverified) | same | OPEN |
-| A1.7 | ANEXOChat file size | NOT DECIDED (10 GB marked unverified) | same | OPEN |
-| A1.8 | Monthly transfer pool | NOT DECIDED (500 TB marked unverified) | same | OPEN |
+| A1.4 | Mailboxes | Unlimited: the company creates the mailboxes for its users on its OWN domain (his G3 point 2 and G4 point 4, 8 Nov) | proposal only: same as Business Pro, bounded by A1.3 | ENFORCED (E229): unlimited, the company creates them for its users (his G3 and G4); storage_plans mailbox_limit NULL |
+| A1.5 | Shared storage pool | 250 TB shared (his chart; G3: the limits he gave STAND; starred in package_fact = not a public promise until Hetzner confirms in writing) | docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md | ENFORCED (E229) from package_fact: 250,000 GB shared; starred = not a public promise until Hetzner confirms in writing |
+| A1.6 | Email attachment size | 250 MB (his chart, section 6 C; starred) | same | ENFORCED (E229) from package_fact: 250 MB in plan_catalog (interop gate); starred |
+| A1.7 | ANEXOChat file size | 10 GB (his chart, section 6 C; starred) | same | ENFORCED (E229) from package_fact: 10 GB in file_plan_limits, file_chart and plan_catalog; starred |
+| A1.8 | Monthly transfer pool | 500 TB per month included, a pool and never an automatic bill (his chart, section 6 C and the bandwidth rule; starred) | same | ENFORCED (E229) from package_fact: 500,000 GB monthly transfer pool in file_plan_limits; starred |
 
 ## B. RULES THAT HOLD FOR MAX AND NO OTHER PACKAGE
 
@@ -45,6 +45,8 @@ SIDE: AWAM main line. This is THE table for what makes Business Max itself. It s
 | B5 | AI is not part of the awam package (July 2027); Founder, Command Center and Admin never appear | his 10 Dec word | GREEN |
 
 ## C. DECISION LOG (newest first; a row above changes only with a line here)
+
+- 12 Dec 2026 01:18 PKT: his words in capitals: EVERY PACKAGE'S LIMIT IS DEFINED IN THE AWAM BLUEPRINT, READ IT IN DETAIL, WRITE THE WORLD'S ADVANCED SQL. Read: AWAM-PACKAGES-PROPOSAL-07NOV.md (the chart, section 6 FINAL, G3 "the limits STAND", G4, G5), E201 package_fact. Done: E229 enforces the chart numbers of Premium and Max from package_fact in every table that carries a limit (rows A1.4 to A1.8 above are now ENFORCED; the starred numbers stay non-public). The differences of the OLD plans against the chart are reported, not changed (decision D, bug list O-30).
 
 - 12 Dec 2026 01:1x PKT: his words in anger: GIVE MAX THE MAX LEVEL; I HAVE NOTED EVERYTHING FOR MAX, PREMIUM AND ALL PACKAGES, READ THE REPO IN DETAIL. Done: row A2 (own plan name in every list) moved forward by E227 (resolver, storage rows) and E228 (file_plan_limits, chat_phase_entitlements, support rule); the numbers copied from Business Pro are PLACEHOLDERS (rows A1.4 to A1.8 stay NOT DECIDED); the open lists are in the register of docs/claude/AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 9.
 

@@ -1,7 +1,7 @@
 
 -- CHECK E100 — sirf padhta hai. Har row ok = true.
 select item, ok from (
-select 'E100 plan_catalog 6 plan' as item, (select count(*) from public.plan_catalog) = 6 as ok, 1 as n
+select 'E100 plan_catalog has the six original plans (E229 adds Business Premium and Business Max, so the count is not fixed at 6)' as item, (select count(*) from public.plan_catalog where plan in ('personal','basic','pro','business','business_pro','enterprise')) = 6 as ok, 1 as n
 union all select 'E100 plan_interop 180 cell (6x6x5)', (select count(*) from public.plan_interop) >= 180, 2
 union all select 'E100 audit khali (contact khula, gate sahi, ladder seedhi, chain theek)', not exists (select 1 from public.plan_interop_audit()), 3
 union all select 'E100 basic -> business_pro mail allowed', public.plan_interop_allowed('basic','business_pro','mail'), 4

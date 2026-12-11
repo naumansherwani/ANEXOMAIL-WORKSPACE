@@ -507,6 +507,7 @@ docs/cursor-work/sql/CHECK_E225.sql
 docs/cursor-work/sql/CHECK_E226.sql
 docs/cursor-work/sql/CHECK_E227.sql
 docs/cursor-work/sql/CHECK_E228.sql
+docs/cursor-work/sql/CHECK_E229.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -601,6 +602,7 @@ docs/cursor-work/sql/E225_org_head_signer_witness.sql
 docs/cursor-work/sql/E226_chat_access_max_premium.sql
 docs/cursor-work/sql/E227_resolve_plan_max_premium.sql
 docs/cursor-work/sql/E228_plan_data_max_premium.sql
+docs/cursor-work/sql/E229_package_limits_from_chart.sql
 docs/cursor-work/sql/E22_plan_replacement.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E24_account_deletion.sql
