@@ -92,7 +92,7 @@ revoke all on function public.plan_data_guard228() from public, anon, authentica
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 do $rows$
 declare
-  t text; p text; before_n bigint; after_n bigint; added bigint; new_plans text[] := array['business_premium', 'business_max'];
+  t text; p text; before_n bigint; after_n bigint; added bigint; new_plans text[] := array['business_premium', 'business_max']; cols_ins text; cols_sel text;
 begin
   foreach t in array array['file_plan_limits', 'chat_phase_entitlements'] loop
     if to_regclass('public.' || t) is null then
@@ -119,17 +119,23 @@ begin
     execute format('alter table public.%I enable always trigger %I', t, t || '_trunc228');
 
     execute format('select count(*) from public.%I where plan <> all ($1)', t) into before_n using new_plans;
+    -- the copy goes column by column and SKIPS generated columns: phase61 gave file_plan_limits three stored generated columns
+    -- (per_user_monthly_bytes, burst_hour_bytes, org_pool_transfer_bytes); a plain "insert ... select (record).*" is refused by PostgreSQL for them
+    select string_agg(quote_ident(a.attname), ', ' order by a.attnum), string_agg('r.' || quote_ident(a.attname), ', ' order by a.attnum)
+      into cols_ins, cols_sel
+      from pg_attribute a where a.attrelid = ('public.' || t)::regclass and a.attnum > 0 and not a.attisdropped and a.attgenerated = '';
     foreach p in array new_plans loop
       if t = 'file_plan_limits' then
-        insert into public.file_plan_limits
-          select (jsonb_populate_record(null::public.file_plan_limits, to_jsonb(s) || jsonb_build_object('plan', p))).*
-          from public.file_plan_limits s
-          where s.plan = 'business_pro' and not exists (select 1 from public.file_plan_limits x where x.plan = p);
+        execute format($i$insert into public.file_plan_limits (%1$s)
+          select %2$s from public.file_plan_limits s
+          cross join lateral jsonb_populate_record(null::public.file_plan_limits, to_jsonb(s) || jsonb_build_object('plan', %3$L)) r
+          where s.plan = 'business_pro' and not exists (select 1 from public.file_plan_limits x where x.plan = %3$L)$i$, cols_ins, cols_sel, p);
       else
-        insert into public.chat_phase_entitlements
-          select (jsonb_populate_record(null::public.chat_phase_entitlements, to_jsonb(s) || jsonb_build_object('plan', p, 'note', left(coalesce(s.note, '') || case when s.note is null or s.note = '' then '' else ' | ' end || 'placeholder: copied from business_pro (E228)', 400)))).*
-          from public.chat_phase_entitlements s
-          where s.plan = 'business_pro' and not exists (select 1 from public.chat_phase_entitlements x where x.plan = p and x.feature = s.feature);
+        execute format($i$insert into public.chat_phase_entitlements (%1$s)
+          select %2$s from public.chat_phase_entitlements s
+          cross join lateral jsonb_populate_record(null::public.chat_phase_entitlements, to_jsonb(s) || jsonb_build_object('plan', %3$L,
+            'note', left(coalesce(s.note, '') || case when s.note is null or s.note = '' then '' else ' | ' end || 'placeholder: copied from business_pro (E228)', 400))) r
+          where s.plan = 'business_pro' and not exists (select 1 from public.chat_phase_entitlements x where x.plan = %3$L and x.feature = s.feature)$i$, cols_ins, cols_sel, p);
       end if;
       get diagnostics added = row_count;
     end loop;

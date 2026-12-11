@@ -54,3 +54,5 @@ THE RULE (standing, from this record on): this file is the ONE list of every kno
 | O-26 | his own 390 and 820 looks of every new screen | HIS phone and tablet |
 | O-27 | ANEXOChat (MoQ) | P11 |
 | O-30 | the chart and the LOCKED repo values differ for the OLD plans (his section 2 and decision D: they stay), now visible in package_limit_report229(): Business ANEXOChat file 2 against 0.5 GB and storage 750 against 1,500 GB; Business Pro ANEXOChat file 5 against 1.5 GB and storage pooled 1 TiB against 10 TB; Pro storage 50 against 300 GB; and the E100 ladder (Business Pro 5 GB, Enterprise 7 GB) is higher than the chart's Premium 4 GB, so plan_catalog carries no ANEXOChat file number for Premium | HIS word: which one is right for each plan, then one SQL extension; nothing is changed without it |
+
+F-19 | E228 failed on the live file_plan_limits shape (generated columns of phase61) | FIXED in code 12 Dec 02:0x (E228 skips generated columns; E229 follows the phase61 chart guard), proven on a scratch database built from the real phase13_15, phase61 and E201 files | needs his SQL line again, then my live look at Work and Safety

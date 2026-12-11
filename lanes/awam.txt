@@ -275,6 +275,8 @@ docs/cursor-work/server/pg-local-install.sh
 docs/cursor-work/server/pg-local-run198.sh
 docs/cursor-work/server/pg-local-vector.sh
 docs/cursor-work/server/phases.py
+docs/cursor-work/server/plan-data-look.sh
+docs/cursor-work/server/plan-sites-scan.py
 docs/cursor-work/server/polar-control-plane-install.sh
 docs/cursor-work/server/polar-cp-proof.py
 docs/cursor-work/server/polar-nonroot-install.sh
@@ -848,6 +850,7 @@ server/lib/mfa-challenge.test.ts
 server/lib/mfa-challenge.ts
 server/lib/org-authz.test.ts
 server/lib/org-authz.ts
+server/lib/plan-tier-names.test.ts
 server/lib/plan.ts
 server/lib/probation.test.ts
 server/lib/probation.ts

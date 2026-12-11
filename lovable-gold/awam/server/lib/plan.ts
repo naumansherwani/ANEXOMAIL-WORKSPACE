@@ -91,6 +91,8 @@ export function normalizePlan(plan: string | null | undefined): PlanTier {
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
   if (p === "business_pro" || p === "businesspro") return "business_pro";
+  // 12 Dec 2026: Business Premium and Business Max are sold above Business Pro; a Bun path must never read them as basic (same fault as SQL E227). They get the Business Pro rights here (ceiling of this legacy Bun tier list); the real numbers live in SQL package_fact and the Rust gates.
+  if (p === "business_premium" || p === "business_max") return "business_pro";
   if (p === "business") return "business";
   if (p === "pro") return "pro";
   return "basic";

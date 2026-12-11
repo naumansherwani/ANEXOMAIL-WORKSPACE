@@ -513,7 +513,7 @@ if _desk_code and os.path.exists(cur):
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -667,6 +667,18 @@ for _sf in _sqlnew:
         _ct = open(_cmm.group(1), errors="ignore").read().upper()
         if _ct.count("UNION ALL SELECT") + 1 < 8 and _ct.count("SELECT '") < 8:
             fail("E-SERIES ADVANCE DEPTH", f"{_cmm.group(1)}: the CHECK file has fewer than 8 rows")
+
+# PLAN SITES (his 12 Dec 2026 01:35 PKT, in anger: "MAIN AGAR USER KE LIYE DO PLANS KO INCREASE KERNA CHATHA HOON TOH MAIN NAHI KER SAKTA ... KAISE EXISTING PLANS KO INCREASE KIYA JAYE UN KI LIMITS KO INCREASE KIYA JAYE"): adding a plan or raising a limit must be mechanical.
+# Twice (E227, E228) a closed plan list that did not know business_premium / business_max made a SOLD plan read as basic. The scanner docs/cursor-work/server/plan-sites-scan.py lists every code file that names business_pro (the plan the two top packages
+# were copied from); each must ALSO name business_premium or business_max, or be listed in docs/claude/PLAN-SITES-ALLOWLIST.json with a real reason (applied history, comment only, Hub side, parked billing, P11 chat). A new file that breaks this is a NEW GAP and the commit stops. Adding a check only; nothing is loosened.
+import subprocess as _sp
+_pscan = "docs/cursor-work/server/plan-sites-scan.py"
+if os.path.exists(_pscan):
+    _pr = _sp.run([sys.executable, _pscan, "--check"], capture_output=True, text=True)
+    if _pr.returncode != 0:
+        fail("PLAN SITES", "a code file names business_pro but not business_premium / business_max and has no allowlist reason: " + " | ".join(l.strip() for l in _pr.stdout.splitlines() if l.strip().startswith("- "))[:600] + " (add the two plan names where the list decides a right or a limit, or add a reasoned rule to docs/claude/PLAN-SITES-ALLOWLIST.json; how: docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md)")
+else:
+    fail("PLAN SITES", f"{_pscan} is missing (his 12 Dec 2026 law: every plan site is scanned)")
 
 # SQL RECEIPT + TEST QUALITY (his 29 Nov 2026 18:50, in anger: "fake test jhoota kaam cheating nahi chalay ga ... jab tak gate approve na kare ke yeh duniya ka advance sql hai tab tak no commit"): list = docs/claude/anexomail-command-center/admin-desk/SQL-WORLD-CLASS-LIST-29NOV.md
 # Every ADDED or CHANGED canonical Desk AD*.sql needs (1) a receipt line in tests/SIM-RECEIPT.txt with the SHA-256 of the file as it is now (written only by tests/sim-twice.sh from a real fresh-PG16 run twice + selftest), (2) a selftest with at least 15 asserted facts and at least one refusal,

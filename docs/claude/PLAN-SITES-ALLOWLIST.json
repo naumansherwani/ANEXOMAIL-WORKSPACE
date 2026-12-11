@@ -1,0 +1,150 @@
+{
+ "_why": "Every code file that names business_pro must also name business_premium or business_max, or be listed here with a real reason. Used by docs/cursor-work/server/plan-sites-scan.py and the gate check PLAN SITES. His 12 Dec 2026 word: adding a plan or raising a limit must be mechanical.",
+ "rules": [
+  {
+   "glob": "docs/cursor-work/sql/E[0-9]_*.sql",
+   "reason_kind": "applied history",
+   "reason": "Applied E-file (E2 to E9). Never edited after it ran (sha ledger). Premium and Max rows and names came later as extensions E219 to E229."
+  },
+  {
+   "glob": "docs/cursor-work/sql/E[1-9][0-9]_*.sql",
+   "reason_kind": "applied history",
+   "reason": "Applied E-file (E10 to E99). Never edited after it ran (sha ledger). Premium and Max are added by extensions E219 to E229."
+  },
+  {
+   "glob": "docs/cursor-work/sql/E1[0-9][0-9]_*.sql",
+   "reason_kind": "applied history",
+   "reason": "Applied E-file (E100 to E199). Never edited after it ran. E100 plan_catalog and plan_interop got Premium and Max by E229; E202 price migration stays as decided."
+  },
+  {
+   "glob": "docs/cursor-work/sql/E20[0-9]_*.sql",
+   "reason_kind": "applied history",
+   "reason": "Applied E-file. E201 and E202 are the chart and price migration; E219 to E229 extend them."
+  },
+  {
+   "glob": "docs/cursor-work/sql/E21[0-8]_*.sql",
+   "reason_kind": "applied history",
+   "reason": "Applied E-file (E210 to E218). Never edited."
+  },
+  {
+   "glob": "docs/cursor-work/sql/phase*.sql",
+   "reason_kind": "applied history",
+   "reason": "Applied phase SQL, never edited."
+  },
+  {
+   "glob": "sql/*.sql",
+   "reason_kind": "applied history",
+   "reason": "Old phase SQL of the repo (phase21 to phase63). Applied long ago; the live values are changed only by new E-file extensions."
+  },
+  {
+   "glob": "sql/editor/*.sql",
+   "reason_kind": "applied history",
+   "reason": "Old editor SQL, applied, never edited."
+  },
+  {
+   "glob": "anexochat/sql/*.sql",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "ANEXOChat phase SQL seeds chat_phase_entitlements and file_plan_limits for business_pro. Premium and Max rows are copied from the business_pro rows by E228 and fixed from the chart by E229. The ANEXOChat phase itself is P11."
+  },
+  {
+   "glob": "server/lib/analytics-gate.ts",
+   "reason_kind": "Bun twin",
+   "reason": "Bun analytics gate. Max never reaches it (no Bun fallback). A Bun plan name business_max/business_premium is read as business_pro by plan.ts normalizePlan (12 Dec), whose rank here is 2 = top."
+  },
+  {
+   "glob": "server/routes/chat.ts",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "Comments only (the chat plan gate is the SQL function chat_access, E226)."
+  },
+  {
+   "glob": "server/anexochat.ts",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "Comment only."
+  },
+  {
+   "glob": "server/routes/auth.ts",
+   "reason_kind": "comment",
+   "reason": "Comment about Polar SKU names. Auth is migrated in P7."
+  },
+  {
+   "glob": "server/routes/revenue.ts",
+   "reason_kind": "billing parked",
+   "reason": "PLAN_PRICE for the revenue pages (founder money view). Money and Polar parked by his word (P8). Max and Premium are sold by contract and appear in revenue_accounts through the payment door."
+  },
+  {
+   "glob": "src/lib/revenue.ts",
+   "reason_kind": "billing parked",
+   "reason": "PLAN_PRICE for the revenue pages. Money and Polar parked by his word (P8)."
+  },
+  {
+   "glob": "server/config/billing-products.ts",
+   "reason_kind": "billing parked",
+   "reason": "Polar product ids. His rule: Polar code is never touched; he makes the Polar products for Premium and Max himself (P8)."
+  },
+  {
+   "glob": "src/lib/trial.ts",
+   "reason_kind": "billing parked",
+   "reason": "Types of the self-serve trial and payment door (Polar). Max and Premium are sold by contract, never by trial."
+  },
+  {
+   "glob": "src/routes/app.billing.tsx",
+   "reason_kind": "billing parked",
+   "reason": "Billing screen rank list. Billing and Polar parked by his word (O-01, P8). Without Max in the rank list a Max customer is offered Upgrade for every plan: written in the bug list, fixed with P8."
+  },
+  {
+   "glob": "src/lib/plans.ts",
+   "reason_kind": "public plans page",
+   "reason": "The public plans page shows only the four self-serve packages and the AI plans. Premium and Max are sold by contract and are not on that page by design."
+  },
+  {
+   "glob": "src/routes/plans.tsx",
+   "reason_kind": "public plans page",
+   "reason": "Public plans page. Premium and Max are sold by contract, not shown here."
+  },
+  {
+   "glob": "src/lib/chat*.ts",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "Comments about the chat gates (SQL chat_access E226 and chat_feature_allowed). ANEXOChat is phase P11."
+  },
+  {
+   "glob": "src/components/app/chat/*.tsx",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "Comment in an ANEXOChat component. P11."
+  },
+  {
+   "glob": "src/routes/app.chat.tsx",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "Comment about the chat power plan. ANEXOChat is P11."
+  },
+  {
+   "glob": "src/routes/app.safety.tsx",
+   "reason_kind": "comment",
+   "reason": "Comment. The Safety gate is plan-surface.ts (names Max) plus SQL safety_review (E228)."
+  },
+  {
+   "glob": "server/rust/main.rs",
+   "reason_kind": "ANEXOChat P11",
+   "reason": "Comments and the chat video gate text (plan_required). ANEXOChat video is phase P11."
+  },
+  {
+   "glob": "server/rust/mailx_core.rs",
+   "reason_kind": "test only",
+   "reason": "Only a unit test loop. The real gate plan_allows_pro is basic-negative, so Premium and Max pass (checked 12 Dec)."
+  },
+  {
+   "glob": "server/rust/people_core.rs",
+   "reason_kind": "test only",
+   "reason": "Only a unit test loop. The real gate crm_allowed is basic-negative, so Premium and Max pass (checked 12 Dec)."
+  },
+  {
+   "glob": "server/rust/mail_inline_core.rs",
+   "reason_kind": "test only",
+   "reason": "Only a unit test line. The real gates() read the plan with contains and know Max (checked 12 Dec)."
+  },
+  {
+   "glob": "admin-desk/server/src/packages.rs",
+   "reason_kind": "Hub side",
+   "reason": "The Hub's own package ids test. Hub and awam are never mixed (AWAM NO-MIX gate)."
+  }
+ ]
+}

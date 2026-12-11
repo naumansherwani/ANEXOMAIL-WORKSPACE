@@ -142,6 +142,7 @@ $fc$;
 do $apply$
 declare
   p text; ch record; gib constant bigint := 1073741824; h_before text; h_after text; sets text[]; col text; vals jsonb; n int;
+  guarded boolean; has_users boolean; bp_pool bigint; bp_file bigint; bp_month bigint; fc_file bigint; fc_users integer; new_file bigint;
 begin
   -- file_plan_limits
   if to_regclass('public.file_plan_limits') is not null and exists (select 1 from public.file_plan_limits where plan = 'business_pro') then
@@ -149,21 +150,38 @@ begin
     foreach p in array array['business_premium', 'business_max'] loop
       select * into ch from public.plan_chart229(p);
       continue when ch.plan is null;
-      vals := jsonb_build_object('max_file_bytes', round(ch.chat_file_gb * gib)::bigint, 'pool_bytes', ch.storage_gb::bigint * gib, 'monthly_transfer_bytes', ch.pool_gb::bigint * gib,
-                                 'transfer_unlimited', false, 'max_users', ch.seats);
-      sets := '{}';
-      for col in select k from jsonb_object_keys(vals) k loop
-        if exists (select 1 from pg_attribute a where a.attrelid = 'public.file_plan_limits'::regclass and a.attname = col and not a.attisdropped) then
-          sets := sets || format('%I = %L', col, vals ->> col);
+      -- phase61 (the live ANEXOChat file engine) put a guard trigger on this table: a row of a plan that file_chart() knows must carry exactly the chart's file size and
+      -- user cap, the workspace-wide monthly limit must stay NULL (the quota is PER USER: per_user_monthly_bytes is generated), and three columns are GENERATED.
+      -- So every change below is column by column, only where the column is still the Business Pro placeholder, and never touches a generated column or the monthly limit under the guard.
+      guarded := exists (select 1 from pg_trigger g where g.tgrelid = 'public.file_plan_limits'::regclass and g.tgname = 'file_plan_limits_chart' and not g.tgisinternal);
+      has_users := exists (select 1 from pg_attribute a where a.attrelid = 'public.file_plan_limits'::regclass and a.attname = 'max_users' and not a.attisdropped);
+      select b.pool_bytes, b.max_file_bytes, b.monthly_transfer_bytes into bp_pool, bp_file, bp_month from public.file_plan_limits b where b.plan = 'business_pro';
+      -- (a) the ANEXOChat file size and the seats, together (the guard compares both with file_chart); only while the file size is still Business Pro's
+      if ch.chat_file_gb is not null then
+        new_file := round(ch.chat_file_gb * gib)::bigint;
+        fc_file := null; fc_users := null;
+        if to_regprocedure('public.file_chart(text)') is not null then
+          execute 'select max_file_bytes, max_users from public.file_chart($1)' into fc_file, fc_users using p;
         end if;
-      end loop;
-      -- only a row that is STILL the Business Pro copy (ignoring the plan name and max_users) is changed
-      execute format($u$update public.file_plan_limits t set %s
-                         where t.plan = %L
-                           and (to_jsonb(t) - 'plan' - 'max_users') = (select to_jsonb(b) - 'plan' - 'max_users' from public.file_plan_limits b where b.plan = 'business_pro')$u$, array_to_string(sets, ', '), p);
-      get diagnostics n = row_count;
-      if n = 0 and public.plan_applied229('file_plan_limits', p, 'storage_gb') is distinct from ch.storage_gb::numeric then
-        raise notice 'E229: the file_plan_limits row of % is not the Business Pro copy any more (his own numbers?), it is left as it is and reported by the drift report', p;
+        if guarded and fc_file is not null and (fc_file <> new_file or fc_users is distinct from ch.seats) then
+          raise notice 'E229: file_chart says % bytes and % users for %, the chart says % and %; the phase61 guard would refuse the row, so it is left as it is (drift report)', fc_file, fc_users, p, new_file, ch.seats;
+        elsif has_users then
+          update public.file_plan_limits t set max_file_bytes = new_file, max_users = ch.seats
+           where t.plan = p and t.max_file_bytes is not distinct from bp_file and (t.max_file_bytes <> new_file or t.max_users is distinct from ch.seats);
+        else
+          update public.file_plan_limits t set max_file_bytes = new_file where t.plan = p and t.max_file_bytes is not distinct from bp_file and t.max_file_bytes <> new_file;
+        end if;
+      end if;
+      -- (b) storage (AFTER the file size and the seats: once file_chart knows the plan the guard checks EVERY update of the row, so the file size and the user cap must be right first): the pool column is a placeholder while it still equals Business Pro's pool
+      update public.file_plan_limits t set pool_bytes = ch.storage_gb::bigint * gib
+       where t.plan = p and t.pool_bytes is not distinct from bp_pool and t.pool_bytes <> ch.storage_gb::bigint * gib;
+      -- (c) only a database WITHOUT the phase61 guard keeps the monthly outbound pool in this table; under the guard the pool is metered per user (package_fact.pool_gb is the company number)
+      if not guarded then
+        update public.file_plan_limits t set transfer_unlimited = false, monthly_transfer_bytes = ch.pool_gb::bigint * gib
+         where t.plan = p and t.monthly_transfer_bytes is not distinct from bp_month and t.monthly_transfer_bytes is distinct from ch.pool_gb::bigint * gib;
+      end if;
+      if public.plan_applied229('file_plan_limits', p, 'storage_gb') is distinct from ch.storage_gb::numeric then
+        raise notice 'E229: the file_plan_limits pool of % is not the Business Pro placeholder any more (his own number?), it is left as it is and reported by the drift report', p;
       end if;
     end loop;
     select md5(coalesce(string_agg(to_jsonb(t)::text, ',' order by t.plan), '')) into h_after from public.file_plan_limits t where t.plan <> all (array['business_premium', 'business_max']);
@@ -305,6 +323,7 @@ begin
   -- not compared on purpose: the Premium ANEXOChat file in plan_catalog (E100 ladder, header), and sources a plan does not have a row in is reported as not_set
   where not (r.plan = 'business_premium' and r.src = 'plan_catalog' and r.k = 'chat_file_gb')
     and not (r.src = 'file_chart' and r.plan in ('basic', 'pro'))
+    and not (r.src = 'file_plan_limits' and r.k = 'pool_gb' and exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.file_plan_limits') and g.tgname = 'file_plan_limits_chart' and not g.tgisinternal))   -- phase61: the pool is metered per user, not stored here
     and not (r.src = 'plan_catalog' and r.k = 'users' and r.chart_v is null and r.applied_v is null)
   order by r.plan, r.src, r.k;
 end;

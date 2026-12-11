@@ -326,6 +326,7 @@ docs/claude/PERSONAL-PLANS-REMOVAL-PLAN-02NOV.md
 docs/claude/PHASE-L-PLAN-12NOV.md
 docs/claude/PHASE-NOW.md
 docs/claude/PHASE-SUMMARY-WITH-AWAM-08NOV.md
+docs/claude/PLAN-SITES-ALLOWLIST.json
 docs/claude/POLAR-CONTROL-PLANE-PLAN.md
 docs/claude/POLAR-COPY-V6-BASIC.md
 docs/claude/POLAR-COPY-V6-BUSINESS-PRO.md
