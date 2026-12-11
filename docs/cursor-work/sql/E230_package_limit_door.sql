@@ -1200,6 +1200,37 @@ $$;
 revoke all on function public.package_entitlements230(text) from public, anon, authenticated;
 grant execute on function public.package_entitlements230(text) to service_role;
 
+-- ORDER-PROOF (his 12 Dec 2026 03:34 paste: this file ran in the Supabase editor BEFORE the edited E228, and the OLD E228 guard refused the new body of enqueue_founder_reply because it
+-- no longer names business_max). This file therefore teaches the live E228 guard, on its LIVE text (the E228 way), that a body reading package_support_hours230 is the data way and
+-- is allowed; the edited E228 file carries the very same condition, so the order of the two files never matters again. Only that one condition is widened; every other rule of
+-- the E228 guard stays word for word; one ledger line with SHA-256 AND SHA-512.
+do $e228guard$
+declare
+  fn regprocedure := to_regprocedure('public.plan_data_guard228_ddl()'); src text; def text;
+  o text := $q$and pr.prosrc not like '%business_max%' then$q$;
+  n text := $q$and pr.prosrc not like '%business_max%' and pr.prosrc not like '%package_support_hours230%' then$q$;
+begin
+  if fn is null then
+    raise notice 'E230: the E228 guard is not here; nothing to teach';
+    return;
+  end if;
+  select p.prosrc into src from pg_proc p where p.oid = fn;
+  if src like '%package_support_hours230%' then
+    raise notice 'E230: the E228 guard already allows the support table (idempotent: nothing to do)';
+    return;
+  end if;
+  if position(o in src) = 0 then
+    raise notice 'E230: the live E228 guard is not the text this file expects; the support rule edit below will stop with a plain line if the guard refuses it, send the guard text to Claude';
+    return;
+  end if;
+  def := pg_get_functiondef(fn);
+  execute replace(def, o, n);
+  perform public.org_ledger_append225('plan.function', 'plan_data_guard228_ddl', jsonb_build_object('op', 'allow_support_table',
+    'sha256', (select encode(sha256(convert_to(p.prosrc, 'UTF8')), 'hex') from pg_proc p where p.oid = fn),
+    'sha512', (select encode(sha512(convert_to(p.prosrc, 'UTF8')), 'hex') from pg_proc p where p.oid = fn)));
+end
+$e228guard$;
+
 -- enqueue_founder_reply reads the table (edited on its LIVE text, the E228 way; parity is proved before the edit: the six packages answer exactly the old hours)
 do $support$
 declare
@@ -1293,6 +1324,11 @@ begin
   perform pg_temp.e230s_ok(not has_function_privilege('anon', 'public.package_entitlements230(text)', 'execute') and not has_function_privilege('authenticated', 'public.package_entitlements230(text)', 'execute')
                            and has_function_privilege('service_role', 'public.package_entitlements230(text)', 'execute'), 'the entitlement summary rights are wrong');
   perform pg_temp.e230s_ok(public.package_entitlements230('business_max') -> 'seats_unlimited_card' = 'true'::jsonb or not exists (select 1 from public.package_fact where plan = 'business_max'), 'Business Max is not unlimited on the card');
+  -- the E228 guard allows the data body and still refuses a body that has neither the plan names nor the support table
+  if to_regprocedure('public.plan_data_guard228_ddl()') is not null then
+    perform pg_temp.e230s_ok((select p.prosrc like '%package_support_hours230%' and p.prosrc like '%business_max%' from pg_proc p where p.oid = 'public.plan_data_guard228_ddl()'::regprocedure),
+                             'the E228 guard was not taught the support table (or lost its old rule)');
+  end if;
   -- PARITY of the contract pick: for every plan of workspace_plans the old fixed list and the new rule pick the same plan
   for p in select w.id from public.workspace_plans w where w.id in ('basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max') loop
     perform pg_temp.e230s_ok((case when p in ('business_premium', 'business_max') then p end) is not distinct from

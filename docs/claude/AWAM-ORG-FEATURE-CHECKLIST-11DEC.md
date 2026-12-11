@@ -168,3 +168,4 @@ Every line below is found IN CODE by the gate (TECH-LAW-GATE.json ids BL-AWAM-OR
 
 - ORG-131 PLATINUM PRESERVE: docs/claude/AWAM-PACKAGE-DOOR-PLATINUM-PRESERVE-12DEC.md lists the platinum door files, calls and the floor every later edit keeps
 
+- ORG-132 ORDER-PROOF: E230 teaches the live E228 guard (on its live text) that a body reading package_support_hours230 is allowed, so E230 works whether or not the edited E228 ran first (Supabase editor or sql-run)
