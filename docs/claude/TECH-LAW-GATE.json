@@ -11814,6 +11814,17 @@
   {"id": "BL-AWAM-MX-157", "file": "docs/cursor-work/server/awam-tls-h3-look.sh", "must": "Peer Temp Key", "status": "ok", "why": "P6 look reads the negotiated group and shows who ends TLS", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-158", "file": "server/awam-edge/src/main.rs", "must": "rustls_post_quantum::X25519MLKEM768", "status": "ok", "why": "P6: the awam edge offers the post-quantum hybrid group first", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-159", "file": "docs/cursor-work/server/awam-edge-update.sh", "must": "PROOF post-quantum", "status": "ok", "why": "P6: update-only installer with tests, one restart, public-path proof and rollback", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-160", "file": "docs/cursor-work/server/pull.sh", "must": "awam-edge-update.sh", "status": "ok", "why": "P6: the one web line carries the awam edge update", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-160", "file": "docs/cursor-work/server/pull.sh", "must": "awam-edge-update.sh", "status": "ok", "why": "P6: the one web line carries the awam edge update", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-161", "file": "server/awam-edge/src/h3front.rs", "must": "AWAM_EDGE_H3_ADDR", "status": "ok", "why": "P6 Road B: awam own http/3 front, default off", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-162", "file": "server/awam-edge/src/h3front.rs", "must": "with_initial", "status": "ok", "why": "P6 Road B: quic session is aes-256 only with the post-quantum group", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-163", "file": "server/awam-edge/src/h3front.rs", "must": "need_retry", "status": "ok", "why": "P6 Road B: retry under load and hard limits", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-164", "file": "server/awam-edge/src/h3front.rs", "must": "proxy_v1(client", "status": "ok", "why": "P6 Road B: re-origination to caddy with the real client address", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-165", "file": "server/awam-edge/src/h3front.rs", "must": "MISDIRECTED_REQUEST", "status": "ok", "why": "P6 Road B: header hygiene and host rules", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-166", "file": "server/awam-edge/src/h3front.rs", "must": "struct Pool", "status": "ok", "why": "P6 Road B: warm caddy connection pool", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-167", "file": "server/awam-edge/src/h3front.rs", "must": "pub fn ip_take", "status": "ok", "why": "P6 Road B: one client address cannot hold every slot", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-168", "file": "server/awam-edge/src/h3front.rs", "must": "a_warm_caddy_connection_is_reused", "status": "ok", "why": "P6 Road B: http/3 front tested over real quic", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-169", "file": "server/awam-edge/src/main.rs", "must": "h3front::start", "status": "ok", "why": "P6 Road B: front wired into the edge program", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-170", "file": "docs/cursor-work/server/awam-edge-update.sh", "must": "HTTP/3 front:", "status": "ok", "why": "P6 Road B: installer proof line for the http/3 front", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-171", "file": "server/awam-edge/Cargo.toml", "must": "h3-quinn", "status": "ok", "why": "P6 Road B: http/3 front test dependencies", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

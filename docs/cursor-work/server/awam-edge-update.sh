@@ -41,5 +41,8 @@ if openssl s_client -help 2>&1 | grep -q -- "-groups"; then
   echo "   key exchange when the client offers the post-quantum group: ${G:-not shown}"
   echo "$G" | grep -qi "MLKEM" && echo "   PROOF post-quantum: X25519MLKEM768 negotiated on $HOSTN (the TLS line of promise P2 is true on the wire)" || echo "   PROOF post-quantum: NOT negotiated (send this paste to Claude; this OpenSSL may be older than 3.5, or the old binary still runs)"
 else echo "   (this OpenSSL has no -groups option: the group could not be read here)"; fi
+J="$(journalctl -u $SVC --since '-3min' --no-pager 2>/dev/null | grep -E "HTTP/3 front" | tail -1 | sed 's/^.*awam-edge: //' | cut -c1-170)"
+echo "   HTTP/3 front: ${J:-no line in the journal yet}"
+echo "$J" | grep -q "OFF" && echo "   (default: no UDP socket is open; the UDP port waits for your word and a fresh ss list)"
 echo "awam edge: done. Rollback (if ever needed): the previous binary is kept as ${BAK:-none (first install)}"
 exit 0

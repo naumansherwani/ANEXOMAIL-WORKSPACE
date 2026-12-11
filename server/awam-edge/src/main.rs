@@ -19,6 +19,9 @@ use tokio::io::AsyncWriteExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio_rustls::{TlsAcceptor, TlsConnector};
 
+// P6 Road B / K5b (11 Dec 2026): the awam edge's OWN HTTP/3 (QUIC) front. Default OFF: no UDP socket unless AWAM_EDGE_H3_ADDR is set.
+mod h3front;
+
 
 const AES256: SupportedCipherSuite = rp::cipher_suite::TLS13_AES_256_GCM_SHA384;
 
@@ -318,6 +321,18 @@ async fn main() {
             Ok(l) => {
                 eprintln!("awam-edge: ON {} ({} hosts, TLS 1.3, AES-256-GCM only, h2 + http/1.1, tunnel to {}, first certificate ends in {} days)", a.addr, a.certs.len(), a.tunnel.upstream, (a.certs.soonest_end() - now_unix()) / 86400);
                 spawn_reloader(a.certs.clone(), a.dir.clone());
+                // HTTP/3 front: OFF unless AWAM_EDGE_H3_ADDR is set. A wrong setting or a UDP bind failure is only logged; the TCP road above keeps running.
+                match h3front::from_env(a.tunnel.max_conn) {
+                    None => eprintln!("awam-edge: HTTP/3 front OFF (no AWAM_EDGE_H3_ADDR)"),
+                    Some(Err(e)) => eprintln!("awam-edge: HTTP/3 front NOT started: {e}"),
+                    Some(Ok(h)) => match h3front::start(&h, a.certs.clone()) {
+                        Ok(ep) => {
+                            eprintln!("awam-edge: HTTP/3 front ON udp {} (TLS 1.3, AES-256-GCM only, X25519MLKEM768 first, ALPN h3, no 0-RTT, Alt-Svc port {})", h.addr, h.cfg.alt_port);
+                            tokio::spawn(h3front::serve(ep, a.tunnel.clone(), h.cfg));
+                        }
+                        Err(e) => eprintln!("awam-edge: HTTP/3 front NOT started: {e}"),
+                    },
+                }
                 serve_tunnel(l, a.cfg, a.tunnel).await;
             }
             Err(e) => { eprintln!("awam-edge: NOT started: bind {}: {e}", a.addr); std::process::exit(1); }

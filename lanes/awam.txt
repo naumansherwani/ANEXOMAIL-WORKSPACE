@@ -742,6 +742,7 @@ server/awam-edge/Cargo.lock
 server/awam-edge/Cargo.toml
 server/awam-edge/READ-FIRST-FOUNDER-LAW.md
 server/awam-edge/src/00-FOUNDER-TECH-RULE.md
+server/awam-edge/src/h3front.rs
 server/awam-edge/src/main.rs
 server/caddy/00-FOUNDER-TECH-RULE.md
 server/caddy/READ-FIRST-FOUNDER-LAW.md
