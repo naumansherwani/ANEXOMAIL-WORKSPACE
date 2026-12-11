@@ -4,6 +4,7 @@ THE RULE (standing, from this record on): this file is the ONE list of every kno
 ## FIXED (newest first)
 | id | what was wrong | fix and proof |
 |---|---|---|
+| F-14 | org-heads-proof.sh printed a false alarm line "!! witness b journal records 0 failed copy(ies)" (the failed-copy count came out as two lines, 0 and 0) | the count is now one number, a non-number counts as 0, and the alarm shows only when the number is above 0; tested with no journal, a journal with no failed copy and a journal with three (quiet, quiet, alarm 3); reaches his server with the next WEB line |
 | F-13 | The WEB line asked /health only 4 seconds after the restart; on his 11 Dec paste it said 000, so the Rust, witness, proof and account steps were SKIPPED and the line said KUCH GALAT although nothing was wrong | pull.sh now waits for the app (every 2 seconds, up to 40 seconds) and goes on at 200; tested with a slow app and a dead app. ORG-80. Installs with the WEB line (run it twice if the Rust gates are not yet installed). |
 | F-12 | Calendar meeting cost (cal_core.rs cost_allowed) did not name Max | his word "HAAN HAI MERI" written in CORE-UNFREEZE-OK.txt; one name in the function and its test; 50 calendar tests pass, removal fails a test. ORG-79. Installs with the WEB line. |
 | F-11 | Max (and Premium) saw plan walls: CRM "CRM is on Pro and above" on every panel, Work "Tasks and boards are a Pro+ feature" and the Analytics tiers did not know Max (seen live, 11 Dec 21:2x) | Rust gates crmx_core, workx_core and analytics_core now name business_max (and businessmax); 25 tests pass; each removal of the Max name makes a test FAIL (mutation proof). ORG-75. Installs with the WEB line.  |
@@ -48,3 +49,4 @@ THE RULE (standing, from this record on): this file is the ONE list of every kno
 | O-25 | Premium dashboard skin, Premium billing name, mailbox UI | HIS demo first, then code (P10, mail wave) |
 | O-26 | his own 390 and 820 looks of every new screen | HIS phone and tablet |
 | O-27 | ANEXOChat (MoQ) | P11 |
+| O-29 | live look of F-10, F-11, F-12 (CRM, Work, Safety, Calendar, Analytics walls on the Max account) | my own Chrome tab lost its sign-in (it showed the sign-in page on 11 Dec 22:3x); I never type a password or use a passkey, so his sign-in in Chrome is needed once, then my read-only look; the code and SQL parts are proven (CHECK_E226 11 of 11 by his paste) |

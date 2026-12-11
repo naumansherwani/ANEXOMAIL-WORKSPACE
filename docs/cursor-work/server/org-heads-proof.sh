@@ -38,7 +38,7 @@ if [ -r "$BENV" ]; then
     BN="$(ssh -p 23 -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$BS/known_hosts" -o GlobalKnownHostsFile=/dev/null -o IdentitiesOnly=yes -i "$BK" "$BU" ls "$BD" 2>/dev/null | wc -l)"
     if [ "${BN:-0}" -gt 0 ]; then echo "   Storage Box copy of witness b: $BN file(s) are on the box (the copy arrives)"; else echo "   Storage Box copy of witness b: NO file on the box yet (it copies after a poll, about 30 seconds; if it stays empty send this line to Claude)"; fi
     echo "   Storage Box host key pinned (compare with the Hetzner Console once):"; ssh-keygen -lf "$BS/known_hosts" 2>/dev/null | sed 's/^/      /'
-    MF="$( [ -r "$BS/journal.jsonl" ] && grep -c mirror_failed "$BS/journal.jsonl" || echo 0 )"; [ "${MF:-0}" != "0" ] && echo "   !! witness b journal records $MF failed copy(ies) to the box"
+    MF=0; [ -r "$BS/journal.jsonl" ] && MF="$(grep -c mirror_failed "$BS/journal.jsonl" 2>/dev/null | head -1)"; case "${MF:-0}" in ''|*[!0-9]*) MF=0;; esac; [ "$MF" -gt 0 ] && echo "   !! witness b journal records $MF failed copy(ies) to the box"
   else echo "   Storage Box copy of witness b: settings or key or pinned host key missing (run the box script, then the WEB line)"; fi
 fi
 SP="$(Q -c "select count(*) from public.org_split_view225")"
