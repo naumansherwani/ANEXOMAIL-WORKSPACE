@@ -56,8 +56,9 @@ pub fn parse_mac(h: &str) -> Option<&str> {
     (hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).then_some(hex)
 }
 
-/// The doors that are signed today. The first screens to be verified are the dashboard ones (P4 order, A3); more areas are added only when they are wired in the browser too.
-const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard."];
+/// The doors that are signed today. The first screens to be verified were the dashboard ones (P4 order, A3); the Org doors follow (ORG-S1, 11 Dec 2026, after the Rust Org twins were
+/// seen live); more areas are added only when they are wired in the browser too. The trailing dot is part of the prefix: "/rpc/organisation.x" is NOT an Org door.
+const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
 
 pub fn is_signed_path(path: &str) -> bool {
     SIGNED_PREFIXES.iter().any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
@@ -150,6 +151,14 @@ mod tests {
         assert!(is_signed_path("/rpc/dashboard.ai-usage"));
         assert!(!is_signed_path("/rpc/mail.list"));
         assert!(!is_signed_path("/rpc/dashboard"));
+        // ORG-S1: every Org door is signed, a look-alike name or the bare prefix is not
+        assert!(is_signed_path("/rpc/org.overview"));
+        assert!(is_signed_path("/rpc/org.members.revoke"));
+        assert!(is_signed_path("/rpc/org.breakGlass.grant"));
+        assert!(!is_signed_path("/rpc/org"));
+        assert!(!is_signed_path("/rpc/organisation.list"));
+        assert!(!is_signed_path("/rpc/org.overview?x=1"));
+        assert!(!is_signed_path(&format!("/rpc/org.{}", "a".repeat(200))));
         assert!(!is_signed_path("/rpc/dashboard.summary?x=1"));
         assert!(!is_signed_path("/rpc/dashboard.sum mary"));
         assert!(!is_signed_path(&format!("/rpc/dashboard.{}", "a".repeat(200))));

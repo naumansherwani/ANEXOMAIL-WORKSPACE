@@ -1,3 +1,5 @@
+> BUSINESS MAX TABLE (his 11 Dec 2026 18:56 order): what makes Max itself (numbers, plan name in every list, look, extra layers, words) is in docs/claude/AWAM-MAX-TABLE-11DEC.md; any change to Max is compared with that table and with the code first.
+
 # AWAM PACKAGE TECHNOLOGY MATRIX: THE ONE STRICT TABLE (his order, 11 Dec 2026 00:45 PKT)
 
 > **STRICT. ONE TABLE. NO DUPLICATE.** His words (11 Dec 2026 00:32 PKT): "YEH TABLE BANAO AB YEH TABLE STRICT FOLLOW HOGA, DUPLICATE KO ELIMINATE KERO." This file is the single source for WHICH technology goes into WHICH awam package. Older package or technology tables (AWAM-BUSINESS-RULE52-TECH-MAP-10DEC.md, the package table of AWAM-BLUEPRINT-DIAMOND-10DEC.md, the package chart of AWAM-PACKAGES-PROPOSAL-07NOV.md) keep their history and their other facts (endpoint counts, storage and file limits), but for the question "who gets which technology" THIS file wins. Every Claude reads it after compaction before touching a package, gate or plan.

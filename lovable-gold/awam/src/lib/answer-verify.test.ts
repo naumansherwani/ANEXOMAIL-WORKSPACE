@@ -57,6 +57,26 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
     }
   });
 
+  test("ORG-S1: the Org doors are verified doors, look-alike names are not", () => {
+    expect(VERIFIED_PREFIXES).toContain("org.");
+    for (const p of ["org.overview", "org.members.revoke", "org.breakGlass.grant", "/org.audit.verify"]) expect(isVerifiedProcedure(p)).toBe(true);
+    for (const p of ["org", "organisation.list", "mail.list", "org.over view", "org." + "a".repeat(200)]) expect(isVerifiedProcedure(p)).toBe(false);
+  });
+
+  test("ORG-S1: a dashboard answer cannot be passed off as an Org answer, and a failed Org check never reaches Bun", async () => {
+    const { d } = deps();
+    const e = (await rpcVerifiedWith(d, "org.overview").catch((x) => x)) as ApiError;
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e.message).toBe(DATA_UNAVAILABLE);
+    expect(e.status).toBe(ANSWER_UNVERIFIED_STATUS);
+    expect(FALLBACKABLE_STATUSES).not.toContain(e.status);
+  });
+
+  test("ORG-S1: rpc.ts sends every verified door, Org included, through the check", () => {
+    const src = readFileSync("src/lib/rpc.ts", "utf8");
+    expect(src).toContain("if (isVerifiedProcedure(procedure)) return rpcVerified<T>(procedure, input);");
+  });
+
   test("an answer for another door is refused", async () => {
     const { d } = deps();
     const e = (await rpcVerifiedWith(d, "dashboard.activity").catch((x) => x)) as ApiError;

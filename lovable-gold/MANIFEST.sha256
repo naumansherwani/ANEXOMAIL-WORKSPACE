@@ -544,8 +544,8 @@ df7fc891bab8df5f95c03e47300341d4c420d9af17f0d2fe5b2e1f6116bca737  awam/src/lib/a
 af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/ai-workspace.ts
 7307acb5154ada65d9eeb678f2dc88bab221ce10b0b191b006fcd707be629196  awam/src/lib/analytics.ts
 718ef22d6c070a2d579d4e8502504f8fd71216e27330d0c2ad5439349724b1cf  awam/src/lib/anexomail-address.ts
-b665830ca4980e736dfdd0f50e738998ab3f1c24325fd2cc239c81563bab9d11  awam/src/lib/answer-verify.test.ts
-0dc8fb8c79730e021d305ce616228fd5bf6d50c3089f198794a46848271f0fab  awam/src/lib/answer-verify.ts
+612ec33820363cde05c0bb1e45d6c54893573a89cf873fe12aaf1b5669249d8b  awam/src/lib/answer-verify.test.ts
+4742836480e957f624abc8c3da24e4f01caf00dd5603e54f371c344111eacf18  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 571d1ad7a84ec613e8f96cbbc0156bbc8255904bb347aece0be4e9c8c5349c94  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts

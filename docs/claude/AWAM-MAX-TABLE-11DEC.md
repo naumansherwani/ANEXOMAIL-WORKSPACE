@@ -1,0 +1,50 @@
+# AWAM BUSINESS MAX TABLE (his 11 Dec 2026 18:56 PKT order: "write these things in a Max table in the repo; we follow the table; whenever something is added or removed we compare, and decide with the code and the table in front of us")
+
+SIDE: AWAM main line. This is THE table for what makes Business Max itself. It sits beside the technology-by-package table (docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md) and the package chart (docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md); where the three differ, his word and the dated decision log at the bottom of this file win.
+
+## HOW IT IS USED (the rule)
+1. Max keeps the Business Pro SCREENS (same rail). It becomes itself only through the five things in section A: its own numbers, its own plan name in every list, its own look, its own extra layers, its own words.
+2. BEFORE any change to Max (adding or taking away): open this table, find the row, open the place named in "Where in the repo", compare the code with the row, and only then decide. A row changes only by his word, written in the decision log with the date and his exact words.
+3. Every migration phase that closes appends to row A2's register (docs/claude/AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md section 9) every plan list it met that does not know business_max.
+4. The Max and Premium limit fixes themselves are the LAST phase (AW-LIMITS, P10, his 18:41 word): first the Lovable cleanup (Rust twin on the footer technology, gates on the endpoints, Bun to zero).
+5. Nothing is invented in this table: a number he has not decided is written as NOT DECIDED.
+
+## A. THE FIVE THINGS THAT MAKE MAX ITSELF
+
+| # | Thing | The rule (source) | Where in the repo | State today | What to compare / open |
+|---|---|---|---|---|---|
+| A1 | Own NUMBERS | one row per package in the tables where numbers live | workspace_plans, package_seat_cap, package_fact, package_cap_ledger (docs/cursor-work/sql/E201 and E202); storage_plans (sql/phase48_storage_quota.sql) | price and seat cap rows GREEN (E201); NO storage_plans row for business_max or business_premium | rows A1.1 to A1.8 below |
+| A2 | Own PLAN NAME in every plan list | every closed list and every gate must know business_max | E219 (six closed SQL lists), E220 (Premium lists), E221 (activation) GREEN; open lists in the register (section 9 of AWAM-PEOPLE-DOMAIN-PHASES-11DEC.md) | open: storage_plans, chat_access (E2), get_billing_subscription (E202), Rust area files, Org seats display, Domains mailbox display | the register; each migration phase appends |
+| A3 | Own LOOK | colour tokens, tiles, running light, sapphire glow, real greeting art, Home icon, Appearance list | src/lib/max-skin-pure.ts, src/components/app/MaxSkin.tsx, src/lib/max-look-prefs.ts, src/lib/greeting-emoji-art.ts, src/lib/fx.ts | GREEN, seen live (his photo, my Chrome) | demo files AWAM-MAX-SIDEBAR-AND-SKIN-PRESERVE-10DEC.md; no change without his demo (UI law) |
+| A4 | Own EXTRA LAYERS | Max gets every layer below plus L6 (WKD, Dual-Vault Merkle copies, Shadow Simulation, dedicated infrastructure) and L5 (dual-signed export receipts, Time Machine, Consent Timer) | docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md | L5 and L6 NOT built; Time Machine is its own later phase AW-TIMEMACHINE | the matrix rows, one by one, when a phase starts |
+| A5 | Own WORDS | the card says Unlimited users; the strict 125,000 appears in no screen and no sentence; plan card sentence is Max's own | src/components/app/AppShell.tsx (plan card), src/components/app/dashboard/Panels.tsx (storage strip) | GREEN | a test refuses 125000 on the pages (src/lib/max-dashboard-pure.test.ts) |
+
+## A1. THE NUMBERS, ONE LINE EACH
+
+| # | Number | Decided value | Source | State |
+|---|---|---|---|---|
+| A1.1 | Price | GBP 125,000 per company per month, flat, sold by contract (workspace_plans active = false) | his word 24 Nov 08:03 and 11 Dec 00:56 (FINAL) | GREEN in E201 |
+| A1.2 | Users on the card | Unlimited users | his word 10 Dec 01:47 | GREEN; seen live on the dashboard |
+| A1.3 | Users, strict cap in backend and SQL | 125,000 per company, near-cap alert 90 percent yellow and 95 percent high, never a block | E201 package_seat_cap and package_cap_ledger (hash chained) | GREEN in SQL; the Org overview shows Seats used 1/1 (seen live 11 Dec, cause not proven) |
+| A1.4 | Mailboxes | NOT DECIDED (the Domains page shows 0 of 3 today because storage_plans has no Max row; Business Pro's row is unlimited) | proposal only: same as Business Pro, bounded by A1.3 | OPEN, AW-LIMITS |
+| A1.5 | Shared storage pool | NOT DECIDED (250 TB is marked unverified in the package proposal; needs his word and Hetzner in writing) | docs/claude/AWAM-PACKAGES-PROPOSAL-07NOV.md | OPEN |
+| A1.6 | Email attachment size | NOT DECIDED (250 MB marked unverified) | same | OPEN |
+| A1.7 | ANEXOChat file size | NOT DECIDED (10 GB marked unverified) | same | OPEN |
+| A1.8 | Monthly transfer pool | NOT DECIDED (500 TB marked unverified) | same | OPEN |
+
+## B. RULES THAT HOLD FOR MAX AND NO OTHER PACKAGE
+
+| # | Rule | Where | State |
+|---|---|---|---|
+| B1 | NO Bun fallback: a missing Rust twin answers "Not available yet", never runs on Bun | src/lib/max-mode.ts, src/lib/rpc.ts rpcOrRest | GREEN; the other packages keep the fallback until their areas are green |
+| B2 | Sold by contract, never by trial: activate_paid_account, trial_subscribe and team_seat_calc refuse Max on purpose; E221 activates the two contract plans | E221 | GREEN |
+| B3 | Test accounts are class test and never counted in money or census | E76, E222, E223 | GREEN |
+| B4 | The promises in the footer and on the sign-in page are kept for the price paid (zero compromise): HTTP/3, TLS 1.3 AES-256-GCM only, X25519MLKEM768, kernel verifies answers (Ed25519 AND ML-DSA-65 AND HMAC), WebTransport, Merkle logs, MoQ | docs/claude/AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md | transport and dashboard answers GREEN; Org answers: ORG-S1 in code, not installed; MoQ is P11 |
+| B5 | AI is not part of the awam package (July 2027); Founder, Command Center and Admin never appear | his 10 Dec word | GREEN |
+
+## C. DECISION LOG (newest first; a row above changes only with a line here)
+
+- 11 Dec 2026 18:56 PKT: his word: write the Max things in a table in the repo, follow it, compare before adding or removing. Written: this file. Nothing in a row was changed by this entry.
+- 11 Dec 2026 18:41 PKT: his word: the Max and Premium limit problems are small Max-individual things; first the Lovable cleanup, then they are fixed; written as AW-LIMITS (P10) with a register.
+- 11 Dec 2026 00:56 PKT: Max price GBP 125,000 is FINAL.
+- 10 Dec 2026 01:47 PKT: the page says Unlimited users, never the limit; 125,000 only in backend and SQL.

@@ -353,7 +353,14 @@ mod tests {
         let r = cli.post(format!("{base}/rpc/mail.list")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
         assert!(r.headers().get(c::MAC_HEADER).is_none() && r.headers().get(c::SIG_HEADER).is_none());
 
-        for (path, nonce) in [("/rpc/dashboard.summary", None), ("/rpc/mail.list", Some(NONCE)), ("/rpc/dashboard.summary", Some("BAD"))] {
+        // ORG-S1: an Org door with a good nonce is signed and carries the mac with a ticket; a look-alike door is not
+        let r = cli.post(format!("{base}/rpc/org.overview")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
+        assert!(r.headers().get(c::SIG_HEADER).is_some() && r.headers().get(c::MAC_HEADER).is_some(), "an Org door must be signed and carry the mac");
+        assert_eq!(r.text().await.unwrap(), "{\"result\":{\"data\":{\"n\":1}}}", "the Org body is never changed");
+        let r = cli.post(format!("{base}/rpc/organisation.list")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
+        assert!(r.headers().get(c::SIG_HEADER).is_none() && r.headers().get(c::MAC_HEADER).is_none(), "organisation.* is not an Org door");
+
+        for (path, nonce) in [("/rpc/dashboard.summary", None), ("/rpc/mail.list", Some(NONCE)), ("/rpc/dashboard.summary", Some("BAD")), ("/rpc/org.overview", None), ("/rpc/org.overview", Some("BAD"))] {
             let mut rq = cli.post(format!("{base}{path}")).body("{}");
             if let Some(n) = nonce { rq = rq.header(c::NONCE_HEADER, n); }
             let r = rq.send().await.unwrap();

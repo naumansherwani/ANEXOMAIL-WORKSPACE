@@ -7,6 +7,8 @@
  * same lines plus the whole x-ax-sig header, made with the session key of that ticket. The kernel (hmac@1, constant time) checks it AFTER both signatures. No ticket, no MAC,
  * a wrong MAC or a wrong key all end in "Data unavailable" and never in the old Bun path.
  *
+ * ORG-S1 (11 Dec 2026): the Org doors (org.*) are verified the same way, after the Rust Org twins were seen live; a failed Org check is Data unavailable (status 598), never Bun.
+ *
  * Honest limits: only the doors in VERIFIED_PREFIXES are verified (they match ansign_core.rs, a test keeps both lists equal); the keys are fetched from
  * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet); WebTransport answers are not covered (P5), so a verified door
  * always uses the signed HTTP call.
@@ -16,7 +18,7 @@ import { answerSession, getKernel } from "./kernel/boot";
 import type { Kernel } from "./kernel/kernel";
 
 /** Doors whose answers are verified. Equal to SIGNED_PREFIXES in server/rust/ansign_core.rs (without the /rpc/ part). */
-export const VERIFIED_PREFIXES: readonly string[] = ["dashboard."];
+export const VERIFIED_PREFIXES: readonly string[] = ["dashboard.", "org."];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
 /** Not one of the statuses that may fall back to Bun (404, 501, 502, 503, 0): an answer that fails its check never reaches the old path. */
