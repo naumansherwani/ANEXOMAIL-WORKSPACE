@@ -13,8 +13,11 @@ command -v cargo >/dev/null 2>&1 || { echo "FAIL: cargo nahi mila"; exit 2; }
 [ -f /etc/systemd/system/$SVC.service ] || { echo "SKIP: $SVC is not installed on this server (awam-edge-install.sh is the one-time install); nothing changed"; exit 0; }
 git -C "$REPO" cat-file -e origin/main:server/awam-edge/Cargo.toml 2>/dev/null || { echo "FAIL: server/awam-edge origin/main par nahi"; exit 2; }
 mkdir -p "$ROOT/src/src"
-for f in Cargo.toml Cargo.lock src/main.rs; do git -C "$REPO" show "origin/main:server/awam-edge/$f" >"$ROOT/src/$f.new" 2>/dev/null && [ -s "$ROOT/src/$f.new" ] || { echo "FAIL: $f"; rm -f "$ROOT"/src/*.new "$ROOT"/src/src/*.new; exit 2; }; done
-for f in Cargo.toml Cargo.lock src/main.rs; do mv -f "$ROOT/src/$f.new" "$ROOT/src/$f"; done
+# every Rust source file of the crate (main.rs AND the modules next to it, e.g. h3front.rs), not a fixed list: a new module can never be left behind again
+FILES="Cargo.toml Cargo.lock $(git -C "$REPO" ls-tree -r --name-only origin/main server/awam-edge/src 2>/dev/null | grep -E '\.rs$' | sed 's#^server/awam-edge/##')"
+echo "$FILES" | grep -q "src/main.rs" || { echo "FAIL: src/main.rs not found in origin/main"; exit 2; }
+for f in $FILES; do git -C "$REPO" show "origin/main:server/awam-edge/$f" >"$ROOT/src/$f.new" 2>/dev/null && [ -s "$ROOT/src/$f.new" ] || { echo "FAIL: $f"; rm -f "$ROOT"/src/*.new "$ROOT"/src/src/*.new; exit 2; }; done
+for f in $FILES; do mv -f "$ROOT/src/$f.new" "$ROOT/src/$f"; done
 echo "== awam edge 1/3: tests + build (the running service is not touched yet)"
 (cd "$ROOT/src" && cargo test --release 2>&1 | grep -E "test result|FAILED|^error" | head -6)
 (cd "$ROOT/src" && cargo test --release >/dev/null 2>&1) || { echo "FAIL: tests (nothing installed, the running binary is untouched)"; exit 3; }

@@ -11826,6 +11826,9 @@
   {"id": "BL-AWAM-MX-169", "file": "server/awam-edge/src/main.rs", "must": "h3front::start", "status": "ok", "why": "P6 Road B: front wired into the edge program", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-170", "file": "docs/cursor-work/server/awam-edge-update.sh", "must": "HTTP/3 front:", "status": "ok", "why": "P6 Road B: installer proof line for the http/3 front", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-171", "file": "server/awam-edge/Cargo.toml", "must": "h3-quinn", "status": "ok", "why": "P6 Road B: http/3 front test dependencies", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-172", "file": "docs/cursor-work/server/awam-h3-port-look.sh", "must": "CANDIDATE:", "status": "ok", "why": "P6 Road B: read-only look that proposes one free UDP port, port red line kept", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-172", "file": "docs/cursor-work/server/awam-h3-port-look.sh", "must": "CANDIDATE:", "status": "ok", "why": "P6 Road B: read-only look that proposes one free UDP port, port red line kept", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-173", "file": "docs/cursor-work/server/awam-edge-update.sh", "must": "ls-tree -r --name-only origin/main server/awam-edge/src", "status": "ok", "why": "P6 Road B: updater copies every rust source file", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-174", "file": "docs/cursor-work/server/awam-h3-enable.sh", "must": "AWAM_EDGE_H3_ADDR=[::]:$PORT", "status": "ok", "why": "P6 Road B: one command that turns the http/3 front on", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-175", "file": "docs/cursor-work/server/awam-h3-enable.sh", "must": "caddy validate", "status": "ok", "why": "P6 Road B: alt-svc line with backup, validate and rollback", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }
