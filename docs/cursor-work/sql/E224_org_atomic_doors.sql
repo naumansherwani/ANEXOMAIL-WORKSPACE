@@ -69,14 +69,22 @@ create table if not exists public.org_switches     (key text primary key, value 
 
 -- LEGACY-SCHEMA GUARD (found on his live database 11 Dec 2026: "column org_id does not exist"): a Lovable-era table that already exists may have no org_id (it may name the organisation organisation_id or organization_id) and may lack
 -- the base columns the Org code reads. So, for every table of the Org area that EXISTS: (1) the base columns are added if they are missing (nullable or with a default, nothing is altered or dropped); (2) when org_id is missing it is
--- added and filled from organisation_id or organization_id; (3) a BEFORE INSERT/UPDATE trigger keeps org_id filled for an old writer that still writes only the old column name. A table that does not exist is created above.
+-- added and filled from organisation_id or organization_id; (3) a BEFORE INSERT/UPDATE trigger works BOTH ways: an old writer that writes only the old column gets org_id filled, and a new writer (the Rust doors) that writes only org_id gets the old column filled, so an old NOT NULL column never refuses a row. A table that does not exist is created above.
 create or replace function public.org_orgid_sync224() returns trigger
 language plpgsql set search_path = public, pg_temp as $$
-declare j jsonb := to_jsonb(new); v text;
+declare j jsonb := to_jsonb(new); v text; leg text;
 begin
   if new.org_id is null then
+    -- an old writer wrote only the old column: copy it into org_id
     v := coalesce(j ->> 'organisation_id', j ->> 'organization_id');
     if v is not null then new.org_id := v::uuid; end if;
+  else
+    -- a new writer (the Rust doors) wrote only org_id: fill the old column too, so an old NOT NULL column never refuses the row
+    foreach leg in array array['organisation_id', 'organization_id'] loop
+      if j ? leg and (j ->> leg) is null then
+        new := jsonb_populate_record(new, jsonb_build_object(leg, new.org_id));
+      end if;
+    end loop;
   end if;
   return new;
 end;
@@ -88,15 +96,15 @@ begin
     if to_regclass('public.' || t) is null then continue; end if;
     if not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t and c.column_name = 'org_id') then
       execute format('alter table public.%I add column org_id uuid', t);
-      foreach legacy in array array['organisation_id', 'organization_id'] loop
-        if exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t and c.column_name = legacy) then
-          execute format('update public.%I set org_id = %I::uuid where org_id is null', t, legacy);
-          execute format('drop trigger if exists org_orgid_sync224 on public.%I', t);
-          execute format('create trigger org_orgid_sync224 before insert or update on public.%I for each row execute function public.org_orgid_sync224()', t);
-        end if;
-      end loop;
-      raise notice 'E224: % had no org_id, added and filled from the old organisation column', t;
+      raise notice 'E224: % had no org_id, added', t;
     end if;
+    foreach legacy in array array['organisation_id', 'organization_id'] loop
+      if exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t and c.column_name = legacy) then
+        execute format('update public.%I set org_id = %I::uuid where org_id is null and %I is not null', t, legacy, legacy);
+        execute format('drop trigger if exists org_orgid_sync224 on public.%I', t);
+        execute format('create trigger org_orgid_sync224 before insert or update on public.%I for each row execute function public.org_orgid_sync224()', t);
+      end if;
+    end loop;
   end loop;
 end $$;
 -- base columns of the tables that may pre-exist without them (additive)
@@ -187,8 +195,8 @@ end $$;
 -- the caller's role in the organisation, or null when the person is not an active member (revoked, removed and suspended are not members)
 create or replace function public.org_role224(p_org uuid, p_user uuid) returns text
 language sql stable security definer set search_path = public, pg_temp as $$
-  select lower(m.role) from public.org_members m
-   where m.org_id = p_org and m.user_id = p_user and lower(coalesce(m.status, 'active')) not in ('revoked', 'removed', 'suspended')
+  select lower(m.role::text) from public.org_members m
+   where m.org_id = p_org and m.user_id = p_user and lower(coalesce(m.status::text, 'active')) not in ('revoked', 'removed', 'suspended')
    limit 1;
 $$;
 
@@ -236,8 +244,8 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('org_audit_chain:' || coalesce(p_org::text, '-'), 0));
   if not public.org_writes_ok224(p_org) then return jsonb_build_object('ok', false, 'error', 'org_writes_disabled'); end if;
   a := public.org_role224(p_org, p_actor);
-  select lower(m.role) into t from public.org_members m
-   where m.org_id = p_org and m.user_id = p_target and lower(coalesce(m.status, 'active')) not in ('revoked', 'removed', 'suspended') limit 1;
+  select lower(m.role::text) into t from public.org_members m
+   where m.org_id = p_org and m.user_id = p_target and lower(coalesce(m.status::text, 'active')) not in ('revoked', 'removed', 'suspended') limit 1;
   if t is null then return jsonb_build_object('ok', false, 'error', 'not_a_member'); end if;
   if p_actor = p_target then return jsonb_build_object('ok', false, 'error', 'self'); end if;
   if a is null or a not in ('owner', 'admin') then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
@@ -517,11 +525,11 @@ begin
     'witnesses', public.org_head_quorum224(p_org, null),
     'people_events', (select count(*) from public.org_member_events224 e where e.org_id = p_org),
     'members', jsonb_build_object(
-      'by_role', coalesce((select jsonb_object_agg(q.r, q.n) from (select lower(m.role) as r, count(*) as n from public.org_members m
-                            where m.org_id = p_org and lower(coalesce(m.status, 'active')) not in ('revoked', 'removed', 'suspended') group by 1) q), '{}'::jsonb),
-      'by_status', coalesce((select jsonb_object_agg(q.s, q.n) from (select lower(coalesce(m.status, 'active')) as s, count(*) as n from public.org_members m where m.org_id = p_org group by 1) q), '{}'::jsonb),
+      'by_role', coalesce((select jsonb_object_agg(q.r, q.n) from (select lower(m.role::text) as r, count(*) as n from public.org_members m
+                            where m.org_id = p_org and lower(coalesce(m.status::text, 'active')) not in ('revoked', 'removed', 'suspended') group by 1) q), '{}'::jsonb),
+      'by_status', coalesce((select jsonb_object_agg(q.s, q.n) from (select lower(coalesce(m.status::text, 'active')) as s, count(*) as n from public.org_members m where m.org_id = p_org group by 1) q), '{}'::jsonb),
       'mfa_percent', (select case when count(*) = 0 then null else round(100.0 * count(*) filter (where m.mfa) / count(*), 1) end from public.org_members m
-                       where m.org_id = p_org and lower(coalesce(m.status, 'active')) not in ('revoked', 'removed', 'suspended'))),
+                       where m.org_id = p_org and lower(coalesce(m.status::text, 'active')) not in ('revoked', 'removed', 'suspended'))),
     'policies', jsonb_build_object('total', (select count(*) from public.org_policies p where p.org_id = p_org), 'enabled', (select count(*) from public.org_policies p where p.org_id = p_org and p.enabled)),
     'break_glass', jsonb_build_object('total', (select count(*) from public.org_break_glass b where b.org_id = p_org),
                                       'active', (select count(*) from public.org_break_glass b where b.org_id = p_org and b.state = 'active' and b.expires_at > clock_timestamp())),
@@ -904,7 +912,7 @@ alter table public.org_members enable always trigger org_members_history224;
 
 -- the starting picture: one snapshot event per person who is a member right now (only for people who have no event yet, so a second run adds nothing)
 insert into public.org_member_events224 (org_id, user_id, op, email, role, status, department, mfa)
-select m.org_id, m.user_id, 'snapshot', to_jsonb(m) ->> 'email', lower(m.role), lower(coalesce(m.status, 'active')), to_jsonb(m) ->> 'department', (to_jsonb(m) ->> 'mfa')::boolean
+select m.org_id, m.user_id, 'snapshot', to_jsonb(m) ->> 'email', lower(m.role::text), lower(coalesce(m.status::text, 'active')), to_jsonb(m) ->> 'department', (to_jsonb(m) ->> 'mfa')::boolean
   from public.org_members m
  where m.org_id is not null and m.user_id is not null
    and not exists (select 1 from public.org_member_events224 e where e.org_id = m.org_id and e.user_id = m.user_id);
@@ -956,7 +964,7 @@ begin
   end loop;
   -- an administrator without MFA
   for r in select coalesce(m.email, m.user_id::text) as who from public.org_members m
-            where m.org_id = p_org and lower(m.role) in ('owner', 'admin') and lower(coalesce(m.status, 'active')) not in ('revoked', 'removed', 'suspended') and not coalesce(m.mfa, false) loop
+            where m.org_id = p_org and lower(m.role::text) in ('owner', 'admin') and lower(coalesce(m.status::text, 'active')) not in ('revoked', 'removed', 'suspended') and not coalesce(m.mfa, false) loop
     if not exists (select 1 from public.org_anomalies a where a.org_id = p_org and a.kind = 'admin_no_mfa' and a.email = r.who and a.state = 'open') then
       perform public.org_anomaly_open224(p_org, 'admin_no_mfa', 'high', r.who, 'An owner or admin account has no second factor.');
       opened := opened + 1; kinds := jsonb_set(kinds, '{admin_no_mfa}', to_jsonb(coalesce((kinds ->> 'admin_no_mfa')::int, 0) + 1));
@@ -964,7 +972,7 @@ begin
   end loop;
   -- a dormant administrator
   for r in select coalesce(m.email, m.user_id::text) as who from public.org_members m
-            where m.org_id = p_org and lower(m.role) in ('owner', 'admin', 'manager') and lower(coalesce(m.status, 'active')) not in ('revoked', 'removed', 'suspended')
+            where m.org_id = p_org and lower(m.role::text) in ('owner', 'admin', 'manager') and lower(coalesce(m.status::text, 'active')) not in ('revoked', 'removed', 'suspended')
               and coalesce((select max(u.last_used_at) from public.org_privilege_usage u where u.org_id = p_org and u.user_id = m.user_id), '-infinity'::timestamptz) < clock_timestamp() - interval '90 days' loop
     if not exists (select 1 from public.org_anomalies a where a.org_id = p_org and a.kind = 'dormant_admin' and a.email = r.who and a.state = 'open') then
       perform public.org_anomaly_open224(p_org, 'dormant_admin', 'medium', r.who, 'Admin powers have not been used for 90 days: consider downgrading to member.');
@@ -1242,9 +1250,16 @@ begin
         raise exception 'E224 selftest 2: the people history could be changed';
       exception when insufficient_privilege then null; end;
       -- RISK SCAN: admin without MFA (two accounts), a dormant owner and admin, and impossible travel
-      insert into public.org_sessions (org_id, user_id, email, country, last_seen_at) values (o, adm, 'adm2@selftest.invalid', 'GB', clock_timestamp()), (o, adm, 'adm2@selftest.invalid', 'PK', clock_timestamp() - interval '30 minutes');
-      -- the admin used his powers 10 days ago (not dormant), the owner 100 days ago (dormant)
-      insert into public.org_privilege_usage (org_id, user_id, last_used_at) values (o, adm, clock_timestamp() - interval '10 days'), (o, own, clock_timestamp() - interval '100 days');
+      begin
+        insert into public.org_sessions (org_id, user_id, email, country, last_seen_at) values (o, adm, 'adm2@selftest.invalid', 'GB', clock_timestamp()), (o, adm, 'adm2@selftest.invalid', 'PK', clock_timestamp() - interval '30 minutes');
+        -- the admin used his powers 10 days ago (not dormant), the owner 100 days ago (dormant)
+        insert into public.org_privilege_usage (org_id, user_id, last_used_at) values (o, adm, clock_timestamp() - interval '10 days'), (o, own, clock_timestamp() - interval '100 days');
+      exception when foreign_key_violation or not_null_violation or check_violation or undefined_column or datatype_mismatch or invalid_text_representation or unique_violation then
+        seeded := false;
+        raise notice 'E224 selftest 2: a live table refused the fake session rows (%): the risk scan is checked by CHECK_E224 only', sqlerrm;
+      end;
+    end if;
+    if seeded then
       r := public.org_risk_scan224(o, own, 'own');
       if not (r ->> 'ok')::boolean or coalesce((r #>> '{by_kind,impossible_travel}')::int, -1) <> 1 or coalesce((r #>> '{by_kind,admin_no_mfa}')::int, -1) <> 2 or coalesce((r #>> '{by_kind,dormant_admin}')::int, -1) <> 1 then raise exception 'E224 selftest 2: risk scan: %', r; end if;
       r := public.org_risk_scan224(o, own, 'own'); if coalesce((r ->> 'opened')::int, -1) <> 0 then raise exception 'E224 selftest 2: a second scan opened alerts again: %', r; end if;
