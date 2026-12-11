@@ -11829,6 +11829,7 @@
   {"id": "BL-AWAM-MX-172", "file": "docs/cursor-work/server/awam-h3-port-look.sh", "must": "CANDIDATE:", "status": "ok", "why": "P6 Road B: read-only look that proposes one free UDP port, port red line kept", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-173", "file": "docs/cursor-work/server/awam-edge-update.sh", "must": "ls-tree -r --name-only origin/main server/awam-edge/src", "status": "ok", "why": "P6 Road B: updater copies every rust source file", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-174", "file": "docs/cursor-work/server/awam-h3-enable.sh", "must": "AWAM_EDGE_H3_ADDR=[::]:$PORT", "status": "ok", "why": "P6 Road B: one command that turns the http/3 front on", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-175", "file": "docs/cursor-work/server/awam-h3-enable.sh", "must": "caddy validate", "status": "ok", "why": "P6 Road B: alt-svc line with backup, validate and rollback", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-175", "file": "docs/cursor-work/server/awam-h3-enable.sh", "must": "caddy validate", "status": "ok", "why": "P6 Road B: alt-svc line with backup, validate and rollback", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-176", "file": "docs/cursor-work/server/awam-h3-enable.sh", "must": "CAP_NET_BIND_SERVICE", "status": "ok", "why": "P6 Road B: privileged udp port for the http/3 front (chrome rule)", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }
