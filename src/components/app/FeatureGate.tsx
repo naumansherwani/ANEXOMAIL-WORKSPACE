@@ -42,6 +42,11 @@ const PLAN_META: Record<
     badge: "Most complete",
     tagline: "Up to 570 users, 1TB storage, 1.5GB files, 40-person calls, promise engine.",
   },
+  business_max: {
+    label: "Business Max",
+    badge: "Full workspace",
+    tagline: "The complete Business Pro workspace for your whole company, with unlimited users.",
+  },
 };
 
 function planPrice(requires: WorkspacePlanId): string {
