@@ -11825,6 +11825,7 @@
   {"id": "BL-AWAM-MX-168", "file": "server/awam-edge/src/h3front.rs", "must": "a_warm_caddy_connection_is_reused", "status": "ok", "why": "P6 Road B: http/3 front tested over real quic", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-169", "file": "server/awam-edge/src/main.rs", "must": "h3front::start", "status": "ok", "why": "P6 Road B: front wired into the edge program", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-MX-170", "file": "docs/cursor-work/server/awam-edge-update.sh", "must": "HTTP/3 front:", "status": "ok", "why": "P6 Road B: installer proof line for the http/3 front", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-MX-171", "file": "server/awam-edge/Cargo.toml", "must": "h3-quinn", "status": "ok", "why": "P6 Road B: http/3 front test dependencies", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-MX-171", "file": "server/awam-edge/Cargo.toml", "must": "h3-quinn", "status": "ok", "why": "P6 Road B: http/3 front test dependencies", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-MX-172", "file": "docs/cursor-work/server/awam-h3-port-look.sh", "must": "CANDIDATE:", "status": "ok", "why": "P6 Road B: read-only look that proposes one free UDP port, port red line kept", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }
