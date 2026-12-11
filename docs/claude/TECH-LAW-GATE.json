@@ -11935,6 +11935,11 @@
   {"id": "BL-AWAM-ORG-102", "file": "docs/cursor-work/server/plan-sites-scan.py", "must": "NEW GAP", "status": "ok", "why": "P7 Org: the plan sites scanner", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-103", "file": "docs/cursor-work/server/rules-gate.py", "must": "PLAN SITES", "status": "ok", "why": "P7 Org: the gate refuses a new plan list that forgets the two top packages", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-104", "file": "docs/cursor-work/server/plan-data-look.sh", "must": "generated column", "status": "ok", "why": "P7 Org: the read-only plan data look", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-105", "file": "server/lib/plan.ts", "must": "business_premium", "status": "ok", "why": "P7 Org: the Bun plan resolver never reads a top package as basic", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-105", "file": "server/lib/plan.ts", "must": "business_premium", "status": "ok", "why": "P7 Org: the Bun plan resolver never reads a top package as basic", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-106", "file": "docs/cursor-work/sql/E230_package_limit_door.sql", "must": "package_limit_set230", "status": "ok", "why": "P7 Org: the one door to raise or lower a package limit", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-107", "file": "docs/cursor-work/sql/E230_package_limit_door.sql", "must": "package_limit_ladder230", "status": "ok", "why": "P7 Org: the ladder rule", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-108", "file": "docs/cursor-work/sql/CHECK_E230.sql", "must": "package_rows_missing230", "status": "ok", "why": "P7 Org: CHECK_E230 demands no silent gap", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-109", "file": "docs/cursor-work/sql/E230_package_limit_door.sql", "must": "P0E30", "status": "ok", "why": "P7 Org: E230 selftest rolled back with its own SQLSTATE", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-110", "file": "docs/claude/AWAM-HOW-TO-ADD-OR-RAISE-A-PLAN-12DEC.md", "must": "package_limit_set230", "status": "ok", "why": "P7 Org: the how-to in the repo", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

@@ -92,7 +92,7 @@ revoke all on function public.plan_data_guard228() from public, anon, authentica
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 do $rows$
 declare
-  t text; p text; before_n bigint; after_n bigint; added bigint; new_plans text[] := array['business_premium', 'business_max']; cols_ins text; cols_sel text;
+  t text; p text; before_n bigint; after_n bigint; added bigint; new_plans text[] := array['business_premium', 'business_max']; cols_ins text; cols_sel text; fc jsonb;
 begin
   foreach t in array array['file_plan_limits', 'chat_phase_entitlements'] loop
     if to_regclass('public.' || t) is null then
@@ -126,10 +126,15 @@ begin
       from pg_attribute a where a.attrelid = ('public.' || t)::regclass and a.attnum > 0 and not a.attisdropped and a.attgenerated = '';
     foreach p in array new_plans loop
       if t = 'file_plan_limits' then
+        -- once file_chart() knows the plan (E201, E229) the phase61 guard refuses any row with another file size or user cap, so the copy takes those two numbers FROM file_chart
+        fc := '{}'::jsonb;
+        if to_regprocedure('public.file_chart(text)') is not null then
+          execute 'select coalesce((select jsonb_build_object($2::text, c.max_file_bytes, $3::text, c.max_users) from public.file_chart($1) c), ''{}''::jsonb)' into fc using p, 'max_file_bytes', 'max_users';
+        end if;
         execute format($i$insert into public.file_plan_limits (%1$s)
           select %2$s from public.file_plan_limits s
-          cross join lateral jsonb_populate_record(null::public.file_plan_limits, to_jsonb(s) || jsonb_build_object('plan', %3$L)) r
-          where s.plan = 'business_pro' and not exists (select 1 from public.file_plan_limits x where x.plan = %3$L)$i$, cols_ins, cols_sel, p);
+          cross join lateral jsonb_populate_record(null::public.file_plan_limits, to_jsonb(s) || jsonb_build_object('plan', %3$L) || %4$L::jsonb) r
+          where s.plan = 'business_pro' and not exists (select 1 from public.file_plan_limits x where x.plan = %3$L)$i$, cols_ins, cols_sel, p, fc::text);
       else
         execute format($i$insert into public.chat_phase_entitlements (%1$s)
           select %2$s from public.chat_phase_entitlements s
