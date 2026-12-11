@@ -164,7 +164,13 @@ fi
 pm2 restart "$APP" --update-env >/dev/null 2>&1 </dev/null
 pm2 save >/dev/null 2>&1 </dev/null
 sleep "${SETTLE:-4}"
-h="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:3000/health" 2>/dev/null)"
+# WAIT FOR THE APP (his 11 Dec 2026 21:5x paste: health was 000 right after the restart, so the Rust, witness, proof and account steps were all skipped and the line said KUCH GALAT):
+# ask every 2 seconds, up to HEALTH_TRIES times (default 20 = 40 seconds), and go on as soon as it answers 200.
+h=""; for _ in $(seq 1 "${HEALTH_TRIES:-20}"); do
+  h="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:3000/health" 2>/dev/null)"
+  [ "$h" = "200" ] && break
+  sleep 2
+done
 d="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:3000/app/domains" 2>/dev/null)"
 
 # 4) server == repo saboot (sync KE BAAD): src/ ki har file ka git-blob sha origin/main se

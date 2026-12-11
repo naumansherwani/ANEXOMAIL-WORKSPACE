@@ -11907,6 +11907,9 @@
   {"id": "BL-AWAM-ORG-74", "file": "docs/cursor-work/sql/E226_chat_access_max_premium.sql", "must": "chat_plan_ok226", "status": "ok", "why": "P7 Org: Max and Premium may use chat, Work and Safety (SQL plan helper)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-75", "file": "server/rust/crmx_core.rs", "must": "business_max", "status": "ok", "why": "P7 Org: the CRM plan gate names Max", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-76", "file": "docs/claude/AWAM-OPEN-GAPS-BUG-LIST-11DEC.md", "must": "AWAM OPEN GAPS AND BUG LIST", "status": "ok", "why": "P7 Org: the one list of every known awam gap, fixed and open", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-77", "file": "docs/cursor-work/server/org-heads-proof.sh", "must": "Storage Box copy of witness b", "status": "ok", "why": "P7 Org S2: the proof shows the Storage Box copy arrives", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-77", "file": "docs/cursor-work/server/org-heads-proof.sh", "must": "Storage Box copy of witness b", "status": "ok", "why": "P7 Org S2: the proof shows the Storage Box copy arrives", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-78", "file": "docs/cursor-work/sql/E226_chat_access_max_premium.sql", "must": "chat_access_guard226", "status": "ok", "why": "P7 Org: E226 is walled, audited and guarded (data table, double hash chain, DDL guard)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-79", "file": "server/rust/cal_core.rs", "must": "business_max", "status": "ok", "why": "P7 Org: the calendar meeting cost gate names Max (his word in CORE-UNFREEZE-OK.txt)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-80", "file": "docs/cursor-work/server/pull.sh", "must": "HEALTH_TRIES", "status": "ok", "why": "P7 Org: the web line waits for the app after the restart so the Rust, witness and account steps are not skipped", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

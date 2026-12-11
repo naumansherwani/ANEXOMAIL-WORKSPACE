@@ -1,2 +1,3 @@
 src/components/app/compose/ComposeStudio.tsx  # his word 19 Nov 2026 13:34 PKT: emoji picker for awam, additive mount only
 src/routes/app.mail.$folder.tsx  # his word 21 Nov 2026 04:12 PKT: awam mail search = founder look, placeholder "Search mail", awam colours; className + placeholder only, search logic untouched
+server/rust/cal_core.rs  # his word 11 Dec 2026 21:5x PKT, in capitals: "HAAN HAI MERI ... JAHAN PE GATE NAINSAAFI KARAY WAHA GATE DHEELA HOGA ... JAHAN GATE RIGHT HAIN WAHA TUM GATE KI SUNO GAY" (answer to: may cal_core.rs cost_allowed name Business Max); ONE plan name added to cost_allowed and its test, nothing else

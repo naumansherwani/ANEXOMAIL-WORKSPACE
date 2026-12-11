@@ -1156,7 +1156,7 @@ pub fn effective_rates(rows: &[(String, Option<f64>)], organiser: &str, include_
 /// 0 basic · 1 pro+ . Basic ko meeting cost nahi milti. Anjaan plan = basic (kabhi zyada nahi kholta).
 pub fn cost_allowed(plan: &str) -> bool {
     let p = plan.trim().to_lowercase().replace([' ', '-'], "_");
-    p.starts_with("ai_") || matches!(p.as_str(), "pro" | "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium")
+    p.starts_with("ai_") || matches!(p.as_str(), "pro" | "business" | "business_pro" | "businesspro" | "enterprise" | "business_premium" | "businesspremium" | "business_max" | "businessmax")
 }
 
 #[cfg(test)]
@@ -2414,7 +2414,7 @@ mod cost_tests {
     }
     #[test]
     fn cost_gate_is_pro_plus() {
-        for p in ["pro", "Business", "business_pro", "business-pro", "enterprise", "ai_pro"] {
+        for p in ["pro", "Business", "business_pro", "business-pro", "enterprise", "ai_pro", "business_premium", "business_max", "Business Max"] {
             assert!(cost_allowed(p), "{p}");
         }
         for p in ["basic", "", "free", "personal", "weird"] {
