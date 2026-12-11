@@ -16,6 +16,7 @@
 #   evidence -> server/rust/evidence_core.rs + evidence_glue.rs (attach_core.rs saath) (appeal ke saboot: screenshots/PDF/docs — tokio stream upload, clamd, allowlist; appeal 20,000 characters; `appeal.device.open`)  [pehle E72 SQL; attach ke saath]
 #   dav    -> server/rust/dav_core.rs    + dav_glue.rs    (CalDAV C1 sirf padhna: /dav/*, app password procs + secret calendar link /dav/feed/<key>.ics; Caddy alag: caddy-caldav.sh)  [pehle E80 + E81 SQL + .env CALDAV_PEPPER]
 #   ansign  -> server/rust/ansign_core.rs + ansign_glue.rs (P4 AW-R52-A: dashboard answers signed with Ed25519 AND ML-DSA-65, keys at GET /rpc/answer-keys; 2 crates ed25519-dalek + fips204)  [koi SQL nahi]
+#   orghead -> server/rust/orghead_core.rs + orghead_glue.rs (ORG-S2: head signer of the company audit chains (Ed25519 AND ML-DSA-65) + witness doors org.head.keys / org.witness.feed / org.witness.cosign; orghead_journal.rs + orghead_sig.rs + merkle_core.rs saath; 2 crates ed25519-dalek + fips204)  [pehle E225 SQL]
 #   latency -> server/rust/latency_core.rs + latency_glue.rs (AX9b: p50/p95/p99 middleware, numbers 127.0.0.1:3601/latency)  [koi SQL nahi]
 #   wtrpc  -> server/rust/wtrpc_core.rs + wtrpc_glue.rs (WebTransport `/wt/rpc`: WASM kernel ka EK transport, har proc wohi dispatcher se; koi proc nahi rakhta)  [koi SQL nahi]
 #   analytics -> server/rust/analytics_core.rs + analytics_glue.rs (Analytics Center: response debt, thread economics, deep work, leaks, promise SLA, forecast, team, founder overview)  [pehle E89 SQL]
@@ -59,9 +60,9 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; signx) echo "vault_core.rs";; esac; }
+extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -167,6 +168,15 @@ CFG={
  # orgx (P7 AW-MIGRATE, 11 Dec 2026, Org area): the 19 Org procedures the screens call + 6 thin extras (breakGlass.revoke, staffAccess, evidencePack, chainProof, membersAsOf, riskScan). org.members / org.mailboxes.* stay in livex / mail. Writes go ONLY through the E224 SQL doors, so SQL E224 PEHLE.
  # merkle_core.rs (awam's own copy of the RFC 9162 rule, sha2 already in Cargo.toml) comes as an extra file; the founder god view is founder code and is not here.
  "orgx": {"public": False, "label": "orgx", "procs": ['"org.overview"','"org.roles"','"org.privilegeRadar"','"org.departments"','"org.policies"','"org.policies.simulate"','"org.policies.toggle"','"org.sessions"','"org.sessions.kill"','"org.anomalies"','"org.proof"','"org.audit"','"org.audit.verify"','"org.compliance"','"org.graph"','"org.breakGlass"','"org.breakGlass.grant"','"org.members.blastRadius"','"org.members.revoke"','"org.breakGlass.revoke"','"org.staffAccess"','"org.evidencePack"','"org.chainProof"','"org.membersAsOf"','"org.riskScan"'], "need_mods": ["merkle_core"]},
+ # orghead (ORG-S2, phase BL-AWAM-ORG, 11 Dec 2026): the Rust head signer of the company audit chains + the three public doors for witnesses and the head keys. SQL E225 PEHLE (needs E224).
+ # public doors (the caller is a witness program with its own login, not a person): org.head.keys, org.witness.feed, org.witness.cosign. ONE hook in main(): the signer loop is spawned next to the other workers.
+ # merkle_core.rs (RFC 9162) and orghead_journal.rs (SHA-512 journal) come as extra files; no new crate beyond ed25519-dalek + fips204 (same as ansign).
+ "orghead": {"public": True, "label": "orghead", "procs": ['"org.head.keys"','"org.witness.feed"','"org.witness.cosign"'], "public_call": "public(&proc, &input, &headers)", "need_mods": ["merkle_core", "orghead_journal", "orghead_sig"],
+           "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // ORG-S2 — head signer of the company audit chains (Ed25519 AND ML-DSA-65), default ON, ORG_HEAD_SIGNING=off switches it off\n    tokio::spawn(orghead_glue::signer_loop());\n',
+              'main: head signer loop', 'orghead_glue::signer_loop')
+           ]},
  # crmd (Rule 52/56, Pro CRM desk): crm.leads/deals list + createLead/createDeal/moveDeal/convertLead/dealWork/dealThread/insights — Pehle Bun-only (browser POST /api/crm/leads). Koi SQL nahi. Gate Pro+ Rust mein.
  "crmd": {"public": False, "label": "crmd", "procs": ['"crm.leads"','"crm.deals"','"crm.createLead"','"crm.createDeal"','"crm.moveDeal"','"crm.convertLead"','"crm.dealWork"','"crm.dealThread"','"crm.insights"','"work.promise.commit"','"work.promise.dismiss"','"crm.memory"'], "need_mods": ["cal_core", "workx_core"]},
  # trialx (Rule 52/56): trial lifecycle ke baaqi 3 procs (security/events/holds) — state/start/claim/address/activate pehle se Rust par. Sirf login (har plan). Koi SQL nahi.
@@ -374,7 +384,7 @@ NEED_CARGO=0
 NEED_EMOJI=0
 case " $MODS " in *" mig "*|*" security "*) NEED_CARGO=1;; esac
 case " $MODS " in *" emoji "*) NEED_CARGO=1; NEED_EMOJI=1;; esac
-case " $MODS " in *" ansign "*) NEED_CARGO=1; NEED_ANSIGN=1;; esac   # ansign: ed25519-dalek + fips204 (pure Rust)   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
+case " $MODS " in *" ansign "*|*" orghead "*) NEED_CARGO=1; NEED_ANSIGN=1;; esac   # ansign: ed25519-dalek + fips204 (pure Rust)   # emoji: image-webp + png (pure Rust, no unsafe, no C)   # security bhi rustls/webpki-roots (wohi 2 crate) istemal karta hai
 # FAST BUILD (his 10 Dec 2026 20:58 PKT word: FIX THE COMPILE TIME): the release profile (opt-level z + fat LTO + 1 codegen unit) made one build ~257 s.
 # cargo_fast_profile.py sets opt-level 2, thin LTO, 16 codegen units on the COPY (idempotent); the normal Cargo.toml backup, install and rollback below carry it.
 NEED_CARGO=1
@@ -668,6 +678,9 @@ for m in $MODS; do
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> calfile: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> calfile: jawab upar dekhein";;
       esac;;
+    orghead)
+      echo "   -> orghead: head signer ON (key id in the engine log: journalctl -u anexomail-rust | grep orghead); keys: curl -s -X POST http://127.0.0.1:3200/rpc/org.head.keys ; journal: /var/lib/anexomail/org-head-journal.jsonl."
+      ;;
     ansign)
       echo "   -> ansign: dashboard jawab par x-ax-sig laga. Keys: curl -s http://127.0.0.1:3200/rpc/answer-keys  (alg ed25519+ml-dsa-65, kid)."
       ;;

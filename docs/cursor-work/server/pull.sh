@@ -298,6 +298,46 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     fi
     echo "TIME awam-edge (seconds): $((SECONDS - T_AE_START))"
   fi
+  # ORG-S2 (phase BL-AWAM-ORG, his 11 Dec 2026 words: S2 shuru kero; the head signer is inside the Rust step above, the witness is its own program): org-witness-install.sh from origin/main runs ONLY when the
+  # witness sources, the four shared Rust files or the installer changed (marker holds a git tree id, no secret): tests first, one build, own system user, keys and token made once (never printed), registration with
+  # PUBLIC values only, hardened systemd unit, proof. It writes NO data into any company (no fake rows, ever). It never changes this script's exit code. SKIP_ORG_WITNESS=1 skips it.
+  # After it, org-heads-proof.sh (read only) prints in plain words what the signer and the witnesses have done so far.
+  if [ -z "${SKIP_ORG_WITNESS:-}" ]; then
+    OWMARK="${ORG_WITNESS_MARK:-/var/lib/anexomail/org-witness-installed.tree}"
+    owtree="$(git -C "$W" rev-parse "origin/main:server/org-witness" 2>/dev/null </dev/null)"
+    if [ -n "$owtree" ]; then
+      owtree="$({ printf '%s\n' "$owtree"; for owf in server/rust/merkle_core.rs server/rust/orghead_core.rs server/rust/orghead_journal.rs server/rust/orghead_sig.rs docs/cursor-work/server/org-witness-install.sh; do git -C "$W" rev-parse "origin/main:$owf" 2>/dev/null </dev/null; done; } | sha1sum | cut -c1-40)"
+    fi
+    owhave="$(cat "$OWMARK" 2>/dev/null </dev/null)"
+    T_OW_START=$SECONDS
+    if [ -z "$owtree" ]; then
+      echo "== ORG WITNESS: server/org-witness origin/main par nahi mila, chhod diya"
+    elif [ "$owtree" = "$owhave" ]; then
+      echo "== ORG WITNESS: already same (tree ${owtree:0:12}), kuch install nahi karna"
+    else
+      echo "== ORG WITNESS: badla (${owhave:0:12} -> ${owtree:0:12}), isi line mein install ho raha hai (tests, build, user, keys, registration, service, proof)"
+      OWS="$(mktemp)"
+      if git -C "$W" show "origin/main:docs/cursor-work/server/org-witness-install.sh" >"$OWS" 2>/dev/null && [ -s "$OWS" ]; then
+        owout="$(REPO="$W" bash "$OWS" 2>&1 </dev/null)"; owrc=$?
+        echo "$owout" | tail -16
+        if [ "$owrc" -eq 0 ] && ! echo "$owout" | grep -q "^SKIP:"; then
+          mkdir -p "$(dirname "$OWMARK")" 2>/dev/null; printf '%s\n' "$owtree" >"$OWMARK" 2>/dev/null
+        elif [ "$owrc" -ne 0 ]; then
+          echo "!! ORG WITNESS FAIL (rc=$owrc): kuch bhi adhoora nahi chhoda gaya; upar ki lines Claude ko bhejein. Web install khud theek hai."
+        fi
+      else
+        echo "!! ORG WITNESS: installer origin/main se nahi aaya, chhod diya (web install khud theek hai)"
+      fi
+      rm -f "$OWS"
+    fi
+    echo "TIME org-witness (seconds): $((SECONDS - T_OW_START))"
+  fi
+  OHP="$(mktemp)"
+  if git -C "$W" show "origin/main:docs/cursor-work/server/org-heads-proof.sh" >"$OHP" 2>/dev/null && [ -s "$OHP" ]; then
+    echo "== ORG HEADS (read only: signer, witnesses, quorum, ledger)"
+    bash "$OHP" 2>&1 </dev/null | tail -10
+  fi
+  rm -f "$OHP"
   # P5 AW-R52-B certificate refresh (his 11 Dec 2026 words: P5 starts after P3 and P4 are green; the live feed must run on WebTransport). The Rust engine listens on UDP 3443 with a
   # one-time copy of Caddy's certificate that went stale (-28 days on 11 Dec). wt-cert-refresh.sh (from origin/main, idempotent) copies Caddy's renewed certificate when the copy is
   # missing, expired or older, restarts the engine ONCE only if the copy changed, and installs a daily job so nobody has to do it again. It never changes this script's exit code.

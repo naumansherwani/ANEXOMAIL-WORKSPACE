@@ -596,7 +596,9 @@ async fn audit(c: &Ctx) -> Resp {
     let agree = sql_root_agrees(&c.org, &root).await;
     let published = crate::sb_rpc("org_head_latest224", json!({ "p_org": c.org })).await.unwrap_or(Value::Null);
     let witnesses = crate::sb_rpc("org_head_quorum224", json!({ "p_org": c.org, "p_tree_size": Value::Null })).await.unwrap_or(Value::Null);
-    crate::ok(json!({ "entries": entries, "head": head, "tree_size": size, "merkle_root": root, "merkle_agree": agree, "published_head": published, "witnesses": witnesses })).into_response()
+    // ORG-S2 (additive): the head state of SQL E225 (how far the signed history reaches, who witnessed it, split views). Null while E225 is not installed: the old answer is unchanged.
+    let head_state = crate::sb_rpc("org_head_state225", json!({ "p_org": c.org })).await.unwrap_or(Value::Null);
+    crate::ok(json!({ "entries": entries, "head": head, "tree_size": size, "merkle_root": root, "merkle_agree": agree, "published_head": published, "witnesses": witnesses, "head_state": head_state })).into_response()
 }
 
 async fn audit_verify(c: &Ctx) -> Resp {
