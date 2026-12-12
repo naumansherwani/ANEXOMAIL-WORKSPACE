@@ -149,6 +149,7 @@ docs/claude/AWAM-NO-2FA-10NOV.md
 docs/claude/AWAM-OLD-CODE-FIRST-THEN-ADVANCE-RULE-10DEC.md
 docs/claude/AWAM-ONB-GOOGLE-ZOHO-LOOK-10DEC.md
 docs/claude/AWAM-OPEN-GAPS-BUG-LIST-11DEC.md
+docs/claude/AWAM-ORG-AUDIT-WORLD-RESEARCH-12DEC.md
 docs/claude/AWAM-ORG-FEATURE-CHECKLIST-11DEC.md
 docs/claude/AWAM-ORG-STORAGE-BOX-WITNESS-11DEC.md
 docs/claude/AWAM-P3-P4-CLOSING-LINES-11DEC.md
@@ -573,6 +574,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DE
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-demo-390.png
