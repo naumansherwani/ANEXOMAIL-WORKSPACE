@@ -18,6 +18,7 @@
 #   ansign  -> server/rust/ansign_core.rs + ansign_glue.rs (P4 AW-R52-A: dashboard answers signed with Ed25519 AND ML-DSA-65, keys at GET /rpc/answer-keys; 2 crates ed25519-dalek + fips204)  [koi SQL nahi]
 #   orghead -> server/rust/orghead_core.rs + orghead_glue.rs (ORG-S2: head signer of the company audit chains (Ed25519 AND ML-DSA-65) + witness doors org.head.keys / org.witness.feed / org.witness.cosign; orghead_journal.rs + orghead_sig.rs + merkle_core.rs saath; 2 crates ed25519-dalek + fips204)  [pehle E225 SQL]
 #   latency -> server/rust/latency_core.rs + latency_glue.rs (AX9b: p50/p95/p99 middleware, numbers 127.0.0.1:3601/latency)  [koi SQL nahi]
+#   acctx  -> server/rust/acctx_core.rs + acctx_glue.rs (S2 + S3: sign-up, review request, forgot/reset password, sign-in link, me.* account doors; needs loginx, sessx, authx, ansign)  [SQL E233 pehle]
 #   loginx -> server/rust/loginx_core.rs + loginx_glue.rs (S1b: auth.login, auth.refresh as public Rust doors, signed Ed25519 AND ML-DSA-65; needs sessx, authx, ansign)  [SQL E233 pehle]
 #   wtrpc  -> server/rust/wtrpc_core.rs + wtrpc_glue.rs (WebTransport `/wt/rpc`: WASM kernel ka EK transport, har proc wohi dispatcher se; koi proc nahi rakhta)  [koi SQL nahi]
 #   analytics -> server/rust/analytics_core.rs + analytics_glue.rs (Analytics Center: response debt, thread economics, deep work, leaks, promise SLA, forecast, team, founder overview)  [pehle E89 SQL]
@@ -62,9 +63,9 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; esac; }
+extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -91,6 +92,11 @@ case " $MODS " in *" ansign "*) case " $MODS " in *" wtrpc "*) ;; *) echo "FAIL:
 case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module wtrpc needs module ansign (signed answers over WebTransport); install both"; exit 2;; esac;; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
 case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
+# S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
+# device key check needs the ring crate, which the passkey install put into Cargo.toml (no new crate is added here).
+case " $MODS " in *" acctx "*) for need in loginx sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module acctx needs module $need; install both"; exit 2;; esac; done
+  grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module acctx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; }
+  grep -q 'mod passkey_glue;' "$TARGET/src/main.rs" || { echo "FAIL: module acctx expects the passkey doors to be installed (mod passkey_glue in main.rs); nothing was changed"; exit 2; };; esac
 echo "modules: $MODS"
 
 # live Cargo.toml ki edition (2024 upgrade ke baad bhi wahi; na mile to 2021). Live compiler: rust-toolchain.toml (agar hai) — `cd "$TARGET"` se rustc wahi leta hai.
@@ -237,6 +243,11 @@ CFG={
  "sessx": {"public": False, "label": "sessx", "procs": ['"session.list"','"session.end"','"session.signout"']},
  "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"'],
             "public_call": "public(&proc, &input, &headers)"},
+ # acctx (P7-AUTH AW-SIGNIN S2 + S3, 13 Dec 2026, SQL E233): the account doors. Before sign-in: sign-up, review request, forgot and reset password, sign-in link
+ # (signed with Ed25519 AND ML-DSA-65, exact paths in ansign_core.rs). After sign-in: me.* (password change, profile, onboarding, recovery inbox, address claim; four proofs).
+ # Needs loginx (the common end of a sign-in), sessx, ansign and vault_core. Its extras bring the passkey files, whose sign-in now writes ONE row per sign-in session.
+ "acctx": {"public": True, "label": "acctx", "procs": ['"auth.signup"','"auth.signup.appeal"','"auth.forgot"','"auth.reset"','"auth.link.send"','"auth.link.verify"','"me.password.change"','"me.profile.update"','"me.onboarding.complete"','"me.recovery.get"','"me.recovery.set"','"me.address.claim"'], "need_mods": ["vault_core"],
+           "public_call": "public(&proc, &input, &headers)"},
  "trialx": {"public": False, "label": "trialx", "procs": ['"account.signup.security"','"account.signup.events"','"account.signup.holds"']},
  "analytics": {"public": False, "label": "analytics", "procs": ['"analytics.responseDebt"','"analytics.threadEconomics"','"analytics.deepWork"','"analytics.attentionLeaks"','"analytics.promiseSla"','"analytics.forecast"','"analytics.team"','"founderAnalytics.overview"','"billing.revenueTruth"','"kernel.ticket"','"kernel.report"']},
  # wtrpc (Rule 52): `/wt/rpc` — WASM kernel (web-wasm rpc@1) ka ek QUIC session, har call ek bidi stream => wohi dispatch() jo /rpc/<proc> chalata hai.
@@ -801,6 +812,14 @@ for m in $MODS; do
         *refresh_token_required*) echo "   -> loginx: Rust ne auth.refresh pakda (khali token 400 = theek). Sign-in ka Rust darwaza zinda.";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> loginx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> loginx: jawab upar dekhein";;
+      esac;;
+    acctx)
+      r="$(probe auth.reset '{"input":{"password":"x"}}')"
+      echo "   auth.reset (too short a password): $r"
+      case "$r" in
+        *"6 to 15"*) echo "   -> acctx: Rust ne auth.reset pakda (chhota password 400 = theek). Account ke Rust darwaze zinda.";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> acctx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> acctx: jawab upar dekhein";;
       esac;;
     authx)
       r="$(probe auth.session '{"input":{}}')"

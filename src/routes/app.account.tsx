@@ -1,4 +1,5 @@
 import { BrandSpinner } from "@/components/state/BrandLoader";
+import { changePassword as changePasswordDoor, recoveryState, saveRecoveryInbox, updateProfile } from "@/lib/account-doors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -9,7 +10,7 @@ import { ErrorState, StateBlock } from "@/components/state/StateBlock";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
 import { browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "@/lib/account-sessions-pure";
 import { useAuth } from "@/lib/auth";
@@ -93,8 +94,7 @@ function AccountPage() {
 
   const recovery = useQuery<{ set: boolean; kind: string | null; hint: string | null; sms_note: string }, ApiError>({
     queryKey: ["auth", "recovery"],
-    queryFn: () =>
-      api<{ set: boolean; kind: string | null; hint: string | null; sms_note: string }>("/api/auth/recovery"),
+    queryFn: () => recoveryState(),
     retry: false,
   });
 
@@ -169,10 +169,8 @@ function AccountPage() {
   const changePassword = useMutation({
     mutationFn: async () => {
       if (newPassword !== confirmPassword) throw new Error("New passwords do not match.");
-      return api("/api/auth/change-password", {
-        method: "POST",
-        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
-      });
+      // S3: the Rust door ends every OTHER sign-in session for real and writes the change on the sign-in ledger
+      return changePasswordDoor(currentPassword, newPassword);
     },
     onSuccess: () => {
       setCurrentPassword("");
@@ -212,10 +210,7 @@ function AccountPage() {
             onSubmit={(event) => {
               event.preventDefault();
               const name = displayName.trim() || session?.user.display_name || session?.user.name || "";
-              void api("/api/auth/profile", {
-                method: "PATCH",
-                body: JSON.stringify({ display_name: name }),
-              })
+              void updateProfile({ display_name: name })
                 .then(() => {
                   notify.done("Profile saved", "Your display name is updated.");
                   void refresh();
@@ -255,10 +250,7 @@ function AccountPage() {
                   const reader = new FileReader();
                   reader.onload = () => {
                     const avatar_url = String(reader.result || "");
-                    void api("/api/auth/profile", {
-                      method: "PATCH",
-                      body: JSON.stringify({ avatar_url }),
-                    })
+                    void updateProfile({ avatar_url })
                       .then(() => {
                         notify.done("Photo saved", "Your profile picture is on this account.");
                         void refresh();
@@ -459,10 +451,7 @@ function AccountPage() {
             className="mt-ax-3 space-y-ax-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void api("/api/auth/recovery", {
-                method: "POST",
-                body: JSON.stringify({ kind: recoveryKind, email: recoveryEmail }),
-              })
+              void saveRecoveryInbox(recoveryKind, recoveryEmail)
                 .then(() => {
                   notify.done("Recovery saved", "Password reset will go to that inbox.");
                   setRecoveryEmail("");

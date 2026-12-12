@@ -87,15 +87,21 @@ pub fn parse_seal(h: &str) -> Option<&str> {
 /// The first signed doors (P4 dashboard, ORG-S1 Org).
 const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
 /// WT-ALL (13 Dec 2026): the other Rust areas of the Business screens.
-const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file.", "/rpc/session."];
+const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file.", "/rpc/session.", "/rpc/me."];
 
 /// S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact paths only (never a prefix), so auth.session and every
 /// other auth.* door stay unsigned. Their answers carry the two signatures over the browser's nonce; the mac and seal need a session key,
 /// which a sign-in call cannot have yet (the browser checks both signatures with the kernel and asks for no mac).
+/// S2 and S3 (13 Dec 2026, his word: T1 to T6 in one go): every other door that runs before a session exists is signed the same way: sign-up, the review request,
+/// forgot and reset password, the sign-in link, and the passkey and recovery-code sign-in (SIGNED_EXACT_S2; the two doors of S1b keep their own list).
 pub const SIGNED_EXACT: &[&str] = &["/rpc/auth.login", "/rpc/auth.refresh"];
+pub const SIGNED_EXACT_S2: &[&str] = &["/rpc/auth.signup", "/rpc/auth.signup.appeal", "/rpc/auth.forgot", "/rpc/auth.reset", "/rpc/auth.link.send", "/rpc/auth.link.verify", "/rpc/auth.passkey.options", "/rpc/auth.passkey.verify", "/rpc/auth.recovery.redeem"];
+/// The passkey doors that need a session (status, list, add, remove, new recovery codes): exact paths, four proofs when the call carries its session ticket.
+/// auth.session (the session read of every page load) is NOT here on purpose: it must answer even when a browser has no kernel.
+pub const SIGNED_EXACT_AFTER: &[&str] = &["/rpc/auth.passkey.status", "/rpc/auth.passkey.list", "/rpc/auth.passkey.delete", "/rpc/auth.passkey.register.options", "/rpc/auth.passkey.register.verify", "/rpc/auth.recovery.generate"];
 
 pub fn is_signed_path(path: &str) -> bool {
-    SIGNED_EXACT.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
+    SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
 
 /// A nonce is exactly 32 lowercase hex characters (16 random bytes from the browser).
@@ -193,7 +199,17 @@ mod tests {
         assert!(!is_signed_path("/rpc/dashboard"));
         assert!(is_signed_path("/rpc/auth.login") && is_signed_path("/rpc/auth.refresh"), "the two sign-in doors are signed (S1b)");
         assert!(!is_signed_path("/rpc/auth.login2") && !is_signed_path("/rpc/auth.loginx") && !is_signed_path("/rpc/auth.refreshes"), "exact paths only");
-        assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/auth.signup"), "other auth doors stay unsigned");
+        assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/auth.mfa") && !is_signed_path("/rpc/auth.signupx"), "the session read and look-alike names stay unsigned");
+        // S2 and S3: every door before sign-in and the passkey doors are signed, by exact path
+        for p in ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem",
+                  "auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"] {
+            assert!(is_signed_path(&format!("/rpc/{p}")), "{p}");
+            assert!(!is_signed_path(&format!("/rpc/{p}x")) && !is_signed_path(&format!("/rpc/{p}.x")) || p == "auth.signup", "{p}: exact only");
+        }
+        assert!(!is_signed_path("/rpc/auth.passkey.") && !is_signed_path("/rpc/auth.passkey.statusx") && !is_signed_path("/rpc/auth.recovery"));
+        // the account doors after sign-in (me.*) are a signed area; a look-alike is not
+        assert!(is_signed_path("/rpc/me.password.change") && is_signed_path("/rpc/me.recovery.get"));
+        assert!(!is_signed_path("/rpc/me") && !is_signed_path("/rpc/mex.password.change") && !is_signed_path("/rpc/meta.x"));
         // ORG-S1: every Org door is signed, a look-alike name or the bare prefix is not
         assert!(is_signed_path("/rpc/org.overview"));
         assert!(is_signed_path("/rpc/org.members.revoke"));

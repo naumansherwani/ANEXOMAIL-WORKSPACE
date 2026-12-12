@@ -59,7 +59,7 @@ async fn door(func: &str, body: Value) -> Result<Value, Resp> {
 }
 
 /// After a session is ended: this engine must not answer for it from memory. The "alive" answer becomes false now, and every cached token of that session is dropped.
-fn forget_session(sid: &str) {
+pub(crate) fn forget_session(sid: &str) {
     if let Some(cache) = crate::SESS_ALIVE.get() {
         if let Ok(mut m) = cache.lock() {
             m.insert(sid.to_string(), (std::time::Instant::now(), false));

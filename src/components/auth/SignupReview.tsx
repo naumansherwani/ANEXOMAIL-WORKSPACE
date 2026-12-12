@@ -1,7 +1,8 @@
+import { signUpAppeal } from "@/lib/account-doors";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { collectDeviceSignals } from "@/lib/chat-safety";
 import { deviceKeyProof } from "@/lib/device-key";
 
@@ -25,17 +26,13 @@ export function SignupReview({
     setState("busy");
     setMsg(null);
     try {
-      await api("/api/auth/signup-appeal", {
-        method: "POST",
-        auth: false,
-        body: JSON.stringify({
-          email: mailbox,
-          recovery_email: recoveryEmail,
-          contact,
-          statement,
-          signals: collectDeviceSignals(),
-          device_proof: await deviceKeyProof(mailbox),
-        }),
+      await signUpAppeal({
+        email: mailbox,
+        recovery_email: recoveryEmail,
+        contact,
+        statement,
+        signals: collectDeviceSignals(),
+        device_proof: await deviceKeyProof(mailbox),
       });
       setState("sent");
     } catch (e) {

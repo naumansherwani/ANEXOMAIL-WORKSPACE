@@ -1,3 +1,4 @@
+import { completeOnboarding } from "@/lib/account-doors";
 import { BrandSpinner } from "@/components/state/BrandLoader";
 import { useState } from "react";
 import { Building2 } from "lucide-react";
@@ -7,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpcOrRest } from "@/lib/rpc";
-import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 /**
@@ -82,7 +82,7 @@ export function ConvertToBusiness({
     try {
       if (!converted) {
         await rpcOrRest("workspace.organisations", { path: "/api/workspace/organisations", method: "POST", body: { name: org, domain } }, { name: org, domain });
-        await api("/api/auth/onboarding/complete", { method: "POST" });
+        await completeOnboarding();
         setConverted(true);
       }
 

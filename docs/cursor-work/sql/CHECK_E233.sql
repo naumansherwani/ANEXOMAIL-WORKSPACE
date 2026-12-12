@@ -52,4 +52,15 @@ union all select 15, 'E233 the old rows are closed: no row of the old code is le
   not exists (select 1 from public.account_sessions a where a.sid is null and a.revoked_at is null)
 union all select 16, 'E233 the device list hands over the auth service user agent (the engine names the device and drops the raw text) and never the auth service address (that is our own server)',
   (select p.prosrc like '%user_agent%' and p.prosrc like '%''ua''%' and p.prosrc not like '%->> ''ip''%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'session_list233')
+union all select 17, 'E233 a password change or reset ENDS the other real sign-in sessions and writes ONE ledger line; refusals as data on THIS database (wrong kind, change without the kept session)',
+  (select p.prosrc like '%delete from auth.sessions%' and p.prosrc like '%signin_event_append233%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'session_end_others233')
+  and (public.session_end_others233('00000000-0000-4000-8000-000000000001', null, 'session.end') ->> 'error') = 'bad_request'
+  and (public.session_end_others233('00000000-0000-4000-8000-000000000001', null, 'password.change') ->> 'error') = 'bad_request'
+  and has_function_privilege('service_role', 'public.session_end_others233(uuid, uuid, text)', 'execute')
+  and not has_function_privilege('authenticated', 'public.session_end_others233(uuid, uuid, text)', 'execute')
+union all select 18, 'E233 account events (sign-up, recovery, profile, address, reset asked) are ledger lines: the door refuses a session kind and any address in the detail, and the kinds are allowed by the table',
+  (public.account_event233('00000000-0000-4000-8000-000000000001', 'session.seen', null, '{}'::jsonb) ->> 'error') = 'bad_request'
+  and (public.account_event233('00000000-0000-4000-8000-000000000001', 'recovery.set', null, '{"to":"x@y.z"}'::jsonb) ->> 'error') = 'bad_detail'
+  and exists (select 1 from pg_constraint where conrelid = 'public.signin_events233'::regclass and conname = 'signin_events233_kind_chk233' and pg_get_constraintdef(oid) like '%password.change%' and pg_get_constraintdef(oid) like '%recovery.set%')
+  and not has_function_privilege('anon', 'public.account_event233(uuid, text, uuid, jsonb)', 'execute')
 ) q order by n;

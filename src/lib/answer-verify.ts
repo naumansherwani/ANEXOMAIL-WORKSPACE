@@ -24,10 +24,16 @@ import type { Kernel } from "./kernel/kernel";
 /** Doors whose answers are verified. Equal to SIGNED_PREFIXES in server/rust/ansign_core.rs (without the /rpc/ part). */
 const FIRST_VERIFIED: readonly string[] = ["dashboard.", "org."];
 /** WT-ALL (13 Dec 2026): the other Rust areas of the Business screens. Equal to SIGNED_AREAS in server/rust/ansign_core.rs. */
-const AREA_VERIFIED: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file.", "session."];
+const AREA_S1: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file.", "session."];
+/** S2 and S3 (13 Dec 2026): the account doors after sign-in (me.*) joined the signed areas. */
+const AREA_VERIFIED: readonly string[] = [...AREA_S1, "me."];
 export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED];
 /** S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact names only; equal to SIGNED_EXACT in server/rust/ansign_core.rs (a test keeps them equal). */
 export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh"];
+/** S2 and S3 (13 Dec 2026): every other door before sign-in. Equal to SIGNED_EXACT_S2 in server/rust/ansign_core.rs (a test keeps them equal). They need the key page to say "acct":1. */
+export const PUBLIC_VERIFIED_S2: readonly string[] = ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem"];
+/** S2 and S3 (13 Dec 2026): the passkey doors that need a session. Exact names; equal to SIGNED_EXACT_AFTER in server/rust/ansign_core.rs (a test keeps them equal). */
+export const AFTER_VERIFIED: readonly string[] = ["auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
 /** Not one of the statuses that may fall back to Bun (404, 501, 502, 503, 0): an answer that fails its check never reaches the old path. */
@@ -53,7 +59,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -81,9 +87,9 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1 };
+  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1 };
 }
 
 export function resetAnswerKeys(): void {
@@ -220,7 +226,7 @@ export type PublicDeps = Pick<VerifyDeps, "fetchFn" | "nonce" | "nowS" | "base">
  *  Throws SignInRoadNotReady when the old road must answer; throws Data unavailable when an answer arrived that the kernel does not accept. */
 export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string, input?: unknown): Promise<T> {
   const proc = procedure.replace(/^\//, "");
-  if (!PUBLIC_VERIFIED.includes(proc)) throw new SignInRoadNotReady("not_a_signin_door");
+  if (!PUBLIC_VERIFIED.includes(proc) && !PUBLIC_VERIFIED_S2.includes(proc)) throw new SignInRoadNotReady("not_a_signin_door");
   const path = `/rpc/${proc}`;
   const k = await d.kernel().catch(() => null);
   if (!k) throw new SignInRoadNotReady("no_kernel");
@@ -233,6 +239,7 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
     throw new SignInRoadNotReady("no_keys");
   }
   if (!keys.pre) throw new SignInRoadNotReady("engine_without_signin_doors");
+  if (PUBLIC_VERIFIED_S2.includes(proc) && !keys.acct) throw new SignInRoadNotReady("engine_without_account_doors");
   const nonce = d.nonce();
   let res: Response;
   try {
@@ -278,4 +285,27 @@ export function rpcVerified<T>(procedure: string, input?: unknown): Promise<T> {
     procedure,
     input,
   );
+}
+
+/** S2 and S3: an exact door after sign-in (the passkey doors). Verified only when the engine says it has the account doors. */
+export function isAfterVerified(procedure: string): boolean {
+  return AFTER_VERIFIED.includes(procedure.replace(/^\//, ""));
+}
+
+/** Does the engine have the account doors of S2 and S3 (key page "acct":1)? False for an older engine, or when the key page can not be read. */
+export async function engineHasAccountDoors(fetchFn: (u: string, i?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): Promise<boolean> {
+  try {
+    if (!keysPromise) keysPromise = loadKeys({ fetchFn, base: BASE } as VerifyDeps);
+    return (await keysPromise).acct === true;
+  } catch {
+    keysPromise = null;
+    return false;
+  }
+}
+
+/** A verified call that could not even be TRIED (no kernel, no session ticket, no key page). Only such an error lets an exact door use its plain road;
+ *  an answer that arrived and failed its check is never one of these. */
+export function verificationNotTried(e: unknown): boolean {
+  const code = (e as { code?: string } | null)?.code ?? "";
+  return [`${ANSWER_UNVERIFIED_CODE}:no_kernel`, `${ANSWER_UNVERIFIED_CODE}:no_ticket`, `${ANSWER_UNVERIFIED_CODE}:no_keys`].includes(code);
 }

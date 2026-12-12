@@ -13,7 +13,7 @@
 
 import { ApiError, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
-import { isVerifiedProcedure, rpcVerified } from "./answer-verify";
+import { engineHasAccountDoors, isAfterVerified, isVerifiedProcedure, rpcVerified, verificationNotTried } from "./answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -27,6 +27,16 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   // P4 AW-R52-A: a verified door (dashboard.*) is called with a one-call nonce and shown only when the kernel confirms BOTH signatures (Ed25519 AND ML-DSA-65).
   // A verified door needs a signed-in session (its HMAC uses the session key). Without one (a public page such as an RSVP or an invitation link) the call goes the normal way.
   if (isVerifiedProcedure(procedure) && sessionToken.get()) return rpcVerified<T>(procedure, input);
+
+  // S2 and S3 (13 Dec 2026): the passkey doors after sign-in carry the four proofs too, when the engine has the account doors. If the check can not even be
+  // tried (no kernel, no ticket, no key page) the plain road below answers; an answer that arrived and failed its check is shown as Data unavailable.
+  if (isAfterVerified(procedure) && sessionToken.get() && (await engineHasAccountDoors())) {
+    try {
+      return await rpcVerified<T>(procedure, input);
+    } catch (e) {
+      if (!verificationNotTried(e)) throw e;
+    }
+  }
 
   // WASM kernel (Rule 52): ek QUIC connection, wahi server dispatcher. Kernel tayyar na ho / session na ho => neeche purana fetch.
   const viaKernel = await kernelRpc(procedure.replace(/^\//, ""), input);

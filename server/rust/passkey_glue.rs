@@ -219,6 +219,14 @@ async fn save_session(m: &Minted, headers: &HeaderMap) {
     let (browser, device) = pc::describe_ua(&ua);
     let ip = pc::client_ip(&hdr(headers, "x-forwarded-for"), &hdr(headers, "x-real-ip"));
     let token_hash: String = Sha256::digest(m.access.as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
+    // AW-SIGNIN S2 (13 Dec 2026, SQL E233): ONE row per sign-in session, with its ledger line (SHA-256 AND SHA-512), exactly like the password door.
+    // Only when that door is not there (E233 missing) is the old row written, so a passkey sign-in never leaves a row that no session owns.
+    if let Some(sid) = crate::sessx_core::token_sid(&m.access) {
+        let touched = crate::sb_rpc("session_touch233", json!({ "p_user": m.user_id, "p_sid": sid, "p_token_hash": token_hash, "p_device": device, "p_browser": browser, "p_ip": ip })).await;
+        if matches!(&touched, Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true)) {
+            return;
+        }
+    }
     let _ = crate::sb_upsert(
         "account_sessions",
         "token_hash",

@@ -1,4 +1,5 @@
 import { BrandSpinner, HoverA } from "@/components/state/BrandLoader";
+import { forgotPassword, resetPassword, sendSignInLink, signUp } from "@/lib/account-doors";
 import { createFileRoute, redirect, useNavigate, useSearch, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -320,25 +321,14 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       }
 
       if (mode === "link") {
-        await api("/api/auth/magic-link", {
-          method: "POST",
-          body: JSON.stringify({
-            email: mailbox,
-            redirect_to: `${window.location.origin}/auth/callback`,
-          }),
-          auth: false,
-        });
+        await sendSignInLink(mailbox, `${window.location.origin}/auth/callback`);
         setLinkSent(true);
         notify.done("Link sent", `Check ${mailbox} to finish signing in.`);
         return;
       }
 
       if (mode === "forgot") {
-        const res = await api<{ ok: boolean; sent_to?: string }>("/api/auth/forgot-password", {
-          method: "POST",
-          body: JSON.stringify({ email: mailbox }),
-          auth: false,
-        });
+        const res = await forgotPassword(mailbox);
         setLinkSent(true);
         notify.done(
           "Reset link sent",
@@ -354,15 +344,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
         const accessToken = new URLSearchParams(window.location.hash.replace(/^#/, "")).get(
           "access_token",
         );
-        await api("/api/auth/reset-password", {
-          method: "POST",
-          body: JSON.stringify({
-            access_token: accessToken,
-            recovery: search.recovery,
-            password,
-          }),
-          auth: false,
-        });
+        await resetPassword({ access_token: accessToken, recovery: search.recovery, password });
         notify.done("Password updated", "You can now sign in with your new password.");
         setPassword("");
         setPasswordConfirm("");
@@ -377,15 +359,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
         if (handleAvail.state === "blocked") throw new Error("ANEXOMAIL is not available in your country.");
         if (contact.national.trim() && !contactToE164(contact, navigator.language.slice(0, 2))) throw new Error("Check your mobile number.");
         const kind = "business";
-        const res = await api<{
-          token?: string;
-          confirmation_required?: boolean;
-          pending_approval?: boolean;
-          family?: boolean;
-          needs_passkey?: boolean;
-        }>("/api/auth/signup", {
-          method: "POST",
-          body: JSON.stringify({
+        // S2: the signed Rust door first (Ed25519 AND ML-DSA-65, checked by the kernel); the old road only when the Rust road is not ready
+        const res = await signUp({
             email: mailbox,
             password,
             legal_name: name,
@@ -401,8 +376,6 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             signals: collectDeviceSignals(),
             device_proof: await deviceKeyProof(mailbox),
             fingerprint: await collectFingerprint(),
-          }),
-          auth: false,
         });
         stashContact({ country_iso2: contact.country_iso2, e164: contactToE164(contact, navigator.language.slice(0, 2)) });
         if (res.pending_approval) {

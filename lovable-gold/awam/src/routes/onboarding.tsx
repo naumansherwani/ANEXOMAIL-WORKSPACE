@@ -1,3 +1,4 @@
+import { completeOnboarding } from "@/lib/account-doors";
 import { BrandSpinner } from "@/components/state/BrandLoader";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpcOrRest } from "@/lib/rpc";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { CountryPicker } from "@/components/auth/CountryPicker";
 import { countryList, filterBlocked, LOCAL_BLOCKED } from "@/lib/countries";
 import { setCountry } from "@/lib/signx";
@@ -118,7 +119,7 @@ function OnboardingPage() {
         await setCountry(country);
       }
       await rpcOrRest("workspace.organisations", { path: "/api/workspace/organisations", method: "POST", body: { name: org, domain: orgDomain } }, { name: org, domain: orgDomain });
-      await api("/api/auth/onboarding/complete", { method: "POST" });
+      await completeOnboarding();
       await refresh();
       window.sessionStorage.removeItem("anexo.pending.workspace_kind");
       window.location.replace("/dashboard");

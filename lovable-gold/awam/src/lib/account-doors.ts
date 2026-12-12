@@ -1,0 +1,130 @@
+// S2 and S3 (13 Dec 2026, P7-AUTH AW-SIGNIN; his word: T1 to T6 in one go): every account door goes to the Rust engine first.
+//
+//   BEFORE sign-in (sign-up, review request, forgot and reset password, sign-in link, passkey and recovery-code sign-in): the answer is signed with
+//     Ed25519 AND ML-DSA-65 over this call's nonce and checked by the Rust WASM kernel. Only when the Rust road is NOT ready (older engine, no kernel,
+//     engine restarting, door not installed) does the old road answer. A refused, forged or changed answer is never handed to the old road.
+//   AFTER sign-in (me.*: password change, profile, onboarding, recovery inbox, address claim): WebTransport first with the signed HTTP/3 call as the
+//     fallback, four proofs (both signatures, HMAC-SHA256, the SHA-256 + SHA-512 seal). An engine that does not have the doors yet is not asked;
+//     the old road answers then, except on Business Max, which has no old road and says "Not available yet".
+import { ApiError, api, storeRefresh } from "@/lib/api";
+import { engineHasAccountDoors, rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
+import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, isMaxMode, mayFallBack } from "@/lib/max-mode";
+import { rpc } from "@/lib/rpc";
+
+export type OldCall = { path: string; method?: string; body?: unknown };
+
+export type PublicRoads = {
+  rust: (proc: string, input: unknown) => Promise<unknown>;
+  old: (call: OldCall) => Promise<unknown>;
+};
+
+const publicRoads: PublicRoads = {
+  rust: (proc, input) => rpcPublicVerified(proc, input),
+  old: (c) => api(c.path, { method: c.method ?? "POST", ...(c.body !== undefined ? { body: JSON.stringify(c.body) } : {}), auth: false }),
+};
+
+/** One door before sign-in: the signed Rust door, the old road ONLY when the Rust road is not ready. */
+export async function publicDoorWith<T>(r: PublicRoads, proc: string, input: unknown, old: OldCall): Promise<T> {
+  try {
+    return (await r.rust(proc, input)) as T;
+  } catch (e) {
+    if (!(e instanceof SignInRoadNotReady)) throw e;
+  }
+  return (await r.old(old)) as T;
+}
+
+export function publicDoor<T>(proc: string, input: unknown, old: OldCall): Promise<T> {
+  return publicDoorWith<T>(publicRoads, proc, input, old);
+}
+
+export type MeRoads = {
+  has: () => Promise<boolean>;
+  rust: (proc: string, input: unknown) => Promise<unknown>;
+  old: (call: OldCall) => Promise<unknown>;
+  max: () => boolean;
+};
+
+const meRoads: MeRoads = {
+  has: () => engineHasAccountDoors(),
+  rust: (proc, input) => rpc(proc, input),
+  old: (c) => api(c.path, { method: c.method ?? "POST", ...(c.body !== undefined ? { body: JSON.stringify(c.body) } : {}) }),
+  max: () => isMaxMode(),
+};
+
+/** One account door after sign-in (me.*). */
+export async function meDoorWith<T>(r: MeRoads, proc: string, input: unknown, old: OldCall): Promise<T> {
+  if (await r.has()) {
+    try {
+      return (await r.rust(proc, input)) as T;
+    } catch (e) {
+      const status = (e as { status?: number }).status ?? -1;
+      // a door that answered (also with a refusal) or an answer that failed its check is final; only "the engine is not there" may use the old road
+      if (!mayFallBack(status)) throw e;
+    }
+  }
+  if (r.max()) throw new ApiError(MAX_NOT_AVAILABLE_YET, 501, MAX_NO_FALLBACK_CODE);
+  return (await r.old(old)) as T;
+}
+
+export function meDoor<T>(proc: string, input: unknown, old: OldCall): Promise<T> {
+  return meDoorWith<T>(meRoads, proc, input, old);
+}
+
+// ---- the doors, by name -------------------------------------------------------------------------------------------------------------------------------------
+
+export type SignUpAnswer = { token?: string; refresh_token?: string | null; expires_at?: number | null; confirmation_required?: boolean; pending_approval?: boolean; family?: boolean; needs_passkey?: boolean };
+
+export async function signUp(body: Record<string, unknown>): Promise<SignUpAnswer> {
+  const a = await publicDoor<SignUpAnswer>("auth.signup", body, { path: "/api/auth/signup", body });
+  if (a?.token && a.refresh_token) storeRefresh(a.refresh_token, a.expires_at);
+  return a;
+}
+
+export function signUpAppeal(body: Record<string, unknown>): Promise<{ ok: boolean }> {
+  return publicDoor("auth.signup.appeal", body, { path: "/api/auth/signup-appeal", body });
+}
+
+export function forgotPassword(email: string): Promise<{ ok: boolean; sent_to?: string }> {
+  return publicDoor("auth.forgot", { email }, { path: "/api/auth/forgot-password", body: { email } });
+}
+
+export function resetPassword(body: { access_token?: string | null; recovery?: string | null; password: string }): Promise<{ ok: boolean }> {
+  return publicDoor("auth.reset", body, { path: "/api/auth/reset-password", body });
+}
+
+/** The sign-in link. The Rust door always sends people back to this site's own callback; the old road still takes the address. */
+export function sendSignInLink(email: string, redirectTo: string): Promise<{ ok: boolean }> {
+  return publicDoor("auth.link.send", { email }, { path: "/api/auth/magic-link", body: { email, redirect_to: redirectTo } });
+}
+
+export async function verifySignInLink<T extends { token: string; refresh_token?: string | null; expires_at?: number | null }>(token: string): Promise<T> {
+  const a = await publicDoor<T>("auth.link.verify", { token }, { path: "/api/auth/magic-link/verify", body: { token } });
+  if (a?.token && a.refresh_token) storeRefresh(a.refresh_token, a.expires_at);
+  return a;
+}
+
+export function changePassword(current: string, next: string): Promise<{ ok: boolean }> {
+  return meDoor("me.password.change", { current_password: current, new_password: next }, { path: "/api/auth/change-password", body: { current_password: current, new_password: next } });
+}
+
+export function updateProfile(patch: { display_name?: string; avatar_url?: string | null }): Promise<{ ok: boolean }> {
+  return meDoor("me.profile.update", patch, { path: "/api/auth/profile", method: "PATCH", body: patch });
+}
+
+export function completeOnboarding(): Promise<{ ok: boolean }> {
+  return meDoor("me.onboarding.complete", {}, { path: "/api/auth/onboarding/complete" });
+}
+
+export type RecoveryState = { set: boolean; kind: string | null; hint: string | null; sms_note: string };
+
+export function recoveryState(): Promise<RecoveryState> {
+  return meDoor("me.recovery.get", {}, { path: "/api/auth/recovery", method: "GET" });
+}
+
+export function saveRecoveryInbox(kind: string, email: string): Promise<{ ok: boolean; hint?: string }> {
+  return meDoor("me.recovery.set", { kind, email }, { path: "/api/auth/recovery", body: { kind, email } });
+}
+
+export function claimAddress(username: string): Promise<{ address: string; token?: string }> {
+  return meDoor("me.address.claim", { username }, { path: "/api/auth/identity/claim", body: { username } });
+}

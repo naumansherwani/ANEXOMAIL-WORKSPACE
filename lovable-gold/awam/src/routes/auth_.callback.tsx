@@ -1,4 +1,5 @@
 import { BrandSpinner } from "@/components/state/BrandLoader";
+import { verifySignInLink } from "@/lib/account-doors";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -68,11 +69,7 @@ function CallbackPage() {
               }),
               auth: false,
             })
-          : await api<Result>("/api/auth/magic-link/verify", {
-              method: "POST",
-              body: JSON.stringify({ token }),
-              auth: false,
-            });
+          : await verifySignInLink<Result>(token ?? "");
         sessionToken.set(res.token);
         await refresh();
         const target = res.user.is_founder

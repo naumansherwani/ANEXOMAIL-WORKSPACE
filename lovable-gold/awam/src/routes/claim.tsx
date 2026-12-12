@@ -1,3 +1,4 @@
+import { claimAddress } from "@/lib/account-doors";
 import { BrandSpinner } from "@/components/state/BrandLoader";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { ArrowLeft, AtSign, Check, LogIn, ShieldCheck, X } from "lucide-react";
 import { AnexoMailField } from "@/components/site/AnexoMailField";
 import { BrandMark } from "@/components/site/BrandMark";
 import { Button } from "@/components/ui/button";
-import { api, ApiError, sessionToken } from "@/lib/api";
+import { ApiError, sessionToken } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
 import { ANEXOMAIL_DOMAIN, anexomailLocalPart } from "@/lib/anexomail-address";
 import { useAuth } from "@/lib/auth";
@@ -130,10 +131,7 @@ function ClaimPage() {
           });
           if (!claimRes?.ok) throw new Error("rust_claim_not_ok");
         } catch {
-          const legacy = await api<{ address: string; token?: string }>("/api/auth/identity/claim", {
-            method: "POST",
-            body: JSON.stringify({ username: normalised }),
-          });
+          const legacy = await claimAddress(normalised);
           if (legacy.token) sessionToken.set(legacy.token);
         }
         // Always run this, Rust path included: org_members already has a row from
@@ -158,10 +156,7 @@ function ClaimPage() {
 
       // Business (or kind not chosen yet): unchanged — org+domain provisioning
       // happens on /onboarding, which the new Rust claim does not attempt.
-      const res = await api<{ address: string; token?: string }>("/api/auth/identity/claim", {
-        method: "POST",
-        body: JSON.stringify({ username: normalised }),
-      });
+      const res = await claimAddress(normalised);
       if (res.token) sessionToken.set(res.token);
       await refresh();
       void navigate({ to: "/onboarding", replace: true });

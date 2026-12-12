@@ -938,6 +938,8 @@ server/routes/workspace.ts
 server/rust/00-FOUNDER-TECH-RULE.md
 server/rust/Cargo.toml
 server/rust/READ-FIRST-FOUNDER-LAW.md
+server/rust/acctx_core.rs
+server/rust/acctx_glue.rs
 server/rust/analytics_core.rs
 server/rust/analytics_glue.rs
 server/rust/ansign_core.rs
@@ -1428,6 +1430,8 @@ src/i18n/ur-PK.json
 src/i18n/vi-VN.json
 src/i18n/zh-CN.json
 src/lib/00-FOUNDER-TECH-RULE.md
+src/lib/account-doors.test.ts
+src/lib/account-doors.ts
 src/lib/account-export.ts
 src/lib/account-integrity.ts
 src/lib/account-sessions-pure.test.ts

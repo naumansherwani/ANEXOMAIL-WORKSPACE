@@ -2,6 +2,7 @@
  * G35 — passkey lazmi (password + passkey dono). Ek hi jagah: status, enrol, recovery codes.
  * Server: server/routes/auth-passkey.ts · SQL: docs/cursor-work/sql/E43_passkey_recovery_codes.sql
  */
+import { rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
 import { useQuery } from "@tanstack/react-query";
 
 import { api, storeRefresh } from "@/lib/api";
@@ -109,6 +110,19 @@ export type LoginResult = {
   must_add_passkey?: boolean;
 };
 
+/** A sign-in door before a session exists: the signed Rust door first; ONLY "the signed road is not ready" hands over to the earlier road. */
+export async function signedOrEarlierWith<T>(signed: (proc: string, input: unknown) => Promise<unknown>, proc: string, input: unknown, earlier: () => Promise<T>): Promise<T> {
+  try {
+    return (await signed(proc, input)) as T;
+  } catch (e) {
+    if (!(e instanceof SignInRoadNotReady)) throw e;
+  }
+  return earlier();
+}
+function signedOrEarlier<T>(proc: string, input: unknown, earlier: () => Promise<T>): Promise<T> {
+  return signedOrEarlierWith<T>((p, i) => rpcPublicVerified(p, i), proc, input, earlier);
+}
+
 function keepRefresh<T extends LoginResult>(r: T): T {
   storeRefresh(r.refresh_token, r.expires_at);
   return r;
@@ -116,20 +130,17 @@ function keepRefresh<T extends LoginResult>(r: T): T {
 
 /** Passkey login, step 1 (challenge). Rust PRIMARY, Bun fallback (404/501/502/503). */
 export async function passkeyLoginOptions(email: string): Promise<{ publicKey: PublicKeyCredentialRequestOptionsJSON }> {
-  return rpcOrRest(
-    "auth.passkey.options",
-    { path: "/api/auth/passkey/options", method: "POST", body: { email } },
-    { email },
+  // S2: the signed door (Ed25519 AND ML-DSA-65 over this call's nonce, checked by the kernel); the earlier road only when the signed road is not ready
+  return signedOrEarlier("auth.passkey.options", { email }, () =>
+    rpcOrRest("auth.passkey.options", { path: "/api/auth/passkey/options", method: "POST", body: { email } }, { email }),
   );
 }
 
 /** Passkey login, step 2 (assertion -> real session). */
 export async function passkeyLoginVerify(credentialJson: unknown): Promise<LoginResult> {
   return keepRefresh(
-    await rpcOrRest<LoginResult>(
-      "auth.passkey.verify",
-      { path: "/api/auth/passkey/verify", method: "POST", body: credentialJson },
-      credentialJson,
+    await signedOrEarlier<LoginResult>("auth.passkey.verify", credentialJson, () =>
+      rpcOrRest<LoginResult>("auth.passkey.verify", { path: "/api/auth/passkey/verify", method: "POST", body: credentialJson }, credentialJson),
     ),
   );
 }
@@ -137,10 +148,8 @@ export async function passkeyLoginVerify(credentialJson: unknown): Promise<Login
 /** Recovery-code login (passkey/phone lost). */
 export async function recoveryCodeLogin(email: string, code: string): Promise<LoginResult> {
   return keepRefresh(
-    await rpcOrRest<LoginResult>(
-      "auth.recovery.redeem",
-      { path: "/api/auth/recovery-codes/redeem", method: "POST", body: { email, code } },
-      { email, code },
+    await signedOrEarlier<LoginResult>("auth.recovery.redeem", { email, code }, () =>
+      rpcOrRest<LoginResult>("auth.recovery.redeem", { path: "/api/auth/recovery-codes/redeem", method: "POST", body: { email, code } }, { email, code }),
     ),
   );
 }

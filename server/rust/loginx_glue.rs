@@ -45,21 +45,21 @@ fn hdr<'a>(h: &'a HeaderMap, k: &str) -> Option<&'a str> {
     h.get(k).and_then(|v| v.to_str().ok())
 }
 
-fn enc(v: &str) -> String {
+pub(crate) fn enc(v: &str) -> String {
     v.bytes()
         .map(|b| if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') { (b as char).to_string() } else { format!("%{:02X}", b) })
         .collect()
 }
 
 /// The key the auth service wants in its apikey header: the public (anon) key when the engine has one, else the service key.
-fn apikey() -> Option<(String, String)> {
+pub(crate) fn apikey() -> Option<(String, String)> {
     let (url, service) = crate::sb()?;
     let anon = std::env::var("SUPABASE4_ANON_KEY").ok().filter(|s| !s.is_empty());
     Some((url, anon.unwrap_or(service)))
 }
 
 /// One call to the auth service token door. Ok(json) on success; Err(status, error_code, message) otherwise (status 0 = no answer).
-async fn token_grant(grant: &str, body: Value) -> Result<Value, (u16, String, String)> {
+pub(crate) async fn token_grant(grant: &str, body: Value) -> Result<Value, (u16, String, String)> {
     let Some((url, key)) = apikey() else { return Err((0, String::new(), "not configured".into())) };
     let sent = crate::http()
         .post(format!("{url}/auth/v1/token?grant_type={grant}"))
@@ -83,7 +83,7 @@ async fn token_grant(grant: &str, body: Value) -> Result<Value, (u16, String, St
 }
 
 /// Ends the session of a token at the auth service (used when an account that still has a second step tries the Rust door).
-async fn auth_logout(token: &str) {
+pub(crate) async fn auth_logout(token: &str) {
     if let Some((url, key)) = apikey() {
         let _ = crate::http()
             .post(format!("{url}/auth/v1/logout?scope=local"))
@@ -95,7 +95,7 @@ async fn auth_logout(token: &str) {
 }
 
 /// Names the device on the ONE row of this sign-in session (E233). A failure never stops a sign-in; the list reads the real sessions anyway.
-async fn touch(uid: &str, token: &str, h: &HeaderMap) {
+pub(crate) async fn touch(uid: &str, token: &str, h: &HeaderMap) {
     let Some(sid) = sc::token_sid(token) else { return };
     let ua = sc::clean_ua(hdr(h, "user-agent").unwrap_or(""));
     let (device, browser) = if sc::is_server_ua(&ua) {
@@ -111,18 +111,18 @@ async fn touch(uid: &str, token: &str, h: &HeaderMap) {
     }
 }
 
-fn token_fields(j: &Value) -> Option<(String, String, Value)> {
+pub(crate) fn token_fields(j: &Value) -> Option<(String, String, Value)> {
     let token = j.get("access_token").and_then(|x| x.as_str()).filter(|s| !s.is_empty())?.to_string();
     let refresh = j.get("refresh_token").and_then(|x| x.as_str()).unwrap_or("").to_string();
     let expires = j.get("expires_at").filter(|x| x.is_number()).cloned().unwrap_or(Value::Null);
     Some((token, refresh, expires))
 }
 
-fn has_verified_factor(user: &Value) -> bool {
+pub(crate) fn has_verified_factor(user: &Value) -> bool {
     user.get("factors").and_then(|f| f.as_array()).map(|a| a.iter().any(|f| f.get("status").and_then(|s| s.as_str()) == Some("verified"))).unwrap_or(false)
 }
 
-async fn is_founder_address(email: &str) -> bool {
+pub(crate) async fn is_founder_address(email: &str) -> bool {
     if std::env::var("FOUNDER_EMAIL").ok().map(|f| f.trim().eq_ignore_ascii_case(email)).unwrap_or(false) {
         return true;
     }
@@ -153,12 +153,18 @@ async fn login(input: &Value, h: &HeaderMap) -> Resp {
             };
         }
     };
-    let Some((token, refresh, expires)) = token_fields(&j) else {
+    finish(&j, &email, h).await
+}
+
+/// The common end of every sign-in (password, sign-in link): the token pair of the auth service becomes the session answer.
+/// No second step (an account that still has one is signed out again), the device is named on its ONE session row, the answer equals auth.session + the tokens.
+pub(crate) async fn finish(j: &Value, email_hint: &str, h: &HeaderMap) -> Resp {
+    let Some((token, refresh, expires)) = token_fields(j) else {
         return fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment.");
     };
     let user = j.get("user").cloned().unwrap_or(Value::Null);
     let uid = user.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
-    let uemail = user.get("email").and_then(|x| x.as_str()).unwrap_or(&email).to_string();
+    let uemail = user.get("email").and_then(|x| x.as_str()).unwrap_or(email_hint).to_string();
     if !sc::is_uuid(&uid) {
         auth_logout(&token).await;
         return fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment.");

@@ -302,6 +302,60 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 4b. THE ACCOUNT DOORS OF S2 AND S3 (his 13 Dec 03:30 word: T1 to T6 100% in one go). A password change or reset ENDS the other sign-in sessions for real (the old code only
+--     stamped rows, finding A1 again), and every account event is a line on the same ledger (SHA-256 AND SHA-512). No address or e-mail is ever written into a ledger line.
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+do $kinds$
+declare c record;
+begin
+  for c in select conname from pg_constraint where conrelid = 'public.signin_events233'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%session.seen%' and conname <> 'signin_events233_kind_chk233' loop
+    execute format('alter table public.signin_events233 drop constraint %I', c.conname);
+  end loop;
+  if not exists (select 1 from pg_constraint where conrelid = 'public.signin_events233'::regclass and conname = 'signin_events233_kind_chk233') then
+    alter table public.signin_events233 add constraint signin_events233_kind_chk233 check (kind in ('session.seen', 'session.end', 'session.signout', 'session.end.refused', 'legacy.close',
+      'password.change', 'password.reset', 'reset.asked', 'signup', 'recovery.set', 'profile.update', 'address.claim'));
+  end if;
+end
+$kinds$;
+
+-- PASSWORD CHANGED OR RESET: every OTHER sign-in session of the account is deleted (refresh tokens first), its row stamped, and ONE ledger line says how many ended.
+-- p_keep = the session that changed the password (kept); a reset keeps none. Refusals are answered as data.
+create or replace function public.session_end_others233(p_user uuid, p_keep uuid, p_kind text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_has_rt boolean; v_n bigint := 0; s record; v_ids uuid[] := '{}';
+begin
+  if p_user is null or p_kind is null or p_kind not in ('password.change', 'password.reset') then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
+  if p_kind = 'password.change' and p_keep is null then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('signin233:' || p_user::text, 0));
+  select exists (select 1 from information_schema.columns c where c.table_schema = 'auth' and c.table_name = 'refresh_tokens' and c.column_name = 'session_id') into v_has_rt;
+  for s in select a.id from auth.sessions a where a.user_id = p_user and a.id is distinct from p_keep loop
+    if v_has_rt then execute 'delete from auth.refresh_tokens where session_id = $1' using s.id; end if;
+    delete from auth.sessions a where a.id = s.id and a.user_id = p_user;
+    update public.account_sessions r set revoked_at = now() where r.sid = s.id and r.user_id = p_user and r.revoked_at is null;
+    v_n := v_n + 1;
+    v_ids := v_ids || s.id;
+  end loop;
+  update public.account_sessions r set revoked_at = now() where r.user_id = p_user and r.sid is null and r.revoked_at is null;
+  perform public.signin_event_append233(p_user, p_kind, p_keep, p_keep, jsonb_build_object('ended', v_n));
+  return jsonb_build_object('ok', true, 'ended', v_n, 'sids', to_jsonb(v_ids));
+end;
+$$;
+
+-- AN ACCOUNT EVENT (sign-up, recovery inbox set, profile changed, address claimed, reset link asked): one ledger line. Only these kinds; the session kinds belong to the doors above.
+-- The detail is small and never carries an address (a detail with @ is refused), so the ledger names what happened, never whom it was sent to.
+create or replace function public.account_event233(p_user uuid, p_kind text, p_sid uuid default null, p_detail jsonb default '{}'::jsonb) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare d jsonb := coalesce(p_detail, '{}'::jsonb); v_seq bigint;
+begin
+  if p_user is null or p_kind is null or p_kind not in ('signup', 'recovery.set', 'profile.update', 'address.claim', 'reset.asked') then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
+  if jsonb_typeof(d) <> 'object' or length(d::text) > 500 or position('@' in d::text) > 0 then return jsonb_build_object('ok', false, 'error', 'bad_detail'); end if;
+  if not exists (select 1 from auth.users u where u.id = p_user) then return jsonb_build_object('ok', false, 'error', 'account_not_found'); end if;
+  v_seq := public.signin_event_append233(p_user, p_kind, p_sid, p_sid, d);
+  return jsonb_build_object('ok', true, 'seq', v_seq);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 5. STATUS AND DRIFT CENSUS (read only)
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- every row of this census is a broken wall; it must be EMPTY
@@ -319,7 +373,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   union all select 'deny policy missing: ' || w.n from (values ('account_sessions_deny_ins233'), ('account_sessions_deny_upd233'), ('account_sessions_deny_del233')) w(n)
    where not exists (select 1 from pg_policy p where p.polrelid = 'public.account_sessions'::regclass and p.polname = w.n and not p.polpermissive)
   union all select 'a client role may run: ' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.proname in ('session_touch233', 'session_list233', 'session_end233', 'session_legacy_close233', 'signin_event_append233', 'signin_events_verify233', 'signin_wall_drift233', 'signin_counts233')
+   where n.nspname = 'public' and p.proname in ('session_touch233', 'session_list233', 'session_end233', 'session_legacy_close233', 'signin_event_append233', 'signin_events_verify233', 'signin_wall_drift233', 'signin_counts233', 'session_end_others233', 'account_event233')
      and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
 $$;
 
@@ -340,11 +394,11 @@ declare f text;
 begin
   foreach f in array array['account_sessions_no_truncate233()', 'signin_event_text233(uuid, bigint, text, uuid, uuid, jsonb, timestamptz)', 'signin_events_guard233()', 'signin_event_append233(uuid, text, uuid, uuid, jsonb)',
                            'signin_events_verify233(uuid)', 'session_label233(text)', 'session_touch233(uuid, uuid, text, text, text, text)', 'session_list233(uuid, uuid)', 'session_end233(uuid, uuid, uuid)',
-                           'session_legacy_close233(boolean)', 'signin_wall_drift233()', 'signin_counts233()'] loop
+                           'session_legacy_close233(boolean)', 'signin_wall_drift233()', 'signin_counts233()', 'session_end_others233(uuid, uuid, text)', 'account_event233(uuid, text, uuid, jsonb)'] loop
     execute format('revoke all on function public.%s from public', f);
     execute format('revoke all on function public.%s from anon, authenticated', f);
   end loop;
-  foreach f in array array['signin_events_verify233(uuid)', 'session_touch233(uuid, uuid, text, text, text, text)', 'session_list233(uuid, uuid)', 'session_end233(uuid, uuid, uuid)', 'signin_wall_drift233()', 'signin_counts233()'] loop
+  foreach f in array array['signin_events_verify233(uuid)', 'session_touch233(uuid, uuid, text, text, text, text)', 'session_list233(uuid, uuid)', 'session_end233(uuid, uuid, uuid)', 'signin_wall_drift233()', 'signin_counts233()', 'session_end_others233(uuid, uuid, text)', 'account_event233(uuid, text, uuid, jsonb)'] loop
     execute format('grant execute on function public.%s to service_role', f);
   end loop;
   -- the ledger writer and the ghost-row closer are not for the service role either: only a door of this file, or the database owner, runs them
@@ -364,7 +418,7 @@ begin
     for r in select object_type, object_identity from pg_event_trigger_dropped_objects() loop
       if (r.object_type = 'table' and r.object_identity = 'public.signin_events233')
          or (r.object_type = 'function' and (r.object_identity like 'public.session_end233(%' or r.object_identity like 'public.session_touch233(%' or r.object_identity like 'public.session_list233(%'
-                                             or r.object_identity like 'public.signin_event_append233(%' or r.object_identity like 'public.signin_events_guard233(%' or r.object_identity like 'public.signin_wall_drift233(%')) then
+                                             or r.object_identity like 'public.signin_event_append233(%' or r.object_identity like 'public.signin_events_guard233(%' or r.object_identity like 'public.signin_wall_drift233(%' or r.object_identity like 'public.session_end_others233(%' or r.object_identity like 'public.account_event233(%')) then
         raise exception 'E233 guard: % may not be dropped (sign-in needs it); disable the event trigger signin_guard233_drop on purpose first', r.object_identity using errcode = '42501';
       end if;
     end loop;
@@ -374,6 +428,9 @@ begin
     select p.proname, p.prosrc, n.nspname into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = r.objid;
     if pr.nspname = 'public' and pr.proname = 'session_end233' and (pr.prosrc not like '%delete from auth.sessions%' or pr.prosrc not like '%signin_event_append233%' or pr.prosrc not like '%too_many%') then
       raise exception 'E233 guard: session_end233 must delete the real sign-in session, write its ledger line and keep its brake (run E233 again after an older body)' using errcode = '42501';
+    end if;
+    if pr.nspname = 'public' and pr.proname = 'session_end_others233' and (pr.prosrc not like '%delete from auth.sessions%' or pr.prosrc not like '%signin_event_append233%') then
+      raise exception 'E233 guard: session_end_others233 must delete the other real sign-in sessions and write its ledger line' using errcode = '42501';
     end if;
     if pr.nspname = 'public' and pr.proname = 'signin_events_guard233' and (pr.prosrc not like '%sha512%' or pr.prosrc not like '%sha256%' or pr.prosrc not like '%never changed or removed%') then
       raise exception 'E233 guard: signin_events_guard233 must keep the SHA-256 AND SHA-512 check and the append-only rule' using errcode = '42501';
@@ -414,7 +471,7 @@ begin
 end;
 $$;
 do $test$
-declare u1 uuid := gen_random_uuid(); u2 uuid := gen_random_uuid(); s1 uuid := gen_random_uuid(); s2 uuid := gen_random_uuid(); s3 uuid := gen_random_uuid(); sx uuid := gen_random_uuid();
+declare u1 uuid := gen_random_uuid(); u2 uuid := gen_random_uuid(); s1 uuid := gen_random_uuid(); s2 uuid := gen_random_uuid(); s3 uuid := gen_random_uuid(); sx uuid := gen_random_uuid(); s4 uuid := gen_random_uuid(); s5 uuid := gen_random_uuid(); s6 uuid := gen_random_uuid();
         j jsonb; n bigint; refused boolean; seeded boolean := true; th text := repeat('ab', 32); i int;
 begin
   begin
@@ -488,6 +545,21 @@ begin
                               and (select count(*) from public.signin_events233 where user_id = u2 and kind = 'legacy.close') = 1, 'closing the ghost rows stamps them and writes ONE line per account');
       j := public.session_legacy_close233(true);
       perform pg_temp.e233_ok((j ->> 'closed_rows')::int = 0 and (select count(*) from public.signin_events233 where user_id = u2 and kind = 'legacy.close') = 1, 'closing again changes nothing');
+      -- S2/S3: a password change ends the OTHER sessions for real, a reset ends all, account events are ledger lines without any address
+      insert into auth.sessions (id, user_id) values (s4, u1), (s5, u1), (s6, u1);
+      j := public.session_end_others233(u1, s4, 'session.end');       perform pg_temp.e233_ok(j ->> 'error' = 'bad_request', 'refusal: end-others with a kind that is not a password event');
+      j := public.session_end_others233(u1, null, 'password.change'); perform pg_temp.e233_ok(j ->> 'error' = 'bad_request', 'refusal: a password change must keep the session that changed it');
+      j := public.session_end_others233(u1, s4, 'password.change');
+      perform pg_temp.e233_ok((j ->> 'ended')::int = 2 and exists (select 1 from auth.sessions where id = s4) and not exists (select 1 from auth.sessions where id in (s5, s6))
+                              and exists (select 1 from public.signin_events233 where user_id = u1 and kind = 'password.change' and sid = s4 and (detail ->> 'ended')::int = 2), 'a password change ends the other sessions for real and writes ONE line');
+      j := public.session_end_others233(u1, null, 'password.reset');
+      perform pg_temp.e233_ok((j ->> 'ended')::int = 1 and not exists (select 1 from auth.sessions where user_id = u1), 'a reset ends every session of the account');
+      j := public.account_event233(u1, 'session.seen', null, '{}'::jsonb);              perform pg_temp.e233_ok(j ->> 'error' = 'bad_request', 'refusal: an account event may not write a session kind');
+      j := public.account_event233(u1, 'recovery.set', null, '{"to":"a@b.c"}'::jsonb);  perform pg_temp.e233_ok(j ->> 'error' = 'bad_detail', 'refusal: an address in a ledger detail');
+      j := public.account_event233(gen_random_uuid(), 'signup', null, '{}'::jsonb);      perform pg_temp.e233_ok(j ->> 'error' = 'account_not_found', 'refusal: an event of an account that does not exist');
+      j := public.account_event233(u1, 'recovery.set', null, '{"kind":"gmail"}'::jsonb);
+      perform pg_temp.e233_ok((j ->> 'ok')::boolean and exists (select 1 from public.signin_events233 where user_id = u1 and kind = 'recovery.set'), 'an account event is a ledger line');
+      perform pg_temp.e233_ok((public.signin_events_verify233(u1) ->> 'ok')::boolean, 'the chain of the account verifies after the account events');
     end if;
     -- the walls (tested on every schema)
     refused := false; begin truncate public.signin_events233; exception when sqlstate '42501' then refused := true; end;

@@ -148,7 +148,7 @@ fn keys_page() -> Response {
         return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
     };
     let body = format!(
-        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"seal\":\"{}\"}}",
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"acct\":1,\"seal\":\"{}\"}}",
         c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER, c::SEAL_ALG
     );
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
@@ -434,6 +434,7 @@ mod tests {
         assert!(c::parse_seal(&seal_h).is_some(), "v2 and 128 hex");
         assert_eq!(keys["seal"].as_str(), Some(c::SEAL_ALG));
         assert_eq!(keys["pre"].as_i64(), Some(1), "the key page says the sign-in doors are signed (S1b)");
+        assert_eq!(keys["acct"].as_i64(), Some(1), "the key page says the account doors of S2 and S3 are here");
         assert!(r_no_mac(&cli, &base, None).await, "no ticket: no mac");
         let body2 = r.bytes().await.unwrap();
         let (_, ts2, _, _) = c::parse_header(&sig).unwrap();
