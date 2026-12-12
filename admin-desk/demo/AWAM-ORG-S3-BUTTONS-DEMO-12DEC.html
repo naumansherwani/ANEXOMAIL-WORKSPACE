@@ -11,8 +11,10 @@
   --muted-foreground:oklch(0.665 0.014 253);--success:oklch(0.70 0.115 165);--warning:oklch(0.775 0.135 75);--danger:oklch(0.635 0.204 25);
   --border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--radius:0.75rem;
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --fx-core:#D4A017;--fx-glow:#F2C94C;--fx-ring:#F2D58A; /* original Business colours, src/lib/fx.ts PLAN_ORB */
   color-scheme:dark;
 }
+:root[data-plan="business_pro"]{--fx-core:#9B1B30;--fx-glow:#E11D48;--fx-ring:#E5E4E2} /* original Business Pro: ruby with platinum */
 *{box-sizing:border-box;border-color:var(--border)}
 html{background:var(--background)}
 body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
@@ -22,6 +24,16 @@ button{font:inherit;color:inherit}
 .demo-bar{max-width:64rem;margin:0 auto;padding:14px 0 10px;display:flex;flex-direction:column;gap:10px}
 .demo-bar p{margin:0;font-size:12.5px;color:var(--muted-foreground);max-width:70ch}
 .demo-bar b{color:var(--foreground)}
+/* Plan edge light: the real FxAmbient edge (src/styles.css .ax-fx-edge) in the plan's own colours. Premium and Max swap only these three tokens later. */
+@property --ax-fx-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ax-fx-spin{to{--ax-fx-a:360deg}}
+@keyframes ax-fx-pulse{0%,100%{opacity:.55}50%{opacity:.95}}
+.ax-fx-edge{position:fixed;inset:0;z-index:5;pointer-events:none;padding:1px;opacity:.55;
+  background:conic-gradient(from var(--ax-fx-a),transparent 0deg,var(--fx-core) 70deg,var(--fx-ring) 120deg,transparent 200deg,transparent 260deg,var(--fx-glow) 310deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:ax-fx-spin 9s linear infinite,ax-fx-pulse 5s ease-in-out infinite}
+@media (max-width:1023px){.ax-fx-edge{animation-duration:12s,6s;opacity:.4}}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--border);vertical-align:-2px;margin-right:4px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted-foreground)}
 .tab[aria-selected="true"]{background:var(--surface-2);color:var(--foreground);border-color:var(--ring)}
@@ -71,6 +83,7 @@ code{font-family:var(--mono);font-size:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<div class="ax-fx-edge" aria-hidden="true"></div>
 <div class="demo-bar">
   <p><b>Demo of the next step (not built).</b> These are the real Organisation Center screens of a new, empty company. Nothing here is a sample: where a number or a name would be, the page shows <code>{n}</code> or <code>{person}</code>, which the server fills in. Switch the views below, then use the small “Preview the state” rows to see every wording.</p>
   <div class="tabs" role="tablist" aria-label="Demo views">
@@ -79,6 +92,15 @@ code{font-family:var(--mono);font-size:12px}
     <button class="tab" role="tab" aria-selected="false" data-v="members">Members</button>
     <button class="tab" role="tab" aria-selected="false" data-v="words">All wording</button>
   </div>
+  <div class="row" style="gap:8px 12px">
+    <span class="ax-caption">Package colours, as they are today:</span>
+    <div class="seg" id="planSeg" role="group" aria-label="Package colours">
+      <button aria-pressed="true" data-s="business">Business · gold</button>
+      <button aria-pressed="false" data-s="business_pro">Business Pro · ruby and platinum</button>
+    </div>
+  </div>
+  <p class="hint" id="planNote"></p>
+  <p class="hint">Business Premium and Business Max get their own colours later: only the three colour tokens change, the screens stay exactly the same. Basic and Pro have no Organisation Center, so they are not shown.</p>
 </div>
 
 <main class="frame">
@@ -237,6 +259,11 @@ code{font-family:var(--mono);font-size:12px}
     try{history.replaceState(null,"","#"+t.getAttribute("data-v"))}catch(e){}
   })});
   var h=(location.hash||"").slice(1); if(h){var t=$('.tab[data-v="'+h+'"]'); if(t) t.click();}
+  // package colours (original values from src/lib/fx.ts PLAN_ORB)
+  var PL={business:["#D4A017","#F2C94C","#F2D58A"],business_pro:["#9B1B30","#E11D48","#E5E4E2"]};
+  function setPlan(s){var c=PL[s];document.documentElement.setAttribute("data-plan",s);
+    $("#planNote").innerHTML='<span class="sw" style="background:'+c[0]+'"></span>core '+c[0]+' <span class="sw" style="background:'+c[1]+';margin-left:8px"></span>glow '+c[1]+' <span class="sw" style="background:'+c[2]+';margin-left:8px"></span>ring '+c[2]+' · the light that runs along the screen edge, the same as in the real app';}
+  seg($("#planSeg"),setPlan); setPlan("business");
   // verify chain (existing button, real answer for an empty chain)
   $("#verify").addEventListener("click",function(){
     var b=this; b.disabled=true; $("#verifyT").textContent="Verifying…";
