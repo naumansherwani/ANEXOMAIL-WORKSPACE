@@ -70,7 +70,7 @@ export function LedgerExport({ filter, onClose }: { filter: LedgerFilter; onClos
             type="button"
             aria-pressed={format === f}
             onClick={() => setFormat(f)}
-            className={`ax-tap rounded-full border px-4 text-[13px] font-semibold ${format === f ? "border-ring bg-secondary text-foreground" : "border-border text-muted-foreground"}`}
+            className={`ax-tap min-h-9 rounded-full border px-4 text-[13px] font-semibold ${format === f ? "border-ring bg-secondary text-foreground" : "border-border text-muted-foreground"}`}
           >
             {f.toUpperCase()}
           </button>

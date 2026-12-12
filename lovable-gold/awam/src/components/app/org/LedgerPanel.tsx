@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { LedgerExport } from "@/components/app/org/LedgerExport";
+import { LedgerLineDetails } from "@/components/app/org/LedgerLineDetails";
 import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
@@ -100,10 +101,10 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
               placeholder="Search a person, an action or a line number"
               value={filter.q}
               onChange={(e) => set({ q: e.target.value })}
-              className="ax-tap min-w-0 flex-1 basis-56 rounded-xl border border-border bg-card px-3 text-sm text-foreground"
+              className="ax-tap min-h-9 min-w-0 flex-1 basis-56 rounded-xl border border-border bg-card px-3 text-sm text-foreground"
             />
-            <input type="date" aria-label="From day" value={filter.from} onChange={(e) => set({ from: e.target.value })} className="ax-tap rounded-xl border border-border bg-card px-3 text-sm text-foreground" />
-            <input type="date" aria-label="To day" value={filter.to} onChange={(e) => set({ to: e.target.value })} className="ax-tap rounded-xl border border-border bg-card px-3 text-sm text-foreground" />
+            <input type="date" aria-label="From day" value={filter.from} onChange={(e) => set({ from: e.target.value })} className="ax-tap min-h-9 rounded-xl border border-border bg-card px-3 text-sm text-foreground" />
+            <input type="date" aria-label="To day" value={filter.to} onChange={(e) => set({ to: e.target.value })} className="ax-tap min-h-9 rounded-xl border border-border bg-card px-3 text-sm text-foreground" />
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by kind">
             {LEDGER_KINDS.map(([k, label]) => (
@@ -193,6 +194,7 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
                       {e.hash.slice(0, 16)}… ←{" "}
                       {e.prev_hash ? `${e.prev_hash.slice(0, 16)}…` : "genesis"}
                     </p>
+                    <LedgerLineDetails entry={e} />
                   </li>
                 ))}
               </ul>

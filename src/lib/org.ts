@@ -553,3 +553,17 @@ export function useFetchExport() {
     mutationFn: (input) => rpc<LedgerExportFile>("org.export.fetch", input),
   });
 }
+
+export type RiskScanResult = { opened: number; by_kind: Record<string, number> };
+
+/** Run the risk scan now (owner or admin): impossible travel, admins without a second check, admins who went quiet. The SQL door (E224) checks the role again and respects the kill switch. */
+export function useRiskScan() {
+  const qc = useQueryClient();
+  return useMutation<RiskScanResult, ApiError, Record<string, never>>({
+    mutationFn: (input) => rpc<RiskScanResult>("org.riskScan", input),
+    onSuccess: () => {
+      for (const key of [["org", "anomalies"], ["org", "audit"], ["org", "overview"]]) void qc.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+

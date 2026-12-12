@@ -38,7 +38,7 @@ export function WhoWasWhoSection() {
             value={day}
             max={today()}
             onChange={(e) => setDay(e.target.value)}
-            className="ax-tap rounded-xl border border-border bg-card px-3 text-sm text-foreground"
+            className="ax-tap min-h-9 rounded-xl border border-border bg-card px-3 text-sm text-foreground"
           />
           <Button className="ax-tap" disabled={!day || asOf.isPending} onClick={show}>
             {asOf.isPending ? "Looking…" : "Show people"}

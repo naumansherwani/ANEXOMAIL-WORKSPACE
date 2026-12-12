@@ -84,3 +84,21 @@ export const EXPORT_WORDS: Record<string, string> = {
 };
 export const exportWords = (code: string | undefined): string =>
   (code && EXPORT_WORDS[code]) ?? "We could not confirm the result. It may already be saved. Press Refresh to see the real state.";
+
+/** The words of the Run scan answer. A count of -1 means the call itself failed (the status says why); a failed call never claims that nothing was found. */
+export function scanWords(
+  opened: number,
+  byKind: Record<string, number>,
+  status?: number,
+  code?: string,
+): { tone: "good" | "warn"; title: string; body: string } {
+  if (opened < 0) {
+    if (status === 403 || code === "forbidden") return { tone: "warn", title: "No permission", body: "Only a workspace owner or admin can run a scan. Ask your owner." };
+    if (status === 423 || code === "org_writes_disabled") return { tone: "warn", title: "Scan not run", body: "Changes are switched off for your organisation right now. Try again later." };
+    return { tone: "warn", title: "Result unknown", body: "We could not confirm the result. It may already be saved. Press Refresh to see the real state." };
+  }
+  if (opened === 0) return { tone: "good", title: "Scan finished. No new alerts.", body: "If something is found, an alert opens in Alerts above and the owner is notified." };
+  const parts = Object.entries(byKind).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ");
+  return { tone: "warn", title: `Scan finished. ${opened} new ${opened === 1 ? "alert" : "alerts"}.`, body: parts ? `Found: ${parts}. See Alerts above.` : "See Alerts above." };
+}
+

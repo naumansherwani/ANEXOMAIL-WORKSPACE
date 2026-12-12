@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { EMPTY_FILTER, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf } from "./org-ledger-pure";
+import { EMPTY_FILTER, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords } from "./org-ledger-pure";
 
 const lines = [
   { seq: 1, actor: "own@co.test", action: "policy.enable", target: "p1", created_at: "2026-12-10T10:00:00Z" },
@@ -51,5 +51,16 @@ describe("ORG-S3 ledger rules (parity with SQL E231)", () => {
     for (const c of ["nothing_to_export", "export_burst", "forbidden", "expired", "export_changed", "org_writes_disabled", "too_many_lines"]) expect(exportWords(c)).not.toContain("could not confirm");
     expect(exportWords(undefined)).toContain("It may already be saved");
     expect(exportWords("something_new")).toContain("Press Refresh");
+  });
+  test("the Run scan answers: nothing found, found, no permission, switched off, unknown", () => {
+    expect(scanWords(0, {}).title).toBe("Scan finished. No new alerts.");
+    expect(scanWords(0, {}).tone).toBe("good");
+    expect(scanWords(1, { admin_no_mfa: 1 }).title).toBe("Scan finished. 1 new alert.");
+    expect(scanWords(3, { admin_no_mfa: 2, dormant_admin: 1 }).body).toContain("2 admin no mfa, 1 dormant admin");
+    expect(scanWords(-1, {}, 403).title).toBe("No permission");
+    expect(scanWords(-1, {}, 423).title).toBe("Scan not run");
+    // a failed call never says nothing was found
+    expect(scanWords(-1, {}, 500).title).toBe("Result unknown");
+    expect(scanWords(-1, {}, 500).tone).toBe("warn");
   });
 });

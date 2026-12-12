@@ -4,6 +4,7 @@ import { KeyRound, MapPin, Monitor, Siren } from "lucide-react";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { EndAccessButton } from "@/components/app/org/EndAccess";
 import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
+import { RiskScanSection } from "@/components/app/org/RiskScan";
 import { StaffAccessSection } from "@/components/app/org/StaffAccess";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
@@ -233,6 +234,8 @@ function SecurityPage() {
           </div>
         </div>
       </section>
+
+      <RiskScanSection />
 
       <StaffAccessSection />
     </div>

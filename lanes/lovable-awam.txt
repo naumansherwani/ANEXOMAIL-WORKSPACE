@@ -344,8 +344,10 @@ src/components/app/migrate/ImportMailPage.tsx
 src/components/app/org/00-FOUNDER-TECH-RULE.md
 src/components/app/org/EndAccess.tsx
 src/components/app/org/LedgerExport.tsx
+src/components/app/org/LedgerLineDetails.tsx
 src/components/app/org/LedgerPanel.tsx
 src/components/app/org/OrgBits.tsx
+src/components/app/org/RiskScan.tsx
 src/components/app/org/StaffAccess.tsx
 src/components/app/org/WhoWasWho.tsx
 src/components/app/people/00-FOUNDER-TECH-RULE.md
