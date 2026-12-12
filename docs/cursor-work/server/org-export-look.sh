@@ -30,6 +30,28 @@ rollback;
 SQL
 )"
     echo "   SQL make door for that company (rolled back): $R"
+    # every other Org door for the same company, each in its own transaction that is ROLLED BACK (made-up targets): a door that meets a live table shape it does not know shows its error here
+    BAD=0; N=0
+    while IFS='|' read -r NAME CALL; do
+      [ -n "$NAME" ] || continue; N=$((N+1))
+      A="$(psql "$WORKING_URL" -X -q -At 2>&1 <<SQL | tr '\n' ' ' | cut -c1-170
+begin;
+select $CALL;
+rollback;
+SQL
+)"
+      case "$A" in *ERROR*) BAD=$((BAD+1)); echo "   DOOR FAILS on this database, $NAME: $A" ;; esac
+    done <<DOORS
+revoke|public.org_member_revoke224('$ORG'::uuid, '$ACT'::uuid, 'look', gen_random_uuid(), null)
+policy|public.org_policy_toggle224('$ORG'::uuid, '$ACT'::uuid, 'look', gen_random_uuid(), true, null)
+session|public.org_session_kill224('$ORG'::uuid, '$ACT'::uuid, 'look', gen_random_uuid(), null)
+grant|public.org_break_glass_grant224('$ORG'::uuid, '$ACT'::uuid, 'look', 'look script door test, rolled back at once', 15, null)
+grant-end|public.org_break_glass_revoke224('$ORG'::uuid, '$ACT'::uuid, 'look', gen_random_uuid(), null)
+scan|public.org_risk_scan224('$ORG'::uuid, '$ACT'::uuid, 'look')
+who-was-who|public.org_members_as_of224('$ORG'::uuid, now())
+evidence|public.org_evidence_pack224('$ORG'::uuid)
+DOORS
+    echo "   the other $N Org doors, each rolled back: $((N-BAD)) answer, $BAD fail"
   else echo "   (the Max test company was not found in org_members: $IDS)"; fi
 else echo "A) (no database url or no psql: the SQL part is skipped)"; fi
 
@@ -60,7 +82,7 @@ else:
   rm -f /tmp/.oel.$$
   echo "B) REST (the engine's own call, its own URL and key): HTTP $CODE -> $WHAT"
   case "$CODE:$WHAT" in
-    200:*nothing_to_export*|200:*forbidden*) VERDICT="REST and SQL are FINE: the door answers properly ($WHAT). The 500 did not come from the database door; read the engine log lines below." ;;
+    200:*nothing_to_export*|200:*forbidden*) VERDICT="REST and SQL are FINE: the make door answers properly for the real company ($WHAT)." ;;
     200:*) VERDICT="REST works and the door answered: $WHAT" ;;
     *) VERDICT="THE CAUSE: the REST layer refuses the engine's call with HTTP $CODE: $WHAT" ;;
   esac
@@ -83,7 +105,8 @@ except Exception: print("")')"
       P="${CALL%%|*}"; J="${CALL#*|}"
       EC="$(curl -s -m 25 -o /tmp/.oel3.$$ -w '%{http_code}' -X POST "$RPC/rpc/$P" -H "authorization: Bearer $TOK" -H 'content-type: application/json' -d "$J")"
       echo "B2) engine end to end, $P as the Max test account: HTTP $EC $(head -c 140 /tmp/.oel3.$$ 2>/dev/null | tr '\n' ' ')"
-      case "$P:$EC" in org.export.make:500) VERDICT="THE CAUSE IS ON THE ENGINE PATH: org.export.make answers HTTP 500 for the real account while the database and REST are fine; the engine log line below says why (after the WEB line)." ;; esac
+      # only when REST and SQL were fine may the engine path be blamed; a REST refusal stays THE CAUSE (the first look said the opposite while REST answered 400)
+      case "$P:$EC:$VERDICT" in org.export.make:500:REST\ and\ SQL\ are\ FINE*) VERDICT="THE CAUSE IS ON THE ENGINE PATH: org.export.make answers HTTP 500 for the real account while the database and REST are fine; the engine log line below says why." ;; esac
     done; rm -f /tmp/.oel3.$$
   else echo "B2) engine end to end: skipped (no session could be made for $EM)"; fi
 fi

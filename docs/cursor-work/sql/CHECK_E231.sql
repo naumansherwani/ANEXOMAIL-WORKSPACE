@@ -34,4 +34,8 @@ union all select 9, 'E231 the export door writes a chain line and keeps the burs
 union all select 10, 'E231 the system ledger (E225) carries the install line of the export doors and the double chain still verifies, or E225 is not installed here',
   to_regprocedure('public.org_ledger_append225(text, text, jsonb)') is null
   or (exists (select 1 from public.org_system_ledger225 l where l.kind = 'org.export.install') and coalesce((public.org_ledger_verify225() ->> 'ok')::boolean, false))
+union all select 11, 'E231 the kill switch helper answers on THIS database (the live shape broke it once: column s.value), names no column of org_switches, and the table has key and value',
+  (select public.org_writes_ok224('00000000-0000-0000-0000-000000000001'::uuid)) is not null
+  and (select p.prosrc not like '%s.value%' and p.prosrc like '%to_jsonb(s)%' from pg_proc p where p.proname = 'org_writes_ok224' and p.pronamespace = 'public'::regnamespace)
+  and (select count(*) = 2 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name in ('key', 'value'))
 ) q order by n;

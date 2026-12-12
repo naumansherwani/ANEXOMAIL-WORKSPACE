@@ -206,6 +206,86 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 18b. LIVE SHAPE REPAIR OF THE KILL SWITCH (12 Dec 2026). Found on his server by org-export-look.sh: every Org write door (and so "Make the file") stopped with
+--      "column s.value does not exist". public.org_switches already existed there in an OLDER shape, so E224's "create table if not exists" did nothing and its
+--      org_writes_ok224 asked for a column the live table does not have. Two repairs, both safe to run again: (1) the table gets the key and value columns the Lovable code,
+--      the Rust mail gate and E224 all read (old rows are filled from an old column when one is found); (2) org_writes_ok224 no longer names any column of that table:
+--      it reads the row as JSON, so NO shape of the table can ever stop a door again. The meaning is unchanged: no switch row, or a value that is not a clear "off", = writes allowed.
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+do $$
+declare c text; has_key boolean; has_val boolean;
+begin
+  if to_regclass('public.org_switches') is null then
+    create table public.org_switches (key text primary key, value jsonb, updated_at timestamptz not null default now());
+    alter table public.org_switches enable row level security;
+    revoke all on public.org_switches from anon, authenticated;
+  end if;
+  select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = 'key'),
+         exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = 'value') into has_key, has_val;
+  if not has_key then
+    alter table public.org_switches add column key text;
+    foreach c in array array['name', 'switch', 'switch_key', 'code', 'flag', 'id'] loop
+      if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = c) then
+        execute format('update public.org_switches set key = %I::text where key is null', c); exit;
+      end if;
+    end loop;
+  end if;
+  if not has_val then
+    alter table public.org_switches add column value jsonb;
+    foreach c in array array['enabled', 'is_enabled', 'on', 'state', 'val', 'setting'] loop
+      if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = c) then
+        execute format('update public.org_switches set value = to_jsonb(%I) where value is null', c); exit;
+      end if;
+    end loop;
+  end if;
+  -- the upsert of the switch (on conflict (key)) needs key to be unique; duplicates from an old shape are left alone and only reported
+  if not exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey) where i.indrelid = 'public.org_switches'::regclass and i.indisunique and i.indnatts = 1 and a.attname = 'key') then
+    if exists (select 1 from public.org_switches where key is not null group by key having count(*) > 1) then
+      raise notice 'E231: org_switches holds the same key twice, so no unique index was made on key (the doors still read the first row)';
+    else
+      create unique index if not exists org_switches_key_uq231 on public.org_switches (key);
+    end if;
+  end if;
+end $$;
+
+create or replace function public.org_writes_ok224(p_org uuid) returns boolean
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare j jsonb; v jsonb; w text;
+begin
+  -- the row is read as JSON: this body names no column of org_switches, so an old or a future shape of the table can never raise here
+  begin
+    select to_jsonb(s) into j from public.org_switches s where to_jsonb(s) ->> 'key' = 'org_writes_enabled' limit 1;
+  exception when undefined_table then j := null;
+  end;
+  v := j -> 'value';
+  if v is not null and v <> 'null'::jsonb and not (v = 'true'::jsonb or v = '"true"'::jsonb or coalesce(case when jsonb_typeof(v) = 'object' then v ->> 'enabled' end, '') = 'true') then
+    return false;
+  end if;
+  if to_regclass('public.organisations') is not null then
+    execute 'select to_jsonb(o) ->> ''writes_enabled'' from public.organisations o where o.id = $1' into w using p_org;
+    if w is not null and lower(w) in ('false', 'f', '0') then
+      return false;
+    end if;
+  end if;
+  return true;
+end;
+$$;
+
+-- asserted facts of the repair (they write nothing): the helper answers on this table, a missing row means allowed, and its body names no column of the switch table
+do $$
+declare ok boolean; src text;
+begin
+  ok := public.org_writes_ok224(gen_random_uuid());
+  if ok is null then raise exception 'E231 selftest: org_writes_ok224 gave no answer'; end if;
+  select p.prosrc into src from pg_proc p where p.proname = 'org_writes_ok224' and p.pronamespace = 'public'::regnamespace;
+  if src like '%s.value%' or src like '%s.key%' then raise exception 'E231 selftest: org_writes_ok224 still names a column of org_switches'; end if;
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = 'value')
+     or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'org_switches' and column_name = 'key') then
+    raise exception 'E231 selftest: org_switches has no key or no value column after the repair';
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 19. SELFTEST OF PART 3 (rolled back). Refusals first, then a good export, its link, its hashes, the reverse tests (a changed hash, an expired link), the burst limit and the refused line.
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 do $$
