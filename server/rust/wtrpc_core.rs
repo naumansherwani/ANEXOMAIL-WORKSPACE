@@ -34,6 +34,8 @@ pub struct Request<'a> {
     pub ticket: Option<String>,
     pub ts: Option<String>,
     pub tag: Option<String>,
+    /// ORG-S3W (13 Dec 2026): the one-call nonce of a verified door (32 lowercase hex). With it the answer comes back SIGNED inside the frame (signed_frame).
+    pub nonce: Option<String>,
 }
 
 /// ANEXO_TAG_MODE: observe (default) = sirf ginti, kabhi block nahi; enforce = WebTransport par bina sahi tag ke 401.
@@ -188,6 +190,7 @@ pub fn parse_request(bytes: &[u8]) -> Result<Request<'_>, &'static str> {
     i += 1;
     let (mut token, mut proc_name, mut input_raw): (Option<String>, Option<String>, Option<&str>) = (None, None, None);
     let (mut ticket, mut ts, mut tag): (Option<String>, Option<String>, Option<String>) = (None, None, None);
+    let mut nonce: Option<String> = None;
     loop {
         skip_ws(b, &mut i);
         match b.get(i) {
@@ -217,13 +220,14 @@ pub fn parse_request(bytes: &[u8]) -> Result<Request<'_>, &'static str> {
             "ticket" => ticket = unescape(raw).filter(|t| t.len() <= 1024),
             "ts" => ts = unescape(raw).filter(|t| t.len() <= 20),
             "tag" => tag = unescape(raw).filter(|t| t.len() <= 128),
+            "nonce" => nonce = unescape(raw).filter(|n| nonce_shape_ok(n)),
             _ => {}
         }
         i = vend;
     }
     let token = token.filter(|t| !t.is_empty() && t.len() <= 8192).ok_or("token_required")?;
     let proc_name = proc_name.filter(|p| valid_proc(p)).ok_or("bad_proc")?;
-    Ok(Request { token, proc_name, input_raw: input_raw.unwrap_or("null"), ticket, ts, tag })
+    Ok(Request { token, proc_name, input_raw: input_raw.unwrap_or("null"), ticket, ts, tag, nonce })
 }
 
 /// Dispatcher ko dene wali body: {"input": <raw>}.
@@ -255,6 +259,28 @@ pub fn compose(status: u16, body: &str, body_is_json: bool) -> String {
     }
     format!("{{\"status\":{status},\"body\":\"{esc}\"}}")
 }
+
+/// ORG-S3W: the nonce of a verified call, the same shape the HTTP header x-ax-nonce has (ansign_core::valid_nonce): exactly 32 lowercase hex characters.
+pub fn nonce_shape_ok(n: &str) -> bool {
+    n.len() == 32 && n.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// ORG-S3W: the frame of a SIGNED answer over WebTransport. The answer bytes travel as base64url (`raw`) so the browser kernel hashes exactly the bytes the server
+/// signed; `sig` is the same text as the HTTP header x-ax-sig (Ed25519 AND ML-DSA-65), `mac` the same text as x-ax-mac (HMAC-SHA256 with the session key) or absent.
+/// Only characters of the closed alphabets are accepted, so nothing can break out of the JSON text; anything else gives None (the caller sends the plain frame).
+pub fn signed_frame(status: u16, raw_b64url: &str, sig: &str, mac: Option<&str>) -> Option<String> {
+    let status = if (100..=599).contains(&status) { status } else { 502 };
+    let ok = |s: &str, extra: &[u8]| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || extra.contains(&b));
+    if !(raw_b64url.is_empty() || ok(raw_b64url, b"-_")) || !ok(sig, b"-_.") {
+        return None;
+    }
+    match mac {
+        Some(m) if ok(m, b".") => Some(format!("{{\"status\":{status},\"signed\":1,\"sig\":\"{sig}\",\"mac\":\"{m}\",\"raw\":\"{raw_b64url}\"}}")),
+        Some(_) => None,
+        None => Some(format!("{{\"status\":{status},\"signed\":1,\"sig\":\"{sig}\",\"raw\":\"{raw_b64url}\"}}")),
+    }
+}
+
 
 pub fn error_frame(status: u16, code: &str) -> String {
     format!("{{\"status\":{status},\"body\":{{\"error\":{{\"code\":\"{code}\",\"message\":\"{code}\"}}}}}}")
@@ -375,5 +401,30 @@ mod tests {
         assert!(!ts_fresh("1121", 1000) && !ts_fresh("879", 1000) && !ts_fresh("x", 1000) && !ts_fresh("", 1000));
         assert!(tag_shape_ok(&"a".repeat(64)) && !tag_shape_ok(&"A".repeat(64)) && !tag_shape_ok("abc"));
         assert_eq!(tag_message("mail.threads", "17", "ff"), "mail.threads.17.ff");
+    }
+
+    #[test]
+    fn orgs3w_nonce_is_parsed_only_in_its_exact_shape() {
+        let r = parse_request(br#"{"token":"t","proc":"org.overview","nonce":"00112233445566778899aabbccddeeff","input":null}"#).unwrap();
+        assert_eq!(r.nonce.as_deref(), Some("00112233445566778899aabbccddeeff"));
+        for bad in ["00112233445566778899AABBCCDDEEFF", "0011", "00112233445566778899aabbccddeeff00", "zz112233445566778899aabbccddeeff", ""] {
+            let body = format!(r#"{{"token":"t","proc":"org.overview","nonce":"{bad}","input":null}}"#);
+            assert!(parse_request(body.as_bytes()).unwrap().nonce.is_none(), "{bad}");
+        }
+        assert!(parse_request(br#"{"token":"t","proc":"org.overview","input":null}"#).unwrap().nonce.is_none(), "no nonce, no signed frame");
+    }
+
+    #[test]
+    fn orgs3w_signed_frame_is_well_formed_and_refuses_anything_that_could_break_out() {
+        let f = signed_frame(200, "eyJhIjoxfQ", "v1.kid.1700000000.AAA_-.BBB", Some("v1.00ff")).unwrap();
+        assert_eq!(f, r#"{"status":200,"signed":1,"sig":"v1.kid.1700000000.AAA_-.BBB","mac":"v1.00ff","raw":"eyJhIjoxfQ"}"#);
+        let g = signed_frame(409, "", "v1.k.1.a.b", None).unwrap();
+        assert_eq!(g, r#"{"status":409,"signed":1,"sig":"v1.k.1.a.b","raw":""}"#);
+        assert!(signed_frame(200, "a\"b", "v1.k.1.a.b", None).is_none(), "a quote in the body text");
+        assert!(signed_frame(200, "ab", "v1\",\"status\":500", None).is_none(), "a quote in the signature text");
+        assert!(signed_frame(200, "ab", "", None).is_none(), "no signature, no signed frame");
+        assert!(signed_frame(200, "ab", "v1.k.1.a.b", Some("v1.\"x")).is_none(), "a quote in the mac text");
+        assert!(signed_frame(200, "a+b/", "v1.k.1.a.b", None).is_none(), "standard base64 is not accepted, only base64url");
+        assert!(signed_frame(7, "ab", "v1.k.1.a.b", None).unwrap().starts_with("{\"status\":502,"), "a status outside 100..599 is 502");
     }
 }

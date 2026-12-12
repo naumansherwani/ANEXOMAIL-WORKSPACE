@@ -122,3 +122,10 @@ WEB SEARCH (one search, a result list only, no page read, nothing quoted): the P
 APPLIED AT ONCE IN CODE (docs/cursor-work/sql/E232_org_who_set_the_role.sql): a transaction-local setting written only by the Org doors (org_actor_set232), bound to one organisation, cleared right after the change; the person is accepted only when he is a member of that organisation; the database role is kept beside the name (db_role); every history row is sealed with SHA-256 AND SHA-512 to the row before it.
 NOT APPLIED, TOLD: a signature per history row (Ed25519 AND ML-DSA-65) is not added, the door's own chain line and the signed heads of E225 already carry the action; the Rust procedure and the button of the role door wait for his demo.
 RULE 52 COMBO: S=yes M=N/A L=yes.
+
+## THIRTY-SIXTH ENTRY (13 Dec 2026, awam ORG-S3W: verified doors over WebTransport)
+WEB SEARCH (a result list only, no page read, nothing quoted): WebTransport browser support and HTTP/3 fallback practice in 2026 (result titles say WebTransport became a baseline feature in 2026; not read, so not claimed).
+APPLIED AT ONCE IN CODE: the answers of verified doors (dashboard.* and org.*) travel over the kernel WebTransport/QUIC session with Ed25519 AND ML-DSA-65 and the HMAC-SHA256 inside the frame; the Rust WASM kernel checks all three; the signed HTTP/3 call stays as the fallback (server/rust/wtrpc_core.rs signed_frame, wtrpc_glue.rs, ansign_glue.rs sign_for_wt, src/lib/kernel/boot.ts kernelRpcSigned, src/lib/answer-verify.ts).
+NOT APPLIED, TOLD: the HTTP status travels beside the signed text on both roads (it is not inside the signature); unverified doors keep the plain frame; datagrams and server push for Org are not used.
+RULE 52 COMBO: S=yes M=N/A L=yes.
+

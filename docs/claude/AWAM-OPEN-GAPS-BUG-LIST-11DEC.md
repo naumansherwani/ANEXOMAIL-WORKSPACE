@@ -46,7 +46,7 @@ THE RULE (standing, from this record on): this file is the ONE list of every kno
 | O-16 | one revenue_jobs row (class look only, nothing moved) | HIS word |
 | O-17 | founder revenue readers still read the raw table | founder side, HIS explicit yes |
 | O-18 | Storage Box: automatic snapshots are OFF (photo: 0 of 10); a one-folder Hetzner subaccount is not built | HIS hands in the Console (snapshots), HIS word (subaccount) |
-| O-19 | no signed and witnessed head seen live (no company has a chain line) | a real admin action by a real person; nothing is faked |
+| O-19 | CLOSED 13 Dec by his word (the customer's admin action, not our work): no signed and witnessed head seen live (no company has a chain line) | closed; nothing is faked |
 | O-20 | the browser does not yet check heads, cosignatures and receipts | ORG-S3, HIS demo first |
 | O-21 | Hub staff-access writer for the customer lockbox | ORG-S4 (Hub lane) |
 | O-22 | Org one-click export of the Lovable spec not written | awam export and delete phase |
@@ -88,5 +88,6 @@ O-34 | CLOSED GREEN 12 Dec 22:3x by his paste (see F-31). WAS: NEW 12 Dec: "Make
 F-27 / F-28 / F-29 | INSTALLED 12 Dec 22:0x by his WEB paste and look paste: the engine carries the reason log (1), the look printed the reason, no "command not found"; GREEN for F-28 and F-29 (WIRED: YES / REAL: YES). F-27 and F-30 (screens) are installed; GREEN by his word, my own live look is written in the record.
 O-34 | CAUSE FOUND 12 Dec 22:0x by his look paste: "code 42703 column s.value does not exist": public.org_switches on his server has an older shape with no value column, so org_writes_ok224 (E224) stopped every Org write door (export, revoke, policy, session, scan). My mistake in E224: create table if not exists did nothing on the existing table and only updated_at was added.
 F-31 | the kill switch helper broke every Org write door on the live table shape (O-34) | GREEN 12 Dec 22:3x by his paste (CHECK_E231 11 of 11; make door nothing_to_export through SQL, REST 200 and the engine 409; the other 8 doors answer). FIXED in code: E231 section 18b (key and value columns, JSON-read helper), CHECK_E231 row 11, the look tries all eight other doors rolled back; reproduced on a scratch copy with his exact error, fixed after E231 run twice, 11 of 11, reverse test. ORG-159..161. Needs his SQL line, then the look.
+| O-37 | NEW 13 Dec: verified doors over WebTransport (ORG-S3W) are written and tested, not installed, not seen live | his WEB line, then my live look (anexoKernel.stats.signedWt) after he signs in |
 | O-35 | NEW 12 Dec: the role door of E232 (org_member_role_set232) has no Rust procedure and no button yet; team doors (team.members.*) change people without an Org door, so those changes show as not recorded | waits for his demo word (UI law) and the team area of P7 |
 | O-36 | NEW 12 Dec: my own live Chrome look is not possible: his dashboard tab is asleep and a new tab lands on the sign-in page (the earlier sign-in has ended) | he signs in once in Chrome; then I look read only |

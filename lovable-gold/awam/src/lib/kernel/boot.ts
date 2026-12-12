@@ -14,7 +14,11 @@ let ready: Kernel | null = null;
 let pending = true; // kernel load abhi chal raha hai
 
 /** Haqeeqat ki ginti: kitni calls kernel (WebTransport) se gayin, kitni fetch par; kitni tag ke saath. `anexoKernel.stats` se dikhti hai. */
-const stats = { kernel: 0, fetch: 0, tagged: 0, untagged: 0, ticketOk: 0, ticketFail: 0, lastFallback: "" };
+const stats: { kernel: number; fetch: number; tagged: number; untagged: number; ticketOk: number; ticketFail: number; lastFallback: string; signedWt?: number; signedHttp?: number } = { kernel: 0, fetch: 0, tagged: 0, untagged: 0, ticketOk: 0, ticketFail: 0, lastFallback: "", signedWt: 0, signedHttp: 0 };
+/** ORG-S3W: a verified call that had to use the signed HTTP/3 road (no WebTransport session yet, or the engine did not sign the frame). */
+export function noteSignedHttp(): void {
+  stats.signedHttp = (stats.signedHttp ?? 0) + 1;
+}
 /** Kaun se procs fetch par gaye (Bun fallback / kernel nahi) — migration ka asli bacha hua kaam. Max 400 naam. */
 const fallbackProcs: Record<string, string> = {};
 export function noteFetch(reason = "fetch", proc = ""): void {
@@ -159,12 +163,8 @@ export async function answerSession(): Promise<{ ticket: string; key: Uint8Array
   return tk && tk.expMs - Date.now() > 5_000 ? { ticket: tk.ticket, key: tk.key } : null;
 }
 
-/** Kernel ke WebTransport par ek proc. `null` = kernel tayyar nahi / session nahi => caller fetch par jaye. */
-export async function kernelRpc(proc: string, input: unknown): Promise<KernelReply | null> {
-  const token = sessionToken.get();
-  if (!token) return null; // login ke bagair (public procs) => seedha fetch, wahi jo pehle tha
-  const k = await kernelForCall();
-  if (!k) return null;
+/** The request envelope of one call on the kernel's WebTransport session (token, proc, the E90 request tag, the input text exactly as hashed). */
+async function buildEnvelope(k: Kernel, token: string, proc: string, input: unknown, nonce?: string): Promise<Uint8Array> {
   const inputText = JSON.stringify(input ?? null);
   const env: Record<string, unknown> = { token, proc };
   if (proc !== "kernel.ticket" && proc !== "kernel.report") await ensureTicket();
@@ -178,9 +178,18 @@ export async function kernelRpc(proc: string, input: unknown): Promise<KernelRep
   } else {
     stats.untagged++;
   }
+  if (nonce) env["nonce"] = nonce;
   // input ka text wahi jo hash hua (server input_raw ka hash isi se match karta hai)
-  const body = JSON.stringify(env).slice(0, -1) + `,"input":${inputText}}`;
-  const r = await k.rpcCall(enc.encode(body));
+  return enc.encode(JSON.stringify(env).slice(0, -1) + `,"input":${inputText}}`);
+}
+
+/** Kernel ke WebTransport par ek proc. `null` = kernel tayyar nahi / session nahi => caller fetch par jaye. */
+export async function kernelRpc(proc: string, input: unknown): Promise<KernelReply | null> {
+  const token = sessionToken.get();
+  if (!token) return null; // login ke bagair (public procs) => seedha fetch, wahi jo pehle tha
+  const k = await kernelForCall();
+  if (!k) return null;
+  const r = await k.rpcCall(await buildEnvelope(k, token, proc, input));
   if (r.status !== 200 || r.body.length === 0) return null; // 503/504/413 => fetch
   try {
     const f = JSON.parse(dec.decode(r.body)) as { status?: number; body?: unknown };
@@ -194,6 +203,56 @@ export async function kernelRpc(proc: string, input: unknown): Promise<KernelRep
   } catch {
     return null;
   }
+}
+
+/** ORG-S3W: a SIGNED answer that came over WebTransport: the exact answer bytes, the signature text (same as header x-ax-sig) and the mac text (same as x-ax-mac). */
+export type SignedWtReply = { status: number; raw: Uint8Array; sig: string; mac: string };
+
+/** Pure: reads the signed frame of server/rust/wtrpc_core.rs signed_frame. Anything that is not exactly that shape gives null (the caller then uses the signed HTTP/3 call). */
+export function parseSignedFrame(text: string): SignedWtReply | null {
+  let f: { status?: unknown; signed?: unknown; sig?: unknown; mac?: unknown; raw?: unknown };
+  try {
+    f = JSON.parse(text) as typeof f;
+  } catch {
+    return null;
+  }
+  if (!f || f.signed !== 1 || typeof f.status !== "number" || typeof f.sig !== "string" || typeof f.raw !== "string") return null;
+  if (!/^[A-Za-z0-9_-]*$/.test(f.raw) || !/^[A-Za-z0-9_.-]+$/.test(f.sig)) return null;
+  const mac = typeof f.mac === "string" && /^[A-Za-z0-9.]+$/.test(f.mac) ? f.mac : "";
+  let raw: Uint8Array;
+  try {
+    const pad = "=".repeat((4 - (f.raw.length % 4)) % 4);
+    raw = Uint8Array.from(atob(f.raw.replace(/-/g, "+").replace(/_/g, "/") + pad), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+  return { status: f.status, raw, sig: f.sig, mac };
+}
+
+/** ORG-S3W (his word 13 Dec 2026: the footer promise is WebTransport, joined with HTTP/3): one verified call over the kernel's WebTransport/QUIC session.
+ *  `null` = no session, no WebTransport, an older engine that does not sign frames, or a 401: the caller then makes the signed HTTP/3 call. The answer is NOT trusted here:
+ *  answer-verify.ts checks both signatures and the HMAC in the kernel exactly as it does for the HTTP road. */
+export async function kernelRpcSigned(proc: string, input: unknown, nonce: string): Promise<SignedWtReply | null> {
+  const token = sessionToken.get();
+  if (!token) return null;
+  const k = await kernelForCall();
+  if (!k) return null;
+  let r: { status: number; body: Uint8Array };
+  try {
+    r = await k.rpcCall(await buildEnvelope(k, token, proc, input, nonce));
+  } catch {
+    return null;
+  }
+  if (r.status !== 200 || r.body.length === 0) return null;
+  const f = parseSignedFrame(dec.decode(r.body));
+  if (!f) return null;
+  if (f.status === 401) {
+    tk = null;
+    return null;
+  }
+  stats.kernel++;
+  stats.signedWt = (stats.signedWt ?? 0) + 1;
+  return f;
 }
 
 const API = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";

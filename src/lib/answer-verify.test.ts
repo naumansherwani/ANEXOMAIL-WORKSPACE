@@ -1,4 +1,5 @@
 import { describe, expect, test, beforeEach } from "bun:test";
+import { parseSignedFrame } from "./kernel/boot";
 import { readFileSync } from "node:fs";
 import { ApiError } from "./api";
 import { Kernel } from "./kernel/kernel";
@@ -175,5 +176,94 @@ describe("P4-4: the HMAC is part of the check", () => {
     expect(rust).toContain(`MAC_DOMAIN: &str = "${MAC_DOMAIN}"`);
     expect(rust).toContain('TICKET_HEADER: &str = "x-ax-ticket"');
     expect(rust).toContain('MAC_HEADER: &str = "x-ax-mac"');
+  });
+});
+
+describe("ORG-S3W: a verified door travels over WebTransport first, with the same three checks", () => {
+  const door = (orgVec["PATH"] ?? "").replace("/rpc/", "");
+  const b64url = (s: string) => Buffer.from(s, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  // the frame exactly as server/rust/wtrpc_core.rs signed_frame writes it, around the answer the SERVER code signed (answer_vector_org.txt)
+  const frame = (o: Partial<{ body: string; sig: string; mac: string | null; status: number }> = {}) => {
+    const mac = o.mac === undefined ? orgVec["MAC"] : o.mac;
+    return `{"status":${o.status ?? 200},"signed":1,"sig":"${o.sig ?? orgVec["HEADER"]}",${mac ? `"mac":"${mac}",` : ""}"raw":"${b64url(o.body ?? orgVec["BODY"] ?? "")}"}`;
+  };
+  const withWt = (text: string | null, over: Parameters<typeof deps>[0] = {}) => {
+    const x = deps({ v: orgVec, ...over });
+    const seen: string[] = [];
+    let http = 0;
+    x.d.wt = async (p, _i, n) => {
+      seen.push(`${p} ${n}`);
+      return text === null ? null : parseSignedFrame(text);
+    };
+    x.d.onHttp = () => {
+      http++;
+    };
+    return { ...x, seen, http: () => http };
+  };
+
+  test("a genuine signed frame is shown, and no HTTP answer call is made", async () => {
+    const { d, calls, seen, http } = withWt(frame());
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(d, door)).toEqual({ ok: true, org: 1 });
+    expect(seen).toEqual([`${door} ${orgVec["NONCE"]}`]);
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    expect(http()).toBe(0);
+  });
+
+  test("a changed number, another door, a wrong or missing HMAC and a stale frame are Data unavailable, and are NOT asked again over HTTP", async () => {
+    for (const [what, text, call, over] of [
+      ["a changed number", frame({ body: '{"result":{"data":{"ok":true,"org":2}}}' }), door, {}],
+      ["another Org door", frame(), "org.members.revoke", {}],
+      ["a wrong HMAC", frame({ mac: "v1." + "0".repeat(64) }), door, {}],
+      ["a missing HMAC", frame({ mac: null }), door, {}],
+      ["a stale frame", frame(), door, { now: 1_700_000_005 + 100_000 }],
+      ["another session key", frame(), door, { sessionKey: "f".repeat(64) }],
+    ] as const) {
+      resetAnswerKeys();
+      const { d, calls } = withWt(text, over);
+      const e = (await rpcVerifiedWith(d, call).catch((x) => x)) as ApiError;
+      expect(e.message, what).toBe(DATA_UNAVAILABLE);
+      expect(e.status, what).toBe(ANSWER_UNVERIFIED_STATUS);
+      expect(calls.filter((c) => c.startsWith("POST")), what).toEqual([]);
+    }
+  });
+
+  test("no WebTransport session (null) or a throwing road falls to the signed HTTP/3 call, which is checked the same way", async () => {
+    const a = withWt(null);
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(a.d, door)).toEqual({ ok: true, org: 1 });
+    expect(a.calls).toContain(`POST /rpc/${door}`);
+    expect(a.http()).toBe(1);
+    resetAnswerKeys();
+    const b = deps({ v: orgVec });
+    b.d.wt = async () => {
+      throw new Error("quic gone");
+    };
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(b.d, door)).toEqual({ ok: true, org: 1 });
+  });
+
+  test("a signed error answer keeps its own status and code after the checks (never Bun)", async () => {
+    // the vector is a 200 answer; the status travels outside the signed text exactly as on the HTTP road, so a 409 frame with good proofs is a 409
+    const { d } = withWt(frame({ status: 409 }));
+    const e = (await rpcVerifiedWith(d, door).catch((x) => x)) as ApiError;
+    expect(e.status).toBe(409);
+  });
+
+  test("the frame reader accepts only the exact shape", () => {
+    expect(parseSignedFrame(frame())?.sig).toBe(orgVec["HEADER"]);
+    expect(new TextDecoder().decode(parseSignedFrame(frame())!.raw)).toBe(orgVec["BODY"]);
+    for (const bad of ['{"status":200,"body":{}}', '{"status":200,"signed":1,"sig":"","raw":"e30"}', '{"status":"200","signed":1,"sig":"v1.a","raw":"e30"}', '{"status":200,"signed":1,"sig":"v1.a","raw":"e+3/"}', '{"status":200,"signed":0,"sig":"v1.a","raw":"e30"}', "not json", "null"]) {
+      expect(parseSignedFrame(bad), bad).toBeNull();
+    }
+    expect(parseSignedFrame('{"status":200,"signed":1,"sig":"v1.a","raw":""}')?.raw.length).toBe(0);
+  });
+
+  test("wiring: the real call uses the kernel WebTransport road, the engine signs the frame, and the installer keeps both modules together", () => {
+    const av = readFileSync("src/lib/answer-verify.ts", "utf8");
+    expect(av).toContain("wt: (p, i, n) => kernelRpcSigned(p, i, n)");
+    const boot = readFileSync("src/lib/kernel/boot.ts", "utf8");
+    expect(boot).toContain('if (nonce) env["nonce"] = nonce;');
+    const glue = readFileSync("server/rust/wtrpc_glue.rs", "utf8");
+    expect(glue).toContain("crate::ansign_glue::sign_for_wt(");
+    expect(readFileSync("server/rust/wtrpc_core.rs", "utf8")).toContain("pub fn signed_frame(");
+    expect(readFileSync("docs/cursor-work/server/rust-engine-install.sh", "utf8")).toContain("module wtrpc needs module ansign");
   });
 });

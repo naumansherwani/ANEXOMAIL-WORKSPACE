@@ -85,6 +85,8 @@ MODS="${MODS# }"
 [ -n "$MODS" ] || { echo "FAIL: koi module nahi mila"; exit 2; }
 # ansign (P4-4, the answer HMAC) reads the E90 session key through wtrpc_glue (session_key, host_of): the two modules always go together.
 case " $MODS " in *" ansign "*) case " $MODS " in *" wtrpc "*) ;; *) echo "FAIL: module ansign needs module wtrpc (the session key for the answer MAC); install both"; exit 2;; esac;; esac
+# ORG-S3W (13 Dec 2026): wtrpc signs the answers of verified doors through ansign_glue (sign_for_wt), so the dependency holds both ways.
+case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module wtrpc needs module ansign (signed answers over WebTransport); install both"; exit 2;; esac;; esac
 echo "modules: $MODS"
 
 # live Cargo.toml ki edition (2024 upgrade ke baad bhi wahi; na mile to 2021). Live compiler: rust-toolchain.toml (agar hai) — `cd "$TARGET"` se rustc wahi leta hai.

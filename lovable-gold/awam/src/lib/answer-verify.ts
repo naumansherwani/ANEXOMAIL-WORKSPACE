@@ -9,12 +9,16 @@
  *
  * ORG-S1 (11 Dec 2026): the Org doors (org.*) are verified the same way, after the Rust Org twins were seen live; a failed Org check is Data unavailable (status 598), never Bun.
  *
+ * ORG-S3W (his word 13 Dec 2026: the footer promise is WebTransport, joined with HTTP/3): a verified door is asked FIRST over the kernel's WebTransport/QUIC session.
+ * The engine puts the same two signatures and the same HMAC inside the frame (server/rust/wtrpc_glue.rs, ansign_glue.rs sign_for_wt) and this file runs the SAME three
+ * checks on it. Only when there is no WebTransport session (a browser or network without it, the first moments of a page, an older engine) is the signed HTTP/3 call made.
+ * A WebTransport answer that FAILS its check is Data unavailable; it is never asked again over another road and never reaches Bun.
+ *
  * Honest limits: only the doors in VERIFIED_PREFIXES are verified (they match ansign_core.rs, a test keeps both lists equal); the keys are fetched from
- * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet); WebTransport answers are not covered (P5), so a verified door
- * always uses the signed HTTP call.
+ * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet).
  */
 import { ApiError, sessionToken } from "./api";
-import { answerSession, getKernel } from "./kernel/boot";
+import { answerSession, getKernel, kernelRpcSigned, noteSignedHttp } from "./kernel/boot";
 import type { Kernel } from "./kernel/kernel";
 
 /** Doors whose answers are verified. Equal to SIGNED_PREFIXES in server/rust/ansign_core.rs (without the /rpc/ part). */
@@ -57,6 +61,10 @@ export type VerifyDeps = {
   nowS: () => number;
   base: string;
   token: () => string | null;
+  /** ORG-S3W: the WebTransport road. null = not available for this call (the signed HTTP/3 call is made). Absent in old tests = HTTP only. */
+  wt?: (proc: string, input: unknown, nonce: string) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string } | null>;
+  /** Counts a verified call that used the HTTP/3 road (diagnostics only). */
+  onHttp?: () => void;
 };
 
 let keysPromise: Promise<AnswerKeys> | null = null;
@@ -90,23 +98,39 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   const proc = procedure.replace(/^\//, "");
   const path = `/rpc/${proc}`;
   const nonce = d.nonce();
-  const headers = new Headers({ "content-type": "application/json", "x-ax-nonce": nonce });
   // P4-4: no session ticket, no answer that can be trusted: the call is not even made.
   const session = await d.session();
   if (!session) throw unavailable("no_ticket");
-  headers.set(TICKET_HEADER, session.ticket);
-  const token = d.token();
-  if (token) headers.set("authorization", `Bearer ${token}`);
 
-  let res: Response;
-  try {
-    res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers, body: JSON.stringify({ input: input ?? null }) });
-  } catch {
-    throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
+  let status: number;
+  let body: Uint8Array;
+  let header: string;
+  let macHeader: string;
+  // ORG-S3W: WebTransport first. The answer is only carried here; the checks below are the same for both roads.
+  const viaWt = d.wt ? await d.wt(proc, input, nonce).catch(() => null) : null;
+  if (viaWt) {
+    status = viaWt.status;
+    body = viaWt.raw;
+    header = viaWt.sig;
+    macHeader = viaWt.mac;
+  } else {
+    d.onHttp?.();
+    const headers = new Headers({ "content-type": "application/json", "x-ax-nonce": nonce });
+    headers.set(TICKET_HEADER, session.ticket);
+    const token = d.token();
+    if (token) headers.set("authorization", `Bearer ${token}`);
+    let res: Response;
+    try {
+      res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers, body: JSON.stringify({ input: input ?? null }) });
+    } catch {
+      throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
+    }
+    status = res.status;
+    body = new Uint8Array(await res.arrayBuffer());
+    header = res.headers.get("x-ax-sig") ?? "";
+    macHeader = res.headers.get(MAC_HEADER) ?? "";
   }
-  const body = new Uint8Array(await res.arrayBuffer());
-  const header = res.headers.get("x-ax-sig") ?? "";
-  const macHeader = res.headers.get(MAC_HEADER) ?? "";
+  const ok = status >= 200 && status < 300;
 
   const k = await d.kernel();
   if (!k) throw unavailable("no_kernel");
@@ -140,9 +164,9 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   } catch {
     json = null;
   }
-  if (!res.ok) {
+  if (!ok) {
     const e = (json as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new ApiError(e?.message ?? `RPC ${proc} failed`, res.status, e?.code);
+    throw new ApiError(e?.message ?? `RPC ${proc} failed`, status, e?.code);
   }
   const shaped = json as { result?: { data?: T } } | null;
   return (shaped?.result?.data ?? (json as T)) as T;
@@ -152,7 +176,7 @@ const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\
 
 export function rpcVerified<T>(procedure: string, input?: unknown): Promise<T> {
   return rpcVerifiedWith<T>(
-    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get() },
+    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get(), wt: (p, i, n) => kernelRpcSigned(p, i, n), onHttp: noteSignedHttp },
     procedure,
     input,
   );

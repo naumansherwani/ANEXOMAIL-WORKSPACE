@@ -169,6 +169,33 @@ async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u
     Response::from_parts(parts, Body::from(bytes))
 }
 
+/// ORG-S3W (13 Dec 2026, his word: the footer promise is WebTransport, join it with HTTP/3): the SAME signature and the SAME HMAC for an answer that travels over
+/// WebTransport. The signed text is the one of the HTTP road (door path, the call's nonce, time, SHA-256 of the answer bytes), so the browser kernel checks one thing
+/// whatever the road. None = this door is not a signed door, the nonce is malformed, the answer is too large or signing is off: the caller then sends the plain frame
+/// and the browser asks again over the signed HTTP/3 call. The second value is the mac text (None when the ticket is missing or unknown: the browser refuses that answer).
+pub(crate) async fn sign_for_wt(proc_name: &str, nonce: &str, ticket: Option<&str>, host: &str, body: &[u8]) -> Option<(String, Option<String>)> {
+    let path = format!("/rpc/{proc_name}");
+    if !c::is_signed_path(&path) || !c::valid_nonce(nonce) || body.len() > c::MAX_BODY {
+        return None;
+    }
+    let k = keys()?;
+    let key = match ticket.filter(|t| c::valid_ticket(t)) {
+        Some(t) if c::valid_host(host) => resolve_key(t, host).await,
+        _ => None,
+    };
+    wt_sign_with(k, &path, nonce, now_s(), body, key.as_deref(), None)
+}
+
+/// The pure part of sign_for_wt (tests call it with fixed keys and a fixed time).
+pub fn wt_sign_with(k: &Keys, path: &str, nonce: &str, ts: i64, body: &[u8], key: Option<&[u8]>, rnd: Option<[u8; 32]>) -> Option<(String, Option<String>)> {
+    let h = sign_header(k, "POST", path, nonce, ts, body, rnd)?;
+    let mac = key.and_then(|key| {
+        let msg = c::mac_message("POST", path, nonce, ts, &c::hex_encode(&Sha256::digest(body)), &h);
+        mac_hex(key, &msg).map(|m| c::format_mac(&m))
+    });
+    Some((h, mac))
+}
+
 /// The layer. GET /rpc/answer-keys answers by itself; a POST on a signed door that carries a valid one-call nonce gets its answer signed; everything else passes untouched.
 pub async fn mw(req: Request, next: Next) -> Response {
     let path = req.uri().path().to_string();
@@ -389,5 +416,34 @@ mod tests {
             assert_eq!(r.text().await.unwrap(), "{\"result\":{\"data\":{\"n\":1}}}", "the body is never changed");
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn orgs3w_the_webtransport_answer_carries_the_same_proofs_as_the_http_answer() {
+        let k = fixed();
+        let body = b"{\"result\":{\"data\":{\"seats\":1}}}";
+        let (sig, mac) = wt_sign_with(&k, "/rpc/org.overview", NONCE, 1_700_000_000, body, Some(TEST_SESSION_KEY), Some([3u8; 32])).unwrap();
+        assert!(check(&k, "POST", "/rpc/org.overview", NONCE, 1_700_000_005, body, &sig), "both signatures verify");
+        assert!(!check(&k, "POST", "/rpc/org.roles", NONCE, 1_700_000_005, body, &sig), "another door");
+        assert!(!check(&k, "POST", "/rpc/org.overview", NONCE, 1_700_000_005, b"{\"result\":{\"data\":{\"seats\":2}}}", &sig), "a changed number");
+        // the mac equals the one the HTTP road would send for the same answer
+        let want = c::format_mac(&mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/org.overview", NONCE, 1_700_000_000, &c::hex_encode(&Sha256::digest(body)), &sig)).unwrap());
+        assert_eq!(mac.as_deref(), Some(want.as_str()));
+        let (_, no_mac) = wt_sign_with(&k, "/rpc/org.overview", NONCE, 1_700_000_000, body, None, Some([3u8; 32])).unwrap();
+        assert!(no_mac.is_none(), "no session key, no mac (the browser refuses such an answer)");
+        // the frame the browser gets is well formed and carries exactly the signed bytes
+        let f = crate::wtrpc_core::signed_frame(200, &c::b64url_encode(body), &sig, mac.as_deref()).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&f).unwrap();
+        assert_eq!(v["status"], 200);
+        assert_eq!(c::b64url_decode(v["raw"].as_str().unwrap()).unwrap(), body);
+        assert_eq!(v["sig"].as_str().unwrap(), sig);
+    }
+
+    #[tokio::test]
+    async fn orgs3w_only_a_signed_door_with_a_good_nonce_is_signed_over_webtransport() {
+        assert!(sign_for_wt("mail.list", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "not a signed door");
+        assert!(sign_for_wt("organisation.overview", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "a look-alike name");
+        assert!(sign_for_wt("org.overview", "0011", Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "a malformed nonce");
+        assert!(sign_for_wt("org.overview", NONCE, Some(TEST_TICKET), "anexomail.com", &vec![b'x'; c::MAX_BODY + 1]).await.is_none(), "too large");
     }
 }

@@ -80,6 +80,8 @@ static KEYS: OnceLock<Mutex<HashMap<String, (Vec<u8>, i64)>>> = OnceLock::new();
 static N_VALID: AtomicU64 = AtomicU64::new(0);
 static N_MISSING: AtomicU64 = AtomicU64::new(0);
 static N_INVALID: AtomicU64 = AtomicU64::new(0);
+/// ORG-S3W: answers that left over WebTransport with both signatures inside the frame.
+static N_SIGNED: AtomicU64 = AtomicU64::new(0);
 
 fn now_secs() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
@@ -156,8 +158,8 @@ fn count(state: c::TagState) {
     };
     if n % 25 == 1 {
         tracing::info!(
-            "kernel request-tag mode={:?} valid={} missing={} invalid={}",
-            tag_mode(), N_VALID.load(Ordering::Relaxed), N_MISSING.load(Ordering::Relaxed), N_INVALID.load(Ordering::Relaxed)
+            "kernel request-tag mode={:?} valid={} missing={} invalid={} wt_signed_answers={}",
+            tag_mode(), N_VALID.load(Ordering::Relaxed), N_MISSING.load(Ordering::Relaxed), N_INVALID.load(Ordering::Relaxed), N_SIGNED.load(Ordering::Relaxed)
         );
     }
 }
@@ -257,13 +259,31 @@ async fn handle_stream(mut send: wtransport::SendStream, mut recv: wtransport::R
                         }
                         headers.insert("x-anexo-transport", HeaderValue::from_static("webtransport"));
                         let body = Bytes::from(c::dispatcher_body(req.input_raw));
+                        let (proc_for_sig, nonce, ticket) = (req.proc_name.clone(), req.nonce.clone(), req.ticket.clone());
                         let resp = crate::dispatch(Path(req.proc_name), headers, Ok(body)).await;
                         let status = resp.status().as_u16();
                         match to_bytes(resp.into_body(), c::MAX_RESPONSE).await {
                             Ok(b) => {
-                                let text = String::from_utf8_lossy(&b).into_owned();
-                                let is_json = serde_json::from_str::<serde::de::IgnoredAny>(&text).is_ok();
-                                c::compose(status, &text, is_json)
+                                // ORG-S3W: a verified door called with a one-call nonce gets its answer SIGNED inside the frame (Ed25519 AND ML-DSA-65, plus the
+                                // HMAC with the session key), the same proofs as the HTTP/3 road. Any reason not to sign gives the plain frame.
+                                let signed = match nonce.as_deref() {
+                                    Some(n) => match crate::ansign_glue::sign_for_wt(&proc_for_sig, n, ticket.as_deref(), host, &b).await {
+                                        Some((sig, mac)) => c::signed_frame(status, &crate::ansign_core::b64url_encode(&b), &sig, mac.as_deref()),
+                                        None => None,
+                                    },
+                                    None => None,
+                                };
+                                match signed {
+                                    Some(f) => {
+                                        N_SIGNED.fetch_add(1, Ordering::Relaxed);
+                                        f
+                                    }
+                                    None => {
+                                        let text = String::from_utf8_lossy(&b).into_owned();
+                                        let is_json = serde_json::from_str::<serde::de::IgnoredAny>(&text).is_ok();
+                                        c::compose(status, &text, is_json)
+                                    }
+                                }
                             }
                             Err(_) => c::error_frame(413, "response_too_large"),
                         }
