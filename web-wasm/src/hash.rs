@@ -136,6 +136,77 @@ pub fn hmac_verify(key: &[u8], msg: &[u8], tag: &[u8]) -> bool {
     ct_eq(&hmac_sha256(key, msg), tag)
 }
 
+/* ------------------------------------------------------------ sha512@1 (13 Dec 2026) */
+/// SHA-512 of the whole input (the answer seal: the kernel hashes the answer bytes with SHA-256 AND SHA-512).
+pub fn sha512(data: &[u8]) -> [u8; 64] {
+    use sha2::Sha512;
+    Sha512::digest(data).into()
+}
+
+/// HMAC-SHA512 (RFC 2104, block 128 bytes). The key stays inside the kernel call.
+pub fn hmac_sha512(key: &[u8], msg: &[u8]) -> [u8; 64] {
+    use sha2::Sha512;
+    let mut k = [0u8; 128];
+    if key.len() > 128 {
+        k[..64].copy_from_slice(&Sha512::digest(key));
+    } else {
+        k[..key.len()].copy_from_slice(key);
+    }
+    let mut ipad = [0x36u8; 128];
+    let mut opad = [0x5cu8; 128];
+    for i in 0..128 {
+        ipad[i] ^= k[i];
+        opad[i] ^= k[i];
+    }
+    let mut inner = Sha512::new();
+    inner.update(ipad);
+    inner.update(msg);
+    let inner = inner.finalize();
+    let mut outer = Sha512::new();
+    outer.update(opad);
+    outer.update(inner);
+    outer.finalize().into()
+}
+
+/// Constant-time check of an HMAC-SHA512 tag (exactly 64 bytes; anything else is false).
+pub fn hmac512_verify(key: &[u8], msg: &[u8], tag: &[u8]) -> bool {
+    ct_eq(&hmac_sha512(key, msg), tag)
+}
+
+#[cfg(test)]
+mod sha512_tests {
+    use super::*;
+    fn hex(b: &[u8]) -> String {
+        b.iter().map(|x| format!("{x:02x}")).collect()
+    }
+    #[test]
+    fn sha512_known_vectors() {
+        assert_eq!(hex(&sha512(b"")), "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e");
+        assert_eq!(hex(&sha512(b"abc")), "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
+    }
+    #[test]
+    fn hmac_sha512_rfc4231_vectors() {
+        assert_eq!(hex(&hmac_sha512(&[0x0b; 20], b"Hi There")), "87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cdedaa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854");
+        assert_eq!(hex(&hmac_sha512(b"Jefe", b"what do ya want for nothing?")), "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737");
+        // a key longer than the 128 byte block is hashed first (case 6)
+        assert_eq!(
+            hex(&hmac_sha512(&[0xaa; 131], b"Test Using Larger Than Block-Size Key - Hash Key First")),
+            "80b24263c7c1a3ebb71493c1dd7be8b49b46d1f41b4aeec1121b013783f8f3526b56d037e05f2598bd0fd2215d6a1e5295e64f73f63f0aec8b915a985d786598"
+        );
+    }
+    #[test]
+    fn hmac512_verify_is_exact() {
+        let tag = hmac_sha512(b"k", b"m");
+        assert!(hmac512_verify(b"k", b"m", &tag));
+        assert!(!hmac512_verify(b"k2", b"m", &tag) && !hmac512_verify(b"k", b"m2", &tag));
+        assert!(!hmac512_verify(b"k", b"m", &tag[..63]), "a shorter tag is refused");
+        let mut bad = tag;
+        bad[63] ^= 1;
+        assert!(!hmac512_verify(b"k", b"m", &bad));
+        assert!(!hmac512_verify(b"k", b"m", &hmac_sha256(b"k", b"m")), "a SHA-256 tag is not a SHA-512 tag");
+    }
+}
+
 #[cfg(test)]
 mod hmac_tests {
     use super::*;

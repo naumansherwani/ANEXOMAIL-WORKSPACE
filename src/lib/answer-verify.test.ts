@@ -1,5 +1,6 @@
 import { describe, expect, test, beforeEach } from "bun:test";
 import { parseSignedFrame, classifyFrame, PRE_DISPATCH_CODES } from "./kernel/boot";
+import { SEAL_DOMAIN, SEAL_HEADER, SEAL_ALG, sealMessage } from "./answer-verify";
 import { readFileSync } from "node:fs";
 import { ApiError } from "./api";
 import { Kernel } from "./kernel/kernel";
@@ -13,18 +14,20 @@ const vec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector.txt", "u
 const orgVec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector_org.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const kernel = await Kernel.load({ bytes: new Uint8Array(readFileSync(`public/kernel/anexo-kernel-${KERNEL_PIN.version}.wasm`)), sha256: KERNEL_PIN.sha256 });
 
-function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean; v: Record<string, string>; keysWt: boolean }> = {}): { d: VerifyDeps; calls: string[] } {
+function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean; v: Record<string, string>; keysWt: boolean; keysSeal: boolean; seal: string | null }> = {}): { d: VerifyDeps; calls: string[] } {
   const calls: string[] = [];
   const V = over.v ?? vec;
   const fetchFn = (async (u: string, i?: RequestInit) => {
     calls.push(`${i?.method ?? "GET"} ${u}`);
     if (u.endsWith("/rpc/answer-keys")) {
       if (over.keysOk === false) return new Response("{}", { status: 503 });
-      return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: V["ED_PUB"], ml_dsa_65: V["PQ_PUB"], ...(over.keysWt === false ? {} : { wt: 1 }) }), { status: 200 });
+      return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: V["ED_PUB"], ml_dsa_65: V["PQ_PUB"], ...(over.keysWt === false ? {} : { wt: 1 }), ...(over.keysSeal === false ? {} : { seal: "hmac-sha512(sha-256+sha-512)" }) }), { status: 200 });
     }
     const h: Record<string, string> = { "x-ax-sig": over.header ?? V["HEADER"] ?? "" };
     const mac = over.mac === undefined ? V["MAC"] : over.mac;
     if (mac) h["x-ax-mac"] = mac;
+    const seal = over.seal === undefined ? V["SEAL"] : over.seal;
+    if (seal) h["x-ax-seal"] = seal;
     return new Response(over.body ?? V["BODY"], { status: over.status ?? 200, headers: h });
   }) as unknown as typeof fetch;
   return {
@@ -187,9 +190,10 @@ describe("ORG-S3W: a verified door travels over WebTransport first, with the sam
   const door = (orgVec["PATH"] ?? "").replace("/rpc/", "");
   const b64url = (s: string) => Buffer.from(s, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   // the frame exactly as server/rust/wtrpc_core.rs signed_frame writes it, around the answer the SERVER code signed (answer_vector_org.txt)
-  const frame = (o: Partial<{ body: string; sig: string; mac: string | null; status: number }> = {}) => {
+  const frame = (o: Partial<{ body: string; sig: string; mac: string | null; status: number; seal: string | null }> = {}) => {
     const mac = o.mac === undefined ? orgVec["MAC"] : o.mac;
-    return `{"status":${o.status ?? 200},"signed":1,"sig":"${o.sig ?? orgVec["HEADER"]}",${mac ? `"mac":"${mac}",` : ""}"raw":"${b64url(o.body ?? orgVec["BODY"] ?? "")}"}`;
+    const seal = o.seal === undefined ? orgVec["SEAL"] : o.seal;
+    return `{"status":${o.status ?? 200},"signed":1,"sig":"${o.sig ?? orgVec["HEADER"]}",${mac ? `"mac":"${mac}",` : ""}${seal ? `"seal":"${seal}",` : ""}"raw":"${b64url(o.body ?? orgVec["BODY"] ?? "")}"}`;
   };
   const withWt = (text: string | null, over: Parameters<typeof deps>[0] = {}) => {
     const x = deps({ v: orgVec, ...over });
@@ -339,5 +343,87 @@ describe("WT-ALL: the whole Business website on WebTransport, signed HTTP/3 as t
   test("the key page of the engine says wt:1, and a public page without a session is not sent through the check", () => {
     expect(readFileSync("server/rust/ansign_glue.rs", "utf8")).toContain('\\"wt\\":1');
     expect(readFileSync("src/lib/rpc.ts", "utf8")).toContain("isVerifiedProcedure(procedure) && sessionToken.get()");
+  });
+});
+
+describe("THE SEAL: SHA-256 AND SHA-512 of the answer under HMAC-SHA512, beside both signatures and the HMAC-SHA256", () => {
+  const door = (orgVec["PATH"] ?? "").replace("/rpc/", "");
+  const b64url = (s: string) => Buffer.from(s, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const refusedWith = async (over: Parameters<typeof deps>[0], why: string) => {
+    resetAnswerKeys();
+    const e = (await rpcVerifiedWith(deps({ v: orgVec, ...over }).d, door).catch((x) => x)) as ApiError;
+    expect(e.message, why).toBe(DATA_UNAVAILABLE);
+    expect(e.status, why).toBe(ANSWER_UNVERIFIED_STATUS);
+    return e.code ?? "";
+  };
+
+  test("the seal the SERVER code made is accepted on the HTTP/3 road (the kernel hashes the bytes with SHA-256 and SHA-512 itself)", async () => {
+    expect(orgVec["SEAL"]).toMatch(/^v2\.[0-9a-f]{128}$/);
+    expect(vec["SEAL"]).toMatch(/^v2\.[0-9a-f]{128}$/);
+    const { d } = deps({ v: orgVec });
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(d, door)).toEqual({ ok: true, org: 1 });
+    resetAnswerKeys();
+    expect(await rpcVerifiedWith<{ ok: boolean }>(deps().d, "dashboard.summary")).toEqual({ ok: true });
+  });
+
+  test("a missing seal, a seal of another answer, a changed bit, a SHA-256 sized tag and the mac text in its place are all refused", async () => {
+    expect(await refusedWith({ seal: null }, "missing")).toContain("seal_missing");
+    expect(await refusedWith({ seal: vec["SEAL"] ?? "" }, "the seal of another answer")).toContain("seal_bad");
+    const s = orgVec["SEAL"] ?? "";
+    const flipped = s.slice(0, -1) + (s.endsWith("0") ? "1" : "0");
+    expect(await refusedWith({ seal: flipped }, "one changed character")).toContain("seal_bad");
+    expect(await refusedWith({ seal: "v2." + "0".repeat(64) }, "a SHA-256 sized tag")).toContain("seal_missing");
+    expect(await refusedWith({ seal: orgVec["MAC"] ?? "" }, "the mac text")).toContain("seal_missing");
+    expect(await refusedWith({ seal: s, sessionKey: "f".repeat(64) }, "another session key")).toContain("mac_bad");
+  });
+
+  test("the seal is required on the WebTransport road too, and a frame without it is refused with no HTTP retry", async () => {
+    const mk = (seal: string | null) => `{"status":200,"signed":1,"sig":"${orgVec["HEADER"]}","mac":"${orgVec["MAC"]}",${seal ? `"seal":"${seal}",` : ""}"raw":"${b64url(orgVec["BODY"] ?? "")}"}`;
+    const run = async (text: string) => {
+      resetAnswerKeys();
+      const x = deps({ v: orgVec });
+      x.d.wt = async () => {
+        const c = classifyFrame(text);
+        return c.kind === "signed" ? c.reply : null;
+      };
+      const out = await rpcVerifiedWith<{ ok: boolean; org: number }>(x.d, door).catch((e) => e as ApiError);
+      return { out, posts: x.calls.filter((c) => c.startsWith("POST")).length };
+    };
+    const good = await run(mk(orgVec["SEAL"] ?? ""));
+    expect(good.out).toEqual({ ok: true, org: 1 });
+    expect(good.posts).toBe(0);
+    const none = await run(mk(null));
+    expect((none.out as ApiError).code).toContain("seal_missing");
+    expect(none.posts).toBe(0);
+    expect(parseSignedFrame(mk("v2.zz"))?.seal).toBe("");
+    expect(parseSignedFrame(mk(orgVec["SEAL"] ?? ""))?.seal).toBe(orgVec["SEAL"]);
+  });
+
+  test("an engine that does not yet say it seals (older engine during an install) is checked with the three older proofs only", async () => {
+    resetAnswerKeys();
+    const { d } = deps({ v: orgVec, keysSeal: false, seal: null });
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(d, door)).toEqual({ ok: true, org: 1 });
+  });
+
+  test("a kernel without sha512 can not pass a sealed answer", async () => {
+    resetAnswerKeys();
+    const x = deps({ v: orgVec });
+    const real = await x.d.kernel();
+    x.d.kernel = async () => ({ answerVerify: real!.answerVerify.bind(real), sha256Bytes: real!.sha256Bytes.bind(real), hmacVerify: real!.hmacVerify.bind(real) });
+    const e = (await rpcVerifiedWith(x.d, door).catch((y) => y)) as ApiError;
+    expect(e.code).toContain("seal_kernel");
+  });
+
+  test("the seal texts equal the server's, and both roads carry it", () => {
+    const core = readFileSync("server/rust/ansign_core.rs", "utf8");
+    expect(core).toContain(`pub const SEAL_DOMAIN: &str = "${SEAL_DOMAIN}";`);
+    expect(core).toContain(`pub const SEAL_HEADER: &str = "${SEAL_HEADER}";`);
+    expect(core).toContain(`pub const SEAL_ALG: &str = "${SEAL_ALG}";`);
+    expect(sealMessage("/rpc/org.overview", "n", 5, "aa", "bb", "sig", "mac")).toBe(`${SEAL_DOMAIN}\nPOST\n/rpc/org.overview\nn\n5\naa\nbb\nsig\nmac`);
+    const glue = readFileSync("server/rust/ansign_glue.rs", "utf8");
+    expect(glue).toContain("parts.headers.insert(c::SEAL_HEADER, v);");
+    expect(glue).toContain("Hmac<Sha512>");
+    expect(readFileSync("server/rust/wtrpc_glue.rs", "utf8")).toContain("c::signed_frame_sealed(");
+    expect(readFileSync("web-wasm/src/hash.rs", "utf8")).toContain("pub fn hmac512_verify(");
   });
 });

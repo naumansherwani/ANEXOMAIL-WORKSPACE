@@ -22,10 +22,10 @@ His words (13 Dec 2026, in capitals): PUT ALL OTHER WORK BEHIND: THE FOOTER PROM
 
 | Package | Road of every signed-in call | Fallback | Proofs on the answer (verified areas) | Bun |
 |---|---|---|---|---|
-| Business | WebTransport / QUIC first | signed HTTP/3 | Ed25519 AND ML-DSA-65 AND HMAC-SHA256, checked by the Rust WASM kernel | only where a Rust twin is still missing |
-| Business Pro | WebTransport / QUIC first | signed HTTP/3 | the same three | only where a Rust twin is still missing |
-| Business Premium | WebTransport / QUIC first | signed HTTP/3 | the same three | only where a Rust twin is still missing |
-| Business Max | WebTransport / QUIC first | signed HTTP/3 | the same three | never (Not available yet instead) |
+| Business | WebTransport / QUIC first | signed HTTP/3 | Ed25519 AND ML-DSA-65 AND HMAC-SHA256 AND the seal (SHA-256 + SHA-512 under HMAC-SHA512), checked by the Rust WASM kernel | only where a Rust twin is still missing |
+| Business Pro | WebTransport / QUIC first | signed HTTP/3 | the same four | only where a Rust twin is still missing |
+| Business Premium | WebTransport / QUIC first | signed HTTP/3 | the same four | only where a Rust twin is still missing |
+| Business Max | WebTransport / QUIC first | signed HTTP/3 | the same four | never (Not available yet instead) |
 
 The engine and the browser code are ONE for every package, so Basic and Pro travel the same road for the same areas; the table names the four Business packages because that is his word.
 
@@ -34,6 +34,13 @@ NOT VERIFIED, AND WHY (they still go WebTransport first with the plain frame, HT
 
 SAFETY RULES OF THE ROAD (in code): (1) a write never runs twice: when the door RAN and its answer came without a proof, the browser shows Data unavailable and does NOT ask again over HTTP; only a refusal sent BEFORE the door ran (bad request tag, missing token, request too large or too slow, malformed request) is asked again over the signed HTTP/3 call; (2) the browser uses the WebTransport road only when the engine's key page says wt:1, so an older engine is asked over HTTP/3 only; (3) a call without a signed-in session (a public page) is never sent through the check.
 
-## Rule 4: THE HARDEST PHASE COMES NEXT (his 13 Dec 2026 00:26 PKT word)
-The hardest phase of the awam order is ANEXOChat with MoQ (P11): 141 endpoints with no Rust twin, live voice and video, and Media over QUIC is still an IETF draft. By his word it comes NEXT after the phase now running (BL-AWAM-ORG sub-phase ORG-S3). The rest of the order follows behind it unchanged. Its checklist and gate ids are written at its start from the original ANEXOChat blueprint, one line per feature; MLS and end-to-end chat stay his product decision, asked at that start.
+## Rule 1c: THE SEAL (his 13 Dec 2026 00:44 PKT word: KEEP THE CODE INTACT, ONLY ADD SHA-256 + SHA-512 TO THE PROOFS THAT COME WITH THE ANSWER, FOR EVERY BUSINESS PACKAGE)
+Every verified answer now carries FOUR proofs, on both roads (WebTransport frame and HTTP/3 headers):
+1. Ed25519 signature (the signed text holds the SHA-256 of the answer bytes),
+2. ML-DSA-65 signature (post-quantum) over the same text,
+3. HMAC-SHA256 with the session key (header x-ax-mac),
+4. THE SEAL (header x-ax-seal, frame key seal): HMAC-SHA512 with the session key over the SHA-256 AND the SHA-512 of the answer bytes, the whole signature text and the whole mac text.
+The Rust WASM kernel (module sha512@1, kernel 0.29.0) hashes the bytes it received with both algorithms itself and checks the seal in constant time. The first three are unchanged word for word. The browser REQUIRES the seal whenever the engine's key page says it seals; a missing or wrong seal is Data unavailable, never Bun, never a second try.
 
+## Rule 4: THE HARDEST PHASE COMES NEXT (his 13 Dec 2026 00:26 PKT word), CHANGED BY HIS 00:44 WORD
+The hardest phase of the awam order is ANEXOChat with MoQ (141 endpoints, live voice and video, Media over QUIC is still an IETF draft: BY HIS WORD THE DRAFT GOES INTO THE CODE ALL THE SAME). His 00:44 word: THE ANEXOCHAT WORK IS LONG AND NEEDS TIME, SO THE SECOND HARDEST WORK IS DONE FIRST. The second hardest is the sign-in area (auth, 23 endpoints: a mistake there locks every user out). ORDER: the seal (done in code 13 Dec) -> ORG-S3 closes (role button demo under Parity Plus) -> the sign-in area -> then the rest; ANEXOChat with MoQ gets its own long slot, by his word on when. HIS WORD ON ANEXOCHAT (00:44, written as he said it): "RUST TWIN BANNED HAIN, ANEXOCHAT KI ADVANCE TECHNOLOGY DUNIYA KI FUTURISTIC HOGI". HOW IT IS READ: ANEXOChat is NOT written as a twin (a copy, door for door) of the Lovable chat code; it is built fresh from the original ANEXOChat blueprint on the futuristic technology (the engine language stays Rust because Bun and Node are banned; MoQ in code). Its checklist and gate ids are written at its start, one line per blueprint feature; MLS and end-to-end chat stay his product decision, asked at that start.

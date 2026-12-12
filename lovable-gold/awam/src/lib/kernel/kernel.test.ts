@@ -100,7 +100,7 @@ describe("kernel wasm — load, pin, version", () => {
     const k = await Kernel.load({ bytes: bytes(), sha256: KERNEL_PIN.sha256 });
     expect(k.info.version).toBe(KERNEL_PIN.version);
     expect(k.info.abi).toBe(1);
-    expect(k.info.modules).toEqual(["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"]);
+    expect(k.info.modules).toEqual(["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"]);
     const cargo = readFileSync("web-wasm/Cargo.toml", "utf8").match(/^version\s*=\s*"([^"]+)"/m)?.[1];
     expect(cargo).toBe(KERNEL_PIN.version);
   });
@@ -383,5 +383,28 @@ describe("kernel — filectx@1: file mentions (real wasm)", () => {
     expect(r.mentions.find((m) => m.query === "crm sheet")?.latest).toBe(true);
     expect(r.mentions.find((m) => m.query === "q3 budget")?.explicit).toBe(true);
     expect(k.fileScan("see you soon").mentions).toEqual([]);
+  });
+});
+
+describe("sha512@1 (the answer seal: SHA-256 AND SHA-512)", () => {
+  const enc = new TextEncoder();
+  const unhex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (x) => parseInt(x, 16));
+  test("SHA-512 known vectors", async () => {
+    const k = await Kernel.load({ bytes: bytes(), sha256: KERNEL_PIN.sha256 });
+    expect(k.sha512Bytes(new Uint8Array())).toBe("cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e");
+    expect(k.sha512Bytes(enc.encode("abc"))).toBe("ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
+  });
+  test("HMAC-SHA512 check: RFC 4231 vector passes, a changed bit, key, message or a short tag do not", async () => {
+    const k = await Kernel.load({ bytes: bytes(), sha256: KERNEL_PIN.sha256 });
+    const key = enc.encode("Jefe");
+    const msg = enc.encode("what do ya want for nothing?");
+    const tag = unhex("164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737");
+    expect(k.hmac512Verify(key, msg, tag)).toBe(true);
+    const bad = tag.slice();
+    bad[0] = (bad[0] ?? 0) ^ 1;
+    expect(k.hmac512Verify(key, msg, bad)).toBe(false);
+    expect(k.hmac512Verify(enc.encode("Jeff"), msg, tag)).toBe(false);
+    expect(k.hmac512Verify(key, enc.encode("what do ya want for nothing!"), tag)).toBe(false);
+    expect(k.hmac512Verify(key, msg, tag.slice(0, 32))).toBe(false);
   });
 });

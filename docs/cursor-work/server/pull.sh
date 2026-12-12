@@ -269,6 +269,9 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     ahdr="$(curl -s -D - -o /dev/null --max-time 8 -X POST -H 'content-type: application/json' -H 'x-ax-nonce: 00112233445566778899aabbccddeeff' -d '{}' "${RPC:-http://127.0.0.1:3200}/rpc/dashboard.summary" 2>/dev/null </dev/null | grep -ci '^x-ax-sig: v1\.')"
     if [ -n "$akid" ] && [ "${ahdr:-0}" -ge 1 ]; then echo "   PROOF answers: dashboard answers signed ($aalg), key id $akid; the browser kernel checks both signatures (Data unavailable if one fails)"
     else echo "   PROOF answers: NOT signed yet (key page: ${akid:-none}, signed header: ${ahdr:-0}); the dashboard shows Data unavailable until the Rust step is installed. Send these lines to Claude."; fi
+    # WT-ALL + THE SEAL (13 Dec 2026, read only): what the engine's public key page says about the road and the proofs
+    awt="$(printf '%s' "$ak" | grep -c '"wt":1')"; aseal="$(printf '%s' "$ak" | sed -n 's/.*"seal":"\([^"]*\)".*/\1/p')"
+    echo "   PROOF road: WebTransport signed frames: $([ "${awt:-0}" -ge 1 ] && echo yes || echo no); seal (SHA-256 AND SHA-512): ${aseal:-not yet}"
   fi
   # P6 AW-R52-C awam edge (his 11 Dec 2026 words: AWAM KA VAADA PURA KERNA HAI, ONE WEB LINE FOR EVERYTHING). The awam TLS terminator (server/awam-edge, K5a, AES-256-only) gets the
   # post-quantum group X25519MLKEM768. This step runs awam-edge-update.sh from origin/main ONLY when the awam-edge tree or that script changed (marker holds a git tree id, no secret):

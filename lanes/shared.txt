@@ -804,7 +804,7 @@ public/favicon.svg
 public/icon-192.png
 public/icon-512.png
 public/kernel/READ-FIRST-FOUNDER-LAW.md
-public/kernel/anexo-kernel-0.28.0.wasm
+public/kernel/anexo-kernel-0.29.0.wasm
 public/manifest.webmanifest
 public/robots.txt
 public/sw.js

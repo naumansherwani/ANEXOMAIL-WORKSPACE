@@ -65,12 +65,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 28, 0);
+pub const VERSION: (u32, u32, u32) = (0, 29, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
 #[cfg(feature = "founder")]
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 #[cfg(not(feature = "founder"))]
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -421,6 +421,23 @@ pub extern "C" fn hmac_verify(kp: u32, kl: u32, mp: u32, ml: u32, tp: u32, tl: u
     hash::hmac_verify(unsafe { bytes(kp, kl) }, unsafe { bytes(mp, ml) }, unsafe { bytes(tp, tl) }) as u32
 }
 
+/* -------------------------------------------------------------- sha512@1 (13 Dec 2026: the answer seal, SHA-256 AND SHA-512) */
+/// SHA-512 of the input: 64 bytes in the out buffer; returns 64.
+#[unsafe(no_mangle)]
+pub extern "C" fn sha512_digest(ptr: u32, len: u32) -> u32 {
+    set_out(hash::sha512(unsafe { bytes(ptr, len) }).to_vec())
+}
+/// HMAC-SHA512(key, msg): 64 bytes in the out buffer; returns 64.
+#[unsafe(no_mangle)]
+pub extern "C" fn hmac_sha512(kp: u32, kl: u32, mp: u32, ml: u32) -> u32 {
+    set_out(hash::hmac_sha512(unsafe { bytes(kp, kl) }, unsafe { bytes(mp, ml) }).to_vec())
+}
+/// 1 = the HMAC-SHA512 tag is right (constant time), 0 = not.
+#[unsafe(no_mangle)]
+pub extern "C" fn hmac512_verify(kp: u32, kl: u32, mp: u32, ml: u32, tp: u32, tl: u32) -> u32 {
+    hash::hmac512_verify(unsafe { bytes(kp, kl) }, unsafe { bytes(mp, ml) }, unsafe { bytes(tp, tl) }) as u32
+}
+
 /* -------------------------------------------------------------- sniff/rank */
 #[unsafe(no_mangle)]
 pub extern "C" fn sniff_check(name_ptr: u32, name_len: u32, head_ptr: u32, head_len: u32) -> i32 {
@@ -557,7 +574,7 @@ mod tests {
         let ver = j.iter().find(|(k, _)| k == "version").unwrap().1.clone();
         assert_eq!(ver, env!("CARGO_PKG_VERSION"), "VERSION bump Cargo.toml ke saath");
         assert!(info_json().contains("\"abi\":1"));
-        for m in ["sha256@1", "hmac@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"] {
+        for m in ["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"] {
             assert!(info_json().contains(m), "{m}");
         }
         #[cfg(feature = "founder")]

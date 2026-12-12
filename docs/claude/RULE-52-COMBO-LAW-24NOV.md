@@ -130,3 +130,9 @@ NOT APPLIED, TOLD: the HTTP status travels beside the signed text on both roads 
 RULE 52 COMBO: S=yes M=N/A L=yes.
 ADDED THE SAME NIGHT (13 Dec 2026, WT-ALL, no new search): the same road now carries the Business areas mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search and file; a door that ran without a proof is never repeated (a write never runs twice); the browser asks the key page whether the engine signs WebTransport frames.
 
+## THIRTY-SEVENTH ENTRY (13 Dec 2026, awam THE SEAL: SHA-256 AND SHA-512 on every verified answer)
+WEB SEARCH (a result list only, no page read now, nothing quoted): RFC 9530 Digest Fields (February 2024). From the RFC as known: sha-256 and sha-512 are its two active digest algorithms.
+APPLIED AT ONCE IN CODE: a fourth proof on every verified answer of every package: HMAC-SHA512 with the session key over the SHA-256 AND the SHA-512 of the answer bytes plus the signature text and the mac text (server/rust/ansign_core.rs seal_message, ansign_glue.rs seal_text, wtrpc_core.rs signed_frame_sealed); the Rust WASM kernel got module sha512@1 (web-wasm/src/hash.rs, kernel 0.29.0) and checks it in constant time (src/lib/answer-verify.ts).
+NOT APPLIED, TOLD: the two signatures still sign the SHA-256 of the answer (their text is unchanged, so no second pair of signatures is sent); the literal Content-Digest and Repr-Digest header names of RFC 9530 are not used (the digests are bound inside the seal instead); a pinned awam key inside the kernel is still open (P4-6), so the key page, which also says whether the engine seals, is trusted over TLS.
+RULE 52 COMBO: S=yes M=N/A L=yes.
+

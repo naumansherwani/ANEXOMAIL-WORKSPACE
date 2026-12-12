@@ -11687,9 +11687,9 @@
   {
    "id": "BL-AWAM-MX-110",
    "file": "src/lib/kernel/pin.gen.ts",
-   "must": "0.28.0",
+   "must": "0.29.0",
    "status": "ok",
-   "why": "awam slim kernel pin; supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
+   "why": "awam slim kernel pin (0.29.0 since 13 Dec 2026: module sha512@1 for the answer seal; the version moved up, the check is as strict as before); supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01"
   },
@@ -11998,6 +11998,12 @@
   {"id": "BL-AWAM-ORG-175", "file": "src/lib/rpc.ts", "must": "isVerifiedProcedure(procedure) && sessionToken.get()", "status": "ok", "why": "ORG-175: verified doors need a signed-in session, public pages go the normal way", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-176", "file": "src/lib/kernel/boot.ts", "must": "export function classifyFrame(", "status": "ok", "why": "ORG-176: a write never runs twice (unsigned answer of a door that ran is refused, not repeated)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-177", "file": "src/lib/answer-verify.ts", "must": "const viaWt = d.wt && keys.wt ?", "status": "ok", "why": "ORG-177: WebTransport road only when the engine key page says wt:1", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-178", "file": "docs/claude/AWAM-PARITY-PLUS-AND-FOOTER-ROAD-LAW-13DEC.md", "must": "Rule 4: THE HARDEST PHASE COMES NEXT", "status": "ok", "why": "ORG-178: package table of the road and the order change by his word", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-178", "file": "docs/claude/AWAM-PARITY-PLUS-AND-FOOTER-ROAD-LAW-13DEC.md", "must": "Rule 4: THE HARDEST PHASE COMES NEXT", "status": "ok", "why": "ORG-178: package table of the road and the order change by his word", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-179", "file": "web-wasm/src/hash.rs", "must": "pub fn hmac512_verify(key: &[u8], msg: &[u8], tag: &[u8]) -> bool", "status": "ok", "why": "ORG-179: kernel module sha512@1 (SHA-512 and HMAC-SHA512, constant-time check)", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-180", "file": "server/rust/ansign_glue.rs", "must": "pub fn seal_text(key: &[u8], method: &str, path: &str, nonce: &str, ts: i64, body: &[u8], sig_header: &str, mac_header: &str)", "status": "ok", "why": "ORG-180: the seal, HMAC-SHA512 over SHA-256 AND SHA-512 of the answer plus the signature and mac texts", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-181", "file": "server/rust/wtrpc_core.rs", "must": "pub fn signed_frame_sealed(", "status": "ok", "why": "ORG-181: the seal travels in the WebTransport frame", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-182", "file": "src/lib/answer-verify.ts", "must": "if (!k.hmac512Verify(session.key, sealMsg, sealTag)) throw unavailable(\"seal_bad\");", "status": "ok", "why": "ORG-182: the browser kernel checks the seal on both roads; missing or wrong = Data unavailable", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-183", "file": "src/lib/kernel/kernel.ts", "must": "hmac512Verify(key: Uint8Array, msg: Uint8Array, tag: Uint8Array): boolean", "status": "ok", "why": "ORG-183: kernel wrapper for sha512@1", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-ORG-184", "file": "docs/claude/AWAM-PARITY-PLUS-AND-FOOTER-ROAD-LAW-13DEC.md", "must": "Rule 1c: THE SEAL", "status": "ok", "why": "ORG-184: the four proofs written as law, package table updated", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
  ]
 }

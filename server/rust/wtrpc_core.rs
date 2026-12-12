@@ -282,6 +282,20 @@ pub fn signed_frame(status: u16, raw_b64url: &str, sig: &str, mac: Option<&str>)
 }
 
 
+/// THE SEAL in the frame (13 Dec 2026): the same frame as signed_frame with one more key, "seal":"v2.<128 hex>", placed before "raw". The seal text must be exactly
+/// that shape; anything else gives None (the caller then sends the frame without a seal and the browser refuses it once the engine says it seals).
+pub fn signed_frame_sealed(status: u16, raw_b64url: &str, sig: &str, mac: Option<&str>, seal: Option<&str>) -> Option<String> {
+    let f = signed_frame(status, raw_b64url, sig, mac)?;
+    let Some(s) = seal else { return Some(f) };
+    let hex = s.strip_prefix("v2.")?;
+    if hex.len() != 128 || !hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        return None;
+    }
+    let cut = f.rfind(",\"raw\":")?;
+    Some(format!("{},\"seal\":\"{s}\"{}", &f[..cut], &f[cut..]))
+}
+
+
 pub fn error_frame(status: u16, code: &str) -> String {
     format!("{{\"status\":{status},\"body\":{{\"error\":{{\"code\":\"{code}\",\"message\":\"{code}\"}}}}}}")
 }
@@ -426,5 +440,17 @@ mod tests {
         assert!(signed_frame(200, "ab", "v1.k.1.a.b", Some("v1.\"x")).is_none(), "a quote in the mac text");
         assert!(signed_frame(200, "a+b/", "v1.k.1.a.b", None).is_none(), "standard base64 is not accepted, only base64url");
         assert!(signed_frame(7, "ab", "v1.k.1.a.b", None).unwrap().starts_with("{\"status\":502,"), "a status outside 100..599 is 502");
+    }
+
+    #[test]
+    fn sealed_frame_adds_exactly_one_key_and_refuses_a_malformed_seal() {
+        let seal = format!("v2.{}", "ab".repeat(64));
+        let f = signed_frame_sealed(200, "eyJhIjoxfQ", "v1.k.1.a.b", Some("v1.00ff"), Some(&seal)).unwrap();
+        assert_eq!(f, format!(r#"{{"status":200,"signed":1,"sig":"v1.k.1.a.b","mac":"v1.00ff","seal":"{seal}","raw":"eyJhIjoxfQ"}}"#));
+        assert_eq!(signed_frame_sealed(200, "e30", "v1.k.1.a.b", Some("v1.00"), None), signed_frame(200, "e30", "v1.k.1.a.b", Some("v1.00")), "no seal, the old frame");
+        for bad in ["v1.abcd", "v2.abcd", "v2.\",\"status\":500", ""] {
+            assert!(signed_frame_sealed(200, "e30", "v1.k.1.a.b", Some("v1.00"), Some(bad)).is_none(), "{bad}");
+        }
+        assert!(signed_frame_sealed(200, "e30", "", None, Some(&seal)).is_none(), "no signature, no frame");
     }
 }

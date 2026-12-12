@@ -59,6 +59,31 @@ pub fn parse_mac(h: &str) -> Option<&str> {
 /// The doors that are signed (his word 13 Dec 2026: the whole Business website, WebTransport first with the signed HTTP/3 call as the fallback). The areas are the Rust areas the Business
 /// screens use. Doors with no area here (auth, kernel, locale, chat, public booking, public status) are NOT signed; a public door never carries a nonce, so it is never asked to be.
 /// The trailing dot is part of the prefix: "/rpc/organisation.x" is NOT an Org door. src/lib/answer-verify.ts VERIFIED_PREFIXES must equal this list (a test keeps both equal).
+/// THE SEAL (his word 13 Dec 2026: ADD SHA-256 + SHA-512 to the proofs, keep what is written). A fourth proof beside the two signatures and the HMAC-SHA256:
+/// HMAC-SHA512 with the session key over the SHA-256 AND the SHA-512 of the answer bytes, the whole signature text and the whole mac text. RFC 9530 names sha-256 and
+/// sha-512 as the two active digest algorithms; here both are bound to the call (door, nonce, time) and to the other proofs, so none of them can be swapped alone.
+pub const SEAL_DOMAIN: &str = "anexo-awam-answer-seal-v2";
+/// Response header (HTTP/3 road) and frame key (WebTransport road) of the seal: "v2.<128 lowercase hex>".
+pub const SEAL_HEADER: &str = "x-ax-seal";
+pub const SEAL_VERSION: &str = "v2";
+/// What the key page says when the engine seals its answers (the browser then REQUIRES the seal).
+pub const SEAL_ALG: &str = "hmac-sha512(sha-256+sha-512)";
+
+/// The exact text the seal covers. The browser kernel rebuilds it from its own two digests of the bytes it received.
+pub fn seal_message(method: &str, path: &str, nonce: &str, ts: i64, body_sha256_hex: &str, body_sha512_hex: &str, sig_header: &str, mac_header: &str) -> String {
+    format!("{SEAL_DOMAIN}\n{method}\n{path}\n{nonce}\n{ts}\n{body_sha256_hex}\n{body_sha512_hex}\n{sig_header}\n{mac_header}")
+}
+
+pub fn format_seal(seal_hex: &str) -> String {
+    format!("{SEAL_VERSION}.{seal_hex}")
+}
+
+/// "v2.<128 lowercase hex>" gives the hex part; anything else gives None.
+pub fn parse_seal(h: &str) -> Option<&str> {
+    let hex = h.strip_prefix("v2.")?;
+    (hex.len() == 128 && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).then_some(hex)
+}
+
 /// The first signed doors (P4 dashboard, ORG-S1 Org).
 const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
 /// WT-ALL (13 Dec 2026): the other Rust areas of the Business screens.
@@ -243,5 +268,17 @@ mod tests {
         assert!(!valid_ticket(&format!("v1.{}.1.2.3.4", "a".repeat(400))));
         assert!(valid_host("anexomail.com") && valid_host("a-b.c1.example.com"));
         assert!(!valid_host("") && !valid_host("Anexomail.com") && !valid_host("a b") && !valid_host("a/b") && !valid_host(&"a".repeat(254)));
+    }
+
+    #[test]
+    fn seal_text_and_shape() {
+        let m = seal_message("POST", "/rpc/org.overview", "00112233445566778899aabbccddeeff", 1_700_000_000, "aa", "bb", "v1.k.1.a.b", "v1.cc");
+        assert_eq!(m, "anexo-awam-answer-seal-v2\nPOST\n/rpc/org.overview\n00112233445566778899aabbccddeeff\n1700000000\naa\nbb\nv1.k.1.a.b\nv1.cc");
+        let hex = "0f".repeat(64);
+        assert_eq!(parse_seal(&format_seal(&hex)), Some(hex.as_str()));
+        assert!(parse_seal(&format!("v1.{hex}")).is_none(), "the mac version is not a seal");
+        assert!(parse_seal(&format!("v2.{}", "0f".repeat(32))).is_none(), "a SHA-256 sized tag is not a seal");
+        assert!(parse_seal(&format!("v2.{}", "0F".repeat(64))).is_none(), "upper case is refused");
+        assert!(parse_seal("v2.").is_none() && parse_seal("").is_none());
     }
 }

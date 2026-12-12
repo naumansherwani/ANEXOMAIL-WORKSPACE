@@ -60,6 +60,9 @@ type Exports = {
   sha256_drop(h: number): void;
   hmac_sha256(kp: number, kl: number, mp: number, ml: number): number;
   hmac_verify(kp: number, kl: number, mp: number, ml: number, tp: number, tl: number): number;
+  sha512_digest(ptr: number, len: number): number;
+  hmac_sha512(kp: number, kl: number, mp: number, ml: number): number;
+  hmac512_verify(kp: number, kl: number, mp: number, ml: number, tp: number, tl: number): number;
   answer_verify(ptr: number, len: number, nowS: number, skewS: number): number;
   sniff_check(np: number, nl: number, hp: number, hl: number): number;
   rank_run(qp: number, ql: number, ip: number, il: number, limit: number): number;
@@ -328,6 +331,16 @@ export class Kernel {
   /** Constant-time tag check. */
   hmacVerify(key: Uint8Array, msg: Uint8Array, tag: Uint8Array): boolean {
     return this.withBytes(key, (k) => this.withBytes(msg, (m) => this.withBytes(tag, (t) => this.x.hmac_verify(k.ptr, k.len, m.ptr, m.len, t.ptr, t.len)))) === 1;
+  }
+
+  /** sha512@1: SHA-512 of the bytes (hex, 128 characters). */
+  sha512Bytes(b: Uint8Array): string {
+    return hexOf(this.withBytes(b, (p) => this.out(this.x.sha512_digest(p.ptr, p.len))));
+  }
+
+  /** sha512@1: constant-time check of an HMAC-SHA512 tag (64 bytes). The key is used inside the kernel only. */
+  hmac512Verify(key: Uint8Array, msg: Uint8Array, tag: Uint8Array): boolean {
+    return this.withBytes(key, (k) => this.withBytes(msg, (m) => this.withBytes(tag, (t) => this.x.hmac512_verify(k.ptr, k.len, m.ptr, m.len, t.ptr, t.len)))) === 1;
   }
 
   /**

@@ -206,11 +206,11 @@ export async function kernelRpc(proc: string, input: unknown): Promise<KernelRep
 }
 
 /** ORG-S3W: a SIGNED answer that came over WebTransport: the exact answer bytes, the signature text (same as header x-ax-sig) and the mac text (same as x-ax-mac). */
-export type SignedWtReply = { status: number; raw: Uint8Array; sig: string; mac: string };
+export type SignedWtReply = { status: number; raw: Uint8Array; sig: string; mac: string; /** "v2.<128 hex>" or "" */ seal: string };
 
 /** Pure: reads the signed frame of server/rust/wtrpc_core.rs signed_frame. Anything that is not exactly that shape gives null (the caller then uses the signed HTTP/3 call). */
 export function parseSignedFrame(text: string): SignedWtReply | null {
-  let f: { status?: unknown; signed?: unknown; sig?: unknown; mac?: unknown; raw?: unknown };
+  let f: { status?: unknown; signed?: unknown; sig?: unknown; mac?: unknown; seal?: unknown; raw?: unknown };
   try {
     f = JSON.parse(text) as typeof f;
   } catch {
@@ -219,6 +219,7 @@ export function parseSignedFrame(text: string): SignedWtReply | null {
   if (!f || f.signed !== 1 || typeof f.status !== "number" || typeof f.sig !== "string" || typeof f.raw !== "string") return null;
   if (!/^[A-Za-z0-9_-]*$/.test(f.raw) || !/^[A-Za-z0-9_.-]+$/.test(f.sig)) return null;
   const mac = typeof f.mac === "string" && /^[A-Za-z0-9.]+$/.test(f.mac) ? f.mac : "";
+  const seal = typeof f.seal === "string" && /^v2\.[0-9a-f]{128}$/.test(f.seal) ? f.seal : "";
   let raw: Uint8Array;
   try {
     const pad = "=".repeat((4 - (f.raw.length % 4)) % 4);
@@ -226,7 +227,7 @@ export function parseSignedFrame(text: string): SignedWtReply | null {
   } catch {
     return null;
   }
-  return { status: f.status, raw, sig: f.sig, mac };
+  return { status: f.status, raw, sig: f.sig, mac, seal };
 }
 
 /** Refusals the engine sends BEFORE it runs a door (server/rust/wtrpc_glue.rs status_of and the request tag check): nothing was executed, so asking again over HTTP/3 is safe. */

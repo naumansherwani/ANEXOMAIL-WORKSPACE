@@ -268,7 +268,7 @@ async fn handle_stream(mut send: wtransport::SendStream, mut recv: wtransport::R
                                 // HMAC with the session key), the same proofs as the HTTP/3 road. Any reason not to sign gives the plain frame.
                                 let signed = match nonce.as_deref() {
                                     Some(n) => match crate::ansign_glue::sign_for_wt(&proc_for_sig, n, ticket.as_deref(), host, &b).await {
-                                        Some((sig, mac)) => c::signed_frame(status, &crate::ansign_core::b64url_encode(&b), &sig, mac.as_deref()),
+                                        Some((sig, mac, seal)) => c::signed_frame_sealed(status, &crate::ansign_core::b64url_encode(&b), &sig, mac.as_deref(), seal.as_deref()),
                                         None => None,
                                     },
                                     None => None,

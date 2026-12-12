@@ -21,7 +21,7 @@ use ed25519_dalek::{Signer as _, SigningKey};
 use fips204::ml_dsa_65 as m;
 use fips204::traits::{KeyGen, SerDes, Signer as _};
 use hmac::{Hmac, Mac};
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha512};
 use std::io::Read;
 use std::sync::OnceLock;
 
@@ -111,6 +111,15 @@ pub fn mac_hex(key: &[u8], msg: &str) -> Option<String> {
     Some(c::hex_encode(&m.finalize().into_bytes()))
 }
 
+/// THE SEAL: HMAC-SHA512 with the session key over SHA-256 AND SHA-512 of the answer bytes plus the signature text and the mac text ("v2.<128 hex>").
+/// None only if the key is unusable. Made only when the mac exists (same session key), so an answer never carries a seal without its mac.
+pub fn seal_text(key: &[u8], method: &str, path: &str, nonce: &str, ts: i64, body: &[u8], sig_header: &str, mac_header: &str) -> Option<String> {
+    let msg = c::seal_message(method, path, nonce, ts, &c::hex_encode(&Sha256::digest(body)), &c::hex_encode(&Sha512::digest(body)), sig_header, mac_header);
+    let mut m = <Hmac<Sha512> as Mac>::new_from_slice(key).ok()?;
+    m.update(msg.as_bytes());
+    Some(c::format_seal(&c::hex_encode(&m.finalize().into_bytes())))
+}
+
 #[cfg(test)]
 pub const TEST_TICKET: &str = "v1.11111111-2222-3333-4444-555555555555.4102444800.00112233aabbccdd.kid1.deadbeef";
 #[cfg(test)]
@@ -139,8 +148,8 @@ fn keys_page() -> Response {
         return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
     };
     let body = format!(
-        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1}}",
-        c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"seal\":\"{}\"}}",
+        c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER, c::SEAL_ALG
     );
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
 }
@@ -156,7 +165,14 @@ async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u
         if let Some(key) = key.as_deref() {
             let msg = c::mac_message("POST", path, nonce, ts, &c::hex_encode(&Sha256::digest(&bytes)), &h);
             if let Some(mac) = mac_hex(key, &msg) {
-                if let Ok(v) = HeaderValue::from_str(&c::format_mac(&mac)) {
+                let mac_text = c::format_mac(&mac);
+                // the seal (SHA-256 AND SHA-512 under HMAC-SHA512) rides beside the mac
+                if let Some(seal) = seal_text(key, "POST", path, nonce, ts, &bytes, &h, &mac_text) {
+                    if let Ok(v) = HeaderValue::from_str(&seal) {
+                        parts.headers.insert(c::SEAL_HEADER, v);
+                    }
+                }
+                if let Ok(v) = HeaderValue::from_str(&mac_text) {
                     parts.headers.insert(c::MAC_HEADER, v);
                 }
             }
@@ -173,7 +189,7 @@ async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u
 /// WebTransport. The signed text is the one of the HTTP road (door path, the call's nonce, time, SHA-256 of the answer bytes), so the browser kernel checks one thing
 /// whatever the road. None = this door is not a signed door, the nonce is malformed, the answer is too large or signing is off: the caller then sends the plain frame
 /// and the browser asks again over the signed HTTP/3 call. The second value is the mac text (None when the ticket is missing or unknown: the browser refuses that answer).
-pub(crate) async fn sign_for_wt(proc_name: &str, nonce: &str, ticket: Option<&str>, host: &str, body: &[u8]) -> Option<(String, Option<String>)> {
+pub(crate) async fn sign_for_wt(proc_name: &str, nonce: &str, ticket: Option<&str>, host: &str, body: &[u8]) -> Option<(String, Option<String>, Option<String>)> {
     let path = format!("/rpc/{proc_name}");
     if !c::is_signed_path(&path) || !c::valid_nonce(nonce) || body.len() > c::MAX_BODY {
         return None;
@@ -183,7 +199,14 @@ pub(crate) async fn sign_for_wt(proc_name: &str, nonce: &str, ticket: Option<&st
         Some(t) if c::valid_host(host) => resolve_key(t, host).await,
         _ => None,
     };
-    wt_sign_with(k, &path, nonce, now_s(), body, key.as_deref(), None)
+    let ts = now_s();
+    let (sig, mac) = wt_sign_with(k, &path, nonce, ts, body, key.as_deref(), None)?;
+    // the seal exists only together with the mac (same session key)
+    let seal = match (key.as_deref(), mac.as_deref()) {
+        (Some(key), Some(mac)) => seal_text(key, "POST", &path, nonce, ts, body, &sig, mac),
+        _ => None,
+    };
+    Some((sig, mac, seal))
 }
 
 /// The pure part of sign_for_wt (tests call it with fixed keys and a fixed time).
@@ -241,7 +264,7 @@ mod tests {
         let mut rq = cli.post(format!("{base}/rpc/dashboard.summary")).header(c::NONCE_HEADER, NONCE).header("origin", "https://anexomail.com").body("{}");
         if let Some(t) = ticket { rq = rq.header(c::TICKET_HEADER, t); }
         let r = rq.send().await.unwrap();
-        r.headers().get(c::MAC_HEADER).is_none() && r.headers().get(c::SIG_HEADER).is_some()
+        r.headers().get(c::MAC_HEADER).is_none() && r.headers().get(c::SEAL_HEADER).is_none() && r.headers().get(c::SIG_HEADER).is_some()
     }
 
     fn fixed() -> Keys {
@@ -322,6 +345,7 @@ mod tests {
         let mac = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, &c::hex_encode(&Sha256::digest(body)), &h)).unwrap();
         println!("VECTOR_SESSION_KEY={}", std::str::from_utf8(TEST_SESSION_KEY).unwrap());
         println!("VECTOR_MAC={}", c::format_mac(&mac));
+        println!("VECTOR_SEAL={}", seal_text(TEST_SESSION_KEY, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &h, &c::format_mac(&mac)).unwrap());
         assert!(check(&k, "POST", "/rpc/dashboard.summary", NONCE, 1_700_000_000, body, &h));
     }
 
@@ -342,6 +366,7 @@ mod tests {
         let mac = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", path, NONCE, 1_700_000_000, &c::hex_encode(&Sha256::digest(body)), &h)).unwrap();
         println!("VECTOR_SESSION_KEY={}", std::str::from_utf8(TEST_SESSION_KEY).unwrap());
         println!("VECTOR_MAC={}", c::format_mac(&mac));
+        println!("VECTOR_SEAL={}", seal_text(TEST_SESSION_KEY, "POST", path, NONCE, 1_700_000_000, body, &h, &c::format_mac(&mac)).unwrap());
         assert!(c::is_signed_path(path), "the Org door is a signed door");
         assert!(check(&k, "POST", path, NONCE, 1_700_000_000, body, &h));
     }
@@ -387,6 +412,11 @@ mod tests {
         let r = cli.post(format!("{base}/rpc/dashboard.summary")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
         let sig = r.headers().get(c::SIG_HEADER).unwrap().to_str().unwrap().to_string();
         let mac_h = r.headers().get(c::MAC_HEADER).expect("a mac for a good ticket").to_str().unwrap().to_string();
+        // THE SEAL rides with the mac on the HTTP road, and the key page says so
+        let seal_h = r.headers().get(c::SEAL_HEADER).expect("a seal beside the mac").to_str().unwrap().to_string();
+        assert!(c::parse_seal(&seal_h).is_some(), "v2 and 128 hex");
+        assert_eq!(keys["seal"].as_str(), Some(c::SEAL_ALG));
+        assert!(r_no_mac(&cli, &base, None).await, "no ticket: no mac");
         let body2 = r.bytes().await.unwrap();
         let (_, ts2, _, _) = c::parse_header(&sig).unwrap();
         let want = mac_hex(TEST_SESSION_KEY, &c::mac_message("POST", "/rpc/dashboard.summary", NONCE, ts2, &c::hex_encode(&Sha256::digest(&body2)), &sig)).unwrap();
@@ -445,5 +475,41 @@ mod tests {
         assert!(sign_for_wt("organisation.overview", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "a look-alike name");
         assert!(sign_for_wt("org.overview", "0011", Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "a malformed nonce");
         assert!(sign_for_wt("org.overview", NONCE, Some(TEST_TICKET), "anexomail.com", &vec![b'x'; c::MAX_BODY + 1]).await.is_none(), "too large");
+    }
+
+    #[test]
+    fn the_seal_binds_sha256_and_sha512_of_the_answer_to_the_other_proofs() {
+        let k = fixed();
+        let path = "/rpc/mail.counts";
+        let body = b"{\"result\":{\"data\":{\"unread\":3}}}";
+        let ts = 1_700_000_000;
+        let (sig, mac) = wt_sign_with(&k, path, NONCE, ts, body, Some(TEST_SESSION_KEY), Some([3u8; 32])).unwrap();
+        let mac = mac.unwrap();
+        let seal = seal_text(TEST_SESSION_KEY, "POST", path, NONCE, ts, body, &sig, &mac).unwrap();
+        let hex = c::parse_seal(&seal).expect("v2 and 128 hex");
+        // recompute by hand: HMAC-SHA512 over the text with BOTH digests
+        let msg = c::seal_message("POST", path, NONCE, ts, &c::hex_encode(&Sha256::digest(body)), &c::hex_encode(&Sha512::digest(body)), &sig, &mac);
+        let mut m = <Hmac<Sha512> as Mac>::new_from_slice(TEST_SESSION_KEY).unwrap();
+        m.update(msg.as_bytes());
+        assert_eq!(hex, c::hex_encode(&m.finalize().into_bytes()));
+        // every input changes the seal
+        let other = |b: &[u8], p: &str, n: &str, t: i64, s: &str, mc: &str, key: &[u8]| seal_text(key, "POST", p, n, t, b, s, mc).unwrap();
+        assert_ne!(seal, other(b"{\"result\":{\"data\":{\"unread\":4}}}", path, NONCE, ts, &sig, &mac, TEST_SESSION_KEY), "a changed answer");
+        assert_ne!(seal, other(body, "/rpc/mail.labels", NONCE, ts, &sig, &mac, TEST_SESSION_KEY), "another door");
+        assert_ne!(seal, other(body, path, "ffeeddccbbaa99887766554433221100", ts, &sig, &mac, TEST_SESSION_KEY), "another call");
+        assert_ne!(seal, other(body, path, NONCE, ts + 1, &sig, &mac, TEST_SESSION_KEY), "another time");
+        assert_ne!(seal, other(body, path, NONCE, ts, "v1.x.1.a.b", &mac, TEST_SESSION_KEY), "another signature text");
+        assert_ne!(seal, other(body, path, NONCE, ts, &sig, "v1.00", TEST_SESSION_KEY), "another mac text");
+        assert_ne!(seal, other(body, path, NONCE, ts, &sig, &mac, b"another-session-key"), "another session key");
+    }
+
+    #[tokio::test]
+    async fn the_webtransport_answer_carries_the_seal_only_with_its_mac() {
+        // a signed door whose ticket is unknown: signature yes, mac no, seal no (the browser refuses such an answer)
+        if keys().is_none() { return; }
+        let (sig, mac, seal) = sign_for_wt("org.overview", NONCE, Some("v1.test-unknown"), "anexomail.com", b"{}").await.unwrap();
+        assert!(!sig.is_empty() && mac.is_none() && seal.is_none());
+        let (_, mac, seal) = sign_for_wt("org.overview", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.unwrap();
+        assert!(mac.is_some() && seal.as_deref().and_then(c::parse_seal).is_some());
     }
 }

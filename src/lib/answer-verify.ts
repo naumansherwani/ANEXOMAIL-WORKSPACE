@@ -35,6 +35,10 @@ export const SKEW_S = 120;
 export const MAC_DOMAIN = "anexo-awam-answer-mac-v1";
 export const TICKET_HEADER = "x-ax-ticket";
 export const MAC_HEADER = "x-ax-mac";
+/** THE SEAL (his word 13 Dec 2026: add SHA-256 + SHA-512 to the proofs). Same texts as SEAL_DOMAIN, SEAL_HEADER and SEAL_ALG in server/rust/ansign_core.rs (a test keeps them equal). */
+export const SEAL_DOMAIN = "anexo-awam-answer-seal-v2";
+export const SEAL_HEADER = "x-ax-seal";
+export const SEAL_ALG = "hmac-sha512(sha-256+sha-512)";
 
 export function isVerifiedProcedure(procedure: string): boolean {
   const p = procedure.replace(/^\//, "");
@@ -47,7 +51,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -57,7 +61,7 @@ function b64urlToBytes(s: string): Uint8Array {
 
 export type VerifyDeps = {
   fetchFn: typeof fetch;
-  kernel: () => Promise<Pick<Kernel, "answerVerify" | "sha256Bytes" | "hmacVerify"> | null>;
+  kernel: () => Promise<(Pick<Kernel, "answerVerify" | "sha256Bytes" | "hmacVerify"> & Partial<Pick<Kernel, "sha512Bytes" | "hmac512Verify">>) | null>;
   /** The E90 session ticket and key (P4-4). null = none: the answer is refused. */
   session: () => Promise<{ ticket: string; key: Uint8Array } | null>;
   nonce: () => string;
@@ -65,7 +69,7 @@ export type VerifyDeps = {
   base: string;
   token: () => string | null;
   /** ORG-S3W: the WebTransport road. null = not available for this call (the signed HTTP/3 call is made). Absent in old tests = HTTP only. */
-  wt?: (proc: string, input: unknown, nonce: string) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string } | "unsigned" | null>;
+  wt?: (proc: string, input: unknown, nonce: string) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string; seal?: string } | "unsigned" | null>;
   /** Counts a verified call that used the HTTP/3 road (diagnostics only). */
   onHttp?: () => void;
 };
@@ -75,13 +79,18 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1 };
+  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG };
 }
 
 export function resetAnswerKeys(): void {
   keysPromise = null;
+}
+
+/** The lines the seal covers: door, call, time, SHA-256 AND SHA-512 of the answer bytes, the whole signature text, the whole mac text. Equal to seal_message in server/rust/ansign_core.rs. */
+export function sealMessage(path: string, nonce: string, ts: number, bodySha256Hex: string, bodySha512Hex: string, sigHeader: string, macHeader: string): string {
+  return `${SEAL_DOMAIN}\nPOST\n${path}\n${nonce}\n${ts}\n${bodySha256Hex}\n${bodySha512Hex}\n${sigHeader}\n${macHeader}`;
 }
 
 /** The lines the HMAC covers: the same six lines as the signatures, then the whole x-ax-sig header. Equal to mac_message in server/rust/ansign_core.rs. */
@@ -121,6 +130,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   let body: Uint8Array;
   let header: string;
   let macHeader: string;
+  let sealHeader: string;
   // WebTransport first. The answer is only carried here; the checks below are the same for both roads.
   const viaWt = d.wt && keys.wt ? await d.wt(proc, input, nonce).catch(() => null) : null;
   // The door ran but its answer came without a proof: refused, and NOT asked again over HTTP (a write must never run twice).
@@ -130,6 +140,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     body = viaWt.raw;
     header = viaWt.sig;
     macHeader = viaWt.mac;
+    sealHeader = viaWt.seal ?? "";
   } else {
     d.onHttp?.();
     const headers = new Headers({ "content-type": "application/json", "x-ax-nonce": nonce });
@@ -146,6 +157,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     body = new Uint8Array(await res.arrayBuffer());
     header = res.headers.get("x-ax-sig") ?? "";
     macHeader = res.headers.get(MAC_HEADER) ?? "";
+    sealHeader = res.headers.get(SEAL_HEADER) ?? "";
     // The gateway says the engine is down (502 or 503 with no signature at all): the door did not run. That is "engine unreachable", the same as a failed connection,
     // so a package that still has its old path keeps working while the engine restarts; Business Max shows Not available yet. Any other unsigned answer is refused below.
     if ((status === 502 || status === 503) && !header) throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
@@ -166,6 +178,16 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   if (!Number.isSafeInteger(ts)) throw unavailable("mac_ts");
   const msg = new TextEncoder().encode(macMessage(path, nonce, ts, k.sha256Bytes(body), header));
   if (!k.hmacVerify(session.key, msg, tag)) throw unavailable("mac_bad");
+  // Fourth proof (13 Dec 2026): THE SEAL. The kernel hashes the answer bytes with SHA-256 AND SHA-512 and checks the HMAC-SHA512 (session key) over both digests,
+  // the signature text and the mac text, in constant time. Required whenever the engine says it seals; a missing or wrong seal is Data unavailable.
+  if (keys.seal) {
+    if (!k.sha512Bytes || !k.hmac512Verify) throw unavailable("seal_kernel");
+    const sealHex = /^v2\.([0-9a-f]{128})$/.exec(sealHeader)?.[1];
+    if (!sealHex) throw unavailable("seal_missing");
+    const sealTag = Uint8Array.from(sealHex.match(/../g) ?? [], (x) => parseInt(x, 16));
+    const sealMsg = new TextEncoder().encode(sealMessage(path, nonce, ts, k.sha256Bytes(body), k.sha512Bytes(body), header, macHeader));
+    if (!k.hmac512Verify(session.key, sealMsg, sealTag)) throw unavailable("seal_bad");
+  }
 
   const text = new TextDecoder().decode(body);
   let json: unknown = null;
