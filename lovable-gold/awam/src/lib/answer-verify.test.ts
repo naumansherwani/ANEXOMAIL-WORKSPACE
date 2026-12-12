@@ -124,7 +124,7 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
     const rust = readFileSync("server/rust/ansign_core.rs", "utf8");
     const listOf = (name: string) => [...(rust.match(new RegExp(name + ": &\\[&str\\] = &\\[([^\\]]*)\\]"))?.[1] ?? "").matchAll(/"\/rpc\/([^"]+)"/g)].map((m) => m[1]);
     const server = [...listOf("SIGNED_PREFIXES"), ...listOf("SIGNED_AREAS")];
-    expect(server.length).toBe(16);
+    expect(server.length).toBe(17); // AW-SIGNIN S1 (13 Dec 2026): the sign-in session doors (session.) joined the list
     expect(server).toEqual([...VERIFIED_PREFIXES]);
   });
 });

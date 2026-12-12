@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
+import { browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "@/lib/account-sessions-pure";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { exportErrorMessage, startExport } from "@/lib/account-export";
@@ -39,16 +40,6 @@ export const Route = createFileRoute("/app/account")({
   component: AccountPage,
 });
 
-type DeviceSession = {
-  id: string;
-  device: string | null;
-  browser: string | null;
-  ip: string | null;
-  location: string | null;
-  last_seen_at: string;
-  current: boolean;
-};
-
 type DeletionState = {
   scheduled: boolean;
   scheduled_for?: string;
@@ -63,28 +54,6 @@ function deletionErrorText(error: unknown): string {
   if (raw === "email_mismatch") return "That email doesn't match this account.";
   if (raw === "blocked") return "Resolve the items listed above first.";
   return raw || "Try again in a minute.";
-}
-
-function sessionLooksLikeServer(s: DeviceSession): boolean {
-  const blob = `${s.browser || ""} ${s.device || ""}`.toLowerCase();
-  return blob.startsWith("bun/") || blob.includes(" bun/") || blob.startsWith("node/");
-}
-
-function sessionTitle(s: DeviceSession): string {
-  const blob = `${s.browser || ""} ${s.device || ""}`;
-  if (/mozilla\/|applewebkit|win64/i.test(blob)) {
-    const u = blob.toLowerCase();
-    const browser = u.includes("edg/") ? "Edge" : u.includes("firefox") ? "Firefox" : u.includes("chrome") ? "Chrome" : "Browser";
-    const device = u.includes("windows") ? "Windows" : u.includes("mac") ? "Mac" : "Computer";
-    return `${browser} · ${device}`;
-  }
-  if (s.browser && s.device && s.browser !== s.device) return `${s.browser} · ${s.device}`;
-  return s.browser || s.device || "This device";
-}
-
-function sessionMeta(s: DeviceSession): string {
-  const ip = s.ip && s.ip !== "127.0.0.1" && s.ip !== "::1" ? s.ip : null;
-  return [s.location, ip, new Date(s.last_seen_at).toLocaleString()].filter(Boolean).join(" · ");
 }
 
 function AccountPage() {
@@ -106,7 +75,8 @@ function AccountPage() {
 
   const sessions = useQuery<DeviceSession[], ApiError>({
     queryKey: ["auth", "sessions"],
-    queryFn: () => api<DeviceSession[]>("/api/auth/sessions"),
+    // AW-SIGNIN S1 (SQL E233): the Rust door lists the devices that are REALLY signed in; the browser names its own device.
+    queryFn: () => rpc<DeviceSession[]>("session.list", { ua: browserName() }),
     retry: false,
   });
 
@@ -129,13 +99,14 @@ function AccountPage() {
   });
 
   const revoke = useMutation({
-    mutationFn: (id: string) => api(`/api/auth/sessions/${id}`, { method: "DELETE" }),
+    // the Rust door ends the real sign-in session (the old path only stamped a row); no Bun fallback
+    mutationFn: (id: string) => rpc<{ ok: boolean }>("session.end", { id }),
     onSuccess: () => {
       notify.done("Session revoked", "That device has been signed out.");
       void queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] });
     },
     onError: (error: ApiError) =>
-      notify.failed("Could not revoke that session", { description: error.message }),
+      notify.failed("Could not revoke that session", { description: sessionEndErrorText(error.code, error.message) }),
   });
 
   const visibleSessions = (sessions.data ?? []).filter((s) => !sessionLooksLikeServer(s));

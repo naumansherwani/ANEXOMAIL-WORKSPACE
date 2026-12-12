@@ -24,7 +24,7 @@ import type { Kernel } from "./kernel/kernel";
 /** Doors whose answers are verified. Equal to SIGNED_PREFIXES in server/rust/ansign_core.rs (without the /rpc/ part). */
 const FIRST_VERIFIED: readonly string[] = ["dashboard.", "org."];
 /** WT-ALL (13 Dec 2026): the other Rust areas of the Business screens. Equal to SIGNED_AREAS in server/rust/ansign_core.rs. */
-const AREA_VERIFIED: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file."];
+const AREA_VERIFIED: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file.", "session."];
 export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";

@@ -6,6 +6,8 @@
 
 Principle (his words, standing): MAX FIRST = the whole website; every other package follows by price restrictions on gates, endpoints and plans. Basic, Pro, Business, Business Pro stay intact; Premium and Max = same pattern, new colours and UI/UX; the real work is the migration of the Lovable gold code to Rule 52. No new phase starts while a closable gap of the one before is open.
 
+AW-SIGNIN S1 WRITTEN (13 Dec 2026 02:5x PKT, NOT INSTALLED, NOT GREEN): SQL E233 (sessions that really end, sign-in ledger SHA-256 AND SHA-512) + Rust sessx (session.list, session.end, verified doors) + Account page on the Rust doors; checklist docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md AUTH-4..16; next S1b = login and refresh as Rust doors. ANEXOChat input of 01:59 (encryption model, two packages, price proposal) saved in docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md, not locked.
+
 AW-SIGNIN STARTED (his 13 Dec 2026 01:32 PKT word SHURU KERO): its technology table T1 to T8, the eight findings of the Lovable sign-in file and the sub-phases S0 to S4 are in docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md; checklist docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md (gate ids BL-AWAM-AUTH-n). Billing-sync is NO TOUCH by his word. ANEXOChat-only two packages (1080p and 8K, anexochat.anexomail.com): docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md.
 
 MIGRATION PLAN (his 13 Dec 2026 01:18 PKT order): the whole migration of the Lovable gold code, waves A to F with numbers, the ten steps of one area and when Bun reaches zero, is in docs/claude/AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md. Wave A = AW-SIGNIN (P7-AUTH), now.

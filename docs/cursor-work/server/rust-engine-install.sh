@@ -23,6 +23,7 @@
 #   workx  -> server/rust/workx_core.rs + workx_glue.rs (Pro: work.tasks, work.promises, crm.overview + 27 Oct: work.task.create/update, work.followThrough, work.note(.save), calendar.outcome.post — Bun se Rust, Tokio async; gate Pro+)  [koi SQL nahi]
 #   crmx   -> server/rust/crmx_core.rs + crmx_glue.rs (CRM P1+P2: pipelines, custom fields, duplicate merge, web forms; public crm.form.get/submit)  [pehle E92 SQL]
 #   trialx -> server/rust/trialx_core.rs + trialx_glue.rs (trial security/events/holds — Bun se Rust)
+#   sessx  -> server/rust/sessx_core.rs + sessx_glue.rs (AW-SIGNIN S1, 13 Dec 2026: session.list, session.end; the devices that are really signed in, and ending one deletes the real sign-in session)  [pehle E233 SQL]
 #   authx  -> server/rust/authx_core.rs + authx_glue.rs (auth.session: profile+workspace+plan+orgs — har page-load, Bun GET /api/auth/session se Rust)
 #   contx  -> server/rust/contx_core.rs + contx_glue.rs (People/Companies/universal search: contacts.*, companies.*, search.universal — sab plans, Bun se Rust)
 #   basx   -> server/rust/basx_core.rs + basx_glue.rs (storage x5, support.sla(PUBLIC)/drafts/draftDiscard, workspace.setActive — Bun se Rust; support drafts ka login-loophole band)
@@ -60,7 +61,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -229,6 +230,8 @@ CFG={
           "public_call": "public(&proc, &input, &headers)"},
  # authx (Rule 52/56): `auth.session` — har page-load par chalne wali session/profile read. Sirf login. Koi SQL nahi. Login/refresh/logout Bun par (alag migration).
  "authx": {"public": False, "label": "authx", "procs": ['"auth.session"']},
+ # sessx (P7-AUTH AW-SIGNIN S1, 13 Dec 2026, SQL E233): the sign-in session doors. Rust ONLY (no Bun fallback). Their answers are signed (area /rpc/session. in ansign_core.rs).
+ "sessx": {"public": False, "label": "sessx", "procs": ['"session.list"','"session.end"']},
  "trialx": {"public": False, "label": "trialx", "procs": ['"account.signup.security"','"account.signup.events"','"account.signup.holds"']},
  "analytics": {"public": False, "label": "analytics", "procs": ['"analytics.responseDebt"','"analytics.threadEconomics"','"analytics.deepWork"','"analytics.attentionLeaks"','"analytics.promiseSla"','"analytics.forecast"','"analytics.team"','"founderAnalytics.overview"','"billing.revenueTruth"','"kernel.ticket"','"kernel.report"']},
  # wtrpc (Rule 52): `/wt/rpc` — WASM kernel (web-wasm rpc@1) ka ek QUIC session, har call ek bidi stream => wohi dispatch() jo /rpc/<proc> chalata hai.
@@ -777,6 +780,14 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> contx: Rust ne contacts.*/companies.*/search.universal pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> contx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> contx: jawab upar dekhein";;
+      esac;;
+    sessx)
+      r="$(probe session.list '{"input":{}}')"
+      echo "   session.list (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> sessx: Rust ne session.list pakda (nakli login 401 = theek). SQL E233 pehle chali honi chahiye.";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> sessx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> sessx: jawab upar dekhein";;
       esac;;
     authx)
       r="$(probe auth.session '{"input":{}}')"

@@ -36,4 +36,12 @@ for t in account_profiles account_organisations account_org_members trial_accoun
 done
 echo "== 9 SQL ledger: the newest five E files applied"
 tail -5 "${LEDGER:-/var/lib/anexomail/sql-applied.tsv}" 2>/dev/null | cut -c1-90 || echo "ledger file not readable"
+echo "== 10 after SQL E233 (numbers only)"
+if [ "$(P -c "select to_regprocedure('public.signin_counts233()') is not null")" = "t" ]; then
+  echo "E233 counts: $(P -c "select public.signin_counts233()::text" | cut -c1-400)"
+  echo "wall census (must be EMPTY): $(P -c "select coalesce((select string_agg(item, '; ') from public.signin_wall_drift233()), 'EMPTY')" | cut -c1-400)"
+  echo "old ghost rows (dry run, nothing changed): $(P -c "select public.session_legacy_close233(false)::text" | cut -c1-300)"
+else
+  echo "E233: not installed yet"
+fi
 echo "DONE: read only, nothing was changed"

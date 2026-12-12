@@ -87,7 +87,7 @@ pub fn parse_seal(h: &str) -> Option<&str> {
 /// The first signed doors (P4 dashboard, ORG-S1 Org).
 const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
 /// WT-ALL (13 Dec 2026): the other Rust areas of the Business screens.
-const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file."];
+const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file.", "/rpc/session."];
 
 pub fn is_signed_path(path: &str) -> bool {
     SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
@@ -182,6 +182,9 @@ mod tests {
         assert!(!is_signed_path("/rpc/booking.public.book"), "a public door is never signed");
         assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/kernel.ticket") && !is_signed_path("/rpc/locale.bundle"));
         assert!(!is_signed_path("/rpc/mailx.list"), "a look-alike area name is not signed");
+        // AW-SIGNIN S1 (13 Dec 2026): the sign-in session doors are signed; the session read of every page load (auth.session) and look-alike names are not
+        assert!(is_signed_path("/rpc/session.list") && is_signed_path("/rpc/session.end"));
+        assert!(!is_signed_path("/rpc/sessions.list") && !is_signed_path("/rpc/session") && !is_signed_path("/rpc/sessionx.end"));
         assert!(!is_signed_path("/rpc/dashboard"));
         // ORG-S1: every Org door is signed, a look-alike name or the bare prefix is not
         assert!(is_signed_path("/rpc/org.overview"));

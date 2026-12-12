@@ -24,6 +24,7 @@ THE RULE (standing, from this record on): this file is the ONE list of every kno
 | F-01 | Test company showed the founder's own other website name | neutral example domain; his photo. |
 
 | F-32 | Who was who showed since when, never WHO set it | GREEN 12 Dec 23:5x by his paste (E232 installed, CHECK_E232 13 of 13 on the live database, WEB line ran). FIXED in code 12 Dec 22:5x: SQL E232 (actor, door, seal chain SHA-256 AND SHA-512, role door) + WhoWasWho screen line; scratch: selftest twice on plain, enum and old-column shapes, CHECK_E232 13 of 13, reverse tests. NOT INSTALLED, NOT GREEN |
+| F-33 | End this device did not end the real sign-in session; one device became a new row every hour; anon and authenticated held every right on account_sessions; no sign-in ledger; an ended token lived 20 seconds in the engine (findings A1, A2, A3, A5, A6) | FIXED in code 13 Dec 02:5x: SQL E233 + CHECK_E233 (14 rows), Rust sessx (session.list, session.end), Account page, saveSession; scratch database run three times, reverse test, end to end through the real Rust code. NOT INSTALLED, NOT GREEN until his SQL and WEB paste and my live look |
 
 ## OPEN (each needs something that is not Claude's code alone)
 | id | gap | what it waits for |
@@ -93,3 +94,5 @@ F-31 | the kill switch helper broke every Org write door on the live table shape
 | O-39 | CLOSED GREEN 13 Dec 01:2x: THE SEAL installed (his WEB paste) and seen live in my own Chrome tab: key page says seal hmac-sha512(sha-256+sha-512), kernel 0.29.0, signed WebTransport answers accepted on Org, Mail, Dashboard, CRM, no Data unavailable | closed |
 | O-35 | NEW 12 Dec: the role door of E232 (org_member_role_set232) has no Rust procedure and no button yet; team doors (team.members.*) change people without an Org door, so those changes show as not recorded | waits for his demo word (UI law) and the team area of P7 |
 | O-36 | CLOSED 13 Dec (he signed in; my own tab looked, read only): my own live Chrome look is not possible: his dashboard tab is asleep and a new tab lands on the sign-in page (the earlier sign-in has ended) | he signs in once in Chrome; then I look read only |
+| O-40 | NEW 13 Dec: login and refresh still run on the old road (Bun); the Rust twins (two signatures over a browser nonce, no founder branch) are sub-phase S1b | next code after E233 is installed and seen live |
+| O-41 | NEW 13 Dec: 478 old ghost rows of account_sessions (token-hash key) stay untouched; session_legacy_close233 only counts them | his word to apply (they are no longer shown: the list reads the real sign-in sessions) |

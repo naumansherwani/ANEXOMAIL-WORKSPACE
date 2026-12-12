@@ -42,3 +42,16 @@ docs/cursor-work/server/auth-signin-look.sh (read only, numbers and names only) 
 ## 5. SUB-PHASES
 
 S0 this audit and the look (now). S1 session doors: login, refresh, logout, sessions list, end a session (E233 + Rust). S2 sign-up, identity claim, onboarding, profile. S3 password and links (forgot, reset, change, sign-in link, recovery, appeal, oauth callback). S4 the five two-step routes retired after the look shows no enrolled account, his word. Safety: the old road stays until each twin is proven with a real sign-in by him; every install prints its rollback line. Billing-sync is NOT part of this phase and is not touched (his word).
+
+## 6. HIS LOOK PASTE (13 Dec 2026 01:59 PKT) AND WHAT S1 DID WITH IT
+
+Facts of the paste (read only): account_sessions has NO sid column; anon AND authenticated hold EVERY right on it (worse than the repo file said); row level security on, not forced, one select policy; 553 rows, 478 "live", 11 accounts, 132 live rows on one account, 343 live rows older than 30 days (ghosts of the token-hash key); auth.sessions 367 rows for 18 accounts; the door owner (postgres) MAY delete from auth.sessions and auth.refresh_tokens; two-step: 0 factors, 0 accounts (so S4 can retire the five routes on his word); signup_holds and identity_claims do not exist; newest applied E file E232.
+
+S1 IN CODE (written and tested, see docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md AUTH-4 to AUTH-16):
+- SQL E233 (docs/cursor-work/sql/E233_signin_sessions_and_events.sql, CHECK_E233.sql 14 rows): A1 fixed (session_end233 deletes the real sign-in session), A2 fixed (one row per sign-in session, column sid), A3 fixed (no client right, restrictive deny policies, truncate wall), A5 fixed (signin_events233, SHA-256 AND SHA-512 chain, every line checked when written).
+- Rust sessx (session.list, session.end): A6 fixed (the engine forgets an ended session at once); verified doors (footer road, four proofs).
+- The Account page asks the Rust doors; the old sign-in code writes one row per session.
+NOT IN S1 (next step S1b): login and refresh as Rust doors (T4: two signatures over a browser nonce; A4: no founder branch). They stay on the old road until the Rust twins are proven by his real sign-in.
+NOT CHANGED BY THE INSTALL: his 478 old rows. session_legacy_close233 only counts them (dry run); they are stamped ended only on his word. The list no longer reads them: it reads the real sign-in sessions.
+HONEST LIMITS: a sign-in session that began before E233 has no device name until that device opens the Account page (it then names itself) or signs in again; such a line reads "Earlier sign-in". The list shows at most 100 sessions. The Rust doors do not see the network address of the caller (the engine dispatch has no headers), so the address on a line comes from the sign-in code only.
+

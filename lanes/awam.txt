@@ -515,6 +515,7 @@ docs/cursor-work/sql/CHECK_E229.sql
 docs/cursor-work/sql/CHECK_E230.sql
 docs/cursor-work/sql/CHECK_E231.sql
 docs/cursor-work/sql/CHECK_E232.sql
+docs/cursor-work/sql/CHECK_E233.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -614,6 +615,7 @@ docs/cursor-work/sql/E22_plan_replacement.sql
 docs/cursor-work/sql/E230_package_limit_door.sql
 docs/cursor-work/sql/E231_org_export_and_refused.sql
 docs/cursor-work/sql/E232_org_who_set_the_role.sql
+docs/cursor-work/sql/E233_signin_sessions_and_events.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
@@ -862,6 +864,8 @@ server/lib/plan-tier-names.test.ts
 server/lib/plan.ts
 server/lib/probation.test.ts
 server/lib/probation.ts
+server/lib/session-id.test.ts
+server/lib/session-id.ts
 server/lib/supa.ts
 server/lib/webauthn.ts
 server/mail-worker.ts
@@ -1033,6 +1037,8 @@ server/rust/rooms_glue.rs
 server/rust/rust-toolchain.toml
 server/rust/security_core.rs
 server/rust/security_glue.rs
+server/rust/sessx_core.rs
+server/rust/sessx_glue.rs
 server/rust/setx_core.rs
 server/rust/setx_glue.rs
 server/rust/signx_core.rs
@@ -1422,6 +1428,8 @@ src/i18n/zh-CN.json
 src/lib/00-FOUNDER-TECH-RULE.md
 src/lib/account-export.ts
 src/lib/account-integrity.ts
+src/lib/account-sessions-pure.test.ts
+src/lib/account-sessions-pure.ts
 src/lib/admin-center.ts
 src/lib/ai-automation.ts
 src/lib/ai-billing.ts

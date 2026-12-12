@@ -9,6 +9,7 @@ import * as identityGuard from "../lib/identity-guard";
 import { FOUNDER_PORTAL, decide as hostDecide, founderHosts, guardMode, requestHost } from "../lib/founder-host-guard";
 import { fingerprintFrom } from "../lib/identity-guard";
 import { shapeFromSignals, verifyDeviceKeyProof } from "../lib/identity-vault";
+import { tokenSessionId } from "../lib/session-id";
 import { cleanCode, consumeChallenge, createChallenge, peekChallenge } from "../lib/mfa-challenge";
 
 hardenSupabaseAuth();
@@ -230,20 +231,42 @@ async function saveSession(userId: string, token: string, req: any) {
   const ua = String(req.headers["user-agent"] || "").slice(0, 300);
   if (isServerUserAgent(ua)) return;
   const { browser, device } = describeUserAgent(ua);
-  await getAdmin()
-    .from("account_sessions")
-    .upsert(
-      {
-        user_id: userId,
-        token_hash: tokenHash(token),
-        device,
-        browser,
-        ip: clientIp(req),
-        last_seen_at: new Date().toISOString(),
-        revoked_at: null,
-      },
-      { onConflict: "token_hash" },
-    );
+  // AW-SIGNIN S1 (SQL E233): ONE row per sign-in session (keyed by the session id), not one per token refresh. A failure here never stops a sign-in;
+  // when E233 is not installed yet (or the token has no session id) the old row keyed by the token hash is written as before.
+  const sid = tokenSessionId(token);
+  if (sid) {
+    try {
+      const { data, error } = await getAdmin().rpc("session_touch233", {
+        p_user: userId,
+        p_sid: sid,
+        p_token_hash: tokenHash(token),
+        p_device: device,
+        p_browser: browser,
+        p_ip: clientIp(req),
+      });
+      if (!error && (data as { ok?: boolean } | null)?.ok === true) return;
+    } catch {
+      /* fall through to the old row */
+    }
+  }
+  try {
+    await getAdmin()
+      .from("account_sessions")
+      .upsert(
+        {
+          user_id: userId,
+          token_hash: tokenHash(token),
+          device,
+          browser,
+          ip: clientIp(req),
+          last_seen_at: new Date().toISOString(),
+          revoked_at: null,
+        },
+        { onConflict: "token_hash" },
+      );
+  } catch {
+    /* the device list is a convenience; a sign-in never fails because of it */
+  }
 }
 
 /** FOUNDER PROTOCOL: authority `public.founder_accounts`. Founder par awam ka claim/onboarding flow kabhi nahi. */

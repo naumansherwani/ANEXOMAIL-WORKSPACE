@@ -12007,6 +12007,20 @@
   {"id": "BL-AWAM-ORG-184", "file": "docs/claude/AWAM-PARITY-PLUS-AND-FOOTER-ROAD-LAW-13DEC.md", "must": "Rule 1c: THE SEAL", "status": "ok", "why": "ORG-184: the four proofs written as law, package table updated", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-AUTH-1", "file": "docs/cursor-work/server/auth-signin-look.sh", "must": "may a door of ours END a sign-in session?", "status": "ok", "why": "AUTH-1: the read-only sign-in look asks the live database before any sign-in SQL is written."},
   {"id": "BL-AWAM-AUTH-2", "file": "src/routes/app.account.tsx", "must": "end sessions and manage your passkeys and password.", "status": "ok", "why": "AUTH-2: the Account page description promises no two-step verification."},
-  {"id": "BL-AWAM-AUTH-3", "file": "docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md", "must": "THE TECHNOLOGY OF AW-SIGNIN", "status": "ok", "why": "AUTH-3: technology T1 to T8 and the findings are written before sign-in code."}
+  {"id": "BL-AWAM-AUTH-3", "file": "docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md", "must": "THE TECHNOLOGY OF AW-SIGNIN", "status": "ok", "why": "AUTH-3: technology T1 to T8 and the findings are written before sign-in code."},
+  {"id": "BL-AWAM-AUTH-4", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "account_sessions_sid_uq233", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): one row per sign-in session"},
+  {"id": "BL-AWAM-AUTH-5", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "account_sessions_deny_del233", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): client roles lose every right, restrictive deny policies"},
+  {"id": "BL-AWAM-AUTH-6", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "E233: ledger line hash is wrong", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): the sign-in ledger checks SHA-256 AND SHA-512 of every line"},
+  {"id": "BL-AWAM-AUTH-7", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "delete from auth.sessions s where s.id = p_target and s.user_id = p_user", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): ending a device deletes the real sign-in session"},
+  {"id": "BL-AWAM-AUTH-8", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "create or replace function public.session_list233", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): the list reads the real sign-in sessions"},
+  {"id": "BL-AWAM-AUTH-9", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "'dry_run', true, 'ghost_rows'", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): ghost rows closer is a dry run by default"},
+  {"id": "BL-AWAM-AUTH-10", "file": "docs/cursor-work/sql/CHECK_E233.sql", "must": "E233 the wall census is EMPTY on the live database", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): wall census, DDL guard, CHECK file"},
+  {"id": "BL-AWAM-AUTH-11", "file": "server/rust/sessx_glue.rs", "must": "\"session_end233\"", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): Rust doors session.list and session.end"},
+  {"id": "BL-AWAM-AUTH-12", "file": "server/rust/sessx_glue.rs", "must": "fn forget_session(sid: &str)", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): the engine forgets an ended session at once"},
+  {"id": "BL-AWAM-AUTH-13", "file": "server/rust/ansign_core.rs", "must": "\"/rpc/session.\"", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): the session doors are verified doors"},
+  {"id": "BL-AWAM-AUTH-14", "file": "src/routes/app.account.tsx", "must": "rpc<{ ok: boolean }>(\"session.end\", { id })", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): the Account page asks the Rust doors"},
+  {"id": "BL-AWAM-AUTH-15", "file": "server/routes/auth.ts", "must": "rpc(\"session_touch233\"", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): the old sign-in code writes one row per sign-in session"},
+  {"id": "BL-AWAM-AUTH-16", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"sessx\": {\"public\": False", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): installer registers sessx"},
+  {"id": "BL-AWAM-AUTH-17", "file": "src/lib/answer-verify.ts", "must": "\"file.\", \"session.\"]", "status": "ok", "why": "AW-SIGNIN S1 (13 Dec 2026): browser list carries the session doors"}
  ]
 }
