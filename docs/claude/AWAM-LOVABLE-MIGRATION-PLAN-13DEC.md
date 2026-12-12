@@ -1,0 +1,47 @@
+
+# AWAM: THE MIGRATION PLAN OF THE LOVABLE GOLD CODE (his 13 Dec 2026 01:18 PKT order: LOVABLE KE GOLD CODES KO MIGRATION KA PLAN DO, TUMSE YEH KAAM LENA HAIN, ZARURI HAIN)
+
+SIDE: AWAM main line. This is the plan of P7 AW-MIGRATE, one list, in order. It invents nothing new: it is his 15 Nov migration rule, the strict order file (AWAM-PHASE-ORDER-10DEC.md) and the Diamond formula (AWAM-DIAMOND-CODES-FORMULA-10DEC.md) put on one page with today's numbers. Founder and Hub code are never touched by it. Polar code is never touched.
+
+## 1. Where we stand (from docs/claude/ENDPOINT-PACKAGE-MAP.csv, awam only: 386 endpoints)
+
+| State | Count | What |
+|---|---|---|
+| Rust twin installed and on the footer road | 162 + Org 21 | Pro eight areas, Basic Rust-first areas, the Org area (GREEN) |
+| Still Bun-only, to migrate | 193 | auth 18, billing-sync 5, settings 6, security 2, CRM 9, files 11, Org one-click export 1, ANEXOChat 141 |
+| Not migrated on purpose | 12 | two-step sign-in 5 (his law: no 2FA in awam), Polar 5 (never touched), old trial 2 (rebuilt from zero, last) |
+
+## 2. What one migrated area is (the same ten steps every time, nothing skipped)
+
+1. READ ONLY: the frozen Lovable file is the spec; every screen call of the area is listed (rpcOrRest or direct api()); the live table shapes are printed by a read-only look before any SQL.
+2. Checklist lines with gate ids, written WITH the code (the gate looks into the code).
+3. Steel SQL (E-file + CHECK, SQL Super Advance law: run twice, reverse test, scratch database built from the real files).
+4. Rust twin (Tokio, Axum), writes only through SQL doors, parity test Rust equals Bun.
+5. Loophole pass on the Lovable file (what it did wrong is fixed, not copied).
+6. The footer road: the area joins the verified list, so every answer travels WebTransport first with signed HTTP/3 as the fallback and carries the four proofs (Ed25519, ML-DSA-65, HMAC-SHA256, the SHA-256 and SHA-512 seal), checked by the Rust WASM kernel.
+7. Screens: no change when they already call rpcOrRest; a direct api() call is moved to the Rust door.
+8. His ONE SQL line (only when an E-file is new) and ONE WEB line.
+9. My live Chrome look in my own tab, autofix of anything found.
+10. GREEN only as WIRED: YES / REAL: YES. The Bun route is switched off only after that and on his word. The Lovable copy stays for ever as the spec.
+
+## 3. The order (waves), with the reason for each place
+
+| Wave | Area | Endpoints | Packages | Why here |
+|---|---|---|---|---|
+| A (NOW) | AW-SIGNIN, P7-AUTH: sessions, sign-up, password and links (S0 to S3); two-step routes retired (S4) | 18 (+5 retired) | all six | His order: the second hardest first; every package passes this door |
+| B | Settings 6, Security 2, CRM 9 | 17 | Business and above (CRM 2 from Business Pro) | Small, finishes the foundation, removes Not available yet tiles on Max |
+| C | Billing-sync 5 | 5 | all six | Money reads; Polar itself untouched; display already GREEN (E230) |
+| D | Files 11 (and the Org one-click export with the awam Export and Delete phase) | 12 | Business and above | Attachments use Tokio, Rust and WebTransport; export joins Hub U13 |
+| E | Mail areas (AW4 mailbox look: his demo first, same look for every package, colours by package) | Rust twins exist; screens and remaining direct calls | all six | Needs waves A to D under it |
+| F | ANEXOChat with MoQ | 141 | Business and above | The hardest; its own long slot on his word; blueprint line by line |
+| Last | P8 Polar products (his hands), P9 people and domain, P10 Premium and Max numbers and price restrictions, trial rebuilt from zero | | | His standing order: restrictions come last |
+
+Parked by his word, they come back on his word: the Org role button demo (Parity Plus) and the Org P-lines ORG-138..146, ORG-S4 (Hub lane).
+
+## 4. When Bun reaches zero
+
+Bun is switched off per package only when every area that package uses is GREEN: Pro keeps its fallback until the end; Max has none already. After wave A to D only ANEXOChat (141) remains on Bun; after wave F Bun is zero and the footer line Rust engine is true for the whole site.
+
+## 5. Rules that hold through every wave
+
+No mock data. A test account is a real user. One SQL line and one WEB line. No outside company. Port red line. Founder, Hub and awam never mixed. Every reply names side, phase and sub-phase and carries the package table. No date is promised that cannot be kept: each area is written, installed and seen live before it is green (target of the whole awam site: 20 Jan 2027, his word).
