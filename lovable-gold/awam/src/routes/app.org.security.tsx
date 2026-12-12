@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { KeyRound, MapPin, Monitor, Siren } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
+import { EndAccessButton } from "@/components/app/org/EndAccess";
 import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
+import { StaffAccessSection } from "@/components/app/org/StaffAccess";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
@@ -221,6 +223,7 @@ function SecurityPage() {
                         <span className="ax-caption ml-auto text-muted-foreground">
                           {relativeTime(g.granted_at)}
                         </span>
+                        {g.state === "active" && <EndAccessButton grantId={g.id} />}
                       </li>
                     ))}
                   </ul>
@@ -230,6 +233,8 @@ function SecurityPage() {
           </div>
         </div>
       </section>
+
+      <StaffAccessSection />
     </div>
   );
 }

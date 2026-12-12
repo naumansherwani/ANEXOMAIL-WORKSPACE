@@ -14,7 +14,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 /* ------------------------------------------------------------------ types */
 
@@ -490,4 +490,66 @@ export function useImpersonate() {
     "/api/founder/org/impersonate",
     [["org", "audit"]],
   );
+}
+
+/* ---------------------------------------------------------- ORG-S3 (12 Dec 2026): Rust-only doors (SQL E224 and E231), no Bun twin exists, so they are called with rpc(), never with a Bun fallback */
+
+export type StaffAccessLine = { seq: number; actor: string; action: string; target: string | null; ip: string | null; hash: string; created_at: string };
+
+/** Every time Anexomail staff touched this company's data: the lines "staff.access:<scope>" on the company's own chain. */
+export function useStaffAccess() {
+  return useQuery<{ entries: StaffAccessLine[] }, ApiError>({
+    queryKey: ["org", "staff-access"],
+    queryFn: () => rpc<{ entries: StaffAccessLine[] }>("org.staffAccess", {}),
+    retry: false,
+  });
+}
+
+/** End an emergency grant now (owner or admin). The SQL door works even while writes are switched off: ending access is a safety action. */
+export function useEndBreakGlass() {
+  const qc = useQueryClient();
+  return useMutation<{ id: string; state: string }, ApiError, { grant_id: string }>({
+    mutationFn: (input) => rpc<{ id: string; state: string }>("org.breakGlass.revoke", input),
+    onSuccess: () => {
+      for (const key of [["org", "break-glass"], ["org", "audit"], ["org", "staff-access"]]) void qc.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
+export type MemberAsOf = { user_id: string; email: string | null; role: string | null; status: string | null; department: string | null; mfa: boolean | null; active: boolean; since: string };
+export type MembersAsOf = { as_of: string; known_since: string | null; complete: boolean; members: MemberAsOf[] };
+
+/** The people and their roles as they were at a moment (from the append-only member history of E224). */
+export function useMembersAsOf() {
+  return useMutation<MembersAsOf, ApiError, { at: string }>({
+    mutationFn: (input) => rpc<MembersAsOf>("org.membersAsOf", input),
+  });
+}
+
+export type LedgerExportFile = {
+  export_id: string;
+  format: "csv" | "json";
+  filename: string;
+  content: string;
+  rows: number;
+  sha256: string;
+  sha512: string;
+  expires_at: string;
+  line_seq: number;
+};
+
+/** Make an export (SQL E231): the export is itself a ledger line, both hashes are kept, the link expires. */
+export function useMakeExport() {
+  const qc = useQueryClient();
+  return useMutation<LedgerExportFile, ApiError, { format: "csv" | "json"; filter: Record<string, unknown> }>({
+    mutationFn: (input) => rpc<LedgerExportFile>("org.export.make", input),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["org", "audit"] }),
+  });
+}
+
+/** Download an export again while its link lives; the database refuses an expired link and a changed chain. */
+export function useFetchExport() {
+  return useMutation<LedgerExportFile, ApiError, { export_id: string }>({
+    mutationFn: (input) => rpc<LedgerExportFile>("org.export.fetch", input),
+  });
 }

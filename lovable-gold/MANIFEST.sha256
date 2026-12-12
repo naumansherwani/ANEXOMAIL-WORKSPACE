@@ -358,8 +358,12 @@ a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/compo
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/migrate/00-FOUNDER-TECH-RULE.md
 1142ff3adc903f76f5acb40fc55d168f38c561b5cad538b979e672e98c6d7672  awam/src/components/app/migrate/ImportMailPage.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/org/00-FOUNDER-TECH-RULE.md
-c6b74a3c343e682e2c75ed762e607fbc0e0c8680f2121809b586fdf0dabdb16d  awam/src/components/app/org/LedgerPanel.tsx
+19e2f4156be8b95b4c57382f21caa045566394690df336fa43cac3755afa1821  awam/src/components/app/org/EndAccess.tsx
+f9da9f571e4088a018731e0567cd3f889427901403da212a55c35e46760aed8c  awam/src/components/app/org/LedgerExport.tsx
+09d64e37df992ee5465b3cb1b4a46036a03f70de9412aae21b24feba5927a8a6  awam/src/components/app/org/LedgerPanel.tsx
 c492144dbe4853c3d8be186bd2bacb138eafd09e39c8406ffcdbf94d80a3dfd5  awam/src/components/app/org/OrgBits.tsx
+0e3d0bdf392114f838935fb3b86f958105aad4fc4950abefe55a7ade6c6cda35  awam/src/components/app/org/StaffAccess.tsx
+d9fa3dc92522a3baa947b40f4e09990a7c29f345323c23fda5b6eb086b233f54  awam/src/components/app/org/WhoWasWho.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/people/00-FOUNDER-TECH-RULE.md
 14ca03505a4ebfc2c4c1a946066709a37ad389853db8d7043003f60dd9794716  awam/src/components/app/people/Bits.tsx
 e6a0ad41d52df8de49e0236796c13fd08845b95b9db6bf5a2e785c7169f17d9b  awam/src/components/app/people/CompanyProfile.tsx
@@ -671,7 +675,9 @@ b393f26dbba8645d74349eb99e336dbf01be41bdaaaa6c9a26e513190217f611  awam/src/lib/n
 acad585448b140118fe3a989e96291c6d4e32d2baa714cd43de3d16e2865d322  awam/src/lib/notify.ts
 2d14d739b85f7beb3117ec40527e95ed54c368418d786522562b6c2b883a4f02  awam/src/lib/offline.ts
 221df989c49693756a89a5324a9bd054add669dbd4bd7b5fba0172dbc5275155  awam/src/lib/org-export.ts
-6c20536f9716df6a334135d89ef7eef5cc17eb167351c2544c898d5cc349fb31  awam/src/lib/org.ts
+608b116d4bf2e4bcf2c7f96193cc2d7885b88efa0d42b5d887f37ff6abd6f6e9  awam/src/lib/org-ledger-pure.test.ts
+ee5ded1a1318f421d994db5989e31502752333dbe480999d799ad8fbe2074e08  awam/src/lib/org-ledger-pure.ts
+938e0596b7d0e447a32584017d8d0337c749f0256db8e8d34ee3023a2d18c1e6  awam/src/lib/org.ts
 e057de6fce5230670ad270ce66acdf01bbaf891e7ae94c24b3669fe2d1dee18a  awam/src/lib/outcomes.test.ts
 f4f9a63456d0242654d83d6957dc234d5555518372eccf345c94397f1bd8ea79  awam/src/lib/outcomes.ts
 233e842b65a6b645214346ef2a47de62dd62099fbade14d56368117dfa2f219a  awam/src/lib/overlap-focus.test.ts
@@ -839,10 +845,10 @@ c569c113d0f30c8c3ff71f7a9a8899067a834ef7550f1e321bf33f0297b978ea  awam/src/route
 4cb6c978d9fb4e5e8d20b3fb7df03c28893dd7fd4dc725d07c418b1c5aa1ffea  awam/src/routes/app.org.emoji.tsx
 3a91c9e5b69bd08a93a9065f87e5e7e9ef7cba1de284245d727b5f7c40e27ef8  awam/src/routes/app.org.graph.tsx
 53b981845d3af9621b45d8a742cfd7806b99165ff2734d9ed8a2a77a9596bc23  awam/src/routes/app.org.index.tsx
-a6dd87506b645e9e758c3912db707f87d09a700eedc5a4676814db77aa1720f9  awam/src/routes/app.org.members.tsx
+a3ff843d13915c0f8f907010e812f8f7cd3fdd0efd4829acd2d7e3a7e053aa16  awam/src/routes/app.org.members.tsx
 63e17d20e18afd96fa9463c4fac0825ea479dab72d8d40cb885fd6d44a0f7985  awam/src/routes/app.org.policies.tsx
 2a7d30d167c175962522a1666f00e354e6be20c003e10a98e8abbf994f484c10  awam/src/routes/app.org.roles.tsx
-9236dca400b4eb659113fac44e3897976fefda14a55cf1190550b0c4f3ffca5e  awam/src/routes/app.org.security.tsx
+10439ae8749379c467957dbeb909b59a3c809adfcde2500ecd05350193a63e48  awam/src/routes/app.org.security.tsx
 c3a1f12a640bb274e46f4508db9c17455bffe4ef8eca940d39cebf790360855b  awam/src/routes/app.org.tsx
 423eb4164a4dceb49c5020db3eec643b02b44c49db32bb985674979b155f3ed9  awam/src/routes/app.people.tsx
 291c1cb00dea0c32dde0250dc941e9c2dd4dad7842e7cfa0df302af905012ab0  awam/src/routes/app.perf.budgets.tsx

@@ -89,7 +89,12 @@ pub fn error_status(code: &str) -> u16 {
         "forbidden" => 403,
         "owner_protected" | "admin_needs_owner" | "grant_already_active" | "grant_not_active" | "no_active_grant" => 409,
         "org_writes_disabled" => 423,
-        "revoke_burst" => 429,
+        "revoke_burst" | "export_burst" => 429,
+        // ORG-S3 (12 Dec 2026): the export doors of SQL E231
+        "bad_format" => 400,
+        "export_not_found" => 404,
+        "nothing_to_export" | "export_changed" | "too_many_lines" => 409,
+        "expired" => 410,
         _ => 500,
     }
 }
@@ -295,6 +300,43 @@ pub fn num_of(v: Option<&str>) -> i64 {
     v.and_then(|t| t.trim().parse::<f64>().ok()).map(|f| f as i64).unwrap_or(0)
 }
 
+/* ------------------------------------------------------------------ ORG-S3 export (12 Dec 2026) */
+
+/// The two formats of an export (a closed list; the SQL door checks it again).
+pub fn export_format_ok(f: &str) -> bool {
+    f == "csv" || f == "json"
+}
+
+/// The columns of the CSV export, in the words of the ledger screen.
+pub const EXPORT_COLUMNS: [&str; 9] = ["Line", "Time (UTC)", "Person", "Action", "Target", "Network address", "Result", "Kind", "Hash"];
+
+/// One CSV cell. Every cell is quoted and a quote is doubled, so a comma, a quote or a line break can never move a value into another column.
+/// CSV INJECTION: a cell that begins with = + - @ or a tab or a carriage return can be run as a formula by a spreadsheet, so it gets a leading apostrophe (the OWASP rule).
+/// A character that is not text (NUL and the other control characters except tab, line feed and carriage return) is dropped.
+pub fn csv_cell(s: &str) -> String {
+    let clean: String = s.chars().filter(|c| !c.is_control() || matches!(c, '\t' | '\n' | '\r')).collect();
+    let danger = matches!(clean.chars().next(), Some('=' | '+' | '-' | '@' | '\t' | '\r'));
+    let mut t = String::with_capacity(clean.len() + 3);
+    if danger {
+        t.push('\'');
+    }
+    t.push_str(&clean);
+    format!("\"{}\"", t.replace('"', "\"\""))
+}
+
+/// One CSV line (no line end).
+pub fn csv_line(cells: &[&str]) -> String {
+    cells.iter().map(|c| csv_cell(c)).collect::<Vec<_>>().join(",")
+}
+
+/// The file name of an export: only the first eight characters of its id (a uuid, checked) and a closed extension.
+pub fn export_filename(format: &str, id: &str) -> Option<String> {
+    if !export_format_ok(format) || !is_uuid(id) {
+        return None;
+    }
+    Some(format!("anexomail-ledger-{}.{}", &id[..8].to_ascii_lowercase(), format))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -422,5 +464,45 @@ mod tests {
         assert_eq!(num_of(None), 0);
         assert_eq!(CAPS.len(), 10);
         assert_eq!(ROLE_CARDS[0].0, "owner");
+    }
+    #[test]
+    fn export_csv_cells_are_safe_in_a_spreadsheet() {
+        // plain text passes, quoted
+        assert_eq!(csv_cell("member.revoke"), "\"member.revoke\"");
+        // a quote is doubled, a comma and a line break stay inside the cell
+        assert_eq!(csv_cell("a\"b,c\nd"), "\"a\"\"b,c\nd\"");
+        // CSV injection: each dangerous first character gets an apostrophe
+        for bad in ["=1+1", "+1", "-1", "@SUM(A1)", "\tcmd", "\rcmd"] {
+            assert!(csv_cell(bad).starts_with("\"'"), "{bad:?} must be neutralised: {}", csv_cell(bad));
+        }
+        // a dangerous character in the middle is harmless
+        assert_eq!(csv_cell("a=b"), "\"a=b\"");
+        // control characters other than tab, line feed and carriage return are dropped
+        assert_eq!(csv_cell("a\u{0}b\u{7}c"), "\"abc\"");
+        // unicode and the empty cell
+        assert_eq!(csv_cell("é 日本語"), "\"é 日本語\"");
+        assert_eq!(csv_cell(""), "\"\"");
+        // a line is the cells joined by commas
+        assert_eq!(csv_line(&["1", "=x"]), "\"1\",\"'=x\"");
+        assert_eq!(EXPORT_COLUMNS.len(), 9);
+    }
+
+    #[test]
+    fn export_format_name_and_codes_are_closed() {
+        assert!(export_format_ok("csv") && export_format_ok("json"));
+        assert!(!export_format_ok("xlsx") && !export_format_ok("CSV") && !export_format_ok(""));
+        let id = "123E4567-e89b-12d3-a456-426614174000";
+        assert_eq!(export_filename("csv", id).as_deref(), Some("anexomail-ledger-123e4567.csv"));
+        assert_eq!(export_filename("json", id).as_deref(), Some("anexomail-ledger-123e4567.json"));
+        assert_eq!(export_filename("exe", id), None);
+        assert_eq!(export_filename("csv", "../../etc/passwd"), None);
+        assert_eq!(error_status("export_burst"), 429);
+        assert_eq!(error_status("revoke_burst"), 429);
+        assert_eq!(error_status("expired"), 410);
+        assert_eq!(error_status("export_not_found"), 404);
+        assert_eq!(error_status("nothing_to_export"), 409);
+        assert_eq!(error_status("export_changed"), 409);
+        assert_eq!(error_status("too_many_lines"), 409);
+        assert_eq!(error_status("bad_format"), 400);
     }
 }

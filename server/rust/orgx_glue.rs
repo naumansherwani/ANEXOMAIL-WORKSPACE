@@ -53,6 +53,8 @@ pub fn owns(proc: &str) -> bool {
             | "org.chainProof"
             | "org.membersAsOf"
             | "org.riskScan"
+            | "org.export.make"
+            | "org.export.fetch"
     )
 }
 
@@ -235,6 +237,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         "org.chainProof" => chain_proof(&c, input).await,
         "org.membersAsOf" => members_as_of(&c, input).await,
         "org.riskScan" => risk_scan(&c).await,
+        "org.export.make" => export_make(&c, input).await,
+        "org.export.fetch" => export_fetch(&c, input).await,
         _ => fail(StatusCode::NOT_FOUND, "procedure_not_in_rust", proc),
     }
 }
@@ -847,4 +851,79 @@ async fn risk_scan(c: &Ctx) -> Resp {
         Ok(v) => crate::ok(json!({ "opened": jv(&v, "opened"), "by_kind": jv(&v, "by_kind") })).into_response(),
         Err(r) => r,
     }
+}
+
+/* ------------------------------------------------------------------ ORG-S3 export (12 Dec 2026, SQL E231) */
+
+/// Make an export of the company's own ledger lines (input: format csv or json, filter {kinds, result, q, from, to}, ttl_minutes). The SQL door re-checks the role, writes the chain line "export.make",
+/// keeps SHA-256 AND SHA-512 of the canonical text, limits ten exports in ten minutes and sets the expiry. This function only shapes the input and builds the file text from the lines the database gives back.
+async fn export_make(c: &Ctx, input: &Value) -> Resp {
+    if let Some(r) = need(c, "org.audit.read") {
+        return r;
+    }
+    let format = st(input, "format").to_ascii_lowercase();
+    if !oc::export_format_ok(&format) {
+        return fail_code("bad_format");
+    }
+    let filter = input.get("filter").cloned().unwrap_or_else(|| json!({}));
+    if !filter.is_object() {
+        return fail_code("bad_input");
+    }
+    let ttl = match int_of(input, "ttl_minutes") {
+        n if n <= 0 => 120,
+        n => n.clamp(5, 1440),
+    };
+    let made = match door(
+        "org_export_make231",
+        json!({ "p_org": c.org, "p_actor": c.id, "p_actor_label": c.label, "p_format": format, "p_filter": filter, "p_ip": Value::Null, "p_ttl_minutes": ttl }),
+    )
+    .await
+    {
+        Ok(v) => v,
+        Err(r) => return r,
+    };
+    export_file(c, &st(&made, "id")).await
+}
+
+/// Download an export again while its link lives (input export_id). The SQL door refuses an expired link and a changed chain.
+async fn export_fetch(c: &Ctx, input: &Value) -> Resp {
+    if let Some(r) = need(c, "org.audit.read") {
+        return r;
+    }
+    let id = st(input, "export_id");
+    if !oc::is_uuid(&id) {
+        return fail_code("export_not_found");
+    }
+    export_file(c, &id).await
+}
+
+async fn export_file(c: &Ctx, id: &str) -> Resp {
+    let v = match door("org_export_fetch231", json!({ "p_org": c.org, "p_actor": c.id, "p_id": id })).await {
+        Ok(v) => v,
+        Err(r) => return r,
+    };
+    let rows = rows_of(&jv(&v, "rows"));
+    let format = st(&v, "format");
+    let filename = match oc::export_filename(&format, id) {
+        Some(f) => f,
+        None => return fail_code("bad_format"),
+    };
+    let content = if format == "csv" {
+        let mut out = oc::csv_line(&oc::EXPORT_COLUMNS);
+        for r in &rows {
+            let seq = int_of(r, "seq").to_string();
+            let cells = [seq.as_str(), &st(r, "at"), &st(r, "actor"), &st(r, "action"), &st(r, "target"), &st(r, "ip"), &st(r, "result"), &st(r, "kind"), &st(r, "hash")];
+            out.push_str("\r\n");
+            out.push_str(&oc::csv_line(&cells));
+        }
+        out.push_str("\r\n");
+        out
+    } else {
+        serde_json::to_string_pretty(&Value::Array(rows.clone())).unwrap_or_else(|_| "[]".to_string())
+    };
+    crate::ok(json!({
+        "export_id": id, "format": format, "filename": filename, "content": content, "rows": rows.len(),
+        "sha256": jv(&v, "sha256"), "sha512": jv(&v, "sha512"), "expires_at": jv(&v, "expires_at"), "line_seq": jv(&v, "line_seq")
+    }))
+    .into_response()
 }

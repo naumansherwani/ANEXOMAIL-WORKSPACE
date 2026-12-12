@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
+import { WhoWasWhoSection } from "@/components/app/org/WhoWasWho";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
@@ -201,6 +202,8 @@ function MembersPage() {
           }
         </CardBody>
       </div>
+
+      <WhoWasWhoSection />
     </div>
   );
 }

@@ -2,20 +2,39 @@
  * The tamper-evident audit ledger: title row with "Verify chain", the verdict, and the entries — one component used by
  * Organisation → Audit ledger and Admin → Audit log, so both always say (and show) the same thing.
  */
-import { Link2, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { Download, Link2, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
+import { LedgerExport } from "@/components/app/org/LedgerExport";
 import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
 import { useOrgLedger, useVerifyLedger, type LedgerVerdict } from "@/lib/org";
+import { EMPTY_FILTER, filterIsOn, filterLines, LEDGER_KINDS, type LedgerFilter, type LedgerResult, resultOf } from "@/lib/org-ledger-pure";
 
 export function LedgerPanel({ title, hint, empty }: { title: string; hint: string; empty?: string }) {
   const ledger = useOrgLedger();
   const verify = useVerifyLedger();
   const [verdict, setVerdict] = useState<LedgerVerdict | null>(null);
+  // ORG-S3 (12 Dec 2026, ORG-136 and ORG-137): search, days, kinds, result, export
+  const [filter, setFilter] = useState<LedgerFilter>(EMPTY_FILTER);
+  const [exporting, setExporting] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName ?? "";
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault();
+        search.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  const set = (p: Partial<LedgerFilter>) => setFilter((f) => ({ ...f, ...p }));
+  const toggleKind = (k: string) => set({ kinds: filter.kinds.includes(k) ? filter.kinds.filter((x) => x !== k) : [...filter.kinds, k] });
 
   const runVerify = () =>
     verify.mutate(
@@ -71,6 +90,61 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
         </div>
       )}
 
+      {ledger.error?.status !== 403 && (
+        <div className="mb-ax-4 space-y-ax-3">
+          <div className="flex flex-wrap items-center gap-2" role="search">
+            <input
+              ref={search}
+              type="search"
+              aria-label="Search entries"
+              placeholder="Search a person, an action or a line number"
+              value={filter.q}
+              onChange={(e) => set({ q: e.target.value })}
+              className="ax-tap min-w-0 flex-1 basis-56 rounded-xl border border-border bg-card px-3 text-sm text-foreground"
+            />
+            <input type="date" aria-label="From day" value={filter.from} onChange={(e) => set({ from: e.target.value })} className="ax-tap rounded-xl border border-border bg-card px-3 text-sm text-foreground" />
+            <input type="date" aria-label="To day" value={filter.to} onChange={(e) => set({ to: e.target.value })} className="ax-tap rounded-xl border border-border bg-card px-3 text-sm text-foreground" />
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by kind">
+            {LEDGER_KINDS.map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={filter.kinds.includes(k)}
+                onClick={() => toggleKind(k)}
+                className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${filter.kinds.includes(k) ? "border-ring bg-secondary text-foreground" : "border-border text-muted-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by result">
+            <span className="ax-caption mr-1 text-muted-foreground">Result</span>
+            {([["all", "All"], ["ok", "Success"], ["refused", "Refused"]] as [LedgerResult, string][]).map(([r, label]) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={filter.result === r}
+                onClick={() => set({ result: r })}
+                className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${filter.result === r ? "border-ring bg-secondary text-foreground" : "border-border text-muted-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" className="ax-tap" aria-expanded={exporting} onClick={() => setExporting((x) => !x)}>
+              <Download className="size-4" aria-hidden="true" />
+              Export…
+            </Button>
+            <span className="ax-caption text-muted-foreground">
+              Press <kbd className="rounded border border-border px-1 font-mono">/</kbd> to search
+            </span>
+          </div>
+        </div>
+      )}
+      {exporting && ledger.error?.status !== 403 && <LedgerExport filter={filter} onClose={() => setExporting(false)} />}
+
       {ledger.error?.status === 403 ? (
         <p className="ax-plane rounded-2xl p-ax-4 text-sm text-muted-foreground" role="status">
           Only a workspace owner or admin can read the audit ledger. Ask your owner if you need to see it.
@@ -86,16 +160,25 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
           endpoint="/api/org/audit"
           skeleton={<StatSkeleton rows={8} />}
         >
-          {(data) =>
-            data.entries.length === 0 ? (
-              <p className="ax-caption text-muted-foreground">{empty ?? "Nothing recorded yet."}</p>
+          {(data) => {
+            const shown = filterLines(data.entries, filter);
+            return shown.length === 0 ? (
+              <p className="ax-caption text-muted-foreground" role="status">
+                {filterIsOn(filter) && data.entries.length > 0
+                  ? "No entries match these filters. Clear them to see everything."
+                  : (empty ?? "Nothing recorded yet.")}
+              </p>
             ) : (
               <ul className="space-y-1.5">
-                {data.entries.map((e) => (
+                {data.entries.length >= 200 && (
+                  <li className="ax-caption text-muted-foreground">Showing the newest 200 entries. An export covers the whole ledger.</li>
+                )}
+                {shown.map((e) => (
                   <li key={e.id} className="rounded-xl border border-border px-ax-3 py-ax-2">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Chip>#{e.seq}</Chip>
-                      <span className="text-[13px] font-semibold text-foreground">{e.action}</span>
+                      <span className="text-[13px] font-semibold text-foreground">{e.action.replace(/^refused:/, "")}</span>
+                      <Chip tone={resultOf(e.action) === "refused" ? "bad" : "good"}>{resultOf(e.action) === "refused" ? "Refused" : "Success"}</Chip>
                       <span className="ax-caption min-w-0 break-words text-muted-foreground">
                         {e.actor}
                         {e.target ? ` → ${e.target}` : ""}
@@ -113,8 +196,8 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
                   </li>
                 ))}
               </ul>
-            )
-          }
+            );
+          }}
         </CardBody>
       )}
     </>

@@ -342,8 +342,12 @@ src/components/app/mail/ThreadRescue.tsx
 src/components/app/migrate/00-FOUNDER-TECH-RULE.md
 src/components/app/migrate/ImportMailPage.tsx
 src/components/app/org/00-FOUNDER-TECH-RULE.md
+src/components/app/org/EndAccess.tsx
+src/components/app/org/LedgerExport.tsx
 src/components/app/org/LedgerPanel.tsx
 src/components/app/org/OrgBits.tsx
+src/components/app/org/StaffAccess.tsx
+src/components/app/org/WhoWasWho.tsx
 src/components/app/people/00-FOUNDER-TECH-RULE.md
 src/components/app/people/Bits.tsx
 src/components/app/people/CompanyProfile.tsx
@@ -651,6 +655,8 @@ src/lib/no-two-step.test.ts
 src/lib/notify.ts
 src/lib/offline.ts
 src/lib/org-export.ts
+src/lib/org-ledger-pure.test.ts
+src/lib/org-ledger-pure.ts
 src/lib/org.ts
 src/lib/outcomes.test.ts
 src/lib/outcomes.ts
