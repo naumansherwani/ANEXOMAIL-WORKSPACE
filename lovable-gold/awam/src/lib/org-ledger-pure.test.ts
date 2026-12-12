@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { EMPTY_FILTER, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords } from "./org-ledger-pure";
+import { EMPTY_FILTER, exportAvailability, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords } from "./org-ledger-pure";
 
 const lines = [
   { seq: 1, actor: "own@co.test", action: "policy.enable", target: "p1", created_at: "2026-12-10T10:00:00Z" },
@@ -62,5 +62,20 @@ describe("ORG-S3 ledger rules (parity with SQL E231)", () => {
     // a failed call never says nothing was found
     expect(scanWords(-1, {}, 500).title).toBe("Result unknown");
     expect(scanWords(-1, {}, 500).tone).toBe("warn");
+  });
+});
+
+describe("export availability (ORG-154)", () => {
+  test("a company with no ledger line cannot export and is told why in plain words", () => {
+    const a = exportAvailability(0);
+    expect(a.ok).toBe(false);
+    expect(a.reason).toBe("Nothing to export yet. The first admin action in your company becomes the first line.");
+  });
+  test("one line or more offers the export, with no reason", () => {
+    expect(exportAvailability(1)).toEqual({ ok: true, reason: "" });
+    expect(exportAvailability(200)).toEqual({ ok: true, reason: "" });
+  });
+  test("while the ledger is still loading nothing is offered and nothing is said", () => {
+    expect(exportAvailability(undefined)).toEqual({ ok: false, reason: "" });
   });
 });

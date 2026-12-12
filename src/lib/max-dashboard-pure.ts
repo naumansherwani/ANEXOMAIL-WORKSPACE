@@ -26,6 +26,23 @@ export function usersCount(n: unknown): number | null {
   return n;
 }
 
+/**
+ * ORG-156 (12 Dec 2026, bug list O-02): the Organisation overview told a Business Max company "Seats used 1/1", a LIMIT, on the package whose card says unlimited users.
+ * His order (10 Dec 01:47) is that a Max page never shows a users limit; the strict cap lives only in the backend and SQL. So on Max the stat is the real number of people
+ * with the words Unlimited users; every other package keeps used/total and its plan name exactly as before.
+ */
+export function orgSeatsStat(
+  used: number | null | undefined,
+  total: number | null | undefined,
+  isMax: boolean,
+  plan: string | null | undefined,
+): { value: string; hint?: string } {
+  const u = usersCount(used);
+  if (u === null) return { value: "\u2014", hint: isMax ? USERS_UNLIMITED_WORDS : plan ?? undefined };
+  if (isMax) return { value: String(u), hint: USERS_UNLIMITED_WORDS };
+  return { value: `${u}/${total ?? "\u2014"}`, hint: plan ?? undefined };
+}
+
 export type Readiness = "ready" | "partial" | "none" | "unknown";
 
 export type AppDef = {

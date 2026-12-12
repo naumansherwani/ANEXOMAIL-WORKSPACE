@@ -3,8 +3,11 @@ import { Building2, ShieldCheck, Users } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Chip, OrgStat, ProofTileCard, SectionTitle } from "@/components/app/org/OrgBits";
+import { useAuth } from "@/lib/auth";
 import { relativeTime } from "@/lib/mail";
+import { orgSeatsStat } from "@/lib/max-dashboard-pure";
 import { useOrgOverview, useOwnershipProof, usePrivilegeRadar } from "@/lib/org";
+import { isMaxPlan } from "@/lib/plan-surface";
 
 export const Route = createFileRoute("/app/org/")({
   head: () => ({
@@ -33,6 +36,9 @@ function OrgOverviewPage() {
   const proof = useOwnershipProof();
   const radar = usePrivilegeRadar();
   const o = overview.data;
+  // ORG-156: on Business Max the seats stat is the real count with the words Unlimited users, never a limit (his 10 Dec order)
+  const { session } = useAuth();
+  const seats = orgSeatsStat(o?.seats_used, o?.seats_total, isMaxPlan(session?.user?.workspace_plan), o?.plan);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-10 md:px-10">
@@ -46,11 +52,7 @@ function OrgOverviewPage() {
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-4">
-        <OrgStat
-          label="Seats used"
-          value={o ? `${o.seats_used}/${o.seats_total}` : "—"}
-          hint={o?.plan ?? undefined}
-        />
+        <OrgStat label="Seats used" value={seats.value} hint={seats.hint} />
         <OrgStat label="Active members" value={o ? String(o.members_active) : "—"} />
         <OrgStat label="Departments" value={o ? String(o.departments) : "—"} />
         <OrgStat

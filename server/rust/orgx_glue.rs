@@ -191,10 +191,32 @@ fn need(c: &Ctx, cap: &str) -> Option<Resp> {
     }
 }
 
+/// ORG-155 (12 Dec 2026): what PostgREST (or the transport) said when a SQL door failed, cut down to the two fields that NAME the cause: its code and its message.
+/// Never the details (they can hold row values) and never the request. Until now the engine threw this away and a live 500 had no reason anyone could read.
+fn door_reason(raw: &str) -> String {
+    let clip = |s: &str, n: usize| -> String { s.chars().filter(|c| !c.is_control()).take(n).collect() };
+    match serde_json::from_str::<Value>(raw) {
+        Ok(v) if v.is_object() => {
+            let code = v.get("code").and_then(|x| x.as_str()).unwrap_or("");
+            let msg = v.get("message").and_then(|x| x.as_str()).unwrap_or("");
+            if code.is_empty() && msg.is_empty() {
+                "an answer with neither a code nor a message".to_string()
+            } else {
+                format!("code {} message {}", clip(code, 24), clip(msg, 220))
+            }
+        }
+        _ => format!("not a database answer: {}", clip(raw, 140)),
+    }
+}
+
 /// One SQL door: transport failure = 500, {ok:false,error} = the mapped status, {ok:true} = the JSON.
 async fn door(func: &str, body: Value) -> Result<Value, Resp> {
     match crate::sb_rpc(func, body).await {
-        Err(_) => Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "org_failed", "org_failed")),
+        Err(why) => {
+            // the reason goes to the engine log (pm2), never to the screen and never with the request
+            eprintln!("orgx: door {func} failed: {}", door_reason(&why));
+            Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "org_failed", "org_failed"))
+        }
         Ok(v) => {
             if v.get("ok").and_then(|x| x.as_bool()) == Some(true) {
                 Ok(v)
@@ -926,4 +948,37 @@ async fn export_file(c: &Ctx, id: &str) -> Resp {
         "sha256": jv(&v, "sha256"), "sha512": jv(&v, "sha512"), "expires_at": jv(&v, "expires_at"), "line_seq": jv(&v, "line_seq")
     }))
     .into_response()
+}
+
+#[cfg(test)]
+mod door_reason_tests {
+    use super::door_reason;
+
+    #[test]
+    fn a_postgrest_error_gives_its_code_and_message_only() {
+        let raw = r#"{"code":"42883","details":"Key (secret)=(row value)","hint":"No function matches","message":"function public.org_export_make231(uuid) does not exist"}"#;
+        let r = door_reason(raw);
+        assert!(r.contains("code 42883"), "{r}");
+        assert!(r.contains("org_export_make231"), "{r}");
+        assert!(!r.contains("row value") && !r.contains("secret"), "details must never be logged: {r}");
+        assert!(!r.contains("No function matches"), "{r}");
+    }
+
+    #[test]
+    fn a_long_or_odd_answer_is_cut_and_has_no_control_characters() {
+        let raw = format!(r#"{{"code":"P0001","message":"{}\nline two"}}"#, "x".repeat(900));
+        let r = door_reason(&raw);
+        assert!(r.chars().count() < 280, "{}", r.chars().count());
+        assert!(!r.chars().any(|c| c.is_control()), "{r:?}");
+        let t = door_reason("error sending request for url (https://h.example/rest/v1/rpc/f)\n\u{7}tail");
+        assert!(t.starts_with("not a database answer: "), "{t}");
+        assert!(!t.chars().any(|c| c.is_control()), "{t:?}");
+    }
+
+    #[test]
+    fn an_object_without_code_or_message_and_a_non_object_are_named_plainly() {
+        assert_eq!(door_reason("{}"), "an answer with neither a code nor a message");
+        assert!(door_reason("[1,2]").starts_with("not a database answer: "));
+        assert!(door_reason("supabase_not_configured").contains("supabase_not_configured"));
+    }
 }

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
 import { useOrgLedger, useVerifyLedger, type LedgerVerdict } from "@/lib/org";
-import { EMPTY_FILTER, filterIsOn, filterLines, LEDGER_KINDS, type LedgerFilter, type LedgerResult, resultOf } from "@/lib/org-ledger-pure";
+import { EMPTY_FILTER, exportAvailability, filterIsOn, filterLines, LEDGER_KINDS, type LedgerFilter, type LedgerResult, resultOf } from "@/lib/org-ledger-pure";
 
 export function LedgerPanel({ title, hint, empty }: { title: string; hint: string; empty?: string }) {
   const ledger = useOrgLedger();
@@ -22,6 +22,8 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
   // ORG-S3 (12 Dec 2026, ORG-136 and ORG-137): search, days, kinds, result, export
   const [filter, setFilter] = useState<LedgerFilter>(EMPTY_FILTER);
   const [exporting, setExporting] = useState(false);
+  // ORG-154: no ledger line at all = nothing to export; the button says so instead of failing
+  const exportOffer = exportAvailability(ledger.data ? ledger.data.entries.length : undefined);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -134,17 +136,29 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" className="ax-tap" aria-expanded={exporting} onClick={() => setExporting((x) => !x)}>
+            <Button
+              variant="secondary"
+              className="ax-tap"
+              aria-expanded={exporting}
+              disabled={!exportOffer.ok}
+              aria-describedby={exportOffer.reason ? "ledger-export-why" : undefined}
+              onClick={() => setExporting((x) => !x)}
+            >
               <Download className="size-4" aria-hidden="true" />
               Export…
             </Button>
+            {exportOffer.reason && (
+              <span id="ledger-export-why" className="ax-caption text-muted-foreground">
+                {exportOffer.reason}
+              </span>
+            )}
             <span className="ax-caption text-muted-foreground">
               Press <kbd className="rounded border border-border px-1 font-mono">/</kbd> to search
             </span>
           </div>
         </div>
       )}
-      {exporting && ledger.error?.status !== 403 && <LedgerExport filter={filter} onClose={() => setExporting(false)} />}
+      {exporting && exportOffer.ok && ledger.error?.status !== 403 && <LedgerExport filter={filter} onClose={() => setExporting(false)} />}
 
       {ledger.error?.status === 403 ? (
         <p className="ax-plane rounded-2xl p-ax-4 text-sm text-muted-foreground" role="status">

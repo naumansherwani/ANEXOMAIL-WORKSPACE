@@ -69,6 +69,17 @@ export function exportFilter(f: LedgerFilter): Record<string, unknown> {
   return out;
 }
 
+/**
+ * ORG-154 (12 Dec 2026): the Export button is offered only when the company has at least one ledger line. The v4 demo disables it on an empty company with the reason
+ * in words; a button that can only fail ("We could not confirm the result") is a mistake, not a feature. The lines the screen holds are the whole ledger as the server
+ * sent it (filters only narrow what is SHOWN), so no line at all means nothing to export, whatever the filter says. While the ledger is still loading nothing is offered.
+ */
+export function exportAvailability(lineCount: number | undefined): { ok: boolean; reason: string } {
+  if (lineCount === undefined) return { ok: false, reason: "" };
+  if (lineCount <= 0) return { ok: false, reason: "Nothing to export yet. The first admin action in your company becomes the first line." };
+  return { ok: true, reason: "" };
+}
+
 /** Every answer of the export doors in plain words; anything unknown is the safe default (the result is not known). */
 export const EXPORT_WORDS: Record<string, string> = {
   nothing_to_export: "Nothing to export yet.",

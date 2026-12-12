@@ -6,6 +6,7 @@ import {
   GLYPHS,
   groupApps,
   launcherApps,
+  orgSeatsStat,
   liveChip,
   readiness,
   readinessWords,
@@ -178,5 +179,24 @@ describe("pure module hygiene", () => {
   test("no network, storage, WebSocket, Bun, Node, mock or invented number words", () => {
     const src = readFileSync(new URL("./max-dashboard-pure.ts", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const bad of ["fetch(", "WebSocket", "localStorage", "Math.random", "process.", "require(", "node:", "Bun.", "sample", "mock", "lorem"]) expect(src).not.toContain(bad);
+  });
+});
+
+
+describe("Organisation overview seats on Max (ORG-156, O-02)", () => {
+  test("a Max company shows the real number with Unlimited users and never a limit", () => {
+    const s = orgSeatsStat(1, 1, true, "business_max");
+    expect(s).toEqual({ value: "1", hint: "Unlimited users" });
+    expect(`${s.value} ${s.hint}`).not.toMatch(/\/|125|\blimit\b|\bcap\b/i);
+    expect(orgSeatsStat(0, 5, true, "x")).toEqual({ value: "0", hint: "Unlimited users" });
+  });
+  test("every other package keeps used/total and its plan name as before", () => {
+    expect(orgSeatsStat(3, 20, false, "pro")).toEqual({ value: "3/20", hint: "pro" });
+    expect(orgSeatsStat(1, null, false, null)).toEqual({ value: "1/\u2014", hint: undefined });
+  });
+  test("no data yet is a dash, and Max still never invents a limit", () => {
+    expect(orgSeatsStat(undefined, undefined, false, "pro")).toEqual({ value: "\u2014", hint: "pro" });
+    expect(orgSeatsStat(null, 9, true, null)).toEqual({ value: "\u2014", hint: "Unlimited users" });
+    expect(orgSeatsStat(-1, 9, true, null).value).toBe("\u2014");
   });
 });
