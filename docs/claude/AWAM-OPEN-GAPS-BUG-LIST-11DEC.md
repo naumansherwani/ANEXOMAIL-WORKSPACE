@@ -23,7 +23,7 @@ THE RULE (standing, from this record on): this file is the ONE list of every kno
 | F-02 | Money tables writable by client roles; test, family and founder rows could reach money numbers | SQL E222 and E223 on his server (CHECK 6 of 6 and 13 of 13). |
 | F-01 | Test company showed the founder's own other website name | neutral example domain; his photo. |
 
-| F-32 | Who was who showed since when, never WHO set it | FIXED in code 12 Dec 22:5x: SQL E232 (actor, door, seal chain SHA-256 AND SHA-512, role door) + WhoWasWho screen line; scratch: selftest twice on plain, enum and old-column shapes, CHECK_E232 13 of 13, reverse tests. NOT INSTALLED, NOT GREEN |
+| F-32 | Who was who showed since when, never WHO set it | GREEN 12 Dec 23:5x by his paste (E232 installed, CHECK_E232 13 of 13 on the live database, WEB line ran). FIXED in code 12 Dec 22:5x: SQL E232 (actor, door, seal chain SHA-256 AND SHA-512, role door) + WhoWasWho screen line; scratch: selftest twice on plain, enum and old-column shapes, CHECK_E232 13 of 13, reverse tests. NOT INSTALLED, NOT GREEN |
 
 ## OPEN (each needs something that is not Claude's code alone)
 | id | gap | what it waits for |
