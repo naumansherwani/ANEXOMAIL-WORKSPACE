@@ -13,4 +13,8 @@ describe("awam account page has no two-step sign-in", () => {
     expect(page).toContain("Add a passkey");
     expect(page).toContain("Change password");
   });
+  test("the page description does not promise two-step verification (AUTH-2)", () => {
+    expect(page).not.toContain("two-step verification");
+    expect(page).toContain("manage your passkeys and password");
+  });
 });

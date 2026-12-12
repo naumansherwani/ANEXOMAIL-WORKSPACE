@@ -8,8 +8,8 @@ SIDE: AWAM main line. This is the plan of P7 AW-MIGRATE, one list, in order. It 
 | State | Count | What |
 |---|---|---|
 | Rust twin installed and on the footer road | 162 + Org 21 | Pro eight areas, Basic Rust-first areas, the Org area (GREEN) |
-| Still Bun-only, to migrate | 193 | auth 18, billing-sync 5, settings 6, security 2, CRM 9, files 11, Org one-click export 1, ANEXOChat 141 |
-| Not migrated on purpose | 12 | two-step sign-in 5 (his law: no 2FA in awam), Polar 5 (never touched), old trial 2 (rebuilt from zero, last) |
+| Still Bun-only, to migrate | 188 | auth 18, settings 6, security 2, CRM 9, files 11, Org one-click export 1, ANEXOChat 141 |
+| Not migrated on purpose | 17 | two-step sign-in 5 (his law: no 2FA in awam), Polar 5 and billing-sync 5 (never touched, his word), old trial 2 (rebuilt from zero, last) |
 
 ## 2. What one migrated area is (the same ten steps every time, nothing skipped)
 
@@ -29,11 +29,11 @@ SIDE: AWAM main line. This is the plan of P7 AW-MIGRATE, one list, in order. It 
 | Wave | Area | Endpoints | Packages | Why here |
 |---|---|---|---|---|
 | A (NOW) | AW-SIGNIN, P7-AUTH: sessions, sign-up, password and links (S0 to S3); two-step routes retired (S4) | 18 (+5 retired) | all six | His order: the second hardest first; every package passes this door |
-| B | Settings 6, Security 2, CRM 9 | 17 | Business and above (CRM 2 from Business Pro) | Small, finishes the foundation, removes Not available yet tiles on Max |
-| C | Billing-sync 5 | 5 | all six | Money reads; Polar itself untouched; display already GREEN (E230) |
-| D | Files 11 (and the Org one-click export with the awam Export and Delete phase) | 12 | Business and above | Attachments use Tokio, Rust and WebTransport; export joins Hub U13 |
+| B | Settings 6, Security 2, CRM 9 | 17 | Business, Business Pro, Business Premium, Business Max (CRM 2 from Business Pro) | Small, finishes the foundation, removes Not available yet tiles on Max |
+| C | Billing-sync: NO TOUCH (his 13 Dec 01:32 word: it already works on Rust, never touched, like Polar) | 0 | all six | Not migration work |
+| D | Files 11 (and the Org one-click export with the awam Export and Delete phase) | 12 | Business, Business Pro, Business Premium, Business Max | Attachments use Tokio, Rust and WebTransport; export joins Hub U13 |
 | E | Mail areas (AW4 mailbox look: his demo first, same look for every package, colours by package) | Rust twins exist; screens and remaining direct calls | all six | Needs waves A to D under it |
-| F | ANEXOChat with MoQ | 141 | Business and above | The hardest; its own long slot on his word; blueprint line by line |
+| F | ANEXOChat with MoQ (plus the two ANEXOChat-only packages, docs/claude/ANEXOCHAT-STANDALONE-PACKAGES-PLAN-13DEC.md) | 141 | Business, Business Pro, Business Premium, Business Max | The hardest; its own long slot on his word; blueprint line by line |
 | Last | P8 Polar products (his hands), P9 people and domain, P10 Premium and Max numbers and price restrictions, trial rebuilt from zero | | | His standing order: restrictions come last |
 
 Parked by his word, they come back on his word: the Org role button demo (Parity Plus) and the Org P-lines ORG-138..146, ORG-S4 (Hub lane).

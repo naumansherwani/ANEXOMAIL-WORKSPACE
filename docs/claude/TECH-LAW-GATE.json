@@ -12004,6 +12004,9 @@
   {"id": "BL-AWAM-ORG-181", "file": "server/rust/wtrpc_core.rs", "must": "pub fn signed_frame_sealed(", "status": "ok", "why": "ORG-181: the seal travels in the WebTransport frame", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-182", "file": "src/lib/answer-verify.ts", "must": "if (!k.hmac512Verify(session.key, sealMsg, sealTag)) throw unavailable(\"seal_bad\");", "status": "ok", "why": "ORG-182: the browser kernel checks the seal on both roads; missing or wrong = Data unavailable", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
   {"id": "BL-AWAM-ORG-183", "file": "src/lib/kernel/kernel.ts", "must": "hmac512Verify(key: Uint8Array, msg: Uint8Array, tag: Uint8Array): boolean", "status": "ok", "why": "ORG-183: kernel wrapper for sha512@1", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
-  {"id": "BL-AWAM-ORG-184", "file": "docs/claude/AWAM-PARITY-PLUS-AND-FOOTER-ROAD-LAW-13DEC.md", "must": "Rule 1c: THE SEAL", "status": "ok", "why": "ORG-184: the four proofs written as law, package table updated", "deadline": "2026-12-16", "fail_after": "2099-01-01"}
+  {"id": "BL-AWAM-ORG-184", "file": "docs/claude/AWAM-PARITY-PLUS-AND-FOOTER-ROAD-LAW-13DEC.md", "must": "Rule 1c: THE SEAL", "status": "ok", "why": "ORG-184: the four proofs written as law, package table updated", "deadline": "2026-12-16", "fail_after": "2099-01-01"},
+  {"id": "BL-AWAM-AUTH-1", "file": "docs/cursor-work/server/auth-signin-look.sh", "must": "may a door of ours END a sign-in session?", "status": "ok", "why": "AUTH-1: the read-only sign-in look asks the live database before any sign-in SQL is written."},
+  {"id": "BL-AWAM-AUTH-2", "file": "src/routes/app.account.tsx", "must": "end sessions and manage your passkeys and password.", "status": "ok", "why": "AUTH-2: the Account page description promises no two-step verification."},
+  {"id": "BL-AWAM-AUTH-3", "file": "docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md", "must": "THE TECHNOLOGY OF AW-SIGNIN", "status": "ok", "why": "AUTH-3: technology T1 to T8 and the findings are written before sign-in code."}
  ]
 }

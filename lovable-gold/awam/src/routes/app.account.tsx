@@ -24,12 +24,12 @@ export const Route = createFileRoute("/app/account")({
       {
         name: "description",
         content:
-          "Review the devices signed in to your ANEXOMAIL account, revoke sessions and manage passkeys and two-step verification.",
+          "Review the devices signed in to your ANEXOMAIL account, end sessions and manage your passkeys and password.",
       },
       { property: "og:title", content: "Account & sessions — ANEXOMAIL Workspace" },
       {
         property: "og:description",
-        content: "Devices, sessions, passkeys and two-step verification for your account.",
+        content: "Devices, sessions, passkeys and password for your account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

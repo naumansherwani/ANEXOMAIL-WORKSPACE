@@ -136,3 +136,9 @@ APPLIED AT ONCE IN CODE: a fourth proof on every verified answer of every packag
 NOT APPLIED, TOLD: the two signatures still sign the SHA-256 of the answer (their text is unchanged, so no second pair of signatures is sent); the literal Content-Digest and Repr-Digest header names of RFC 9530 are not used (the digests are bound inside the seal instead); a pinned awam key inside the kernel is still open (P4-6), so the key page, which also says whether the engine seals, is trusted over TLS.
 RULE 52 COMBO: S=yes M=N/A L=yes.
 
+
+## THIRTY-EIGHTH ENTRY (13 Dec 2026, awam AW-SIGNIN P7-AUTH, step S0)
+
+Web search, RESULT LISTS ONLY, no page read, nothing quoted: (a) NIST SP 800-63B-4 session management (pages.nist.gov/800-63-4/sp800-63b/session); (b) Device Bound Session Credentials shipping in Chrome, April 2026 announcements (blog.google, security.googleblog.com, Chromium intent to ship). Design rules taken for the phase (docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md T1 to T8): a session ends for real on sign-out and on End this device, an ended session never comes back, every security event gets a SHA-256 AND SHA-512 ledger line.
+
+NOT APPLIED, TOLD TO HIM: no sign-in code exists yet; these rules become code in sub-phase S1 (SQL E233 and the Rust session doors), which is written only after his paste of the read-only look (auth-signin-look.sh), because the fix depends on what his live database allows. DBSC on awam (T7) is a proposal for the end of the phase and needs his word; the number of minutes for a forced re-sign-in is his product decision. RULE 52 COMBO: S=yes M=N/A L=yes.
