@@ -76,6 +76,14 @@ fn forget_session(sid: &str) {
 /// the raw agent text never leaves the engine.
 fn name_rows(mut rows: Value) -> Value {
     if let Some(a) = rows.as_array_mut() {
+        // the page promises "Server checks are not listed": a session that a server program opened (our own install checks sign in from the server)
+        // and that never got a device name is left out, unless it is the caller's own session
+        a.retain(|r| {
+            let named = !r.get("device").map(|d| d.is_null()).unwrap_or(true) || !r.get("browser").map(|b| b.is_null()).unwrap_or(true);
+            let current = r.get("current").and_then(|c| c.as_bool()) == Some(true);
+            let ua = r.get("ua").and_then(|u| u.as_str()).map(sc::clean_ua);
+            !(matches!(ua.as_deref(), Some(u) if !u.is_empty() && sc::is_server_ua(u)) && !named && !current)
+        });
         for r in a.iter_mut() {
             let Some(o) = r.as_object_mut() else { continue };
             let ua = o.remove("ua");
@@ -172,6 +180,9 @@ mod tests {
             {"id": "3", "device": null, "browser": null, "ua": null}
         ]);
         let out = name_rows(rows);
+        let srv = name_rows(json!([{"id": "s", "device": null, "browser": null, "ua": "Python-urllib/3.12", "current": false}, {"id": "c", "device": null, "browser": null, "ua": "Python-urllib/3.12", "current": true}]));
+        assert_eq!(srv.as_array().unwrap().len(), 1, "a server check session is not listed, the caller's own session always is");
+        assert_eq!(srv[0]["id"], "c");
         assert!(out.to_string().find("Mozilla").is_none(), "the raw agent never leaves the engine");
         assert_eq!(out[0]["device"], "iPhone");
         assert_eq!((out[1]["device"].as_str(), out[1]["browser"].as_str()), (Some("Windows"), Some("Chrome")));

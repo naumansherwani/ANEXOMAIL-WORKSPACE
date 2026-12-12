@@ -236,9 +236,10 @@ begin
   if p_user is null then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   select count(*) into n from auth.sessions s where s.user_id = p_user and (s.not_after is null or s.not_after > now());
   select coalesce(jsonb_agg(x.j order by x.cur desc, x.seen desc), '[]'::jsonb) into v from (
-    -- S1b (13 Dec 2026): the auth service's own user agent and address of every session are handed over too (read through to_jsonb, so a schema without
-    -- those columns answers null instead of failing). The engine turns the agent into a device name and never passes the raw text on.
-    select jsonb_build_object('id', s.id, 'device', a.device, 'browser', a.browser, 'ip', coalesce(a.ip, nullif(to_jsonb(s) ->> 'ip', '')), 'location', a.location,
+    -- S1b (13 Dec 2026): the auth service's own user agent of every session is handed over too (read through to_jsonb, so a schema without
+    -- the column answers null instead of failing). The engine turns the agent into a device name and never passes the raw text on.
+    -- The auth service's address is NOT used: every sign-in reaches it through our own server, so it would show the server's address (seen live 13 Dec).
+    select jsonb_build_object('id', s.id, 'device', a.device, 'browser', a.browser, 'ip', a.ip, 'location', a.location,
                               'ua', left(nullif(to_jsonb(s) ->> 'user_agent', ''), 512),
                               'last_seen_at', greatest(coalesce(a.last_seen_at, s.created_at), coalesce(s.refreshed_at::timestamptz, s.created_at), s.created_at),
                               'created_at', s.created_at, 'current', (s.id = p_sid), 'known', (a.id is not null)) as j,

@@ -12033,6 +12033,8 @@
   {"id": "BL-AWAM-AUTH-26", "file": "server/rust/sessx_glue.rs", "must": "\"session.signout\" =>", "status": "ok", "why": "S1b: sign-out ends the real session"},
   {"id": "BL-AWAM-AUTH-27", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "j := public.session_legacy_close233(true);", "status": "ok", "why": "his word: the old rows closed once on install"},
   {"id": "BL-AWAM-AUTH-28", "file": "server/rust/sessx_glue.rs", "must": "fn name_rows(mut rows: Value) -> Value", "status": "ok", "why": "every device named from the auth agent"},
-  {"id": "BL-AWAM-AUTH-29", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"loginx\": {\"public\": True, \"label\": \"loginx\"", "status": "ok", "why": "installer: loginx module"}
+  {"id": "BL-AWAM-AUTH-29", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"loginx\": {\"public\": True, \"label\": \"loginx\"", "status": "ok", "why": "installer: loginx module"},
+  {"id": "BL-AWAM-AUTH-30", "file": "server/rust/sessx_glue.rs", "must": "the page promises \"Server checks are not listed\"", "status": "ok", "why": "live look 13 Dec: server check sessions hidden"},
+  {"id": "BL-AWAM-AUTH-31", "file": "docs/cursor-work/sql/E233_signin_sessions_and_events.sql", "must": "The auth service's address is NOT used", "status": "ok", "why": "live look 13 Dec: the server's own address is never shown as a device address"}
  ]
 }

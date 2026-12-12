@@ -50,6 +50,6 @@ union all select 14, 'E233 every function of this file has its search_path pinne
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like '%233') and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%'))
 union all select 15, 'E233 the old rows are closed: no row of the old code is left open without a sign-in session (the install closed them once, each account has its legacy.close line)',
   not exists (select 1 from public.account_sessions a where a.sid is null and a.revoked_at is null)
-union all select 16, 'E233 the device list hands over the auth service user agent and address of every session (the engine names the device and drops the raw text)',
-  (select p.prosrc like '%user_agent%' and p.prosrc like '%''ua''%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'session_list233')
+union all select 16, 'E233 the device list hands over the auth service user agent (the engine names the device and drops the raw text) and never the auth service address (that is our own server)',
+  (select p.prosrc like '%user_agent%' and p.prosrc like '%''ua''%' and p.prosrc not like '%->> ''ip''%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'session_list233')
 ) q order by n;
