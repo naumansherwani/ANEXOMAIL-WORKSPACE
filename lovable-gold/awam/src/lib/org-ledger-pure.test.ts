@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { EMPTY_FILTER, exportAvailability, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords } from "./org-ledger-pure";
+import { EMPTY_FILTER, exportAvailability, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords, setByWords } from "./org-ledger-pure";
 
 const lines = [
   { seq: 1, actor: "own@co.test", action: "policy.enable", target: "p1", created_at: "2026-12-10T10:00:00Z" },
@@ -77,5 +77,23 @@ describe("export availability (ORG-154)", () => {
   });
   test("while the ledger is still loading nothing is offered and nothing is said", () => {
     expect(exportAvailability(undefined)).toEqual({ ok: false, reason: "" });
+  });
+});
+
+describe("who set it (E232, ORG-166)", () => {
+  test("a real name only when a door made the change, never an invented one", () => {
+    expect(setByWords({ set_by: "own@co.test", set_by_known: true, op: "update" })).toBe("Set by own@co.test");
+    expect(setByWords({ set_by: null, set_by_known: false, op: "update" })).toBe("Who set this was not recorded");
+    expect(setByWords({ set_by: null, set_by_known: false, op: "snapshot" })).toBe("In place when history began");
+    expect(setByWords({ set_by: null, set_by_known: true, op: "update" })).toBe("Who set this was not recorded");
+  });
+  test("an answer from before E232 says nothing", () => {
+    expect(setByWords({})).toBe("");
+  });
+  test("the screen uses the rule and the SQL answers the fields", () => {
+    const screen = readFileSync(new URL("../components/app/org/WhoWasWho.tsx", import.meta.url), "utf8");
+    expect(screen).toContain("setByWords(m)");
+    const sql = readFileSync(new URL("../../docs/cursor-work/sql/E232_org_who_set_the_role.sql", import.meta.url), "utf8");
+    expect(sql).toContain("'set_by_known', x.actor is not null");
   });
 });

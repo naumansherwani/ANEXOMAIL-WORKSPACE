@@ -516,7 +516,7 @@ export function useEndBreakGlass() {
   });
 }
 
-export type MemberAsOf = { user_id: string; email: string | null; role: string | null; status: string | null; department: string | null; mfa: boolean | null; active: boolean; since: string };
+export type MemberAsOf = { user_id: string; email: string | null; role: string | null; status: string | null; department: string | null; mfa: boolean | null; active: boolean; since: string; set_by?: string | null; set_by_known?: boolean; via?: string | null; op?: string };
 export type MembersAsOf = { as_of: string; known_since: string | null; complete: boolean; members: MemberAsOf[] };
 
 /** The people and their roles as they were at a moment (from the append-only member history of E224). */

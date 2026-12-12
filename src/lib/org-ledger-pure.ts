@@ -113,3 +113,13 @@ export function scanWords(
   return { tone: "warn", title: `Scan finished. ${opened} new ${opened === 1 ? "alert" : "alerts"}.`, body: parts ? `Found: ${parts}. See Alerts above.` : "See Alerts above." };
 }
 
+/**
+ * ORG-S3 (E232, checklist ORG-166): who set a person's role or status, in plain words. Only what the member history holds: a real name when an Organisation door made the change,
+ * a plain "not recorded" otherwise. Never an invented name. An answer from before E232 carries no field, and then nothing is said.
+ */
+export function setByWords(m: { set_by?: string | null; set_by_known?: boolean; op?: string }): string {
+  if (m.set_by_known === undefined) return "";
+  if (m.set_by_known && m.set_by) return `Set by ${m.set_by}`;
+  if (m.op === "snapshot") return "In place when history began";
+  return "Who set this was not recorded";
+}

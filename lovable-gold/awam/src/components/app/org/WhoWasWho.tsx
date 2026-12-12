@@ -1,11 +1,13 @@
 /**
  * ORG-S3 (12 Dec 2026, checklist ORG-134): Who was who. The people and their roles as they were on a past day, from the append-only member history (E224).
+ * E232 (ORG-166): each line also says who set it, when an Organisation door made the change; otherwise it says it was not recorded. No name is ever invented.
  */
 import { useState } from "react";
 
 import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
 import { Button } from "@/components/ui/button";
 import { useMembersAsOf } from "@/lib/org";
+import { setByWords } from "@/lib/org-ledger-pure";
 
 const today = () => {
   const d = new Date();
@@ -64,7 +66,10 @@ export function WhoWasWhoSection() {
                       <span className="min-w-0 break-words text-[13px] font-semibold text-foreground">{m.email ?? m.user_id}</span>
                       {m.role && <Chip>{m.role}</Chip>}
                       <Chip tone={m.active ? "good" : "quiet"}>{m.active ? "active" : (m.status ?? "removed")}</Chip>
-                      <span className="ax-caption ml-auto text-muted-foreground">since {new Date(m.since).toLocaleDateString()}</span>
+                      <span className="ax-caption ml-auto text-right text-muted-foreground">
+                        since {new Date(m.since).toLocaleDateString()}
+                        {setByWords(m) && <span className="block break-words">{setByWords(m)}</span>}
+                      </span>
                     </li>
                   ))}
                 </ul>

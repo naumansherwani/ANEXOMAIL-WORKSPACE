@@ -365,7 +365,7 @@ a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/compo
 c492144dbe4853c3d8be186bd2bacb138eafd09e39c8406ffcdbf94d80a3dfd5  awam/src/components/app/org/OrgBits.tsx
 be0e225092003590a87dede12afab5e0564e8e2bfb13c006849de4ff57c2ee17  awam/src/components/app/org/RiskScan.tsx
 0e3d0bdf392114f838935fb3b86f958105aad4fc4950abefe55a7ade6c6cda35  awam/src/components/app/org/StaffAccess.tsx
-5b96419c10fa0522bb9bb38db420eaa29198758a459fe2dfc28b1143a3c077fc  awam/src/components/app/org/WhoWasWho.tsx
+7a8fe3e27d8d6a94225e2b9f78896b3f15d7f1750b5bd81c9a8378dabd8e63ed  awam/src/components/app/org/WhoWasWho.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/people/00-FOUNDER-TECH-RULE.md
 14ca03505a4ebfc2c4c1a946066709a37ad389853db8d7043003f60dd9794716  awam/src/components/app/people/Bits.tsx
 e6a0ad41d52df8de49e0236796c13fd08845b95b9db6bf5a2e785c7169f17d9b  awam/src/components/app/people/CompanyProfile.tsx
@@ -677,9 +677,9 @@ b393f26dbba8645d74349eb99e336dbf01be41bdaaaa6c9a26e513190217f611  awam/src/lib/n
 acad585448b140118fe3a989e96291c6d4e32d2baa714cd43de3d16e2865d322  awam/src/lib/notify.ts
 2d14d739b85f7beb3117ec40527e95ed54c368418d786522562b6c2b883a4f02  awam/src/lib/offline.ts
 221df989c49693756a89a5324a9bd054add669dbd4bd7b5fba0172dbc5275155  awam/src/lib/org-export.ts
-c822fbaf1734e3f7bba05cb0c62f43b18fecf7bf7e2b9b50604e38c28af141bf  awam/src/lib/org-ledger-pure.test.ts
-9589a3859855be60788c9d1082a9a8b8fb5c9ec7792aacdffb65792d491f18ca  awam/src/lib/org-ledger-pure.ts
-5339ee43cbc7aec9aabe6d61d31041dcfefb63f944d6a5d0a288ebe05be7f10f  awam/src/lib/org.ts
+999b50a0f5b2d96d3c065e31a47d1f2df54a152b477ef864403432154aaf37ad  awam/src/lib/org-ledger-pure.test.ts
+4be70e0dea8e41694b9c9f4422cd9ec2e7a0cc3d82508ed7b4f47cf1092793e9  awam/src/lib/org-ledger-pure.ts
+ece224271ab1285c2f1623c7b791ced37fdf178d88fe6ec668f41f8bf1ffec31  awam/src/lib/org.ts
 e057de6fce5230670ad270ce66acdf01bbaf891e7ae94c24b3669fe2d1dee18a  awam/src/lib/outcomes.test.ts
 f4f9a63456d0242654d83d6957dc234d5555518372eccf345c94397f1bd8ea79  awam/src/lib/outcomes.ts
 233e842b65a6b645214346ef2a47de62dd62099fbade14d56368117dfa2f219a  awam/src/lib/overlap-focus.test.ts
