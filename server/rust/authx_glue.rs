@@ -1,7 +1,7 @@
 // ============================================================================
 // authx_glue — `auth.session` Rust PRIMARY (Tokio async; wahi dispatch HTTP /rpc aur WebTransport /wt/rpc; Rule 52/56).
 //   auth.session {} -> { user{...}, organisations[], active_organisation_id }   (Bun GET /api/auth/session = sessionResult)
-// Har page-load par chalta hai (auth.tsx). Login/refresh/logout/mfa Bun par rehte hain (alag migration). Jawab ka shape Bun se barabar.
+// Har page-load par chalta hai (auth.tsx). AW-SIGNIN S1b (13 Dec 2026): login and refresh are Rust doors in loginx_glue.rs (they reuse session_body), sign-out is session.signout in sessx_glue.rs. Jawab ka shape Bun se barabar.
 // Hisab authx_core.rs mein (6 tests); yahan sirf rows laana. Sirf login (har plan).
 // ============================================================================
 
@@ -80,6 +80,14 @@ pub async fn dispatch(proc: &str, token: &str, _input: &Value) -> Resp {
         Some(v) => v,
         None => return crate::err(StatusCode::UNAUTHORIZED, "unauthorized", "Session invalid").into_response(),
     };
+    crate::ok(session_body(&uid, &email).await).into_response()
+}
+
+/// The session answer (user, organisations, active organisation) of a verified account. Shared by auth.session and, since AW-SIGNIN S1b (13 Dec 2026),
+/// by the Rust sign-in door auth.login (loginx_glue.rs), so a sign-in answers the SAME shape as a page load. Rows only; the rules live in authx_core.rs.
+pub(crate) async fn session_body(uid: &str, email: &str) -> Value {
+    let uid = uid.to_string();
+    let email = email.to_string();
     let u = enc(&uid);
     let q_profile = format!(
         "account_profiles?select=legal_name,display_name,avatar_url,work_role,preferences,onboarded&user_id=eq.{u}&limit=1"
@@ -181,7 +189,7 @@ pub async fn dispatch(proc: &str, token: &str, _input: &Value) -> Resp {
         .map(|o| json!({ "id": o.id, "name": o.name, "slug": o.slug, "domain": o.domain, "role": o.role }))
         .collect();
 
-    crate::ok(json!({
+    json!({
         "user": {
             "id": uid,
             "email": email,
@@ -203,6 +211,5 @@ pub async fn dispatch(proc: &str, token: &str, _input: &Value) -> Resp {
         },
         "organisations": orgs_json,
         "active_organisation_id": active,
-    }))
-    .into_response()
+    })
 }

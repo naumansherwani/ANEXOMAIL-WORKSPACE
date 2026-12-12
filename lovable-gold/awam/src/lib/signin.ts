@@ -1,0 +1,73 @@
+// S1b (13 Dec 2026, P7-AUTH AW-SIGNIN): sign in, refresh and sign out through the Rust doors, with the old road kept as the safety net.
+//
+//   * Sign in: the Rust door auth.login answers, signed with Ed25519 AND ML-DSA-65 over this call's nonce and checked by the Rust WASM kernel.
+//     Only when the Rust road is NOT ready (older engine, keys page or kernel missing, engine restarting, door not installed) does the old
+//     sign-in answer. A refused, forged or changed answer is never handed to the old road: it is shown as an error.
+//   * The founder page (/founderlogin) always uses the old road: the founder portal is founder code and is never mixed with awam doors.
+//   * Refresh and sign out follow the same rule (sign out always finishes: the token is dropped in this browser whatever the server says).
+import { api, sessionToken, storeRefresh } from "@/lib/api";
+import { rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
+
+export type SignInAnswer = { token: string; refresh_token?: string; expires_at?: number | null } & Record<string, unknown>;
+
+export type SignInRoads = {
+  rust: (proc: string, input: unknown) => Promise<unknown>;
+  old: (path: string, body: unknown) => Promise<unknown>;
+  keep: (refresh: unknown, expiresAt: unknown) => void;
+};
+
+const roads: SignInRoads = {
+  rust: (proc, input) => rpcPublicVerified(proc, input),
+  old: (path, body) => api(path, { method: "POST", body: JSON.stringify(body), auth: false }),
+  keep: (r, e) => storeRefresh(r, e),
+};
+
+/** Sign in with the Anexomail address and password. `founder` = the founder page: old road only. */
+export async function signInWith<T>(r: SignInRoads, email: string, password: string, founder: boolean): Promise<T> {
+  if (!founder) {
+    try {
+      const a = (await r.rust("auth.login", { email, password })) as SignInAnswer;
+      if (a && typeof a.token === "string" && a.token) {
+        r.keep(a.refresh_token, a.expires_at);
+        return a as unknown as T;
+      }
+      throw new SignInRoadNotReady("empty_answer");
+    } catch (e) {
+      if (!(e instanceof SignInRoadNotReady)) throw e;
+    }
+  }
+  // the old road stores the refresh token itself (api())
+  return (await r.old("/api/auth/login", { email, password })) as T;
+}
+
+export function signIn<T>(email: string, password: string, founder: boolean): Promise<T> {
+  return signInWith<T>(roads, email, password, founder);
+}
+
+/** The Rust refresh. "not_ready" = the caller uses the old refresh; otherwise the new token pair, or "invalid" (refresh token refused), or "later" (busy). */
+export async function refreshViaRust(rt: string, r: Pick<SignInRoads, "rust"> = roads): Promise<{ token: string; refresh_token?: string; expires_at?: number | null } | "invalid" | "later" | "not_ready"> {
+  try {
+    const a = (await r.rust("auth.refresh", { refresh_token: rt })) as SignInAnswer;
+    return a && typeof a.token === "string" && a.token ? a : "later";
+  } catch (e) {
+    if (e instanceof SignInRoadNotReady) return "not_ready";
+    const status = (e as { status?: number }).status;
+    return status === 401 || status === 400 ? "invalid" : "later";
+  }
+}
+
+/** Sign out this device for real (Rust session.signout ends the sign-in session); on any failure the old sign-out is asked. */
+export async function signOutServer(rpcCall: (proc: string) => Promise<unknown>): Promise<void> {
+  if (!sessionToken.get()) return;
+  try {
+    await rpcCall("session.signout");
+    return;
+  } catch {
+    /* fall through to the old road */
+  }
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+  } catch {
+    /* the token is dropped in this browser regardless */
+  }
+}

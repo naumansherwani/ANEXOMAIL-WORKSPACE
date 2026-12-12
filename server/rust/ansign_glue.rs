@@ -148,7 +148,7 @@ fn keys_page() -> Response {
         return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
     };
     let body = format!(
-        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"seal\":\"{}\"}}",
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"seal\":\"{}\"}}",
         c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER, c::SEAL_ALG
     );
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
@@ -371,6 +371,23 @@ mod tests {
         assert!(check(&k, "POST", path, NONCE, 1_700_000_000, body, &h));
     }
 
+    /// S1b: the cross vector for a sign-in door (no session key: two signatures only), written to web-wasm/src/answer_vector_signin.txt.
+    #[test]
+    fn print_signin_vector_for_the_kernel() {
+        let k = fixed();
+        let path = "/rpc/auth.login";
+        let body = b"{\"result\":{\"data\":{\"token\":\"h.e30.sig\",\"refresh_token\":\"r1\",\"expires_at\":1800000000,\"user\":{\"id\":\"u1\"}}}}";
+        let h = sign_header(&k, "POST", path, NONCE, 1_700_000_000, body, Some([6u8; 32])).unwrap();
+        println!("VECTOR_ED_PUB={}", c::b64url_encode(&k.ed_pub));
+        println!("VECTOR_PQ_PUB={}", c::b64url_encode(&k.pq_pub));
+        println!("VECTOR_PATH={path}");
+        println!("VECTOR_NONCE={NONCE}");
+        println!("VECTOR_BODY={}", String::from_utf8_lossy(body));
+        println!("VECTOR_HEADER={h}");
+        assert!(c::is_signed_path(path), "the sign-in door is a signed door");
+        assert!(check(&k, "POST", path, NONCE, 1_700_000_000, body, &h));
+    }
+
     /// The real layer on a real HTTP server: keys page, a signed door with a nonce, a door without a nonce, a door that is not signed, and a bad nonce.
     #[tokio::test]
     async fn the_layer_signs_only_signed_doors_that_carry_a_nonce() {
@@ -416,6 +433,7 @@ mod tests {
         let seal_h = r.headers().get(c::SEAL_HEADER).expect("a seal beside the mac").to_str().unwrap().to_string();
         assert!(c::parse_seal(&seal_h).is_some(), "v2 and 128 hex");
         assert_eq!(keys["seal"].as_str(), Some(c::SEAL_ALG));
+        assert_eq!(keys["pre"].as_i64(), Some(1), "the key page says the sign-in doors are signed (S1b)");
         assert!(r_no_mac(&cli, &base, None).await, "no ticket: no mac");
         let body2 = r.bytes().await.unwrap();
         let (_, ts2, _, _) = c::parse_header(&sig).unwrap();

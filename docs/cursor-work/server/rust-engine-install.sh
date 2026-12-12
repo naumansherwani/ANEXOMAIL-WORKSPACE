@@ -18,6 +18,7 @@
 #   ansign  -> server/rust/ansign_core.rs + ansign_glue.rs (P4 AW-R52-A: dashboard answers signed with Ed25519 AND ML-DSA-65, keys at GET /rpc/answer-keys; 2 crates ed25519-dalek + fips204)  [koi SQL nahi]
 #   orghead -> server/rust/orghead_core.rs + orghead_glue.rs (ORG-S2: head signer of the company audit chains (Ed25519 AND ML-DSA-65) + witness doors org.head.keys / org.witness.feed / org.witness.cosign; orghead_journal.rs + orghead_sig.rs + merkle_core.rs saath; 2 crates ed25519-dalek + fips204)  [pehle E225 SQL]
 #   latency -> server/rust/latency_core.rs + latency_glue.rs (AX9b: p50/p95/p99 middleware, numbers 127.0.0.1:3601/latency)  [koi SQL nahi]
+#   loginx -> server/rust/loginx_core.rs + loginx_glue.rs (S1b: auth.login, auth.refresh as public Rust doors, signed Ed25519 AND ML-DSA-65; needs sessx, authx, ansign)  [SQL E233 pehle]
 #   wtrpc  -> server/rust/wtrpc_core.rs + wtrpc_glue.rs (WebTransport `/wt/rpc`: WASM kernel ka EK transport, har proc wohi dispatcher se; koi proc nahi rakhta)  [koi SQL nahi]
 #   analytics -> server/rust/analytics_core.rs + analytics_glue.rs (Analytics Center: response debt, thread economics, deep work, leaks, promise SLA, forecast, team, founder overview)  [pehle E89 SQL]
 #   workx  -> server/rust/workx_core.rs + workx_glue.rs (Pro: work.tasks, work.promises, crm.overview + 27 Oct: work.task.create/update, work.followThrough, work.note(.save), calendar.outcome.post — Bun se Rust, Tokio async; gate Pro+)  [koi SQL nahi]
@@ -61,7 +62,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -88,6 +89,8 @@ MODS="${MODS# }"
 case " $MODS " in *" ansign "*) case " $MODS " in *" wtrpc "*) ;; *) echo "FAIL: module ansign needs module wtrpc (the session key for the answer MAC); install both"; exit 2;; esac;; esac
 # ORG-S3W (13 Dec 2026): wtrpc signs the answers of verified doors through ansign_glue (sign_for_wt), so the dependency holds both ways.
 case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module wtrpc needs module ansign (signed answers over WebTransport); install both"; exit 2;; esac;; esac
+# S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
+case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 echo "modules: $MODS"
 
 # live Cargo.toml ki edition (2024 upgrade ke baad bhi wahi; na mile to 2021). Live compiler: rust-toolchain.toml (agar hai) — `cd "$TARGET"` se rustc wahi leta hai.
@@ -231,7 +234,9 @@ CFG={
  # authx (Rule 52/56): `auth.session` — har page-load par chalne wali session/profile read. Sirf login. Koi SQL nahi. Login/refresh/logout Bun par (alag migration).
  "authx": {"public": False, "label": "authx", "procs": ['"auth.session"']},
  # sessx (P7-AUTH AW-SIGNIN S1, 13 Dec 2026, SQL E233): the sign-in session doors. Rust ONLY (no Bun fallback). Their answers are signed (area /rpc/session. in ansign_core.rs).
- "sessx": {"public": False, "label": "sessx", "procs": ['"session.list"','"session.end"']},
+ "sessx": {"public": False, "label": "sessx", "procs": ['"session.list"','"session.end"','"session.signout"']},
+ "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"'],
+            "public_call": "public(&proc, &input, &headers)"},
  "trialx": {"public": False, "label": "trialx", "procs": ['"account.signup.security"','"account.signup.events"','"account.signup.holds"']},
  "analytics": {"public": False, "label": "analytics", "procs": ['"analytics.responseDebt"','"analytics.threadEconomics"','"analytics.deepWork"','"analytics.attentionLeaks"','"analytics.promiseSla"','"analytics.forecast"','"analytics.team"','"founderAnalytics.overview"','"billing.revenueTruth"','"kernel.ticket"','"kernel.report"']},
  # wtrpc (Rule 52): `/wt/rpc` — WASM kernel (web-wasm rpc@1) ka ek QUIC session, har call ek bidi stream => wohi dispatch() jo /rpc/<proc> chalata hai.
@@ -788,6 +793,14 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> sessx: Rust ne session.list pakda (nakli login 401 = theek). SQL E233 pehle chali honi chahiye.";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> sessx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> sessx: jawab upar dekhein";;
+      esac;;
+    loginx)
+      r="$(probe auth.refresh '{"input":{}}')"
+      echo "   auth.refresh (khali token): $r"
+      case "$r" in
+        *refresh_token_required*) echo "   -> loginx: Rust ne auth.refresh pakda (khali token 400 = theek). Sign-in ka Rust darwaza zinda.";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> loginx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> loginx: jawab upar dekhein";;
       esac;;
     authx)
       r="$(probe auth.session '{"input":{}}')"

@@ -5,6 +5,7 @@
 //        the devices that are REALLY signed in (the truth is the sign-in session table of the auth service, SQL door session_list233); when the browser
 //        sends its own name (ua) the current session gets its device name first (session_touch233; one row per sign-in session, never one per token refresh).
 //   session.end   { id }   -> { ok, was_current }
+//   session.signout {}     -> { ok }   (S1b, 13 Dec 2026: this device signs out for real; the same SQL door on the caller's own session)
 //        ends one device: SQL door session_end233 deletes the real sign-in session, stamps the row and writes the ledger line in ONE transaction; then this
 //        engine forgets that session at once (the 5 second "session alive" answer and the 20 second token cache), so the device is out without a wait.
 //
@@ -71,6 +72,23 @@ fn forget_session(sid: &str) {
     }
 }
 
+/// S1b: a session that has no device name yet is named from the auth service's own user agent (sessions that began before E233 or on the old road);
+/// the raw agent text never leaves the engine.
+fn name_rows(mut rows: Value) -> Value {
+    if let Some(a) = rows.as_array_mut() {
+        for r in a.iter_mut() {
+            let Some(o) = r.as_object_mut() else { continue };
+            let ua = o.remove("ua");
+            let has_name = o.get("device").map(|d| !d.is_null()).unwrap_or(false) || o.get("browser").map(|b| !b.is_null()).unwrap_or(false);
+            if let Some((browser, device)) = sc::name_from_ua(has_name, ua.as_ref().and_then(|u| u.as_str())) {
+                o.insert("browser".into(), json!(browser));
+                o.insert("device".into(), json!(device));
+            }
+        }
+    }
+    rows
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let (uid, _email) = match crate::auth_user(token).await {
         Some(v) => v,
@@ -89,7 +107,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 }
             }
             match door("session_list233", json!({ "p_user": uid, "p_sid": sid })).await {
-                Ok(v) => crate::ok(v.get("sessions").cloned().unwrap_or_else(|| json!([]))).into_response(),
+                Ok(v) => crate::ok(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([])))).into_response(),
                 Err(r) => r,
             }
         }
@@ -106,6 +124,38 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Err(r) => r,
             }
         }
+        "session.signout" => {
+            // S1b: sign out this device for real. With a session id the SQL door deletes the sign-in session (and writes the sign-out line);
+            // a session that is already gone counts as signed out. Without one, the auth service ends the token's session itself.
+            match sid.as_deref() {
+                Some(own) => match crate::sb_rpc("session_end233", json!({ "p_user": uid, "p_target": own, "p_actor_sid": own })).await {
+                    Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) || v.get("error").and_then(|x| x.as_str()) == Some("session_not_found") => {
+                        forget_session(own);
+                        crate::ok(json!({ "ok": true })).into_response()
+                    }
+                    Ok(v) => {
+                        let code = v.get("error").and_then(|x| x.as_str()).unwrap_or("session_failed").to_string();
+                        let s = StatusCode::from_u16(sc::error_status(&code)).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+                        fail(s, if s == StatusCode::INTERNAL_SERVER_ERROR { "session_failed" } else { &code })
+                    }
+                    Err(why) => {
+                        eprintln!("sessx: door session_end233 failed: {}", door_reason(&why));
+                        fail(StatusCode::INTERNAL_SERVER_ERROR, "session_failed")
+                    }
+                },
+                None => {
+                    if let Some((url, key)) = crate::sb() {
+                        let _ = crate::http()
+                            .post(format!("{url}/auth/v1/logout?scope=local"))
+                            .header("apikey", &key)
+                            .header("authorization", format!("Bearer {token}"))
+                            .send()
+                            .await;
+                    }
+                    crate::ok(json!({ "ok": true })).into_response()
+                }
+            }
+        }
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc"),
     }
 }
@@ -113,6 +163,20 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rows_without_a_name_are_named_and_the_raw_agent_is_dropped() {
+        let rows = json!([
+            {"id": "1", "device": null, "browser": null, "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"},
+            {"id": "2", "device": "Windows", "browser": "Chrome", "ua": "Mozilla/5.0 (Macintosh) Firefox/146.0"},
+            {"id": "3", "device": null, "browser": null, "ua": null}
+        ]);
+        let out = name_rows(rows);
+        assert!(out.to_string().find("Mozilla").is_none(), "the raw agent never leaves the engine");
+        assert_eq!(out[0]["device"], "iPhone");
+        assert_eq!((out[1]["device"].as_str(), out[1]["browser"].as_str()), (Some("Windows"), Some("Chrome")));
+        assert!(out[2]["device"].is_null());
+    }
 
     #[test]
     fn the_log_line_never_carries_details_or_the_request() {

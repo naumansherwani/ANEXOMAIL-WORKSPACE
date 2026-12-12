@@ -26,6 +26,8 @@ const FIRST_VERIFIED: readonly string[] = ["dashboard.", "org."];
 /** WT-ALL (13 Dec 2026): the other Rust areas of the Business screens. Equal to SIGNED_AREAS in server/rust/ansign_core.rs. */
 const AREA_VERIFIED: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file.", "session."];
 export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED];
+/** S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact names only; equal to SIGNED_EXACT in server/rust/ansign_core.rs (a test keeps them equal). */
+export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh"];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
 /** Not one of the statuses that may fall back to Bun (404, 501, 502, 503, 0): an answer that fails its check never reaches the old path. */
@@ -51,7 +53,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -79,9 +81,9 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG };
+  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1 };
 }
 
 export function resetAnswerKeys(): void {
@@ -202,6 +204,70 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   }
   const shaped = json as { result?: { data?: T } } | null;
   return (shaped?.result?.data ?? (json as T)) as T;
+}
+
+/** S1b: the Rust sign-in door is not ready here (older engine, keys page or kernel missing, engine restarting, door not installed).
+ *  This is the ONLY error after which the caller may use the old sign-in road; a refused or forged answer is never one of these. */
+export class SignInRoadNotReady extends Error {
+  constructor(readonly why: string) {
+    super(`sign-in road not ready: ${why}`);
+  }
+}
+
+export type PublicDeps = Pick<VerifyDeps, "fetchFn" | "nonce" | "nowS" | "base"> & { kernel: () => Promise<Pick<Kernel, "answerVerify"> | null> };
+
+/** S1b: one signed call to a sign-in door (no session yet, so no ticket, no mac, no seal: the kernel checks BOTH signatures over the browser's nonce).
+ *  Throws SignInRoadNotReady when the old road must answer; throws Data unavailable when an answer arrived that the kernel does not accept. */
+export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string, input?: unknown): Promise<T> {
+  const proc = procedure.replace(/^\//, "");
+  if (!PUBLIC_VERIFIED.includes(proc)) throw new SignInRoadNotReady("not_a_signin_door");
+  const path = `/rpc/${proc}`;
+  const k = await d.kernel().catch(() => null);
+  if (!k) throw new SignInRoadNotReady("no_kernel");
+  if (!keysPromise) keysPromise = loadKeys(d as VerifyDeps);
+  let keys: AnswerKeys;
+  try {
+    keys = await keysPromise;
+  } catch {
+    keysPromise = null;
+    throw new SignInRoadNotReady("no_keys");
+  }
+  if (!keys.pre) throw new SignInRoadNotReady("engine_without_signin_doors");
+  const nonce = d.nonce();
+  let res: Response;
+  try {
+    res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-ax-nonce": nonce }, body: JSON.stringify({ input: input ?? null }), credentials: "omit" });
+  } catch {
+    throw new SignInRoadNotReady("unreachable");
+  }
+  const status = res.status;
+  const body = new Uint8Array(await res.arrayBuffer());
+  const header = res.headers.get("x-ax-sig") ?? "";
+  // No signature at all on a gateway answer or a not-found: the Rust door did not run (restart, or not installed yet). The old road answers.
+  if (!header && (status === 502 || status === 503 || status === 404)) throw new SignInRoadNotReady(`status_${status}`);
+  const code = k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "POST", path, nonce, nowS: d.nowS(), skewS: SKEW_S, body, header });
+  if (code !== 0) {
+    if (code === 3) keysPromise = null;
+    throw unavailable(`code_${code}`);
+  }
+  let json: unknown = null;
+  try {
+    json = JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    json = null;
+  }
+  if (status < 200 || status >= 300) {
+    const e = (json as { error?: { code?: string; message?: string } } | null)?.error;
+    // A signed "this door is not here" (an engine that answers but has no sign-in module) also hands over to the old road.
+    if (status === 404 && (e?.code === "procedure_not_in_rust" || e?.code === "unknown_proc")) throw new SignInRoadNotReady("door_missing");
+    throw new ApiError(e?.message ?? `RPC ${proc} failed`, status, e?.code);
+  }
+  const shaped = json as { result?: { data?: T } } | null;
+  return (shaped?.result?.data ?? (json as T)) as T;
+}
+
+export function rpcPublicVerified<T>(procedure: string, input?: unknown): Promise<T> {
+  return rpcPublicVerifiedWith<T>({ fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE }, procedure, input);
 }
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";

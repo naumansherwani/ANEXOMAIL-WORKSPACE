@@ -695,6 +695,8 @@ src/lib/rpc.ts
 src/lib/safety-plan-label.test.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
+src/lib/signin.test.ts
+src/lib/signin.ts
 src/lib/signx.ts
 src/lib/site-i18n-rest.ts
 src/lib/site-lock.ts

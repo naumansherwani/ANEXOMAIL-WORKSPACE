@@ -2,12 +2,13 @@
 // sessx_core.rs — the rules of the sign-in session doors (P7-AUTH AW-SIGNIN, sub-phase S1, 13 Dec 2026). std only; tested on the server with `rustc --test`.
 //
 // The doors (sessx_glue.rs):  session.list  (the devices that are really signed in)   session.end  (end one device: the real sign-in session is deleted by SQL E233)
+//                             session.signout (S1b: sign out THIS device for real, the same SQL door on the caller's own session)
 // What lives here: which procedure names are ours, the id shape, reading the sign-in session id out of an ALREADY VERIFIED access token, the device name of a browser, the error codes.
 // Nothing here trusts a token: the engine has verified it (signature, expiry, session alive) before these helpers read its payload.
 // ============================================================================
 
 pub fn owns_name(proc: &str) -> bool {
-    matches!(proc, "session.list" | "session.end")
+    matches!(proc, "session.list" | "session.end" | "session.signout")
 }
 
 /// The canonical text shape of a uuid (8-4-4-4-12 hex). Nothing else reaches the database as an id.
@@ -118,6 +119,19 @@ pub fn is_server_ua(ua: &str) -> bool {
 }
 
 /// (browser, device) for the device list. The same decisions as the old sign-in code (describeUserAgent), so a device keeps its name when the door moves to Rust.
+/// S1b (13 Dec 2026): the name of a device the list knows only from the auth service's own user agent (a session that began before E233,
+/// or on the old road). Returns (browser, device) or None when the row already has a name, the agent is empty, or it is a server program.
+pub fn name_from_ua(has_name: bool, ua: Option<&str>) -> Option<(String, String)> {
+    if has_name {
+        return None;
+    }
+    let ua = clean_ua(ua.unwrap_or(""));
+    if ua.is_empty() || is_server_ua(&ua) {
+        return None;
+    }
+    Some(describe_ua(&ua))
+}
+
 pub fn describe_ua(ua: &str) -> (String, String) {
     let raw = clean_ua(ua);
     let u = raw.to_lowercase();
@@ -191,8 +205,18 @@ mod tests {
     }
 
     #[test]
+    fn a_device_is_named_from_the_auth_agent_only_when_it_has_no_name() {
+        let ff = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0";
+        assert_eq!(name_from_ua(false, Some(ff)), Some(("Firefox".to_string(), "Mac".to_string())));
+        assert_eq!(name_from_ua(true, Some(ff)), None, "a row that already has a name keeps it");
+        assert_eq!(name_from_ua(false, None), None);
+        assert_eq!(name_from_ua(false, Some("   ")), None);
+        assert_eq!(name_from_ua(false, Some("node-fetch/1.0")), None, "a server program is not a device");
+    }
+
+    #[test]
     fn names_are_exact() {
-        assert!(owns_name("session.list") && owns_name("session.end"));
+        assert!(owns_name("session.list") && owns_name("session.end") && owns_name("session.signout"));
         for p in ["session", "session.", "session.list ", "session.endAll", "sessions.list", "auth.session", "Session.list"] {
             assert!(!owns_name(p), "{p}");
         }

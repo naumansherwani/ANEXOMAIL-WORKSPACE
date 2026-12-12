@@ -34,3 +34,22 @@ C. TWO BACKEND RULES for wave F (to be written into its checklist at phase start
 
 D. HONEST NOTES (unchanged): 8K, 40 people in one call and the participant numbers are targets, not facts; each needs proof on real devices and networks before a page promises it. Nothing here is built; the place is wave F of docs/claude/AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md.
 
+
+## HIS WORD 13 Dec 2026 02:42 PKT: ordinary people too (NOTED, NOT LOCKED)
+
+His words: ANEXOChat also targets ordinary users (aam user), with two personal packages: **ANEXO PERSONAL £10** and **ANEXO PRIME £18** a month. "YEH SAB NOTE KERO, DETAIL DISCUSSION KARAY GAY ANEXOCHAT KI BARI MAIN. ANEXOCHAT KA TABLE BANAYE GA SAME ANEXOMAIL KE PACKAGE PLAN KI TARAH." And: "ABHI LOCK NAHI KERNA HAIN JAB TAK COMPETITORS SE NAHI COMPARE HOGA. MUJHE COMPETITORS SE ZEDIA FEATURE DAINA HAIN AUR PRICE THORA KAAM RAKHNA HAIN."
+
+What his pasted table proposed (INPUT, not checked, not locked):
+
+| Package | Price | Video | File size | Vault | Extra |
+|---|---|---|---|---|---|
+| ANEXO PERSONAL (Plus) | £10 / month | up to 1080p | 2 GB | 250 GB | end-to-end (MLS) |
+| ANEXO PRIME (Pro) | £18 / month | up to 8K | 5 GB | 1 TB | signed delivery receipts and THE SEAL |
+
+Competitors named in his paste (prices NOT checked by me, not repeated as facts): Discord Nitro, Telegram Premium, Zoom Pro, Slack.
+
+Rules for this (standing until the ANEXOChat phase starts):
+1. NOTHING is locked: names, prices and limits wait for a written comparison with the competitors at the ANEXOChat phase start (web search, their own pricing pages, the date read).
+2. The aim he set: more features than every competitor in the comparison, and a price a little lower.
+3. The result is ONE ANEXOChat package table in the same shape as the Anexomail package plan (docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md): personal packages (PERSONAL, PRIME) and the company chat-only packages (working names Core and Ultra, my price proposal £195 and £950 above, also not locked).
+4. 8K is promised nowhere until it is seen working live.

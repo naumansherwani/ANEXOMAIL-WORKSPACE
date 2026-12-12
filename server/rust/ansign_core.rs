@@ -89,8 +89,13 @@ const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
 /// WT-ALL (13 Dec 2026): the other Rust areas of the Business screens.
 const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file.", "/rpc/session."];
 
+/// S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact paths only (never a prefix), so auth.session and every
+/// other auth.* door stay unsigned. Their answers carry the two signatures over the browser's nonce; the mac and seal need a session key,
+/// which a sign-in call cannot have yet (the browser checks both signatures with the kernel and asks for no mac).
+pub const SIGNED_EXACT: &[&str] = &["/rpc/auth.login", "/rpc/auth.refresh"];
+
 pub fn is_signed_path(path: &str) -> bool {
-    SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
+    SIGNED_EXACT.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
 
 /// A nonce is exactly 32 lowercase hex characters (16 random bytes from the browser).
@@ -186,6 +191,9 @@ mod tests {
         assert!(is_signed_path("/rpc/session.list") && is_signed_path("/rpc/session.end"));
         assert!(!is_signed_path("/rpc/sessions.list") && !is_signed_path("/rpc/session") && !is_signed_path("/rpc/sessionx.end"));
         assert!(!is_signed_path("/rpc/dashboard"));
+        assert!(is_signed_path("/rpc/auth.login") && is_signed_path("/rpc/auth.refresh"), "the two sign-in doors are signed (S1b)");
+        assert!(!is_signed_path("/rpc/auth.login2") && !is_signed_path("/rpc/auth.loginx") && !is_signed_path("/rpc/auth.refreshes"), "exact paths only");
+        assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/auth.signup"), "other auth doors stay unsigned");
         // ORG-S1: every Org door is signed, a look-alike name or the bare prefix is not
         assert!(is_signed_path("/rpc/org.overview"));
         assert!(is_signed_path("/rpc/org.members.revoke"));

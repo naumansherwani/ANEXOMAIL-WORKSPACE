@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpcOrRest } from "@/lib/rpc";
 import { api, ApiError, sessionToken } from "@/lib/api";
+import { signIn } from "@/lib/signin";
 import { useAuth, type Session } from "@/lib/auth";
 import { collectDeviceSignals } from "@/lib/chat-safety";
 import { deviceKeyProof } from "@/lib/device-key";
@@ -424,11 +425,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
         return;
       }
 
-      const res = await api<LoginResult>("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email: mailbox, password }),
-        auth: false,
-      });
+      // S1b: the signed Rust door first (Ed25519 AND ML-DSA-65, checked by the kernel); the old road only when the Rust road is not ready. Founder page: old road.
+      const res = await signIn<LoginResult>(mailbox, password, founderLogin);
       if ("mfa_required" in res && res.mfa_required) {
         setSigningIn(false);
         setChallengeId(res.challenge_id);

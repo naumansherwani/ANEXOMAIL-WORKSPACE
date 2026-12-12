@@ -10,7 +10,8 @@ import {
 } from "react";
 
 import { api, ApiError, ensureFreshToken, sessionToken } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
+import { signOutServer } from "@/lib/signin";
 import { visitorPreviewFromUrl } from "@/lib/visitor-preview";
 import { clearOffline } from "@/lib/offline";
 
@@ -198,11 +199,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    try {
-      await api("/api/auth/logout", { method: "POST" });
-    } catch {
-      // Token is being dropped locally regardless; the backend revokes on its side.
-    }
+    // S1b: the Rust door ends the real sign-in session (SQL E233, one ledger line); any failure asks the old sign-out. The token is dropped here regardless.
+    await signOutServer((proc) => rpc(proc));
     sessionToken.clear();
     lastSession.clear();
     // Sign out = is browser par is user ki offline mail/drafts bhi khatam (shared computer par agla shakhs na dekhe).

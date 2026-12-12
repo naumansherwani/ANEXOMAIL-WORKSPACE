@@ -18,7 +18,7 @@
 --   1. account_sessions gets the column sid (the sign-in session id) and one row per sign-in session.
 --   2. the client roles lose every right on account_sessions; three RESTRICTIVE deny policies; a truncate wall (ENABLE ALWAYS).
 --   3. signin_events233: an append-only ledger per account, SHA-256 AND SHA-512 hash chain, every line checked by the database itself when it is written.
---   4. four doors (service role only): session_touch233, session_list233, session_end233 (deletes the real session), session_legacy_close233 (DRY RUN by default).
+--   4. four doors (service role only): session_touch233, session_list233, session_end233 (deletes the real session), session_legacy_close233 (DRY RUN by default; the install itself closes the old rows once, section 7b).
 --   5. a status function, a drift census, a DDL guard, the install line on the E225 ledger, and a selftest that is rolled back.
 -- Idempotent: safe to run twice.
 
@@ -236,7 +236,10 @@ begin
   if p_user is null then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   select count(*) into n from auth.sessions s where s.user_id = p_user and (s.not_after is null or s.not_after > now());
   select coalesce(jsonb_agg(x.j order by x.cur desc, x.seen desc), '[]'::jsonb) into v from (
-    select jsonb_build_object('id', s.id, 'device', a.device, 'browser', a.browser, 'ip', a.ip, 'location', a.location,
+    -- S1b (13 Dec 2026): the auth service's own user agent and address of every session are handed over too (read through to_jsonb, so a schema without
+    -- those columns answers null instead of failing). The engine turns the agent into a device name and never passes the raw text on.
+    select jsonb_build_object('id', s.id, 'device', a.device, 'browser', a.browser, 'ip', coalesce(a.ip, nullif(to_jsonb(s) ->> 'ip', '')), 'location', a.location,
+                              'ua', left(nullif(to_jsonb(s) ->> 'user_agent', ''), 512),
                               'last_seen_at', greatest(coalesce(a.last_seen_at, s.created_at), coalesce(s.refreshed_at::timestamptz, s.created_at), s.created_at),
                               'created_at', s.created_at, 'current', (s.id = p_sid), 'known', (a.id is not null)) as j,
            (s.id is not distinct from p_sid) as cur,
@@ -477,6 +480,13 @@ begin
       j := public.session_legacy_close233();
       perform pg_temp.e233_ok((j ->> 'dry_run')::boolean and (j ->> 'ghost_rows')::int >= 1 and (select count(*) from public.signin_events233) = n
                               and exists (select 1 from public.account_sessions where token_hash = repeat('ef', 32) and revoked_at is null), 'the dry run of the ghost rows changes nothing');
+      insert into public.account_sessions (user_id, token_hash) values (u2, repeat('ee', 32));
+      j := public.session_legacy_close233(true);
+      perform pg_temp.e233_ok(not (j ->> 'dry_run')::boolean and (j ->> 'closed_rows')::int >= 2
+                              and not exists (select 1 from public.account_sessions where user_id = u2 and sid is null and revoked_at is null)
+                              and (select count(*) from public.signin_events233 where user_id = u2 and kind = 'legacy.close') = 1, 'closing the ghost rows stamps them and writes ONE line per account');
+      j := public.session_legacy_close233(true);
+      perform pg_temp.e233_ok((j ->> 'closed_rows')::int = 0 and (select count(*) from public.signin_events233 where user_id = u2 and kind = 'legacy.close') = 1, 'closing again changes nothing');
     end if;
     -- the walls (tested on every schema)
     refused := false; begin truncate public.signin_events233; exception when sqlstate '42501' then refused := true; end;
@@ -492,6 +502,20 @@ begin
   raise notice 'E233 selftest passed (rolled back)%', case when seeded then '' else ', data part skipped on this schema' end;
 end
 $test$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 7b. THE OLD ROWS, CLOSED FOR REAL (his 13 Dec 02:42 word: "perfect"): every row of the old code that no sign-in session ever adopted (no session id, not stamped) is
+--     stamped closed, the least destructive way (nothing is deleted), with ONE legacy.close line per account on the sign-in ledger (SHA-256 AND SHA-512).
+--     The device list never read these rows (it reads the real sign-in sessions), so nobody is signed out by this. Running the file again closes nothing more.
+--     A row whose token is still in use is adopted by its session at the next sign-in or refresh and opens again (session_touch233).
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+do $legacy$
+declare j jsonb;
+begin
+  j := public.session_legacy_close233(true);
+  raise notice 'E233 old rows: % closed for % account(s)', j ->> 'closed_rows', j ->> 'accounts';
+end
+$legacy$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 8. THE INSTALL LINE on the system ledger of E225 (SHA-256 AND SHA-512): which body of the end door is running. Only when E225 is there, and once per body.

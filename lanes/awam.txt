@@ -997,6 +997,8 @@ server/rust/livex_core.rs
 server/rust/livex_glue.rs
 server/rust/locale_core.rs
 server/rust/locale_glue.rs
+server/rust/loginx_core.rs
+server/rust/loginx_glue.rs
 server/rust/mail_core.rs
 server/rust/mail_glue.rs
 server/rust/mail_inline_core.rs
@@ -1590,6 +1592,8 @@ src/lib/rpc.ts
 src/lib/safety-plan-label.test.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
+src/lib/signin.test.ts
+src/lib/signin.ts
 src/lib/signx.ts
 src/lib/site-i18n-rest.ts
 src/lib/site-lock.ts

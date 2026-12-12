@@ -92,6 +92,23 @@ export function refreshSessionOnce(): Promise<boolean> {
   if (!rt) return Promise.resolve(false);
   refreshing = (async () => {
     try {
+      // S1b: the signed Rust refresh first; the old refresh only when the Rust road is not ready.
+      const viaRust = await import("@/lib/signin").then((m) => m.refreshViaRust(rt)).catch(() => "not_ready" as const);
+      if (viaRust === "later") return false;
+      if (viaRust === "invalid") {
+        try {
+          window.localStorage.removeItem(REFRESH_KEY);
+          window.localStorage.removeItem(EXPIRES_KEY);
+        } catch {
+          /* ignore */
+        }
+        return false;
+      }
+      if (viaRust !== "not_ready") {
+        sessionToken.set(viaRust.token);
+        storeRefresh(viaRust.refresh_token, viaRust.expires_at);
+        return true;
+      }
       const res = await fetch(`${BASE}/api/auth/refresh`, {
         method: "POST",
         headers: { "content-type": "application/json" },
