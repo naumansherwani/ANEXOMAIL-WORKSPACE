@@ -1,0 +1,548 @@
+<title>Org buttons demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Version 4 of the demo for the next step of the Anexomail Organisation Center: a signed head checked on the device with a since-your-last-visit check, a late state and published key fingerprints, entries with result and network address, export with password, repeat and expiring links, an auditor view, a public checker page for receipts, and Anexomail staff access that support must ask for and the company approves with a passkey. Real awam Org look on a new, empty company, no sample numbers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout concept: the real awam Org screens (dark tokens copied from src/styles.css), a thin demo bar on top that is NOT part of the product.
+   Colour: awam's own tokens only. Type: Inter, same as the product. Nothing here is sample data: braces like {n} are filled by the server. */
+:root{
+  --background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--surface-2:oklch(0.225 0.010 264);
+  --steel:oklch(0.735 0.017 252);--primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--secondary:oklch(0.225 0.010 264);
+  --muted-foreground:oklch(0.665 0.014 253);--success:oklch(0.70 0.115 165);--warning:oklch(0.775 0.135 75);--danger:oklch(0.635 0.204 25);
+  --border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--radius:0.75rem;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --fx-core:#D4A017;--fx-glow:#F2C94C;--fx-ring:#F2D58A; /* original Business colours, src/lib/fx.ts PLAN_ORB */
+  color-scheme:dark;
+}
+:root[data-plan="business_pro"]{--fx-core:#9B1B30;--fx-glow:#E11D48;--fx-ring:#E5E4E2} /* original Business Pro: ruby with platinum */
+*{box-sizing:border-box;border-color:var(--border)}
+[hidden]{display:none!important}
+html{background:var(--background)}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.demo-bar{max-width:64rem;margin:0 auto;padding:14px 0 10px;display:flex;flex-direction:column;gap:10px}
+.demo-bar p{margin:0;font-size:12.5px;color:var(--muted-foreground);max-width:70ch}
+.demo-bar b{color:var(--foreground)}
+/* Plan edge light: the real FxAmbient edge (src/styles.css .ax-fx-edge) in the plan's own colours. Premium and Max swap only these three tokens later. */
+@property --ax-fx-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ax-fx-spin{to{--ax-fx-a:360deg}}
+@keyframes ax-fx-pulse{0%,100%{opacity:.55}50%{opacity:.95}}
+.ax-fx-edge{position:fixed;inset:0;z-index:5;pointer-events:none;padding:1px;opacity:.55;
+  background:conic-gradient(from var(--ax-fx-a),transparent 0deg,var(--fx-core) 70deg,var(--fx-ring) 120deg,transparent 200deg,transparent 260deg,var(--fx-glow) 310deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:ax-fx-spin 9s linear infinite,ax-fx-pulse 5s ease-in-out infinite}
+@media (max-width:1023px){.ax-fx-edge{animation-duration:12s,6s;opacity:.4}}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--border);vertical-align:-2px;margin-right:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted-foreground)}
+.tab[aria-selected="true"]{background:var(--surface-2);color:var(--foreground);border-color:var(--ring)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.frame{max-width:64rem;margin:0 auto 40px;padding:28px 0 8px}
+.view{display:none}.view.on{display:block}
+.ax-heading{font-size:1.0625rem;font-weight:700;letter-spacing:-.014em;line-height:1.35;color:var(--foreground)}
+.ax-caption{font-size:.75rem;line-height:1.5;color:var(--muted-foreground)}
+.ax-title{margin-bottom:12px}.ax-title .ax-caption{margin-top:4px}
+.plane{background:linear-gradient(180deg,var(--surface-2) 0%,var(--card) 58%,var(--card) 100%);border:1px solid var(--border);border-radius:1rem;padding:20px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.grow{flex:1 1 15rem;min-width:0}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--secondary);cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--ring)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.btn.danger{border-color:color-mix(in oklab,var(--danger) 55%,transparent);color:var(--danger);background:transparent}
+.btn svg,.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;border:1px solid var(--border);color:var(--muted-foreground);border-radius:999px;padding:2px 8px;line-height:1.5}
+.chip.good{border-color:color-mix(in oklab,var(--success) 40%,transparent);background:color-mix(in oklab,var(--success) 10%,transparent);color:var(--success)}
+.chip.warn{border-color:color-mix(in oklab,var(--warning) 40%,transparent);background:color-mix(in oklab,var(--warning) 10%,transparent);color:var(--warning)}
+.chip.bad{border-color:color-mix(in oklab,var(--danger) 40%,transparent);background:color-mix(in oklab,var(--danger) 10%,transparent);color:var(--danger)}
+.note{border:1px solid var(--border);border-radius:1rem;padding:14px 16px}
+.note.good{border-color:color-mix(in oklab,var(--success) 40%,transparent);background:color-mix(in oklab,var(--success) 5%,transparent)}
+.note.bad{border-color:color-mix(in oklab,var(--danger) 40%,transparent);background:color-mix(in oklab,var(--danger) 5%,transparent)}
+.note.warn{border-color:color-mix(in oklab,var(--warning) 40%,transparent);background:color-mix(in oklab,var(--warning) 5%,transparent)}
+.note p{margin:0}.note .t{font-size:13px;font-weight:700}
+.stack{display:flex;flex-direction:column;gap:12px}
+.sec{margin-top:36px}
+.entry{border:1px solid var(--border);border-radius:.75rem;padding:8px 12px}
+.entry .l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.entry .l b{font-size:13px;font-weight:600}
+.entry .h{margin:4px 0 0;font-family:var(--mono);font-size:.75rem;color:var(--muted-foreground);overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted-foreground)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--foreground);border-color:var(--ring)}
+.preview{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.preview .ax-caption{margin:0}
+input[type=date],input[type=search],select{min-height:44px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--foreground);padding:0 12px;font:inherit;color-scheme:dark}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.75rem;font-weight:600;color:var(--muted-foreground);letter-spacing:.02em}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:1rem}
+.tw table{min-width:36rem}
+code{font-family:var(--mono);font-size:12px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--foreground)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar input[type=search]{flex:1 1 14rem;min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--border);border-radius:.75rem;padding:8px 12px}
+.steps .n{width:22px;height:22px;border-radius:999px;border:1px solid var(--border);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted-foreground);flex:none}
+.steps .tx{flex:1 1 12rem;min-width:0;font-size:13px}
+.steps .tx small{display:block;color:var(--muted-foreground);font-size:.75rem}
+.steps .chip{margin-left:auto}
+a{color:var(--foreground);text-underline-offset:3px}
+.hint{font-size:.75rem;color:var(--muted-foreground)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:128px;border:1.5px dashed var(--border);border-radius:1rem;cursor:pointer;text-align:center;padding:16px;font-size:13px}
+.drop:hover,.drop.over{border-color:var(--ring)}
+.vh:focus-visible+.drop{outline:2px solid var(--ring);outline-offset:2px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--primary);margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+ol.flow{margin:0;padding-left:20px;display:grid;gap:8px;font-size:13px}
+ol.flow small{display:block;color:var(--muted-foreground);font-size:.75rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="ax-fx-edge" aria-hidden="true"></div>
+<div class="demo-bar">
+  <p><b>Demo of the next step, version 4 (not built).</b> It now carries what the best products researched do, plus what only Anexomail does. These are the real Organisation Center screens of a new, empty company. Nothing here is a sample: where a number or a name would be, the page shows <code>{n}</code> or <code>{person}</code>, which the server fills in. Switch the views below, then use the small “Preview the state” rows to see every wording.</p>
+  <div class="tabs" role="tablist" aria-label="Demo views">
+    <button class="tab" role="tab" aria-selected="true" data-v="audit">Audit ledger</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="security">Security</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="members">Members</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="check">Checker page</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="words">All wording</button>
+  </div>
+  <div class="row" style="gap:8px 12px">
+    <span class="ax-caption">Package colours, as they are today:</span>
+    <div class="seg" id="planSeg" role="group" aria-label="Package colours">
+      <button aria-pressed="true" data-s="business">Business · gold</button>
+      <button aria-pressed="false" data-s="business_pro">Business Pro · ruby and platinum</button>
+    </div>
+  </div>
+  <p class="hint" id="planNote"></p>
+  <p class="hint">Business Premium and Business Max get their own colours later: only the three colour tokens change, the screens stay exactly the same. Basic and Pro have no Organisation Center, so they are not shown.</p>
+</div>
+
+<main class="frame">
+
+<!-- ===================== AUDIT LEDGER ===================== -->
+<section class="view on" id="v-audit" aria-label="Audit ledger">
+  <div class="row" style="align-items:flex-end;margin-bottom:16px">
+    <div class="grow ax-title" style="margin:0">
+      <h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Audit ledger</h2>
+      <p class="ax-caption">Append-only and tamper-evident. Each entry carries the hash of the one before it, so an edited entry breaks the chain and shows up the moment you verify.</p>
+    </div>
+    <button class="btn" id="verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span id="verifyT">Verify chain</span></button>
+  </div>
+  <div id="verdict" class="note good" role="status" hidden style="margin-bottom:16px">
+    <p class="t">Chain intact</p><p class="ax-caption" style="margin-top:4px">0 entries checked · verified just now</p>
+  </div>
+
+  <!-- NEW: signed head -->
+  <div class="plane stack" id="head">
+    <div class="row">
+      <div class="grow"><h3 class="ax-heading">Signed head</h3>
+      <p class="ax-caption">A signed summary of your whole chain. Your browser checks it here, on this device.</p></div>
+    </div>
+    <div class="preview"><span class="ax-caption">Preview the state:</span>
+      <div class="seg" id="headSeg" role="group" aria-label="Preview the signed head state">
+        <button aria-pressed="true" data-s="empty">Today (empty company)</button>
+        <button aria-pressed="false" data-s="good">Signed and witnessed</button>
+        <button aria-pressed="false" data-s="late">Late</button>
+        <button aria-pressed="false" data-s="bad">Check failed</button>
+      </div>
+    </div>
+    <div id="headBody"></div>
+    <p class="hint">Signing keys: Ed25519 <code>{fingerprint}</code> · ML-DSA-65 <code>{fingerprint}</code>. The same fingerprints are on our public keys page, and your company id is inside every signed head, so a head made for another company can never pass here.</p>
+  </div>
+
+  <!-- NEW in v4: since your last visit (RFC 9162 consistency proof) -->
+  <div class="plane stack" id="since" style="margin-top:16px">
+    <div class="row"><div class="grow"><h3 class="ax-heading">Since your last visit</h3>
+    <p class="ax-caption">This device remembers the signed head you saw last time and proves that nothing before it was removed or changed.</p></div></div>
+    <div class="preview"><span class="ax-caption">Preview the state:</span>
+      <div class="seg" id="sinceSeg" role="group" aria-label="Preview the since-your-last-visit state">
+        <button aria-pressed="true" data-s="first">First visit on this device</button>
+        <button aria-pressed="false" data-s="good">Nothing removed</button>
+        <button aria-pressed="false" data-s="bad">History changed</button>
+      </div>
+    </div>
+    <div id="sinceBody"></div>
+  </div>
+
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Entries</h2>
+    <p class="ax-caption">Entries are never edited or deleted. Each one is chained to the one before it.</p></div>
+    <div class="bar" role="search" style="margin-bottom:12px">
+      <input type="search" id="q" aria-label="Search entries" placeholder="Search a person, an action or a line number">
+      <input type="date" id="d1" aria-label="From day"><input type="date" id="d2" aria-label="To day">
+    </div>
+    <div class="seg" id="kinds" role="group" aria-label="Filter by kind" style="margin-bottom:12px">
+      <button aria-pressed="false">Member revokes</button><button aria-pressed="false">Policy changes</button><button aria-pressed="false">Session kills</button><button aria-pressed="false">Break-glass</button><button aria-pressed="false">Mailboxes</button><button aria-pressed="false">Exports</button><button aria-pressed="false">Staff access</button>
+    </div>
+    <div class="row" style="gap:8px 12px;margin-bottom:12px"><span class="ax-caption">Result</span>
+      <div class="seg" id="result" role="group" aria-label="Filter by result"><button aria-pressed="true" data-s="all">All</button><button aria-pressed="false" data-s="ok">Success</button><button aria-pressed="false" data-s="refused">Refused</button></div>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <button class="btn" id="openExport" aria-expanded="false" aria-controls="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export…</button>
+      <label class="ax-caption" for="auditView" style="font-size:13px;font-weight:600;color:var(--foreground)">Auditor view</label>
+      <select id="auditView"><option>Everything</option><option>Last 90 days</option><option>Last 12 months</option><option>Last 7 years</option></select>
+      <span class="ax-caption">Press <kbd>/</kbd> to search</span>
+    </div>
+    <p class="hint" style="margin:0 0 14px">The auditor view only changes what the list shows first. The chain itself is never shortened, so a full check is always possible.</p>
+    <div class="plane stack" id="export" hidden style="margin-bottom:14px">
+      <div class="row"><div class="grow"><h3 class="ax-heading">Export entries</h3>
+      <p class="ax-caption">Uses the filters above. Every export is itself written in this ledger: who exported, what and when.</p></div>
+      <button class="btn" id="closeExport">Close</button></div>
+      <div class="preview"><span class="ax-caption">Preview the state:</span>
+        <div class="seg" id="expSeg" role="group" aria-label="Preview the export state"><button aria-pressed="true" data-s="empty">Today (empty company)</button><button aria-pressed="false" data-s="ready">Export ready</button></div></div>
+      <div class="row"><span class="ax-caption" style="min-width:4.5rem">Format</span>
+        <div class="seg" id="fmt" role="group" aria-label="Format"><button aria-pressed="true" data-s="csv">CSV</button><button aria-pressed="false" data-s="json">JSON</button><button aria-pressed="false" data-s="pack">Evidence pack</button></div></div>
+      <p class="hint" id="fmtNote" style="margin:0"></p>
+      <label class="chk"><input type="checkbox" id="pw"><span style="font-size:13px;font-weight:600">Protect the file with a password</span></label>
+      <p class="hint" id="pwNote" hidden style="margin:0">You choose the password when the file is made. We never store it, so keep it safe: without it the file can not be opened.</p>
+      <div class="row"><span class="ax-caption" style="min-width:4.5rem">Repeat</span>
+        <div class="seg" id="rep" role="group" aria-label="Repeat"><button aria-pressed="true" data-s="once">Only now</button><button aria-pressed="false" data-s="week">Every week</button><button aria-pressed="false" data-s="month">Every month</button></div></div>
+      <p class="hint" id="repNote" hidden style="margin:0">Sent to the owner's own address. Each run is a ledger line, and it can be stopped here at any time.</p>
+      <div id="expBody"></div>
+    </div>
+    <p class="ax-caption" id="emptyLine" role="status">Nothing recorded yet. Member revokes, policy changes, session kills, break-glass grants, new mailboxes and exports appear here the moment they happen.</p>
+    <div class="preview" style="margin-top:14px"><span class="ax-caption">What a line looks like once the first action happens:</span></div>
+    <div class="entry" aria-label="Example of the line layout (placeholders only)">
+      <div class="l"><span class="chip">#{seq}</span><b>{action}</b><span class="chip good">Success</span>
+        <span class="ax-caption" style="min-width:0;overflow-wrap:anywhere">{actor} → {target}</span>
+        <span class="ax-caption" style="margin-left:auto">{time}</span></div>
+      <p class="ax-caption" style="margin:4px 0 0">From {network address}. A refused action shows <span class="chip bad">Refused</span> and the reason in plain words.</p>
+      <p class="h">{hash} ← {previous hash}</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="openReceipt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Receipt</button>
+        <button class="btn" id="toggleDetail" aria-expanded="false" aria-controls="detail">Details</button>
+      </div>
+      <div id="detail" hidden class="ax-caption" style="margin-top:10px;display:grid;gap:4px">
+        <span>Person: {person id}</span><span>From: {network address}</span><span>Trace id: {trace id}</span><span>Line id: {line id}</span>
+        <div class="row" style="margin-top:6px"><button class="btn" id="copyId">Copy line id</button><span class="ax-caption" id="copyMsg" role="status"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW: receipt viewer -->
+  <div class="plane stack sec" id="receipt" hidden>
+    <div class="row"><div class="grow"><h3 class="ax-heading">Receipt for entry #{seq}</h3>
+    <p class="ax-caption">Proof that this line is part of your chain. It can be checked offline, without trusting our server.</p></div>
+    <button class="btn" id="closeReceipt">Close</button></div>
+    <div class="preview"><span class="ax-caption">Preview the state:</span>
+      <div class="seg" id="recSeg" role="group" aria-label="Preview the receipt state">
+        <button aria-pressed="true" data-s="good">Passed</button>
+        <button aria-pressed="false" data-s="bad">Check failed</button>
+      </div>
+    </div>
+    <div id="recBody"></div>
+  </div>
+</section>
+
+<!-- ===================== SECURITY ===================== -->
+<section class="view" id="v-security" aria-label="Security">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Security</h2>
+    <p class="ax-caption">The existing Security page keeps all its panels. Three things are added at the bottom.</p></div>
+
+  <div class="sec" style="margin-top:20px">
+    <div class="ax-title"><h2 class="ax-heading">Break-glass access</h2>
+    <p class="ax-caption">Emergency admin power for 30 minutes. Everyone is notified and the ledger keeps a permanent red entry.</p></div>
+    <div class="plane stack">
+      <div class="row">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--steel)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>
+        <p class="grow" style="margin:0;font-weight:600;font-size:13px">Open emergency access</p>
+        <button class="btn" disabled>Break glass (30 min)</button>
+      </div>
+      <div class="preview"><span class="ax-caption">Preview the state:</span>
+        <div class="seg" id="bgSeg" role="group" aria-label="Preview the break-glass state">
+          <button aria-pressed="true" data-s="none">Today (never used)</button>
+          <button aria-pressed="false" data-s="open">A grant is open</button>
+        </div>
+      </div>
+      <div id="bgBody"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Risk scan</h2>
+    <p class="ax-caption">Looks for impossible travel, admins without a second check, and admins who have gone quiet. It runs by itself; run it now if you want an answer today.</p></div>
+    <div class="plane stack">
+      <div class="row"><p class="grow" style="margin:0;font-size:13px;font-weight:600">Last scan: <span class="ax-caption" style="font-size:13px">never run</span></p>
+        <button class="btn" id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span id="scanT">Run scan now</span></button></div>
+      <div id="scanOut" role="status"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Anexomail staff access</h2>
+    <p class="ax-caption">Anexomail support can only look at your data for a case after asking you first. You approve with your passkey; access opens for a fixed time and ends by itself. Every look is a line on your own chain.</p></div>
+    <div class="plane stack">
+      <div class="preview"><span class="ax-caption">Preview the state:</span>
+        <div class="seg" id="staffSeg" role="group" aria-label="Preview the staff access state"><button aria-pressed="true" data-s="none">Today (nobody asked)</button><button aria-pressed="false" data-s="wait">Waiting for you</button><button aria-pressed="false" data-s="open">Approved, access is open</button><button aria-pressed="false" data-s="ended">Ended by you</button></div></div>
+      <div id="staffBody" class="stack"></div>
+      <p class="hint" style="margin:0">How long access can stay open: message details only (no content) up to 60 minutes, message headers up to 30 minutes, message content up to 15 minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MEMBERS ===================== -->
+<section class="view" id="v-members" aria-label="Members">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Members</h2>
+    <p class="ax-caption">The existing Members list stays exactly as it is. A new section is added under it.</p></div>
+  <div class="sec" style="margin-top:20px">
+    <div class="ax-title"><h2 class="ax-heading">Who was who</h2>
+    <p class="ax-caption">See your people and their roles as they were on any past day. Changes are recorded as they happen and can not be rewritten.</p></div>
+    <div class="plane stack">
+      <div class="row"><label class="ax-caption" for="asof" style="font-size:13px;font-weight:600;color:var(--foreground)">Day</label>
+        <input type="date" id="asof"><button class="btn primary" id="showAsOf">Show people</button></div>
+      <div id="asOut" role="status"><p class="ax-caption" style="margin:0">Pick a day and press Show people.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CHECKER PAGE (NEW in v4) ===================== -->
+<section class="view" id="v-check" aria-label="Checker page">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Check a receipt or an evidence pack</h2>
+    <p class="ax-caption">A public page anyone can open, also an auditor with no account. The file is checked in this browser by the same Rust kernel the app uses. Nothing is uploaded, and it works with the network switched off.</p></div>
+  <div class="plane stack" style="margin-top:16px">
+    <input type="file" id="ckFile" class="vh" accept=".json,.zip">
+    <label class="drop" for="ckFile" id="ckDrop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg><span><b>Choose a file</b> or drop it here</span><span class="ax-caption">A saved receipt or an evidence pack</span></label>
+    <p class="ax-caption" id="ckName" role="status" style="margin:0"></p>
+    <div class="preview"><span class="ax-caption">Preview the state:</span>
+      <div class="seg" id="ckSeg" role="group" aria-label="Preview the checker state"><button aria-pressed="true" data-s="none">No file yet</button><button aria-pressed="false" data-s="good">Passed</button><button aria-pressed="false" data-s="bad">Check failed</button></div></div>
+    <div id="ckBody"></div>
+  </div>
+</section>
+
+<!-- ===================== WORDING ===================== -->
+<section class="view" id="v-words" aria-label="All wording">
+  <div class="ax-title"><h2 class="ax-heading" style="font-size:1.5rem;font-weight:800;letter-spacing:-.032em;line-height:1.06">Every state, in words</h2>
+    <p class="ax-caption">Every button answers in one of four ways. A green tick is shown only after the check on your own device has passed.</p></div>
+  <div class="tw" style="margin-top:16px"><table>
+    <thead><tr><th>Answer</th><th>What the page says</th><th>What the person can do</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip good">Done</span></td><td>“Access ended. The ledger has a permanent entry.”</td><td>Nothing. The list updates by itself.</td></tr>
+      <tr><td><span class="chip bad">Check failed</span></td><td>“This did not pass the check on this device. Do not rely on it.” No tick is shown.</td><td>Try again. If it fails again, contact support.</td></tr>
+      <tr><td><span class="chip warn">Result unknown</span></td><td>“We could not confirm the result. It may already be saved.”</td><td>Press Refresh to see the real state.</td></tr>
+      <tr><td><span class="chip">No permission</span></td><td>“Only a workspace owner or admin can do this. Ask your owner.”</td><td>Ask an owner. The button is not shown to others.</td></tr>
+    </tbody></table></div>
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Which package gets which button</h2>
+    <p class="ax-caption">Built once for everyone; the restriction by package is applied last, with the other price restrictions.</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>Button</th><th>Basic</th><th>Pro</th><th>Business</th><th>Business Pro</th><th>Business Premium</th><th>Business Max</th></tr></thead>
+      <tbody>
+        <tr><td>Run scan now</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>End access now</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Who was who</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Signed head, witnesses, receipt</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Anexomail staff access list (each look a chain line)</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Approve or deny support access with a passkey</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Export CSV and JSON (each export a ledger line, links expire)</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Password and repeated export, auditor view</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Evidence pack, since your last visit</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Yes</td><td>Yes</td></tr>
+      </tbody></table></div>
+    <p class="hint" style="margin-top:8px">Basic and Pro have no Organisation Center; they keep the existing Support access requests page, so support must ask them too. The checker page is public: anyone can use it, with or without an account.</p>
+  </div>
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">Where this stands (a note for you, not part of the product)</h2>
+    <p class="ax-caption">From documentation pages read on 12 Dec 2026, about 33 products in all (the full list is in the research file). “Not described” means the page did not say it, which does not prove the feature is absent. The WeCom and Tencent Exmail pages found were about other things.</p></div>
+    <div class="tw"><table style="min-width:52rem">
+      <thead><tr><th>Product</th><th>How long entries are kept</th><th>Export</th><th>Staff must ask first</th><th>Customer can check the log himself</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://learn.microsoft.com/en-us/purview/customer-lockbox-requests" target="_blank" rel="noopener">Microsoft 365</a> (Purview audit, Customer Lockbox)</td><td>180 days; 1 year in premium; up to 10 years with an add-on</td><td>CSV and API</td><td>Yes: an admin approves within 12 hours, access up to 4 hours; E5 or an add-on</td><td>Not described</td></tr>
+        <tr><td><a href="https://support.google.com/a/answer/12410469" target="_blank" rel="noopener">Google Workspace</a> (audit, Access Approvals)</td><td>1 to 3,650 days</td><td>Storage, BigQuery, Pub/Sub</td><td>Yes: approval lasts 5, 15 or 30 days; an add-on; Google may skip it in urgent cases</td><td>Not described</td></tr>
+        <tr><td><a href="https://proton.me/support/organization-monitor" target="_blank" rel="noopener">Proton for Business</a> (Switzerland)</td><td>Saved permanently; nobody can edit or delete</td><td>CSV, 10,000 events at a time</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://cdn.zoho.com/mail/help/adminconsole/log-reports.html" target="_blank" rel="noopener">Zoho Mail</a></td><td>Admin activity 1 year</td><td>CSV, with a password, on a schedule</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://www.yandex.com/support/yandex-360/business/admin/en/admin-audit-log" target="_blank" rel="noopener">Yandex 360</a></td><td>Switched on by the admin; higher plans</td><td>API, 100 a page; address and Success or Error per event</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://help.dingtalk.io/yida/exclusive/imsigw4qwiq2z3z4" target="_blank" rel="noopener">DingTalk Yida</a></td><td>6 months</td><td>Excel, 10,000 a time; links expire in 7 days; every export is logged</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://www.infomaniak.com/en/support/faq/1504/view-your-infomaniak-organizations-activity" target="_blank" rel="noopener">Infomaniak</a> (Switzerland)</td><td>Filter and search</td><td>Not described</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://help.worksmobile.com/en/admin-guides/audit/login" target="_blank" rel="noopener">NAVER WORKS</a></td><td>Up to 180 days</td><td>Download</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://www.alibabacloud.com/help/en/pds/drive-and-photo-service-ent/user-guide/audit-team-logs" target="_blank" rel="noopener">Alibaba Cloud Drive and Photo</a></td><td>180 days</td><td>Export</td><td>Not described</td><td>Not described</td></tr>
+        <tr><td><a href="https://platform.claude.com/docs/en/manage-claude/access-transparency-log" target="_blank" rel="noopener">Anthropic Access Transparency</a> (beta)</td><td>Staff access lines</td><td>Download</td><td>It records staff access</td><td>Yes, for staff access: Merkle tree, one signature, no witnesses</td></tr>
+        <tr><td><b>Anexomail (this demo)</b></td><td>Never edited or deleted; the auditor view picks what is shown first</td><td>CSV, JSON, evidence pack; password; repeat; links expire</td><td><b>Yes: you approve with a passkey; 15 to 60 minutes; ends by itself</b></td><td><b>Yes, for every admin action and every staff look: two signatures, two of our own witnesses, receipts, since-your-last-visit check, public checker page</b></td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">What version 4 took from the research</h2>
+    <p class="ax-caption">Each line names who does it today. Anexomail's own part is the check on your device, which none of the business products read describes.</p></div>
+    <ul class="ax-caption" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li>Support must ask first, approved with a passkey, for a fixed time (Microsoft Customer Lockbox, Google Access Approvals).</li>
+      <li>Since your last visit, with a consistency proof (the idea behind Apple's key checks and Anthropic's saved checkpoints).</li>
+      <li>A public checker page for receipts and evidence packs (Anthropic publishes an open checker).</li>
+      <li>Published key fingerprints, with your company id inside every signed head.</li>
+      <li>A promised maximum delay before a line is signed, and a Late state when it is missed.</li>
+      <li>Every export is a ledger line and its link expires (DingTalk Yida).</li>
+      <li>Password-protected and repeated exports (Zoho Mail).</li>
+      <li>Result and network address on every line (Yandex 360).</li>
+      <li>An auditor view while the chain is never shortened (retention ranges from 3 days to forever across the products read).</li>
+    </ul>
+    <p class="hint" style="margin-top:10px">Still only proposals, not in this demo: the company's own security system fetches new lines with a signed request (it asks, we never call out), and saved filters for the auditor.</p>
+  </div>
+  <div class="sec">
+    <div class="ax-title"><h2 class="ax-heading">How this meets the Resolution Hub (a note for you, not part of the product)</h2>
+    <p class="ax-caption">The Hub and the company's workspace stay two separate systems with separate code and keys. They meet at one door.</p></div>
+    <ol class="flow">
+      <li>A Hub staff member opens a case and asks for access: case, reason and how much.<small>Exists today in the Hub: message details 60 minutes, headers 30, content 15.</small></li>
+      <li>The company sees the request.<small>Today on the Support access requests page; with ORG-S4 also here, in Security.</small></li>
+      <li>The company approves, denies or ends it with a passkey, bound to that exact request.<small>Exists today.</small></li>
+      <li>The approval opens the company's own window, and every look by Hub staff writes one line on the company's chain through one door.<small>Added in ORG-S4.</small></li>
+      <li>The Hub keeps its own record of the same request. Both carry the same request id, so an auditor can match them, but neither side can write into the other's tables.<small>Added in ORG-S4.</small></li>
+      <li>When the time is up, or the company presses End access now, access ends on both sides at once.<small>Added in ORG-S4.</small></li>
+    </ol>
+    <div class="tw" style="margin-top:14px"><table>
+      <thead><tr><th>In the Hub today</th><th>Added in ORG-S4</th><th>Never added</th></tr></thead>
+      <tbody>
+        <tr><td>Staff ask with case, reason and time limit</td><td>One door: the approval opens the window, no second approval system</td><td>No Hub screen reads company data without an open approval</td></tr>
+        <tr><td>Company approves, denies or ends with a passkey</td><td>Every Hub look is a line on the company's chain</td><td>The Hub never writes company tables directly</td></tr>
+        <tr><td>Both sides keep hash-chained records of the request</td><td>One list of access words for both sides</td><td>No outside company in between, not even as a witness</td></tr>
+        <tr><td>The Hub's own records carry two signatures and Merkle heads</td><td>The request and End access now shown in Org Center, Security; the Hub shows the receipt of the line it wrote</td><td>We never push data out; the company's own system asks</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var all=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function seg(el,fn){all("button",el).forEach(function(b){b.addEventListener("click",function(){all("button",el).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});fn(b.getAttribute("data-s"))})})}
+  // views
+  all(".tab").forEach(function(t){t.addEventListener("click",function(){
+    all(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
+    all(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+t.getAttribute("data-v"))});
+    try{history.replaceState(null,"","#"+t.getAttribute("data-v"))}catch(e){}
+  })});
+  var h=(location.hash||"").slice(1); if(h){var t=$('.tab[data-v="'+h+'"]'); if(t) t.click();}
+  // package colours (original values from src/lib/fx.ts PLAN_ORB)
+  var PL={business:["#D4A017","#F2C94C","#F2D58A"],business_pro:["#9B1B30","#E11D48","#E5E4E2"]};
+  function setPlan(s){var c=PL[s];document.documentElement.setAttribute("data-plan",s);
+    $("#planNote").innerHTML='<span class="sw" style="background:'+c[0]+'"></span>core '+c[0]+' <span class="sw" style="background:'+c[1]+';margin-left:8px"></span>glow '+c[1]+' <span class="sw" style="background:'+c[2]+';margin-left:8px"></span>ring '+c[2]+' · the light that runs along the screen edge, the same as in the real app';}
+  seg($("#planSeg"),setPlan); setPlan("business");
+  // entries: filters, details, shortcut
+  var EMPTY0=$("#emptyLine").textContent;
+  function filt(){var rs=$('#result button[aria-pressed="true"]');var on=all("#kinds button").filter(function(b){return b.getAttribute("aria-pressed")==="true"}).length>0||$("#q").value.trim()!==""||$("#d1").value!==""||$("#d2").value!==""||(rs&&rs.getAttribute("data-s")!=="all");
+    $("#emptyLine").textContent=on?"No entries match these filters. Clear them to see everything.":EMPTY0}
+  all("#kinds button").forEach(function(b){b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");filt()})});
+  ["#q","#d1","#d2"].forEach(function(s){$(s).addEventListener("input",filt)});
+  seg($("#result"),filt);
+  // export (v4)
+  var FMT={csv:"A plain table for a spreadsheet.",json:"Every field of every line, for your own tools.",pack:"The lines, the signed head and a hash of every file in it, so an auditor can check it on the checker page without us."};
+  seg($("#fmt"),function(s){$("#fmtNote").textContent=FMT[s]}); $("#fmtNote").textContent=FMT.csv;
+  $("#pw").addEventListener("change",function(){$("#pwNote").hidden=!this.checked});
+  seg($("#rep"),function(s){$("#repNote").hidden=(s==="once")});
+  var expHtml={
+    empty:'<div class="row"><button class="btn primary" disabled>Make the file</button><span class="ax-caption">Nothing to export yet.</span></div><p class="hint" style="margin:0">The download link works for {h} hours, then it expires.</p>',
+    ready:'<div class="note good" role="status"><p class="t">Export ready · {rows} entries</p><p class="ax-caption" style="margin-top:4px">The link works until {time}, then it expires. Ledger line #{seq} records this export.</p></div><div class="row"><button class="btn primary">Download</button></div>'
+  };
+  seg($("#expSeg"),function(s){$("#expBody").innerHTML=expHtml[s]}); $("#expBody").innerHTML=expHtml.empty;
+  $("#openExport").addEventListener("click",function(){var h=$("#export").hidden;$("#export").hidden=!h;this.setAttribute("aria-expanded",h?"true":"false")});
+  $("#closeExport").addEventListener("click",function(){$("#export").hidden=true;$("#openExport").setAttribute("aria-expanded","false")});
+  $("#toggleDetail").addEventListener("click",function(){var h=$("#detail").hidden;$("#detail").hidden=!h;this.setAttribute("aria-expanded",h?"true":"false")});
+  $("#copyId").addEventListener("click",function(){var m=$("#copyMsg");try{navigator.clipboard.writeText("{line id}").then(function(){m.textContent="Copied."},function(){m.textContent="Select the text and copy it."})}catch(e){m.textContent="Select the text and copy it."}});
+  document.addEventListener("keydown",function(e){var tg=(e.target&&e.target.tagName)||"";if(e.key==="/"&&tg!=="INPUT"&&tg!=="TEXTAREA"&&$("#v-audit").classList.contains("on")){e.preventDefault();$("#q").focus()}});
+  // verify chain (existing button, real answer for an empty chain)
+  $("#verify").addEventListener("click",function(){
+    var b=this; b.disabled=true; $("#verifyT").textContent="Verifying…";
+    setTimeout(function(){b.disabled=false;$("#verifyT").textContent="Verify chain";$("#verdict").hidden=false},500);
+  });
+  // signed head
+  var STEPS=[
+    ["Chain of hashes","Every line points to the line before it."],
+    ["Merkle proof (RFC 9162)","This line is inside your chain."],
+    ["Signature 1 · Ed25519","Checked with the public key your browser holds."],
+    ["Signature 2 · ML-DSA-65 (post-quantum)","Both signatures must pass, not one of them."],
+    ["Witnesses","Signed by Anexomail's own servers and storage only. No outside company."]
+  ];
+  var LABEL={pass:["Passed","good"],fail:["Failed","bad"],todo:["Not checked",""],run:["Checking…","warn"]};
+  function stepsHtml(st,id){var h='<ol class="steps" id="'+id+'" aria-label="What was checked on this device">';
+    for(var i=0;i<STEPS.length;i++){var l=LABEL[st[i]];h+='<li><span class="n">'+(i+1)+'</span><span class="tx">'+STEPS[i][0]+'<small>'+STEPS[i][1]+'</small></span><span class="chip '+l[1]+'">'+l[0]+'</span></li>'}
+    return h+'</ol>'}
+  function paint(id,st){var li=all("li",$("#"+id));li.forEach(function(e,i){var l=LABEL[st[i]],c=$(".chip",e);c.textContent=l[0];c.className="chip "+l[1]})}
+  function runSteps(id,failAt){var st=["todo","todo","todo","todo","todo"],i=0;paint(id,st);
+    (function next(){ if(i>=5) return; st[i]="run"; paint(id,st);
+      setTimeout(function(){ if(failAt===i){st[i]="fail";paint(id,st);return}
+        st[i]="pass"; paint(id,st); i++; next()},320)})()}
+  var WIT='<ul class="steps" aria-label="Witnesses"><li><span class="tx">Anexomail server a<small>our own server · signed {time}</small></span><span class="chip good">Signature checked</span></li><li><span class="tx">Storage Box b<small>our own Hetzner Storage Box · signed {time}</small></span><span class="chip good">Signature checked</span></li></ul>';
+  var headHtml={
+    empty:'<div class="note"><p class="t">No signed head yet</p><p class="ax-caption" style="margin-top:4px">The first signed head appears after the first admin action in your organisation: a member revoke, a policy switch or a break-glass grant.</p></div><div class="row"><button class="btn" disabled>Download evidence pack</button><span class="ax-caption">Nothing to export yet.</span></div>',
+    good:'<div class="note good" role="status"><div class="row"><p class="t grow">Signed head · {size} entries</p><span class="chip good">Witnessed by {n} of {m}</span></div><p class="ax-caption" style="margin-top:6px">Last signed {time} ago · {k} entries since. Every admin action is signed within {m} minutes. Checked on this device, not by our server.</p></div>'+stepsHtml(["pass","pass","pass","pass","pass"],"headSteps")+WIT+'<div class="row"><button class="btn" id="hdAgain">Check again</button><button class="btn" id="hdReceipt">Open receipt for the latest entry</button><button class="btn">Download evidence pack</button></div>',
+    late:'<div class="note warn" role="status"><div class="row"><p class="t grow">Signing is late</p><span class="chip warn">Older than {m} minutes</span></div><p class="ax-caption" style="margin-top:6px">The newest signed head is {time} old, longer than our promise of {m} minutes. What is shown is still checked; the newest actions are not in a signed head yet. This page tells you as soon as it catches up.</p></div>'+stepsHtml(["pass","pass","pass","pass","pass"],"headSteps")+'<div class="row"><button class="btn" id="hdAgain">Check again</button></div>',
+    bad:'<div class="note bad" role="alert"><div class="row"><p class="t grow">This head did not pass the check on this device</p><span class="chip bad">Check failed</span></div><p class="ax-caption" style="margin-top:6px">Do not rely on it. Nothing in your organisation was changed. Try again; if it fails again, contact support.</p></div>'+stepsHtml(["pass","pass","fail","todo","todo"],"headSteps")+'<div class="row"><button class="btn" id="hdRetry">Check again</button></div>'
+  };
+  function setHead(s){ $("#headBody").innerHTML=headHtml[s]; var ag=$("#hdAgain"); if(ag) ag.addEventListener("click",function(){runSteps("headSteps",-1)}); var rt=$("#hdRetry"); if(rt) rt.addEventListener("click",function(){runSteps("headSteps",2)}); var r=$("#hdReceipt"); if(r) r.addEventListener("click",function(){$("#receipt").hidden=false;$("#receipt").scrollIntoView({block:"nearest"})}); }
+  seg($("#headSeg"),setHead); setHead("empty");
+  // since your last visit (v4)
+  var sinceHtml={
+    first:'<div class="note"><p class="t">Nothing saved on this device yet</p><p class="ax-caption" style="margin-top:4px">It keeps the head you see now. Next time it proves that every entry you saw today is still there, unchanged.</p></div>',
+    good:'<div class="note good" role="status"><div class="row"><p class="t grow">{k} new entries since your last visit on {day}</p><span class="chip good">Nothing removed</span></div><p class="ax-caption" style="margin-top:6px">The {n} entries you saw then are still there, unchanged. Consistency proof (RFC 9162) checked on this device.</p></div>',
+    bad:'<div class="note bad" role="alert"><div class="row"><p class="t grow">The history changed since your last visit on {day}</p><span class="chip bad">Check failed</span></div><p class="ax-caption" style="margin-top:6px">The chain you saw then is not part of today\'s chain. Do not rely on it. Both of our witnesses keep their own copy of every head, so the difference can be shown to an auditor.</p></div><div class="row"><button class="btn">Save what this device saw</button><span class="ax-caption">Keeps both heads as a file for support or an auditor.</span></div>'
+  };
+  seg($("#sinceSeg"),function(s){$("#sinceBody").innerHTML=sinceHtml[s]}); $("#sinceBody").innerHTML=sinceHtml.first;
+  // receipt
+  var recHtml={
+    good:'<div class="note good" role="status"><p class="t">Receipt passed the check on this device</p></div>'+stepsHtml(["pass","pass","pass","pass","pass"],"recSteps")+'<div class="row"><button class="btn" id="recAgain">Check again</button><button class="btn">Save receipt</button><span class="ax-caption">The saved file can be checked later, offline.</span></div>',
+    bad:'<div class="note bad" role="alert"><div class="row"><p class="t grow">This receipt did not pass the check</p><span class="chip bad">Check failed</span></div><p class="ax-caption" style="margin-top:6px">Do not rely on it. Try again; if it fails again, contact support.</p></div>'+stepsHtml(["pass","pass","fail","todo","todo"],"recSteps")
+  };
+  function setRec(s){ $("#recBody").innerHTML=recHtml[s]; var r=$("#recAgain"); if(r) r.addEventListener("click",function(){runSteps("recSteps",-1)}) }
+  seg($("#recSeg"),setRec); setRec("good");
+  $("#openReceipt").addEventListener("click",function(){$("#receipt").hidden=false;$("#receipt").scrollIntoView({block:"nearest"})});
+  $("#closeReceipt").addEventListener("click",function(){$("#receipt").hidden=true});
+  // break glass
+  function bg(s){
+    var b=$("#bgBody");
+    if(s==="none"){ b.innerHTML='<p class="ax-caption" style="margin:0">Never used. That is the number you want to keep.</p>'; return; }
+    b.innerHTML='<div class="entry" style="border-color:color-mix(in oklab,var(--danger) 30%,transparent)"><div class="l"><b>{person}</b><span class="chip bad" id="bgState">active</span><span class="ax-caption" style="min-width:0;overflow-wrap:anywhere">{reason}</span><span class="ax-caption" style="margin-left:auto">{time left}</span></div><div class="row" style="margin-top:8px"><button class="btn danger" id="bgEnd">End access now</button></div><div id="bgAsk" hidden class="note warn" style="margin-top:10px"><p class="t">End emergency access now?</p><p class="ax-caption" style="margin-top:4px">Everyone is notified and the ledger keeps a permanent entry. You can open it again later.</p><div class="row" style="margin-top:10px"><button class="btn danger" id="bgYes">End access</button><button class="btn" id="bgNo">Keep it open</button></div></div><div id="bgMsg" role="status"></div></div>';
+    $("#bgEnd").addEventListener("click",function(){$("#bgAsk").hidden=false});
+    $("#bgNo").addEventListener("click",function(){$("#bgAsk").hidden=true});
+    $("#bgYes").addEventListener("click",function(){
+      $("#bgAsk").hidden=true; $("#bgEnd").disabled=true;
+      $("#bgMsg").innerHTML='<div class="note good" style="margin-top:10px"><p class="t">Access ended</p><p class="ax-caption" style="margin-top:4px">The ledger has a permanent entry. The list above updates by itself.</p></div>';
+      var st=$("#bgState"); st.textContent="revoked"; st.className="chip";
+    });
+  }
+  seg($("#bgSeg"),bg); bg("none");
+  // Anexomail staff access (v4): support asks first, the company approves with a passkey
+  function openReceipt(){var t=$('.tab[data-v="audit"]'); t.click(); $("#receipt").hidden=false; $("#receipt").scrollIntoView({block:"nearest"})}
+  function staff(s){
+    var b=$("#staffBody");
+    if(s==="none"){b.innerHTML='<p class="ax-caption" style="margin:0">Nobody from Anexomail has asked for or touched your data.</p>';return}
+    if(s==="wait"){b.innerHTML='<div class="entry"><div class="l"><b>Case {case ref}</b><span class="chip warn">Waiting for you</span><span class="ax-caption" style="margin-left:auto">asked {time}</span></div><p class="ax-caption" style="margin:6px 0 0;overflow-wrap:anywhere">Wants: message headers · up to 30 minutes · {reason}</p><div class="row" style="margin-top:8px"><button class="btn primary" id="stApprove">Approve</button><button class="btn" id="stDeny">Deny</button><span class="ax-caption">Both ask for your passkey.</span></div><div id="stMsg" role="status"></div></div>';
+      $("#stApprove").addEventListener("click",function(){var x=$('#staffSeg button[data-s="open"]'); x.click()});
+      $("#stDeny").addEventListener("click",function(){$("#stApprove").disabled=true;this.disabled=true;$("#stMsg").innerHTML='<div class="note good" style="margin-top:10px"><p class="t">Denied</p><p class="ax-caption" style="margin-top:4px">Support can not look. The ledger keeps a permanent entry.</p></div>'});
+      return}
+    if(s==="open"){b.innerHTML='<div class="entry"><div class="l"><b>Case {case ref}</b><span class="chip good" id="stState">Approved, access is open</span><span class="ax-caption" style="margin-left:auto">{time left}</span></div><p class="ax-caption" style="margin:6px 0 0">message headers · approved by {person} with a passkey</p><div class="row" style="margin-top:8px"><button class="btn danger" id="stEnd">End access now</button></div><div id="stMsg" role="status"></div></div><p class="ax-caption" style="margin:0">What support looked at, line by line:</p><div class="entry"><div class="l"><span class="chip">#{seq}</span><b>{staff role} looked at message headers</b><span class="ax-caption" style="margin-left:auto">{time}</span></div><div class="row" style="margin-top:8px"><button class="btn" id="stReceipt">Receipt</button></div></div>';
+      $("#stReceipt").addEventListener("click",openReceipt);
+      $("#stEnd").addEventListener("click",function(){this.disabled=true;var st=$("#stState");st.textContent="Ended by you";st.className="chip";$("#stMsg").innerHTML='<div class="note good" style="margin-top:10px"><p class="t">Access ended</p><p class="ax-caption" style="margin-top:4px">Ended on both sides at once. The ledger has a permanent entry.</p></div>'});
+      return}
+    b.innerHTML='<div class="entry"><div class="l"><b>Case {case ref}</b><span class="chip">Ended by you</span><span class="ax-caption" style="margin-left:auto">{time}</span></div><p class="ax-caption" style="margin:6px 0 0">The ledger keeps a permanent entry, with every look that happened while it was open.</p></div>';
+  }
+  seg($("#staffSeg"),staff); staff("none");
+  // checker page (v4)
+  var ckHtml={
+    none:'<p class="ax-caption" style="margin:0">Choose a file to check it.</p>',
+    good:'<div class="note good" role="status"><p class="t">This file passed the check</p><p class="ax-caption" style="margin-top:4px">Company {company id} · signed head of {size} entries · signed {time}.</p></div>'+stepsHtml(["pass","pass","pass","pass","pass"],"ckSteps")+'<p class="ax-caption" style="margin:0">Compare these key fingerprints with the ones on our public keys page: Ed25519 <code>{fingerprint}</code>, ML-DSA-65 <code>{fingerprint}</code>.</p>',
+    bad:'<div class="note bad" role="alert"><div class="row"><p class="t grow">This file did not pass the check</p><span class="chip bad">Check failed</span></div><p class="ax-caption" style="margin-top:6px">Do not rely on it. The file may have been changed after it was saved.</p></div>'+stepsHtml(["pass","pass","fail","todo","todo"],"ckSteps")
+  };
+  seg($("#ckSeg"),function(s){$("#ckBody").innerHTML=ckHtml[s]}); $("#ckBody").innerHTML=ckHtml.none;
+  function picked(f){ if(!f) return; $("#ckName").textContent=f.name+" chosen. In the real page the check starts here at once, in this browser."; }
+  $("#ckFile").addEventListener("change",function(){picked(this.files&&this.files[0])});
+  var dz=$("#ckDrop");
+  ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("over")})});
+  dz.addEventListener("drop",function(e){picked(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])});
+  // scan
+  $("#scan").addEventListener("click",function(){
+    var b=this; b.disabled=true; $("#scanT").textContent="Scanning…";
+    setTimeout(function(){b.disabled=false;$("#scanT").textContent="Run scan now";
+      $("#scanOut").innerHTML='<div class="note good"><p class="t">Scan finished. No new alerts.</p><p class="ax-caption" style="margin-top:4px">If something is found, an alert opens in Anomalies above and the owner is notified.</p></div>'},600);
+  });
+  // who was who
+  var d=new Date(); var iso=d.toISOString().slice(0,10); $("#asof").value=iso; $("#asof").max=iso;
+  $("#showAsOf").addEventListener("click",function(){
+    var v=$("#asof").value; if(!v){$("#asOut").innerHTML='<p class="ax-caption" style="margin:0">Pick a day first.</p>';return}
+    $("#asOut").innerHTML='<div class="note"><p class="t">On '+v+'</p><p class="ax-caption" style="margin-top:4px">Each line shows the person, the role they had that day and who set it. A person who joined later is not listed.</p></div><div class="entry" aria-label="Line layout (placeholders only)"><div class="l"><b>{person}</b><span class="chip">{role}</span><span class="ax-caption" style="min-width:0;overflow-wrap:anywhere">set by {who} · {time}</span></div></div><p class="ax-caption" style="margin:0">If you pick a day before your organisation was created, the page says: Nobody was recorded on this day. Your organisation did not exist yet.</p>';
+  });
+})();
+</script>

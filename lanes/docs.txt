@@ -576,6 +576,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEM
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-a.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-cine-b.png
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-demo-390.png

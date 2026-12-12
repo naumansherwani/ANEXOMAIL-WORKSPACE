@@ -169,3 +169,20 @@ Every line below is found IN CODE by the gate (TECH-LAW-GATE.json ids BL-AWAM-OR
 - ORG-131 PLATINUM PRESERVE: docs/claude/AWAM-PACKAGE-DOOR-PLATINUM-PRESERVE-12DEC.md lists the platinum door files, calls and the floor every later edit keeps
 
 - ORG-132 ORDER-PROOF: E230 teaches the live E228 guard (on its live text) that a body reading package_support_hours230 is allowed, so E230 works whether or not the edited E228 ran first (Supabase editor or sql-run)
+
+## ORG-S3 DEMO V4 CHECKLIST (12 Dec 2026 PKT, his 19:55 order: give every line of the v4 demo to the gates; no commit of the real code until each line is found in code). STATE: planned, NO gate id yet. Each gate id BL-AWAM-ORG-n joins the code that makes its line true, so a code commit passes only when its lines are found in code. Demo preserved word for word: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html (never edited). Package split (his rule: what a package pays for is what it gets): Business keeps what it has plus Run scan; Business Pro and above get B-lines; Premium and Max get P-lines.
+- ORG-133 (B) END ACCESS NOW: a button on a live break-glass grant, in-page confirm, answer Access ended, a permanent chain line, ends both sides at once (see ORG-S4).
+- ORG-134 (B) WHO WAS WHO: a day field, the people and roles of that day from the append-only history, the wording for a day before the company existed.
+- ORG-135 (B) STAFF ACCESS LIST: every Anexomail look as a line on the company's own chain, each with a Receipt, only while an approval is open.
+- ORG-136 (B) EXPORT CSV AND JSON: uses the filters, every export is itself a ledger line, the link expires, nothing is stored in the browser.
+- ORG-137 (B) RESULT AND NETWORK ADDRESS PER LINE: Success or Refused and the address on every line, plus the Result filter and the Staff access kind.
+- ORG-138 (P) SIGNED HEAD ON SCREEN: both signatures and the witnesses checked on the device in five visible steps (chain, Merkle proof RFC 9162, Ed25519, ML-DSA-65, witnesses), a failed run stops and shows no tick.
+- ORG-139 (P) RECEIPT VIEWER: the same five steps for one line, Save receipt for offline checking.
+- ORG-140 (P) SINCE YOUR LAST VISIT: the device keeps the last head it saw and proves with a consistency proof (RFC 9162) that nothing was removed or changed; first visit, nothing removed and history changed states.
+- ORG-141 (P) LATE STATE AND PROMISED DELAY: a signed head must follow an admin action within a promised number of minutes; older than that the page says Signing is late.
+- ORG-142 (P) KEY FINGERPRINTS: the Ed25519 and ML-DSA-65 fingerprints are shown and published, and the company id is inside every signed head so a head of another company can never pass.
+- ORG-143 (P) EVIDENCE PACK: the lines, the signed head and a hash of every file, checkable on the checker page.
+- ORG-144 (P) PASSWORD AND REPEATED EXPORT: a password chosen when the file is made and never stored; every week or month to the owner's own address, each run a ledger line, stoppable; no outgoing call to any other system.
+- ORG-145 (P) AUDITOR VIEW: changes only what the list shows first; the chain is never shortened.
+- ORG-146 (P) PUBLIC CHECKER PAGE: opens without an account, checks a saved receipt or evidence pack in the browser with the same Rust kernel, uploads nothing, works offline; shows Passed or Check failed.
+- ORG-147 (ALL, ORG-S4, Hub lane) ONE DOOR WITH THE HUB: the passkey approval of a Hub support request opens the company window and every Hub look writes one line on the company chain through one awam door; one list of access words and limits; both records carry the same request id; End access ends both; the request is shown in Org Center, Security. Needs his own line for each frozen Hub file. Plan: docs/claude/AWAM-ORG-HUB-LINK-12DEC.md.
