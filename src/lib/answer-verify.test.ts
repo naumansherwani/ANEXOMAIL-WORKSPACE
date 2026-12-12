@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeEach } from "bun:test";
-import { parseSignedFrame } from "./kernel/boot";
+import { parseSignedFrame, classifyFrame, PRE_DISPATCH_CODES } from "./kernel/boot";
 import { readFileSync } from "node:fs";
 import { ApiError } from "./api";
 import { Kernel } from "./kernel/kernel";
@@ -13,14 +13,14 @@ const vec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector.txt", "u
 const orgVec = Object.fromEntries(readFileSync("web-wasm/src/answer_vector_org.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const kernel = await Kernel.load({ bytes: new Uint8Array(readFileSync(`public/kernel/anexo-kernel-${KERNEL_PIN.version}.wasm`)), sha256: KERNEL_PIN.sha256 });
 
-function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean; v: Record<string, string> }> = {}): { d: VerifyDeps; calls: string[] } {
+function deps(over: Partial<{ body: string; header: string; status: number; keysOk: boolean; now: number; kernelNull: boolean; mac: string | null; sessionKey: string; noSession: boolean; v: Record<string, string>; keysWt: boolean }> = {}): { d: VerifyDeps; calls: string[] } {
   const calls: string[] = [];
   const V = over.v ?? vec;
   const fetchFn = (async (u: string, i?: RequestInit) => {
     calls.push(`${i?.method ?? "GET"} ${u}`);
     if (u.endsWith("/rpc/answer-keys")) {
       if (over.keysOk === false) return new Response("{}", { status: 503 });
-      return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: V["ED_PUB"], ml_dsa_65: V["PQ_PUB"] }), { status: 200 });
+      return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: V["ED_PUB"], ml_dsa_65: V["PQ_PUB"], ...(over.keysWt === false ? {} : { wt: 1 }) }), { status: 200 });
     }
     const h: Record<string, string> = { "x-ax-sig": over.header ?? V["HEADER"] ?? "" };
     const mac = over.mac === undefined ? V["MAC"] : over.mac;
@@ -64,7 +64,7 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
   test("ORG-S1: the Org doors are verified doors, look-alike names are not", () => {
     expect(VERIFIED_PREFIXES).toContain("org.");
     for (const p of ["org.overview", "org.members.revoke", "org.breakGlass.grant", "/org.audit.verify"]) expect(isVerifiedProcedure(p)).toBe(true);
-    for (const p of ["org", "organisation.list", "mail.list", "org.over view", "org." + "a".repeat(200)]) expect(isVerifiedProcedure(p)).toBe(false);
+    for (const p of ["org", "organisation.list", "mailx.list", "org.over view", "org." + "a".repeat(200)]) expect(isVerifiedProcedure(p)).toBe(false);
   });
 
   test("ORG-S1: a dashboard answer cannot be passed off as an Org answer, and a failed Org check never reaches Bun", async () => {
@@ -98,7 +98,7 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
 
   test("ORG-S1: rpc.ts sends every verified door, Org included, through the check", () => {
     const src = readFileSync("src/lib/rpc.ts", "utf8");
-    expect(src).toContain("if (isVerifiedProcedure(procedure)) return rpcVerified<T>(procedure, input);");
+    expect(src).toContain("if (isVerifiedProcedure(procedure) && sessionToken.get()) return rpcVerified<T>(procedure, input);");
   });
 
   test("an answer for another door is refused", async () => {
@@ -114,10 +114,14 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
   test("only the dashboard doors are verified today, and the list equals the server list", () => {
     expect(isVerifiedProcedure("dashboard.summary")).toBe(true);
     expect(isVerifiedProcedure("/dashboard.ai-usage")).toBe(true);
-    expect(isVerifiedProcedure("mail.list")).toBe(false);
+    // WT-ALL (13 Dec 2026): the Business areas are verified doors now; public and sign-in doors are not
+    for (const p of ["mail.list", "calendar.events", "crm.board", "work.promises", "people.import", "analytics.summary", "team.seats", "security.deviceState", "contacts.list", "workspace.organisations", "storage.state", "companies.get", "search.universal", "file.context"]) expect(isVerifiedProcedure(p), p).toBe(true);
+    for (const p of ["auth.session", "kernel.ticket", "locale.bundle", "booking.public.book", "status.public", "chat.unread", "mailx.list", "calendarx.events", "account.signup.state", "billing.state"]) expect(isVerifiedProcedure(p), p).toBe(false);
     expect(isVerifiedProcedure("dashboard.x y")).toBe(false);
     const rust = readFileSync("server/rust/ansign_core.rs", "utf8");
-    const server = [...(rust.match(/SIGNED_PREFIXES: &\[&str\] = &\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"\/rpc\/([^"]+)"/g)].map((m) => m[1]);
+    const listOf = (name: string) => [...(rust.match(new RegExp(name + ": &\\[&str\\] = &\\[([^\\]]*)\\]"))?.[1] ?? "").matchAll(/"\/rpc\/([^"]+)"/g)].map((m) => m[1]);
+    const server = [...listOf("SIGNED_PREFIXES"), ...listOf("SIGNED_AREAS")];
+    expect(server.length).toBe(16);
     expect(server).toEqual([...VERIFIED_PREFIXES]);
   });
 });
@@ -193,7 +197,9 @@ describe("ORG-S3W: a verified door travels over WebTransport first, with the sam
     let http = 0;
     x.d.wt = async (p, _i, n) => {
       seen.push(`${p} ${n}`);
-      return text === null ? null : parseSignedFrame(text);
+      if (text === null) return null;
+      const c = classifyFrame(text);
+      return c.kind === "signed" ? c.reply : c.kind === "unsigned" ? "unsigned" : null;
     };
     x.d.onHttp = () => {
       http++;
@@ -265,5 +271,73 @@ describe("ORG-S3W: a verified door travels over WebTransport first, with the sam
     expect(glue).toContain("crate::ansign_glue::sign_for_wt(");
     expect(readFileSync("server/rust/wtrpc_core.rs", "utf8")).toContain("pub fn signed_frame(");
     expect(readFileSync("docs/cursor-work/server/rust-engine-install.sh", "utf8")).toContain("module wtrpc needs module ansign");
+  });
+});
+
+describe("WT-ALL: the whole Business website on WebTransport, signed HTTP/3 as the fallback, a write never runs twice", () => {
+  const door = (orgVec["PATH"] ?? "").replace("/rpc/", "");
+  const run = (wtAnswer: unknown, over: Parameters<typeof deps>[0] = {}) => {
+    const x = deps({ v: orgVec, ...over });
+    let asked = 0;
+    x.d.wt = async () => {
+      asked++;
+      return wtAnswer as never;
+    };
+    return { ...x, asked: () => asked };
+  };
+
+  test("an engine that does not say it signs WebTransport frames (no wt flag on the key page) is asked over HTTP/3 only", async () => {
+    const { d, calls, asked } = run("unsigned", { keysWt: false });
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(d, door)).toEqual({ ok: true, org: 1 });
+    expect(asked()).toBe(0);
+    expect(calls).toContain(`POST /rpc/${door}`);
+  });
+
+  test("a door that ran but answered without a proof is Data unavailable and is NOT repeated over HTTP", async () => {
+    const { d, calls } = run("unsigned");
+    const e = (await rpcVerifiedWith(d, door).catch((x) => x)) as ApiError;
+    expect(e.message).toBe(DATA_UNAVAILABLE);
+    expect(e.status).toBe(ANSWER_UNVERIFIED_STATUS);
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+  });
+
+  test("frames: a refusal before the door ran may be retried, anything after it may not", () => {
+    for (const code of PRE_DISPATCH_CODES) expect(classifyFrame(`{"status":400,"body":{"error":{"code":"${code}"}}}`).kind, code).toBe("retry");
+    expect(classifyFrame('{"status":401,"body":{"error":"bad_request_tag"}}').kind).toBe("retry");
+    expect(classifyFrame('{"status":200,"body":{"result":{"data":{"ok":true}}}}').kind).toBe("unsigned");
+    expect(classifyFrame('{"status":413,"body":{"error":{"code":"response_too_large"}}}').kind).toBe("unsigned");
+    expect(classifyFrame('{"status":500,"body":{"error":{"code":"org_failed"}}}').kind).toBe("unsigned");
+    expect(classifyFrame('{"status":200,"body":null}').kind).toBe("unsigned");
+    expect(classifyFrame("garbage").kind).toBe("none");
+  });
+
+  test("the engine's own pre-dispatch codes are the ones the browser knows", () => {
+    const glue = readFileSync("server/rust/wtrpc_glue.rs", "utf8");
+    const core = readFileSync("server/rust/wtrpc_core.rs", "utf8");
+    for (const code of ["request_too_large", "request_timeout", "token_required", "read_failed", "bad_request_tag"]) expect(glue.includes(`"${code}"`), code).toBe(true);
+    for (const code of ["empty_request", "bad_request", "bad_proc"]) expect(core.includes(`"${code}"`), code).toBe(true);
+    expect(PRE_DISPATCH_CODES).not.toContain("response_too_large");
+  });
+
+  test("an engine that is down behind the gateway (502 or 503, no signature) is engine unreachable, never a shown number", async () => {
+    for (const st of [502, 503]) {
+      resetAnswerKeys();
+      const x = deps({ v: orgVec, status: st, header: "", mac: null, body: "<html>bad gateway</html>" });
+      const e = (await rpcVerifiedWith(x.d, door).catch((y) => y)) as ApiError;
+      expect(e.status, String(st)).toBe(503);
+      expect(e.code, String(st)).toBe("rust_unreachable");
+    }
+    // a 500 or a 200 without a signature is still refused as Data unavailable
+    for (const st of [500, 200, 504]) {
+      resetAnswerKeys();
+      const x = deps({ v: orgVec, status: st, header: "", mac: null });
+      const e = (await rpcVerifiedWith(x.d, door).catch((y) => y)) as ApiError;
+      expect(e.status, String(st)).toBe(ANSWER_UNVERIFIED_STATUS);
+    }
+  });
+
+  test("the key page of the engine says wt:1, and a public page without a session is not sent through the check", () => {
+    expect(readFileSync("server/rust/ansign_glue.rs", "utf8")).toContain('\\"wt\\":1');
+    expect(readFileSync("src/lib/rpc.ts", "utf8")).toContain("isVerifiedProcedure(procedure) && sessionToken.get()");
   });
 });

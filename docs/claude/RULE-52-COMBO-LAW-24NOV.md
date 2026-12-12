@@ -128,4 +128,5 @@ WEB SEARCH (a result list only, no page read, nothing quoted): WebTransport brow
 APPLIED AT ONCE IN CODE: the answers of verified doors (dashboard.* and org.*) travel over the kernel WebTransport/QUIC session with Ed25519 AND ML-DSA-65 and the HMAC-SHA256 inside the frame; the Rust WASM kernel checks all three; the signed HTTP/3 call stays as the fallback (server/rust/wtrpc_core.rs signed_frame, wtrpc_glue.rs, ansign_glue.rs sign_for_wt, src/lib/kernel/boot.ts kernelRpcSigned, src/lib/answer-verify.ts).
 NOT APPLIED, TOLD: the HTTP status travels beside the signed text on both roads (it is not inside the signature); unverified doors keep the plain frame; datagrams and server push for Org are not used.
 RULE 52 COMBO: S=yes M=N/A L=yes.
+ADDED THE SAME NIGHT (13 Dec 2026, WT-ALL, no new search): the same road now carries the Business areas mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search and file; a door that ran without a proof is never repeated (a write never runs twice); the browser asks the key page whether the engine signs WebTransport frames.
 

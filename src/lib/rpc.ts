@@ -25,7 +25,8 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   }
 
   // P4 AW-R52-A: a verified door (dashboard.*) is called with a one-call nonce and shown only when the kernel confirms BOTH signatures (Ed25519 AND ML-DSA-65).
-  if (isVerifiedProcedure(procedure)) return rpcVerified<T>(procedure, input);
+  // A verified door needs a signed-in session (its HMAC uses the session key). Without one (a public page such as an RSVP or an invitation link) the call goes the normal way.
+  if (isVerifiedProcedure(procedure) && sessionToken.get()) return rpcVerified<T>(procedure, input);
 
   // WASM kernel (Rule 52): ek QUIC connection, wahi server dispatcher. Kernel tayyar na ho / session na ho => neeche purana fetch.
   const viaKernel = await kernelRpc(procedure.replace(/^\//, ""), input);

@@ -229,10 +229,31 @@ export function parseSignedFrame(text: string): SignedWtReply | null {
   return { status: f.status, raw, sig: f.sig, mac };
 }
 
-/** ORG-S3W (his word 13 Dec 2026: the footer promise is WebTransport, joined with HTTP/3): one verified call over the kernel's WebTransport/QUIC session.
- *  `null` = no session, no WebTransport, an older engine that does not sign frames, or a 401: the caller then makes the signed HTTP/3 call. The answer is NOT trusted here:
- *  answer-verify.ts checks both signatures and the HMAC in the kernel exactly as it does for the HTTP road. */
-export async function kernelRpcSigned(proc: string, input: unknown, nonce: string): Promise<SignedWtReply | null> {
+/** Refusals the engine sends BEFORE it runs a door (server/rust/wtrpc_glue.rs status_of and the request tag check): nothing was executed, so asking again over HTTP/3 is safe. */
+export const PRE_DISPATCH_CODES: readonly string[] = ["bad_request_tag", "token_required", "request_too_large", "request_timeout", "empty_request", "bad_request", "bad_proc", "read_failed"];
+
+/** Pure: what a WebTransport frame of a verified call means. "signed" = check it; "retry" = the door did not run, use the signed HTTP/3 call;
+ *  "unsigned" = the door RAN but the answer carries no proof: it is refused and NOT asked again (a write must never run twice). */
+export function classifyFrame(text: string): { kind: "signed"; reply: SignedWtReply } | { kind: "retry"; status: number } | { kind: "unsigned" } | { kind: "none" } {
+  const s = parseSignedFrame(text);
+  if (s) return { kind: "signed", reply: s };
+  let f: { status?: unknown; body?: { error?: { code?: unknown } | string } | null };
+  try {
+    f = JSON.parse(text) as typeof f;
+  } catch {
+    return { kind: "none" };
+  }
+  if (!f || typeof f.status !== "number") return { kind: "none" };
+  const err = f.body && typeof f.body === "object" ? f.body.error : undefined;
+  const code = typeof err === "string" ? err : err && typeof err === "object" && typeof err.code === "string" ? err.code : "";
+  if (PRE_DISPATCH_CODES.includes(code)) return { kind: "retry", status: f.status };
+  return { kind: "unsigned" };
+}
+
+/** ORG-S3W + WT-ALL (his words 13 Dec 2026: the footer promise is WebTransport, joined with HTTP/3, for the whole Business website): one verified call over the kernel's
+ *  WebTransport/QUIC session. `null` = no session, no WebTransport, or the engine refused before running the door: the caller makes the signed HTTP/3 call.
+ *  "unsigned" = the door ran and the answer has no proof: refused, never repeated. The answer is NOT trusted here: answer-verify.ts runs the three kernel checks. */
+export async function kernelRpcSigned(proc: string, input: unknown, nonce: string): Promise<SignedWtReply | "unsigned" | null> {
   const token = sessionToken.get();
   if (!token) return null;
   const k = await kernelForCall();
@@ -244,15 +265,18 @@ export async function kernelRpcSigned(proc: string, input: unknown, nonce: strin
     return null;
   }
   if (r.status !== 200 || r.body.length === 0) return null;
-  const f = parseSignedFrame(dec.decode(r.body));
-  if (!f) return null;
-  if (f.status === 401) {
-    tk = null;
+  const c = classifyFrame(dec.decode(r.body));
+  if (c.kind === "signed") {
+    stats.kernel++;
+    stats.signedWt = (stats.signedWt ?? 0) + 1;
+    return c.reply;
+  }
+  if (c.kind === "retry") {
+    if (c.status === 401) tk = null;
     return null;
   }
-  stats.kernel++;
-  stats.signedWt = (stats.signedWt ?? 0) + 1;
-  return f;
+  if (c.kind === "unsigned") return "unsigned";
+  return null;
 }
 
 const API = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";

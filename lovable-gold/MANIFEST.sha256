@@ -551,8 +551,8 @@ df7fc891bab8df5f95c03e47300341d4c420d9af17f0d2fe5b2e1f6116bca737  awam/src/lib/a
 af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/ai-workspace.ts
 7307acb5154ada65d9eeb678f2dc88bab221ce10b0b191b006fcd707be629196  awam/src/lib/analytics.ts
 718ef22d6c070a2d579d4e8502504f8fd71216e27330d0c2ad5439349724b1cf  awam/src/lib/anexomail-address.ts
-75e5533f771db829457dd982fba70a7a7e7f68166517125d41f3917a253cb8aa  awam/src/lib/answer-verify.test.ts
-f9e5f44263f50cdebb19f5864a28930baa83a67c924a2ba955d79e2cdc19cac5  awam/src/lib/answer-verify.ts
+cd58a41e1bbdcf099cfc6d7d2f4f9e1d147c047e63b128bcf144bd3e972ef3e0  awam/src/lib/answer-verify.test.ts
+6a5dd02142f2385180126477bd617810c9b055ae4e68033274ba2297616c6cff  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 571d1ad7a84ec613e8f96cbbc0156bbc8255904bb347aece0be4e9c8c5349c94  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
@@ -641,7 +641,7 @@ da79a8e10a34830b4eab5190195def15a315f3bcfcf75ab61b9ca9a1335bc6da  awam/src/lib/i
 e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/ics.ts
 3a5925950c2b5547c62c02a5e0a242538ad3524af17cfdef74392907926777c3  awam/src/lib/integrations.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/lib/kernel/00-FOUNDER-TECH-RULE.md
-20ab4d0821aa288d4b8fc0e27df3b5ef3f4282f27fe51b8efe4e5eb023561db4  awam/src/lib/kernel/boot.ts
+6cc5edf0e94ed05ae32dbfc1e61cc03a59a2350fc41aa21296cd690ff28b1fa9  awam/src/lib/kernel/boot.ts
 264668492ca06a889276f2959645a204c75f828e606f21d37a976642d56acab6  awam/src/lib/kernel/kernel.test.ts
 6b8393ae90346fd7d3e5aa188801c6fb77a72565957b22eb4cc7f0371bce24f0  awam/src/lib/kernel/kernel.ts
 b6d99ab8631b61c8360d8a187c411e5a6a9579cdd31a790797f073e420738750  awam/src/lib/kernel/pin.gen.ts
@@ -707,7 +707,7 @@ be4189a43830b343b98c67144079f67b443d0a5c5aebe8de5748272163937f8e  awam/src/lib/r
 a3c8183960511157d13e5566a345b4c42450fbc5698a9c170da804441f037ed8  awam/src/lib/rooms.ts
 0587e9715a9304bba0b0ca43187360e8861cbaebd474c5ac294cae83d305a7fc  awam/src/lib/rpc-contract.test.ts
 f3a94954beb19c2e19ada3269924a01dcda3d41260daf2a394aae64aa45d2169  awam/src/lib/rpc-contract.ts
-81a3693391ad68553546693412f22cfdad9a2e27cb107e7ec1f7437b30672978  awam/src/lib/rpc.ts
+b1968fce875c0325f1531e13606da3ddb1af32a26ae971ca0edbfd9fc9de6363  awam/src/lib/rpc.ts
 52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
 07ac92a17bb72b47c959a2867163fc2a7883b992c5e73de7173784c263844987  awam/src/lib/security-platform.ts
 b6ed27fd6d2c994a8eeb0816f041794ab54ee668cb02645503901dc063d6969b  awam/src/lib/settings.ts

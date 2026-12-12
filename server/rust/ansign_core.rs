@@ -56,12 +56,16 @@ pub fn parse_mac(h: &str) -> Option<&str> {
     (hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).then_some(hex)
 }
 
-/// The doors that are signed today. The first screens to be verified were the dashboard ones (P4 order, A3); the Org doors follow (ORG-S1, 11 Dec 2026, after the Rust Org twins were
-/// seen live); more areas are added only when they are wired in the browser too. The trailing dot is part of the prefix: "/rpc/organisation.x" is NOT an Org door.
+/// The doors that are signed (his word 13 Dec 2026: the whole Business website, WebTransport first with the signed HTTP/3 call as the fallback). The areas are the Rust areas the Business
+/// screens use. Doors with no area here (auth, kernel, locale, chat, public booking, public status) are NOT signed; a public door never carries a nonce, so it is never asked to be.
+/// The trailing dot is part of the prefix: "/rpc/organisation.x" is NOT an Org door. src/lib/answer-verify.ts VERIFIED_PREFIXES must equal this list (a test keeps both equal).
+/// The first signed doors (P4 dashboard, ORG-S1 Org).
 const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
+/// WT-ALL (13 Dec 2026): the other Rust areas of the Business screens.
+const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file."];
 
 pub fn is_signed_path(path: &str) -> bool {
-    SIGNED_PREFIXES.iter().any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
+    SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
 
 /// A nonce is exactly 32 lowercase hex characters (16 random bytes from the browser).
@@ -149,7 +153,10 @@ mod tests {
     fn dashboard_doors_are_signed_others_are_not() {
         assert!(is_signed_path("/rpc/dashboard.summary"));
         assert!(is_signed_path("/rpc/dashboard.ai-usage"));
-        assert!(!is_signed_path("/rpc/mail.list"));
+        assert!(is_signed_path("/rpc/mail.list"), "mail is a signed area now");
+        assert!(!is_signed_path("/rpc/booking.public.book"), "a public door is never signed");
+        assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/kernel.ticket") && !is_signed_path("/rpc/locale.bundle"));
+        assert!(!is_signed_path("/rpc/mailx.list"), "a look-alike area name is not signed");
         assert!(!is_signed_path("/rpc/dashboard"));
         // ORG-S1: every Org door is signed, a look-alike name or the bare prefix is not
         assert!(is_signed_path("/rpc/org.overview"));

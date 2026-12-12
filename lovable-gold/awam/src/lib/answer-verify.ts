@@ -22,7 +22,10 @@ import { answerSession, getKernel, kernelRpcSigned, noteSignedHttp } from "./ker
 import type { Kernel } from "./kernel/kernel";
 
 /** Doors whose answers are verified. Equal to SIGNED_PREFIXES in server/rust/ansign_core.rs (without the /rpc/ part). */
-export const VERIFIED_PREFIXES: readonly string[] = ["dashboard.", "org."];
+const FIRST_VERIFIED: readonly string[] = ["dashboard.", "org."];
+/** WT-ALL (13 Dec 2026): the other Rust areas of the Business screens. Equal to SIGNED_AREAS in server/rust/ansign_core.rs. */
+const AREA_VERIFIED: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file."];
+export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
 /** Not one of the statuses that may fall back to Bun (404, 501, 502, 503, 0): an answer that fails its check never reaches the old path. */
@@ -44,7 +47,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -62,7 +65,7 @@ export type VerifyDeps = {
   base: string;
   token: () => string | null;
   /** ORG-S3W: the WebTransport road. null = not available for this call (the signed HTTP/3 call is made). Absent in old tests = HTTP only. */
-  wt?: (proc: string, input: unknown, nonce: string) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string } | null>;
+  wt?: (proc: string, input: unknown, nonce: string) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string } | "unsigned" | null>;
   /** Counts a verified call that used the HTTP/3 road (diagnostics only). */
   onHttp?: () => void;
 };
@@ -72,9 +75,9 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65) };
+  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1 };
 }
 
 export function resetAnswerKeys(): void {
@@ -102,12 +105,26 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   const session = await d.session();
   if (!session) throw unavailable("no_ticket");
 
+  // The keys come first: they also say whether this engine signs WebTransport frames (an older engine does not, and is asked over HTTP/3 only).
+  const k = await d.kernel();
+  if (!k) throw unavailable("no_kernel");
+  if (!keysPromise) keysPromise = loadKeys(d);
+  let keys: AnswerKeys;
+  try {
+    keys = await keysPromise;
+  } catch {
+    keysPromise = null;
+    throw unavailable("no_keys");
+  }
+
   let status: number;
   let body: Uint8Array;
   let header: string;
   let macHeader: string;
-  // ORG-S3W: WebTransport first. The answer is only carried here; the checks below are the same for both roads.
-  const viaWt = d.wt ? await d.wt(proc, input, nonce).catch(() => null) : null;
+  // WebTransport first. The answer is only carried here; the checks below are the same for both roads.
+  const viaWt = d.wt && keys.wt ? await d.wt(proc, input, nonce).catch(() => null) : null;
+  // The door ran but its answer came without a proof: refused, and NOT asked again over HTTP (a write must never run twice).
+  if (viaWt === "unsigned") throw unavailable("wt_unsigned");
   if (viaWt) {
     status = viaWt.status;
     body = viaWt.raw;
@@ -129,19 +146,12 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     body = new Uint8Array(await res.arrayBuffer());
     header = res.headers.get("x-ax-sig") ?? "";
     macHeader = res.headers.get(MAC_HEADER) ?? "";
+    // The gateway says the engine is down (502 or 503 with no signature at all): the door did not run. That is "engine unreachable", the same as a failed connection,
+    // so a package that still has its old path keeps working while the engine restarts; Business Max shows Not available yet. Any other unsigned answer is refused below.
+    if ((status === 502 || status === 503) && !header) throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
   }
   const ok = status >= 200 && status < 300;
 
-  const k = await d.kernel();
-  if (!k) throw unavailable("no_kernel");
-  if (!keysPromise) keysPromise = loadKeys(d);
-  let keys: AnswerKeys;
-  try {
-    keys = await keysPromise;
-  } catch {
-    keysPromise = null;
-    throw unavailable("no_keys");
-  }
   const code = k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "POST", path, nonce, nowS: d.nowS(), skewS: SKEW_S, body, header });
   if (code !== 0) {
     // 3 = the keys changed on the server (new key id): fetch them again on the next call, this answer is still refused.

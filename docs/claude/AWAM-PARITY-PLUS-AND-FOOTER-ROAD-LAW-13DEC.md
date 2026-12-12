@@ -17,3 +17,23 @@ His words (13 Dec 2026, in capitals): PUT ALL OTHER WORK BEHIND: THE FOOTER PROM
 
 ## Rule 3: WHAT IS OURS AND WHAT IS THE CUSTOMER'S
 - A signed and witnessed head appears when a company's own admin does a real admin action. That is the customer's action, not our open work. ORG-S2 is CLOSED GREEN by his word for everything we build (signer, witnesses, Storage Box copy, ledger); nothing is ever faked to show a head.
+
+## Rule 1b: THE WHOLE BUSINESS WEBSITE ON THE FOOTER ROAD (his 13 Dec 2026 00:24 PKT word: PURI WEBSITE, BUSINESS, BUSINESS PRO, BUSINESS PREMIUM AND BUSINESS MAX, WEBTRANSPORT WITH HTTP/3 AS THE FALLBACK, MENTIONED IN THE TABLE IN THE REPO)
+
+| Package | Road of every signed-in call | Fallback | Proofs on the answer (verified areas) | Bun |
+|---|---|---|---|---|
+| Business | WebTransport / QUIC first | signed HTTP/3 | Ed25519 AND ML-DSA-65 AND HMAC-SHA256, checked by the Rust WASM kernel | only where a Rust twin is still missing |
+| Business Pro | WebTransport / QUIC first | signed HTTP/3 | the same three | only where a Rust twin is still missing |
+| Business Premium | WebTransport / QUIC first | signed HTTP/3 | the same three | only where a Rust twin is still missing |
+| Business Max | WebTransport / QUIC first | signed HTTP/3 | the same three | never (Not available yet instead) |
+
+The engine and the browser code are ONE for every package, so Basic and Pro travel the same road for the same areas; the table names the four Business packages because that is his word.
+
+VERIFIED AREAS (server/rust/ansign_core.rs SIGNED_PREFIXES = src/lib/answer-verify.ts VERIFIED_PREFIXES, a test keeps both equal): dashboard, org, mail, calendar, crm, work, people, analytics, team, security, contacts, workspace, storage, companies, search, file.
+NOT VERIFIED, AND WHY (they still go WebTransport first with the plain frame, HTTP/3 as the fallback): sign-in and the kernel ticket (they come before a session key exists), language files, public pages without a sign-in (public booking, RSVP, invitation lookup, public status), billing and account (billing and Polar are parked by his word; they join with P8), ANEXOChat (its own phase), the small leftovers (signx, emoji, migration, move-in, commit, appeal, support, perf) which join when their area is migrated.
+
+SAFETY RULES OF THE ROAD (in code): (1) a write never runs twice: when the door RAN and its answer came without a proof, the browser shows Data unavailable and does NOT ask again over HTTP; only a refusal sent BEFORE the door ran (bad request tag, missing token, request too large or too slow, malformed request) is asked again over the signed HTTP/3 call; (2) the browser uses the WebTransport road only when the engine's key page says wt:1, so an older engine is asked over HTTP/3 only; (3) a call without a signed-in session (a public page) is never sent through the check.
+
+## Rule 4: THE HARDEST PHASE COMES NEXT (his 13 Dec 2026 00:26 PKT word)
+The hardest phase of the awam order is ANEXOChat with MoQ (P11): 141 endpoints with no Rust twin, live voice and video, and Media over QUIC is still an IETF draft. By his word it comes NEXT after the phase now running (BL-AWAM-ORG sub-phase ORG-S3). The rest of the order follows behind it unchanged. Its checklist and gate ids are written at its start from the original ANEXOChat blueprint, one line per feature; MLS and end-to-end chat stay his product decision, asked at that start.
+

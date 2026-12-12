@@ -139,7 +139,7 @@ fn keys_page() -> Response {
         return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
     };
     let body = format!(
-        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\"}}",
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1}}",
         c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER
     );
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
@@ -398,7 +398,7 @@ mod tests {
             assert_ne!(c::parse_mac(&mac_h), Some(bad.as_str()), "{what} must break the mac");
         }
         // a door that is not signed never gets a mac, even with a good ticket
-        let r = cli.post(format!("{base}/rpc/mail.list")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
+        let r = cli.post(format!("{base}/rpc/chat.unread")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
         assert!(r.headers().get(c::MAC_HEADER).is_none() && r.headers().get(c::SIG_HEADER).is_none());
 
         // ORG-S1: an Org door with a good nonce is signed and carries the mac with a ticket; a look-alike door is not
@@ -408,7 +408,7 @@ mod tests {
         let r = cli.post(format!("{base}/rpc/organisation.list")).header(c::NONCE_HEADER, NONCE).header(c::TICKET_HEADER, TEST_TICKET).header("origin", "https://anexomail.com").body("{}").send().await.unwrap();
         assert!(r.headers().get(c::SIG_HEADER).is_none() && r.headers().get(c::MAC_HEADER).is_none(), "organisation.* is not an Org door");
 
-        for (path, nonce) in [("/rpc/dashboard.summary", None), ("/rpc/mail.list", Some(NONCE)), ("/rpc/dashboard.summary", Some("BAD")), ("/rpc/org.overview", None), ("/rpc/org.overview", Some("BAD"))] {
+        for (path, nonce) in [("/rpc/dashboard.summary", None), ("/rpc/chat.unread", Some(NONCE)), ("/rpc/dashboard.summary", Some("BAD")), ("/rpc/org.overview", None), ("/rpc/org.overview", Some("BAD"))] {
             let mut rq = cli.post(format!("{base}{path}")).body("{}");
             if let Some(n) = nonce { rq = rq.header(c::NONCE_HEADER, n); }
             let r = rq.send().await.unwrap();
@@ -441,7 +441,7 @@ mod tests {
 
     #[tokio::test]
     async fn orgs3w_only_a_signed_door_with_a_good_nonce_is_signed_over_webtransport() {
-        assert!(sign_for_wt("mail.list", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "not a signed door");
+        assert!(sign_for_wt("chat.unread", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "not a signed door");
         assert!(sign_for_wt("organisation.overview", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "a look-alike name");
         assert!(sign_for_wt("org.overview", "0011", Some(TEST_TICKET), "anexomail.com", b"{}").await.is_none(), "a malformed nonce");
         assert!(sign_for_wt("org.overview", NONCE, Some(TEST_TICKET), "anexomail.com", &vec![b'x'; c::MAX_BODY + 1]).await.is_none(), "too large");
