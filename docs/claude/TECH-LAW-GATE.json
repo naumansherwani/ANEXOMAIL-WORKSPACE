@@ -12127,6 +12127,7 @@
   {"id": "BL-AWAM-BASE-51", "file": "src/lib/plans.ts", "must": "20 mailboxes, 300GB", "status": "ok", "why": "BASE-23: the plan cards say 5 and 20 mailboxes (= users), his 13 Dec word; seen live on the Billing page of the Business account saying 3 and 10."},
   {"id": "BL-AWAM-BASE-52", "file": "docs/cursor-work/server/org-heads-proof.sh", "must": "the LAST one was", "status": "ok", "why": "BASE-24: the read-only proof prints how long ago the last failed copy to the Storage Box was, so one old line is told apart from a copy that keeps failing (O-60)."},
   {"id": "BL-AWAM-BASE-53", "file": "src/lib/plans.ts", "must": "PLAN_TRANSFER_POOL", "status": "ok", "why": "BASE-25: his package table is the truth, the monthly transfer pool (Basic 250GB, Pro 1TB, Business 3TB, Business Pro 28.5TB) is ONE map that the plan cards read; Premium and Max have no public pool number yet."},
-  {"id": "BL-AWAM-BASE-54", "file": "src/routes/app.billing.tsx", "must": "PLAN_TRANSFER_POOL[s.plan]", "status": "ok", "why": "BASE-25: the current-plan line of the Billing page shows the same monthly transfer pool from the same map."}
+  {"id": "BL-AWAM-BASE-54", "file": "src/routes/app.billing.tsx", "must": "PLAN_TRANSFER_POOL[s.plan]", "status": "ok", "why": "BASE-25: the current-plan line of the Billing page shows the same monthly transfer pool from the same map."},
+  {"id": "BL-AWAM-BASE-55", "file": "src/lib/plans.ts", "must": "1.5GB max file / video sending in chat, 50GB transfer per user / month", "status": "ok", "why": "BASE-25: his table is the only truth (50 GB per seat on every plan: Business 60 x 50 = 3 TB, Business Pro 570 x 50 = 28.5 TB), so the Business Pro card no longer says 150GB per user."}
  ]
 }

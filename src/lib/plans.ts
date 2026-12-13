@@ -241,7 +241,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
       transferPoolLine("business_pro") as string,
-      "1.5GB max file / video sending in chat, 150GB transfer per user / month",
+      "1.5GB max file / video sending in chat, 50GB transfer per user / month",
       "Resumable file transfer (Rust engine)",
       "File evidence chain with download proof",
       "Self-hosted content safety — nothing leaves our infrastructure",

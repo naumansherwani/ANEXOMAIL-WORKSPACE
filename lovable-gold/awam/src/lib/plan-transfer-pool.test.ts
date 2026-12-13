@@ -31,4 +31,16 @@ describe("monthly transfer pool equals his table", () => {
     expect(src).toContain("PLAN_TRANSFER_POOL[s.plan]");
     expect(src).toContain('t("monthly transfer")');
   });
+  test("per-user transfer on a card times its seats equals his pool (50 GB for every seat), never 150", () => {
+    const seats: Record<string, number> = { business: 60, business_pro: 570 };
+    const poolGb: Record<string, number> = { business: 3000, business_pro: 28500 };
+    for (const id of ["business", "business_pro"]) {
+      const card = WORKSPACE_PLANS.find((p) => p.id === id)!;
+      const line = card.features.find((f) => /transfer per user \/ month/.test(f));
+      expect(line).toBeTruthy();
+      const gb = Number((line as string).match(/(\d+)GB transfer per user/)![1]);
+      expect(gb * seats[id]).toBe(poolGb[id]);
+      expect(card.features.join(" ")).not.toContain("150GB");
+    }
+  });
 });
