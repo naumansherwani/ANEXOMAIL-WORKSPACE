@@ -46,6 +46,7 @@ docs/cursor-work/server/PLAN-order-2026-10-11.md
 docs/cursor-work/server/PULL-COMMANDS.md
 docs/cursor-work/server/VISION-frontend-2026-10-12.md
 docs/cursor-work/server/__pycache__/membership_guard.cpython-313.pyc
+docs/cursor-work/server/account-individual-look.sh
 docs/cursor-work/server/anchor-probe.sh
 docs/cursor-work/server/attach-caddy-close-files.sh
 docs/cursor-work/server/attach-check.sh
@@ -1639,6 +1640,7 @@ src/lib/utils.ts
 src/lib/visitor-preview.ts
 src/lib/workspace-i18n.ts
 src/lib/wt-url.ts
+src/lib/zero-means-zero.test.ts
 src/lib/zoom-prefs.test.ts
 src/lib/zoom-prefs.ts
 src/routeTree.gen.ts

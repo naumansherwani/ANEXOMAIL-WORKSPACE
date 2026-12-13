@@ -133,10 +133,15 @@ pub fn overview_score(active: usize, mfa_on: usize, dns_green: Option<bool>, ope
     if active == 0 {
         return None;
     }
+    // BASE-15 (his 13 Dec 2026 word: a company where nothing was measured shows ZERO, never a made-up 30): a domain nobody measured earns
+    // nothing (the old formula gave 15), and "no open risks" earns nothing until something real has been measured.
+    if mfa_on == 0 && dns_green.is_none() {
+        return Some(0);
+    }
     let dns = match dns_green {
         Some(true) => 30.0,
         Some(false) => 5.0,
-        None => 15.0,
+        None => 0.0,
     };
     let risk = if open_risks > 0 { 0.0 } else { 15.0 };
     Some(js_round((mfa_on as f64 / active as f64) * 55.0 + dns + risk))
@@ -382,7 +387,9 @@ mod tests {
         assert_eq!(overview_score(4, 4, Some(true), 0), Some(100));
         assert_eq!(overview_score(4, 2, Some(true), 0), Some(73)); // 27.5 + 30 + 15 = 72.5 -> 73 (JS rounds halves up)
         assert_eq!(overview_score(2, 0, Some(false), 3), Some(5));
-        assert_eq!(overview_score(3, 1, None, 0), Some(48)); // 18.33 + 15 + 15
+        assert_eq!(overview_score(3, 1, None, 0), Some(33)); // 18.33 + 0 + 15: an unmeasured domain earns nothing
+        assert_eq!(overview_score(1, 0, None, 0), Some(0)); // a new company, nothing measured: ZERO (was a made-up 30)
+        assert_eq!(overview_score(5, 0, None, 4), Some(0));
         assert_eq!(js_round(-0.5), 0);
         assert_eq!(js_round(2.5), 3);
     }

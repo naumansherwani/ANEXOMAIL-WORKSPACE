@@ -729,6 +729,7 @@ src/lib/utils.ts
 src/lib/visitor-preview.ts
 src/lib/workspace-i18n.ts
 src/lib/wt-url.ts
+src/lib/zero-means-zero.test.ts
 src/lib/zoom-prefs.test.ts
 src/lib/zoom-prefs.ts
 src/routeTree.gen.ts

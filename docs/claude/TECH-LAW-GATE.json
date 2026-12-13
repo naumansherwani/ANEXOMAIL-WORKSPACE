@@ -12096,6 +12096,10 @@
   {"id": "BL-AWAM-BASE-25", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "acctx secpx crmw", "status": "ok", "why": "BASE-10, 11: the installer carries both modules."},
   {"id": "BL-AWAM-BASE-26", "file": "CLAUDE.md", "must": "ONLY THE WORLD'S ADVANCED SQL IS APPROVED", "status": "ok", "why": "BASE-13: his SQL law at the top."},
   {"id": "BL-AWAM-BASE-27", "file": "src/lib/no-tech-text-in-accounts.test.ts", "must": "FORBIDDEN", "status": "ok", "why": "BASE-14: the test that keeps the technology text out of the account screens."},
-  {"id": "BL-AWAM-BASE-28", "file": "src/routes/app.org.index.tsx", "must": "Everything about who works here", "status": "ok", "why": "BASE-14: the Org overview keeps its plain first sentence only."}
+  {"id": "BL-AWAM-BASE-28", "file": "src/routes/app.org.index.tsx", "must": "Everything about who works here", "status": "ok", "why": "BASE-14: the Org overview keeps its plain first sentence only."},
+  {"id": "BL-AWAM-BASE-29", "file": "server/rust/orgx_core.rs", "must": "if mfa_on == 0 && dns_green.is_none() {", "status": "ok", "why": "BASE-15: a company where nothing was measured has the Org Security score 0, never a made-up 30."},
+  {"id": "BL-AWAM-BASE-30", "file": "src/routes/app.crm.index.tsx", "must": "{s.value > 0 ? (", "status": "ok", "why": "BASE-15: a CRM stage with no value draws no bar at all."},
+  {"id": "BL-AWAM-BASE-31", "file": "src/lib/zero-means-zero.test.ts", "must": "zero means zero (BASE-15)", "status": "ok", "why": "BASE-15: the test that keeps the stub bars and the made-up score out."},
+  {"id": "BL-AWAM-BASE-32", "file": "docs/cursor-work/server/account-individual-look.sh", "must": "is any company shared by two test accounts", "status": "ok", "why": "BASE-16: the read-only proof that every package test account is its own company and where the name axonetis sits."}
  ]
 }

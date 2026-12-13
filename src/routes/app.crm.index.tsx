@@ -135,16 +135,17 @@ function CrmDashboard() {
                         {t(STAGE_LABEL[s.stage])}
                       </span>
                       <div className="h-7 min-w-0 flex-1 overflow-hidden rounded-lg bg-secondary/60">
-                        <div
-                          className="flex h-full items-center rounded-lg bg-cyan-accent/25 ps-2 transition-[width] duration-700"
-                          style={{ width: `${Math.max(s.value > 0 ? 8 : 0, (s.value / maxStage) * 100)}%` }}
-                        >
-                          {s.value > 0 ? (
+                        {/* BASE-15: a stage with no value draws NO bar at all (the padded stub looked like data on an empty company) */}
+                        {s.value > 0 ? (
+                          <div
+                            className="flex h-full items-center rounded-lg bg-cyan-accent/25 ps-2 transition-[width] duration-700"
+                            style={{ width: `${Math.max(8, (s.value / maxStage) * 100)}%` }}
+                          >
                             <span className="text-[11px] font-bold tabular-nums text-foreground">
                               {money(s.value, data.currency)}
                             </span>
-                          ) : null}
-                        </div>
+                          </div>
+                        ) : null}
                       </div>
                       <span className="w-6 shrink-0 text-end text-[12px] font-bold tabular-nums text-foreground">
                         {s.count}

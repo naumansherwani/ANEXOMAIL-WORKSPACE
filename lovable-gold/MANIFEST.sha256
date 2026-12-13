@@ -749,6 +749,7 @@ d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27  awam/src/lib/u
 d6f94676fa89e94f73abd79d0cd8be7b50801333a7888ca5463a8797e8397782  awam/src/lib/visitor-preview.ts
 616c123f5cf62edeeb3ded55ee61f2ba84ad16d270bb9c3084a644f12a78352c  awam/src/lib/workspace-i18n.ts
 f63f9f717972c4d48dffba39d7f2436c641209fc273d655ae898252ce6eff6e3  awam/src/lib/wt-url.ts
+a3618a632d1a8b6503654dd629f0452a24a260e91bcf0bd65f6085b6802a90e2  awam/src/lib/zero-means-zero.test.ts
 06d457bdbbec95325dbfb9b9f7826b5b4c5d57ca1454638bf04938ed796474d0  awam/src/lib/zoom-prefs.test.ts
 3c76b835203e66e377fee58361ea89b44c24e94e7f0eea5fd3d70a60c1d15a49  awam/src/lib/zoom-prefs.ts
 6a36cd1d578e9181d693d0896724e3b11250eb795fe910eb157890af97a82275  awam/src/routeTree.gen.ts
@@ -799,11 +800,11 @@ f80d9e172297b53e8d27fdec1f02dd50a9bb3db8edb8050186d4e763a7df2b2b  awam/src/route
 12bf5c11a8b49bdadc1a736e134faab82d1b43036a218d7c2ae2c25f9c8768c9  awam/src/routes/app.crm.accounts.tsx
 0b64cfacab7ac435f77ac79343b8a8691d6889143c1d4dc76864e2f81d6c4f25  awam/src/routes/app.crm.activity.tsx
 e8e39d4b52b0bf0ee69192028135c3596f5f289d893d909f8b340ba0408a4aec  awam/src/routes/app.crm.collab.tsx
-b719b6dd358d44afe52533cfb62c1480a957dff9ae2b8c79430e89d0a737761b  awam/src/routes/app.crm.index.tsx
+6c328ddcab93e40857531a232a396d8107c1e677fc1d59305a957f74a2fe3d2c  awam/src/routes/app.crm.index.tsx
 e649d9ac7145efb61db2e99ba1b816b38eb402ad59861263c3e741d8fe36db51  awam/src/routes/app.crm.leads.tsx
 69c4c6043849476d25dff7f9ec25d0d359ae551e3ae565c38e445354ad4740ba  awam/src/routes/app.crm.pipeline.tsx
 1fcadc0e235173743bc9d74a01a245e37644d4044e96490d4763585d1a433d82  awam/src/routes/app.crm.relationships.tsx
-7c9b79f4e5b5a1e312659a63c368306dafae68cbb086e462b2455d7c7fb0e06b  awam/src/routes/app.crm.reports.tsx
+b70f9ecf172d87f6cafef4e389f293f62e0fbde21acfa4051d2222f0faa0e211  awam/src/routes/app.crm.reports.tsx
 89cc0aa00e15fb2f6fa18f89e36e5909d00d57ee711f953e12be606a6a03fc97  awam/src/routes/app.crm.setup.tsx
 ee685a7357119441ad8e89a0a1af896b5e776316c406c45d00275f486eb8d591  awam/src/routes/app.crm.tasks.tsx
 8beddac9d861319575291b34163476698d90a815b5c1c721530a7911c791294e  awam/src/routes/app.crm.tsx

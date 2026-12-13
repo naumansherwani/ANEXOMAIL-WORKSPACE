@@ -92,10 +92,13 @@ function ReportsPage() {
                         {t(STAGE_LABEL[s.stage])}
                       </span>
                       <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary">
-                        <div
-                          className="h-full rounded-full bg-cyan-accent/80"
-                          style={{ width: `${Math.max(2, (s.value / maxStage) * 100)}%` }}
-                        />
+                        {/* BASE-15: a stage with no value draws NO bar (a 2% stub looked like data on an empty company) */}
+                        {s.value > 0 ? (
+                          <div
+                            className="h-full rounded-full bg-cyan-accent/80"
+                            style={{ width: `${Math.max(2, (s.value / maxStage) * 100)}%` }}
+                          />
+                        ) : null}
                       </div>
                       <span className="w-20 shrink-0 text-end text-[12px] tabular-nums text-muted-foreground">
                         {money(s.value, data.currency)}
