@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { WORKSPACE_PLANS } from "./plans";
+import { WORKSPACE_PLANS, CONTRACT_PLANS } from "./plans";
 
 /**
  * His word (14 Dec 2026 00:31): the package plan shows the people what they get, in plain words;
@@ -55,4 +55,11 @@ describe("Business Premium and Business Max cards follow his table", () => {
       expect(src).toContain("<PlanCheckoutButton");
     }
   });
+});
+
+test("BASE-29: Business Premium and Business Max say they include every other package", () => {
+  const prem = CONTRACT_PLANS.find((p) => p.id === "business_premium")!;
+  const max = CONTRACT_PLANS.find((p) => p.id === "business_max")!;
+  expect(prem.features[0]).toBe("Everything in Basic + Pro + Business + Business Pro");
+  expect(max.features[0]).toBe("Everything in Basic + Pro + Business + Business Pro + Business Premium");
 });

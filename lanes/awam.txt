@@ -526,6 +526,7 @@ docs/cursor-work/sql/CHECK_E234.sql
 docs/cursor-work/sql/CHECK_E235.sql
 docs/cursor-work/sql/CHECK_E236.sql
 docs/cursor-work/sql/CHECK_E237.sql
+docs/cursor-work/sql/CHECK_E238.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -630,6 +631,7 @@ docs/cursor-work/sql/E234_settings_doors_and_timer.sql
 docs/cursor-work/sql/E235_security_proof_doors.sql
 docs/cursor-work/sql/E236_crm_company_doors.sql
 docs/cursor-work/sql/E237_package_truth_from_his_table.sql
+docs/cursor-work/sql/E238_package_seat_compliance.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql

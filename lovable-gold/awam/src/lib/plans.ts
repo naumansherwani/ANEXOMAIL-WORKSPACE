@@ -246,7 +246,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
     annual: "two-months-free",
     userCap: "Up to 7,000 users · flat price for the whole company, no per-user fees",
     features: [
-      "Everything in Business Pro",
+      "Everything in Basic + Pro + Business + Business Pro",
       "Up to 7,000 users — no per-user fees",
       "Mailboxes on your company's own domain",
       "70TB shared storage for the whole company",
@@ -267,7 +267,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
     badge: "Unlimited users",
     userCap: "Unlimited users · flat price for the whole company, no per-user fees",
     features: [
-      "Everything in Business Premium",
+      "Everything in Basic + Pro + Business + Business Pro + Business Premium",
       "Unlimited users — no per-user fees",
       "Mailboxes on your company's own domain",
       "250TB shared storage for the whole company",
