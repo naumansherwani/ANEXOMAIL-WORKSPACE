@@ -12081,6 +12081,16 @@
   {"id": "BL-AWAM-BASE-10", "file": "server/rust/setx_core.rs", "must": "fn door_words", "status": "ok", "why": "BASE-8: plain English refusals of the settings doors."},
   {"id": "BL-AWAM-BASE-11", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "setx_glue::schedule_loop", "status": "ok", "why": "BASE-8: the installer starts the timer."},
   {"id": "BL-AWAM-BASE-12", "file": "server/rust/ansign_core.rs", "must": "SIGNED_AREAS_B", "status": "ok", "why": "BASE-9: settings. is a signed area on the server."},
-  {"id": "BL-AWAM-BASE-13", "file": "src/lib/answer-verify.ts", "must": "AREA_B1", "status": "ok", "why": "BASE-9: settings. is a verified area in the browser."}
+  {"id": "BL-AWAM-BASE-13", "file": "src/lib/answer-verify.ts", "must": "AREA_B1", "status": "ok", "why": "BASE-9: settings. is a verified area in the browser."},
+  {"id": "BL-AWAM-BASE-14", "file": "docs/cursor-work/sql/E235_security_proof_doors.sql", "must": "security_proof_owner_of235", "status": "ok", "why": "BASE-6: only a verified company domain."},
+  {"id": "BL-AWAM-BASE-15", "file": "docs/cursor-work/sql/E235_security_proof_doors.sql", "must": "too_many_runs", "status": "ok", "why": "BASE-6: the brake."},
+  {"id": "BL-AWAM-BASE-16", "file": "docs/cursor-work/sql/CHECK_E235.sql", "must": "E235", "status": "ok", "why": "BASE-6: the CHECK file of E235."},
+  {"id": "BL-AWAM-BASE-20", "file": "server/rust/secpx_glue.rs", "must": "/etc/resolv.conf", "status": "ok", "why": "BASE-10: DNS through the server's own resolver."},
+  {"id": "BL-AWAM-BASE-21", "file": "server/rust/secpx_core.rs", "must": "fn best_mx", "status": "ok", "why": "BASE-10: the domain's own mail server is probed."},
+  {"id": "BL-AWAM-BASE-22", "file": "server/rust/crmw_glue.rs", "must": "crm_approval_decide236", "status": "ok", "why": "BASE-11: the CRM decide door in Rust."},
+  {"id": "BL-AWAM-BASE-23", "file": "server/rust/crmw_core.rs", "must": "fn uuid_ok", "status": "ok", "why": "BASE-11: ids checked before any SQL call."},
+  {"id": "BL-AWAM-BASE-24", "file": "server/rust/livex_glue.rs", "must": "crm_activities?select=id,kind,subject,actor,deal_id,contact_email,created_at&org_id=eq.", "status": "ok", "why": "BASE-12: company filter in the live door."},
+  {"id": "BL-AWAM-BASE-25", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "acctx secpx crmw", "status": "ok", "why": "BASE-10, 11: the installer carries both modules."},
+  {"id": "BL-AWAM-BASE-26", "file": "CLAUDE.md", "must": "ONLY THE WORLD'S ADVANCED SQL IS APPROVED", "status": "ok", "why": "BASE-13: his SQL law at the top."}
  ]
 }

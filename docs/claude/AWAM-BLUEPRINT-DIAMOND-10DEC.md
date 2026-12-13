@@ -1,3 +1,5 @@
+> ## >>> ONLY THE WORLD'S ADVANCED SQL IS APPROVED (his 13 Dec 2026 18:26 PKT, IN CAPITALS, STANDING, EVERY SQL OF THE REPO): HE WILL NOT RUN ANY SQL, AND WILL NOT RUN ITS COMMAND, THAT IS NOT AT THE WORLD'S ADVANCED LEVEL. A NEW E-FILE THAT IS NOT AT THE LEVEL OF THE SQL SUPER ADVANCE LAW (E-SERIES-READ, SCHEMA-FIRST, ADVANCE-RESEARCH, CHECK FILE, 6 OF 12 ADVANCE MARKERS, SELFTEST WITH REFUSALS, RUN TWICE, REVERSE TEST) IS REFUSED BY THE GATE (E-SERIES ADVANCE DEPTH) AND NEVER COMMITTED. docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md <<<
+
 # AWAM BLUEPRINT, CLEAN AND CURRENT (10 Dec 2026 22:4x PKT). Awam only. Never mixed with the founder or Hub files. One page of truth; the detail of each decision stays in the files named in the last column.
 > **WHO GETS WHICH TECHNOLOGY: the single strict table is docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md (his order 11 Dec 2026 00:32 PKT). The package table below keeps the endpoint counts; for the technology split that file wins.**
 

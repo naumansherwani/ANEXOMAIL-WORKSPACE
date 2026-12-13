@@ -231,7 +231,8 @@ async fn crm_live(me: &crate::MailMe, plan: &str) -> Resp {
     let eq = format!("calendar_events?select=id,title,starts_at,organiser,thread_id&org_id=eq.{org}&starts_at=gte.{since}&limit=200");
     let aq = format!("calendar_attendees?select=event_id,address,org_id&org_id=eq.{org}&limit=2000");
     let mq = format!("mail_messages?select=id,thread_id,subject,from_address,direction,sent_at&org_id=eq.{org}&order=sent_at.desc&limit=40");
-    let xq = "crm_activities?select=id,kind,subject,actor,deal_id,contact_email,created_at&order=created_at.desc&limit=300".to_string();
+    // wave B3 (13 Dec 2026, finding C1 in our own code): the company filter is asked from the database (E236 fills org_id for every writer), so other companies' rows never reach this server and cannot push the own rows out
+    let xq = format!("crm_activities?select=id,kind,subject,actor,deal_id,contact_email,created_at&org_id=eq.{org}&order=created_at.desc&limit=300");
     let gq = format!("crm_graph_edges?select=from_kind,from_id,to_kind,to_id,kind&org_id=eq.{org}&limit=80");
     let (deals, leads, mut contact_rows, tasks, promises, events, attendees, mut mail, acts_all, stored) =
         tokio::join!(rows(&dq), rows(&lq), rows(&cq), rows(&tq), rows(&pq), rows(&eq), rows(&aq), rows(&mq), rows(&xq), rows(&gq));
@@ -250,7 +251,7 @@ async fn crm_live(me: &crate::MailMe, plan: &str) -> Resp {
             })
             .collect();
     }
-    // crm_activities mein org_id nahi: sirf is workspace ke logon ki likhi/unke baare mein (Bun jaisa tenant filter)
+    // within the company: Pro sees only the rows written by or about its own people (the plan rule stays as it was)
     let owner_set: HashSet<String> = owners.iter().cloned().collect();
     let acts: Vec<&Value> = acts_all
         .iter()

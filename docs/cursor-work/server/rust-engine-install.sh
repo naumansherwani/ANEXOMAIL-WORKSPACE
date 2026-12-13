@@ -18,6 +18,8 @@
 #   ansign  -> server/rust/ansign_core.rs + ansign_glue.rs (P4 AW-R52-A: dashboard answers signed with Ed25519 AND ML-DSA-65, keys at GET /rpc/answer-keys; 2 crates ed25519-dalek + fips204)  [koi SQL nahi]
 #   orghead -> server/rust/orghead_core.rs + orghead_glue.rs (ORG-S2: head signer of the company audit chains (Ed25519 AND ML-DSA-65) + witness doors org.head.keys / org.witness.feed / org.witness.cosign; orghead_journal.rs + orghead_sig.rs + merkle_core.rs saath; 2 crates ed25519-dalek + fips204)  [pehle E225 SQL]
 #   latency -> server/rust/latency_core.rs + latency_glue.rs (AX9b: p50/p95/p99 middleware, numbers 127.0.0.1:3601/latency)  [koi SQL nahi]
+#   secpx  -> server/rust/secpx_core.rs + secpx_glue.rs (wave B2: security.proof, security.runProof; needs dnsauth + security)  [SQL E235 pehle]
+#   crmw   -> server/rust/crmw_core.rs + crmw_glue.rs (wave B3: the nine CRM doors of crm.ts, four-eyes approvals)  [SQL E236 pehle]
 #   acctx  -> server/rust/acctx_core.rs + acctx_glue.rs (S2 + S3: sign-up, review request, forgot/reset password, sign-in link, me.* account doors; needs loginx, sessx, authx, ansign)  [SQL E233 pehle]
 #   loginx -> server/rust/loginx_core.rs + loginx_glue.rs (S1b: auth.login, auth.refresh as public Rust doors, signed Ed25519 AND ML-DSA-65; needs sessx, authx, ansign)  [SQL E233 pehle]
 #   wtrpc  -> server/rust/wtrpc_core.rs + wtrpc_glue.rs (WebTransport `/wt/rpc`: WASM kernel ka EK transport, har proc wohi dispatcher se; koi proc nahi rakhta)  [koi SQL nahi]
@@ -63,7 +65,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -251,6 +253,10 @@ CFG={
  # acctx (P7-AUTH AW-SIGNIN S2 + S3, 13 Dec 2026, SQL E233): the account doors. Before sign-in: sign-up, review request, forgot and reset password, sign-in link
  # (signed with Ed25519 AND ML-DSA-65, exact paths in ansign_core.rs). After sign-in: me.* (password change, profile, onboarding, recovery inbox, address claim; four proofs).
  # Needs loginx (the common end of a sign-in), sessx, ansign and vault_core. Its extras bring the passkey files, whose sign-in now writes ONE row per sign-in session.
+ # secpx (wave B2, 13 Dec 2026, SQL E235): Security ownership proof — only a VERIFIED domain of the caller's company, live DNS through the server's own resolver, STARTTLS to the domain's OWN mail server, one transaction. Needs dnsauth and security (their core files).
+ "secpx": {"public": False, "label": "secpx", "procs": ['"security.proof"','"security.runProof"']},
+ # crmw (wave B3, 13 Dec 2026, SQL E236): the nine CRM doors of the Lovable crm.ts; company filter, four-eyes approvals and the ledger live in the SQL doors; no founder branch.
+ "crmw": {"public": False, "label": "crmw", "procs": ['"crm.evidence"','"crm.activities"','"crm.shared"','"crm.assignShared"','"crm.mentions"','"crm.approvals"','"crm.decideApproval"','"crm.audit"','"crm.permissions"']},
  "acctx": {"public": True, "label": "acctx", "procs": ['"auth.signup"','"auth.signup.appeal"','"auth.forgot"','"auth.reset"','"auth.link.send"','"auth.link.verify"','"me.password.change"','"me.profile.update"','"me.onboarding.complete"','"me.recovery.get"','"me.recovery.set"','"me.address.claim"'], "need_mods": ["vault_core"],
            "public_call": "public(&proc, &input, &headers)"},
  "trialx": {"public": False, "label": "trialx", "procs": ['"account.signup.security"','"account.signup.events"','"account.signup.holds"']},
