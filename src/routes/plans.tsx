@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
 import { CheckoutButton, PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { PlanFeatureList } from "@/components/site/PlanFeatureList";
-import { ANNUAL_NOTE, WORKSPACE_PLANS, priceFor, money, type BillingCycle } from "@/lib/plans";
+import { ALL_PLAN_CARDS, ANNUAL_NOTE, priceFor, money, type BillingCycle } from "@/lib/plans";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -402,9 +402,9 @@ function PlansPage() {
         {/* ── Business plans (existing, no-touch) ────────────── */}
         <section
           data-ax-pricing="plans"
-          className="ax-container grid gap-5 pb-24 md:grid-cols-2 xl:grid-cols-4"
+          className="ax-container grid gap-5 pb-24 md:grid-cols-2 xl:grid-cols-3"
         >
-          {WORKSPACE_PLANS.map((p) => {
+          {ALL_PLAN_CARDS.map((p) => {
             const price = priceFor(p, cycle);
             return (
               <TiltCard key={p.id} className="flex">
@@ -437,7 +437,13 @@ function PlansPage() {
                     </li>
                   )}
                 />
-                <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" className="mt-5" />
+                {p.contract ? (
+                  <Link to="/enterprise" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary/60 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-primary/10">
+                    Speak to us — sold by contract
+                  </Link>
+                ) : (
+                  <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" className="mt-5" />
+                )}
               </article>
               </TiltCard>
             );

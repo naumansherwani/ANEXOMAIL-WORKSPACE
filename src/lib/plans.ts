@@ -12,7 +12,7 @@
 
 export type BillingCycle = "monthly" | "yearly";
 
-export type AnnualRule = "one-month-free" | "two-months-free";
+export type AnnualRule = "one-month-free" | "two-months-free" | "three-months-free";
 
 export type PricedPlan = {
   id: string;
@@ -31,6 +31,8 @@ export type PricedPlan = {
   /** Explicit "not included" lines. */
   excludes?: string[];
   badge?: string;
+  /** Sold by contract (no online checkout): the card offers "Speak to us" instead of a checkout. */
+  contract?: boolean;
 };
 
 /**
@@ -55,6 +57,7 @@ export function transferPoolLine(plan: string | null | undefined): string | null
 export const ANNUAL_NOTE: Record<AnnualRule, string> = {
   "one-month-free": "Get 1 month free",
   "two-months-free": "Get 2 months free",
+  "three-months-free": "Get 3 months free",
 };
 
 /** Yearly total for a plan, rounded to the penny. */
@@ -172,55 +175,18 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "One-click access revocation",
       "One-click data export",
       "Native integrations",
-      "ANEXOChat included",
-      "50GB transfer per user / month",
-      "500MB max file sending",
-      "File evidence chain — Selected → Verified → Available",
-      "Device Safety Vault — sealed, non-biometric device identity",
-      "Device trust list with one-click revoke",
-      "Report a message, person, file or conversation",
-      "Delete for me · delete for everyone — still works after 48 hours",
-      "Edit a sent message with an honest edit marker",
-      "Reply quoting, forwarding, starring and pinned messages",
+      "ANEXOChat included — company chat for your whole team",
+      "Send files up to 500MB in chat",
       "Voice notes, photos, video and documents in chat",
-      "Relay video calls with screen share (ANEXOVideoCall) — coming with ANEXOChat",
-      "One person, one account — sealed device identity, no biometrics",
-      "72-hour export window if an account is ever blocked",
-      "Message → Task · Promise · Decision (deterministic, no AI)",
-      "Work chain: owner · deadline · completion evidence",
-      "200 open work objects",
-      "Promise recovery — remind, move a deadline with a written reason",
-      "Conversation → outcome timeline — what was said beside what actually resulted",
-      "Mark a message Important (marking and unmarking both stay on record)",
-      "Matter health — on track · waiting · blocked · completed, with owner and next date",
-      "Every health state shows its reason and the record it came from",
-      "Message provenance — sender, workspace, exact UTC time, delivery confirmation",
-      "Integrity Verified — the message still matches its sealed copy",
-      "Original promise date never overwritten (append-only ledger)",
-      "Self-hosted malware & file-type scanning (no external service)",
-      "File business context card — uploader · conversation · related work · related email",
-      "Deterministic document version diff (no AI) with the message that sent each version",
-      "Duplicate-by-hash detection across the workspace — pooled storage saved",
-      "Stale-file warning when a decision moved past the file version, with evidence",
-      "Call business record — who started, who joined, who never joined (ms UTC) — coming with ANEXOChat",
-      "Real call duration from join/leave events — never estimated — coming with ANEXOChat",
-      "In-call file sharing on the same evidence chain (no “Delivered” wording) — coming with ANEXOChat",
-      "Call → Task · Promise · Decision with call provenance — coming with ANEXOChat",
-      "Relay honesty badge — direct or our own relay, and the moment it switched — coming with ANEXOChat",
-      "Group calls up to 8 participants — coming with ANEXOChat",
-      "QUIC call setup — invite and answer travel on our own engine, not a queue — coming with ANEXOChat",
-      "Pre-warmed network path before you press call (measured, never claimed) — coming with ANEXOChat",
-      "Our own ringtone and ringback — no third-party sound service — coming with ANEXOChat",
-      "Calm Mode ring — silent visual pulse instead of sound — coming with ANEXOChat",
-      "45-second ring window recorded as “no answer”, never as “missed” — coming with ANEXOChat",
-      "Answered · declined · no answer — the ring result is on record — coming with ANEXOChat",
-      "Audio-first survival — video pauses, the voice and the call stay up — coming with ANEXOChat",
-      "AV1 → VP9 → H.264 → VP8 codec ladder with three simulcast layers — coming with ANEXOChat",
-      "Opus voice protection with in-band FEC and DTX — coming with ANEXOChat",
-      "Live media-path badge — Direct P2P or TURN relay — coming with ANEXOChat",
-      "Every connection step timed: signal · answer · media · first frame — coming with ANEXOChat",
-      "Business workspace identity",
-      "Team collaboration tools",
+      "Reply, forward, edit, star and pin messages",
+      "Delete for me or for everyone",
+      "Report a message, person, file or conversation",
+      "Turn a message into a task, promise or decision",
+      "Promise reminders — move a deadline only with a written reason",
+      "Up to 200 open tasks, promises and decisions",
+      "Every file checked for viruses on our own servers",
+      "Trusted devices with one-click remove",
+      "Video calls with screen share, up to 8 people — coming soon",
       "Human support — 24h response",
     ],
   },
@@ -237,61 +203,82 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
     features: [
       "Everything in Basic + Pro + Business",
       "Up to 570 users — no per-user fees",
-      "ANEXOChat Business Pro",
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
       transferPoolLine("business_pro") as string,
-      "1.5GB max file / video sending in chat, 50GB transfer per user / month",
-      "Resumable file transfer (Rust engine)",
-      "File evidence chain with download proof",
-      "Self-hosted content safety — nothing leaves our infrastructure",
-      "Archive-bomb & disguised-file protection",
-      "Device Trust & cryptographic vault",
-      "Safety review queue — new → under review → action → resolved — coming with ANEXOChat",
-      "Sealed report evidence: opening it is logged with a reason — coming with ANEXOChat",
-      "Enforcement history & device ban list — coming with ANEXOChat",
-      "Company-wide delete for everyone (no time limit) with audit record",
-      "Suspicious-device detection: 3+ accounts or 3 signups in 24h — coming with ANEXOChat",
-      "Final-warning ladder before any account block — coming with ANEXOChat",
-      "8K-capable Relay video calls with simulcast & call telemetry — coming with ANEXOChat",
+      "ANEXOChat included — company chat for your whole company",
+      "Send files and videos up to 1.5GB in chat",
+      "Large uploads carry on after a dropped connection",
+      "Company-wide delete for everyone, with an audit record",
       "Work dependencies — nothing closes out of order",
-      "Completion refuses to happen without evidence",
-      "5,000 open work objects",
-      "Promise handover — reassign an owner with a logged reason",
-      "Downstream impact recorded on every slipping promise",
-      "Tamper-evident conversation record — whole-chain integrity audit",
-      "Commitment collision prevention — warns only on links your team recorded",
-      "Collision actions (move the date · hand over · unlink · dismiss) need a written reason",
-      "Append-only collision ledger — every warning and decision stays readable",
-      "Device block appeals — one device only, never your network",
-      "Relationship graph — file ↔ person ↔ company ↔ decision (recorded links only)",
-      "2,000-line document version diffs",
-      "Group calls up to 40 participants — coming with ANEXOChat",
-      "QUIC call setup on our Rust engine — one round trip, no polling queue — coming with ANEXOChat",
-      "Pre-warmed network path with relay readiness shown honestly — coming with ANEXOChat",
-      "Our own ringtone and ringback — nothing leaves our infrastructure — coming with ANEXOChat",
-      "Calm Mode ring — silent pulse, never a hidden sound — coming with ANEXOChat",
-      "60-second ring window, recorded as “no answer” with the exact millisecond — coming with ANEXOChat",
-      "Audio-first survival with the written reason video was paused — coming with ANEXOChat",
-      "Group calls run on our own media engine — a relay is never called an engine — coming with ANEXOChat",
-      "Three quality layers per participant (AV1 · VP9 · H.264 · VP8 order) — coming with ANEXOChat",
-      "Opus in-band FEC + DTX with 60–80ms playout tuning — coming with ANEXOChat",
-      "Live Direct P2P / TURN relay badge from browser call readings — coming with ANEXOChat",
-      "Connect report p50 · p95 · p99 across every company call — coming with ANEXOChat",
-      "Full join truth ledger — invited · ringing · joined · rejoined · left — coming with ANEXOChat",
-      "Every transport switch recorded — direct, our relay, and why — coming with ANEXOChat",
-      "Audit Ledger & message provenance",
-      "Conversation → Task engine",
-      "Promise tracking",
-      "Decision ledger — coming with ANEXOChat",
-      "Conversation health & timeline",
-      "Permanent business search",
-      "Email ↔ Chat bridge — coming with ANEXOChat",
-      "Export & no lock-in guarantee",
+      "A task closes only with proof it was done",
+      "Hand over a promise to a new owner with a written reason",
+      "Warning when two commitments clash",
+      "Tamper-evident conversation record",
+      "Up to 5,000 open tasks, promises and decisions",
+      "Device block appeals",
+      "Safety review of reports — coming soon",
+      "8K video calls, up to 40 people — coming soon",
+      "Email and chat in one thread — coming soon",
+      "Export anytime — no lock-in",
       "Priority human support — 12h response",
     ],
   },
 ];
+
+/**
+ * BUSINESS PREMIUM and BUSINESS MAX cards (his 14 Dec 2026 00:43 word: make their plan cards on the landing page
+ * and the Plans page). Numbers come ONLY from his table (SQL package_fact + package_seat_cap, E201): price, users,
+ * own-domain mailboxes, and the numbers that are NOT starred. Starred numbers (Premium storage and pool; Max storage,
+ * attachment, chat file and pool) stay non-public until Hetzner confirms them in writing, so the card says they are
+ * agreed in the contract. Sold by contract (no Polar product yet, P8): the card says "Speak to us", never a checkout.
+ * Yearly = monthly x (12 - free months), his G5: Premium 2 months free, Max 3 months free.
+ */
+export const CONTRACT_PLANS: PricedPlan[] = [
+  {
+    id: "business_premium",
+    name: "Business Premium",
+    monthly: 21000,
+    yearly: 210000,
+    unit: "/ month",
+    tagline: "For large companies — mailboxes on your own domain, one price for the whole company.",
+    annual: "two-months-free",
+    contract: true,
+    userCap: "Up to 7,000 users · flat price for the whole company, no per-user fees",
+    features: [
+      "Everything in Business Pro",
+      "Up to 7,000 users — no per-user fees",
+      "Mailboxes on your company's own domain",
+      "Email attachments up to 100MB",
+      "ANEXOChat included — send files and videos up to 4GB in chat",
+      "Shared storage and monthly transfer agreed in your contract",
+      "Priority human support — 12h response",
+    ],
+  },
+  {
+    id: "business_max",
+    name: "Business Max",
+    monthly: 125000,
+    yearly: 1125000,
+    unit: "/ month",
+    tagline: "The whole Anexomail workspace for your company, with unlimited users.",
+    annual: "three-months-free",
+    contract: true,
+    badge: "Unlimited users",
+    userCap: "Unlimited users · flat price for the whole company, no per-user fees",
+    features: [
+      "Everything in Business Premium",
+      "Unlimited users — no per-user fees",
+      "Mailboxes on your company's own domain",
+      "ANEXOChat included",
+      "Shared storage, attachment size, chat file size and monthly transfer agreed in your contract",
+      "Priority human support — 12h response",
+    ],
+  },
+];
+
+/** Every plan card the public sees, in order: the four online plans, then the two contract plans. */
+export const ALL_PLAN_CARDS: PricedPlan[] = [...WORKSPACE_PLANS, ...CONTRACT_PLANS];
 
 /* ── AI plans (ai.anexomail.com only) ────────────────────────────────── */
 
