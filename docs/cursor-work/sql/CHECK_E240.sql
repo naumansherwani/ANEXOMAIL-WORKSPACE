@@ -22,5 +22,15 @@ union all select 'E240 every E240 function has its search_path pinned',
          and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')) then 'OK' else '**FAIL**' end
 union all select 'E240 the install line is on the E225 ledger with SHA-256 AND SHA-512',
   case when exists (select 1 from public.org_system_ledger225 where kind = 'sql.install' and subject = 'E240' and payload ? 'sha256' and payload ? 'sha512') then 'OK' else '**FAIL**' end
+union all select 'E240 CLASS CHANGE WALL: the test, family and founder registries carry the guard and the ledger trigger, all ENABLE ALWAYS (an address that shares a company cannot change class)',
+  case when (select count(*) from pg_trigger where tgname in ('class_change_guard240','class_change_ledger240') and tgenabled = 'A')
+          = 2 * (select count(*) from (values ('test_accounts'),('family_accounts'),('founder_accounts')) v(tb) where to_regclass('public.' || v.tb) is not null)
+        and exists (select 1 from pg_trigger where tgname = 'class_change_guard240' and tgrelid = 'public.test_accounts'::regclass) then 'OK' else '**FAIL**' end
+union all select 'E240 the class wall on org_members fires BEFORE the seat guard (trigger names sort that way), so a mixed person is refused as a class matter',
+  case when not exists (select 1 from pg_trigger b where b.tgrelid = 'public.org_members'::regclass and b.tgname like 'org_members_package_seat_guard%' and b.tgname < 'class_member_guard240') then 'OK' else '**FAIL**' end
+union all select 'E240 no class.change ledger line holds an address (only its SHA-256)',
+  case when not exists (select 1 from public.org_system_ledger225 where kind = 'class.change' and (subject like '%@%' or payload::text like '%@%')) then 'OK' else '**FAIL**' end
+union all select 'E240 INFO: sweep of every table with a company and a person: tables answered / rows whose person does not fit the company (reported)',
+  'info ' || (select count(*)::text || ' tables / ' || coalesce(sum(mixed_rows), 0)::text || ' rows' from public.class_isolation_sweep240())
 union all select 'E240 INFO: old founder company rows made by the Lovable founder bootstrap (reported, never changed; removal = his word)',
   'info ' || (select count(*) from public.class_founder_rows240())::text;

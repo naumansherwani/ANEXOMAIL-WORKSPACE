@@ -12164,6 +12164,7 @@
   {"id": "BL-AWAM-AUTH-79", "file": "docs/cursor-work/sql/E240_account_class_isolation.sql", "must": "create or replace function public.class_pair_ok240", "status": "ok", "why": "AWL-1 isolation: the pure class rule, real never mixes with test, family or founder."},
   {"id": "BL-AWAM-AUTH-80", "file": "docs/cursor-work/sql/E240_account_class_isolation.sql", "must": "enable always trigger class_member_guard240", "status": "ok", "why": "AWL-1 isolation: the member wall keeps the mix at 0 for ever."},
   {"id": "BL-AWAM-AUTH-81", "file": "docs/cursor-work/sql/E240_account_class_isolation.sql", "must": "create or replace function public.class_isolation_drift240", "status": "ok", "why": "AWL-1 isolation: the census CHECK_E240 demands empty."},
+  {"id": "BL-AWAM-AUTH-82", "file": "docs/cursor-work/sql/E240_account_class_isolation.sql", "must": "create or replace function public.class_change_guard240", "status": "ok", "why": "AWL-1 isolation: an address that shares a company cannot change its class (E76 loophole closed)."},
   {"id": "BL-AWAM-AUTH-78", "file": "docs/cursor-work/server/signin-try.sh", "must": "Claude never types a password on the live site", "status": "ok", "why": "Row 1 sign-in try runs on his server through the real Rust doors, passwords made inside the script and never printed (his 14 Dec 2026 03:36 PKT word)."}
  ]
 }
