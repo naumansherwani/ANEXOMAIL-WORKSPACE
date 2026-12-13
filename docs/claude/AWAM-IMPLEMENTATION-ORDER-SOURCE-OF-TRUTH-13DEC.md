@@ -28,6 +28,21 @@ His words: "USER KE CREATE ACCOUNT HOGAY WOH DATA ISOLATE KER DO, WOH KABHI BHI 
 - Place: it goes right after his look paste, ahead of ORG-S3, because it protects real customers (his word can move it).
 - His question on the sign-in name (@anexomail.com or @company.com): the law is NOT changed now; Claude's advice is in the record rec720.
 
+## ISOLATION STEP 1 (his 14 Dec 04:21 word: "YEH STEP 1 HAI", CHECK AND GUARD SO IT STAYS 0 FOR EVER) — one line per finding, from his read-only look paste of 14 Dec 04:21
+| # | What was looked at | His live answer | Meaning | Done in code (SQL E240) |
+|---|---|---|---|---|
+| I-1 | alikhan@anexomail.com in the sign-in table (A1) | none | the account does not exist in this database | nothing changed; row 1 try waits for his word (no account is made by Claude) |
+| I-2 | alikhan in every public table with an email-like column (A4) | none | no sign-up trace at all | nothing changed |
+| I-3 | sign-in accounts by class (B1) | family 3, founder 2, real 6, test 7 | numbers only | census class_isolation_counts240 |
+| I-4 | test name used by a real person or the other way (B2, E76 mix report) | 0 | clean | E76 wall stays |
+| I-5 | a real person in a test, family or founder company, or the other way (B3) | 0 | clean | member wall class_member_guard240 keeps it 0 for ever |
+| I-6 | founder addresses in awam company member lists (B4, B4b) | 2: naumansherwani.founder@anexomail.com and anexomail27@gmail.com, each OWNER of its own company (no domain, active) | old Lovable founder bootstrap rows; nobody else inside them; the founder side never reads them | owner wall class_owner_guard240: a founder address can never own a new awam company; the 2 rows are REPORTED (class_founder_rows240), never changed; their removal is his word |
+| I-7 | non-real rows in the money tables (B5) | 0 | clean | E222 wall stays |
+| I-8 | pending cross-class invitations | (new) | an invitation is a promise of a seat | invitation wall class_invite_guard240 |
+| I-9 | the census of every mix | must be EMPTY | CHECK_E240 row 5 | class_isolation_drift240 |
+
+THE WAY LOVABLE CODE IS CLEANED (his 14 Dec 04:21 word, STANDING): take the Lovable code as the spec, make it better, add what the web research shows, pass it through the Rule 52 technology, and only then write the final code.
+
 ## HIS 14 Dec 2026 04:07 PKT WORD: NEW SUB-PHASE P7-AUTH AW-SIGNIN S5 "TWO-ID" (company address sign-in), placed BEFORE ORG-S3
 His words: "YEH DATABASE MAIN HER KEEMAT PE LIKHE GAY KE DO ACCOUNTS LOGIN KARAY LOGIN KE BAAD SAB KUCH SAME HI RAHY GA SIRF DO IDS KI OPTION DAI RAHAY CHOICE USER KI FINAL HOGI, LEKIN HER PACKAGE CARD PE EK LINE CHOTI SI ADD KER DAI GAY CONFUSION SE BACHNE KE LIYE USER KO PATA HOGA, BASIC & PRO PE MANDAOTORY HOGA @anexomail.com baki pe yeh optional hoga lekin first login ke baad hi @abccompany.com use hoga ( IS KI MARKETING BHI HUM APNE LANDING PAGE PE KARAY GAY) . yeh S3 SE PEHLE EK PHASE NUMBER ADD KERO PHASE KA NAAM BHI DO."
 - Number and name: P7-AUTH AW-SIGNIN sub-phase S5, name TWO-ID (the original P7-AUTH number, next free sub-phase; no new top number).
