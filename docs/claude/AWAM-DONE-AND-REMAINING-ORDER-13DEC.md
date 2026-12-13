@@ -4,6 +4,8 @@
 > **SOURCE OF TRUTH FOR THE AWAM ORDER (his 13 Dec 2026 20:18 PKT word):** `docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md`. This file is history where it differs; the index of all order blueprints by side is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
 
 
+> **READ THIS FIRST (14 Dec 2026 00:2x PKT, his order: ONE CLEAR LIST OF WHAT IS GREEN):** GREEN = D1 to D19 below (19 areas, installed on his server and seen live). IN CODE, NOT INSTALLED = W8 (the pool line on the cards). WAITING for his own try or his hands = W1 to W7. NOT BUILT ON PURPOSE = the Business Premium and Business Max plan cards and the landing page lines for them (they are made the same way as the other cards, when Polar's turn P8 comes). Everything else is the numbered list in Part 3, in his order.
+
 SIDE: AWAM main line. This file is the ONE current ledger. It does not invent a phase. It puts his own order (docs/claude/AWAM-PHASE-ORDER-10DEC.md, AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md), the bug list (AWAM-OPEN-GAPS-BUG-LIST-11DEC.md) and the footer promises (AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md) on one page with the numbers of 13 Dec 2026 evening. Where an older line disagrees with this file about what is done, this file wins; the older text stays as history.
 
 STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold code goes to the Rule 52 footer technology area by area and Bun goes to zero; (2) restrictions by package come LAST; (3) nothing half done is left for new work; (4) WIRED: YES / REAL: YES only by his paste and my live Chrome; (5) UI law: his demo first for any new screen or button; (6) ANEXOChat is the longest slot and is built from its original blueprint; (7) Polar and billing-sync are never touched; (8) the trial is rebuilt from zero at the very end.
@@ -26,6 +28,11 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 | D12 | Low data pop-up fixed for good (the radio estimate is never read) | live: no chip on 2g and slow-2g |
 | D13 | Wave B foundation: settings (E234 12/12), security proof (E235 13/13), CRM (E236 14/14), their Rust doors | his pastes + my live Chrome (CRM, shared inbox, activity, proof pages, signed WebTransport) |
 | D14 | Technology text out of every account screen (BASE-14), zero means zero: Org score 0 and no stub bar in CRM (BASE-15), every package its own company proven (BASE-16, VERDICT INDIVIDUAL) | his pastes + my live Chrome |
+| D15 | HIS PACKAGE TABLE IS THE ENFORCED TRUTH for every package: users, shared storage, attachment, ANEXOChat file in exact MB, seats, mailboxes = users (Basic 5, Pro 20), billing numbers from the table, test and seed accounts get a package that never ends (SQL E237) | his paste: CHECK_E237 21 of 21 on his LIVE database, drift census EMPTY, walls look VERDICT NO WALL |
+| D16 | The mail server really carries his attachment promises: Postfix 350 MB, ClamAV 261 MB, database ceiling 250 MB, so 45, 60, 100 and 250 MB are kept between Anexomail mailboxes | his WEB paste (mail-size lines) |
+| D17 | The plan cards of Basic, Pro, Business and Business Pro (landing page AND Billing page) match his table: users, mailboxes, storage, attachment, ANEXOChat file | my live Chrome: landing page and Billing page read 13 Dec 23:5x |
+| D18 | The old test company name is gone from every seed company and from every screen; a new account looks like a new Google Workspace account (BASE-17, BASE-18) | his why-look paste + my live Chrome (Max dashboard, Business account pages) |
+| D19 | Witness b copy to the Storage Box works: the one failed copy in the journal is 136 minutes old and files are on the box (O-60) | his WEB paste 14 Dec 00:0x |
 
 ## PART 2. IN CODE OR INSTALLED, BUT NOT FULLY GREEN (each waits for ONE named thing, not for my code)
 
@@ -38,6 +45,7 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 | W5 | Hetzner automatic snapshots (0 of 10) and a one-folder Storage Box subaccount | HIS hands in the Hetzner Console, HIS word |
 | W6 | Axonetis text label on seven test companies and one pending domain row (O-53) | HIS word (one small rename) |
 | W7 | Security centre score starts at 100 and loses points (O-52) | HIS word if it must start at 0 |
+| W8 | The monthly transfer pool line of his table (Basic 250 GB, Pro 1 TB, Business 3 TB, Business Pro 28.5 TB) on the four plan cards and on the current-plan line of the Billing page (BASE-25): IN CODE, tested | his ONE WEB line, then my live Chrome look |
 | W8 | Mail outbox blurb wording (O-50, core freeze) | HIS own word for that frozen file |
 
 ## PART 3. NOT DONE, IN STRICT ORDER (this is the list to follow; one phase at a time, none jumps ahead)

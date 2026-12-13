@@ -32,7 +32,7 @@ import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { Button } from "@/components/ui/button";
 import { gbp, useInvoices, useSubscription } from "@/lib/billing-platform";
 import { useLocale } from "@/lib/i18n";
-import { money, planNameFor, priceFor, WORKSPACE_PLANS, type BillingCycle, type PricedPlan } from "@/lib/plans";
+import { money, PLAN_TRANSFER_POOL, planNameFor, priceFor, WORKSPACE_PLANS, type BillingCycle, type PricedPlan } from "@/lib/plans";
 import { useAuth } from "@/lib/auth";
 import { surfaceFromSession } from "@/lib/plan-surface";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
@@ -334,6 +334,11 @@ function WorkspaceBilling() {
                     {s.storage_pooled_gb ? (
                       <span className="text-muted-foreground">
                         · {s.storage_pooled_gb} GB {t("shared storage")}
+                      </span>
+                    ) : null}
+                    {s.plan && PLAN_TRANSFER_POOL[s.plan] ? (
+                      <span className="text-muted-foreground">
+                        · {PLAN_TRANSFER_POOL[s.plan]} {t("monthly transfer")}
                       </span>
                     ) : null}
                     {/* A Personal account is one person — seats are a company idea. */}

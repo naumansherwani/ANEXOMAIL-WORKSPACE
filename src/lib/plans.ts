@@ -33,6 +33,25 @@ export type PricedPlan = {
   badge?: string;
 };
 
+/**
+ * MONTHLY TRANSFER POOL = his package table (13 Dec 2026, "table is the source of truth"; SQL package_fact.pool_gb):
+ * the whole company's outbound data in a month. ONE place: the plan cards (landing page and Billing page) and the
+ * current-plan line on the Billing page all read it from here. Business Premium and Business Max are NOT listed:
+ * their cards come later and their starred numbers stay non-public until Hetzner confirms them in writing.
+ */
+export const PLAN_TRANSFER_POOL: Record<string, string> = {
+  basic: "250GB",
+  pro: "1TB",
+  business: "3TB",
+  business_pro: "28.5TB",
+};
+
+/** The one card line for a package's pool, or null when the package has no public pool number yet. */
+export function transferPoolLine(plan: string | null | undefined): string | null {
+  const v = plan ? PLAN_TRANSFER_POOL[plan] : undefined;
+  return v ? `${v} monthly transfer for the whole company` : null;
+}
+
 export const ANNUAL_NOTE: Record<AnnualRule, string> = {
   "one-month-free": "Get 1 month free",
   "two-months-free": "Get 2 months free",
@@ -89,6 +108,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Every app below is included — no charges for any app, nothing extra to buy",
       "Bring your own company domain (1 domain)",
       "5 mailboxes, 15GB shared storage",
+      transferPoolLine("basic") as string,
       "Free aliases — no extra seat",
       "Email attachments up to 25MB, undo send (30s)",
       "Calendar with Find-a-time and 1 public booking link",
@@ -114,6 +134,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Every app below is included — no charges for any app, nothing extra to buy",
       "3 company domains",
       "20 mailboxes, 300GB shared storage",
+      transferPoolLine("pro") as string,
       "Shared inbox with collision guard",
       "Snooze & schedule send",
       "Email templates",
@@ -145,6 +166,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Up to 60 users — no per-user fees",
       "1.5TB shared storage for the whole company",
       "Email attachments up to 45MB",
+      transferPoolLine("business") as string,
       "Roles & departments",
       "Policies & audit ledger",
       "One-click access revocation",
@@ -218,6 +240,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "ANEXOChat Business Pro",
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
+      transferPoolLine("business_pro") as string,
       "1.5GB max file / video sending in chat, 150GB transfer per user / month",
       "Resumable file transfer (Rust engine)",
       "File evidence chain with download proof",
