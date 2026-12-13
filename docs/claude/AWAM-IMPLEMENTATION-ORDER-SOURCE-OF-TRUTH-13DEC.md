@@ -13,7 +13,7 @@ Rules of this file:
 | # in order | Blueprint original number | Work | In code today (matched with the gate) | Starts when |
 |---|---|---|---|---|
 | 1 | P7-AUTH AW-SIGNIN (O-44) | His own try: sign-up, reset, sign-in link, password change | All code in: BL-AWAM-AUTH-1..64 registered and found in code (AUTH-1..37) | his hands |
-| 2 | P7-AUTH AW-SIGNIN T7 (AUTH-38) | DBSC, device-bound sessions (his yes given: Chrome bound, Firefox and Safari a normal session and never blocked, record first, lock later on his word with rollback) | NOT in code; AUTH-38 has no gate id yet (the id comes with its code) | NEXT CODE WORK (his 20:18 word "NEXT YEH HOGA") |
+| 2 | P7-AUTH AW-SIGNIN T7 (AUTH-38) | DBSC, device-bound sessions (Chrome bound, Firefox and Safari never blocked, record first, lock later on his word) | GREEN 14 Dec 2026 by his word: SQL E239 (CHECK 16/16 live), Rust dbscx installed, OBSERVE on by his line, doors seen live; gate ids BL-AWAM-AUTH-65..77; enforce NOT written (his word only); the first real binding appears at his next sign-in in Chrome | done |
 | 3 | P7-AUTH AW-SIGNIN S4 (O-42) | Retire the five two-step routes and the social callback | NOT in code (old routes still there on purpose) | his word, after a read-only look |
 | 4 | P7 wave D | Files 11 | NOT in code | after rows 1 to 3 |
 | 5 | AW-DX (with P7 wave D) | Export and Delete, bring-in from Gmail and Outlook, Org one-click export (O-22); Hub U13 attaches | demo only (DX demo lines), no code | with row 4 |

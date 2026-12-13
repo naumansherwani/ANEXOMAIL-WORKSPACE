@@ -36,6 +36,7 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 | D20 | Business Premium and Business Max plan cards with every number of his table and the same checkout button (BASE-28) | his WEB paste + my live Chrome 14 Dec 01:3x |
 | D21 | Seat compliance by the BUYER: E238 on his live database, CHECK_E238 16 of 16, no company over its cap, no account waiting without a package; no silent Basic 5 (BASE-30, BASE-31) | his SQL paste 14 Dec 02:01 |
 | D22 | Every plan card ends with the policy page line, the policy page shows Users and seats with his approved words, the Back button returns to the same page (only pages of this site), the footer links to the policy page (BASE-32, BASE-33) | his WEB paste + my live Chrome 14 Dec 02:2x |
+| D23 | Device bound sessions (DBSC, T7): SQL E239 one device key per sign-in session, first key wins, SHA-256 + SHA-512 ledger; Rust dbscx (ES256 only, start + refresh against the stored key), offer on every sign-in answer, receipt signed by Ed25519 AND ML-DSA-65; OBSERVE on | his SQL paste (CHECK_E239 16/16), his MODE=observe paste, my live Chrome 14 Dec 03:2x |
 
 ## PART 2. IN CODE OR INSTALLED, BUT NOT FULLY GREEN (each waits for ONE named thing, not for my code)
 
