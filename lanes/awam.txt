@@ -48,6 +48,7 @@ docs/cursor-work/server/VISION-frontend-2026-10-12.md
 docs/cursor-work/server/__pycache__/membership_guard.cpython-313.pyc
 docs/cursor-work/server/account-individual-look.sh
 docs/cursor-work/server/account-screen-look.sh
+docs/cursor-work/server/account-walls-look.sh
 docs/cursor-work/server/anchor-probe.sh
 docs/cursor-work/server/attach-caddy-close-files.sh
 docs/cursor-work/server/attach-check.sh
