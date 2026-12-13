@@ -28,7 +28,16 @@ His words: "USER KE CREATE ACCOUNT HOGAY WOH DATA ISOLATE KER DO, WOH KABHI BHI 
 - Place: it goes right after his look paste, ahead of ORG-S3, because it protects real customers (his word can move it).
 - His question on the sign-in name (@anexomail.com or @company.com): the law is NOT changed now; Claude's advice is in the record rec720.
 
-## ORDER NOW (his 14 Dec 03:36 word)
+## HIS 14 Dec 2026 04:07 PKT WORD: NEW SUB-PHASE P7-AUTH AW-SIGNIN S5 "TWO-ID" (company address sign-in), placed BEFORE ORG-S3
+His words: "YEH DATABASE MAIN HER KEEMAT PE LIKHE GAY KE DO ACCOUNTS LOGIN KARAY LOGIN KE BAAD SAB KUCH SAME HI RAHY GA SIRF DO IDS KI OPTION DAI RAHAY CHOICE USER KI FINAL HOGI, LEKIN HER PACKAGE CARD PE EK LINE CHOTI SI ADD KER DAI GAY CONFUSION SE BACHNE KE LIYE USER KO PATA HOGA, BASIC & PRO PE MANDAOTORY HOGA @anexomail.com baki pe yeh optional hoga lekin first login ke baad hi @abccompany.com use hoga ( IS KI MARKETING BHI HUM APNE LANDING PAGE PE KARAY GAY) . yeh S3 SE PEHLE EK PHASE NUMBER ADD KERO PHASE KA NAAM BHI DO."
+- Number and name: P7-AUTH AW-SIGNIN sub-phase S5, name TWO-ID (the original P7-AUTH number, next free sub-phase; no new top number).
+- Rules: ONE account, TWO sign-in names, enforced in the database (one owner per name, a name never points to two accounts, never shared between classes); after sign-in everything is identical.
+- Basic and Pro: only the @anexomail.com name (mandatory). Business, Business Pro, Premium, Max: the company address is OPTIONAL, added only after the first sign-in with @anexomail.com, and only on a domain the company has VERIFIED (five ticks); removing the domain switches the second name off.
+- The user chooses which name to sign in with; both reach the same account, the same sessions list and the same ledger (E233), DBSC unchanged.
+- Each package card gets ONE short line (wording shown to him first). Landing page marketing comes later, on his word.
+- Technology: steel SQL (one door to add and one to remove a second name, refusals as data, SHA-256 AND SHA-512 ledger line, forced RLS, DDL guard, CHECK), Rust sign-in door resolves the name to the account, signed answers as today.
+
+## ORDER NOW (his 14 Dec 03:36 word; changed 14 Dec 04:07: 0a isolation step 2 -> 0b S5 TWO-ID come first)
 1 ORG-S3 (row 8: role button demo, then ORG-138..146) -> 2 row 1 closes with his paste of signin-try.sh -> 3 row 3 S4 (two-step routes and social callback retired after a read-only look) -> 4 row 4 Files + row 5 AW-DX -> 5 row 6 mail areas and the new mailbox look (demo first) -> 6 row 9 ORG-S4 Hub lane -> 7 row 10 Bun to zero -> 8 row 11 Polar -> 9 row 12 people and domain -> 10 rows 13 and 14 Premium skin, restrictions, Max and Premium numbers -> 11 row 15 Rule 52 leftovers -> 12 row 16 Trial -> 13 row 7 ANEXOChat with MoQ (the very end) -> then package by package as a user.
 
 ## L SERIES (AWL-1..AWL-12) — where each stands, where it sits
