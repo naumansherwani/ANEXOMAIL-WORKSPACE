@@ -21,6 +21,13 @@ Rules of this file:
 - AFTER THE ORDER: package by package, Claude looks at each package as its own user in detail (Basic first, then Pro, Business, Business Pro, Business Premium, Business Max) and fixes what a user would meet.
 - THE L SERIES = the awam loophole phases AWL-1..AWL-12 (docs/claude/AWAM-LOOPHOLE-PHASES-24NOV.md, his 24 Nov note); where each one stands and where it sits in this order is the section L SERIES below.
 
+## HIS 14 Dec 2026 03:57 PKT WORD: REAL USERS ISOLATED FOR LIFE (part of AWL-1, the L series)
+His words: "USER KE CREATE ACCOUNT HOGAY WOH DATA ISOLATE KER DO, WOH KABHI BHI TEST ACCOUNTS SE, YA FOUNDER SE, YA HUB SE LIFETIME MIX NAHI HOGAY. AGAR IS LIYE 100 SQL BHI EDIT KERNA PARAY WOH BHI KERO. GOOGLE, ZOHO KI TARAH EMPTY ACCOUNTS, HER USER KO BRANDNEW ACCOUNT".
+- Step 1 (now): read-only look `docs/cursor-work/server/isolation-look.sh` (where alikhan@anexomail.com is, and counts of any mixing: classes, E76 mix report, real people inside test or founder companies or the other way, founder addresses in awam member lists, non-real rows in money tables).
+- Step 2: from his paste, the SQL edits (existing E-files edited where they are not yet applied, extensions where they are), each with a CHECK that the mixing count is 0 and a guard that keeps it 0 for ever; the Hub stays in its own schema and lane and never reads or writes an awam customer row except through the one consent door (ORG-S4).
+- Place: it goes right after his look paste, ahead of ORG-S3, because it protects real customers (his word can move it).
+- His question on the sign-in name (@anexomail.com or @company.com): the law is NOT changed now; Claude's advice is in the record rec720.
+
 ## ORDER NOW (his 14 Dec 03:36 word)
 1 ORG-S3 (row 8: role button demo, then ORG-138..146) -> 2 row 1 closes with his paste of signin-try.sh -> 3 row 3 S4 (two-step routes and social callback retired after a read-only look) -> 4 row 4 Files + row 5 AW-DX -> 5 row 6 mail areas and the new mailbox look (demo first) -> 6 row 9 ORG-S4 Hub lane -> 7 row 10 Bun to zero -> 8 row 11 Polar -> 9 row 12 people and domain -> 10 rows 13 and 14 Premium skin, restrictions, Max and Premium numbers -> 11 row 15 Rule 52 leftovers -> 12 row 16 Trial -> 13 row 7 ANEXOChat with MoQ (the very end) -> then package by package as a user.
 
