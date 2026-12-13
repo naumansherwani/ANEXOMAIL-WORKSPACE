@@ -39,31 +39,33 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 
 ## PART 3. NOT DONE, IN STRICT ORDER (this is the list to follow; one phase at a time, none jumps ahead)
 
-| Order | Phase | What | Packages | Starts when |
+NO NEW NUMBERS (his 13 Dec 2026 20:04 word): every row carries the ORIGINAL number of the blueprint (AWAM-PHASE-ORDER-10DEC.md, AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md, the checklists and the bug list). The R1 to R16 numbers of 19:5x were mine and are deleted.
+
+| Original number | Phase | What | Packages | Starts when |
 |---|---|---|---|---|
-| R1 | Close W1 | His own try of sign-up, reset, sign-in link, password change; my read-only look; then the sign-in area is GREEN as a whole | all six | his hands, first |
-| R2 | AW-SIGNIN T7 | Device-bound sessions (DBSC): his yes is given (Chrome bound, Firefox and Safari a normal session and never blocked; record first, lock later on his word with rollback); built at the END of sign-in after R1 | all six | after R1 |
-| R3 | AW-SIGNIN S4 | Retire the five two-step routes and the social callback (no screen starts either; his law: no 2FA in awam); only after a read-only look shows no enrolled account | all six | HIS word |
-| R4 | Wave D, AW-FILES | Files 11 Rust twins on the footer road (attachments: Tokio, Rust, WebTransport) | Business and above | after R1 |
-| R5 | AW-DX Export and Delete | Awam Export and Delete (one button exports everything to the customer; delete means deleted), the one-click Org export of the Lovable spec (O-22), Gmail and Outlook bring-in; Hub U13 attaches to this phase afterwards; his demo first (docs/claude/AWAM-DX-FEATURE-CHECKLIST-10DEC.md) | all six | with R4 |
-| R6 | Wave E, mail areas | Remaining direct calls of mail, people, calendar to the Rust doors; the new MAILBOX look (his demo first, the same look for every package, colours by package; employee mailboxes; mail-auth, ClamAV, MTA-STS, DANE, DMARC, OpenPGP PQC proven by a read-only look first); the Hub mailbox is designed alongside but has its own code, gates and endpoints, never mixed | all six | after R4 and R5 |
-| R7 | Wave F, ANEXOChat with MoQ | 141 endpoints, built fresh from the original ANEXOChat blueprint on Media over QUIC, WebTransport, kernel-verified envelopes, hash-chained ledger; the two ANEXOChat-only packages (1080p and 8K) after a written competitor comparison; MLS and end-to-end stay his product decision, asked when this phase starts | Business and above (plus the standalone packages) | his long slot, after R6 |
-| R8 | ORG-S3 parked lines | Role button demo (Parity Plus) and the P-lines ORG-138..146 (receipt viewer, since your last visit, late state, key fingerprints, evidence pack, auditor view, public checker page) | Premium and Max (and Business Pro for the B-lines) | HIS word (parked) |
-| R9 | ORG-S4 | Hub staff-access request becomes the one door that opens the company window (Hub lane, its own install; frozen Hub files only on his own words) | Business Pro and above | HIS word |
-| R10 | Bun to zero | Switch the Bun route off per package only when every area of that package is GREEN; Pro keeps its fallback until the end; the footer line Rust engine becomes true for the whole site | all six | after R4 to R7 |
-| R11 | P8 Polar | Business Premium and Business Max products shown on the landing page and connected to Polar; the package feature lines (AWAM-LANDING-PACKAGE-FEATURES-12DEC.md) go onto the landing page with them | all six | HE creates the Polar products and gives the ids; Polar code is never edited |
-| R12 | P9 AW-ONB people and domain | AW-PEOPLE-A add a person; AW-PEOPLE-B first sign-in by passkey link (AWL-10); AW-DOMAIN-A after the domain add your first person; AW-PEOPLE-C CSV with preview; AW-PEOPLE-D leaving with hand-over; AW-RECEIPT (Premium and Max); AW-DOMAIN-B one-click DNS; the Google and Zoho sign-up findings; his demo first; AW-DOMAIN-C stays parked | all six | after R4 to R7 |
-| R13 | P10 AW-PREM | Premium skin and dashboard (own demo, colours by swapping three tokens), the new cinematic Max and Premium UI demo, then the price restrictions of Business Pro and Business on gates, endpoints and plans | Premium, Max, then the rest | last, his demo first |
-| R14 | P10 AW-LIMITS | Max and Premium own numbers (O-02, O-03, O-30), plan_catalog rank, plan lists that still do not know them, org.members paging (O-04), his decided numbers and one read-only look first | Premium, Max | last |
-| R15 | Rule 52 leftovers | O-09 pinned awam key in the kernel, O-11 quieter 30 second poll text, doh() outside DNS swap (O-48, the vendor ban), billing page rank list (O-31, with R11), Time Machine (AW-TIMEMACHINE, Premium and Max only) | by matrix | by his word |
-| R16 | Trial | Rebuilt from zero, far more advanced, when ALL packages are ready (docs/packages/TRIAL-48H-DESIGN.md); the old trial code is never migrated | all six | the very end |
+| P7-AUTH AW-SIGNIN (O-44) | Close W1 | His own try of sign-up, reset, sign-in link, password change; my read-only look; then the sign-in area is GREEN as a whole | all six | his hands, first |
+| P7-AUTH AW-SIGNIN T7 (AUTH-38, O-43) | AW-SIGNIN T7 | Device-bound sessions (DBSC): his yes is given (Chrome bound, Firefox and Safari a normal session and never blocked; record first, lock later on his word with rollback); built at the END of sign-in after P7-AUTH AW-SIGNIN (O-44) | all six | after P7-AUTH AW-SIGNIN (O-44) |
+| P7-AUTH AW-SIGNIN S4 (O-42) | AW-SIGNIN S4 | Retire the five two-step routes and the social callback (no screen starts either; his law: no 2FA in awam); only after a read-only look shows no enrolled account | all six | HIS word |
+| P7 wave D | Wave D, AW-FILES | Files 11 Rust twins on the footer road (attachments: Tokio, Rust, WebTransport) | Business and above | after P7-AUTH AW-SIGNIN (O-44) |
+| AW-DX (with P7 wave D, O-22) | AW-DX Export and Delete | Awam Export and Delete (one button exports everything to the customer; delete means deleted), the one-click Org export of the Lovable spec (O-22), Gmail and Outlook bring-in; Hub U13 attaches to this phase afterwards; his demo first (docs/claude/AWAM-DX-FEATURE-CHECKLIST-10DEC.md) | all six | with P7 wave D |
+| P7 wave E (AW4) | Wave E, mail areas | Remaining direct calls of mail, people, calendar to the Rust doors; the new MAILBOX look (his demo first, the same look for every package, colours by package; employee mailboxes; mail-auth, ClamAV, MTA-STS, DANE, DMARC, OpenPGP PQC proven by a read-only look first); the Hub mailbox is designed alongside but has its own code, gates and endpoints, never mixed | all six | after P7 wave D and AW-DX |
+| P11 AW-R52-D (wave F) | Wave F, ANEXOChat with MoQ | 141 endpoints, built fresh from the original ANEXOChat blueprint on Media over QUIC, WebTransport, kernel-verified envelopes, hash-chained ledger; the two ANEXOChat-only packages (1080p and 8K) after a written competitor comparison; MLS and end-to-end stay his product decision, asked when this phase starts | Business and above (plus the standalone packages) | his long slot, after P7 wave E |
+| P7-ORG ORG-S3 (ORG-138..146) | ORG-S3 parked lines | Role button demo (Parity Plus) and the P-lines ORG-138..146 (receipt viewer, since your last visit, late state, key fingerprints, evidence pack, auditor view, public checker page) | Premium and Max (and Business Pro for the B-lines) | HIS word (parked) |
+| P7-ORG ORG-S4 (ORG-147) | ORG-S4 | Hub staff-access request becomes the one door that opens the company window (Hub lane, its own install; frozen Hub files only on his own words) | Business Pro and above | HIS word |
+| P7 AW-MIGRATE end (IO-R3) | Bun to zero | Switch the Bun route off per package only when every area of that package is GREEN; Pro keeps its fallback until the end; the footer line Rust engine becomes true for the whole site | all six | after P7 waves D and E and P11 |
+| P8 AW-BILL | P8 Polar | Business Premium and Business Max products shown on the landing page and connected to Polar; the package feature lines (AWAM-LANDING-PACKAGE-FEATURES-12DEC.md) go onto the landing page with them | all six | HE creates the Polar products and gives the ids; Polar code is never edited |
+| P9 AW-ONB | P9 AW-ONB people and domain | AW-PEOPLE-A add a person; AW-PEOPLE-B first sign-in by passkey link (AWL-10); AW-DOMAIN-A after the domain add your first person; AW-PEOPLE-C CSV with preview; AW-PEOPLE-D leaving with hand-over; AW-RECEIPT (Premium and Max); AW-DOMAIN-B one-click DNS; the Google and Zoho sign-up findings; his demo first; AW-DOMAIN-C stays parked | all six | after P7 waves D and E and P11 |
+| P10 AW-PREM | P10 AW-PREM | Premium skin and dashboard (own demo, colours by swapping three tokens), the new cinematic Max and Premium UI demo, then the price restrictions of Business Pro and Business on gates, endpoints and plans | Premium, Max, then the rest | last, his demo first |
+| P10 AW-LIMITS (AWL-11) | P10 AW-LIMITS | Max and Premium own numbers (O-02, O-03, O-30), plan_catalog rank, plan lists that still do not know them, org.members paging (O-04), his decided numbers and one read-only look first | Premium, Max | last |
+| P4-6, P5 (O-11), O-48, AW-TIMEMACHINE | Rule 52 leftovers | O-09 pinned awam key in the kernel, O-11 quieter 30 second poll text, doh() outside DNS swap (O-48, the vendor ban), billing page rank list (O-31, with P8), Time Machine (AW-TIMEMACHINE, Premium and Max only) | by matrix | by his word |
+| TRIAL (O-33) | Trial | Rebuilt from zero, far more advanced, when ALL packages are ready (docs/packages/TRIAL-48H-DESIGN.md); the old trial code is never migrated | all six | the very end |
 
 ## PART 4. THE NUMBERS TODAY (source: docs/claude/ENDPOINT-PACKAGE-MAP.csv, awam only, 386 endpoints)
 
 | State | Count |
 |---|---|
 | Rust twin installed: the existing number stays, 162 + Org 21 + sign-in 17 + wave B 17 (no new sum, his word 13 Dec 19:52) | as listed |
-| Still to migrate (R4 to R7) | 154: ANEXOChat 141, files 11, Org one-click export 1, social callback 1 |
+| Still to migrate (P7 waves D and E, P11) | ANEXOChat 141, files 11, Org one-click export 1, social callback 1 |
 | Left on purpose (never migrated) | 17: two-step 5, Polar 5, billing-sync 5, old trial 2 |
 
 | Package | Total | Rust twin | Still Bun-only |
@@ -72,17 +74,17 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 | Pro | 51 | 51 | 0 |
 | Business | 188 | 35 | 153 |
 | Business Pro | 5 | 5 | 0 |
-| Business Premium | the Business Pro set, own colours and UI, exact set by price restriction (R13) | | |
+| Business Premium | the Business Pro set, own colours and UI, exact set by price restriction (P10 AW-PREM) | | |
 | Business Max | 386 | 162 + Org 21 + sign-in 17 + wave B 17 | the rest shows Not available yet, Bun fallback OFF |
 
 ## PART 5. THE FOOTER AND SIGN-IN PROMISES, STATE ON 13 DEC (every line moves only with his paste or my live Chrome)
 
 DELIVERED, seen live: Rust WebAssembly kernel verifies every answer; Live WebTransport over UDP and QUIC (primary road, honest 30 second poll fallback); HTTP/3; TLS 1.3 with AES-256-GCM; X25519MLKEM768; Ed25519 plus ML-DSA hybrid signatures on answers and heads; Passkeys; PostgreSQL row-level security (forced) and hash chains (billing, sign-in, Org, settings, CRM, security proof); Merkle logs with signed heads (RFC 9162; the footer says 6962, his wording to decide); Hetzner Storage Box and ClamAV for attachments; the stack (React 19, TypeScript, Vite 8, Tailwind 4, Three.js, GSAP, Framer Motion).
 PARTLY: Rust, Tokio and Axum engine (Business Max: 162 + Org 21 + sign-in 17 + wave B 17 of 386, Part 4); signed calls RFC 9421 and WIMSE (the awam answer and request signing is on the verified doors, the literal Signature-Input is a draft and NOT APPLIED, told to him).
-OPEN: DBSC device-bound sessions (R2); Media over QUIC (R7, committed); OpenPGP PQC, MTA-STS, DANE and DMARC on awam (NOT PROVEN, read-only look inside R6); the sentence PostgreSQL 16 (read-only version look).
+OPEN: DBSC device-bound sessions (P7-AUTH AW-SIGNIN T7); Media over QUIC (P11, committed); OpenPGP PQC, MTA-STS, DANE and DMARC on awam (NOT PROVEN, read-only look inside P7 wave E); the sentence PostgreSQL 16 (read-only version look).
 
 ## PART 6. STALE LINES THAT THIS FILE CLOSES (each checked against the records)
 
 O-06 (Org calls use signed HTTP, not WebTransport), O-08 (only dashboard and Org doors verified) and O-10 (WebTransport answers not signed) are CLOSED by ORG-S3W and WT-ALL (GREEN, live signedWt counters). The Diamond blueprint section 3 and the table of promises of 11 Dec are older; this file wins.
 
-NEXT STEP IN THE ORDER: R1, his own try; while it waits nothing new is started in the sign-in area; the next phase that needs only code and his word is R4 and R5 together (files and the awam Export and Delete). Each one starts with a plain sentence, his word "shuru kero", checklist with gate ids written WITH the code, steel SQL, Rust twin, then his two install lines and my live Chrome look.
+NEXT STEP IN THE ORDER: P7-AUTH AW-SIGNIN, his own try (O-44); while it waits nothing new is started in the sign-in area; the next phase that needs only code and his word is P7 wave D and AW-DX together (files and the awam Export and Delete). Each one starts with a plain sentence, his word "shuru kero", checklist with gate ids written WITH the code, steel SQL, Rust twin, then his two install lines and my live Chrome look.
