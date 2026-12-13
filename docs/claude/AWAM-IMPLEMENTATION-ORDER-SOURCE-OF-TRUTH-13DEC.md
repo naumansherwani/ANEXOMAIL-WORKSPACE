@@ -10,9 +10,39 @@ Rules of this file:
 - The index of every order blueprint of the repo, kept apart by side (AWAM, FOUNDER, HUB), is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
 - What is ALREADY GREEN (not in this table) is Part 1 of `docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md`.
 
+## HIS 14 Dec 2026 03:36 PKT WORD (STANDING, it changes the table below where they differ)
+- ROW 1 IS CLAUDE'S WORK, NOT HIS ("TUM KHUDI KERO TUMHARA KAAM HAI"): Claude never types a password on the live site, so the try runs ON HIS SERVER through the real Rust doors: `docs/cursor-work/server/signin-try.sh` (own registered test account signin.try.test@anexomail.com, passwords made inside the script and never printed). His only part is pasting its one line.
+- DBSC FIRST BINDING: not a task of his; it happens by itself at the next sign-in in Chrome. Never listed as his work again.
+- NEVER LISTED AGAIN AS OPEN OR AS HIS WORK: the three account-writing doors (security.runProof, crm.decideApproval, crm.assignShared) and a signed head seen live. They are actions of a customer's own admin; they are GREEN as proven in code and tests (his word: "YEH GREEN HAI").
+- 390 / 820 PHONE AND TABLET LOOKS, FIREFOX AND SAFARI: all done together BEFORE LAUNCH, not now.
+- HETZNER SNAPSHOTS: Claude gives the exact steps, he follows them.
+- NEXT PHASE = ROW 8, P7-ORG ORG-S3 ("YEH NEXT HAI"): the role button (demo first, Parity Plus) and then the P-lines ORG-138..146 one by one. It moves ahead of rows 3 to 7.
+- ANEXOCHAT (row 7) GOES TO THE VERY END ("YEH SAB SE END PE HOGA").
+- AFTER THE ORDER: package by package, Claude looks at each package as its own user in detail (Basic first, then Pro, Business, Business Pro, Business Premium, Business Max) and fixes what a user would meet.
+- THE L SERIES = the awam loophole phases AWL-1..AWL-12 (docs/claude/AWAM-LOOPHOLE-PHASES-24NOV.md, his 24 Nov note); where each one stands and where it sits in this order is the section L SERIES below.
+
+## ORDER NOW (his 14 Dec 03:36 word)
+1 ORG-S3 (row 8: role button demo, then ORG-138..146) -> 2 row 1 closes with his paste of signin-try.sh -> 3 row 3 S4 (two-step routes and social callback retired after a read-only look) -> 4 row 4 Files + row 5 AW-DX -> 5 row 6 mail areas and the new mailbox look (demo first) -> 6 row 9 ORG-S4 Hub lane -> 7 row 10 Bun to zero -> 8 row 11 Polar -> 9 row 12 people and domain -> 10 rows 13 and 14 Premium skin, restrictions, Max and Premium numbers -> 11 row 15 Rule 52 leftovers -> 12 row 16 Trial -> 13 row 7 ANEXOChat with MoQ (the very end) -> then package by package as a user.
+
+## L SERIES (AWL-1..AWL-12) — where each stands, where it sits
+| AWL | What | State today | Where in the order |
+|---|---|---|---|
+| AWL-1 | one tenant key for the three company tables, domain history | Hub side GREEN (AD26); awam side OPEN | with row 12 (people and domain) |
+| AWL-2 | billing truth (one subscription row per company, Polar events) | OPEN | row 11 Polar |
+| AWL-3 | package code final | SQL GREEN (E201, E202, E237, E238); plan lists in Rust and screens GREEN (E219 to E230) | done, numbers of Max and Premium = row 14 |
+| AWL-4 | awam passkey door in Rust, sign-in ledger | in code and live (passkey doors signed, E233 ledger, DBSC) | done in rows 1 and 2 |
+| AWL-5 | awam transport AES-256, X25519MLKEM768, HTTP/3 | GREEN 11 Dec (P6) | done |
+| AWL-6 | customer consent screen (approve, deny, revoke staff access) | the Support access requests page exists; joined with the Hub = ORG-S4 | row 9 ORG-S4 |
+| AWL-7 | Lovable files off Bun | partly (162 + Org 21 + sign-in 17 + wave B 17) | row 10 Bun to zero |
+| AWL-8 | landing page shows no AI link before July 2027 | to be checked by a read-only look at the landing page | with the package walk (Basic first) |
+| AWL-9 | Swiss company and Swiss data-protection program | docs only, OPEN | his word (legal) |
+| AWL-10 | first sign-in by a passkey link, no password handed over | OPEN | row 12 |
+| AWL-11 | Max and Premium own numbers | door in (E226 to E230), his numbers not decided | row 14 |
+| AWL-12 | add a person, hand-over line, CSV, leaving | OPEN | row 12 |
+
 | # in order | Blueprint original number | Work | In code today (matched with the gate) | Starts when |
 |---|---|---|---|---|
-| 1 | P7-AUTH AW-SIGNIN (O-44) | His own try: sign-up, reset, sign-in link, password change | All code in: BL-AWAM-AUTH-1..64 registered and found in code (AUTH-1..37) | his hands |
+| 1 | P7-AUTH AW-SIGNIN (O-44) | Sign-in try (Claude's work, his 14 Dec word): sign-up, reset, sign-in link, password change, run on his server by signin-try.sh | All code in: BL-AWAM-AUTH-1..64 registered and found in code (AUTH-1..37) | his paste of signin-try.sh |
 | 2 | P7-AUTH AW-SIGNIN T7 (AUTH-38) | DBSC, device-bound sessions (Chrome bound, Firefox and Safari never blocked, record first, lock later on his word) | GREEN 14 Dec 2026 by his word: SQL E239 (CHECK 16/16 live), Rust dbscx installed, OBSERVE on by his line, doors seen live; gate ids BL-AWAM-AUTH-65..77; enforce NOT written (his word only); the first real binding appears at his next sign-in in Chrome | done |
 | 3 | P7-AUTH AW-SIGNIN S4 (O-42) | Retire the five two-step routes and the social callback | NOT in code (old routes still there on purpose) | his word, after a read-only look |
 | 4 | P7 wave D | Files 11 | NOT in code | after rows 1 to 3 |

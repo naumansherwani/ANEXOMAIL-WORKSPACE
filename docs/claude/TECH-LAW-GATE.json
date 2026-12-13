@@ -12160,6 +12160,7 @@
   {"id": "BL-AWAM-AUTH-74", "file": "server/rust/ansign_glue.rs", "must": "pub(crate) fn sign_statement", "status": "ok", "why": "The receipt of a binding is signed with Ed25519 AND ML-DSA-65."},
   {"id": "BL-AWAM-AUTH-75", "file": "docs/cursor-work/sql/E239_dbsc_device_bound_sessions.sql", "must": "ed25519+ml-dsa-65", "status": "ok", "why": "The receipt line on the ledger names both signatures and carries both hashes of the receipt."},
   {"id": "BL-AWAM-AUTH-76", "file": "docs/cursor-work/server/dbsc-mode.sh", "must": "enforce only on the chairman's word", "status": "ok", "why": "The switch script never turns the lock on."},
-  {"id": "BL-AWAM-AUTH-77", "file": "docs/cursor-work/server/dbsc-look.sh", "must": "Numbers only", "status": "ok", "why": "Read-only look prints numbers only."}
+  {"id": "BL-AWAM-AUTH-77", "file": "docs/cursor-work/server/dbsc-look.sh", "must": "Numbers only", "status": "ok", "why": "Read-only look prints numbers only."},
+  {"id": "BL-AWAM-AUTH-78", "file": "docs/cursor-work/server/signin-try.sh", "must": "Claude never types a password on the live site", "status": "ok", "why": "Row 1 sign-in try runs on his server through the real Rust doors, passwords made inside the script and never printed (his 14 Dec 2026 03:36 PKT word)."}
  ]
 }
