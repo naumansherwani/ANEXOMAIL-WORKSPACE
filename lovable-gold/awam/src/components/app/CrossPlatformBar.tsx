@@ -67,8 +67,10 @@ export function CrossPlatformBar() {
       text: "Offline — reading cached mail",
     });
   }
-  // Low-data chip: inside the app only (it says images are off in mail); never on the public site, sign-in or landing (his 24 Nov 14:36 order).
-  if (net.lowData && inApp) {
+  // Low-data chip: ONLY when the person pinned "low" himself (Devices page). Never from the radio estimate, never from Save-Data alone (that one is silent):
+  // the chip used to pop up on its own when Chrome guessed "2g" for a moment, and it must never do that again (his 13 Dec 2026 order).
+  // Inside the app only (it says images are off in mail); never on the public site, sign-in or landing (his 24 Nov 14:36 order).
+  if (net.mode === "low" && inApp) {
     chips.push({
       key: "low",
       icon: <SignalLow className="size-3" aria-hidden="true" />,

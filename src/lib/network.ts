@@ -37,6 +37,22 @@ export function writeDataMode(mode: DataMode) {
   window.dispatchEvent(new Event("ax:data-mode"));
 }
 
+/**
+ * The ONE rule for low-data mode (his 13 Dec 2026 order: the "Low data mode - images off" pop-up came back for six months and must never come back).
+ *
+ * ROOT CAUSE: the old rule also treated effectiveType "2g" or "slow-2g" as low data. effectiveType is only Chrome's ESTIMATE from recent round-trip
+ * times, not the real network: on a fast laptop link it drops to "2g" for a moment (an idle tab, a UDP or QUIC hiccup, a busy server) and fires a `change`
+ * event, so the chip popped up and went away by itself, whatever the link really was. Earlier fixes only hid the chip on some pages and the cause stayed.
+ *
+ * NOW: low data is ON only when the person asked for it: he pinned "low" himself, or his browser's own Save-Data setting is on (a deliberate choice, stable).
+ * The radio estimate is never used. "full" always wins over Save-Data.
+ */
+export function resolveLowData(mode: DataMode, saveData: boolean): boolean {
+  if (mode === "low") return true;
+  if (mode === "full") return false;
+  return saveData;
+}
+
 export type NetworkState = {
   online: boolean;
   effectiveType: string;
@@ -80,8 +96,7 @@ export function useNetwork(): NetworkState {
     };
   }, []);
 
-  const slow = state.effectiveType === "2g" || state.effectiveType === "slow-2g" || state.saveData;
-  const lowData = state.mode === "low" || (state.mode === "auto" && slow);
+  const lowData = resolveLowData(state.mode, state.saveData);
 
   return { ...state, lowData, setMode: writeDataMode };
 }
