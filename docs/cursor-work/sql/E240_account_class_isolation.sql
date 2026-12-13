@@ -27,16 +27,17 @@
 --   BEFORE org_members_package_seat_*, proved in the selftest).
 --
 -- WHAT THIS FILE DOES (no row of any table is changed or deleted):
---   1. class_pair_ok240(owner class, member class): the PURE rule. real with real, test with test, family with family; founder with nothing (the founder never gets an awam company); any mixed pair
+--   1. class_pair_ok240(owner class, member class): the PURE rule. real with real, test with test, family with family, founder with founder (his 14 Dec 04:54 PKT word: MERE UPER PABANDI
+--      NAHI DALO, the founder may own as many companies as he wants: NO limit on him); any mixed pair
 --      is refused. Proved over all 16 pairs in the selftest (property sweep).
 --   2. A guard on org_members (BEFORE insert / update of user_id, org_id): a person joins a company only when his class fits the owner's class. A status change of an existing row is never touched.
---   3. A guard on organisations (BEFORE insert / update of owner_id): a founder address can never own a new awam company; a company never changes its owner into another class.
+--   3. A guard on organisations (BEFORE update of owner_id): a company never changes its owner into another class (the founder owns any number of companies, his word).
 --   4. A guard on org_invitations (BEFORE insert / update of email, org_id): an invitation to another class is refused before any mail is sent.
 --   4b. CLASS CHANGE WALL (the E76 loophole): putting an address into, or taking it out of, the test, family or founder registry is refused while that address shares a company with other
 --      people (a member of somebody else's company, an owner with other members or open invitations, or an open invitation waiting for it). A real change of class writes ONE line on the
 --      E225 chain (kind class.change, the address only as its SHA-256). One advisory lock per address serialises a join and a class change.
 --   4c. class_isolation_sweep240(): every public table that carries org_id and user_id, counted for rows whose person's class does not fit the company's class (reported, numbers only).
---   5. class_isolation_drift240(): every company and membership whose classes do not fit (must be EMPTY, the CHECK demands it); class_founder_rows240(): the old founder rows, reported, NEVER
+--   5. class_isolation_drift240(): every company and membership whose classes do not fit (must be EMPTY, the CHECK demands it); class_founder_rows240(): the founder's own companies, reported (allowed), NEVER
 --      changed by this file (their removal is his word, a separate step); class_isolation_counts240(): numbers only.
 --   6. A DDL guard (event triggers class_isolation_guard240 and _drop): a later statement cannot switch a wall off or drop it.
 --   7. A selftest with refusals (rolled back, SQLSTATE P0E40) and the install line on the E225 ledger with the SHA-256 AND SHA-512 of the three guard bodies.
@@ -57,8 +58,7 @@ create or replace function public.class_pair_ok240(_owner text, _member text)
 returns boolean language sql immutable parallel safe set search_path = pg_catalog as $$
   select case
     when _owner is null or _member is null then false
-    when _owner = 'founder' or _member = 'founder' then false
-    when _owner in ('real','test','family') and _owner = _member then true
+    when _owner in ('real','test','family','founder') and _owner = _member then true
     else false end;
 $$;
 revoke all on function public.class_pair_ok240(text,text) from public, anon, authenticated;
@@ -66,7 +66,7 @@ revoke all on function public.class_pair_ok240(text,text) from public, anon, aut
 create or replace function public.class_refusal_words240(_owner text, _member text)
 returns text language sql immutable parallel safe set search_path = pg_catalog as $$
   select case
-    when _owner = 'founder' or _member = 'founder' then 'refused: this address belongs to the Anexomail founder workspace and cannot join or own a customer company'
+    when _owner = 'founder' or _member = 'founder' then 'refused: a founder address and a customer or test address cannot share one company'
     when _member = 'real' then 'refused: a customer address cannot join a test or internal company. Create your own company, or write to resolved@anexomail.com'
     else 'refused: a test or internal address cannot join a customer company' end;
 $$;
@@ -125,7 +125,6 @@ returns trigger language plpgsql security definer set search_path = pg_catalog, 
 declare nc text; oc text;
 begin
   nc := public.class_of_user240(new.owner_id, null);
-  if nc = 'founder' then raise exception using errcode = '42501', message = public.class_refusal_words240('founder', 'founder'); end if;
   if tg_op = 'UPDATE' and new.owner_id is distinct from old.owner_id then
     oc := public.class_of_user240(old.owner_id, null);
     if not public.class_pair_ok240(oc, nc) then
@@ -282,7 +281,7 @@ returns jsonb language sql stable security definer set search_path = pg_catalog,
   select jsonb_build_object(
     'companies_by_owner_class', (select coalesce(jsonb_object_agg(c, n), '{}'::jsonb) from (select public.class_of_user240(owner_id, null) c, count(*) n from public.organisations group by 1) x),
     'mixed_rows', (select count(*) from public.class_isolation_drift240()),
-    'founder_companies_legacy', (select count(*) from public.class_founder_rows240()));
+    'founder_companies', (select count(*) from public.class_founder_rows240()));
 $$;
 revoke all on function public.class_isolation_counts240() from public, anon, authenticated;
 
@@ -344,14 +343,14 @@ declare a text; b text; n int := 0; refused boolean;
   u_test uuid := 'e2400000-0000-4000-8000-000000000003'; o_real uuid := 'e2400000-0000-4000-8000-0000000000a1';
   o_test uuid := 'e2400000-0000-4000-8000-0000000000a2';
 begin
-  -- property sweep: all 16 pairs, exactly three are allowed (real-real, test-test, family-family), founder never
+  -- property sweep: all 16 pairs, exactly four are allowed (the same class with itself, the founder included: no limit on him)
   foreach a in array array['real','test','family','founder'] loop
     foreach b in array array['real','test','family','founder'] loop
-      perform pg_temp.e240_ok(public.class_pair_ok240(a, b) = (a = b and a <> 'founder'), format('property: pair %s / %s', a, b));
+      perform pg_temp.e240_ok(public.class_pair_ok240(a, b) = (a = b), format('property: pair %s / %s', a, b));
       if public.class_pair_ok240(a, b) then n := n + 1; end if;
     end loop;
   end loop;
-  perform pg_temp.e240_ok(n = 3, 'property: exactly three pairs are allowed');
+  perform pg_temp.e240_ok(n = 4, 'property: exactly four pairs are allowed');
   perform pg_temp.e240_ok(not public.class_pair_ok240(null, 'real'), 'an unknown owner class is refused');
   perform pg_temp.e240_ok(public.class_refusal_words240('test', 'real') ~ 'resolved@anexomail.com', 'the customer refusal names the support address');
   perform pg_temp.e240_ok(public.class_refusal_words240('real', 'founder') ~ 'founder', 'the founder refusal says founder');

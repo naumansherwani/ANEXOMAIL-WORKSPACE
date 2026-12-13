@@ -36,10 +36,12 @@ His words: "USER KE CREATE ACCOUNT HOGAY WOH DATA ISOLATE KER DO, WOH KABHI BHI 
 | I-3 | sign-in accounts by class (B1) | family 3, founder 2, real 6, test 7 | numbers only | census class_isolation_counts240 |
 | I-4 | test name used by a real person or the other way (B2, E76 mix report) | 0 | clean | E76 wall stays |
 | I-5 | a real person in a test, family or founder company, or the other way (B3) | 0 | clean | member wall class_member_guard240 keeps it 0 for ever |
-| I-6 | founder addresses in awam company member lists (B4, B4b) | 2: naumansherwani.founder@anexomail.com and anexomail27@gmail.com, each OWNER of its own company (no domain, active) | old Lovable founder bootstrap rows; nobody else inside them; the founder side never reads them | owner wall class_owner_guard240: a founder address can never own a new awam company; the 2 rows are REPORTED (class_founder_rows240), never changed; their removal is his word |
+| I-6 (his 04:54 word: no limit on the founder; allowed) | founder addresses in awam company member lists (B4, B4b) | 2: naumansherwani.founder@anexomail.com and anexomail27@gmail.com, each OWNER of its own company (no domain, active) | old Lovable founder bootstrap rows; nobody else inside them; the founder side never reads them | owner wall class_owner_guard240: a founder address can never own a new awam company; the 2 rows are REPORTED (class_founder_rows240), never changed; their removal is his word |
 | I-7 | non-real rows in the money tables (B5) | 0 | clean | E222 wall stays |
 | I-8 | pending cross-class invitations | (new) | an invitation is a promise of a seat | invitation wall class_invite_guard240 |
 | I-9 | the census of every mix | must be EMPTY | CHECK_E240 row 5 | class_isolation_drift240 |
+
+ISOLATION STEP 1 = GREEN (14 Dec 04:52, his live CHECK_E240 all OK: mix census EMPTY, sweep 21 tables / 0 rows, walls ENABLE ALWAYS, DDL guard armed, ledger line SHA-256 AND SHA-512). HIS 04:54 WORD: "MERE PASS 20 COMPANIES HOGI AUR BHI KER SAKTA HOON, MERE UPER PABANDI NAHI DALO, NEW SQL KYON": NO new SQL (the E241 draft was deleted before any push); E240 EDITED: the founder owns any number of companies (founder with founder allowed); a founder address and a customer or test address still never share one company. HIS 04:52 WORD ON ROW 1: the ONE test account signin.try.test@anexomail.com is made once for the try, he deletes it afterwards. Hetzner Storage Box automatic snapshots ON (his photo), reminder set for 12 Jan 2027 10:00 PKT.
 
 THE WAY LOVABLE CODE IS CLEANED (his 14 Dec 04:21 word, STANDING): take the Lovable code as the spec, make it better, add what the web research shows, pass it through the Rule 52 technology, and only then write the final code.
 

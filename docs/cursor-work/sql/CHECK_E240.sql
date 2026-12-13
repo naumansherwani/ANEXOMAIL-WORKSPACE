@@ -1,8 +1,8 @@
 
 -- CHECK_E240 (read only): account class isolation. Every row must say OK.
-select 'E240 the pure rule allows exactly three class pairs (real-real, test-test, family-family) and never the founder' as check_name,
-  case when (select count(*) from unnest(array['real','test','family','founder']) a, unnest(array['real','test','family','founder']) b where public.class_pair_ok240(a, b)) = 3
-        and not public.class_pair_ok240('founder','founder') then 'OK' else '**FAIL**' end as result
+select 'E240 the pure rule allows exactly four class pairs (each class with itself; the founder owns any number of companies, his 14 Dec 04:54 word) and no mixed pair' as check_name,
+  case when (select count(*) from unnest(array['real','test','family','founder']) a, unnest(array['real','test','family','founder']) b where public.class_pair_ok240(a, b)) = 4
+        and public.class_pair_ok240('founder','founder') and not public.class_pair_ok240('founder','real') then 'OK' else '**FAIL**' end as result
 union all select 'E240 the member wall on org_members exists and is ENABLE ALWAYS',
   case when exists (select 1 from pg_trigger where tgname = 'class_member_guard240' and tgrelid = 'public.org_members'::regclass and tgenabled = 'A') then 'OK' else '**FAIL**' end
 union all select 'E240 the owner wall on organisations exists and is ENABLE ALWAYS',
@@ -32,5 +32,5 @@ union all select 'E240 no class.change ledger line holds an address (only its SH
   case when not exists (select 1 from public.org_system_ledger225 where kind = 'class.change' and (subject like '%@%' or payload::text like '%@%')) then 'OK' else '**FAIL**' end
 union all select 'E240 INFO: sweep of every table with a company and a person: tables answered / rows whose person does not fit the company (reported)',
   'info ' || (select count(*)::text || ' tables / ' || coalesce(sum(mixed_rows), 0)::text || ' rows' from public.class_isolation_sweep240())
-union all select 'E240 INFO: old founder company rows made by the Lovable founder bootstrap (reported, never changed; removal = his word)',
+union all select 'E240 INFO: companies owned by a founder address (allowed, no limit on him)',
   'info ' || (select count(*) from public.class_founder_rows240())::text;
