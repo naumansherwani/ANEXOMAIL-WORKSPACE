@@ -1,6 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { returnTarget, safeReturn } from "@/lib/policy-return";
 
 export const Route = createFileRoute("/billing-policy")({
+  validateSearch: (s: Record<string, unknown>): { from?: string } => {
+    const from = safeReturn(s.from);
+    return from ? { from } : {};
+  },
   head: () => ({
     meta: [
       { title: "Billing policy — ANEXOMAIL Workspace" },
@@ -17,8 +23,18 @@ export const Route = createFileRoute("/billing-policy")({
 });
 
 function BillingPolicyPage() {
+  const { from } = Route.useSearch();
   return (
     <main className="ax-container py-16">
+      <Link
+        to={returnTarget(from)}
+        className="mb-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted"
+        aria-label="Back to the page you came from"
+        data-ax-policy-back
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Back
+      </Link>
       <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Policy</p>
       <h1 className="ax-display mt-3 text-foreground">Billing policy</h1>
 
@@ -44,7 +60,7 @@ function BillingPolicyPage() {
       </section>
 
       <section id="users-and-seats" className="mt-12 max-w-3xl space-y-4">
-        <h2 className="ax-heading text-foreground">Users and seats</h2>
+        <h2 className="ax-heading text-foreground">Users and seats: how your plan counts people</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Each Anexomail plan includes a set number of user seats: Basic 5, Pro 20, Business 60,
           Business Pro 570 and Business Premium 7,000. Business Max includes unlimited users.

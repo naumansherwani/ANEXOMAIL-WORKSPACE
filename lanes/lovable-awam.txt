@@ -435,6 +435,7 @@ src/components/site/LaunchBanner.tsx
 src/components/site/LeadForm.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
+src/components/site/PolicyGuidanceLink.tsx
 src/components/site/Reveal.tsx
 src/components/site/SiteFooter.tsx
 src/components/site/SiteLock.tsx
@@ -684,6 +685,8 @@ src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
 src/lib/plan-transfer-pool.test.ts
 src/lib/plans.ts
+src/lib/policy-return.test.ts
+src/lib/policy-return.ts
 src/lib/promise-engine.ts
 src/lib/public-locale.ts
 src/lib/pull-refresh.test.ts

@@ -11,6 +11,7 @@ import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
 import { CheckoutButton, PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { PlanFeatureList } from "@/components/site/PlanFeatureList";
 import { ALL_PLAN_CARDS, ANNUAL_NOTE, priceFor, money, type BillingCycle } from "@/lib/plans";
+import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -438,6 +439,7 @@ function PlansPage() {
                   )}
                 />
                 <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" className="mt-5" />
+                <PolicyGuidanceLink from="/plans" className="mt-3" />
               </article>
               </TiltCard>
             );

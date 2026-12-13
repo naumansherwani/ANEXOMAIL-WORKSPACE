@@ -37,6 +37,7 @@ import { useAuth } from "@/lib/auth";
 import { surfaceFromSession } from "@/lib/plan-surface";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
 import { cn } from "@/lib/utils";
+import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 
 /** "6 Nov 2026" — a renewal or invoice date must be the actual date, not "1d" / "now". */
 const fmtDate = (iso: string) =>
@@ -237,6 +238,7 @@ function PlanCard({
           />
         )}
       </div>
+      <PolicyGuidanceLink from="/app/billing" className="mt-2" />
     </motion.div>
   );
 }

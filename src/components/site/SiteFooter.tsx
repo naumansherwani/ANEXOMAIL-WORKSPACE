@@ -32,6 +32,7 @@ const groups = [
       { label: "Security", to: "/security" as const },
       { label: "Ownership", to: "/ownership" as const },
       { label: "Privacy & account integrity", to: "/privacy" as const },
+      { label: "Billing & seats policy", to: "/billing-policy" as const },
     ],
   },
 ];

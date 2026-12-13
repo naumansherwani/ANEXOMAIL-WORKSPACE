@@ -28,6 +28,7 @@ import { BillingToggle } from "@/components/site/BillingToggle";
 import { PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { PlanFeatureList } from "@/components/site/PlanFeatureList";
 import { ALL_PLAN_CARDS, priceFor, ANNUAL_NOTE, type BillingCycle } from "@/lib/plans";
+import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 
 /* Hero trust badges — every claim verifiable, nothing invented. */
 const badges = ["DKIM verified", "DMARC protected", "TLS 1.3"];
@@ -464,6 +465,7 @@ function Index() {
                       source="home"
                       className="mt-3"
                     />
+                    <PolicyGuidanceLink from="/" className="mt-2" />
                   </article>
                 </Reveal>
               );

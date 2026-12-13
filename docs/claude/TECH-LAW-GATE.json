@@ -12144,6 +12144,9 @@
   {"id": "BL-AWAM-BASE-68", "file": "docs/cursor-work/sql/CHECK_E238.sql", "must": "E238 the count belongs to the BUYER", "status": "ok", "why": "BASE-31: the CHECK row of the buyer count."},
   {"id": "BL-AWAM-BASE-69", "file": "docs/cursor-work/server/seat-look.sh", "must": "READ ONLY look BEFORE the SQL line installs E238", "status": "ok", "why": "BASE-31: the read-only seat look, counts only."},
   {"id": "BL-AWAM-BASE-70", "file": "src/routes/billing-policy.tsx", "must": "share the seats of that account", "status": "ok", "why": "BASE-32: his approved seat policy (LIKH DO I LIKE IT) on the billing policy page, with the one-account-shares-seats line."},
-  {"id": "BL-AWAM-BASE-72", "file": "docs/cursor-work/server/package-table.py", "must": "TABLE AUTO TUM UPDATE KERO HAMESHA", "status": "ok", "why": "BASE-32: the package endpoint table is made from ENDPOINT-PACKAGE-MAP.csv by this script, never by hand."}
+  {"id": "BL-AWAM-BASE-72", "file": "docs/cursor-work/server/package-table.py", "must": "TABLE AUTO TUM UPDATE KERO HAMESHA", "status": "ok", "why": "BASE-32: the package endpoint table is made from ENDPOINT-PACKAGE-MAP.csv by this script, never by hand."},
+  {"id": "BL-AWAM-BASE-73", "file": "src/components/site/PolicyGuidanceLink.tsx", "must": "For further guidance, please visit our", "status": "ok", "why": "BASE-33: his 14 Dec 02:16 word, the last line of every plan card links to the policy page."},
+  {"id": "BL-AWAM-BASE-74", "file": "src/routes/billing-policy.tsx", "must": "to={returnTarget(from)}", "status": "ok", "why": "BASE-33: the Back button returns straight to the page the person came from (internal paths only)."},
+  {"id": "BL-AWAM-BASE-75", "file": "src/components/site/SiteFooter.tsx", "must": "Billing & seats policy", "status": "ok", "why": "BASE-33: footer link added by his explicit order (MERA HUKAM HAI), verbatim in founder-commands.md."}
  ]
 }
