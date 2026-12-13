@@ -12103,7 +12103,9 @@
   {"id": "BL-AWAM-BASE-32", "file": "docs/cursor-work/server/account-individual-look.sh", "must": "is any company shared by two test accounts", "status": "ok", "why": "BASE-16: the read-only proof that every package test account is its own company and where the name axonetis sits."},
   {"id": "BL-AWAM-BASE-33", "file": "docs/cursor-work/server/max-account.sh", "must": "align_all_test_companies", "status": "ok", "why": "BASE-17: the axonetis name is renamed at the root for every company of a registered test account (transaction, idempotent, real customers untouched)."},
   {"id": "BL-AWAM-BASE-34", "file": "docs/cursor-work/server/max-account.sh", "must": "pro.buyer2@anexomail.com", "status": "ok", "why": "BASE-17 widened (his 13 Dec 20:18 paste): the six buyer seeds are E76 class real, so the rename also covers his own seed accounts by name; the result line is echoed again above DONE so the WEB tail shows it."},
-  {"id": "BL-AWAM-BASE-35", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "THE SOURCE OF TRUTH", "status": "ok", "why": "His 13 Dec 20:18 word: the 16-row awam implementation order under the original blueprint numbers is the one source of truth."}
+  {"id": "BL-AWAM-BASE-35", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "THE SOURCE OF TRUTH", "status": "ok", "why": "His 13 Dec 20:18 word: the 16-row awam implementation order under the original blueprint numbers is the one source of truth."},
+  {"id": "BL-AWAM-BASE-36", "file": "docs/cursor-work/server/axonetis-why-look.sh", "must": "org_events", "status": "ok", "why": "BASE-18 (his 13 Dec 20:27 paste): read-only look that shows why the company label did not change although the WEB step reported 5 5 1: both tables, the E129 domain history, triggers, functions and files that name axonetis."}
+
 
 
  ]
