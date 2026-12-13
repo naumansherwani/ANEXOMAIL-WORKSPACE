@@ -14,8 +14,16 @@ union all select 'E238 org_members: the strict guard, the hold and the return tr
 union all select 'E238 org_invitations: an open invitation is counted and refused when the company is full (n/a when the table is missing)',
        case when to_regclass('public.org_invitations') is null then 'n/a'
             when exists (select 1 from pg_trigger t where t.tgrelid = to_regclass('public.org_invitations') and t.tgname = 'org_invitations_package_seat_guard238' and t.tgenabled = 'A') then 'OK' else 'FAIL' end
-union all select 'E238 a company with no package is held to the smallest package (Basic, 5 people)',
-       case when (select c.plan = 'basic' and c.cap = 5 and c.source = 'no_package' from public.package_seat_cap238('00000000-0000-0000-0000-000000000000'::uuid) c) then 'OK' else 'FAIL' end
+union all select 'E238 an account with NO package has no cap (never a silent Basic 5) and the guard admits only the account holder himself',
+       case when (select c.plan is null and c.cap is null and c.source = 'no_package' from public.package_seat_cap238('00000000-0000-0000-0000-000000000000'::uuid) c)
+             and pg_get_functiondef('public.package_seat_guard238()'::regprocedure) like '%package_seat_holder238%'
+             and pg_get_functiondef('public.package_seat_guard238()'::regprocedure) like '%no active package on this account yet%' then 'OK' else 'FAIL' end
+union all select 'E238 the count belongs to the BUYER: one package and one count across every company he owns, one lock per buyer, the largest valid package of entitlement_state, the sold plan and the subscription',
+       case when pg_get_functiondef('public.package_seat_used238(uuid,uuid,uuid,text,uuid)'::regprocedure) like '%package_seat_orgs238%'
+             and pg_get_functiondef('public.package_seat_guard238()'::regprocedure) like '%package_seat_lock238%'
+             and pg_get_functiondef('public.package_seat_plan238(uuid)'::regprocedure) like '%entitlement_state%'
+             and pg_get_functiondef('public.package_seat_plan238(uuid)'::regprocedure) like '%trial_accounts%'
+             and pg_get_functiondef('public.package_seat_plan238(uuid)'::regprocedure) like '%package_of_org201%' then 'OK' else 'FAIL' end
 union all select 'E238 every package of his table admits exactly up to its cap (property over package_seat_cap)',
        case when not exists (select 1 from public.package_seat_cap s where not (public.package_seat_admit238(s.seat_cap - 1, s.seat_cap) and not public.package_seat_admit238(s.seat_cap, s.seat_cap)))
             then 'OK' else 'FAIL' end
@@ -40,4 +48,6 @@ union all select 'E238 every E238 function has its search_path pinned (the E65 r
        case when not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'package_seat_%238%'
                               and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) x where x like 'search_path=%')) then 'OK' else 'FAIL' end
 union all select 'E238 (info) companies already over their package cap before E238, reported and never changed: ' || (select count(*) from public.package_seat_drift238())::text,
+       'OK'
+union all select 'E238 (info) accounts with people waiting and no package found, reported and never changed: ' || (select count(*) from public.package_seat_no_package238())::text,
        'OK';

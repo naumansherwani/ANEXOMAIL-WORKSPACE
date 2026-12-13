@@ -10,7 +10,9 @@
 --   (owner_id FK auth.users). His live CHECK_E237 21 of 21 (13 Dec): package_seat_cap Basic 5, Pro 20, Business 60, Business Pro 570, Business Premium 7 000, Business Max 125 000 (card Unlimited).
 -- ADVANCE-RESEARCH: [BL-AWAM-BASE] BASE-30. Seat licensing as the large suites do it, made stricter: a seat is counted for every active person AND every open invitation (an invitation that has not
 --   expired already promises a seat), and a person who leaves keeps the seat HELD until the provider's support releases it after the company asks (the company cannot free seats by itself, so it
---   cannot rotate people through one seat). Serialised with the same advisory lock as E201 so two adds can never both take the last seat. Business days are Monday to Friday in UTC.
+--   cannot rotate people through one seat). Microsoft 365 (learn.microsoft.com, delete a user, read 14 Dec 2026): deleting a user does not lower the licence count, the account keeps paying until the
+--   licence is removed in a separate step; Google Workspace keeps a former employee on an Archived User licence: so licences belong to the buying account, never to a domain or a company row.
+--   Serialised with one advisory lock PER BUYER so two adds in two of his companies can never both take the last seat. Business days are Monday to Friday in UTC.
 -- E-SERIES-READ: E201 (package_seat_cap and package_fact = HIS TABLE, package_seat_guard201 and its advisory lock key pkg_seat:<org> with 201, package_seat_level for the 90 and 95 percent levels,
 --   package_cap_ledger kind raise = a contract raise of one company; its own honest limit: a company with no running subscription was NOT capped), E237 (package_org_seats237: the package of a company
 --   is read from the owner's sold plan first, then E201; this file uses it so contract companies are capped too), E225 (org_ledger_append225: the SHA-256 AND SHA-512 governance chain, one line
@@ -18,9 +20,13 @@
 --   status and expires_at), E232 (org_actor_set232: who made the change is kept by the member history; this file never invents a name), E230 (one door for a change, dry run by default).
 --
 -- WHAT THIS FILE DOES (nothing of E201 or E237 is edited; E201's guard TRIGGER is replaced by the stricter one, its function stays):
---   1. package_seat_cap238(org): the plan and the seat cap of a company: E237 (owner's sold plan) then E201; a company with NO package is held to the SMALLEST package (Basic, 5) so a company that has
---      not paid yet can never grow past it; a contract raise of E201 (package_cap_ledger kind raise) still counts.
---   2. package_seat_used238(org): active people + open invitations (pending, not expired) + held seats.
+--   1. THE COUNT BELONGS TO THE BUYER, NOT TO A COMPANY ROW (his 14 Dec 01:38 PKT word: COMPANY SYSTEM ZARURI NAHI HAI, AGAR KISI NE PACKAGE LIYA HAIN WOH JO MARZI KARAY, HUMRI GINTI
+--      USER / EMPLOYEES SE HAI). package_seat_plan238(org): the package the account holder (organisations.owner_id) bought, read from three witnesses: entitlement_state (a contract waiting in
+--      pending_plan counts), the sold plan in trial_accounts, the E201 subscription; the LARGEST valid package wins, so a buyer is never held below a package he holds. One holder = one package =
+--      one count across every company he owns (the per-tenant licence count of Google Workspace and Microsoft 365; a second company never multiplies seats; one person in two of his companies is
+--      one seat). NO SILENT SMALLEST PACKAGE: with no package found the cap is empty and only the holder himself may be added (sign-up never breaks), everybody else gets a plain sentence that
+--      names resolved@anexomail.com. A contract raise of E201 (package_cap_ledger kind raise) of any of his companies still counts.
+--   2. package_seat_used238(org): distinct PEOPLE of the buyer: active people + open invitations (pending, not expired) + held seats, across every company he owns.
 --   3. org_members guard (BEFORE insert / update of status, org_id): a person is admitted only while used < cap. Business Max is capped at 125 000 too (the card says Unlimited).
 --   4. org_invitations guard: a new open invitation is refused when the company is full (an invitation already promises a seat).
 --   5. A person who stops being active (status change, moved away, deleted) leaves a HELD seat in package_seat_holds238 (append-only, SHA-256 AND SHA-512 chain checked by the database, only the
@@ -28,7 +34,7 @@
 --   6. The same person coming back takes his own held seat back (state returned), so he is never counted twice.
 --   7. ONE door for the Hub: package_seat_release238(hold, ticket, actor, reason, apply default false): dry run first, refusals as data, one line on the E225 chain. The Hub BUTTON is ORG-S4 (Hub lane,
 --      its own install, never mixed with awam code).
---   8. The Hub feed: package_seat_census238() (counts only, no name, no email, no person id) and package_seat_hold_find238(org, email) (finds a hold by the hash of the address support received).
+--   8. The Hub feed: package_seat_census238() (one row per buyer, counts only, no name, no email, no person id), package_seat_no_package238() (people waiting on an account with no package) and package_seat_hold_find238(org, email) (finds a hold by the hash of the address support received).
 --   9. The 48 business hour clock (package_seat_due238) and the overdue count in the census.
 --  10. A drift census of companies already over their cap (reported, never changed), a DDL guard, a selftest with refusals (rolled back, SQLSTATE P0E38), the install line on the E225 ledger.
 
@@ -198,46 +204,121 @@ revoke all on function public.package_seat_hold_verify238() from public, anon, a
 grant execute on function public.package_seat_hold_verify238() to service_role;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
--- 3. the cap and the count of one company
+-- 3. the package of the buyer and the count of his people (across every company he owns)
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- the package belongs to the BUYER (the account holder who owns the company), not to the company row (his 14 Dec 01:38 word: the count is people, not companies).
+-- One holder, one package, one count: the people of every company that holder owns share the seats of the package he bought (the per-tenant licence count of the
+-- large workspaces), so a second company never multiplies seats. There is NO silent smallest package: a holder with no package found has no cap and only he himself may
+-- be added until a package is active (sign-up never breaks); everybody else is refused with a plain sentence.
+create or replace function public.package_seat_holder238(p_org uuid) returns uuid
+language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare h uuid;
+begin
+  if p_org is null or to_regclass('public.organisations') is null then return null; end if;
+  execute 'select owner_id from public.organisations where id = $1' into h using p_org;
+  return h;
+end
+$f$;
+
+-- every company of one holder (just the company itself when no holder is known)
+create or replace function public.package_seat_orgs238(p_org uuid) returns uuid[]
+language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare h uuid; a uuid[];
+begin
+  h := public.package_seat_holder238(p_org);
+  if h is null then return array[p_org]; end if;
+  execute 'select coalesce(array_agg(id order by id), array[]::uuid[]) from public.organisations where owner_id = $1' into a using h;
+  if not (p_org = any(a)) then a := a || p_org; end if;
+  return a;
+end
+$f$;
+
+-- the package the holder really bought, read from three witnesses; the LARGEST valid one wins, so a buyer is never held below a package he holds
+-- (a Max contract waiting in pending_plan still counts from entitlement_state; a plan name outside the chart is never a package)
+create or replace function public.package_seat_plan238(p_org uuid)
+returns table (plan text, source text)
+language plpgsql stable security definer set search_path = public, pg_temp as $f$
+declare h uuid; best text; best_src text; best_cap integer := -1; pl text;
+begin
+  h := public.package_seat_holder238(p_org);
+  if h is not null and to_regclass('public.entitlement_state') is not null then
+    execute 'select e.plan from public.entitlement_state e where e.user_id = $1 and (e.active_until is null or e.active_until > now()) limit 1' into pl using h;
+    if pl is not null and exists (select 1 from public.package_seat_cap k where k.plan = pl) and (select k.seat_cap from public.package_seat_cap k where k.plan = pl) > best_cap then
+      best := pl; best_src := 'entitlement'; best_cap := (select k.seat_cap from public.package_seat_cap k where k.plan = pl);
+    end if;
+  end if;
+  pl := null;
+  if h is not null and to_regclass('public.trial_accounts') is not null then
+    execute 'select t.plan from public.trial_accounts t where t.user_id = $1 limit 1' into pl using h;
+    if pl is not null and exists (select 1 from public.package_seat_cap k where k.plan = pl) and (select k.seat_cap from public.package_seat_cap k where k.plan = pl) > best_cap then
+      best := pl; best_src := 'account'; best_cap := (select k.seat_cap from public.package_seat_cap k where k.plan = pl);
+    end if;
+  end if;
+  pl := null;
+  if to_regprocedure('public.package_of_org201(uuid)') is not null then
+    execute 'select public.package_of_org201($1)' into pl using p_org;
+    if pl is not null and exists (select 1 from public.package_seat_cap k where k.plan = pl) and (select k.seat_cap from public.package_seat_cap k where k.plan = pl) > best_cap then
+      best := pl; best_src := 'subscription'; best_cap := (select k.seat_cap from public.package_seat_cap k where k.plan = pl);
+    end if;
+  end if;
+  return query select best, coalesce(best_src, 'no_package');
+end
+$f$;
+
 create or replace function public.package_seat_cap238(p_org uuid)
 returns table (plan text, cap integer, card_unlimited boolean, source text)
 language plpgsql stable security definer set search_path = public, pg_temp as $f$
-declare j jsonb; pl text; src text := 'package'; base integer; raised integer;
+declare pl text; src text; base integer; raised integer;
 begin
-  j := public.package_org_seats237(p_org);
-  pl := j ->> 'plan';
-  if pl is null or not exists (select 1 from public.package_seat_cap c where c.plan = pl) then
-    pl := (select c.plan from public.package_seat_cap c order by c.seat_cap asc, c.plan limit 1);   -- no package: the smallest package (Basic, 5)
-    src := 'no_package';
+  select x.plan, x.source into pl, src from public.package_seat_plan238(p_org) x;
+  if pl is null then
+    return query select null::text, null::integer, false, 'no_package'::text;      -- never a silent smallest package
+    return;
   end if;
-  select c.seat_cap into base from public.package_seat_cap c where c.plan = pl;
-  select l.cap into raised from public.package_cap_ledger l where l.org_id = p_org and l.kind = 'raise' and l.plan = pl order by l.id desc limit 1;
+  select k.seat_cap into base from public.package_seat_cap k where k.plan = pl;
+  select max(l.cap) into raised from public.package_cap_ledger l where l.org_id = any(public.package_seat_orgs238(p_org)) and l.kind = 'raise' and l.plan = pl;   -- a contract raise of any of his companies
   return query select pl, greatest(base, coalesce(raised, 0)), coalesce((select f.seats_unlimited_card from public.package_fact f where f.plan = pl), false),
                       case when raised is not null and raised > base then 'contract_raise' else src end;
 end
 $f$;
 
+-- the count: PEOPLE across every company of the holder. One person is one seat even when he works in two of the holder's companies.
 create or replace function public.package_seat_used238(p_org uuid, p_skip_member uuid default null, p_skip_user uuid default null, p_skip_email text default null, p_skip_invite uuid default null)
 returns table (active integer, pending integer, held integer, used integer)
 language plpgsql stable security definer set search_path = public, pg_temp as $f$
-declare a integer; p integer := 0; h integer;
+declare orgs uuid[]; a integer; p integer := 0; h integer;
 begin
-  select count(*)::integer into a from public.org_members m
-   where m.org_id = p_org and coalesce(m.status, 'active') = 'active' and m.id is distinct from p_skip_member;
+  orgs := public.package_seat_orgs238(p_org);
+  select count(distinct coalesce(m.user_id::text, lower(m.email), m.id::text))::integer into a from public.org_members m
+   where m.org_id = any(orgs) and coalesce(m.status, 'active') = 'active' and m.id is distinct from p_skip_member
+     and (p_skip_user is null or m.user_id is distinct from p_skip_user);
   if to_regclass('public.org_invitations') is not null then
-    execute 'select count(*)::integer from public.org_invitations i where i.org_id = $1 and i.status = ''pending'' and i.expires_at > now()
+    execute 'select count(distinct i.email)::integer from public.org_invitations i where i.org_id = any($1) and i.status = ''pending'' and i.expires_at > now()
                and i.id is distinct from $2 and ($3::text is null or i.email <> lower(btrim($3)))
-               and not exists (select 1 from public.org_members m where m.org_id = i.org_id and coalesce(m.status, ''active'') = ''active'' and lower(m.email) = i.email)'
-      into p using p_org, p_skip_invite, p_skip_email;
+               and not exists (select 1 from public.org_members m where m.org_id = any($1) and coalesce(m.status, ''active'') = ''active'' and lower(m.email) = i.email)'
+      into p using orgs, p_skip_invite, p_skip_email;
   end if;
-  select count(*)::integer into h from public.package_seat_holds238 s
-   where s.org_id = p_org and s.state = 'held' and (p_skip_user is null or s.user_id is distinct from p_skip_user);
+  select count(distinct coalesce(s.user_id::text, s.email_sha256, s.seq::text))::integer into h from public.package_seat_holds238 s
+   where s.org_id = any(orgs) and s.state = 'held' and (p_skip_user is null or s.user_id is distinct from p_skip_user)
+     and not exists (select 1 from public.org_members m where m.org_id = any(orgs) and coalesce(m.status, 'active') = 'active' and m.user_id = s.user_id);
   return query select a, p, h, a + p + h;
 end
 $f$;
+
+-- one lock per holder: two adds in two of his companies never both pass
+create or replace function public.package_seat_lock238(p_org uuid) returns void
+language plpgsql security definer set search_path = public, pg_temp as $f$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('pkg_seat_holder:' || coalesce(public.package_seat_holder238(p_org), p_org)::text, 238));
+end
+$f$;
+revoke all on function public.package_seat_holder238(uuid) from public, anon, authenticated;
+revoke all on function public.package_seat_orgs238(uuid) from public, anon, authenticated;
+revoke all on function public.package_seat_plan238(uuid) from public, anon, authenticated;
+revoke all on function public.package_seat_lock238(uuid) from public, anon, authenticated;
 revoke all on function public.package_seat_cap238(uuid) from public, anon, authenticated;
 revoke all on function public.package_seat_used238(uuid, uuid, uuid, text, uuid) from public, anon, authenticated;
+grant execute on function public.package_seat_plan238(uuid) to service_role;
 grant execute on function public.package_seat_cap238(uuid) to service_role;
 grant execute on function public.package_seat_used238(uuid, uuid, uuid, text, uuid) to service_role;
 
@@ -246,15 +327,25 @@ grant execute on function public.package_seat_used238(uuid, uuid, uuid, text, uu
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.package_seat_guard238() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $f$
-declare c record; u record;
+declare c record; u record; h uuid;
 begin
   if coalesce(new.status, 'active') <> 'active' then return new; end if;
   if tg_op = 'UPDATE' and coalesce(old.status, 'active') = 'active' and old.org_id is not distinct from new.org_id then return new; end if;   -- nobody new takes a seat
-  perform pg_advisory_xact_lock(hashtextextended('pkg_seat:' || new.org_id::text, 201));                                                      -- the same lock as E201: two adds never both pass
+  perform public.package_seat_lock238(new.org_id);                                                                                           -- one lock per buyer
+  if new.user_id is not null and exists (select 1 from public.org_members m where m.org_id = any(public.package_seat_orgs238(new.org_id))
+                                          and m.id is distinct from new.id and m.user_id = new.user_id and coalesce(m.status, 'active') = 'active') then
+    return new;                                                                                                                               -- the same person already holds a seat of this buyer
+  end if;
   select * into c from public.package_seat_cap238(new.org_id);
+  if c.cap is null then
+    h := public.package_seat_holder238(new.org_id);
+    if h is not null and new.user_id is not distinct from h then return new; end if;                                                         -- the buyer himself, always
+    raise exception 'no active package on this account yet: only the account holder can be added until a plan is active. Choose a plan, or write to resolved@anexomail.com'
+      using errcode = 'check_violation', hint = 'E238';
+  end if;
   select * into u from public.package_seat_used238(new.org_id, new.id, new.user_id, new.email, null);                                         -- his own held seat and his own invitation are his
   if not public.package_seat_admit238(u.used, c.cap) then
-    raise exception 'seat limit reached: the % package allows % people; this company uses % (% active, % invited, % held after leaving). A held seat is released by support: write to resolved@anexomail.com',
+    raise exception 'seat limit reached: the % package allows % people; this account uses % (% active, % invited, % held after leaving). A held seat is released by support: write to resolved@anexomail.com',
       c.plan, c.cap, u.used, u.active, u.pending, u.held using errcode = 'check_violation', hint = 'E238';
   end if;
   return new;
@@ -267,12 +358,16 @@ declare c record; u record;
 begin
   if new.status <> 'pending' or new.expires_at <= now() then return new; end if;
   if tg_op = 'UPDATE' and old.status = 'pending' and old.org_id is not distinct from new.org_id and old.expires_at > now() then return new; end if;   -- already counted
-  perform pg_advisory_xact_lock(hashtextextended('pkg_seat:' || new.org_id::text, 201));
+  perform public.package_seat_lock238(new.org_id);
+  if exists (select 1 from public.org_members m where m.org_id = any(public.package_seat_orgs238(new.org_id)) and coalesce(m.status, 'active') = 'active' and lower(m.email) = lower(new.email)) then return new; end if;   -- already one of his people
   select * into c from public.package_seat_cap238(new.org_id);
+  if c.cap is null then
+    raise exception 'no active package on this account yet: invitations can be sent once a plan is active. Choose a plan, or write to resolved@anexomail.com'
+      using errcode = 'check_violation', hint = 'E238';
+  end if;
   select * into u from public.package_seat_used238(new.org_id, null, null, null, new.id);
-  if exists (select 1 from public.org_members m where m.org_id = new.org_id and coalesce(m.status, 'active') = 'active' and lower(m.email) = lower(new.email)) then return new; end if;   -- already a member
   if not public.package_seat_admit238(u.used, c.cap) then
-    raise exception 'seat limit reached: the % package allows % people; this company uses % (% active, % invited, % held after leaving). No new invitation can be sent',
+    raise exception 'seat limit reached: the % package allows % people; this account uses % (% active, % invited, % held after leaving). No new invitation can be sent',
       c.plan, c.cap, u.used, u.active, u.pending, u.held using errcode = 'check_violation', hint = 'E238';
   end if;
   return new;
@@ -294,6 +389,10 @@ begin
     why := 'member_inactive'; o_org := old.org_id;
   else
     return null;
+  end if;
+  if old.user_id is not null and exists (select 1 from public.org_members m where m.org_id = any(public.package_seat_orgs238(o_org)) and m.user_id = old.user_id
+                                          and coalesce(m.status, 'active') = 'active') then
+    return null;                                                                                -- still one of the same buyer's people: his seat never left
   end if;
   select * into c from public.package_seat_cap238(o_org);
   insert into public.package_seat_holds238 (org_id, user_id, member_id, email_sha256, plan, reason, due_at)
@@ -358,7 +457,7 @@ begin
   if p_reason is null or char_length(btrim(p_reason)) < 10 or char_length(btrim(p_reason)) > 500 then return jsonb_build_object('ok', false, 'refused', 'reason_10_to_500_characters'); end if;
   select * into h from public.package_seat_holds238 where seq = p_hold;
   if not found then return jsonb_build_object('ok', false, 'refused', 'unknown_hold'); end if;
-  perform pg_advisory_xact_lock(hashtextextended('pkg_seat:' || h.org_id::text, 201));
+  perform public.package_seat_lock238(h.org_id);
   select * into h from public.package_seat_holds238 where seq = p_hold;
   if h.state <> 'held' then return jsonb_build_object('ok', false, 'refused', 'not_held', 'state', h.state); end if;
   if not coalesce(p_apply, false) then
@@ -376,18 +475,24 @@ grant execute on function public.package_seat_release238(bigint, text, text, tex
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 6. the Hub feed: counts only (no name, no email, no person id), and the find by the hash of the address support received
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+drop function if exists public.package_seat_census238();   -- its row shape changed (one row per buyer)
 create or replace function public.package_seat_census238()
-returns table (org_id uuid, plan text, cap integer, card_unlimited boolean, active integer, pending integer, held integer, used integer, free integer, level text, holds_overdue integer, oldest_hold_at timestamptz)
+returns table (org_id uuid, companies integer, plan text, cap integer, card_unlimited boolean, active integer, pending integer, held integer, used integer, free integer, level text, holds_overdue integer, oldest_hold_at timestamptz)
 language plpgsql stable security definer set search_path = public, pg_temp as $f$
-declare o uuid; c record; u record;
+declare o uuid; g uuid[]; c record; u record; seen uuid[] := array[]::uuid[];
 begin
-  for o in select distinct x.org_id from (select m.org_id from public.org_members m union select s.org_id from public.package_seat_holds238 s where s.state = 'held') x where x.org_id is not null loop
+  -- one row per BUYER (all his companies share one package), keyed by his first company; counts only: no name, no email, no person id
+  for o in select distinct x.org_id from (select m.org_id from public.org_members m union select s.org_id from public.package_seat_holds238 s where s.state = 'held') x where x.org_id is not null order by 1 loop
+    g := public.package_seat_orgs238(o);
+    if g[1] = any(seen) then continue; end if;
+    seen := seen || g[1];
     select * into c from public.package_seat_cap238(o);
     select * into u from public.package_seat_used238(o);
-    return query select o, c.plan, c.cap, c.card_unlimited, u.active, u.pending, u.held, u.used, greatest(c.cap - u.used, 0),
-      case when u.used > c.cap then 'over' else public.package_seat_level(u.used, c.cap, 90, 95) end,
-      (select count(*)::integer from public.package_seat_holds238 s where s.org_id = o and s.state = 'held' and s.due_at < now()),
-      (select min(s.held_at) from public.package_seat_holds238 s where s.org_id = o and s.state = 'held');
+    return query select g[1], cardinality(g), coalesce(c.plan, 'no_package'), c.cap, c.card_unlimited, u.active, u.pending, u.held, u.used,
+      case when c.cap is null then null else greatest(c.cap - u.used, 0) end,
+      case when c.cap is null then 'no_package' when u.used > c.cap then 'over' else public.package_seat_level(u.used, c.cap, 90, 95) end,
+      (select count(*)::integer from public.package_seat_holds238 s where s.org_id = any(g) and s.state = 'held' and s.due_at < now()),
+      (select min(s.held_at) from public.package_seat_holds238 s where s.org_id = any(g) and s.state = 'held');
   end loop;
 end
 $f$;
@@ -402,9 +507,17 @@ returns table (org_id uuid, plan text, cap integer, used integer)
 language sql stable security definer set search_path = public, pg_temp as $f$
   select c.org_id, c.plan, c.cap, c.used from public.package_seat_census238() c where c.used > c.cap
 $f$;
+-- holders whose people are more than the account holder himself while no package is found (reported, never changed)
+create or replace function public.package_seat_no_package238()
+returns table (org_id uuid, companies integer, used integer)
+language sql stable security definer set search_path = public, pg_temp as $f$
+  select c.org_id, c.companies, c.used from public.package_seat_census238() c where c.cap is null and c.used > 1
+$f$;
 revoke all on function public.package_seat_census238() from public, anon, authenticated;
 revoke all on function public.package_seat_hold_find238(uuid, text) from public, anon, authenticated;
 revoke all on function public.package_seat_drift238() from public, anon, authenticated;
+revoke all on function public.package_seat_no_package238() from public, anon, authenticated;
+grant execute on function public.package_seat_no_package238() to service_role;
 grant execute on function public.package_seat_census238() to service_role;
 grant execute on function public.package_seat_hold_find238(uuid, text) to service_role;
 grant execute on function public.package_seat_drift238() to service_role;
@@ -461,6 +574,13 @@ begin
       raise notice 'E238: the event trigger package_seat_guard238_drop needs the database owner; the rest of the file stands';
     end;
   end if;
+  -- a guard that somebody switched off is switched back on (a re-run repairs the wall, it never leaves it off)
+  begin
+    if exists (select 1 from pg_event_trigger where evtname = 'package_seat_guard238' and evtenabled = 'D') then execute 'alter event trigger package_seat_guard238 enable'; end if;
+    if exists (select 1 from pg_event_trigger where evtname = 'package_seat_guard238_drop' and evtenabled = 'D') then execute 'alter event trigger package_seat_guard238_drop enable'; end if;
+  exception when insufficient_privilege then
+    raise notice 'E238: switching the guard back on needs the database owner';
+  end;
 end
 $guard$;
 
@@ -484,6 +604,7 @@ end $$;
 do $selftest$
 declare
   c record; u record; j jsonb; i integer; owner uuid := gen_random_uuid(); org uuid := gen_random_uuid(); people uuid[] := array[]::uuid[]; p uuid; hs bigint; n_led bigint; data_ok boolean := true;
+  owner2 uuid := gen_random_uuid(); org2 uuid := gen_random_uuid(); org3 uuid := gen_random_uuid(); stranger uuid := gen_random_uuid(); ent_ok boolean := true;
 begin
   begin
     -- pure decisions (PROPERTY: admit is true exactly while used < cap, for every cap of his table)
@@ -502,9 +623,10 @@ begin
     perform pg_temp.e238_ok(public.package_seat_ticket_ok238('RES-104233') and not public.package_seat_ticket_ok238('x') and not public.package_seat_ticket_ok238('a b c d e f'), 'ticket shape');
     perform pg_temp.e238_ok(public.package_seat_actor_ok238('support.desk') and not public.package_seat_actor_ok238('Robert''); drop'), 'actor shape');
     perform pg_temp.e238_ok(public.package_seat_email_hash238(' Ali@Example.COM ') = public.package_seat_email_hash238('ali@example.com'), 'the email hash ignores case and spaces');
-    -- a company with no package is held to the smallest package
+    -- NO SILENT SMALLEST PACKAGE: an account with no package has no cap (never Basic 5), and the plan helper names it no_package
     select * into c from public.package_seat_cap238(gen_random_uuid());
-    perform pg_temp.e238_ok(c.plan = 'basic' and c.cap = 5 and c.source = 'no_package', 'a company with no package must be held to Basic 5, got ' || coalesce(c.plan, '?') || ' ' || coalesce(c.cap::text, '?'));
+    perform pg_temp.e238_ok(c.plan is null and c.cap is null and c.source = 'no_package', 'an account with no package must have NO cap (never a silent Basic 5), got ' || coalesce(c.plan, 'null') || ' ' || coalesce(c.cap::text, 'null'));
+    perform pg_temp.e238_ok((select x.source from public.package_seat_plan238(gen_random_uuid()) x) = 'no_package', 'the plan helper must answer no_package for an unknown account');
     -- REFUSALS of the release door, answered as data
     perform pg_temp.e238_ok(public.package_seat_release238(null, 'RES-100001', 'support.desk', 'company asked by email') ->> 'refused' = 'hold_required', 'refusal: no hold');
     perform pg_temp.e238_ok(public.package_seat_release238(1, 'x', 'support.desk', 'company asked by email') ->> 'refused' = 'bad_ticket', 'refusal: bad ticket');
@@ -519,14 +641,50 @@ begin
       if to_regclass('public.organisations') is not null then
         execute 'insert into public.organisations (id, name, slug, owner_id) values ($1, $2, $3, $4)' using org, 'E238 selftest', 'e238-selftest-' || left(org::text, 8), owner;
       end if;
+      insert into auth.users (id, email) values (owner2, 'e238.owner2@selftest.invalid');
+      insert into auth.users (id, email) values (stranger, 'e238.stranger@selftest.invalid');
+      if to_regclass('public.organisations') is not null then
+        execute 'insert into public.organisations (id, name, slug, owner_id) values ($1, $2, $3, $4)' using org2, 'E238 selftest two', 'e238-selftest2-' || left(org2::text, 8), owner2;
+        execute 'insert into public.organisations (id, name, slug, owner_id) values ($1, $2, $3, $4)' using org3, 'E238 selftest three', 'e238-selftest3-' || left(org3::text, 8), owner;
+      else
+        data_ok := false;
+      end if;
+      if to_regclass('public.entitlement_state') is null then data_ok := false; end if;
     exception when others then
       data_ok := false;
       raise notice 'E238 selftest: the data part is skipped on this database (%); the pure facts above stand', sqlerrm;
     end;
     if data_ok then
+      -- NO PACKAGE: the account holder himself is always admitted, the next person is refused with the plain sentence (never 5 silently)
+      insert into public.org_members (org_id, user_id, email, status) values (org2, owner2, 'e238.owner2@selftest.invalid', 'active');
+      perform pg_temp.e238_ok(pg_temp.e238_refused(format('insert into public.org_members (org_id, user_id, email, status) values (%L, %L, %L, %L)', org2, stranger, 'e238.stranger@selftest.invalid', 'active')),
+                              'REFUSAL: with no package only the account holder may be added');
+      -- the buyer's package comes from entitlement_state too (a Business Max contract waiting in pending_plan is 125 000, never 5)
+      begin
+        execute 'insert into public.entitlement_state (user_id, plan, active_until) values ($1, $2, null)' using owner2, 'business_max';
+        execute 'insert into public.entitlement_state (user_id, plan, active_until) values ($1, $2, null)' using owner, 'basic';
+      exception when others then
+        ent_ok := false; data_ok := false;
+        raise notice 'E238 selftest: entitlement_state refused a made-up row here (%); the data part is skipped', sqlerrm;
+      end;
+    end if;
+    if data_ok then
+      select * into c from public.package_seat_cap238(org2);
+      perform pg_temp.e238_ok(c.plan = 'business_max' and c.cap = 125000 and c.source = 'entitlement', 'a Max buyer known only from entitlement_state must get 125 000, got ' || coalesce(c.cap::text, 'null'));
+      insert into public.org_members (org_id, user_id, email, status) values (org2, stranger, 'e238.stranger@selftest.invalid', 'active');
+      perform pg_temp.e238_ok((select used from public.package_seat_used238(org2)) = 2, 'with the package active the next person must be admitted');
+    end if;
+    if data_ok then
       for i in 1..5 loop insert into public.org_members (org_id, user_id, email, status) values (org, people[i], 'e238.p' || i || '@selftest.invalid', 'active'); end loop;
       perform pg_temp.e238_ok(pg_temp.e238_refused(format('insert into public.org_members (org_id, user_id, email, status) values (%L, %L, %L, %L)', org, people[6], 'e238.p6@selftest.invalid', 'active')),
-                              'REFUSAL: the sixth person of a Basic-sized company must be refused');
+                              'REFUSAL: the sixth person of a Basic buyer must be refused');
+      -- ONE BUYER, ONE COUNT: his second company shares the same 5 seats; the same person in both companies is one seat, never two
+      perform pg_temp.e238_ok(pg_temp.e238_refused(format('insert into public.org_members (org_id, user_id, email, status) values (%L, %L, %L, %L)', org3, people[6], 'e238.p6@selftest.invalid', 'active')),
+                              'REFUSAL: a second company of the same buyer must not multiply seats');
+      insert into public.org_members (org_id, user_id, email, status) values (org3, people[5], 'e238.p5@selftest.invalid', 'active');
+      perform pg_temp.e238_ok((select used from public.package_seat_used238(org3)) = 5 and (select used from public.package_seat_used238(org)) = 5, 'one person in two of his companies must be one seat');
+      delete from public.org_members where org_id = org3 and user_id = people[5];
+      perform pg_temp.e238_ok(not exists (select 1 from public.package_seat_holds238 h where h.user_id = people[5]), 'leaving one of his companies while still in another must leave no hold');
       n_led := (select count(*) from public.org_system_ledger225);
       update public.org_members set status = 'removed' where org_id = org and user_id = people[1];
       select * into u from public.package_seat_used238(org);
@@ -557,7 +715,7 @@ begin
         perform pg_temp.e238_ok((select used from public.package_seat_used238(org)) = 5, 'an accepted invitation must not take a seat');
       end if;
       -- the census carries counts only
-      perform pg_temp.e238_ok((select c2.used from public.package_seat_census238() c2 where c2.org_id = org) = 5, 'the Hub census must count this company');
+      perform pg_temp.e238_ok((select c2.used from public.package_seat_census238() c2 where c2.org_id = (public.package_seat_orgs238(org))[1]) = 5 and (select c2.companies from public.package_seat_census238() c2 where c2.org_id = (public.package_seat_orgs238(org))[1]) = 2, 'the Hub census must count this buyer once, with both his companies');
       perform pg_temp.e238_ok(not exists (select 1 from information_schema.routines r join information_schema.parameters a on a.specific_name = r.specific_name
                                            where r.routine_name = 'package_seat_census238' and a.parameter_mode = 'OUT' and a.parameter_name ~ 'email|name|user'), 'the census must hold no email, name or person id');
       perform pg_temp.e238_ok((public.package_seat_hold_verify238() ->> 'ok')::boolean, 'the hold chain must verify');
