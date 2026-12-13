@@ -86,6 +86,11 @@
 - [x] READY (repo): Brain har deploy par `/opt/anexomail/.env` fresh load karta hai; account script website ke asli login ko test karta hai
 - [x] READY (repo): founder + Humza + Raana shared ANEXOChat workspace aur do direct conversations; live browser message proof baqi
 
+## Current request — 13 Dec 2026
+
+- [x] Fix the preview typecheck: add the missing Business Max label entry to the existing FeatureGate plan metadata; no package limits or entitlements changed.
+- [x] Keep Business Max/Premium extension guidance chat-only; no package implementation requested.
+
 ## Personal Polar products (16 Sep 2026)
 
 - [x] Personal Basic £17/£187, Personal Pro+ £83/£913, Personal Premium £1,850/£18,500 ke 6 alag Polar product contracts banana
