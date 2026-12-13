@@ -365,6 +365,17 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     bash "$WTP" 2>&1 </dev/null | tail -6
   fi
   rm -f "$WTP"
+  # MAIL SIZE (his 13 Dec 2026 23:16 word: only his note counts; the email attachment of his package table, 25 to 250 MB, must really go out). mail-size-raise.sh
+  # (from origin/main, idempotent): Postfix and ClamAV are raised to carry the largest attachment of his table, backups first, rollback on any failure, and only then the database
+  # door of E237 raises the ceiling and writes the promises as kept. It never changes this script's exit code. SKIP_MAIL_SIZE=1 skips it.
+  if [ -z "${SKIP_MAIL_SIZE:-}" ]; then
+    MSR="$(mktemp)"
+    if git -C "$W" show "origin/main:docs/cursor-work/server/mail-size-raise.sh" >"$MSR" 2>/dev/null && [ -s "$MSR" ]; then
+      echo "== MAIL SIZE (the attachment of his package table really goes out)"
+      bash "$MSR" 2>&1 </dev/null | tail -8 || true
+    fi
+    rm -f "$MSR"
+  fi
   # TEST ACCOUNTS (his 10 Dec 2026 03:23 word: the password is asked by the WEB install, twice, like the Hub; the SQL line stays untouched). max-account.sh comes from
   # origin/main, asks only when an account is missing or its password was not yet given, and never stores the password. It does not change this script's exit code.
   if [ -z "${SKIP_TEST_ACCOUNTS:-}" ]; then

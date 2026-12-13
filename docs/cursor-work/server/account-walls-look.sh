@@ -27,7 +27,7 @@ for a in $ACCTS; do
   es="no table"; HAS public.entitlement_state && es="$(P -c "select coalesce((select coalesce(plan,'none')||' | active_until='||coalesce(to_char(active_until,'YYYY-MM-DD'),'never ends')||' | still valid='||(active_until is null or active_until>now())::text from public.entitlement_state where user_id='$uid' limit 1),'NO ROW')")"
   echo "   sold plan (trial_accounts): $ta"
   echo "   entitlement_state        : $es"
-  FN resolve_plan  && echo "   resolve_plan             : $(P -c "select public.resolve_plan('$uid')::text")"
+  FN resolve_plan  && echo "   resolve_plan             : $(P -c "select public.resolve_plan('$uid'::uuid, '$a@anexomail.com')::text")"
   FN account_state && echo "   account_state plan       : $(P -c "select public.account_state('$uid')->>'plan'")"
   FN file_plan_for && echo "   file_plan_for plan       : $(P -c "select (public.file_plan_for('$uid')).plan")"
   if FN chat_access; then ca="$(P -c "select public.chat_access('$uid')::text")"; echo "   chat_access (ANEXOChat, Work board): $ca"; fi

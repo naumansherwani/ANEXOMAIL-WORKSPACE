@@ -291,20 +291,31 @@ async fn overview(c: &Ctx) -> Resp {
     let dns_green = if proof.is_empty() { None } else { Some(proof.iter().all(|p| st(p, "state") == "ok")) };
     let open_risks = anomalies.iter().filter(|a| st(a, "state") == "open").count();
     let score = oc::overview_score(active.len(), mfa_on, dns_green, open_risks);
-    let seats_total = {
-        let v = coalesce(&o, &["seats_paid", "seats"]);
-        if v.is_null() {
-            json!(active.len())
-        } else {
-            v
+    // E237 (his 13 Dec 2026 word: only his note counts): the seats of a company are the seat cap of ITS package (his table: Business 60, Business Pro 570,
+    // Business Premium 7000, Business Max unlimited on the card), never the number of people already in it. organisations has no seats column, so the page showed 1/1.
+    // Before E237 is installed the old way stays (a seats column if one exists, else the active count).
+    let pkg = crate::sb_rpc("package_org_seats237", json!({ "p_org": c.org })).await.unwrap_or(Value::Null);
+    let pkg_plan = pkg.get("plan").cloned().unwrap_or(Value::Null);
+    let pkg_unlimited = pkg.get("unlimited").and_then(|x| x.as_bool()).unwrap_or(false);
+    let seats_total = match pkg.get("seats_total") {
+        Some(v) if v.is_number() && !pkg_unlimited => v.clone(),
+        Some(_) if pkg_unlimited => Value::Null,
+        _ => {
+            let v = coalesce(&o, &["seats_paid", "seats"]);
+            if v.is_null() {
+                json!(active.len())
+            } else {
+                v
+            }
         }
     };
     crate::ok(json!({
         "name": so(&o, "name").unwrap_or_else(|| "ANEXOMAIL Workspace".to_string()),
         "primary_domain": coalesce(&o, &["primary_domain", "domain"]),
-        "plan": jv(&o, "plan"),
+        "plan": if pkg_plan.is_null() { jv(&o, "plan") } else { pkg_plan },
         "seats_used": active.len(),
         "seats_total": seats_total,
+        "seats_unlimited": pkg_unlimited,
         "members_active": active.len(),
         "members_suspended": members.iter().filter(|m| st(m, "status") == "suspended").count(),
         "departments": departments.len(),
