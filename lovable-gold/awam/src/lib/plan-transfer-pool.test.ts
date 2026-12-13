@@ -9,7 +9,7 @@ import { PLAN_TRANSFER_POOL, transferPoolLine, WORKSPACE_PLANS } from "./plans";
  */
 describe("monthly transfer pool equals his table", () => {
   test("the four numbers are exactly his table", () => {
-    expect(PLAN_TRANSFER_POOL).toEqual({ basic: "250GB", pro: "1TB", business: "3TB", business_pro: "28.5TB" });
+    expect(PLAN_TRANSFER_POOL).toEqual({ basic: "250GB", pro: "1TB", business: "3TB", business_pro: "28.5TB", business_premium: "350TB", business_max: "500TB" });
   });
   test("every plan card carries its own pool line, once", () => {
     for (const id of ["basic", "pro", "business", "business_pro"]) {
@@ -20,9 +20,9 @@ describe("monthly transfer pool equals his table", () => {
       expect(card!.features.filter((f) => f === line).length).toBe(1);
     }
   });
-  test("Business Premium and Business Max have no public pool number yet (starred, Hetzner not confirmed)", () => {
-    expect(transferPoolLine("business_premium")).toBeNull();
-    expect(transferPoolLine("business_max")).toBeNull();
+  test("Business Premium and Business Max show their pool from his table (his 14 Dec 01:02 word)", () => {
+    expect(transferPoolLine("business_premium")).toBe("350TB monthly transfer for the whole company");
+    expect(transferPoolLine("business_max")).toBe("500TB monthly transfer for the whole company");
     expect(transferPoolLine(null)).toBeNull();
     expect(transferPoolLine("nothing")).toBeNull();
   });

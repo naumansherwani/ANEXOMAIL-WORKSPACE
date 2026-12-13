@@ -458,18 +458,12 @@ function Index() {
                       )}
                     />
 
-                    {p.contract ? (
-                      <Link to="/enterprise" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary/60 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-primary/10">
-                        Speak to us — sold by contract
-                      </Link>
-                    ) : (
-                      <PlanCheckoutButton
+                    <PlanCheckoutButton
                       planId={p.id}
                       cycle={cycle}
                       source="home"
                       className="mt-3"
                     />
-                    )}
                   </article>
                 </Reveal>
               );

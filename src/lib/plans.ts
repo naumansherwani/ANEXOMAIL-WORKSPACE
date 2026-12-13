@@ -31,21 +31,21 @@ export type PricedPlan = {
   /** Explicit "not included" lines. */
   excludes?: string[];
   badge?: string;
-  /** Sold by contract (no online checkout): the card offers "Speak to us" instead of a checkout. */
-  contract?: boolean;
 };
 
 /**
  * MONTHLY TRANSFER POOL = his package table (13 Dec 2026, "table is the source of truth"; SQL package_fact.pool_gb):
  * the whole company's outbound data in a month. ONE place: the plan cards (landing page and Billing page) and the
- * current-plan line on the Billing page all read it from here. Business Premium and Business Max are NOT listed:
- * their cards come later and their starred numbers stay non-public until Hetzner confirms them in writing.
+ * current-plan line on the Billing page all read it from here. Business Premium and Business Max are listed too
+ * (his 14 Dec 01:02 word: show every number of his table on their cards).
  */
 export const PLAN_TRANSFER_POOL: Record<string, string> = {
   basic: "250GB",
   pro: "1TB",
   business: "3TB",
   business_pro: "28.5TB",
+  business_premium: "350TB",
+  business_max: "500TB",
 };
 
 /** The one card line for a package's pool, or null when the package has no public pool number yet. */
@@ -227,11 +227,12 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
 ];
 
 /**
- * BUSINESS PREMIUM and BUSINESS MAX cards (his 14 Dec 2026 00:43 word: make their plan cards on the landing page
- * and the Plans page). Numbers come ONLY from his table (SQL package_fact + package_seat_cap, E201): price, users,
- * own-domain mailboxes, and the numbers that are NOT starred. Starred numbers (Premium storage and pool; Max storage,
- * attachment, chat file and pool) stay non-public until Hetzner confirms them in writing, so the card says they are
- * agreed in the contract. Sold by contract (no Polar product yet, P8): the card says "Speak to us", never a checkout.
+ * BUSINESS PREMIUM and BUSINESS MAX cards (his 14 Dec 2026 00:43 and 01:02 words). Every number comes from his
+ * table in SQL (package_fact + package_seat_cap, E201): price, users, own-domain mailboxes, shared storage,
+ * attachment, ANEXOChat file and the monthly transfer pool, ALL shown (his 01:02 word: show them, he manages the
+ * capacity). The pool's alert and slow-down rules are NOT written on a card (his word). The button is the SAME
+ * checkout button as every other card; the Polar products of these two plans are connected in P8 (until then
+ * the checkout answers with an error, his word: let it).
  * Yearly = monthly x (12 - free months), his G5: Premium 2 months free, Max 3 months free.
  */
 export const CONTRACT_PLANS: PricedPlan[] = [
@@ -243,15 +244,15 @@ export const CONTRACT_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "For large companies — mailboxes on your own domain, one price for the whole company.",
     annual: "two-months-free",
-    contract: true,
     userCap: "Up to 7,000 users · flat price for the whole company, no per-user fees",
     features: [
       "Everything in Business Pro",
       "Up to 7,000 users — no per-user fees",
       "Mailboxes on your company's own domain",
+      "70TB shared storage for the whole company",
       "Email attachments up to 100MB",
+      transferPoolLine("business_premium") as string,
       "ANEXOChat included — send files and videos up to 4GB in chat",
-      "Shared storage and monthly transfer agreed in your contract",
       "Priority human support — 12h response",
     ],
   },
@@ -263,15 +264,16 @@ export const CONTRACT_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "The whole Anexomail workspace for your company, with unlimited users.",
     annual: "three-months-free",
-    contract: true,
     badge: "Unlimited users",
     userCap: "Unlimited users · flat price for the whole company, no per-user fees",
     features: [
       "Everything in Business Premium",
       "Unlimited users — no per-user fees",
       "Mailboxes on your company's own domain",
-      "ANEXOChat included",
-      "Shared storage, attachment size, chat file size and monthly transfer agreed in your contract",
+      "250TB shared storage for the whole company",
+      "Email attachments up to 250MB",
+      transferPoolLine("business_max") as string,
+      "ANEXOChat included — send files and videos up to 10GB in chat",
       "Priority human support — 12h response",
     ],
   },

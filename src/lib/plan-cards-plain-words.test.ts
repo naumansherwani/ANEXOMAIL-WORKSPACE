@@ -30,32 +30,29 @@ describe("plan cards speak plain words", () => {
 });
 
 describe("Business Premium and Business Max cards follow his table", () => {
-  test("price, users, yearly free months and the contract button", async () => {
+  test("price, users, every number of his table, yearly free months", async () => {
     const { CONTRACT_PLANS, ALL_PLAN_CARDS, ANNUAL_NOTE } = await import("./plans");
     const prem = CONTRACT_PLANS.find((p) => p.id === "business_premium")!;
     const max = CONTRACT_PLANS.find((p) => p.id === "business_max")!;
     expect([prem.monthly, prem.yearly, max.monthly, max.yearly]).toEqual([21000, 210000, 125000, 1125000]);
-    expect(prem.features).toContain("Up to 7,000 users — no per-user fees");
-    expect(prem.features).toContain("Email attachments up to 100MB");
-    expect(max.features).toContain("Unlimited users — no per-user fees");
+    for (const l of ["Up to 7,000 users — no per-user fees", "70TB shared storage for the whole company", "Email attachments up to 100MB", "350TB monthly transfer for the whole company", "ANEXOChat included — send files and videos up to 4GB in chat"]) expect(prem.features).toContain(l);
+    for (const l of ["Unlimited users — no per-user fees", "250TB shared storage for the whole company", "Email attachments up to 250MB", "500TB monthly transfer for the whole company", "ANEXOChat included — send files and videos up to 10GB in chat"]) expect(max.features).toContain(l);
     expect(ANNUAL_NOTE[max.annual]).toBe("Get 3 months free");
-    expect(prem.contract && max.contract).toBe(true);
     expect(ALL_PLAN_CARDS.map((p) => p.id)).toEqual(["basic", "pro", "business", "business_pro", "business_premium", "business_max"]);
   });
-  test("starred numbers of his table are not public on the cards, and 125,000 is never on a card", async () => {
+  test("no contract wording, no slow-down rule and never 125,000 on a card", async () => {
     const { CONTRACT_PLANS } = await import("./plans");
     const text = CONTRACT_PLANS.flatMap((p) => [...p.features, p.userCap ?? "", p.tagline]).join(" ");
-    for (const starred of ["70TB", "70 TB", "350TB", "250TB", "500TB", "250MB", "10GB", "125,000 users", "125000"]) {
-      expect(text).not.toContain(starred);
-    }
+    for (const w of ["agreed in your contract", "Speak to us", "sold by contract", "slowed", "throttle", "125,000 users", "125000"]) expect(text).not.toContain(w);
   });
-  test("both pages render the six cards and send contract plans to Speak to us, never to checkout", async () => {
+  test("both pages render the six cards with the same checkout button for every card", async () => {
     const { readFileSync } = await import("node:fs");
     for (const f of ["src/routes/index.tsx", "src/routes/plans.tsx"]) {
       const src = readFileSync(f, "utf8");
       expect(src).toContain("ALL_PLAN_CARDS.map(");
-      expect(src).toContain("p.contract ?");
-      expect(src).toContain("Speak to us — sold by contract");
+      expect(src).not.toContain("p.contract");
+      expect(src).not.toContain("Speak to us");
+      expect(src).toContain("<PlanCheckoutButton");
     }
   });
 });
