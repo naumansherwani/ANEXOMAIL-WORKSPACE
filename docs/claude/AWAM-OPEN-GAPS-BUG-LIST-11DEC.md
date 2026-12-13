@@ -128,3 +128,5 @@ F-31 | the kill switch helper broke every Org write door on the live table shape
 
 | O-58 | NEW 13 Dec 23:2x: his paste: E237 stopped on his live database at the selftest replica check (permission denied to set session_replication_role; the managed database does not allow it). Fixed in E237: that check is skipped with a notice where the role may not set it; the other statements of the first run were already in (the file is idempotent). | in code |
 | O-59 | NEW 13 Dec 23:2x: the monthly transfer pool of every package is in his table (package_fact.pool_gb: 250 GB to 500 TB) but the meter, the 80 percent warning and the slow-down at 100 percent (PACKAGE-FEATURE-FORMULA.md) are not in code; nothing is billed. Compare: docs/claude/AWAM-PACKAGE-NOTE-COMPARE-13DEC.md. | open |
+| O-60 | NEW 13 Dec 23:5x: witness b journal records 1 failed copy to the Storage Box (his WEB paste); the copy of 3 files arrives, so it is probably one early failure; read-only look needed before any claim. | open |
+| F-43 | FIXED IN CODE 13 Dec 23:5x: the Basic and Pro plan cards said 3 and 10 mailboxes (seen live on the Billing page); now 5 and 20. | in code |

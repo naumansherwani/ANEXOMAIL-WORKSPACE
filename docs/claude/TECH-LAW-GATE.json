@@ -12123,6 +12123,7 @@
   {"id": "BL-AWAM-BASE-47", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "chat_file_mb", "status": "ok", "why": "BASE-22: the ANEXOChat file in exact MB in the catalog and the interop gate (Business 0.5 GB, Business Pro 1.5 GB); the old 2 and 5 GB removed."},
   {"id": "BL-AWAM-BASE-48", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "package_mail_ceiling_raise237", "status": "ok", "why": "BASE-22: the mail ceiling door, raised only after Postfix and ClamAV are proven to carry the largest attachment of his table."},
   {"id": "BL-AWAM-BASE-49", "file": "docs/cursor-work/server/pull.sh", "must": "mail-size-raise.sh", "status": "ok", "why": "BASE-22: the ONE WEB line raises Postfix message_size_limit and ClamAV with backups and rollback, then the database ceiling."},
-  {"id": "BL-AWAM-BASE-50", "file": "server/rust/orgx_glue.rs", "must": "package_org_seats237", "status": "ok", "why": "BASE-22: the Organisation page shows the seat cap of the company's own package (60, 570, 7000, Max unlimited), not 1/1."}
+  {"id": "BL-AWAM-BASE-50", "file": "server/rust/orgx_glue.rs", "must": "package_org_seats237", "status": "ok", "why": "BASE-22: the Organisation page shows the seat cap of the company's own package (60, 570, 7000, Max unlimited), not 1/1."},
+  {"id": "BL-AWAM-BASE-51", "file": "src/lib/plans.ts", "must": "20 mailboxes, 300GB", "status": "ok", "why": "BASE-23: the plan cards say 5 and 20 mailboxes (= users), his 13 Dec word; seen live on the Billing page of the Business account saying 3 and 10."}
  ]
 }
