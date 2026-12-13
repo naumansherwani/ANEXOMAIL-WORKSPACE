@@ -160,7 +160,7 @@ function useRegistrarHint(domain: string | null): { id: string; label: string } 
       return (j.Answer ?? []).filter((a) => a.type === 2).map((a) => (a.data ?? "").toLowerCase());
     };
     void (async () => {
-      // Subdomain (probuyer.axonetis.com) ke apne NS nahi hote — upar ka domain poochho.
+      // Subdomain (mail.example.com) ke apne NS nahi hote — upar ka domain poochho.
       const labels = domain.split(".");
       for (let i = 0; i <= labels.length - 2 && i < 3; i += 1) {
         const names = await ask(labels.slice(i).join("."));
@@ -180,7 +180,7 @@ function useRegistrarHint(domain: string | null): { id: string; label: string } 
   return hint;
 }
 
-/** `probuyer.axonetis.com` -> `axonetis.com` (DNS zone jahan records likhe jate hain). Seedha domain par null. */
+/** `mail.example.com` -> `example.com` (DNS zone jahan records likhe jate hain). Seedha domain par null. */
 const SECOND_LEVEL = new Set(["co", "com", "org", "net", "gov", "edu", "ac"]);
 function parentZone(domain: string): string | null {
   const l = domain.toLowerCase().split(".");

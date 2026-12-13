@@ -7,7 +7,7 @@
 # __E28_B64__ = docs/cursor-work/sql/E28_seed_buyer_test_account.sql ka gzip+base64:
 #   grep -v '^--' E28_seed_buyer_test_account.sql | grep -v '^$' | gzip -9n | base64 -w0
 (
-H=pro.buyer; PLAN=pro; ORG='Pro Buyer Test'; DOM=probuyer.axonetis.com; NM='Pro Buyer'
+H=pro.buyer; PLAN=pro; ORG='Pro Buyer Test'; DOM=probuyer.example.com; NM='Pro Buyer'
 EM=$H@anexomail.com; TS=$(date +%s); PWF=/root/test-accounts/$H.pw
 . /etc/anexomail/sync.env
 U=$(grep -m1 '^SUPABASE4_URL=' /opt/anexomail/.env | cut -d= -f2- | tr -d '"'"'"' ')

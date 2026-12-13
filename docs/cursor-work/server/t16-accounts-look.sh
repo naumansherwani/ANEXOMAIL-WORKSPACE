@@ -35,10 +35,10 @@ seed(){
       && { (umask 077; echo "$PW" > "$PWF"); echo "  $H: ban gaya ($PLAN)"; } || echo "  $H: SEED_FAIL ($PLAN)"
   fi
 }
-seed basic.buyer basic "Basic Buyer" "Basic Buyer Test" basicbuyer.axonetis.com
-seed pro.buyer pro "Pro Buyer" "Pro Buyer Test" probuyer.axonetis.com
-seed business.buyer business "Business Buyer" "Business Buyer Test" businessbuyer.axonetis.com
-seed bpro.buyer business_pro "Business Pro Buyer" "Business Pro Buyer Test" bprobuyer.axonetis.com
+seed basic.buyer basic "Basic Buyer" "Basic Buyer Test" basicbuyer.example.com
+seed pro.buyer pro "Pro Buyer" "Pro Buyer Test" probuyer.example.com
+seed business.buyer business "Business Buyer" "Business Buyer Test" businessbuyer.example.com
+seed bpro.buyer business_pro "Business Pro Buyer" "Business Pro Buyer Test" bprobuyer.example.com
 cat > rail.mjs <<'JS'
 import fs from "fs";
 const ps = await import((process.env.WEB || "/opt/anexomail-web") + "/src/lib/plan-surface.ts");

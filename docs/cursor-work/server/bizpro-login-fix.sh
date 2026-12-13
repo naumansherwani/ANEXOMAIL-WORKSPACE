@@ -22,10 +22,10 @@ RUST="${RUST:-http://127.0.0.1:3200}"
 DRY="${DRY:-0}"; ONLY="${ONLY:-}"
 # handle | naam | organisation | test domain
 ACCOUNTS=(
-  "business_pro.test|Business Pro Test|Business Pro Test|bizprotest.axonetis.com"
-  "bpro.test|Business Pro Test Two|Business Pro Test Two|bprotest.axonetis.com"
+  "business_pro.test|Business Pro Test|Business Pro Test|bizprotest.example.com"
+  "bpro.test|Business Pro Test Two|Business Pro Test Two|bprotest.example.com"
 )
-PLAN="${PLAN:-business_pro}"          # Business ka test account: PLAN=business ACCT="business.test|Business Test|Business Test|biztest.axonetis.com"
+PLAN="${PLAN:-business_pro}"          # Business ka test account: PLAN=business ACCT="business.test|Business Test|Business Test|biztest.example.com"
 [ -n "${ACCT:-}" ] && ACCOUNTS=("$ACCT")
 PW=""; PW2=""
 trap 'unset PW PW2 pw_esc 2>/dev/null' EXIT

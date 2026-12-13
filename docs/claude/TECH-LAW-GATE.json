@@ -12100,6 +12100,8 @@
   {"id": "BL-AWAM-BASE-29", "file": "server/rust/orgx_core.rs", "must": "if mfa_on == 0 && dns_green.is_none() {", "status": "ok", "why": "BASE-15: a company where nothing was measured has the Org Security score 0, never a made-up 30."},
   {"id": "BL-AWAM-BASE-30", "file": "src/routes/app.crm.index.tsx", "must": "{s.value > 0 ? (", "status": "ok", "why": "BASE-15: a CRM stage with no value draws no bar at all."},
   {"id": "BL-AWAM-BASE-31", "file": "src/lib/zero-means-zero.test.ts", "must": "zero means zero (BASE-15)", "status": "ok", "why": "BASE-15: the test that keeps the stub bars and the made-up score out."},
-  {"id": "BL-AWAM-BASE-32", "file": "docs/cursor-work/server/account-individual-look.sh", "must": "is any company shared by two test accounts", "status": "ok", "why": "BASE-16: the read-only proof that every package test account is its own company and where the name axonetis sits."}
+  {"id": "BL-AWAM-BASE-32", "file": "docs/cursor-work/server/account-individual-look.sh", "must": "is any company shared by two test accounts", "status": "ok", "why": "BASE-16: the read-only proof that every package test account is its own company and where the name axonetis sits."},
+  {"id": "BL-AWAM-BASE-33", "file": "docs/cursor-work/server/max-account.sh", "must": "align_all_test_companies", "status": "ok", "why": "BASE-17: the axonetis name is renamed at the root for every company of a registered test account (transaction, idempotent, real customers untouched)."}
+
  ]
 }

@@ -19,7 +19,7 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 git -C "$G" show origin/main:docs/cursor-work/sql/E28_seed_buyer_test_account.sql > "$T/E28.sql" || { echo "FAIL: E28 nahi mili"; exit 2; }
 if [ "$(P -c "select count(*) from auth.users where email='$EM'")" = 0 ]; then
   PW="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 14)"
-  psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -v handle=$H -v nm="Pro Buyer Two" -v org="Pro Buyer Two Test" -v domain=probuyer2.axonetis.com -v plan=pro -v pw="$PW" -f "$T/E28.sql" >/dev/null 2>"$T/err" \
+  psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -v handle=$H -v nm="Pro Buyer Two" -v org="Pro Buyer Two Test" -v domain=probuyer2.example.com -v plan=pro -v pw="$PW" -f "$T/E28.sql" >/dev/null 2>"$T/err" \
     || { echo "FAIL: seed ($(head -c 200 "$T/err"))"; exit 4; }
   (umask 077; printf '%s\n' "$PW" > "$PWF"); unset PW
   echo "ban gaya: $EM (Pro). password: $PWF (server par, chmod 600)"

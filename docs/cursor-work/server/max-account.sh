@@ -101,6 +101,46 @@ for row in "${ACCOUNTS[@]}"; do
   seed "$H" "$NM" "$ORG" "$DOM" "$PLAN"
 done
 
+# 1b) AXONETIS OUT AT THE ROOT (his 13 Dec 2026 19:5x word: a real user must see a neutral company domain, Google and Zoho style, never
+# the founder's other website). Runs EVERY time, no password needed. Touches ONLY organisations OWNED by a REGISTERED test account (E76
+# test_accounts) and ONLY a domain that still ends with .axonetis.com; the first label is kept (probuyer.axonetis.com -> probuyer.example.com).
+# organisations, account_organisations and the not-yet-verified or removed org_domains rows of those companies move together in ONE
+# transaction; a verified domain, a real customer domain and a taken name are never touched (a name already in use gets a numeric suffix).
+align_all_test_companies(){
+  local OUT erc
+  OUT="$(psql "$WORKING_URL" -X -Atq -v ON_ERROR_STOP=1 2>&1 <<'SQL'
+begin;
+with t as (
+  select o.id, o.domain as old, split_part(o.domain, '.', 1) as lbl
+  from public.organisations o
+  join auth.users u on u.id = o.owner_id
+  join public.test_accounts ta on ta.email = lower(u.email)
+  where o.domain ilike '%.axonetis.com'
+), n as (
+  select t.id, t.old, t.lbl || '.example.com' as dom from t
+), o1 as (
+  update public.organisations o set domain = n.dom
+  from n where o.id = n.id
+    and not exists (select 1 from public.organisations x where x.domain = n.dom and x.id <> n.id)
+  returning o.id, n.old, n.dom
+), a1 as (
+  update public.account_organisations a set domain = o1.dom from o1 where a.id = o1.id returning a.id
+), d1 as (
+  update public.org_domains d set domain = o1.dom
+  from o1 where d.org_id = o1.id and d.domain = o1.old and d.status in ('pending','removed')
+    and not exists (select 1 from public.org_domains y where y.domain = o1.dom and y.id <> d.id)
+  returning d.id
+)
+select (select count(*) from o1) || ' ' || (select count(*) from a1) || ' ' || (select count(*) from d1);
+commit;
+SQL
+)"; erc=$?
+  if [ "$erc" -ne 0 ]; then echo "FAIL: test companies ka axonetis naam nahi hata ($(printf '%s\n' "$OUT" | grep -m1 -i 'error' | head -c 200))"; rc=4; return; fi
+  OUT="$(printf '%s\n' "$OUT" | tail -1)"
+  case "$OUT" in "0 0 0") echo "test companies: axonetis naam pehle se saaf";; *) echo "test companies: axonetis naam hata diya (organisations accounts domains) = $OUT";; esac
+}
+align_all_test_companies
+
 # 2) asli saboot: GoTrue password-grant (wahi raasta jo website login ka hai). Password kahin print nahi hota.
 if [ "$rc" -eq 0 ] && [ -n "$PW" ]; then
   envval() { grep -m1 "^$1=" "$APP_ENV" 2>/dev/null | cut -d= -f2- | tr -d "\"' "; }

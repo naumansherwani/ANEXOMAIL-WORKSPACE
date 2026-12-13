@@ -62,7 +62,7 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 
 | State | Count |
 |---|---|
-| Rust twin installed (162 first + Org 19 + sign-in 17 + wave B 17) | 215 |
+| Rust twin installed: the existing number stays, 162 + Org 21 + sign-in 17 + wave B 17 (no new sum, his word 13 Dec 19:52) | as listed |
 | Still to migrate (R4 to R7) | 154: ANEXOChat 141, files 11, Org one-click export 1, social callback 1 |
 | Left on purpose (never migrated) | 17: two-step 5, Polar 5, billing-sync 5, old trial 2 |
 
@@ -73,12 +73,12 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 | Business | 188 | 35 | 153 |
 | Business Pro | 5 | 5 | 0 |
 | Business Premium | the Business Pro set, own colours and UI, exact set by price restriction (R13) | | |
-| Business Max | 386 | 215 | the rest shows Not available yet, Bun fallback OFF |
+| Business Max | 386 | 162 + Org 21 + sign-in 17 + wave B 17 | the rest shows Not available yet, Bun fallback OFF |
 
 ## PART 5. THE FOOTER AND SIGN-IN PROMISES, STATE ON 13 DEC (every line moves only with his paste or my live Chrome)
 
 DELIVERED, seen live: Rust WebAssembly kernel verifies every answer; Live WebTransport over UDP and QUIC (primary road, honest 30 second poll fallback); HTTP/3; TLS 1.3 with AES-256-GCM; X25519MLKEM768; Ed25519 plus ML-DSA hybrid signatures on answers and heads; Passkeys; PostgreSQL row-level security (forced) and hash chains (billing, sign-in, Org, settings, CRM, security proof); Merkle logs with signed heads (RFC 9162; the footer says 6962, his wording to decide); Hetzner Storage Box and ClamAV for attachments; the stack (React 19, TypeScript, Vite 8, Tailwind 4, Three.js, GSAP, Framer Motion).
-PARTLY: Rust, Tokio and Axum engine (215 of 386 endpoints, Part 4); signed calls RFC 9421 and WIMSE (the awam answer and request signing is on the verified doors, the literal Signature-Input is a draft and NOT APPLIED, told to him).
+PARTLY: Rust, Tokio and Axum engine (Business Max: 162 + Org 21 + sign-in 17 + wave B 17 of 386, Part 4); signed calls RFC 9421 and WIMSE (the awam answer and request signing is on the verified doors, the literal Signature-Input is a draft and NOT APPLIED, told to him).
 OPEN: DBSC device-bound sessions (R2); Media over QUIC (R7, committed); OpenPGP PQC, MTA-STS, DANE and DMARC on awam (NOT PROVEN, read-only look inside R6); the sentence PostgreSQL 16 (read-only version look).
 
 ## PART 6. STALE LINES THAT THIS FILE CLOSES (each checked against the records)
