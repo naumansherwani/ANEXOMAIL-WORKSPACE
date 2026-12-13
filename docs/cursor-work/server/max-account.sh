@@ -146,6 +146,11 @@ SQL
   echo "$ALIGN_LINE"
 }
 align_all_test_companies
+# E237 (13 Dec 2026, BASE-21): a registered test account (E76) is a real user that does not pay; its package never ends.
+# The E36 seed gave 31 days, so a test account lost its walls after a month; this refresh keeps every registered test account on its package.
+# Real accounts are never touched. Skipped quietly when E237 is not installed yet.
+TEST_ENT_LINE="$(P -c "select case when to_regprocedure('public.package_test_entitlement_refresh237(boolean)') is null then 'E237 not installed yet' else (select 'test packages refreshed: ' || jsonb_array_length(public.package_test_entitlement_refresh237(true) -> 'test_accounts')::text) end" 2>&1 | tail -1)"
+echo "   $TEST_ENT_LINE"
 
 # 2) asli saboot: GoTrue password-grant (wahi raasta jo website login ka hai). Password kahin print nahi hota.
 if [ "$rc" -eq 0 ] && [ -n "$PW" ]; then
@@ -258,5 +263,6 @@ if [ "$NEED" = 1 ]; then
   done
 fi
 [ -n "${ALIGN_LINE:-}" ] && echo "   $ALIGN_LINE"
+[ -n "${TEST_ENT_LINE:-}" ] && echo "   $TEST_ENT_LINE"
 echo "DONE. Dono accounts taiyar. Login: awam site, email business.max.test@anexomail.com aur business.premium.test@anexomail.com, password = jo aap ne abhi diya (founder test names: passkey nahi poochte, sirf password)."
 exit 0

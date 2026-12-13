@@ -12111,6 +12111,13 @@
 
 
 
-
+,
+  {"id": "BL-AWAM-BASE-39", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "package_truth_apply237", "status": "ok", "why": "BASE-21 (his 13 Dec 22:35 word: his package table is the source of truth, every package individual): ONE door per package brings storage_plans, file_plan_limits, plan_catalog and plan_promises to package_fact + package_seat_cap, dry run by default, read back or rollback."},
+  {"id": "BL-AWAM-BASE-40", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "package_truth_history237", "status": "ok", "why": "BASE-21: the old values keep their place (his word): append-only history of every changed place, SHA-256 AND SHA-512 chain checked when written, forced RLS, ENABLE ALWAYS walls."},
+  {"id": "BL-AWAM-BASE-41", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "E237 package_seat_cap", "status": "ok", "why": "BASE-21: team_seat_calc reads package_seat_cap (Business 60 not the Polar count, Business Pro 570 never unlimited, Max unlimited on the card with the strict 125000 behind it; Basic 5 and Pro 20 parity)."},
+  {"id": "BL-AWAM-BASE-42", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "E237 (13 Dec 2026, his word: his package table is the source of truth)", "status": "ok", "why": "BASE-21: get_billing_subscription shows Business and Business Pro their own users and shared storage from his table (was 25 GB per mailbox and the Polar seat count); yearly price = chart x (12 - free months)."},
+  {"id": "BL-AWAM-BASE-43", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "package_test_entitlement_refresh237", "status": "ok", "why": "BASE-21: a registered test account (E76) keeps its package without an end (E36 gave 31 days, so the Business test account lost chat and showed the Work walls); real accounts never touched."},
+  {"id": "BL-AWAM-BASE-44", "file": "docs/cursor-work/server/max-account.sh", "must": "package_test_entitlement_refresh237", "status": "ok", "why": "BASE-21: the WEB line refreshes the registered test accounts' packages every run (skipped quietly before E237)."},
+  {"id": "BL-AWAM-BASE-45", "file": "docs/cursor-work/sql/E237_package_truth_from_his_table.sql", "must": "package_truth_drift237", "status": "ok", "why": "BASE-21: the drift census of every package and every place against his table; CHECK_E237 demands it EMPTY on the live data."}
  ]
 }
