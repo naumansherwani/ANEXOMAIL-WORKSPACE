@@ -1,5 +1,7 @@
 > ## >>> ONLY THE WORLD'S ADVANCED SQL IS APPROVED (his 13 Dec 2026 18:26 PKT, IN CAPITALS, STANDING, EVERY SQL OF THE REPO): HE WILL NOT RUN ANY SQL, AND WILL NOT RUN ITS COMMAND, THAT IS NOT AT THE WORLD'S ADVANCED LEVEL. A NEW E-FILE THAT IS NOT AT THE LEVEL OF THE SQL SUPER ADVANCE LAW (E-SERIES-READ, SCHEMA-FIRST, ADVANCE-RESEARCH, CHECK FILE, 6 OF 12 ADVANCE MARKERS, SELFTEST WITH REFUSALS, RUN TWICE, REVERSE TEST) IS REFUSED BY THE GATE (E-SERIES ADVANCE DEPTH) AND NEVER COMMITTED. docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md <<<
 
+> ## >>> CURRENT LEDGER (his 13 Dec 2026 19:43 PKT order): what is DONE (GREEN), what is IN CODE but waits for his hands, and the NOT DONE list in strict order R1 to R16 are in docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md. Where an older line below disagrees about what is done, that file wins. <<<
+
 # AWAM BLUEPRINT, CLEAN AND CURRENT (10 Dec 2026 22:4x PKT). Awam only. Never mixed with the founder or Hub files. One page of truth; the detail of each decision stays in the files named in the last column.
 > **WHO GETS WHICH TECHNOLOGY: the single strict table is docs/claude/AWAM-PACKAGE-TECH-MATRIX-11DEC.md (his order 11 Dec 2026 00:32 PKT). The package table below keeps the endpoint counts; for the technology split that file wins.**
 
@@ -24,6 +26,7 @@ Max first = the whole website. Basic, Pro, Business, Business Pro are the patter
 Reading: the first column counts the endpoints that START at that package (ENDPOINT-PACKAGE-MAP.csv, 523 rows; founder 77, AI 56 and internal 4 are not awam); the next columns add up everything the customer of that package can reach. Premium and Max add no new endpoint, they are the same website with a different libaas and different limits; the Bun-only 224 are the migration work, and Max shows each of them as Not available yet until its Rust twin is green.
 
 ## 3. The engineer's order
+SUPERSEDED 13 Dec 2026: the table below is older (it still says ORG-S1 to S4 are planned). The current order is docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md, R1 to R16.
 | # | Work | State |
 |---|---|---|
 | P1 | Max look | installed, his 390/820 looks and the emoji art look pending |
