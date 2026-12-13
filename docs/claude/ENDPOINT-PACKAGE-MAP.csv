@@ -80,31 +80,31 @@ auth-passkey.ts,POST,/api/auth/recovery-codes/generate,basic,Account / auth / bi
 auth-passkey.ts,POST,/api/auth/recovery-codes/redeem,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.recovery.redeem
 auth-passkey.ts,GET,/api/auth/passkey/list,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.passkey.list
 auth-passkey.ts,DELETE,/api/auth/passkey/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.passkey.delete
-auth.ts,POST,/api/auth/signup,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/signup-appeal,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/login,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/refresh,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+auth.ts,POST,/api/auth/signup,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.signup
+auth.ts,POST,/api/auth/signup-appeal,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.signup.appeal
+auth.ts,POST,/api/auth/login,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.login
+auth.ts,POST,/api/auth/refresh,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.refresh
 auth.ts,GET,/api/auth/session,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.session
-auth.ts,POST,/api/auth/logout,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/forgot-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/magic-link,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/magic-link/verify,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+auth.ts,POST,/api/auth/logout,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,session.signout
+auth.ts,POST,/api/auth/forgot-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.forgot
+auth.ts,POST,/api/auth/magic-link,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.link.send
+auth.ts,POST,/api/auth/magic-link/verify,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.link.verify
 auth.ts,GET,/api/auth/mfa,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
 auth.ts,POST,/api/auth/mfa/enroll,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
 auth.ts,POST,/api/auth/mfa/enroll/confirm,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
 auth.ts,POST,/api/auth/mfa/verify,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
 auth.ts,POST,/api/auth/mfa/disable,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
 auth.ts,POST,/api/auth/oauth/callback,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/reset-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/change-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,GET,/api/auth/sessions,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,DELETE,/api/auth/sessions/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,PATCH,/api/auth/profile,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/onboarding/complete,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+auth.ts,POST,/api/auth/reset-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.reset
+auth.ts,POST,/api/auth/change-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.password.change
+auth.ts,GET,/api/auth/sessions,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,session.list
+auth.ts,DELETE,/api/auth/sessions/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,session.end
+auth.ts,PATCH,/api/auth/profile,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.profile.update
+auth.ts,POST,/api/auth/onboarding/complete,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.onboarding.complete
 auth.ts,GET,/api/auth/identity/check,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.signup.address
-auth.ts,POST,/api/auth/identity/claim,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,GET,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+auth.ts,POST,/api/auth/identity/claim,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.address.claim
+auth.ts,GET,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.recovery.get
+auth.ts,POST,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.recovery.set
 billing-support.ts,GET,/api/founder/support/replies,founder,founder host only,PP1 #39,BUN-ONLY,
 billing-support.ts,POST,/api/founder/support/replies/:id/replied,founder,founder host only,PP1 #39,BUN-ONLY,
 billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
@@ -299,16 +299,16 @@ crm.ts,GET,/api/crm/deals,pro,CRM base,PP1 #18,RUST-FIRST,crm.createDeal
 crm.ts,POST,/api/crm/deals,pro,CRM base,PP1 #18,RUST-FIRST,crm.createDeal
 crm.ts,POST,/api/crm/deals/stage,pro,CRM base,PP1 #18,RUST-FIRST,crm.moveDeal
 crm.ts,POST,/api/crm/leads/convert,pro,CRM base,PP1 #18,RUST-FIRST,crm.convertLead
-crm.ts,GET,/api/crm/evidence,business_pro,CRM activity timeline + evidence,PP1 #20,BUN-ONLY,
-crm.ts,GET,/api/crm/activities,business_pro,CRM activity timeline + evidence,PP1 #20,BUN-ONLY,
+crm.ts,GET,/api/crm/evidence,business_pro,CRM activity timeline + evidence,PP1 #20,RUST-FIRST,crm.evidence
+crm.ts,GET,/api/crm/activities,business_pro,CRM activity timeline + evidence,PP1 #20,RUST-FIRST,crm.activities
 crm.ts,GET,/api/crm/insights,pro,CRM base,PP1 #18,RUST-FIRST,crm.insights
-crm.ts,GET,/api/crm/shared,business,CRM collab,PP1 #19,BUN-ONLY,
-crm.ts,POST,/api/crm/shared/assign,business,CRM collab,PP1 #19,BUN-ONLY,
-crm.ts,GET,/api/crm/mentions,business,CRM collab,PP1 #19,BUN-ONLY,
-crm.ts,GET,/api/crm/approvals,business,CRM collab,PP1 #19,BUN-ONLY,
-crm.ts,POST,/api/crm/approvals/decide,business,CRM collab,PP1 #19,BUN-ONLY,
-crm.ts,GET,/api/crm/audit,business,CRM collab,PP1 #19,BUN-ONLY,
-crm.ts,GET,/api/crm/permissions,business,CRM collab,PP1 #19,BUN-ONLY,
+crm.ts,GET,/api/crm/shared,business,CRM collab,PP1 #19,RUST-FIRST,crm.shared
+crm.ts,POST,/api/crm/shared/assign,business,CRM collab,PP1 #19,RUST-FIRST,crm.assignShared
+crm.ts,GET,/api/crm/mentions,business,CRM collab,PP1 #19,RUST-FIRST,crm.mentions
+crm.ts,GET,/api/crm/approvals,business,CRM collab,PP1 #19,RUST-FIRST,crm.approvals
+crm.ts,POST,/api/crm/approvals/decide,business,CRM collab,PP1 #19,RUST-FIRST,crm.decideApproval
+crm.ts,GET,/api/crm/audit,business,CRM collab,PP1 #19,RUST-FIRST,crm.audit
+crm.ts,GET,/api/crm/permissions,business,CRM collab,PP1 #19,RUST-FIRST,crm.permissions
 crm.ts,GET,/api/founder/crm/state,founder,founder host only,PP1 #39,BUN-ONLY,
 crm.ts,POST,/api/founder/crm/toggle,founder,founder host only,PP1 #39,BUN-ONLY,
 dashboard.ts,GET,/api/dashboard/summary,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,dashboard.summary
@@ -409,26 +409,26 @@ movein.ts,POST,/api/founder/movein/runbook,founder,founder host only,PP1 #39,BUN
 movein.ts,POST,/api/founder/movein/exception,founder,founder host only,PP1 #39,BUN-ONLY,
 movein.ts,POST,/api/founder/movein/rollback,founder,founder host only,PP1 #39,BUN-ONLY,
 movein.ts,POST,/api/founder/movein/invoice,founder,founder host only,PP1 #39,BUN-ONLY,
-org.ts,GET,/api/org/overview,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
+org.ts,GET,/api/org/overview,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.overview
 org.ts,GET,/api/org/members,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.members
-org.ts,POST,/api/org/members/blast-radius,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,POST,/api/org/members/revoke,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/roles,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/privilege-radar,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/departments,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/policies,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,POST,/api/org/policies/simulate,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,POST,/api/org/policies/toggle,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/sessions,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,POST,/api/org/sessions/kill,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/anomalies,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/proof,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/audit,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,POST,/api/org/audit/verify,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/graph,business_pro,Org graph + break-glass,PP1 #30,BUN-ONLY,
-org.ts,GET,/api/org/compliance,business,Org centre (Bu+),PP1 #29,BUN-ONLY,
-org.ts,GET,/api/org/break-glass,business_pro,Org graph + break-glass,PP1 #30,BUN-ONLY,
-org.ts,POST,/api/org/break-glass,business_pro,Org graph + break-glass,PP1 #30,BUN-ONLY,
+org.ts,POST,/api/org/members/blast-radius,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.members.blastRadius
+org.ts,POST,/api/org/members/revoke,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.members.revoke
+org.ts,GET,/api/org/roles,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.roles
+org.ts,GET,/api/org/privilege-radar,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.privilegeRadar
+org.ts,GET,/api/org/departments,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.departments
+org.ts,GET,/api/org/policies,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.policies
+org.ts,POST,/api/org/policies/simulate,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.policies.simulate
+org.ts,POST,/api/org/policies/toggle,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.policies.toggle
+org.ts,GET,/api/org/sessions,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.sessions
+org.ts,POST,/api/org/sessions/kill,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.sessions.kill
+org.ts,GET,/api/org/anomalies,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.anomalies
+org.ts,GET,/api/org/proof,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.proof
+org.ts,GET,/api/org/audit,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.audit
+org.ts,POST,/api/org/audit/verify,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.audit.verify
+org.ts,GET,/api/org/graph,business_pro,Org graph + break-glass,PP1 #30,RUST-FIRST,org.graph
+org.ts,GET,/api/org/compliance,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.compliance
+org.ts,GET,/api/org/break-glass,business_pro,Org graph + break-glass,PP1 #30,RUST-FIRST,org.breakGlass
+org.ts,POST,/api/org/break-glass,business_pro,Org graph + break-glass,PP1 #30,RUST-FIRST,org.breakGlass.grant
 org.ts,GET,/api/founder/org/state,founder,founder host only,PP1 #39,BUN-ONLY,
 org.ts,GET,/api/founder/org/list,founder,founder host only,PP1 #39,BUN-ONLY,
 org.ts,POST,/api/founder/org/kill-switch,founder,founder host only,PP1 #39,BUN-ONLY,
@@ -480,20 +480,20 @@ security.ts,GET,/api/security/history,basic,Security centre,PP1 #31,RUST-FIRST,s
 security.ts,POST,/api/security/history/disown,basic,Security centre,PP1 #31,RUST-FIRST,security.disown
 security.ts,GET,/api/security/encryption,basic,Security centre,PP1 #31,RUST-FIRST,security.encryption
 security.ts,POST,/api/security/encryption/rotate,basic,Security centre,PP1 #31,RUST-FIRST,security.rotate
-security.ts,GET,/api/security/proof,business,DNS/TLS hashed proof export,PP1 #32,BUN-ONLY,
-security.ts,POST,/api/security/proof/run,business,DNS/TLS hashed proof export,PP1 #32,BUN-ONLY,
+security.ts,GET,/api/security/proof,business,DNS/TLS hashed proof export,PP1 #32,RUST-FIRST,security.proof
+security.ts,POST,/api/security/proof/run,business,DNS/TLS hashed proof export,PP1 #32,RUST-FIRST,security.runProof
 security.ts,GET,/api/founder/security/overview,founder,founder host only,PP1 #39,RUST-FIRST,founderSecurity.overview
 settings.ts,GET,/api/settings/scoped/:scope,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.list
-settings.ts,GET,/api/settings/blast-radius,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",BUN-ONLY,
+settings.ts,GET,/api/settings/blast-radius,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.blastRadius
 settings.ts,GET,/api/settings/explain,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.explain
-settings.ts,POST,/api/settings/simulate,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",BUN-ONLY,
+settings.ts,POST,/api/settings/simulate,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.simulate
 settings.ts,POST,/api/settings/save,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.save
 settings.ts,GET,/api/settings/history,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.history
 settings.ts,POST,/api/settings/revert,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.revert
-settings.ts,GET,/api/settings/drift,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",BUN-ONLY,
-settings.ts,GET,/api/settings/scheduled,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",BUN-ONLY,
-settings.ts,POST,/api/settings/schedule,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",BUN-ONLY,
-settings.ts,POST,/api/settings/schedule/cancel,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",BUN-ONLY,
+settings.ts,GET,/api/settings/drift,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.drift
+settings.ts,GET,/api/settings/scheduled,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.scheduled
+settings.ts,POST,/api/settings/schedule,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.schedule
+settings.ts,POST,/api/settings/schedule/cancel,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.scheduleCancel
 settings.ts,GET,/api/founder/settings/overview,founder,founder host only,PP1 #39,RUST-FIRST,founderSettings.overview
 settings.ts,GET,/api/settings/:scope,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.list
 storage.ts,GET,/api/storage/state,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,storage.state

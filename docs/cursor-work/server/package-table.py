@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Awam package endpoint table, made from docs/claude/ENDPOINT-PACKAGE-MAP.csv.
+
+Standing rule (his 14 Dec 2026 02:01 PKT word: TABLE AUTO TUM UPDATE KERO HAMESHA):
+every awam reply prints this table from this script, never by hand; every migration
+step that gives an endpoint its Rust twin changes its CSV row to RUST-FIRST with the
+procedure name in the same commit. Business Premium and Business Max add no endpoint
+of their own, so their two lines are fixed text (his decided wording).
+"""
+import csv, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+CSV = os.path.join(ROOT, "docs", "claude", "ENDPOINT-PACKAGE-MAP.csv")
+ORDER = [("basic", "Basic"), ("pro", "Pro"), ("business", "Business"), ("business_pro", "Business Pro")]
+
+def counts(path=CSV):
+    c = {k: [0, 0, 0] for k, _ in ORDER}
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            k = (r.get("starts_at") or "").strip()
+            if k not in c:
+                continue
+            c[k][0] += 1
+            s = (r.get("status") or "").strip()
+            if s == "RUST-FIRST":
+                c[k][1] += 1
+            elif s == "BUN-ONLY":
+                c[k][2] += 1
+    return c
+
+def table(path=CSV):
+    c = counts(path)
+    out = ["Package\tTotal\tRust twin\tBun-only"]
+    for k, name in ORDER:
+        t, r, b = c[k]
+        out.append(f"{name}\t{t}\t{r}\t{b}")
+    out.append("Business Premium\tBusiness Pro jaisa set, apne rang aur UI, exact set P10 mein\t\t")
+    total = sum(c[k][0] for k, _ in ORDER)
+    # His 13 Dec 19:52 word: Business Max keeps its EXISTING number, no new sum.
+    out.append(f"Business Max\t{total}\t162 + Org 21 + sign-in 17 + wave B 17\tbaqi \"Not available yet\", Bun fallback off")
+    return "\n".join(out)
+
+if __name__ == "__main__":
+    print(table(sys.argv[1] if len(sys.argv) > 1 else CSV))

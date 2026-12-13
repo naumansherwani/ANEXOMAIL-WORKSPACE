@@ -12142,6 +12142,8 @@
   {"id": "BL-AWAM-BASE-66", "file": "docs/cursor-work/sql/E238_package_seat_compliance.sql", "must": "create or replace function public.package_seat_orgs238", "status": "ok", "why": "BASE-31: one buyer = one count across every company he owns."},
   {"id": "BL-AWAM-BASE-67", "file": "docs/cursor-work/sql/E238_package_seat_compliance.sql", "must": "no active package on this account yet: only the account holder can be added", "status": "ok", "why": "BASE-31: no silent Basic 5; with no package only the holder is admitted, a plain sentence for the rest."},
   {"id": "BL-AWAM-BASE-68", "file": "docs/cursor-work/sql/CHECK_E238.sql", "must": "E238 the count belongs to the BUYER", "status": "ok", "why": "BASE-31: the CHECK row of the buyer count."},
-  {"id": "BL-AWAM-BASE-69", "file": "docs/cursor-work/server/seat-look.sh", "must": "READ ONLY look BEFORE the SQL line installs E238", "status": "ok", "why": "BASE-31: the read-only seat look, counts only."}
+  {"id": "BL-AWAM-BASE-69", "file": "docs/cursor-work/server/seat-look.sh", "must": "READ ONLY look BEFORE the SQL line installs E238", "status": "ok", "why": "BASE-31: the read-only seat look, counts only."},
+  {"id": "BL-AWAM-BASE-70", "file": "src/routes/billing-policy.tsx", "must": "share the seats of that account", "status": "ok", "why": "BASE-32: his approved seat policy (LIKH DO I LIKE IT) on the billing policy page, with the one-account-shares-seats line."},
+  {"id": "BL-AWAM-BASE-72", "file": "docs/cursor-work/server/package-table.py", "must": "TABLE AUTO TUM UPDATE KERO HAMESHA", "status": "ok", "why": "BASE-32: the package endpoint table is made from ENDPOINT-PACKAGE-MAP.csv by this script, never by hand."}
  ]
 }

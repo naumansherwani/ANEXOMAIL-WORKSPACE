@@ -7,7 +7,7 @@ export const Route = createFileRoute("/billing-policy")({
       {
         name: "description",
         content:
-          "Changing package means paying the new package's full price. No credit or refund for the old one. How cancelling works.",
+          "Changing package means paying the new package's full price. No credit or refund for the old one. How user seats are counted and released. How cancelling works.",
       },
       { property: "og:title", content: "Billing policy — ANEXOMAIL Workspace" },
       { property: "og:type", content: "website" },
@@ -41,6 +41,33 @@ function BillingPolicyPage() {
           </li>
           <li>There are no usage meters and no surprise line items — one flat price per package.</li>
         </ul>
+      </section>
+
+      <section id="users-and-seats" className="mt-12 max-w-3xl space-y-4">
+        <h2 className="ax-heading text-foreground">Users and seats</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Each Anexomail plan includes a set number of user seats: Basic 5, Pro 20, Business 60,
+          Business Pro 570 and Business Premium 7,000. Business Max includes unlimited users.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          A company can never have more users than its plan includes. A seat is counted for every
+          active user and for every invitation that has been sent and has not yet expired. All the
+          companies on one account share the seats of that account&apos;s plan.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          When a person leaves your company, their seat stays reserved on your account until our
+          support team releases it. To release a seat, the account owner or an administrator should
+          email{" "}
+          <a href="mailto:resolved@anexomail.com?subject=Release%20a%20seat" className="font-semibold text-foreground underline underline-offset-2">
+            resolved@anexomail.com
+          </a>{" "}
+          and name the person who has left. Our support team will review the request and release
+          the seat within 48 business hours (Monday to Friday).
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Invitations that are cancelled or that expire free their seat straight away. If you need
+          more seats, you can move to a larger plan at any time.
+        </p>
       </section>
 
       <section className="mt-12 max-w-3xl space-y-4">

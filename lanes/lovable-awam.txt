@@ -552,6 +552,7 @@ src/lib/auth.tsx
 src/lib/awam-keys.test.ts
 src/lib/awam-keys.ts
 src/lib/billing-platform.ts
+src/lib/billing-policy-seats.test.ts
 src/lib/booking.ts
 src/lib/brand-refresh-pure.test.ts
 src/lib/brand-refresh-pure.ts

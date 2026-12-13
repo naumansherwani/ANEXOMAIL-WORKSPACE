@@ -270,6 +270,7 @@ docs/cursor-work/server/org-export-look.sh
 docs/cursor-work/server/org-heads-proof.sh
 docs/cursor-work/server/org-witness-box.sh
 docs/cursor-work/server/org-witness-install.sh
+docs/cursor-work/server/package-table.py
 docs/cursor-work/server/passkey-proof.py
 docs/cursor-work/server/passkey_patch.py
 docs/cursor-work/server/people-check.sh
@@ -1478,6 +1479,7 @@ src/lib/auth.tsx
 src/lib/awam-keys.test.ts
 src/lib/awam-keys.ts
 src/lib/billing-platform.ts
+src/lib/billing-policy-seats.test.ts
 src/lib/booking.ts
 src/lib/brand-refresh-pure.test.ts
 src/lib/brand-refresh-pure.ts
