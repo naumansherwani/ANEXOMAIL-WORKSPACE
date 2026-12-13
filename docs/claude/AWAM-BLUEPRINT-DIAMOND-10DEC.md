@@ -1,5 +1,8 @@
 > ## >>> ONLY THE WORLD'S ADVANCED SQL IS APPROVED (his 13 Dec 2026 18:26 PKT, IN CAPITALS, STANDING, EVERY SQL OF THE REPO): HE WILL NOT RUN ANY SQL, AND WILL NOT RUN ITS COMMAND, THAT IS NOT AT THE WORLD'S ADVANCED LEVEL. A NEW E-FILE THAT IS NOT AT THE LEVEL OF THE SQL SUPER ADVANCE LAW (E-SERIES-READ, SCHEMA-FIRST, ADVANCE-RESEARCH, CHECK FILE, 6 OF 12 ADVANCE MARKERS, SELFTEST WITH REFUSALS, RUN TWICE, REVERSE TEST) IS REFUSED BY THE GATE (E-SERIES ADVANCE DEPTH) AND NEVER COMMITTED. docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md <<<
 
+> **SOURCE OF TRUTH FOR THE AWAM ORDER (his 13 Dec 2026 20:18 PKT word):** `docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md`. This file is history where it differs; the index of all order blueprints by side is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
+
+
 > ## >>> CURRENT LEDGER (his 13 Dec 2026 19:43 PKT order): what is DONE (GREEN), what is IN CODE but waits for his hands, and the NOT DONE list in strict order under the ORIGINAL blueprint numbers (P7-AUTH, P7 waves D and E, AW-DX, P7-ORG, P8, P9, P10, P11, TRIAL; no new numbers, his 20:04 word) are in docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md. Where an older line below disagrees about what is done, that file wins. <<<
 
 # AWAM BLUEPRINT, CLEAN AND CURRENT (10 Dec 2026 22:4x PKT). Awam only. Never mixed with the founder or Hub files. One page of truth; the detail of each decision stays in the files named in the last column.

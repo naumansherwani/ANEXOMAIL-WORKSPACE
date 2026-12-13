@@ -1,6 +1,9 @@
 
 # AWAM: WHAT IS DONE, WHAT IS NOT DONE, AND THE ORDER OF THE REST (his 13 Dec 2026 19:43 PKT order: IS MAIN SE TARTEEB BATAO, KITNA HUWA HAI, JO NAHI HUWA USE ALAG KERO, US KI TARTEEB BANAO BLUEPRINT MAIN)
 
+> **SOURCE OF TRUTH FOR THE AWAM ORDER (his 13 Dec 2026 20:18 PKT word):** `docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md`. This file is history where it differs; the index of all order blueprints by side is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
+
+
 SIDE: AWAM main line. This file is the ONE current ledger. It does not invent a phase. It puts his own order (docs/claude/AWAM-PHASE-ORDER-10DEC.md, AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md), the bug list (AWAM-OPEN-GAPS-BUG-LIST-11DEC.md) and the footer promises (AWAM-PROMISES-SIGNIN-FOOTER-11DEC.md) on one page with the numbers of 13 Dec 2026 evening. Where an older line disagrees with this file about what is done, this file wins; the older text stays as history.
 
 STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold code goes to the Rule 52 footer technology area by area and Bun goes to zero; (2) restrictions by package come LAST; (3) nothing half done is left for new work; (4) WIRED: YES / REAL: YES only by his paste and my live Chrome; (5) UI law: his demo first for any new screen or button; (6) ANEXOChat is the longest slot and is built from its original blueprint; (7) Polar and billing-sync are never touched; (8) the trial is rebuilt from zero at the very end.

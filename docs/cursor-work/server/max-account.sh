@@ -114,8 +114,13 @@ with t as (
   select o.id, o.domain as old, split_part(o.domain, '.', 1) as lbl
   from public.organisations o
   join auth.users u on u.id = o.owner_id
-  join public.test_accounts ta on ta.email = lower(u.email)
   where o.domain ilike '%.axonetis.com'
+    and (exists (select 1 from public.test_accounts ta where ta.email = lower(u.email))
+         -- his 13 Dec 20:18 paste: the six buyer seeds are E76 class real, so the registry alone missed them;
+         -- these are HIS OWN seed accounts made by the repo seed scripts, never a customer
+         or lower(u.email) in ('basic.buyer@anexomail.com','pro.buyer@anexomail.com','pro.buyer2@anexomail.com',
+                               'business.buyer@anexomail.com','bpro.buyer@anexomail.com',
+                               'business.max.test@anexomail.com','business.premium.test@anexomail.com'))
 ), n as (
   select t.id, t.old, t.lbl || '.example.com' as dom from t
 ), o1 as (
@@ -137,7 +142,8 @@ SQL
 )"; erc=$?
   if [ "$erc" -ne 0 ]; then echo "FAIL: test companies ka axonetis naam nahi hata ($(printf '%s\n' "$OUT" | grep -m1 -i 'error' | head -c 200))"; rc=4; return; fi
   OUT="$(printf '%s\n' "$OUT" | tail -1)"
-  case "$OUT" in "0 0 0") echo "test companies: axonetis naam pehle se saaf";; *) echo "test companies: axonetis naam hata diya (organisations accounts domains) = $OUT";; esac
+  case "$OUT" in "0 0 0") ALIGN_LINE="test companies: axonetis naam pehle se saaf";; *) ALIGN_LINE="test companies: axonetis naam hata diya (organisations accounts domains) = $OUT";; esac
+  echo "$ALIGN_LINE"
 }
 align_all_test_companies
 
@@ -251,5 +257,6 @@ if [ "$NEED" = 1 ]; then
     [ -e "$OLD_PW_DIR/$H.pw" ] && rm -f "$OLD_PW_DIR/$H.pw" && echo "   purani random password file hata di: $OLD_PW_DIR/$H.pw"
   done
 fi
+[ -n "${ALIGN_LINE:-}" ] && echo "   $ALIGN_LINE"
 echo "DONE. Dono accounts taiyar. Login: awam site, email business.max.test@anexomail.com aur business.premium.test@anexomail.com, password = jo aap ne abhi diya (founder test names: passkey nahi poochte, sirf password)."
 exit 0

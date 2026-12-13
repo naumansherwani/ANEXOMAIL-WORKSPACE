@@ -1,4 +1,7 @@
 # AWAM IMPLEMENTATION ORDER, ONE LINE PER ITEM (his 11 Dec 2026 01:50 PKT word, STANDING)
+
+> **SOURCE OF TRUTH FOR THE AWAM ORDER (his 13 Dec 2026 20:18 PKT word):** `docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md`. This file is history where it differs; the index of all order blueprints by side is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
+
 His words: "YEH EK EK LINE REPO MAIN LIKHO AUR YEH IMPLEMENTATION ORDER HAIN IS KO PURA KERNA HAI, BUN KO RETIRE KERNA HAI, YEH WEBSITE TOOTAY NAHI, HUMNE IS KA KHAYAL RAKHNA HAI, AWAM PEHLI PRIORITY HAI, MERE SE POOCHA KERO KIS PHASE MAIN KYA AYE GA."
 Awam side AND ANEXOChat are one product, ANEXOChat is treated as its own track by phase. Only he reorders this file. Strict phase file = AWAM-PHASE-ORDER-10DEC.md (unchanged). Founder, Hub and awam are never mixed (gate AWAM NO-MIX); the Hub pattern is READ first, never copied.
 

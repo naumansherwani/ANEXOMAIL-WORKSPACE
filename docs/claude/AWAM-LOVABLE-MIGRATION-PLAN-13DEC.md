@@ -1,6 +1,9 @@
 
 # AWAM: THE MIGRATION PLAN OF THE LOVABLE GOLD CODE (his 13 Dec 2026 01:18 PKT order: LOVABLE KE GOLD CODES KO MIGRATION KA PLAN DO, TUMSE YEH KAAM LENA HAIN, ZARURI HAIN)
 
+> **SOURCE OF TRUTH FOR THE AWAM ORDER (his 13 Dec 2026 20:18 PKT word):** `docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md`. This file is history where it differs; the index of all order blueprints by side is `docs/claude/IMPLEMENTATION-ORDER-INDEX-13DEC.md`.
+
+
 SIDE: AWAM main line. This is the plan of P7 AW-MIGRATE, one list, in order. It invents nothing new: it is his 15 Nov migration rule, the strict order file (AWAM-PHASE-ORDER-10DEC.md) and the Diamond formula (AWAM-DIAMOND-CODES-FORMULA-10DEC.md) put on one page with today's numbers. Founder and Hub code are never touched by it. Polar code is never touched.
 
 ## 1. Where we stand (from docs/claude/ENDPOINT-PACKAGE-MAP.csv, awam only: 386 endpoints)
