@@ -321,7 +321,7 @@ function MailFolderPage() {
               </button>
             ))}
             <span className="ml-auto hidden shrink-0 pl-2 text-[10px] text-steel sm:block">
-              {live.transport === "webtransport" ? "Rust WT live" : "Rust RPC · poll"} · j/k · ↵
+              {live.transport === "webtransport" ? "Live" : "Updating"} · j/k · ↵
             </span>
           </HScroll>
         </div>

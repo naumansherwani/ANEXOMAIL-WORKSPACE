@@ -236,9 +236,9 @@ export function VideoCallOverlay({
         {topology ? (
           <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-white/70">
             {topology === "sfu" && mediaForwarding
-              ? "Group · Rust SFU live"
+              ? "Group call live"
               : topology === "sfu"
-                ? "Group · media engine connecting"
+                ? "Group call connecting"
                 : "Direct · 1:1"}
           </span>
         ) : null}
@@ -256,10 +256,10 @@ export function VideoCallOverlay({
         {/* Signaling */}
         <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-white/40 sm:inline">
           {signaling === "quic"
-            ? "QUIC signal"
+            ? "Live connection"
             : signaling === "realtime"
-              ? "Realtime signal"
-              : "row signal"}
+              ? "Backup connection"
+              : "Backup connection"}
         </span>
       </div>
 
@@ -360,10 +360,10 @@ export function VideoCallOverlay({
             label="Signaling transport"
             value={
               signaling === "quic"
-                ? "QUIC · Rust primary"
+                ? "Live connection"
                 : signaling === "realtime"
-                  ? "Supabase Realtime fallback"
-                  : "Durable rows fallback"
+                  ? "Backup connection"
+                  : "Backup connection"
             }
           />
           <Row

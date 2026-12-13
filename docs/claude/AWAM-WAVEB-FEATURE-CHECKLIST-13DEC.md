@@ -15,3 +15,5 @@
 | BASE-11 | B3 Rust: the nine CRM doors, each one SQL door of E236; an error stays an error (C7); the screen's own input names (id, assignee) work | server/rust/crmw_core.rs, crmw_glue.rs | IN CODE, NOT INSTALLED |
 | BASE-12 | Our own Rust CRM live door read crm_activities of every company and filtered in memory (C1 in our code): now the company filter is asked from the database | server/rust/livex_glue.rs | IN CODE, NOT INSTALLED |
 | BASE-13 | His standing law: only the world's advanced SQL is approved; written at the top of CLAUDE.md and the SQL law files | CLAUDE.md | WRITTEN |
+| BASE-14 | His word: the technology text stays in the backend and is never read inside an account. Removed from the screens: the Org overview technology sentence, the ownership proof hint and the evidence pack line; server, hash and chain talk on the Org, Security, CRM, mail, chat, admin and AI screens; transport labels (WebTransport, QUIC, HTTP/3, Rust) in chat, mail and calls now say Live, Updating or Backup connection; a test keeps every removed sentence from coming back | src/lib/no-tech-text-in-accounts.test.ts + the screens | IN CODE, NOT INSTALLED |
+

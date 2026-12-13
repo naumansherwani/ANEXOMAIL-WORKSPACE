@@ -120,7 +120,7 @@ function SessionsPage() {
             </>
           }
           title="Lost a laptop? End the whole blast radius."
-          blurb="Every session except the one you are using now is signed out at once, and the ledger keeps a permanent hash-chained entry of when you pulled it."
+          blurb="Every session except the one you are using now is signed out at once, and the audit ledger keeps a permanent entry of when you pulled it."
         >
           <Button
             variant="secondary"

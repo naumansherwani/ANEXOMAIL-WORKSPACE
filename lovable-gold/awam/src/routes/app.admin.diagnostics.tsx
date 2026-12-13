@@ -52,7 +52,7 @@ function DiagnosticsPage() {
           </>
         }
         title="One click, whole stack, signed evidence"
-        blurb="DNS, DKIM, SPF, DMARC, TLS, SMTP and IMAP checked end to end — each run hashed so the result can be proven later."
+        blurb="DNS, DKIM, SPF, DMARC, TLS, SMTP and IMAP checked end to end."
       >
         <button
           type="button"

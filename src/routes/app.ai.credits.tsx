@@ -156,7 +156,7 @@ function CreditsPage() {
         {actions.error ? (
           <StateBlock
             title="Receipts are not reachable yet."
-            body="Action receipts live on the server. Reload once the connection is back."
+            body="Action receipts could not be loaded. Reload once the connection is back."
           />
         ) : (actions.data?.actions.length ?? 0) === 0 ? (
           <StateBlock
@@ -207,7 +207,7 @@ function CreditsPage() {
         {ledger.error ? (
           <StateBlock
             title="Ledger is not reachable yet."
-            body="The ledger is append-only on the server; nothing is shown here until it responds."
+            body="Nothing is shown here until the ledger answers."
           />
         ) : (ledger.data?.entries.length ?? 0) === 0 ? (
           <StateBlock

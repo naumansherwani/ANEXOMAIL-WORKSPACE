@@ -45,7 +45,7 @@ function CollabPage() {
     <div className="mx-auto w-full max-w-5xl px-ax-4 py-ax-5 md:px-ax-5 md:py-ax-6">
       <SectionTitle
         title={t("Shared work")}
-        hint={t("Assignment, mentions and approvals are server truth — two people can never own the same reply.")}
+        hint={t("Two people can never own the same reply.")}
       />
 
       <div className="mb-ax-4 flex flex-wrap gap-1">

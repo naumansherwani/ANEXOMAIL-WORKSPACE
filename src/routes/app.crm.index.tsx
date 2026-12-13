@@ -337,7 +337,7 @@ function CrmDashboard() {
         <div className="mt-6">
           <SectionTitle
             title={t("Empty stays empty")}
-            hint={t("Every figure on this page is computed from rows you can open. No estimate is invented.")}
+            hint={t("Every figure on this page comes from rows you can open.")}
           />
         </div>
       </div>

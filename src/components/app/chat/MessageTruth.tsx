@@ -236,7 +236,7 @@ function Actions({
                   onSuccess: (r) =>
                     r.ok === false || r.error
                       ? notify.failed(r.error ?? "Engine refused")
-                      : notify.done("Decision recorded", "Body hash sealed from this message."),
+                      : notify.done("Decision recorded", "Saved for this message."),
                   onError: fail("Could not record decision"),
                 },
               )

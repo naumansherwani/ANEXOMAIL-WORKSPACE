@@ -35,7 +35,7 @@ function RolesPage() {
     <div className="mx-auto w-full max-w-5xl px-6 py-10 md:px-10">
       <SectionTitle
         title="Roles and capabilities"
-        hint="No hidden powers. Every capability the server enforces is printed here."
+        hint="No hidden powers. Every capability of every role is listed here."
       />
 
       <CardBody

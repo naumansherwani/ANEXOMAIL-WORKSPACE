@@ -213,7 +213,7 @@ function ProvidersTab() {
                           { id: c.id },
                           {
                             onSuccess: () =>
-                              notify.done("Disconnected", "Tokens revoked on the server."),
+                              notify.done("Disconnected", "The connection was ended."),
                             onError: (err) =>
                               notify.failed("Failed", {
                                 description: err.message,

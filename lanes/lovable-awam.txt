@@ -660,6 +660,7 @@ src/lib/migration.ts
 src/lib/movein.ts
 src/lib/network.test.ts
 src/lib/network.ts
+src/lib/no-tech-text-in-accounts.test.ts
 src/lib/no-two-step.test.ts
 src/lib/notify.ts
 src/lib/offline.ts

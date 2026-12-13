@@ -12094,6 +12094,8 @@
   {"id": "BL-AWAM-BASE-23", "file": "server/rust/crmw_core.rs", "must": "fn uuid_ok", "status": "ok", "why": "BASE-11: ids checked before any SQL call."},
   {"id": "BL-AWAM-BASE-24", "file": "server/rust/livex_glue.rs", "must": "crm_activities?select=id,kind,subject,actor,deal_id,contact_email,created_at&org_id=eq.", "status": "ok", "why": "BASE-12: company filter in the live door."},
   {"id": "BL-AWAM-BASE-25", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "acctx secpx crmw", "status": "ok", "why": "BASE-10, 11: the installer carries both modules."},
-  {"id": "BL-AWAM-BASE-26", "file": "CLAUDE.md", "must": "ONLY THE WORLD'S ADVANCED SQL IS APPROVED", "status": "ok", "why": "BASE-13: his SQL law at the top."}
+  {"id": "BL-AWAM-BASE-26", "file": "CLAUDE.md", "must": "ONLY THE WORLD'S ADVANCED SQL IS APPROVED", "status": "ok", "why": "BASE-13: his SQL law at the top."},
+  {"id": "BL-AWAM-BASE-27", "file": "src/lib/no-tech-text-in-accounts.test.ts", "must": "FORBIDDEN", "status": "ok", "why": "BASE-14: the test that keeps the technology text out of the account screens."},
+  {"id": "BL-AWAM-BASE-28", "file": "src/routes/app.org.index.tsx", "must": "Everything about who works here", "status": "ok", "why": "BASE-14: the Org overview keeps its plain first sentence only."}
  ]
 }

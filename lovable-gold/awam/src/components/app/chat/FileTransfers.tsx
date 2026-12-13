@@ -147,9 +147,9 @@ function TransferRow({
         <span className="text-muted-foreground">{t.detail}</span>
         <span className="text-steel">
           {t.transport === "rust-quic"
-            ? "HTTP/3 · QUIC"
+            ? "Fast path"
             : t.transport === "bun-fallback"
-              ? "fallback path"
+              ? "Backup path"
               : "offline"}
         </span>
         {t.repaired > 0 && <span className="text-steel">{t.repaired} chunk repaired</span>}

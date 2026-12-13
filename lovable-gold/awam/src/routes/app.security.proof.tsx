@@ -39,7 +39,7 @@ function ProofPage() {
           </>
         }
         title="Prove the domain is yours, on paper"
-        blurb="A live probe of DKIM, SPF, DMARC and TLS, hashed into one signed pack you can hand to a client, an auditor or a bank."
+        blurb="A live check of DKIM, SPF, DMARC and TLS for a domain your company has verified, in one pack you can hand to a client, an auditor or a bank."
       >
         <Button
           variant="secondary"
@@ -49,7 +49,7 @@ function ProofPage() {
               {},
               {
                 onSuccess: () =>
-                  notify.done("Proof generated", "Hash recorded — the pack is ready to export."),
+                  notify.done("Proof generated", "The pack is ready to export."),
                 onError: (e) =>
                   notify.failed(
                     "Could not run proof",

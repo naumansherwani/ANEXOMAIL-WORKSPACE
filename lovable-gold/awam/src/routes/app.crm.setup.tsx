@@ -66,7 +66,7 @@ function SetupPage() {
     <div className="w-full px-ax-4 py-ax-5 md:px-ax-5 md:py-ax-6">
       <SectionTitle
         title={t("CRM setup")}
-        hint={t("Shape the CRM to how you sell. What your plan allows is shown beside each list; the server enforces it.")}
+        hint={t("Shape the CRM to how you sell. What your plan allows is shown beside each list.")}
       />
       <div role="tablist" aria-label={t("CRM setup")} className="mb-ax-4 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {TABS.map((x) => (

@@ -142,7 +142,7 @@ function CompliancePage() {
       <section className="mt-10">
         <SectionTitle
           title="Ownership proof wall"
-          hint="Green tiles you can hand to a client or an investor — the PDF is generated on the server."
+          hint="Green tiles you can hand to a client or an investor."
         />
         <CardBody
           query={{

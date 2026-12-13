@@ -238,7 +238,7 @@ function ChatPage() {
           action={
             <span className="text-[11px] text-muted-foreground" title={live.detail}>
               {list.length} {list.length === 1 ? "conversation" : "conversations"} ·{" "}
-              {live.transport === "webtransport" ? "WebTransport live" : "HTTP/3 polling"}
+              {live.transport === "webtransport" ? "Live" : "Updating"}
             </span>
           }
         >
@@ -374,7 +374,7 @@ function ChatPage() {
                   <span
                     className={`size-1.5 rounded-full ${live.transport === "webtransport" ? "bg-emerald-500" : "bg-amber-400"}`}
                   />
-                  {live.transport === "webtransport" ? "QUIC live" : "HTTP/3 polling"}
+                  {live.transport === "webtransport" ? "Live" : "Updating"}
                 </span>
                 {!online ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">

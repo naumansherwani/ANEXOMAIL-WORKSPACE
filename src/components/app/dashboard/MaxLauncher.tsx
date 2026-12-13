@@ -176,7 +176,7 @@ export function MaxLauncher({ enabled, plan, kind }: { enabled: boolean; plan: W
           ) : (
             <p className="note">
               {sumNotYet
-                ? t("Not available yet on Business Max. It will appear here once its Rust service answers.")
+                ? t("Not available yet on Business Max.")
                 : summary.isLoading
                   ? t("Loading.")
                   : t("Storage is not available right now.")}

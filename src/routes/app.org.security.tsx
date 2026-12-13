@@ -128,7 +128,7 @@ function SecurityPage() {
       <section className="mt-10">
         <SectionTitle
           title="Anomaly alerts"
-          hint="Impossible travel, new country, token reuse and mass export — the server freezes first, asks later."
+          hint="Impossible travel, new country, token reuse and mass export — suspicious activity is frozen first and asked about later."
         />
         <CardBody
           query={{

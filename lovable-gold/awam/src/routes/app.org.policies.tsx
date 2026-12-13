@@ -56,7 +56,7 @@ function PoliciesPage() {
       { policy_id: policyId, enabled },
       {
         onSuccess: () =>
-          notify.done(enabled ? "Policy live" : "Policy off", "The server confirmed it."),
+          notify.done(enabled ? "Policy live" : "Policy off", "Done."),
         onError: (e) =>
           notify.failed("Could not apply", {
             description: e.message,

@@ -21,7 +21,7 @@ export function StaffAccessSection() {
     <section className="mt-10">
       <SectionTitle
         title="Anexomail staff access"
-        hint="Every time someone from Anexomail touches your data, a line appears here on your own chain. Staff can only do this while you have an emergency grant open."
+        hint="Every time someone from Anexomail touches your data, a line appears here in your audit ledger. Staff can only do this while you have an emergency grant open."
       />
       <div className="ax-plane rounded-2xl p-ax-5">
         <CardBody

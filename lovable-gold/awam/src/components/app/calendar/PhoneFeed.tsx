@@ -47,7 +47,7 @@ export function PhoneFeed() {
           const u = feedUrl(r.path);
           if (!u) {
             notify.failed("Could not create the link", {
-              description: "Unexpected answer from the server.",
+              description: "Something went wrong. Please try again.",
             });
             return;
           }

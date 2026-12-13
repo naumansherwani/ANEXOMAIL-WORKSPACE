@@ -42,7 +42,7 @@ function GraphPage() {
         <div className="min-w-0 flex-1">
           <SectionTitle
             title="Live org graph"
-            hint="Not a chart you maintain — the server draws it from who actually emails whom."
+            hint="Not a chart you maintain — it is drawn from who actually emails whom."
           />
         </div>
         <div className="flex gap-1">

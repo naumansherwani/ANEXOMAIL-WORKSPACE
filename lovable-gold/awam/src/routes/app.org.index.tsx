@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Building2, ShieldCheck, Users } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
@@ -48,7 +48,6 @@ function OrgOverviewPage() {
       <h2 className="mt-3 text-3xl text-foreground">{o?.name ?? "Your organisation"}</h2>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Everything about who works here, what they can do, and the proof that this domain is yours.
-        Every number below is read from the server — nothing is estimated here.
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-4">
@@ -67,10 +66,7 @@ function OrgOverviewPage() {
       </div>
 
       <section className="mt-10">
-        <SectionTitle
-          title="Ownership proof"
-          hint="SPF, DKIM, DMARC, MTA-STS, TLS-RPT and DNSSEC as the server last measured them."
-        />
+        <SectionTitle title="Ownership proof" />
         <CardBody
           query={{
             data: proof.data,
@@ -88,16 +84,6 @@ function OrgOverviewPage() {
                   <ProofTileCard key={t.key} tile={t} />
                 ))}
               </div>
-              <p className="ax-caption mt-ax-3 text-muted-foreground">
-                Full evidence pack lives on{" "}
-                <Link
-                  to="/app/org/compliance"
-                  className="font-semibold text-foreground underline-offset-4 hover:underline"
-                >
-                  Compliance
-                </Link>
-                .
-              </p>
             </>
           )}
         </CardBody>
@@ -148,7 +134,7 @@ function OrgOverviewPage() {
         <ShieldCheck className="size-3.5" aria-hidden="true" />
         {o?.last_audit_at
           ? `Last audit entry ${relativeTime(o.last_audit_at)}.`
-          : "Audit ledger is append-only and hash-chained."}
+          : "Every admin action in your company is recorded in the audit ledger."}
       </p>
     </div>
   );

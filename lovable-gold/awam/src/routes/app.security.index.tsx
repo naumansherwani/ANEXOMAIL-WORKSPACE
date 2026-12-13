@@ -35,7 +35,7 @@ function SecurityOverviewPage() {
           </>
         }
         title="Proof, not promises"
-        blurb="One score built from real device, session, encryption and delivery checks — with a tamper-evident ledger underneath."
+        blurb="One score built from real device, session, encryption and delivery checks."
       >
         <CardBody
           query={{

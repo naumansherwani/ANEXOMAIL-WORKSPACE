@@ -238,7 +238,7 @@ function TeamPeople({
       ) : members.error || current.error ? (
         <p className="ax-caption text-danger">
           {(members.error ?? current.error)?.isNotImplemented
-            ? "Team people aren't live on the server yet."
+            ? "Team people are not available yet."
             : ((members.error ?? current.error)?.message ?? "Could not load.")}
         </p>
       ) : !members.data?.members.length ? (
