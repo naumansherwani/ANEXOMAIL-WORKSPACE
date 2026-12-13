@@ -53,3 +53,4 @@ Installed and seen live (his SQL and WEB pastes of 13 Dec and my own-tab Chrome 
 Not yet seen live (need his own sign-up, forgot, reset, link or password change, bug list O-44): the doors with a real account.
 Order of the sign-in area: 17 of 18 endpoints migrated; left on purpose: the social sign-in callback (no screen starts it), the five two-step routes (S4), billing-sync 5 (NO TOUCH), Polar 5 (never touched), the old trial 2 (rebuilt from zero last).
 
+WAVE B STARTED 13 Dec 2026 17:5x PKT (his word JALDI NEXT PHASE SHURU KERO): step B0 done (audit with 21 findings, technology B-T1 to B-T8, read-only look wave-b-look.sh, checklist BASE-1..7, four decisions for him); files docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md and AWAM-WAVEB-FEATURE-CHECKLIST-13DEC.md. Next B1 settings after his paste of the look.

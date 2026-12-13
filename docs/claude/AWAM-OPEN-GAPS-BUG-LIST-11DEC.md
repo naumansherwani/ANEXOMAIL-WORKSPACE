@@ -100,4 +100,6 @@ F-31 | the kill switch helper broke every Org write door on the live table shape
 | O-42 | OPEN, S4 (his word): the five two-step routes and the social sign-in callback are still in the old code; no screen starts a social sign-in, so the callback is dead; they are retired together after a look shows no enrolled account | his word |
 | O-43 | OPEN: DBSC (T7), his yes of 13 Dec 03:30 by the three proposals; built after T1 to T6 are GREEN | after his installs and looks |
 | O-44 | OPEN: a real sign-up, forgot, reset, sign-in link and password change through the Rust doors have not been seen live (I never type a password and make no account on his site); proven end to end in the sandbox against the real SQL | his own try after the installs, then my read-only look |
-
+| O-45 | OPEN, DECISION D1 (his word): which package gets crm.evidence, audit, permissions and activities; the Lovable code guards and the endpoint map disagree (docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md section 6) | his word, final table in P10 |
+| O-46 | OPEN, DECISION D2 (his word): the founder CRM page reads the awam audit and permissions endpoints through a founder branch; after wave B3 it needs its own founder-lane door or it shows only the founder's own company | his word, founder lane |
+| O-47 | OPEN, DECISIONS D3 and D4 (his word): approvals four-eyes rule (requester may not decide, can_approve or owner or admin needed) and the security proof only for a domain the company verified | his word before B2 and B3 code |

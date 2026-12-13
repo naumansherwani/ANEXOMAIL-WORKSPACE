@@ -12068,6 +12068,10 @@
   {"id": "BL-AWAM-AUTH-61", "file": "server/rust/ansign_glue.rs", "must": "\\\"pre\\\":1,\\\"acct\\\":1", "status": "ok", "why": "AUTH-36: S2 and S3 (13 Dec 2026), found in code"},
   {"id": "BL-AWAM-AUTH-62", "file": "src/lib/account-doors.test.ts", "must": "a refusal, a forged answer or a busy engine is final: never the old road", "status": "ok", "why": "AUTH-35: S2 and S3 (13 Dec 2026), found in code"},
   {"id": "BL-AWAM-AUTH-63", "file": "docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md", "must": "T7 DBSC: HIS WORD 13 Dec 2026 03:30", "status": "ok", "why": "AUTH-38: S2 and S3 (13 Dec 2026), found in code"},
-  {"id": "BL-AWAM-AUTH-64", "file": "server/rust/ansign_core.rs", "must": "\"/rpc/session.\", \"/rpc/me.\"];", "status": "ok", "why": "AUTH-30: S2 and S3 (13 Dec 2026), the server signs the area me.*, found in code"}
+  {"id": "BL-AWAM-AUTH-64", "file": "server/rust/ansign_core.rs", "must": "\"/rpc/session.\", \"/rpc/me.\"];", "status": "ok", "why": "AUTH-30: S2 and S3 (13 Dec 2026), the server signs the area me.*, found in code"},
+  {"id": "BL-AWAM-BASE-1", "file": "docs/cursor-work/server/wave-b-look.sh", "must": "rows with NO company (a company filter hides them)", "status": "ok", "why": "BASE-1: the read-only wave B look asks the live database the shape of the 14 tables before any SQL is written."},
+  {"id": "BL-AWAM-BASE-2", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "THE TECHNOLOGY OF WAVE B", "status": "ok", "why": "BASE-2: technology B-T1 to B-T8 is written before wave B code."},
+  {"id": "BL-AWAM-BASE-3", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "FINDINGS OF THE LOVABLE FILES", "status": "ok", "why": "BASE-3: the findings W1..W8, S1..S6, C1..C7 are written with their fixes."},
+  {"id": "BL-AWAM-BASE-4", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "DECISIONS THAT NEED HIS WORD", "status": "ok", "why": "BASE-4: the decisions D1 to D4 are written for him."}
  ]
 }
