@@ -38,7 +38,10 @@ if [ -r "$BENV" ]; then
     BN="$(ssh -p 23 -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$BS/known_hosts" -o GlobalKnownHostsFile=/dev/null -o IdentitiesOnly=yes -i "$BK" "$BU" ls "$BD" 2>/dev/null | wc -l)"
     if [ "${BN:-0}" -gt 0 ]; then echo "   Storage Box copy of witness b: $BN file(s) are on the box (the copy arrives)"; else echo "   Storage Box copy of witness b: NO file on the box yet (it copies after a poll, about 30 seconds; if it stays empty send this line to Claude)"; fi
     echo "   Storage Box host key pinned (compare with the Hetzner Console once):"; ssh-keygen -lf "$BS/known_hosts" 2>/dev/null | sed 's/^/      /'
-    MF=0; [ -r "$BS/journal.jsonl" ] && MF="$(grep -c mirror_failed "$BS/journal.jsonl" 2>/dev/null | head -1)"; case "${MF:-0}" in ''|*[!0-9]*) MF=0;; esac; [ "$MF" -gt 0 ] && echo "   !! witness b journal records $MF failed copy(ies) to the box"
+    MF=0; [ -r "$BS/journal.jsonl" ] && MF="$(grep -c mirror_failed "$BS/journal.jsonl" 2>/dev/null | head -1)"; case "${MF:-0}" in ''|*[!0-9]*) MF=0;; esac; if [ "$MF" -gt 0 ]; then
+      LF="$(grep mirror_failed "$BS/journal.jsonl" 2>/dev/null | tail -1 | grep -o '"at":[0-9]*' | head -1 | cut -d: -f2)"; case "$LF" in ''|*[!0-9]*) LF=0;; esac
+      if [ "$LF" -gt 0 ]; then LA=$(( ( $(date +%s) - LF ) / 60 )); echo "   !! witness b journal records $MF failed copy(ies) to the box; the LAST one was $LA minute(s) ago (a failure is journaled at most once in 10 minutes, so one old line with files on the box means it worked afterwards)"; else echo "   !! witness b journal records $MF failed copy(ies) to the box (time of the last one not readable)"; fi
+    fi
   else echo "   Storage Box copy of witness b: settings or key or pinned host key missing (run the box script, then the WEB line)"; fi
 fi
 SP="$(Q -c "select count(*) from public.org_split_view225")"
