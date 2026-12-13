@@ -11,7 +11,7 @@ Rules of this file:
 - What is ALREADY GREEN (not in this table) is Part 1 of `docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md`.
 
 ## HIS 14 Dec 2026 03:36 PKT WORD (STANDING, it changes the table below where they differ)
-- ROW 1 IS CLAUDE'S WORK, NOT HIS ("TUM KHUDI KERO TUMHARA KAAM HAI"): Claude never types a password on the live site, so the try runs ON HIS SERVER through the real Rust doors: `docs/cursor-work/server/signin-try.sh` (own registered test account signin.try.test@anexomail.com, passwords made inside the script and never printed). His only part is pasting its one line.
+- ROW 1 IS CLAUDE'S WORK, NOT HIS ("TUM KHUDI KERO TUMHARA KAAM HAI"): Claude never types a password on the live site, so the try runs ON HIS SERVER through the real Rust doors: `docs/cursor-work/server/signin-try.sh`. CORRECTED BY HIS 03:46 WORD: NO NEW ACCOUNT (there are already 7 test accounts); it uses HIS existing account alikhan@anexomail.com, asks his password twice at a silent prompt, never prints or stores it, and leaves his password exactly as it was (a temporary password is set by the reset step and changed back by the password change step; if anything stops half way the exit step puts his password back). His only part is that one line.
 - DBSC FIRST BINDING: not a task of his; it happens by itself at the next sign-in in Chrome. Never listed as his work again.
 - NEVER LISTED AGAIN AS OPEN OR AS HIS WORK: the three account-writing doors (security.runProof, crm.decideApproval, crm.assignShared) and a signed head seen live. They are actions of a customer's own admin; they are GREEN as proven in code and tests (his word: "YEH GREEN HAI").
 - 390 / 820 PHONE AND TABLET LOOKS, FIREFOX AND SAFARI: all done together BEFORE LAUNCH, not now.
