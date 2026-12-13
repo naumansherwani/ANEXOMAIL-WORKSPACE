@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach } from "bun:test";
 import { parseSignedFrame, classifyFrame, PRE_DISPATCH_CODES } from "./kernel/boot";
-import { SEAL_DOMAIN, SEAL_HEADER, SEAL_ALG, sealMessage } from "./answer-verify";
+import { SEAL_DOMAIN, SEAL_HEADER, SEAL_ALG, sealMessage, AREA_B1 } from "./answer-verify";
 import { readFileSync } from "node:fs";
 import { ApiError } from "./api";
 import { Kernel } from "./kernel/kernel";
@@ -125,7 +125,12 @@ describe("P4 AW-R52-A: the browser checks every answer of a verified door", () =
     const listOf = (name: string) => [...(rust.match(new RegExp(name + ": &\\[&str\\] = &\\[([^\\]]*)\\]"))?.[1] ?? "").matchAll(/"\/rpc\/([^"]+)"/g)].map((m) => m[1]);
     const server = [...listOf("SIGNED_PREFIXES"), ...listOf("SIGNED_AREAS")];
     expect(server.length).toBe(18); // S1: session. joined; S2 and S3 (13 Dec 2026): the account doors after sign-in (me.) joined
-    expect(server).toEqual([...VERIFIED_PREFIXES]);
+    // wave B1 (13 Dec 2026): the settings area is its own list on both sides
+    const areaB = listOf("SIGNED_AREAS_B");
+    expect(areaB).toEqual([...AREA_B1]);
+    expect([...server, ...areaB]).toEqual([...VERIFIED_PREFIXES]);
+    for (const p of ["settings.list", "settings.drift", "settings.schedule", "settings.blastRadius"]) expect(isVerifiedProcedure(p)).toBe(true);
+    for (const p of ["settings", "settingsx.drift", "setting.drift"]) expect(isVerifiedProcedure(p)).toBe(false);
   });
 });
 

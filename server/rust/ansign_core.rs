@@ -88,6 +88,8 @@ pub fn parse_seal(h: &str) -> Option<&str> {
 const SIGNED_PREFIXES: &[&str] = &["/rpc/dashboard.", "/rpc/org."];
 /// WT-ALL (13 Dec 2026): the other Rust areas of the Business screens.
 const SIGNED_AREAS: &[&str] = &["/rpc/mail.", "/rpc/calendar.", "/rpc/crm.", "/rpc/work.", "/rpc/people.", "/rpc/analytics.", "/rpc/team.", "/rpc/security.", "/rpc/contacts.", "/rpc/workspace.", "/rpc/storage.", "/rpc/companies.", "/rpc/search.", "/rpc/file.", "/rpc/session.", "/rpc/me."];
+/// Wave B1 (13 Dec 2026, AW-FOUNDATION): the settings doors joined the signed areas (security. and crm. already are). Equal to AREA_B1 in src/lib/answer-verify.ts (a test keeps them equal).
+const SIGNED_AREAS_B: &[&str] = &["/rpc/settings."];
 
 /// S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact paths only (never a prefix), so auth.session and every
 /// other auth.* door stay unsigned. Their answers carry the two signatures over the browser's nonce; the mac and seal need a session key,
@@ -101,7 +103,7 @@ pub const SIGNED_EXACT_S2: &[&str] = &["/rpc/auth.signup", "/rpc/auth.signup.app
 pub const SIGNED_EXACT_AFTER: &[&str] = &["/rpc/auth.passkey.status", "/rpc/auth.passkey.list", "/rpc/auth.passkey.delete", "/rpc/auth.passkey.register.options", "/rpc/auth.passkey.register.verify", "/rpc/auth.recovery.generate"];
 
 pub fn is_signed_path(path: &str) -> bool {
-    SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
+    SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).chain(SIGNED_AREAS_B.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
 
 /// A nonce is exactly 32 lowercase hex characters (16 random bytes from the browser).
@@ -210,6 +212,9 @@ mod tests {
         // the account doors after sign-in (me.*) are a signed area; a look-alike is not
         assert!(is_signed_path("/rpc/me.password.change") && is_signed_path("/rpc/me.recovery.get"));
         assert!(!is_signed_path("/rpc/me") && !is_signed_path("/rpc/mex.password.change") && !is_signed_path("/rpc/meta.x"));
+        // wave B1: the settings doors are a signed area; a look-alike is not
+        assert!(is_signed_path("/rpc/settings.drift") && is_signed_path("/rpc/settings.schedule") && is_signed_path("/rpc/settings.list"));
+        assert!(!is_signed_path("/rpc/settings") && !is_signed_path("/rpc/settingsx.drift") && !is_signed_path("/rpc/setting.drift"));
         // ORG-S1: every Org door is signed, a look-alike name or the bare prefix is not
         assert!(is_signed_path("/rpc/org.overview"));
         assert!(is_signed_path("/rpc/org.members.revoke"));

@@ -3,7 +3,7 @@
 //   settings.list{scope} | explain{key} | save{key,value,reason?} | history{key?} | revert{version_id}        (Bun /api/settings/*)
 //   integrations.providers | connections | connect | disconnect | migrations | startMigration | controlMigration | delivery | exports | export   (Bun /api/integrations/*)
 //   founderSettings.overview | founderIntegrations.overview | founderSecurity.overview                         FOUNDER ONLY (Bun mein har login wala dekh sakta tha — LOOPHOLE band)
-// Sab plans (login). Business settings (blast/simulate/drift/schedule) aur Leo actions Bun par rehte hain (404 procedure_not_in_rust => client fallback).
+// All plans (signed in). Wave B1 (13 Dec 2026, SQL E234): blastRadius, simulate, drift, scheduled, schedule, scheduleCancel are Rust doors; save and revert write through ONE SQL door; schedule_loop is the timer. Leo actions stay out.
 // LOOPHOLES band: (1) founder overviews sirf founder_accounts; (2) migration target_mailbox agar kisi aur org ka mailbox hai to 403;
 //   (3) host/port/account/domain/scope/format/key/uuid sab validate (PostgREST filter mein kuch bhi nahi jata); (4) oauth connect 501 ki jagah 422 oauth_client_pending (Rule 59).
 // ============================================================================
@@ -112,38 +112,69 @@ fn setting_json(d: &Value, v: Option<&Value>) -> Value {
     })
 }
 
-async fn write_setting(uid: &str, key: &str, value: &str, reason: Option<&str>, by: &str) -> Result<Value, Resp> {
-    let (u, k) = (enc(uid), enc(key));
-    let q_d = format!("setting_defs?select={DEF_COLS}&key=eq.{k}&limit=1");
-    let q_p = format!("setting_values?select=value&user_id=eq.{u}&key=eq.{k}&limit=1");
-    let (d, p) = tokio::join!(crate::sb_select(&q_d), crate::sb_select(&q_p));
-    let def = match first(d) {
-        Some(x) => x,
-        None => return Err(fail(StatusCode::UNPROCESSABLE_ENTITY, "unknown_setting", "unknown setting")),
+/// One SQL door (E234 setting_write234): the value, its history row and the SHA-256 + SHA-512 ledger line are ONE transaction. `value` None = back to "not set".
+async fn write_setting(uid: &str, key: &str, value: Option<&str>, reason: Option<&str>, by: &str, kind: &str) -> Result<Value, Resp> {
+    let r = match crate::sb_rpc("setting_write234", json!({ "p_user": uid, "p_key": key, "p_value": value, "p_reason": reason, "p_by": by, "p_kind": kind })).await {
+        Ok(v) => v,
+        Err(e) => return Err(door_fail("setting_write234", &e)),
     };
-    let prev = first(p).and_then(|r| r.get("value").cloned()).unwrap_or(Value::Null);
-    let saved = match crate::sb_upsert(
-        "setting_values",
-        "user_id,key",
-        json!({ "user_id": uid, "key": key, "value": value, "updated_at": c_iso(), "updated_by": by }),
-    )
-    .await
-    {
-        Ok(v) => first(Ok(v)).unwrap_or(Value::Null),
-        Err(e) => return Err(db_fail(&e)),
-    };
-    if let Err(e) = crate::sb_insert(
-        "setting_versions",
-        json!({
-            "user_id": uid, "key": key, "from_value": prev, "to_value": value, "changed_by": by, "reason": reason,
-            "blast": { "affects": def.get("affects").cloned().unwrap_or(json!([])), "reversible": def.get("reversible") }
-        }),
-    )
-    .await
-    {
-        eprintln!("[setx.version] {e}");
+    if r.get("ok").and_then(|b| b.as_bool()) != Some(true) {
+        return Err(refused(&r, true));
     }
-    Ok(setting_json(&def, Some(&saved)))
+    let def = r.get("def").cloned().unwrap_or(Value::Null);
+    Ok(setting_json(&def, r.get("saved").filter(|s| !s.is_null())))
+}
+
+/// A SQL door that could not be reached: the reason goes to the engine log (code and message only), the customer gets a plain line.
+fn door_fail(func: &str, e: &str) -> Resp {
+    eprintln!("[setx] door {func} failed: {}", e.chars().take(300).collect::<String>());
+    fail(StatusCode::INTERNAL_SERVER_ERROR, "settings_failed", "This could not be done right now. Please try again.")
+}
+
+/// A refusal the SQL door answered as data: its own code, the status of the rule table, plain English words.
+fn refused(r: &Value, write: bool) -> Resp {
+    let code = r.get("error").and_then(|e| e.as_str()).unwrap_or("refused").to_string();
+    let status = StatusCode::from_u16(c::door_status(&code, write)).unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);
+    fail(status, &code, c::door_words(&code))
+}
+
+async fn door(func: &str, body: Value, write: bool) -> Result<Value, Resp> {
+    match crate::sb_rpc(func, body).await {
+        Ok(v) if v.get("ok").and_then(|b| b.as_bool()) == Some(false) => Err(refused(&v, write)),
+        Ok(v) => Ok(v),
+        Err(e) => Err(door_fail(func, &e)),
+    }
+}
+
+/// THE TIMER (finding W4): the engine applies due scheduled changes itself, every 30 seconds, through ONE SQL door that claims each row once.
+/// SETTINGS_TIMER=off switches it off. A failed round is logged and tried again; it never stops the engine.
+pub async fn schedule_loop() {
+    if std::env::var("SETTINGS_TIMER").map(|v| v == "off").unwrap_or(false) {
+        eprintln!("[setx] settings timer OFF by SETTINGS_TIMER");
+        return;
+    }
+    eprintln!("[setx] settings timer ON, every 30s");
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(30));
+    tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut warned = false;
+    loop {
+        tick.tick().await;
+        match crate::sb_rpc("setting_schedule_run234", json!({ "p_limit": 50 })).await {
+            Ok(v) => {
+                warned = false;
+                let n = |k: &str| v.get(k).and_then(|x| x.as_i64()).unwrap_or(0);
+                if n("applied") + n("rolled_back") + n("rollback_skipped") + n("failed") > 0 {
+                    eprintln!("[setx] timer: applied {} rolled_back {} rollback_skipped {} failed {}", n("applied"), n("rolled_back"), n("rollback_skipped"), n("failed"));
+                }
+            }
+            Err(e) => {
+                if !warned {
+                    eprintln!("[setx] timer round failed (SQL E234 installed?): {}", e.chars().take(200).collect::<String>());
+                    warned = true;
+                }
+            }
+        }
+    }
 }
 
 fn c_iso() -> String {
@@ -224,7 +255,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 None => return fail(StatusCode::BAD_REQUEST, "value_required", "value required"),
             };
             let reason = jstr(input.get("reason")).filter(|r| !r.trim().is_empty());
-            match write_setting(&uid, &key, &value, reason.as_deref(), "self").await {
+            match write_setting(&uid, &key, Some(&value), reason.as_deref(), "self", "save").await {
                 Ok(s) => crate::ok(s).into_response(),
                 Err(r) => r,
             }
@@ -262,16 +293,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Err(e) => return db_fail(&e),
             };
             let key = ver.get("key").and_then(|k| k.as_str()).unwrap_or("").to_string();
-            // BUG FIX (Chrome live 04:47): pehli baar badli hui setting ki from_value NULL hoti hai (tab tak default chal raha tha);
-            // pehle revert "" likh deta tha => toggle "Off/Risky" reh jata tha. Ab NULL ho to setting ka default_value wapas.
-            let from = match jstr(ver.get("from_value")) {
-                Some(f) => f,
-                None => {
-                    let q_def = format!("setting_defs?select=default_value&key=eq.{}&limit=1", enc(&key));
-                    first(crate::sb_select(&q_def).await).and_then(|d| jstr(d.get("default_value"))).unwrap_or_default()
-                }
-            };
-            let out = match write_setting(&uid, &key, &from, Some(&format!("revert of {vid}")), "revert").await {
+            // A first change has no "from" value (the default applied until then): revert puts the setting back to "not set", so the default applies again.
+            let from = jstr(ver.get("from_value"));
+            let out = match write_setting(&uid, &key, from.as_deref(), Some(&format!("revert of {vid}")), "revert", "revert").await {
                 Ok(s) => s,
                 Err(r) => return r,
             };
@@ -279,6 +303,78 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 eprintln!("[setx.revert] {e}");
             }
             crate::ok(out).into_response()
+        }
+        // ---- wave B1 (13 Dec 2026, SQL E234): the six doors that were Bun-only. Reads and writes go through SQL doors; the company filter is in the database.
+        "settings.blastRadius" => {
+            let key = st(input, "key");
+            if key.is_empty() || !c::key_ok(&key) {
+                return fail(StatusCode::NOT_FOUND, "unknown_setting", c::door_words("unknown_setting"));
+            }
+            match door("setting_blast234", json!({ "p_user": uid, "p_key": key }), false).await {
+                Ok(mut v) => {
+                    if let Some(o) = v.as_object_mut() {
+                        o.remove("ok");
+                    }
+                    crate::ok(v).into_response()
+                }
+                Err(r) => r,
+            }
+        }
+        "settings.simulate" => {
+            let key = st(input, "key");
+            if key.is_empty() {
+                return fail(StatusCode::BAD_REQUEST, "key_required", c::door_words("key_required"));
+            }
+            if !c::key_ok(&key) {
+                return fail(StatusCode::NOT_FOUND, "unknown_setting", c::door_words("unknown_setting"));
+            }
+            let value = jstr(input.get("value")).unwrap_or_default();
+            // simulate answers ok:false when it has warnings, so it does not go through door() (that would read it as a refusal)
+            match crate::sb_rpc("setting_simulate234", json!({ "p_user": uid, "p_key": key, "p_value": value })).await {
+                Ok(v) if v.get("error").is_some() => refused(&v, false),
+                Ok(v) => crate::ok(json!({ "ok": v.get("ok"), "warnings": v.get("warnings"), "blast": v.get("blast") })).into_response(),
+                Err(e) => door_fail("setting_simulate234", &e),
+            }
+        }
+        "settings.drift" => match crate::sb_rpc("setting_drift234", json!({ "p_user": uid })).await {
+            Ok(v) => crate::ok(v).into_response(),
+            Err(e) => door_fail("setting_drift234", &e),
+        },
+        "settings.scheduled" => match crate::sb_rpc("setting_schedule_list234", json!({ "p_user": uid })).await {
+            Ok(v) => crate::ok(v).into_response(),
+            Err(e) => door_fail("setting_schedule_list234", &e),
+        },
+        "settings.schedule" => {
+            let key = st(input, "key");
+            let to = jstr(input.get("to_value"));
+            let at = st(input, "apply_at");
+            if key.is_empty() || to.is_none() || at.is_empty() {
+                return fail(StatusCode::BAD_REQUEST, "key_to_value_apply_at_required", c::door_words("key_to_value_apply_at_required"));
+            }
+            if !c::key_ok(&key) {
+                return fail(StatusCode::NOT_FOUND, "unknown_setting", c::door_words("unknown_setting"));
+            }
+            let mins = match c::rollback_minutes_text(&jstr(input.get("auto_rollback_minutes")).unwrap_or_default()) {
+                Ok(m) => m,
+                Err(()) => return fail(StatusCode::UNPROCESSABLE_ENTITY, "rollback_minutes_out_of_range", c::door_words("rollback_minutes_out_of_range")),
+            };
+            match door("setting_schedule_add234", json!({ "p_user": uid, "p_key": key, "p_to": to, "p_apply_at": at, "p_rollback_minutes": mins }), false).await {
+                Ok(v) => crate::ok(v.get("change").cloned().unwrap_or(Value::Null)).into_response(),
+                Err(r) => r,
+            }
+        }
+        "settings.scheduleCancel" => {
+            let id = st(input, "id");
+            if id.is_empty() {
+                return fail(StatusCode::BAD_REQUEST, "id_required", c::door_words("id_required"));
+            }
+            if !c::uuid_ok(&id) {
+                return fail(StatusCode::NOT_FOUND, "not_scheduled", c::door_words("not_scheduled"));
+            }
+            match door("setting_schedule_cancel234", json!({ "p_user": uid, "p_id": id }), false).await {
+                Ok(v) => crate::ok(v.get("change").cloned().unwrap_or(Value::Null)).into_response(),
+                Err(r) => r,
+            }
         }
         "founderSettings.overview" => {
             let now = now_secs();

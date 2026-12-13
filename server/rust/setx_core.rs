@@ -1,14 +1,21 @@
 // setx_core — Batch D: Settings (Time Machine) + Integrations + founder overviews, sirf HISAAB (std-only, serde_json nahi).
 // Bun twins: server/routes/settings.ts, integrations.ts, security.ts (founder overview). I/O setx_glue.rs mein.
-// Business-only settings (blastRadius, simulate, drift, scheduled, schedule, cancel) aur Leo actions (ai_soon) JAAN-BOOJH kar yahan NAHI —
-// woh qadam 11 / AI plan ke saath aayenge; Rust unhein 404 procedure_not_in_rust deta hai to client Bun par girta hai (Rule 59).
+// Wave B1 (13 Dec 2026, SQL E234): the six Business settings doors (blastRadius, simulate, drift, scheduled, schedule, scheduleCancel) are Rust doors now;
+// every write goes through one SQL door. Leo actions (ai_soon) stay out on purpose.
 
-pub const PROCS: [&str; 18] = [
+pub const PROCS: [&str; 24] = [
     "settings.list",
     "settings.explain",
     "settings.save",
     "settings.history",
     "settings.revert",
+    // wave B1 (13 Dec 2026, SQL E234): the six Business doors that were Bun-only
+    "settings.blastRadius",
+    "settings.simulate",
+    "settings.drift",
+    "settings.scheduled",
+    "settings.schedule",
+    "settings.scheduleCancel",
     "founderSettings.overview",
     "integrations.providers",
     "integrations.connections",
@@ -149,21 +156,90 @@ pub fn iso_utc(epoch: i64) -> String {
     format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", secs / 3600, (secs % 3600) / 60, secs % 60)
 }
 
+/// Wave B1 (SQL E234): the HTTP status of a refusal the SQL door answers as data. `write` = save and revert keep the 422 the Rust twin always used for an unknown setting.
+pub fn door_status(error: &str, write: bool) -> u16 {
+    match error {
+        "unauthorized" => 401,
+        "key_required" | "id_required" | "value_required" | "key_to_value_apply_at_required" | "bad_request" => 400,
+        "unknown_setting" => {
+            if write {
+                422
+            } else {
+                404
+            }
+        }
+        "not_scheduled" => 404,
+        "too_many_scheduled" => 429,
+        _ => 422,
+    }
+}
+
+/// Plain English for every refusal of the settings doors (no other language in a customer sentence).
+pub fn door_words(error: &str) -> &'static str {
+    match error {
+        "unauthorized" => "Please sign in again.",
+        "key_required" => "Choose a setting first.",
+        "id_required" => "Choose a scheduled change first.",
+        "value_required" => "A value is needed.",
+        "key_to_value_apply_at_required" => "A setting, a value and a time are needed.",
+        "unknown_setting" => "This setting does not exist.",
+        "toggle_needs_true_or_false" => "A switch takes only on or off.",
+        "number_required" => "A number is needed.",
+        "value_not_allowed" => "This value is not one of the allowed choices.",
+        "value_too_long" => "This value is too long.",
+        "bad_time" => "This is not a valid date and time.",
+        "time_in_the_past" => "Choose a time in the future.",
+        "time_too_far" => "Choose a time within one year.",
+        "rollback_minutes_out_of_range" => "The automatic rollback can be between 5 minutes and 7 days.",
+        "not_reversible" => "This change cannot be undone, so it cannot have an automatic rollback.",
+        "too_many_scheduled" => "You already have 50 scheduled changes. Cancel one first.",
+        "not_scheduled" => "This change is not waiting any more.",
+        _ => "This change could not be made.",
+    }
+}
+
+/// The rollback minutes of a schedule request given as text: empty = none, otherwise a whole number (the SQL door checks the range).
+pub fn rollback_minutes_text(s: &str) -> Result<Option<i64>, ()> {
+    let s = s.trim();
+    if s.is_empty() {
+        return Ok(None);
+    }
+    s.parse::<i64>().map(Some).map_err(|_| ())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn names() {
-        assert_eq!(PROCS.len(), 18);
+        assert_eq!(PROCS.len(), 24);
         assert!(owns_name("settings.save"));
         assert!(owns_name("integrations.delivery"));
-        assert!(!owns_name("settings.drift"));
-        assert!(!owns_name("settings.simulate"));
+        assert!(owns_name("settings.drift"));
+        assert!(owns_name("settings.simulate"));
+        assert!(owns_name("settings.blastRadius") && owns_name("settings.scheduled") && owns_name("settings.schedule") && owns_name("settings.scheduleCancel"));
         assert!(!owns_name("integrations.leoActions"));
         assert!(founder_only("founderSettings.overview"));
         assert!(founder_only("founderSecurity.overview"));
         assert!(!founder_only("settings.list"));
+    }
+    #[test]
+    fn wave_b1_door_rules() {
+        assert_eq!(door_status("unknown_setting", true), 422);
+        assert_eq!(door_status("unknown_setting", false), 404);
+        assert_eq!(door_status("too_many_scheduled", false), 429);
+        assert_eq!(door_status("time_in_the_past", false), 422);
+        assert_eq!(door_status("unauthorized", false), 401);
+        assert_eq!(door_status("id_required", false), 400);
+        for e in ["unknown_setting", "bad_time", "time_in_the_past", "not_reversible", "too_many_scheduled", "not_scheduled", "anything_else"] {
+            let w = door_words(e);
+            assert!(w.is_ascii() && w.ends_with('.'), "plain English sentence for {e}");
+        }
+        assert_eq!(rollback_minutes_text(""), Ok(None));
+        assert_eq!(rollback_minutes_text(" 45 "), Ok(Some(45)));
+        assert!(rollback_minutes_text("soon").is_err());
+        assert!(rollback_minutes_text("1.5").is_err());
     }
     #[test]
     fn scopes_and_keys() {

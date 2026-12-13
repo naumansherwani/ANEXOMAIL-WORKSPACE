@@ -226,7 +226,12 @@ CFG={
     };
 """, 'mail_identity: active workspace', 'active_organisation_id").and_then'),
             ]},
- "setx": {"public": False, "label": "setx", "procs": ['"settings.list"','"settings.explain"','"settings.save"','"settings.history"','"settings.revert"','"founderSettings.overview"','"integrations.providers"','"integrations.connections"','"integrations.connect"','"integrations.disconnect"','"integrations.migrations"','"integrations.startMigration"','"integrations.controlMigration"','"integrations.delivery"','"integrations.exports"','"integrations.export"','"founderIntegrations.overview"','"founderSecurity.overview"']},
+ "setx": {"public": False, "label": "setx", "procs": ['"settings.list"','"settings.explain"','"settings.save"','"settings.history"','"settings.revert"','"founderSettings.overview"','"integrations.providers"','"integrations.connections"','"integrations.connect"','"integrations.disconnect"','"integrations.migrations"','"integrations.startMigration"','"integrations.controlMigration"','"integrations.delivery"','"integrations.exports"','"integrations.export"','"founderIntegrations.overview"','"founderSecurity.overview"','"settings.blastRadius"','"settings.simulate"','"settings.drift"','"settings.scheduled"','"settings.schedule"','"settings.scheduleCancel"'],
+           # wave B1 (13 Dec 2026, SQL E234): the timer that applies due scheduled settings changes (SETTINGS_TIMER=off switches it off)
+           "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // wave B1 — settings timer: due scheduled changes are applied by the engine through SQL E234 (one claim per row)\n    tokio::spawn(setx_glue::schedule_loop());\n',
+              'main: settings schedule timer', 'setx_glue::schedule_loop')]},
  # basx (Rule 52/56): Basic-baaqi chhote endpoints (storage/support/setActive), sab plans. PUBLIC proc: support.sla (landing SLA). Koi SQL nahi.
  "basx": {"public": True, "label": "basx", "procs": ['"storage.state"','"storage.preflight"','"storage.reserve"','"storage.commit"','"storage.release"','"support.sla"','"support.drafts"','"support.draftDiscard"','"workspace.setActive"'],
           "public_call": "public(&proc, &input)"},

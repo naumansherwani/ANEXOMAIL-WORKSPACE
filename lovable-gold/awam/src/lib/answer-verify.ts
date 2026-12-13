@@ -27,7 +27,9 @@ const FIRST_VERIFIED: readonly string[] = ["dashboard.", "org."];
 const AREA_S1: readonly string[] = ["mail.", "calendar.", "crm.", "work.", "people.", "analytics.", "team.", "security.", "contacts.", "workspace.", "storage.", "companies.", "search.", "file.", "session."];
 /** S2 and S3 (13 Dec 2026): the account doors after sign-in (me.*) joined the signed areas. */
 const AREA_VERIFIED: readonly string[] = [...AREA_S1, "me."];
-export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED];
+/** Wave B1 (13 Dec 2026, AW-FOUNDATION): the settings doors joined the signed areas. Equal to SIGNED_AREAS_B in server/rust/ansign_core.rs (a test keeps them equal). */
+export const AREA_B1: readonly string[] = ["settings."];
+export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED, ...AREA_B1];
 /** S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact names only; equal to SIGNED_EXACT in server/rust/ansign_core.rs (a test keeps them equal). */
 export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh"];
 /** S2 and S3 (13 Dec 2026): every other door before sign-in. Equal to SIGNED_EXACT_S2 in server/rust/ansign_core.rs (a test keeps them equal). They need the key page to say "acct":1. */

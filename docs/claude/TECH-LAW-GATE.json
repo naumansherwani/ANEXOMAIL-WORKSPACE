@@ -12072,6 +12072,15 @@
   {"id": "BL-AWAM-BASE-1", "file": "docs/cursor-work/server/wave-b-look.sh", "must": "rows with NO company (a company filter hides them)", "status": "ok", "why": "BASE-1: the read-only wave B look asks the live database the shape of the 14 tables before any SQL is written."},
   {"id": "BL-AWAM-BASE-2", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "THE TECHNOLOGY OF WAVE B", "status": "ok", "why": "BASE-2: technology B-T1 to B-T8 is written before wave B code."},
   {"id": "BL-AWAM-BASE-3", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "FINDINGS OF THE LOVABLE FILES", "status": "ok", "why": "BASE-3: the findings W1..W8, S1..S6, C1..C7 are written with their fixes."},
-  {"id": "BL-AWAM-BASE-4", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "DECISIONS THAT NEED HIS WORD", "status": "ok", "why": "BASE-4: the decisions D1 to D4 are written for him."}
+  {"id": "BL-AWAM-BASE-4", "file": "docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md", "must": "DECISIONS THAT NEED HIS WORD", "status": "ok", "why": "BASE-4: the decisions D1 to D4 are written for him."},
+  {"id": "BL-AWAM-BASE-5", "file": "docs/cursor-work/sql/E234_settings_doors_and_timer.sql", "must": "setting_schedule_run234", "status": "ok", "why": "BASE-5: the timer door of E234."},
+  {"id": "BL-AWAM-BASE-6", "file": "docs/cursor-work/sql/E234_settings_doors_and_timer.sql", "must": "setting_write234", "status": "ok", "why": "BASE-5: one door per settings change."},
+  {"id": "BL-AWAM-BASE-7", "file": "docs/cursor-work/sql/E234_settings_doors_and_timer.sql", "must": "setting_wall_drift234", "status": "ok", "why": "BASE-5: the wall census of the settings tables."},
+  {"id": "BL-AWAM-BASE-8", "file": "docs/cursor-work/sql/CHECK_E234.sql", "must": "E234", "status": "ok", "why": "BASE-5: the CHECK file of E234."},
+  {"id": "BL-AWAM-BASE-9", "file": "server/rust/setx_glue.rs", "must": "schedule_loop", "status": "ok", "why": "BASE-8: the Rust timer of scheduled settings."},
+  {"id": "BL-AWAM-BASE-10", "file": "server/rust/setx_core.rs", "must": "fn door_words", "status": "ok", "why": "BASE-8: plain English refusals of the settings doors."},
+  {"id": "BL-AWAM-BASE-11", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "setx_glue::schedule_loop", "status": "ok", "why": "BASE-8: the installer starts the timer."},
+  {"id": "BL-AWAM-BASE-12", "file": "server/rust/ansign_core.rs", "must": "SIGNED_AREAS_B", "status": "ok", "why": "BASE-9: settings. is a signed area on the server."},
+  {"id": "BL-AWAM-BASE-13", "file": "src/lib/answer-verify.ts", "must": "AREA_B1", "status": "ok", "why": "BASE-9: settings. is a verified area in the browser."}
  ]
 }
