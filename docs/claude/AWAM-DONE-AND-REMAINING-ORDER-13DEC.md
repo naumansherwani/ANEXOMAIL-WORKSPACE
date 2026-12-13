@@ -35,6 +35,7 @@ STANDING RULES THAT DECIDE THE ORDER (his words, not mine): (1) the Lovable gold
 | D19 | Witness b copy to the Storage Box works: the one failed copy in the journal is 136 minutes old and files are on the box (O-60) | his WEB paste 14 Dec 00:0x |
 | D20 | Business Premium and Business Max plan cards with every number of his table and the same checkout button (BASE-28) | his WEB paste + my live Chrome 14 Dec 01:3x |
 | D21 | Seat compliance by the BUYER: E238 on his live database, CHECK_E238 16 of 16, no company over its cap, no account waiting without a package; no silent Basic 5 (BASE-30, BASE-31) | his SQL paste 14 Dec 02:01 |
+| D22 | Every plan card ends with the policy page line, the policy page shows Users and seats with his approved words, the Back button returns to the same page (only pages of this site), the footer links to the policy page (BASE-32, BASE-33) | his WEB paste + my live Chrome 14 Dec 02:2x |
 
 ## PART 2. IN CODE OR INSTALLED, BUT NOT FULLY GREEN (each waits for ONE named thing, not for my code)
 

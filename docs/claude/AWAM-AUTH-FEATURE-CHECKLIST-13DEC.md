@@ -41,6 +41,10 @@
 | AUTH-36 | Installer: module acctx (needs loginx, sessx, authx, ansign; brings vault_core and the passkey files), key page says acct:1 so an older engine is never asked, post-check auth.reset | docs/cursor-work/server/rust-engine-install.sh; server/rust/ansign_glue.rs | IN CODE, tested, NOT INSTALLED |
 | AUTH-37 | End to end through the real Rust code against the real SQL E233 and an auth-service stand-in with a local mail server: 70+ assertions (refusals, hold, good sign-up, same forgot answer, mail, link, password change ends others, reset ends all, ledger verifies, no password and no address anywhere) | scratch harness acctx_e2e (not shipped); result in the record | IN CODE, tested, NOT INSTALLED |
 | AUTH-38 | DBSC (T7): HIS WORD 13 Dec 03:30 = yes, by the three proposals (Chrome bound, other browsers a normal session and not blocked; record first, lock later on his word with rollback; at the END after T1 to T6 are GREEN) | docs/claude/AWAM-SIGNIN-S0-AUDIT-13DEC.md T7 | DECIDED, starts after T1 to T6 are GREEN |
+| AUTH-39 | T7 S0: the DBSC way for awam written (no session cookie on awam, so the registration header carries the standard's authorization value = MAC over the E233 sid; ES256 only; observe first; Firefox and Safari never blocked) | docs/claude/AWAM-DBSC-T7-S0-14DEC.md | WRITTEN |
+| AUTH-40 | T7 SQL E239: dbsc keys per sign-in session, append-only SHA-256 AND SHA-512 ledger, refusals as data, census bound / not bound (counts only), walls, DDL guard, selftest | planned | NEXT CODE |
+| AUTH-41 | T7 Rust dbscx: registration header on every sign-in answer, dbsc.start and dbsc.refresh doors, bound cookie __Host-anx_dbsc, AWAM_DBSC off / observe / enforce | planned | NEXT CODE |
+| AUTH-42 | T7 screen: Devices list shows Bound to this device for a bound session (plain words) | planned | NEXT CODE |
 | AUTH-S2 | Sign-up, review request, onboarding, profile, address claim | AUTH-25, 26, 30, 32, 35 | IN CODE 13 Dec, NOT INSTALLED |
 | AUTH-S3 | Password (forgot, reset, change) and sign-in link | AUTH-27..31 | IN CODE 13 Dec, NOT INSTALLED |
 | AUTH-S4 | Two-step routes retired | planned, his word | NOT YET |

@@ -12147,6 +12147,7 @@
   {"id": "BL-AWAM-BASE-72", "file": "docs/cursor-work/server/package-table.py", "must": "TABLE AUTO TUM UPDATE KERO HAMESHA", "status": "ok", "why": "BASE-32: the package endpoint table is made from ENDPOINT-PACKAGE-MAP.csv by this script, never by hand."},
   {"id": "BL-AWAM-BASE-73", "file": "src/components/site/PolicyGuidanceLink.tsx", "must": "For further guidance, please visit our", "status": "ok", "why": "BASE-33: his 14 Dec 02:16 word, the last line of every plan card links to the policy page."},
   {"id": "BL-AWAM-BASE-74", "file": "src/routes/billing-policy.tsx", "must": "to={returnTarget(from)}", "status": "ok", "why": "BASE-33: the Back button returns straight to the page the person came from (internal paths only)."},
-  {"id": "BL-AWAM-BASE-75", "file": "src/components/site/SiteFooter.tsx", "must": "Billing & seats policy", "status": "ok", "why": "BASE-33: footer link added by his explicit order (MERA HUKAM HAI), verbatim in founder-commands.md."}
+  {"id": "BL-AWAM-BASE-75", "file": "src/components/site/SiteFooter.tsx", "must": "Billing & seats policy", "status": "ok", "why": "BASE-33: footer link added by his explicit order (MERA HUKAM HAI), verbatim in founder-commands.md."},
+  {"id": "BL-AWAM-AUTH-65", "file": "docs/claude/AWAM-DBSC-T7-S0-14DEC.md", "must": "authorization", "status": "ok", "why": "T7 S0: the awam DBSC way binds through the standard authorization value because awam has no session cookie."}
  ]
 }
