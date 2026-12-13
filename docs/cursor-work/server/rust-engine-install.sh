@@ -21,6 +21,7 @@
 #   secpx  -> server/rust/secpx_core.rs + secpx_glue.rs (wave B2: security.proof, security.runProof; needs dnsauth + security)  [SQL E235 pehle]
 #   crmw   -> server/rust/crmw_core.rs + crmw_glue.rs (wave B3: the nine CRM doors of crm.ts, four-eyes approvals)  [SQL E236 pehle]
 #   acctx  -> server/rust/acctx_core.rs + acctx_glue.rs (S2 + S3: sign-up, review request, forgot/reset password, sign-in link, me.* account doors; needs loginx, sessx, authx, ansign)  [SQL E233 pehle]
+#   dbscx  -> server/rust/dbscx_core.rs + dbscx_glue.rs (T7, 14 Dec 2026: device bound sessions the W3C DBSC way: dbsc.start, dbsc.refresh, the offer on a sign-in answer; OFF until AWAM_DBSC=observe; needs sessx, ansign, ring)  [SQL E239 pehle]
 #   loginx -> server/rust/loginx_core.rs + loginx_glue.rs (S1b: auth.login, auth.refresh as public Rust doors, signed Ed25519 AND ML-DSA-65; needs sessx, authx, ansign)  [SQL E233 pehle]
 #   wtrpc  -> server/rust/wtrpc_core.rs + wtrpc_glue.rs (WebTransport `/wt/rpc`: WASM kernel ka EK transport, har proc wohi dispatcher se; koi proc nahi rakhta)  [koi SQL nahi]
 #   analytics -> server/rust/analytics_core.rs + analytics_glue.rs (Analytics Center: response debt, thread economics, deep work, leaks, promise SLA, forecast, team, founder overview)  [pehle E89 SQL]
@@ -65,7 +66,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -92,6 +93,10 @@ MODS="${MODS# }"
 case " $MODS " in *" ansign "*) case " $MODS " in *" wtrpc "*) ;; *) echo "FAIL: module ansign needs module wtrpc (the session key for the answer MAC); install both"; exit 2;; esac;; esac
 # ORG-S3W (13 Dec 2026): wtrpc signs the answers of verified doors through ansign_glue (sign_for_wt), so the dependency holds both ways.
 case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module wtrpc needs module ansign (signed answers over WebTransport); install both"; exit 2;; esac;; esac
+# T7 (14 Dec 2026): dbscx (device bound sessions). The sign-in answers (loginx, acctx, the passkey doors) call dbscx_glue::offer and the Devices list (sessx) asks
+# dbscx_glue::bound_sids, so these modules travel together; dbscx itself uses sessx_core, the answer signer (the receipt) and the ring crate (ES256).
+for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
+case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module dbscx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
 case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
@@ -248,6 +253,10 @@ CFG={
  "authx": {"public": False, "label": "authx", "procs": ['"auth.session"']},
  # sessx (P7-AUTH AW-SIGNIN S1, 13 Dec 2026, SQL E233): the sign-in session doors. Rust ONLY (no Bun fallback). Their answers are signed (area /rpc/session. in ansign_core.rs).
  "sessx": {"public": False, "label": "sessx", "procs": ['"session.list"','"session.end"','"session.signout"']},
+ # dbscx (P7-AUTH AW-SIGNIN T7, 14 Dec 2026, SQL E239): device bound sessions. Two PUBLIC doors the BROWSER itself calls (no bearer token: the proof is the credential):
+ # dbsc.start and dbsc.refresh. OFF by default: without AWAM_DBSC=observe both answer unknown_proc and no sign-in answer carries the header.
+ "dbscx": {"public": True, "label": "dbscx", "procs": ['"dbsc.start"','"dbsc.refresh"'],
+           "public_call": "public(&proc, &input, &headers)"},
  "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"'],
             "public_call": "public(&proc, &input, &headers)"},
  # acctx (P7-AUTH AW-SIGNIN S2 + S3, 13 Dec 2026, SQL E233): the account doors. Before sign-in: sign-up, review request, forgot and reset password, sign-in link
@@ -815,6 +824,15 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> sessx: Rust ne session.list pakda (nakli login 401 = theek). SQL E233 pehle chali honi chahiye.";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> sessx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> sessx: jawab upar dekhein";;
+      esac;;
+    dbscx)
+      r="$(probe dbsc.start '{"input":{}}')"
+      echo "   dbsc.start (no proof): $r"
+      case "$r" in
+        *proof_required*) echo "   -> dbscx: device binding is ON (AWAM_DBSC=observe or enforce) and the door asks for a proof (400 = right).";;
+        *unknown_proc*) echo "   -> dbscx: device binding is OFF (the default; AWAM_DBSC is not set). Nothing is offered to any browser.";;
+        *procedure_not_in_rust*) echo "   -> dbscx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> dbscx: jawab upar dekhein";;
       esac;;
     loginx)
       r="$(probe auth.refresh '{"input":{}}')"

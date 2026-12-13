@@ -547,8 +547,8 @@ d27971088a9b1d88b42eece1646d51291373c7ff4862e70424ad1ed90843cb70  awam/src/i18n/
 bf697b84bef67177c26e52c2e9493bb876277d960525ba675789ea9d16076227  awam/src/lib/account-doors.ts
 0f06184f8b7786c276fffa70e5a14c3759e8394ad1c29824b9fa2aab63a155a1  awam/src/lib/account-export.ts
 a625a343f7b2dbacf0dfc709a9968c2733bf1fdeb062c24c582d8b99a8ba4ef2  awam/src/lib/account-integrity.ts
-98802b1ed6fb0ab8962a8be29b64f10850f01d7db39e751554662ad0dc069557  awam/src/lib/account-sessions-pure.test.ts
-090c53a4b49a66c4f56cba2b2eab4f3ad0ef84c4e6e1460d115c7aec70159d12  awam/src/lib/account-sessions-pure.ts
+4ee04c4f7496394e24acc6b119ae09e17fadd04e2e8174bbeec21db26283c882  awam/src/lib/account-sessions-pure.test.ts
+8d39640d7c4b303293bedfd7304059fbfb1b9754d6f39e2139dda62cad5a7a27  awam/src/lib/account-sessions-pure.ts
 ad73c48dac9e470ba038ecd170fa3c26d77078f120145269d51abd1906ca78ab  awam/src/lib/admin-center.ts
 c3dcc358b12405e665c8bca5d63183a7418917fad8913330d0b9be59387c63e0  awam/src/lib/ai-automation.ts
 5421085598a05ab6217ceeef2bc65af34080f0fbc64f6e7158cd754416865b1a  awam/src/lib/ai-billing.ts
@@ -772,7 +772,7 @@ b66da64d14f010b46d0d74844b731d3418cd57fc36f4b7878c4395215594e7ac  awam/src/route
 7c84de05263183d76eeb66447a64fcf08ec6b9ab124eeb7583a5a686339c8d1e  awam/src/routes/analytics.tsx
 bd39cb7bbbdcd535aa30fbfb9e40e4345ff9decb43adb25d94aa8e925a4b8023  awam/src/routes/anexochat.tsx
 a0ac7268bd4ade313444807b004502481ec69124f1977bace59d6688a078dbb2  awam/src/routes/anexovideocall.tsx
-536a1915f3fd52c670512142211cc241703b8ce0bbd11f3d04f88d7780eba03a  awam/src/routes/app.account.tsx
+19d2f047e3562ce457339d94b41fc61e259975d3af38caba38e2e83ab8ae35bd  awam/src/routes/app.account.tsx
 cb8efe1f397d00f0b4469b3108e292aaec1112d3407b5210542915e918ca102f  awam/src/routes/app.admin.addresses.tsx
 31b3299fc47298409240f01df70832bf795aed19429c5da832ecb57350f0a971  awam/src/routes/app.admin.audit.tsx
 a2feaf0782722940fd77fa54dfc2b9d2a26e9308159ae27ec50caf43ea359826  awam/src/routes/app.admin.diagnostics.tsx

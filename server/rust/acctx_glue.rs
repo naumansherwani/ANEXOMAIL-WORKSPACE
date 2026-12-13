@@ -626,13 +626,14 @@ async fn signup(input: &Value, h: &HeaderMap) -> Resp {
     }
     lg::touch(&uid, &token, h).await;
     let refresh = s(&j, "refresh_token");
-    crate::ok(json!({
+    let answer = crate::ok(json!({
         "token": token,
         "refresh_token": if refresh.is_empty() { Value::Null } else { json!(refresh) },
         "expires_at": j.get("expires_at").filter(|x| x.is_number()).cloned().unwrap_or(Value::Null),
         "confirmation_required": false, "family": family, "needs_passkey": !family, "needs_recovery": !family
     }))
-    .into_response()
+    .into_response();
+    crate::dbscx_glue::offer(answer, &token)
 }
 
 async fn signup_appeal(input: &Value, h: &HeaderMap) -> Resp {

@@ -97,6 +97,19 @@ fn name_rows(mut rows: Value) -> Value {
     rows
 }
 
+/// T7: a session whose device key is bound (SQL E239) carries bound = true; every other row carries bound = false. Nothing else of the binding leaves the engine.
+fn mark_bound(mut rows: Value, bound: &[String]) -> Value {
+    if let Some(a) = rows.as_array_mut() {
+        for r in a.iter_mut() {
+            let is = r.get("id").and_then(|x| x.as_str()).map(|id| bound.iter().any(|b| b.eq_ignore_ascii_case(id))).unwrap_or(false);
+            if let Some(o) = r.as_object_mut() {
+                o.insert("bound".into(), json!(is));
+            }
+        }
+    }
+    rows
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let (uid, _email) = match crate::auth_user(token).await {
         Some(v) => v,
@@ -115,7 +128,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 }
             }
             match door("session_list233", json!({ "p_user": uid, "p_sid": sid })).await {
-                Ok(v) => crate::ok(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([])))).into_response(),
+                Ok(v) => {
+                    let bound = crate::dbscx_glue::bound_sids(&uid).await;
+                    crate::ok(mark_bound(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([]))), &bound)).into_response()
+                }
                 Err(r) => r,
             }
         }

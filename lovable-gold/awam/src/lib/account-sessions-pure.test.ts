@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "./account-sessions-pure";
+import { boundMark, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "./account-sessions-pure";
 import { isVerifiedProcedure } from "./answer-verify";
 
 const base: DeviceSession = { id: "s", device: null, browser: null, ip: null, location: null, last_seen_at: "2026-12-13T00:00:00Z", current: false };
@@ -23,6 +23,14 @@ describe("AW-SIGNIN S1: the signed-in devices list", () => {
   test("a program is not a device", () => {
     expect(sessionLooksLikeServer({ ...base, browser: "Bun/1.2", device: "Computer" })).toBe(true);
     expect(sessionLooksLikeServer({ ...base, browser: "Chrome", device: "Windows" })).toBe(false);
+  });
+  test("T7: a bound session says so in plain words, an unbound one says nothing, and no technology word reaches the page", () => {
+    expect(boundMark({ ...base, bound: true })).toBe("Bound to this device");
+    expect(boundMark({ ...base, bound: false })).toBeNull();
+    expect(boundMark({ ...base })).toBeNull();
+    const src = readFileSync(new URL("../routes/app.account.tsx", import.meta.url), "utf8");
+    expect(src).toContain("boundMark(s)");
+    expect(src).not.toMatch(/DBSC|ES256|device bound session credentials/i);
   });
   test("refusals are said in plain words", () => {
     expect(sessionEndErrorText("session_not_found")).toBe("That device is already signed out.");

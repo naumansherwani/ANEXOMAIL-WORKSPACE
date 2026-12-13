@@ -505,7 +505,7 @@ async fn login_verify(input: &Value, headers: &HeaderMap) -> Resp {
     match mint_session(&email).await {
         Ok(m) => {
             save_session(&m, headers).await;
-            crate::ok(session_json(&m)).into_response()
+            crate::dbscx_glue::offer(crate::ok(session_json(&m)).into_response(), &m.access)
         }
         Err(c) => bad(&c),
     }
@@ -551,7 +551,7 @@ async fn recovery_redeem(input: &Value, headers: &HeaderMap) -> Resp {
             let mut out = session_json(&m);
             out["codes_left"] = r.get("codes_left").cloned().unwrap_or(json!(0));
             out["must_add_passkey"] = json!(true);
-            crate::ok(out).into_response()
+            crate::dbscx_glue::offer(crate::ok(out).into_response(), &m.access)
         }
         Err(c) => bad(&c),
     }

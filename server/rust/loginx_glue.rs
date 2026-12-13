@@ -182,7 +182,7 @@ pub(crate) async fn finish(j: &Value, email_hint: &str, h: &HeaderMap) -> Resp {
             o.insert("expires_at".into(), expires);
         }
     }
-    crate::ok(body).into_response()
+    crate::dbscx_glue::offer(crate::ok(body).into_response(), &token)
 }
 
 async fn refresh(input: &Value, h: &HeaderMap) -> Resp {

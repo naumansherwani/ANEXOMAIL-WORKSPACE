@@ -104,6 +104,30 @@ pub fn sign_header(k: &Keys, method: &str, path: &str, nonce: &str, ts: i64, bod
     Some(c::format_header(&k.kid, ts, &ed_sig, &pq_sig))
 }
 
+/// A server STATEMENT signed with BOTH keys (Ed25519 AND ML-DSA-65), in the shape of a signed answer header (v1.kid.ts.ed.pq). Used for the receipt of a device
+/// binding (dbscx_glue, SQL E239): anyone who holds the public answer keys can check it with the same rule as an answer. None when signing is off.
+pub(crate) fn sign_statement(path: &str, nonce: &str, body: &[u8]) -> Option<String> {
+    if !c::valid_nonce(nonce) {
+        return None;
+    }
+    sign_header(keys()?, "STATEMENT", path, nonce, now_s(), body, None)
+}
+
+/// Checks a statement of THIS server: the key id must be ours and BOTH signatures must verify (Ed25519 strict AND ML-DSA-65). Used by the tests and the receipt look.
+pub(crate) fn verify_statement(sig: &str, path: &str, nonce: &str, body: &[u8]) -> bool {
+    use ed25519_dalek::{Signature, VerifyingKey};
+    use fips204::traits::Verifier;
+    let Some(k) = keys() else { return false };
+    let Some((kid, ts, ed, pq)) = c::parse_header(sig) else { return false };
+    if kid != k.kid {
+        return false;
+    }
+    let msg = c::message("STATEMENT", path, nonce, ts, &c::hex_encode(&Sha256::digest(body)));
+    let ed_ok = <[u8; 64]>::try_from(ed.as_slice()).ok().is_some_and(|s| VerifyingKey::from_bytes(&k.ed_pub).is_ok_and(|vk| vk.verify_strict(msg.as_bytes(), &Signature::from_bytes(&s)).is_ok()));
+    let pq_ok = <[u8; m::SIG_LEN]>::try_from(pq.as_slice()).ok().is_some_and(|s| m::PublicKey::try_from_bytes(k.pq_pub).is_ok_and(|pk| pk.verify(msg.as_bytes(), &s, c::PQ_CTX)));
+    ed_ok && pq_ok
+}
+
 /// HMAC-SHA256 of `msg` with `key` (the E90 session key bytes: the hex text as UTF-8, exactly what the browser kernel uses). None only if the key is unusable.
 pub fn mac_hex(key: &[u8], msg: &str) -> Option<String> {
     let mut m = <Hmac<Sha256> as Mac>::new_from_slice(key).ok()?;

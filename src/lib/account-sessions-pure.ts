@@ -12,6 +12,8 @@ export type DeviceSession = {
   created_at?: string;
   current: boolean;
   known?: boolean;
+  /** T7 (SQL E239): the sign-in session holds a key in this device's own secure hardware (device bound session). Only Chrome-based browsers can bind today. */
+  bound?: boolean;
 };
 
 /** What this browser calls itself; the server turns it into "Chrome · Windows". Empty outside a browser. */
@@ -45,6 +47,11 @@ export function sessionTitle(s: DeviceSession): string {
 export function sessionMeta(s: DeviceSession, fmt: (iso: string) => string = (iso) => new Date(iso).toLocaleString()): string {
   const ip = s.ip && s.ip !== "127.0.0.1" && s.ip !== "::1" ? s.ip : null;
   return [s.location, ip, fmt(s.last_seen_at)].filter(Boolean).join(" · ");
+}
+
+/** T7: the plain words of the device binding mark. Shown only for a bound session; an unbound session (Firefox, Safari, older sign-ins) shows nothing. */
+export function boundMark(s: DeviceSession): string | null {
+  return s.bound === true ? "Bound to this device" : null;
 }
 
 /** The door answers short codes; the page says them in plain words. */

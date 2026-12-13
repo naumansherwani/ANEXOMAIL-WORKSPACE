@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
-import { browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "@/lib/account-sessions-pure";
+import { boundMark, browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "@/lib/account-sessions-pure";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { exportErrorMessage, startExport } from "@/lib/account-export";
@@ -520,6 +520,15 @@ function AccountPage() {
                         {s.current && (
                           <span className="ml-2 rounded-full bg-cyan-accent/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-accent">
                             This device
+                          </span>
+                        )}
+                        {boundMark(s) && (
+                          <span
+                            className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-500"
+                            title="Only this device can keep this sign-in alive"
+                            data-ax-bound
+                          >
+                            {boundMark(s)}
                           </span>
                         )}
                       </p>

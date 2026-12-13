@@ -12148,6 +12148,18 @@
   {"id": "BL-AWAM-BASE-73", "file": "src/components/site/PolicyGuidanceLink.tsx", "must": "For further guidance, please visit our", "status": "ok", "why": "BASE-33: his 14 Dec 02:16 word, the last line of every plan card links to the policy page."},
   {"id": "BL-AWAM-BASE-74", "file": "src/routes/billing-policy.tsx", "must": "to={returnTarget(from)}", "status": "ok", "why": "BASE-33: the Back button returns straight to the page the person came from (internal paths only)."},
   {"id": "BL-AWAM-BASE-75", "file": "src/components/site/SiteFooter.tsx", "must": "Billing & seats policy", "status": "ok", "why": "BASE-33: footer link added by his explicit order (MERA HUKAM HAI), verbatim in founder-commands.md."},
-  {"id": "BL-AWAM-AUTH-65", "file": "docs/claude/AWAM-DBSC-T7-S0-14DEC.md", "must": "authorization", "status": "ok", "why": "T7 S0: the awam DBSC way binds through the standard authorization value because awam has no session cookie."}
+  {"id": "BL-AWAM-AUTH-65", "file": "docs/claude/AWAM-DBSC-T7-S0-14DEC.md", "must": "authorization", "status": "ok", "why": "T7 S0: the awam DBSC way binds through the standard authorization value because awam has no session cookie."},
+  {"id": "BL-AWAM-AUTH-66", "file": "docs/cursor-work/sql/E239_dbsc_device_bound_sessions.sql", "must": "FIRST KEY WINS", "status": "ok", "why": "E239: a second device that tries to bind the same sign-in session is refused and recorded."},
+  {"id": "BL-AWAM-AUTH-67", "file": "docs/cursor-work/sql/E239_dbsc_device_bound_sessions.sql", "must": "dbsc_thumb512_239", "status": "ok", "why": "E239: the RFC 7638 thumbprint is computed by the database, SHA-256 AND SHA-512."},
+  {"id": "BL-AWAM-AUTH-68", "file": "docs/cursor-work/sql/CHECK_E239.sql", "must": "the wall census is EMPTY", "status": "ok", "why": "CHECK_E239: 16 rows incl. the wall census."},
+  {"id": "BL-AWAM-AUTH-69", "file": "server/rust/dbscx_core.rs", "must": "(ES256);path=", "status": "ok", "why": "dbscx: the registration header offers ES256 only."},
+  {"id": "BL-AWAM-AUTH-70", "file": "server/rust/dbscx_glue.rs", "must": "key_in_refresh", "status": "ok", "why": "dbscx: a refresh is checked against the STORED key; a proof with its own key is refused."},
+  {"id": "BL-AWAM-AUTH-71", "file": "server/rust/dbscx_glue.rs", "must": "ECDSA_P256_SHA256_FIXED", "status": "ok", "why": "dbscx: the device signature is verified (P-256, SHA-256, raw r||s)."},
+  {"id": "BL-AWAM-AUTH-72", "file": "server/rust/loginx_glue.rs", "must": "dbscx_glue::offer", "status": "ok", "why": "Every password and sign-in link answer offers device binding (off until AWAM_DBSC=observe)."},
+  {"id": "BL-AWAM-AUTH-73", "file": "src/routes/app.account.tsx", "must": "boundMark(s)", "status": "ok", "why": "Devices list: Bound to this device in plain words."},
+  {"id": "BL-AWAM-AUTH-74", "file": "server/rust/ansign_glue.rs", "must": "pub(crate) fn sign_statement", "status": "ok", "why": "The receipt of a binding is signed with Ed25519 AND ML-DSA-65."},
+  {"id": "BL-AWAM-AUTH-75", "file": "docs/cursor-work/sql/E239_dbsc_device_bound_sessions.sql", "must": "ed25519+ml-dsa-65", "status": "ok", "why": "The receipt line on the ledger names both signatures and carries both hashes of the receipt."},
+  {"id": "BL-AWAM-AUTH-76", "file": "docs/cursor-work/server/dbsc-mode.sh", "must": "enforce only on the chairman's word", "status": "ok", "why": "The switch script never turns the lock on."},
+  {"id": "BL-AWAM-AUTH-77", "file": "docs/cursor-work/server/dbsc-look.sh", "must": "Numbers only", "status": "ok", "why": "Read-only look prints numbers only."}
  ]
 }
