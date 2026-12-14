@@ -37,6 +37,13 @@
 --      people (a member of somebody else's company, an owner with other members or open invitations, or an open invitation waiting for it). A real change of class writes ONE line on the
 --      E225 chain (kind class.change, the address only as its SHA-256). One advisory lock per address serialises a join and a class change.
 --   4c. class_isolation_sweep240(): every public table that carries org_id and user_id, counted for rows whose person's class does not fit the company's class (reported, numbers only).
+--   4d. FOUNDER NO LIMIT (his 14 Dec 04:54 and 04:58 PKT words: UNLIMITED COMPANIES, NO PABANDI ON HIM): a founder address owns any number of companies and adds any number of founder
+--      addresses to them; no wall of this file counts or caps him (proved in the selftest with 25 companies in one go). The E238 seat guard is told the same in its own file (a founder
+--      company is not a customer, it has no package and needs none).
+--   4e. MORE LOOPHOLES CLOSED: (a) the SECOND membership table public.account_org_members (company = account_organisations, its maker = created_by) gets the same member wall and its own
+--      census branch; (b) the OLDER invitation table public.invitations gets the invitation wall; (c) an EMAIL CHANGE inside the auth service that would move a person to another class while
+--      he shares a company is refused (trigger on auth.users, fail-open on any unexpected fault so a sign-in can never break; if the database owner may not put a trigger there the file
+--      says so and the census still shows it); (d) the pure rule itself cannot be replaced by a looser one: the DDL guard re-proves its 16-pair truth table after every CREATE FUNCTION.
 --   5. class_isolation_drift240(): every company and membership whose classes do not fit (must be EMPTY, the CHECK demands it); class_founder_rows240(): the founder's own companies, reported (allowed), NEVER
 --      changed by this file (their removal is his word, a separate step); class_isolation_counts240(): numbers only.
 --   6. A DDL guard (event triggers class_isolation_guard240 and _drop): a later statement cannot switch a wall off or drop it.
@@ -124,6 +131,7 @@ create or replace function public.class_owner_guard240()
 returns trigger language plpgsql security definer set search_path = pg_catalog, public, auth as $$
 declare nc text; oc text;
 begin
+  perform public.class_lock240(public.class_email_of240(new.owner_id, null));
   nc := public.class_of_user240(new.owner_id, null);
   if tg_op = 'UPDATE' and new.owner_id is distinct from old.owner_id then
     oc := public.class_of_user240(old.owner_id, null);
@@ -167,8 +175,10 @@ alter table public.org_invitations enable always trigger class_invite_guard240;
 
 -- 4b. the class change wall on the three registries (the E76 loophole)
 create or replace function public.class_change_ties240(_email text)
-returns integer language sql stable security definer set search_path = pg_catalog, public, auth as $$
-  with me as (select u.id from auth.users u where lower(u.email) = lower(btrim(coalesce(_email, ''))))
+returns integer language plpgsql stable security definer set search_path = pg_catalog, public, auth as $$
+declare e text := lower(btrim(coalesce(_email, ''))); n bigint := 0; k bigint;
+begin
+  with me as (select u.id from auth.users u where lower(u.email) = e)
   select (
     (select count(*) from public.org_members m join public.organisations g on g.id = m.org_id
       where m.user_id in (select id from me) and g.owner_id not in (select id from me))                       -- inside somebody else's company
@@ -177,9 +187,21 @@ returns integer language sql stable security definer set search_path = pg_catalo
   + (select count(*) from public.org_invitations i join public.organisations g on g.id = i.org_id
       where g.owner_id in (select id from me) and i.status = 'pending' and i.expires_at > now())              -- his open invitations to others
   + (select count(*) from public.org_invitations i
-      where lower(i.email) = lower(btrim(coalesce(_email, ''))) and i.status = 'pending' and i.expires_at > now())   -- an open invitation waiting for him
-  )::integer;
-$$;
+      where lower(i.email) = e and i.status = 'pending' and i.expires_at > now())                             -- an open invitation waiting for him
+  ) into n;
+  if to_regclass('public.account_org_members') is not null and to_regclass('public.account_organisations') is not null then
+    execute 'select (select count(*) from public.account_org_members m join public.account_organisations g on g.id = m.org_id join auth.users u on u.id = m.user_id
+                      where lower(u.email) = $1 and g.created_by <> m.user_id)
+                  + (select count(*) from public.account_org_members m join public.account_organisations g on g.id = m.org_id join auth.users u on u.id = g.created_by
+                      where lower(u.email) = $1 and m.user_id <> g.created_by)' into k using e;
+    n := n + coalesce(k, 0);
+  end if;
+  if to_regclass('public.invitations') is not null then
+    execute 'select count(*) from public.invitations i where lower(i.email) = $1 and i.accepted_at is null and i.expires_at > now()' into k using e;
+    n := n + coalesce(k, 0);
+  end if;
+  return n::integer;
+end $$;
 revoke all on function public.class_change_ties240(text) from public, anon, authenticated;
 
 create or replace function public.class_change_guard240()
@@ -230,6 +252,75 @@ begin
   end loop;
 end $reg$;
 
+-- 4e. the second membership table, the older invitation table, the auth email change
+create or replace function public.class_of_acct_org240(_org uuid)
+returns text language plpgsql stable security definer set search_path = pg_catalog, public, auth as $$
+declare o uuid;
+begin
+  if to_regclass('public.account_organisations') is null then return null; end if;
+  execute 'select g.created_by from public.account_organisations g where g.id = $1' into o using _org;
+  if o is null then return null; end if;
+  return public.class_of_user240(o, null);
+end $$;
+revoke all on function public.class_of_acct_org240(uuid) from public, anon, authenticated;
+
+create or replace function public.class_acct_member_guard240()
+returns trigger language plpgsql security definer set search_path = pg_catalog, public, auth as $$
+declare oc text; mc text;
+begin
+  perform public.class_lock240(public.class_email_of240(new.user_id, null));
+  oc := public.class_of_acct_org240(new.org_id);
+  if oc is null then return new; end if;
+  mc := public.class_of_user240(new.user_id, null);
+  if not public.class_pair_ok240(oc, mc) then
+    raise exception using errcode = '42501', message = public.class_refusal_words240(oc, mc);
+  end if;
+  return new;
+end $$;
+revoke all on function public.class_acct_member_guard240() from public, anon, authenticated;
+
+create or replace function public.class_auth_email_guard240()
+returns trigger language plpgsql security definer set search_path = pg_catalog, public, auth as $$
+declare was text; will text; ties integer;
+begin
+  if lower(coalesce(new.email, '')) = lower(coalesce(old.email, '')) then return new; end if;
+  begin
+    was := public.account_class(old.email); will := public.account_class(new.email);
+    if was = will then return new; end if;
+    ties := public.class_change_ties240(old.email);
+  exception when others then
+    return new;   -- fail open: a fault of this wall must never break a sign-in or a profile change; the census shows a mix if one arises
+  end;
+  if ties > 0 then
+    raise exception using errcode = '42501',
+      message = 'refused: this address shares a company with other people; it cannot be changed to an address of another account class';
+  end if;
+  return new;
+end $$;
+revoke all on function public.class_auth_email_guard240() from public, anon, authenticated;
+
+do $more$
+begin
+  if to_regclass('public.account_org_members') is not null and to_regclass('public.account_organisations') is not null then
+    execute 'drop trigger if exists class_acct_member_guard240 on public.account_org_members';
+    execute 'create trigger class_acct_member_guard240 before insert or update of user_id, org_id on public.account_org_members for each row execute function public.class_acct_member_guard240()';
+    execute 'alter table public.account_org_members enable always trigger class_acct_member_guard240';
+  end if;
+  if to_regclass('public.invitations') is not null
+     and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'invitations' and column_name = 'email')
+     and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'invitations' and column_name = 'org_id') then
+    execute 'drop trigger if exists class_invite_guard240 on public.invitations';
+    execute 'create trigger class_invite_guard240 before insert or update of email, org_id on public.invitations for each row execute function public.class_invite_guard240()';
+    execute 'alter table public.invitations enable always trigger class_invite_guard240';
+  end if;
+  begin
+    execute 'drop trigger if exists class_auth_email_guard240 on auth.users';
+    execute 'create trigger class_auth_email_guard240 before update of email on auth.users for each row execute function public.class_auth_email_guard240()';
+  exception when insufficient_privilege then
+    raise notice 'E240: the email change wall on auth.users needs the owner of the auth schema; not installed here, the census still shows a mix';
+  end;
+end $more$;
+
 -- 4c. the sweep: every public table that carries a company and a person (numbers only)
 create or replace function public.class_isolation_sweep240()
 returns table(table_name text, mixed_rows bigint)
@@ -251,7 +342,10 @@ revoke all on function public.class_isolation_sweep240() from public, anon, auth
 -- 5. the census (read only; the service role and the database owner only)
 create or replace function public.class_isolation_drift240()
 returns table(kind text, org_id uuid, owner_class text, member_class text)
-language sql stable security definer set search_path = pg_catalog, public, auth as $$
+language plpgsql stable security definer set search_path = pg_catalog, public, auth as $$
+begin
+  return query
+
   select 'member'::text, m.org_id, public.class_of_org240(m.org_id), public.class_of_user240(m.user_id, m.email)
     from public.org_members m
    where public.class_of_org240(m.org_id) is distinct from 'founder' and public.class_of_org240(m.org_id) is not null   -- an orphan row is the foreign key's matter
@@ -265,7 +359,19 @@ language sql stable security definer set search_path = pg_catalog, public, auth 
   select 'founder_company_member'::text, m.org_id, 'founder', public.class_of_user240(m.user_id, m.email)
     from public.org_members m
    where public.class_of_org240(m.org_id) = 'founder' and public.class_of_user240(m.user_id, m.email) <> 'founder';
-$$;
+  if to_regclass('public.account_org_members') is not null and to_regclass('public.account_organisations') is not null then
+    return query execute 'select ''account_member''::text, m.org_id, public.class_of_acct_org240(m.org_id), public.class_of_user240(m.user_id, null)
+        from public.account_org_members m
+       where public.class_of_acct_org240(m.org_id) is not null
+         and not public.class_pair_ok240(public.class_of_acct_org240(m.org_id), public.class_of_user240(m.user_id, null))';
+  end if;
+  if to_regclass('public.invitations') is not null then
+    return query execute 'select ''old_invitation''::text, i.org_id, public.class_of_org240(i.org_id), public.account_class(i.email)
+        from public.invitations i
+       where i.accepted_at is null and i.expires_at > now() and public.class_of_org240(i.org_id) is not null
+         and not public.class_pair_ok240(public.class_of_org240(i.org_id), public.account_class(i.email))';
+  end if;
+end $$;
 revoke all on function public.class_isolation_drift240() from public, anon, authenticated;
 
 create or replace function public.class_founder_rows240()
@@ -303,23 +409,33 @@ begin
   if current_setting('anexo.e240_install', true) = 'on' then return; end if;
   if tg_event = 'sql_drop' then
     for r in select * from pg_event_trigger_dropped_objects() loop
-      if r.object_identity ~ 'class_(member|owner|invite|change)_(guard|ledger)240' then
+      if r.object_identity ~ 'class_(member|owner|invite|change|acct_member|auth_email)_(guard|ledger)240|class_pair_ok240' then
         raise exception 'E240 guard: % may not be dropped (real customers are kept apart through it); disable the event trigger class_isolation_guard240 on purpose first', r.object_identity;
       end if;
     end loop;
     return;
   end if;
-  if exists (select 1 from pg_trigger t where t.tgname in ('class_member_guard240','class_owner_guard240','class_invite_guard240','class_change_guard240','class_change_ledger240') and t.tgenabled <> 'A') then
+  if exists (select 1 from pg_trigger t where t.tgname in ('class_member_guard240','class_owner_guard240','class_invite_guard240','class_change_guard240','class_change_ledger240','class_acct_member_guard240')
+               and t.tgrelid <> coalesce(to_regclass('auth.users'), 0::oid) and t.tgenabled <> 'A') then
     raise exception 'E240 guard: a class isolation wall must stay ENABLE ALWAYS';
+  end if;
+  -- the pure rule cannot be replaced by a looser one: its whole truth table is proved again (each class with itself, the founder included; no mixed pair)
+  if to_regprocedure('public.class_pair_ok240(text,text)') is null then return; end if;   -- its drop is refused below; never block other work if it is not there
+  if exists (select 1 from unnest(array['real','test','family','founder']) a, unnest(array['real','test','family','founder']) b
+              where public.class_pair_ok240(a, b) is distinct from (a = b)) then
+    raise exception 'E240 guard: class_pair_ok240 must allow exactly each class with itself (the founder with the founder: no limit on him) and no mixed pair';
   end if;
 end $$;
 revoke all on function public.class_isolation_guard240_ddl() from public, anon, authenticated;
 
 do $evt$
 begin
+  if exists (select 1 from pg_event_trigger where evtname = 'class_isolation_guard240' and not ('CREATE FUNCTION' = any(evttags))) then
+    begin execute 'drop event trigger class_isolation_guard240'; exception when insufficient_privilege then null; end;
+  end if;
   if not exists (select 1 from pg_event_trigger where evtname = 'class_isolation_guard240') then
     begin
-      create event trigger class_isolation_guard240 on ddl_command_end when tag in ('ALTER TABLE', 'CREATE TRIGGER') execute function public.class_isolation_guard240_ddl();
+      create event trigger class_isolation_guard240 on ddl_command_end when tag in ('ALTER TABLE', 'CREATE TRIGGER', 'CREATE FUNCTION') execute function public.class_isolation_guard240_ddl();
     exception when insufficient_privilege then raise notice 'E240: the event trigger class_isolation_guard240 needs the database owner; the rest of the file stands';
     end;
   end if;
@@ -354,7 +470,11 @@ begin
   perform pg_temp.e240_ok(not public.class_pair_ok240(null, 'real'), 'an unknown owner class is refused');
   perform pg_temp.e240_ok(public.class_refusal_words240('test', 'real') ~ 'resolved@anexomail.com', 'the customer refusal names the support address');
   perform pg_temp.e240_ok(public.class_refusal_words240('real', 'founder') ~ 'founder', 'the founder refusal says founder');
-  perform pg_temp.e240_ok((select count(*) from pg_trigger where tgname in ('class_member_guard240','class_owner_guard240','class_invite_guard240') and tgenabled = 'A') = 3, 'the three walls are ENABLE ALWAYS');
+  perform pg_temp.e240_ok(exists (select 1 from pg_trigger where tgname = 'class_member_guard240' and tgrelid = 'public.org_members'::regclass and tgenabled = 'A')
+                           and exists (select 1 from pg_trigger where tgname = 'class_owner_guard240' and tgrelid = 'public.organisations'::regclass and tgenabled = 'A')
+                           and exists (select 1 from pg_trigger where tgname = 'class_invite_guard240' and tgrelid = 'public.org_invitations'::regclass and tgenabled = 'A')
+                           and not exists (select 1 from pg_trigger where tgname in ('class_member_guard240','class_owner_guard240','class_invite_guard240','class_acct_member_guard240') and tgenabled <> 'A'),
+                          'the walls are ENABLE ALWAYS on every table that carries them');
   perform pg_temp.e240_ok((select count(*) from pg_trigger where tgname in ('class_change_guard240','class_change_ledger240') and tgenabled <> 'A') = 0, 'the class change walls are ENABLE ALWAYS');
 
   begin   -- the data path (skipped with a notice if the live auth schema refuses made-up rows)
@@ -381,6 +501,23 @@ begin
     exception when insufficient_privilege then refused := true; end;
     perform pg_temp.e240_ok(refused, 'REFUSAL: a real company cannot be handed to a test owner');
     perform pg_temp.e240_ok((select count(*) from public.class_isolation_drift240() d where d.org_id in (o_real, o_test)) = 0, 'the census finds no mix in the made-up companies');
+    -- FOUNDER NO LIMIT: one founder address owns 25 new companies in one go and joins every one of them; nothing counts or caps him
+    begin
+      insert into auth.users (id, email) values ('e2400000-0000-4000-8000-0000000000f1', 'e240.founder.nolimit@example.com');
+      insert into public.founder_accounts (user_id, email) values ('e2400000-0000-4000-8000-0000000000f1', 'e240.founder.nolimit@example.com');
+      insert into public.organisations (id, name, slug, owner_id)
+        select ('e2400000-0000-4000-8000-0000000f' || lpad(g::text, 4, '0'))::uuid, 'E240 F' || g, 'e240-f-' || g, 'e2400000-0000-4000-8000-0000000000f1' from generate_series(1, 25) g;
+      insert into public.org_members (org_id, user_id, email, role, status)
+        select ('e2400000-0000-4000-8000-0000000f' || lpad(g::text, 4, '0'))::uuid, 'e2400000-0000-4000-8000-0000000000f1', 'e240.founder.nolimit@example.com', 'owner', 'active' from generate_series(1, 25) g;
+      perform pg_temp.e240_ok((select count(*) from public.organisations where owner_id = 'e2400000-0000-4000-8000-0000000000f1') = 25, 'FOUNDER NO LIMIT: 25 companies owned by one founder address');
+      perform pg_temp.e240_ok((select count(*) from public.org_members where user_id = 'e2400000-0000-4000-8000-0000000000f1') = 25, 'FOUNDER NO LIMIT: the founder sits in all 25');
+      refused := false;
+      begin insert into public.org_members (org_id, user_id, email, role, status) values ('e2400000-0000-4000-8000-0000000f0001', u_real2, 'e240.real.two@example.com', 'member', 'active');
+      exception when insufficient_privilege then refused := true; end;
+      perform pg_temp.e240_ok(refused, 'REFUSAL: a customer address cannot be put into a founder company (the only rule that stays)');
+    exception when undefined_table or undefined_column or not_null_violation or foreign_key_violation then
+      raise notice 'E240 selftest: the founder part was skipped on this database (%)', sqlerrm;
+    end;
     -- the class change wall: a lone address may change class (one ledger line, no address in it); an address that shares a company may not
     n := (select count(*) from public.org_system_ledger225 where kind = 'class.change');
     insert into public.test_accounts (email) values ('e240.real.two@example.com');
@@ -425,7 +562,7 @@ do $install$
 declare body text;
 begin
   select string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname) into body from pg_proc p
-   where p.pronamespace = 'public'::regnamespace and p.proname in ('class_member_guard240','class_owner_guard240','class_invite_guard240','class_pair_ok240','class_change_guard240','class_change_ledger240');
+   where p.pronamespace = 'public'::regnamespace and p.proname in ('class_member_guard240','class_owner_guard240','class_invite_guard240','class_pair_ok240','class_change_guard240','class_change_ledger240','class_acct_member_guard240','class_auth_email_guard240');
   if not exists (select 1 from public.org_system_ledger225 l where l.kind = 'sql.install' and l.subject = 'E240'
                  and l.payload->>'sha256' = encode(extensions.digest(body, 'sha256'), 'hex')) then
     perform public.org_ledger_append225('sql.install', 'E240', jsonb_build_object('what', 'account class isolation: real customers never mix with test, family or founder accounts',

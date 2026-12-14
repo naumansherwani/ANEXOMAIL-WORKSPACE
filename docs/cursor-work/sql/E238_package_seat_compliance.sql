@@ -331,6 +331,9 @@ declare c record; u record; h uuid;
 begin
   if coalesce(new.status, 'active') <> 'active' then return new; end if;
   if tg_op = 'UPDATE' and coalesce(old.status, 'active') = 'active' and old.org_id is not distinct from new.org_id then return new; end if;   -- nobody new takes a seat
+  if to_regprocedure('public.class_of_org240(uuid)') is not null then                                                                        -- his 14 Dec 2026 04:58 word: NO LIMIT ON THE FOUNDER
+    if public.class_of_org240(new.org_id) = 'founder' then return new; end if;                                                              -- a founder company is not a customer: no package, no seat count
+  end if;
   perform public.package_seat_lock238(new.org_id);                                                                                           -- one lock per buyer
   if new.user_id is not null and exists (select 1 from public.org_members m where m.org_id = any(public.package_seat_orgs238(new.org_id))
                                           and m.id is distinct from new.id and m.user_id = new.user_id and coalesce(m.status, 'active') = 'active') then
@@ -357,6 +360,9 @@ language plpgsql security definer set search_path = public, pg_temp as $f$
 declare c record; u record;
 begin
   if new.status <> 'pending' or new.expires_at <= now() then return new; end if;
+  if to_regprocedure('public.class_of_org240(uuid)') is not null then
+    if public.class_of_org240(new.org_id) = 'founder' then return new; end if;                                                              -- no limit on the founder (his 14 Dec 2026 04:58 word)
+  end if;
   if tg_op = 'UPDATE' and old.status = 'pending' and old.org_id is not distinct from new.org_id and old.expires_at > now() then return new; end if;   -- already counted
   perform public.package_seat_lock238(new.org_id);
   if exists (select 1 from public.org_members m where m.org_id = any(public.package_seat_orgs238(new.org_id)) and coalesce(m.status, 'active') = 'active' and lower(m.email) = lower(new.email)) then return new; end if;   -- already one of his people
