@@ -28,6 +28,29 @@ His words: "USER KE CREATE ACCOUNT HOGAY WOH DATA ISOLATE KER DO, WOH KABHI BHI 
 - Place: it goes right after his look paste, ahead of ORG-S3, because it protects real customers (his word can move it).
 - His question on the sign-in name (@anexomail.com or @company.com): the law is NOT changed now; Claude's advice is in the record rec720.
 
+## HIS 14 Dec 2026 05:33 PKT WORD: BUN ZERO ORDER BY PACKAGE (STANDING) AND TOMORROW'S WORK
+His words: Basic 142 / 124 / 18 and Business 188 / 35 / 153 must come to 0; FIRST Basic Bun 0, THEN Business Bun 0, then the packages one by one; Business Pro carries everything that is in Business, Pro and Basic. Tomorrow: P7-AUTH AW-SIGNIN S5 TWO-ID, then ORG-S3.
+
+TOMORROW (15 Dec 2026), in this order: 1) S5 TWO-ID (company address sign-in, rules above; card-line wording shown to him first), 2) ORG-S3 (role button demo under Parity Plus, then ORG-138..146).
+
+BASIC TO BUN 0 (18 rows, read from ENDPOINT-PACKAGE-MAP.csv on 14 Dec):
+| Rows | File | What it is | How it reaches 0 | Needs |
+|---|---|---|---|---|
+| 5 | auth.ts | the old two-step routes | retired (S4); no awam account may lose sign-in, a read-only look first | his word (his 10 Nov law: no 2FA in awam) |
+| 1 | auth.ts | social sign-in callback | Rust twin (no screen starts a social sign-in today) | code |
+| 5 | billing-sync.ts | billing sync | his word 13 Dec: NO TOUCH, already on Rust; a read-only proof that the Rust side serves them, then the map rows are corrected (code untouched) | read-only look |
+| 5 | polar.ts | Polar checkout | his standing word: Polar is NEVER touched; counted until his word | his word |
+| 2 | trial.ts | old trial | TRIAL is rebuilt from zero at the very end (his word); the old two are removed then | his word, last |
+
+BUSINESS TO BUN 0 (153 rows):
+| Rows | File | What it is | How it reaches 0 | Phase |
+|---|---|---|---|---|
+| 11 | files.ts | files | Rust twins, the footer road, steel SQL | P7 wave D |
+| 1 | org.ts | one-click Org export | joins the awam Export and Delete phase | AW-DX |
+| 141 | chat.ts | ANEXOChat | built fresh on MoQ, Rust (Bun and Node banned) | P11, the very end (his word) |
+
+AFTER THAT: package by package; Business Pro = everything of Basic, Pro and Business plus its own 5 (already Rust); then Premium and Max follow Business Pro with their own colours and limits (P10). The package table is printed from the CSV by package-table.py in every reply, and every migration step changes its CSV rows in the same commit.
+
 ## GREEN LEDGER OF 14 Dec 2026 05:15 PKT (dated, his pastes)
 | What | State | Proof |
 |---|---|---|
