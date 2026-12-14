@@ -263,7 +263,18 @@ pub enum PubKey {
     Ec { x: Vec<u8>, y: Vec<u8> },
     /// RS256: modulus / exponent, big-endian
     Rsa { n: Vec<u8>, e: Vec<u8> },
+    /// ML-DSA-65 (FIPS 204, Rule 52, his 15 Dec 2026 word): COSE kty AKP = 7, alg -49, the public key in label -1 (1952 bytes).
+    /// IANA early allocation of 24 Apr 2025 (ML-DSA-44 -48, ML-DSA-65 -49, ML-DSA-87 -50, AKP 7, pub -1); WebAuthn use per draft-vitap-ml-dsa-webauthn.
+    /// Only ML-DSA-65 is accepted (the same level as every other ML-DSA signature of Anexomail); -48 and -50 are refused.
+    MlDsa65 { pk: Vec<u8> },
 }
+
+/// FIPS 204 sizes of ML-DSA-65.
+pub const MLDSA65_PK_LEN: usize = 1952;
+pub const MLDSA65_SIG_LEN: usize = 3309;
+/// COSE numbers (IANA): the key type AKP and the ML-DSA-65 algorithm.
+pub const COSE_KTY_AKP: i64 = 7;
+pub const COSE_ALG_MLDSA65: i64 = -49;
 
 pub fn cose_to_pubkey(cose: &Cbor) -> Result<PubKey, &'static str> {
     let kty = cose.get_int(1).and_then(|v| v.int()).ok_or("cose_kty")?;
@@ -287,6 +298,17 @@ pub fn cose_to_pubkey(cose: &Cbor) -> Result<PubKey, &'static str> {
                 return Err("cose_rsa_len");
             }
             Ok(PubKey::Rsa { n: n.to_vec(), e: e.to_vec() })
+        }
+        7 => {
+            // AKP: the algorithm (label 3) MUST name ML-DSA-65; ML-DSA-44 (-48) and ML-DSA-87 (-50) are refused, and so is a key without alg
+            if cose.get_int(3).and_then(|v| v.int()) != Some(COSE_ALG_MLDSA65) {
+                return Err("cose_alg_unsupported");
+            }
+            let pk = cose.get_int(-1).and_then(|v| v.bytes()).ok_or("cose_bytes")?;
+            if pk.len() != MLDSA65_PK_LEN {
+                return Err("cose_mldsa_len");
+            }
+            Ok(PubKey::MlDsa65 { pk: pk.to_vec() })
         }
         _ => Err("cose_kty_unsupported"),
     }
@@ -626,6 +648,32 @@ mod tests {
         assert_eq!(cose_to_pubkey(&c2), Err("cose_curve_unsupported"));
         let (okmap, _) = cbor_parse(&[0xa1, 0x01, 0x04]).unwrap(); // kty 4 = symmetric
         assert_eq!(cose_to_pubkey(&okmap), Err("cose_kty_unsupported"));
+    }
+
+    fn akp_cose(alg: i64, pk_len: usize) -> Vec<u8> {
+        // {1:7, 3:alg, -1:bstr(pk_len)}; a negative CBOR int -1-n with n in 24..=255 is 0x38 n
+        let mut v = vec![0xa3, 0x01, 0x07, 0x03, 0x38, (-1 - alg) as u8];
+        v.extend_from_slice(&[0x20, 0x59, (pk_len >> 8) as u8, pk_len as u8]);
+        v.extend((0..pk_len).map(|i| (i % 251) as u8));
+        v
+    }
+
+    #[test]
+    fn cose_mldsa65_key_is_read_and_others_refused() {
+        let (c, used) = cbor_parse(&akp_cose(-49, MLDSA65_PK_LEN)).unwrap();
+        assert_eq!(used, akp_cose(-49, MLDSA65_PK_LEN).len());
+        match cose_to_pubkey(&c).unwrap() {
+            PubKey::MlDsa65 { pk } => assert_eq!(pk.len(), MLDSA65_PK_LEN),
+            _ => panic!("expected ML-DSA-65"),
+        }
+        let (c44, _) = cbor_parse(&akp_cose(-48, 1312)).unwrap();
+        assert_eq!(cose_to_pubkey(&c44), Err("cose_alg_unsupported"), "ML-DSA-44 is refused");
+        let (c87, _) = cbor_parse(&akp_cose(-50, 2592)).unwrap();
+        assert_eq!(cose_to_pubkey(&c87), Err("cose_alg_unsupported"), "ML-DSA-87 is refused");
+        let (cshort, _) = cbor_parse(&akp_cose(-49, 1000)).unwrap();
+        assert_eq!(cose_to_pubkey(&cshort), Err("cose_mldsa_len"), "a short key is refused");
+        let (noalg, _) = cbor_parse(&[0xa2, 0x01, 0x07, 0x20, 0x41, 0x00]).unwrap();
+        assert_eq!(cose_to_pubkey(&noalg), Err("cose_alg_unsupported"), "an AKP key without alg is refused");
     }
 
     #[test]

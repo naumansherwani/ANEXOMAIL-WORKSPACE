@@ -165,6 +165,16 @@ try:
 except OSError:
     pass
 
+# HOLE CLOSED (his 15 Dec 2026 04:43 PKT paste, awam pull.sh build FAIL after S5 TWO-ID): src/lib/anexomail-address.ts was CHANGED but had never been in the manifest, so the server got the new auth.tsx with the old address file and the build broke. The rule above only looked at NEW files; now every CHANGED src/ code file must be in DEPLOY-MANIFEST.txt too (adding checks only, nothing loosened).
+try:
+    _man2 = open("docs/cursor-work/server/DEPLOY-MANIFEST.txt").read()
+    _modsrc = [f for f in sh("git", "diff", "--cached", "--name-only", "--diff-filter=M").splitlines() if f.startswith("src/") and not f.endswith(".md")]
+    _miss2 = [f for f in _modsrc if (f + " ") not in _man2]
+    if _miss2:
+        fail("MANIFEST CHANGED FILE", "changed src/ file(s) not in docs/cursor-work/server/DEPLOY-MANIFEST.txt (run: python3 docs/cursor-work/server/manifest-sync.py " + " ".join(_miss2[:6]) + "): the server would keep the old copy and the build breaks")
+except OSError:
+    pass
+
 # Loophole found 6 Nov 2026 (awam answered 404 for kernel 0.13.0): manifest-sync only auto-adds src/, so a deployed non-src file (the kernel wasm, public/) never reached the server.
 # Every shipped kernel wasm (user site + founder SPA + founder dist) and the wasm the pin names MUST be in the deploy manifest.
 try:

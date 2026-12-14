@@ -277,7 +277,24 @@ fn pubkey_json(k: &pc::PubKey) -> Value {
     match k {
         pc::PubKey::Ec { x, y } => json!({ "kty": "EC", "crv": "P-256", "x": pc::b64url_encode(x), "y": pc::b64url_encode(y) }),
         pc::PubKey::Rsa { n, e } => json!({ "kty": "RSA", "n": pc::b64url_encode(n), "e": pc::b64url_encode(e), "alg": "RS256" }),
+        pc::PubKey::MlDsa65 { pk } => json!({ "kty": "AKP", "alg": "ML-DSA-65", "pub": pc::b64url_encode(pk) }),
     }
+}
+
+/// ML-DSA-65 passkey signature (FIPS 204 Algorithm 3, pure, empty context, per draft-vitap-ml-dsa-webauthn): the authenticator signs authData || SHA-256(clientData).
+fn verify_mldsa65(pk: &[u8], signed: &[u8], sig: &[u8]) -> Result<(), &'static str> {
+    use fips204::ml_dsa_65 as m;
+    use fips204::traits::{SerDes, Verifier};
+    if pk.len() != pc::MLDSA65_PK_LEN {
+        return Err("assertion_key");
+    }
+    if sig.len() != pc::MLDSA65_SIG_LEN {
+        return Err("assertion_signature");
+    }
+    let pk_arr: [u8; pc::MLDSA65_PK_LEN] = pk.try_into().map_err(|_| "assertion_key")?;
+    let sig_arr: [u8; pc::MLDSA65_SIG_LEN] = sig.try_into().map_err(|_| "assertion_signature")?;
+    let key = m::PublicKey::try_from_bytes(pk_arr).map_err(|_| "assertion_key")?;
+    if key.verify(signed, &sig_arr, &[]) { Ok(()) } else { Err("assertion_signature") }
 }
 
 fn verify_signature(jwk: &Value, signed: &[u8], sig: &[u8]) -> Result<(), &'static str> {
@@ -295,6 +312,12 @@ fn verify_signature(jwk: &Value, signed: &[u8], sig: &[u8]) -> Result<(), &'stat
         let e = pc::b64url_decode(&st(jwk, "e")).map_err(|_| "assertion_key")?;
         let der = pc::rsa_public_der(&n, &e);
         UnparsedPublicKey::new(&signature::RSA_PKCS1_2048_8192_SHA256, &der).verify(signed, sig).map_err(|_| "assertion_signature")
+    } else if kty == "AKP" {
+        if jwk.get("alg").and_then(|x| x.as_str()) != Some("ML-DSA-65") {
+            return Err("assertion_key");
+        }
+        let pk = pc::b64url_decode(&st(jwk, "pub")).map_err(|_| "assertion_key")?;
+        verify_mldsa65(&pk, signed, sig)
     } else {
         Err("assertion_key")
     }
@@ -652,7 +675,7 @@ async fn register_options(uid: &str, email: &str, headers: &HeaderMap) -> Resp {
         "challenge": challenge,
         "rp": { "name": "ANEXOMAIL", "id": rp.rp_id },
         "user": { "id": pc::b64url_encode(uid.as_bytes()), "name": email, "displayName": email },
-        "pubKeyCredParams": [ { "type": "public-key", "alg": -7 }, { "type": "public-key", "alg": -257 } ],
+        "pubKeyCredParams": [ { "type": "public-key", "alg": -49 }, { "type": "public-key", "alg": -7 }, { "type": "public-key", "alg": -257 } ],   // ML-DSA-65 FIRST (Rule 52, his 15 Dec word): a device that can make one does; every other device keeps ES256 or RS256
         "excludeCredentials": exclude,
         "authenticatorSelection": { "residentKey": "required", "requireResidentKey": true, "userVerification": "required" },
         "timeout": 120000,
@@ -798,6 +821,42 @@ const RSA_SIG: &str = "07e9d394d48894710248400c8f7f17918ca90daa2702f3ca14f23d5e3
         assert_eq!(verify_signature(&jwk_b, &signed, sig.as_ref()), Err("assertion_signature"));
         assert_eq!(verify_signature(&json!({"kty":"OKP"}), &signed, sig.as_ref()), Err("assertion_key"));
         assert_eq!(verify_signature(&Value::Null, &signed, sig.as_ref()), Err("assertion_key"));
+    }
+
+    #[test]
+    fn mldsa65_passkey_signature_verifies_and_tampering_is_refused() {
+        use fips204::ml_dsa_65 as m;
+        use fips204::traits::{KeyGen, SerDes, Signer};
+        let (pk, sk) = m::try_keygen().unwrap();
+        let jwk = pubkey_json(&pc::PubKey::MlDsa65 { pk: pk.clone().into_bytes().to_vec() });
+        assert_eq!((jwk["kty"].as_str(), jwk["alg"].as_str()), (Some("AKP"), Some("ML-DSA-65")));
+        let auth = vec![5u8; 37];
+        let signed = pc::signed_data(&auth, &sha256(b"clientDataJSON"));
+        let sig = sk.try_sign(&signed, &[]).unwrap();
+        assert!(verify_signature(&jwk, &signed, &sig).is_ok(), "a real ML-DSA-65 passkey signature verifies");
+        let mut other = signed.clone();
+        other[0] ^= 1;
+        assert_eq!(verify_signature(&jwk, &other, &sig), Err("assertion_signature"), "changed authData is refused");
+        let mut bad = sig.to_vec();
+        bad[100] ^= 1;
+        assert_eq!(verify_signature(&jwk, &signed, &bad), Err("assertion_signature"), "a changed signature is refused");
+        assert_eq!(verify_signature(&jwk, &signed, &sig[..3000]), Err("assertion_signature"), "a short signature is refused");
+        let ctx_sig = sk.try_sign(&signed, b"other").unwrap();
+        assert_eq!(verify_signature(&jwk, &signed, &ctx_sig), Err("assertion_signature"), "a signature made with another context is refused");
+        let (pk2, _) = m::try_keygen().unwrap();
+        let jwk2 = pubkey_json(&pc::PubKey::MlDsa65 { pk: pk2.into_bytes().to_vec() });
+        assert_eq!(verify_signature(&jwk2, &signed, &sig), Err("assertion_signature"), "another key does not verify");
+        let mut wrong_alg = jwk.clone();
+        wrong_alg["alg"] = json!("ML-DSA-44");
+        assert_eq!(verify_signature(&wrong_alg, &signed, &sig), Err("assertion_key"), "a stored key that is not ML-DSA-65 is refused");
+    }
+
+    #[test]
+    fn registration_asks_mldsa65_first() {
+        let src = include_str!("passkey_glue.rs");
+        let line = src.lines().find(|l| l.contains("\"pubKeyCredParams\":")).unwrap();
+        let (a, b, c) = (line.find("-49").unwrap(), line.find("-7 }").unwrap(), line.find("-257").unwrap());
+        assert!(a < b && b < c, "ML-DSA-65 first, then ES256, then RS256");
     }
 
     #[test]
