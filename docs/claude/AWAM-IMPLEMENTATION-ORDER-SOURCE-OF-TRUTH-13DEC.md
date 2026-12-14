@@ -32,9 +32,9 @@ His words: "USER KE CREATE ACCOUNT HOGAY WOH DATA ISOLATE KER DO, WOH KABHI BHI 
 | What | State | Proof |
 |---|---|---|
 | AWL-1 isolation step 1: SQL E240 (class walls on org_members, organisations, org_invitations, account_org_members, invitations; class change wall; auth email wall; founder NO LIMIT incl. the E129 caps; census; sweep; DDL guard) | GREEN, WIRED: YES / REAL: YES | his CHECK_E240 of 14 Dec 05:15: every row OK, mix census EMPTY, sweep 21 tables / 0 rows, email wall installed |
-| P7-AUTH AW-SIGNIN row 1: sign-up, sign-in, DBSC offer, forgot (same answer), sign-in link, reset by a one-time link, link refused twice, old password refused, new password, password change (wrong current refused), recovery hint | GREEN, WIRED: YES / REAL: YES; bug list O-44 CLOSED | his signin-try.sh paste of 14 Dec 05:15: RESULT 16 OK, 0 FAIL, through the real Rust doors |
+| P7-AUTH AW-SIGNIN row 1: sign-up, sign-in, DBSC offer, forgot (same answer), sign-in link, reset by a one-time link, link refused twice, old password refused, new password, password change (wrong current refused), recovery hint | GREEN, WIRED: YES / REAL: YES; bug list O-44 CLOSED | his signin-try.sh paste of 14 Dec 05:15: RESULT 16 OK, 0 FAIL, through the real Rust doors | Re-run 14 Dec 05:27 PKT: 16 OK, 0 FAIL again (same doors).
 | Hetzner Storage Box BX11 automatic snapshots | ON (his photo); reminder 12 Jan 2027 19:00 PKT | his photo |
-| One-time removal of the company row of anexomail27@gmail.com (E241) | IN CODE, NOT INSTALLED | next SQL line |
+| One-time removal of the company row of anexomail27@gmail.com (E241) | GREEN 14 Dec 2026 05:27 PKT (WIRED: YES / REAL: YES) | his sql-run paste: CHECK_E241 9 of 9 OK + info; company gone, naumansherwani.founder@anexomail.com company INTACT, the anexomail27 account untouched, archive with SHA-256 AND SHA-512 (organisations 1, org_members 1, mail_threads 44, mail_messages 42, mail_accounts 1, activity_log 2, restorable), one E225 ledger line, E240 census still EMPTY, founder NO LIMIT |
 | The ONE test account signin.try.test@anexomail.com | made for the try; he deletes it (his word) | - |
 
 ## ISOLATION STEP 1 (his 14 Dec 04:21 word: "YEH STEP 1 HAI", CHECK AND GUARD SO IT STAYS 0 FOR EVER) — one line per finding, from his read-only look paste of 14 Dec 04:21
