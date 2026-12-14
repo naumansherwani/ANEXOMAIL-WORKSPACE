@@ -12169,6 +12169,8 @@
   {"id": "BL-AWAM-AUTH-84", "file": "docs/cursor-work/sql/E240_account_class_isolation.sql", "must": "create or replace function public.class_acct_member_guard240", "status": "ok", "why": "The second membership table account_org_members is walled too."},
   {"id": "BL-AWAM-AUTH-85", "file": "docs/cursor-work/sql/E238_package_seat_compliance.sql", "must": "a founder company is not a customer: no package, no seat count", "status": "ok", "why": "No seat limit on a founder company (his word)."},
   {"id": "BL-AWAM-AUTH-86", "file": "docs/cursor-work/sql/E240_account_class_isolation.sql", "must": "NO LIMIT ON THE FOUNDER (unlimited companies)", "status": "ok", "why": "The E129 company caps (5 per owner, 3 per 24 hours) let a founder owner through; every other owner keeps them."},
+  {"id": "BL-AWAM-AUTH-87", "file": "docs/cursor-work/sql/E241_founder_company_removal.sql", "must": "create or replace function public.class_company_refs241", "status": "ok", "why": "The removal reads every foreign key to organisations from the catalog: never a blind cascade."},
+  {"id": "BL-AWAM-AUTH-88", "file": "docs/cursor-work/sql/E241_founder_company_removal.sql", "must": "archive FIRST", "status": "ok", "why": "Every row that goes with the company is archived with SHA-256 AND SHA-512 before the delete."},
   {"id": "BL-AWAM-AUTH-78", "file": "docs/cursor-work/server/signin-try.sh", "must": "Claude never types a password on the live site", "status": "ok", "why": "Row 1 sign-in try runs on his server through the real Rust doors, passwords made inside the script and never printed (his 14 Dec 2026 03:36 PKT word)."}
  ]
 }
