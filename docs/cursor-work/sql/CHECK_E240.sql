@@ -34,6 +34,11 @@ union all select 'E240 FOUNDER NO LIMIT: the rule admits a founder with a founde
   case when public.class_pair_ok240('founder','founder')
         and pg_get_functiondef('public.class_owner_guard240()'::regprocedure) !~* 'nc = ''founder'''
         and (to_regprocedure('public.package_seat_guard238()') is null or pg_get_functiondef('public.package_seat_guard238()'::regprocedure) ~ 'class_of_org240') then 'OK' else '**FAIL**' end
+union all select 'E240 FOUNDER NO LIMIT in the E129 company caps: org_limits_bi lets a founder owner through and still holds every other owner (5 per owner, 3 per 24 hours)',
+  case when to_regprocedure('public.org_limits_bi()') is null then 'OK (E129 not here)'
+       when pg_get_functiondef('public.org_limits_bi()'::regprocedure) ~ 'class_of_user240'
+        and pg_get_functiondef('public.org_limits_bi()'::regprocedure) ~ 'org_limit_owned'
+        and pg_get_functiondef('public.org_limits_bi()'::regprocedure) ~ 'org_limit_rate' then 'OK' else '**FAIL**' end
 union all select 'E240 the second membership table account_org_members carries the member wall (ENABLE ALWAYS), where that table exists',
   case when to_regclass('public.account_org_members') is null or to_regclass('public.account_organisations') is null then 'OK (table not here)'
        when exists (select 1 from pg_trigger where tgname = 'class_acct_member_guard240' and tgrelid = to_regclass('public.account_org_members') and tgenabled = 'A') then 'OK' else '**FAIL**' end

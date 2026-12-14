@@ -40,6 +40,9 @@
 --   4d. FOUNDER NO LIMIT (his 14 Dec 04:54 and 04:58 PKT words: UNLIMITED COMPANIES, NO PABANDI ON HIM): a founder address owns any number of companies and adds any number of founder
 --      addresses to them; no wall of this file counts or caps him (proved in the selftest with 25 companies in one go). The E238 seat guard is told the same in its own file (a founder
 --      company is not a customer, it has no package and needs none).
+--      FOUND ON HIS LIVE DATABASE (his 05:04 paste, the selftest stopped there): E129 org_limits_bi caps EVERY owner at 5 companies and 3 new ones per 24 hours (org_limit_owned,
+--      org_limit_rate). By his word that cap must not hold the founder: org_limits_bi is replaced with its E129 body WORD FOR WORD plus ONE line (a founder owner passes); every other
+--      owner keeps both caps exactly as before (proved in the selftest: a customer's fourth company in 24 hours is still refused).
 --   4e. MORE LOOPHOLES CLOSED: (a) the SECOND membership table public.account_org_members (company = account_organisations, its maker = created_by) gets the same member wall and its own
 --      census branch; (b) the OLDER invitation table public.invitations gets the invitation wall; (c) an EMAIL CHANGE inside the auth service that would move a person to another class while
 --      he shares a company is refused (trigger on auth.users, fail-open on any unexpected fault so a sign-in can never break; if the database owner may not put a trigger there the file
@@ -321,6 +324,35 @@ begin
   end;
 end $more$;
 
+-- 4f. FOUNDER NO LIMIT in the E129 company caps (5 per owner, 3 per 24 hours): the E129 body word for word plus ONE line for a founder owner
+do $lim$
+begin
+  if to_regprocedure('public.org_limits_bi()') is null then
+    raise notice 'E240: org_limits_bi (E129) is not on this database; nothing to change';
+  elsif pg_get_functiondef('public.org_limits_bi()'::regprocedure) !~ 'org_limit_owned' or pg_get_functiondef('public.org_limits_bi()'::regprocedure) !~ 'org_limit_rate' then
+    raise notice 'E240: org_limits_bi is not the E129 body this file knows; it was NOT changed (look before any edit)';
+  else
+    execute $fn$
+create or replace function public.org_limits_bi() returns trigger
+language plpgsql set search_path = public, pg_temp as $body$
+begin
+  if coalesce(current_setting('anexo.org_bypass_limits', true), '') = '1' or new.owner_id is null then return new; end if;
+  if public.class_of_user240(new.owner_id, null) = 'founder' then return new; end if;   -- E240, his 14 Dec 2026 04:58 word: NO LIMIT ON THE FOUNDER (unlimited companies)
+  if (select count(*) from public.organisations o where o.owner_id = new.owner_id and o.deleted_at is null) >= 5 then
+    raise exception 'org_limit_owned' using errcode = '53400', hint = 'At most 5 organisations per owner.';
+  end if;
+  if (select count(*) from public.organisations o where o.owner_id = new.owner_id and o.created_at > now() - interval '24 hours') >= 3 then
+    raise exception 'org_limit_rate' using errcode = '53400', hint = 'At most 3 organisations per owner per 24 hours.';
+  end if;
+  return new;
+end $body$;
+$fn$;
+    execute 'revoke all on function public.org_limits_bi() from public';
+    if exists (select 1 from pg_roles where rolname = 'anon') then execute 'revoke all on function public.org_limits_bi() from anon'; end if;
+    if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'revoke all on function public.org_limits_bi() from authenticated'; end if;
+  end if;
+end $lim$;
+
 -- 4c. the sweep: every public table that carries a company and a person (numbers only)
 create or replace function public.class_isolation_sweep240()
 returns table(table_name text, mixed_rows bigint)
@@ -515,6 +547,15 @@ begin
       begin insert into public.org_members (org_id, user_id, email, role, status) values ('e2400000-0000-4000-8000-0000000f0001', u_real2, 'e240.real.two@example.com', 'member', 'active');
       exception when insufficient_privilege then refused := true; end;
       perform pg_temp.e240_ok(refused, 'REFUSAL: a customer address cannot be put into a founder company (the only rule that stays)');
+      if to_regprocedure('public.org_limits_bi()') is not null and exists (select 1 from pg_trigger where tgname = 'organisations_limits_bi') then
+        -- the E129 caps still hold every other owner: a customer's 4th new company in 24 hours is refused
+        insert into public.organisations (id, name, slug, owner_id)
+          select ('e2400000-0000-4000-8000-0000000e' || lpad(g::text, 4, '0'))::uuid, 'E240 C' || g, 'e240-c-' || g, u_real2 from generate_series(1, 3) g;
+        refused := false;
+        begin insert into public.organisations (id, name, slug, owner_id) values ('e2400000-0000-4000-8000-0000000e0004', 'E240 C4', 'e240-c-4', u_real2);
+        exception when sqlstate '53400' then refused := true; end;
+        perform pg_temp.e240_ok(refused, 'REFUSAL: the E129 cap still holds a customer (4th company in 24 hours)');
+      end if;
     exception when undefined_table or undefined_column or not_null_violation or foreign_key_violation then
       raise notice 'E240 selftest: the founder part was skipped on this database (%)', sqlerrm;
     end;
