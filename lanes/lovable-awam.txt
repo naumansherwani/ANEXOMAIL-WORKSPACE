@@ -239,6 +239,8 @@ src/components/app/PullRefresh.tsx
 src/components/app/TouchScrollbar.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
+src/components/app/account/00-FOUNDER-TECH-RULE.md
+src/components/app/account/SignInNames.tsx
 src/components/app/ai/00-FOUNDER-TECH-RULE.md
 src/components/app/ai/AiBits.tsx
 src/components/app/analytics/00-FOUNDER-TECH-RULE.md
@@ -540,6 +542,7 @@ src/lib/ai-packages.ts
 src/lib/ai-studio.ts
 src/lib/ai-workspace.ts
 src/lib/analytics.ts
+src/lib/anexomail-address.test.ts
 src/lib/anexomail-address.ts
 src/lib/answer-verify.test.ts
 src/lib/answer-verify.ts
@@ -675,11 +678,14 @@ src/lib/outcomes.ts
 src/lib/overlap-focus.test.ts
 src/lib/overlap.ts
 src/lib/passkey-login.test.ts
+src/lib/passkey-signal.test.ts
+src/lib/passkey-signal.ts
 src/lib/passkey.ts
 src/lib/perf.ts
 src/lib/places.test.ts
 src/lib/places.ts
 src/lib/plan-cards-plain-words.test.ts
+src/lib/plan-company-signin.test.ts
 src/lib/plan-name-for.test.ts
 src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
@@ -705,6 +711,8 @@ src/lib/rpc.ts
 src/lib/safety-plan-label.test.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
+src/lib/signin-names-pure.test.ts
+src/lib/signin-names-pure.ts
 src/lib/signin.test.ts
 src/lib/signin.ts
 src/lib/signx.ts

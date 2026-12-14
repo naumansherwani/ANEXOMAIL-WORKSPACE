@@ -26,13 +26,32 @@
 
 pub const PUBLIC_DOORS: &[&str] = &["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify"];
 pub const ME_DOORS: &[&str] = &["me.password.change", "me.profile.update", "me.onboarding.complete", "me.recovery.get", "me.recovery.set", "me.address.claim"];
+/// S5 TWO-ID (SQL E242, 15 Dec 2026): the second sign-in name of an account (a company address), read, added and removed by its owner (signed me. area).
+pub const SIGNIN_NAME_DOORS: &[&str] = &["me.signin_names.list", "me.signin_names.add", "me.signin_names.remove"];
 
 pub fn public_name(proc: &str) -> bool {
     PUBLIC_DOORS.contains(&proc)
 }
 
 pub fn owns_name(proc: &str) -> bool {
-    ME_DOORS.contains(&proc)
+    ME_DOORS.contains(&proc) || SIGNIN_NAME_DOORS.contains(&proc)
+}
+
+/// S5 TWO-ID: the HTTP status of a refused sign-in name change (the reason comes from SQL E242 as data; the words are E242's plain words).
+pub fn signin_name_status(reason: &str) -> u16 {
+    match reason {
+        "too_many" => 429,
+        "unknown_account" => 401,
+        "not_found" => 404,
+        "address_required" | "bad_address" | "anexomail_address" => 400,
+        _ => 409,
+    }
+}
+
+/// A sign-in name id as the Account page sends it back (a uuid in its text form).
+pub fn signin_name_id_ok(id: &str) -> bool {
+    let b = id.as_bytes();
+    b.len() == 36 && b.iter().enumerate().all(|(i, c)| if matches!(i, 8 | 13 | 18 | 23) { *c == b'-' } else { c.is_ascii_hexdigit() })
 }
 
 /// The length rule of a NEW password (the same 6 to 15 characters as the old code; changing it is his product decision, finding A8).
@@ -317,6 +336,25 @@ pub fn dot_stuff(raw: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn signin_name_rules() {
+        assert_eq!(signin_name_status("too_many"), 429);
+        assert_eq!(signin_name_status("unknown_account"), 401);
+        assert_eq!(signin_name_status("not_found"), 404);
+        assert_eq!(signin_name_status("bad_address"), 400);
+        for r in ["domain_not_verified", "package_not_business", "first_sign_in_needed", "taken", "class_mismatch", "already_has_one", "not_your_mailbox", "whatever"] {
+            assert_eq!(signin_name_status(r), 409, "{r}");
+        }
+        assert!(signin_name_id_ok("0f8fad5b-d9cb-469f-a165-70867728950e"));
+        for bad in ["", "0f8fad5b-d9cb-469f-a165-70867728950", "0f8fad5bd9cb469fa16570867728950e0000", "zf8fad5b-d9cb-469f-a165-70867728950e", "0f8fad5b-d9cb-469f-a165-70867728950e "] {
+            assert!(!signin_name_id_ok(bad), "{bad}");
+        }
+        for p in ["me.signin_names.list", "me.signin_names.add", "me.signin_names.remove"] {
+            assert!(owns_name(p) && !public_name(p));
+        }
+        assert!(!owns_name("me.signin_names") && !owns_name("me.signin_names.resolve"));
+    }
 
     #[test]
     fn door_names_are_exact() {

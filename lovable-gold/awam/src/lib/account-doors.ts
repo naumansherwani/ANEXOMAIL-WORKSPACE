@@ -10,6 +10,8 @@ import { ApiError, api, storeRefresh } from "@/lib/api";
 import { engineHasAccountDoors, rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, isMaxMode, mayFallBack } from "@/lib/max-mode";
 import { rpc } from "@/lib/rpc";
+import { companyAddress } from "@/lib/anexomail-address";
+import { COMPANY_NAME_NOT_READY } from "@/lib/signin";
 
 export type OldCall = { path: string; method?: string; body?: unknown };
 
@@ -84,7 +86,19 @@ export function signUpAppeal(body: Record<string, unknown>): Promise<{ ok: boole
   return publicDoor("auth.signup.appeal", body, { path: "/api/auth/signup-appeal", body });
 }
 
+/** S5 TWO-ID: a door before sign-in that is asked with a COMPANY address goes to the Rust engine only. The old road knows only name@anexomail.com
+ *  and would treat the company address as another account's name (a reset mail to the wrong person), so it is never asked. */
+export async function companyOnlyDoorWith<T>(r: Pick<PublicRoads, "rust">, proc: string, input: unknown): Promise<T> {
+  try {
+    return (await r.rust(proc, input)) as T;
+  } catch (e) {
+    if (e instanceof SignInRoadNotReady) throw new Error(COMPANY_NAME_NOT_READY);
+    throw e;
+  }
+}
+
 export function forgotPassword(email: string): Promise<{ ok: boolean; sent_to?: string }> {
+  if (companyAddress(email)) return companyOnlyDoorWith(publicRoads, "auth.forgot", { email });
   return publicDoor("auth.forgot", { email }, { path: "/api/auth/forgot-password", body: { email } });
 }
 
@@ -94,6 +108,7 @@ export function resetPassword(body: { access_token?: string | null; recovery?: s
 
 /** The sign-in link. The Rust door always sends people back to this site's own callback; the old road still takes the address. */
 export function sendSignInLink(email: string, redirectTo: string): Promise<{ ok: boolean }> {
+  if (companyAddress(email)) return companyOnlyDoorWith(publicRoads, "auth.link.send", { email });
   return publicDoor("auth.link.send", { email }, { path: "/api/auth/magic-link", body: { email, redirect_to: redirectTo } });
 }
 
@@ -127,4 +142,35 @@ export function saveRecoveryInbox(kind: string, email: string): Promise<{ ok: bo
 
 export function claimAddress(username: string): Promise<{ address: string; token?: string }> {
   return meDoor("me.address.claim", { username }, { path: "/api/auth/identity/claim", body: { username } });
+}
+
+// ---- S5 TWO-ID (15 Dec 2026, SQL E242): the second sign-in name of an account. Rust doors only (me.signin_names.*): there is no old road for them. --------
+
+export type SignInNameRow = { id: string; address: string; state: "active" | "off" | "removed"; off_reason?: string | null; off_words?: string | null; since: string; changed_at?: string | null };
+export type SignInNames = {
+  ok: boolean;
+  /** the account's own name@anexomail.com: always on */
+  primary: string;
+  /** the company address that signs in too, when one is active */
+  active: string | null;
+  names: SignInNameRow[];
+  /** the person's own verified company mailboxes that may be added now */
+  candidates: string[];
+  can_add: boolean;
+  /** why nothing can be added, in plain words (or null) */
+  add_hint: string | null;
+  /** the name a passkey manager should show for this account (the company address when one is active) */
+  display_name: string;
+};
+
+export function signInNames(call: (proc: string, input: unknown) => Promise<unknown> = rpc): Promise<SignInNames> {
+  return call("me.signin_names.list", {}) as Promise<SignInNames>;
+}
+
+export function addSignInName(address: string, call: (proc: string, input: unknown) => Promise<unknown> = rpc): Promise<{ ok: boolean; id: string; address: string }> {
+  return call("me.signin_names.add", { address }) as Promise<{ ok: boolean; id: string; address: string }>;
+}
+
+export function removeSignInName(id: string, call: (proc: string, input: unknown) => Promise<unknown> = rpc): Promise<{ ok: boolean; id: string }> {
+  return call("me.signin_names.remove", { id }) as Promise<{ ok: boolean; id: string }>;
 }

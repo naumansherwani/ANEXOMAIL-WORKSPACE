@@ -716,10 +716,12 @@ async fn forgot_work(email: String) {
 }
 
 async fn forgot(input: &Value, h: &HeaderMap) -> Resp {
-    let email = lc::anexomail_identity(s(input, "email"));
-    if email.is_empty() {
-        return fail(StatusCode::BAD_REQUEST, "bad_request", "Enter a valid email address.");
-    }
+    // S5 TWO-ID: a company sign-in name resolves to its account (SQL E242); a company address that is no sign-in name gets the SAME answer and no mail
+    let email = match lg::sign_in_identity(s(input, "email")).await {
+        lc::Identity::Email(e) => e,
+        lc::Identity::NoSuchName => return crate::ok(json!({ "ok": true, "sent_to": "recovery" })).into_response(),
+        lc::Identity::Empty => return fail(StatusCode::BAD_REQUEST, "bad_request", "Enter a valid email address."),
+    };
     let ip = caller_ip(h).unwrap_or_else(|| "local".into());
     if allow("forgot", &ip, 5, 600) && allow("forgot-name", &email, 3, 600) {
         tokio::spawn(forgot_work(email));
@@ -774,10 +776,12 @@ async fn reset(input: &Value, h: &HeaderMap) -> Resp {
 }
 
 async fn link_send(input: &Value, h: &HeaderMap) -> Resp {
-    let email = lc::anexomail_identity(s(input, "email"));
-    if email.is_empty() {
-        return fail(StatusCode::BAD_REQUEST, "bad_request", "Enter a valid email address.");
-    }
+    // S5 TWO-ID: the sign-in link of a company name goes to the SAME account (its own inbox); an unknown company address gets the same answer and no mail
+    let email = match lg::sign_in_identity(s(input, "email")).await {
+        lc::Identity::Email(e) => e,
+        lc::Identity::NoSuchName => return crate::ok(json!({ "ok": true })).into_response(),
+        lc::Identity::Empty => return fail(StatusCode::BAD_REQUEST, "bad_request", "Enter a valid email address."),
+    };
     let ip = caller_ip(h).unwrap_or_else(|| "local".into());
     if allow("link", &ip, 5, 600) && allow("link-name", &email, 3, 600) {
         // the return address is always this site's own callback; whatever the request says about it is ignored
@@ -985,6 +989,62 @@ async fn address_claim(uid: &str, sid: Option<&str>, input: &Value) -> Resp {
     }
 }
 
+// ---- S5 TWO-ID: the second sign-in name (SQL E242). Every rule lives in the database doors; this code only carries the answer and its plain words. ----------
+
+fn signin_name_refusal(v: &Value) -> Resp {
+    let reason = s(v, "reason");
+    let words = s(v, "words");
+    let status = StatusCode::from_u16(ac::signin_name_status(reason)).unwrap_or(StatusCode::CONFLICT);
+    fail(status, if reason.is_empty() { "signin_name_refused" } else { reason }, if words.is_empty() { "Something went wrong. Try again in a minute." } else { words })
+}
+
+async fn signin_names_list(uid: &str) -> Resp {
+    match crate::sb_rpc("sign_in_names_list242", json!({ "p_user": uid })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+        Ok(v) => signin_name_refusal(&v),
+        Err(raw) => {
+            log_db("sign_in_names_list242", &raw);
+            fail(StatusCode::SERVICE_UNAVAILABLE, "signin_names_unavailable", "Sign-in names are not available right now. Try again in a minute.")
+        }
+    }
+}
+
+async fn signin_names_add(uid: &str, input: &Value) -> Resp {
+    let address = s(input, "address").trim().to_lowercase();
+    if lc::company_address(&address).is_none() {
+        return fail(StatusCode::BAD_REQUEST, "bad_address", "Choose your company address first.");
+    }
+    if !allow("signin-name-add", uid, 20, 600) {
+        return fail(StatusCode::TOO_MANY_REQUESTS, "too_many", "Too many tries. Wait a few minutes, then try again.");
+    }
+    match crate::sb_rpc("sign_in_name_add242", json!({ "p_user": uid, "p_address": address })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+        Ok(v) => signin_name_refusal(&v),
+        Err(raw) => {
+            log_db("sign_in_name_add242", &raw);
+            fail(StatusCode::SERVICE_UNAVAILABLE, "signin_names_unavailable", "Sign-in names are not available right now. Try again in a minute.")
+        }
+    }
+}
+
+async fn signin_names_remove(uid: &str, input: &Value) -> Resp {
+    let id = s(input, "id").trim().to_lowercase();
+    if !ac::signin_name_id_ok(&id) {
+        return fail(StatusCode::BAD_REQUEST, "bad_request", "That sign-in name was not found.");
+    }
+    if !allow("signin-name-remove", uid, 20, 600) {
+        return fail(StatusCode::TOO_MANY_REQUESTS, "too_many", "Too many tries. Wait a few minutes, then try again.");
+    }
+    match crate::sb_rpc("sign_in_name_remove242", json!({ "p_user": uid, "p_id": id })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+        Ok(v) => signin_name_refusal(&v),
+        Err(raw) => {
+            log_db("sign_in_name_remove242", &raw);
+            fail(StatusCode::SERVICE_UNAVAILABLE, "signin_names_unavailable", "Sign-in names are not available right now. Try again in a minute.")
+        }
+    }
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let (uid, email) = match crate::auth_user(token).await {
         Some(v) => v,
@@ -999,6 +1059,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         "me.recovery.get" => recovery_get(&uid).await,
         "me.recovery.set" => recovery_set(&uid, &email, sid.as_deref(), input).await,
         "me.address.claim" => address_claim(&uid, sid.as_deref(), input).await,
+        "me.signin_names.list" => signin_names_list(&uid).await,
+        "me.signin_names.add" => signin_names_add(&uid, input).await,
+        "me.signin_names.remove" => signin_names_remove(&uid, input).await,
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
 }

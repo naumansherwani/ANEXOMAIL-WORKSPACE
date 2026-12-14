@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { Kernel } from "./kernel/kernel";
 import { KERNEL_PIN } from "./kernel/pin.gen";
 import { PUBLIC_VERIFIED, resetAnswerKeys, rpcPublicVerifiedWith, SignInRoadNotReady, ANSWER_UNVERIFIED_STATUS, type PublicDeps } from "./answer-verify";
-import { refreshViaRust, signInWith, type SignInRoads } from "./signin";
+import { COMPANY_NAME_NOT_READY, refreshViaRust, signInWith, type SignInRoads } from "./signin";
 import { ApiError } from "./api";
 
 const V = Object.fromEntries(readFileSync("web-wasm/src/answer_vector_signin.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
@@ -97,5 +97,34 @@ describe("S1b signed sign-in doors", () => {
     expect(readFileSync("src/routes/auth.tsx", "utf8")).toContain("await signIn<LoginResult>(mailbox, password, founderLogin)");
     expect(readFileSync("src/lib/api.ts", "utf8")).toContain("m.refreshViaRust(rt)");
     expect(readFileSync("src/lib/auth.tsx", "utf8")).toContain("await signOutServer((proc) => rpc(proc))");
+  });
+});
+
+// S5 TWO-ID (15 Dec 2026): a company address is NEVER handed to the old road (it knows only name@anexomail.com and would read it as another account's name).
+describe("S5 TWO-ID: a company address and the old road", () => {
+  test("the signed door answers for a company address", async () => {
+    const asked: string[] = [];
+    const r: SignInRoads = {
+      rust: async (_p, input) => { asked.push((input as { email: string }).email); return { token: "t.t.t" }; },
+      old: async () => { throw new Error("the old road must not be asked"); },
+      keep: () => {},
+    };
+    const a = await signInWith<{ token: string }>(r, "ali@example.com", "pw", false);
+    expect(a.token).toBe("t.t.t");
+    expect(asked).toEqual(["ali@example.com"]);
+  });
+  test("when the signed road is not ready, a company address gets a plain message and the old road is not asked", async () => {
+    let old = 0;
+    const r: SignInRoads = {
+      rust: async () => { throw new SignInRoadNotReady("engine_old"); },
+      old: async () => { old += 1; return { token: "x" }; },
+      keep: () => {},
+    };
+    await expect(signInWith(r, "ali@example.com", "pw", false)).rejects.toThrow(COMPANY_NAME_NOT_READY);
+    expect(old).toBe(0);
+    // name@anexomail.com keeps its safety net exactly as before
+    const b = await signInWith<{ token: string }>(r, "ali@anexomail.com", "pw", false);
+    expect(b.token).toBe("x");
+    expect(old).toBe(1);
   });
 });

@@ -11,7 +11,7 @@ import { CinematicSplash } from "@/components/site/CinematicSplash";
 import { AvailabilityHint, useHandleAvailability } from "@/components/auth/AvailabilityHint";
 import { ContactFields, contactToE164, type Contact } from "@/components/auth/ContactFields";
 import { flushContact, stashContact } from "@/lib/signx";
-import { anexomailAddress } from "@/lib/anexomail-address";
+import { anexomailAddress, signInName } from "@/lib/anexomail-address";
 import { Eye, EyeOff, KeyRound, Mail, ShieldCheck } from "lucide-react";
 
 import { BrandMark } from "@/components/site/BrandMark";
@@ -286,11 +286,20 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     setError(message);
   };
 
+  const companyNameAllowed = (mode === "login" || mode === "link" || mode === "forgot") && !founderLogin && !founderHost;
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
     setIdentityBlocked(false);
-    const mailbox = anexomailAddress(email);
+    // S5 TWO-ID: on sign-in, sign-in link and forgot password a whole company address may be typed instead of the printed @anexomail.com
+    // (the server opens the account only for a living company sign-in name; an unfinished address is never read as another account's name)
+    const typed = companyNameAllowed ? signInName(email) : null;
+    if (typed?.kind === "unfinished") {
+      setError("That is not a valid email address.");
+      return;
+    }
+    const mailbox = typed?.kind === "company" ? typed.address : anexomailAddress(email);
     if (mode === "login" && !challengeId) setSigningIn(true);
     setBusy(true);
     try {
@@ -454,7 +463,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     setBusy(true);
     try {
       // No username typed = the browser offers the passkeys it holds for this site (the server finds the account from the passkey).
-      const options = await passkeyLoginOptions(email.trim() ? anexomailAddress(email) : "");
+      const options = await passkeyLoginOptions(email.trim() && !email.includes("@") ? anexomailAddress(email) : "");
       const credential = await navigator.credentials.get({
         publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options.publicKey),
       });
@@ -651,7 +660,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                 <div className="mt-ax-4 rounded-xl border border-border bg-secondary/50 p-ax-4 text-center">
                   <Mail className="mx-auto size-5 text-cyan-accent" />
                   <p className="ax-label mt-ax-2 text-foreground">
-                    Link sent to {anexomailAddress(email) || email}
+                    Link sent to {(companyNameAllowed && signInName(email).kind === "company" ? email.trim().toLowerCase() : anexomailAddress(email)) || email}
                   </p>
                   <p className="ax-caption mt-1">It expires in 15 minutes and works once.</p>
                   <Button
@@ -751,6 +760,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                             value={email}
                             onChange={setEmail}
                             autoComplete={mode === "login" ? "username webauthn" : "email"}
+                            allowCompany={companyNameAllowed}
                           />
                         )}
                         {mode === "signup" && (

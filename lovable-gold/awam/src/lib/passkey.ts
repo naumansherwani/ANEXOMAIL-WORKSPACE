@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api, storeRefresh } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
+import { isUnknownPasskeyError, signalUnknownPasskey } from "@/lib/passkey-signal";
 
 export type PasskeyStatus = {
   /** E43 SQL abhi server par nahi chala — gate nahi lagta */
@@ -138,11 +139,18 @@ export async function passkeyLoginOptions(email: string): Promise<{ publicKey: P
 
 /** Passkey login, step 2 (assertion -> real session). */
 export async function passkeyLoginVerify(credentialJson: unknown): Promise<LoginResult> {
-  return keepRefresh(
-    await signedOrEarlier<LoginResult>("auth.passkey.verify", credentialJson, () =>
-      rpcOrRest<LoginResult>("auth.passkey.verify", { path: "/api/auth/passkey/verify", method: "POST", body: credentialJson }, credentialJson),
-    ),
-  );
+  try {
+    return keepRefresh(
+      await signedOrEarlier<LoginResult>("auth.passkey.verify", credentialJson, () =>
+        rpcOrRest<LoginResult>("auth.passkey.verify", { path: "/api/auth/passkey/verify", method: "POST", body: credentialJson }, credentialJson),
+      ),
+    );
+  } catch (e) {
+    // S5 TWO-ID (WebAuthn Signal API): a passkey the server no longer knows is reported to the passkey manager, so it stops offering it
+    const id = (credentialJson as { id?: unknown } | null)?.id;
+    if (isUnknownPasskeyError(e) && typeof id === "string") void signalUnknownPasskey(id);
+    throw e;
+  }
 }
 
 /** Recovery-code login (passkey/phone lost). */

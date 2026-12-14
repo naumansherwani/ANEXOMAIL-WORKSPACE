@@ -49,6 +49,14 @@ export const PLAN_TRANSFER_POOL: Record<string, string> = {
 };
 
 /** The one card line for a package's pool, or null when the package has no public pool number yet. */
+/** S5 TWO-ID (his 15 Dec 2026 word, both lines): the cards of the Business packages say that the team may sign in with the company address too.
+ *  Basic and Pro keep name@anexomail.com only, so their cards do not carry these lines. Enforced in SQL E242 (sign_in_name_business242). */
+export const COMPANY_SIGNIN_LINES: readonly string[] = [
+  "Sign in with your company address too, once your domain is verified",
+  "Your team signs in with name@yourcompany.com or name@anexomail.com — same account",
+];
+export const COMPANY_SIGNIN_PLANS: readonly string[] = ["business", "business_pro", "business_premium", "business_max"];
+
 export function transferPoolLine(plan: string | null | undefined): string | null {
   const v = plan ? PLAN_TRANSFER_POOL[plan] : undefined;
   return v ? `${v} monthly transfer for the whole company` : null;
@@ -170,6 +178,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "1.5TB shared storage for the whole company",
       "Email attachments up to 45MB",
       transferPoolLine("business") as string,
+      ...COMPANY_SIGNIN_LINES,
       "Roles & departments",
       "Policies & audit ledger",
       "One-click access revocation",
@@ -206,6 +215,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
       transferPoolLine("business_pro") as string,
+      ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — company chat for your whole company",
       "Send files and videos up to 1.5GB in chat",
       "Large uploads carry on after a dropped connection",
@@ -252,6 +262,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "70TB shared storage for the whole company",
       "Email attachments up to 100MB",
       transferPoolLine("business_premium") as string,
+      ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — send files and videos up to 4GB in chat",
       "Priority human support — 12h response",
     ],
@@ -273,6 +284,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "250TB shared storage for the whole company",
       "Email attachments up to 250MB",
       transferPoolLine("business_max") as string,
+      ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — send files and videos up to 10GB in chat",
       "Priority human support — 12h response",
     ],

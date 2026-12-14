@@ -574,9 +574,11 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value, headers: &HeaderMa
     }
 }
 
+/// The owner's own passkeys. credential_id (a public identifier) is included for the WebAuthn Signal API (S5 TWO-ID): the browser tells its
+/// passkey manager which passkeys the account still accepts; the public key and the counter are never sent.
 async fn list(uid: &str) -> Resp {
     match crate::sb_select(&format!(
-        "webauthn_credentials?select=id,device_name,created_at,last_used_at&user_id=eq.{uid}&order=created_at.desc"
+        "webauthn_credentials?select=id,device_name,created_at,last_used_at,credential_id&user_id=eq.{uid}&order=created_at.desc"
     ))
     .await
     {

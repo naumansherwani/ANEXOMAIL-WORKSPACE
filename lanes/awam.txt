@@ -536,6 +536,7 @@ docs/cursor-work/sql/CHECK_E238.sql
 docs/cursor-work/sql/CHECK_E239.sql
 docs/cursor-work/sql/CHECK_E240.sql
 docs/cursor-work/sql/CHECK_E241.sql
+docs/cursor-work/sql/CHECK_E242.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -644,6 +645,7 @@ docs/cursor-work/sql/E238_package_seat_compliance.sql
 docs/cursor-work/sql/E239_dbsc_device_bound_sessions.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E240_account_class_isolation.sql
+docs/cursor-work/sql/E242_two_id_sign_in_names.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
@@ -1177,6 +1179,8 @@ src/components/app/PullRefresh.tsx
 src/components/app/TouchScrollbar.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
+src/components/app/account/00-FOUNDER-TECH-RULE.md
+src/components/app/account/SignInNames.tsx
 src/components/app/ai/00-FOUNDER-TECH-RULE.md
 src/components/app/ai/AiBits.tsx
 src/components/app/analytics/00-FOUNDER-TECH-RULE.md
@@ -1478,6 +1482,7 @@ src/lib/ai-packages.ts
 src/lib/ai-studio.ts
 src/lib/ai-workspace.ts
 src/lib/analytics.ts
+src/lib/anexomail-address.test.ts
 src/lib/anexomail-address.ts
 src/lib/answer-verify.test.ts
 src/lib/answer-verify.ts
@@ -1607,11 +1612,14 @@ src/lib/outcomes.ts
 src/lib/overlap-focus.test.ts
 src/lib/overlap.ts
 src/lib/passkey-login.test.ts
+src/lib/passkey-signal.test.ts
+src/lib/passkey-signal.ts
 src/lib/passkey.ts
 src/lib/perf.ts
 src/lib/places.test.ts
 src/lib/places.ts
 src/lib/plan-cards-plain-words.test.ts
+src/lib/plan-company-signin.test.ts
 src/lib/plan-name-for.test.ts
 src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
@@ -1637,6 +1645,8 @@ src/lib/rpc.ts
 src/lib/safety-plan-label.test.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
+src/lib/signin-names-pure.test.ts
+src/lib/signin-names-pure.ts
 src/lib/signin.test.ts
 src/lib/signin.ts
 src/lib/signx.ts

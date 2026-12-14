@@ -2,7 +2,7 @@ import { BrandSpinner } from "@/components/state/BrandLoader";
 import { changePassword as changePasswordDoor, recoveryState, saveRecoveryInbox, updateProfile } from "@/lib/account-doors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, KeyRound, Laptop, Trash2 } from "lucide-react";
 
 import { ListSkeleton } from "@/components/state/Skeletons";
@@ -18,6 +18,8 @@ import { notify } from "@/lib/notify";
 import { exportErrorMessage, startExport } from "@/lib/account-export";
 import { enrolPasskey, PASSKEY_STATUS_KEY, regenerateRecoveryCodes, usePasskeyStatus } from "@/lib/passkey";
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
+import { SignInNamesSection } from "@/components/app/account/SignInNames";
+import { signalAcceptedPasskeys } from "@/lib/passkey-signal";
 
 export const Route = createFileRoute("/app/account")({
   head: () => ({
@@ -81,16 +83,23 @@ function AccountPage() {
     retry: false,
   });
 
-  const passkeys = useQuery<{ id: string; device_name: string; created_at: string; last_used_at: string | null }[], ApiError>({
+  const passkeys = useQuery<{ id: string; device_name: string; created_at: string; last_used_at: string | null; credential_id?: string | null }[], ApiError>({
     queryKey: ["auth", "passkeys"],
     queryFn: () =>
-      rpcOrRest<{ id: string; device_name: string; created_at: string; last_used_at: string | null }[]>(
+      rpcOrRest<{ id: string; device_name: string; created_at: string; last_used_at: string | null; credential_id?: string | null }[]>(
         "auth.passkey.list",
         { path: "/api/auth/passkey/list", method: "GET" },
         {},
       ),
     retry: false,
   });
+
+  // S5 TWO-ID: the passkey manager of this browser learns which passkeys the account still accepts, so a removed one is no longer offered
+  // (WebAuthn Signal API; sent only when the server named every passkey, never an empty list)
+  const accountId = session?.user.id ?? "";
+  useEffect(() => {
+    if (accountId && passkeys.data && passkeys.data.length > 0) void signalAcceptedPasskeys(accountId, passkeys.data.map((k) => k.credential_id));
+  }, [accountId, passkeys.data]);
 
   const recovery = useQuery<{ set: boolean; kind: string | null; hint: string | null; sms_note: string }, ApiError>({
     queryKey: ["auth", "recovery"],
@@ -274,6 +283,8 @@ function AccountPage() {
             <Button type="submit">Save name</Button>
           </form>
         </section>
+
+        {session?.user.id ? <SignInNamesSection accountId={session.user.id} email={session.user.email} /> : null}
 
         <section className="rounded-xl border border-border bg-card p-ax-4">
           <h2 className="ax-label text-foreground">Security</h2>

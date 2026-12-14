@@ -30,6 +30,54 @@ pub fn anexomail_identity(raw: &str) -> String {
     }
 }
 
+/// S5 TWO-ID (SQL E242, 15 Dec 2026): what was typed is a COMPANY address when it is a whole address on a domain that is not anexomail.com.
+/// The same shape rule as sign_in_name_shape242: local a-z 0-9 . _ - (first and last a letter or digit, at most 64), a dotted domain of plain labels, at most 254 characters.
+/// A bare name, an @anexomail.com address or anything malformed is NOT a company address (the old rule then decides).
+pub fn company_address(raw: &str) -> Option<String> {
+    let t = raw.trim().to_lowercase();
+    if t.len() > 254 || t.matches('@').count() != 1 {
+        return None;
+    }
+    let (local, domain) = t.split_once('@')?;
+    let edge = |s: &str| s.chars().next().map(|c| c.is_ascii_lowercase() || c.is_ascii_digit()).unwrap_or(false) && s.chars().last().map(|c| c.is_ascii_lowercase() || c.is_ascii_digit()).unwrap_or(false);
+    if local.is_empty() || local.len() > 64 || !edge(local) || !local.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-')) {
+        return None;
+    }
+    let labels: Vec<&str> = domain.split('.').collect();
+    if labels.len() < 2 || labels.iter().any(|l| l.is_empty() || l.len() > 63 || !edge(l) || !l.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')) {
+        return None;
+    }
+    if domain == ANEXOMAIL_DOMAIN || domain.ends_with(&format!(".{ANEXOMAIL_DOMAIN}")) {
+        return None;
+    }
+    Some(t)
+}
+
+/// What the sign-in doors do with the typed name (S5 TWO-ID).
+#[derive(Debug, PartialEq, Eq)]
+pub enum Identity {
+    /// the account's own @anexomail.com address: go on
+    Email(String),
+    /// a company address that is not a living sign-in name: the same answer as a wrong password, nothing is told
+    NoSuchName,
+    /// nothing usable was typed
+    Empty,
+}
+
+/// The answer of sign_in_name_resolve242 becomes an identity: only an @anexomail.com account address is accepted (an awam account has no other).
+pub fn resolved_identity(answer: Option<&str>) -> Identity {
+    match answer.map(|s| s.trim().to_lowercase()) {
+        Some(e) if e.ends_with(&format!("@{ANEXOMAIL_DOMAIN}")) && anexomail_identity(&e) == e => Identity::Email(e),
+        _ => Identity::NoSuchName,
+    }
+}
+
+/// The old rule as an identity (a bare name or an @anexomail.com address).
+pub fn plain_identity(raw: &str) -> Identity {
+    let e = anexomail_identity(raw);
+    if e.is_empty() { Identity::Empty } else { Identity::Email(e) }
+}
+
 /// A password is present and not absurd (the length rule of a NEW password is his decision, S3; here only what was typed is passed on).
 pub fn password_ok(p: &str) -> bool {
     !p.is_empty() && p.len() <= 1024
@@ -84,6 +132,29 @@ pub const TWO_STEP_MESSAGE: &str = "Two-step sign-in is no longer used on ANEXOM
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn company_address_shape_equals_the_sql_rule() {
+        assert_eq!(company_address("  Ali@Example.COM "), Some("ali@example.com".into()));
+        assert_eq!(company_address("a.b-c_d@mail.example.co.uk"), Some("a.b-c_d@mail.example.co.uk".into()));
+        for bad in ["ali", "ali@anexomail.com", "ali@mail.anexomail.com", "a@b@c.com", "-ali@example.com", "ali-@example.com", "ali@localhost", "ali@-x.com", "ali@x-.com", "a li@example.com",
+                    "ali@exa_mple.com", "@example.com", "ali@", "", "ali@example..com", "ünï@example.com"] {
+            assert_eq!(company_address(bad), None, "{bad}");
+        }
+        assert_eq!(company_address(&format!("{}@example.com", "a".repeat(65))), None);
+        assert_eq!(company_address(&format!("a@{}.com", "b".repeat(64))), None);
+        assert_eq!(company_address(&format!("{}@{}.{}.{}.{}.com", "a".repeat(60), "b".repeat(60), "c".repeat(60), "d".repeat(60), "e".repeat(10))), None);
+    }
+
+    #[test]
+    fn identity_rules() {
+        assert_eq!(resolved_identity(Some("Ali@AnexoMail.com")), Identity::Email("ali@anexomail.com".into()));
+        assert_eq!(resolved_identity(Some("someone@gmail.com")), Identity::NoSuchName);
+        assert_eq!(resolved_identity(Some("")), Identity::NoSuchName);
+        assert_eq!(resolved_identity(None), Identity::NoSuchName);
+        assert_eq!(plain_identity("pro.buyer"), Identity::Email("pro.buyer@anexomail.com".into()));
+        assert_eq!(plain_identity("   "), Identity::Empty);
+    }
 
     #[test]
     fn names() {

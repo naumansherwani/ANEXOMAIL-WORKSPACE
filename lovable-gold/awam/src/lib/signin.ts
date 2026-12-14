@@ -7,6 +7,10 @@
 //   * Refresh and sign out follow the same rule (sign out always finishes: the token is dropped in this browser whatever the server says).
 import { api, sessionToken, storeRefresh } from "@/lib/api";
 import { rpcPublicVerified, SignInRoadNotReady } from "@/lib/answer-verify";
+import { companyAddress } from "@/lib/anexomail-address";
+
+/** Shown when a company address was typed while the new sign-in road is not reachable (the old road is never asked with a company address). */
+export const COMPANY_NAME_NOT_READY = "Sign-in with a company address is not available right now. Use your @anexomail.com name, or try again in a minute.";
 
 export type SignInAnswer = { token: string; refresh_token?: string; expires_at?: number | null } & Record<string, unknown>;
 
@@ -34,6 +38,8 @@ export async function signInWith<T>(r: SignInRoads, email: string, password: str
       throw new SignInRoadNotReady("empty_answer");
     } catch (e) {
       if (!(e instanceof SignInRoadNotReady)) throw e;
+      // S5 TWO-ID: the old road knows only name@anexomail.com and would read a company address as ANOTHER account's name, so it is never asked with one
+      if (companyAddress(email)) throw new Error(COMPANY_NAME_NOT_READY);
     }
   }
   // the old road stores the refresh token itself (api())

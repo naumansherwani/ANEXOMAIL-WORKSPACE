@@ -134,12 +134,33 @@ pub(crate) async fn is_founder_address(email: &str) -> bool {
     }
 }
 
-async fn login(input: &Value, h: &HeaderMap) -> Resp {
-    let email = lc::anexomail_identity(input.get("email").and_then(|x| x.as_str()).unwrap_or(""));
-    let password = input.get("password").and_then(|x| x.as_str()).unwrap_or("");
-    if email.is_empty() || !lc::password_ok(password) {
-        return fail(StatusCode::BAD_REQUEST, "bad_request", "Email and password are required.");
+/// S5 TWO-ID (SQL E242): the typed name becomes the account's own address. A company address is asked from sign_in_name_resolve242 (it re-checks every
+/// condition live and never says why it refuses); a bare name or an @anexomail.com address keeps the old rule. When E242 is not installed yet the old rule
+/// answers for everything, so nothing changes before the SQL line ran. The typed text is never logged.
+pub(crate) async fn sign_in_identity(raw: &str) -> lc::Identity {
+    let Some(addr) = lc::company_address(raw) else { return lc::plain_identity(raw) };
+    match crate::sb_rpc("sign_in_name_resolve242", json!({ "p_typed": addr })).await {
+        Ok(v) => lc::resolved_identity(v.as_str()),
+        Err(why) => {
+            let code = serde_json::from_str::<Value>(&why).ok().and_then(|v| v.get("code").and_then(|c| c.as_str()).map(str::to_string)).unwrap_or_else(|| "-".into());
+            // PGRST202 / 42883 = the door does not exist yet (E242 not installed): the old rule; any other fault refuses (fail closed, nothing is guessed)
+            if code == "PGRST202" || code == "42883" {
+                lc::plain_identity(raw)
+            } else {
+                eprintln!("loginx: sign_in_name_resolve242 failed: code {code}");
+                lc::Identity::NoSuchName
+            }
+        }
     }
+}
+
+async fn login(input: &Value, h: &HeaderMap) -> Resp {
+    let password = input.get("password").and_then(|x| x.as_str()).unwrap_or("");
+    let email = match sign_in_identity(input.get("email").and_then(|x| x.as_str()).unwrap_or("")).await {
+        lc::Identity::Email(e) if lc::password_ok(password) => e,
+        lc::Identity::NoSuchName if lc::password_ok(password) => return fail(StatusCode::UNAUTHORIZED, "invalid_credentials", lc::CREDENTIALS_MESSAGE),
+        _ => return fail(StatusCode::BAD_REQUEST, "bad_request", "Email and password are required."),
+    };
     if is_founder_address(&email).await {
         return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE);
     }
