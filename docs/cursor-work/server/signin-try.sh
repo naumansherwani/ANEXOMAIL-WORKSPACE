@@ -29,10 +29,15 @@ bad(){ echo "FAIL $1"; FAILN=$((FAILN+1)); }
 # call <proc> <json-file> [token] -> prints HTTP code; body in $T/out, headers in $T/hdr (never echoed)
 call(){ local auth=(); [ -n "${3:-}" ] && auth=(-H "authorization: Bearer $3")
   curl -s -m 25 -o "$T/out" -D "$T/hdr" -w '%{http_code}' -H 'content-type: application/json' "${auth[@]}" --data-binary @"$2" "$RUST/rpc/$1"; }
+tokv(){ local v; v="$(jget token)"; [ -n "$v" ] || v="$(jget access_token)"; echo "$v"; }   # the Rust doors answer "token"
 jget(){ python3 -c 'import json,sys
 try:
-  d=json.load(open(sys.argv[1])); v=d
-  for k in sys.argv[2].split("."): v=(v or {}).get(k) if isinstance(v,dict) else None
+  d=json.load(open(sys.argv[1]))
+  def walk(v):
+    for k in sys.argv[2].split("."): v=(v or {}).get(k) if isinstance(v,dict) else None
+    return v
+  v=walk(d)
+  if v is None and isinstance(d,dict) and isinstance(d.get("result"),dict): v=walk(d["result"].get("data"))   # the engine answers {"result":{"data":...}}
   print("" if v is None else (json.dumps(v) if isinstance(v,(dict,list,bool)) else v))
 except Exception: print("")' "$T/out" "$1"; }
 body(){ python3 - "$T/in" "$@" <<'PY'
@@ -53,11 +58,17 @@ P1="$(pw)"; P2="$(pw)"; P3="$(pw)"
 # 1 sign-up (or: the account is already there from an earlier run)
 body email "$EM" password "$P1" legal_name "Sign In Try" display_name "Sign In Try" recovery_kind other_email recovery_email "$REC"
 C="$(call auth.signup "$T/in")"
-if [ "$C" = 200 ] && [ -n "$(jget access_token)" ]; then ok "1 sign-up: new account made, signed in (HTTP 200)"; NEW=1
+if [ "$C" = 200 ] && [ -n "$(tokv)" ]; then ok "1 sign-up: new account made, signed in (HTTP 200)"; NEW=1
+elif [ "$C" = 200 ] && [ "$(jget confirmation_required)" = "true" ]; then ok "1 sign-up: account made, the answer asks to confirm the email first (HTTP 200, as for every new user)"; NEW=1
 elif [ -n "$UID_" ]; then ok "1 sign-up: account already exists from an earlier run (HTTP $C, $(code_of)); the reset below sets its password"; NEW=0
 else bad "1 sign-up: HTTP $C $(code_of)"; NEW=0; fi
 UID_="$(P -c "select id from auth.users where lower(email)=lower('$EM') limit 1")"
 [ -n "$UID_" ] || { bad "no auth user for $EM"; echo "RESULT: $PASS OK, $FAILN FAIL"; exit 5; }
+# 1c the confirmation click: a real person clicks the link in the mail; for THIS test account only (class test in the E76 registry) the script sets the same field the link sets
+if [ "$(P -c "select public.account_class('$EM')")" = "test" ]; then
+  P -c "update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = '$UID_'" >/dev/null 2>&1 \
+    && [ "$(P -c "select email_confirmed_at is not null from auth.users where id='$UID_'")" = "t" ] && ok "1c email confirmed (test account only, the step a real person does by clicking the link)" || bad "1c could not confirm the test account"
+fi
 
 newlink(){ RAW="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
   P -c "insert into public.account_recovery_tokens(token_hash,user_id,expires_at) values (encode(extensions.digest('$RAW','sha256'),'hex'),'$UID_',now()+interval '30 minutes')" >/dev/null 2>&1 \
@@ -65,7 +76,7 @@ newlink(){ RAW="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 if [ "$NEW" = 0 ]; then newlink; body recovery "$RAW" password "$P1"; C="$(call auth.reset "$T/in")"; [ "$C" = 200 ] || bad "set password of the earlier account by reset: HTTP $C $(code_of)"; fi
 
 # 2 sign-in
-body email "$EM" password "$P1"; C="$(call auth.login "$T/in")"; TOK="$(jget access_token)"
+body email "$EM" password "$P1"; C="$(call auth.login "$T/in")"; TOK="$(tokv)"
 [ "$C" = 200 ] && [ -n "$TOK" ] && ok "2 sign-in with the password: HTTP 200, session given" || bad "2 sign-in: HTTP $C $(code_of)"
 grep -qi '^secure-session-registration:' "$T/hdr" && ok "2b the sign-in answer carries the DBSC offer (Secure-Session-Registration, OBSERVE on)" || echo "INFO 2b no DBSC offer header on this answer (DBSC off, or the MAC key file is missing)"
 # 3 forgot: same words for a known and an unknown name
@@ -83,14 +94,14 @@ newlink; body recovery "$RAW" password "$P2"; C="$(call auth.reset "$T/in")"
 body recovery "$RAW" password "$P3"; C="$(call auth.reset "$T/in")"
 [ "$C" = 401 ] && ok "5b the same link a second time is refused (HTTP 401 $(code_of))" || bad "5b second use of the link: HTTP $C $(code_of)"
 body email "$EM" password "$P1"; C="$(call auth.login "$T/in")"; [ "$C" = 401 ] && ok "5c the old password no longer signs in (HTTP 401)" || bad "5c old password: HTTP $C"
-body email "$EM" password "$P2"; C="$(call auth.login "$T/in")"; TOK="$(jget access_token)"
+body email "$EM" password "$P2"; C="$(call auth.login "$T/in")"; TOK="$(tokv)"
 [ "$C" = 200 ] && [ -n "$TOK" ] && ok "5d the new password signs in (HTTP 200)" || bad "5d new password: HTTP $C $(code_of)"
 # 6 password change while signed in, wrong current first
 body current_password "Wrong${RANDOM}x" new_password "$P3"; C="$(call me.password.change "$T/in" "$TOK")"
 [ "$C" = 401 ] && ok "6 password change with a wrong current password is refused (HTTP 401)" || bad "6 wrong current: HTTP $C $(code_of)"
 body current_password "$P2" new_password "$P3"; C="$(call me.password.change "$T/in" "$TOK")"
 [ "$C" = 200 ] && ok "6b password change: HTTP 200, other devices signed out: $(jget other_devices_signed_out)" || bad "6b password change: HTTP $C $(code_of)"
-body email "$EM" password "$P3"; C="$(call auth.login "$T/in")"; TOK="$(jget access_token)"
+body email "$EM" password "$P3"; C="$(call auth.login "$T/in")"; TOK="$(tokv)"
 [ "$C" = 200 ] && ok "6c the changed password signs in (HTTP 200)" || bad "6c changed password: HTTP $C $(code_of)"
 # 7 recovery read (only a hint is shown)
 printf '{"input":{}}' > "$T/in"; C="$(call me.recovery.get "$T/in" "$TOK")"
