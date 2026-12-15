@@ -2,6 +2,7 @@ import { BrandSpinner } from "@/components/state/BrandLoader";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   AtSign,
   CheckCircle2,
@@ -49,8 +50,15 @@ import {
   type AddressKind,
   type DnsRecord,
   type DnsRecordKey,
+  type DomainLookup,
+  type DomainProof,
   type OrgAddress,
   type OrgDomain,
+  existingMailFrom,
+  lookupDomain,
+  proofWords,
+  type ExistingMail,
+  useSetAddressOwner,
 } from "@/lib/domains";
 import { useLocale } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
@@ -140,44 +148,33 @@ const NS_HINTS: { test: RegExp; id: string; label: string }[] = [
 ];
 
 /**
- * Domain ke NS records (DNS-over-HTTPS) dekh kar registrar pehchano. Sirf madad hai: lookup na ho
- * (network / CSP / timeout) to chup-chaap manual tabs rehte hain. Aage chal kar Rust proc.
+ * Which DNS provider hosts the domain (from its NS records), to open the matching steps. 15 Dec 2026: asked through the SERVER's own
+ * resolver (mail.domains.lookup, a signed answer the Rust WASM kernel checks), never from the browser to an outside DNS service, so the
+ * customer's domain is not sent to a third party. Only help: if the lookup fails the manual tabs stay.
  */
-function useRegistrarHint(domain: string | null): { id: string; label: string } | null {
-  const [hint, setHint] = useState<{ id: string; label: string } | null>(null);
+function useDomainLookup(domainId: string | null): DomainLookup | null {
+  const [found, setFound] = useState<DomainLookup | null>(null);
   useEffect(() => {
-    setHint(null);
-    if (!domain) return;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 6000);
-    const ask = async (name: string): Promise<string[]> => {
-      const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=NS`, {
-        headers: { accept: "application/dns-json" },
-        signal: ctl.signal,
-      });
-      if (!r.ok) return [];
-      const j = (await r.json()) as { Answer?: { type?: number; data?: string }[] };
-      return (j.Answer ?? []).filter((a) => a.type === 2).map((a) => (a.data ?? "").toLowerCase());
-    };
-    void (async () => {
-      // Subdomain (mail.example.com) ke apne NS nahi hote — upar ka domain poochho.
-      const labels = domain.split(".");
-      for (let i = 0; i <= labels.length - 2 && i < 3; i += 1) {
-        const names = await ask(labels.slice(i).join("."));
-        if (names.length === 0) continue;
-        const hit = NS_HINTS.find((h) => names.some((n) => h.test.test(n)));
-        if (hit) setHint({ id: hit.id, label: hit.label });
-        return;
-      }
-    })()
-      .catch(() => undefined)
-      .finally(() => clearTimeout(timer));
+    setFound(null);
+    if (!domainId) return;
+    let live = true;
+    void lookupDomain(domainId)
+      .then((r) => {
+        if (live && r.ok) setFound(r);
+      })
+      .catch(() => undefined);
     return () => {
-      ctl.abort();
-      clearTimeout(timer);
+      live = false;
     };
-  }, [domain]);
-  return hint;
+  }, [domainId]);
+  return found;
+}
+
+function registrarHint(found: DomainLookup | null): { id: string; label: string } | null {
+  const names = (found?.ns ?? []).map((n) => n.toLowerCase());
+  if (names.length === 0) return null;
+  const hit = NS_HINTS.find((h) => names.some((n) => h.test.test(n)));
+  return hit ? { id: hit.id, label: hit.label } : null;
 }
 
 /** `mail.example.com` -> `example.com` (DNS zone jahan records likhe jate hain). Seedha domain par null. */
@@ -190,62 +187,7 @@ function parentZone(domain: string): string | null {
 
 /* ---- 8c: domain par pehle se mail hai? (asli user ka sab se bara khatra) ---- */
 
-type ExistingMail = { provider: string | null; mx: string[]; spf: string | null };
 
-const MX_PROVIDERS: { test: RegExp; name: string }[] = [
-  { test: /(^|\.)(google|googlemail)\.com$/, name: "Google Workspace" },
-  { test: /mail\.protection\.outlook\.com$/, name: "Microsoft 365" },
-  { test: /(^|\.)zoho\.(com|eu|in|com\.au)$/, name: "Zoho Mail" },
-  { test: /(^|\.)protonmail\.ch$/, name: "Proton Mail" },
-  { test: /(^|\.)privateemail\.com$/, name: "Namecheap Private Email" },
-  { test: /(^|\.)secureserver\.net$/, name: "GoDaddy email" },
-];
-
-async function doh(name: string, type: "MX" | "TXT", signal: AbortSignal): Promise<string[]> {
-  const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, {
-    headers: { accept: "application/dns-json" },
-    signal,
-  });
-  if (!r.ok) return [];
-  const j = (await r.json()) as { Answer?: { type?: number; data?: string }[] };
-  const code = type === "MX" ? 15 : 16;
-  return (j.Answer ?? []).filter((a) => a.type === code).map((a) => a.data ?? "");
-}
-
-/**
- * Domain par pehle se MX (Google/Microsoft…) ya SPF ho to user ko pehle bata do: hamara MX lagane se
- * purane mailboxes ki mail band hoti hai, aur dusra SPF jorne se SPF toot jata hai. Sirf madad —
- * lookup na ho (network/timeout) to chup-chaap kuch nahi dikhta.
- */
-function useExistingMail(domain: string | null): ExistingMail | null {
-  const [found, setFound] = useState<ExistingMail | null>(null);
-  useEffect(() => {
-    setFound(null);
-    if (!domain) return;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 6000);
-    void (async () => {
-      const [mxRaw, txtRaw] = await Promise.all([doh(domain, "MX", ctl.signal), doh(domain, "TXT", ctl.signal)]);
-      const mx = mxRaw
-        .map((d) => (d.trim().split(/\s+/).pop() ?? "").toLowerCase().replace(/\.$/, ""))
-        .filter((h) => h.length > 0 && !/(^|\.)anexomail\.com$/.test(h));
-      const spf =
-        txtRaw
-          .map((d) => d.replace(/"\s+"/g, "").replace(/^"|"$/g, ""))
-          .find((d) => /^v=spf1(\s|$)/i.test(d) && !/anexomail\.com/i.test(d)) ?? null;
-      if (mx.length === 0 && !spf) return;
-      const provider = MX_PROVIDERS.find((m) => mx.some((h) => m.test.test(h)))?.name ?? null;
-      setFound({ provider, mx, spf });
-    })()
-      .catch(() => undefined)
-      .finally(() => clearTimeout(timer));
-    return () => {
-      ctl.abort();
-      clearTimeout(timer);
-    };
-  }, [domain]);
-  return found;
-}
 
 /** Mojooda SPF mein hamara token sab se aage jodo (ek domain par SPF ek hi ho sakta hai). */
 function mergeSpf(current: string, token: string): string {
@@ -705,7 +647,8 @@ function normaliseDomain(raw: string): string {
     .replace(/[/:].*$/, "");
 }
 
-type WizardState = { step: 1 | 2 | 3; domainId: string | null; prefill?: string };
+/** backFrom (15 Dec 2026): the pending domain a person went Back from, to fix a typo; it is removed once the corrected domain is added. */
+type WizardState = { step: 1 | 2 | 3; domainId: string | null; prefill?: string; backFrom?: string };
 
 function Wizard({
   domains,
@@ -731,9 +674,14 @@ function Wizard({
   const { t } = useLocale();
   const add = useAddDomain();
   const verify = useVerifyDomain();
+  const removeDomain = useRemoveDomain();
   const { refetch: refetchDomains } = useDomains();
   const rootRef = useRef<HTMLElement | null>(null);
   const [name, setName] = useState(state.prefill ?? "");
+  // Back from step 2: the typed domain comes back into the box exactly as it was, ready to be corrected
+  useEffect(() => {
+    if (state.step === 1 && state.prefill) setName(state.prefill);
+  }, [state.step, state.prefill]);
   const [problem, setProblem] = useState<string | null>(null);
   // 8e: "domain_taken" ka seedha matlab do alag halaat hain — yahin (is workspace mein pehle se) ya kisi aur ke paas.
   const [taken, setTaken] = useState<{ kind: "mine"; domain: OrgDomain } | { kind: "other"; name: string } | null>(null);
@@ -742,6 +690,8 @@ function Wizard({
   const [nextIn, setNextIn] = useState(POLL_MS / 1000);
   // D2: kis nameserver se seedha dekha (null = purana public raasta)
   const [liveAt, setLiveAt] = useState<string[] | null>(null);
+  // E243: the last proof of this check (a line of the company's own domain record, signed with Ed25519 and ML-DSA-65)
+  const [proof, setProof] = useState<DomainProof | null>(null);
   const pollsRef = useRef(0);
   const domain = useMemo(
     () => domains.find((d) => d.id === state.domainId) ?? null,
@@ -750,15 +700,18 @@ function Wizard({
   const verifyRef = useRef(verify);
   verifyRef.current = verify;
 
-  const hint = useRegistrarHint(state.step === 2 && domain ? domain.domain : null);
+  const looked = useDomainLookup(state.step === 2 && domain ? domain.id : null);
+  const hint = registrarHint(looked);
   const zone = domain ? parentZone(domain.domain) : null;
-  const existing = useExistingMail(state.step === 2 && domain ? domain.domain : null);
+  const existing = existingMailFrom(looked);
   const spfToken =
     (domain?.records.find((r) => r.key === "spf")?.value ?? "").match(/\b(?:a|include|ip4|ip6):\S+/)?.[0] ??
     "a:mail.anexomail.com";
   useEffect(() => {
     if (hint && REGISTRARS.some((r) => r.id === hint.id)) setRegistrar(hint.id);
-  }, [hint]);
+    // only when the detected provider itself changes (a person's own pick of a tab is never overwritten on a re-render)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint?.id]);
 
   // Naya qadam khule to screen foran wahan pohanche (page scroll hota hai — neeche ka hissa chhup na jaye).
   useEffect(() => {
@@ -776,6 +729,7 @@ function Wizard({
           }
           setProblem(null);
           setLiveAt(r.source === "authoritative" && r.nameservers?.length ? r.nameservers : null);
+          setProof(r.proof ?? null);
           if (r.ready) {
             notify.done(`${r.domain.domain} is verified`);
           } else if (manual) {
@@ -848,6 +802,9 @@ function Wizard({
           return;
         }
         setName("");
+        // Back to fix a mistake: the pending domain that was typed wrong goes away, so nothing is left half done. A verified domain is never removed here.
+        const wrong = state.backFrom ? domains.find((d) => d.id === state.backFrom) : undefined;
+        if (wrong && wrong.id !== r.domain.id && wrong.status !== "verified") removeDomain.mutate(wrong.id);
         setState({ step: 2, domainId: r.domain.id });
       },
       onError: (e) => setProblem(errText(e)),
@@ -1083,6 +1040,22 @@ function Wizard({
                 {t("I've added them — check now")}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="ax-press gap-1.5"
+                onClick={() =>
+                  setState({
+                    step: 1,
+                    domainId: null,
+                    prefill: domain.domain,
+                    ...(domain.status !== "verified" ? { backFrom: domain.id } : {}),
+                  })
+                }
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                {t("Back — fix the domain")}
+              </Button>
               <Button type="button" variant="ghost" className="ax-press" onClick={onClose}>
                 {t("Finish later")}
               </Button>
@@ -1169,6 +1142,15 @@ function Wizard({
               </div>
             )}
 
+            {proofWords(proof) && (
+              <p className="ax-caption mt-4 inline-flex max-w-xl items-start gap-1.5 [overflow-wrap:anywhere]">
+                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden="true" />
+                <span>
+                  {t(proofWords(proof)!)}
+                  {proof?.dmarc && !proof.dmarc.enforced ? ` ${t("Your DMARC policy is p=none (monitoring only); quarantine or reject protects your domain fully.")}` : ""}
+                </span>
+              </p>
+            )}
             {!verified && liveAt && (
               <p className="ax-caption mt-4 max-w-xl [overflow-wrap:anywhere]">
                 <span className="mr-1.5 inline-block size-2 animate-pulse rounded-full bg-success align-middle" aria-hidden="true" />
@@ -1694,6 +1676,42 @@ function AddressForm({
   );
 }
 
+/**
+ * 15 Dec 2026 (SQL E243): a mailbox made before the fix has no owner, so nobody can use it as a company sign-in address.
+ * One button gives it its owner (the person who presses it); the change is a line of the company's domain record.
+ */
+function OwnerFix({ a }: { a: OrgAddress }) {
+  const { t } = useLocale();
+  const setOwner = useSetAddressOwner();
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Chip tone="warn">{t("No owner")}</Chip>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="ax-press"
+        disabled={setOwner.isPending}
+        onClick={() =>
+          setOwner.mutate(
+            { address_id: a.id },
+            {
+              onSuccess: (r) => {
+                if (!r.ok) notify.failed(domainErrorText(r.error));
+                else notify.done(`${a.address} is now yours`);
+              },
+              onError: (e) => notify.failed(errText(e)),
+            },
+          )
+        }
+      >
+        {setOwner.isPending ? <BrandSpinner className="size-4" aria-hidden="true" /> : null}
+        {t("Make me the owner")}
+      </Button>
+    </span>
+  );
+}
+
 function AddressRow({ a, onRemove }: { a: OrgAddress; onRemove: () => void }) {
   const { t } = useLocale();
   return (
@@ -1702,6 +1720,7 @@ function AddressRow({ a, onRemove }: { a: OrgAddress; onRemove: () => void }) {
       <Chip>{t(KINDS.find((k) => k.id === a.kind)?.title ?? a.kind)}</Chip>
       {a.kind === "alias" && a.alias_target && <span className="ax-caption">→ {a.alias_target}</span>}
       {!a.active && <Chip tone="warn">{t("Inactive")}</Chip>}
+      {a.kind === "mailbox" && a.active && !a.owner_user_id && <OwnerFix a={a} />}
       <Button
         type="button"
         size="sm"

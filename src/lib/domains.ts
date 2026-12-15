@@ -91,9 +91,40 @@ export type DomainVerifyResult = {
   source?: "authoritative" | "public";
   zone?: string | null;
   nameservers?: string[];
-  /** Duniya ke public resolvers kya dekh rahe hain (sirf jaankari — "phail raha hai"). */
+  /** What the server's OWN resolver sees (information only: "is it spreading"). Never an outside DNS service. */
   public?: Record<DnsRecordKey, boolean>;
+  /** 15 Dec 2026 (SQL E243): the proof of this check on the company's own chain (SHA-256 AND SHA-512 of the DNS evidence),
+   *  the RFC 9162 Merkle root and the head signed with Ed25519 AND ML-DSA-65. Null before E243 is installed. */
+  proof?: DomainProof | null;
 };
+
+export type DomainProof = {
+  recorded: boolean;
+  reason?: string;
+  seq?: number;
+  h256?: string;
+  h512?: string;
+  root?: string;
+  ev256?: string;
+  ev512?: string;
+  at?: string;
+  dmarc?: { p: string; sp: string; np: string; testing: boolean; enforced: boolean; rfc: string } | null;
+  head?: { signed: boolean; stored: boolean; alg: string };
+};
+
+/** Step 2 help, asked through the server's OWN resolver (never from the browser to an outside DNS service). */
+export type DomainLookup = { ok: boolean; error?: string; ns?: string[]; mx?: string[]; txt?: string[] };
+
+export async function lookupDomain(domain_id: string): Promise<DomainLookup> {
+  return await rpc<DomainLookup>("mail.domains.lookup", { domain_id });
+}
+
+/** Plain words for a proof line (pure, tested). */
+export function proofWords(p: DomainProof | null | undefined): string | null {
+  if (!p || !p.recorded || !p.seq) return null;
+  const signed = p.head?.signed && p.head?.stored ? "signed with Ed25519 and ML-DSA-65" : "saved";
+  return `Check ${p.seq} of your company's domain record, ${signed}.`;
+}
 
 export type AddressCreateResult = {
   ok: boolean;
@@ -199,6 +230,18 @@ export function useCreateAddress() {
   });
 }
 
+/** 15 Dec 2026 (SQL E243): give a mailbox that has no owner its owner (default: the person who presses the button). */
+export function useSetAddressOwner() {
+  const qc = useQueryClient();
+  return useMutation<{ ok: boolean; error?: string; unchanged?: boolean }, ApiError, { address_id: string; owner_user_id?: string }>({
+    mutationFn: (input) => rpc<{ ok: boolean; error?: string; unchanged?: boolean }>("mail.addresses.setOwner", input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: KEYS.addresses });
+      void qc.invalidateQueries({ queryKey: ["me", "signin-names"] });
+    },
+  });
+}
+
 export function useRemoveAddress() {
   const qc = useQueryClient();
   return useMutation<{ ok: boolean }, ApiError, string>({
@@ -244,7 +287,48 @@ export function domainErrorText(
       return "An alias needs an address to deliver to.";
     case "invalid_kind":
       return "Choose mailbox, shared or alias.";
+    case "owner_required":
+      return "A mailbox belongs to a person. Choose who owns it.";
+    case "owner_not_member":
+      return "The owner must be a member of this company.";
+    case "owner_already_set":
+      return "This mailbox already has an owner.";
+    case "not_a_mailbox":
+      return "Only a mailbox has an owner. Shared boxes and aliases do not.";
+    case "not_a_member":
+      return "You are not an active member of this company.";
     default:
       return code ? `Couldn't do that (${code}).` : "Couldn't do that.";
   }
+}
+
+/* ---- existing mail on a domain (moved here from the Domains page so it is pure and tested; 15 Dec 2026) ---- */
+
+export type ExistingMail = { provider: string | null; mx: string[]; spf: string | null };
+
+const MX_PROVIDERS: { test: RegExp; name: string }[] = [
+  { test: /(^|\.)(google|googlemail)\.com$/, name: "Google Workspace" },
+  { test: /mail\.protection\.outlook\.com$/, name: "Microsoft 365" },
+  { test: /(^|\.)zoho\.(com|eu|in|com\.au)$/, name: "Zoho Mail" },
+  { test: /(^|\.)protonmail\.ch$/, name: "Proton Mail" },
+  { test: /(^|\.)privateemail\.com$/, name: "Namecheap Private Email" },
+  { test: /(^|\.)secureserver\.net$/, name: "GoDaddy email" },
+];
+
+/**
+ * Domain par pehle se MX (Google/Microsoft…) ya SPF ho to user ko pehle bata do: hamara MX lagane se purane mailboxes ki mail band hoti hai,
+ * aur dusra SPF jorne se SPF toot jata hai. Reads the same server lookup as above (own resolver). Pure, so it is tested.
+ */
+export function existingMailFrom(found: DomainLookup | null): ExistingMail | null {
+  if (!found) return null;
+  const mx = (found.mx ?? [])
+    .map((d) => (d.trim().split(/\s+/).pop() ?? "").toLowerCase().replace(/\.$/, ""))
+    .filter((h) => h.length > 0 && !/(^|\.)anexomail\.com$/.test(h));
+  const spf =
+    (found.txt ?? [])
+      .map((d) => d.replace(/"\s+"/g, "").replace(/^"|"$/g, ""))
+      .find((d) => /^v=spf1(\s|$)/i.test(d) && !/anexomail\.com/i.test(d)) ?? null;
+  if (mx.length === 0 && !spf) return null;
+  const provider = MX_PROVIDERS.find((m) => mx.some((h) => m.test.test(h)))?.name ?? null;
+  return { provider, mx, spf };
 }

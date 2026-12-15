@@ -111,6 +111,7 @@ language sql immutable set search_path = pg_catalog as $$
     when 'anexomail_address'      then 'Your @anexomail.com name already works. Add your company address instead.'
     when 'not_your_mailbox'       then 'You can only add a company address that is your own mailbox.'
     when 'domain_not_verified'    then 'Verify your domain first. Then you can add your company address here.'
+    when 'no_own_mailbox'         then 'Your domain is verified. Create your own mailbox on it first (Domains page), then add it here.'
     when 'not_a_member'           then 'You are not an active member of this company.'
     when 'package_not_business'   then 'Company sign-in names come with Business, Business Pro, Business Premium and Business Max.'
     when 'first_sign_in_needed'   then 'Sign in once with your @anexomail.com name first.'
@@ -495,6 +496,18 @@ begin
 end;
 $$;
 
+-- WHY there is nothing to add when the person owns NO mailbox (15 Dec 2026, his 05:50 word: the hint must say the real reason): a verified domain with all five ticks
+-- in one of his companies means his own mailbox is what is missing ('no_own_mailbox'); otherwise the domain is what is missing ('domain_not_verified')
+create or replace function public.sign_in_name_no_mailbox_why242(p_user uuid) returns text
+language sql stable security definer set search_path = public, pg_temp as $$
+  select case when exists (select 1 from public.org_domains d where d.status = 'verified' and d.txt_ok and d.mx_ok and d.spf_ok and d.dkim_ok and d.dmarc_ok
+                              and public.sign_in_name_member242(d.org_id, p_user))
+              then 'no_own_mailbox' else 'domain_not_verified' end;
+$$;
+revoke all on function public.sign_in_name_no_mailbox_why242(uuid) from public;
+revoke all on function public.sign_in_name_no_mailbox_why242(uuid) from anon, authenticated;
+grant execute on function public.sign_in_name_no_mailbox_why242(uuid) to service_role;
+
 -- LIST (the Account page): the names of ONE account, the mailboxes it could add, whether the Add button shows, and the name the passkey manager should show (WebAuthn Signal API)
 create or replace function public.sign_in_names_list242(p_user uuid) returns jsonb
 language plpgsql security definer set search_path = public, auth, pg_temp as $$
@@ -519,7 +532,7 @@ begin
   end if;
   return jsonb_build_object('ok', true, 'primary', primary_email, 'active', act.address, 'names', names, 'candidates', cands,
     'can_add', act.address is null and jsonb_array_length(cands) > 0,
-    'add_hint', case when act.address is null and jsonb_array_length(cands) = 0 then public.sign_in_name_words242(coalesce(first_why, 'domain_not_verified')) end,
+    'add_hint', case when act.address is null and jsonb_array_length(cands) = 0 then public.sign_in_name_words242(coalesce(first_why, public.sign_in_name_no_mailbox_why242(p_user))) end,
     'display_name', coalesce(act.address, primary_email));
 end;
 $$;
@@ -762,6 +775,8 @@ begin
   perform pg_temp.e242_ok(length(public.sign_in_name_h256_242('X@Y.com')) = 64 and length(public.sign_in_name_h512_242('X@Y.com')) = 128
                           and public.sign_in_name_h256_242('X@Y.com') = public.sign_in_name_h256_242(' x@y.com '), 'both hashes of a normalised address');
   perform pg_temp.e242_ok(public.sign_in_name_words242('domain_not_verified') = 'Verify your domain first. Then you can add your company address here.', 'his accepted words');
+  perform pg_temp.e242_ok(public.sign_in_name_words242('no_own_mailbox') like 'Your domain is verified. Create your own mailbox%', 'the real reason when the domain is verified and the person owns no mailbox');
+  perform pg_temp.e242_ok(public.sign_in_name_no_mailbox_why242(gen_random_uuid()) = 'domain_not_verified', 'a person in no company is told to verify a domain, never told a mailbox is missing');
   perform pg_temp.e242_ok(public.sign_in_name_words242('taken') = public.sign_in_name_words242('class_mismatch') and public.sign_in_name_words242('taken') = public.sign_in_name_words242('taken_as_account'),
                           'a taken, internal or other-account address gets the SAME words (nothing is told)');
   perform pg_temp.e242_ok(public.sign_in_name_resolve242('ali') is null and public.sign_in_name_resolve242('ali@anexomail.com') is null, 'resolve leaves a bare name and @anexomail.com to the old rule');
@@ -799,6 +814,11 @@ begin
       j := public.sign_in_name_add242(u1, m1);
       perform pg_temp.e242_ok((j ->> 'reason') = 'domain_not_verified', 'one missing tick (DMARC) refuses the add');
       update public.org_domains set dmarc_ok = true where id = d1;
+      -- 15 Dec 2026: a person in a company with a verified domain but no mailbox of his own is told the REAL reason, never "verify your domain"
+      update public.org_addresses set owner_user_id = null where id = a2;
+      j := public.sign_in_names_list242(u2);
+      perform pg_temp.e242_ok((j ->> 'add_hint') = public.sign_in_name_words242('no_own_mailbox') and not (j ->> 'can_add')::boolean, 'no own mailbox on a verified domain: the hint says create your mailbox: ' || j::text);
+      update public.org_addresses set owner_user_id = u2 where id = a2;
       -- the good path
       j := public.sign_in_name_add242(u1, upper(m1));
       perform pg_temp.e242_ok((j ->> 'ok')::boolean and (j ->> 'address') = m1, 'a real Business owner adds his own verified mailbox: ' || j::text);

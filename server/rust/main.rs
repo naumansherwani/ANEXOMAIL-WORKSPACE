@@ -1629,13 +1629,29 @@ async fn dispatch_mail(proc: &str, token: &str, input: &Value) -> axum::response
                 "_local": s(input, "local_part"),
                 "_kind": kind,
             });
+            // 15 Dec 2026 (E243): a mailbox always has its owner. The page sends none, so the person who makes it is the owner
+            // (the SQL door refuses a mailbox with no owner and an owner who is not in the company).
             if !s(input, "owner_user_id").is_empty() {
                 body["_owner"] = json!(s(input, "owner_user_id"));
+            } else if kind == "mailbox" {
+                body["_owner"] = json!(me.id);
             }
             if !s(input, "alias_target").is_empty() {
                 body["_alias_target"] = json!(s(input, "alias_target"));
             }
             sb_rpc("org_address_create", body).await
+        }
+        // 15 Dec 2026 (E243): give a mailbox that was made before the fix its owner (default: the manager who presses the button).
+        "mail.addresses.setOwner" => {
+            if !mail_can_manage(&me.org_id, &me.id).await {
+                return forbidden();
+            }
+            let owner = if s(input, "owner_user_id").is_empty() { me.id.clone() } else { s(input, "owner_user_id") };
+            sb_rpc(
+                "org_address_owner_set243",
+                json!({ "p_org": me.org_id, "p_address": s(input, "address_id"), "p_owner": owner, "p_actor": me.id }),
+            )
+            .await
         }
         "mail.addresses.remove" => {
             if !mail_can_manage(&me.org_id, &me.id).await {
@@ -1905,28 +1921,11 @@ fn dns_records(d: &Value) -> Value {
 }
 
 /// DNS-over-HTTPS (Cloudflare) — shell/dig ki zaroorat nahi, koi injection nahi.
-async fn doh(name: &str, rtype: &str) -> Vec<String> {
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(6))
-        .build()
-        .unwrap_or_default();
-    let res = client
-        .get("https://cloudflare-dns.com/dns-query")
-        .query(&[("name", name), ("type", rtype)])
-        .header("accept", "application/dns-json")
-        .send()
-        .await;
-    let Ok(res) = res else { return vec![] };
-    let Ok(v) = res.json::<Value>().await else { return vec![] };
-    v.get("Answer")
-        .and_then(|a| a.as_array())
-        .map(|a| {
-            a.iter()
-                .filter_map(|r| r.get("data").and_then(|d| d.as_str()))
-                .map(|x| x.replace("\" \"", "").trim_matches('"').to_string())
-                .collect()
-        })
-        .unwrap_or_default()
+// 15 Dec 2026 (E243, his vendor law): the domain check NEVER asks an outside DNS service. The real check is dnsauth_glue (the domain's own
+// nameservers + the server's own resolver), which takes mail.domains.verify before this file. This old fallback now answers "nothing found"
+// instead of sending the customer's domain to a third party; it is only reached if the dnsauth module were not installed.
+async fn doh(_name: &str, _rtype: &str) -> Vec<String> {
+    Vec::new()
 }
 
 /// #7 — Compose "Send from": is user ke liye jaiz From addresses. Qaida Bun `lib/identity.ts` jaisa:

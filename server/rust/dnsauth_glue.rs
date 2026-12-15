@@ -1,16 +1,20 @@
 // ============================================================================
 // dnsauth_glue.rs — D2 "Authoritative-NS live check" ka I/O hissa (Rust PRIMARY; founder HAAN 20 Oct 2026, Domains list #1).
 //
-//   mail.domains.verify  {domain_id}  -> pehle jaisa jawab {ok, ready, checks, domain} + {source, zone, nameservers, public}
+//   mail.domains.verify  {domain_id}  -> {ok, ready, checks, domain} + {source, zone, nameservers, public} + {proof} (15 Dec 2026, SQL E243)
+//   mail.domains.lookup  {domain_id}  -> {ns, mx, txt} of a domain of the caller's company, asked through the server's OWN resolver (step 2 help)
+//   mail.domains.proofs  {domain_id}  -> the last proof lines of that domain (SQL E243)
 //
-// Pehle: Cloudflare DoH (public resolver CACHE) — record lagne ke baad bhi TTL khatam hone tak "nahi mila".
-// Ab: (1) zone + uske NS dhoondo (recursive resolver se, sirf "kaun jawab deta hai"), (2) har record SEEDHA un nameservers se
-// poochho (RD=0, cache nahi) — Cloudflare/Namecheap/GoDaddy ne jaise hi publish kiya, yahan hara. (3) Saath mein public DoH
-// sirf "duniya mein phail raha hai?" batane ke liye (faisla authoritative ka). Authoritative tak pahunch hi na ho (firewall,
-// NS down) => pehle wala public raasta — kabhi pehle se bura nahi.
+// How a check runs: (1) the zone and its nameservers are found through the server's OWN resolver (/etc/resolv.conf); (2) every record is asked
+// DIRECTLY from the domain's own nameservers (RD=0, no cache): the moment the DNS host publishes, the tick is green; (3) the "is it spreading"
+// view also comes from our own resolver. NO outside DNS service is asked anywhere (his vendor law). If the nameservers cannot be reached
+// (firewall, NS down), the resolver view decides, and the ledger says so (source resolver).
+// RULE 52 (E243): every check becomes a line of the company's own chain (SHA-256 AND SHA-512 over the DNS evidence), the new head (RFC 9162
+// Merkle root) is signed with Ed25519 AND ML-DSA-65 (ansign_glue::sign_statement), and the whole answer travels the signed mail. road, where
+// the browser's Rust WASM kernel checks both signatures, the HMAC-SHA256 and the HMAC-SHA512 seal before a tick is shown.
 // UDP + EDNS0 (4096); jawab kata (TC) => wohi sawal TCP par. Har sawal 2.5s, sab nameservers ek saath (Tokio join).
-// Child module of the crate root: uses `mail_identity`, `mail_can_manage`, `forbidden`, `dns_records`, `doh`, `sb_rpc`,
-// `MAIL_HOST`, `ok`, `err`. Adds NO crate (tokio net + std).
+// Child module of the crate root: uses `mail_identity`, `mail_can_manage`, `forbidden`, `dns_records`, `sb_rpc`, `MAIL_HOST`, `ok`, `err`,
+// `ansign_glue::sign_statement`. Crates: tokio net + std + sha2 (already in the engine).
 // ============================================================================
 
 use crate::dnsauth_core::{self as dc, Reply};
@@ -27,17 +31,27 @@ const STEP: Duration = Duration::from_millis(2500);
 const MAX_NS: usize = 4;
 
 pub fn owns(proc: &str) -> bool {
-    proc == "mail.domains.verify"
+    proc == "mail.domains.verify" || proc == "mail.domains.lookup" || proc == "mail.domains.proofs"
 }
 
-/// Recursive resolvers (sirf zone/NS/A dhoondne ke liye). `DNSAUTH_RESOLVERS="1.1.1.1:53,8.8.8.8:53"` se badal sakte hain (test).
+/// The server's OWN resolver (/etc/resolv.conf: Hetzner / systemd-resolved), never an outside DNS company (his vendor law; 15 Dec 2026, E243).
+/// Used only to find the zone and its nameservers and for the "is it spreading" view; the decision comes from the domain's own nameservers.
+/// `DNSAUTH_RESOLVERS="127.0.0.1:5353"` replaces the list in tests.
 fn resolvers() -> Vec<SocketAddr> {
     let env = std::env::var("DNSAUTH_RESOLVERS").unwrap_or_default();
     let list: Vec<SocketAddr> = env.split(',').filter_map(|s| s.trim().parse().ok()).collect();
     if !list.is_empty() {
         return list;
     }
-    ["1.1.1.1:53", "8.8.8.8:53", "9.9.9.9:53"].iter().filter_map(|s| s.parse().ok()).collect()
+    own_resolvers(&std::fs::read_to_string("/etc/resolv.conf").unwrap_or_default())
+}
+
+/// The `nameserver` lines of a resolv.conf text (pure, tested).
+fn own_resolvers(text: &str) -> Vec<SocketAddr> {
+    text.lines()
+        .filter_map(|l| l.trim().strip_prefix("nameserver").map(|x| x.trim().to_string()))
+        .filter_map(|ip| ip.parse::<std::net::IpAddr>().ok().map(|a| SocketAddr::new(a, 53)))
+        .collect()
 }
 
 /// Test mein authoritative server ka port badalna (asli duniya mein hamesha 53).
@@ -173,7 +187,7 @@ fn uniq_txt(rs: &[Reply], name: &str) -> Vec<String> {
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
-    if proc != "mail.domains.verify" {
+    if !owns(proc) {
         return crate::err(StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure").into_response();
     }
     let requested = input.get("org_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
@@ -185,13 +199,127 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         return crate::forbidden();
     }
     let id = input.get("domain_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-    match verify(&me.org_id, &id).await {
+    if proc == "mail.domains.lookup" {
+        return match lookup(&me.org_id, &id).await {
+            Ok(v) => crate::ok(v).into_response(),
+            Err(e) => crate::err(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e).into_response(),
+        };
+    }
+    if proc == "mail.domains.proofs" {
+        return match crate::sb_rpc("org_domain_proofs243", json!({ "p_org": me.org_id, "p_domain": id })).await {
+            Ok(v) => crate::ok(json!({ "ok": true, "proofs": v })).into_response(),
+            // before SQL E243 is installed there is no proof list: an empty list, never an error on the page
+            Err(_) => crate::ok(json!({ "ok": true, "proofs": [] })).into_response(),
+        };
+    }
+    match verify(&me.org_id, &me.id, &id).await {
         Ok(v) => crate::ok(v).into_response(),
         Err(e) => crate::err(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e).into_response(),
     }
 }
 
-async fn verify(org: &str, id: &str) -> Result<Value, String> {
+/// What the page needs to help a person at step 2 (which DNS provider, is there mail on the domain already), asked through the server's OWN
+/// resolver. Only for a domain that is in the caller's company (never an open DNS relay). No outside DNS service sees the customer's domain.
+async fn lookup(org: &str, id: &str) -> Result<Value, String> {
+    let list = crate::sb_rpc("org_domain_list", json!({ "_org": org })).await?;
+    let Some(d) = list.as_array().and_then(|a| a.iter().find(|x| x.get("id").and_then(|v| v.as_str()) == Some(id))).cloned() else {
+        return Ok(json!({ "ok": false, "error": "domain_not_found" }));
+    };
+    let Some(dom) = dc::clean_domain(d.get("domain").and_then(|v| v.as_str()).unwrap_or("")) else {
+        return Ok(json!({ "ok": false, "error": "domain_invalid" }));
+    };
+    let mut ns: Vec<String> = Vec::new();
+    for cand in dc::zone_candidates(&dom) {
+        if let Some(rep) = ask_resolver(&cand, dc::T_NS).await {
+            ns = dc::ns_names(&rep);
+            if !ns.is_empty() {
+                break;
+            }
+        }
+    }
+    let (mx, txt) = tokio::join!(ask_resolver(&dom, dc::T_MX), ask_resolver(&dom, dc::T_TXT));
+    let mx: Vec<String> = mx.as_ref().map(dc::mxs).unwrap_or_default().into_iter().map(|(_, h)| h).collect();
+    let txt: Vec<String> = txt.as_ref().map(|r| dc::txts(r, &dom)).unwrap_or_default();
+    Ok(json!({ "ok": true, "domain": dom, "ns": ns, "mx": mx, "txt": txt, "source": "own_resolver" }))
+}
+
+/// The canonical evidence text of ONE check (pure, tested): what was asked and what the DNS answered, one fact per line, sorted, so the same DNS
+/// always gives the same SHA-256 and SHA-512. The verify token and the records are inside the hashed text only; the ledger stores the two hashes.
+pub(crate) fn evidence_text(dom: &str, source: &str, zone: &str, ns: &[String], facts: &[(&str, Vec<String>)]) -> String {
+    let mut lines = vec![format!("anexo-domain-evidence-v1"), format!("domain:{dom}"), format!("source:{source}"), format!("zone:{zone}")];
+    let mut n: Vec<String> = ns.to_vec();
+    n.sort();
+    n.dedup();
+    lines.extend(n.into_iter().map(|x| format!("ns:{x}")));
+    for (k, vals) in facts {
+        let mut v = vals.clone();
+        v.sort();
+        v.dedup();
+        if v.is_empty() {
+            lines.push(format!("{k}:-"));
+        }
+        lines.extend(v.into_iter().map(|x| format!("{k}:{x}")));
+    }
+    lines.join("\n")
+}
+
+/// The text the engine signs for a head of a company's domain chain (the same text as SQL org_domain_head_text243).
+pub(crate) fn head_text(org: &str, size: i64, root: &str, last512: &str) -> String {
+    format!("anexo-domain-head-v1\n{org}\n{size}\n{root}\n{last512}")
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+/// The first published DMARC record (v=DMARC1 ...) of a list of TXT values.
+pub(crate) fn dmarc_record(values: &[String]) -> Option<String> {
+    values.iter().find(|v| v.trim_start().to_ascii_lowercase().starts_with("v=dmarc1")).cloned()
+}
+
+/// Records the proof of ONE check on the company's own chain (SQL E243, SHA-256 AND SHA-512), then signs the new head with Ed25519 AND ML-DSA-65
+/// and stores it. Any failure answers Null: the check itself never fails because the proof could not be written (and before E243 there is none).
+async fn record_proof(org: &str, actor: &str, id: &str, checks: &Value, sql_source: &str, evidence: &str, dmarc: Option<String>) -> Value {
+    use sha2::{Digest, Sha256, Sha512};
+    let b = |k: &str| checks.get(k).and_then(|v| v.as_bool()).unwrap_or(false);
+    let ev256 = hex(&Sha256::digest(evidence.as_bytes()));
+    let ev512 = hex(&Sha512::digest(evidence.as_bytes()));
+    let rec = crate::sb_rpc(
+        "org_domain_proof_record243",
+        json!({ "p_org": org, "p_domain": id, "p_actor": actor, "p_txt": b("txt"), "p_mx": b("mx"), "p_spf": b("spf"), "p_dkim": b("dkim"), "p_dmarc": b("dmarc"),
+                "p_source": sql_source, "p_ev256": ev256, "p_ev512": ev512, "p_dmarc_record": dmarc }),
+    )
+    .await;
+    let rec = match rec {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => v,
+        Ok(v) => {
+            let why = v.get("error").and_then(|x| x.as_str()).unwrap_or("refused").to_string();
+            return json!({ "recorded": false, "reason": why });
+        }
+        Err(_) => return Value::Null,
+    };
+    let g = |k: &str| rec.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let seq = rec.get("seq").and_then(|v| v.as_i64()).unwrap_or(0);
+    let (root, h256, h512) = (g("root"), g("h256"), g("h512"));
+    // the signed head: one statement, BOTH signatures (Ed25519 AND ML-DSA-65); the nonce of the statement is the first 32 hex of the line's SHA-256
+    let text = head_text(org, seq, &root, &h512);
+    let nonce: String = h256.chars().take(32).collect();
+    let sig = crate::ansign_glue::sign_statement("/domain-head", &nonce, text.as_bytes());
+    let mut stored = false;
+    if let Some(s) = &sig {
+        stored = crate::sb_rpc("org_domain_head_store243", json!({ "p_org": org, "p_size": seq, "p_root": root, "p_last512": h512, "p_sig": s }))
+            .await
+            .map(|v| v.get("ok").and_then(|x| x.as_bool()) == Some(true))
+            .unwrap_or(false);
+    }
+    json!({
+        "recorded": true, "seq": seq, "h256": h256, "h512": h512, "root": root, "ev256": ev256, "ev512": ev512, "at": g("at"),
+        "dmarc": rec.get("dmarc").cloned().unwrap_or(Value::Null),
+        "head": { "signed": sig.is_some(), "stored": stored, "alg": "ed25519+ml-dsa-65", "path": "/domain-head", "nonce": nonce, "sig": sig },
+    })
+}
+
+async fn verify(org: &str, actor: &str, id: &str) -> Result<Value, String> {
     let list = crate::sb_rpc("org_domain_list", json!({ "_org": org })).await?;
     let d = match list.as_array().and_then(|a| a.iter().find(|x| x.get("id").and_then(|v| v.as_str()) == Some(id))).cloned() {
         Some(d) => d,
@@ -212,24 +340,26 @@ async fn verify(org: &str, id: &str) -> Result<Value, String> {
     let n_dmarc = format!("_dmarc.{dom}");
     let host = crate::MAIL_HOST;
 
-    // public (duniya) — sirf jaankari; authoritative ke saath hi chalta hai
+    // the "is it spreading" view: the server's OWN resolver (recursive), never an outside DNS service. Information only; the decision is authoritative.
     let public = async {
         let (txt, mx, spf, dkim, dmarc) = tokio::join!(
-            crate::doh(&n_txt, "TXT"),
-            crate::doh(&dom, "MX"),
-            crate::doh(&dom, "TXT"),
-            crate::doh(&n_dkim, "TXT"),
-            crate::doh(&n_dmarc, "TXT"),
+            ask_resolver(&n_txt, dc::T_TXT),
+            ask_resolver(&dom, dc::T_MX),
+            ask_resolver(&dom, dc::T_TXT),
+            ask_resolver(&n_dkim, dc::T_TXT),
+            ask_resolver(&n_dmarc, dc::T_TXT),
         );
-        let mx_pairs: Vec<(u16, String)> = mx.iter().map(|m| {
-            let mut it = m.split_whitespace();
-            let p = it.next().and_then(|x| x.parse().ok()).unwrap_or(0);
-            (p, it.next().unwrap_or(m).to_string())
-        }).collect();
-        json!({
-            "txt": dc::txt_ok(&txt, &token), "mx": dc::mx_ok(&mx_pairs, host), "spf": dc::spf_ok(&spf, host),
-            "dkim": dc::dkim_ok(&dkim, &dkim_pub), "dmarc": dc::dmarc_ok(&dmarc)
-        })
+        let tx = |r: &Option<Reply>, n: &str| r.as_ref().map(|x| dc::txts(x, n)).unwrap_or_default();
+        let mx_pairs: Vec<(u16, String)> = mx.as_ref().map(dc::mxs).unwrap_or_default();
+        let (v_txt, v_spf, v_dkim, v_dmarc) = (tx(&txt, &n_txt), tx(&spf, &dom), tx(&dkim, &n_dkim), tx(&dmarc, &n_dmarc));
+        let checks = json!({
+            "txt": dc::txt_ok(&v_txt, &token), "mx": dc::mx_ok(&mx_pairs, host), "spf": dc::spf_ok(&v_spf, host),
+            "dkim": dc::dkim_ok(&v_dkim, &dkim_pub), "dmarc": dc::dmarc_ok(&v_dmarc)
+        });
+        let facts = vec![
+            ("txt", v_txt), ("mx", mx_pairs.iter().map(|(p, h)| format!("{p} {h}")).collect()), ("spf", v_spf), ("dkim", v_dkim), ("dmarc", v_dmarc.clone()),
+        ];
+        (checks, facts, dmarc_record(&v_dmarc))
     };
 
     let auth = async {
@@ -250,22 +380,27 @@ async fn verify(org: &str, id: &str) -> Result<Value, String> {
             v.dedup();
             v
         };
+        let (v_txt, v_spf, v_dkim, v_dmarc) = (uniq_txt(&t.0, &n_txt), uniq_txt(&s.0, &dom), uniq_txt(&k.0, &n_dkim), uniq_txt(&r.0, &n_dmarc));
         let checks = json!({
-            "txt": dc::txt_ok(&uniq_txt(&t.0, &n_txt), &token),
+            "txt": dc::txt_ok(&v_txt, &token),
             "mx": dc::mx_ok(&mx, host),
-            "spf": dc::spf_ok(&uniq_txt(&s.0, &dom), host),
-            "dkim": dc::dkim_ok(&uniq_txt(&k.0, &n_dkim), &dkim_pub),
-            "dmarc": dc::dmarc_ok(&uniq_txt(&r.0, &n_dmarc)),
+            "spf": dc::spf_ok(&v_spf, host),
+            "dkim": dc::dkim_ok(&v_dkim, &dkim_pub),
+            "dmarc": dc::dmarc_ok(&v_dmarc),
         });
         let names: Vec<String> = ns.iter().map(|(n, _)| n.clone()).collect();
-        Some((zone, names, checks))
+        let facts = vec![("txt", v_txt), ("mx", mx.iter().map(|(p, h)| format!("{p} {h}")).collect()), ("spf", v_spf), ("dkim", v_dkim), ("dmarc", v_dmarc.clone())];
+        Some((zone, names, checks, facts, dmarc_record(&v_dmarc)))
     };
 
-    let (public, auth) = tokio::join!(public, auth);
-    let (source, zone, nameservers, checks) = match auth {
-        Some((zone, names, checks)) => ("authoritative", Value::String(zone), json!(names), checks),
-        None => ("public", Value::Null, json!([]), public.clone()),
+    let ((public, public_facts, public_dmarc), auth) = tokio::join!(public, auth);
+    // the answer keeps its old words ("authoritative" | "public"); the ledger says where the facts came from: the domain's own nameservers or OUR resolver
+    let (source, sql_source, zone, names, checks, facts, dmarc_rec) = match auth {
+        Some((zone, names, checks, facts, dm)) => ("authoritative", "authoritative", zone, names, checks, facts, dm),
+        None => ("public", "resolver", String::new(), Vec::new(), public.clone(), public_facts, public_dmarc),
     };
+    let evidence = evidence_text(&dom, sql_source, &zone, &names, &facts);
+    let (zone, nameservers) = (if zone.is_empty() { Value::Null } else { Value::String(zone) }, json!(names));
     let b = |k: &str| checks.get(k).and_then(|v| v.as_bool()).unwrap_or(false);
     let saved = crate::sb_rpc(
         "org_domain_set_checks",
@@ -277,8 +412,11 @@ async fn verify(org: &str, id: &str) -> Result<Value, String> {
         let rec = crate::dns_records(&domain);
         domain["records"] = rec;
     }
+    let saved_ok = saved.get("ok").and_then(|v| v.as_bool()).unwrap_or(false);
+    let proof = if saved_ok { record_proof(org, actor, id, &checks, sql_source, &evidence, dmarc_rec).await } else { Value::Null };
     Ok(json!({
-        "ok": saved.get("ok").and_then(|v| v.as_bool()).unwrap_or(false),
+        "ok": saved_ok,
+        "proof": proof,
         "ready": domain.get("status").and_then(|v| v.as_str()) == Some("verified"),
         "checks": checks,
         "domain": domain,
@@ -288,4 +426,51 @@ async fn verify(org: &str, id: &str) -> Result<Value, String> {
         "public": public,
         "checked_at": crate::locale_core::now_rfc3339(),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_resolver_is_the_servers_own_and_never_an_outside_dns_service() {
+        let r = own_resolvers("# made by systemd\nnameserver 127.0.0.53\noptions edns0\nnameserver 2a01:4ff:ff00::add:1\nsearch x\n");
+        assert_eq!(r.len(), 2);
+        assert_eq!(r[0], "127.0.0.53:53".parse().unwrap());
+        assert!(own_resolvers("").is_empty());
+        let src = include_str!("dnsauth_glue.rs");
+        let body = &src[..src.find("#[cfg(test)]").unwrap()];
+        assert!(body.contains("/etc/resolv.conf"));
+        for banned in ["dns-query", "crate::doh", "8.8.8.8", "9.9.9.9", concat!("1.1", ".1.1")] {
+            assert!(!body.contains(banned), "an outside DNS service is named in the domain check: {banned}");
+        }
+    }
+
+    #[test]
+    fn the_evidence_text_is_canonical_so_the_same_dns_gives_the_same_hashes() {
+        let ns = vec!["dns2.example.net".to_string(), "dns1.example.net".to_string()];
+        let a = evidence_text("acme.com", "authoritative", "acme.com", &ns, &[("txt", vec!["b".into(), "a".into(), "a".into()]), ("mx", vec![])]);
+        let b = evidence_text("acme.com", "authoritative", "acme.com", &[ns[1].clone(), ns[0].clone()], &[("txt", vec!["a".into(), "b".into()]), ("mx", vec![])]);
+        assert_eq!(a, b);
+        assert!(a.starts_with("anexo-domain-evidence-v1\ndomain:acme.com\nsource:authoritative\nzone:acme.com\nns:dns1.example.net\nns:dns2.example.net\ntxt:a\ntxt:b\nmx:-"));
+        // another source, another domain or another record is another text
+        assert_ne!(a, evidence_text("acme.com", "resolver", "acme.com", &ns, &[("txt", vec!["a".into(), "b".into()]), ("mx", vec![])]));
+        assert_ne!(a, evidence_text("acme.org", "authoritative", "acme.com", &ns, &[("txt", vec!["a".into(), "b".into()]), ("mx", vec![])]));
+        assert_ne!(a, evidence_text("acme.com", "authoritative", "acme.com", &ns, &[("txt", vec!["a".into(), "c".into()]), ("mx", vec![])]));
+    }
+
+    #[test]
+    fn the_head_text_is_the_sql_text_and_the_dmarc_record_is_found() {
+        assert_eq!(head_text("o", 7, "r", "h"), "anexo-domain-head-v1\no\n7\nr\nh");
+        let v = vec!["google-site-verification=x".to_string(), "V=DMARC1; p=none".to_string()];
+        assert_eq!(dmarc_record(&v).as_deref(), Some("V=DMARC1; p=none"));
+        assert!(dmarc_record(&["v=spf1 -all".to_string()]).is_none());
+        assert_eq!(hex(&[0, 255, 16]), "00ff10");
+    }
+
+    #[test]
+    fn the_three_doors_are_owned_and_nothing_else() {
+        assert!(owns("mail.domains.verify") && owns("mail.domains.lookup") && owns("mail.domains.proofs"));
+        assert!(!owns("mail.domains.list") && !owns("mail.domains.lookupx") && !owns("mail.addresses.create"));
+    }
 }

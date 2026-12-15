@@ -538,6 +538,7 @@ docs/cursor-work/sql/CHECK_E239.sql
 docs/cursor-work/sql/CHECK_E240.sql
 docs/cursor-work/sql/CHECK_E241.sql
 docs/cursor-work/sql/CHECK_E242.sql
+docs/cursor-work/sql/CHECK_E243.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -647,6 +648,7 @@ docs/cursor-work/sql/E239_dbsc_device_bound_sessions.sql
 docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E240_account_class_isolation.sql
 docs/cursor-work/sql/E242_two_id_sign_in_names.sql
+docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
@@ -1550,6 +1552,8 @@ src/lib/deadline.ts
 src/lib/device-fingerprint.test.ts
 src/lib/device-fingerprint.ts
 src/lib/device-key.ts
+src/lib/domain-existing-mail.test.ts
+src/lib/domain-proof.test.ts
 src/lib/domains.ts
 src/lib/endpoint-map.test.ts
 src/lib/error-capture.ts

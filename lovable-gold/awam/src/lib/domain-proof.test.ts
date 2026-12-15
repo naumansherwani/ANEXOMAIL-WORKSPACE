@@ -1,0 +1,23 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { proofWords } from "./domains";
+
+describe("domain proof (SQL E243) and the own-resolver lookup", () => {
+  test("a signed proof line is said in plain words, nothing is said without one", () => {
+    expect(proofWords({ recorded: true, seq: 7, head: { signed: true, stored: true, alg: "ed25519+ml-dsa-65" } })).toBe(
+      "Check 7 of your company's domain record, signed with Ed25519 and ML-DSA-65.",
+    );
+    expect(proofWords({ recorded: true, seq: 3, head: { signed: false, stored: false, alg: "x" } })).toBe("Check 3 of your company's domain record, saved.");
+    expect(proofWords({ recorded: false, reason: "too_many" })).toBeNull();
+    expect(proofWords(null)).toBeNull();
+    expect(proofWords(undefined)).toBeNull();
+  });
+
+  test("the Domains page never asks an outside DNS service from the browser", () => {
+    const src = readFileSync(new URL("../routes/app.domains.tsx", import.meta.url), "utf8");
+    expect(src.includes("dns-query")).toBe(false);
+    expect(src.includes("lookupDomain(")).toBe(true);
+    expect(src.includes("Back — fix the domain")).toBe(true);
+    expect(src.includes("Make me the owner")).toBe(true);
+  });
+});
