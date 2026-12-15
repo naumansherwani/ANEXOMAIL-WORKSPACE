@@ -31,7 +31,38 @@ const STEP: Duration = Duration::from_millis(2500);
 const MAX_NS: usize = 4;
 
 pub fn owns(proc: &str) -> bool {
-    proc == "mail.domains.verify" || proc == "mail.domains.lookup" || proc == "mail.domains.proofs"
+    proc == "mail.domains.verify"
+        || proc == "mail.domains.lookup"
+        || proc == "mail.domains.proofs"
+        // 15 Dec 2026 (E243, found live): the Rust installer never replaces the LIVE main.rs (it only patches module hooks), so the
+        // mailbox-owner code written in the repo main.rs never reached the server (the live page answered procedure_not_in_rust).
+        // These two doors therefore live HERE, in a module the installer copies, and are taken before the old mail dispatch.
+        || proc == "mail.addresses.create"
+        || proc == "mail.addresses.setOwner"
+}
+
+/// The body of org_address_create (E15 + E243 owner rule) for one request (pure, tested): a mailbox with no owner given gets the
+/// person who makes it as owner; shared and alias addresses keep the old behaviour (no owner unless one is given).
+pub(crate) fn address_create_body(org: &str, me: &str, input: &Value) -> Value {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let kind = if g("kind").is_empty() { "mailbox".to_string() } else { g("kind") };
+    let mut body = json!({ "_org": org, "_domain_id": g("domain_id"), "_local": g("local_part"), "_kind": kind });
+    if !g("owner_user_id").is_empty() {
+        body["_owner"] = json!(g("owner_user_id"));
+    } else if kind == "mailbox" {
+        body["_owner"] = json!(me);
+    }
+    if !g("alias_target").is_empty() {
+        body["_alias_target"] = json!(g("alias_target"));
+    }
+    body
+}
+
+/// The body of org_address_owner_set243 (pure, tested): default owner = the manager who presses the button.
+pub(crate) fn owner_set_body(org: &str, me: &str, input: &Value) -> Value {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let owner = if g("owner_user_id").is_empty() { me.to_string() } else { g("owner_user_id") };
+    json!({ "p_org": org, "p_address": g("address_id"), "p_owner": owner, "p_actor": me })
 }
 
 /// The server's OWN resolver (/etc/resolv.conf: Hetzner / systemd-resolved), never an outside DNS company (his vendor law; 15 Dec 2026, E243).
@@ -197,6 +228,17 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     };
     if !crate::mail_can_manage(&me.org_id, &me.id).await {
         return crate::forbidden();
+    }
+    if proc == "mail.addresses.create" || proc == "mail.addresses.setOwner" {
+        let (door, body) = if proc == "mail.addresses.create" {
+            ("org_address_create", address_create_body(&me.org_id, &me.id, input))
+        } else {
+            ("org_address_owner_set243", owner_set_body(&me.org_id, &me.id, input))
+        };
+        return match crate::sb_rpc(door, body).await {
+            Ok(v) => crate::ok(v).into_response(),
+            Err(e) => crate::err(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e).into_response(),
+        };
     }
     let id = input.get("domain_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
     if proc == "mail.domains.lookup" {
@@ -471,6 +513,25 @@ mod tests {
     #[test]
     fn the_three_doors_are_owned_and_nothing_else() {
         assert!(owns("mail.domains.verify") && owns("mail.domains.lookup") && owns("mail.domains.proofs"));
-        assert!(!owns("mail.domains.list") && !owns("mail.domains.lookupx") && !owns("mail.addresses.create"));
+        assert!(!owns("mail.domains.list") && !owns("mail.domains.lookupx") && !owns("mail.addresses.remove"));
+        assert!(owns("mail.addresses.create") && owns("mail.addresses.setOwner"));
+    }
+
+    #[test]
+    fn mailbox_owner_bodies() {
+        let b = address_create_body("o1", "u1", &json!({"domain_id":"d","local_part":"s5try"}));
+        assert_eq!(b["_owner"], json!("u1"));
+        assert_eq!(b["_kind"], json!("mailbox"));
+        let b = address_create_body("o1", "u1", &json!({"domain_id":"d","local_part":"sales","kind":"shared"}));
+        assert!(b.get("_owner").is_none());
+        let b = address_create_body("o1", "u1", &json!({"domain_id":"d","local_part":"x","owner_user_id":"u2"}));
+        assert_eq!(b["_owner"], json!("u2"));
+        let b = address_create_body("o1", "u1", &json!({"domain_id":"d","local_part":"a","kind":"alias","alias_target":"t"}));
+        assert_eq!(b["_alias_target"], json!("t"));
+        assert!(b.get("_owner").is_none());
+        let s = owner_set_body("o1", "u1", &json!({"address_id":"a1"}));
+        assert_eq!(s, json!({"p_org":"o1","p_address":"a1","p_owner":"u1","p_actor":"u1"}));
+        let s = owner_set_body("o1", "u1", &json!({"address_id":"a1","owner_user_id":"u3"}));
+        assert_eq!(s["p_owner"], json!("u3"));
     }
 }
