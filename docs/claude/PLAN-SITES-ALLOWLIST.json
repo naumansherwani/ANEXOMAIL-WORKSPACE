@@ -145,6 +145,8 @@
    "glob": "admin-desk/server/src/packages.rs",
    "reason_kind": "Hub side",
    "reason": "The Hub's own package ids test. Hub and awam are never mixed (AWAM NO-MIX gate)."
-  }
+  },
+  {"glob": "src/lib/business-skin-pure.ts", "reason_kind": "look only", "reason": "His 16 Dec 2026 03:02 word: the approved Hub demo colours are the LOOK of Business and Business Pro only. The list chooses colours, never a right or a limit; Business Max keeps its own look (max-skin-pure.ts) and Business Premium has no colours yet."},
+  {"glob": "src/components/app/BusinessSkin.tsx", "reason_kind": "look only", "reason": "Mounts the Business and Business Pro colours (business-skin-pure.ts). Colours only, no right or limit."}
  ]
 }

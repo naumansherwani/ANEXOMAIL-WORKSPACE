@@ -123,7 +123,9 @@ docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md
 docs/claude/AWAM-BLUEPRINT-ALPHABETIC-20NOV.md
 docs/claude/AWAM-BLUEPRINT-CLEAN-17NOV.md
 docs/claude/AWAM-BLUEPRINT-DIAMOND-10DEC.md
+docs/claude/AWAM-BUSINESS-HUB-COLOURS-16DEC.md
 docs/claude/AWAM-BUSINESS-RULE52-TECH-MAP-10DEC.md
+docs/claude/AWAM-BUSINESS-SKIN-AND-HUB-DEMO-CHECKLIST-16DEC.md
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md
 docs/claude/AWAM-DBSC-T7-S0-14DEC.md
 docs/claude/AWAM-DIAMOND-CODES-FORMULA-10DEC.md
@@ -676,6 +678,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO2-FOUNDER-SEARCH-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-CINEMATIC-DEMO-16DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-DEMO-APPROVED-PRESERVE-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-UI-DEMO-V2-08DEC.html

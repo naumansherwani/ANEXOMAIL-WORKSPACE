@@ -144,3 +144,6 @@ Strict package isolation for both (AUTH-77). Managed Move-In stays its own Hub-s
 
 ## HIS 16 Dec 2026 02:51 PKT WORD: THE WORK IN THREE SUB-PHASES
 S1 Company account (AW-DOMAIN-SETUP, AUTH-65..72, 77) -> S2 Company rename (AW-RENAME, AUTH-78..88, 90) -> S3 Hub, help and short addresses (AUTH-73, 74, 75, 89) -> AUTH-76 -> ORG-S3. Hub cinematic demo shown 16 Dec. Detail: docs/claude/AWAM-DOMAIN-SETUP-FLOW-PROPOSAL-16DEC.md section 16 Dec 03:0x.
+
+## HIS 16 Dec 2026 03:02-03:07 PKT WORD: BUSINESS AND BUSINESS PRO LOOK (BL-AWAM-BSK)
+The approved Hub demo colours for Business and Business Pro (each its own token block, colours only, nothing moves, widgets and icon tiles and greeting art like Max). Written and tested 16 Dec; GREEN only after his WEB line and my live look. Then S1 of AW-ONB as written above.

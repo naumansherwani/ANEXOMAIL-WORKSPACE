@@ -140,8 +140,10 @@ describe("Max look: wiring in the real files", () => {
     const shell = read("../components/app/AppShell.tsx");
     expect(shell).toContain("const isMax = isMaxSkin(billed);");
     expect(shell).toContain("{isMax ? <MaxSkin /> : null}");
-    expect(shell).toContain("tiles={isMax}");
-    expect(shell).toContain("tile={isMax}");
+    // 16 Dec 2026 his word: Business and Business Pro get the same tiles; Max still always gets them.
+    expect(shell).toContain("const tiled = isMax || isBusinessSkin(billed);");
+    expect(shell).toContain("tiles={tiled}");
+    expect(shell).toContain("tile={tiled}");
     expect(shell).not.toContain("the Max parts");
     expect(shell).toContain("The whole workspace for your company, unlimited users — email, people, calendar, work, CRM, org, analytics, domains and safety.");
     expect(shell).toContain('billed === "business_pro"\n                    ? "Full stack — email · chat · video · governance · promise engine."');
@@ -165,7 +167,7 @@ describe("Max look: wiring in the real files", () => {
     expect(Object.keys(GREETING_ICONS).sort()).toEqual(["afternoon", "evening", "morning", "night"]);
     expect(GREETING_ICONS.evening.art).toBe("cityscape-at-dusk");
     const g = read("../components/app/dashboard/Greeting.tsx");
-    expect(g).toContain("isMaxSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji");
+    expect(g).toContain("isMaxSkin(billed) || isBusinessSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji");
     expect(g).toContain('import("@/lib/greeting-emoji-art")');
     expect(g).toContain('emoji: "🌆"');
     const art = read("./greeting-emoji-art.ts");

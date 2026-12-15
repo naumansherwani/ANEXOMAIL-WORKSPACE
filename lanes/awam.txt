@@ -1169,6 +1169,7 @@ src/components/00-FOUNDER-TECH-RULE.md
 src/components/app/00-FOUNDER-TECH-RULE.md
 src/components/app/AppShell.tsx
 src/components/app/AwamKeys.tsx
+src/components/app/BusinessSkin.tsx
 src/components/app/CommandPalette.tsx
 src/components/app/ComposeOverlay.tsx
 src/components/app/ConfirmButton.tsx
@@ -1504,6 +1505,8 @@ src/lib/billing-policy-seats.test.ts
 src/lib/booking.ts
 src/lib/brand-refresh-pure.test.ts
 src/lib/brand-refresh-pure.ts
+src/lib/business-skin-pure.test.ts
+src/lib/business-skin-pure.ts
 src/lib/caldav.test.ts
 src/lib/caldav.ts
 src/lib/calendar-files.test.ts

@@ -17,8 +17,9 @@ export type FxTier = "off" | "lite" | "full";
 export const PLAN_ORB: Record<string, { core: string; glow: string; ring?: string; layers: number; label: string }> = {
   basic: { core: "#3B82F6", glow: "#60A5FA", layers: 1, label: "Basic" },
   pro: { core: "#8B5CF6", glow: "#A78BFA", layers: 2, label: "Pro" },
-  business: { core: "#D4A017", glow: "#F2C94C", ring: "#F2D58A", layers: 3, label: "Business" },
-  business_pro: { core: "#9B1B30", glow: "#E11D48", ring: "#E5E4E2", layers: 4, label: "Business Pro" },
+  // 16 Dec 2026 his word: the approved Hub demo line colours (src/lib/business-skin-pure.ts BUSINESS_ORB; old gold and ruby kept there as history).
+  business: { core: "#4a76c4", glow: "#8FB8FF", ring: "#FFAA46", layers: 3, label: "Business" },
+  business_pro: { core: "#4a76c4", glow: "#8FB8FF", ring: "#FFAA46", layers: 4, label: "Business Pro" },
   // Business Max: its own sapphire ambient with a thin amber rim (the approved Max skin); before this it fell back to the Basic blue.
   business_max: { core: "#2F6FD0", glow: "#5FA8FF", ring: "#FFAA46", layers: 5, label: "Business Max" },
 };
