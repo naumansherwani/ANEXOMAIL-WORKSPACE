@@ -18,3 +18,23 @@ The Account page keeps only a read-only line ("You sign in as name@yourcompany.c
 Locked steps say why in one plain sentence (e.g. "Verify your domain first").
 
 Open (his word needed before any code, UI law): the wording of the section title and the 4 step lines; whether step 3 turns the sign-in name on automatically (proposed: yes, with a one-line notice); demo first.
+
+## UPDATE 16 Dec 2026 01:5x PKT: his answer on the 4 steps, the form, the Hub, the addresses (PROPOSAL, NOT BUILT)
+
+HIS WORDS (01:54): step 1 Add your domain and step 2 Verify it AGREED, INTACT. Step 3: what already exists (Domains page mailbox + Account page sign-in name) is brought to ONE place inside Domains, as a FORM "Create your company account"; after submit it reaches the section that already exists in the Hub, discussed in detail with him first; user and Hub must match, no conflict. Every sidebar page gets an address like the Hub (commandcenteros.anexomail.com/dashboard): anexomail.com/dashboard, anexomail.com/domains and so on. Perfect means the user never sees a loophole: the mailbox is handed over WORKING, everything is made inside.
+
+SIGN-IN LOOK (his paste 01:54, read only): name active, check ok, no off reason, engine knows the resolve door, no engine error line about it, last real sign-in of the account 16 Dec 01:23 PKT (before his try at about 01:40). So the server side is ready and his try never reached a successful sign-in; no failure is logged by design (a wrong password is not logged). The cause is still not proven: his exact screen text or a screenshot decides. NOT GREEN.
+
+WORLD FORMS READ (16 Dec): Microsoft 365 Add a user (first name, last name, display name, username + domain picker, auto password and change at first sign-in, licence, optional role and profile, review, finish page); Zoho Mail Add user (first, last, username + domain, password or auto, role, send credentials by email, change at first login, aliases, groups); Google Workspace Add new user (first, last, primary email + domain, secondary email where details go, phone, optional unit, photo, password; Copy Password or Preview And Send; reset link valid 48 hours). All three hand a password to the admin. Anexomail does NOT (passkey and invitation law): that is the one place we are better.
+
+PROPOSED FORM "Create your company account" (step 3, inside Domains, shown only when step 2 is all green):
+1. Your company address: [ name ] @ [domain picker, verified domains only] with a live line "available" or the plain reason.
+2. Display name (filled from the account name, editable).
+3. Use this address to sign in (switch, ON by default for Business packages; Basic and Pro do not see the switch).
+4. Button: Create my company account. One server call does everything in one transaction: mailbox (owner = you), sign-in name, a welcome mail INTO the new mailbox, and a test delivery from mail.anexomail.com to it.
+5. Finish card: "name@company.com is ready" with four live ticks (mailbox made, mail delivered, sign-in name on, passkey offered); buttons Open mailbox and Add your team. If any tick fails, the card says it in one line and offers Retry; nothing half made stays behind.
+Step 4 (team and aliases) uses the same form shape for each person, but the person gets an INVITATION link to set their own passkey, never a password.
+
+HUB MATCH (read in admin-desk code, nothing changed): the Hub by its own law sees COUNTS ONLY of customers (customers.rs, deliverability.rs: never a company name, domain or email) and sees one company's details only with the customer's consent (Customer data access, consent_cp.rs) or a confirmed case (Company confirmation, case_company.rs). A "Managed Move-In" card exists in the Hub sidebar but is NOT wired yet. Proposal: (a) the form result reaches the Hub as numbers only in Customers and plans and Deliverability (domains added, verified, company accounts made, setups that failed and why, by code); (b) a FAILED setup can open a support case on the customer's button "Ask Anexomail to help", and only then the Hub sees that one company through the consent door; (c) Managed Move-In becomes the Hub place for those requests. The Hub never writes into a customer company directly (one awam door, ORG-S4 lane). His word decides (a), (b), (c).
+
+ADDRESSES: today awam pages live under /app (anexomail.com/app/domains). His wish: anexomail.com/domains like the Hub. Proposal: the new short address for every sidebar page, the old /app address redirects for ever so no saved link breaks; the landing page / and /plans, /auth, /billing-policy keep their names; a clash check of every name first. A separate small step, his word decides when.
