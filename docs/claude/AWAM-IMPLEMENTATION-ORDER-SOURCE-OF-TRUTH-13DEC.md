@@ -135,3 +135,9 @@ His words: "YEH DATABASE MAIN HER KEEMAT PE LIKHE GAY KE DO ACCOUNTS LOGIN KARAY
 | 16 | TRIAL (O-33) | Trial rebuilt from zero | NOT in code (old trial never migrated) | the very end |
 
 Side work that does not break the order (it closes an open item of a GREEN phase): BASE-17, the axonetis name at the root (bug list O-53).
+
+## HIS 16 Dec 2026 02:42 PKT WORD: TWO NAMED PHASES UNDER THE ORIGINAL P9 AW-ONB, BROUGHT FORWARD (NO NEW NUMBER)
+1. AW-DOMAIN-SETUP (NOW): Domains steps 3 and 4, the 16 approved lines, checklist AUTH-65..75; demo shown 16 Dec, code on his word.
+2. AW-RENAME (NEXT): company and company email rename by the owner, fresh passkey, old addresses reserved, brake, checklist AUTH-77..90.
+3. Then back to AUTH-76 (his own company-address sign-in try), then ORG-S3, then Basic and Business to Bun 0 as written above.
+Strict package isolation for both (AUTH-77). Managed Move-In stays its own Hub-side phase. Full text: docs/claude/AWAM-DOMAIN-SETUP-FLOW-PROPOSAL-16DEC.md, section 16 Dec 02:42.

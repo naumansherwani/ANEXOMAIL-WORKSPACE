@@ -57,3 +57,49 @@ ADDRESSES: today awam pages live under /app (anexomail.com/app/domains). His wis
 14. Option (c) Managed Move-In: NOT now, it would need new Hub code; only if truly needed later, on his word.
 15. Short addresses anexomail.com/<page>, old /app redirects for ever, clash check first, own small step (AUTH-75).
 16. Order of building: the demo of steps 3 and 4 first (UI law, real Domains look, no mock data), then SQL (world-advanced) + Rust door + screen, then the short addresses, then back to item 1.
+
+
+## 16 Dec 2026 02:42 PKT: HIS APPROVAL, TWO PHASE NAMES, RULE 52 TECHNOLOGY, CLAUDE'S ADVICE (SIDE: AWAM)
+
+### His words, one line each (16 Dec 2026 02:42 PKT)
+1. ALL 16 lines of the final proposal are APPROVED.
+2. (c) Managed Move-In belongs to its OWN phase Managed Move-In (Hub side), exactly in the context written; not now.
+3. Leaving the Hub work half way and coming to the awam side was good: awam loopholes are being fixed and matched with the Hub.
+4. PACKAGE ISOLATION (strict): every package has its OWN way for the mailbox and the company; never mixed; screen, database and technology show EXACTLY, word for word, what each package offers.
+5. COMPANY RENAME: a company that changed its name may rename its company and its company email addresses itself, on the Settings / Account page.
+6. After a rename the user signs out automatically and makes a FRESH passkey (phone, laptop or computer, as on the Hub); a fresh passkey is MANDATORY.
+7. All old mail and everything of the old address stays INTACT.
+8. The database updates by itself, and the Hub gets an automatic record that the user took these steps.
+9. The user does the same domain verification steps for the new domain (Namecheap, GoDaddy or any registrar); the user has the right to delete the old domain.
+10. Verification should finish at once (he said within 1 second); the aim: the user's work must never stop.
+11. Keep every package plan in front.
+12. Three security rules (pasted, accepted): only the verified company OWNER may rename; the old address stays RESERVED / TOMBSTONED for ever (no other company or user can take it and receive old mail); a RENAME BRAKE (at most 1 or 2 a year, or a cooldown) so the ledger is never flooded and the Hub audit stays clean.
+13. The SQL for this is part of the rename work; the way comes from web search.
+14. Three-step zero-friction flow (pasted, accepted): 1 Settings, type the new name, Save & update; 2 automatic sign-out and the passkey setup opens at once; 3 straight back into the inbox with everything intact, database and Hub updated with no admin approval to wait for.
+15. The demo is in the ORIGINAL colours.
+
+### Phase names (written into the blueprint, original number P9 AW-ONB, brought forward by his word; NO new number)
+- AW-DOMAIN-SETUP = Domains steps 3 and 4, checklist AUTH-65..75, the 16 approved lines above.
+- AW-RENAME = company and company email rename, checklist AUTH-77..90 (planned, gate ids join their code).
+- Order: AW-DOMAIN-SETUP first, then AW-RENAME, then back to AUTH-76 (his own sign-in try).
+
+### Rule 52 technology of both phases
+- Rust, Tokio, Axum doors; WebTransport first with the signed HTTP/3 fallback; every answer carries the four proofs (Ed25519, ML-DSA-65, HMAC-SHA256, SHA-256 + SHA-512 seal) checked by the Rust WASM kernel before the screen shows it.
+- PostgreSQL world-advanced SQL: ONE door per change, ONE transaction (nothing half made), forced RLS, RESTRICTIVE deny, ENABLE ALWAYS walls, DDL guard, selftest with refusals, run twice, reverse test; every rename and every setup a line on the company's own SHA-256 AND SHA-512 chain (E243 org_domain_events243 pattern) with signed heads (Ed25519 AND ML-DSA-65).
+- Live DNS proof only from the server's own resolver and the domain's own nameservers (no outside DNS company, vendor law), with automatic re-checks every few seconds after the user adds the records.
+- Passkeys (WebAuthn, user verification required; ES256 today, ML-DSA-65 accepted when a device offers it); a FRESH passkey touch authorizes the rename; WebAuthn Signal API: signalAllAcceptedCredentials removes the old passkeys from the device's passkey list, signalCurrentUserDetails shows the new address on the new passkey (Chrome, Edge, Safari; Firefox keeps the old label).
+- Sessions end for real (E233 session_end, DBSC bindings revoked); invitations for the team, never a password.
+
+### Claude's advice, read from the repo code (16 Dec 2026)
+A1. The passkey RP ID is anexomail.com (server/rust/passkey_core.rs line 125), never the company domain. A rename therefore does not technically break a passkey; the fresh passkey is a SECURITY CHOICE of his, and it is kept. To avoid locking anyone out: the rename itself is confirmed with a fresh passkey touch; then every session ends and every old passkey is switched off; the person who renamed gets ONE single-use ticket (5 minutes, this device only, bound to that rename) that opens Create passkey at once (the Hub owner-enrolment pattern); every other member signs in with password or recovery code and must make a new passkey before anything else.
+A2. Old addresses: keep them delivering into the same inbox as ALIASES by default (Google Workspace offers the old domain as a domain alias when the primary domain changes), and RESERVED for ever in a tombstone table so no other company or user can ever claim them (E242 one-owner-per-address pattern). Deleting the old domain stays the user's right; the tombstone stays even then.
+A3. Within 1 second: our check reads the domain's own nameservers live, so once the registrar has published the records the tick is immediate and we re-check by ourselves every few seconds; the time the registrar takes to publish is outside our control (Google says up to 48 hours, usually faster). The screen never promises a time it cannot keep.
+A4. Brake: at most 2 renames per company per year with a 30-day cooldown; a refused try writes ONE ledger line per ten minutes (the E242 and E243 brake pattern).
+A5. Only the company OWNER renames. NO Chairman / founder break-glass inside an awam company (founder and awam are never mixed); Anexomail support helps only through the existing Customer data access door after the owner's passkey approval.
+A6. In the same transaction every member address on the old domain becomes the same local part on the new domain, every sign-in name (E242) moves with it, every member is signed out; mail, folders, attachments and contacts are never moved, only the address label.
+A7. HUB: the full detail lives on the company's own chain (the company sees it in Org > Audit ledger). The Hub, by his rule "stay inside the Hub", sees it only as a NUMBER; today no existing Hub card counts renames, so his word decides: (a) no Hub change, the count shows later in the Hub census phase, or (b) one number in an existing card, which touches a frozen Hub file and needs his own line (Hub freeze law).
+A8. PACKAGE CONFLICT FOUND (his word needed): the package table in SQL E201 (package_fact.own_domain_mailboxes) says ONLY Business Premium and Business Max get mailboxes on the company's own domain, while the live Domains page opens for every Business workspace (src/lib/plan-surface.ts showDomains) and he approved the sign-in switch for all four Business packages. Proposal: own company domain for Business, Business Pro, Business Premium and Business Max; Basic and Pro never (name@anexomail.com only, as E242 already says); the E201 flag is then corrected by an extension SQL. Until his word nothing changes.
+A9. SQL: the rename door is a NEW world-advanced E-file (planned E244, not written until his word code kero).
+
+### Demo (16 Dec 2026)
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DOMAIN-SETUP-AND-RENAME-DEMO-16DEC.html (private artifact for him): original awam dark tokens and the original package edge colours (Business gold, Business Pro ruby and platinum, Business Max sapphire, Basic blue, Pro violet; Business Premium grey only because its colours are not decided); package switch; Domains steps 1 and 2 as today, step 3 form (address, verified-domain picker, live availability line, display name, sign-in switch, one button, finish card with four ticks and Retry, closed state with its reason), step 4 team (invitation, own passkey), help button; Settings rename in three steps (new name, Save & update with a passkey, signed out, Create passkey, back in the inbox with everything intact); member view refused; Basic and Pro see the plan screen; a Who gets what table. TESTED (demo only): sandbox 390, 820, 1280, no sideways scroll, no page error, every flow clicked.

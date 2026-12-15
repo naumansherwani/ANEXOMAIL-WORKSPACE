@@ -154,6 +154,7 @@ admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-08DEC.html
 admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08DEC.html
 admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
 admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
+admin-desk/demo/AWAM-DOMAIN-SETUP-AND-RENAME-DEMO-16DEC.html
 admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10DEC.html
 admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DEMO-10DEC.html
 admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html

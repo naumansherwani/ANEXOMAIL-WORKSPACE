@@ -1,0 +1,368 @@
+<title>Company domain setup demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  /* original awam dark tokens, copied from src/styles.css (same as every earlier awam demo) */
+  --background:oklch(0.135 0.005 265);--foreground:oklch(0.955 0.004 250);--card:oklch(0.185 0.008 264);--surface-2:oklch(0.225 0.010 264);
+  --primary:oklch(0.455 0.093 258);--primary-foreground:oklch(0.975 0.004 250);--secondary:oklch(0.225 0.010 264);
+  --muted-foreground:oklch(0.665 0.014 253);--success:oklch(0.70 0.115 165);--warning:oklch(0.775 0.135 75);--danger:oklch(0.635 0.204 25);
+  --border:oklch(0.285 0.011 264);--ring:oklch(0.60 0.085 255);--cyan:oklch(0.735 0.121 213);--radius:0.75rem;
+  /* original package edge colours, src/lib/fx.ts PLAN_ORB; Business is the default */
+  --fx-core:#D4A017;--fx-glow:#F2C94C;--fx-ring:#F2D58A;
+}
+:root[data-plan="basic"]{--fx-core:#3B82F6;--fx-glow:#60A5FA;--fx-ring:#93C5FD}
+:root[data-plan="pro"]{--fx-core:#8B5CF6;--fx-glow:#A78BFA;--fx-ring:#C4B5FD}
+:root[data-plan="business_pro"]{--fx-core:#9B1B30;--fx-glow:#E11D48;--fx-ring:#E5E4E2}
+:root[data-plan="business_premium"]{--fx-core:#64748B;--fx-glow:#94A3B8;--fx-ring:#CBD5E1}
+:root[data-plan="business_max"]{--fx-core:#2F6FD0;--fx-glow:#5FA8FF;--fx-ring:#FFAA46}
+*{box-sizing:border-box}
+html{background:var(--background)}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.edge{position:fixed;inset:0 0 auto;height:2px;z-index:5;background:linear-gradient(90deg,transparent,var(--fx-core) 30%,var(--fx-ring) 50%,var(--fx-glow) 70%,transparent)}
+.demo-bar{border:1px dashed var(--border);border-radius:1rem;padding:12px 14px;margin-bottom:18px}
+.demo-bar b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--warning)}
+.demo-bar p{margin:6px 0 0;font-size:12.5px;color:var(--muted-foreground);max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted-foreground);font:600 12.5px var(--font);cursor:pointer}
+.pill[aria-pressed="true"]{color:var(--foreground);border-color:var(--fx-core);background:color-mix(in oklab,var(--fx-core) 14%,transparent)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted-foreground);font:600 13px var(--font);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--secondary);color:var(--foreground)}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);margin:0}
+h2.title{font-size:1.6rem;line-height:1.2;margin:10px 0 0;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:1.02rem;margin:0}
+.body{color:var(--muted-foreground);max-width:65ch;margin:10px 0 0}
+.cap{font-size:.75rem;color:var(--muted-foreground)}
+.plane{background:linear-gradient(180deg,var(--surface-2) 0%,var(--card) 60%);border:1px solid var(--border);border-radius:1rem;padding:20px;margin-top:16px}
+.plane.dim{opacity:.55}
+.step-head{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:28px;height:28px;border-radius:999px;border:1px solid var(--border);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted-foreground);background:var(--card)}
+.num.done{border-color:color-mix(in oklab,var(--success) 55%,transparent);color:var(--success)}
+.num.now{border-color:var(--cyan);color:var(--foreground);box-shadow:0 0 0 4px color-mix(in oklab,var(--cyan) 15%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;border:1px solid var(--border);color:var(--muted-foreground);border-radius:999px;padding:2px 9px}
+.chip.good{border-color:color-mix(in oklab,var(--success) 45%,transparent);color:var(--success);background:color-mix(in oklab,var(--success) 9%,transparent)}
+.chip.warn{border-color:color-mix(in oklab,var(--warning) 45%,transparent);color:var(--warning);background:color-mix(in oklab,var(--warning) 9%,transparent)}
+.chip.bad{border-color:color-mix(in oklab,var(--danger) 45%,transparent);color:var(--danger)}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;padding:0;list-style:none;font-size:.8rem}
+.ticks li::before{content:"✓ ";color:var(--success);font-weight:700}
+.ticks li.off::before{content:"○ ";color:var(--muted-foreground)}
+label.f{display:block;font-size:.8rem;font-weight:600;margin:14px 0 6px}
+.addr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input[type=text],select{min-height:44px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--foreground);padding:0 12px;font:inherit;min-width:0}
+input[type=text]{flex:1 1 180px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.at{font-weight:700;color:var(--muted-foreground)}
+.avail{font-size:.78rem;margin-top:6px}
+.avail.ok{color:var(--success)}.avail.no{color:var(--danger)}
+.switch{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-top:14px}
+.tog{width:44px;height:24px;border-radius:999px;border:1px solid var(--border);background:var(--secondary);position:relative;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:999px;background:var(--muted-foreground);transition:left .2s}
+.tog[aria-checked="true"]{background:var(--primary);border-color:transparent}
+.tog[aria-checked="true"]::after{left:22px;background:var(--primary-foreground)}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--secondary);color:var(--foreground);font:600 13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.note{border:1px solid var(--border);border-radius:1rem;padding:12px 14px;margin-top:14px;font-size:.85rem}
+.note.good{border-color:color-mix(in oklab,var(--success) 40%,transparent);background:color-mix(in oklab,var(--success) 5%,transparent)}
+.note.warn{border-color:color-mix(in oklab,var(--warning) 40%,transparent);background:color-mix(in oklab,var(--warning) 5%,transparent)}
+.finish{display:grid;gap:8px;margin-top:12px;padding:0;list-style:none}
+.finish li{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:.75rem;padding:8px 12px}
+.finish .s{width:20px;text-align:center;font-weight:700}
+.finish .ok{color:var(--success)}.finish .wait{color:var(--muted-foreground)}.finish .fail{color:var(--danger)}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:1rem;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.84rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.72rem;color:var(--muted-foreground);font-weight:600;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2>*{min-width:0}
+.lock{border:1px solid var(--border);border-radius:1rem;padding:26px 20px;text-align:center;margin-top:16px}
+ol.flow{margin:12px 0 0;padding-left:20px}ol.flow li{margin:6px 0}
+.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+</style>
+
+<div class="edge" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="demo-bar">
+    <b>Demo, not live</b>
+    <p>Steps 3 and 4 of the Domains page, and the company rename flow, in the original awam colours. Placeholder words like <code>yourcompany.com</code> stand where your own company's details go; nothing here is real data. Nothing is built until you say "code kero".</p>
+    <div class="row" style="margin-top:10px" role="group" aria-label="Package">
+      <span class="cap">Package:</span>
+      <button class="pill" data-p="basic">Basic</button>
+      <button class="pill" data-p="pro">Pro</button>
+      <button class="pill" data-p="business" aria-pressed="true">Business</button>
+      <button class="pill" data-p="business_pro">Business Pro</button>
+      <button class="pill" data-p="business_premium">Business Premium</button>
+      <button class="pill" data-p="business_max">Business Max</button>
+    </div>
+    <p id="pkgLine"></p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-t="setup">Domains: steps 3 and 4</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="rename">Settings: rename company</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="pkg">Who gets what</button>
+  </div>
+
+  <!-- ================= SETUP ================= -->
+  <section id="v-setup">
+    <div id="lockBox" class="lock" hidden>
+      <h3>Company domains are on a Business workspace</h3>
+      <p class="body" style="margin-inline:auto">Your sign-in name stays name@anexomail.com. Your own company domain comes with Business, Business Pro, Business Premium and Business Max.</p>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn">See plans</button></div>
+    </div>
+
+    <div id="setupBox">
+      <p class="eyebrow">Company email</p>
+      <h2 class="title">Domains &amp; addresses</h2>
+      <p class="body">Send and receive as you@yourcompany.com. Connect your domain once, then create as many addresses as your package includes.</p>
+
+      <div class="plane">
+        <div class="step-head"><span class="num done">✓</span><div><h3>1 · Your domain</h3><p class="cap" style="margin:2px 0 0">yourcompany.com · unchanged, as on the live page today</p></div></div>
+      </div>
+      <div class="plane">
+        <div class="step-head"><span class="num done" id="n2">✓</span><div style="flex:1;min-width:0">
+          <div class="row"><h3>2 · Verify</h3><span class="chip good" id="vChip">Verified · 5/5</span></div>
+          <ul class="ticks" id="ticks"><li>Ownership TXT</li><li>MX</li><li>SPF</li><li>DKIM</li><li>DMARC</li></ul>
+          <div class="row" style="margin-top:10px"><span class="cap">Preview:</span><button class="pill" id="t5" aria-pressed="true">5 of 5 found</button><button class="pill" id="t4" aria-pressed="false">4 of 5 found</button></div>
+        </div></div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="plane" id="s3">
+        <div class="step-head"><span class="num now" id="n3">3</span><div style="flex:1;min-width:0">
+          <h3>3 · Create your company account</h3>
+          <p class="cap" style="margin:2px 0 0">Your own mailbox on your domain, ready to use. One button does everything.</p>
+
+          <p class="note warn" id="s3closed" hidden>This opens when all five checks are green. DMARC is not found yet; we check again by ourselves every few seconds.</p>
+
+          <div id="s3form">
+            <label class="f" for="local">Address</label>
+            <div class="addr">
+              <input id="local" type="text" value="name" autocomplete="off" aria-describedby="av">
+              <span class="at">@</span>
+              <select id="dom" aria-label="Verified domain"><option>yourcompany.com</option></select>
+            </div>
+            <p class="avail ok" id="av">name@yourcompany.com is free.</p>
+
+            <label class="f" for="disp">Display name</label>
+            <input id="disp" type="text" value="Your Name" style="width:100%">
+            <p class="cap" style="margin:6px 0 0">This is the name people see when you send mail. You can change it.</p>
+
+            <div class="switch" id="signSw">
+              <div><b style="font-size:.85rem">Use this address to sign in</b><p class="cap" style="margin:2px 0 0">Both names open the same account. name@anexomail.com keeps working.</p></div>
+              <button class="tog" role="switch" aria-checked="true" aria-label="Use this address to sign in"></button>
+            </div>
+
+            <div class="row" style="margin-top:16px"><button class="btn primary" id="create">Create my company account</button><span class="cap">Nothing is half made: it all happens, or nothing does.</span></div>
+          </div>
+
+          <div id="finish" hidden>
+            <p class="note good" style="margin-top:14px"><b>name@yourcompany.com is ready.</b> Welcome mail is already in your new inbox.</p>
+            <ul class="finish" id="fl">
+              <li><span class="s wait">○</span> Mailbox made, you are its owner</li>
+              <li><span class="s wait">○</span> Test mail delivered from mail.anexomail.com</li>
+              <li><span class="s wait">○</span> Sign-in name switched on</li>
+              <li><span class="s wait">○</span> Passkey offered for this device</li>
+            </ul>
+            <div class="row" style="margin-top:12px"><button class="btn primary">Open inbox</button><button class="btn" id="retry" hidden>Retry</button><button class="pill" id="failDemo">Preview: delivery fails</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="plane" id="s4">
+        <div class="step-head"><span class="num" id="n4">4</span><div style="flex:1;min-width:0">
+          <h3>4 · Add your team</h3>
+          <p class="cap" style="margin:2px 0 0">Same form for each person. They get an invitation and make their own passkey. Nobody is ever handed a password.</p>
+          <div class="grid2" style="margin-top:12px">
+            <div><label class="f" for="tl">Address</label><div class="addr"><input id="tl" type="text" placeholder="first.last"><span class="at">@</span><select aria-label="Verified domain"><option>yourcompany.com</option></select></div></div>
+            <div><label class="f" for="tn">Their name</label><input id="tn" type="text" placeholder="Full name" style="width:100%"></div>
+            <div><label class="f" for="te">Send the invitation to</label><input id="te" type="text" placeholder="their current email" style="width:100%"><p class="cap" style="margin:6px 0 0">Needed once, so the invitation reaches them before their new mailbox exists.</p></div>
+            <div><label class="f" for="tr">Role</label><select id="tr" style="width:100%"><option>Member</option><option>Admin</option></select></div>
+          </div>
+          <div class="row" style="margin-top:14px"><button class="btn primary">Send invitation</button><span class="cap" id="seatLine"></span></div>
+        </div></div>
+      </div>
+
+      <div class="plane">
+        <div class="row"><h3>Need a hand?</h3></div>
+        <p class="cap" style="margin:4px 0 10px">If a step will not finish, ask us. Our team can look only after you approve with your passkey, and only for the time you allow.</p>
+        <button class="btn">Ask Anexomail to help</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RENAME ================= -->
+  <section id="v-rename" hidden>
+    <p class="eyebrow">Settings · Company</p>
+    <h2 class="title">Rename your company</h2>
+    <p class="body">Change your company name, your domain, or both. Your mail, folders, attachments and contacts all stay where they are.</p>
+
+    <div id="rnLock" class="lock" hidden><h3>Only the company owner can rename the company</h3><p class="body" style="margin-inline:auto">Ask your owner. Admins and members can change only their own display name.</p></div>
+
+    <div id="rnBody">
+      <div class="plane">
+        <div class="step-head"><span class="num now" id="r1n">1</span><div style="flex:1;min-width:0">
+          <h3>1 · New name</h3>
+          <div class="grid2">
+            <div><label class="f" for="cn">Company name</label><input id="cn" type="text" value="Your Company" style="width:100%"></div>
+            <div><label class="f" for="nd">Domain</label><select id="nd" style="width:100%"><option>yourcompany.com (keep)</option><option>newcompany.com (verified)</option></select></div>
+          </div>
+          <p class="cap" style="margin:8px 0 0">A new domain must be connected and verified on the Domains page first, the same five checks. You can delete the old domain later, or keep it so old addresses still receive mail.</p>
+          <div class="switch"><div><b style="font-size:.85rem">Keep old addresses receiving mail</b><p class="cap" style="margin:2px 0 0">name@yourcompany.com delivers into the same inbox. It can never be taken by anyone else.</p></div><button class="tog" role="switch" aria-checked="true" aria-label="Keep old addresses receiving mail"></button></div>
+          <p class="note warn">Renaming signs out every device of every person in your company. Each person makes a new passkey on their next sign-in. You can rename twice in a year.</p>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="saveRn">Save &amp; update</button><span class="cap">Asks your passkey first.</span></div>
+        </div></div>
+      </div>
+
+      <div class="plane" id="r2">
+        <div class="step-head"><span class="num" id="r2n">2</span><div style="flex:1;min-width:0">
+          <h3>2 · Signed out, new passkey</h3>
+          <p class="cap" style="margin:2px 0 0">You are signed out of every device. Make your new passkey now, on this phone, laptop or computer.</p>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="mkPk" disabled>Create passkey</button><span class="cap">Fingerprint, face or PIN. No password, no code by email.</span></div>
+        </div></div>
+      </div>
+
+      <div class="plane" id="r3">
+        <div class="step-head"><span class="num" id="r3n">3</span><div style="flex:1;min-width:0">
+          <h3>3 · Back in your inbox</h3>
+          <p class="cap" style="margin:2px 0 0" id="r3t">Waiting for your passkey.</p>
+          <ul class="finish" id="r3l" hidden>
+            <li><span class="s ok">✓</span> Signed in as name@newcompany.com</li>
+            <li><span class="s ok">✓</span> Old mail, folders, attachments and contacts all here</li>
+            <li><span class="s ok">✓</span> name@yourcompany.com reserved for you, still delivering</li>
+            <li><span class="s ok">✓</span> Old passkeys removed from your devices' passkey list</li>
+            <li><span class="s ok">✓</span> Recorded in your company history</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px"><span class="cap">Preview as:</span><button class="pill" id="asOwner" aria-pressed="true">Owner</button><button class="pill" id="asMember" aria-pressed="false">Member</button></div>
+  </section>
+
+  <!-- ================= PACKAGES ================= -->
+  <section id="v-pkg" hidden>
+    <p class="eyebrow">For you, not on the site</p>
+    <h2 class="title">Who gets what</h2>
+    <p class="body">One table, read from the package table in the database. Every screen, door and line of SQL follows it, word for word. No package borrows another's way.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Package</th><th>Own company domain</th><th>Step 3 sign-in switch</th><th>Mailboxes</th><th>Team step</th><th>Rename company</th></tr></thead>
+      <tbody>
+        <tr><td>Basic</td><td>No · name@anexomail.com</td><td>Hidden</td><td>5 (one per user)</td><td>No</td><td>Display name only</td></tr>
+        <tr><td>Pro</td><td>No · name@anexomail.com</td><td>Hidden</td><td>20 (one per user)</td><td>No</td><td>Display name only</td></tr>
+        <tr><td>Business</td><td>Yes *</td><td>On</td><td>60 (one per user)</td><td>Yes</td><td>Owner, twice a year</td></tr>
+        <tr><td>Business Pro</td><td>Yes *</td><td>On</td><td>570 (one per user)</td><td>Yes</td><td>Owner, twice a year</td></tr>
+        <tr><td>Business Premium</td><td>Yes</td><td>On</td><td>No cap, 7,000 users</td><td>Yes</td><td>Owner, twice a year</td></tr>
+        <tr><td>Business Max</td><td>Yes</td><td>On</td><td>No cap, unlimited users</td><td>Yes</td><td>Owner, twice a year</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note warn">* Your decision needed: today the package table in the database (SQL E201, <code>own_domain_mailboxes</code>) says only Business Premium and Business Max get mailboxes on the company's own domain, while the live Domains page opens for every Business workspace and you approved the sign-in switch for all four Business packages. The two must say the same thing.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, plan="business";
+  var LINES={
+    basic:"Basic · no own company domain. Steps 3 and 4 do not exist here; the page shows the plan screen instead.",
+    pro:"Pro · no own company domain. Steps 3 and 4 do not exist here; the page shows the plan screen instead.",
+    business:"Business · original gold edge · 60 users.",
+    business_pro:"Business Pro · original ruby and platinum edge · 570 users.",
+    business_premium:"Business Premium · grey edge here only because its own colours are not decided yet · 7,000 users.",
+    business_max:"Business Max · original sapphire edge · unlimited users."
+  };
+  var SEATS={business:"1 of 60 users",business_pro:"1 of 570 users",business_premium:"1 of 7,000 users",business_max:"Unlimited users"};
+  function setPlan(p){
+    plan=p; root.setAttribute("data-plan",p);
+    document.querySelectorAll("[data-p]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.p===p))});
+    document.getElementById("pkgLine").textContent=LINES[p];
+    var personal=(p==="basic"||p==="pro");
+    document.getElementById("lockBox").hidden=!personal;
+    document.getElementById("setupBox").hidden=personal;
+    document.getElementById("seatLine").textContent=SEATS[p]||"";
+    document.getElementById("rnLock").hidden=true;
+    if(personal){document.getElementById("rnBody").hidden=true;document.getElementById("rnLock").hidden=false;
+      document.querySelector("#rnLock h3").textContent="Company rename is part of a Business workspace";
+      document.querySelector("#rnLock p").textContent="On Basic and Pro you can change your display name in Account. Your sign-in name stays name@anexomail.com.";}
+    else{document.getElementById("rnBody").hidden=asMember;document.getElementById("rnLock").hidden=!asMember;
+      document.querySelector("#rnLock h3").textContent="Only the company owner can rename the company";
+      document.querySelector("#rnLock p").textContent="Ask your owner. Admins and members can change only their own display name.";}
+  }
+  document.querySelectorAll("[data-p]").forEach(function(b){b.addEventListener("click",function(){setPlan(b.dataset.p)})});
+
+  document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",String(x===t))});
+    ["setup","rename","pkg"].forEach(function(k){document.getElementById("v-"+k).hidden=(k!==t.dataset.t)});
+  })});
+
+  document.querySelectorAll(".tog").forEach(function(g){g.addEventListener("click",function(){g.setAttribute("aria-checked",String(g.getAttribute("aria-checked")!=="true"))})});
+
+  // verify preview
+  function setTicks(all){
+    var li=document.querySelectorAll("#ticks li"); li[4].className=all?"":"off";
+    document.getElementById("vChip").textContent=all?"Verified · 5/5":"Needs DNS · 4/5";
+    document.getElementById("vChip").className="chip "+(all?"good":"warn");
+    document.getElementById("n2").className="num "+(all?"done":"now"); document.getElementById("n2").textContent=all?"✓":"2";
+    document.getElementById("s3closed").hidden=all; document.getElementById("s3form").hidden=!all||!document.getElementById("finish").hidden;
+    document.getElementById("s3").classList.toggle("dim",!all);
+    document.getElementById("t5").setAttribute("aria-pressed",String(all)); document.getElementById("t4").setAttribute("aria-pressed",String(!all));
+  }
+  document.getElementById("t5").onclick=function(){setTicks(true)};
+  document.getElementById("t4").onclick=function(){setTicks(false)};
+
+  // availability line
+  var local=document.getElementById("local"), av=document.getElementById("av");
+  local.addEventListener("input",function(){
+    var v=local.value.trim().toLowerCase();
+    if(!/^[a-z0-9]([a-z0-9._-]{0,62}[a-z0-9])?$/.test(v)){av.className="avail no";av.textContent="Use letters, numbers, dot, dash or underscore.";return}
+    if(v==="admin"||v==="postmaster"||v==="abuse"){av.className="avail no";av.textContent=v+"@yourcompany.com is kept for mail standards. Choose another.";return}
+    av.className="avail ok";av.textContent=v+"@yourcompany.com is free.";
+  });
+
+  // create
+  var timers=[];
+  function runFinish(fail){
+    timers.forEach(clearTimeout); timers=[];
+    var li=document.querySelectorAll("#fl li");
+    li.forEach(function(l){var s=l.querySelector(".s");s.className="s wait";s.textContent="○"});
+    document.getElementById("retry").hidden=true;
+    li.forEach(function(l,i){timers.push(setTimeout(function(){
+      var s=l.querySelector(".s");
+      if(fail&&i===1){s.className="s fail";s.textContent="!";l.lastChild.textContent=" Test mail not delivered yet. Nothing else was left half made.";document.getElementById("retry").hidden=false;return}
+      if(fail&&i>1){return}
+      s.className="s ok";s.textContent="✓";
+    },450*(i+1)))});
+  }
+  document.getElementById("create").onclick=function(){
+    document.getElementById("s3form").hidden=true; document.getElementById("finish").hidden=false;
+    document.getElementById("n3").className="num done"; document.getElementById("n3").textContent="✓";
+    document.getElementById("n4").className="num now"; runFinish(false);
+  };
+  document.getElementById("failDemo").onclick=function(){
+    var li=document.querySelectorAll("#fl li"); li[1].lastChild.textContent=" Test mail delivered from mail.anexomail.com"; runFinish(true)};
+  document.getElementById("retry").onclick=function(){
+    var li=document.querySelectorAll("#fl li"); li[1].lastChild.textContent=" Test mail delivered from mail.anexomail.com"; runFinish(false)};
+
+  // rename
+  var asMember=false;
+  document.getElementById("saveRn").onclick=function(){
+    document.getElementById("r1n").className="num done";document.getElementById("r1n").textContent="✓";
+    document.getElementById("r2n").className="num now";document.getElementById("mkPk").disabled=false;
+  };
+  document.getElementById("mkPk").onclick=function(){
+    document.getElementById("r2n").className="num done";document.getElementById("r2n").textContent="✓";
+    document.getElementById("r3n").className="num done";document.getElementById("r3n").textContent="✓";
+    document.getElementById("r3t").textContent="Done. Nothing stopped.";document.getElementById("r3l").hidden=false;
+  };
+  document.getElementById("asOwner").onclick=function(){asMember=false;this.setAttribute("aria-pressed","true");document.getElementById("asMember").setAttribute("aria-pressed","false");setPlan(plan)};
+  document.getElementById("asMember").onclick=function(){asMember=true;this.setAttribute("aria-pressed","true");document.getElementById("asOwner").setAttribute("aria-pressed","false");setPlan(plan)};
+
+  setPlan("business");
+})();
+</script>
