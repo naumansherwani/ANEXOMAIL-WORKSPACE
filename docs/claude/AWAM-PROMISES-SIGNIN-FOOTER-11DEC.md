@@ -10,7 +10,7 @@ A Rust WebAssembly kernel: one kernel for the whole site
 
 Backend Engine: Rust · Tokio Async runtime · Axum
 Advance Network Layer: Live WebTransport over UDP · QUIC Native Pipeline · HTTP/3 · Media over QUIC (MoQ, IETF Standards Track) with Seamless Cross-Protocol HTTP Fallback
-Website: React 19 · TypeScript · TanStack Start & Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend
+Website: React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend
 Data & files: PostgreSQL with row-level security · Hetzner Storage Box for attachments · ClamAV virus scanning
 
 Inside the Global Grid. Real-time conversations. Seamlessly connected.
@@ -21,7 +21,7 @@ Inside the Global Grid. Real-time conversations. Seamlessly connected.
 * X25519MLKEM768 post-quantum key exchange
 * Ed25519 + ML-DSA hybrid signatures
 * OpenPGP PQC (RFC 9980)
-* MTA-STS · DANE · DMARC (RFC 7489)
+* MTA-STS · DANE · DMARC (RFC 9989)
 * Passkeys · DBSC device-bound sessions
 * PostgreSQL 16 row-level security
 * Hash chains · Merkle logs (RFC 6962)
@@ -39,7 +39,7 @@ Sign-in box: Enter The Global Grid; Email; Password; Save password; Sign in; For
 | X25519MLKEM768 | OPEN on awam | P6 |
 | Ed25519 + ML-DSA hybrid signatures | OPEN on awam answers | P4 (answers), Org (audit heads and write doors) |
 | OpenPGP PQC (RFC 9980) | NOT PROVEN on awam (it lives in the kernel crate for the founder Vault); needs a read of what the awam mail does | mail phase (AW4) |
-| MTA-STS, DANE, DMARC (RFC 7489) | NOT PROVEN on awam by a look on his server | mail phase (AW4), read-only look first |
+| MTA-STS, DANE, DMARC (RFC 9989) | NOT PROVEN on awam by a look on his server | mail phase (AW4), read-only look first |
 | Passkeys | LIVE (sign-in works with passkey) | done |
 | DBSC device-bound sessions | OPEN on awam (Hub and founder have it) | later phase, his order |
 | PostgreSQL with row-level security (the footer says PostgreSQL 16) | LIVE (forced RLS); the version in the sentence must be checked against his server before it is called true | read-only look |

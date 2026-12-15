@@ -369,7 +369,7 @@ docs/cursor-work/sql/E58_calendar_prefs_reminders.sql 506434cbe8caca1d
 src/components/app/calendar/CalSettings.tsx 048e919648d0b68d
 src/components/app/calendar/ReminderWatcher.tsx 529aba77b28ee705
 src/lib/calprefs.ts 90b206e28e9fca9e
-src/components/site/AuthCinema.tsx f4819ae02a4cd171
+src/components/site/AuthCinema.tsx 41ad838469141f67
 docs/cursor-work/sql/E59_booking_page.sql d95f50600e68e002
 docs/cursor-work/sql/CHECK_E59.sql ff0ecbca009e7d20
 server/rust/book_core.rs c84c102892ddf7b8
@@ -1174,7 +1174,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 407ad388e2abd09a
+lovable-gold/MANIFEST.sha256 c93e9752b7821375
 lovable-gold/awam/server/routes/auth.ts a9b976e0a3b86d30
 lovable-gold/awam/src/lib/kernel/kernel.test.ts efa6dc805542a38d
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 32a41b534e428d91
@@ -1394,7 +1394,7 @@ src/lib/awam-keys.ts 49f39c8d5f7cbd20
 src/lib/awam-keys.test.ts 6ed7c9e7919efa4f
 src/routes/enterprise.tsx d060374b4a6596e7
 src/components/site/AuthDust.tsx 651a3ad68d2b1321
-src/components/site/SiteFooter.tsx e421a2cfedd901a4
+src/components/site/SiteFooter.tsx 3334f6ea957dec98
 src/routes/app.consent.tsx f80d9e172297b53e
 docs/claude/B12-FOUNDER-VS-DESK-AUDIT-01DEC.md 0c6a523509448e08
 docs/claude/FV-B12-MASTER-CHECKLIST-01DEC.md bf2dadea69dc8f74

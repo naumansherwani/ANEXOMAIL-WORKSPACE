@@ -44,10 +44,10 @@ const stack = [
   { where: "Advance Network Layer", what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE" },
   { where: "Transport security", what: "TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange" },
   { where: "Signatures", what: "Ed25519 + ML-DSA hybrid signatures · OpenPGP PQC (RFC 9980)" },
-  { where: "Mail trust", what: "MTA-STS · DANE · DMARC (RFC 7489)" },
+  { where: "Mail trust", what: "MTA-STS · DANE · DMARC (RFC 9989)" },
   { where: "Sessions", what: "Passkeys · DBSC device-bound sessions" },
   { where: "Data", what: "PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 6962)" },
-  { where: "Website", what: "React 19 · TypeScript · TanStack Start & Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend" },
+  { where: "Website", what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend" },
   { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning" },
 ];
 
