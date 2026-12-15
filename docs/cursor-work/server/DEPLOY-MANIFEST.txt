@@ -226,7 +226,7 @@ src/routes/app.settings.appearance.tsx cc597d31fc7a114d
 docs/cursor-work/server/brain-crm-install.sh 832a82ed6c8ccbf5
 server/routes/auth-passkey.ts e893233fc95df36f
 docs/cursor-work/server/brain-passkey-exempt.sh a33f772a2b191eb2
-src/lib/fx.ts e4b8063e1c7dc2c9
+src/lib/fx.ts f3a11daa19701973
 src/components/fx/Fx3D.tsx d65b2b3420c1a19e
 src/components/fx/Stage.tsx 4ad7cd7bfe088bca
 src/components/fx/MailboxScene.tsx 2b25f9e3f1fbc94b
@@ -1259,7 +1259,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 9c2d9076bf6e9b9b
 docs/claude/RESUME-POINT.md 3e9cc92ec7afff1d
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json b7a6126986e06b96
+docs/claude/TECH-LAW-GATE.json bb75211674e972f9
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1490,7 +1490,7 @@ src/lib/max-mode.ts 591276adcc9639fd
 src/routes/app.chat.tsx dbac0cfe2e9f489c
 src/components/app/chat/ChatRailLink.tsx 0b1951df98a49ca1
 src/components/app/MaxSkin.tsx 704d25e16ea53b4f
-src/lib/max-skin-pure.test.ts a6a52dcfbcce90af
+src/lib/max-skin-pure.test.ts 0b77d8b20a026355
 src/lib/max-skin-pure.ts 89beab3bf9827cf5
 src/lib/greeting-emoji-art.ts 2329335c4846a668
 src/components/app/settings/MaxLookSettings.tsx 1f42ce7f614dd34a
@@ -1551,6 +1551,6 @@ src/lib/domain-proof.test.ts 2362588aec74e353
 src/lib/business-skin-pure.ts 9e7bf32686c08060
 src/components/app/BusinessSkin.tsx fd4bc255878a77f6
 src/lib/business-skin-pure.test.ts 694ccd8bb579a8e7
-src/lib/basic-pro-skin-pure.ts bb204aef2a0588a6
+src/lib/basic-pro-skin-pure.ts b832c48e2b53d928
 src/components/app/BasicProSkin.tsx 37bac4eb7bc94e34
-src/lib/basic-pro-skin-pure.test.ts 5f9c7639decdc31f
+src/lib/basic-pro-skin-pure.test.ts 8c29771dc977244b

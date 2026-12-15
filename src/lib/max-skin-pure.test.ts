@@ -192,6 +192,8 @@ describe("Max look: wiring in the real files", () => {
     expect(orbFor("business_max").label).toBe("Business Max");
     expect(orbFor("business_max").core).toBe("#2F6FD0");
     expect(orbFor("business_pro").label).toBe("Business Pro");
-    expect(orbFor("basic").core).toBe("#3B82F6");
+    // Basic keeps its OWN colour, now the locked graphite and indigo (his 16 Dec 2026 04:16 word; it was #3B82F6 until then).
+    expect(orbFor("basic").core).toBe("#6366F1");
+    expect(orbFor("basic").core).not.toBe(orbFor("business_max").core);
   });
 });

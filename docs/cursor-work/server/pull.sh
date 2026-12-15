@@ -396,6 +396,7 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     if git -C "$W" show "origin/main:docs/cursor-work/server/max-account.sh" >"$MAS" 2>/dev/null && [ -s "$MAS" ]; then
       echo "== TEST ACCOUNTS (Business Max + Business Premium)"; echo "   (and basic.test, his 16 Dec 2026 word)"
       mout="$(bash "$MAS" 2>&1 </dev/null)"; mrc=$?
+      printf '%s\n' "$mout" | grep -E '^FAIL|PROOF login .*FAIL' | head -6   # 16 Dec: the reason line must reach the SHORT SUMMARY (tail -12 cut it)
       echo "$mout" | tail -12
       [ "$mrc" -eq 0 ] || echo "!! TEST ACCOUNTS FAIL (upar ki lines Claude ko bhejein; web install khud theek hai)"
     fi

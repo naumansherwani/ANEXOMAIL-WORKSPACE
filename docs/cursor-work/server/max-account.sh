@@ -81,10 +81,20 @@ seed(){  # handle, display name, org name, domain, plan
   # E76 (account class wall): a name ending in .test is a founder test name, so it must be in the test registry BEFORE the seed claims the address
   if [ "$(P -c "select (public.register_test_account('$EM','max-account.sh') ->> 'ok')")" != "true" ]; then echo "FAIL: $EM test registry (E76) ne register nahi kiya"; rc=4; return; fi
   if [ "$(P -c "select count(*) from auth.users where email='$EM'")" = 0 ]; then
-    local OUT erc
+    local OUT erc REL
+    # 16 Dec 2026 (his 04:00 word "basic.test is ko working banao"): E126 (his 2 Nov order) deleted basic.test with the E24 purge, which keeps
+    # the name reserved (reserved_handles reason 'deleted'), so the E28 address claim was refused. Release ONLY that quarantine, ONLY for a
+    # name of this script's own list that is now a REGISTERED test name (E76 class test) and has no account; a 'system' reservation, a real
+    # customer's name and any other reason are never touched. One line is printed; nothing else changes.
+    REL="$(P -c "with d as (delete from public.reserved_handles r where r.handle = lower('$H') and r.reason = 'deleted' and public.account_class('$EM') = 'test' and not exists (select 1 from auth.users u where lower(u.email) = lower('$EM')) returning 1) select count(*) from d" 2>&1)"
+    [ "$REL" = "1" ] && echo "   $EM: purane delete ka naam-lock hataya (reserved_handles 'deleted', E126 ke baad)"
     OUT="$( { printf '%s\n' "\\set pw '${pw_esc}'"; cat "$T/E28.sql"; } | psql "$WORKING_URL" -X -q -P pager=off -v ON_ERROR_STOP=1 \
           -v handle="$H" -v nm="$NM" -v org="$ORG" -v domain="$DOM" -v plan="$PLAN" -f - 2>&1 >/dev/null )"; erc=$?
     if [ "$erc" -ne 0 ]; then echo "FAIL: $EM seed, sab rollback ($(printf '%s\n' "$OUT" | mask | grep -m1 -i 'error' | head -c 220))"; rc=4; return; fi
+    # E28 quits with exit 0 when the address claim is refused (taken / reserved / invalid); so the account itself is the proof
+    if [ "$(P -c "select count(*) from auth.users where email='$EM'")" = 0 ]; then
+      echo "FAIL: $EM seed ne account nahi banaya (address claim ruka: naam taken / reserved / invalid; reserved_handles: $(P -c "select coalesce(string_agg(reason, ','), 'none') from public.reserved_handles where handle = lower('$H')" 2>&1 | head -c 60); trial_accounts mein yeh naam: $(P -c "select count(*) from public.trial_accounts where lower(anexomail_handle) = lower('$H')" 2>&1 | head -c 20))"; rc=4; return
+    fi
     echo "ban gaya: $EM ($PLAN)"
   elif ! have_done "$H"; then
     # account pehle se hai (random password wala): ab aap ka diya hua password lagao (hash, stdin se)

@@ -5,12 +5,17 @@
  * the approved demo v2 look (HUB-DOMAIN-SETUP-RENAME-DEMO-APPROVED-PRESERVE-16DEC); after them Business and Business Pro,
  * whose colours are the same line colours (src/lib/business-skin-pure.ts, kept intact).
  *
- * What this module is: the same STRUCTURE as the approved demo v2 and the Business look (static dark ground with a soft
+ * What this module is: the same STRUCTURE as the approved demo v2 and the Business look (static ground with a soft
  * corner glow, glass cards, the header's bottom line, the coloured rail icon tiles of the Max look), painted in each
- * package's OWN colours: Basic blue (#3B82F6 / #60A5FA, the colours Basic already wears in src/lib/fx.ts PLAN_ORB) and
- * Pro violet (#8B5CF6 / #A78BFA, likewise). A COLOUR TOKEN OVERRIDE only (custom properties), scoped to one body
- * attribute; no widget file is edited, no word changes, no feature changes, nothing moves, NO technology sentence or claim.
- * The two plans keep their own token block, so one can change later without touching the other.
+ * package's OWN LOCKED colours. A COLOUR TOKEN OVERRIDE only (custom properties), scoped to one body attribute; no widget
+ * file is edited, no word changes, no feature changes, nothing moves, NO technology sentence or claim.
+ *
+ * LOCKED COLOURS, his word 16 Dec 2026 04:16 PKT, picked from the colour demo
+ * (docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html):
+ *   Pro   = option B, Hub navy with a clean blue line (ground #060B19 / #0A1730 / #0F3460, line #3E7BFA / #8FB8FF / #E6EEFF)
+ *   Basic = option C, graphite and indigo           (ground #0E1014 / #14171D / #1C2130, line #6366F1 / #A5B4FC / #E0E7FF)
+ * The first draft of the same morning (Basic blue #3B82F6 / #60A5FA / #BFDBFE on #050B1C, Pro violet #8B5CF6 / #A78BFA /
+ * #DDD6FE on #0B0619) was rejected by his word at 04:00 and is kept here only as history.
  */
 
 /** The body attribute (the same one the Max and Business looks use; its value names the plan). */
@@ -34,49 +39,60 @@ export function wearsBasicProSkin(plan: unknown, copyName: unknown): plan is Bas
   return isBasicProSkin(plan) && copyName !== "Choose your plan";
 }
 
-/** Each package its own line: core, light, and a pale end (the demo v2 line pattern in the package's own colours). */
+/** Each package its own line: core, light, and a pale end (the demo v2 line pattern). LOCKED by his word 16 Dec 2026 04:16. */
 export const BASIC_PRO_LINE = {
-  basic: { from: "#3B82F6", mid: "#60A5FA", to: "#BFDBFE" },
-  pro: { from: "#8B5CF6", mid: "#A78BFA", to: "#DDD6FE" },
+  basic: { from: "#6366F1", mid: "#A5B4FC", to: "#E0E7FF" },
+  pro: { from: "#3E7BFA", mid: "#8FB8FF", to: "#E6EEFF" },
 } as const;
 
-/** Each package its own static ground (the demo v2 ground shape, tinted to the package). */
+/** Each package its own static ground (the demo v2 ground shape). LOCKED by his word 16 Dec 2026 04:16. */
 export const BASIC_PRO_GROUND = {
-  basic: { top: "#050B1C", mid: "#0A1A3E", bottom: "#123A86", glow: "96,165,250" },
-  pro: { top: "#0B0619", mid: "#1A0F3A", bottom: "#33207A", glow: "167,139,250" },
+  basic: { top: "#0E1014", mid: "#14171D", bottom: "#1C2130", glow: "129,140,248" },
+  pro: { top: "#060B19", mid: "#0A1730", bottom: "#0F3460", glow: "120,170,255" },
+} as const;
+
+/** The rest of each palette, exactly the values of the chosen demo option (B for Pro, C for Basic). */
+export const BASIC_PRO_SURFACE = {
+  basic: { card: "rgba(24,27,36,.7)", border: "rgba(200,205,230,.12)", input: "rgba(200,205,230,.18)", panel: "#1A1E29", side: "#0C0E12", ink: "#ECEEF3", mute: "#A3A9B8" },
+  pro: { card: "rgba(12,22,46,.62)", border: "rgba(160,200,255,.16)", input: "rgba(160,200,255,.22)", panel: "#0F2347", side: "#070E20", ink: "#E8EEF9", mute: "#9FB3D6" },
+} as const;
+
+/** The ambient edge colours of the two plans (src/lib/fx.ts PLAN_ORB reads these): the locked line colours. */
+export const BASIC_PRO_ORB = {
+  basic: { core: BASIC_PRO_LINE.basic.from, glow: BASIC_PRO_LINE.basic.mid },
+  pro: { core: BASIC_PRO_LINE.pro.from, glow: BASIC_PRO_LINE.pro.mid },
 } as const;
 
 function tokensFor(plan: BasicProSkinPlan): Readonly<Record<string, string>> {
   const l = BASIC_PRO_LINE[plan];
   const g = BASIC_PRO_GROUND[plan];
-  const panel = plan === "basic" ? "#0E2350" : "#21144A";
-  const side = plan === "basic" ? "#060D22" : "#0D0820";
+  const v = BASIC_PRO_SURFACE[plan];
   return {
     "--background": g.top,
-    "--foreground": "#ECEFFA",
-    "--card": plan === "basic" ? "rgba(12,26,58,.62)" : "rgba(28,16,60,.62)",
-    "--card-foreground": "#ECEFFA",
+    "--foreground": v.ink,
+    "--card": v.card,
+    "--card-foreground": v.ink,
     "--popover": g.mid,
-    "--popover-foreground": "#ECEFFA",
-    "--secondary": panel,
-    "--muted": panel,
-    "--accent": panel,
-    "--surface-2": panel,
-    "--border": `rgba(${g.glow},.18)`,
-    "--input": `rgba(${g.glow},.24)`,
+    "--popover-foreground": v.ink,
+    "--secondary": v.panel,
+    "--muted": v.panel,
+    "--accent": v.panel,
+    "--surface-2": v.panel,
+    "--border": v.border,
+    "--input": v.input,
     "--primary": l.from,
     "--primary-foreground": "#fff",
-    "--muted-foreground": plan === "basic" ? "#A9BDE0" : "#BDB2E6",
+    "--muted-foreground": v.mute,
     "--ring": l.mid,
-    "--sidebar": side,
-    "--sidebar-border": `rgba(${g.glow},.18)`,
+    "--sidebar": v.side,
+    "--sidebar-border": v.border,
     "--sidebar-accent": `rgba(${g.glow},.16)`,
     "--sidebar-accent-foreground": "#fff",
-    "--sidebar-foreground": "#ECEFFA",
+    "--sidebar-foreground": v.ink,
   };
 }
 
-/** Each package its own block (his word: their colours are different). */
+/** Each package its own block (his word: their colours are different; locked 16 Dec 2026 04:16). */
 export const BASIC_PRO_SKIN_TOKENS: Readonly<Record<BasicProSkinPlan, Readonly<Record<string, string>>>> = {
   basic: tokensFor("basic"),
   pro: tokensFor("pro"),

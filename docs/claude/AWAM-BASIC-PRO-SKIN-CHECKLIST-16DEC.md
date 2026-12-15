@@ -21,3 +21,15 @@ Same structure as the approved demo v2 and the Business look: static dark ground
 TESTED (16 Dec 2026): bun basic-pro + business + max + plan-surface + rpc 40 pass 0 fail; browser render of the real CSS at 390 and 1280: tokens applied (Basic #050B1C / #3B82F6, Pro #0B0619 / #8B5CF6), glass card, header line, tile 24 px, 0 animations, no sideways scroll.
 
 GREEN only after his ONE WEB line and my live Chrome look of a Basic and a Pro account (the Pro account pro.buyer2 is signed in in his Chrome; a Basic account waits for his word on the test account name).
+
+## 16 Dec 2026 04:16 PKT, his word: colours LOCKED from the colour demo (Pro = B, Basic = C)
+
+- BPS-3 and BPS-4 RE-POINTED openly by his word (the check is as strict as before; it now looks for the locked line colours):
+  Basic line #6366F1 / #A5B4FC / #E0E7FF, Pro line #3E7BFA / #8FB8FF / #E6EEFF. The rejected first draft stays only as history in the file header.
+- BPS-9: Basic ground graphite #0E1014 / #14171D / #1C2130, glow 129,140,248 (gate BL-AWAM-BPS-9).
+- BPS-10: Pro ground Hub navy #060B19 / #0A1730 / #0F3460, glow 120,170,255 (gate BL-AWAM-BPS-10).
+- BPS-11, BPS-12: the ambient edge (src/lib/fx.ts PLAN_ORB) wears the locked line colours for Basic and Pro (gates BL-AWAM-BPS-11, 12).
+- BPS-13: the colour demo is preserved word for word: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html (sha 7bb287bcfbadf85f, never edited) (gate BL-AWAM-BPS-13).
+- BPS-14: basic.test seed: the E24 name-lock left by E126 (reserved_handles reason 'deleted') is released ONLY for a registered test name of the script's list that has no account; system names and real names never (gate BL-AWAM-BPS-14).
+- BPS-15: the seed is proven by the account itself (E28 quits with exit 0 when the address claim is refused) (gate BL-AWAM-BPS-15).
+- BPS-16: the WEB line carries every FAIL line of the test-account step into the SHORT SUMMARY (gate BL-AWAM-BPS-16).
