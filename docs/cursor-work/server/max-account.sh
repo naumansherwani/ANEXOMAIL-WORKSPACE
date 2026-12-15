@@ -65,6 +65,8 @@ if [ "$NEED" = 1 ]; then
 fi
 
 rc=0
+SETNOW=()   # accounts whose password was set in THIS run; only these are proven with the typed password
+set_now(){ local x; for x in "${SETNOW[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
 mask(){ local s; s="$(cat)"; [ -n "$PW" ] && s="${s//"$PW"/<password>}"; printf '%s\n' "$s"; }
 # align_domain: the first seed used the founder's own company name (axonetis) as the test company domain. A new customer must see
 # a neutral company domain, never the founder's. Runs every time, touches ONLY the organisation owned by this registered test
@@ -95,16 +97,21 @@ seed(){  # handle, display name, org name, domain, plan
     if [ "$(P -c "select count(*) from auth.users where email='$EM'")" = 0 ]; then
       echo "FAIL: $EM seed ne account nahi banaya (address claim ruka: naam taken / reserved / invalid; reserved_handles: $(P -c "select coalesce(string_agg(reason, ','), 'none') from public.reserved_handles where handle = lower('$H')" 2>&1 | head -c 60); trial_accounts mein yeh naam: $(P -c "select count(*) from public.trial_accounts where lower(anexomail_handle) = lower('$H')" 2>&1 | head -c 20))"; rc=4; return
     fi
-    echo "ban gaya: $EM ($PLAN)"
+    echo "ban gaya: $EM ($PLAN)"; SETNOW+=("$H")
   elif ! have_done "$H"; then
     # account pehle se hai (random password wala): ab aap ka diya hua password lagao (hash, stdin se)
     local OUT erc
     OUT="$( { printf '%s\n' "\\set pw '${pw_esc}'"; printf '%s\n' "set search_path = public, extensions;" "update auth.users set encrypted_password = crypt(:'pw', gen_salt('bf')), updated_at = now() where email = '$EM';"; } \
           | psql "$WORKING_URL" -X -q -P pager=off -v ON_ERROR_STOP=1 -f - 2>&1 )"; erc=$?
     if [ "$erc" -ne 0 ]; then echo "FAIL: $EM password lagana ($(printf '%s\n' "$OUT" | mask | grep -m1 -i 'error' | head -c 220))"; rc=4; return; fi
-    echo "$EM: aap ka password laga diya"
+    echo "$EM: aap ka password laga diya"; SETNOW+=("$H")
   else echo "$EM pehle se hai (password aap ka diya hua)"; fi
   local U; U="$(P -c "select id from auth.users where email='$EM'")"
+  # 16 Dec 2026 (his 04:29 paste: "basic.test: Email not confirmed"): an account of THIS list that is a REGISTERED test name (E76 class
+  # test) and still has no confirmed email gets it confirmed, the same field the E28 seed sets and the confirmation link sets for a real
+  # person (signin-try.sh step 1c precedent). A real customer, a non-test name and an already confirmed account are never touched.
+  local CF; CF="$(P -c "with c as (update auth.users set email_confirmed_at = now(), updated_at = now() where id = '$U' and email_confirmed_at is null and public.account_class('$EM') = 'test' returning 1) select count(*) from c" 2>&1)"
+  [ "$CF" = "1" ] && echo "   $EM: email confirm kiya (test account, E76 class test)"
   align_domain "$U" "$DOM" "$EM"
   echo "   plan (entitlement): $(P -c "select plan from public.entitlement_state where user_id='$U'")"
 }
@@ -172,6 +179,8 @@ if [ "$rc" -eq 0 ] && [ -n "$PW" ]; then
   if [ -n "$U" ] && [ -n "$K" ] && command -v curl >/dev/null && command -v python3 >/dev/null; then
     for row in "${ACCOUNTS[@]}"; do
       IFS='|' read -r H NM ORG DOM PLAN <<<"$row"; EM="$H@anexomail.com"
+      # his 04:29 paste: Max and Premium kept their earlier password (not changed this run), so the typed password must not be tried on them
+      if ! set_now "$H"; then echo "   PROOF login $EM: chhoda (is run mein password nahi badla, pehle wala hi chalta hai; sab ka ek naya password: RESET=1)"; continue; fi
       BODY="$(python3 -c 'import sys,json
 print(json.dumps({"email":sys.argv[1],"password":sys.stdin.read().rstrip("\n")}))' "$EM" <<<"$PW")"
       R="$(curl -s -m 15 -w '\n%{http_code}' "$U/auth/v1/token?grant_type=password" -H "apikey: $K" -H 'content-type: application/json' --data-binary @- <<<"$BODY" 2>/dev/null)"

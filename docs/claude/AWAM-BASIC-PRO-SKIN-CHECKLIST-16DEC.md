@@ -33,3 +33,7 @@ GREEN only after his ONE WEB line and my live Chrome look of a Basic and a Pro a
 - BPS-14: basic.test seed: the E24 name-lock left by E126 (reserved_handles reason 'deleted') is released ONLY for a registered test name of the script's list that has no account; system names and real names never (gate BL-AWAM-BPS-14).
 - BPS-15: the seed is proven by the account itself (E28 quits with exit 0 when the address claim is refused) (gate BL-AWAM-BPS-15).
 - BPS-16: the WEB line carries every FAIL line of the test-account step into the SHORT SUMMARY (gate BL-AWAM-BPS-16).
+
+## 16 Dec 2026 04:4x PKT (his 04:29 WEB paste: Max and Premium "Invalid login credentials", basic.test "Email not confirmed")
+- BPS-17: a registered test account of the max-account.sh list (E76 class test) with no confirmed email gets email_confirmed_at, the field E28 and the confirmation link set; real and non-test accounts never touched. Gate id BL-AWAM-BPS-17.
+- BPS-18: the login proof tries the typed password ONLY on accounts whose password was set in this run; Max and Premium kept their earlier password, so they are skipped with a plain line (one new password for all: RESET=1). Gate id BL-AWAM-BPS-18.
