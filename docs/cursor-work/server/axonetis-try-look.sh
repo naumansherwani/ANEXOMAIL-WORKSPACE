@@ -34,4 +34,13 @@ P -c "select 'mailbox owner is that account: '||(o.owner_user_id=u.id)||' | kind
 P -c "select 'address is itself a sign-in account: '||exists(select 1 from auth.users where lower(email)='$A5')" | sed 's/^/   /'
 P -c "select 'class of the address (E76): '||coalesce(public.account_class('$A5'),'?')||' | class of the account: '||coalesce(public.class_of_user240(u.id,null),'?') from auth.users u where lower(u.email)='$U5'" | sed 's/^/   /'
 P -c "select 'sign-in names of that account (active): '||count(*) from public.sign_in_names242 n join auth.users u on u.id=n.user_id where lower(u.email)='$U5' and n.state='active'" | sed 's/^/   /'
+echo "== 6 why a sign-in with the company address fails (16 Dec 01:4x, read only; codes and counts only, no password)"
+P -c "select 'active name check (with its own id): '||public.sign_in_name_check242(n.user_id,n.address,n.id)||' | state '||n.state from public.sign_in_names242 n where n.address='$A5' order by n.created_at desc limit 1" | sed 's/^/   /'
+P -c "select 'name rows for the address: '||count(*)||' | off reasons: '||coalesce(string_agg(distinct n.off_reason,','),'none') from public.sign_in_names242 n where n.address='$A5'" | sed 's/^/   /'
+BIN=/opt/anexomail-rust/target/release/anexomail-rust; [ -x "$BIN" ] || BIN=$(ls -1 /opt/anexomail-rust/anexomail-rust* 2>/dev/null | head -1)
+echo "   engine file: ${BIN:-not found} | knows the company resolve door: $( [ -n "$BIN" ] && grep -c sign_in_name_resolve242 "$BIN" 2>/dev/null || echo ?)"
+echo "   engine log lines about the resolve door (last 400 lines):"
+(pm2 logs anexomail-rust --nostream --lines 400 2>/dev/null || journalctl -u anexomail-rust -n 400 --no-pager 2>/dev/null) | grep -E "sign_in_name_resolve242|loginx" | tail -5 | cut -c1-160 | sed 's/^/     /'
+P -c "select 'E233 lines of that account in the last 2 hours: '||coalesce(string_agg(kind||'='||c,', '),'none') from (select e.kind, count(*) c from public.signin_events233 e join auth.users u on u.id=e.user_id where lower(u.email)='$U5' and e.at > now()-interval '2 hours' group by e.kind) s" | sed 's/^/   /'
+P -c "select 'auth last sign-in of that account: '||coalesce(to_char(u.last_sign_in_at at time zone 'Asia/Karachi','DD Mon HH24:MI'),'never')||' PKT' from auth.users u where lower(u.email)='$U5'" | sed 's/^/   /'
 echo "DONE: read only, nothing was changed"
