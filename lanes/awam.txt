@@ -66,6 +66,7 @@ docs/cursor-work/server/awam-h3-enable.sh
 docs/cursor-work/server/awam-h3-port-look.sh
 docs/cursor-work/server/awam-tls-h3-look.sh
 docs/cursor-work/server/awam_inherit.py
+docs/cursor-work/server/axonetis-try-look.sh
 docs/cursor-work/server/axonetis-why-look.sh
 docs/cursor-work/server/axum-scratch-check.sh
 docs/cursor-work/server/axum-upgrade.sh
