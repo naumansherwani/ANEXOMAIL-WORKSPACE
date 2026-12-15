@@ -37,3 +37,6 @@ GREEN only after his ONE WEB line and my live Chrome look of a Basic and a Pro a
 ## 16 Dec 2026 04:4x PKT (his 04:29 WEB paste: Max and Premium "Invalid login credentials", basic.test "Email not confirmed")
 - BPS-17: a registered test account of the max-account.sh list (E76 class test) with no confirmed email gets email_confirmed_at, the field E28 and the confirmation link set; real and non-test accounts never touched. Gate id BL-AWAM-BPS-17.
 - BPS-18: the login proof tries the typed password ONLY on accounts whose password was set in this run; Max and Premium kept their earlier password, so they are skipped with a plain line (one new password for all: RESET=1). Gate id BL-AWAM-BPS-18.
+
+## BPS-19 (16 Dec 2026 04:5x PKT, his 04:40 and 04:44 words: BASIC NAHI HUWA; LOOPHOLE HAI AUTOFIX KERO)
+- BPS-19: my live Chrome look after his basic.test sign-in: data-axplan none, plain look, "Choose your plan", trial state none, address null. Cause: the auth row existed before the seed, so max-account.sh skipped E28 and the account had no profile kind, address, company or plan. Fix: docs/cursor-work/sql/seed-complete-test-account.sql (E28 steps 2-5 for the existing id, test names only, only while no plan entitlement, one transaction) run by max-account.sh. Gate id BL-AWAM-BPS-19.

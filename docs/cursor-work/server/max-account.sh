@@ -107,6 +107,16 @@ seed(){  # handle, display name, org name, domain, plan
     echo "$EM: aap ka password laga diya"; SETNOW+=("$H")
   else echo "$EM pehle se hai (password aap ka diya hua)"; fi
   local U; U="$(P -c "select id from auth.users where email='$EM'")"
+  # 16 Dec 2026 (his 04:40/04:44 words: BASIC NAHI HUWA, LOOPHOLE AUTOFIX): an auth row that existed BEFORE the seed made this script skip
+  # E28, so basic.test had no profile kind, address, company or plan ("Choose your plan"). A registered test account of this list that
+  # still has no plan entitlement now gets the E28 steps 2 to 5 for its existing id (seed-complete-test-account.sql, one transaction).
+  if [ "$(P -c "select count(*) from public.entitlement_state where user_id='$U'")" = 0 ]; then
+    local CO cerc
+    CO="$(git -C "$G" show origin/main:docs/cursor-work/sql/seed-complete-test-account.sql | psql "$WORKING_URL" -X -q -P pager=off -v ON_ERROR_STOP=1 \
+          -v handle="$H" -v nm="$NM" -v org="$ORG" -v domain="$DOM" -v plan="$PLAN" -f - 2>&1)"; cerc=$?
+    if [ "$cerc" -ne 0 ] || ! printf '%s' "$CO" | grep -q COMPLETED; then echo "FAIL: $EM half-made account complete nahi hua ($(printf '%s\n' "$CO" | mask | grep -m1 -iE 'error|nahi|not a test' | head -c 200))"; rc=4
+    else echo "   $EM: adhoora account poora kiya (profile, address, company, plan $PLAN)"; fi
+  fi
   # 16 Dec 2026 (his 04:29 paste: "basic.test: Email not confirmed"): an account of THIS list that is a REGISTERED test name (E76 class
   # test) and still has no confirmed email gets it confirmed, the same field the E28 seed sets and the confirmation link sets for a real
   # person (signin-try.sh step 1c precedent). A real customer, a non-test name and an already confirmed account are never touched.
