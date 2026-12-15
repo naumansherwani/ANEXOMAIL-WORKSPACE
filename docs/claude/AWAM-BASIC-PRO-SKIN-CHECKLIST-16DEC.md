@@ -40,3 +40,9 @@ GREEN only after his ONE WEB line and my live Chrome look of a Basic and a Pro a
 
 ## BPS-19 (16 Dec 2026 04:5x PKT, his 04:40 and 04:44 words: BASIC NAHI HUWA; LOOPHOLE HAI AUTOFIX KERO)
 - BPS-19: my live Chrome look after his basic.test sign-in: data-axplan none, plain look, "Choose your plan", trial state none, address null. Cause: the auth row existed before the seed, so max-account.sh skipped E28 and the account had no profile kind, address, company or plan. Fix: docs/cursor-work/sql/seed-complete-test-account.sql (E28 steps 2-5 for the existing id, test names only, only while no plan entitlement, one transaction) run by max-account.sh. Gate id BL-AWAM-BPS-19.
+
+## BPS-20 (16 Dec 2026, 04:5x PKT) — half-made account: the old name lock
+- His WEB paste: `FAIL: basic.test@anexomail.com half-made account complete nahi hua (HANDLE NAHI MILA ...)`.
+- Cause (read in code): E126 deleted the old basic.test with the E24 purge, which keeps `reserved_handles` reason `deleted`; max-account.sh releases that lock only when NO auth row exists, and basic.test's auth row exists, so the lock stayed and `trial_claim_address` answered `reserved_handle`.
+- Fix: `seed-complete-test-account.sql` step 3 releases ONLY a `deleted` lock of this registered test name (is_test checked), ONLY when no other live trial row holds it; a `system` or any other lock is never touched; a refusal now prints its real reason and the lock reasons. Gate id BL-AWAM-BPS-20.
+- Tested on a scratch database with the real claim function: `deleted` lock released and COMPLETED; second run ALREADY COMPLETE; real name refused; a `system` lock left untouched with `HANDLE NAHI MILA ( reserved_handle ; reserved_handles: system )`.

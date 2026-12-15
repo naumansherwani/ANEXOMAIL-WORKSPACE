@@ -1259,7 +1259,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md d99991b6b8ac2261
 docs/claude/RESUME-POINT.md 73ff82b27253b81f
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 292f1944144dde59
+docs/claude/TECH-LAW-GATE.json e50033c6feec2bf7
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1554,4 +1554,4 @@ src/lib/business-skin-pure.test.ts 694ccd8bb579a8e7
 src/lib/basic-pro-skin-pure.ts b832c48e2b53d928
 src/components/app/BasicProSkin.tsx 37bac4eb7bc94e34
 src/lib/basic-pro-skin-pure.test.ts 8c29771dc977244b
-docs/cursor-work/sql/seed-complete-test-account.sql adf9f74c03e40608
+docs/cursor-work/sql/seed-complete-test-account.sql 090c6c92a170a37e

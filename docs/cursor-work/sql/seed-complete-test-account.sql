@@ -39,10 +39,21 @@ select public.ensure_trial_account_row(:'uid', :'em', 'email');
 select exists (select 1 from public.trial_accounts t where t.user_id = :'uid' and t.anexomail_handle is not null) as has_addr \gset
 \if :has_addr
 \else
-  select (public.trial_claim_address(:'uid', :'handle') ->> 'ok') = 'true' as claimed \gset
+  -- 16 Dec 2026 (his 04:5x paste: HANDLE NAHI MILA): E126 (his 2 Nov order) deleted the old basic.test with the E24 purge, which keeps the
+  -- name in reserved_handles with reason 'deleted'; max-account.sh released that lock only when NO auth row existed, but this account's
+  -- auth row already exists, so the lock stayed and the claim was refused. Release ONLY a 'deleted' lock, ONLY for this registered test
+  -- name (is_test checked above), ONLY when no other live trial row holds the name; 'system' or any other reason is never touched.
+  delete from public.reserved_handles r
+   where r.handle = lower(:'handle') and r.reason = 'deleted'
+     and not exists (select 1 from public.trial_accounts t
+                      where lower(t.anexomail_handle) = lower(:'handle') and t.user_id <> :'uid' and t.status <> 'released');
+  select public.trial_claim_address(:'uid', :'handle') as claim_json \gset
+  select (:'claim_json'::jsonb ->> 'ok') = 'true' as claimed,
+         coalesce(:'claim_json'::jsonb ->> 'error', 'unknown') as claim_err,
+         (select coalesce(string_agg(reason, ','), 'none') from public.reserved_handles where handle = lower(:'handle')) as res_reasons \gset
   \if :claimed
   \else
-    \echo 'HANDLE NAHI MILA (taken / reserved / invalid) -- kuch nahi badla'
+    \echo 'HANDLE NAHI MILA (' :claim_err '; reserved_handles: ' :res_reasons ') -- kuch nahi badla'
     rollback; \quit
   \endif
 \endif
