@@ -21,3 +21,14 @@ describe("domain proof (SQL E243) and the own-resolver lookup", () => {
     expect(src.includes("Make me the owner")).toBe(true);
   });
 });
+
+import { domainErrorText } from "./domains";
+test("internal codes never reach the customer screen (15 Dec live look)", () => {
+  for (const c of ["procedure_not_in_rust", "unknown_proc", "migration_sql_missing", "some_internal_code", undefined]) {
+    const w = domainErrorText(c as string | undefined);
+    expect(w).not.toMatch(/_/);
+    expect(w).not.toMatch(/\(/);
+  }
+  expect(domainErrorText("procedure_not_in_rust")).toBe("This part is not available yet. Please try again a little later.");
+  expect(domainErrorText("owner_already_set")).toBe("This mailbox already has an owner.");
+});

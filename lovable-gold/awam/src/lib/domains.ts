@@ -297,8 +297,15 @@ export function domainErrorText(
       return "Only a mailbox has an owner. Shared boxes and aliases do not.";
     case "not_a_member":
       return "You are not an active member of this company.";
+    // 15 Dec 2026 live look: an engine that does not know a door yet answered
+    // "procedure_not_in_rust" and the screen printed that code to the customer.
+    // Internal codes never reach a customer screen (BASE-14 rule): plain words only.
+    case "procedure_not_in_rust":
+    case "unknown_proc":
+    case "migration_sql_missing":
+      return "This part is not available yet. Please try again a little later.";
     default:
-      return code ? `Couldn't do that (${code}).` : "Couldn't do that.";
+      return "Couldn't do that. Please try again.";
   }
 }
 

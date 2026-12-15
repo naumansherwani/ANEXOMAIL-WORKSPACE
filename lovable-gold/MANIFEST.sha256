@@ -627,8 +627,8 @@ c36b68dc86af523e1923368f3cc41d0ae1c5337e1485a579b24977a767c64e20  awam/src/lib/c
 94744c04541b4067c4355fcf8924e55ebdfacce8df69f7bcdb41b468558baf92  awam/src/lib/device-fingerprint.ts
 2e03070e07e23f9774b869be1c39710cf0884798fb73393504b9b734d663c329  awam/src/lib/device-key.ts
 d1e59750564b9e7a5aec4300b21e3803d8cd0719686acb8fe4505adc71bf115d  awam/src/lib/domain-existing-mail.test.ts
-d8d325189fb45a64f3ff1a467209cd5114bf2cbd0a4e7b812e9db18d23e62a72  awam/src/lib/domain-proof.test.ts
-620bf1e5b0f79cfe16a667be57687842e337c58f54ffa2083bf133fc24729f3e  awam/src/lib/domains.ts
+2362588aec74e353d3bfd02d6490913c8afbb7a82b6040228c046d2f1f447cea  awam/src/lib/domain-proof.test.ts
+856378eedfb1d3a8cf10126f7a76292b9838240e76677ab0ac6be33fb288e48b  awam/src/lib/domains.ts
 81965ad1c6018e34db9be08df26308e7780f104f7bd7b82a3cc36ac1aa2944d7  awam/src/lib/endpoint-map.test.ts
 d6fa7756cbc4c399f4e891b174c2dce8160e2354972c2ae68413dfd1db843088  awam/src/lib/error-capture.ts
 635915886f5d44a18b6add2a53959dbe2e8ba1bb3f7e597fc714650e74157bb6  awam/src/lib/error-page.ts
