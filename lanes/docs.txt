@@ -675,6 +675,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/HAND-FOUNDER-COLOURS-DEMO-0
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HEADER-DEMO2-FOUNDER-SEARCH-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HOVER-COLOUR-DEMO-04DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/HUB-DOMAIN-SETUP-RENAME-CINEMATIC-DEMO-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC-v1-preserved.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-DEMO-07DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/HUB-SETTINGS-UI-DEMO-V2-08DEC.html

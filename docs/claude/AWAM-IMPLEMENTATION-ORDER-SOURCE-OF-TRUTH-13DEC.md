@@ -141,3 +141,6 @@ Side work that does not break the order (it closes an open item of a GREEN phase
 2. AW-RENAME (NEXT): company and company email rename by the owner, fresh passkey, old addresses reserved, brake, checklist AUTH-77..90.
 3. Then back to AUTH-76 (his own company-address sign-in try), then ORG-S3, then Basic and Business to Bun 0 as written above.
 Strict package isolation for both (AUTH-77). Managed Move-In stays its own Hub-side phase. Full text: docs/claude/AWAM-DOMAIN-SETUP-FLOW-PROPOSAL-16DEC.md, section 16 Dec 02:42.
+
+## HIS 16 Dec 2026 02:51 PKT WORD: THE WORK IN THREE SUB-PHASES
+S1 Company account (AW-DOMAIN-SETUP, AUTH-65..72, 77) -> S2 Company rename (AW-RENAME, AUTH-78..88, 90) -> S3 Hub, help and short addresses (AUTH-73, 74, 75, 89) -> AUTH-76 -> ORG-S3. Hub cinematic demo shown 16 Dec. Detail: docs/claude/AWAM-DOMAIN-SETUP-FLOW-PROPOSAL-16DEC.md section 16 Dec 03:0x.

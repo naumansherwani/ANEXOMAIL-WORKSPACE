@@ -1,0 +1,227 @@
+<title>Hub setup and renames demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Original Resolution Hub tokens, copied from founder-web/src/desk/DeskShell.tsx (.dsk) and DeskDeliverability.tsx (.ddl) */
+:root{color-scheme:dark;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;--acc:#8FB8FF;--good:#5fe0a8;--warn:#ffc46b;--bad:#ff6b7a;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{background:#060B19}
+body{margin:0;color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);min-height:100dvh;overflow-x:clip}
+/* cinematic layers */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
+.sky .a{width:60vw;height:50vw;right:-12vw;top:-18vw;background:radial-gradient(closest-side,rgba(var(--amber),.55),transparent)}
+.sky .b{width:70vw;height:45vw;left:-20vw;bottom:-20vw;background:radial-gradient(closest-side,rgba(111,166,242,.45),transparent);animation-duration:32s}
+.sky .c{width:40vw;height:30vw;left:40vw;bottom:-14vw;background:radial-gradient(closest-side,rgba(var(--amber),.28),transparent);animation-duration:38s}
+@keyframes drift{to{transform:translate3d(-6vw,4vw,0) scale(1.08)}}
+.grid{position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(90deg,transparent 0,transparent 14vw,rgba(160,200,255,.05) 14vw,rgba(160,200,255,.05) calc(14vw + 1px));box-shadow:inset 0 0 180px rgba(0,0,0,.55)}
+.scan{position:fixed;left:0;right:0;top:-2px;height:2px;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(143,184,255,.0) 20%,rgba(143,184,255,.9) 50%,rgba(var(--amber),.9) 60%,transparent 80%);animation:scan 7s linear infinite;opacity:.55}
+@keyframes scan{to{transform:translateY(100dvh)}}
+main{position:relative;z-index:1;max-width:68rem;margin:0 auto;padding-block:26px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.demo{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;background:rgba(6,11,25,.5);font-size:12.5px;color:var(--mute)}
+.demo b{color:var(--warn);letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:600 12.5px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(14px)}
+.pill[aria-pressed="true"]{color:#fff;border-color:rgba(143,184,255,.6);background:rgba(111,166,242,.18);box-shadow:0 0 18px rgba(143,184,255,.2)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin:22px 0 14px}
+.eyebrow{margin:0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+h1{margin:6px 0 0;font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.015em;line-height:1.1;text-wrap:balance}
+h1 span{background:linear-gradient(90deg,#fff,var(--acc) 55%,rgb(var(--amber)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.clock{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right}
+/* trust strip */
+.trust{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(18px) saturate(140%);font-size:12.5px}
+.tk{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}
+.tk .d{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:10px;color:transparent;transition:all .4s}
+.tk.on .d{border-color:var(--good);color:var(--good);box-shadow:0 0 10px rgba(95,224,168,.45)}
+.tk.on{color:var(--ink)}
+.mono{font-family:var(--mono);font-size:11.5px;color:var(--mute);overflow-wrap:anywhere}
+/* boxes */
+.ddl{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.box{position:relative;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(18px) saturate(140%);min-width:0;overflow:hidden;
+  opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),filter .8s}
+.box.in{opacity:1;transform:none;filter:none}
+.box::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(143,184,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 9s ease-in-out infinite}
+@keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.box.new{border-color:rgba(var(--amber),.45);box-shadow:0 0 0 1px rgba(var(--amber),.18),0 0 34px rgba(var(--amber),.12)}
+.box h3{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10.5px;letter-spacing:.08em;border:1px solid rgba(var(--amber),.5);color:rgb(var(--amber));border-radius:999px;padding:1px 8px}
+.tag.ex{border-color:var(--line);color:var(--mute)}
+.big{display:flex;gap:14px;align-items:center}
+.n{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat small,.box small{color:var(--mute)}
+.bar{display:grid;grid-template-columns:minmax(7rem,13rem) minmax(0,1fr) auto;gap:10px;align-items:center;min-height:32px}
+.bar i{display:block;height:8px;border-radius:99px;background:rgba(143,184,255,.14);overflow:hidden}
+.bar i em{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4a76c4,var(--acc),rgb(var(--amber)));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+ul.sig{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.sig li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+ul.sig li[data-hot=y]{border-color:var(--acc);box-shadow:0 0 0 1px rgba(143,184,255,.55),0 0 18px rgba(143,184,255,.22);animation:hot 2.4s ease-in-out infinite}
+@keyframes hot{50%{box-shadow:0 0 0 1px rgba(143,184,255,.3),0 0 6px rgba(143,184,255,.1)}}
+svg.spark path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.4s ease-out forwards .4s}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* flow */
+.flow{margin-top:14px}
+.flow svg{width:100%;height:auto;display:block}
+.flow .pkt{offset-rotate:0deg;animation:move 4.5s linear infinite}
+@keyframes move{from{offset-distance:0%}to{offset-distance:100%}}
+.req{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.btn{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(111,166,242,.14);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute)}
+.chip.w{border-color:rgba(255,196,107,.5);color:var(--warn)}.chip.g{border-color:rgba(95,224,168,.5);color:var(--good)}
+.sub{margin-top:22px}
+.sub h2{font-size:1.05rem;margin:0 0 4px}
+.phases{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:10px}
+.ph{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--glass);backdrop-filter:blur(14px)}
+.ph b{display:block;font-size:.95rem}
+.ph ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:.85rem}
+.pill:focus-visible,.btn:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.sky i,.scan,.box::after,ul.sig li[data-hot=y],.flow .pkt,svg.spark path{animation:none!important}svg.spark path{stroke-dashoffset:0}.box{transition:none;opacity:1;transform:none;filter:none}.bar i em{transition:none}}
+</style>
+
+<div class="sky" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+<div class="grid" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+
+<main>
+  <div class="demo"><b>Demo, not live</b> · Resolution Hub, original colours. Numbers marked <span class="tag ex">EXAMPLE</span> only show how the card moves; the real card reads live counts and shows no company name, domain or address. Nothing is built until you say "code kero".
+    <div class="row" style="margin-top:10px">
+      <span>Your decision:</span>
+      <button class="pill" id="optA" aria-pressed="false">(a) No Hub change</button>
+      <button class="pill" id="optB" aria-pressed="true">(b) One new card</button>
+      <span style="margin-left:8px">Show:</span>
+      <button class="pill" id="vEx" aria-pressed="true">Example numbers</button>
+      <button class="pill" id="vToday" aria-pressed="false">Empty (no companies yet)</button>
+    </div>
+  </div>
+
+  <div class="top">
+    <div><p class="eyebrow">Resolution Hub · Deliverability</p><h1>Company domains, <span>counted, never named.</span></h1></div>
+    <div class="clock" id="clock">—</div>
+  </div>
+
+  <div class="trust" aria-label="Checks on this device">
+    <span class="tk" data-k="0"><span class="d">✓</span>Ed25519 signature</span>
+    <span class="tk" data-k="1"><span class="d">✓</span>ML-DSA-65 signature</span>
+    <span class="tk" data-k="2"><span class="d">✓</span>SHA-256 + SHA-512 seal</span>
+    <span class="tk" data-k="3"><span class="d">✓</span>Witnessed 2 of 2</span>
+    <span class="mono" id="verLine">Checking on this device…</span>
+  </div>
+
+  <div class="ddl">
+    <section class="box"><h3>Company domains <span class="tag ex vex">EXAMPLE</span></h3>
+      <div class="big"><span class="n" data-v="128" data-z="0">0</span><span>fully authenticated<br><small id="trend">More than 24 hours ago</small></span>
+        <svg class="spark" viewBox="0 0 160 40" width="160" height="40" style="margin-left:auto;max-width:40%" aria-hidden="true"><path d="M0 34 L20 30 L40 31 L60 24 L80 22 L100 16 L120 14 L140 9 L160 6" fill="none" stroke="#8FB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="stats">
+        <div class="stat"><b class="cnt" data-v="141" data-z="0">0</b><small>domains</small></div>
+        <div class="stat"><b class="cnt" data-v="131" data-z="0">0</b><small>verified</small></div>
+        <div class="stat"><b class="cnt" data-v="10" data-z="0">0</b><small>waiting for verification</small></div>
+        <div class="stat"><b class="cnt" data-v="3" data-z="0">0</b><small>companies to look at</small></div>
+      </div>
+      <p style="margin:10px 0 0"><small>Unchanged card, as it is on the Hub today.</small></p>
+    </section>
+
+    <section class="box"><h3>Checks on verified domains <span class="tag ex vex">EXAMPLE</span></h3>
+      <div class="bar"><span>SPF published</span><i><em data-w="99"></em></i><b class="cnt" data-v="130" data-z="0">0</b></div>
+      <div class="bar"><span>DKIM published</span><i><em data-w="98"></em></i><b class="cnt" data-v="129" data-z="0">0</b></div>
+      <div class="bar"><span>DMARC published</span><i><em data-w="97"></em></i><b class="cnt" data-v="128" data-z="0">0</b></div>
+      <div class="bar"><span>MX points to Anexomail</span><i><em data-w="100"></em></i><b class="cnt" data-v="131" data-z="0">0</b></div>
+      <div class="bar"><span>Fully authenticated</span><i><em data-w="97"></em></i><b class="cnt" data-v="128" data-z="0">0</b></div>
+      <p style="margin:8px 0 0"><small>Unchanged card.</small></p>
+    </section>
+
+    <section class="box" id="boxNew"><h3>Company setup &amp; renames <span class="tag">NEW · option (b)</span><span class="tag ex vex">EXAMPLE</span></h3>
+      <div class="stats">
+        <div class="stat"><b class="cnt" data-v="22" data-z="0">0</b><small>company accounts made today (step 3)</small></div>
+        <div class="stat"><b class="cnt" data-v="1" data-z="0">0</b><small>setups waiting on a failed tick</small></div>
+        <div class="stat"><b class="cnt" data-v="2" data-z="0">0</b><small>renames this week</small></div>
+        <div class="stat"><b class="cnt" data-v="0" data-z="0">0</b><small>renames refused by the brake</small></div>
+        <div class="stat"><b class="cnt" data-v="64" data-z="0">0</b><small>old addresses reserved for ever</small></div>
+        <div class="stat"><b class="cnt" data-v="1" data-z="0">0</b><small>help requests waiting for the owner</small></div>
+      </div>
+      <p style="margin:10px 0 0"><small>Counts only. Read from each company's own signed chain; the detail stays with the company (its Org &gt; Audit ledger).</small></p>
+    </section>
+
+    <section class="box"><h3>Needs attention <span class="tag ex vex">EXAMPLE</span></h3>
+      <ul class="sig">
+        <li data-hot="y"><span><b>Setup waiting on a failed tick</b><br><small>Runbook: Company account not finished</small></span><b class="cnt" data-v="1" data-z="0">0</b></li>
+        <li data-hot="n"><span><b>DMARC missing</b><br><small>Runbook: Email not delivered</small></span><b class="cnt" data-v="3" data-z="0">0</b></li>
+        <li data-hot="n"><span><b>Pending over 7 days</b><br><small>Runbook: Email not delivered</small></span><b class="cnt" data-v="2" data-z="0">0</b></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="box flow" id="flowBox"><h3>How a company's step reaches the Hub</h3>
+    <svg viewBox="0 0 900 150" role="img" aria-label="Customer action, then the company's own signed chain, then a count on the Hub; a name never crosses">
+      <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#4a76c4"/><stop offset=".6" stop-color="#8FB8FF"/><stop offset="1" stop-color="#FFAA46"/></linearGradient></defs>
+      <path id="p1" d="M120 75 C 260 20, 340 130, 450 75 S 640 20, 780 75" fill="none" stroke="url(#lg)" stroke-width="2" stroke-dasharray="4 6" opacity=".8"/>
+      <g font-family="Inter" font-size="13" fill="#E8EEF9" text-anchor="middle">
+        <circle cx="120" cy="75" r="34" fill="rgba(12,22,46,.85)" stroke="rgba(160,200,255,.35)"/><text x="120" y="72">Customer</text><text x="120" y="88" font-size="10.5" fill="#9FB3D6">step 3 · rename</text>
+        <circle cx="450" cy="75" r="40" fill="rgba(12,22,46,.85)" stroke="rgba(255,170,70,.55)"/><text x="450" y="70">Company chain</text><text x="450" y="86" font-size="10.5" fill="#9FB3D6">SHA-256 + SHA-512</text><text x="450" y="100" font-size="10.5" fill="#9FB3D6">signed head</text>
+        <circle cx="780" cy="75" r="34" fill="rgba(12,22,46,.85)" stroke="rgba(143,184,255,.55)"/><text x="780" y="72">Hub</text><text x="780" y="88" font-size="10.5" fill="#9FB3D6">a number only</text>
+        <text x="285" y="140" font-size="11" fill="#9FB3D6">name, domain, address stay here</text>
+        <text x="615" y="140" font-size="11" fill="#9FB3D6">only "+1" crosses</text>
+      </g>
+      <circle class="pkt" r="5" fill="#FFAA46" style="offset-path:path('M120 75 C 260 20, 340 130, 450 75 S 640 20, 780 75')"/>
+      <circle class="pkt" r="4" fill="#8FB8FF" style="offset-path:path('M120 75 C 260 20, 340 130, 450 75 S 640 20, 780 75');animation-delay:-2.2s"/>
+    </svg>
+  </section>
+
+  <section class="box" id="consentBox" style="margin-top:14px"><h3>Customer data access · help requests</h3>
+    <p style="margin:0"><small>A company pressed "Ask Anexomail to help". You see it only as a request. The company is opened only after its owner approves with a passkey, for the time the owner allows. This is the existing door; nothing new.</small></p>
+    <div class="req"><span><b>Help with company account setup</b><br><small class="mono">request · company hidden until approved</small></span><span class="chip w" id="reqChip">Waiting for the owner's passkey</span><button class="btn" id="openBtn" disabled>Open the case</button></div>
+    <div class="row" style="margin-top:8px"><button class="pill" id="approve">Preview: owner approves</button></div>
+  </section>
+
+  <section class="sub">
+    <p class="eyebrow">For you · the three sub-phases</p>
+    <h2>P9 AW-ONB, brought forward: three sub-phases, in this order</h2>
+    <div class="phases">
+      <div class="ph"><b>S1 · Company account (setup)</b><small>AUTH-65..72, 77</small><ul><li>Step 3 form inside Domains, one button, one transaction</li><li>Finish card with four live ticks and Retry</li><li>Step 4 team by invitation and own passkey</li><li>Strict package isolation (your word on the own-domain packages)</li></ul></div>
+      <div class="ph"><b>S2 · Company rename</b><small>AUTH-78..88, 90</small><ul><li>Owner only, fresh passkey, Save &amp; update</li><li>Everyone signed out, new passkey, back in the inbox</li><li>Old addresses reserved for ever, still delivering</li><li>Brake: twice a year, 30-day cooldown</li></ul></div>
+      <div class="ph"><b>S3 · Hub, help and short addresses</b><small>AUTH-73, 74, 75, 89</small><ul><li>Hub counts only: option (a) or this card (b)</li><li>Help through the existing Customer data access door</li><li>anexomail.com/&lt;page&gt;, old /app redirects for ever</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches, example=true;
+  function clock(){var d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · your time"}
+  clock();setInterval(clock,1000);
+  function roll(el,to){
+    if(reduce){el.textContent=to;return}
+    var from=0,t0=performance.now(),dur=1400;
+    (function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0);
+  }
+  function paint(){
+    document.querySelectorAll(".n,.cnt").forEach(function(el){roll(el,+(example?el.dataset.v:el.dataset.z))});
+    document.querySelectorAll(".bar em").forEach(function(el){el.style.width="0";requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.width=(example?el.dataset.w:0)+"%"})})});
+    document.querySelectorAll(".vex").forEach(function(t){t.hidden=!example});
+    document.getElementById("trend").textContent=example?"More than 24 hours ago":"No 24-hour history yet";
+    document.querySelectorAll("ul.sig li").forEach(function(li,i){li.dataset.hot=(example&&i===0)?"y":"n"});
+  }
+  function verify(){
+    var tks=document.querySelectorAll(".tk");tks.forEach(function(t){t.classList.remove("on")});
+    document.getElementById("verLine").textContent="Checking on this device…";
+    tks.forEach(function(t,i){setTimeout(function(){t.classList.add("on");if(i===tks.length-1)document.getElementById("verLine").textContent="All four checks passed in the Rust kernel · head #"+(example?"4,812":"0")+" · numbers shown"},reduce?0:350*(i+1))});
+  }
+  // reveal
+  var boxes=document.querySelectorAll(".box");
+  boxes.forEach(function(b,i){setTimeout(function(){b.classList.add("in")},reduce?0:150+120*i)});
+  setTimeout(paint,reduce?0:350); setTimeout(verify,reduce?0:200);
+
+  function opt(b){document.getElementById("optA").setAttribute("aria-pressed",String(!b));document.getElementById("optB").setAttribute("aria-pressed",String(b));document.getElementById("boxNew").hidden=!b;
+    document.querySelector("ul.sig li").hidden=!b}
+  document.getElementById("optA").onclick=function(){opt(false)};
+  document.getElementById("optB").onclick=function(){opt(true)};
+  document.getElementById("vEx").onclick=function(){example=true;this.setAttribute("aria-pressed","true");document.getElementById("vToday").setAttribute("aria-pressed","false");paint();verify()};
+  document.getElementById("vToday").onclick=function(){example=false;this.setAttribute("aria-pressed","true");document.getElementById("vEx").setAttribute("aria-pressed","false");paint();verify()};
+  document.getElementById("approve").onclick=function(){var c=document.getElementById("reqChip");c.className="chip g";c.textContent="Approved with passkey · open for 60 minutes";document.getElementById("openBtn").disabled=false};
+})();
+</script>
