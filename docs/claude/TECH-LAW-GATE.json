@@ -12199,6 +12199,7 @@
   {"id": "BL-AWAM-AUTH-113", "file": "docs/cursor-work/sql/E242_two_id_sign_in_names.sql", "must": "then 'no_own_mailbox' else 'domain_not_verified' end;", "status": "ok", "why": "The Account page hint says the real reason"},
   {"id": "BL-AWAM-AUTH-114", "file": "src/routes/app.domains.tsx", "must": "{t(\"Back \u2014 fix the domain\")}", "status": "ok", "why": "Back button on step 2 keeps the typed domain"},
   {"id": "BL-AWAM-AUTH-115", "file": "src/routes/app.domains.tsx", "must": "{t(\"Make me the owner\")}", "status": "ok", "why": "A mailbox without an owner gets its owner in one press"},
-  {"id": "BL-AWAM-AUTH-116", "file": "server/rust/dnsauth_glue.rs", "must": "|| proc == \"mail.addresses.setOwner\"", "status": "ok", "why": "The mailbox-owner doors live in a module the installer copies (the live main.rs is never replaced), found live 15 Dec"}
+  {"id": "BL-AWAM-AUTH-116", "file": "server/rust/dnsauth_glue.rs", "must": "|| proc == \"mail.addresses.setOwner\"", "status": "ok", "why": "The mailbox-owner doors live in a module the installer copies (the live main.rs is never replaced), found live 15 Dec"},
+  {"id": "BL-AWAM-AUTH-117", "file": "docs/cursor-work/server/s5try-test-name.sh", "must": "public.register_test_account('$A'", "status": "ok", "why": "His 16 Dec 01:11 decision 1: the temporary test address s5try@axonetis.com joins the E76 test registry so the test account may take it as a second sign-in name; UNDO=1 is the way back"}
  ]
 }
