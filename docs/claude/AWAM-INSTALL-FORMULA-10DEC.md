@@ -40,3 +40,8 @@ A test account (E28 seed, needs a password) is the one exception: it has its own
 ORDER when several apply: 1 SQL, then 3 RUST, then 2 WEB (SQL first so the tables exist; Rust before web so the screen finds its door).
 Every reply says plainly which of the three are needed and which are NOT needed (Rule 75B, ONE line each, no quotes, no heredoc).
 Read-only look scripts (for example max-account-look.sh) run first and he pastes the output before any seed.
+
+## SHORT ENDING (his 16 Dec 2026 04:00 word: tail -80 is too long to copy)
+pull.sh now writes the whole output to /root/i9/pull-last.log and ends with a SHORT SUMMARY of about 15 lines (build, health, sync, proofs, the test accounts, every !! and FAIL line). The WEB line he copies from now:
+git -C /opt/anexomail-web fetch -q origin main && bash <(git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/pull.sh) 2>&1 | tail -20
+(The older tail -30 line above stays valid, it only shows more.)

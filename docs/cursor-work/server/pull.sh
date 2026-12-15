@@ -19,6 +19,19 @@ BK="${BK:-/root/i9/sync-$(date +%Y%m%d-%H%M%S)}"
 MANIFEST="docs/cursor-work/server/DEPLOY-MANIFEST.txt"
 MEMORY="docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md"
 
+# SHORT ENDING (his 16 Dec 2026 04:00 word: tail -80 is too long to copy). The whole output is also written to PULL_LOG; at the very end a
+# SHORT SUMMARY of about 15 lines repeats only what matters (build, health, sync, proofs, every !! / FAIL line, test accounts), so the install
+# line needs only tail -20. The full log stays on the server for Claude when something fails.
+PULL_LOG="${PULL_LOG:-/root/i9/pull-last.log}"
+mkdir -p "$(dirname "$PULL_LOG")" 2>/dev/null
+exec > >(tee "$PULL_LOG") 2>&1
+short_summary(){  # $1 = OK or FAIL
+  sleep 0.5
+  echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
+  grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
+  grep -E '^   PROOF (kernel|answers|road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -10
+  grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | cut -c1-200 | tail -6
+}
 T_ALL=$SECONDS
 cd "$W" || { echo "FAIL: $W nahi mila"; exit 1; }
 git fetch -q origin main </dev/null || { echo "FAIL: git fetch nahi chala (network?)"; exit 1; }
@@ -381,15 +394,17 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
   if [ -z "${SKIP_TEST_ACCOUNTS:-}" ]; then
     MAS="$(mktemp)"
     if git -C "$W" show "origin/main:docs/cursor-work/server/max-account.sh" >"$MAS" 2>/dev/null && [ -s "$MAS" ]; then
-      echo "== TEST ACCOUNTS (Business Max + Business Premium)"
+      echo "== TEST ACCOUNTS (Business Max + Business Premium)"; echo "   (and basic.test, his 16 Dec 2026 word)"
       mout="$(bash "$MAS" 2>&1 </dev/null)"; mrc=$?
       echo "$mout" | tail -12
       [ "$mrc" -eq 0 ] || echo "!! TEST ACCOUNTS FAIL (upar ki lines Claude ko bhejein; web install khud theek hai)"
     fi
     rm -f "$MAS"
   fi
+  short_summary OK
   echo "OK - memory taza, server taza. Browser mein Ctrl+Shift+R."
 else
-  echo "KUCH GALAT (upar dekho) - yeh poora output claude ko paste karo."
+  short_summary FAIL
+  echo "KUCH GALAT - yeh SHORT SUMMARY Claude ko paste karo (poora log: $PULL_LOG)."
   exit 1
 fi

@@ -39,6 +39,8 @@ git -C "$G" show origin/main:docs/cursor-work/sql/E28_seed_buyer_test_account.sq
 ACCOUNTS=(
   "business.max.test|Business Max Test|Business Max Test|maxcompany.example.com|business_max"
   "business.premium.test|Business Premium Test|Business Premium Test|premiumcompany.example.com|business_premium"
+  # His 16 Dec 2026 04:00 word: basic.test@anexomail.com, made working (the name ends in test, so with the E76 row it signs in with the password only)
+  "basic.test|Basic Test|Basic Test|basictest.example.com|basic"
 )
 mkdir -p "$STATE_DIR" 2>/dev/null
 have_done(){ [ "$RESET" != "1" ] && [ -r "$DONE_FILE" ] && grep -qx "$1" "$DONE_FILE" 2>/dev/null; }
@@ -53,7 +55,7 @@ done
 
 if [ "$NEED" = 1 ]; then
   [ -r /dev/tty ] || { echo "FAIL: terminal nahi — yeh script password poochti hai, WEB line ko terminal se chalayen (kuch nahi badla)"; exit 2; }
-  printf '%s\n' "Business Max + Business Premium test accounts: ek password rakhein (6 se zyada akshar), screen par nahi dikhega, kahin save nahi hota." >/dev/tty
+  printf '%s\n' "Test accounts (Business Max, Business Premium, Basic): sirf naye account ko password chahiye; ek password rakhein (6 se zyada akshar), screen par nahi dikhega, kahin save nahi hota." >/dev/tty
   printf '%s' "   password: " >/dev/tty;       read -rs PW  </dev/tty; echo >/dev/tty
   printf '%s' "   dobara wohi: " >/dev/tty;    read -rs PW2 </dev/tty; echo >/dev/tty
   [ -n "$PW" ] && [ "$PW" = "$PW2" ] || { echo "FAIL: password khali ya dono baar alag — kuch nahi badla"; exit 2; }
@@ -120,7 +122,8 @@ with t as (
          -- these are HIS OWN seed accounts made by the repo seed scripts, never a customer
          or lower(u.email) in ('basic.buyer@anexomail.com','pro.buyer@anexomail.com','pro.buyer2@anexomail.com',
                                'business.buyer@anexomail.com','bpro.buyer@anexomail.com',
-                               'business.max.test@anexomail.com','business.premium.test@anexomail.com'))
+                               'business.max.test@anexomail.com','business.premium.test@anexomail.com',
+                               'basic.test@anexomail.com'))
 ), n as (
   select t.id, t.old, t.lbl || '.example.com' as dom from t
 ), o1 as (
@@ -185,7 +188,7 @@ website_look() {
   [ -n "$URL" ] && [ -n "$KEY" ] || { echo "   (website rasta dekhna chhoda: service key nahi mili)"; return 0; }
   URL="${URL%/}"; BRAIN="${BRAIN:-http://127.0.0.1:3100}"; RUST="${RUST:-http://127.0.0.1:3200}"
   echo "== WEBSITE RASTA (padhna, koi password nahi): login ke baad website jo calls karti hai"
-  for em in business.max.test@anexomail.com business.premium.test@anexomail.com pro.buyer@anexomail.com; do
+  for em in business.max.test@anexomail.com business.premium.test@anexomail.com basic.test@anexomail.com pro.buyer@anexomail.com; do
     LINK="$(curl -s -m 20 -H "apikey: $KEY" -H "authorization: Bearer $KEY" -H 'content-type: application/json' -d "{\"type\":\"magiclink\",\"email\":\"$em\"}" "$URL/auth/v1/admin/generate_link")"
     HASH="$(printf '%s' "$LINK" | python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("hashed_token",""))
@@ -264,5 +267,5 @@ if [ "$NEED" = 1 ]; then
 fi
 [ -n "${ALIGN_LINE:-}" ] && echo "   $ALIGN_LINE"
 [ -n "${TEST_ENT_LINE:-}" ] && echo "   $TEST_ENT_LINE"
-echo "DONE. Dono accounts taiyar. Login: awam site, email business.max.test@anexomail.com aur business.premium.test@anexomail.com, password = jo aap ne abhi diya (founder test names: passkey nahi poochte, sirf password)."
+echo "DONE. Test accounts taiyar: business.max.test, business.premium.test, basic.test (@anexomail.com), password = jo aap ne diya (founder test names: passkey nahi poochte, sirf password)."
 exit 0

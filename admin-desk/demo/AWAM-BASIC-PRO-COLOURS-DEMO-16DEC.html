@@ -1,0 +1,96 @@
+<title>Basic and Pro colours</title>
+<meta name="claude:search" content="A colour choice page for the Anexomail Basic and Pro workspace. It shows one dashboard screen with a sidebar of coloured icon tiles, a top bar line, a greeting and empty counters, and four colour options to switch between. Basic and Pro wear the same colours. It looks like a dark or light web app dashboard preview.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--g1:#060B19;--g2:#0A1730;--g3:#0F3460;--glow:255,170,70;--card:rgba(12,22,46,.62);--bd:rgba(160,200,255,.16);--ink:#E8EEF9;--mute:#9FB3D6;--pri:#4a76c4;--l1:#4a76c4;--l2:#8FB8FF;--l3:#FFAA46;--side:#070E20}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0d12;color:#e9edf5;font:15px/1.5 Inter,system-ui,sans-serif}
+.top{padding-block:20px 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:26px;line-height:1.1;margin:0 0 6px}
+.sub{color:#aab3c5;margin:0 0 14px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.opt{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #2a3142;background:#151a24;color:#e9edf5;font:500 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.opt[aria-pressed=true]{border-color:#8FB8FF;background:#1b2436}
+.sw{width:42px;height:14px;border-radius:7px}
+.lbl{font-size:13px;color:#aab3c5;margin:6px 0 4px}
+.frame{margin:8px max(4vw,16px) 28px;border-radius:16px;overflow:hidden;border:1px solid #232a38;position:relative;background:linear-gradient(180deg,var(--g1),var(--g2) 48%,var(--g3));color:var(--ink)}
+.frame::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 45% at 94% 0%,rgba(var(--glow),.22),transparent 62%),radial-gradient(78% 36% at 42% 100%,rgba(var(--glow),.12),transparent 72%)}
+.bar{position:relative;height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--bd);font-weight:600;letter-spacing:.02em}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--l1) 20%,var(--l2) 50%,var(--l3) 80%,transparent)}
+.bar small{font-weight:400;color:var(--mute)}
+.wrap{position:relative;display:grid;grid-template-columns:210px minmax(0,1fr)}
+nav{background:var(--side);border-right:1px solid var(--bd);padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a.on{background:rgba(var(--glow),.0);box-shadow:inset 0 0 0 1px var(--bd);background-color:rgba(143,184,255,.12)}
+.t{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;flex:none;color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.t svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.8}
+main{padding:20px;display:grid;gap:14px}
+.hi{font-size:24px;font-weight:700;margin:0}
+.cap{color:var(--mute);margin:2px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
+.c b{display:block;font-size:22px;margin-top:4px}
+.c span{color:var(--mute);font-size:13px}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:var(--pri);color:#fff;font-weight:600;font-size:14px;border:0}
+.dom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.note{color:#8d97ab;font-size:13px;padding:0 max(4vw,16px) 24px}
+.frame.light{color-scheme:light}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd)}nav a span.n{display:none}}
+</style>
+
+<div class="top">
+<h1>Basic and Pro colours</h1>
+<p class="sub">Basic and Pro wear the same colours. Pick one option; only the colours change, every widget and word stays as it is. The screen is an empty account, so every number is a dash.</p>
+<div class="lbl">Colours</div>
+<div class="row" id="opts"></div>
+<div class="lbl">Package</div>
+<div class="row" id="pk"></div>
+</div>
+
+<div class="frame" id="f">
+<div class="bar">ANEXOMAIL <small>Workspace</small></div>
+<div class="wrap">
+<nav id="nav"></nav>
+<main>
+<div><p class="hi">Good evening, <span id="who">Pro</span> 🌆</p><p class="cap" id="cap">Company mail, shared inbox, tasks and the shared book — one surface.</p></div>
+<div class="cards">
+<div class="c"><span>Unread</span><b>—</b></div>
+<div class="c"><span>Assigned to you</span><b>—</b></div>
+<div class="c"><span>Due today</span><b>—</b></div>
+<div class="c"><span>Avg reply</span><b>—</b></div>
+</div>
+<div class="c dom"><div><span>Company domains</span><b id="dq">— of 3 domains</b><span id="mb">— of 20 mailboxes · aliases are free</span></div><button class="btn" type="button">Connect a domain</button></div>
+<div class="c"><span>Storage</span><b id="st">— of 300GB</b></div>
+</main>
+</div>
+</div>
+<p class="note">Option A is the approved demo v2 as it is (the same as Business). B, C and D are new choices. Code changes only after your pick.</p>
+
+<script>
+{
+const O=[
+ {k:"A",n:"A · Hub navy (same as Business)",v:{g1:"#060B19",g2:"#0A1730",g3:"#0F3460",glow:"255,170,70",card:"rgba(12,22,46,.62)",bd:"rgba(160,200,255,.16)",ink:"#E8EEF9",mute:"#9FB3D6",pri:"#4a76c4",l1:"#4a76c4",l2:"#8FB8FF",l3:"#FFAA46",side:"#070E20"}},
+ {k:"B",n:"B · Hub navy, clean blue line",v:{g1:"#060B19",g2:"#0A1730",g3:"#0F3460",glow:"120,170,255",card:"rgba(12,22,46,.62)",bd:"rgba(160,200,255,.16)",ink:"#E8EEF9",mute:"#9FB3D6",pri:"#3E7BFA",l1:"#3E7BFA",l2:"#8FB8FF",l3:"#E6EEFF",side:"#070E20"}},
+ {k:"C",n:"C · Graphite and indigo",v:{g1:"#0E1014",g2:"#14171D",g3:"#1C2130",glow:"129,140,248",card:"rgba(24,27,36,.7)",bd:"rgba(200,205,230,.12)",ink:"#ECEEF3",mute:"#A3A9B8",pri:"#6366F1",l1:"#6366F1",l2:"#A5B4FC",l3:"#E0E7FF",side:"#0C0E12"}},
+ {k:"D",n:"D · Light, navy text",v:{g1:"#F7F9FC",g2:"#EEF3FA",g3:"#E3EBF7",glow:"74,118,196",card:"rgba(255,255,255,.85)",bd:"rgba(20,40,80,.12)",ink:"#0F1B33",mute:"#556281",pri:"#2F5BEA",l1:"#2F5BEA",l2:"#7BA3FF",l3:"#FFAA46",side:"#FFFFFF"}}
+];
+const T=[["Dashboard","#3B82F6","#1D4ED8","M3 11l9-7 9 7v9H3z"],["Mail","#38BDF8","#0369A1","M3 6h18v12H3zM3 7l9 6 9-6"],["People","#A78BFA","#6D28D9","M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5"],["Calendar","#F97316","#C2410C","M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],["Work","#22C55E","#15803D","M4 7h16v12H4zM9 7V4h6v3"],["CRM","#EC4899","#BE185D","M4 19V9M10 19V5M16 19v-8M22 19H2"],["Domains","#14B8A6","#0F766E","M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18"],["ANEXOChat","#F59E0B","#B45309","M4 5h16v10H8l-4 4z"]];
+const f=document.getElementById("f"),nav=document.getElementById("nav");
+nav.innerHTML=T.map((t,i)=>`<a href="#" class="${i?"":"on"}"><span class="t" style="background:linear-gradient(145deg,${t[1]},${t[2]})"><svg viewBox="0 0 24 24"><path d="${t[3]}"/></svg></span><span class="n">${t[0]}</span></a>`).join("");
+nav.addEventListener("click",e=>e.preventDefault());
+let cur="A",pk="pro";
+const ob=document.getElementById("opts"),pb=document.getElementById("pk");
+function paint(){const o=O.find(x=>x.k===cur);for(const[k,v]of Object.entries(o.v))f.style.setProperty("--"+k,v);f.classList.toggle("light",cur==="D");
+ ob.innerHTML=O.map(x=>`<button class="opt" type="button" data-k="${x.k}" aria-pressed="${x.k===cur}"><span class="sw" style="background:linear-gradient(90deg,${x.v.l1},${x.v.l2},${x.v.l3})"></span>${x.n}</button>`).join("");
+ pb.innerHTML=[["basic","Basic"],["pro","Pro"]].map(p=>`<button class="opt" type="button" data-p="${p[0]}" aria-pressed="${p[0]===pk}">${p[1]}</button>`).join("");
+ const b=pk==="basic";document.getElementById("who").textContent=b?"Basic":"Pro";
+ document.getElementById("cap").textContent=b?"Company mail on your own domain, people and calendar — one surface.":"Company mail, shared inbox, tasks and the shared book — one surface.";
+ document.getElementById("dq").textContent=b?"— of 1 domain":"— of 3 domains";
+ document.getElementById("mb").textContent=b?"— of 5 mailboxes · aliases are free":"— of 20 mailboxes · aliases are free";
+ document.getElementById("st").textContent=b?"— of 15GB":"— of 300GB";}
+ob.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){cur=b.dataset.k;paint()}});
+pb.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){pk=b.dataset.p;paint()}});
+paint();
+}
+</script>
