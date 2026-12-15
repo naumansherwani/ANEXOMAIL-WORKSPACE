@@ -751,6 +751,7 @@ docs/cursor-work/sql/proofs/E82_proof.sql
 docs/cursor-work/sql/proofs/E83_proof.sql
 docs/cursor-work/sql/proofs/E85_proof.sql
 docs/cursor-work/sql/proofs/E86_proof.sql
+docs/cursor-work/sql/seed-complete-test-account.sql
 docs/cursor-work/sql/tools/create_test_account.sql
 docs/packages/00-FOUNDER-TECH-RULE.md
 docs/packages/FEATURE-CATALOG.md
