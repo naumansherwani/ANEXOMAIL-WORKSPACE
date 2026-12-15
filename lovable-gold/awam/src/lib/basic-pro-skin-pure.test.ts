@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { BASIC_PRO_LINE, BASIC_PRO_SKIN_PLANS, BASIC_PRO_SKIN_TOKENS, basicProSkinCss, isBasicProSkin, wearsBasicProSkin } from "./basic-pro-skin-pure";
+import { BASIC_PRO_GROUND, BASIC_PRO_LINE, BASIC_PRO_ORB, BASIC_PRO_SKIN_PLANS, BASIC_PRO_SKIN_TOKENS, basicProSkinCss, isBasicProSkin, wearsBasicProSkin } from "./basic-pro-skin-pure";
 import { BUSINESS_SKIN_TOKENS, isBusinessSkin } from "./business-skin-pure";
 import { orbFor } from "./fx";
 import { isMaxSkin } from "./max-skin-pure";
@@ -24,9 +24,14 @@ describe("Basic and Pro look (his 16 Dec 2026 03:44 word: demo v2 in their own c
     expect(wearsBasicProSkin("pro", "Personal Pro")).toBe(true);
     expect(wearsBasicProSkin("business", "Business")).toBe(false);
   });
-  test("each package its own colours: Basic blue, Pro violet, both different from Business", () => {
-    expect(BASIC_PRO_LINE.basic.from).toBe("#3B82F6");
-    expect(BASIC_PRO_LINE.pro.from).toBe("#8B5CF6");
+  test("locked colours (his 16 Dec 2026 04:16 word): Basic = C graphite and indigo, Pro = B Hub navy with a clean blue line", () => {
+    expect(BASIC_PRO_LINE.basic).toEqual({ from: "#6366F1", mid: "#A5B4FC", to: "#E0E7FF" });
+    expect(BASIC_PRO_LINE.pro).toEqual({ from: "#3E7BFA", mid: "#8FB8FF", to: "#E6EEFF" });
+    expect(BASIC_PRO_GROUND.basic.top).toBe("#0E1014");
+    expect(BASIC_PRO_GROUND.pro.top).toBe("#060B19");
+    expect(BASIC_PRO_ORB.basic.core).toBe(orbFor("basic").core);
+    expect(BASIC_PRO_ORB.pro.core).toBe(orbFor("pro").core);
+    expect(BASIC_PRO_SKIN_TOKENS.pro["--primary"]).not.toBe(BUSINESS_SKIN_TOKENS.business["--primary"]);
     expect(BASIC_PRO_SKIN_TOKENS.basic["--primary"]).toBe(orbFor("basic").core);
     expect(BASIC_PRO_SKIN_TOKENS.pro["--primary"]).toBe(orbFor("pro").core);
     expect(BASIC_PRO_SKIN_TOKENS.basic["--background"]).not.toBe(BASIC_PRO_SKIN_TOKENS.pro["--background"]);

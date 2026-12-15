@@ -15,8 +15,10 @@ export type FxTier = "off" | "lite" | "full";
 
 /** Plan -> orb rang (PLAN-3D-PARKED.md, CEO faisla 21 Oct 2026). */
 export const PLAN_ORB: Record<string, { core: string; glow: string; ring?: string; layers: number; label: string }> = {
-  basic: { core: "#3B82F6", glow: "#60A5FA", layers: 1, label: "Basic" },
-  pro: { core: "#8B5CF6", glow: "#A78BFA", layers: 2, label: "Pro" },
+  // 16 Dec 2026 04:16 his word: locked colours, Basic = graphite and indigo (C), Pro = Hub navy with a clean blue line (B)
+  // (src/lib/basic-pro-skin-pure.ts BASIC_PRO_ORB). History: Basic #3B82F6 / #60A5FA, Pro #8B5CF6 / #A78BFA until 16 Dec 2026.
+  basic: { core: "#6366F1", glow: "#A5B4FC", layers: 1, label: "Basic" },
+  pro: { core: "#3E7BFA", glow: "#8FB8FF", layers: 2, label: "Pro" },
   // 16 Dec 2026 his word: the approved Hub demo line colours (src/lib/business-skin-pure.ts BUSINESS_ORB; old gold and ruby kept there as history).
   business: { core: "#4a76c4", glow: "#8FB8FF", ring: "#FFAA46", layers: 3, label: "Business" },
   business_pro: { core: "#4a76c4", glow: "#8FB8FF", ring: "#FFAA46", layers: 4, label: "Business Pro" },

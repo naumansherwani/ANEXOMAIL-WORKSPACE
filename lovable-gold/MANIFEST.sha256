@@ -574,8 +574,8 @@ ce9336ae3cd7e5f1facd072df0fe553e9555a54c600589bcb3837b9939d2b90a  awam/src/lib/a
 441b5407a23acf2b98b0249baf2be1dad873596792c1530848b3eb20ed7254f8  awam/src/lib/auth.tsx
 6ed7c9e7919efa4f29f6f4f8582185926b5a1e4cf404324cd752a64ebeab87dd  awam/src/lib/awam-keys.test.ts
 49f39c8d5f7cbd20b1c3a5cc13725d7d32d2527fda75d928b7ed2645f72cd7d0  awam/src/lib/awam-keys.ts
-5f9c7639decdc31f157bde6b912d1666548bb8e309d9db2949b4e8b87817e960  awam/src/lib/basic-pro-skin-pure.test.ts
-bb204aef2a0588a6f782b21a0dfb44a9a41004b144c3f0721bf4b824edc5eb87  awam/src/lib/basic-pro-skin-pure.ts
+8c29771dc977244b8210b191e9d697b4126333837fef33e617e00364da97ac29  awam/src/lib/basic-pro-skin-pure.test.ts
+b832c48e2b53d9289576b958ef44143a9629ec1b1d6c6b67a627ec455e17d0db  awam/src/lib/basic-pro-skin-pure.ts
 ccd4b7d71257898938c6b6b3e953eb30be0f4c41c6e17f5800f28d79c1473c29  awam/src/lib/billing-platform.ts
 4f000c8aca7ed387dd6bd5196fea3a6924209bfb9d3b35902c17767da91df7da  awam/src/lib/billing-policy-seats.test.ts
 8cf0adac9e81414507d488c3ede4ae78ba36b1cde5c3015c3fd89ae1807d6097  awam/src/lib/booking.ts
@@ -644,7 +644,7 @@ e7543c590cc1df23a9c8bba501d53a428a5b896d85b8de5772925ee56a3b4d88  awam/src/lib/f
 5d2056bdba0fb7f64951f612c137612e8e42c56e733b70d4593929314639818f  founder/src/lib/founder-plan.ts
 97c84be9c8b77baf528b96bafec538d617d363e7ed22aae704e022bc3f202dc7  founder/src/lib/founder-preview.ts
 c15873e975f5b5dd0555b232c46a340db021e2cfc5a913391ea84c9da5e7d592  founder/src/lib/founder.ts
-e4b8063e1c7dc2c9e9a436c3695a486a6cbaf653cbd3d11291b54b89728f47a8  awam/src/lib/fx.ts
+f3a11daa19701973ceedf9dae4d8cbee27dee60ae2f4290817a3bff1ce9db1f7  awam/src/lib/fx.ts
 031bc0b58754b880c99f6e9e6e7b8b6d7ca04e6444996f1abd50517559c6bf16  awam/src/lib/globe-geo.ts
 28e54dc55490242fcbc0a7afba62a064d15f26b6b6bcc0385b472eb618558adc  awam/src/lib/goal.test.ts
 b6e5d1520691091f7c527c493a291491469933ed160948319e69f71df10c023e  awam/src/lib/goal.ts
@@ -686,7 +686,7 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/max-look-prefs.test.ts
 3b86e7292e9dff400ca594cd4512e726d2a4f9439fcb99d1ccaef236129d4091  awam/src/lib/max-look-prefs.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-a6a52dcfbcce90afdaff90a0dd80ad9e6b9b57b88ef848f17051258b72ca6d33  awam/src/lib/max-skin-pure.test.ts
+0b77d8b20a026355e762177287a535ed885554220635beea2d9323769141756f  awam/src/lib/max-skin-pure.test.ts
 89beab3bf9827cf51d01e04b020eb4e398baf8e4c8d5b21932bb14c8861385d5  awam/src/lib/max-skin-pure.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
 d0b8fbc0336aea9c818b785677e7652fb3181e3f946b8372edba75bf5efed4d3  awam/src/lib/migration.ts
