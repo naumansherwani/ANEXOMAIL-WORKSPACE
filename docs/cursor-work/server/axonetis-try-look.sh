@@ -27,4 +27,11 @@ P -c "select 'org_addresses: '||count(*) from public.org_addresses where lower(a
 P -c "select 'sign_in_names242: '||count(*) from public.sign_in_names242 where lower(address) like '%@$D'" 2>/dev/null | sed 's/^/   /'
 echo "== 4 the Business Max test company (where the try would run)"
 P -c "select left(o.id::text,8)||' | '||coalesce(o.domain,'none')||' | owner business.max.test' from public.organisations o join auth.users u on u.id=o.owner_id where lower(u.email)='business.max.test@anexomail.com'" | sed 's/^/   /'
+echo "== 5 why the Account page refuses the company address as a sign-in name (15 Dec 07:3x, read only; reason codes only)"
+A5="${ADDR:-s5try@axonetis.com}"; U5="${USERMAIL:-business.test@anexomail.com}"
+P -c "select 'check reason: '||public.sign_in_name_check242(u.id,'$A5') from auth.users u where lower(u.email)='$U5'" | sed 's/^/   /'
+P -c "select 'mailbox owner is that account: '||(o.owner_user_id=u.id)||' | kind '||o.kind||' | active '||o.active from public.org_addresses o, auth.users u where lower(o.address)='$A5' and lower(u.email)='$U5'" | sed 's/^/   /'
+P -c "select 'address is itself a sign-in account: '||exists(select 1 from auth.users where lower(email)='$A5')" | sed 's/^/   /'
+P -c "select 'class of the address (E76): '||coalesce(public.account_class('$A5'),'?')||' | class of the account: '||coalesce(public.class_of_user240(u.id,null),'?') from auth.users u where lower(u.email)='$U5'" | sed 's/^/   /'
+P -c "select 'sign-in names of that account (active): '||count(*) from public.sign_in_names242 n join auth.users u on u.id=n.user_id where lower(u.email)='$U5' and n.state='active'" | sed 's/^/   /'
 echo "DONE: read only, nothing was changed"
