@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { GREETING_ICONS, isMaxSkin, type DayPartKey } from "@/lib/max-skin-pure";
 import { isBusinessSkin } from "@/lib/business-skin-pure";
+import { wearsBasicProSkin } from "@/lib/basic-pro-skin-pure";
 import { useCalPrefs } from "@/lib/calprefs";
 import { dayPart } from "@/lib/greeting";
 import { useLocale } from "@/lib/i18n";
@@ -130,7 +131,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
         {session?.user.is_founder ? <p className="ax-eyebrow">{t("Command center")}</p> : null}
         <h2 className={`ax-display text-foreground ${session?.user.is_founder ? "mt-2" : ""}`}>
           {greeting.text}
-          {firstName ? `, ${firstName}` : ""} {isMaxSkin(billed) || isBusinessSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji}
+          {firstName ? `, ${firstName}` : ""} {wearsBasicProSkin(billed, copyName) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : isMaxSkin(billed) || isBusinessSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji}
         </h2>
         {session ? <p className="ax-caption mt-1.5 text-cyan-accent/90">{t(copyName)}</p> : null}
         {strips.length > 0 ? (

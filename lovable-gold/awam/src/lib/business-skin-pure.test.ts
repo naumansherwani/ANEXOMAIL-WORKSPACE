@@ -41,8 +41,8 @@ describe("Business and Business Pro look (his 16 Dec 2026 word)", () => {
   test("widgets and icons get colours like Max (his 03:06 word): rail tiles, phone tiles, chat tile, greeting art", () => {
     const shell = read("../components/app/AppShell.tsx");
     expect(shell).toContain("const tiled = isMax || isBusinessSkin(billed);");
-    expect(shell).toContain("tiles={tiled}");
-    expect(shell).toContain("tile={tiled}");
+    expect(shell).toContain("tiles={planTiled}");
+    expect(shell).toContain("tile={planTiled}");
     for (const p of BUSINESS_SKIN_PLANS) expect(businessSkinCss(p)).toContain(`body[data-axplan="${p}"] .axmx-tile{`);
     expect(read("../components/app/dashboard/Greeting.tsx")).toContain("isMaxSkin(billed) || isBusinessSkin(billed)");
   });
