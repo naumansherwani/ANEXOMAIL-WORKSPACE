@@ -51,6 +51,16 @@ BUSINESS TO BUN 0 (153 rows):
 
 AFTER THAT: package by package; Business Pro = everything of Basic, Pro and Business plus its own 5 (already Rust); then Premium and Max follow Business Pro with their own colours and limits (P10). The package table is printed from the CSV by package-table.py in every reply, and every migration step changes its CSV rows in the same commit.
 
+## GREEN LEDGER OF 15 Dec 2026 05:10 PKT (dated, his pastes and my live Chrome)
+
+| What | State | Proof |
+|---|---|---|
+| P7-AUTH AW-SIGNIN S5 TWO-ID: SQL E242 (one account, two sign-in names; live check, resolve door, SHA-256 AND SHA-512 ledger) | GREEN 15 Dec 2026 04:43 PKT (WIRED: YES / REAL: YES) | his sql-run paste: CHECK_E242 16 of 16 OK, E65 clean |
+| S5 TWO-ID screens: sign-in box (@anexomail.com printed, company address only where the server allows), Account page section Sign-in names, card lines on Business, Business Pro, Business Premium, Business Max | GREEN 15 Dec 2026 05:10 PKT (WIRED: YES / REAL: YES) | his WEB paste ran to its end (05:06); my own Chrome tab (read only, closed): /app/account shows Sign-in names, "You can sign in with either name. Both open the same account.", the @anexomail.com name Always on, "Verify your domain first..." (the test company has no verified domain); /plans shows both card lines 4 times each; no Data unavailable, no sideways scroll |
+| Web build fix (manifest) + gate check MANIFEST CHANGED FILE | GREEN 15 Dec 2026 05:06 PKT | his WEB paste: build OK, the new auth and address files are live |
+| ML-DSA-65 passkey (server reads and verifies COSE AKP -49, asks -49 first) | IN CODE AND INSTALLED; NOT SEEN LIVE: no device makes an ML-DSA passkey today (draft-vitap-ml-dsa-webauthn-04); proven by unit tests with a real ML-DSA-65 key; every device keeps ES256 | - |
+| Not seen live, told: adding a company address (needs a verified domain with five ticks), Remove with "Your @anexomail.com name keeps working.", the passkey Signal API label change | waits for a real company with a verified domain | - |
+
 ## GREEN LEDGER OF 14 Dec 2026 05:15 PKT (dated, his pastes)
 | What | State | Proof |
 |---|---|---|
