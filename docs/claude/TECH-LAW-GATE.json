@@ -16278,7 +16278,7 @@
   {
    "id": "BL-AWAM-TI-52",
    "file": "src/lib/premium-skin-pure.ts",
-   "must": "export const PREMIUM_COPPER = { deep: \"#7E4022\", core: \"#CF7A45\", light: \"#F2C2A0\" } as const;",
+   "must": "export const PREMIUM_COPPER = { deep: \"#5E3A22\", core: \"#B98157\", light: \"#E2C4A2\" } as const;",
    "status": "ok",
    "why": "PREM-2b the approved copper of the chooser (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
   },
@@ -16306,7 +16306,7 @@
   {
    "id": "BL-AWAM-TI-56",
    "file": "src/lib/fx.ts",
-   "must": "business_premium: { core: \"#CF7A45\", glow: \"#F2C2A0\", ring: \"#7E4022\", layers: 5, label: \"Business Premium\" },",
+   "must": "business_premium: { core: \"#B98157\", glow: \"#E2C4A2\", ring: \"#5E3A22\", layers: 5, label: \"Business Premium\" },",
    "status": "ok",
    "why": "PREM-4 Premium ambient edge in copper; Basic, Pro, Business, Business Pro and Max orbs untouched (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
   },

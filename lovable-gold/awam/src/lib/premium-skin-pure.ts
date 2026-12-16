@@ -11,6 +11,14 @@
  * The Premium signature of the demo: its own serif headings (Cormorant Garamond, loaded only for Premium), the carbon weave on the ground, the
  * copper line under the top bar, and the hallmark seal (premium-seal, used by the Premium screens). No widget file is edited, no word changes,
  * NO technology sentence or claim is added. Motion stops with Reduce motion and with his own Settings switches.
+ *
+ * REFINED BY HIS WORD, 17 Dec 2026 03:21 PKT (his live photo): "THE COLORS ARE SHIT PREMIUM KE YEH AJEEB SI LINES AUR TEXT ATA HAI ... YEH
+ * SASTA FEEL DAITA HAIN ... LIVE CHORME MAIN DEKHO KHUDI FAISLA KERO". Seen in my own live Chrome tab: the carbon weave was drawn OVER the
+ * page (fixed layer), so diagonal lines ran through the greeting, the buttons and every card; the moving orange line crossed the whole top
+ * bar; the copper was a loud saturated orange; the rail tiles were rainbow; the plan label stayed cyan. My decision (quiet luxury, the
+ * family stays Carbon and Copper): NO weave, NO moving line (one still hairline), a muted copper used only as a fine accent, neutral hairline
+ * borders, one-colour rail tiles (graphite with a copper icon), the plan label and the edge glow in copper. History kept: the first values
+ * were copper #CF7A45 / #F2C2A0 / #7E4022 on carbon #0B0C0D.
  */
 import { isPremiumPlan } from "./plan-surface";
 
@@ -24,31 +32,32 @@ export function isPremiumSkin(plan: unknown): boolean {
 }
 
 /** The approved Carbon and Copper colours (his 17 Dec 2026 02:34 word). */
-export const PREMIUM_COPPER = { deep: "#7E4022", core: "#CF7A45", light: "#F2C2A0" } as const;
-export const PREMIUM_CARBON = { ground: "#0B0C0D", raised: "#141618", panel: "#1A1C1F", side: "#08090A" } as const;
+export const PREMIUM_COPPER = { deep: "#5E3A22", core: "#B98157", light: "#E2C4A2" } as const;
+export const PREMIUM_CARBON = { ground: "#0A0A0B", raised: "#111113", panel: "#17171A", side: "#08080A" } as const;
 
 export const PREMIUM_SKIN_TOKENS: Readonly<Record<string, string>> = {
   "--background": PREMIUM_CARBON.ground,
-  "--foreground": "#EEEAE6",
-  "--card": "rgba(19,21,23,.88)",
-  "--card-foreground": "#EEEAE6",
+  "--foreground": "#ECE7E1",
+  "--card": "rgba(20,20,22,.92)",
+  "--card-foreground": "#ECE7E1",
   "--popover": PREMIUM_CARBON.raised,
-  "--popover-foreground": "#EEEAE6",
+  "--popover-foreground": "#ECE7E1",
   "--secondary": PREMIUM_CARBON.panel,
   "--muted": PREMIUM_CARBON.panel,
   "--accent": PREMIUM_CARBON.panel,
   "--surface-2": PREMIUM_CARBON.panel,
-  "--border": "rgba(207,122,69,.2)",
-  "--input": "rgba(207,122,69,.26)",
+  "--border": "rgba(255,255,255,.07)",
+  "--input": "rgba(255,255,255,.1)",
   "--primary": PREMIUM_COPPER.core,
-  "--primary-foreground": "#140C08",
-  "--muted-foreground": "#A9A39D",
+  "--primary-foreground": "#120B06",
+  "--muted-foreground": "#9C968F",
+  "--cyan-accent": PREMIUM_COPPER.light,
   "--ring": PREMIUM_COPPER.light,
   "--sidebar": PREMIUM_CARBON.side,
-  "--sidebar-border": "rgba(207,122,69,.18)",
-  "--sidebar-accent": "rgba(207,122,69,.16)",
-  "--sidebar-accent-foreground": "#FFFFFF",
-  "--sidebar-foreground": "#EEEAE6",
+  "--sidebar-border": "rgba(255,255,255,.06)",
+  "--sidebar-accent": "rgba(185,129,87,.12)",
+  "--sidebar-accent-foreground": "#F3EEE8",
+  "--sidebar-foreground": "#D9D3CC",
 };
 
 /** The serif of the Premium headings (Google Fonts, the same host the site already uses for Inter; loaded only when the Premium look is on). */
@@ -61,15 +70,15 @@ export const PREMIUM_OFF_SWITCHES = [`html[data-ax-fx="off"]`, `html[data-ax-cal
 const SCOPE = `body[${PREMIUM_SKIN_ATTR}="${PREMIUM_SKIN_VALUE}"]`;
 const TOPLINE = "[data-ax-topbar]";
 
-/** The copper line of the approved demo (deep copper, copper, light copper, copper, deep copper). */
-export const PREMIUM_EDGE = `linear-gradient(90deg,transparent,${PREMIUM_COPPER.deep} 12%,${PREMIUM_COPPER.core} 40%,${PREMIUM_COPPER.light} 50%,${PREMIUM_COPPER.core} 60%,${PREMIUM_COPPER.deep} 88%,transparent)`;
+/** One still copper hairline under the top bar (no motion: the moving line felt cheap, his 03:21 word). */
+export const PREMIUM_EDGE = `linear-gradient(90deg,transparent,${PREMIUM_COPPER.deep} 18%,${PREMIUM_COPPER.core} 50%,${PREMIUM_COPPER.deep} 82%,transparent)`;
 
-/** The carbon weave of the approved demo (two fine diagonal hatches), drawn under the copper glow. */
-export const PREMIUM_WEAVE = "repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px)";
+/** The weave is RETIRED (it was drawn over the text). Kept as an empty value so no caller breaks. */
+export const PREMIUM_WEAVE = "none";
 
 /**
- * The whole stylesheet: the token block, the carbon ground with its weave and a soft copper corner glow, the copper line under the top bar
- * (it travels slowly, like the demo, and stands still under Reduce motion or his switches), the serif headings, and the rail icon tiles.
+ * The whole stylesheet: the token block, a plain carbon ground with one faint warm light in the top corner (drawn BEHIND the page, z-index -1,
+ * so nothing ever crosses text), a still copper hairline under the top bar, serif display headings in solid ivory, one-colour rail tiles.
  */
 export function premiumSkinCss(): string {
   const tokens = Object.entries(PREMIUM_SKIN_TOKENS)
@@ -78,18 +87,18 @@ export function premiumSkinCss(): string {
   return [
     `${SCOPE}{${tokens}}`,
     `html:has(${SCOPE}){background:${PREMIUM_CARBON.ground}}`,
-    `${SCOPE}{background:linear-gradient(180deg,${PREMIUM_CARBON.raised} 0%,${PREMIUM_CARBON.ground} 40%) fixed}`,
-    `${SCOPE}::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1100px 520px at 85% -12%,rgba(207,122,69,.12),transparent 62%),radial-gradient(800px 460px at -10% 112%,rgba(207,122,69,.07),transparent 60%),${PREMIUM_WEAVE}}`,
+    `${SCOPE}{background:transparent}`,
+    `${SCOPE}::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 420px at 88% -14%,rgba(185,129,87,.07),transparent 64%)}`,
     `${SCOPE} ${TOPLINE}{position:relative}`,
-    `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:${PREMIUM_EDGE};background-size:200% 100%;animation:axpm-edge 9s linear infinite}`,
-    `@keyframes axpm-edge{from{background-position:0 0}to{background-position:-200% 0}}`,
+    `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;z-index:3;pointer-events:none;background:${PREMIUM_EDGE};opacity:.7}`,
     `@media (prefers-reduced-motion:reduce){${SCOPE} ${TOPLINE}::after{animation:none}}`,
     ...PREMIUM_OFF_SWITCHES.map((s) => `${s} ${SCOPE} ${TOPLINE}::after{animation:none}`),
-    `${SCOPE} h1,${SCOPE} h2,${SCOPE} .ax-display,${SCOPE} .ax-title{font-family:${PREMIUM_HEADING_FAMILY};letter-spacing:-.005em}`,
-    `${SCOPE} .axmx-tile{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;flex:none;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}`,
-    `${SCOPE} .axmx-tile svg{width:17px;height:17px;stroke-width:1.7}`,
+    `${SCOPE} .ax-display{font-family:${PREMIUM_HEADING_FAMILY};font-weight:600;letter-spacing:-.01em;color:#F3EEE8}`,
+    `${SCOPE} h2:not(.ax-display),${SCOPE} .ax-title{font-family:${PREMIUM_HEADING_FAMILY};font-weight:600;letter-spacing:0}`,
+    `${SCOPE} .axmx-tile{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;flex:none;background:linear-gradient(160deg,#1E1E21,#141416);color:${PREMIUM_COPPER.light};border:1px solid rgba(226,196,162,.14);box-shadow:none}`,
+    `${SCOPE} .axmx-tile svg{width:16px;height:16px;stroke-width:1.6}`,
     `${SCOPE} .axmx-tile-lg{width:32px;height:32px;border-radius:9px}`,
-    `${SCOPE} .axmx-tile-lg svg{width:20px;height:20px}`,
+    `${SCOPE} .axmx-tile-lg svg{width:19px;height:19px}`,
   ].join("\n");
 }
 
