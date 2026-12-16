@@ -132,3 +132,5 @@ His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO,
 | PM-RAIL-4 | the switch is painted while the Premium look is on and cleared after | BL-AWAM-TI-94 |
 | PM-SCR-1 | carbon black and light golden sand scroll bar on the sidebar only | BL-AWAM-TI-95 |
 | PM-AMB-1 | brighter amber for the small status text on the dark bar (Premium only) | BL-AWAM-TI-96 |
+
+- PM-RAIL-5 (17 Dec 04:2x, his 04:19 word): dark-room comfort, the sidebar edge light softer (opacity .62, glow 8px at about a third strength, dot ring smaller and fainter); colours, speed, path and switches unchanged. Gate id BL-AWAM-TI-97. Written + tested, NOT installed.

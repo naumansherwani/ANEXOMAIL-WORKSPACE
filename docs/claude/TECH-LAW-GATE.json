@@ -16589,6 +16589,13 @@
    "must": "export const PREMIUM_STATUS_AMBER = \"#F7C98A\";",
    "status": "ok",
    "why": "PM-AMB-1 brighter amber for the small status text on the dark bar (Premium only) (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-97",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "pointer-events:none;opacity:.62;background",
+   "status": "ok",
+   "why": "PM-RAIL-5 dark-room comfort: softer Premium sidebar edge light (his 17 Dec 2026 04:19 word: DARK ROOM MAIN USER KI AANKHON KO CHUBAY NAHI, BAKI ALL GOOD INTACT RAKHO)"
   }
  ]
 }

@@ -16,6 +16,10 @@ describe("Business Premium: clock, sidebar light, sidebar scroll bar (his 17 Dec
     const css = premiumRailCss();
     expect(css).toContain("@keyframes axpm-rail");
     expect(css).toContain("#FFF6EC 30%");
+    // dark-room comfort: soft line and glow
+    expect(css).toContain("opacity:.62");
+    expect(css).toContain("box-shadow:0 0 8px var(--axpmg)");
+    expect(css).not.toContain("0 0 14px var(--axpmg)");
     expect(css).toContain("animation:axpm-rail 4s ease-in-out infinite alternate");
     for (const c of ["#F2C2A0", "#CF7A45", "#D9A08B", "#B4733F"]) expect(css).toContain(c);
     expect(css).toContain(`html:not([${PREMIUM_RAIL_LIGHT_ATTR}="off"])`);

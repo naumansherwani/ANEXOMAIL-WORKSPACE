@@ -738,9 +738,9 @@ df1b5e670c9bf6f4c40f61565c8cac72e8d95c13ead9253a4f534889c959bb99  awam/src/lib/p
 5bfc80f9a0624af4119f2b9aab31f3a8d93c83c7f0022d81ed21c47a75c8bb5c  awam/src/lib/policy-return.test.ts
 a96d11cf0475820595dbad421ca49fdd51d400660594f6a3a3ffdce71f1e42a2  awam/src/lib/policy-return.ts
 5ed0396a45360f2ca57490dfe82c603d0131878e79cb8150b125117f29b0dece  awam/src/lib/premium-look-prefs.ts
-85a2f7258aa77b74c795e26a03e84998ddb632bd45c75efd685d94508e349fa0  awam/src/lib/premium-look.test.ts
+91bfc94d9c01759fb04d549ee3e8fe7e1c035753437be712c94076925add6311  awam/src/lib/premium-look.test.ts
 18570a5731d499c02827cf344f3524a695255aad85a1f8f1df686f3782bf0c25  awam/src/lib/premium-skin-pure.test.ts
-6ba9487935614ec6b641b842fad016e8ae135e524743085de59eb9eb6fa3cdcd  awam/src/lib/premium-skin-pure.ts
+97c4386e7152697b952ba25b0d1840345cc520438bc580c3d8184e43b59e89dd  awam/src/lib/premium-skin-pure.ts
 576a054d6958c3743c4d241cd4b23a275de843ed22e3cc4accbdd46cadea0ff9  awam/src/lib/promise-engine.ts
 cd0e9df7f8616f12b9bd88e7fabe4c9f363f2d29bd822d3a153fd641e681e3ce  awam/src/lib/public-locale.ts
 f88cdbcf596e5eeacf698f0a5caca325d5cf22bb49badd93bb0cb9d3f40214b9  awam/src/lib/pull-refresh.test.ts

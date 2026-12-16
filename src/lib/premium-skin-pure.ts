@@ -123,6 +123,9 @@ export const PREMIUM_RAIL_COLOURS = ["#F7E3CF", "#F2C2A0", "#CF7A45", "#F0C7B8",
 /** Scroll bar of the sidebar only (his 04:07 word: the scroll bar only on the sidebar side): carbon black track, light golden sand thumb. */
 export const PREMIUM_RAIL_SCROLLBAR = { track: "#0B0C0D", thumb: "#CDB48A", from: "#E3CDA4", to: "#B99A6B", hover: "#E8D5B0" } as const;
 
+// Dark-room comfort (his 17 Dec 04:19 word): the edge light and the dot stay, only softer:
+// line opacity .62 (was .95), glow 8px at about a third strength (was 14px at two thirds),
+// the dot ring smaller and fainter. Colours, speed, path and switches are unchanged.
 export function premiumRailCss(): string {
   const R = `html:not([${PREMIUM_RAIL_LIGHT_ATTR}="off"]) ${SCOPE} ${PREMIUM_RAIL}`;
   const S = `${SCOPE} ${PREMIUM_RAIL_SCROLL}`;
@@ -130,14 +133,14 @@ export function premiumRailCss(): string {
   return [
     `@property --axpm1{syntax:'<color>';inherits:true;initial-value:#F7E3CF}`,
     `@property --axpm2{syntax:'<color>';inherits:true;initial-value:#F2C2A0}`,
-    `@property --axpmg{syntax:'<color>';inherits:true;initial-value:rgba(242,194,160,.65)}`,
-    `@keyframes axpm-rail{0%{background-position:0 0,0 0;--axpm1:#F7E3CF;--axpm2:#F2C2A0;--axpmg:rgba(242,194,160,.65)}30%{--axpm1:#F2C2A0;--axpm2:#CF7A45;--axpmg:rgba(207,122,69,.7)}55%{--axpm1:#F0C7B8;--axpm2:#D9A08B;--axpmg:rgba(217,160,139,.7)}100%{background-position:0 100%,0 0;--axpm1:#E2A877;--axpm2:#B4733F;--axpmg:rgba(180,115,63,.7)}}`,
+    `@property --axpmg{syntax:'<color>';inherits:true;initial-value:rgba(242,194,160,.32)}`,
+    `@keyframes axpm-rail{0%{background-position:0 0,0 0;--axpm1:#F7E3CF;--axpm2:#F2C2A0;--axpmg:rgba(242,194,160,.32)}30%{--axpm1:#F2C2A0;--axpm2:#CF7A45;--axpmg:rgba(207,122,69,.34)}55%{--axpm1:#F0C7B8;--axpm2:#D9A08B;--axpmg:rgba(217,160,139,.34)}100%{background-position:0 100%,0 0;--axpm1:#E2A877;--axpm2:#B4733F;--axpmg:rgba(180,115,63,.34)}}`,
     `${SCOPE} ${PREMIUM_RAIL}{position:relative;isolation:isolate}`,
-    `${R}::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;z-index:2;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,#FFF6EC 30%,var(--axpm1) 45%,var(--axpm2) 70%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#7E4022 18%,var(--axpm2) 50%,#7E4022 82%,transparent 100%);box-shadow:0 0 14px var(--axpmg),0 0 4px var(--axpm2);animation:axpm-rail 4s ease-in-out infinite alternate}`,
+    `${R}::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;z-index:2;pointer-events:none;opacity:.62;background:linear-gradient(180deg,transparent,#FFF6EC 30%,var(--axpm1) 45%,var(--axpm2) 70%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#7E4022 18%,var(--axpm2) 50%,#7E4022 82%,transparent 100%);box-shadow:0 0 8px var(--axpmg),0 0 2px var(--axpm2);animation:axpm-rail 4s ease-in-out infinite alternate}`,
     `@media (prefers-reduced-motion:reduce){${SCOPE} ${PREMIUM_RAIL}::after{animation:none}}`,
     ...PREMIUM_OFF_SWITCHES.map((x) => `${x} ${SCOPE} ${PREMIUM_RAIL}::after{animation:none}`),
     `${SCOPE} .axpm-dot{animation:axpm-pulse 2s ease-out infinite}`,
-    `@keyframes axpm-pulse{0%{box-shadow:0 0 0 0 rgba(207,122,69,.55)}70%{box-shadow:0 0 0 7px rgba(207,122,69,0)}100%{box-shadow:0 0 0 0 rgba(207,122,69,0)}}`,
+    `@keyframes axpm-pulse{0%{box-shadow:0 0 0 0 rgba(207,122,69,.32)}70%{box-shadow:0 0 0 5px rgba(207,122,69,0)}100%{box-shadow:0 0 0 0 rgba(207,122,69,0)}}`,
     `@media (prefers-reduced-motion:reduce){${SCOPE} .axpm-dot{animation:none}}`,
     ...PREMIUM_OFF_SWITCHES.map((x) => `${x} ${SCOPE} .axpm-dot{animation:none}`),
     `${S}{scrollbar-width:thin;scrollbar-color:${sb.thumb} ${sb.track}}`,
