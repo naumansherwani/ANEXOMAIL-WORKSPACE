@@ -15,7 +15,7 @@ const buttonVariants = cva(
         // Signature call to action — used once per surface, never twice.
         seal: "bg-primary text-primary-foreground shadow-stage hover:bg-primary/90 hover:-translate-y-px",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-elev-1 hover:bg-destructive/90",
+          "bg-destructive-fill text-destructive-foreground shadow-elev-1 hover:bg-destructive-fill/90",
         outline:
           "border border-border bg-transparent text-foreground hover:border-ring/45 hover:bg-secondary",
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",

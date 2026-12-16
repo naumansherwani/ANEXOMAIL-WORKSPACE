@@ -137,3 +137,4 @@ His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO,
 
 - PM-LOOK-1 (his 17 Dec 04:28 word, CEO look of every sidebar section on the Premium test account): the plan label on the dashboard and the This device line on Account wore the cyan accent of the default look; on Premium --cyan-accent = light copper #F2C2A0 (also the focus outline). Gate BL-AWAM-TI-98.
 - PM-LOOK-2 (same look): Org overview Seats used showed the raw plan id business_premium and Work execution chain showed "business_premium · 5000 open objects"; planDisplayName in plan-surface.ts gives the package name (every package), an unknown id shows nothing. Gates BL-AWAM-TI-99..101.
+- A11Y-1 (his 17 Dec 04:38 word): the solid red button and badge use --destructive-fill oklch(0.55 0.19 25), about 5:1 with the white text (was 3.9:1), every package. Gate BL-AWAM-TI-102.

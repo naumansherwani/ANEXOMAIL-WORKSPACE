@@ -10,7 +10,7 @@ const badgeVariants = cva(
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
         secondary: "border-border bg-surface-2 text-steel",
-        destructive: "border-transparent bg-destructive text-destructive-foreground",
+        destructive: "border-transparent bg-destructive-fill text-destructive-foreground",
         outline: "border-border text-foreground",
         // Ownership proof states — DKIM / SPF / DMARC / TLS.
         verified: "border-success/35 bg-success/12 text-success",

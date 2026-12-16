@@ -81,3 +81,20 @@ UPDATE 16 Dec 2026 20:3x PKT (his paste of 20:31):
 | Monthly transfer line | GREEN (0 GB of 250 GB) |
 | Open | slow-down at 100 percent (CORE FREEZE), O-71, O-72, his 390/820 looks |
 | Bun-only endpoints of Basic | 6 (next: billing-sync 5, plan shown to him first) |
+
+## State on 17 Dec 2026, 04:4x PKT (update, his 04:38 word: "KERO FIX KER KE AAO WAPIS ... BLUEPRINT KA LEKE AAO KAAM WAPIS")
+| Area | State |
+|---|---|
+| SQL E245 transfer meter (alert list fixed) | GREEN |
+| SQL E246 booking links Basic 1, Pro 2 | GREEN |
+| Dashboard clock | GREEN |
+| "2 of 2 trusted devices" line | GREEN |
+| Calendar (Avail., Load, files, aim not on Basic; Load refused on the server) | GREEN (T1, T2: shown on no package without them, no lock) |
+| Rooms not on Basic and Pro | GREEN |
+| Basic card Calendar heading | GREEN |
+| Red Delete my account button (every package): white text 3.9:1 | FIXED IN CODE (A11Y-1, about 5:1), not installed |
+| Slow-down at 100 percent transfer | OPEN: server/rust/attach_glue.rs is CORE FREEZE, needs his own unfreeze line |
+| O-71 third device not refused at sign-in | LATER by his word (16 Dec 21:54) |
+| O-72 an old Pro with 3 links keeps them | OPEN, his word (remove or keep) |
+| His 390 / 820 looks | OPEN, before launch |
+| Bun-only endpoints | 6: billing-sync 5 (next by his 07:29 word: the PLAN shown to him first, Polar untouched), old trial 1 (rebuilt at the end) |

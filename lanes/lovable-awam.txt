@@ -538,6 +538,7 @@ src/i18n/ur-PK.json
 src/i18n/vi-VN.json
 src/i18n/zh-CN.json
 src/lib/00-FOUNDER-TECH-RULE.md
+src/lib/a11y-destructive.test.ts
 src/lib/account-doors.test.ts
 src/lib/account-doors.ts
 src/lib/account-export.ts
