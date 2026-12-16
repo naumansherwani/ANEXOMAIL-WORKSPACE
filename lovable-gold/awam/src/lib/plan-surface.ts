@@ -12,18 +12,6 @@ export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "b
 
 export type AccountKind = "personal" | "business";
 
-/**
- * Which look family a plan wears (BL-AWAM-BPS-28, 16 Dec 2026). The plan decision lives HERE, the one allowed place for
- * tier logic (universal UI guard of 21 Oct 2026, src/lib/tier-guard.test.ts); the skin files only ask this function.
- * basic / pro = their own locked colours; business / business_pro = the approved Hub colours; every other value = none.
- */
-export type SkinFamily = "basic_pro" | "business";
-export function skinFamily(plan: unknown): SkinFamily | null {
-  if (plan === "basic" || plan === "pro") return "basic_pro";
-  if (plan === "business" || plan === "business_pro") return "business";
-  return null;
-}
-
 export type SurfaceHosts = {
   publicMailHost: boolean;
   aiHost: boolean;
