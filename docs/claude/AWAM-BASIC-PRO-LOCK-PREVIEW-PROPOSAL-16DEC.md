@@ -77,3 +77,7 @@ TESTED 390, 820, 1280: no sideways scroll, no button under 44 px, no page error,
 ## 17 Dec 2026 00:2x PKT: DEMO V2 APPROVED BY HIS WORD (00:19: "YEH DEMO APPROVED HAI CODES PERSERVE KERO REPO MAIN")
 PRESERVED word for word, never edited: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-DEMO-V2-APPROVED-PRESERVE-17DEC.html (sha 41dfa7b52576aa7a). v1 stays in its own preserve file (sha 0385be4da6ed40f2).
 The DEMO is approved. Which F lines become site code (F1, F3, F5, F6 screen only; F2 needs his word and a CORE FREEZE server change; F4 needs his word) is still HIS decision; nothing is coded before it. NOT BUILT, NOT GREEN.
+
+## 17 Dec 2026 00:4x PKT: HIS FINAL WORD, STRICT TIER ISOLATION, ZERO PREVIEWS (supersedes everything above)
+
+His words (00:38): F2 (a free try) refused for good, F4 (a hint dot) refused, no lock card, no preview: each package sees only its own features. The lock-card demos v1 and v2 stay only as history (preserve files never edited, never built). The plan is docs/claude/AWAM-STRICT-TIER-ISOLATION-PLAN-17DEC.md. Standing rule: never propose a free try, a nudge, a dot, a locked button or a preview of a higher package again.
