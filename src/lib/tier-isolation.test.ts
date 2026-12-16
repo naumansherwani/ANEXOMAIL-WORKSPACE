@@ -40,6 +40,7 @@ describe("T3 to T7: no other package's element on a working screen", () => {
       ["src/components/app/work/DecisionLedger.tsx", ["part of Business and above", "part of Business Pro and above"]],
       ["src/components/app/work/PromiseRecovery.tsx", ["Promise recovery is part of", "Your plan is"]],
       ["src/components/app/work/FileContextCard.tsx", ["Included from Business upwards", "The connections map is part of"]],
+      ["src/components/app/work/ConversationTruth.tsx", ["are part of Business and"]],
     ] as const) for (const w of words) expect(code(f)).not.toContain(w);
     expect(code("src/components/app/work/FileContextCard.tsx")).toContain("const graphAllowed = showCrmGraph(billed, null, kind);");
   });

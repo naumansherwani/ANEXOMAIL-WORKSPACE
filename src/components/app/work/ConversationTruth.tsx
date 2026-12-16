@@ -66,17 +66,8 @@ export function ConversationTruth() {
   const timeline = useConversationTimeline(current, lens);
   const collisions = useCollisionScan(current, !!board.data?.collision && !!current);
 
-  if (board.data && !board.data.plan) {
-    return (
-      <section className="space-y-ax-3">
-        <h2 className="ax-heading text-foreground">Conversation truth</h2>
-        <p className="ax-caption text-muted-foreground">
-          Conversation health, the outcome timeline and message provenance are part of Business and
-          above.
-        </p>
-      </section>
-    );
-  }
+  // T6 (his 17 Dec 2026 word): a package without conversation truth sees nothing, no line naming another package.
+  if (board.data && !board.data.plan) return null;
 
   return (
     <section className="space-y-ax-4">

@@ -1568,7 +1568,8 @@ src/lib/trusted-devices-pure.ts ca5f58aa9400c7ce
 src/lib/dns-provider-pure.ts e1cf5a9dccae6364
 src/lib/dns-provider-pure.test.ts 61dd9154f8839552
 src/lib/return-context.ts d5ff29c69418249c
-src/lib/tier-isolation.test.ts 07aae96d11de7942
+src/lib/tier-isolation.test.ts be1c8735db2dfc37
 src/components/app/work/FileContextCard.tsx e0d78d80501dc39c
 src/components/ui/dialog.tsx 015928615a50fa67
 src/routes/checkout.done.tsx 11cca25ab18d0148
+src/components/app/work/ConversationTruth.tsx fb8e3bb8be2ebb07

@@ -16099,6 +16099,13 @@
    "must": "STANDING RULE: never a free try",
    "status": "ok",
    "why": "the checklist and the standing rule"
+  },
+  {
+   "id": "BL-AWAM-TI-27",
+   "file": "src/components/app/work/ConversationTruth.tsx",
+   "must": "if (board.data && !board.data.plan) return null;",
+   "status": "ok",
+   "why": "T6 conversation truth: no line naming another package"
   }
  ]
 }
