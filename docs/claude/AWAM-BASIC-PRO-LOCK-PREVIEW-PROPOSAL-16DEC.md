@@ -67,3 +67,9 @@ The futuristic way, one line each (his word decides):
 
 Web (17 Dec): Amplitude on reverse trials (paid features for a time, then the free plan; its figures are the author's estimates, no study); RevenueCat on hard and soft paywalls (Headspace kept some items free; Rootd made its paywall dismissible; numbers belong to those companies, not to us). No page gives a number that this card doubles conversion.
 STATE: demo only, NOT BUILT, NOT GREEN. Code only after his word code kero.
+
+## 17 Dec 2026 00:2x PKT: demo v2, every package in its original colours (his 00:14 word), v1 kept intact
+v1 PRESERVED word for word: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-DEMO-V1-PRESERVE-17DEC.html (sha 0385be4da6ed40f2), never edited.
+v2 (same artifact, version 2): a package switch with the ORIGINAL colours read from the code: Basic option C (basic-pro-skin-pure.ts), Pro option B (same file), Business and Business Pro the Hub colours (business-skin-pure.ts, the same by his 16 Dec word), Business Max sapphire with the amber rim (max-skin-pure.ts). Business Premium has NO colours of its own in the code yet: the demo shows the plain default look a Premium account shows today (styles.css .dark) and says so; its own colours need his demo and word (P10).
+LOOPHOLES FOUND IN MY OWN DEMO AND FIXED: (1) Pro and above already have Avail., Load, Files and Aim, so the card must NEVER open there: on those packages a click opens the tool straight away (a switch shows the card's colour look only, with a line saying a real person here never sees it); (2) the try button said "on this meeting" for Avail. and Load too: now each tool has its own words; (3) the hint dot had no words for a screen reader: added.
+TESTED 390, 820, 1280: no sideways scroll, no button under 44 px, no page error, the card opens only on Basic, background colour checked for each package.
