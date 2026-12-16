@@ -24,6 +24,9 @@ import {
   type WorkspacePlanId,
 } from "@/lib/plan-surface";
 
+/** T8: the one sentence a person sees on a typed address of a page outside his package (his 17 Dec 2026 word). */
+export const PAGE_NOT_IN_PLAN = "This page is not part of your plan";
+
 // ─── which plan unlocks this surface? ─────────────────────────────────────────
 // Asked of the SAME rules that locked the page (surfaceDenial), never a second list that can drift: try each
 // paid package above the one the person has and take the first that opens the path. If none does (Org / Domains on a
@@ -131,42 +134,13 @@ export function PlanSurfaceGate({ children }: { children: ReactNode }) {
 
   if (!denial) return children;
 
-  const upgradeTo = planThatUnlocks(pathname, billed, {
-    kind,
-    founder: Boolean(session?.user.is_founder),
-    ...hosts,
-  });
-  const kindBound = !upgradeTo && (pathname.startsWith("/app/org") || pathname.startsWith("/app/domains"));
-
+  // T8 (his 17 Dec 2026 00:38 word, strict tier isolation): a typed address of a page outside the package shows ONE plain
+  // line and the way back. No lock picture of another package, no plan card, no upgrade or "see what each package includes"
+  // link. The old card (UpgradePlanCard, planThatUnlocks) stays in this file unmounted, the codes are kept intact.
   return (
     <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto px-ax-4 py-10 sm:px-6 sm:py-12">
       <div className="flex w-full max-w-xl flex-col items-center gap-6 text-center">
-        {/* Lock icon */}
-        <span className="flex size-12 items-center justify-center rounded-2xl border border-border bg-card">
-          <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
-        </span>
-
-        {/* Denial copy */}
-        <div>
-          <h2 className="text-[17px] font-bold text-foreground">
-            {t(denial.title)}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted-foreground">
-            {t(denial.body).replaceAll("{package}", t(copyName))}
-          </p>
-        </div>
-
-        {/* Plan upgrade card — only when a package above this one really opens the page */}
-        {upgradeTo && <UpgradePlanCard planId={upgradeTo} />}
-
-        {kindBound && (
-          <Link
-            to="/app/billing"
-            className="ax-tap ax-focus ax-press inline-flex items-center justify-center rounded-xl border border-border px-4 py-2.5 text-[13px] font-semibold text-foreground"
-          >
-            {t("See what each package includes")}
-          </Link>
-        )}
+        <h2 className="text-[17px] font-bold text-foreground">{t(PAGE_NOT_IN_PLAN)}</h2>
 
         {/* Back link */}
         <Link

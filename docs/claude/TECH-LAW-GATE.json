@@ -15550,30 +15550,30 @@
   {
    "id": "BL-AWAM-BPS-43",
    "file": "src/routes/app.calendar.tsx",
-   "must": "<ProLockButton",
+   "must": "!proCal ? null : (",
    "status": "ok",
-   "why": "Avail. and Load locked on Basic (toolbar)"
+   "why": "T1: Avail. and Load not shown on a package without them; his 17 Dec 2026 00:38/00:46 word, strict tier isolation (re-pointed openly, as strict as before)"
   },
   {
    "id": "BL-AWAM-BPS-44",
    "file": "src/components/app/calendar/CalendarClassic.tsx",
    "must": "label={r === \"availability\" ? t(\"Avail.\") : t(\"Load\")}",
    "status": "ok",
-   "why": "Avail. and Load locked on Basic (classic layout)"
+   "why": "classic layout keeps the real Avail./Load buttons for Pro and above"
   },
   {
    "id": "BL-AWAM-BPS-45",
    "file": "src/components/app/calendar/EventDetail.tsx",
-   "must": "{proCal ? <EventFiles eventId={event.id} /> : <ProLockSection k=\"files\" />}",
+   "must": "{proCal ? <EventFiles eventId={event.id} /> : null}",
    "status": "ok",
-   "why": "files on a meeting: Pro, visible lock on Basic"
+   "why": "T2: files on a meeting not shown on a package without them; his 17 Dec 2026 00:38/00:46 word, strict tier isolation (re-pointed openly, as strict as before)"
   },
   {
    "id": "BL-AWAM-BPS-46",
    "file": "src/components/app/calendar/EventDetail.tsx",
-   "must": "<ProLockSection k=\"aim\" className=\"mt-ax-5\" />",
+   "must": "{proCal ? <OutcomeEditor key={event.id} event={event} /> : null}",
    "status": "ok",
-   "why": "meeting aim: Pro, visible lock on Basic"
+   "why": "T2: meeting aim not shown on a package without it; his 17 Dec 2026 00:38/00:46 word, strict tier isolation (re-pointed openly, as strict as before)"
   },
   {
    "id": "BL-AWAM-BPS-47",
@@ -15917,6 +15917,188 @@
    "status": "ok",
    "why": "A test keeps the banned vendor out of step 2 page code (reads VENDOR-BAN-LIST.json)",
    "must": "the banned vendor is named nowhere in the page code of step 2"
+  },
+  {
+   "id": "BL-AWAM-TI-1",
+   "file": "docs/claude/AWAM-STRICT-TIER-ISOLATION-PLAN-17DEC.md",
+   "must": "| F1 | Strict Tier Boundary |",
+   "status": "ok",
+   "why": "F1 written: each package sees only its own features"
+  },
+  {
+   "id": "BL-AWAM-TI-2",
+   "file": "src/routes/app.calendar.tsx",
+   "must": "// T1 (his 17 Dec 2026 00:38 word, strict tier isolation)",
+   "status": "ok",
+   "why": "T1 calendar toolbar"
+  },
+  {
+   "id": "BL-AWAM-TI-3",
+   "file": "src/components/app/calendar/CalendarClassic.tsx",
+   "must": "!proCal ? null : (",
+   "status": "ok",
+   "why": "T1 classic layout"
+  },
+  {
+   "id": "BL-AWAM-TI-4",
+   "file": "src/components/app/calendar/EventDetail.tsx",
+   "must": "T2 (his 17 Dec 2026 word): no lock, no preview",
+   "status": "ok",
+   "why": "T2 meeting detail"
+  },
+  {
+   "id": "BL-AWAM-TI-5",
+   "file": "src/components/app/mail/ThreadHeaderActions.tsx",
+   "must": "null /* T3 (his 17 Dec 2026 word): no locked chip of another package */",
+   "status": "ok",
+   "why": "T3 mail chips"
+  },
+  {
+   "id": "BL-AWAM-TI-6",
+   "file": "src/components/app/dashboard/Panels.tsx",
+   "must": "if (!proAccess) return null;",
+   "status": "ok",
+   "why": "T4 dashboard analytics"
+  },
+  {
+   "id": "BL-AWAM-TI-7",
+   "file": "src/routes/app.work.tsx",
+   "must": "null /* T5 (his 17 Dec 2026 word): a package without promises sees no ghost box and no upgrade line */",
+   "status": "ok",
+   "why": "T5 work promises"
+  },
+  {
+   "id": "BL-AWAM-TI-8",
+   "file": "src/components/app/work/DecisionLedger.tsx",
+   "must": "if (board.data && !board.data.plan) return null;",
+   "status": "ok",
+   "why": "T6 decision ledger"
+  },
+  {
+   "id": "BL-AWAM-TI-9",
+   "file": "src/components/app/work/PromiseRecovery.tsx",
+   "must": "if (board.data && !board.data.plan.allowed) return null;",
+   "status": "ok",
+   "why": "T6 promise recovery"
+  },
+  {
+   "id": "BL-AWAM-TI-10",
+   "file": "src/components/app/work/FileContextCard.tsx",
+   "must": "const graphAllowed = showCrmGraph(billed, null, kind);",
+   "status": "ok",
+   "why": "T6 connections map only on its packages"
+  },
+  {
+   "id": "BL-AWAM-TI-11",
+   "file": "src/routes/app.crm.setup.tsx",
+   "must": "T7 (his 17 Dec 2026 word): the own count stays, no upgrade link",
+   "status": "ok",
+   "why": "T7 CRM"
+  },
+  {
+   "id": "BL-AWAM-TI-12",
+   "file": "src/components/app/PlanSurfaceGate.tsx",
+   "must": "export const PAGE_NOT_IN_PLAN = \"This page is not part of your plan\";",
+   "status": "ok",
+   "why": "T8 typed address"
+  },
+  {
+   "id": "BL-AWAM-TI-13",
+   "file": "src/routes/app.chat.tsx",
+   "must": "title={forbidden ? \"This page is not part of your plan\" : \"ANEXOChat is not reachable\"}",
+   "status": "ok",
+   "why": "T9 chat"
+  },
+  {
+   "id": "BL-AWAM-TI-14",
+   "file": "src/routes/app.org.emoji.tsx",
+   "must": "<StateBlock title=\"This page is not part of your plan\" body=\"\" />",
+   "status": "ok",
+   "why": "T9 company emoji"
+  },
+  {
+   "id": "BL-AWAM-TI-15",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "{t(\"Billing\") /* T9 (his 17 Dec 2026 word): the plan card never says Upgrade */}",
+   "status": "ok",
+   "why": "T9 plan card"
+  },
+  {
+   "id": "BL-AWAM-TI-16",
+   "file": "src/lib/return-context.ts",
+   "must": "export function workReturnTarget(fallback: string, s: Store | null = store()): string {",
+   "status": "ok",
+   "why": "F3 return target"
+  },
+  {
+   "id": "BL-AWAM-TI-17",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "useEffect(() => rememberWorkPage(pathname), [pathname]);",
+   "status": "ok",
+   "why": "F3 the working page is remembered"
+  },
+  {
+   "id": "BL-AWAM-TI-18",
+   "file": "src/components/site/PlanCheckoutButton.tsx",
+   "must": "workReturnTarget(\"/dashboard\")",
+   "status": "ok",
+   "why": "F3 checkout returns to it"
+  },
+  {
+   "id": "BL-AWAM-TI-19",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "const fromQuery = checkoutReturnOk(search.return_to);",
+   "status": "ok",
+   "why": "F3 loophole closed: only an internal return path"
+  },
+  {
+   "id": "BL-AWAM-TI-20",
+   "file": "src/components/ui/dialog.tsx",
+   "must": "F5 (his 17 Dec 2026 word): the close button is always clear",
+   "status": "ok",
+   "why": "F5 close button"
+  },
+  {
+   "id": "BL-AWAM-TI-21",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub const SIGNED_EXACT_PRICE: &[&str] = &[\"/rpc/billing.subscription\"];",
+   "status": "ok",
+   "why": "F6 the plan and price answer is signed"
+  },
+  {
+   "id": "BL-AWAM-TI-22",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "\\\"price\\\":1",
+   "status": "ok",
+   "why": "F6 the key page says so"
+  },
+  {
+   "id": "BL-AWAM-TI-23",
+   "file": "src/lib/answer-verify.ts",
+   "must": "export const PRICE_VERIFIED: readonly string[] = [\"billing.subscription\"];",
+   "status": "ok",
+   "why": "F6 browser list"
+  },
+  {
+   "id": "BL-AWAM-TI-24",
+   "file": "src/lib/rpc.ts",
+   "must": "if (isPriceVerified(procedure) && sessionToken.get() && (await engineSignsPrice())) {",
+   "status": "ok",
+   "why": "F6 the price only from the verified answer"
+  },
+  {
+   "id": "BL-AWAM-TI-25",
+   "file": "src/lib/tier-isolation.test.ts",
+   "must": "describe(\"T1, T2: the calendar shows a package only its own tools\"",
+   "status": "ok",
+   "why": "the test that keeps every T and F line"
+  },
+  {
+   "id": "BL-AWAM-TI-26",
+   "file": "docs/claude/AWAM-TIER-ISOLATION-CHECKLIST-17DEC.md",
+   "must": "STANDING RULE: never a free try",
+   "status": "ok",
+   "why": "the checklist and the standing rule"
   }
  ]
 }

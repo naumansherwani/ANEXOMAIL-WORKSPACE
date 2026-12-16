@@ -104,8 +104,12 @@ pub const SIGNED_EXACT_S2: &[&str] = &["/rpc/auth.signup", "/rpc/auth.signup.app
 pub const SIGNED_EXACT_S4: &[&str] = &["/rpc/auth.oauth.callback"];
 pub const SIGNED_EXACT_AFTER: &[&str] = &["/rpc/auth.passkey.status", "/rpc/auth.passkey.list", "/rpc/auth.passkey.delete", "/rpc/auth.passkey.register.options", "/rpc/auth.passkey.register.verify", "/rpc/auth.recovery.generate"];
 
+/// F6 "Verified price only" (his 17 Dec 2026 00:38 PKT word): the answer that carries the person's own plan and price is signed
+/// (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal) so the Billing page shows a price only after the kernel checked it.
+/// Exact door only, never a prefix: the checkout and plan-change doors are not touched (billing-sync, his NO TOUCH word).
+pub const SIGNED_EXACT_PRICE: &[&str] = &["/rpc/billing.subscription"];
 pub fn is_signed_path(path: &str) -> bool {
-    SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_S4.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).chain(SIGNED_AREAS_B.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
+    SIGNED_EXACT_PRICE.contains(&path) || SIGNED_EXACT.contains(&path) || SIGNED_EXACT_S2.contains(&path) || SIGNED_EXACT_S4.contains(&path) || SIGNED_EXACT_AFTER.contains(&path) || SIGNED_PREFIXES.iter().chain(SIGNED_AREAS.iter()).chain(SIGNED_AREAS_B.iter()).any(|p| path.starts_with(p)) && path.len() <= 128 && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'-' | b'_'))
 }
 
 /// A nonce is exactly 32 lowercase hex characters (16 random bytes from the browser).

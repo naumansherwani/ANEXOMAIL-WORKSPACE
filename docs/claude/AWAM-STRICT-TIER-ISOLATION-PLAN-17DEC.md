@@ -62,13 +62,6 @@ The Billing page (Settings sidebar > Billing) and the public landing and Plans p
 - F5: one pass over the awam screens for a countdown, a forced pop-up or a close button that is missing; what is found is listed first, then fixed. The old trial countdown is not touched (the trial is rebuilt from zero at the end, his word).
 - F6: the price on the Billing page's own current-plan line is shown only from the signed answer billing.subscription, after the kernel has checked Ed25519 AND ML-DSA-65 and the HMAC (billing. joins the signed areas: ansign_core.rs and answer-verify.ts, the same list kept equal by a test). The other plan cards on Billing still read prices from src/lib/plans.ts; making them verified needs a new signed price-list door, a separate step on his word. The public landing page has no session, so its cards stay as they are.
 
-## Order of the work (each step: code, tests, his WEB line, my live Chrome, then GREEN)
+## Names, not steps (his 00:46 word: "TARTEEB QADAM NAHI HAI ... NAAM SAHI RAKHO")
 
-1. T1 and T2: the calendar shows Basic only its own features.
-2. T3 to T7: the other working screens.
-3. T8: a typed address outside the package.
-4. F3: back to the same page after an upgrade.
-5. F6: the verified price line (Rust + browser, one WEB line).
-6. F5: the honest-screen pass.
-
-Checklist lines and gate ids are written WITH each step's code (the gate looks into the code). No SQL is needed for steps 1 to 4 and 6. Nothing of this is built yet: NOT GREEN.
+The work is named by its series: T1 to T9 and F1, F3, F5, F6 (F2 and F4 removed). The line-by-line checklist with gate ids is docs/claude/AWAM-TIER-ISOLATION-CHECKLIST-17DEC.md. T9 was found in the same look (ANEXOChat refused text, company emoji refused text, the sidebar plan card word "Upgrade"). Today's target (his word): the T series and the F series GREEN.

@@ -157,14 +157,8 @@ export function PromiseRecovery() {
       <p className="ax-caption text-amber-400">Ledger didn&apos;t load: {board.error.message}</p>
     );
   }
-  if (board.data && !board.data.plan.allowed) {
-    return (
-      <p className="ax-caption rounded-xl border border-border px-ax-3 py-ax-3 text-muted-foreground">
-        Promise recovery is part of Business, Business Pro and the AI plans. Your plan is{" "}
-        {board.data.plan.plan}.
-      </p>
-    );
-  }
+  // T6 (his 17 Dec 2026 00:38 word): a package without promise recovery sees nothing, no line that names another package.
+  if (board.data && !board.data.plan.allowed) return null;
 
   return (
     <section className="space-y-ax-3">

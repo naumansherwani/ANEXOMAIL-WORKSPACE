@@ -1,5 +1,6 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { checkoutReturnOk } from "@/lib/return-context";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/site/BrandMark";
 import { reportGlitch } from "@/lib/telemetry";
@@ -31,12 +32,16 @@ function CheckoutDonePage() {
     return_to?: string;
   };
   const checkoutId = search.checkout_id;
-  const stored =
-    typeof window !== "undefined" ? window.sessionStorage.getItem("anexo.pending.return_to") : null;
-  const fromQuery =
-    search.return_to && search.return_to.startsWith("/") && !search.return_to.startsWith("//")
-      ? search.return_to
-      : null;
+  // F3 loophole closed (17 Dec 2026): "/\\host" passed the old check and a browser reads it as another website;
+  // both the stored and the query address now pass the one internal-path rule (policy-return.ts safeReturn).
+  let storedRaw: string | null = null;
+  try {
+    storedRaw = typeof window !== "undefined" ? window.sessionStorage.getItem("anexo.pending.return_to") : null;
+  } catch {
+    storedRaw = null;
+  }
+  const stored = checkoutReturnOk(storedRaw);
+  const fromQuery = checkoutReturnOk(search.return_to);
   const fromKind =
     authStatus === "loading"
       ? null

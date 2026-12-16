@@ -1,4 +1,5 @@
 import { setMaxMode } from "@/lib/max-mode";
+import { rememberWorkPage } from "@/lib/return-context";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PullRefresh } from "@/components/app/PullRefresh";
 import { TouchScrollbar } from "@/components/app/TouchScrollbar";
@@ -119,6 +120,8 @@ function pageHeading(pathname: string): string {
 export function AppShell({ children }: { children: ReactNode }) {
   const { open, setOpen } = useCommandPalette();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // F3 (his 17 Dec 2026 00:38 word): remember the working page, so after an upgrade the person lands back on it.
+  useEffect(() => rememberWorkPage(pathname), [pathname]);
   const navigate = useNavigate();
   const { session, organisation, refresh, signOut } = useAuth();
   useLiveEvents(); // B4: one shared WebTransport push connection for every plan and account kind
@@ -460,7 +463,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {t(copyName)}
                     </span>
                     <span className="shrink-0 text-[10px] font-semibold text-primary">
-                      {billed === "business_pro" || billed === "business_max" ? t("Billing") : t("Upgrade")}
+                      {t("Billing") /* T9 (his 17 Dec 2026 word): the plan card never says Upgrade */}
                     </span>
                   </>
                 )}

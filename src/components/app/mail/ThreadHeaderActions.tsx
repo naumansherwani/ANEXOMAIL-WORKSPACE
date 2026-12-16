@@ -4,7 +4,6 @@ import { useState } from "react";
 import { NewMeeting } from "@/components/app/calendar/NewMeeting";
 import { DiscussInChat } from "@/components/app/mail/DiscussInChat";
 import { ThreadRescue } from "@/components/app/mail/ThreadRescue";
-import { FeatureGate } from "@/components/app/FeatureGate";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -171,7 +170,7 @@ export function ThreadHeaderActions({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <FeatureGate allowed={false} requires="pro" label="Snooze" variant="chip" />
+        null /* T3 (his 17 Dec 2026 word): no locked chip of another package */
       )}
 
 
@@ -218,7 +217,7 @@ export function ThreadHeaderActions({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <FeatureGate allowed={false} requires="pro" label="Shared inbox" variant="chip" />
+        null /* T3: no locked chip */
       )}
 
       <DropdownMenu>

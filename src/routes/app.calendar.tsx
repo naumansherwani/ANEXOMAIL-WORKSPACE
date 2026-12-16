@@ -33,7 +33,6 @@ import { ExternalEventDetail } from "@/components/app/calendar/OutsideCalendars"
 import { isExternalId, lookup, mergeEvents, useSubEvents } from "@/lib/calendar-subs";
 import { IcsImportPanel, IcsPickButton, type LoadedIcs } from "@/components/app/calendar/IcsImport";
 import { NewMeeting } from "@/components/app/calendar/NewMeeting";
-import { ProLockButton } from "@/components/app/calendar/ProLock";
 import { useProCalendar } from "@/lib/use-pro-calendar";
 import { CalendarClassic } from "@/components/app/calendar/CalendarClassic";
 import { TimeGrid } from "@/components/app/calendar/TimeGrid";
@@ -658,16 +657,9 @@ function CalendarExpanded() {
     return `${wr.start.toLocaleDateString(undefined, { day: "numeric", month: "short" })} – ${new Date(wr.end.getTime() - 1).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
   };
 
-  // Pro tools as Basic sees them (his 16 Dec 2026 07:29 word): the button stays, with a lock and one line of what it does.
+  // T1 (his 17 Dec 2026 00:38 word, strict tier isolation): a package that does not have Avail. and Load sees no button at all, no lock, no preview.
   const railButton = (r: "availability" | "load", label: string) =>
-    !proCal ? (
-      <ProLockButton
-        key={r}
-        k={r}
-        label={label}
-        className="ax-press ax-hit ax-caption rounded-full border border-border px-2.5 py-1 font-semibold text-muted-foreground transition-colors"
-      />
-    ) : (
+    !proCal ? null : (
     <button
       key={r}
       type="button"

@@ -13,7 +13,7 @@
 
 import { ApiError, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
-import { engineHasAccountDoors, isAfterVerified, isVerifiedProcedure, rpcVerified, verificationNotTried } from "./answer-verify";
+import { engineHasAccountDoors, engineSignsPrice, isAfterVerified, isPriceVerified, isVerifiedProcedure, rpcVerified, verificationNotTried } from "./answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -31,6 +31,16 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   // S2 and S3 (13 Dec 2026): the passkey doors after sign-in carry the four proofs too, when the engine has the account doors. If the check can not even be
   // tried (no kernel, no ticket, no key page) the plain road below answers; an answer that arrived and failed its check is shown as Data unavailable.
   if (isAfterVerified(procedure) && sessionToken.get() && (await engineHasAccountDoors())) {
+    try {
+      return await rpcVerified<T>(procedure, input);
+    } catch (e) {
+      if (!verificationNotTried(e)) throw e;
+    }
+  }
+
+  // F6 "Verified price only" (his 17 Dec 2026 word): the plan and price answer carries the four proofs when the engine signs it. An answer that
+  // arrived and failed its check is Data unavailable, so no unverified price is ever shown; if the check can not even be tried the plain road answers.
+  if (isPriceVerified(procedure) && sessionToken.get() && (await engineSignsPrice())) {
     try {
       return await rpcVerified<T>(procedure, input);
     } catch (e) {
