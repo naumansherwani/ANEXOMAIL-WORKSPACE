@@ -26,7 +26,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useUniversalSearch } from "@/lib/contacts";
 import { founderSurfaceAllowed } from "@/lib/host";
-import { ADMIN_SECTIONS, MAIL_FOLDERS } from "@/lib/ia";
+import { ADMIN_SECTIONS, mailFoldersFor } from "@/lib/ia";
 import { useLocale } from "@/lib/i18n";
 import {
   showAdmin,
@@ -34,6 +34,7 @@ import {
   showCrm,
   showDomains,
   showOrg,
+  showProMailTools,
   showWork,
   surfaceFromSession,
 } from "@/lib/plan-surface";
@@ -220,7 +221,7 @@ export function CommandPalette({
         </CommandGroup>
 
         <CommandGroup heading={t("Mail")}>
-          {MAIL_FOLDERS.map((f) => (
+          {mailFoldersFor(showProMailTools(billed, null, kind)).map((f) => (
             <CommandItem
               key={f.id}
               value={`mail ${f.label}`}

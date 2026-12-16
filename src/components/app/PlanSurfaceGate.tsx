@@ -14,6 +14,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Lock, Sparkles } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { PLEASE_UPGRADE, PlanBillingButton } from "@/components/app/PlanBillingButton";
 import { useAuth } from "@/lib/auth";
 import { founderSurfaceAllowed, isAiHost, isPublicMailHost } from "@/lib/host";
 import { useLocale } from "@/lib/i18n";
@@ -141,6 +142,8 @@ export function PlanSurfaceGate({ children }: { children: ReactNode }) {
     <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto px-ax-4 py-10 sm:px-6 sm:py-12">
       <div className="flex w-full max-w-xl flex-col items-center gap-6 text-center">
         <h2 className="text-[17px] font-bold text-foreground">{t(PAGE_NOT_IN_PLAN)}</h2>
+        <p className="-mt-4 text-[13px] text-muted-foreground">{t(PLEASE_UPGRADE)}</p>
+        <PlanBillingButton />
 
         {/* Back link */}
         <Link

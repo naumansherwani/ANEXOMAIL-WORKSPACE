@@ -58,6 +58,11 @@ export const MAIL_FOLDERS: { id: MailFolder; label: string }[] = [
   { id: "trash", label: "Trash" },
 ];
 
+/** T3b (his 17 Dec 2026 00:38 word): the Snoozed folder belongs to the Pro mail tools, so Basic never sees it. */
+export function mailFoldersFor(proMail: boolean): { id: MailFolder; label: string }[] {
+  return proMail ? MAIL_FOLDERS : MAIL_FOLDERS.filter((f) => f.id !== "snoozed");
+}
+
 export function isMailFolder(value: string): value is MailFolder {
   return MAIL_FOLDERS.some((f) => f.id === value);
 }

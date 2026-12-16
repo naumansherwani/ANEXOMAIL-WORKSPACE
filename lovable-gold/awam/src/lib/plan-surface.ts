@@ -466,6 +466,12 @@ export function surfaceDenial(pathname: string, opts: SurfaceOpts): SurfaceDenia
       body: "Basic, Pro, Business and Business Pro have no AI.",
     };
   }
+  // T3b (his 17 Dec 2026 00:38 word, strict tier isolation): snooze is a Pro tool (server mail.snooze is Pro+),
+  // so a typed /app/mail/snoozed on Basic gets the one plain line, never an empty folder of another package.
+  if (path === "/app/mail/snoozed" || path.startsWith("/app/mail/snoozed/")) {
+    if (showProMailTools(opts.plan, null, kind)) return null;
+    return { title: "This page is not part of your plan", body: "" };
+  }
   if (path.startsWith("/app/chat")) {
     if (showChat(opts.plan, null, kind)) return null;
     return {

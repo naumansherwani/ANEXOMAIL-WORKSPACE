@@ -39,3 +39,19 @@ F6 honest limit: the other plan cards on the Billing page still read their price
 Not touched: AI side text ("Jimmy is available on Business plans", AI code stays by his word); the old files ProLock.tsx, FeatureGate.tsx, LockedAnalyticsGhost, LockedProWorkPreview and UpgradePlanCard stay on disk unmounted (codes intact). The server refusals stay (Avail., Files, Aim, Load refused for Basic in cal_core.rs; rooms refused for Basic and Pro in rooms_core.rs).
 
 Today's target (his word): the T series and the F series GREEN = his WEB line, then my live Chrome look on a Basic account (no Avail., Load, files, aim, chips, ghost boxes or upgrade lines), then GREEN with the date.
+
+## T3b (found in my live Chrome look on basic.test, 17 Dec 2026 01:1x PKT, autofixed)
+| Line | What | Gate id |
+|---|---|---|
+| T3b-1 | Basic Mail folder list had "Snoozed" although snooze is a Pro tool (server mail.snooze is Pro+): now hidden for Basic (ia.ts mailFoldersFor) | BL-AWAM-TI-28 |
+| T3b-2 | typed /app/mail/snoozed on Basic = "This page is not part of your plan" (plan-surface.ts surfaceDenial) | BL-AWAM-TI-29 |
+| T3b-3 | desktop mail rail and Cmd+K use the plan list | BL-AWAM-TI-30, 32 |
+| T3b-4 | phone and tablet folder chips (app.mail.$folder.tsx) still list Snoozed: the file is CORE FREEZE, waits for his own unfreeze line | (none yet) |
+
+## Upgrade line on the not-in-plan page (his 17 Dec 2026 01:18 PKT word)
+His words: "This page is not part of your plan / Back to dashboard YAHAN PE ADD KERO OR PLEASE UPGRADE YOUR PLAN AUR WAHAN PE BILLING KA BANA HO ICON USE PE CLICK KER KE WOH USER BILLING PAGE PE REDIRECT HOGA."
+| Line | What | Gate id |
+|---|---|---|
+| U-1 | shared words "or please upgrade your plan" and a Billing button with the card icon, to /app/billing (PlanBillingButton.tsx); names no package, no price | BL-AWAM-TI-33, 34 |
+| U-2 | typed address page (PlanSurfaceGate.tsx): line, Billing button, Back to dashboard | BL-AWAM-TI-35 |
+| U-3 | ANEXOChat refused, Company emoji refused, CRM setup refused: same line and button | BL-AWAM-TI-36, 37, 38 |

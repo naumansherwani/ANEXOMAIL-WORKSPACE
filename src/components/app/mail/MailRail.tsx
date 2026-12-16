@@ -18,7 +18,9 @@ import { useState, type ComponentType } from "react";
 
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
 import { SkeletonLine } from "@/components/state/Skeletons";
-import { MAIL_FOLDERS, type MailFolder } from "@/lib/ia";
+import { mailFoldersFor, type MailFolder } from "@/lib/ia";
+import { useAuth } from "@/lib/auth";
+import { showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
 import { useLocale } from "@/lib/i18n";
 import { useAccounts, useFolderCounts, useLabels, type MailAccount } from "@/lib/mail";
 import { addressTone } from "@/lib/mail-identity";
@@ -62,6 +64,9 @@ export function MailRail({
   const counts = useFolderCounts();
   const { t } = useLocale();
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const { session, organisation } = useAuth();
+  const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
+  const proMail = showProMailTools(billed, null, kind);
 
   return (
     <div className="hidden w-[13rem] shrink-0 flex-col gap-ax-4 overflow-y-auto border-r border-border bg-sidebar/60 p-ax-3 lg:flex">
@@ -76,7 +81,7 @@ export function MailRail({
         </button>
       )}
       <nav className="flex flex-col gap-0.5">
-        {MAIL_FOLDERS.map((f) => {
+        {mailFoldersFor(proMail).map((f) => {
           const Icon = FOLDER_ICON[f.id];
           const unread = counts.data?.folders[f.id]?.unread ?? 0;
           const active = f.id === folder;

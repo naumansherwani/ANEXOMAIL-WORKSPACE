@@ -236,6 +236,7 @@ src/components/app/HScroll.tsx
 src/components/app/MaxSkin.tsx
 src/components/app/MobileNav.tsx
 src/components/app/Panel.tsx
+src/components/app/PlanBillingButton.tsx
 src/components/app/PlanSurfaceGate.tsx
 src/components/app/PullRefresh.tsx
 src/components/app/TouchScrollbar.tsx

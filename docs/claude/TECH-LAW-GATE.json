@@ -16012,9 +16012,9 @@
   {
    "id": "BL-AWAM-TI-14",
    "file": "src/routes/app.org.emoji.tsx",
-   "must": "<StateBlock title=\"This page is not part of your plan\" body=\"\" />",
+   "must": "<StateBlock title=\"This page is not part of your plan\" body={PLEASE_UPGRADE} action={<PlanBillingButton />} />",
    "status": "ok",
-   "why": "T9 company emoji"
+   "why": "T9 company emoji | re-pointed openly by his 17 Dec 2026 01:18 word (upgrade line + Billing button), as strict as before"
   },
   {
    "id": "BL-AWAM-TI-15",
@@ -16106,6 +16106,76 @@
    "must": "if (board.data && !board.data.plan) return null;",
    "status": "ok",
    "why": "T6 conversation truth: no line naming another package"
+  },
+  {
+   "id": "BL-AWAM-TI-28",
+   "file": "src/lib/ia.ts",
+   "must": "return proMail ? MAIL_FOLDERS : MAIL_FOLDERS.filter((f) => f.id !== \"snoozed\");",
+   "status": "ok",
+   "why": "T3b Basic never sees the Snoozed folder (Pro mail tool) (his 17 Dec 2026 00:38 word, found in my live Chrome look 17 Dec 01:1x)"
+  },
+  {
+   "id": "BL-AWAM-TI-29",
+   "file": "src/lib/plan-surface.ts",
+   "must": "if (path === \"/app/mail/snoozed\" || path.startsWith(\"/app/mail/snoozed/\")) {",
+   "status": "ok",
+   "why": "T3b typed /app/mail/snoozed on Basic gets the plain line (his 17 Dec 2026 00:38 word, found in my live Chrome look 17 Dec 01:1x)"
+  },
+  {
+   "id": "BL-AWAM-TI-30",
+   "file": "src/components/app/mail/MailRail.tsx",
+   "must": "{mailFoldersFor(proMail).map((f) => {",
+   "status": "ok",
+   "why": "T3b mail rail uses the plan folder list (his 17 Dec 2026 00:38 word, found in my live Chrome look 17 Dec 01:1x)"
+  },
+  {
+   "id": "BL-AWAM-TI-32",
+   "file": "src/components/app/CommandPalette.tsx",
+   "must": "{mailFoldersFor(showProMailTools(billed, null, kind)).map((f) => (",
+   "status": "ok",
+   "why": "T3b Cmd+K lists only the plan's folders (his 17 Dec 2026 00:38 word, found in my live Chrome look 17 Dec 01:1x)"
+  },
+  {
+   "id": "BL-AWAM-TI-33",
+   "file": "src/components/app/PlanBillingButton.tsx",
+   "must": "export const PLEASE_UPGRADE = \"or please upgrade your plan\";",
+   "status": "ok",
+   "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
+  },
+  {
+   "id": "BL-AWAM-TI-34",
+   "file": "src/components/app/PlanBillingButton.tsx",
+   "must": "to=\"/app/billing\"",
+   "status": "ok",
+   "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
+  },
+  {
+   "id": "BL-AWAM-TI-35",
+   "file": "src/components/app/PlanSurfaceGate.tsx",
+   "must": "<PlanBillingButton />",
+   "status": "ok",
+   "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
+  },
+  {
+   "id": "BL-AWAM-TI-36",
+   "file": "src/routes/app.chat.tsx",
+   "must": "action={forbidden ? <PlanBillingButton /> : undefined}",
+   "status": "ok",
+   "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
+  },
+  {
+   "id": "BL-AWAM-TI-37",
+   "file": "src/routes/app.org.emoji.tsx",
+   "must": "body={PLEASE_UPGRADE} action={<PlanBillingButton />}",
+   "status": "ok",
+   "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
+  },
+  {
+   "id": "BL-AWAM-TI-38",
+   "file": "src/routes/app.crm.setup.tsx",
+   "must": "<PlanBillingButton />",
+   "status": "ok",
+   "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
   }
  ]
 }

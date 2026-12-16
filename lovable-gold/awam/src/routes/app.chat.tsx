@@ -29,6 +29,7 @@ import { MessageTruth } from "@/components/app/chat/MessageTruth";
 import { VideoCallOverlay } from "@/components/app/chat/VideoCall";
 import { WorkStrip } from "@/components/app/chat/WorkStrip";
 import { DetailPanel, EmptyState, ListPanel } from "@/components/app/Panel";
+import { PLEASE_UPGRADE, PlanBillingButton } from "@/components/app/PlanBillingButton";
 import { StateBlock } from "@/components/state/StateBlock";
 import { Button } from "@/components/ui/button";
 import {
@@ -217,9 +218,10 @@ function ChatPage() {
           title={forbidden ? "This page is not part of your plan" : "ANEXOChat is not reachable"}
           body={
             forbidden
-              ? "" /* T9 (his 17 Dec 2026 word): no line that names another package */
+              ? PLEASE_UPGRADE /* T9 + his 17 Dec 01:18 word: no other package named, only the way to Billing */
               : (bootstrap.error?.message ?? "The workspace server did not answer.")
           }
+          action={forbidden ? <PlanBillingButton /> : undefined}
         />
       </div>
     );

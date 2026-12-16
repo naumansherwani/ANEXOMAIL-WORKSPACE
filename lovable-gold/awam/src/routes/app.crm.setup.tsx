@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { PLEASE_UPGRADE, PlanBillingButton } from "@/components/app/PlanBillingButton";
+
 import { SectionTitle } from "@/components/app/crm/CrmBits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,6 +107,12 @@ function Gate({ error }: { error: ApiError | null }) {
       </p>
       {/* T7 (his 17 Dec 2026 word): a refused page names no other package and has no plans link */}
       {!locked && <p className="ax-caption mt-1 text-muted-foreground">{error.message}</p>}
+      {locked && (
+        <div className="mt-2 flex flex-col items-start gap-3">
+          <p className="ax-caption text-muted-foreground">{PLEASE_UPGRADE}</p>
+          <PlanBillingButton />
+        </div>
+      )}
     </div>
   );
 }

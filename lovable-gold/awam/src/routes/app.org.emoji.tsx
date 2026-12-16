@@ -7,6 +7,7 @@ import { Trash2, Upload } from "lucide-react";
 import { CompanyImg, useCompanyPack } from "@/components/app/compose/emoji/CompanyEmoji";
 import { addEmoji, removeEmoji } from "@/components/app/compose/emoji/companyEmoji";
 import { cleanCode, codeFromFile, fileProblem, quotaLabel, quotaTone } from "@/components/app/compose/emoji/company_emoji_pure";
+import { PLEASE_UPGRADE, PlanBillingButton } from "@/components/app/PlanBillingButton";
 import { StateBlock } from "@/components/state/StateBlock";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ function EmojiAdminPage() {
   const q = pack.quota, tone = quotaTone(q);
 
   if (!organisation) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="No organisation yet" body="Create your organisation first: the company emoji live inside it." /></div>;
-  if (pack.available && !q.enabled) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="This page is not part of your plan" body="" /></div>;
+  if (pack.available && !q.enabled) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="This page is not part of your plan" body={PLEASE_UPGRADE} action={<PlanBillingButton />} /></div>;
   if (!pack.available) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="Company emoji could not be loaded" body="Check your connection and try again in a moment." /></div>;
 
   const pick = (f: File | null) => {

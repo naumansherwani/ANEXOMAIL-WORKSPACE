@@ -113,3 +113,49 @@ describe("F6: a price only from the verified answer", () => {
     expect(code("src/lib/rpc.ts")).toContain("if (isPriceVerified(procedure) && sessionToken.get() && (await engineSignsPrice())) {");
   });
 });
+
+describe("T3b snoozed folder", () => {
+  test("Basic gets no Snoozed folder, Pro does", async () => {
+    const { mailFoldersFor } = await import("./ia");
+    expect(mailFoldersFor(false).some((f) => f.id === "snoozed")).toBe(false);
+    expect(mailFoldersFor(true).some((f) => f.id === "snoozed")).toBe(true);
+  });
+  test("a typed /app/mail/snoozed on Basic gets the plain line", async () => {
+    const { surfaceDenial } = await import("./plan-surface");
+    const d = surfaceDenial("/app/mail/snoozed", { plan: "basic", kind: "business" } as never);
+    expect(d?.title).toBe("This page is not part of your plan");
+    expect(surfaceDenial("/app/mail/snoozed", { plan: "pro", kind: "business" } as never)).toBeNull();
+    expect(surfaceDenial("/app/mail/inbox", { plan: "basic", kind: "business" } as never)).toBeNull();
+  });
+  test("rail and palette use the plan list", () => {
+    const rail = readFileSync(join(root, "src/components/app/mail/MailRail.tsx"), "utf8");
+    const pal = readFileSync(join(root, "src/components/app/CommandPalette.tsx"), "utf8");
+    expect(rail).toContain("{mailFoldersFor(proMail).map((f) => {");
+    expect(pal).toContain("{mailFoldersFor(showProMailTools(billed, null, kind)).map((f) => (");
+    expect(rail).not.toContain("MAIL_FOLDERS.map");
+    expect(pal).not.toContain("MAIL_FOLDERS.map");
+  });
+});
+
+describe("his 17 Dec 01:18 word: upgrade line and Billing button", () => {
+  const read = (f: string) => readFileSync(join(root, f), "utf8");
+  test("one shared button goes to Billing with its icon and the exact words", () => {
+    const b = read("src/components/app/PlanBillingButton.tsx");
+    expect(b).toContain('export const PLEASE_UPGRADE = "or please upgrade your plan";');
+    expect(b).toContain('to="/app/billing"');
+    expect(b).toContain("<CreditCard");
+    expect(b).not.toMatch(/Business Pro|Premium|Business Max/);
+  });
+  test("every not-in-plan place shows the line and the button", () => {
+    for (const f of [
+      "src/components/app/PlanSurfaceGate.tsx",
+      "src/routes/app.chat.tsx",
+      "src/routes/app.org.emoji.tsx",
+      "src/routes/app.crm.setup.tsx",
+    ]) {
+      const s = read(f);
+      expect(s).toContain("PLEASE_UPGRADE");
+      expect(s).toContain("<PlanBillingButton />");
+    }
+  });
+});

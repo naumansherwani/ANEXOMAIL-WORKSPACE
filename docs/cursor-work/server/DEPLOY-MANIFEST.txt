@@ -54,8 +54,8 @@ src/components/site/LeadForm.tsx 3f0473d62186d8ce
 src/routes/get-started.tsx 2398310eaba2fb77
 src/lib/ics.ts e5b885bb1f9e0ba8
 src/components/app/calendar/IcsImport.tsx 4f9a9943bcf9ad9a
-src/components/app/PlanSurfaceGate.tsx 26006481ef55563e
-src/lib/plan-surface.ts caa2206d358610c2
+src/components/app/PlanSurfaceGate.tsx 5bbc0a0512a3957b
+src/lib/plan-surface.ts 4d44052ee31058e7
 src/components/app/dashboard/Greeting.tsx 1e2d4a94fa193fc3
 src/components/app/dashboard/Panels.tsx 2a7d71371f668df4
 src/components/app/mail/InboxWelcome.tsx 52450784b63156ac
@@ -93,13 +93,13 @@ src/routes/app.integrations.tsx b4ab2081c60c20da
 src/lib/workspace-i18n.ts 616c123f5cf62ede
 src/routes/app.settings.ai.tsx 67d3e1596be41f2a
 src/routes/pages.tsx 80fd3458856e759b
-src/lib/ia.ts 6b9286758f761225
+src/lib/ia.ts 7380c1bf65b21302
 src/lib/migration-report.ts 891244cee18a2821
 src/lib/migration.ts d0b8fbc0336aea9c
 src/routes/app.admin.migrate.tsx 2c150b039eb1f772
 src/components/app/migrate/ImportMailPage.tsx 1142ff3adc903f76
 src/routes/app.import.tsx c85edcdc1d377621
-src/components/app/mail/MailRail.tsx 5d9b47e313ccf85c
+src/components/app/mail/MailRail.tsx c1b1f197228693bd
 src/components/app/mail/InlineReply.tsx 0e7651daf97547dc
 src/components/app/mail/SafeMailBody.tsx 7a4300d05d51dc7e
 src/lib/domains.ts 052e23e095640358
@@ -756,7 +756,7 @@ docs/packages/crm/CRM-PHASES.md 8c73cb63b1728465
 docs/packages/pro/PRO-VS-ZOHO.md 91e91139e72a9ef1
 src/components/app/crm/PipelineBoard.tsx 0bc114b19c96ecd6
 src/lib/crm-setup.ts 74f603ec604a6dc6
-src/routes/app.crm.setup.tsx ce6045ea98db24f7
+src/routes/app.crm.setup.tsx 78f5ecabc0e30d43
 src/routes/f.$slug.tsx 030e29bc6d1514c2
 docs/cursor-work/sql/DIAG_crm_pipeline_update.sql f357724b87b8febb
 docs/cursor-work/RULE-52-PROOF.md 3142a3301de72a7b
@@ -1060,7 +1060,7 @@ server/founder/src/tls256.rs 400bf10e91f27f16
 docs/cursor-work/server/founder-tls256.sh 5d6043b012f67b18
 docs/cursor-work/sql/E119_founder_tls_posture.sql b2a16c82148d3857
 docs/cursor-work/sql/CHECK_E119.sql 8a79e357ded727d0
-src/components/app/CommandPalette.tsx 12a0fd1cf3105c1a
+src/components/app/CommandPalette.tsx 3a7332f2e6676ff9
 src/lib/dashboard.ts 66e8a7d64fa8e599
 src/routes/app.admin.addresses.tsx cb8efe1f397d00f0
 docs/claude/BLUEPRINT-ABC-01NOV.md fb17035c855ee894
@@ -1173,7 +1173,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 995fce0cbe4a1777
+lovable-gold/MANIFEST.sha256 bfeff89d64f1f920
 lovable-gold/awam/server/routes/auth.ts 6d3f02858729d31e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts efa6dc805542a38d
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 32a41b534e428d91
@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv 40570bcb253371f1
-lanes/awam.txt 27e1a5a72877c977
+lanes/ALL-FILES.csv eb81ec3e4938816c
+lanes/awam.txt 24305a576ec155b1
 lanes/docs.txt 3e8d6d3bb7cb5fe3
 lanes/founder.txt 2a2034ca55d402cf
 lanes/shared.txt b621edd536db2ea7
-lovable-gold/README.md 99a9ac57eb4cba81
+lovable-gold/README.md 85c5dcdc948593b0
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1258,7 +1258,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md c1e352166a1aea5f
 docs/claude/RESUME-POINT.md 7452c9a197618912
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 100192506da9980f
+docs/claude/TECH-LAW-GATE.json 3ef7c040ecec72d2
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1300,7 +1300,7 @@ src/components/app/compose/emoji/company_emoji.css a6038f6990981a97
 src/components/app/compose/emoji/company_emoji_pure.test.ts 209bf555579340a0
 src/components/app/compose/emoji/company_emoji_pure.ts 745b00021f3e86c9
 src/routes/app.org.tsx c3a1f12a640bb274
-src/routes/app.org.emoji.tsx 717c4a72c8c62c8b
+src/routes/app.org.emoji.tsx 5e67debe0e952f25
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md 8d26521fef810323
 docs/claude/QC2-PLAN-20NOV.md 963486e05ceb310e
 docs/claude/state/WORKING-NOW.md 53d2b7afb7d2f07c
@@ -1312,7 +1312,7 @@ server/founder/src/fmail_rich_ep.rs ad8e7243fdc1cbb3
 server/founder/src/fmail_mime.rs 1dc561dbd4284236
 docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
-lanes/lovable-awam.txt b9a18ed01a61acdb
+lanes/lovable-awam.txt c88cabff8f7a1bbb
 lanes/lovable-founder.txt fed4cf55e1a215b6
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 6795487786c7aab5
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
@@ -1486,7 +1486,7 @@ src/components/app/dashboard/MaxLauncher.tsx 38423b0d1ff0944f
 src/lib/max-dashboard-pure.test.ts 75285f5a4b0a394b
 src/lib/max-dashboard-pure.ts 1f455c0f26894a4a
 src/lib/max-mode.ts 591276adcc9639fd
-src/routes/app.chat.tsx 28395240567a6186
+src/routes/app.chat.tsx 907ca7f5b7a67217
 src/components/app/chat/ChatRailLink.tsx 0b1951df98a49ca1
 src/components/app/MaxSkin.tsx 704d25e16ea53b4f
 src/lib/max-skin-pure.test.ts 0b77d8b20a026355
@@ -1568,8 +1568,9 @@ src/lib/trusted-devices-pure.ts ca5f58aa9400c7ce
 src/lib/dns-provider-pure.ts e1cf5a9dccae6364
 src/lib/dns-provider-pure.test.ts 61dd9154f8839552
 src/lib/return-context.ts d5ff29c69418249c
-src/lib/tier-isolation.test.ts be1c8735db2dfc37
+src/lib/tier-isolation.test.ts c644846ac7810033
 src/components/app/work/FileContextCard.tsx e0d78d80501dc39c
 src/components/ui/dialog.tsx 015928615a50fa67
 src/routes/checkout.done.tsx 11cca25ab18d0148
 src/components/app/work/ConversationTruth.tsx fb8e3bb8be2ebb07
+src/components/app/PlanBillingButton.tsx 6af40a27592e6687
