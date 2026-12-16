@@ -134,15 +134,12 @@ td.me{outline:2px solid var(--pri2);outline-offset:-2px}
 
 <div class="wrap">
   <h1>Calendar by package</h1>
-  <p class="sub">Strict tier isolation, your word of 17 Dec 2026. Every package sees only its own tools. A tool of another package is not shown at all: no lock, no preview card, no dot, no free try, no "upgrade" line. Built on the approved demo v2 and its original package colours.</p>
-  <div class="note"><b>Demo only.</b> No mock data: where the person's own meetings go the page shows {placeholders}. The real site code for this is written (T1 to T9, F1, F3, F5, F6) and waits for your web line.</div>
 
   <div class="pk" role="group" aria-label="Package">
     <button type="button" data-p="basic" aria-pressed="true">Basic</button><button type="button" data-p="pro" aria-pressed="false">Pro</button>
     <button type="button" data-p="business" aria-pressed="false">Business</button><button type="button" data-p="business_pro" aria-pressed="false">Business Pro</button>
     <button type="button" data-p="business_premium" aria-pressed="false">Business Premium</button><button type="button" data-p="business_max" aria-pressed="false">Business Max</button>
   </div>
-  <p class="pkinfo" id="pkinfo"></p>
 
   <div class="cal" id="cal">
     <div class="bar">
@@ -177,44 +174,17 @@ td.me{outline:2px solid var(--pri2);outline-offset:-2px}
 
   <div class="lane">
     <div class="panel">
-      <h3>Sidebar plan card (T9)</h3>
+      <h3>Plan card</h3>
       <div class="plancard"><b id="pcName">Basic</b><span>Billing</span></div>
-      <p class="small">Every package: the card says Billing, never Upgrade.</p>
     </div>
     <div class="panel">
-      <h3>A typed address of another package's page (T8)</h3>
+      <h3>Typed address outside the package</h3>
       <div class="typed"><p>This page is not part of your plan</p><a href="#" onclick="return false">Back to dashboard</a></div>
-      <p class="small">No lock picture, no plan card, no link to another package.</p>
-    </div>
-    <div class="panel">
-      <h3>After an upgrade (F3)</h3>
-      <p class="small" style="margin-top:0">The person is taken straight back to the working page he came from, for example {the calendar}, not to a general start page. Only a page of this site is ever followed.</p>
-      <h3 style="margin-top:12px">Price (F6)</h3>
-      <p class="small" style="margin-top:0">Billing shows the own plan price only after the signed answer is checked on this device (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal). Check failed: no price.</p>
     </div>
   </div>
 
-  <h2>Your table: the calendar by package</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Feature</th><th data-c="basic">Basic</th><th data-c="pro">Pro</th><th data-c="business">Business</th><th data-c="business_pro">Business Pro</th><th data-c="business_premium">Premium</th><th data-c="business_max">Max</th></tr></thead>
-    <tbody id="tb"></tbody>
-  </table></div>
-
-  <h2>F series (your words)</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Name</th><th>Rule</th><th>State</th></tr></thead>
-    <tbody>
-      <tr><td>F1</td><td>Strict Tier Boundary: each package sees only its own features; nothing of another package is shown.</td><td><span class="st ok">in code (T1 to T9)</span></td></tr>
-      <tr><td>F2</td><td>Removed: no free try, no core freeze change.</td><td>removed</td></tr>
-      <tr><td>F3</td><td>Return to exact context after an upgrade.</td><td><span class="st ok">in code</span></td></tr>
-      <tr><td>F4</td><td>Removed: no dot, badge or nudge.</td><td>removed</td></tr>
-      <tr><td>F5</td><td>Honest UI: no countdown, no fake urgency, no forced pop-up, ✕ always clear.</td><td><span class="st ok">in code</span></td></tr>
-      <tr><td>F6</td><td>Verified price only.</td><td><span class="st ok">in code</span></td></tr>
-    </tbody>
-  </table></div>
 </div>
 
-<div id="toast" class="toast" role="status" hidden></div>
 
 <script>
 (function(){
@@ -222,32 +192,14 @@ td.me{outline:2px solid var(--pri2);outline-offset:-2px}
   const rank=p=>ORDER.indexOf(p);
   const LINKS={basic:"1 booking link",pro:"2 booking links",business:"20 booking links",business_pro:"Booking links: unlimited",business_premium:"Booking links: unlimited",business_max:"Booking links: unlimited"};
   const NAMES={basic:"Basic",pro:"Pro",business:"Business",business_pro:"Business Pro",business_premium:"Business Premium",business_max:"Business Max"};
-  const INFO={basic:"Basic: graphite and indigo. Only the Basic calendar tools are on the screen.",
-    pro:"Pro: Hub navy, clean blue line. Pro tools on the screen; Rooms not shown.",
-    business:"Business: the approved Hub colours. Pro tools, Rooms and 20 booking links.",
-    business_pro:"Business Pro: the approved Hub colours. The whole calendar, no cap.",
-    business_premium:"Business Premium: the plain default look (no colours of its own yet). The whole calendar, no cap.",
-    business_max:"Business Max: sapphire with the amber rim. The whole calendar, no cap."};
-  const ROWS=[["Views, new meeting, Find a time, clock, import and export, settings, reminders","basic"],
-    ["Overlap Matrix, meeting cost, Focus Ring","pro"],["Avail., Load","pro"],["Files on a meeting, meeting aim","pro"],["Rooms","business"]];
-  const tb=document.getElementById('tb');
-  function table(p){
-    let h=ROWS.map(([f,need])=>'<tr><td>'+f+'</td>'+ORDER.map(c=>{const y=rank(c)>=rank(need);return '<td class="'+(y?'y':'n')+(c===p?' me':'')+'">'+(y?'yes':'not shown')+'</td>';}).join('')+'</tr>').join('');
-    h+='<tr><td>Booking links</td>'+ORDER.map(c=>'<td class="y'+(c===p?' me':'')+'">'+({basic:"1",pro:"2",business:"20"}[c]||"unlimited")+'</td>').join('')+'</tr>';
-    tb.innerHTML=h;
-  }
   function setPkg(p){
     if(p==='basic') document.documentElement.removeAttribute('data-pkg'); else document.documentElement.setAttribute('data-pkg',p);
     document.querySelectorAll('.pk button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===p)));
-    document.getElementById('pkinfo').textContent=INFO[p];
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',rank(p)>=rank(b.dataset.need)));
     document.getElementById('links').textContent=LINKS[p];
     document.getElementById('pcName').textContent=NAMES[p];
-    table(p);
   }
   document.querySelectorAll('.pk button').forEach(b=>b.addEventListener('click',()=>setPkg(b.dataset.p)));
-  const toast=document.getElementById('toast'); let tt;
-  document.querySelectorAll('.cal .btn').forEach(b=>b.addEventListener('click',()=>{toast.textContent=b.dataset.t+' opens: it is part of this package.';toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,2600);}));
   setPkg('basic');
 })();
 </script>

@@ -407,7 +407,7 @@ c72033766d739ff2dff285537d18f206ba21ffed7e86e16d4bf3ce5f5753fa26  awam/src/compo
 e4ab1c06059abe5b6191618580b6cbe2c6dfd616ff7c094f2647a38d572b043f  awam/src/components/app/trial/TrialStrip.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/work/00-FOUNDER-TECH-RULE.md
 e5c090086235f25bbfd0edf7e7c89a3735c4c89b7d955cb2f31aae198a728617  awam/src/components/app/work/CallRecordPanel.tsx
-7cf382fc90860afb028a759036126b017f862e9a20fed00bef113dd387b45757  awam/src/components/app/work/ConversationTruth.tsx
+fb8e3bb8be2ebb076e064b0bbace836c7b95e5868910f3b497e12d474fb3a4b2  awam/src/components/app/work/ConversationTruth.tsx
 f7ffdecd8ddf0dcd3cff338330f2b3459a14f032777bca7ce866a30847cabf5d  awam/src/components/app/work/DecisionLedger.tsx
 80f0129735ff2b529d56588beeb40c0ae67f868ad55a40dcfeb6c446e3e803b9  awam/src/components/app/work/EmailBridge.tsx
 e0d78d80501dc39c6de64c70535372fa8d4235af807e1ea4b3119fe07ee358e6  awam/src/components/app/work/FileContextCard.tsx
@@ -764,7 +764,7 @@ d04c98ab919b8beae2ab3b752a51e1d46a4b03fc8795c6253da330babd4ac520  awam/src/lib/t
 143e43975c7b6ffb0bf3f5ffce157092cccceb638bdf38ca1e60b2b96001741c  awam/src/lib/text-size.ts
 ad157ce0d6471c756a631ef8a751e73ccb515b6b2b8c0bd69ddf8ef7e97b1a4b  awam/src/lib/tier-guard.baseline.json
 a16e4b160b6f172a898eee3c04b559fb1db95f09c72fa813ccedacd29074e5aa  awam/src/lib/tier-guard.test.ts
-07aae96d11de794220c998a0e20e46961b40d07d524e7c49e6d10f7655e66e47  awam/src/lib/tier-isolation.test.ts
+be1c8735db2dfc377cf03b6e8c8d9541a1e1c7b8ba55e3a3bf2457cc21af8eef  awam/src/lib/tier-isolation.test.ts
 27f58c1aac7047165087e53fc1520b916077deb3d9b0c920a0eee8c93f598092  awam/src/lib/time-grid.test.ts
 67225ce68bd76f3019a2e91379f6505326d2f9b0eda349b2905973dc99443111  awam/src/lib/time-grid.ts
 22f95a3da9a5a275f4e746df8ae9d32ef9a54304901a64a0cd05fd90c9caaed1  awam/src/lib/timeFormat.ts
