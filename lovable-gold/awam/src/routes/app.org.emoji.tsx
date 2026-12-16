@@ -36,7 +36,7 @@ function EmojiAdminPage() {
   const q = pack.quota, tone = quotaTone(q);
 
   if (!organisation) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="No organisation yet" body="Create your organisation first: the company emoji live inside it." /></div>;
-  if (pack.available && !q.enabled) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="Not in your plan" body="Company emoji are part of the Business plans." /></div>;
+  if (pack.available && !q.enabled) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="This page is not part of your plan" body="" /></div>;
   if (!pack.available) return <div className="mx-auto w-full max-w-3xl px-ax-4 py-ax-6 md:px-10 md:py-10"><StateBlock title="Company emoji could not be loaded" body="Check your connection and try again in a moment." /></div>;
 
   const pick = (f: File | null) => {

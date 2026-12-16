@@ -15,6 +15,8 @@ import {
   useVersionDiff,
 } from "@/lib/chat-file-context";
 import { bytesLabel, useFileEngine, useFileVersions } from "@/lib/chat-files";
+import { useAuth } from "@/lib/auth";
+import { showCrmGraph, surfaceFromSession } from "@/lib/plan-surface";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +66,10 @@ export function FileContextCard() {
   const [reason, setReason] = useState("");
 
   const notEntitled = card.data?.allowed === false;
+  // T6 (his 17 Dec 2026 00:38 word, strict tier isolation): the connections map is shown only to a package that has it (Business Pro and above).
+  const { session, organisation } = useAuth();
+  const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
+  const graphAllowed = showCrmGraph(billed, null, kind);
 
   const addLink = () => {
     if (!fileId || objectId.trim().length < 4 || reason.trim().length < 8) return;
@@ -95,13 +101,7 @@ export function FileContextCard() {
         </p>
       </div>
 
-      {notEntitled ? (
-        <StateBlock
-          tone="quiet"
-          title="Included from Business upwards"
-          body="File context, duplicate detection and stale-file warnings are part of the Business plan and above."
-        />
-      ) : files.length === 0 ? (
+      {notEntitled ? null /* T6: no line that names another package */ : files.length === 0 ? (
         <StateBlock
           tone="quiet"
           title="No files yet"
@@ -370,16 +370,14 @@ export function FileContextCard() {
             </div>
           </div>
 
-          <div>
+          {graphAllowed && <div>
             <Button size="sm" variant="outline" onClick={() => setShowGraph((v) => !v)}>
               <Network className="size-3.5" />
               {showGraph ? "Hide connections" : "Show connections"}
             </Button>
             {showGraph &&
               (graph.data?.allowed === false ? (
-                <p className="ax-caption mt-ax-2 text-steel">
-                  The connections map is part of Business Pro and the AI Business plans.
-                </p>
+                null
               ) : (
                 <ul className="mt-ax-2 space-y-1 text-xs text-muted-foreground">
                   {(graph.data?.edges ?? []).map((e, i) => (
@@ -392,7 +390,7 @@ export function FileContextCard() {
                   {(graph.data?.edges ?? []).length === 0 && <li>No recorded connections.</li>}
                 </ul>
               ))}
-          </div>
+          </div>}
         </>
       )}
     </section>

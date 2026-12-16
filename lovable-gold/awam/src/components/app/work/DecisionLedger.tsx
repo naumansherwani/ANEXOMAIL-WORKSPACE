@@ -82,16 +82,8 @@ export function DecisionLedger() {
     );
   };
 
-  if (board.data && !board.data.plan) {
-    return (
-      <section className="space-y-ax-3">
-        <h2 className="ax-heading text-foreground">Decision ledger</h2>
-        <p className="ax-caption text-muted-foreground">
-          Decision ledger is part of Business and above.
-        </p>
-      </section>
-    );
-  }
+  // T6 (his 17 Dec 2026 00:38 word): a package without the decision ledger sees nothing, no line that names another package.
+  if (board.data && !board.data.plan) return null;
 
   return (
     <section className="space-y-ax-3">
@@ -276,11 +268,7 @@ function DecisionDetailView({ id }: { id: string }) {
         </p>
       )}
 
-      {impact?.impact_allowed === false ? (
-        <p className="ax-caption text-muted-foreground">
-          The impact map is part of Business Pro and above.
-        </p>
-      ) : (
+      {impact?.impact_allowed === false ? null /* T6: no line that names another package */ : (
         <>
           <p className="ax-caption text-muted-foreground">
             <Link2 className="mr-1.5 inline size-3.5" aria-hidden="true" />

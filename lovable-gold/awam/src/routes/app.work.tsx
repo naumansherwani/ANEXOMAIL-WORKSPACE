@@ -349,9 +349,7 @@ function WorkPage() {
                 </div>
               </WorkSection>
             </>
-          ) : (
-            <LockedProWorkPreview />
-          )}
+          ) : null /* T5 (his 17 Dec 2026 word): a package without promises sees no ghost box and no upgrade line */}
 
           {/* ── 3. Business+ — promise recovery, file, call, truth ────── */}
           {businessRecord && (

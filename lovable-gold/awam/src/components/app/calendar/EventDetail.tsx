@@ -5,7 +5,6 @@ import { CalendarDays, Download, ListChecks, Repeat, Sparkles } from "lucide-rea
 import { CostMeter, TimeZoneTruthBar, ConflictChip } from "@/components/app/calendar/Bits";
 import { EventFiles } from "@/components/app/calendar/EventFiles";
 import { EventRoom } from "@/components/app/calendar/EventRoom";
-import { ProLockSection } from "@/components/app/calendar/ProLock";
 import { useProCalendar } from "@/lib/use-pro-calendar";
 import { Guests } from "@/components/app/calendar/Guests";
 import { NoteDoc } from "@/components/app/work/NoteDoc";
@@ -97,7 +96,8 @@ export function EventDetail({ id }: { id: string }) {
       <Guests event={event} />
 
       {/* Aim and files are Pro (his 16 Dec 2026 07:29 word); Basic sees them locked with one line of what they do. */}
-      {proCal ? <OutcomeEditor key={event.id} event={event} /> : <ProLockSection k="aim" className="mt-ax-5" />}
+      {/* T2 (his 17 Dec 2026 word): no lock, no preview: a package without the meeting aim sees nothing here. */}
+      {proCal ? <OutcomeEditor key={event.id} event={event} /> : null}
 
       <MetaEditor
         eventId={event.id}
@@ -123,7 +123,7 @@ export function EventDetail({ id }: { id: string }) {
 
       <EventRoom eventId={event.id} from={event.starts_at} to={event.ends_at} isOrganiser />
 
-      {proCal ? <EventFiles eventId={event.id} /> : <ProLockSection k="files" />}
+      {proCal ? <EventFiles eventId={event.id} /> : null}
 
       <section className="mt-ax-6">
         <div className="flex items-center gap-2">

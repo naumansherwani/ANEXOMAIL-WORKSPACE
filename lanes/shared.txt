@@ -183,6 +183,7 @@ admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awam-right-b.png
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script-r52.js
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script-right.js
 admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script.js
+admin-desk/demo/AWAM-STRICT-TIER-CALENDAR-DEMO-17DEC.html
 admin-desk/demo/CASE-DETAIL-U9-DEMO-08DEC.html
 admin-desk/demo/CASE-DETAIL-U9-DEMO-V2-08DEC.html
 admin-desk/demo/CASE-DETAIL-U9-DEMO-V3-08DEC.html

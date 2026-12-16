@@ -22,6 +22,7 @@
  */
 
 import { BrandSpinner } from "@/components/state/BrandLoader";
+import { workReturnTarget } from "@/lib/return-context";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -195,7 +196,7 @@ export function CheckoutButton({
         status === "signed-in"
           ? session?.user.account_kind === "business" && !session.user.onboarded
             ? "/onboarding"
-            : "/dashboard"
+            : workReturnTarget("/dashboard") /* F3 (his 17 Dec 2026 word): back to the working page he came from */
           : "/auth";
 
       await openPolarCheckout({ productKey: pk, endpoint, returnTo });

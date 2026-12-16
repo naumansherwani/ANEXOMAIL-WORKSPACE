@@ -195,6 +195,7 @@ docs/claude/AWAM-STRICT-TIER-ISOLATION-PLAN-17DEC.md
 docs/claude/AWAM-TECH-LAW-FOOTER-20NOV.md
 docs/claude/AWAM-TEST-ACCOUNT-IS-A-REAL-USER-11DEC.md
 docs/claude/AWAM-TEST-ACCOUNT-WAY-10DEC.md
+docs/claude/AWAM-TIER-ISOLATION-CHECKLIST-17DEC.md
 docs/claude/AWAM-USER-AND-DOMAIN-EASE-GAPS-11DEC.md
 docs/claude/AWAM-WAVEB-B0-AUDIT-13DEC.md
 docs/claude/AWAM-WAVEB-FEATURE-CHECKLIST-13DEC.md
@@ -625,6 +626,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-awa
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script-r52.js
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script-right.js
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-SIGNIN-GLOBAL-GRID-demo-script.js
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-STRICT-TIER-CALENDAR-DEMO-17DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/CASE-DETAIL-U9-DEMO-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/CASE-DETAIL-U9-DEMO-V2-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/CASE-DETAIL-U9-DEMO-V3-08DEC.html

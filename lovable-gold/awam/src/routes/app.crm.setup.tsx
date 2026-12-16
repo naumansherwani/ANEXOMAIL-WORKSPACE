@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
@@ -101,16 +101,10 @@ function Gate({ error }: { error: ApiError | null }) {
   return (
     <div className="ax-plane rounded-2xl p-ax-4" role="alert">
       <p className="text-[13px] font-semibold text-foreground">
-        {locked ? "CRM setup is on Pro and above" : "This could not be loaded"}
+        {locked ? "This page is not part of your plan" : "This could not be loaded"}
       </p>
-      <p className="ax-caption mt-1 text-muted-foreground">
-        {locked ? "Pipelines, custom fields, duplicate merge and web forms start with the Pro package." : error.message}
-      </p>
-      {locked && (
-        <Link to="/app/billing" className="ax-press mt-3 inline-block text-[13px] font-semibold underline">
-          See plans
-        </Link>
-      )}
+      {/* T7 (his 17 Dec 2026 word): a refused page names no other package and has no plans link */}
+      {!locked && <p className="ax-caption mt-1 text-muted-foreground">{error.message}</p>}
     </div>
   );
 }
@@ -119,12 +113,11 @@ function CapNote({ used, cap, what }: { used: number; cap: number; what: string 
   return (
     <p className="ax-caption text-muted-foreground">
       {used} of {capText(cap)} {what}
+      {/* T7 (his 17 Dec 2026 word): the own count stays, no upgrade link */}
       {atCap(used, cap) && (
         <>
           {" · "}
-          <Link to="/app/billing" className="font-semibold underline">
-            Upgrade for more
-          </Link>
+          {"limit reached"}
         </>
       )}
     </p>

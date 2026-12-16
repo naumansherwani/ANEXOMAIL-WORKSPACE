@@ -45,15 +45,17 @@ describe("calendar split (his 16 Dec 2026 07:29 word)", () => {
     expect(bookingLinkCap("business")).toBe(20);
     expect(bookingLinkCap("business_pro")).toBeNull();
   });
-  test("the screens are wired: lock on Avail., Load, files, aim; rooms behind the plan", () => {
+  test("the screens are wired (his 17 Dec 2026 word, strict tier isolation): Avail., Load, files and aim are NOT shown on Basic; rooms behind the plan", () => {
     const cal = read("src/routes/app.calendar.tsx");
-    expect(cal).toContain("<ProLockButton");
+    expect(cal).not.toContain("<ProLockButton");
+    expect(cal).toContain("!proCal ? null : (");
     expect(cal).toContain("const proCal = useProCalendar()");
     const classic = read("src/components/app/calendar/CalendarClassic.tsx");
-    expect((classic.match(/<ProLockButton/g) || []).length).toBe(2);
+    expect((classic.match(/<ProLockButton/g) || []).length).toBe(0);
+    expect((classic.match(/!proCal \? null : \(/g) || []).length).toBe(2);
     const det = read("src/components/app/calendar/EventDetail.tsx");
-    expect(det).toContain('<ProLockSection k="files" />');
-    expect(det).toContain('<ProLockSection k="aim"');
+    expect(det).not.toContain("<ProLockSection");
+    expect(det).toContain("{proCal ? <EventFiles eventId={event.id} /> : null}");
     expect(read("src/components/app/calendar/EventRoom.tsx")).toContain("useCalendarRooms()");
     expect(read("src/components/app/calendar/RoomsSettings.tsx")).toContain("useCalendarRooms()");
     // the calendar clock is untouched

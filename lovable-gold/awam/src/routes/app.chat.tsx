@@ -214,10 +214,10 @@ function ChatPage() {
     return (
       <div className="px-6 py-8">
         <StateBlock
-          title={forbidden ? "ANEXOChat is on Business plans" : "ANEXOChat is not reachable"}
+          title={forbidden ? "This page is not part of your plan" : "ANEXOChat is not reachable"}
           body={
             forbidden
-              ? "ANEXOChat is included with Business and Business Pro. Basic and Pro do not include it."
+              ? "" /* T9 (his 17 Dec 2026 word): no line that names another package */
               : (bootstrap.error?.message ?? "The workspace server did not answer.")
           }
         />

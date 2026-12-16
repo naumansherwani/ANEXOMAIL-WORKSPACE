@@ -529,6 +529,9 @@ export function AnalyticsPanel({ enabled, proAccess }: { enabled: boolean; proAc
   const { session, organisation } = useAuth();
   const personal = surfaceFromSession(session?.user, organisation?.slug).kind === "personal";
 
+  // T4 (his 17 Dec 2026 00:38 word, strict tier isolation): a package without Email analytics sees no box, no ghost, no upgrade line.
+  if (!proAccess) return null;
+
   return (
     <DashboardCard
       title={t("Email analytics")}
@@ -536,9 +539,7 @@ export function AnalyticsPanel({ enabled, proAccess }: { enabled: boolean; proAc
       icon={<ArrowUpRight className="size-4" />}
     >
       {/* Basic — locked ghost panel, no real query fired */}
-      {!proAccess ? (
-        <LockedAnalyticsGhost t={t} personal={personal} />
-      ) : (
+      {!proAccess ? null : (
         <CardBody
           query={query}
           endpoint="/api/dashboard/analytics"

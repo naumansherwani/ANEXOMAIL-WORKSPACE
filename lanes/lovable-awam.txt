@@ -717,6 +717,7 @@ src/lib/real-views-only.test.ts
 src/lib/recurrence.ts
 src/lib/release.ts
 src/lib/report-figures.ts
+src/lib/return-context.ts
 src/lib/revenue.ts
 src/lib/rooms.test.ts
 src/lib/rooms.ts
@@ -743,6 +744,7 @@ src/lib/text-size.test.ts
 src/lib/text-size.ts
 src/lib/tier-guard.baseline.json
 src/lib/tier-guard.test.ts
+src/lib/tier-isolation.test.ts
 src/lib/time-grid.test.ts
 src/lib/time-grid.ts
 src/lib/timeFormat.ts
