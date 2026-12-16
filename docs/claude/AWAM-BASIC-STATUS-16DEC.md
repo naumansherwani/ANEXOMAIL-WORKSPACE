@@ -17,3 +17,23 @@ Order: Basic first, then Pro. Everything Basic has is carried into every package
 | Bun-only endpoints | 7 left: billing-sync 5 (his NO TOUCH), old trial 2 (rebuilt at the end) |
 
 Basic is READY TO USE for the awam by his word; the open lines above are finished one by one and this table is updated each time.
+
+## State on 16 Dec 2026, 07:0x PKT (update)
+| Area | State |
+|---|---|
+| Line 5: 250GB monthly transfer (O-59) | GREEN for the meter (WIRED: YES / REAL: YES): my own Chrome tab on basic.test, /app/billing shows "0 GB of 250 GB monthly transfer used" (the words come only from the server answer of dashboard.transfer, checked by the kernel, signed over WebTransport 4, signed HTTP 0), no Data unavailable, no sideways scroll. His SQL and WEB paste was not in his message, so CHECK_E245 is not seen by me. The slow-down at 100% still waits for his unfreeze line of attach_glue.rs. |
+| Dashboard clock | DEMO v2 shown: the calendar's OWN clock (red dot, time with seconds, city) in Basic colours, in the place of the New email button, no New email text; v1 (Founder style) preserved and dropped by his word |
+| Calendar clock | STAYS INTACT by his word (nothing was changed in code; the v1 demo only proposed it) |
+| Calendar restriction | full table: docs/claude/AWAM-BASIC-CALENDAR-FEATURES-16DEC.md (24 features, 17 Basic, 7 Pro); 4 buttons shown on Basic that the server refuses or that the Pro card sells |
+| Bun-only endpoints | 6 (was 7): /api/address already has its Rust twin account.signup.address (the screen asks Rust first), the map row was wrong and is corrected |
+
+## The 6 Bun-only endpoints of Basic, one by one
+| # | Endpoint | What it does | Who calls it | State |
+|---|---|---|---|---|
+| 1 | POST /api/billing/intent | opens a checkout: writes the payment intent in the database first, then asks Polar for the checkout link | Choose plan button, signed in, first purchase | Bun, money path |
+| 2 | POST /api/billing/change-plan | upgrade or downgrade: a new full-price checkout and a record of which old subscription to close; the Rust payment engine (polar-rust-payment :3400) closes the old one only after the new one is active | Upgrade and Convert to business buttons | Bun, money path |
+| 3 | GET /api/billing/intent/:id | the checkout-done page asks the state of one checkout and checks it with Polar | page after Polar checkout | Bun, money path |
+| 4 | POST /api/public/billing/sync | cron, every minute: settles paid or stuck checkouts from Polar's truth; the Rust payment engine also reconciles every 15 minutes | server cron (CRON_SECRET) | Bun, money path |
+| 5 | POST /api/public/billing/guest-intent | checkout for a visitor who is not signed in yet | Get started on the landing page | Bun, money path |
+| 6 | POST /api/trial/sweep | cron, hourly: runs SQL trial_sweep (ends expired trials, releases their names) | server cron (CRON_SECRET) | Bun, old trial |
+Rows 1 to 5 = billing-sync.ts (his NO TOUCH word; Polar and money). Row 6 = old trial (his word: trial rebuilt from zero at the end).

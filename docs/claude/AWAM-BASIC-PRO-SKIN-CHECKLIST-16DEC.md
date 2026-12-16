@@ -74,3 +74,6 @@ NOT DONE ON PURPOSE (his word): accounts ALREADY stored personal are only counte
 - BPS-36 the Billing current-plan line shows the real month ("X of 250 GB monthly transfer used"), warning colour at 70 / 85 / 100. Gate BL-AWAM-BPS-36.
 - BPS-37 the installer carries meterx in the one web line. Gate BL-AWAM-BPS-37.
 - NOT DONE, TOLD: the slow-down at 100 percent lives in server/rust/attach_glue.rs (CORE FREEZE); it needs his own unfreeze line. ANEXOChat files and calls are metered at P11.
+- BPS-38 calendar feature table by package (24 rows, 17 Basic, 7 Pro), his 16 Dec 06:58 word. Gate BL-AWAM-BPS-38.
+- BPS-39 endpoint map: /api/address is RUST-FIRST (account.signup.address); Basic 137 / 131 / 6. Gate BL-AWAM-BPS-39.
+- BPS-40 dashboard clock demo v2 = the calendar's own LiveClock in Basic colours, calendar clock intact; v1 preserved. Gate BL-AWAM-BPS-40.

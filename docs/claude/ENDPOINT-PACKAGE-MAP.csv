@@ -510,7 +510,7 @@ support.ts,GET,/api/public/sla,basic,Account / auth / billing / People / dashboa
 support.ts,GET,/api/support/drafts,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,support.drafts
 support.ts,POST,/api/support/drafts/:id/discard,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,support.draftDiscard
 trial.ts,GET,/api/state,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.signup.state
-trial.ts,GET,/api/address,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+trial.ts,GET,/api/address,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.signup.address
 trial.ts,POST,/api/start,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.signup.start
 trial.ts,POST,/api/claim,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.signup.claim
 trial.ts,POST,/api/security,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,account.signup.security

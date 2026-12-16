@@ -1,0 +1,105 @@
+<title>Basic dashboard clock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Basic package, option C (locked 16 Dec 2026 04:16): src/lib/basic-pro-skin-pure.ts */
+:root{
+  --bg:#0E1014; --bg2:#14171D; --bg3:#1C2130;
+  --card:rgba(24,27,36,.7); --border:rgba(200,205,230,.12); --panel:#1A1E29;
+  --ink:#ECEEF3; --mute:#A3A9B8;
+  --line:#6366F1; --line2:#A5B4FC; --line3:#E0E7FF;
+  --note:#2A2F3D; --red:#ef4444;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,var(--bg3));color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{font-size:12px;color:var(--mute);margin:0 0 18px}
+.top b{color:var(--ink)}
+h1{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--line2);margin:28px 0 10px}
+.frame{border:1px solid var(--border);border-radius:16px;background:var(--card);padding:20px;position:relative;overflow:hidden}
+.frame::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--line),var(--line2),var(--line3))}
+.note{margin-top:10px;border-radius:10px;background:var(--note);color:var(--mute);font-size:12.5px;line-height:1.55;padding:10px 12px}
+.note b{color:var(--ink)}
+
+/* Dashboard greeting, the real Greeting.tsx layout */
+.greet{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.greet .l{min-width:0}
+.greet h2{margin:0;font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.greet .copy{margin:6px 0 0;font-size:12.5px;color:var(--line2)}
+.greet .sent{margin:8px 0 0;font-size:14px;color:var(--mute);max-width:36rem}
+
+/* THE ORIGINAL CLOCK: LiveClock in src/components/app/calendar/TimeBar.tsx, same classes, Basic colours */
+.clock{display:inline-flex;align-items:center;gap:6px;height:28px;white-space:nowrap;border-radius:999px;
+  border:1px solid var(--border);background:color-mix(in srgb,var(--panel) 60%,transparent);padding:0 10px;
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);flex-shrink:0}
+.clock .dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+.clock .city{font-weight:400;color:var(--mute)}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.clock .dot{animation:none}}
+
+/* Calendar toolbar, unchanged */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.calhead .t{font-weight:700;font-size:16px}
+.btns{display:flex;gap:8px}
+.btn{height:36px;min-width:36px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--ink);
+  font:inherit;font-size:13px;font-weight:600;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.globe{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--mute)}
+.fmt{margin-left:auto;display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.fmt span{font-size:11px;font-weight:600;padding:3px 9px;color:var(--mute)}
+.fmt span.on{background:var(--panel);color:var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.tag.new{background:rgba(99,102,241,.18);color:var(--line2)}
+.tag.same{background:rgba(163,169,184,.15);color:var(--mute)}
+@media (max-width:560px){.greet{gap:12px}.fmt{margin-left:0}}
+</style>
+
+<div class="wrap">
+  <p class="top">Demo v2 · <b>Basic</b> package · original colours (option C) · only the dashboard changes</p>
+
+  <h1>1. Dashboard <span class="tag new">Badla</span></h1>
+  <div class="frame">
+    <div class="greet">
+      <div class="l">
+        <h2>Good morning, basic.test ☀️</h2>
+        <p class="copy">Basic</p>
+        <p class="sent">Company mail on your own domain, people and calendar — one surface.</p>
+      </div>
+      <span class="clock" role="timer" data-clock><span class="dot" aria-hidden="true"></span><span data-time>--:--:--</span><span class="city" data-city></span></span>
+    </div>
+  </div>
+  <div class="note"><b>Kya badla:</b> "New email" ka button hata, us ki jagah yahi asli ghadi aayi jo calendar mein hai (wohi lal nuqta, seconds ke saath waqt, shehar). Koi naya design nahi, sirf Basic ke rang. <b>Naya email</b> neeche Quick actions aur Mail page se hi likha jayega.</div>
+
+  <h1>2. Calendar <span class="tag same">Wohi rahega</span></h1>
+  <div class="frame">
+    <div class="calhead">
+      <span class="t">Calendar</span>
+      <span class="btns"><span class="btn" aria-label="More">•••</span><span class="btn">+ Meeting</span></span>
+    </div>
+    <div class="row">
+      <span class="clock" role="timer" data-clock><span class="dot" aria-hidden="true"></span><span data-time>--:--:--</span><span class="city" data-city></span></span>
+      <span class="globe" aria-hidden="true">◎</span>
+      <span class="fmt" aria-hidden="true"><span>Auto</span><span class="on">12h</span><span>24h</span></span>
+    </div>
+  </div>
+  <div class="note"><b>Calendar mein ghadi bilkul waisi hi rahegi</b>, jaisi aap ki tasveer mein hai. Is ka code nahi chhua jayega.</div>
+</div>
+
+<script>
+(function(){
+  var iana = "";
+  try { iana = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  var city = (iana.split("/").pop() || "").replace(/_/g, " ");
+  function tick(){
+    var now = new Date(), s;
+    try { s = now.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit", second:"2-digit", hour12:true}); }
+    catch (e) { s = now.toTimeString().slice(0,8); }
+    document.querySelectorAll("[data-time]").forEach(function(n){ n.textContent = s; });
+  }
+  document.querySelectorAll("[data-city]").forEach(function(n){ n.textContent = city; });
+  document.querySelectorAll("[data-clock]").forEach(function(n){ n.title = iana; });
+  tick(); setInterval(tick, 1000);
+})();
+</script>
