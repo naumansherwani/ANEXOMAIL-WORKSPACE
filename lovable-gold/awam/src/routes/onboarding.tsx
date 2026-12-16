@@ -15,6 +15,7 @@ import { countryList, filterBlocked, LOCAL_BLOCKED } from "@/lib/countries";
 import { setCountry } from "@/lib/signx";
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
+import { signInRouteKind } from "@/lib/workspace-kind-route";
 
 export const Route = createFileRoute("/onboarding")({
   ssr: false,
@@ -71,12 +72,11 @@ function OnboardingPage() {
       return;
     }
     if (autoKind.current || busy || path !== "choose") return;
-    const kind = session.user.account_kind;
-    const stored =
-      typeof window !== "undefined" ? window.sessionStorage.getItem("anexo.pending.workspace_kind") : null;
     // Personal packages are retired (founder 2 Nov 2026): a new account always goes to the company step. Only an account that was ALREADY
     // personal-kind before the retirement keeps its old path, so nobody is locked out.
-    const chosen = kind === "personal" || stored === "personal" ? "personal" : "business";
+    // BL-AWAM-BPS-21 (16 Dec 2026): "already personal" is read from the STORED profile kind, never from account_kind (a guess from the
+    // plan that sent every new Basic and Pro buyer to the personal way).
+    const chosen = signInRouteKind(session.user);
     if (chosen === "business") {
       autoKind.current = true;
       setPath("business-name");

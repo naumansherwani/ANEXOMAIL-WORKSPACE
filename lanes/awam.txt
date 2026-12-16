@@ -278,6 +278,7 @@ docs/cursor-work/server/package-table.py
 docs/cursor-work/server/passkey-proof.py
 docs/cursor-work/server/passkey_patch.py
 docs/cursor-work/server/people-check.sh
+docs/cursor-work/server/personal-kind-look.sh
 docs/cursor-work/server/personal-polar-products.md
 docs/cursor-work/server/pg-local-authschema.sh
 docs/cursor-work/server/pg-local-compare.sh
@@ -540,6 +541,7 @@ docs/cursor-work/sql/CHECK_E240.sql
 docs/cursor-work/sql/CHECK_E241.sql
 docs/cursor-work/sql/CHECK_E242.sql
 docs/cursor-work/sql/CHECK_E243.sql
+docs/cursor-work/sql/CHECK_E244.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -650,6 +652,7 @@ docs/cursor-work/sql/E23_payment_activates_account.sql
 docs/cursor-work/sql/E240_account_class_isolation.sql
 docs/cursor-work/sql/E242_two_id_sign_in_names.sql
 docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql
+docs/cursor-work/sql/E244_workspace_kind_personal_retired.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
@@ -1689,6 +1692,8 @@ src/lib/useClockHealth.ts
 src/lib/utils.ts
 src/lib/visitor-preview.ts
 src/lib/workspace-i18n.ts
+src/lib/workspace-kind-route.test.ts
+src/lib/workspace-kind-route.ts
 src/lib/wt-url.ts
 src/lib/zero-means-zero.test.ts
 src/lib/zoom-prefs.test.ts

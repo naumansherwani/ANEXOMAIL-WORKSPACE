@@ -11,6 +11,7 @@ import { ApiError, sessionToken } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
 import { ANEXOMAIL_DOMAIN, anexomailLocalPart } from "@/lib/anexomail-address";
 import { useAuth } from "@/lib/auth";
+import { signInRouteKind } from "@/lib/workspace-kind-route";
 
 /**
  * Identity claim — email/password account ke baad har awam user ko
@@ -110,14 +111,9 @@ function ClaimPage() {
     setError(null);
     setBusy(true);
     try {
-      const stored =
-        typeof window !== "undefined" ? window.sessionStorage.getItem("anexo.pending.workspace_kind") : null;
-      const kind =
-        stored === "personal" || stored === "business"
-          ? stored
-          : session?.user.account_kind === "personal" || session?.user.account_kind === "business"
-            ? session.user.account_kind
-            : null;
+      // BL-AWAM-BPS-21 (16 Dec 2026): only the kind STORED in the profile decides (never the plan guess in account_kind),
+      // so a new Basic or Pro buyer takes the company way like every package (his 2 Nov and 16 Dec words).
+      const kind = signInRouteKind(session?.user);
 
       if (kind === "personal") {
         // Phase 5 (E17): Rust /rpc/account.signup.claim does claim + workspace +

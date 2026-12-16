@@ -14,6 +14,8 @@
  */
 
 /** The body attribute (the same one the Max look uses; its value names the plan). */
+import { skinFamily } from "./plan-surface";
+
 export const BUSINESS_SKIN_ATTR = "data-axplan";
 
 /** The only plans that wear this look. */
@@ -22,7 +24,7 @@ export type BusinessSkinPlan = (typeof BUSINESS_SKIN_PLANS)[number];
 
 /** True only for business and business_pro. Every other plan (Max, Premium, Basic, Pro, junk) is untouched. */
 export function isBusinessSkin(plan: unknown): plan is BusinessSkinPlan {
-  return plan === "business" || plan === "business_pro";
+  return skinFamily(plan) === "business";
 }
 
 /** The saved line colours of the approved demo (his word: these ARE the Business and Business Pro colours). */

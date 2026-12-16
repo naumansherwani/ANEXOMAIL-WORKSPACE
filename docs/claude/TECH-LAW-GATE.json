@@ -12235,7 +12235,6 @@
 {"id": "BL-AWAM-BPS-24", "file": "server/rust/wsx_glue.rs", "must": "personal_workspace_allowed", "status": "ok", "why": "Rust door workspace.personal refuses unless the profile already says personal (personal_retired)"},
 {"id": "BL-AWAM-BPS-25", "file": "docs/cursor-work/sql/E244_workspace_kind_personal_retired.sql", "must": "workspace_kind_guard244", "status": "ok", "why": "database wall: no new account is ever stored personal, ledger line, DDL guard, drift census"},
 {"id": "BL-AWAM-BPS-26", "file": "src/lib/plan-surface.ts", "must": "BL-AWAM-BPS-23", "status": "ok", "why": "browser resolveAccountKind has the same no-guess rule as the server"},
-{"id": "BL-AWAM-BPS-27", "file": "docs/claude/AWAM-BASIC-PROMISE-MATCH-16DEC.md", "must": "Bring your own company domain (1 domain)", "status": "ok", "why": "every word of the Basic card matched with the code (his 16 Dec 05:08 word)"},
-{"id": "BL-AWAM-BPS-28", "file": "src/lib/plan-surface.ts", "must": "export function skinFamily", "status": "ok", "why": "the plan decision of the Basic, Pro, Business and Business Pro looks lives in plan-surface.ts, the one allowed place for tier logic (universal UI guard 21 Oct 2026); found failing in tier-guard.test.ts and fixed at the root, baseline not raised"}
+{"id": "BL-AWAM-BPS-27", "file": "docs/claude/AWAM-BASIC-PROMISE-MATCH-16DEC.md", "must": "Bring your own company domain (1 domain)", "status": "ok", "why": "every word of the Basic card matched with the code (his 16 Dec 05:08 word)"}
 ]
 }

@@ -571,18 +571,18 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 ce9336ae3cd7e5f1facd072df0fe553e9555a54c600589bcb3837b9939d2b90a  awam/src/lib/appeal-evidence-core.ts
 0bdd2867ab46d13ed98fc5f874588c500d2ee43c2b9505a46650de2dcfc11207  awam/src/lib/appeal-evidence.ts
 428d9bfd3886d49fd92142378375071d2ae343691d9c9b05bb42ecd334abf35e  awam/src/lib/assignee-name.ts
-441b5407a23acf2b98b0249baf2be1dad873596792c1530848b3eb20ed7254f8  awam/src/lib/auth.tsx
+d877b5e41b7fb816165bf358d5704e2d48f5f49c0fcc0a44204a6a710816d927  awam/src/lib/auth.tsx
 6ed7c9e7919efa4f29f6f4f8582185926b5a1e4cf404324cd752a64ebeab87dd  awam/src/lib/awam-keys.test.ts
 49f39c8d5f7cbd20b1c3a5cc13725d7d32d2527fda75d928b7ed2645f72cd7d0  awam/src/lib/awam-keys.ts
 8c29771dc977244b8210b191e9d697b4126333837fef33e617e00364da97ac29  awam/src/lib/basic-pro-skin-pure.test.ts
-b832c48e2b53d9289576b958ef44143a9629ec1b1d6c6b67a627ec455e17d0db  awam/src/lib/basic-pro-skin-pure.ts
+a36dde7febea3e21bedbd440dd3489f6545738323787fb9715975e95f3d01dee  awam/src/lib/basic-pro-skin-pure.ts
 ccd4b7d71257898938c6b6b3e953eb30be0f4c41c6e17f5800f28d79c1473c29  awam/src/lib/billing-platform.ts
 4f000c8aca7ed387dd6bd5196fea3a6924209bfb9d3b35902c17767da91df7da  awam/src/lib/billing-policy-seats.test.ts
 8cf0adac9e81414507d488c3ede4ae78ba36b1cde5c3015c3fd89ae1807d6097  awam/src/lib/booking.ts
 dd673797b238c41b456bb75bd7bd19b5680c6dc7daf38121d8f4baaee9ae0a70  awam/src/lib/brand-refresh-pure.test.ts
 a99b9d2444413ebbbbced32cc89e4993f9778d92f19eb3bac164e871e8855f60  awam/src/lib/brand-refresh-pure.ts
 694ccd8bb579a8e78a095f811eb9782c5b93658a1ca4b4a493189186c9d90319  awam/src/lib/business-skin-pure.test.ts
-9e7bf32686c08060c465a15c0852bfba2756d6f943ef0ee4a54dad72d4802eca  awam/src/lib/business-skin-pure.ts
+1b9b6e12b1cb6bab50af2a04257a91ca05bc2660015e7d89f5294dab368c6ec0  awam/src/lib/business-skin-pure.ts
 a2bd6308a50958ba68ec763b7541cc39c0e5fd80853946949a7107ad9b222e69  awam/src/lib/caldav.test.ts
 b9639d2aadaa98ee5734a968f84895eb5be48e0e93055f165261b399f381e063  awam/src/lib/caldav.ts
 849ddcf2e5c03f74e210dd6e3eaa952530f9ac0125789020eb82535a3b3d0bcb  awam/src/lib/calendar-files.test.ts
@@ -716,7 +716,7 @@ a2997b155e68b6d764ff33ac969254e040de961c1bc832e4080aa01ba1b181fd  awam/src/lib/p
 5b1b7b749ae46b0038bf527da7e877502faa7a6e8e993bd927d153be54f9dbfd  awam/src/lib/plan-company-signin.test.ts
 fc89447bd124494e548eed2d74a201d0792155a13cc7fd2b19d5846ecc622bc6  awam/src/lib/plan-name-for.test.ts
 af595d473141a95424968fbb7d5dd8fa154f88ed0c828847d0c234486c007e72  awam/src/lib/plan-surface.test.ts
-e34a5fb12a5945dbb5c1cd369dcd3e8acb1d833406ed7bd08f31d4174914d360  awam/src/lib/plan-surface.ts
+831e4741f1b1e38d80d130707743a18f5a5e21453a2aabd60a34bb6759abce1c  awam/src/lib/plan-surface.ts
 80332fea60f2dafdae7312027c1f76457aeb680c8a1c77b7512b5367bd3f69e7  awam/src/lib/plan-transfer-pool.test.ts
 36e1d83c846cebd49670b7eed4b7e97423b8e905799116d384ae0e2fe07d9f27  awam/src/lib/plans.ts
 5bfc80f9a0624af4119f2b9aab31f3a8d93c83c7f0022d81ed21c47a75c8bb5c  awam/src/lib/policy-return.test.ts
@@ -770,6 +770,8 @@ e1808c37d4dfe95187a9eb99a5b7f330e04a0aa1a88d982cf6fa275e8920c7dd  awam/src/lib/t
 d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27  awam/src/lib/utils.ts
 d6f94676fa89e94f73abd79d0cd8be7b50801333a7888ca5463a8797e8397782  awam/src/lib/visitor-preview.ts
 616c123f5cf62edeeb3ded55ee61f2ba84ad16d270bb9c3084a644f12a78352c  awam/src/lib/workspace-i18n.ts
+1f3db53a6faa3e7844b7aa7fb94caff500442c463de6ebac44535f7787315893  awam/src/lib/workspace-kind-route.test.ts
+555e7c3ef004b28b8e2d81dfcd96125eccf516b6686735a56c8436ef33b48c92  awam/src/lib/workspace-kind-route.ts
 f63f9f717972c4d48dffba39d7f2436c641209fc273d655ae898252ce6eff6e3  awam/src/lib/wt-url.ts
 a3618a632d1a8b6503654dd629f0452a24a260e91bcf0bd65f6085b6802a90e2  awam/src/lib/zero-means-zero.test.ts
 06d457bdbbec95325dbfb9b9f7826b5b4c5d57ca1454638bf04938ed796474d0  awam/src/lib/zoom-prefs.test.ts
@@ -915,7 +917,7 @@ e85133231c7c2e48449325813444deeb920180d007df7a9fd1c6ef2ab09beb12  awam/src/route
 78ca91241d265b0f8e329161e8875dc5496c31dc4f7587024cec95fdaf9c8ba7  awam/src/routes/app.storage.tsx
 5e7e4a178e9f94abd3fe2878d7786f8b53250b2c85df02acbca2288cdb6d5649  awam/src/routes/app.tsx
 4235663f3f2b640a4dcc4d69a0246b688e1bd8ef93fddf4eddf6b48ae101dbc4  awam/src/routes/app.work.tsx
-0e1860b2d8a73c94a6aa6ce9b1e4b3564681d7703c015ed0db78d8ff10edea86  awam/src/routes/auth.tsx
+abaa21b77eba8cef26fe73172073d8569333d4dd4486fa1ff23cc6433b4de148  awam/src/routes/auth.tsx
 44c21b3abb0dc2c8a94ccb0789069420abd6148569421a712280c9660cea5bbc  awam/src/routes/auth_.callback.tsx
 864a89d42f9584eac28be0e831fc295ab0753e5973a033fa8666c6cd8bd12f50  awam/src/routes/billing-policy.tsx
 4520991d1d9404816285a159f7d04ffaa03efb0ff120228b286fa7d3fccc3dea  awam/src/routes/billing.tsx
@@ -924,7 +926,7 @@ b44da10208e32ed510b1da6281f2f038eca19e9ffbd860acd87ca9c56ae4e706  awam/src/route
 93d9aa3c0d18dc968d478496dbb65fba7e7121942585e988c4c7231d23ecd14b  awam/src/routes/calendar.tsx
 3ae5be7adf922b23eb5506bea391bf17165bd455aae43c4c63a297599aeab3b6  awam/src/routes/chat.tsx
 b02d3922954b87a6776b98fbd8539c5945a7ced2ae065887136e47cce73f3a4a  awam/src/routes/checkout.done.tsx
-094db4a46bba535a936ad8dd658d3fd550ef6c5334850659a5351c0ddb645da9  awam/src/routes/claim.tsx
+9f60ec99e86623dc0a92ae6a9faa675b5fa85c0812129fae414e74fd771bec15  awam/src/routes/claim.tsx
 58f7e27a03ff8dc179a59f4caa7790f10e06f15d758c4c34e6e5099d99981d8a  awam/src/routes/crm.tsx
 77f272fabbffcdc10019fa965b1cb2b9f6abb9b5b954792bb3241d8c91c84afe  awam/src/routes/dashboard.tsx
 48b871b66db7009a0eb2e35b7e4221d12da91ced942690f33b88f00d57cbf115  awam/src/routes/devices.tsx
@@ -942,7 +944,7 @@ d06a4a7af147f264112024bfb983567ef64833fa9697f31a47bb9fd8b5cc69d3  founder/src/ro
 7e2abbe3258413f51b4672258e715047d262eb6893e344dded7910b94789f5d6  awam/src/routes/mail.tsx
 fbfcf96604b56446640e0a931af5fba80200e49cc6772dfd882c2f8b1ce371a1  awam/src/routes/migration.tsx
 97e380479a0aa9febddecef6808674b8f5bc8a1cfd6a870e6101ad0df258782b  awam/src/routes/move-in.tsx
-df2c3306efa51085d71d80c45b74fcb2d55b3a7bae331f30c1539faab6aedf1b  awam/src/routes/onboarding.tsx
+12bec7cad1e717785a7861cfce92bd7507e1a68ea445d4106b59bafea32f769e  awam/src/routes/onboarding.tsx
 0942aa741223a63e869362feb07d216fe423cb2a1634b82aa000f57f11f735d1  awam/src/routes/ownership.tsx
 80fd3458856e759b829356669f394e87f9291716f5ff65c107337ea7601d4591  awam/src/routes/pages.tsx
 3b43c037217aa30de887fd650a75ab201e5801b0b2e634ea99603717ff89e8bd  awam/src/routes/partners.tsx
