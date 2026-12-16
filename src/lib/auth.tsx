@@ -50,8 +50,10 @@ export type SessionUser = {
   /** E20 (13 Oct 2026): true sirf jab koi REAL plan mila (family ya trial_subscribe se) — false = abhi tak kuch select/pay nahi hua. */
   has_chosen_plan?: boolean | null;
   ai_plan?: string | null;
-  /** Personal | Business — Polar SKU nahi. Session/backend. */
+  /** Personal | Business — Polar SKU nahi. Session/backend. NOTE: a guess from the plan when nothing is stored; routing reads preferences (BL-AWAM-BPS-21). */
   account_kind?: "personal" | "business" | null;
+  /** Profile preferences as the session sends them (workspace_kind is the STORED kind). */
+  preferences?: Record<string, unknown> | null;
   /** SQL E2 personal_polar_map — sirf kind=personal. Business null. */
   personal_plan_name?: string | null;
 };

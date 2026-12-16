@@ -12,6 +12,18 @@ export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "b
 
 export type AccountKind = "personal" | "business";
 
+/**
+ * Which look family a plan wears (BL-AWAM-BPS-28, 16 Dec 2026). The plan decision lives HERE, the one allowed place for
+ * tier logic (universal UI guard of 21 Oct 2026, src/lib/tier-guard.test.ts); the skin files only ask this function.
+ * basic / pro = their own locked colours; business / business_pro = the approved Hub colours; every other value = none.
+ */
+export type SkinFamily = "basic_pro" | "business";
+export function skinFamily(plan: unknown): SkinFamily | null {
+  if (plan === "basic" || plan === "pro") return "basic_pro";
+  if (plan === "business" || plan === "business_pro") return "business";
+  return null;
+}
+
 export type SurfaceHosts = {
   publicMailHost: boolean;
   aiHost: boolean;
@@ -109,8 +121,10 @@ export function resolveAccountKind(
     .toLowerCase();
   if (k === "personal" || k === "business") return k;
   if (String(orgSlug || "").toLowerCase().startsWith("personal-")) return "personal";
-  const plan = normalizeWorkspacePlan(workspacePlan);
-  if (plan === "basic" || plan === "pro") return "personal";
+  // BL-AWAM-BPS-23 (16 Dec 2026): personal packages are retired (his 2 Nov word); Basic and Pro follow the Business way (his 16 Dec
+  // word). Nothing stored = a company account on every plan. The old guess "basic / pro = personal" hid the Domains page from new
+  // Basic and Pro buyers and gave an unstamped Pro account Business Pro power. Stored personal keeps its old path above.
+  void workspacePlan;
   return "business";
 }
 

@@ -55,7 +55,7 @@ src/routes/get-started.tsx 2398310eaba2fb77
 src/lib/ics.ts e5b885bb1f9e0ba8
 src/components/app/calendar/IcsImport.tsx 4f9a9943bcf9ad9a
 src/components/app/PlanSurfaceGate.tsx e3b1f30b17e7cc6c
-src/lib/plan-surface.ts e34a5fb12a5945db
+src/lib/plan-surface.ts 831e4741f1b1e38d
 src/components/app/dashboard/Greeting.tsx d392c6cd8da44caf
 src/components/app/dashboard/Panels.tsx 598ed77a97f1d8d8
 src/components/app/mail/InboxWelcome.tsx 52450784b63156ac
@@ -88,7 +88,7 @@ src/routeTree.gen.ts 6a36cd1d578e9181
 src/lib/team.ts 13a8057bc6c41f2c
 src/lib/team-report.ts c2e82622aec75438
 src/routes/join.tsx 084983ff42559891
-src/routes/auth.tsx 0e1860b2d8a73c94
+src/routes/auth.tsx abaa21b77eba8cef
 src/routes/app.integrations.tsx b4ab2081c60c20da
 src/lib/workspace-i18n.ts 616c123f5cf62ede
 src/routes/app.settings.ai.tsx 67d3e1596be41f2a
@@ -104,7 +104,7 @@ src/components/app/mail/InlineReply.tsx 0e7651daf97547dc
 src/components/app/mail/SafeMailBody.tsx 7a4300d05d51dc7e
 src/lib/domains.ts 856378eedfb1d3a8
 public/sw.js 048374b66d00be5f
-src/lib/auth.tsx 441b5407a23acf2b
+src/lib/auth.tsx d877b5e41b7fb816
 src/lib/offline.ts 2d14d739b85f7beb
 src/lib/wt-url.ts f63f9f717972c4d4
 src/lib/chat-transport.ts ff0170ac5a2ea988
@@ -346,8 +346,8 @@ src/components/site/PlanCheckoutButton.tsx ba13bd2ddcaa2797
 src/router.tsx 3b7aceb40294eb29
 src/routes/app.safety.tsx a6bef2dc6c1bb3ff
 src/routes/auth_.callback.tsx 44c21b3abb0dc2c8
-src/routes/claim.tsx 094db4a46bba535a
-src/routes/onboarding.tsx df2c3306efa51085
+src/routes/claim.tsx 9f60ec99e86623dc
+src/routes/onboarding.tsx 12bec7cad1e71778
 src/components/state/BrandLoader.tsx d7d3f0687669229a
 server/rust/polar-payment/Cargo.toml b19720335aa99719
 docs/cursor-work/server/polar-cp-proof.py 3eca410c891a98cc
@@ -789,7 +789,7 @@ server/rust/trialx_glue.rs ada622329d698133
 docs/claude/CODES-WRITTEN-LEDGER-27OCT.md 6852390b3435454e
 docs/claude/FRONTEND-TECHNOLOGY-PLAN-27OCT.md 4b9e7be3991cc93c
 docs/claude/CINEMATIC-FRONTEND-STACK-27OCT.md ef859e2f02715737
-server/rust/authx_core.rs 6a113d88bb63b691
+server/rust/authx_core.rs 67814761022530be
 server/rust/authx_glue.rs 4df61881e443984c
 docs/claude/BATCH-PLAN-27OCT.md ac6e28a743b36a6b
 server/rust/contx_core.rs d4b89d61ac4ffbe5
@@ -800,8 +800,8 @@ server/rust/basx_glue.rs 60834731a50ffb7f
 src/components/site/SlaProof.tsx 589e27ddd7ff036a
 src/lib/storage-client.ts c0f62c771d5645df
 docs/cursor-work/server/installer-dryrun.sh 70570d6395ca3a37
-server/rust/wsx_core.rs f0dbe39b4bd02738
-server/rust/wsx_glue.rs a8d2bb0c2c7e02dd
+server/rust/wsx_core.rs 969f3f381c76c2ed
+server/rust/wsx_glue.rs 2a67c535127c3295
 docs/cursor-work/server/wsx-live-test.sh b23be31e65d5d5fe
 docs/claude/POLAR-COPY-V6-BUSINESS.md ab71860b48bf63a6
 server/config/billing-products.ts 724189b40543a163
@@ -1259,7 +1259,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md d89416c57efb0b61
 docs/claude/RESUME-POINT.md c557fae2b3dd13f0
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json e50033c6feec2bf7
+docs/claude/TECH-LAW-GATE.json b8a3bf967db15cce
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1548,10 +1548,11 @@ src/lib/signin-names-pure.ts b225ec9a7d164706
 src/lib/anexomail-address.ts 6e89c2a6db0536aa
 src/lib/domain-existing-mail.test.ts d1e59750564b9e7a
 src/lib/domain-proof.test.ts 2362588aec74e353
-src/lib/business-skin-pure.ts 9e7bf32686c08060
+src/lib/business-skin-pure.ts 1b9b6e12b1cb6bab
 src/components/app/BusinessSkin.tsx fd4bc255878a77f6
 src/lib/business-skin-pure.test.ts 694ccd8bb579a8e7
-src/lib/basic-pro-skin-pure.ts b832c48e2b53d928
+src/lib/basic-pro-skin-pure.ts a36dde7febea3e21
 src/components/app/BasicProSkin.tsx 37bac4eb7bc94e34
 src/lib/basic-pro-skin-pure.test.ts 8c29771dc977244b
 docs/cursor-work/sql/seed-complete-test-account.sql 090c6c92a170a37e
+src/lib/workspace-kind-route.ts 555e7c3ef004b28b

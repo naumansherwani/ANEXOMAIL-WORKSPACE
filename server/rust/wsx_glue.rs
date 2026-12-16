@@ -160,6 +160,12 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     let mail = if email.is_empty() { String::new() } else { email.clone() };
     match proc {
         "workspace.personal" => {
+            // BL-AWAM-BPS-24 (16 Dec 2026): personal packages are retired (his 2 Nov word). A personal workspace is made or kept
+            // ONLY for an account whose profile already says personal; every other account (a new Basic or Pro buyer included) is
+            // refused with plain words and takes the company way. The three entry points ask this door only for a stored personal kind.
+            if !c::personal_workspace_allowed(current_kind(&uid).await.as_deref()) {
+                return fail(StatusCode::CONFLICT, "personal_retired", "Personal workspaces are no longer offered. Continue with your company workspace.");
+            }
             if let Some(m) = first(crate::sb_select(&format!("org_members?select=org_id&user_id=eq.{}&limit=1", enc(&uid))).await) {
                 if let Some(oid) = m.get("org_id").and_then(|x| x.as_str()) {
                     // LOOPHOLE FIX (27 Oct 04:3x): pehle yahan HAMESHA "personal" stamp hota tha — company wale account (pro.buyer) par probe/login

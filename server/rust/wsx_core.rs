@@ -136,6 +136,11 @@ pub fn default_org_name(email: &str) -> String {
     if base.chars().count() < 2 { "My workspace".to_string() } else { format!("{base} workspace") }
 }
 
+/// BL-AWAM-BPS-24: a personal workspace only for an account whose STORED kind is already personal (personal packages retired 2 Nov 2026).
+pub fn personal_workspace_allowed(stored_kind: Option<&str>) -> bool {
+    matches!(stored_kind.map(|k| k.trim().to_ascii_lowercase()), Some(ref k) if k == "personal")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -191,6 +196,8 @@ mod tests {
     fn names() {
         assert!(org_name_ok("Ab"));
         assert!(!org_name_ok(" a "));
+        assert!(personal_workspace_allowed(Some("personal")) && personal_workspace_allowed(Some(" Personal ")));
+        assert!(!personal_workspace_allowed(None) && !personal_workspace_allowed(Some("business")) && !personal_workspace_allowed(Some("")));
         assert!(owns_name("workspace.personal") && !owns_name("workspace.setActive"));
     }
 }

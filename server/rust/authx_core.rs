@@ -42,13 +42,12 @@ pub fn resolve_account_kind(pref: &str, plan: &str, org_slug: &str) -> &'static 
     if org_slug.to_lowercase().starts_with("personal-") {
         return "personal";
     }
-    let mut p = norm(if plan.trim().is_empty() { "basic" } else { plan });
-    p = p.split(|c: char| c.is_whitespace() || c == '-').filter(|x| !x.is_empty()).collect::<Vec<_>>().join("_");
-    if p == "basic" || p == "pro" {
-        "personal"
-    } else {
-        "business"
-    }
+    // BL-AWAM-BPS-23 (16 Dec 2026): personal packages are retired (his 2 Nov word) and Basic and Pro follow the Business way (his
+    // 16 Dec word). Nothing stored means a company account for EVERY plan; the old guess "basic / pro = personal" hid the Domains
+    // page from every new Basic and Pro buyer and gave an unstamped Pro account Business Pro power it never paid for.
+    // An account stored as personal (or with a personal- workspace) keeps its old path above, so nobody is locked out.
+    let _ = plan;
+    "business"
 }
 
 /// workspace_plan: asli plan (family > trial) ya "basic" (sirf gating fallback).
@@ -153,11 +152,14 @@ mod tests {
         assert_eq!(resolve_account_kind("Personal", "enterprise", ""), "personal");
         assert_eq!(resolve_account_kind("business", "basic", "personal-x"), "business");
         assert_eq!(resolve_account_kind("", "basic", "Personal-abc"), "personal");
-        assert_eq!(resolve_account_kind("", "pro", "x"), "personal");
+        // BL-AWAM-BPS-23: nothing stored = a company account on every plan (no guess from the plan)
+        assert_eq!(resolve_account_kind("", "pro", "x"), "business");
+        assert_eq!(resolve_account_kind("", "basic", "x"), "business");
         assert_eq!(resolve_account_kind("", "Business Pro", "x"), "business");
         assert_eq!(resolve_account_kind("", "business-pro", "x"), "business");
-        assert_eq!(resolve_account_kind("", "", "x"), "personal");
-        assert_eq!(resolve_account_kind("weird", "pro", "x"), "personal");
+        assert_eq!(resolve_account_kind("", "", "x"), "business");
+        assert_eq!(resolve_account_kind("weird", "pro", "x"), "business");
+        assert_eq!(resolve_account_kind("personal", "basic", "x"), "personal");
     }
     #[test]
     fn plan_and_ai() {

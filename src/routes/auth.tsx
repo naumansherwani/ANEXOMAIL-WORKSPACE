@@ -33,6 +33,7 @@ import { notify } from "@/lib/notify";
 import { enrolPasskey as createPasskey, passkeyLoginOptions, passkeyLoginVerify, recoveryCodeLogin } from "@/lib/passkey";
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
 import { cn } from "@/lib/utils";
+import { signInRouteKind } from "@/lib/workspace-kind-route";
 
 const SAVE_PASSWORD_KEY = "anexo.auth.save_password";
 
@@ -230,11 +231,9 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     // Polar checkout founder ke polar-rust-payment PM2 :3400 par hai — yahan
     // login polar.sh pe nahi bhejte. Awam ANEXOMAIL pages pe rehta hai.
     // FOUNDER PROTOCOL: founder ko awam ka claim/onboarding kabhi nahi — seedha /app.
-    const stored =
-      typeof window !== "undefined" ? window.sessionStorage.getItem(KIND_KEY) : null;
-    const kind =
-      session.user.account_kind ||
-      (stored === "personal" || stored === "business" ? stored : null);
+    // BL-AWAM-BPS-21 (16 Dec 2026): only the kind STORED in the profile decides; account_kind is a guess from the
+    // plan and sent every new Basic and Pro buyer down the personal way (no Domains page, plan change refused).
+    const kind = signInRouteKind(session.user);
     const createdNow = fromSignup.current;
     fromSignup.current = false;
     let target = "/onboarding";

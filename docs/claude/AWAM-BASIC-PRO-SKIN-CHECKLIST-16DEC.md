@@ -51,3 +51,19 @@ GREEN only after his ONE WEB line and my live Chrome look of a Basic and a Pro a
 - His WEB paste: no FAIL line, DONE, build OK, /health 200, src same=686 differ=0.
 - My own Chrome tab (read only, closed after; his tab untouched), basic.test signed in by him: body data-axplan basic, --background #0E1014, --primary #6366F1, h1 Workspace dashboard, plan card Basic, no "Choose your plan", no Data unavailable, no sideways scroll; /app/domains: "0 of 1 domain · Basic", "up to 1 domain · 5 mailboxes · aliases are free", Connect a domain.
 - So BPS-1..20 are GREEN for Basic and Pro (Pro was seen live 04:5x). Road 1 for Basic (1 company domain) is live too, which closes the Basic half of O-66.
+
+## BPS-21..27 (16 Dec 2026, 05:2x PKT) — Basic and Pro take the Business way, the personal loophole closed at the root (his 05:08 and 05:11 words)
+| Line | What | Gate id | State |
+|---|---|---|---|
+| BPS-21 | Sign-in, claim and onboarding decide the way ONLY from the STORED kind (preferences.workspace_kind), never the plan guess in account_kind: src/lib/workspace-kind-route.ts, src/routes/auth.tsx, src/routes/claim.tsx, src/routes/onboarding.tsx | BL-AWAM-BPS-21 | in code |
+| BPS-22 | Read-only look of accounts stored personal by class, plan and company (real customers as counts only): docs/cursor-work/server/personal-kind-look.sh | BL-AWAM-BPS-22 | in code |
+| BPS-23 | Rust session: nothing stored = a company account on every plan (no basic/pro = personal guess): server/rust/authx_core.rs | BL-AWAM-BPS-23 | in code |
+| BPS-24 | Rust door workspace.personal refuses (409 personal_retired) unless the profile already says personal: server/rust/wsx_core.rs, server/rust/wsx_glue.rs | BL-AWAM-BPS-24 | in code |
+| BPS-25 | Database wall SQL E244: no new account is ever stored personal (P0E44), AFTER ledger line on E225, DDL guard, drift census: docs/cursor-work/sql/E244_workspace_kind_personal_retired.sql, docs/cursor-work/sql/CHECK_E244.sql | BL-AWAM-BPS-25 | in code |
+| BPS-26 | Browser guess the same as the server: src/lib/plan-surface.ts resolveAccountKind | BL-AWAM-BPS-26 | in code |
+| BPS-27 | Every word of the Basic card matched with the code: docs/claude/AWAM-BASIC-PROMISE-MATCH-16DEC.md | BL-AWAM-BPS-27 | in code |
+
+The loophole (read in code, not guessed): the session filled account_kind from the profile and, when nothing was stored, GUESSED it from the plan (basic and pro = personal). The three entry points used that guess and called workspace.personal, which STORED personal for good. Result: every new Basic and Pro buyer had no Domains page (the Basic card promise "Bring your own company domain (1 domain)" broken), billing refused a plan change (convert_to_business_first in billing-sync.ts, read only, not touched), and an unstamped Pro account got Business Pro power it never paid for (featurePlan personal non-basic = business_pro).
+Tested: bun workspace-kind-route 4 pass; rustc authx_core 6 pass, wsx_core 6 pass; the whole engine cargo check OK; E244 on a scratch copy of the E243 state run twice and once as ONE transaction, selftest passed with the data part (three refusals, a legacy personal account keeps its kind and may convert, exactly four ledger lines, no address in any line), CHECK_E244 10 of 10; the guard refused disabling the wall, a looser rule, a drop; replica mode does not bypass; REVERSE: damage made 4 CHECK rows false, running E244 again repaired all 10.
+NOT DONE ON PURPOSE (his word): accounts ALREADY stored personal are only counted (personal-kind-look.sh, workspace_kind_drift244); converting them changes real customers' data.
+| BPS-28 | The plan decision of the looks lives in src/lib/plan-surface.ts (skinFamily); src/lib/business-skin-pure.ts and src/lib/basic-pro-skin-pure.ts only ask it. Found by src/lib/tier-guard.test.ts failing (my own two skin files of 16 Dec broke the universal UI guard of 21 Oct); fixed at the root, the baseline was NOT raised | BL-AWAM-BPS-28 | in code |
