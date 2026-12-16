@@ -191,12 +191,19 @@ describe("Organisation overview seats on Max (ORG-156, O-02)", () => {
     expect(orgSeatsStat(0, 5, true, "x")).toEqual({ value: "0", hint: "Unlimited users" });
   });
   test("every other package keeps used/total and its plan name as before", () => {
-    expect(orgSeatsStat(3, 20, false, "pro")).toEqual({ value: "3/20", hint: "pro" });
+    expect(orgSeatsStat(3, 20, false, "pro")).toEqual({ value: "3/20", hint: "Pro" });
     expect(orgSeatsStat(1, null, false, null)).toEqual({ value: "1/\u2014", hint: undefined });
   });
   test("no data yet is a dash, and Max still never invents a limit", () => {
-    expect(orgSeatsStat(undefined, undefined, false, "pro")).toEqual({ value: "\u2014", hint: "pro" });
+    expect(orgSeatsStat(undefined, undefined, false, "pro")).toEqual({ value: "\u2014", hint: "Pro" });
     expect(orgSeatsStat(null, 9, true, null)).toEqual({ value: "\u2014", hint: "Unlimited users" });
     expect(orgSeatsStat(-1, 9, true, null).value).toBe("\u2014");
+  });
+});
+
+describe("PM-LOOK-2: no raw plan id on a screen", () => {
+  test("org seats hint names the package, never business_premium", () => {
+    expect(orgSeatsStat(1, 7000, false, "business_premium")).toEqual({ value: "1/7000", hint: "Business Premium" });
+    expect(orgSeatsStat(1, 5, false, "some_new_code").hint).toBeUndefined();
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { defaultPremiumLook, parsePremiumLook, PREMIUM_LOOK_FEATURES } from "./premium-look-prefs";
-import { premiumRailCss, premiumSkinCss, PREMIUM_RAIL_LIGHT_ATTR } from "./premium-skin-pure";
+import { premiumRailCss, premiumSkinCss, PREMIUM_RAIL_LIGHT_ATTR, PREMIUM_SKIN_TOKENS } from "./premium-skin-pure";
 import { showDashClock, showPremiumDashClock } from "./plan-surface";
 
 describe("Business Premium: clock, sidebar light, sidebar scroll bar (his 17 Dec 2026 04:07 word, demo v5)", () => {
@@ -18,6 +18,8 @@ describe("Business Premium: clock, sidebar light, sidebar scroll bar (his 17 Dec
     expect(css).toContain("#FFF6EC 30%");
     // dark-room comfort: soft line and glow
     expect(css).toContain("opacity:.62");
+    // PM-LOOK-1: the cyan accent of the default look is copper on Premium
+    expect(PREMIUM_SKIN_TOKENS["--cyan-accent"]).toBe("#F2C2A0");
     expect(css).toContain("box-shadow:0 0 8px var(--axpmg)");
     expect(css).not.toContain("0 0 14px var(--axpmg)");
     expect(css).toContain("animation:axpm-rail 4s ease-in-out infinite alternate");

@@ -134,3 +134,6 @@ His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO,
 | PM-AMB-1 | brighter amber for the small status text on the dark bar (Premium only) | BL-AWAM-TI-96 |
 
 - PM-RAIL-5 (17 Dec 04:2x, his 04:19 word): dark-room comfort, the sidebar edge light softer (opacity .62, glow 8px at about a third strength, dot ring smaller and fainter); colours, speed, path and switches unchanged. Gate id BL-AWAM-TI-97. Written + tested, NOT installed.
+
+- PM-LOOK-1 (his 17 Dec 04:28 word, CEO look of every sidebar section on the Premium test account): the plan label on the dashboard and the This device line on Account wore the cyan accent of the default look; on Premium --cyan-accent = light copper #F2C2A0 (also the focus outline). Gate BL-AWAM-TI-98.
+- PM-LOOK-2 (same look): Org overview Seats used showed the raw plan id business_premium and Work execution chain showed "business_premium · 5000 open objects"; planDisplayName in plan-surface.ts gives the package name (every package), an unknown id shows nothing. Gates BL-AWAM-TI-99..101.

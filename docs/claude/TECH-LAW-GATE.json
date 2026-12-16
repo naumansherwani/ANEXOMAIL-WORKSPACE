@@ -16596,6 +16596,10 @@
    "must": "pointer-events:none;opacity:.62;background",
    "status": "ok",
    "why": "PM-RAIL-5 dark-room comfort: softer Premium sidebar edge light (his 17 Dec 2026 04:19 word: DARK ROOM MAIN USER KI AANKHON KO CHUBAY NAHI, BAKI ALL GOOD INTACT RAKHO)"
-  }
- ]
+  },
+{"id": "BL-AWAM-TI-98", "file": "src/lib/premium-skin-pure.ts", "must": "\"--cyan-accent\": PREMIUM_COPPER.light,", "status": "ok", "why": "PM-LOOK-1 (his 17 Dec 04:28 word: look at every sidebar section like a CEO, fix any loophole): the cyan accent of the default look (plan label on the dashboard, This device on Account, focus outline) is light copper on Premium."},
+{"id": "BL-AWAM-TI-99", "file": "src/lib/plan-surface.ts", "must": "export function planDisplayName(plan: string | null | undefined): string | null {", "status": "ok", "why": "PM-LOOK-2: a screen never prints a raw plan id; known ids answer their name, anything else null."},
+{"id": "BL-AWAM-TI-100", "file": "src/components/app/work/WorkChainBoard.tsx", "must": "{planDisplayName(plan.plan) ?? \"Your plan\"}", "status": "ok", "why": "PM-LOOK-2: Work execution chain showed business_premium raw, now the package name (every package)."},
+{"id": "BL-AWAM-TI-101", "file": "src/lib/max-dashboard-pure.ts", "must": "hint: planDisplayName(plan) ?? undefined };", "status": "ok", "why": "PM-LOOK-2: Org overview Seats used hint showed business_premium raw, now the package name (every package)."}
+]
 }

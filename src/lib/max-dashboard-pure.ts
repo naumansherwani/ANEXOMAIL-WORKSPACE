@@ -11,7 +11,7 @@
  * twin is WRITTEN. They are never claimed green; each app is re-counted when its phase starts.
  */
 
-import { railItemVisible, type WorkspacePlanId } from "./plan-surface";
+import { planDisplayName, railItemVisible, type WorkspacePlanId } from "./plan-surface";
 
 /**
  * Users on a Business Max page: NEVER a limit (his 10 Dec 2026 01:47 order). The card says unlimited, so the page
@@ -38,9 +38,9 @@ export function orgSeatsStat(
   plan: string | null | undefined,
 ): { value: string; hint?: string } {
   const u = usersCount(used);
-  if (u === null) return { value: "\u2014", hint: isMax ? USERS_UNLIMITED_WORDS : plan ?? undefined };
+  if (u === null) return { value: "\u2014", hint: isMax ? USERS_UNLIMITED_WORDS : planDisplayName(plan) ?? undefined };
   if (isMax) return { value: String(u), hint: USERS_UNLIMITED_WORDS };
-  return { value: `${u}/${total ?? "\u2014"}`, hint: plan ?? undefined };
+  return { value: `${u}/${total ?? "\u2014"}`, hint: planDisplayName(plan) ?? undefined };
 }
 
 export type Readiness = "ready" | "partial" | "none" | "unknown";

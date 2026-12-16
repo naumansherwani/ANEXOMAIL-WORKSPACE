@@ -46,6 +46,24 @@ export function normalizeWorkspacePlan(plan: string | null | undefined): Workspa
   return "basic";
 }
 
+/**
+ * PM-LOOK-2 (his 17 Dec 2026 04:28 word): a screen never prints a raw plan id (business_premium) to a customer.
+ * Known plan ids answer their own name; anything else answers null so the screen shows nothing rather than code.
+ */
+export function planDisplayName(plan: string | null | undefined): string | null {
+  const p = String(plan ?? "").trim().toLowerCase();
+  if (!p) return null;
+  const names: Record<string, string> = {
+    basic: "Basic",
+    pro: "Pro",
+    business: "Business",
+    business_pro: "Business Pro",
+    business_premium: "Business Premium",
+    business_max: "Business Max",
+  };
+  return names[p] ?? null;
+}
+
 /** Display name. AI grant apna naam rakhta hai — Raana = AI Executive, Business Pro nahi. */
 export function packageCopyName(
   plan: WorkspacePlanId,

@@ -12,6 +12,7 @@ import {
 } from "@/lib/chat-safety";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
+import { planDisplayName } from "@/lib/plan-surface";
 
 /**
  * PHASE 22 — WORK EXECUTION CHAIN.
@@ -59,7 +60,8 @@ export function WorkChainBoard() {
         </h3>
         {plan && (
           <span className="ax-caption text-steel">
-            {plan.plan} · {plan.limit ? `${plan.limit} open objects` : "open objects"}
+            {/* PM-LOOK-2: the package name, never the raw plan id */}
+            {planDisplayName(plan.plan) ?? "Your plan"} · {plan.limit ? `${plan.limit} open objects` : "open objects"}
           </span>
         )}
       </header>

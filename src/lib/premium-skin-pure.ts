@@ -44,6 +44,9 @@ export const PREMIUM_SKIN_TOKENS: Readonly<Record<string, string>> = {
   "--primary-foreground": "#140C08",
   "--muted-foreground": "#A9A39D",
   "--ring": PREMIUM_COPPER.light,
+  // PM-LOOK-1 (his 17 Dec 04:28 word: look at every sidebar section like a CEO, fix any loophole): the plan label and the
+  // device line wore the cyan accent of the default look; on Premium the accent is the light copper of the clock.
+  "--cyan-accent": PREMIUM_COPPER.light,
   "--sidebar": PREMIUM_CARBON.side,
   "--sidebar-border": "rgba(207,122,69,.18)",
   "--sidebar-accent": "rgba(207,122,69,.16)",
