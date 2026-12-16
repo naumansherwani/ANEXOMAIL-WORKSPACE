@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv ed19f17513746235
+lanes/ALL-FILES.csv e2cce1c5fa0ffbd2
 lanes/awam.txt 43cb85ab866fa3f3
 lanes/docs.txt 2fbb0fac698f91df
 lanes/founder.txt 2a2034ca55d402cf
-lanes/shared.txt af51a987941b3df7
-lovable-gold/README.md daaa0f97a06f2508
+lanes/shared.txt e286251209b40475
+lovable-gold/README.md 30e9d3fd67e624f1
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf

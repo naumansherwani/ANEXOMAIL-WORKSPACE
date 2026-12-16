@@ -870,7 +870,6 @@ src/lib/kernel/pin.gen.ts
 src/lib/kernel/rule52.test.ts
 t1-390.png
 tsconfig.json
-undefined/pm.css
 vite.config.ts
 web-wasm/00-FOUNDER-TECH-RULE.md
 web-wasm/Cargo.lock
