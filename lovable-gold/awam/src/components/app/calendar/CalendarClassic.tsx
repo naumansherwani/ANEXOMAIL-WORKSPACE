@@ -482,7 +482,7 @@ export function CalendarClassic() {
   const [anchor, setAnchor] = useState(() => jumpAnchor(jump));
   const [view, setView] = useState<ViewType>("month");
   const [rail, setRail] = useState<Rail>("agenda");
-  const proCal = useProCalendar(); // Avail. and Load are Pro; Basic sees them locked (his 16 Dec 2026 word)
+  const proCal = useProCalendar(); // Avail. and Load are Pro; a package without them sees nothing (his 17 Dec 2026 word, T1)
   const [selected, setSelected] = useState(jump.event ?? "");
   const [composing, setComposing] = useState(false);
   const [icsPlan, setIcsPlan] = useState<LoadedIcs | null>(null);
