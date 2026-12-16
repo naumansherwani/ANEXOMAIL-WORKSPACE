@@ -138,6 +138,7 @@ Side work that does not break the order (it closes an open item of a GREEN phase
 
 ## HIS 16 Dec 2026 02:42 PKT WORD: TWO NAMED PHASES UNDER THE ORIGINAL P9 AW-ONB, BROUGHT FORWARD (NO NEW NUMBER)
 1. AW-DOMAIN-SETUP (NOW): Domains steps 3 and 4, the 16 approved lines, checklist AUTH-65..75; demo shown 16 Dec, code on his word.
+   - AW-DNS-PROVIDERS (step inside AW-DOMAIN-SETUP, Domains page step 2; his 16 Dec 2026 21:54 word; no new number; for every package): SQL E247 DNS provider registry written and tested 16 Dec 2026, NOT INSTALLED; checklist docs/claude/AWAM-DNS-PROVIDERS-CHECKLIST-16DEC.md (DNS-1..21, gate ids BL-AWAM-DNS-1..21); next: wire the Rust lookup and the Domains page to it (his word).
 2. AW-RENAME (NEXT): company and company email rename by the owner, fresh passkey, old addresses reserved, brake, checklist AUTH-77..90.
 3. Then back to AUTH-76 (his own company-address sign-in try), then ORG-S3, then Basic and Business to Bun 0 as written above.
 Strict package isolation for both (AUTH-77). Managed Move-In stays its own Hub-side phase. Full text: docs/claude/AWAM-DOMAIN-SETUP-FLOW-PROPOSAL-16DEC.md, section 16 Dec 02:42.

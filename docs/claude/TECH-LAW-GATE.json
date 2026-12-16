@@ -15714,6 +15714,153 @@
    "status": "ok",
    "why": "CHECK_E245 row 14: live alert list takes every transfer word",
    "must": "coalesce(public.transfer_alert_writable245(), true)"
+  },
+  {
+   "id": "BL-AWAM-DNS-1",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "The registry table with his columns (slug, display_name, ns_patterns, login_url, is_active) plus kind, home_domains, evidence, row hashes",
+   "must": "create table if not exists public.dns_providers247 ("
+  },
+  {
+   "id": "BL-AWAM-DNS-2",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Pattern rule: never too broad (*.com, *.*.com, *.co.uk refused)",
+   "must": "create or replace function public.dns_pattern_ok247(_p text)"
+  },
+  {
+   "id": "BL-AWAM-DNS-3",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Nameserver names compared lower case, no root dot (RFC 4343)",
+   "must": "create or replace function public.dns_name_norm247(_n text)"
+  },
+  {
+   "id": "BL-AWAM-DNS-4",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Login link strictly HTTPS on the provider's own domain (no user part, port, query, fragment)",
+   "must": "create or replace function public.dns_url_ok247(_u text, _home text[])"
+  },
+  {
+   "id": "BL-AWAM-DNS-5",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Banned vendor refused by the SHA-256 of each word; the name is never in a file",
+   "must": "create or replace function public.dns_banned_word247(_texts text[])"
+  },
+  {
+   "id": "BL-AWAM-DNS-6",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Wall: rows written only through the door, never deleted, slug never changes, hashes are the database's own (P0E47)",
+   "must": "create or replace function public.dns_providers_wall247()"
+  },
+  {
+   "id": "BL-AWAM-DNS-7",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Door: dry run by default, refusals as data, one E225 ledger line per real change with SHA-256 and SHA-512, read back",
+   "must": "perform public.org_ledger_append225('dns.provider', s, jsonb_build_object("
+  },
+  {
+   "id": "BL-AWAM-DNS-8",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Door repairs a row changed behind the wall (same is decided from the real columns)",
+   "must": "'same' is decided from the row's REAL columns AND its stored hashes"
+  },
+  {
+   "id": "BL-AWAM-DNS-9",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Matcher: match, partial, mixed, none; none or mixed = the customer does it by hand; only ON rows count",
+   "must": "create or replace function public.dns_provider_match247(_ns text[])"
+  },
+  {
+   "id": "BL-AWAM-DNS-10",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Seen record: which provider a company domain sits at, append-only, only a change is written, nameservers only as SHA-256",
+   "must": "create or replace function public.dns_provider_seen_record247(_domain_id uuid, _ns text[])"
+  },
+  {
+   "id": "BL-AWAM-DNS-11",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Overlap census: two ON providers may never claim one nameserver",
+   "must": "create or replace function public.dns_provider_overlap247()"
+  },
+  {
+   "id": "BL-AWAM-DNS-12",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Drift census: patterns, links, banned words, row hashes",
+   "must": "create or replace function public.dns_provider_drift247()"
+  },
+  {
+   "id": "BL-AWAM-DNS-13",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Hub numbers per provider, counts only",
+   "must": "create or replace function public.dns_provider_counts247()"
+  },
+  {
+   "id": "BL-AWAM-DNS-14",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Forced RLS, RESTRICTIVE deny for client roles on the three tables",
+   "must": "as restrictive for all to anon, authenticated using (false) with check (false)"
+  },
+  {
+   "id": "BL-AWAM-DNS-15",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "His list seeded through the door; Hetzner names corrected from the web page",
+   "must": "'hydrogen.ns.hetzner.com', 'oxygen.ns.hetzner.com', 'helium.ns.hetzner.de', 'ns1.first-ns.de', 'robotns2.second-ns.de', 'robotns3.second-ns.com'"
+  },
+  {
+   "id": "BL-AWAM-DNS-16",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Rows whose nameservers were not proven are kept OFF with their evidence (never a guess shown as fact)",
+   "must": "OFF until proven"
+  },
+  {
+   "id": "BL-AWAM-DNS-17",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "DDL guard: walls stay ENABLE ALWAYS, no drop, the pattern rule cannot be loosened",
+   "must": "create or replace function public.dns_provider_guard247_ddl()"
+  },
+  {
+   "id": "BL-AWAM-DNS-18",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Selftest with refusals, rolled back",
+   "must": "E247 selftest rollback"
+  },
+  {
+   "id": "BL-AWAM-DNS-19",
+   "file": "docs/cursor-work/sql/E247_dns_provider_registry.sql",
+   "status": "ok",
+   "why": "Install line with SHA-256 and SHA-512 of the bodies and of the list",
+   "must": "'list_sha256', encode(extensions.digest(coalesce(list, ''), 'sha256'), 'hex')"
+  },
+  {
+   "id": "BL-AWAM-DNS-20",
+   "file": "docs/cursor-work/sql/CHECK_E247.sql",
+   "status": "ok",
+   "why": "CHECK_E247: overlap census empty on live data",
+   "must": "E247 no two ACTIVE providers claim the same nameserver"
+  },
+  {
+   "id": "BL-AWAM-DNS-21",
+   "file": "docs/cursor-work/sql/CHECK_E247.sql",
+   "status": "ok",
+   "why": "CHECK_E247: matcher on the live list",
+   "must": "E247 the matcher on the LIVE list"
   }
  ]
 }

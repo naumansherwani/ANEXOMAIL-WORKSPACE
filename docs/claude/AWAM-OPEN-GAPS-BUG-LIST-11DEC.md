@@ -158,3 +158,10 @@ UPDATE 16 Dec 2026 20:3x PKT: O-70 CLOSED IN CODE by his word "HAAN BADAL DO LEK
 
 ## 16 Dec 2026 20:5x PKT update
 - F-46 FIXED IN CODE: E245 alert row refused on the live org_anomalies (email NOT NULL; an older kind check of five Lovable words; severity critical unknown to the Org screen). Same hidden loophole hit the E224 / E231 / E232 alerts (revoke_burst, staff_access, ...) on a live table with the old kind check: they were silently dropped with a notice. E245 3b widens the list once for all of them. Open: 43.
+
+## 16 Dec 2026 22:1x PKT update (AW-DNS-PROVIDERS, SQL E247)
+- F-47 FIXED IN CODE (found by my own reverse test): the E247 door called a row "same" from its stored hash, so a row changed behind the wall was not repaired; it now compares the real columns. Not installed.
+- O-73 OPEN: the Rust lookup (mail.domains.lookup) and the Domains page still use their own fixed list of five nameserver patterns; wiring them to dns_provider_match247 and dns_provider_seen_record247 waits for his word (E247 is data and doors until then).
+- O-74 OPEN, his word: the Domains page (src/routes/app.domains.tsx, written before E247) still has a tab and a pattern for the vendor on his ban list; E247 refuses that row; whether the old tab is removed is his decision (customers whose DNS sits there would get the general steps).
+- O-75 OPEN: 28 providers of his list are seeded OFF because their nameserver names were not proven on 16 Dec (Dynadot, OpenSRS and the extra list); each is switched ON through the door after a check, no code change.
+Open count: 46.
