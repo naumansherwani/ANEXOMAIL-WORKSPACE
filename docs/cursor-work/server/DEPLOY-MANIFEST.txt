@@ -1558,3 +1558,10 @@ src/lib/workspace-kind-route.ts 555e7c3ef004b28b
 src/lib/workspace-kind-route.test.ts 1f3db53a6faa3e78
 src/lib/transfer-meter.ts 37bafa2342bd3039
 src/lib/transfer-meter.test.ts cd1dce2ab27aef0c
+src/components/app/account/TrustedDevicesLine.tsx 2dd6c169a37a9443
+src/components/app/calendar/ProLock.tsx 8d139b6553c28fea
+src/components/app/dashboard/DashClock.tsx 7900708057ed61e8
+src/lib/calendar-plan-pure.test.ts 38996510173f9ab1
+src/lib/calendar-plan-pure.ts 0d30a3135f0acdbb
+src/lib/dash-clock-pure.ts 07db37efcb955145
+src/lib/trusted-devices-pure.ts ca5f58aa9400c7ce

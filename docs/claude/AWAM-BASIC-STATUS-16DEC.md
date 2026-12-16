@@ -51,3 +51,12 @@ Rows 1 to 5 = billing-sync.ts (his NO TOUCH word; Polar and money). Row 6 = old 
 | Bun-only endpoints of Basic | 6 |
 
 NEXT BY HIS WORD (16 Dec 2026 07:29): the five billing-sync endpoints go to Rust with hashes and Rule 52; the trial is left out (his word: a NEW trial for the awam in the Basic colours, very attractive, 2 days, later). Before any code: the plan of that money path is shown to him first; Polar code itself stays untouched.
+
+UPDATE 16 Dec 2026 20:3x PKT (his paste of 20:31):
+| Hissa | Halat |
+|---|---|
+| SQL E245 + E246 | did NOT run on his server: the E245 selftest hit the E35 migration wall (AX050); FIXED (the probe takes the E35 door), tested: the old file stops with his exact error, the new one passes twice, CHECK_E245 13 of 13 |
+| Web build | FAILED on his server (7 new files had no manifest line); FIXED: 19 files listed, the gate now checks unpushed commits |
+| Rust engine | installed on his server (531658af421b -> 8aec6c17ccb2: rooms gate) |
+| Load on the server | IN CODE by his HAAN (cal_core.rs, test 50 pass), not installed |
+| Clock, devices line, calendar locks, rooms, plan card, booking 1/2 | IN CODE, not installed (they come with the next WEB line) |

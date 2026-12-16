@@ -175,6 +175,18 @@ try:
 except OSError:
     pass
 
+# HOLE CLOSED (his 16 Dec 2026 20:31 PKT paste, awam pull.sh build FAIL, src differ=12 missing=7): the two rules above read only the STAGED files, but a commit made before the gate ran
+# leaves nothing staged, so 7 new src/ files (DashClock.tsx, ProLock.tsx, TrustedDevicesLine.tsx and four more) reached origin/main without a manifest line and the server build broke.
+# Now every src/ file added or changed in the commits that are NOT yet on origin/main must be in DEPLOY-MANIFEST.txt too (adding a check only, nothing loosened).
+try:
+    _man3 = open("docs/cursor-work/server/DEPLOY-MANIFEST.txt").read()
+    _ahead = sh("git", "diff", "--name-only", "--diff-filter=AM", "origin/main...HEAD")
+    _miss3 = [f for f in _ahead.splitlines() if f.startswith("src/") and not f.endswith(".md") and os.path.isfile(f) and (f + " ") not in _man3]
+    if _miss3:
+        fail("MANIFEST UNPUSHED COMMIT", "src/ file(s) of a commit not yet pushed are not in docs/cursor-work/server/DEPLOY-MANIFEST.txt (run: python3 docs/cursor-work/server/manifest-sync.py " + " ".join(_miss3[:6]) + "): the server build would break")
+except (OSError, Exception):
+    pass
+
 # Loophole found 6 Nov 2026 (awam answered 404 for kernel 0.13.0): manifest-sync only auto-adds src/, so a deployed non-src file (the kernel wasm, public/) never reached the server.
 # Every shipped kernel wasm (user site + founder SPA + founder dist) and the wasm the pin names MUST be in the deploy manifest.
 try:

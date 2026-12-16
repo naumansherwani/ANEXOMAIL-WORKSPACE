@@ -12269,6 +12269,9 @@
     {"id": "BL-AWAM-BPS-57", "file": "src/components/app/dashboard/DashClock.tsx", "must": "No seconds and no line under the time (his 07:06 word).", "status": "ok", "why": "approved clock v3 as real code"},
     {"id": "BL-AWAM-BPS-58", "file": "src/routes/app.account.tsx", "must": "<TrustedDevicesLine devices={visibleSessions.length}", "status": "ok", "why": "trusted devices line mounted"},
     {"id": "BL-AWAM-BPS-59", "file": "src/lib/trusted-devices-pure.ts", "must": "count: `${n} of ${limit} trusted device${limit === 1 ? \"\" : \"s\"}`,", "status": "ok", "why": "the line words"},
-    {"id": "BL-AWAM-BPS-60", "file": "docs/claude/AWAM-BASIC-STATUS-16DEC.md", "must": "NEXT BY HIS WORD (16 Dec 2026 07:29): the five billing-sync endpoints go to Rust with hashes and Rule 52; the trial is left out", "status": "ok", "why": "next phase recorded"}
+    {"id": "BL-AWAM-BPS-60", "file": "docs/claude/AWAM-BASIC-STATUS-16DEC.md", "must": "NEXT BY HIS WORD (16 Dec 2026 07:29): the five billing-sync endpoints go to Rust with hashes and Rule 52; the trial is left out", "status": "ok", "why": "next phase recorded"},
+    {"id": "BL-AWAM-BPS-61", "file": "server/rust/cal_core.rs", "must": "\"calendar.load\" => Some(\"Meeting load is a Pro+ feature: see how full your week really is, hour by hour.\"),", "status": "ok", "why": "his 16 Dec 20:31 HAAN: Load refused for Basic on the server too (O-70 closed in code)"},
+    {"id": "BL-AWAM-BPS-62", "file": "docs/cursor-work/sql/E245_monthly_transfer_meter.sql", "must": "perform set_config('anexomail.mig_gate', 'e2450000-0000-4000-8000-0000000000f1', true);", "status": "ok", "why": "E245 selftest takes the E35 migration door (his 20:31 paste AX050)"},
+    {"id": "BL-AWAM-BPS-63", "file": "docs/cursor-work/server/rules-gate.py", "must": "fail(\"MANIFEST UNPUSHED COMMIT\"", "status": "ok", "why": "a commit made before the gate can no longer push a src file without a manifest line (his 20:31 build FAIL)"}
   ]
 }

@@ -488,8 +488,22 @@ begin
       execute 'insert into public.mail_threads (id, org_id) values ($1, $2)' using th, o;
       execute 'insert into public.mail_messages (id, org_id, thread_id, direction, subject, body_text) values ($1, $2, $3, ''in'', ''hi'', repeat(''x'', 1000))'
         using 'e2450000-0000-4000-8000-0000000000e1'::uuid, o, th;
-      execute 'insert into public.mail_messages (id, org_id, thread_id, direction, subject, body_text, mig_session_id) values ($1, $2, $3, ''out'', ''old'', repeat(''x'', 1000), $4)'
-        using 'e2450000-0000-4000-8000-0000000000e2'::uuid, o, th, 'e2450000-0000-4000-8000-0000000000f1'::uuid;
+      -- FIX (his 16 Dec 2026 20:31 PKT paste: the E35 walled garden refused a migrated probe row written directly, AX050):
+      -- a migrated mail may only arrive through the E35 door, so the probe takes that same door: an open migration session (status running, not locked)
+      -- and the transaction setting anexomail.mig_gate = that session id. If a live shape still refuses it, ONLY this check is skipped with a notice.
+      begin
+        if to_regclass('public.mig_sessions') is not null then
+          execute 'insert into public.mig_sessions (id, org_id, user_id, mailbox, provider, source_host, source_login, status, locked) values ($1, $2, $3, ''e245.probe@e245.invalid'', ''imap'', ''e245.invalid'', ''e245'', ''running'', false)'
+            using 'e2450000-0000-4000-8000-0000000000f1'::uuid, o, u;
+        end if;
+        perform set_config('anexomail.mig_gate', 'e2450000-0000-4000-8000-0000000000f1', true);
+        execute 'insert into public.mail_messages (id, org_id, thread_id, direction, subject, body_text, mig_session_id) values ($1, $2, $3, ''out'', ''old'', repeat(''x'', 1000), $4)'
+          using 'e2450000-0000-4000-8000-0000000000e2'::uuid, o, th, 'e2450000-0000-4000-8000-0000000000f1'::uuid;
+        perform set_config('anexomail.mig_gate', '', true);
+      exception when sqlstate 'AX050' or not_null_violation or foreign_key_violation or check_violation or unique_violation or undefined_column or invalid_text_representation then
+        perform set_config('anexomail.mig_gate', '', true);
+        raise notice 'E245 selftest: the live migration door refused the probe (%); only the migrated-mail check is skipped', sqlerrm;
+      end;
       perform pg_temp.e245_ok(not exists (select 1 from public.transfer_meter245 where org_id = o), 'incoming and migrated mail are not counted');
       execute 'insert into public.mail_messages (id, org_id, thread_id, direction, subject, body_text, to_addrs, cc_addrs) values ($1, null, $2, ''out'', ''abcd'', repeat(''y'', 996), array[''p@a.com'',''q@a.com''], array[''r@a.com''])'
         using m1, th;

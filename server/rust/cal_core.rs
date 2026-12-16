@@ -2435,6 +2435,8 @@ pub fn pro_only_cal_proc(proc: &str, has_goal: bool) -> Option<&'static str> {
         "calendar.availability" | "calendar.focus" => Some("Availability and focus windows are a Pro+ feature."),
         "calendar.rates" | "calendar.rates.set" => Some("Meeting cost rates are a Pro+ feature."),
         "calendar.files.list" | "calendar.files.attach" | "calendar.files.remove" => Some("Files on a meeting are a Pro+ feature."),
+        // his word 16 Dec 2026 20:31 PKT ("HAAN BADAL DO LEKIN ADVANCE LINE DALO"): the Load rail is Pro, the server refuses Basic too (the screen lock alone was O-70)
+        "calendar.load" => Some("Meeting load is a Pro+ feature: see how full your week really is, hour by hour."),
         "calendar.meta.set" if has_goal => Some("Meeting goals and outcome colours are a Pro+ feature."),
         _ => None,
     }
@@ -2521,7 +2523,7 @@ mod avail_tests {
 
     #[test]
     fn pro_gate_covers_exactly_the_pro_calendar_procs() {
-        for p in ["calendar.availability", "calendar.focus", "calendar.rates", "calendar.rates.set", "calendar.files.list", "calendar.files.attach", "calendar.files.remove"] {
+        for p in ["calendar.availability", "calendar.focus", "calendar.rates", "calendar.rates.set", "calendar.files.list", "calendar.files.attach", "calendar.files.remove", "calendar.load"] {
             assert!(pro_only_cal_proc(p, false).is_some(), "{p}");
         }
         assert!(pro_only_cal_proc("calendar.meta.set", true).is_some());
