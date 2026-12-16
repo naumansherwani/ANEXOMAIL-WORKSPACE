@@ -67,3 +67,17 @@ UPDATE 16 Dec 2026 20:3x PKT (his paste of 20:31):
 | WEB line (clock, devices line, calendar locks, rooms, plan card, Rust 8aec6c17ccb2 -> 37e5654ad786 incl. Load refused for Basic) | INSTALLED by his paste (src same=696 differ=0 missing=0, build OK); live look pending |
 | SQL E245 | stopped on the live alert list (email NOT NULL + old kind check); FIXED and tested, install again |
 | SQL E246 booking caps | runs right after E245 in the same SQL line |
+
+## 16 Dec 2026 21:0x PKT (his SQL and WEB pastes + my live Chrome)
+| Part | State |
+|---|---|
+| SQL E245 transfer meter (incl. the live alert list fix) | GREEN (CHECK_E245 every row OK incl. row 14) |
+| SQL E246 booking links Basic 1 / Pro 2 | GREEN (CHECK_E246 every row OK, drift census empty on live data) |
+| Dashboard clock (demo v3) | GREEN (seen live: 9:00 PM, date, Karachi GMT+5) |
+| "N of 2 trusted devices" | GREEN (seen live: 2 of 2) |
+| Calendar: Avail., Load, files, aim | GREEN (locks and one-line preview seen; Load refused on the server) |
+| Calendar: Rooms not on Basic and Pro | GREEN (not shown) |
+| Basic plan card Calendar heading, Pro "2 public booking links" | GREEN (seen live) |
+| Monthly transfer line | GREEN (0 GB of 250 GB) |
+| Open | slow-down at 100 percent (CORE FREEZE), O-71, O-72, his 390/820 looks |
+| Bun-only endpoints of Basic | 6 (next: billing-sync 5, plan shown to him first) |
