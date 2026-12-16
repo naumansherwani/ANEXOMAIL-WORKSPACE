@@ -39,3 +39,25 @@ Read from docs/claude/ENDPOINT-PACKAGE-MAP.csv (BUN-ONLY rows that start at basi
 | Old trial (trial.ts) | 2 | /api/address, /api/trial/sweep | NO: the trial is rebuilt from zero at the very end (his word); no screen calls /api/address today |
 
 So: **1 of 18 goes to Rule 52 by code (the social callback)**, **5 are retired on his word (two-step)**, **12 stay by his word (billing-sync 5, Polar 5, trial 2)**. Basic reaches Bun zero only with his word on those three groups.
+
+## Live look of 16 Dec 2026, 06:2x PKT (my own Chrome tab on basic.test, read only, closed after; his tab untouched)
+After his three pastes (E244 CHECK 10 of 10, WEB with Rust 531658af421b, personal-kind look all zeros), every card line was looked at on the live site:
+
+| # | Card words | Live state now |
+|---|---|---|
+| 0 | GBP 40 a month | LIVE: Billing card "Basic GBP 40.00 / month, 15 GB shared storage, 250GB monthly transfer, 1 / 5 users", card text equal to plans.ts word for word |
+| 1 | Up to 5 users | LIVE: Billing "1 / 5 users" |
+| 2 | Every app included | LIVE: rail Dashboard, Mail, People, Calendar, Analytics (Response debt opens on Basic), Domains; no app is sold separately |
+| 3 | 1 company domain | LIVE (seen 05:0x and again today) |
+| 4 | 5 mailboxes, 15GB | LIVE: dashboard "Storage 0 GB / 15 GB" |
+| 5 | 250GB monthly transfer | GAP (O-59, meter not built; nothing refused) |
+| 6 | Free aliases | LIVE |
+| 7 | 25MB, undo send 30s | 25MB LIVE (SQL); undo send: the served bundle ComposeStudio-C_pjA6rD.js carries the 30 s server hold; not pressed (it would send a real mail) |
+| 8 | Find-a-time and 1 booking link | LIVE: Meeting > "Find a time for everyone" opens its panel (no Pro Overlap shown, correct); "..." menu > Booking page says "0 of 1 booking link used" (nothing saved, closed) |
+| 9 | Contacts and thread ownership | LIVE: People page opens; Mail has "Assigned to me" |
+| 10 | Cmd+K | LIVE: Ctrl/Cmd+K opens the palette (Workspace, People, Calendar, Domains, Search, Account, Mail folders) |
+| 11 | Passkey and 2 trusted devices | Passkey LIVE (Add a passkey, recovery codes); the device list shows "Chrome Windows, This device, Bound to this device" (DBSC first real binding seen live); the number 2 is enforced only for the ANEXOChat device vault (SQL E42) and no Basic screen shows "x of 2 trusted devices" (bug list O-68, a screen change = his demo first) |
+| 12 | One-click data export | LIVE: Account > Your data > "Download my data" (one ZIP of mail, attachments, contacts, calendar); not pressed |
+| 13 | 72h support | LIVE (SQL) |
+
+Two-step: no Two-step card anywhere on the Account page (retired, his law). No page showed "Data unavailable" or "Not available yet"; no sideways scroll at 1536.
