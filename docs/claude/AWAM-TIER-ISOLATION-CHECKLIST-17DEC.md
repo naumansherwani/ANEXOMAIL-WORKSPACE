@@ -117,3 +117,18 @@ His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO,
 | CAL-3 | every card carries its own Calendar section (landing and Billing read the same cards) | BL-AWAM-TI-85 |
 | CAL-4 | LOOPHOLE CLOSED: the Billing card showed the heading as a tick line "# Calendar" | BL-AWAM-TI-86 |
 | INST-1 | the engine installer knows calrec | BL-AWAM-TI-87 |
+
+
+## Premium clock, sidebar light, sidebar scroll bar, status tint (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)
+
+| Line | Feature | Gate id |
+|---|---|---|
+| PM-CLK-1 | Premium clock only for Business Premium | BL-AWAM-TI-88 |
+| PM-CLK-2 | the Premium clock sits where New email was | BL-AWAM-TI-89 |
+| PM-CLK-3 | the Premium clock: copper side bar, serif numerals, copper AM or PM, pulsing copper dot | BL-AWAM-TI-90 |
+| PM-RAIL-1 | sidebar edge light, founder pattern, Premium colours, 4 s | BL-AWAM-TI-91 |
+| PM-RAIL-2 | the sidebar is marked for the light and its scroll area for the scroll bar | BL-AWAM-TI-92 |
+| PM-RAIL-3 | Sidebar light switch in Settings > Appearance, only on Business Premium | BL-AWAM-TI-93 |
+| PM-RAIL-4 | the switch is painted while the Premium look is on and cleared after | BL-AWAM-TI-94 |
+| PM-SCR-1 | carbon black and light golden sand scroll bar on the sidebar only | BL-AWAM-TI-95 |
+| PM-AMB-1 | brighter amber for the small status text on the dark bar (Premium only) | BL-AWAM-TI-96 |

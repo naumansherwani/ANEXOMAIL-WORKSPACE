@@ -10,8 +10,9 @@ import { useCalPrefs } from "@/lib/calprefs";
 import { dayPart } from "@/lib/greeting";
 import { useLocale } from "@/lib/i18n";
 import { isPremiumSkin } from "@/lib/premium-skin-pure";
-import { hasBusinessPlan, showCrm, showDashClock, surfaceFromSession } from "@/lib/plan-surface";
+import { hasBusinessPlan, showCrm, showDashClock, showPremiumDashClock, surfaceFromSession } from "@/lib/plan-surface";
 import { DashClock } from "@/components/app/dashboard/DashClock";
+import { PremiumDashClock } from "@/components/app/dashboard/PremiumDashClock";
 import { formatDuration, useAnalytics, useSummary, useUpcoming } from "@/lib/dashboard";
 
 /**
@@ -163,6 +164,9 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
       {/* Basic look (demo v3, his 16 Dec 2026 07:29 word): the clock sits where New email was; New email stays in Quick actions. */}
       {wearsBasicProSkin(billed, copyName) && showDashClock(billed) ? (
         <DashClock />
+      ) : isPremiumSkin(billed) && showPremiumDashClock(billed) ? (
+        /* Premium look (demo v5, his 17 Dec 2026 04:07 word): its own copper clock where New email was; New email stays in Quick actions. */
+        <PremiumDashClock />
       ) : (
         <motion.button
           initial={{ opacity: 0, scale: 0.92 }}

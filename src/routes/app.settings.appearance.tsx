@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 
 import { MaxLookSettings } from "@/components/app/settings/MaxLookSettings";
+import { PremiumLookSettings } from "@/components/app/settings/PremiumLookSettings";
 import { SettingsScope } from "@/components/app/settings/SettingsBits";
 import { Segmented, Toggle } from "@/components/app/premium/PremiumBits";
 import { celebrate, useExperience, type Animations, type Speed } from "@/lib/experience";
@@ -132,6 +133,7 @@ function AppearancePage() {
         </p>
 
         <MaxLookSettings />
+        <PremiumLookSettings />
       </div>
 
       <SettingsScope

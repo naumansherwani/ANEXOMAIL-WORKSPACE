@@ -616,3 +616,8 @@ export function showDashClock(plan: unknown): boolean {
   return plan === "basic";
 }
 
+/** The Premium dashboard clock (his 17 Dec 2026 04:07 word, demo v5 approved): only Business Premium, in its own copper design. */
+export function showPremiumDashClock(plan: unknown): boolean {
+  return plan === "business_premium";
+}
+

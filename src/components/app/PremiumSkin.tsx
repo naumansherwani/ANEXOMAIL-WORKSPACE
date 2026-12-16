@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { clearPremiumLook, paintPremiumLook, readPremiumLook } from "@/lib/premium-look-prefs";
 import { PREMIUM_HEADING_FONT_URL, PREMIUM_SKIN_ATTR, PREMIUM_SKIN_VALUE, premiumSkinCss } from "@/lib/premium-skin-pure";
 
 /**
@@ -13,7 +14,10 @@ export function PremiumSkin() {
     const body = document.body;
     const before = body.getAttribute(PREMIUM_SKIN_ATTR);
     body.setAttribute(PREMIUM_SKIN_ATTR, PREMIUM_SKIN_VALUE);
+    // Settings > Appearance > Business Premium look (Sidebar light): painted while the Premium look is on, cleared when it goes away.
+    paintPremiumLook(readPremiumLook());
     return () => {
+      clearPremiumLook();
       if (before === null) body.removeAttribute(PREMIUM_SKIN_ATTR);
       else body.setAttribute(PREMIUM_SKIN_ATTR, before);
     };

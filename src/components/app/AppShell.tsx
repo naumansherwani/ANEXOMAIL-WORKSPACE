@@ -395,11 +395,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Rail */}
         <nav
           aria-label="Workspace navigation"
+          data-ax-rail=""
           data-collapsed={collapsed ? "true" : "false"}
           style={{ width: collapsed ? "3.5rem" : "13.75rem" }}
           className="hidden min-h-0 shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200 sm:flex"
         >
-          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2.5">
+          <div data-ax-rail-scroll="" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2.5">
             {visiblePrimary.map((item) => {
               const active = isActive(item);
               // PHASE 6: ANEXOChat naye tab mein khulta hai + real unread badge

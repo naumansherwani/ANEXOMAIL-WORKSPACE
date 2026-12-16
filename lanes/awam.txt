@@ -1297,6 +1297,7 @@ src/components/app/dashboard/Greeting.tsx
 src/components/app/dashboard/InstallHint.tsx
 src/components/app/dashboard/MaxLauncher.tsx
 src/components/app/dashboard/Panels.tsx
+src/components/app/dashboard/PremiumDashClock.tsx
 src/components/app/dashboard/SetupChecklist.tsx
 src/components/app/dashboard/TeamTime.tsx
 src/components/app/files/00-FOUNDER-TECH-RULE.md
@@ -1352,6 +1353,7 @@ src/components/app/security/RecoveryCodesPanel.tsx
 src/components/app/settings/00-FOUNDER-TECH-RULE.md
 src/components/app/settings/HomePlace.tsx
 src/components/app/settings/MaxLookSettings.tsx
+src/components/app/settings/PremiumLookSettings.tsx
 src/components/app/settings/SettingsBits.tsx
 src/components/app/trial/00-FOUNDER-TECH-RULE.md
 src/components/app/trial/TrialStrip.tsx
@@ -1671,6 +1673,8 @@ src/lib/plan-transfer-pool.test.ts
 src/lib/plans.ts
 src/lib/policy-return.test.ts
 src/lib/policy-return.ts
+src/lib/premium-look-prefs.ts
+src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
 src/lib/premium-skin-pure.ts
 src/lib/promise-engine.ts

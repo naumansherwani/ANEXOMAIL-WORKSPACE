@@ -100,6 +100,51 @@ export function premiumSkinCss(): string {
     `${SCOPE} .axmx-tile svg{width:17px;height:17px;stroke-width:1.7}`,
     `${SCOPE} .axmx-tile-lg{width:32px;height:32px;border-radius:9px}`,
     `${SCOPE} .axmx-tile-lg svg{width:20px;height:20px}`,
+    // his 17 Dec 2026 04:10 word: the small warm amber status text on the dark bar (domain and Finish setup) a slightly brighter tint so it reads sharp on every monitor
+    `${SCOPE} .ax-status.text-warning{color:${PREMIUM_STATUS_AMBER}}`,
+    `${SCOPE} .ax-status .text-primary{color:${PREMIUM_COPPER.light}}`,
+    premiumRailCss(),
+  ].join("\n");
+}
+
+/**
+ * SIDEBAR EDGE LIGHT of Business Premium (his 17 Dec 2026 04:07 word: "YEH CODES LIKHO JALDI SE YEH APROVED HAI", demo v5).
+ * The founder sidebar pattern (founder-web/src/cinema.css .sb::after, read only, copied as a pattern, never imported): a 2 px line on the
+ * sidebar edge with a bright near-white point travelling down and back, its colour changing through the Premium family
+ * (champagne, copper, rose gold, bronze), with a soft glow. Its own switch in Settings > Appearance (Sidebar light, default on);
+ * his animation switches and the system Reduce motion stop it. The coloured rail icons stay exactly as they are.
+ */
+/** Brighter warm amber for the small status text on the dark bar (his 04:10 word); about 11:1 contrast on carbon. */
+export const PREMIUM_STATUS_AMBER = "#F7C98A";
+export const PREMIUM_RAIL = "[data-ax-rail]";
+export const PREMIUM_RAIL_SCROLL = "[data-ax-rail-scroll]";
+export const PREMIUM_RAIL_LIGHT_ATTR = "data-axpm-rail";
+export const PREMIUM_RAIL_COLOURS = ["#F7E3CF", "#F2C2A0", "#CF7A45", "#F0C7B8", "#D9A08B", "#E2A877", "#B4733F"] as const;
+/** Scroll bar of the sidebar only (his 04:07 word: the scroll bar only on the sidebar side): carbon black track, light golden sand thumb. */
+export const PREMIUM_RAIL_SCROLLBAR = { track: "#0B0C0D", thumb: "#CDB48A", from: "#E3CDA4", to: "#B99A6B", hover: "#E8D5B0" } as const;
+
+export function premiumRailCss(): string {
+  const R = `html:not([${PREMIUM_RAIL_LIGHT_ATTR}="off"]) ${SCOPE} ${PREMIUM_RAIL}`;
+  const S = `${SCOPE} ${PREMIUM_RAIL_SCROLL}`;
+  const sb = PREMIUM_RAIL_SCROLLBAR;
+  return [
+    `@property --axpm1{syntax:'<color>';inherits:true;initial-value:#F7E3CF}`,
+    `@property --axpm2{syntax:'<color>';inherits:true;initial-value:#F2C2A0}`,
+    `@property --axpmg{syntax:'<color>';inherits:true;initial-value:rgba(242,194,160,.65)}`,
+    `@keyframes axpm-rail{0%{background-position:0 0,0 0;--axpm1:#F7E3CF;--axpm2:#F2C2A0;--axpmg:rgba(242,194,160,.65)}30%{--axpm1:#F2C2A0;--axpm2:#CF7A45;--axpmg:rgba(207,122,69,.7)}55%{--axpm1:#F0C7B8;--axpm2:#D9A08B;--axpmg:rgba(217,160,139,.7)}100%{background-position:0 100%,0 0;--axpm1:#E2A877;--axpm2:#B4733F;--axpmg:rgba(180,115,63,.7)}}`,
+    `${SCOPE} ${PREMIUM_RAIL}{position:relative;isolation:isolate}`,
+    `${R}::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;z-index:2;pointer-events:none;opacity:.95;background:linear-gradient(180deg,transparent,#FFF6EC 30%,var(--axpm1) 45%,var(--axpm2) 70%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#7E4022 18%,var(--axpm2) 50%,#7E4022 82%,transparent 100%);box-shadow:0 0 14px var(--axpmg),0 0 4px var(--axpm2);animation:axpm-rail 4s ease-in-out infinite alternate}`,
+    `@media (prefers-reduced-motion:reduce){${SCOPE} ${PREMIUM_RAIL}::after{animation:none}}`,
+    ...PREMIUM_OFF_SWITCHES.map((x) => `${x} ${SCOPE} ${PREMIUM_RAIL}::after{animation:none}`),
+    `${SCOPE} .axpm-dot{animation:axpm-pulse 2s ease-out infinite}`,
+    `@keyframes axpm-pulse{0%{box-shadow:0 0 0 0 rgba(207,122,69,.55)}70%{box-shadow:0 0 0 7px rgba(207,122,69,0)}100%{box-shadow:0 0 0 0 rgba(207,122,69,0)}}`,
+    `@media (prefers-reduced-motion:reduce){${SCOPE} .axpm-dot{animation:none}}`,
+    ...PREMIUM_OFF_SWITCHES.map((x) => `${x} ${SCOPE} .axpm-dot{animation:none}`),
+    `${S}{scrollbar-width:thin;scrollbar-color:${sb.thumb} ${sb.track}}`,
+    `${S}::-webkit-scrollbar{width:8px}`,
+    `${S}::-webkit-scrollbar-track{background:${sb.track}}`,
+    `${S}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,${sb.from},${sb.to});border-radius:8px;border:2px solid ${sb.track}}`,
+    `${S}::-webkit-scrollbar-thumb:hover{background:${sb.hover}}`,
   ].join("\n");
 }
 

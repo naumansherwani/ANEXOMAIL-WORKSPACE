@@ -29,6 +29,8 @@ describe("Business Premium look: Carbon and Copper (his 17 Dec 2026 02:34 word)"
     const css = premiumSkinCss();
     for (const rule of css.split("\n")) {
       if (rule.startsWith("@keyframes")) continue;
+      // a CSS @property can not be scoped by nature; only the three Premium sidebar-light colours are declared, nothing is painted by them
+      if (rule.startsWith("@property --axpm")) continue;
       expect(rule.includes('body[data-axplan="business_premium"]')).toBe(true);
     }
     expect(css).toContain("prefers-reduced-motion:reduce");

@@ -16526,6 +16526,69 @@
    "must": "\"calrec\": {\"public\": False, \"label\": \"calrec\"",
    "status": "ok",
    "why": "INST-1 the engine installer knows calrec (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-88",
+   "file": "src/lib/plan-surface.ts",
+   "must": "export function showPremiumDashClock(plan: unknown): boolean {",
+   "status": "ok",
+   "why": "PM-CLK-1 Premium clock only for Business Premium (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-89",
+   "file": "src/components/app/dashboard/Greeting.tsx",
+   "must": "isPremiumSkin(billed) && showPremiumDashClock(billed) ? (",
+   "status": "ok",
+   "why": "PM-CLK-2 the Premium clock sits where New email was (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-90",
+   "file": "src/components/app/dashboard/PremiumDashClock.tsx",
+   "must": "data-testid=\"premium-dash-clock\"",
+   "status": "ok",
+   "why": "PM-CLK-3 the Premium clock: copper side bar, serif numerals, copper AM or PM, pulsing copper dot (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-91",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "animation:axpm-rail 4s ease-in-out infinite alternate",
+   "status": "ok",
+   "why": "PM-RAIL-1 sidebar edge light, founder pattern, Premium colours, 4 s (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-92",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "data-ax-rail=\"\"",
+   "status": "ok",
+   "why": "PM-RAIL-2 the sidebar is marked for the light and its scroll area for the scroll bar (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-93",
+   "file": "src/components/app/settings/PremiumLookSettings.tsx",
+   "must": "data-testid=\"premium-look-settings\"",
+   "status": "ok",
+   "why": "PM-RAIL-3 Sidebar light switch in Settings > Appearance, only on Business Premium (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-94",
+   "file": "src/components/app/PremiumSkin.tsx",
+   "must": "paintPremiumLook(readPremiumLook());",
+   "status": "ok",
+   "why": "PM-RAIL-4 the switch is painted while the Premium look is on and cleared after (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-95",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "export const PREMIUM_RAIL_SCROLLBAR = { track: \"#0B0C0D\", thumb: \"#CDB48A\"",
+   "status": "ok",
+   "why": "PM-SCR-1 carbon black and light golden sand scroll bar on the sidebar only (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
+  },
+  {
+   "id": "BL-AWAM-TI-96",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "export const PREMIUM_STATUS_AMBER = \"#F7C98A\";",
+   "status": "ok",
+   "why": "PM-AMB-1 brighter amber for the small status text on the dark bar (Premium only) (his 17 Dec 2026 04:07 word: YEH CODES LIKHO JALDI SE YEH APROVED HAI, demo v5; the scroll bar only on the sidebar side; 04:10 word: the small amber status text a slightly brighter tint)"
   }
  ]
 }
