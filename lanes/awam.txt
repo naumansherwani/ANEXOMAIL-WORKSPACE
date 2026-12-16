@@ -1576,6 +1576,8 @@ src/lib/deadline.ts
 src/lib/device-fingerprint.test.ts
 src/lib/device-fingerprint.ts
 src/lib/device-key.ts
+src/lib/dns-provider-pure.test.ts
+src/lib/dns-provider-pure.ts
 src/lib/domain-existing-mail.test.ts
 src/lib/domain-proof.test.ts
 src/lib/domains.ts

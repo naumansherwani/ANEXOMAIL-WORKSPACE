@@ -113,7 +113,15 @@ export type DomainProof = {
 };
 
 /** Step 2 help, asked through the server's OWN resolver (never from the browser to an outside DNS service). */
-export type DomainLookup = { ok: boolean; error?: string; ns?: string[]; mx?: string[]; txt?: string[] };
+export type DomainLookup = {
+  ok: boolean;
+  error?: string;
+  ns?: string[];
+  mx?: string[];
+  txt?: string[];
+  /** AW-DNS-PROVIDERS (16 Dec 2026): the provider SQL E247 found from the domain's own nameservers; only verdict "match" names one. */
+  provider?: { slug?: string | null; name?: string | null; login_url?: string | null; verdict?: string | null; source?: string | null } | null;
+};
 
 export async function lookupDomain(domain_id: string): Promise<DomainLookup> {
   return await rpc<DomainLookup>("mail.domains.lookup", { domain_id });

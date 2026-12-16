@@ -637,9 +637,11 @@ c36b68dc86af523e1923368f3cc41d0ae1c5337e1485a579b24977a767c64e20  awam/src/lib/c
 2a19ebeec40fc6d289a1c06441f145c02a054ff2ddb273b5bda1c5676d0d7798  awam/src/lib/device-fingerprint.test.ts
 94744c04541b4067c4355fcf8924e55ebdfacce8df69f7bcdb41b468558baf92  awam/src/lib/device-fingerprint.ts
 2e03070e07e23f9774b869be1c39710cf0884798fb73393504b9b734d663c329  awam/src/lib/device-key.ts
+61dd9154f883955219384abc494f1c4227219ab1e02846af17ecaf7c47a8402b  awam/src/lib/dns-provider-pure.test.ts
+e1cf5a9dccae636402c3fc807464ca6c44bae8b11c1ae663e043716d0ed3f3c9  awam/src/lib/dns-provider-pure.ts
 d1e59750564b9e7a5aec4300b21e3803d8cd0719686acb8fe4505adc71bf115d  awam/src/lib/domain-existing-mail.test.ts
 2362588aec74e353d3bfd02d6490913c8afbb7a82b6040228c046d2f1f447cea  awam/src/lib/domain-proof.test.ts
-856378eedfb1d3a8cf10126f7a76292b9838240e76677ab0ac6be33fb288e48b  awam/src/lib/domains.ts
+052e23e095640358bc1ae292e0236dd64fa7ea8a27b32a8f977292ed5ad73a51  awam/src/lib/domains.ts
 81965ad1c6018e34db9be08df26308e7780f104f7bd7b82a3cc36ac1aa2944d7  awam/src/lib/endpoint-map.test.ts
 d6fa7756cbc4c399f4e891b174c2dce8160e2354972c2ae68413dfd1db843088  awam/src/lib/error-capture.ts
 635915886f5d44a18b6add2a53959dbe2e8ba1bb3f7e597fc714650e74157bb6  awam/src/lib/error-page.ts
@@ -841,7 +843,7 @@ b70f9ecf172d87f6cafef4e389f293f62e0fbde21acfa4051d2222f0faa0e211  awam/src/route
 ee685a7357119441ad8e89a0a1af896b5e776316c406c45d00275f486eb8d591  awam/src/routes/app.crm.tasks.tsx
 8beddac9d861319575291b34163476698d90a815b5c1c721530a7911c791294e  awam/src/routes/app.crm.tsx
 99714621bc64f5727dc3f3382110e70d92f3ab4dc6b4d21598e492dd73846ba2  awam/src/routes/app.devices.tsx
-b4e889ec0882923410ee786612b4884bc743dd84ac0dc8407faf9536becce437  awam/src/routes/app.domains.tsx
+bfbc54e19250bec7c607a4485cfde156e82d1e8b5182274851c5943d6e080131  awam/src/routes/app.domains.tsx
 4a454b0a615576b6fa5df7093b94b2c5fb22c129150410804906cf119d88f1c8  founder/src/routes/app.founder.tsx
 1181111214d1d39b85e60840177cf81fdc9d87ca6f3169da65c0fb3584b715c3  founder/src/routes/app.founder_.admin.tsx
 9ec21d2fb75db7f8c79a1e7469db50283b0773594ac212cc70ff381a1560b718  founder/src/routes/app.founder_.ai.arena.tsx
