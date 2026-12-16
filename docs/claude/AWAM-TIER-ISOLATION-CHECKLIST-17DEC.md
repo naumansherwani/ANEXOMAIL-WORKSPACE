@@ -55,3 +55,17 @@ His words: "This page is not part of your plan / Back to dashboard YAHAN PE ADD 
 | U-1 | shared words "or please upgrade your plan" and a Billing button with the card icon, to /app/billing (PlanBillingButton.tsx); names no package, no price | BL-AWAM-TI-33, 34 |
 | U-2 | typed address page (PlanSurfaceGate.tsx): line, Billing button, Back to dashboard | BL-AWAM-TI-35 |
 | U-3 | ANEXOChat refused, Company emoji refused, CRM setup refused: same line and button | BL-AWAM-TI-36, 37, 38 |
+
+## C series: calendar counts by package (his 17 Dec 2026 01:33 words, table APPROVED)
+
+His words: "100 (aaj unlimited, IS KO CHNAGE KERO 50)"; "BUSINESS AUR BUSINESS PRO KO UNLIMITED NAHI MILE GA UNLIMITED SIRF BUSINESS PREMIUM AUR BUSINESS MAX MAIN HOGA. TUMHARA GRAPH MUJHE LIKE KIYA HAI TABLE APPROVED HAI CODES LIKHO. REAL CODES LIKHO."
+
+| Line | What | Business | Business Pro | Premium | Max | State | Gate ids |
+|---|---|---|---|---|---|---|---|
+| C1 | Public booking links | 20 | 50 (was no cap) | unlimited | unlimited | IN CODE (docs/cursor-work/sql/E248_calendar_counts_by_package.sql + CHECK_E248.sql + card) | TI-39, 43, 47 |
+| C2 | Meeting rooms | 10 | 50 (was 200) | unlimited | unlimited | IN CODE (SQL E248 + engine + screen + card) | TI-40, 41, 42, 44, 45, 46 |
+| C3 | Find a time / Overlap | 60 people | 570 people | whole company | whole company | already true by the user caps (E201 / E238), no code | - |
+| C4 | Signed record of every meeting change (Ed25519 + ML-DSA-65 receipt) | no | no | yes | yes | NEW, planned: screen demo first (UI law) | planned |
+| C5 | Company-wide meeting cost report | no | no | yes | yes | NEW, planned: screen demo first (UI law) | planned |
+
+Rules kept: Business and Business Pro never see C4 or C5, never a lock and never a word of them on a working screen (strict tier isolation); they are named only on the Billing page and the public plan cards. Rooms or links a company already holds above its number are only counted (calendar_room_over248, booking_link_over246), never removed.

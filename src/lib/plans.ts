@@ -106,6 +106,15 @@ export function priceFor(plan: PricedPlan, cycle: BillingCycle) {
 
 /* ── Workspace plans (anexomail.com — no AI) ─────────────────────────── */
 
+/** Calendar counts by package (his 17 Dec 2026 01:33 word, table APPROVED: Business 20 links and 10 rooms, Business Pro 50 and 50,
+ *  unlimited only on Business Premium and Business Max). Enforced in SQL E248; the card says the same number. */
+export const CALENDAR_COUNT_LINES: Record<"business" | "business_pro" | "business_premium" | "business_max", string> = {
+  business: "20 public booking links and up to 10 meeting rooms",
+  business_pro: "50 public booking links and up to 50 meeting rooms",
+  business_premium: "Unlimited public booking links and meeting rooms",
+  business_max: "Unlimited public booking links and meeting rooms",
+};
+
 export const WORKSPACE_PLANS: PricedPlan[] = [
   {
     id: "basic",
@@ -182,6 +191,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "1.5TB shared storage for the whole company",
       "Email attachments up to 45MB",
       transferPoolLine("business") as string,
+      CALENDAR_COUNT_LINES.business,
       ...COMPANY_SIGNIN_LINES,
       "Roles & departments",
       "Policies & audit ledger",
@@ -219,6 +229,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
       transferPoolLine("business_pro") as string,
+      CALENDAR_COUNT_LINES.business_pro,
       ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — company chat for your whole company",
       "Send files and videos up to 1.5GB in chat",
@@ -266,6 +277,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "70TB shared storage for the whole company",
       "Email attachments up to 100MB",
       transferPoolLine("business_premium") as string,
+      CALENDAR_COUNT_LINES.business_premium,
       ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — send files and videos up to 4GB in chat",
       "Priority human support — 12h response",
@@ -288,6 +300,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "250TB shared storage for the whole company",
       "Email attachments up to 250MB",
       transferPoolLine("business_max") as string,
+      CALENDAR_COUNT_LINES.business_max,
       ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — send files and videos up to 10GB in chat",
       "Priority human support — 12h response",

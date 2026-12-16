@@ -34,14 +34,16 @@ export function withoutRooms<T extends { address: string }>(rows: T[]): T[] {
 }
 
 /** Plain-language text for the server's error code. */
-export function roomError(e: { code?: string; message?: string } | null | undefined): string {
+export function roomError(e: { code?: string; message?: string } | null | undefined, cap?: number | null): string {
   switch (e?.code) {
     case "room_busy":
       return "That room is already booked at this time. Pick another room or time.";
     case "name_taken":
       return "A room with that name already exists.";
     case "too_many":
-      return `You can have up to ${MAX_ROOMS} rooms.`;
+      return typeof cap === "number"
+        ? `Your plan holds up to ${cap} meeting rooms. Archive a room to add a new one.`
+        : `You can have up to ${MAX_ROOMS} rooms.`;
     case "forbidden":
       return "Only workspace owners and admins can manage rooms.";
     case "not_organiser":
@@ -56,7 +58,7 @@ export function roomError(e: { code?: string; message?: string } | null | undefi
 const KEY = ["rooms"] as const;
 
 export function useRooms() {
-  return useQuery<{ rooms: Room[]; can_manage: boolean }, ApiError>({
+  return useQuery<{ rooms: Room[]; can_manage: boolean; cap?: number | null }, ApiError>({
     queryKey: KEY,
     queryFn: () => rpc("calendar.rooms.list", {}),
     retry: false,
@@ -109,4 +111,16 @@ export function useBookRoom(eventId: string) {
       void qc.invalidateQueries({ queryKey: ["calendar", "guests"] });
     },
   });
+}
+
+/** The room limit the screen uses (his 17 Dec 2026 01:33 word): the server's own number (E248) when it sends one, null = no cap
+ *  (Business Premium and Business Max), and the old limit only while the engine does not send one yet. */
+export function roomLimit(cap: number | null | undefined): number | null {
+  if (cap === undefined) return MAX_ROOMS;
+  return cap;
+}
+
+/** "3 of 10 meeting rooms" — only a number of the company's own plan; nothing when there is no cap. */
+export function roomCountLine(used: number, cap: number | null): string | null {
+  return typeof cap === "number" ? `${used} of ${cap} meeting rooms` : null;
 }

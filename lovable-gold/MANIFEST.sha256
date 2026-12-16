@@ -292,7 +292,7 @@ ba2d47eb74adb3c1ee292c3d5b8ac4a88da241750d08c727b4df5065f005f064  awam/src/compo
 8d139b6553c28fea30e35ddcc5b1fcb41a6c06c3a2069687eb94a4176c08e3ac  awam/src/components/app/calendar/ProLock.tsx
 529aba77b28ee705b289742e8ecd96652a7c63a18d58aebab46403275faad518  awam/src/components/app/calendar/ReminderWatcher.tsx
 07d6a0f06d2143de11fc4c1a8a4fe1599ebd446d8c344b7a335ab0b1dc6e4e36  awam/src/components/app/calendar/RepeatPicker.tsx
-f25fb5ff8230149eeaa86279b7998cc6168f158dcfa4e3c34e0c1e730c9913fe  awam/src/components/app/calendar/RoomsSettings.tsx
+97a4bf3365fe49d8807680473492ede9c692fada0809591e17e4fe3b536bf717  awam/src/components/app/calendar/RoomsSettings.tsx
 4124289797441e90de6edc99caf5533126926fbcd8a7a44a5423deb091abf239  awam/src/components/app/calendar/TimeBar.tsx
 e99750ba4f3106a44ed115ab41f22e498a9b8a8dc73f80c464353467d29b7699  awam/src/components/app/calendar/TimeGrid.tsx
 584dc7871b13df94691fb656accef63fdda9ed003316b81ccb73d12ead2f8561  awam/src/components/app/calendar/TripCard.tsx
@@ -588,11 +588,12 @@ a99b9d2444413ebbbbced32cc89e4993f9778d92f19eb3bac164e871e8855f60  awam/src/lib/b
 235cd79bcd3c3a3c2768540376964832b91081d7671625b73d8d85fc837a5fb2  awam/src/lib/business-skin-pure.ts
 a2bd6308a50958ba68ec763b7541cc39c0e5fd80853946949a7107ad9b222e69  awam/src/lib/caldav.test.ts
 b9639d2aadaa98ee5734a968f84895eb5be48e0e93055f165261b399f381e063  awam/src/lib/caldav.ts
+73f8da78a43502c4cb0b689c205bef182884563a0ddaa2c1409d592200e07b47  awam/src/lib/calendar-counts.test.ts
 849ddcf2e5c03f74e210dd6e3eaa952530f9ac0125789020eb82535a3b3d0bcb  awam/src/lib/calendar-files.test.ts
 2141d47f96219e92d28251aaf9809e5a2debddc6710105113bf2e456f42151a3  awam/src/lib/calendar-files.ts
 081d9afa5519244649be0f5be4d5e895f5c46cde87c1729bf498d1360593f956  awam/src/lib/calendar-invites.ts
 378d1a18d2415728fc7832f4a3988a1c3eef8d4d7a4eac6fa3399bbc7bb4a419  awam/src/lib/calendar-jump.ts
-b086b5f3351abbc7471ace3a192276ff6a8960d5444d7e5af3aacc02043cb82e  awam/src/lib/calendar-plan-pure.test.ts
+1caa99418faa1a3ea5199848ea0a66ab519b29042ec99b0db441f7430b24ba87  awam/src/lib/calendar-plan-pure.test.ts
 0d30a3135f0acdbbc87f83e553e980fb82d8af9c9c588941daa652a6e8281c01  awam/src/lib/calendar-plan-pure.ts
 094dcfa56bace67ec1bc6f116ee83b9f2edf5af2c6075fcfb03f9ad1329f1c8e  awam/src/lib/calendar-subs.test.ts
 86d32b104ae6bd583bea590a30de63d24cf388f8c8ea1de85343db98c2a82824  awam/src/lib/calendar-subs.ts
@@ -724,9 +725,9 @@ a2997b155e68b6d764ff33ac969254e040de961c1bc832e4080aa01ba1b181fd  awam/src/lib/p
 5b1b7b749ae46b0038bf527da7e877502faa7a6e8e993bd927d153be54f9dbfd  awam/src/lib/plan-company-signin.test.ts
 fc89447bd124494e548eed2d74a201d0792155a13cc7fd2b19d5846ecc622bc6  awam/src/lib/plan-name-for.test.ts
 af595d473141a95424968fbb7d5dd8fa154f88ed0c828847d0c234486c007e72  awam/src/lib/plan-surface.test.ts
-4d44052ee31058e72637b0df556db8034e10e42558d482b8edb1f94bbbc24b8f  awam/src/lib/plan-surface.ts
+9a6953dc053078601d0aed9377a8e11b48d3257cf05aa8432fdc6a3d65844812  awam/src/lib/plan-surface.ts
 80332fea60f2dafdae7312027c1f76457aeb680c8a1c77b7512b5367bd3f69e7  awam/src/lib/plan-transfer-pool.test.ts
-06db0fb332655c6899bca4d15c7c10660f8f54d04795e0139d381ce20621571c  awam/src/lib/plans.ts
+0751ee036dc87c5879d9941b34826678b48483dc4b176795c7088db00a364b27  awam/src/lib/plans.ts
 5bfc80f9a0624af4119f2b9aab31f3a8d93c83c7f0022d81ed21c47a75c8bb5c  awam/src/lib/policy-return.test.ts
 a96d11cf0475820595dbad421ca49fdd51d400660594f6a3a3ffdce71f1e42a2  awam/src/lib/policy-return.ts
 576a054d6958c3743c4d241cd4b23a275de843ed22e3cc4accbdd46cadea0ff9  awam/src/lib/promise-engine.ts
@@ -741,7 +742,7 @@ b881e3edb41ec2029c051113c3e663de02b2ee0181113825cae6865270e4758e  awam/src/lib/r
 d5ff29c69418249c2b75a09ecbf5516011b1012c2c8009e437956ac33a2f50b0  awam/src/lib/return-context.ts
 a03e9b6fa0a9839b5b820d0da728d3c9a77088cc4053a45c0724a6275a638cfd  awam/src/lib/revenue.ts
 be4189a43830b343b98c67144079f67b443d0a5c5aebe8de5748272163937f8e  awam/src/lib/rooms.test.ts
-a3c8183960511157d13e5566a345b4c42450fbc5698a9c170da804441f037ed8  awam/src/lib/rooms.ts
+40f078f91f5efb459780c9f3c285cbec596f14fd23378aeaee9633f0a76aa1ba  awam/src/lib/rooms.ts
 0587e9715a9304bba0b0ca43187360e8861cbaebd474c5ac294cae83d305a7fc  awam/src/lib/rpc-contract.test.ts
 f3a94954beb19c2e19ada3269924a01dcda3d41260daf2a394aae64aa45d2169  awam/src/lib/rpc-contract.ts
 021d00205424202fe4a351e97ddd0fe632ef8ccb4fbc0a99e021961acf2345f4  awam/src/lib/rpc.ts

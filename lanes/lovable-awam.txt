@@ -571,6 +571,7 @@ src/lib/business-skin-pure.test.ts
 src/lib/business-skin-pure.ts
 src/lib/caldav.test.ts
 src/lib/caldav.ts
+src/lib/calendar-counts.test.ts
 src/lib/calendar-files.test.ts
 src/lib/calendar-files.ts
 src/lib/calendar-invites.ts

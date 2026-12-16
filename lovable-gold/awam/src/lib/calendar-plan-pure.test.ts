@@ -43,7 +43,9 @@ describe("calendar split (his 16 Dec 2026 07:29 word)", () => {
     expect(bookingLinkCap("basic")).toBe(1);
     expect(bookingLinkCap("pro")).toBe(2);
     expect(bookingLinkCap("business")).toBe(20);
-    expect(bookingLinkCap("business_pro")).toBeNull();
+    expect(bookingLinkCap("business_pro")).toBe(50);
+    expect(bookingLinkCap("business_premium")).toBeNull();
+    expect(bookingLinkCap("business_max")).toBeNull();
   });
   test("the screens are wired (his 17 Dec 2026 word, strict tier isolation): Avail., Load, files and aim are NOT shown on Basic; rooms behind the plan", () => {
     const cal = read("src/routes/app.calendar.tsx");

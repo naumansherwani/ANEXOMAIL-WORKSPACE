@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { notify } from "@/lib/notify";
-import { MAX_ROOMS, roomError, useArchiveRoom, useCreateRoom, useRooms } from "@/lib/rooms";
+import { roomCountLine, roomError, roomLimit, useArchiveRoom, useCreateRoom, useRooms } from "@/lib/rooms";
 
 /** Rooms & resources (calendar #8). Owners and admins add or remove; everyone in the workspace sees them when booking a meeting. */
 export function RoomsSettings() {
@@ -27,6 +27,8 @@ function RoomsSettingsInner() {
   if (list.isPending) return null;
   const rooms = list.data?.rooms ?? [];
   const canManage = list.data?.can_manage ?? false;
+  const limit = roomLimit(list.data?.cap);
+  const countLine = roomCountLine(rooms.length, limit);
   if (!canManage && rooms.length === 0) return null;
 
   const add = () => {
@@ -45,7 +47,7 @@ function RoomsSettingsInner() {
           setWhere("");
           notify.done("Room added");
         },
-        onError: (e) => notify.failed(roomError(e)),
+        onError: (e) => notify.failed(roomError(e, limit)),
       },
     );
   };
@@ -87,7 +89,7 @@ function RoomsSettingsInner() {
                       { id: r.id },
                       {
                         onSuccess: () => notify.done("Room removed"),
-                        onError: (e) => notify.failed(roomError(e)),
+                        onError: (e) => notify.failed(roomError(e, limit)),
                       },
                     )
                   }
@@ -99,7 +101,8 @@ function RoomsSettingsInner() {
           ))}
         </ul>
       )}
-      {canManage && rooms.length < MAX_ROOMS && (
+      {countLine && <p className="mt-ax-2 text-[12px] text-muted-foreground">{countLine}</p>}
+      {canManage && (limit === null || rooms.length < limit) && (
         <form
           className="mt-ax-3 flex flex-wrap items-end gap-2"
           onSubmit={(e) => {

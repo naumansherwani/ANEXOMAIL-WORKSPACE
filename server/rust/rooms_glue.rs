@@ -79,7 +79,17 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             let l = crate::sb_rpc("calendar_room_list", json!({ "p_org": org })).await;
             let admin = crate::sb_rpc("calendar_room_admin_ok", json!({ "p_org": org, "p_user": uid })).await;
             match (l, admin) {
-                (Ok(rooms), Ok(a)) => Ok(json!({ "rooms": rooms, "can_manage": a.as_bool().unwrap_or(false) })),
+                (Ok(rooms), Ok(a)) => {
+                    let mut out = json!({ "rooms": rooms, "can_manage": a.as_bool().unwrap_or(false) });
+                    // E248 (his 17 Dec 2026 01:33 word): the room count of the company's own package. A missing E248 leaves the key out
+                    // (the screen then keeps its old limit); null = no cap (Business Premium and Business Max only).
+                    if let Ok(c) = crate::sb_rpc("calendar_room_cap248", json!({ "p_org": org })).await {
+                        if c.is_null() || c.as_i64().is_some() {
+                            out["cap"] = c;
+                        }
+                    }
+                    Ok(out)
+                }
                 (Err(e), _) | (_, Err(e)) => Err(e),
             }
         }

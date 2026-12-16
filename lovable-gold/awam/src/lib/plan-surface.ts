@@ -541,10 +541,22 @@ export function showCalendarRooms(
   return p !== "basic" && p !== "pro";
 }
 
-/** Public booking links by package (his 16 Dec 2026 07:29 word: Basic 1, Pro 2). null = no cap. Enforced in SQL (E88 trigger, numbers E246). */
+/** Public booking links by package (his 16 Dec 2026 07:29 word: Basic 1, Pro 2; his 17 Dec 2026 01:33 word: Business 20, Business Pro 50,
+ *  unlimited ONLY on Business Premium and Business Max). null = no cap. Enforced in SQL (E88 trigger, numbers E246, moved by E248). */
 export function bookingLinkCap(plan: string | null | undefined): number | null {
+  const raw = String(plan || "").trim().toLowerCase();
+  if (raw === "business_premium" || raw === "business_max") return null;
   const p = normalizeWorkspacePlan(plan);
-  return p === "basic" ? 1 : p === "pro" ? 2 : p === "business" ? 20 : null;
+  return p === "basic" ? 1 : p === "pro" ? 2 : p === "business" ? 20 : p === "business_pro" ? 50 : null;
+}
+
+/** Meeting rooms by package (his 17 Dec 2026 01:33 word: Business 10, Business Pro 50, unlimited ONLY on Business Premium and
+ *  Business Max; Basic and Pro have no rooms). 0 = no rooms, null = no cap. Enforced in SQL E248 (room wall, ENABLE ALWAYS). */
+export function roomCap(plan: string | null | undefined): number | null {
+  const raw = String(plan || "").trim().toLowerCase();
+  if (raw === "business_premium" || raw === "business_max") return null;
+  const p = normalizeWorkspacePlan(plan);
+  return p === "business" ? 10 : p === "business_pro" ? 50 : 0;
 }
 
 /** Trusted devices on the plan card (Basic 2, Pro 4, Business 10, Business Pro 50). null = the card names no number. */

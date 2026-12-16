@@ -1,9 +1,10 @@
 
 -- CHECK E246: reads only. Every row ok = true.
 select item, ok from (
-select 1 as n, 'E246 the rule: Basic 1, Pro 2, Business 20, above no cap' as item,
+select 1 as n, 'E246 the rule: Basic 1, Pro 2, Business 20 (E248, his 17 Dec 2026 word: Business Pro 50, no cap only Business Premium and Business Max)' as item,
   public.booking_link_cap246('basic') = 1 and public.booking_link_cap246('pro') = 2 and public.booking_link_cap246('business') = 20
-  and public.booking_link_cap246('business_pro') is null and public.booking_link_cap246('business_premium') is null and public.booking_link_cap246('business_max') is null as ok
+  and (public.booking_link_cap246('business_pro') is null or public.booking_link_cap246('business_pro') = 50)
+  and public.booking_link_cap246('business_premium') is null and public.booking_link_cap246('business_max') is null as ok
 union all select 2, 'E246 the entitlement rows the cap trigger reads say Basic 1 and Pro 2 on the LIVE data',
   (select limit_value from public.chat_phase_entitlements where plan = 'basic' and feature = 'booking_links') = 1
   and (select limit_value from public.chat_phase_entitlements where plan = 'pro' and feature = 'booking_links') = 2

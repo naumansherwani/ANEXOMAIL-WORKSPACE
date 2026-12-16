@@ -545,6 +545,7 @@ docs/cursor-work/sql/CHECK_E244.sql
 docs/cursor-work/sql/CHECK_E245.sql
 docs/cursor-work/sql/CHECK_E246.sql
 docs/cursor-work/sql/CHECK_E247.sql
+docs/cursor-work/sql/CHECK_E248.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -659,6 +660,7 @@ docs/cursor-work/sql/E244_workspace_kind_personal_retired.sql
 docs/cursor-work/sql/E245_monthly_transfer_meter.sql
 docs/cursor-work/sql/E246_booking_link_caps.sql
 docs/cursor-work/sql/E247_dns_provider_registry.sql
+docs/cursor-work/sql/E248_calendar_counts_by_package.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
@@ -1527,6 +1529,7 @@ src/lib/business-skin-pure.test.ts
 src/lib/business-skin-pure.ts
 src/lib/caldav.test.ts
 src/lib/caldav.ts
+src/lib/calendar-counts.test.ts
 src/lib/calendar-files.test.ts
 src/lib/calendar-files.ts
 src/lib/calendar-invites.ts

@@ -16176,6 +16176,69 @@
    "must": "<PlanBillingButton />",
    "status": "ok",
    "why": "T8/T9 upgrade line (his 17 Dec 2026 01:18 PKT word: or please upgrade your plan + Billing button with icon to the Billing page)"
+  },
+  {
+   "id": "BL-AWAM-TI-39",
+   "file": "docs/cursor-work/sql/E248_calendar_counts_by_package.sql",
+   "must": "when 'business' then 20 when 'business_pro' then 50 else null end",
+   "status": "ok",
+   "why": "C1 booking rule: Business 20, Business Pro 50, no cap only Premium and Max (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-40",
+   "file": "docs/cursor-work/sql/E248_calendar_counts_by_package.sql",
+   "must": "create trigger calendar_room_wall248 before insert or update of archived_at, org_id on public.calendar_rooms",
+   "status": "ok",
+   "why": "C2 room wall, ENABLE ALWAYS, advisory lock per company (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-41",
+   "file": "docs/cursor-work/sql/E248_calendar_counts_by_package.sql",
+   "must": "when 'business' then 10 when 'business_pro' then 50",
+   "status": "ok",
+   "why": "C2 room rule: Business 10, Business Pro 50 (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-42",
+   "file": "docs/cursor-work/sql/E248_calendar_counts_by_package.sql",
+   "must": "if v_n >= coalesce(public.calendar_room_cap248(p_org), 2147483647)",
+   "status": "ok",
+   "why": "C2 calendar_room_create asks the package number, the fixed 200 is gone (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-43",
+   "file": "src/lib/plans.ts",
+   "must": "business_pro: \"50 public booking links and up to 50 meeting rooms\"",
+   "status": "ok",
+   "why": "C1 C2 the card says the same numbers (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-44",
+   "file": "src/lib/plan-surface.ts",
+   "must": "return p === \"business\" ? 10 : p === \"business_pro\" ? 50 : 0;",
+   "status": "ok",
+   "why": "C2 roomCap on the screen side (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-45",
+   "file": "server/rust/rooms_glue.rs",
+   "must": "crate::sb_rpc(\"calendar_room_cap248\", json!({ \"p_org\": org }))",
+   "status": "ok",
+   "why": "C2 the engine sends the company's own room number (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-46",
+   "file": "src/components/app/calendar/RoomsSettings.tsx",
+   "must": "const limit = roomLimit(list.data?.cap);",
+   "status": "ok",
+   "why": "C2 the rooms screen follows the server number (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-47",
+   "file": "docs/cursor-work/sql/CHECK_E248.sql",
+   "must": "E248 Business and Business Pro are never unlimited",
+   "status": "ok",
+   "why": "C1 CHECK row: unlimited only Premium and Max (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
   }
  ]
 }
