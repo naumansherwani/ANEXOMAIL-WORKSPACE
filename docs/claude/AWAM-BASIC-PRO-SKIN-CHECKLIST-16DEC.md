@@ -46,3 +46,8 @@ GREEN only after his ONE WEB line and my live Chrome look of a Basic and a Pro a
 - Cause (read in code): E126 deleted the old basic.test with the E24 purge, which keeps `reserved_handles` reason `deleted`; max-account.sh releases that lock only when NO auth row exists, and basic.test's auth row exists, so the lock stayed and `trial_claim_address` answered `reserved_handle`.
 - Fix: `seed-complete-test-account.sql` step 3 releases ONLY a `deleted` lock of this registered test name (is_test checked), ONLY when no other live trial row holds it; a `system` or any other lock is never touched; a refusal now prints its real reason and the lock reasons. Gate id BL-AWAM-BPS-20.
 - Tested on a scratch database with the real claim function: `deleted` lock released and COMPLETED; second run ALREADY COMPLETE; real name refused; a `system` lock left untouched with `HANDLE NAHI MILA ( reserved_handle ; reserved_handles: system )`.
+
+## GREEN 16 Dec 2026 05:0x PKT — the Basic look (option C) seen live (WIRED: YES / REAL: YES)
+- His WEB paste: no FAIL line, DONE, build OK, /health 200, src same=686 differ=0.
+- My own Chrome tab (read only, closed after; his tab untouched), basic.test signed in by him: body data-axplan basic, --background #0E1014, --primary #6366F1, h1 Workspace dashboard, plan card Basic, no "Choose your plan", no Data unavailable, no sideways scroll; /app/domains: "0 of 1 domain · Basic", "up to 1 domain · 5 mailboxes · aliases are free", Connect a domain.
+- So BPS-1..20 are GREEN for Basic and Pro (Pro was seen live 04:5x). Road 1 for Basic (1 company domain) is live too, which closes the Basic half of O-66.
