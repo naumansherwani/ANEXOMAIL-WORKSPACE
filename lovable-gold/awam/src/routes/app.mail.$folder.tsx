@@ -14,7 +14,7 @@ import { HScroll } from "@/components/app/HScroll";
 import { MailRail } from "@/components/app/mail/MailRail";
 import { ThreadList } from "@/components/app/mail/ThreadList";
 import { HandoffBanner } from "@/components/app/CrossPlatformBar";
-import { MAIL_FOLDERS, isMailFolder } from "@/lib/ia";
+import { MAIL_FOLDERS, isMailFolder, mailFoldersFor } from "@/lib/ia";
 import { useNetwork } from "@/lib/network";
 import { notify } from "@/lib/notify";
 import { addressTone } from "@/lib/mail-identity";
@@ -254,7 +254,7 @@ function MailFolderPage() {
             </HScroll>
           )}
           <HScroll wrapperClassName="lg:hidden" className="flex items-center gap-1 overflow-x-auto">
-            {MAIL_FOLDERS.map((f) => {
+            {mailFoldersFor(proMail).map((f) => {
               const unread = counts.data?.folders[f.id]?.unread ?? 0;
               return (
                 <button

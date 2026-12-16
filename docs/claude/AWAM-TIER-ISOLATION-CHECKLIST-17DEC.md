@@ -46,6 +46,7 @@ Today's target (his word): the T series and the F series GREEN = his WEB line, t
 | T3b-1 | Basic Mail folder list had "Snoozed" although snooze is a Pro tool (server mail.snooze is Pro+): now hidden for Basic (ia.ts mailFoldersFor) | BL-AWAM-TI-28 |
 | T3b-2 | typed /app/mail/snoozed on Basic = "This page is not part of your plan" (plan-surface.ts surfaceDenial) | BL-AWAM-TI-29 |
 | T3b-3 | desktop mail rail and Cmd+K use the plan list | BL-AWAM-TI-30, 32 |
+| T3b-4 | phone and tablet Mail folder chips (CORE FREEZE file app.mail.$folder.tsx, his 17 Dec 01:58 word "FIX IT NOW") use the plan list: no Snoozed on Basic | BL-AWAM-TI-31 |
 | T3b-4 | phone and tablet folder chips (app.mail.$folder.tsx) still list Snoozed: the file is CORE FREEZE, waits for his own unfreeze line | (none yet) |
 
 ## Upgrade line on the not-in-plan page (his 17 Dec 2026 01:18 PKT word)

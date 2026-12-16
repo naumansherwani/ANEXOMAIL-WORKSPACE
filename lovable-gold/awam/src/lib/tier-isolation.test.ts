@@ -133,6 +133,10 @@ describe("T3b snoozed folder", () => {
     expect(rail).toContain("{mailFoldersFor(proMail).map((f) => {");
     expect(pal).toContain("{mailFoldersFor(showProMailTools(billed, null, kind)).map((f) => (");
     expect(rail).not.toContain("MAIL_FOLDERS.map");
+    // T3b-4: phone and tablet chips (his 17 Dec 01:58 word "FIX IT NOW")
+    const chips = readFileSync(join(root, "src/routes/app.mail.$folder.tsx"), "utf8");
+    expect(chips).toContain("{mailFoldersFor(proMail).map((f) => {");
+    expect(chips).not.toContain("MAIL_FOLDERS.map");
     expect(pal).not.toContain("MAIL_FOLDERS.map");
   });
 });

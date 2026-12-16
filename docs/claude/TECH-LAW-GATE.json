@@ -16239,6 +16239,13 @@
    "must": "E248 Business and Business Pro are never unlimited",
    "status": "ok",
    "why": "C1 CHECK row: unlimited only Premium and Max (his 17 Dec 2026 01:33 word: calendar table APPROVED, Business Pro links 50, unlimited only Business Premium and Business Max)"
+  },
+  {
+   "id": "BL-AWAM-TI-31",
+   "file": "src/routes/app.mail.$folder.tsx",
+   "must": "{mailFoldersFor(proMail).map((f) => {",
+   "status": "ok",
+   "why": "T3b-4 phone and tablet Mail folder chips use the plan list, Snoozed only where the server allows mail.snooze (his 17 Dec 2026 01:58 word FIX IT NOW, CORE-UNFREEZE-OK line)"
   }
  ]
 }

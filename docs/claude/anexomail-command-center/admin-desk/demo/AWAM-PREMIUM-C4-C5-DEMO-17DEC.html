@@ -1,0 +1,130 @@
+<title>Premium meeting record</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;
+ --bg:#0A0908;--bg2:#15120E;--card:rgba(28,24,19,.82);--line:rgba(217,178,111,.22);--fg:#F5EFE4;--mut:#B9AE9B;
+ --pri:#D9B26F;--pri2:#F7E7C1;--deep:#8A6A2F;--glow:217,178,111;--ok:#7BD3A1;--bad:#F08A7E}
+body[data-skin=emerald]{--bg:#03110D;--bg2:#062019;--card:rgba(7,34,27,.82);--line:rgba(230,192,104,.22);--fg:#ECF6F1;--mut:#9DBDB0;--pri:#E6C068;--pri2:#F8E9BE;--deep:#0E7A5A;--glow:14,122,90}
+body[data-skin=rose]{--bg:#0D0812;--bg2:#1A1022;--card:rgba(32,20,40,.82);--line:rgba(214,152,122,.24);--fg:#F6EEF2;--mut:#BBA9BF;--pri:#D6987A;--pri2:#F3D9C9;--deep:#5B3170;--glow:214,152,122}
+body[data-skin=max]{--bg:#060B19;--bg2:#0A1730;--card:rgba(10,23,48,.78);--line:rgba(156,203,255,.18);--fg:#E8EEF9;--mut:#A9BAD6;--pri:#5FA8FF;--pri2:#D6E8FF;--deep:#2F6FD0;--glow:95,168,255}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 100% -10%,rgba(var(--glow),.16),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(var(--glow),.10),transparent 60%),var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--deep),var(--pri),var(--pri2),var(--pri),var(--deep),transparent)}
+.brand{font:600 15px "Space Grotesk",sans-serif;letter-spacing:.06em}
+.plan{font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--pri);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 13px Inter;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sw button[aria-pressed=true]{color:var(--fg);border-color:var(--pri);background:rgba(var(--glow),.12)}
+.dot{width:12px;height:12px;border-radius:50%}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:16px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px;min-width:0;backdrop-filter:blur(8px)}
+h2{font:600 17px "Space Grotesk",sans-serif;margin:0;text-wrap:balance}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 14px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tick{display:inline-flex;align-items:center;gap:6px;font:500 12px Inter;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--fg)}
+.tick i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+li{position:relative;padding:0 0 14px 18px}
+li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--pri)}
+.what{font-weight:600}
+.meta{color:var(--mut);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(var(--glow),.10);color:var(--fg);font:500 13px Inter;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--deep));color:#0b0b0b;border:0;font-weight:600}
+body[data-skin=max] .btn.pri,body[data-skin=emerald] .btn.pri,body[data-skin=rose] .btn.pri{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media (max-width:480px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(var(--glow),.05)}
+.stat b{display:block;font:600 22px "Space Grotesk",sans-serif;color:var(--pri2)}
+.stat span{color:var(--mut);font-size:12px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:460px;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:0}
+.bar{height:6px;border-radius:999px;background:rgba(var(--glow),.12);overflow:hidden;min-width:60px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--pri))}
+.empty{color:var(--mut);font-size:13px;padding:14px 12px}
+.state{display:none}
+body[data-state=fail] .state.fail,body[data-state=ok] .state.ok{display:flex}
+.state.fail .tick i{background:var(--bad)}
+.toggle{margin-top:10px}
+</style>
+
+<div class="wrap">
+ <div class="top">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+   <span class="brand">ANEXOMAIL</span><span class="plan" id="planName">Business Premium</span>
+  </div>
+  <div class="sw" role="group" aria-label="Colours">
+   <button data-s="champagne" aria-pressed="true"><span class="dot" style="background:linear-gradient(135deg,#F7E7C1,#D9B26F,#8A6A2F)"></span>Premium A: Obsidian &amp; Champagne</button>
+   <button data-s="emerald" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#E6C068,#0E7A5A)"></span>Premium B: Emerald &amp; Gold</button>
+   <button data-s="rose" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#F3D9C9,#D6987A,#5B3170)"></span>Premium C: Aubergine &amp; Rose gold</button>
+   <button data-s="max" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#5FA8FF,#2F6FD0,#FFAA46)"></span>Business Max</button>
+  </div>
+ </div>
+
+ <div class="grid">
+  <section class="card" aria-labelledby="c4">
+   <h2 id="c4">Meeting record</h2>
+   <p class="sub">Quarterly review · {date}</p>
+   <div class="tiles state ok">
+    <span class="tick"><i></i>Ed25519</span><span class="tick"><i></i>ML-DSA-65</span><span class="tick"><i></i>SHA-256 + SHA-512</span><span class="tick"><i></i>Checked on this device</span>
+   </div>
+   <div class="tiles state fail">
+    <span class="tick"><i></i>Check failed. This record is not shown as signed.</span>
+   </div>
+   <ol>
+    <li><div class="what">Meeting created</div><div class="meta">{person} · {time}</div><div class="row"><button class="btn">Receipt</button></div></li>
+    <li><div class="what">Time moved</div><div class="meta">{old time} → {new time} · {person} · {time}</div><div class="row"><button class="btn">Receipt</button></div></li>
+    <li><div class="what">Person added</div><div class="meta">{person} · {time}</div><div class="row"><button class="btn">Receipt</button></div></li>
+   </ol>
+   <div class="row"><button class="btn pri">Download record</button><button class="btn" id="flip">Show a failed check</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="c5">
+   <h2 id="c5">Meeting cost</h2>
+   <p class="sub">Whole company · this month</p>
+   <div class="stats">
+    <div class="stat"><b>—</b><span>Meeting hours</span></div>
+    <div class="stat"><b>—</b><span>Cost</span></div>
+    <div class="stat"><b>—</b><span>Recurring meetings</span></div>
+   </div>
+   <div class="tbl">
+    <table>
+     <thead><tr><th>Department</th><th>Hours</th><th>Cost</th><th>Share</th></tr></thead>
+     <tbody>
+      <tr><td>{department}</td><td>—</td><td>—</td><td><div class="bar"><i></i></div></td></tr>
+      <tr><td>{department}</td><td>—</td><td>—</td><td><div class="bar"><i></i></div></td></tr>
+      <tr><td>{department}</td><td>—</td><td>—</td><td><div class="bar"><i></i></div></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div class="row toggle"><button class="btn">This month</button><button class="btn">Last 3 months</button><button class="btn pri">Export CSV</button></div>
+  </section>
+ </div>
+</div>
+
+<script>
+(function(){
+ var b=document.body; b.dataset.skin="champagne"; b.dataset.state="ok";
+ var names={champagne:"Business Premium",emerald:"Business Premium",rose:"Business Premium",max:"Business Max"};
+ document.querySelectorAll(".sw button").forEach(function(x){
+  x.addEventListener("click",function(){
+   b.dataset.skin=x.dataset.s;
+   document.getElementById("planName").textContent=names[x.dataset.s];
+   document.querySelectorAll(".sw button").forEach(function(y){y.setAttribute("aria-pressed",String(y===x))});
+  });
+ });
+ var f=document.getElementById("flip");
+ f.addEventListener("click",function(){
+  var bad=b.dataset.state==="ok"; b.dataset.state=bad?"fail":"ok";
+  f.textContent=bad?"Show a passed check":"Show a failed check";
+ });
+})();
+</script>
