@@ -1,0 +1,169 @@
+<title>Premium meeting record</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<!-- v2, 17 Dec 2026: his word "21,000 pound package, the user must feel Premium, only Anexomail has it".
+     v1 (Obsidian & Champagne, Emerald & Gold, Aubergine & Rose gold) rejected, kept as history in
+     AWAM-PREMIUM-C4-C5-DEMO-V1-REJECTED-17DEC.html. Three material identities, none in the blue or
+     indigo family of Basic, Pro or Max. Premium gets its own serif headings and an engine-turned
+     (guilloche) surface; Max keeps its own sapphire look for comparison. Every number is a dash. -->
+<style>
+:root{color-scheme:dark;
+ --bg:#060608;--bg2:#101013;--card:rgba(16,16,19,.86);--line:rgba(231,229,225,.14);--fg:#F2F1EE;--mut:#A8A6A1;
+ --pri:#E7E5E1;--pri2:#FFFFFF;--deep:#8D8A84;--glow:231,229,225;--ok:#9BD4B4;--bad:#F2928A;--ink:#0A0A0C;
+ --guil:rgba(231,229,225,.045);--head:"Cormorant Garamond",Georgia,serif;
+ --edge:linear-gradient(90deg,transparent,#5E5C58 12%,#E7E5E1 38%,#FFFFFF 50%,#E7E5E1 62%,#5E5C58 88%,transparent)}
+body[data-skin=bone]{color-scheme:light;--bg:#F2ECE2;--bg2:#E9E1D4;--card:rgba(252,249,243,.92);--line:rgba(43,32,24,.13);--fg:#1C1612;--mut:#6D6156;
+ --pri:#7A4A2A;--pri2:#3D2416;--deep:#A9805C;--glow:122,74,42;--ok:#2F7A55;--bad:#A8362B;--ink:#FCF9F3;--guil:rgba(122,74,42,.06);
+ --edge:linear-gradient(90deg,transparent,#C9B49A 12%,#7A4A2A 40%,#3D2416 50%,#7A4A2A 60%,#C9B49A 88%,transparent)}
+body[data-skin=pearl]{--bg:#0A0A0B;--bg2:#141315;--card:rgba(20,19,21,.86);--line:rgba(242,236,228,.15);--fg:#F4EFE9;--mut:#B3ADA6;
+ --pri:#EFE6DA;--pri2:#FFFFFF;--deep:#B9A9C4;--glow:232,219,236;--guil:rgba(242,236,228,.05);
+ --edge:linear-gradient(90deg,transparent,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF,#E7D6EE,#F4EDE4,transparent)}
+body[data-skin=max]{--bg:#060B19;--bg2:#0A1730;--card:rgba(10,23,48,.78);--line:rgba(156,203,255,.18);--fg:#E8EEF9;--mut:#A9BAD6;
+ --pri:#5FA8FF;--pri2:#D6E8FF;--deep:#2F6FD0;--glow:95,168,255;--guil:transparent;--head:"Space Grotesk",sans-serif;--ink:#fff;
+ --edge:linear-gradient(90deg,transparent,#2F6FD0,#5FA8FF,#FFAA46,#5FA8FF,#2F6FD0,transparent)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif;min-height:100vh;
+ background:radial-gradient(1100px 520px at 85% -12%,rgba(var(--glow),.12),transparent 62%),
+  radial-gradient(800px 460px at -10% 112%,rgba(var(--glow),.07),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 40%);}
+/* engine-turned surface (guilloche): fine concentric rings, Premium only */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:repeating-radial-gradient(circle at 50% -40%,var(--guil) 0 1px,transparent 1px 6px),
+  repeating-radial-gradient(circle at 120% 130%,var(--guil) 0 1px,transparent 1px 9px)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);position:relative;overflow:hidden;backdrop-filter:blur(10px)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--edge);background-size:200% 100%;animation:edge 9s linear infinite}
+/* lacquer sheen: one slow highlight across the bar, like light on piano black */
+.top::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(var(--glow),.07) 50%,transparent 60%);background-size:250% 100%;animation:sheen 11s ease-in-out infinite;pointer-events:none}
+body[data-skin=max] .top::before{display:none}
+@keyframes edge{from{background-position:0 0}to{background-position:-200% 0}}
+@keyframes sheen{0%,20%{background-position:120% 0}80%,100%{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.top::after,.top::before,.pearl{animation:none!important}}
+.brandrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seal{width:40px;height:40px;flex:none}
+.seal circle{fill:none;stroke:var(--pri);stroke-width:.8}
+.seal text{fill:var(--pri);font:600 6.2px Inter;letter-spacing:.18em}
+.seal .c{font:600 9px var(--head)}
+body[data-skin=max] .seal{display:none}
+.brand{font:600 15px "Space Grotesk",sans-serif;letter-spacing:.14em}
+.plan{font:600 16px var(--head);letter-spacing:.06em;color:var(--pri)}
+body[data-skin=max] .plan{font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 13px Inter;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sw button[aria-pressed=true]{color:var(--fg);border-color:var(--pri);background:rgba(var(--glow),.10)}
+.dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:16px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px;min-width:0;backdrop-filter:blur(10px);position:relative}
+.card::before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;background:var(--edge);opacity:.7}
+h2{font:600 26px/1.15 var(--head);margin:0;text-wrap:balance;letter-spacing:.01em}
+body[data-skin=max] h2{font:600 17px "Space Grotesk",sans-serif}
+.sub{color:var(--mut);font-size:13px;margin:4px 0 16px;letter-spacing:.02em}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tick{display:inline-flex;align-items:center;gap:6px;font:500 12px Inter;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--fg);background:rgba(var(--glow),.04)}
+.tick i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line);margin-left:6px}
+li{position:relative;padding:0 0 16px 20px}
+li::before{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--pri)}
+.what{font-weight:600}
+.meta{color:var(--mut);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--glow),.06);color:var(--fg);font:500 13px Inter;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,var(--pri2),var(--pri) 45%,var(--deep));color:var(--ink);border:0;font-weight:600;letter-spacing:.02em}
+body[data-skin=pearl] .btn.pri{background:linear-gradient(120deg,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF);color:#141315}
+body[data-skin=max] .btn.pri{background:linear-gradient(135deg,var(--pri),var(--deep))}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media (max-width:480px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(var(--glow),.04)}
+.stat b{display:block;font:600 30px/1.1 var(--head);color:var(--pri2)}
+body[data-skin=max] .stat b{font:600 22px "Space Grotesk",sans-serif}
+.stat span{color:var(--mut);font-size:12px;letter-spacing:.03em}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:460px;font-size:13px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.bar{height:5px;border-radius:999px;background:rgba(var(--glow),.12);overflow:hidden;min-width:60px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--pri))}
+.state{display:none}
+body[data-state=fail] .state.fail,body[data-state=ok] .state.ok{display:flex}
+.state.fail .tick i{background:var(--bad)}
+.toggle{margin-top:12px}
+.pearl{background-size:300% 300%!important;animation:pearl 14s ease-in-out infinite}
+@keyframes pearl{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+</style>
+<div class="wrap">
+ <div class="top">
+  <div class="brandrow">
+   <svg class="seal" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="19"/><circle cx="20" cy="20" r="14.5"/>
+    <defs><path id="ring" d="M20,20 m-16.6,0 a16.6,16.6 0 1,1 33.2,0 a16.6,16.6 0 1,1 -33.2,0"/></defs>
+    <text><textPath href="#ring">ANEXOMAIL · PREMIUM · ANEXOMAIL · PREMIUM ·</textPath></text>
+    <text class="c" x="20" y="23.2" text-anchor="middle">P</text>
+   </svg>
+   <span class="brand">ANEXOMAIL</span><span class="plan" id="planName">Business Premium</span>
+  </div>
+  <div class="sw" role="group" aria-label="Colours">
+   <button data-s="lacquer" aria-pressed="true"><span class="dot" style="background:linear-gradient(135deg,#FFFFFF,#E7E5E1 40%,#5E5C58 75%,#060608)"></span>Black Lacquer &amp; Platinum</button>
+   <button data-s="bone" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#F2ECE2,#C9B49A 55%,#7A4A2A)"></span>Bone &amp; Cashmere</button>
+   <button data-s="pearl" aria-pressed="false"><span class="dot pearl" style="background:linear-gradient(120deg,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF,#E7D6EE)"></span>Onyx &amp; Mother of Pearl</button>
+   <button data-s="max" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#5FA8FF,#2F6FD0,#FFAA46)"></span>Business Max</button>
+  </div>
+ </div>
+ <div class="grid">
+  <section class="card" aria-labelledby="c4">
+   <h2 id="c4">Meeting record</h2>
+   <p class="sub">Quarterly review · {date}</p>
+   <div class="tiles state ok">
+    <span class="tick"><i></i>Ed25519</span><span class="tick"><i></i>ML-DSA-65</span><span class="tick"><i></i>SHA-256 + SHA-512</span><span class="tick"><i></i>Checked on this device</span>
+   </div>
+   <div class="tiles state fail">
+    <span class="tick"><i></i>Check failed. This record is not shown as signed.</span>
+   </div>
+   <ol>
+    <li><div class="what">Meeting created</div><div class="meta">{person} · {time}</div><div class="row"><button class="btn">Receipt</button></div></li>
+    <li><div class="what">Time moved</div><div class="meta">{old time} → {new time} · {person} · {time}</div><div class="row"><button class="btn">Receipt</button></div></li>
+    <li><div class="what">Person added</div><div class="meta">{person} · {time}</div><div class="row"><button class="btn">Receipt</button></div></li>
+   </ol>
+   <div class="row"><button class="btn pri">Download record</button><button class="btn" id="flip">Show a failed check</button></div>
+  </section>
+  <section class="card" aria-labelledby="c5">
+   <h2 id="c5">Meeting cost</h2>
+   <p class="sub">Whole company · this month</p>
+   <div class="stats">
+    <div class="stat"><b>—</b><span>Meeting hours</span></div>
+    <div class="stat"><b>—</b><span>Cost</span></div>
+    <div class="stat"><b>—</b><span>Recurring meetings</span></div>
+   </div>
+   <div class="tbl">
+    <table>
+     <thead><tr><th>Department</th><th>Hours</th><th>Cost</th><th>Share</th></tr></thead>
+     <tbody>
+      <tr><td>{department}</td><td>—</td><td>—</td><td><div class="bar"><i></i></div></td></tr>
+      <tr><td>{department}</td><td>—</td><td>—</td><td><div class="bar"><i></i></div></td></tr>
+      <tr><td>{department}</td><td>—</td><td>—</td><td><div class="bar"><i></i></div></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div class="row toggle"><button class="btn">This month</button><button class="btn">Last 3 months</button><button class="btn pri">Export CSV</button></div>
+  </section>
+ </div>
+</div>
+<script>
+(function(){
+ var b=document.body; b.dataset.skin="lacquer"; b.dataset.state="ok";
+ document.querySelectorAll(".sw button").forEach(function(x){
+  x.addEventListener("click",function(){
+   b.dataset.skin=x.dataset.s;
+   document.getElementById("planName").textContent=x.dataset.s==="max"?"Business Max":"Business Premium";
+   document.querySelectorAll(".sw button").forEach(function(y){y.setAttribute("aria-pressed",String(y===x))});
+  });
+ });
+ var f=document.getElementById("flip");
+ f.addEventListener("click",function(){
+  var bad=b.dataset.state==="ok"; b.dataset.state=bad?"fail":"ok";
+  f.textContent=bad?"Show a passed check":"Show a failed check";
+ });
+})();
+</script>

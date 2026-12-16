@@ -2,41 +2,71 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-<!-- v2, 17 Dec 2026: his word "21,000 pound package, the user must feel Premium, only Anexomail has it".
-     v1 (Obsidian & Champagne, Emerald & Gold, Aubergine & Rose gold) rejected, kept as history in
-     AWAM-PREMIUM-C4-C5-DEMO-V1-REJECTED-17DEC.html. Three material identities, none in the blue or
-     indigo family of Basic, Pro or Max. Premium gets its own serif headings and an engine-turned
-     (guilloche) surface; Max keeps its own sapphire look for comparison. Every number is a dash. -->
+<!-- v3, 17 Dec 2026 02:18 his word: show every package's colours so he can choose easily, keep the v2 colours,
+     show more Premium colours. v2 kept word for word in AWAM-PREMIUM-C4-C5-DEMO-V2-PRESERVE-17DEC.html,
+     v1 in AWAM-PREMIUM-C4-C5-DEMO-V1-REJECTED-17DEC.html. Package colours copied from the live code:
+     basic-pro-skin-pure.ts (Basic option C, Pro option B), business-skin-pure.ts (Business and Business Pro,
+     the Hub colours), max-skin-pure.ts (Max sapphire). Every number is a dash. -->
 <style>
 :root{color-scheme:dark;
  --bg:#060608;--bg2:#101013;--card:rgba(16,16,19,.86);--line:rgba(231,229,225,.14);--fg:#F2F1EE;--mut:#A8A6A1;
  --pri:#E7E5E1;--pri2:#FFFFFF;--deep:#8D8A84;--glow:231,229,225;--ok:#9BD4B4;--bad:#F2928A;--ink:#0A0A0C;
  --guil:rgba(231,229,225,.045);--head:"Cormorant Garamond",Georgia,serif;
  --edge:linear-gradient(90deg,transparent,#5E5C58 12%,#E7E5E1 38%,#FFFFFF 50%,#E7E5E1 62%,#5E5C58 88%,transparent)}
+/* ---------- Premium options ---------- */
 body[data-skin=bone]{color-scheme:light;--bg:#F2ECE2;--bg2:#E9E1D4;--card:rgba(252,249,243,.92);--line:rgba(43,32,24,.13);--fg:#1C1612;--mut:#6D6156;
  --pri:#7A4A2A;--pri2:#3D2416;--deep:#A9805C;--glow:122,74,42;--ok:#2F7A55;--bad:#A8362B;--ink:#FCF9F3;--guil:rgba(122,74,42,.06);
  --edge:linear-gradient(90deg,transparent,#C9B49A 12%,#7A4A2A 40%,#3D2416 50%,#7A4A2A 60%,#C9B49A 88%,transparent)}
 body[data-skin=pearl]{--bg:#0A0A0B;--bg2:#141315;--card:rgba(20,19,21,.86);--line:rgba(242,236,228,.15);--fg:#F4EFE9;--mut:#B3ADA6;
  --pri:#EFE6DA;--pri2:#FFFFFF;--deep:#B9A9C4;--glow:232,219,236;--guil:rgba(242,236,228,.05);
  --edge:linear-gradient(90deg,transparent,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF,#E7D6EE,#F4EDE4,transparent)}
+body[data-skin=oxblood]{--bg:#0E0607;--bg2:#1C0B0E;--card:rgba(32,12,16,.86);--line:rgba(201,162,94,.2);--fg:#F6ECE6;--mut:#C1A9A1;
+ --pri:#C9A25E;--pri2:#F1DDB0;--deep:#6B1E28;--glow:201,162,94;--guil:rgba(201,162,94,.05);--ink:#1A0A0C;
+ --edge:linear-gradient(90deg,transparent,#6B1E28 12%,#C9A25E 40%,#F1DDB0 50%,#C9A25E 60%,#6B1E28 88%,transparent)}
+body[data-skin=espresso]{--bg:#110B08;--bg2:#1F1611;--card:rgba(33,24,18,.88);--line:rgba(240,231,214,.14);--fg:#F3EBDD;--mut:#B9AB98;
+ --pri:#F0E7D6;--pri2:#FFFFFF;--deep:#8B6B4A;--glow:240,231,214;--guil:rgba(240,231,214,.045);--ink:#1A120D;
+ --edge:linear-gradient(90deg,transparent,#5A4330 12%,#F0E7D6 45%,#FFFFFF 50%,#F0E7D6 55%,#5A4330 88%,transparent)}
+body[data-skin=arctic]{color-scheme:light;--bg:#F4F5F6;--bg2:#E4E6E9;--card:rgba(255,255,255,.93);--line:rgba(18,21,24,.12);--fg:#121518;--mut:#5C636A;
+ --pri:#2B2F33;--pri2:#0B0D0F;--deep:#8A9097;--glow:110,118,126;--ok:#2F7A55;--bad:#A8362B;--ink:#FFFFFF;--guil:rgba(18,21,24,.045);
+ --edge:linear-gradient(90deg,transparent,#C8CCD1 12%,#8A9097 38%,#2B2F33 50%,#8A9097 62%,#C8CCD1 88%,transparent)}
+body[data-skin=carbon]{--bg:#0B0C0D;--bg2:#141618;--card:rgba(19,21,23,.88);--line:rgba(207,122,69,.2);--fg:#EEEAE6;--mut:#A9A39D;
+ --pri:#CF7A45;--pri2:#F2C2A0;--deep:#7E4022;--glow:207,122,69;--ink:#140C08;
+ --edge:linear-gradient(90deg,transparent,#7E4022 12%,#CF7A45 40%,#F2C2A0 50%,#CF7A45 60%,#7E4022 88%,transparent)}
+/* ---------- packages today (from the live code) ---------- */
+body[data-skin=basic]{--bg:#0E1014;--bg2:#1C2130;--card:rgba(24,27,36,.7);--line:rgba(200,205,230,.12);--fg:#ECEEF3;--mut:#A3A9B8;
+ --pri:#6366F1;--pri2:#E0E7FF;--deep:#4F46E5;--glow:129,140,248;--ink:#fff;--edge:linear-gradient(90deg,transparent,#6366F1,#A5B4FC,#E0E7FF,#A5B4FC,#6366F1,transparent)}
+body[data-skin=pro]{--bg:#060B19;--bg2:#0F3460;--card:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--fg:#E8EEF9;--mut:#9FB3D6;
+ --pri:#3E7BFA;--pri2:#E6EEFF;--deep:#2456C9;--glow:120,170,255;--ink:#fff;--edge:linear-gradient(90deg,transparent,#3E7BFA,#8FB8FF,#E6EEFF,#8FB8FF,#3E7BFA,transparent)}
+body[data-skin=business],body[data-skin=bpro]{--bg:#060B19;--bg2:#0F3460;--card:rgba(10,23,48,.7);--line:rgba(143,184,255,.16);--fg:#E8EEF9;--mut:#9FB3D6;
+ --pri:#4a76c4;--pri2:#8FB8FF;--deep:#2c4f93;--glow:143,184,255;--ink:#fff;--edge:linear-gradient(90deg,transparent,#4a76c4,#8FB8FF,#FFAA46,#8FB8FF,#4a76c4,transparent)}
 body[data-skin=max]{--bg:#060B19;--bg2:#0A1730;--card:rgba(10,23,48,.78);--line:rgba(156,203,255,.18);--fg:#E8EEF9;--mut:#A9BAD6;
- --pri:#5FA8FF;--pri2:#D6E8FF;--deep:#2F6FD0;--glow:95,168,255;--guil:transparent;--head:"Space Grotesk",sans-serif;--ink:#fff;
+ --pri:#5FA8FF;--pri2:#D6E8FF;--deep:#2F6FD0;--glow:95,168,255;--ink:#fff;
  --edge:linear-gradient(90deg,transparent,#2F6FD0,#5FA8FF,#FFAA46,#5FA8FF,#2F6FD0,transparent)}
+body[data-fam=std]{--guil:transparent;--head:"Space Grotesk",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif;min-height:100vh;
  background:radial-gradient(1100px 520px at 85% -12%,rgba(var(--glow),.12),transparent 62%),
   radial-gradient(800px 460px at -10% 112%,rgba(var(--glow),.07),transparent 60%),
   linear-gradient(180deg,var(--bg2),var(--bg) 40%);}
-/* engine-turned surface (guilloche): fine concentric rings, Premium only */
+/* engine-turned surface (guilloche): Premium only */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
  background:repeating-radial-gradient(circle at 50% -40%,var(--guil) 0 1px,transparent 1px 6px),
   repeating-radial-gradient(circle at 120% 130%,var(--guil) 0 1px,transparent 1px 9px)}
+/* carbon weave instead of guilloche */
+body[data-skin=carbon]::after{background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px)}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* ---------- chooser ---------- */
+.pick{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px;margin-bottom:16px;backdrop-filter:blur(10px)}
+.pick h3{margin:0 0 8px;font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.pick h3+.sw{margin-bottom:12px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 13px Inter;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sw button[aria-pressed=true]{color:var(--fg);border-color:var(--pri);background:rgba(var(--glow),.10)}
+.dot{width:26px;height:26px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);position:relative;overflow:hidden;backdrop-filter:blur(10px)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--edge);background-size:200% 100%;animation:edge 9s linear infinite}
-/* lacquer sheen: one slow highlight across the bar, like light on piano black */
 .top::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(var(--glow),.07) 50%,transparent 60%);background-size:250% 100%;animation:sheen 11s ease-in-out infinite;pointer-events:none}
-body[data-skin=max] .top::before{display:none}
+body[data-fam=std] .top::before{display:none}
 @keyframes edge{from{background-position:0 0}to{background-position:-200% 0}}
 @keyframes sheen{0%,20%{background-position:120% 0}80%,100%{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.top::after,.top::before,.pearl{animation:none!important}}
@@ -44,21 +74,17 @@ body[data-skin=max] .top::before{display:none}
 .seal{width:40px;height:40px;flex:none}
 .seal circle{fill:none;stroke:var(--pri);stroke-width:.8}
 .seal text{fill:var(--pri);font:600 6.2px Inter;letter-spacing:.18em}
-.seal .c{font:600 9px var(--head)}
-body[data-skin=max] .seal{display:none}
+.seal .c{font:600 9px "Cormorant Garamond",serif}
+body[data-fam=std] .seal{display:none}
 .brand{font:600 15px "Space Grotesk",sans-serif;letter-spacing:.14em}
 .plan{font:600 16px var(--head);letter-spacing:.06em;color:var(--pri)}
-body[data-skin=max] .plan{font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:4px 10px;border-radius:999px}
-.sw{display:flex;flex-wrap:wrap;gap:6px}
-.sw button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 13px Inter;cursor:pointer;display:flex;align-items:center;gap:8px}
-.sw button[aria-pressed=true]{color:var(--fg);border-color:var(--pri);background:rgba(var(--glow),.10)}
-.dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+body[data-fam=std] .plan{font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:4px 10px;border-radius:999px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:16px}
 @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px;min-width:0;backdrop-filter:blur(10px);position:relative}
 .card::before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;background:var(--edge);opacity:.7}
 h2{font:600 26px/1.15 var(--head);margin:0;text-wrap:balance;letter-spacing:.01em}
-body[data-skin=max] h2{font:600 17px "Space Grotesk",sans-serif}
+body[data-fam=std] h2{font:600 17px "Space Grotesk",sans-serif}
 .sub{color:var(--mut);font-size:13px;margin:4px 0 16px;letter-spacing:.02em}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .tick{display:inline-flex;align-items:center;gap:6px;font:500 12px Inter;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--fg);background:rgba(var(--glow),.04)}
@@ -72,12 +98,12 @@ li::before{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--glow),.06);color:var(--fg);font:500 13px Inter;cursor:pointer}
 .btn.pri{background:linear-gradient(135deg,var(--pri2),var(--pri) 45%,var(--deep));color:var(--ink);border:0;font-weight:600;letter-spacing:.02em}
 body[data-skin=pearl] .btn.pri{background:linear-gradient(120deg,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF);color:#141315}
-body[data-skin=max] .btn.pri{background:linear-gradient(135deg,var(--pri),var(--deep))}
+body[data-fam=std] .btn.pri{background:linear-gradient(135deg,var(--pri),var(--deep))}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 @media (max-width:480px){.stats{grid-template-columns:minmax(0,1fr)}}
 .stat{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(var(--glow),.04)}
 .stat b{display:block;font:600 30px/1.1 var(--head);color:var(--pri2)}
-body[data-skin=max] .stat b{font:600 22px "Space Grotesk",sans-serif}
+body[data-fam=std] .stat b{font:600 22px "Space Grotesk",sans-serif}
 .stat span{color:var(--mut);font-size:12px;letter-spacing:.03em}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 table{width:100%;border-collapse:collapse;min-width:460px;font-size:13px}
@@ -94,6 +120,26 @@ body[data-state=fail] .state.fail,body[data-state=ok] .state.ok{display:flex}
 @keyframes pearl{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 </style>
 <div class="wrap">
+ <div class="pick">
+  <h3>Packages today</h3>
+  <div class="sw" role="group" aria-label="Packages today">
+   <button data-s="basic" data-n="Basic" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#0E1014 30%,#6366F1 70%,#E0E7FF)"></span>Basic</button>
+   <button data-s="pro" data-n="Pro" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#060B19 30%,#3E7BFA 70%,#E6EEFF)"></span>Pro</button>
+   <button data-s="business" data-n="Business" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#060B19 30%,#4a76c4 65%,#FFAA46)"></span>Business</button>
+   <button data-s="bpro" data-n="Business Pro" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#060B19 30%,#4a76c4 65%,#FFAA46)"></span>Business Pro</button>
+   <button data-s="max" data-n="Business Max" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#060B19 30%,#2F6FD0 60%,#5FA8FF 80%,#FFAA46)"></span>Business Max</button>
+  </div>
+  <h3>Business Premium options</h3>
+  <div class="sw" role="group" aria-label="Business Premium options">
+   <button data-s="lacquer" data-n="Business Premium" data-p="1" aria-pressed="true"><span class="dot" style="background:linear-gradient(135deg,#060608 30%,#5E5C58 55%,#E7E5E1 80%,#FFFFFF)"></span>Black Lacquer &amp; Platinum</button>
+   <button data-s="bone" data-n="Business Premium" data-p="1" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#F2ECE2 30%,#C9B49A 60%,#7A4A2A)"></span>Bone &amp; Cashmere</button>
+   <button data-s="pearl" data-n="Business Premium" data-p="1" aria-pressed="false"><span class="dot pearl" style="background:linear-gradient(120deg,#0A0A0B 20%,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF,#E7D6EE)"></span>Onyx &amp; Mother of Pearl</button>
+   <button data-s="oxblood" data-n="Business Premium" data-p="1" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#0E0607 25%,#6B1E28 55%,#C9A25E 80%,#F1DDB0)"></span>Oxblood &amp; Brass</button>
+   <button data-s="espresso" data-n="Business Premium" data-p="1" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#110B08 30%,#8B6B4A 60%,#F0E7D6)"></span>Espresso &amp; Ivory</button>
+   <button data-s="arctic" data-n="Business Premium" data-p="1" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#F4F5F6 30%,#8A9097 65%,#2B2F33)"></span>Arctic Titanium</button>
+   <button data-s="carbon" data-n="Business Premium" data-p="1" aria-pressed="false"><span class="dot" style="background:repeating-linear-gradient(45deg,#1A1C1F 0 3px,#0B0C0D 3px 6px),#0B0C0D;box-shadow:inset 0 -10px 0 #CF7A45"></span>Carbon &amp; Copper</button>
+  </div>
+ </div>
  <div class="top">
   <div class="brandrow">
    <svg class="seal" viewBox="0 0 40 40" aria-hidden="true">
@@ -103,12 +149,6 @@ body[data-state=fail] .state.fail,body[data-state=ok] .state.ok{display:flex}
     <text class="c" x="20" y="23.2" text-anchor="middle">P</text>
    </svg>
    <span class="brand">ANEXOMAIL</span><span class="plan" id="planName">Business Premium</span>
-  </div>
-  <div class="sw" role="group" aria-label="Colours">
-   <button data-s="lacquer" aria-pressed="true"><span class="dot" style="background:linear-gradient(135deg,#FFFFFF,#E7E5E1 40%,#5E5C58 75%,#060608)"></span>Black Lacquer &amp; Platinum</button>
-   <button data-s="bone" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#F2ECE2,#C9B49A 55%,#7A4A2A)"></span>Bone &amp; Cashmere</button>
-   <button data-s="pearl" aria-pressed="false"><span class="dot pearl" style="background:linear-gradient(120deg,#F4EDE4,#E7D6EE,#D3EAE2,#F2E2CF,#E7D6EE)"></span>Onyx &amp; Mother of Pearl</button>
-   <button data-s="max" aria-pressed="false"><span class="dot" style="background:linear-gradient(135deg,#5FA8FF,#2F6FD0,#FFAA46)"></span>Business Max</button>
   </div>
  </div>
  <div class="grid">
@@ -152,12 +192,14 @@ body[data-state=fail] .state.fail,body[data-state=ok] .state.ok{display:flex}
 </div>
 <script>
 (function(){
- var b=document.body; b.dataset.skin="lacquer"; b.dataset.state="ok";
- document.querySelectorAll(".sw button").forEach(function(x){
+ var b=document.body; b.dataset.skin="lacquer"; b.dataset.fam="prem"; b.dataset.state="ok";
+ var all=document.querySelectorAll(".sw button");
+ all.forEach(function(x){
   x.addEventListener("click",function(){
    b.dataset.skin=x.dataset.s;
-   document.getElementById("planName").textContent=x.dataset.s==="max"?"Business Max":"Business Premium";
-   document.querySelectorAll(".sw button").forEach(function(y){y.setAttribute("aria-pressed",String(y===x))});
+   b.dataset.fam=x.dataset.p?"prem":"std";
+   document.getElementById("planName").textContent=x.dataset.n;
+   all.forEach(function(y){y.setAttribute("aria-pressed",String(y===x))});
   });
  });
  var f=document.getElementById("flip");
