@@ -30,6 +30,16 @@ SQL: docs/cursor-work/sql/E247_dns_provider_registry.sql (905 lines) + CHECK_E24
 | DNS-19 | Install line with SHA-256 and SHA-512 of the bodies and of the list | BL-AWAM-DNS-19 | in code |
 | DNS-20 | CHECK_E247: overlap census empty on live data | BL-AWAM-DNS-20 | in code |
 | DNS-21 | CHECK_E247: matcher on the live list | BL-AWAM-DNS-21 | in code |
+| DNS-22 | The Rust lookup asks SQL E247 (dns_provider_seen_record247) with the nameservers it read from the server's own resolver | BL-AWAM-DNS-22 | in code |
+| DNS-23 | Only verdict match names a provider; refused, damaged or unavailable = by hand | BL-AWAM-DNS-23 | in code |
+| DNS-24 | Second lock on the login link in Rust (https, no user part, port, query, fragment) | BL-AWAM-DNS-24 | in code |
+| DNS-25 | The page takes the provider from the server answer (signed mail. road, kernel-checked) | BL-AWAM-DNS-25 | in code |
+| DNS-26 | Third lock on the login link in the browser | BL-AWAM-DNS-26 | in code |
+| DNS-27 | Domains page step 2 reads dnsProviderHint; the banned vendor tab and pattern removed (his 16 Dec 22:12 word) | BL-AWAM-DNS-27 | in code |
+| DNS-28 | The other tab opens the provider the server named (E247 login link) | BL-AWAM-DNS-28 | in code |
+| DNS-29 | A test keeps the banned vendor out of step 2 page code (reads VENDOR-BAN-LIST.json) | BL-AWAM-DNS-29 | in code |
+
+UPDATE 16 Dec 2026 22:3x PKT: E247 GREEN by his SQL paste (CHECK_E247 16 of 16 OK, ON 18, off 28). His 22:12 HAAN: the Rust lookup and the Domains page now read E247 (DNS-22..29, written and tested, not installed); the banned vendor tab, pattern and step text removed from the Domains page.
 
 ## His list, row by row
 

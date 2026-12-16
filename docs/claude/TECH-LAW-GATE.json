@@ -15861,6 +15861,62 @@
    "status": "ok",
    "why": "CHECK_E247: matcher on the live list",
    "must": "E247 the matcher on the LIVE list"
+  },
+  {
+   "id": "BL-AWAM-DNS-22",
+   "file": "server/rust/dnsauth_glue.rs",
+   "status": "ok",
+   "why": "The Rust lookup asks SQL E247 (dns_provider_seen_record247) with the nameservers it read from the server's own resolver",
+   "must": "crate::sb_rpc(\"dns_provider_seen_record247\", json!({ \"_domain_id\": id, \"_ns\": ns }))"
+  },
+  {
+   "id": "BL-AWAM-DNS-23",
+   "file": "server/rust/dnsauth_glue.rs",
+   "status": "ok",
+   "why": "Only verdict match names a provider; refused, damaged or unavailable = by hand",
+   "must": "pub(crate) fn provider_from_rows(v: &Value) -> Value {"
+  },
+  {
+   "id": "BL-AWAM-DNS-24",
+   "file": "server/rust/dnsauth_glue.rs",
+   "status": "ok",
+   "why": "Second lock on the login link in Rust (https, no user part, port, query, fragment)",
+   "must": "&& !url[8..].contains('@')"
+  },
+  {
+   "id": "BL-AWAM-DNS-25",
+   "file": "src/lib/dns-provider-pure.ts",
+   "status": "ok",
+   "why": "The page takes the provider from the server answer (signed mail. road, kernel-checked)",
+   "must": "export function providerFromLookup("
+  },
+  {
+   "id": "BL-AWAM-DNS-26",
+   "file": "src/lib/dns-provider-pure.ts",
+   "status": "ok",
+   "why": "Third lock on the login link in the browser",
+   "must": "export function safeLoginUrl(u: unknown): string {"
+  },
+  {
+   "id": "BL-AWAM-DNS-27",
+   "file": "src/routes/app.domains.tsx",
+   "status": "ok",
+   "why": "Domains page step 2 reads dnsProviderHint; the banned vendor tab and pattern removed (his 16 Dec 22:12 word)",
+   "must": "const hint = dnsProviderHint(looked);"
+  },
+  {
+   "id": "BL-AWAM-DNS-28",
+   "file": "src/routes/app.domains.tsx",
+   "status": "ok",
+   "why": "The other tab opens the provider the server named (E247 login link)",
+   "must": "const openUrl = reg.id === \"other\" ? (hint?.url ?? \"\") : reg.url;"
+  },
+  {
+   "id": "BL-AWAM-DNS-29",
+   "file": "src/lib/dns-provider-pure.test.ts",
+   "status": "ok",
+   "why": "A test keeps the banned vendor out of step 2 page code (reads VENDOR-BAN-LIST.json)",
+   "must": "the banned vendor is named nowhere in the page code of step 2"
   }
  ]
 }

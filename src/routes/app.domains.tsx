@@ -60,6 +60,7 @@ import {
   type ExistingMail,
   useSetAddressOwner,
 } from "@/lib/domains";
+import { dnsProviderHint } from "@/lib/dns-provider-pure";
 import { useLocale } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
 import { normalizeWorkspacePlan, packageCopyName } from "@/lib/plan-surface";
@@ -117,16 +118,6 @@ const REGISTRARS: Registrar[] = [
     ],
   },
   {
-    id: "cloudflare",
-    name: "Cloudflare",
-    url: "https://dash.cloudflare.com/",
-    steps: [
-      "Select the domain → DNS → Records → Add record.",
-      "Pick the type shown below and paste Name and Value.",
-      "Leave proxy off (DNS only). MX and TXT are never proxied.",
-    ],
-  },
-  {
     id: "other",
     name: "Other",
     url: "",
@@ -138,14 +129,6 @@ const REGISTRARS: Registrar[] = [
   },
 ];
 
-/** Nameserver naam -> registrar. Jo na pehchane woh "Other" (steps general rehte hain). */
-const NS_HINTS: { test: RegExp; id: string; label: string }[] = [
-  { test: /\.ns\.cloudflare\.com\.?$/, id: "cloudflare", label: "Cloudflare" },
-  { test: /registrar-servers\.com\.?$/, id: "namecheap", label: "Namecheap" },
-  { test: /domaincontrol\.com\.?$/, id: "godaddy", label: "GoDaddy" },
-  { test: /awsdns-/, id: "other", label: "Amazon Route 53" },
-  { test: /googledomains\.com\.?$|squarespacedns\.com\.?$/, id: "other", label: "Squarespace / Google Domains" },
-];
 
 /**
  * Which DNS provider hosts the domain (from its NS records), to open the matching steps. 15 Dec 2026: asked through the SERVER's own
@@ -170,12 +153,6 @@ function useDomainLookup(domainId: string | null): DomainLookup | null {
   return found;
 }
 
-function registrarHint(found: DomainLookup | null): { id: string; label: string } | null {
-  const names = (found?.ns ?? []).map((n) => n.toLowerCase());
-  if (names.length === 0) return null;
-  const hit = NS_HINTS.find((h) => names.some((n) => h.test.test(n)));
-  return hit ? { id: hit.id, label: hit.label } : null;
-}
 
 /** `mail.example.com` -> `example.com` (DNS zone jahan records likhe jate hain). Seedha domain par null. */
 const SECOND_LEVEL = new Set(["co", "com", "org", "net", "gov", "edu", "ac"]);
@@ -701,7 +678,8 @@ function Wizard({
   verifyRef.current = verify;
 
   const looked = useDomainLookup(state.step === 2 && domain ? domain.id : null);
-  const hint = registrarHint(looked);
+  // AW-DNS-PROVIDERS (16 Dec 2026): the provider comes from the SERVER (SQL E247 through the signed lookup); no match = by hand (general steps)
+  const hint = dnsProviderHint(looked);
   const zone = domain ? parentZone(domain.domain) : null;
   const existing = existingMailFrom(looked);
   const spfToken =
@@ -814,7 +792,10 @@ function Wizard({
   const found = domain ? domain.records.filter((r) => r.ok).length : 0;
   const total = domain ? domain.records.length : 5;
   const verified = domain?.status === "verified";
-  const reg = REGISTRARS.find((r) => r.id === registrar) ?? REGISTRARS[3]!;
+  const reg = REGISTRARS.find((r) => r.id === registrar) ?? REGISTRARS.find((r) => r.id === "other")!;
+  // the "other" tab opens the provider the server named (E247 login link, https on its own domain), else no link
+  const openUrl = reg.id === "other" ? (hint?.url ?? "") : reg.url;
+  const openName = reg.id === "other" ? (hint?.label ?? "") : reg.name;
 
   return (
     <section
@@ -993,14 +974,14 @@ function Wizard({
                     {hint?.id === r.id && <span className="sr-only"> ({t("detected")})</span>}
                   </button>
                 ))}
-                {reg.url && (
+                {openUrl && (
                   <a
-                    href={reg.url}
+                    href={openUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ax-focus ax-label ml-auto inline-flex items-center gap-1 text-steel hover:text-foreground"
                   >
-                    {t("Open")} {reg.name}
+                    {t("Open")} {openName}
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </a>
                 )}
@@ -1257,7 +1238,7 @@ const PREVIEW_STEPS: { icon: typeof Globe; title: string; body: string }[] = [
   {
     icon: Copy,
     title: "Add five DNS records",
-    body: "Copy each Name and Value. Steps for Namecheap, GoDaddy and Cloudflare.",
+    body: "Copy each Name and Value. Steps for Namecheap, GoDaddy and every other provider.",
   },
   {
     icon: ShieldCheck,

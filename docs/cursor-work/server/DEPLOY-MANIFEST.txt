@@ -2,7 +2,7 @@
 # Format: <repo path> <sha256 pehle 16 akshar>. Sirf woh files jo server par lagni hain.
 # Agent file badalte hi yahan sha update karta hai (sha256sum <file> | cut -c1-16).
 # Sirf /opt/anexomail-web ki files. Rust/Brain alag block se.
-src/routes/app.domains.tsx b4e889ec08829234
+src/routes/app.domains.tsx bfbc54e19250bec7
 src/components/app/dashboard/SetupChecklist.tsx aa2fdac16a9d78ae
 src/routes/app.index.tsx 6308297aedeb90c4
 src/components/app/MobileNav.tsx 40082022a276ad41
@@ -102,7 +102,7 @@ src/routes/app.import.tsx c85edcdc1d377621
 src/components/app/mail/MailRail.tsx 5d9b47e313ccf85c
 src/components/app/mail/InlineReply.tsx 0e7651daf97547dc
 src/components/app/mail/SafeMailBody.tsx 7a4300d05d51dc7e
-src/lib/domains.ts 856378eedfb1d3a8
+src/lib/domains.ts 052e23e095640358
 public/sw.js 048374b66d00be5f
 src/lib/auth.tsx d877b5e41b7fb816
 src/lib/offline.ts 2d14d739b85f7beb
@@ -1258,7 +1258,7 @@ server/founder/src/dbsc.rs be6b0642f9e0d42d
 docs/claude/tech-contracts/CURRENT.md 6bc76395095de96e
 docs/claude/RESUME-POINT.md 539750c097f05491
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json 890d303affe7ad23
+docs/claude/TECH-LAW-GATE.json 3b7dc0c23f34acd3
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1565,3 +1565,5 @@ src/lib/calendar-plan-pure.test.ts 38996510173f9ab1
 src/lib/calendar-plan-pure.ts 0d30a3135f0acdbb
 src/lib/dash-clock-pure.ts 07db37efcb955145
 src/lib/trusted-devices-pure.ts ca5f58aa9400c7ce
+src/lib/dns-provider-pure.ts e1cf5a9dccae6364
+src/lib/dns-provider-pure.test.ts 61dd9154f8839552

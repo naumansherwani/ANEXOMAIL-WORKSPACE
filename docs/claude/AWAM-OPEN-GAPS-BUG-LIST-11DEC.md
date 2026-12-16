@@ -165,3 +165,9 @@ UPDATE 16 Dec 2026 20:3x PKT: O-70 CLOSED IN CODE by his word "HAAN BADAL DO LEK
 - O-74 OPEN, his word: the Domains page (src/routes/app.domains.tsx, written before E247) still has a tab and a pattern for the vendor on his ban list; E247 refuses that row; whether the old tab is removed is his decision (customers whose DNS sits there would get the general steps).
 - O-75 OPEN: 28 providers of his list are seeded OFF because their nameserver names were not proven on 16 Dec (Dynadot, OpenSRS and the extra list); each is switched ON through the door after a check, no code change.
 Open count: 46.
+
+## 16 Dec 2026 22:3x PKT update (AW-DNS-PROVIDERS)
+- E247 GREEN by his SQL paste (CHECK_E247 16 of 16 OK, ON 18, off 28).
+- O-73 CLOSED IN CODE by his 22:12 HAAN: the Rust lookup (dnsauth_glue.rs lookup) asks dns_provider_seen_record247 and answers "provider"; the Domains page reads it (src/lib/dns-provider-pure.ts). Not installed.
+- O-74 CLOSED IN CODE by his 22:12 HAAN: the banned vendor tab, its nameserver pattern and its name in the step text are removed from src/routes/app.domains.tsx; a test keeps it out. Not installed.
+Open count: 44.

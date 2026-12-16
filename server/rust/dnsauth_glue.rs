@@ -2,7 +2,8 @@
 // dnsauth_glue.rs — D2 "Authoritative-NS live check" ka I/O hissa (Rust PRIMARY; founder HAAN 20 Oct 2026, Domains list #1).
 //
 //   mail.domains.verify  {domain_id}  -> {ok, ready, checks, domain} + {source, zone, nameservers, public} + {proof} (15 Dec 2026, SQL E243)
-//   mail.domains.lookup  {domain_id}  -> {ns, mx, txt} of a domain of the caller's company, asked through the server's OWN resolver (step 2 help)
+//   mail.domains.lookup  {domain_id}  -> {ns, mx, txt, provider} of a domain of the caller's company, asked through the server's OWN resolver (step 2 help);
+//                         provider = SQL E247 (his DNS provider list, 16 Dec 2026): only verdict match names one, else by hand
 //   mail.domains.proofs  {domain_id}  -> the last proof lines of that domain (SQL E243)
 //
 // How a check runs: (1) the zone and its nameservers are found through the server's OWN resolver (/etc/resolv.conf); (2) every record is asked
@@ -282,7 +283,56 @@ async fn lookup(org: &str, id: &str) -> Result<Value, String> {
     let (mx, txt) = tokio::join!(ask_resolver(&dom, dc::T_MX), ask_resolver(&dom, dc::T_TXT));
     let mx: Vec<String> = mx.as_ref().map(dc::mxs).unwrap_or_default().into_iter().map(|(_, h)| h).collect();
     let txt: Vec<String> = txt.as_ref().map(|r| dc::txts(r, &dom)).unwrap_or_default();
-    Ok(json!({ "ok": true, "domain": dom, "ns": ns, "mx": mx, "txt": txt, "source": "own_resolver" }))
+    // AW-DNS-PROVIDERS (16 Dec 2026, his word): WHICH provider carries the domain is decided by SQL E247 from the nameservers we just read
+    // (dns_provider_seen_record247 -> dns_provider_match247, his list; a change is recorded append-only, the names only as SHA-256).
+    // This answer travels the signed mail. road (Ed25519 AND ML-DSA-65 + HMAC-SHA256 + the SHA-512 seal, checked by the Rust WASM kernel).
+    // Before E247 is installed, or on any fault, the provider is "none" and the page shows the general steps (by hand); the lookup never fails for it.
+    let provider = if ns.is_empty() {
+        provider_none("no_nameservers")
+    } else {
+        match crate::sb_rpc("dns_provider_seen_record247", json!({ "_domain_id": id, "_ns": ns })).await {
+            Ok(v) => provider_from_rows(&v),
+            Err(_) => provider_none("registry_unavailable"),
+        }
+    };
+    Ok(json!({ "ok": true, "domain": dom, "ns": ns, "mx": mx, "txt": txt, "source": "own_resolver", "provider": provider }))
+}
+
+/// "By hand": no provider is named (pure).
+pub(crate) fn provider_none(why: &str) -> Value {
+    json!({ "slug": null, "name": null, "login_url": null, "verdict": "none", "source": why })
+}
+
+/// The answer of dns_provider_seen_record247 (one row) in the shape the page reads (pure, tested). Only the verdict "match" names a provider;
+/// a refused call (unknown or removed domain) or a damaged row is "none". The login link is passed only when it is plain https with no user part
+/// or port (the database already refuses anything else; this is the second lock).
+pub(crate) fn provider_from_rows(v: &Value) -> Value {
+    let row = match v.as_array().and_then(|a| a.first()).or_else(|| v.as_object().map(|_| v)) {
+        Some(r) => r,
+        None => return provider_none("registry_empty"),
+    };
+    if let Some(why) = row.get("refused").and_then(|x| x.as_str()) {
+        return provider_none(why);
+    }
+    let s = |k: &str| row.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let verdict = s("verdict");
+    let slug = s("slug");
+    let slug_ok = !slug.is_empty() && slug.len() <= 40 && slug.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if verdict != "match" || !slug_ok {
+        let v = if ["partial", "mixed", "none"].contains(&verdict.as_str()) { verdict } else { "none".to_string() };
+        return json!({ "slug": null, "name": null, "login_url": null, "verdict": v, "source": "E247" });
+    }
+    let url = s("login_url");
+    let url_ok = url.starts_with("https://")
+        && url.len() <= 300
+        && !url[8..].contains('@')
+        && !url[8..].split('/').next().unwrap_or("").contains(':')
+        && !url.contains('?')
+        && !url.contains('#');
+    json!({
+        "slug": slug, "name": s("display_name"), "login_url": if url_ok { Value::String(url) } else { Value::Null },
+        "verdict": "match", "source": "E247",
+    })
 }
 
 /// The canonical evidence text of ONE check (pure, tested): what was asked and what the DNS answered, one fact per line, sorted, so the same DNS
@@ -508,6 +558,28 @@ mod tests {
         assert_eq!(dmarc_record(&v).as_deref(), Some("V=DMARC1; p=none"));
         assert!(dmarc_record(&["v=spf1 -all".to_string()]).is_none());
         assert_eq!(hex(&[0, 255, 16]), "00ff10");
+    }
+
+    #[test]
+    fn the_provider_comes_from_e247_and_only_a_match_names_one() {
+        let m = provider_from_rows(&json!([{ "slug": "namecheap", "display_name": "Namecheap", "login_url": "https://www.namecheap.com/myaccount/login/",
+                                              "verdict": "match", "written": true, "refused": null }]));
+        assert_eq!(m["slug"], "namecheap");
+        assert_eq!(m["login_url"], "https://www.namecheap.com/myaccount/login/");
+        assert_eq!(m["source"], "E247");
+        for v in ["partial", "mixed", "none"] {
+            let r = provider_from_rows(&json!([{ "slug": null, "display_name": null, "verdict": v }]));
+            assert!(r["slug"].is_null() && r["verdict"] == v);
+        }
+        assert_eq!(provider_from_rows(&json!([{ "refused": "unknown_domain" }]))["source"], "unknown_domain");
+        assert_eq!(provider_from_rows(&json!([]))["verdict"], "none");
+        // a damaged slug or a bad link is never passed on
+        assert!(provider_from_rows(&json!([{ "slug": "Bad Slug", "display_name": "X", "verdict": "match" }]))["slug"].is_null());
+        for bad in ["http://x.com/", "https://u@x.com/", "https://x.com:8443/", "https://x.com/?a=1", "https://x.com/#f"] {
+            let r = provider_from_rows(&json!([{ "slug": "x-com", "display_name": "X", "login_url": bad, "verdict": "match" }]));
+            assert!(r["login_url"].is_null(), "{bad}");
+        }
+        assert_eq!(provider_none("registry_unavailable")["verdict"], "none");
     }
 
     #[test]
