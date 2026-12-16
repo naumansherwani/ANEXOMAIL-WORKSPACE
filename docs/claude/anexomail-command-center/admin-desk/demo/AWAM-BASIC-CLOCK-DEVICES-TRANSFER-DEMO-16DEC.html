@@ -41,8 +41,8 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
 .emoji{display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-left:.25em;border-radius:.22em;vertical-align:-.12em;background:linear-gradient(180deg,#fbbf24,#f97316 55%,#3b82f6 56%,#60a5fa);font-size:.9em}
 .newmail{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#6d70f5,var(--line));color:#fff;font:600 14px Inter;box-shadow:0 10px 28px -12px rgba(var(--glow),.9)}
 .newmail.ghost{background:transparent;border:1px solid rgba(99,102,241,.55);color:var(--line3);box-shadow:none}
-/* Basic clock (v3): the Founder idea (big time, date, city, live seconds) in its OWN Basic design: one glass card,
-   indigo side bar, seconds as a 60-tick track, the red live dot of the calendar clock. No digit tiles, no beam. */
+/* Basic clock (v3): the Founder idea (big time, date, city) in its OWN Basic design: one glass card,
+   indigo side bar, the red live dot of the calendar clock. No seconds and no line under the time (his 07:06 word). */
 .clock{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 18px 14px 22px;border-radius:18px;
   border:1px solid rgba(165,180,252,.18);background:linear-gradient(160deg,rgba(99,102,241,.14),rgba(26,30,41,.72) 55%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -22px rgba(var(--glow),.9);color:var(--fg)}
@@ -114,8 +114,7 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
           </div>
           <div class="rightcol">
             <time class="clock" id="clk">
-              <span class="time" aria-hidden="true"><span id="hm"></span><span class="sec" id="ss"></span><span class="ampm" id="ap"></span></span>
-              <span class="ticks" id="ticks" aria-hidden="true"></span>
+              <span class="time" aria-hidden="true"><span id="hm"></span><span class="ampm" id="ap"></span></span>
               <span class="meta"><span class="rd" aria-hidden="true"></span><b id="cdate"></b><span id="city"></span></span>
             </time>
           </div>
@@ -192,11 +191,7 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
     var now=new Date();
     var p={}; new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true,timeZone:tz,timeZoneName:"shortOffset"}).formatToParts(now).forEach(function(x){p[x.type]=x.value;});
     var parts=p.hour+":"+p.minute; document.getElementById("hm").textContent=parts;
-    document.getElementById("ss").textContent=":"+p.second;
     document.getElementById("ap").textContent=String(p.dayPeriod||"").toUpperCase();
-    var sec=Number(p.second), tk=document.getElementById("ticks");
-    if(!tk.children.length){for(var i=0;i<60;i++)tk.appendChild(document.createElement("i"));}
-    for(var j=0;j<60;j++){tk.children[j].className=j<sec?"on":j===sec?"now":"";}
     document.getElementById("cdate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:tz}).format(now);
     document.getElementById("city").textContent=city+" · "+(p.timeZoneName||"");
     var h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:tz}).format(now));
