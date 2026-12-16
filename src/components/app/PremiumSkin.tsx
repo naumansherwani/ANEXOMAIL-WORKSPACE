@@ -26,13 +26,19 @@ export function PremiumSkin() {
   );
 }
 
-/** The Premium mark beside the Premium screens' headings: one thin copper ring and a serif P. Decorative only. The tiny ring text of the
- *  first version is removed (his 17 Dec 2026 03:21 word: the odd lines and text felt cheap). */
+/** The Premium hallmark seal of the approved demo (used beside the Premium screens' headings). Decorative only. */
 export function PremiumSeal({ className = "h-10 w-10" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 40 40" aria-hidden="true" data-premium-seal="1">
-      <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.75" />
-      <text x="20" y="25.6" textAnchor="middle" fill="currentColor" style={{ font: '600 17px "Cormorant Garamond", Georgia, serif' }}>
+      <circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" strokeWidth="0.8" />
+      <circle cx="20" cy="20" r="14.5" fill="none" stroke="currentColor" strokeWidth="0.8" />
+      <defs>
+        <path id="axpm-ring" d="M20,20 m-16.6,0 a16.6,16.6 0 1,1 33.2,0 a16.6,16.6 0 1,1 -33.2,0" />
+      </defs>
+      <text fill="currentColor" style={{ font: "600 6.2px Inter, sans-serif", letterSpacing: ".18em" }}>
+        <textPath href="#axpm-ring">ANEXOMAIL · PREMIUM · ANEXOMAIL · PREMIUM ·</textPath>
+      </text>
+      <text x="20" y="23.2" textAnchor="middle" fill="currentColor" style={{ font: '600 9px "Cormorant Garamond", Georgia, serif' }}>
         P
       </text>
     </svg>

@@ -12,10 +12,10 @@ describe("Business Premium look: Carbon and Copper (his 17 Dec 2026 02:34 word)"
     for (const p of ["business_max", "business_pro", "business", "pro", "basic", "", null, undefined, 7]) expect(isPremiumSkin(p)).toBe(false);
   });
   test("the approved colours of the chooser", () => {
-    expect(PREMIUM_COPPER).toEqual({ deep: "#5E3A22", core: "#B98157", light: "#E2C4A2" });
-    expect(PREMIUM_CARBON.ground).toBe("#0A0A0B");
-    expect(PREMIUM_SKIN_TOKENS["--primary"]).toBe("#B98157");
-    expect(PREMIUM_SKIN_TOKENS["--background"]).toBe("#0A0A0B");
+    expect(PREMIUM_COPPER).toEqual({ deep: "#7E4022", core: "#CF7A45", light: "#F2C2A0" });
+    expect(PREMIUM_CARBON.ground).toBe("#0B0C0D");
+    expect(PREMIUM_SKIN_TOKENS["--primary"]).toBe("#CF7A45");
+    expect(PREMIUM_SKIN_TOKENS["--background"]).toBe("#0B0C0D");
     expect(PLAN_ORB["business_premium"]).toMatchObject({ core: PREMIUM_ORB.core, glow: PREMIUM_ORB.glow, ring: PREMIUM_ORB.ring });
   });
   test("the other packages' colours are untouched (his word: NO TOUCH)", () => {
@@ -34,10 +34,11 @@ describe("Business Premium look: Carbon and Copper (his 17 Dec 2026 02:34 word)"
     expect(css).toContain("prefers-reduced-motion:reduce");
     expect(css).toContain('html[data-ax-motion="none"]');
     expect(css).toContain("Cormorant Garamond");
+    // his 03:40 word: ONLY the stripes go; the moving copper line and the shimmer of the demo stay
     expect(css).not.toContain("repeating-linear-gradient");
-    expect(css).not.toContain("@keyframes");
-    expect(css).toContain("z-index:-1");
-    expect(PREMIUM_SKIN_TOKENS["--cyan-accent"]).toBe(PREMIUM_COPPER.light);
+    expect(css).toContain("@keyframes axpm-edge");
+    expect(css).toContain("@keyframes axpm-sheen");
+    expect(css).toContain("position:fixed;inset:0;z-index:-1");
   });
   test("the wiring: AppShell mounts it only for Premium, the greeting gets the art", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");
