@@ -120,6 +120,7 @@ docs/claude/AURORA-RING-PRESERVE-04DEC.md
 docs/claude/AUTOFIX-LAW-21NOV.md
 docs/claude/AWAM-API-CALL-AUDIT-10DEC.md
 docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md
+docs/claude/AWAM-BASIC-CALENDAR-FEATURES-16DEC.md
 docs/claude/AWAM-BASIC-PRO-SKIN-CHECKLIST-16DEC.md
 docs/claude/AWAM-BASIC-PROMISE-MATCH-16DEC.md
 docs/claude/AWAM-BASIC-STATUS-16DEC.md
@@ -592,6 +593,8 @@ docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-08DEC.
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V2-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/ANEXOCHAT-LOGO-DEMOS-V3-08DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-CLOCK-DEVICES-TRANSFER-DEMO-16DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-CLOCK-DEVICES-TRANSFER-DEMO-V1-PRESERVE-16DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-DASHBOARD-CLOCK-DEMO-V2-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html

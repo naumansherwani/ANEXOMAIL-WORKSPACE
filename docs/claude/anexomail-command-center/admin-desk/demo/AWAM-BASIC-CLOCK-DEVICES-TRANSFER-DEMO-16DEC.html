@@ -41,20 +41,24 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
 .emoji{display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-left:.25em;border-radius:.22em;vertical-align:-.12em;background:linear-gradient(180deg,#fbbf24,#f97316 55%,#3b82f6 56%,#60a5fa);font-size:.9em}
 .newmail{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#6d70f5,var(--line));color:#fff;font:600 14px Inter;box-shadow:0 10px 28px -12px rgba(var(--glow),.9)}
 .newmail.ghost{background:transparent;border:1px solid rgba(99,102,241,.55);color:var(--line3);box-shadow:none}
-/* the Founder / Hub clock pattern (founder-web/src/Bridge.tsx + cinema.css), in the Basic indigo */
-.clock{display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--fg)}
-.clock .digits{display:flex;align-items:center;gap:6px;font:200 clamp(34px,4.6vw,54px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.clock .pair{display:flex;gap:4px}
-.clock .dg{display:inline-block;min-width:.62em;text-align:center;padding:.06em .08em;border-radius:10px;color:#eef1ff;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px -10px rgba(var(--glow),.7);animation:roll .45s cubic-bezier(.2,.9,.2,1) both}
-.clock .colon{font-weight:300;color:var(--line2);text-shadow:0 0 16px rgba(var(--glow),.95);animation:pulse 1s ease-in-out infinite;margin:0 1px}
-.clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:var(--line2)}
-.clock .beam{display:block;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
-.clock .beam i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--line),var(--line3));box-shadow:0 0 10px rgba(var(--glow),.9);transition:width 1s linear}
-.clock small{display:flex;align-items:center;gap:8px;font:500 11px Inter;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
-.clock .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-@keyframes roll{from{transform:translateY(-35%);opacity:0}to{transform:none;opacity:1}}
+/* Basic clock (v3): the Founder idea (big time, date, city, live seconds) in its OWN Basic design: one glass card,
+   indigo side bar, seconds as a 60-tick track, the red live dot of the calendar clock. No digit tiles, no beam. */
+.clock{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 18px 14px 22px;border-radius:18px;
+  border:1px solid rgba(165,180,252,.18);background:linear-gradient(160deg,rgba(99,102,241,.14),rgba(26,30,41,.72) 55%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -22px rgba(var(--glow),.9);color:var(--fg)}
+.clock::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--line3),var(--line),var(--line2))}
+.clock .time{display:flex;align-items:baseline;gap:6px;font:300 clamp(36px,4.8vw,56px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.clock .time .sec{font-weight:500;font-size:.36em;color:var(--line2);letter-spacing:0;min-width:1.4em}
+.clock .time .ampm{font:700 .24em Inter,sans-serif;letter-spacing:.16em;color:var(--line3);opacity:.85}
+.clock .ticks{display:grid;align-self:stretch;width:100%;grid-template-columns:repeat(60,minmax(0,1fr));gap:2px;height:6px}
+.clock .ticks i{border-radius:2px;background:rgba(255,255,255,.08)}
+.clock .ticks i.on{background:linear-gradient(180deg,var(--line2),var(--line))}
+.clock .ticks i.now{background:var(--line3);box-shadow:0 0 8px rgba(var(--glow),1)}
+.clock .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px Inter;color:var(--mut)}
+.clock .meta b{color:var(--fg);font-weight:600}
+.clock .rd{width:7px;height:7px;border-radius:50%;background:#ef4444;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.clock .dg,.clock .colon{animation:none}.clock .beam i{transition:none}}
+@media (prefers-reduced-motion:reduce){.clock .rd{animation:none}}
 .rightcol{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .stat{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:14px 16px;min-width:0}
@@ -88,21 +92,17 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
 </style>
 
 <div class="wrap">
-  <p class="note"><b>Demo only, nothing built.</b> Basic package, locked option C colours. No made-up numbers: the counters are the real zeros of basic.test today; the clock is your own device time; where a number is not known yet it shows as a dash. Pick a clock option, then say "code kero".</p>
+  <p class="note"><b>Demo only, nothing built.</b> Basic package, locked option C colours. No made-up numbers: the counters are the real zeros of basic.test today; the clock is your own device time; where a number is not known yet it shows as a dash. v3 (16 Dec 07:0x): the Founder style clock in its own Basic design, in the place of New email; the calendar clock stays intact.</p>
 
   <div class="tabs" role="tablist">
     <button aria-pressed="true" data-tab="dash">1 Dashboard with the clock</button>
-    <button aria-pressed="false" data-tab="cal">2 Calendar without the clock</button>
+    <button aria-pressed="false" data-tab="cal">2 Calendar (no change)</button>
     <button aria-pressed="false" data-tab="dev">3 Trusted devices (O-68)</button>
     <button aria-pressed="false" data-tab="xfer">4 Monthly transfer line (O-59)</button>
   </div>
 
   <!-- 1 DASHBOARD -->
   <section data-pane="dash">
-    <div class="opt" role="group" aria-label="Clock option">
-      <button aria-pressed="true" data-opt="A">Option A: clock in the New email place, New email under the clock</button>
-      <button aria-pressed="false" data-opt="B">Option B: clock in the New email place, smaller greeting, New email in the first row</button>
-    </div>
     <div class="screen">
       <div class="top"><span class="brand">ANEXOMAIL</span><span class="search">🔍 Search mail, people, calendar, work… <kbd>⌘K</kbd></span></div>
       <div class="body">
@@ -111,16 +111,13 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
             <span class="kick">Basic</span>
             <h1 class="big" id="hello"><span id="say">Good morning</span>, basic.test<span class="emoji" aria-hidden="true"></span></h1>
             <p class="sub">Company mail on your own domain, people and calendar — one surface.</p>
-            <div id="nmB" class="hide" style="margin-top:14px"><button class="newmail">✉ New email</button></div>
           </div>
           <div class="rightcol">
             <time class="clock" id="clk">
-              <span class="digits" aria-hidden="true"><span class="pair" id="hh"></span><b class="colon">:</b><span class="pair" id="mm"></span><span class="ampm" id="ap"></span></span>
-              <span class="beam" aria-hidden="true"><i id="beam"></i></span>
-              <small id="cdate"></small>
-              <small><span class="dot"></span><span id="city"></span></small>
+              <span class="time" aria-hidden="true"><span id="hm"></span><span class="sec" id="ss"></span><span class="ampm" id="ap"></span></span>
+              <span class="ticks" id="ticks" aria-hidden="true"></span>
+              <span class="meta"><span class="rd" aria-hidden="true"></span><b id="cdate"></b><span id="city"></span></span>
             </time>
-            <button class="newmail ghost" id="nmA">✉ New email</button>
           </div>
         </div>
         <div class="stats">
@@ -137,22 +134,16 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
   <!-- 2 CALENDAR -->
   <section data-pane="cal" class="hide">
     <div class="cols">
-      <div class="col"><h3>Today</h3>
+      <div class="col"><h3>Calendar (today and after: the same)</h3>
         <div class="screen cal">
           <div class="calrow"><b style="font-size:18px">Calendar</b><span style="flex:1"></span><span class="chip">⋯</span><span class="chip">＋ Meeting</span></div>
           <div class="calrow"><span class="chip"><span class="rd"></span><span class="live-small"></span> <span style="color:var(--mut);font-weight:400" class="live-city"></span></span><span class="chip">🌐</span><span class="seg"><span>Auto</span><span class="on">12h</span><span>24h</span></span></div>
           <div class="calrow"><span class="chip">‹</span><span class="chip">›</span><b class="mon"></b><span style="flex:1"></span><span class="chip">Today</span></div>
         </div>
       </div>
-      <div class="col"><h3>After (clock moved to the Dashboard)</h3>
-        <div class="screen cal">
-          <div class="calrow"><b style="font-size:18px">Calendar</b><span style="flex:1"></span><span class="chip">⋯</span><span class="chip">＋ Meeting</span></div>
-          <div class="calrow"><span class="chip">🌐 World clocks</span><span class="seg"><span>Auto</span><span class="on">12h</span><span>24h</span></span></div>
-          <div class="calrow"><span class="chip">‹</span><span class="chip">›</span><b class="mon"></b><span style="flex:1"></span><span class="chip">Today</span></div>
-        </div>
-      </div>
+      <div class="col"><h3>Stays exactly as it is</h3><p class="cap">The running clock with the red dot, the world clocks and Auto / 12h / 24h all stay in the calendar. Nothing here changes.</p></div>
     </div>
-    <p class="cap" style="margin-top:10px">Only the running clock chip leaves the calendar. World clocks and the 12h / 24h switch stay, because the calendar times still need them.</p>
+    <p class="cap" style="margin-top:10px">By his word: the calendar clock stays intact. Only the Dashboard gets the new clock, in the place where New email was.</p>
   </section>
 
   <!-- 3 DEVICES -->
@@ -200,9 +191,12 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
   function tick(){
     var now=new Date();
     var p={}; new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true,timeZone:tz,timeZoneName:"shortOffset"}).formatToParts(now).forEach(function(x){p[x.type]=x.value;});
-    digits(document.getElementById("hh"),p.hour,"h"); digits(document.getElementById("mm"),p.minute,"m");
+    var parts=p.hour+":"+p.minute; document.getElementById("hm").textContent=parts;
+    document.getElementById("ss").textContent=":"+p.second;
     document.getElementById("ap").textContent=String(p.dayPeriod||"").toUpperCase();
-    document.getElementById("beam").style.width=(Number(p.second)/59*100)+"%";
+    var sec=Number(p.second), tk=document.getElementById("ticks");
+    if(!tk.children.length){for(var i=0;i<60;i++)tk.appendChild(document.createElement("i"));}
+    for(var j=0;j<60;j++){tk.children[j].className=j<sec?"on":j===sec?"now":"";}
     document.getElementById("cdate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:tz}).format(now);
     document.getElementById("city").textContent=city+" · "+(p.timeZoneName||"");
     var h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:tz}).format(now));
@@ -216,13 +210,6 @@ h1.small{font-size:clamp(26px,3.2vw,36px)}
   document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){
     document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
     document.querySelectorAll("[data-pane]").forEach(function(p){p.classList.toggle("hide",p.getAttribute("data-pane")!==b.getAttribute("data-tab"));});
-  });});
-  document.querySelectorAll(".opt button").forEach(function(b){b.addEventListener("click",function(){
-    document.querySelectorAll(".opt button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
-    var B=b.getAttribute("data-opt")==="B";
-    document.getElementById("hello").className=B?"small":"big";
-    document.getElementById("nmB").classList.toggle("hide",!B);
-    document.getElementById("nmA").classList.toggle("hide",B);
   });});
 })();
 </script>
