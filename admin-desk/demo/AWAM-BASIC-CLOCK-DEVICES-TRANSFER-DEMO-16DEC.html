@@ -1,0 +1,228 @@
+<title>Basic clock demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap">
+<style>
+:root{
+  /* Basic = locked option C (src/lib/basic-pro-skin-pure.ts): graphite and indigo */
+  --bg:#0E1014; --bg2:#14171D; --bg3:#1C2130; --card:rgba(24,27,36,.7); --panel:#1A1E29; --side:#0C0E12;
+  --line:#6366F1; --line2:#A5B4FC; --line3:#E0E7FF; --fg:#ECEEF3; --mut:#A3A9B8; --border:rgba(255,255,255,.08);
+  --amber:#FBBF24; --ok:#34D399; --glow:129,140,248;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ color-scheme:dark } }
+:root[data-theme="light"]{ color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 85% -10%, rgba(var(--glow),.14), transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto}
+.note{font-size:12px;color:var(--mut);border:1px dashed rgba(165,180,252,.35);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.note b{color:var(--line3)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--mut);font:600 13px Inter;cursor:pointer}
+.tabs button[aria-pressed="true"]{color:var(--fg);border-color:rgba(99,102,241,.6);box-shadow:0 0 0 1px rgba(99,102,241,.4),0 6px 24px -10px rgba(var(--glow),.8)}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.opt button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--mut);font:600 12px Inter;cursor:pointer}
+.opt button[aria-pressed="true"]{color:var(--fg);background:var(--bg3)}
+.screen{border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);overflow:hidden}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--line),var(--line2),var(--line3),var(--line2),var(--line))}
+.brand{font:800 13px Inter;letter-spacing:.08em}
+.search{flex:1;min-width:0;max-width:520px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--mut);display:flex;align-items:center;padding:0 12px;font-size:13px;gap:8px}
+.search kbd{margin-left:auto;font:600 11px Inter;border:1px solid var(--border);border-radius:6px;padding:1px 6px}
+.body{padding:22px 20px}
+.greet{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.greet .left{min-width:0}
+.kick{font:600 11px Inter;letter-spacing:.14em;color:var(--line2);text-transform:uppercase}
+h1{margin:4px 0 6px;font-weight:800;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+h1.big{font-size:clamp(34px,5vw,58px)}
+h1.small{font-size:clamp(26px,3.2vw,36px)}
+.sub{color:var(--mut);margin:0}
+.emoji{display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-left:.25em;border-radius:.22em;vertical-align:-.12em;background:linear-gradient(180deg,#fbbf24,#f97316 55%,#3b82f6 56%,#60a5fa);font-size:.9em}
+.newmail{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#6d70f5,var(--line));color:#fff;font:600 14px Inter;box-shadow:0 10px 28px -12px rgba(var(--glow),.9)}
+.newmail.ghost{background:transparent;border:1px solid rgba(99,102,241,.55);color:var(--line3);box-shadow:none}
+/* the Founder / Hub clock pattern (founder-web/src/Bridge.tsx + cinema.css), in the Basic indigo */
+.clock{display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--fg)}
+.clock .digits{display:flex;align-items:center;gap:6px;font:200 clamp(34px,4.6vw,54px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock .pair{display:flex;gap:4px}
+.clock .dg{display:inline-block;min-width:.62em;text-align:center;padding:.06em .08em;border-radius:10px;color:#eef1ff;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px -10px rgba(var(--glow),.7);animation:roll .45s cubic-bezier(.2,.9,.2,1) both}
+.clock .colon{font-weight:300;color:var(--line2);text-shadow:0 0 16px rgba(var(--glow),.95);animation:pulse 1s ease-in-out infinite;margin:0 1px}
+.clock .ampm{align-self:flex-end;margin:0 0 .35em .35em;font:600 .26em Inter,sans-serif;letter-spacing:.14em;color:var(--line2)}
+.clock .beam{display:block;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.clock .beam i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--line),var(--line3));box-shadow:0 0 10px rgba(var(--glow),.9);transition:width 1s linear}
+.clock small{display:flex;align-items:center;gap:8px;font:500 11px Inter;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.clock .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+@keyframes roll{from{transform:translateY(-35%);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.clock .dg,.clock .colon{animation:none}.clock .beam i{transition:none}}
+.rightcol{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:14px 16px;min-width:0}
+.stat .k{font:600 12px Inter;color:var(--mut)} .stat .v{font:700 26px Inter;margin-top:6px}
+.strip{margin-top:14px;border:1px solid var(--border);background:var(--card);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mut);font-size:13px}
+.pill{border:1px solid var(--border);border-radius:999px;padding:4px 12px;color:var(--fg);font-weight:600;font-size:12px}
+.pill a{color:var(--line2);text-decoration:none;margin-left:6px}
+.cal{padding:18px 20px}
+.calrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);font:600 12px Inter;color:var(--fg)}
+.chip.gone{text-decoration:line-through;opacity:.45}
+.chip .rd{width:6px;height:6px;border-radius:50%;background:#ef4444}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.seg span{padding:8px 12px;font:600 12px Inter;color:var(--mut)} .seg span.on{background:var(--bg3);color:var(--fg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col h3{margin:0 0 8px;font:700 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--line2)}
+.sect{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+.sect h2{margin:0 0 4px;font:700 15px Inter}
+.cap{margin:0;color:var(--mut);font-size:13px}
+.dev{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.tag{font:600 11px Inter;border-radius:999px;padding:2px 8px;border:1px solid rgba(52,211,153,.4);color:var(--ok)}
+.meter{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--line),var(--line2))}
+.count{font:700 13px Inter;white-space:nowrap}
+.billline{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:14px;margin-top:6px}
+.billline .m{color:var(--mut)} .billline .w{color:var(--amber);font-weight:600}
+.lab{font:600 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:14px 0 4px}
+.hide{display:none}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.greet{flex-direction:column}.rightcol,.clock{align-items:flex-start}}
+</style>
+
+<div class="wrap">
+  <p class="note"><b>Demo only, nothing built.</b> Basic package, locked option C colours. No made-up numbers: the counters are the real zeros of basic.test today; the clock is your own device time; where a number is not known yet it shows as a dash. Pick a clock option, then say "code kero".</p>
+
+  <div class="tabs" role="tablist">
+    <button aria-pressed="true" data-tab="dash">1 Dashboard with the clock</button>
+    <button aria-pressed="false" data-tab="cal">2 Calendar without the clock</button>
+    <button aria-pressed="false" data-tab="dev">3 Trusted devices (O-68)</button>
+    <button aria-pressed="false" data-tab="xfer">4 Monthly transfer line (O-59)</button>
+  </div>
+
+  <!-- 1 DASHBOARD -->
+  <section data-pane="dash">
+    <div class="opt" role="group" aria-label="Clock option">
+      <button aria-pressed="true" data-opt="A">Option A: clock in the New email place, New email under the clock</button>
+      <button aria-pressed="false" data-opt="B">Option B: clock in the New email place, smaller greeting, New email in the first row</button>
+    </div>
+    <div class="screen">
+      <div class="top"><span class="brand">ANEXOMAIL</span><span class="search">🔍 Search mail, people, calendar, work… <kbd>⌘K</kbd></span></div>
+      <div class="body">
+        <div class="greet">
+          <div class="left">
+            <span class="kick">Basic</span>
+            <h1 class="big" id="hello"><span id="say">Good morning</span>, basic.test<span class="emoji" aria-hidden="true"></span></h1>
+            <p class="sub">Company mail on your own domain, people and calendar — one surface.</p>
+            <div id="nmB" class="hide" style="margin-top:14px"><button class="newmail">✉ New email</button></div>
+          </div>
+          <div class="rightcol">
+            <time class="clock" id="clk">
+              <span class="digits" aria-hidden="true"><span class="pair" id="hh"></span><b class="colon">:</b><span class="pair" id="mm"></span><span class="ampm" id="ap"></span></span>
+              <span class="beam" aria-hidden="true"><i id="beam"></i></span>
+              <small id="cdate"></small>
+              <small><span class="dot"></span><span id="city"></span></small>
+            </time>
+            <button class="newmail ghost" id="nmA">✉ New email</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="k">Unread</div><div class="v">0</div></div>
+          <div class="stat"><div class="k">Assigned to me</div><div class="v">0</div></div>
+          <div class="stat"><div class="k">Waiting</div><div class="v">0</div></div>
+          <div class="stat"><div class="k">Sent today</div><div class="v">0</div></div>
+        </div>
+        <div class="strip"><span>Storage 0 GB / 15 GB</span><span class="pill">ANEXOMAIL hosted <a>Connect your domain</a></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 CALENDAR -->
+  <section data-pane="cal" class="hide">
+    <div class="cols">
+      <div class="col"><h3>Today</h3>
+        <div class="screen cal">
+          <div class="calrow"><b style="font-size:18px">Calendar</b><span style="flex:1"></span><span class="chip">⋯</span><span class="chip">＋ Meeting</span></div>
+          <div class="calrow"><span class="chip"><span class="rd"></span><span class="live-small"></span> <span style="color:var(--mut);font-weight:400" class="live-city"></span></span><span class="chip">🌐</span><span class="seg"><span>Auto</span><span class="on">12h</span><span>24h</span></span></div>
+          <div class="calrow"><span class="chip">‹</span><span class="chip">›</span><b class="mon"></b><span style="flex:1"></span><span class="chip">Today</span></div>
+        </div>
+      </div>
+      <div class="col"><h3>After (clock moved to the Dashboard)</h3>
+        <div class="screen cal">
+          <div class="calrow"><b style="font-size:18px">Calendar</b><span style="flex:1"></span><span class="chip">⋯</span><span class="chip">＋ Meeting</span></div>
+          <div class="calrow"><span class="chip">🌐 World clocks</span><span class="seg"><span>Auto</span><span class="on">12h</span><span>24h</span></span></div>
+          <div class="calrow"><span class="chip">‹</span><span class="chip">›</span><b class="mon"></b><span style="flex:1"></span><span class="chip">Today</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap" style="margin-top:10px">Only the running clock chip leaves the calendar. World clocks and the 12h / 24h switch stay, because the calendar times still need them.</p>
+  </section>
+
+  <!-- 3 DEVICES -->
+  <section data-pane="dev" class="hide">
+    <div class="screen body">
+      <div class="sect">
+        <h2>Devices</h2>
+        <p class="cap">Browsers that signed in. Revoke one and that device signs out.</p>
+        <div class="meter"><span class="count">1 of 2 trusted devices</span><span class="bar"><i style="width:50%"></i></span></div>
+        <p class="cap" style="margin-top:6px">Your Basic plan keeps up to 2 trusted devices. To add a third, revoke one first.</p>
+        <div class="dev"><span><b>Chrome · Windows</b> <span class="cap">This device</span></span><span><span class="tag">Bound to this device</span> <button class="chip" style="min-height:36px">Revoke</button></span></div>
+      </div>
+      <p class="cap">"1" is the real count of basic.test today (one device seen live on 16 Dec). The new parts are the count line and the one sentence under it.</p>
+    </div>
+  </section>
+
+  <!-- 4 TRANSFER -->
+  <section data-pane="xfer" class="hide">
+    <div class="screen body">
+      <div class="sect">
+        <h2>Basic</h2>
+        <div class="lab">Today (card number only)</div>
+        <div class="billline"><span>£40.00 / month</span><span class="m">· 15 GB shared storage</span><span class="m">· 250GB monthly transfer</span><span class="m">· 1 / 5 users</span></div>
+        <div class="lab">With the meter (in code now, same place, same style)</div>
+        <div class="billline"><span>£40.00 / month</span><span class="m">· 15 GB shared storage</span><span class="m">· — GB of 250 GB monthly transfer used</span><span class="m">· 1 / 5 users</span></div>
+        <div class="lab">When the company passes 70 or 85 percent</div>
+        <div class="billline"><span class="w">· — GB of 250 GB monthly transfer used. Your company has passed 70%.</span></div>
+        <div class="lab">When it reaches 100 percent</div>
+        <div class="billline"><span class="w">· — GB of 250 GB monthly transfer used. Your company has reached its monthly transfer. Nothing is blocked or billed.</span></div>
+      </div>
+      <p class="cap">The dash is where the real number of the month appears; the sentence comes from the server word for word.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var tz; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";}catch(e){tz="UTC";}
+  var city=(tz.split("/").pop()||tz).replace(/_/g," ");
+  var last={};
+  function digits(el,str,key){
+    if(last[key]===str) return; last[key]=str; el.innerHTML="";
+    str.split("").forEach(function(d){var s=document.createElement("span");s.className="dg";s.textContent=d;el.appendChild(s);});
+  }
+  function tick(){
+    var now=new Date();
+    var p={}; new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true,timeZone:tz,timeZoneName:"shortOffset"}).formatToParts(now).forEach(function(x){p[x.type]=x.value;});
+    digits(document.getElementById("hh"),p.hour,"h"); digits(document.getElementById("mm"),p.minute,"m");
+    document.getElementById("ap").textContent=String(p.dayPeriod||"").toUpperCase();
+    document.getElementById("beam").style.width=(Number(p.second)/59*100)+"%";
+    document.getElementById("cdate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:tz}).format(now);
+    document.getElementById("city").textContent=city+" · "+(p.timeZoneName||"");
+    var h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:tz}).format(now));
+    document.getElementById("say").textContent=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
+    var full=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true,timeZone:tz}).format(now);
+    document.querySelectorAll(".live-small").forEach(function(e){e.textContent=full;});
+    document.querySelectorAll(".live-city").forEach(function(e){e.textContent=city;});
+    document.querySelectorAll(".mon").forEach(function(e){e.textContent=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:tz}).format(now);});
+  }
+  tick(); setInterval(tick,1000);
+  document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+    document.querySelectorAll("[data-pane]").forEach(function(p){p.classList.toggle("hide",p.getAttribute("data-pane")!==b.getAttribute("data-tab"));});
+  });});
+  document.querySelectorAll(".opt button").forEach(function(b){b.addEventListener("click",function(){
+    document.querySelectorAll(".opt button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+    var B=b.getAttribute("data-opt")==="B";
+    document.getElementById("hello").className=B?"small":"big";
+    document.getElementById("nmB").classList.toggle("hide",!B);
+    document.getElementById("nmA").classList.toggle("hide",B);
+  });});
+})();
+</script>

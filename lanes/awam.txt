@@ -542,6 +542,7 @@ docs/cursor-work/sql/CHECK_E241.sql
 docs/cursor-work/sql/CHECK_E242.sql
 docs/cursor-work/sql/CHECK_E243.sql
 docs/cursor-work/sql/CHECK_E244.sql
+docs/cursor-work/sql/CHECK_E245.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -653,6 +654,7 @@ docs/cursor-work/sql/E240_account_class_isolation.sql
 docs/cursor-work/sql/E242_two_id_sign_in_names.sql
 docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql
 docs/cursor-work/sql/E244_workspace_kind_personal_retired.sql
+docs/cursor-work/sql/E245_monthly_transfer_meter.sql
 docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
@@ -1048,6 +1050,8 @@ server/rust/mail_inline_core.rs
 server/rust/mailx_core.rs
 server/rust/mailx_glue.rs
 server/rust/main.rs
+server/rust/meterx_core.rs
+server/rust/meterx_glue.rs
 server/rust/mig_core.rs
 server/rust/mig_glue.rs
 server/rust/mig_imap.rs
@@ -1682,6 +1686,8 @@ src/lib/time-grid.ts
 src/lib/timeFormat.ts
 src/lib/touch-scroll.test.ts
 src/lib/touch-scroll.ts
+src/lib/transfer-meter.test.ts
+src/lib/transfer-meter.ts
 src/lib/travel.test.ts
 src/lib/travel.ts
 src/lib/trial.ts

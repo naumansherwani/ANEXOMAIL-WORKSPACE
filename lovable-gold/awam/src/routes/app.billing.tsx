@@ -38,6 +38,7 @@ import { surfaceFromSession } from "@/lib/plan-surface";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
 import { cn } from "@/lib/utils";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
+import { transferLineText, transferWarn, useTransferMeter } from "@/lib/transfer-meter";
 
 /** "6 Nov 2026" — a renewal or invoice date must be the actual date, not "1d" / "now". */
 const fmtDate = (iso: string) =>
@@ -339,9 +340,7 @@ function WorkspaceBilling() {
                       </span>
                     ) : null}
                     {s.plan && PLAN_TRANSFER_POOL[s.plan] ? (
-                      <span className="text-muted-foreground">
-                        · {PLAN_TRANSFER_POOL[s.plan]} {t("monthly transfer")}
-                      </span>
+                      <TransferLine pool={PLAN_TRANSFER_POOL[s.plan]} label={t("monthly transfer")} />
                     ) : null}
                     {/* A Personal account is one person — seats are a company idea. */}
                     {kind !== "personal" && s.seats > 0 && (
@@ -553,5 +552,23 @@ function WorkspaceBilling() {
 
       </div>
     </div>
+  );
+}
+
+/** The monthly transfer of the current plan: the real meter of this month (SQL E245) when it answers, else the pool of the card as before. */
+function TransferLine({ pool, label }: { pool: string; label: string }) {
+  const meter = useTransferMeter();
+  const text = transferLineText(meter.data);
+  if (!text) {
+    return (
+      <span className="text-muted-foreground">
+        · {pool} {label}
+      </span>
+    );
+  }
+  return (
+    <span className={transferWarn(meter.data) ? "font-semibold text-amber-400" : "text-muted-foreground"} data-testid="transfer-meter">
+      · {text}
+    </span>
   );
 }

@@ -760,6 +760,8 @@ a16e4b160b6f172a898eee3c04b559fb1db95f09c72fa813ccedacd29074e5aa  awam/src/lib/t
 22f95a3da9a5a275f4e746df8ae9d32ef9a54304901a64a0cd05fd90c9caaed1  awam/src/lib/timeFormat.ts
 b18e4cc757fbe349e9b2ac2d92c691a603ba274245d3b19c19946de0dcebb9e2  awam/src/lib/touch-scroll.test.ts
 d1eae0de067219825c3ac411ac45ba07564fdd3890c4db295d85fa875c638d15  awam/src/lib/touch-scroll.ts
+cd1dce2ab27aef0c400abcd5547a84807aca21b861a3cb4d0cb3ba443e0542da  awam/src/lib/transfer-meter.test.ts
+37bafa2342bd303910eea9487720702fc3ea41378e984e43881842201a2c3bb7  awam/src/lib/transfer-meter.ts
 71c0084ac2900421c38de46f7bc5f7f73c24692d45b81f92b5f247d1fa0ff1ad  awam/src/lib/travel.test.ts
 e1808c37d4dfe95187a9eb99a5b7f330e04a0aa1a88d982cf6fa275e8920c7dd  awam/src/lib/travel.ts
 77b1c03e02f74b4acd8621643774ab1dffc22d54dc2a1c9ad1b704c198a3bbf2  awam/src/lib/trial.ts
@@ -816,7 +818,7 @@ b213b58a324b9a1a57662b6fa93df01cc34bdff4a999c41988a7db14d9dd41c2  awam/src/route
 1f16015b964437c4142c945e5dac1553b760866815a7211c1aef22245e64ba95  awam/src/routes/app.analytics.threads.tsx
 38a2ea6820df844ccbe0e88fc8bc7f7ece6f37b56e3b59ae5f4c6973028a41ae  awam/src/routes/app.analytics.tsx
 7138c5b5a99b422a2292b724d07ecf4124f0b6ca1388f241d1c506af8a49cf40  awam/src/routes/app.billing.state.tsx
-1e1027f299f981ffc5fc483fc5caf45f8cb726ed849437219f704d819eac30ca  awam/src/routes/app.billing.tsx
+2a7bb31a5e1f177d2051fb78bf87aa060850a5b9c1f34f6486790b89de483988  awam/src/routes/app.billing.tsx
 0ae61ddbdb0dd946331d295d8ce1898cc2a56d5ee5adcdf006432ac71968b419  awam/src/routes/app.calendar.tsx
 dbac0cfe2e9f489c5cbbde6d469f48c0d6820cb3a5ee28db08681384be3e8f4e  awam/src/routes/app.chat.tsx
 f80d9e172297b53e8d27fdec1f02dd50a9bb3db8edb8050186d4e763a7df2b2b  awam/src/routes/app.consent.tsx
