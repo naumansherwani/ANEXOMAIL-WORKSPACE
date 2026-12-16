@@ -15557,9 +15557,9 @@
   {
    "id": "BL-AWAM-BPS-44",
    "file": "src/components/app/calendar/CalendarClassic.tsx",
-   "must": "label={r === \"availability\" ? t(\"Avail.\") : t(\"Load\")}",
+   "must": "{r === \"availability\" ? t(\"Avail.\") : t(\"Load\")}",
    "status": "ok",
-   "why": "classic layout keeps the real Avail./Load buttons for Pro and above"
+   "why": "classic layout keeps the real Avail./Load buttons for Pro and above; no lock on Basic (his 17 Dec 2026 word, re-pointed openly)"
   },
   {
    "id": "BL-AWAM-BPS-45",

@@ -357,7 +357,7 @@ src/components/app/calendar/RepeatPicker.tsx 07d6a0f06d2143de
 docs/cursor-work/sql/CHECK_E56.sql da641f2506fb7482
 src/lib/timeFormat.ts 22f95a3da9a5a275
 src/components/app/calendar/TimeBar.tsx 4124289797441e90
-src/components/app/calendar/CalendarClassic.tsx c242cc08cda1930b
+src/components/app/calendar/CalendarClassic.tsx 53e60fbe064b5bc9
 src/components/app/calendar/Bits.tsx 91ac5be82576089c
 src/components/app/calendar/Availability.tsx 42cc922382dbbcc1
 server/rust/locale_core.rs 684ebc8bde55fa85
@@ -1569,3 +1569,6 @@ src/lib/dns-provider-pure.ts e1cf5a9dccae6364
 src/lib/dns-provider-pure.test.ts 61dd9154f8839552
 src/lib/return-context.ts d5ff29c69418249c
 src/lib/tier-isolation.test.ts 07aae96d11de7942
+src/components/app/work/FileContextCard.tsx e0d78d80501dc39c
+src/components/ui/dialog.tsx 015928615a50fa67
+src/routes/checkout.done.tsx 11cca25ab18d0148
