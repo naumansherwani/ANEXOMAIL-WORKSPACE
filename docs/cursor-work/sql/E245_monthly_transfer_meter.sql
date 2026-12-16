@@ -146,6 +146,62 @@ begin
   return query select p, public.transfer_pool_bytes245(p), s;
 end $$;
 
+-- 3b. THE COMPANY ALERT LIST LEARNS THE METER'S WORDS (his paste 16 Dec 2026 20:4x PKT: on the live table org_anomalies the alert row was refused, email NOT NULL, and an
+--     older CHECK on kind allows only five Lovable words). The list is only WIDENED: every word it allows today stays, the words the Org doors already write (E224, E231, E232)
+--     and the three transfer words are added. A check of another shape is left untouched with a notice (the alert step never fails a meter). One sql.edit line on the
+--     E225 chain with the SHA-256 AND SHA-512 of the old and the new rule. Idempotent: a list that already holds every word is not touched again.
+do $kind$
+declare
+  c record; old_def text; vals text[]; want text[] := array['impossible_travel','new_country','brute_force','mass_export','token_reuse',
+    'admin_no_mfa','break_glass_grant','dormant_admin','export_changed','revoke_burst','role_burst','split_view','staff_access',
+    'transfer.pool.70','transfer.pool.85','transfer.pool.100'];
+  merged text[]; new_def text;
+begin
+  for c in select con.oid, con.conname from pg_constraint con
+            where con.conrelid = 'public.org_anomalies'::regclass and con.contype = 'c'
+              and pg_get_constraintdef(con.oid) ~ '\mkind\M' loop
+    old_def := pg_get_constraintdef(c.oid);
+    -- two shapes are understood: ARRAY['a'::text, ...] (Lovable) and '{a,b}'::text[] (this file); any other shape is left untouched
+    if old_def ~ '^CHECK \(\(kind = ANY \(ARRAY\[' then
+      select array_agg(m[1] order by m[1]) into vals from regexp_matches(old_def, '''([^'']*)''', 'g') m;
+    elsif old_def ~ '^CHECK \(\(kind = ANY \(''\{[^''{}"]*\}''::text\[\]\)\)\)$' then
+      vals := string_to_array(substring(old_def from '\{([^}]*)\}'), ',');
+    else
+      raise notice 'E245: the kind check % has a shape this file does not know; left untouched (%)', c.conname, old_def;
+      continue;
+    end if;
+    if vals @> want then continue; end if;
+    select array_agg(distinct v order by v) into merged from unnest(coalesce(vals, '{}') || want) v;
+    new_def := format('CHECK (kind = ANY (%L::text[]))', merged);
+    execute format('alter table public.org_anomalies drop constraint %I', c.conname);
+    execute format('alter table public.org_anomalies add constraint %I %s', c.conname, new_def);
+    perform public.org_ledger_append225('sql.edit', 'org_anomalies.' || c.conname,
+      jsonb_build_object('by', 'E245', 'why', 'kind list widened, every old word kept',
+        'old_sha256', encode(extensions.digest(old_def, 'sha256'), 'hex'), 'old_sha512', encode(extensions.digest(old_def, 'sha512'), 'hex'),
+        'new_sha256', encode(extensions.digest(new_def, 'sha256'), 'hex'), 'new_sha512', encode(extensions.digest(new_def, 'sha512'), 'hex'),
+        'added', to_jsonb(array(select unnest(merged) except select unnest(coalesce(vals, '{}'))))));
+    raise notice 'E245: org_anomalies.% widened (old words kept)', c.conname;
+  end loop;
+end $kind$;
+
+-- 3c. a pure check the selftest and CHECK_E245 ask: can the live alert list take every transfer word with the live columns (a rolled-back probe, nothing stays)
+create or replace function public.transfer_alert_writable245() returns boolean
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare o uuid;
+begin
+  select m.org_id into o from public.org_members m limit 1;
+  if o is null then return null; end if;
+  begin
+    insert into public.org_anomalies (org_id, kind, email, severity, state, detail)
+    select o, 'transfer.pool.' || l, '', case l when '70' then 'medium' else 'high' end, 'open', 'E245 probe' from unnest(array['70','85','100']) l;
+    raise exception using errcode = 'P0E4P', message = 'probe rolled back';
+  exception
+    when sqlstate 'P0E4P' then return true;
+    when others then return false;
+  end;
+end $$;
+revoke all on function public.transfer_alert_writable245() from public, anon, authenticated;
+
 -- the alert step (one place): reads the month, stamps every level already passed that has no stamp yet, one alert row and one ledger line per level; idempotent
 create or replace function public.transfer_alert245(_org uuid, _month date)
 returns jsonb language plpgsql volatile security definer set search_path = public, extensions, pg_temp as $$
@@ -170,10 +226,12 @@ begin
            alerted_100 = coalesce(t.alerted_100, case when '100' = any(crossed) then now() end)
      where t.org_id = _org and t.month = mon;
     foreach l in array crossed loop
-      sev := case l when '70' then 'medium' when '85' then 'high' else 'critical' end;
+      -- the Org alert screen knows low, medium and high (src/lib/org.ts); 100 percent is high, the words say 100%. email = '' because this is a company alert, never a person
+      -- (E224 org_anomaly_open224 convention; the live table keeps email NOT NULL, his paste of 16 Dec 2026 20:4x)
+      sev := case l when '70' then 'medium' else 'high' end;
       begin
-        insert into public.org_anomalies (org_id, kind, severity, state, detail)
-        values (_org, 'transfer.pool.' || l, sev, 'open',
+        insert into public.org_anomalies (org_id, kind, email, severity, state, detail)
+        values (_org, 'transfer.pool.' || l, '', sev, 'open',
                 format('Your company has used %s%% of its %s GB monthly transfer (%s). Nothing is blocked or billed.', l, (pool / 1000000000)::text, to_char(mon, 'FMMonth YYYY')));
       exception when others then
         raise warning 'E245: the alert row could not be written (%); the meter stands', sqlerrm;
@@ -531,6 +589,8 @@ begin
     perform pg_temp.e245_ok(j->'alerts' = '[]'::jsonb, 'the 70 percent alert is not repeated');
     j := public.transfer_add245(o, 'download', pool);
     perform pg_temp.e245_ok(j->>'level' = '100' and j->'alerts' = '["85", "100"]'::jsonb, 'a jump past 100 percent stamps 85 and 100 together: ' || j::text);
+    perform pg_temp.e245_ok(not exists (select 1 from public.org_anomalies where org_id = o and kind like 'transfer.pool.%' and (email is null or severity not in ('low', 'medium', 'high'))),
+                            'every transfer alert has the live columns: email set (empty, no person) and a severity the Org screen knows');
     perform pg_temp.e245_ok((select count(*) from public.org_anomalies where org_id = o and kind like 'transfer.pool.%') = 3, 'three alert rows, one per level');
     perform pg_temp.e245_ok((select count(*) from public.org_system_ledger225 where kind = 'transfer.pool' and subject = encode(extensions.digest(o::text, 'sha256'), 'hex')) = 3,
                             'three ledger lines, the company only as its SHA-256');

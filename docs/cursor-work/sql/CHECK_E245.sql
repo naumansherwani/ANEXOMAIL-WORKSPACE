@@ -33,6 +33,8 @@ union all select 11, 'E245 the install line and the download door edit are on th
 union all select 12, 'E245 every E245 function has its search_path pinned (the E65 rule)',
   not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '^transfer_.*245$'
                and not exists (select 1 from unnest(coalesce(p.proconfig, array[]::text[])) c where c like 'search_path=%'))
+union all select 14, 'E245 the live alert list takes every transfer word (email set, severity known; a rolled-back probe)',
+  coalesce(public.transfer_alert_writable245(), true)
 union all select 13, 'E245 info: companies metered this month (numbers only)',
   (select count(*) >= 0 from public.transfer_meter245 where month = date_trunc('month', now())::date)
 ) x order by n;

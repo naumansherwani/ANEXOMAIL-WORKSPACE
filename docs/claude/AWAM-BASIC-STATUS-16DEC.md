@@ -60,3 +60,10 @@ UPDATE 16 Dec 2026 20:3x PKT (his paste of 20:31):
 | Rust engine | installed on his server (531658af421b -> 8aec6c17ccb2: rooms gate) |
 | Load on the server | IN CODE by his HAAN (cal_core.rs, test 50 pass), not installed |
 | Clock, devices line, calendar locks, rooms, plan card, booking 1/2 | IN CODE, not installed (they come with the next WEB line) |
+
+## 16 Dec 2026 20:5x PKT
+| Part | State |
+|---|---|
+| WEB line (clock, devices line, calendar locks, rooms, plan card, Rust 8aec6c17ccb2 -> 37e5654ad786 incl. Load refused for Basic) | INSTALLED by his paste (src same=696 differ=0 missing=0, build OK); live look pending |
+| SQL E245 | stopped on the live alert list (email NOT NULL + old kind check); FIXED and tested, install again |
+| SQL E246 booking caps | runs right after E245 in the same SQL line |
