@@ -58,3 +58,5 @@ The Rust lookup (mail.domains.lookup) and the Domains page still use their own f
 
 ## GREEN 16 Dec 2026 22:4x PKT (his WEB paste + my live Chrome)
 DNS-22..29 GREEN (WIRED: YES / REAL: YES): Rust engine ee6384f0af2e installed, /app/domains step 2 new text live, provider code in the served bundle, the banned word in none of the 142 served JS files, answers signed over WebTransport. The provider line itself shows at the next real domain in step 2 (proven by tests). Every package.
+
+- 16 Dec 2026 22:5x PKT: live end to end on business.test: axonetis.com -> Namecheap (match, source E247, own resolver); foreign, malformed and empty ids answer domain_not_found. AW-DNS-PROVIDERS GREEN.
