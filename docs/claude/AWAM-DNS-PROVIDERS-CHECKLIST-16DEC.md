@@ -54,3 +54,7 @@ Corrections from the web (16 Dec 2026): Hetzner secondary names are robotns2.sec
 ## Not in code yet (next step, his word)
 
 The Rust lookup (mail.domains.lookup) and the Domains page still use their own fixed list of five patterns. Wiring them to dns_provider_match247 and dns_provider_seen_record247 is the next step; until then E247 is data and doors only. The Domains page also still has a tab for the banned vendor, written before this file: his word decides.
+
+
+## GREEN 16 Dec 2026 22:4x PKT (his WEB paste + my live Chrome)
+DNS-22..29 GREEN (WIRED: YES / REAL: YES): Rust engine ee6384f0af2e installed, /app/domains step 2 new text live, provider code in the served bundle, the banned word in none of the 142 served JS files, answers signed over WebTransport. The provider line itself shows at the next real domain in step 2 (proven by tests). Every package.

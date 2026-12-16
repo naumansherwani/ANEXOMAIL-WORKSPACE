@@ -171,3 +171,5 @@ Open count: 46.
 - O-73 CLOSED IN CODE by his 22:12 HAAN: the Rust lookup (dnsauth_glue.rs lookup) asks dns_provider_seen_record247 and answers "provider"; the Domains page reads it (src/lib/dns-provider-pure.ts). Not installed.
 - O-74 CLOSED IN CODE by his 22:12 HAAN: the banned vendor tab, its nameserver pattern and its name in the step text are removed from src/routes/app.domains.tsx; a test keeps it out. Not installed.
 Open count: 44.
+
+- 16 Dec 2026 22:4x PKT: O-73 and O-74 GREEN live (E247 wiring installed, Rust ee6384f0af2e, banned tab gone from the served site). 44 open.
