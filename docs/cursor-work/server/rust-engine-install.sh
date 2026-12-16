@@ -66,7 +66,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -203,6 +203,8 @@ CFG={
  "wsx": {"public": False, "label": "wsx", "procs": ['"workspace.personal"','"workspace.organisations"']},
  # billx (Batch C1, Rule 52/56/57): billing padhne wale 3 raaste, Polar ko call nahi. stateHealth founder-only. Koi SQL nahi.
  "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"']},
+ # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
+ "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
  # setx (Batch D, Rule 52/56/57): settings 5 + integrations 10 + founder overviews 3 (founder-only). Sab plans (login). Koi SQL nahi. Business settings (blast/simulate/drift/schedule) aur Leo actions Bun par.
  # mail_identity (27 Oct): >1 membership par user ka active workspace (account_profiles.preferences.active_organisation_id) maano, ids[0] nahi. Anchor-based, idempotent (calexp ke saath lagta hai).
  "calexp": {"public": False, "label": "calexp", "procs": ['"calendar.export"'], "need_mods": ["cal_core"],
@@ -785,6 +787,15 @@ for m in $MODS; do
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> wsx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> wsx: jawab upar dekhein";;
       esac;;
+    meterx)
+      r="$(probe dashboard.transfer '{"input":{}}')"
+      echo "   dashboard.transfer (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> meterx: Rust ne dashboard.transfer pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> meterx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> meterx: jawab upar dekhein";;
+      esac
+      ;;
     billx)
       r="$(probe billing.state '{"input":{}}')"
       echo "   billing.state (nakli token): $r"
