@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ApiError } from "./api";
-import { AFTER_VERIFIED, ANSWER_UNVERIFIED_CODE, ANSWER_UNVERIFIED_STATUS, PUBLIC_VERIFIED, PUBLIC_VERIFIED_S2, SignInRoadNotReady, VERIFIED_PREFIXES, isAfterVerified, isVerifiedProcedure, verificationNotTried } from "./answer-verify";
+import { AFTER_VERIFIED, ANSWER_UNVERIFIED_CODE, ANSWER_UNVERIFIED_STATUS, PUBLIC_VERIFIED, PUBLIC_VERIFIED_S2, PUBLIC_VERIFIED_S4, SignInRoadNotReady, VERIFIED_PREFIXES, isAfterVerified, isVerifiedProcedure, verificationNotTried } from "./answer-verify";
 import { meDoorWith, publicDoorWith, type MeRoads, type PublicRoads } from "./account-doors";
 import { signedOrEarlierWith } from "./passkey";
 import { MAX_NO_FALLBACK_CODE } from "./max-mode";
@@ -17,6 +17,7 @@ describe("the door lists of the browser equal the server's", () => {
   test("before sign-in (exact names)", () => {
     expect(listOf(core, "SIGNED_EXACT:")).toEqual([...PUBLIC_VERIFIED]);
     expect(listOf(core, "SIGNED_EXACT_S2")).toEqual([...PUBLIC_VERIFIED_S2]);
+    expect(listOf(core, "SIGNED_EXACT_S4")).toEqual([...PUBLIC_VERIFIED_S4]);
     for (const p of ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem"]) expect(PUBLIC_VERIFIED_S2).toContain(p);
   });
   test("the passkey doors after sign-in (exact names)", () => {

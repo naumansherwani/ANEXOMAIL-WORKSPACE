@@ -1173,7 +1173,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 ab48693397765e42
+lovable-gold/MANIFEST.sha256 a28f3a9a8a2d6663
 lovable-gold/awam/server/routes/auth.ts 6d3f02858729d31e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts efa6dc805542a38d
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 32a41b534e428d91
@@ -1499,7 +1499,7 @@ src/lib/brand-refresh-pure.test.ts dd673797b238c41b
 src/lib/brand-refresh-pure.ts a99b9d2444413ebb
 src/lib/real-views-only.test.ts 072e1378c7ab87a2
 src/lib/answer-verify.test.ts 4a1ce42e68ef759e
-src/lib/answer-verify.ts d409b4c4397ee773
+src/lib/answer-verify.ts 12a2a86017435f73
 founder-web/public/kernel/anexo-kernel-0.27.0.wasm 1da7ca0a0bf3e29b
 src/lib/no-two-step.test.ts 9e2b33a6fefc731d
 src/lib/safety-plan-label.test.ts 52998ad57fb1685e
@@ -1519,7 +1519,7 @@ src/lib/account-sessions-pure.test.ts 4ee04c4f7496394e
 src/lib/account-sessions-pure.ts 8d39640d7c4b3032
 src/lib/signin.test.ts 27f85666459e3a9a
 src/lib/signin.ts ae353262e1c9a57e
-src/lib/account-doors.test.ts 3d4a4086334dfea5
+src/lib/account-doors.test.ts 1668306f3f10192d
 src/lib/account-doors.ts 169d150a7ea36472
 src/lib/network.ts efaf1bcaa64bf503
 src/lib/network.test.ts ba87fcc413990b23
