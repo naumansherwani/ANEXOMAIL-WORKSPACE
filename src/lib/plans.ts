@@ -10,6 +10,8 @@
  *  - All AI plans         → 2 months free (16.67%)   → monthly * 10
  */
 
+import { BASIC_CALENDAR_HEADING, BASIC_CALENDAR_LINES, planHeading } from "@/lib/calendar-plan-pure";
+
 export type BillingCycle = "monthly" | "yearly";
 
 export type AnnualRule = "one-month-free" | "two-months-free" | "three-months-free";
@@ -122,12 +124,14 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       transferPoolLine("basic") as string,
       "Free aliases — no extra seat",
       "Email attachments up to 25MB, undo send (30s)",
-      "Calendar with Find-a-time and 1 public booking link",
       "Contacts and thread ownership",
       "Cmd+K workspace search",
       "Passkey sign-in and 2 trusted devices",
       "One-click data export",
       "Human support — 72h response",
+      // his 16 Dec 2026 07:29 word: a Calendar heading on the Basic card, then what the calendar holds as bullet points
+      planHeading(BASIC_CALENDAR_HEADING),
+      ...BASIC_CALENDAR_LINES,
     ],
   },
   {
@@ -157,7 +161,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Pre-send scan, follow-up reminders and snippets",
       "Availability, focus time and meeting cost",
       "Overlap Matrix for team time zones",
-      "3 public booking links",
+      "2 public booking links",
       "Email attachments up to 35MB",
       "4 trusted devices",
       "Human support — 48h response",

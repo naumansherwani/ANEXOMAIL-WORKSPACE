@@ -6,10 +6,12 @@ union all select 'E100 plan_interop 180 cell (6x6x5)', (select count(*) from pub
 union all select 'E100 audit khali (contact khula, gate sahi, ladder seedhi, chain theek)', not exists (select 1 from public.plan_interop_audit()), 3
 union all select 'E100 basic -> business_pro mail allowed', public.plan_interop_allowed('basic','business_pro','mail'), 4
 union all select 'E100 business_pro -> basic booking allowed', public.plan_interop_allowed('business_pro','basic','booking'), 5
-union all select 'E100 Pro ka 4th booking link refuse (apni limit)',
-       not coalesce((public.plan_interop_decide(null,'pro','basic','booking','{"booking_links":4}'::jsonb,false)->>'allowed')::boolean, true), 6
-union all select 'E100 Pro ka 3rd booking link ok',
-       coalesce((public.plan_interop_decide(null,'pro','basic','booking','{"booking_links":3}'::jsonb,false)->>'allowed')::boolean, false), 7
+union all select 'E100 Pro: one booking link above its catalog number is refused (own limit; Pro 2 since E246, 3 before it)',
+       not coalesce((public.plan_interop_decide(null,'pro','basic','booking',
+         jsonb_build_object('booking_links', (select (limits->>'booking_links')::integer + 1 from public.plan_catalog where plan = 'pro')),false)->>'allowed')::boolean, true), 6
+union all select 'E100 Pro: the booking link at its catalog number is ok',
+       coalesce((public.plan_interop_decide(null,'pro','basic','booking',
+         jsonb_build_object('booking_links', (select (limits->>'booking_links')::integer from public.plan_catalog where plan = 'pro')),false)->>'allowed')::boolean, false), 7
 union all select 'E100 Pro 21st user refuse, 20th ok',
        not coalesce((public.plan_interop_decide(null,'pro','pro','share_thread','{"users":21}'::jsonb,false)->>'allowed')::boolean, true)
        and coalesce((public.plan_interop_decide(null,'pro','pro','share_thread','{"users":20}'::jsonb,false)->>'allowed')::boolean, false), 8

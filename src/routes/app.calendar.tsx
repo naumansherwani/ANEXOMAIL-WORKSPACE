@@ -33,6 +33,8 @@ import { ExternalEventDetail } from "@/components/app/calendar/OutsideCalendars"
 import { isExternalId, lookup, mergeEvents, useSubEvents } from "@/lib/calendar-subs";
 import { IcsImportPanel, IcsPickButton, type LoadedIcs } from "@/components/app/calendar/IcsImport";
 import { NewMeeting } from "@/components/app/calendar/NewMeeting";
+import { ProLockButton } from "@/components/app/calendar/ProLock";
+import { useProCalendar } from "@/lib/use-pro-calendar";
 import { CalendarClassic } from "@/components/app/calendar/CalendarClassic";
 import { TimeGrid } from "@/components/app/calendar/TimeGrid";
 import { BookingButton } from "@/components/app/calendar/BookingPage";
@@ -582,6 +584,7 @@ function CalendarExpanded() {
   const [anchor, setAnchor] = useState(() => jumpAnchor(jump));
   const [view, setView] = useState<ViewType>("month");
   const [rail, setRail] = useState<Rail>("agenda");
+  const proCal = useProCalendar(); // Avail. and Load are Pro; Basic sees them locked
   const [selected, setSelected] = useState(jump.event ?? "");
   const [composing, setComposing] = useState(false);
   const [icsPlan, setIcsPlan] = useState<LoadedIcs | null>(null);
@@ -655,7 +658,16 @@ function CalendarExpanded() {
     return `${wr.start.toLocaleDateString(undefined, { day: "numeric", month: "short" })} – ${new Date(wr.end.getTime() - 1).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
   };
 
-  const railButton = (r: "availability" | "load", label: string) => (
+  // Pro tools as Basic sees them (his 16 Dec 2026 07:29 word): the button stays, with a lock and one line of what it does.
+  const railButton = (r: "availability" | "load", label: string) =>
+    !proCal ? (
+      <ProLockButton
+        key={r}
+        k={r}
+        label={label}
+        className="ax-press ax-hit ax-caption rounded-full border border-border px-2.5 py-1 font-semibold text-muted-foreground transition-colors"
+      />
+    ) : (
     <button
       key={r}
       type="button"
@@ -673,7 +685,7 @@ function CalendarExpanded() {
     >
       {label}
     </button>
-  );
+    );
 
   return (
     <div className="relative z-10 flex min-h-0 w-full min-w-0 flex-1 flex-col self-stretch bg-background">

@@ -29,8 +29,20 @@ pub fn ts_ok(s: &str) -> bool {
     (20..=40).contains(&s.len()) && s.as_bytes()[4] == b'-' && s.contains('T')
 }
 
+/// Rooms and resources are an office tool: NOT on Basic and NOT on Pro, Business and above
+/// (his 16 Dec 2026 07:29 word). A plan this list does not know gets no rooms (never opens by mistake).
+pub fn plan_allows_rooms(plan: &str) -> bool {
+    matches!(plan.trim().to_ascii_lowercase().as_str(), "business" | "business_pro" | "business_premium" | "business_max")
+}
+
+/// Releasing a room that is already on a meeting stays possible on every plan, so nothing is ever stuck.
+pub fn plan_gated_proc(proc_name: &str) -> bool {
+    proc_name.starts_with("calendar.rooms.") && proc_name != "calendar.rooms.release"
+}
+
 pub fn error_text(code: &str) -> (u16, &'static str) {
     match code {
+        "feature_not_available" => (403, "Rooms and resources are part of Business and above."),
         "bad_input" | "bad_id" | "bad_name" | "bad_kind" | "bad_capacity" | "bad_location" | "bad_time" => (400, "That request was not valid."),
         "unauthorized" => (401, "Please sign in again."),
         "forbidden" => (403, "Only workspace owners and admins can manage rooms."),
@@ -68,6 +80,21 @@ mod tests {
     fn ts() {
         assert!(ts_ok("2030-01-01T10:00:00Z"));
         assert!(!ts_ok("x"));
+    }
+    #[test]
+    fn rooms_plan_gate() {
+        for p in ["business", "business_pro", "business_premium", "business_max", " Business "] {
+            assert!(plan_allows_rooms(p), "{p}");
+        }
+        for p in ["basic", "pro", "", "trial", "enterprise", "personal_pro", "business_x"] {
+            assert!(!plan_allows_rooms(p), "{p}");
+        }
+        assert!(plan_gated_proc("calendar.rooms.list"));
+        assert!(plan_gated_proc("calendar.rooms.create"));
+        assert!(plan_gated_proc("calendar.rooms.book"));
+        assert!(!plan_gated_proc("calendar.rooms.release"));
+        assert!(!plan_gated_proc("calendar.events"));
+        assert_eq!(error_text("feature_not_available").0, 403);
     }
     #[test]
     fn errors() {

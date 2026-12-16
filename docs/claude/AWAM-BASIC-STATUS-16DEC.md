@@ -37,3 +37,17 @@ Basic is READY TO USE for the awam by his word; the open lines above are finishe
 | 5 | POST /api/public/billing/guest-intent | checkout for a visitor who is not signed in yet | Get started on the landing page | Bun, money path |
 | 6 | POST /api/trial/sweep | cron, hourly: runs SQL trial_sweep (ends expired trials, releases their names) | server cron (CRON_SECRET) | Bun, old trial |
 Rows 1 to 5 = billing-sync.ts (his NO TOUCH word; Polar and money). Row 6 = old trial (his word: trial rebuilt from zero at the end).
+
+## UPDATE 16 Dec 2026 07:5x PKT (his 07:29 word: clock APPROVED, devices line APPROVED, the final calendar split, Calendar on the Basic card)
+
+| Part | State |
+|---|---|
+| Dashboard clock (demo v3) | IN CODE (DashClock where New email was, Basic look only), not installed |
+| "N of 2 trusted devices" line | IN CODE (Account, Devices), not installed |
+| Calendar: Avail., Load, files, aim | IN CODE: Pro, visible lock on Basic with one line each; Load on the server still open (cal_core.rs frozen, O-70) |
+| Calendar: Rooms | IN CODE: not Basic, not Pro (screen and server) |
+| Booking links | IN CODE: Basic 1, Pro 2 (SQL E246, tested twice, CHECK 12 of 12, reverse test) |
+| Basic plan card | IN CODE: Calendar heading with nine bullet points |
+| Bun-only endpoints of Basic | 6 |
+
+NEXT BY HIS WORD (16 Dec 2026 07:29): the five billing-sync endpoints go to Rust with hashes and Rule 52; the trial is left out (his word: a NEW trial for the awam in the Basic colours, very attractive, 2 days, later). Before any code: the plan of that money path is shown to him first; Polar code itself stays untouched.

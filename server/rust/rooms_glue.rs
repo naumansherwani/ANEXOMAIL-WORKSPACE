@@ -49,10 +49,22 @@ fn checked(v: Value) -> Result<Value, Resp> {
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
-    let (uid, _email) = match crate::auth_user(token).await {
+    let (uid, email) = match crate::auth_user(token).await {
         Some(x) => x,
         None => return crate::err(StatusCode::UNAUTHORIZED, "unauthorized", "").into_response(),
     };
+    // Plan gate ON THE SERVER (his 16 Dec 2026 07:29 word): rooms are Business and above, never Basic or Pro.
+    // resolve_plan missing or silent = basic (never opens more than the plan gives).
+    if rc::plan_gated_proc(proc) {
+        let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": uid, "_email": email }))
+            .await
+            .ok()
+            .and_then(|v| v.as_str().map(|s| s.to_string()))
+            .unwrap_or_else(|| "basic".to_string());
+        if !rc::plan_allows_rooms(&plan) {
+            return fail_code("feature_not_available");
+        }
+    }
     let hint = input.get("org_id").and_then(|v| v.as_str()).filter(|s| rc::valid_uuid(s));
     let ctx = match crate::sb_rpc("mail_attach_ctx", json!({ "_user": uid, "_org": hint })).await {
         Ok(v) => v,

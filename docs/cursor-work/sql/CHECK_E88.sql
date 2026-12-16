@@ -8,10 +8,10 @@ union all select 'basic untouched (E87)',
        exists (select 1 from public.storage_plans where plan_id='basic' and pooled_bytes=16106127360 and mailbox_limit=3 and max_send_bytes=26214400), 2
 union all select 'seat cap pro=20 basic=5',
        (public.team_seat_calc('pro',0,0,0)->>'seats')::int=20 and (public.team_seat_calc('basic',0,0,0)->>'seats')::int=5, 3
-union all select 'booking_links entitlement 1/3/20/null',
+union all select 'booking_links entitlement 1/2/20/null (Pro 2 since E246, his 16 Dec 2026 word; 3 before it)',
        (select count(*) from public.chat_phase_entitlements where feature='booking_links') >= 4
        and (select limit_value from public.chat_phase_entitlements where plan='basic' and feature='booking_links')=1
-       and (select limit_value from public.chat_phase_entitlements where plan='pro' and feature='booking_links')=3
+       and (select limit_value from public.chat_phase_entitlements where plan='pro' and feature='booking_links') = case when to_regprocedure('public.booking_link_cap246(text)') is null then 3 else 2 end
        and (select limit_value from public.chat_phase_entitlements where plan='business' and feature='booking_links')=20
        and (select limit_value from public.chat_phase_entitlements where plan='business_pro' and feature='booking_links') is null, 4
 union all select 'unique(user_id) hata, cap trigger laga',

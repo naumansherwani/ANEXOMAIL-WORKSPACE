@@ -1,6 +1,8 @@
 import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
+import { isPlanHeading, planHeadingText } from "@/lib/calendar-plan-pure";
+
 /**
  * Plan feature list that does not bury the Buy button.
  *
@@ -37,7 +39,21 @@ export function PlanFeatureList({
   return (
     <>
       <ul id={id} className={className}>
-        {features.map((f, i) => renderItem(f, folded && i >= limit))}
+        {features.map((f, i) =>
+          // a heading inside the list (his 16 Dec 2026 word: a Calendar heading, then its bullet points) is not a tick line
+          isPlanHeading(f) ? (
+            <li
+              key={f}
+              hidden={folded && i >= limit}
+              data-plan-heading
+              className="list-none pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80"
+            >
+              {planHeadingText(f)}
+            </li>
+          ) : (
+            renderItem(f, folded && i >= limit)
+          ),
+        )}
       </ul>
       {foldable && (
         <button
@@ -51,7 +67,7 @@ export function PlanFeatureList({
             `ax-focus ax-tap ${open ? "mt-4" : "mt-1"} inline-flex items-center gap-1.5 self-start rounded-md py-1 text-[13px] font-semibold text-primary transition-colors hover:text-foreground`
           }
         >
-          {open ? "Show fewer features" : `Show all ${features.length} features`}
+          {open ? "Show fewer features" : `Show all ${features.filter((f) => !isPlanHeading(f)).length} features`}
           <ChevronDown
             aria-hidden
             className={`size-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}

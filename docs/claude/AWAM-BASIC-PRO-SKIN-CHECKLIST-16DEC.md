@@ -77,3 +77,14 @@ NOT DONE ON PURPOSE (his word): accounts ALREADY stored personal are only counte
 - BPS-38 calendar feature table by package (24 rows, 17 Basic, 7 Pro), his 16 Dec 06:58 word. Gate BL-AWAM-BPS-38.
 - BPS-39 endpoint map: /api/address is RUST-FIRST (account.signup.address); Basic 137 / 131 / 6. Gate BL-AWAM-BPS-39.
 - BPS-40 dashboard clock demo v3 (his 07:03 word) = the v1 demo with ONLY the clock changed: the Founder idea in its own Basic design (glass card, indigo side bar, red live dot, date, city; no seconds and no line under the time, his 07:06 word), in the New email place, no New email text; calendar clock intact; v1 preserved; v2 (calendar chip copy) dropped. Gate BL-AWAM-BPS-40.
+- BPS-41 FINAL calendar split by his word (16 Dec 07:29): table F1..F19 in AWAM-BASIC-CALENDAR-FEATURES-16DEC.md. Gate BL-AWAM-BPS-41.
+- BPS-42 the four Pro tools as Basic sees them: one crisp line each (CAL_PRO_PREVIEW), never an upgrade pop-up. Gate BL-AWAM-BPS-42.
+- BPS-43 Avail. and Load: visible lock on Basic in the calendar toolbar (both layouts). Gates BL-AWAM-BPS-43, 44.
+- BPS-44 Files on a meeting and Meeting aim: visible lock on Basic in the meeting detail. Gates BL-AWAM-BPS-45, 46.
+- BPS-45 Rooms: not Basic, not Pro, Business and above; screen (showCalendarRooms) and server (plan_allows_rooms, feature_not_available). Gates BL-AWAM-BPS-47, 48, 49.
+- BPS-46 Booking links Basic 1, Pro 2: SQL E246 (one rule, door with dry run, three places equal, walls ENABLE ALWAYS, drift census, DDL guard, selftest with refusals) + CHECK_E246 (12 rows); cards and table say 2. Gates BL-AWAM-BPS-50, 51, 52, 53.
+- BPS-47 Basic plan card: Calendar heading and its bullet points. Gates BL-AWAM-BPS-54, 55.
+- BPS-48 Dashboard clock (demo v3 APPROVED): DashClock where New email was, Basic look only, no seconds, no line under the time; calendar clock untouched. Gates BL-AWAM-BPS-56, 57.
+- BPS-49 "N of M trusted devices" line in the Devices section (O-68 APPROVED). Gates BL-AWAM-BPS-58, 59.
+- BPS-50 NEXT BY HIS WORD (16 Dec 07:29): the five billing-sync endpoints go to Rust with hashes and Rule 52; the trial is left out (a NEW 2-day trial in the Basic colours, very attractive, later). Gate BL-AWAM-BPS-60.
+- NOT DONE, TOLD: calendar.load on the server (cal_core.rs is CORE FREEZE, his unfreeze line); the trusted devices number is shown, a third device is not refused at sign-in; a Pro account that already holds 3 links keeps them (only counted).

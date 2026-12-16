@@ -44,6 +44,8 @@ import { ListSkeleton } from "@/components/state/Skeletons";
 import { ErrorState } from "@/components/state/StateBlock";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ProLockButton } from "@/components/app/calendar/ProLock";
+import { useProCalendar } from "@/lib/use-pro-calendar";
 import {
   clockRange,
   downloadCalendarExport,
@@ -481,6 +483,7 @@ export function CalendarClassic() {
   const [anchor, setAnchor] = useState(() => jumpAnchor(jump));
   const [view, setView] = useState<ViewType>("month");
   const [rail, setRail] = useState<Rail>("agenda");
+  const proCal = useProCalendar(); // Avail. and Load are Pro; Basic sees them locked (his 16 Dec 2026 word)
   const [selected, setSelected] = useState(jump.event ?? "");
   const [composing, setComposing] = useState(false);
   const [icsPlan, setIcsPlan] = useState<LoadedIcs | null>(null);
@@ -585,7 +588,14 @@ export function CalendarClassic() {
                     <ClockFormatToggle className="[&_button]:min-h-10 [&_button]:px-3" />
                   </div>
                   <div className="flex gap-2">
-                    {(["availability", "load"] as const).map((r) => (
+                    {(["availability", "load"] as const).map((r) => !proCal ? (
+                      <ProLockButton
+                        key={r}
+                        k={r}
+                        label={r === "availability" ? t("Availability") : t("Load")}
+                        className="ax-press ax-caption min-h-11 flex-1 rounded-md border border-border font-semibold text-muted-foreground"
+                      />
+                    ) : (
                       <button
                         key={r}
                         type="button"
@@ -686,7 +696,14 @@ export function CalendarClassic() {
             </button>
           ))}
           <div className="ml-auto hidden flex-wrap items-center gap-1 sm:flex">
-            {(["availability", "load"] as const).map((r) => (
+            {(["availability", "load"] as const).map((r) => !proCal ? (
+              <ProLockButton
+                key={r}
+                k={r}
+                label={r === "availability" ? t("Avail.") : t("Load")}
+                className="ax-press ax-hit ax-caption rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted-foreground transition-colors"
+              />
+            ) : (
               <button
                 key={r}
                 type="button"
