@@ -1,5 +1,5 @@
 import { useAuth } from "@/lib/auth";
-import { showCalendarRooms, showProCalendar, surfaceFromSession } from "@/lib/plan-surface";
+import { showCalendarRooms, showMeetingRecord, showProCalendar, surfaceFromSession } from "@/lib/plan-surface";
 
 /**
  * Calendar Pro tools (Overlap Matrix, Focus Ring, meeting cost) — Pro and above.
@@ -16,4 +16,11 @@ export function useCalendarRooms(): boolean {
   const { session, organisation } = useAuth();
   const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
   return showCalendarRooms(billed, null, kind);
+}
+
+/** C4 Meeting record and C5 Meeting cost — ONLY Business Premium and Business Max (his 17 Dec 2026 word). Server: calrec_core.rs plan_allows_record, SQL E249. */
+export function useMeetingRecord(): boolean {
+  const { session, organisation } = useAuth();
+  const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
+  return showMeetingRecord(billed, null, kind);
 }

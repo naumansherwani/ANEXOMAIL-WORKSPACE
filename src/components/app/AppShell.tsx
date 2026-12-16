@@ -47,6 +47,8 @@ import { BusinessSkin } from "@/components/app/BusinessSkin";
 import { isBusinessSkin } from "@/lib/business-skin-pure";
 import { BasicProSkin } from "@/components/app/BasicProSkin";
 import { wearsBasicProSkin } from "@/lib/basic-pro-skin-pure";
+import { PremiumSkin } from "@/components/app/PremiumSkin";
+import { isPremiumSkin } from "@/lib/premium-skin-pure";
 import { TrialStrip } from "@/components/app/trial/TrialStrip";
 import { PasskeyGate } from "@/components/app/security/PasskeyGate";
 import { IntegrityGate } from "@/components/app/security/IntegrityGate";
@@ -152,6 +154,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   // His 16 Dec 2026 03:44 word: Basic and Pro get the approved demo v2 look in their own colours, with the same coloured tiles.
   const basicProLook = wearsBasicProSkin(billed, copyName);
   const planTiled = tiled || basicProLook;
+  // PREM-3 (his 17 Dec 2026 02:34 word): Business Premium wears its own Carbon and Copper look, with the coloured rail tiles like the other plans.
+  const premiumLook = isPremiumSkin(billed);
+  const railTiled = planTiled || premiumLook;
   const visiblePrimaryAll = allowed.filter((item) =>
     railItemVisible(item.to, {
       plan: billed,
@@ -248,6 +253,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {isMax ? <MaxSkin /> : null}
       {isBusinessSkin(billed) ? <BusinessSkin plan={billed} /> : null}
       {basicProLook ? <BasicProSkin plan={billed} /> : null}
+      {premiumLook ? <PremiumSkin /> : null}
       <CommandPalette open={open} onOpenChange={setOpen} />
       {awamKeys.help}
       <ReminderWatcher />
@@ -398,7 +404,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               const active = isActive(item);
               // PHASE 6: ANEXOChat naye tab mein khulta hai + real unread badge
               if (item.to === "/app/chat") {
-                return <ChatRailLink key={item.to} collapsed={collapsed} active={active} tile={planTiled} />;
+                return <ChatRailLink key={item.to} collapsed={collapsed} active={active} tile={railTiled} />;
               }
               return (
                 <Link
@@ -410,12 +416,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-keyshortcuts={awamKeyLabel(item.to) || undefined}
                   className={`relative flex items-center gap-2.5 rounded-lg py-2 text-[13px] font-medium transition-opacity ${
                     collapsed ? "justify-center px-2" : "px-3"
-                  } ${planTiled ? "min-h-10" : ""} ${
+                  } ${railTiled ? "min-h-10" : ""} ${
                     active
-                      ? planTiled
+                      ? railTiled
                         ? "bg-sidebar-accent text-sidebar-accent-foreground"
                         : "text-foreground"
-                      : planTiled
+                      : railTiled
                         ? "text-muted-foreground hover:text-foreground"
                         : "text-muted-foreground opacity-60 hover:opacity-100"
                   }`}
@@ -432,7 +438,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className="absolute bottom-1 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-primary"
                     />
                   )}
-                  {planTiled ? (
+                  {railTiled ? (
                     <MaxTile label={item.label}>
                       <item.icon className="size-[1.0625rem] shrink-0" />
                     </MaxTile>
@@ -545,7 +551,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         orgs={session?.organisations ?? []}
         activeOrgId={session?.active_organisation_id ?? null}
         onSwitchOrg={(id) => void switchOrg(id)}
-        tiles={planTiled}
+        tiles={railTiled}
       />
     </div>
   );

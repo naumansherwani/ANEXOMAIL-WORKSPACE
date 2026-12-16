@@ -66,9 +66,9 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { case "$1" in mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
+extras_of() { case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -98,6 +98,8 @@ case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL:
 for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
 case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module dbscx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
+# calrec (17 Dec 2026, E249) signs the head of the meeting record with the answer keys (ansign_glue::sign_statement) and reads repeating meetings with cal_core.
+case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
 # device key check needs the ring crate, which the passkey install put into Cargo.toml (no new crate is added here).
@@ -205,6 +207,10 @@ CFG={
  "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"']},
  # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
+ # calrec (SQL E249, his 17 Dec 2026 02:34 word): C4 the signed meeting record (receipt, RFC 9162 inclusion and consistency proofs, the head signed Ed25519 AND
+ # ML-DSA-65) and C5 the company meeting cost report. ONLY Business Premium and Business Max (checked here and in SQL). calendar.* = signed, kernel-verified answers.
+ "calrec": {"public": False, "label": "calrec", "procs": ['"calendar.record.list"','"calendar.record.receipt"','"calendar.record.consistency"','"calendar.record.verify"','"calendar.cost.report"'],
+            "need_mods": ["cal_core"]},
  # setx (Batch D, Rule 52/56/57): settings 5 + integrations 10 + founder overviews 3 (founder-only). Sab plans (login). Koi SQL nahi. Business settings (blast/simulate/drift/schedule) aur Leo actions Bun par.
  # mail_identity (27 Oct): >1 membership par user ka active workspace (account_profiles.preferences.active_organisation_id) maano, ids[0] nahi. Anchor-based, idempotent (calexp ke saath lagta hai).
  "calexp": {"public": False, "label": "calexp", "procs": ['"calendar.export"'], "need_mods": ["cal_core"],
@@ -786,6 +792,14 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> wsx: Rust ne workspace.personal/organisations pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> wsx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> wsx: jawab upar dekhein";;
+      esac;;
+    calrec)
+      r="$(probe calendar.cost.report '{"input":{}}')"
+      echo "   calendar.cost.report (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> calrec: Rust ne calendar.cost.report pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> calrec: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> calrec: jawab upar dekhein";;
       esac;;
     meterx)
       r="$(probe dashboard.transfer '{"input":{}}')"

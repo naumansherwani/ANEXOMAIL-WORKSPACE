@@ -142,8 +142,9 @@ describe("Max look: wiring in the real files", () => {
     expect(shell).toContain("{isMax ? <MaxSkin /> : null}");
     // 16 Dec 2026 his word: Business and Business Pro get the same tiles; Max still always gets them.
     expect(shell).toContain("const tiled = isMax || isBusinessSkin(billed);");
-    expect(shell).toContain("tiles={planTiled}");
-    expect(shell).toContain("tile={planTiled}");
+    expect(shell).toContain("const railTiled = planTiled || premiumLook;"); // 17 Dec 2026: the rail flag = planTiled plus the Premium look
+    expect(shell).toContain("tiles={railTiled}");
+    expect(shell).toContain("tile={railTiled}");
     expect(shell).not.toContain("the Max parts");
     expect(shell).toContain("The whole workspace for your company, unlimited users — email, people, calendar, work, CRM, org, analytics, domains and safety.");
     expect(shell).toContain('billed === "business_pro"\n                    ? "Full stack — email · chat · video · governance · promise engine."');

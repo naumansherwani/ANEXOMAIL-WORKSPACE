@@ -102,6 +102,18 @@ export function resetAnswerKeys(): void {
   keysPromise = null;
 }
 
+/** C4 (17 Dec 2026): the published answer keys for a STATEMENT of the engine (the signed head of the meeting record). Fetched once per page, the same
+ *  promise the answer check uses; any failure = null (the screen then shows no tick, never a guess). */
+export async function statementKeys(fetchFn: typeof fetch = (u, i) => fetch(u, i)): Promise<AnswerKeys | null> {
+  try {
+    if (!keysPromise) keysPromise = loadKeys({ fetchFn, base: BASE } as VerifyDeps);
+    return await keysPromise;
+  } catch {
+    keysPromise = null;
+    return null;
+  }
+}
+
 /** The lines the seal covers: door, call, time, SHA-256 AND SHA-512 of the answer bytes, the whole signature text, the whole mac text. Equal to seal_message in server/rust/ansign_core.rs. */
 export function sealMessage(path: string, nonce: string, ts: number, bodySha256Hex: string, bodySha512Hex: string, sigHeader: string, macHeader: string): string {
   return `${SEAL_DOMAIN}\nPOST\n${path}\n${nonce}\n${ts}\n${bodySha256Hex}\n${bodySha512Hex}\n${sigHeader}\n${macHeader}`;

@@ -45,6 +45,28 @@ export const BASIC_CALENDAR_LINES: readonly string[] = [
   "Reminders and travel time",
 ];
 
+/**
+ * The Calendar section of EVERY plan card (his 17 Dec 2026 02:34 word: "HER PACKAGE PLAN LANDING PAGE AUR BILLING PAGE PE CALENDER KE HER PACKAGE KE HISAB FATURES
+ * LIKHO TAKAY USER KO CLEARLY NAZAR AYE"). Each package names what its calendar holds on top of the package below it; every line is in code and enforced on
+ * the server (Pro tools: cal_core pro_only_cal_proc; rooms: rooms_core plan_allows_rooms; counts: SQL E248; record and cost: calrec_core + SQL E249).
+ * The landing page and the Billing page read the same cards (plans.ts), so both show the same words.
+ */
+export const PRO_CALENDAR_LINES: readonly string[] = [
+  "Everything in the Basic calendar",
+  "Availability and focus time",
+  "Meeting load for your team",
+  "Meeting cost",
+  "Overlap Matrix for team time zones",
+  "Files and an aim on every meeting",
+];
+export const BUSINESS_CALENDAR_LINES: readonly string[] = ["Everything in the Pro calendar", "Meeting rooms and resources, booked with the meeting"];
+export const BUSINESS_PRO_CALENDAR_LINES: readonly string[] = ["Everything in the Business calendar"];
+export const TOP_CALENDAR_LINES: readonly string[] = [
+  "Everything in the Business Pro calendar",
+  "Meeting record: a signed receipt for every change of a meeting, checked on your own device",
+  "Meeting cost for the whole company, by department, with CSV export",
+];
+
 /** A heading inside a plan feature list is marked with this prefix (PlanFeatureList renders it as a heading, not a tick). */
 export const PLAN_HEADING_MARK = "# ";
 export function planHeading(text: string): string {

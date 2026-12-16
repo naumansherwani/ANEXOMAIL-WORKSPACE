@@ -42,6 +42,11 @@ const PLAN_META: Record<
     badge: "Most complete",
     tagline: "Up to 570 users, 1TB storage, 1.5GB files, 40-person calls, promise engine.",
   },
+  business_premium: {
+    label: "Business Premium",
+    badge: "Premium",
+    tagline: "The Business Pro workspace with the signed meeting record and the company meeting cost report.",
+  },
   business_max: {
     label: "Business Max",
     badge: "Full workspace",

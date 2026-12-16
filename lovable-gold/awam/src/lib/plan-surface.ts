@@ -8,7 +8,7 @@
  * presentation alag (no Org / company centre). LEO zero on anexomail.com.
  */
 
-export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "business_max";
+export type WorkspacePlanId = "basic" | "pro" | "business" | "business_pro" | "business_premium" | "business_max";
 
 export type AccountKind = "personal" | "business";
 
@@ -37,6 +37,9 @@ export function normalizeWorkspacePlan(plan: string | null | undefined): Workspa
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
   if (p === "business_max" || p === "businessmax") return "business_max";
+  // PREM-1 (his 17 Dec 2026 02:34 word: the Business Premium test account showed the Basic features, would a real user see it too, fix it): the name
+  // business_premium was missing here, so every Premium account (test AND real) fell to "basic" (Basic name, Basic rail, Basic locks). Now it is its own plan.
+  if (p === "business_premium" || p === "businesspremium") return "business_premium";
   if (p === "business_pro" || p === "businesspro") return "business_pro";
   if (p === "business") return "business";
   if (p === "pro") return "pro";
@@ -59,6 +62,7 @@ export function packageCopyName(
   // Personal packages are retired (2 Nov 2026): every account, whatever its workspace kind, shows the Business-ladder name.
   void k;
   if (plan === "business_max") return "Business Max";
+  if (plan === "business_premium") return "Business Premium";
   if (plan === "business_pro") return "Business Pro";
   if (plan === "business") return "Business";
   if (plan === "pro") return "Pro";
@@ -73,7 +77,8 @@ export function hasAiPlan(aiPlan: string | null | undefined): boolean {
 }
 
 function planRank(plan: WorkspacePlanId): number {
-  if (plan === "business_max") return 5;
+  if (plan === "business_max") return 6;
+  if (plan === "business_premium") return 5;
   if (plan === "business_pro") return 4;
   if (plan === "business") return 3;
   if (plan === "pro") return 2;
@@ -158,10 +163,10 @@ export function surfaceFromSession(
   };
 }
 
-/** Business Pro or Business Max: the top of the ladder (Max = Business Pro set + its own parts). */
+/** Business Pro, Business Premium or Business Max: the top of the ladder (Premium and Max = the Business Pro set + their own parts). */
 export function isTopPlan(plan: string | null | undefined): boolean {
   const id = normalizeWorkspacePlan(plan);
-  return id === "business_pro" || id === "business_max";
+  return id === "business_pro" || id === "business_premium" || id === "business_max";
 }
 
 /** Business Max only: no Bun fallback, its own surface. */
@@ -171,7 +176,42 @@ export function isMaxPlan(plan: string | null | undefined): boolean {
 
 export function hasBusinessPlan(plan: string | null | undefined): boolean {
   const id = normalizeWorkspacePlan(plan);
-  return id === "business" || id === "business_pro" || id === "business_max";
+  return id === "business" || id === "business_pro" || id === "business_premium" || id === "business_max";
+}
+
+/** PREM-2: Business Premium only (its own Carbon and Copper skin, premium-skin-pure.ts). */
+export function isPremiumPlan(plan: string | null | undefined): boolean {
+  return normalizeWorkspacePlan(plan) === "business_premium";
+}
+
+/**
+ * C4 and C5 (his 17 Dec 2026 01:33 table and 02:34 word: the signed meeting record and the company meeting cost report): ONLY Business Premium
+ * and Business Max. Every other package never sees them (strict tier isolation, his 00:38 word). Server gate: calrec_core.rs plan_allows_record.
+ */
+export function showMeetingRecord(
+  workspacePlan: string | null | undefined,
+  aiPlan: string | null | undefined = null,
+  kind: KindArg = null,
+): boolean {
+  const p = powerOf(workspacePlan, aiPlan, kind);
+  return p === "business_premium" || p === "business_max";
+}
+
+/**
+ * Which Analytics tab a person sees (strict tier isolation, his 17 Dec 2026 00:38 word): Response debt on every package, Thread economics and Deep work on Pro
+ * and above, Attention leaks, Promise SLA, Forecast and Team on Business and above, Meeting cost ONLY on Business Premium and Business Max.
+ */
+export function analyticsTabVisible(
+  to: string,
+  user?: Parameters<typeof surfaceFromSession>[0],
+  orgSlug?: string | null,
+): boolean {
+  const { billed, kind } = surfaceFromSession(user, orgSlug);
+  if (to === "/app/analytics/threads" || to === "/app/analytics/deep-work") return showAnalyticsPro(billed, null, kind);
+  if (to === "/app/analytics/leaks" || to === "/app/analytics/promises" || to === "/app/analytics/forecast" || to === "/app/analytics/team")
+    return showAnalyticsBusiness(billed, null, kind);
+  if (to === "/app/analytics/meeting-cost") return showMeetingRecord(billed, null, kind);
+  return true;
 }
 
 export function showDashboard(): boolean {
@@ -421,6 +461,11 @@ export function surfaceDenial(pathname: string, opts: SurfaceOpts): SurfaceDenia
         ? "Attention leaks, promise SLA, forecast and team reports sit on Pro and above. Your package is {package}."
         : "Attention leaks, promise SLA, forecast and team reports sit on Business and Business Pro. Your package is {package}.",
     };
+  }
+  // C5 (his 17 Dec 2026 word): ONLY Business Premium and Business Max; a typed address elsewhere gets the one plain line
+  if (path.startsWith("/app/analytics/meeting-cost")) {
+    if (showMeetingRecord(opts.plan, null, kind)) return null;
+    return { title: "This page is not part of your plan", body: "" };
   }
   if (path.startsWith("/app/analytics/threads") || path.startsWith("/app/analytics/deep-work")) {
     if (showAnalyticsPro(opts.plan, null, kind)) return null;

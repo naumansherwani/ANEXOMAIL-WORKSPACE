@@ -173,3 +173,5 @@ Open count: 46.
 Open count: 44.
 
 - 16 Dec 2026 22:4x PKT: O-73 and O-74 GREEN live (E247 wiring installed, Rust ee6384f0af2e, banned tab gone from the served site). 44 open.
+
+- 17 Dec 2026 03:1x PKT (BL-AWAM-TI C4, C5, Premium skin): three loopholes found in code and FIXED IN CODE (not installed): F-48 a Business Premium account fell to the Basic look and Basic rail because plan-surface normalize did not know business_premium (root of his "Premium test account shows Basic features"; a REAL Premium customer would have seen the same); F-49 the Analytics page showed every tab to every package (now each tab follows its own plan: analyticsTabVisible); F-50 the Billing cards would have shown the new "# Calendar" heading as a tick line (FeatureList now renders a plan heading as a heading). 44 open (unchanged; the three were found and fixed in the same step).

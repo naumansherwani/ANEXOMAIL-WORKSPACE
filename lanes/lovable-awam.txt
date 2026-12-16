@@ -238,6 +238,7 @@ src/components/app/MobileNav.tsx
 src/components/app/Panel.tsx
 src/components/app/PlanBillingButton.tsx
 src/components/app/PlanSurfaceGate.tsx
+src/components/app/PremiumSkin.tsx
 src/components/app/PullRefresh.tsx
 src/components/app/TouchScrollbar.tsx
 src/components/app/WorkspaceLoader.tsx
@@ -268,6 +269,8 @@ src/components/app/calendar/GlobeView.tsx
 src/components/app/calendar/Guests.tsx
 src/components/app/calendar/IcsImport.tsx
 src/components/app/calendar/MeetingCostSettings.tsx
+src/components/app/calendar/MeetingCostView.tsx
+src/components/app/calendar/MeetingRecord.tsx
 src/components/app/calendar/NewMeeting.tsx
 src/components/app/calendar/OutsideCalendars.tsx
 src/components/app/calendar/OverlapMatrix.tsx
@@ -677,6 +680,8 @@ src/lib/max-look-prefs.ts
 src/lib/max-mode.ts
 src/lib/max-skin-pure.test.ts
 src/lib/max-skin-pure.ts
+src/lib/meeting-record.test.ts
+src/lib/meeting-record.ts
 src/lib/migration-report.ts
 src/lib/migration.ts
 src/lib/movein.ts
@@ -710,6 +715,8 @@ src/lib/plan-transfer-pool.test.ts
 src/lib/plans.ts
 src/lib/policy-return.test.ts
 src/lib/policy-return.ts
+src/lib/premium-skin-pure.test.ts
+src/lib/premium-skin-pure.ts
 src/lib/promise-engine.ts
 src/lib/public-locale.ts
 src/lib/pull-refresh.test.ts
@@ -806,6 +813,7 @@ src/routes/app.analytics.deep-work.tsx
 src/routes/app.analytics.forecast.tsx
 src/routes/app.analytics.index.tsx
 src/routes/app.analytics.leaks.tsx
+src/routes/app.analytics.meeting-cost.tsx
 src/routes/app.analytics.promises.tsx
 src/routes/app.analytics.team.tsx
 src/routes/app.analytics.threads.tsx

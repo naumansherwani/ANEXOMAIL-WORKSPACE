@@ -9,7 +9,8 @@ import { wearsBasicProSkin } from "@/lib/basic-pro-skin-pure";
 import { useCalPrefs } from "@/lib/calprefs";
 import { dayPart } from "@/lib/greeting";
 import { useLocale } from "@/lib/i18n";
-import { showCrm, showDashClock, surfaceFromSession } from "@/lib/plan-surface";
+import { isPremiumSkin } from "@/lib/premium-skin-pure";
+import { hasBusinessPlan, showCrm, showDashClock, surfaceFromSession } from "@/lib/plan-surface";
 import { DashClock } from "@/components/app/dashboard/DashClock";
 import { formatDuration, useAnalytics, useSummary, useUpcoming } from "@/lib/dashboard";
 
@@ -132,7 +133,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
         {session?.user.is_founder ? <p className="ax-eyebrow">{t("Command center")}</p> : null}
         <h2 className={`ax-display text-foreground ${session?.user.is_founder ? "mt-2" : ""}`}>
           {greeting.text}
-          {firstName ? `, ${firstName}` : ""} {wearsBasicProSkin(billed, copyName) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : isMaxSkin(billed) || isBusinessSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji}
+          {firstName ? `, ${firstName}` : ""} {wearsBasicProSkin(billed, copyName) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : isPremiumSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : isMaxSkin(billed) || isBusinessSkin(billed) ? <GreetingIcon part={part} fallback={greeting.emoji} /> : greeting.emoji}
         </h2>
         {session ? <p className="ax-caption mt-1.5 text-cyan-accent/90">{t(copyName)}</p> : null}
         {strips.length > 0 ? (
@@ -150,7 +151,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
               ? showCrm(billed, null, kind)
                 ? t("Private command of mail, people, calendar, work, CRM and chat — one surface.")
                 : t("Private command of mail, people, calendar and work — one surface.")
-              : billed === "business" || billed === "business_pro" || billed === "business_max"
+              : hasBusinessPlan(billed)
                 ? t("Company mail, org, chat and the shared book — one surface.")
                 : billed === "pro"
                   ? t("Company mail, shared inbox, tasks and the shared book — one surface.")

@@ -23,7 +23,7 @@ import {
 import { anexomailAddress } from "@/lib/anexomail-address";
 import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
-import { surfaceFromSession } from "@/lib/plan-surface";
+import { hasBusinessPlan, surfaceFromSession } from "@/lib/plan-surface";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
@@ -73,7 +73,7 @@ function Integrations() {
   // 20 Oct galti: yeh tab sab workspace plans se hata diya tha — Business ka paid feature chhup gaya tha.
   const { session, organisation } = useAuth();
   const { billed } = surfaceFromSession(session?.user, organisation?.slug);
-  const hasActions = isAiHost() || billed === "business" || billed === "business_pro" || billed === "business_max";
+  const hasActions = isAiHost() || hasBusinessPlan(billed);
   const tabs = hasActions ? TABS : TABS.filter((t) => t.id !== "actions");
 
   return (

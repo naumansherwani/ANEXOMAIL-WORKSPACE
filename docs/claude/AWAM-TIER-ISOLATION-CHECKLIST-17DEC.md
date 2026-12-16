@@ -66,7 +66,54 @@ His words: "100 (aaj unlimited, IS KO CHNAGE KERO 50)"; "BUSINESS AUR BUSINESS P
 | C1 | Public booking links | 20 | 50 (was no cap) | unlimited | unlimited | IN CODE (docs/cursor-work/sql/E248_calendar_counts_by_package.sql + CHECK_E248.sql + card) | TI-39, 43, 47 |
 | C2 | Meeting rooms | 10 | 50 (was 200) | unlimited | unlimited | IN CODE (SQL E248 + engine + screen + card) | TI-40, 41, 42, 44, 45, 46 |
 | C3 | Find a time / Overlap | 60 people | 570 people | whole company | whole company | already true by the user caps (E201 / E238), no code | - |
-| C4 | Signed record of every meeting change (Ed25519 + ML-DSA-65 receipt) | no | no | yes | yes | NEW, planned: screen demo first (UI law) | planned |
-| C5 | Company-wide meeting cost report | no | no | yes | yes | NEW, planned: screen demo first (UI law) | planned |
+| C4 | Signed record of every meeting change (Ed25519 + ML-DSA-65 receipt) | no | no | yes | yes | IN CODE 17 Dec 2026 (demo approved: Carbon and Copper) | TI-58..75 |
+| C5 | Company-wide meeting cost report | no | no | yes | yes | IN CODE 17 Dec 2026 | TI-76..81 |
 
 Rules kept: Business and Business Pro never see C4 or C5, never a lock and never a word of them on a working screen (strict tier isolation); they are named only on the Billing page and the public plan cards. Rooms or links a company already holds above its number are only counted (calendar_room_over248, booking_link_over246), never removed.
+
+## C4, C5, the Premium look and the card Calendar sections (his 17 Dec 2026 02:34 PKT word)
+
+His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO, BAKI KE PACKAGE PLAN KE COLORS KO NO TOUCH KERO. ... HER PACKAGE PLAN LANDING PAGE AUR BILLING PAGE PE CALENDER KE HER PACKAGE KE HISAB FATURES LIKHO ... SHURU KERO REAL CODES RULE 52 APPLY KERO GATES KO CHECK LIST DO EK BHI NAHI CHODO. BUSINES PREMIUM TEST ACCOUNT DEKHO BASIC WALAY FEARURES SHOW KERTA HAI KYA YEH REAL USER KO BHI SHOW HOGA. FIX KERO."
+
+| Line | What | Gate id |
+|---|---|---|
+| PREM-1 | Business Premium is its own plan; before, every Premium account (test and real) fell to Basic | BL-AWAM-TI-48 |
+| PREM-1b | the plan card names Business Premium | BL-AWAM-TI-49 |
+| PREM-1c | Premium is at the top of the ladder with the whole Business Pro set | BL-AWAM-TI-50 |
+| PREM-2 | Carbon and Copper token block, scoped to the Premium attribute only | BL-AWAM-TI-51 |
+| PREM-2b | the approved copper of the chooser | BL-AWAM-TI-52 |
+| PREM-2c | Premium serif headings | BL-AWAM-TI-53 |
+| PREM-3 | AppShell mounts the Premium look only for Premium | BL-AWAM-TI-54 |
+| PREM-3b | Premium rail gets the coloured tiles | BL-AWAM-TI-55 |
+| PREM-4 | Premium ambient edge in copper; Basic, Pro, Business, Business Pro and Max orbs untouched | BL-AWAM-TI-56 |
+| PREM-5 | the Premium hallmark seal beside the Premium screens | BL-AWAM-TI-57 |
+| C4-1 | the meeting record: one chain per company | BL-AWAM-TI-58 |
+| C4-2 | every line checked by the database when written (order, link, SHA-256 AND SHA-512) | BL-AWAM-TI-59 |
+| C4-3 | every change of a meeting becomes a line (watcher ENABLE ALWAYS, never blocks the calendar) | BL-AWAM-TI-60 |
+| C4-4 | guest changes become lines | BL-AWAM-TI-61 |
+| C4-5 | only Premium and Max companies get lines | BL-AWAM-TI-62 |
+| C4-6 | RFC 9162 inclusion proof and its verifier | BL-AWAM-TI-63 |
+| C4-7 | RFC 9162 consistency proof and its verifier | BL-AWAM-TI-64 |
+| C4-8 | signed heads: append-only, heads only grow, root and SHA-512 recomputed, both signatures in shape | BL-AWAM-TI-65 |
+| C4-9 | a change that could not be recorded is a gap line, never a silent hole | BL-AWAM-TI-66 |
+| C4-10 | CHECK row: the live chains verify | BL-AWAM-TI-67 |
+| C4-11 | server plan gate: only Premium and Max | BL-AWAM-TI-68 |
+| C4-12 | the head is signed by the engine with Ed25519 AND ML-DSA-65 and stored once per size | BL-AWAM-TI-69 |
+| C4-13 | the browser kernel checks BOTH signatures of the head | BL-AWAM-TI-70 |
+| C4-14 | the browser recomputes SHA-256 AND SHA-512 of the line | BL-AWAM-TI-71 |
+| C4-15 | the browser checks the RFC 9162 inclusion proof | BL-AWAM-TI-72 |
+| C4-16 | all four ticks or none | BL-AWAM-TI-73 |
+| C4-17 | the Meeting record shows on a meeting only for Premium and Max | BL-AWAM-TI-74 |
+| C4-18 | cross vector: the server signs, the real browser kernel verifies | BL-AWAM-TI-75 |
+| C5-1 | company cost rows: owner or admin, own company only, 366 days, 5000 meetings, no address | BL-AWAM-TI-76 |
+| C5-2 | person-hours, cost, repeating meetings, departments; no rate = no price, never made up | BL-AWAM-TI-77 |
+| C5-3 | repeating meetings counted every time they happen, with the calendar's own rule reader | BL-AWAM-TI-78 |
+| C5-4 | Export CSV with the formula guard | BL-AWAM-TI-79 |
+| C5-5 | the Meeting cost page | BL-AWAM-TI-80 |
+| C5-6 | the Meeting cost tab only on Premium and Max | BL-AWAM-TI-81 |
+| TI-A1 | LOOPHOLE CLOSED: Basic saw every Analytics tab; now each package sees only its own | BL-AWAM-TI-82 |
+| CAL-1 | Pro card Calendar section | BL-AWAM-TI-83 |
+| CAL-2 | Premium and Max card Calendar section names the record and the cost report | BL-AWAM-TI-84 |
+| CAL-3 | every card carries its own Calendar section (landing and Billing read the same cards) | BL-AWAM-TI-85 |
+| CAL-4 | LOOPHOLE CLOSED: the Billing card showed the heading as a tick line "# Calendar" | BL-AWAM-TI-86 |
+| INST-1 | the engine installer knows calrec | BL-AWAM-TI-87 |

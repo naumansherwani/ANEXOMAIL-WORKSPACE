@@ -12,6 +12,7 @@
  * BILLING_PRODUCTS product IDs: no-touch.
  */
 
+import { isPlanHeading, planHeadingText } from "@/lib/calendar-plan-pure";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -79,7 +80,13 @@ function FeatureList({ features }: { features: string[] }) {
   return (
     <div>
       <ul className="flex flex-col gap-1.5">
-        {shown.map((f) => (
+        {shown.map((f) =>
+          // a heading inside the card (his 16 and 17 Dec 2026 words: every card carries its own Calendar section) is a heading, never a tick line
+          isPlanHeading(f) ? (
+            <li key={f} data-plan-heading className="list-none pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80">
+              {planHeadingText(f)}
+            </li>
+          ) : (
           <li key={f} className="flex items-start gap-2 text-[12px] leading-snug">
             <Check
               className={cn(
@@ -98,7 +105,8 @@ function FeatureList({ features }: { features: string[] }) {
               {f}
             </span>
           </li>
-        ))}
+          ),
+        )}
       </ul>
       {features.length > FOLD && (
         <button

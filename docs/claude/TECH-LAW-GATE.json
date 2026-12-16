@@ -16246,6 +16246,286 @@
    "must": "{mailFoldersFor(proMail).map((f) => {",
    "status": "ok",
    "why": "T3b-4 phone and tablet Mail folder chips use the plan list, Snoozed only where the server allows mail.snooze (his 17 Dec 2026 01:58 word FIX IT NOW, CORE-UNFREEZE-OK line)"
+  },
+  {
+   "id": "BL-AWAM-TI-48",
+   "file": "src/lib/plan-surface.ts",
+   "must": "if (p === \"business_premium\" || p === \"businesspremium\") return \"business_premium\";",
+   "status": "ok",
+   "why": "PREM-1 Business Premium is its own plan; before, every Premium account (test and real) fell to Basic (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-49",
+   "file": "src/lib/plan-surface.ts",
+   "must": "if (plan === \"business_premium\") return \"Business Premium\";",
+   "status": "ok",
+   "why": "PREM-1b the plan card names Business Premium (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-50",
+   "file": "src/lib/plan-surface.ts",
+   "must": "return id === \"business_pro\" || id === \"business_premium\" || id === \"business_max\";",
+   "status": "ok",
+   "why": "PREM-1c Premium is at the top of the ladder with the whole Business Pro set (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-51",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "\"--primary\": PREMIUM_COPPER.core,",
+   "status": "ok",
+   "why": "PREM-2 Carbon and Copper token block, scoped to the Premium attribute only (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-52",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "export const PREMIUM_COPPER = { deep: \"#7E4022\", core: \"#CF7A45\", light: \"#F2C2A0\" } as const;",
+   "status": "ok",
+   "why": "PREM-2b the approved copper of the chooser (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-53",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "export const PREMIUM_HEADING_FAMILY = '\"Cormorant Garamond\",Georgia,\"Times New Roman\",serif';",
+   "status": "ok",
+   "why": "PREM-2c Premium serif headings (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-54",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "{premiumLook ? <PremiumSkin /> : null}",
+   "status": "ok",
+   "why": "PREM-3 AppShell mounts the Premium look only for Premium (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-55",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "const railTiled = planTiled || premiumLook;",
+   "status": "ok",
+   "why": "PREM-3b Premium rail gets the coloured tiles (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-56",
+   "file": "src/lib/fx.ts",
+   "must": "business_premium: { core: \"#CF7A45\", glow: \"#F2C2A0\", ring: \"#7E4022\", layers: 5, label: \"Business Premium\" },",
+   "status": "ok",
+   "why": "PREM-4 Premium ambient edge in copper; Basic, Pro, Business, Business Pro and Max orbs untouched (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-57",
+   "file": "src/components/app/PremiumSkin.tsx",
+   "must": "export function PremiumSeal(",
+   "status": "ok",
+   "why": "PREM-5 the Premium hallmark seal beside the Premium screens (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-58",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "create table if not exists public.calendar_record249 (",
+   "status": "ok",
+   "why": "C4-1 the meeting record: one chain per company (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-59",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "raise exception 'E249: record line hash is wrong (SHA-256 or SHA-512)' using errcode = 'P0E49';",
+   "status": "ok",
+   "why": "C4-2 every line checked by the database when written (order, link, SHA-256 AND SHA-512) (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-60",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "alter table public.calendar_events enable always trigger calendar_record_event_watch249;",
+   "status": "ok",
+   "why": "C4-3 every change of a meeting becomes a line (watcher ENABLE ALWAYS, never blocks the calendar) (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-61",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "alter table public.calendar_attendees enable always trigger calendar_record_guest_watch249;",
+   "status": "ok",
+   "why": "C4-4 guest changes become lines (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-62",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "if not public.calendar_record_org_ok249(p_org) then return null; end if;   -- strict tier isolation",
+   "status": "ok",
+   "why": "C4-5 only Premium and Max companies get lines (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-63",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "create or replace function public.calendar_record_incl_ok249(",
+   "status": "ok",
+   "why": "C4-6 RFC 9162 inclusion proof and its verifier (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-64",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "create or replace function public.calendar_record_cons_ok249(",
+   "status": "ok",
+   "why": "C4-7 RFC 9162 consistency proof and its verifier (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-65",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "create table if not exists public.calendar_record_heads249 (",
+   "status": "ok",
+   "why": "C4-8 signed heads: append-only, heads only grow, root and SHA-512 recomputed, both signatures in shape (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-66",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "create table if not exists public.calendar_record_gap249 (",
+   "status": "ok",
+   "why": "C4-9 a change that could not be recorded is a gap line, never a silent hole (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-67",
+   "file": "docs/cursor-work/sql/CHECK_E249.sql",
+   "must": "E249 every company chain verifies on the LIVE data",
+   "status": "ok",
+   "why": "C4-10 CHECK row: the live chains verify (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-68",
+   "file": "server/rust/calrec_core.rs",
+   "must": "matches!(p.as_str(), \"business_premium\" | \"businesspremium\" | \"business_max\" | \"businessmax\")",
+   "status": "ok",
+   "why": "C4-11 server plan gate: only Premium and Max (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-69",
+   "file": "server/rust/calrec_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(c::HEAD_PATH, &nonce, text.as_bytes())",
+   "status": "ok",
+   "why": "C4-12 the head is signed by the engine with Ed25519 AND ML-DSA-65 and stored once per size (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-70",
+   "file": "src/lib/meeting-record.ts",
+   "must": "method: \"STATEMENT\", path: HEAD_PATH",
+   "status": "ok",
+   "why": "C4-13 the browser kernel checks BOTH signatures of the head (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-71",
+   "file": "src/lib/meeting-record.ts",
+   "must": "k.sha512Bytes(enc.encode(`${l.prev512}\\n${l.text}`)) === l.h512",
+   "status": "ok",
+   "why": "C4-14 the browser recomputes SHA-256 AND SHA-512 of the line (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-72",
+   "file": "src/lib/meeting-record.ts",
+   "must": "if (!inclusionOk(k, receipt.leaf, receipt.index, receipt.tree_size, receipt.root, receipt.path)) return fail(\"proof\");",
+   "status": "ok",
+   "why": "C4-15 the browser checks the RFC 9162 inclusion proof (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-73",
+   "file": "src/lib/meeting-record.ts",
+   "must": "return { ed25519: true, mldsa: true, sha: true, device: true, reason: null };",
+   "status": "ok",
+   "why": "C4-16 all four ticks or none (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-74",
+   "file": "src/components/app/calendar/EventDetail.tsx",
+   "must": "{meetingRecord ? <MeetingRecord eventId={event.id} /> : null}",
+   "status": "ok",
+   "why": "C4-17 the Meeting record shows on a meeting only for Premium and Max (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-75",
+   "file": "web-wasm/src/calrec_vector.txt",
+   "must": "CAL_HEAD_SIG=v1.",
+   "status": "ok",
+   "why": "C4-18 cross vector: the server signs, the real browser kernel verifies (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-76",
+   "file": "docs/cursor-work/sql/E249_meeting_record_and_cost.sql",
+   "must": "create or replace function public.calendar_cost_rows249(",
+   "status": "ok",
+   "why": "C5-1 company cost rows: owner or admin, own company only, 366 days, 5000 meetings, no address (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-77",
+   "file": "server/rust/calrec_core.rs",
+   "must": "pub fn report(meetings: &[Meeting]) -> Report {",
+   "status": "ok",
+   "why": "C5-2 person-hours, cost, repeating meetings, departments; no rate = no price, never made up (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-78",
+   "file": "server/rust/calrec_glue.rs",
+   "must": "let n = recur::expand(&r, s, (e - s).max(60), &tz, &ex, from, to).len() as i64;",
+   "status": "ok",
+   "why": "C5-3 repeating meetings counted every time they happen, with the calendar's own rule reader (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-79",
+   "file": "src/lib/meeting-record.ts",
+   "must": "if (/^[=+\\-@\\t\\r]/.test(s)) s = `'${s}`;",
+   "status": "ok",
+   "why": "C5-4 Export CSV with the formula guard (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-80",
+   "file": "src/routes/app.analytics.meeting-cost.tsx",
+   "must": "createFileRoute(\"/app/analytics/meeting-cost\")",
+   "status": "ok",
+   "why": "C5-5 the Meeting cost page (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-81",
+   "file": "src/lib/plan-surface.ts",
+   "must": "if (to === \"/app/analytics/meeting-cost\") return showMeetingRecord(billed, null, kind);",
+   "status": "ok",
+   "why": "C5-6 the Meeting cost tab only on Premium and Max (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-82",
+   "file": "src/routes/app.analytics.tsx",
+   "must": "const tabs = TABS.filter((t) => analyticsTabVisible(t.to, session?.user, organisation?.slug));",
+   "status": "ok",
+   "why": "TI-A1 LOOPHOLE CLOSED: Basic saw every Analytics tab; now each package sees only its own (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-83",
+   "file": "src/lib/calendar-plan-pure.ts",
+   "must": "export const PRO_CALENDAR_LINES: readonly string[] = [",
+   "status": "ok",
+   "why": "CAL-1 Pro card Calendar section (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-84",
+   "file": "src/lib/calendar-plan-pure.ts",
+   "must": "export const TOP_CALENDAR_LINES: readonly string[] = [",
+   "status": "ok",
+   "why": "CAL-2 Premium and Max card Calendar section names the record and the cost report (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-85",
+   "file": "src/lib/plans.ts",
+   "must": "...TOP_CALENDAR_LINES.slice(1),",
+   "status": "ok",
+   "why": "CAL-3 every card carries its own Calendar section (landing and Billing read the same cards) (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-86",
+   "file": "src/routes/app.billing.tsx",
+   "must": "isPlanHeading(f) ? (",
+   "status": "ok",
+   "why": "CAL-4 LOOPHOLE CLOSED: the Billing card showed the heading as a tick line \"# Calendar\" (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
+  },
+  {
+   "id": "BL-AWAM-TI-87",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"calrec\": {\"public\": False, \"label\": \"calrec\"",
+   "status": "ok",
+   "why": "INST-1 the engine installer knows calrec (his 17 Dec 2026 02:34 word: Carbon and Copper APPROVED for Business Premium, the other packages untouched; C4 signed meeting record and C5 company meeting cost, ONLY Business Premium and Business Max; every card carries its own Calendar section; the Premium test account showed the Basic features, fix it)"
   }
  ]
 }

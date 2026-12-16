@@ -10,7 +10,15 @@
  *  - All AI plans         → 2 months free (16.67%)   → monthly * 10
  */
 
-import { BASIC_CALENDAR_HEADING, BASIC_CALENDAR_LINES, planHeading } from "@/lib/calendar-plan-pure";
+import {
+  BASIC_CALENDAR_HEADING,
+  BASIC_CALENDAR_LINES,
+  BUSINESS_CALENDAR_LINES,
+  BUSINESS_PRO_CALENDAR_LINES,
+  PRO_CALENDAR_LINES,
+  TOP_CALENDAR_LINES,
+  planHeading,
+} from "@/lib/calendar-plan-pure";
 
 export type BillingCycle = "monthly" | "yearly";
 
@@ -168,12 +176,14 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "CRM setup: your own pipeline stages, 5 custom fields, duplicate merge",
       "Web form that turns visitors into leads",
       "Pre-send scan, follow-up reminders and snippets",
-      "Availability, focus time and meeting cost",
-      "Overlap Matrix for team time zones",
-      "2 public booking links",
       "Email attachments up to 35MB",
       "4 trusted devices",
       "Human support — 48h response",
+      // his 17 Dec 2026 02:34 word: every card carries its own Calendar section
+      planHeading(BASIC_CALENDAR_HEADING),
+      PRO_CALENDAR_LINES[0] as string,
+      "2 public booking links",
+      ...PRO_CALENDAR_LINES.slice(1),
     ],
   },
   {
@@ -191,7 +201,6 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "1.5TB shared storage for the whole company",
       "Email attachments up to 45MB",
       transferPoolLine("business") as string,
-      CALENDAR_COUNT_LINES.business,
       ...COMPANY_SIGNIN_LINES,
       "Roles & departments",
       "Policies & audit ledger",
@@ -211,6 +220,10 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Trusted devices with one-click remove",
       "Video calls with screen share, up to 8 people — coming soon",
       "Human support — 24h response",
+      planHeading(BASIC_CALENDAR_HEADING),
+      BUSINESS_CALENDAR_LINES[0] as string,
+      CALENDAR_COUNT_LINES.business,
+      ...BUSINESS_CALENDAR_LINES.slice(1),
     ],
   },
   {
@@ -229,7 +242,6 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
       transferPoolLine("business_pro") as string,
-      CALENDAR_COUNT_LINES.business_pro,
       ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — company chat for your whole company",
       "Send files and videos up to 1.5GB in chat",
@@ -247,6 +259,9 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "Email and chat in one thread — coming soon",
       "Export anytime — no lock-in",
       "Priority human support — 12h response",
+      planHeading(BASIC_CALENDAR_HEADING),
+      ...BUSINESS_PRO_CALENDAR_LINES,
+      CALENDAR_COUNT_LINES.business_pro,
     ],
   },
 ];
@@ -277,10 +292,13 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "70TB shared storage for the whole company",
       "Email attachments up to 100MB",
       transferPoolLine("business_premium") as string,
-      CALENDAR_COUNT_LINES.business_premium,
       ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — send files and videos up to 4GB in chat",
       "Priority human support — 12h response",
+      planHeading(BASIC_CALENDAR_HEADING),
+      TOP_CALENDAR_LINES[0] as string,
+      CALENDAR_COUNT_LINES.business_premium,
+      ...TOP_CALENDAR_LINES.slice(1),
     ],
   },
   {
@@ -300,10 +318,13 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "250TB shared storage for the whole company",
       "Email attachments up to 250MB",
       transferPoolLine("business_max") as string,
-      CALENDAR_COUNT_LINES.business_max,
       ...COMPANY_SIGNIN_LINES,
       "ANEXOChat included — send files and videos up to 10GB in chat",
       "Priority human support — 12h response",
+      planHeading(BASIC_CALENDAR_HEADING),
+      TOP_CALENDAR_LINES[0] as string,
+      CALENDAR_COUNT_LINES.business_max,
+      ...TOP_CALENDAR_LINES.slice(1),
     ],
   },
 ];

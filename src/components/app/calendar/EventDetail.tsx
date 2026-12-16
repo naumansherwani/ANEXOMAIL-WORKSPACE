@@ -5,7 +5,8 @@ import { CalendarDays, Download, ListChecks, Repeat, Sparkles } from "lucide-rea
 import { CostMeter, TimeZoneTruthBar, ConflictChip } from "@/components/app/calendar/Bits";
 import { EventFiles } from "@/components/app/calendar/EventFiles";
 import { EventRoom } from "@/components/app/calendar/EventRoom";
-import { useProCalendar } from "@/lib/use-pro-calendar";
+import { useMeetingRecord, useProCalendar } from "@/lib/use-pro-calendar";
+import { MeetingRecord } from "@/components/app/calendar/MeetingRecord";
 import { Guests } from "@/components/app/calendar/Guests";
 import { NoteDoc } from "@/components/app/work/NoteDoc";
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
@@ -33,6 +34,7 @@ export function EventDetail({ id }: { id: string }) {
   const detail = useCalendarEvent(id);
   const post = usePostOutcome();
   const proCal = useProCalendar();
+  const meetingRecord = useMeetingRecord();
 
   if (detail.error) {
     if (detail.error.isNotImplemented || detail.error.code === "no_api_url") {
@@ -124,6 +126,9 @@ export function EventDetail({ id }: { id: string }) {
       <EventRoom eventId={event.id} from={event.starts_at} to={event.ends_at} isOrganiser />
 
       {proCal ? <EventFiles eventId={event.id} /> : null}
+
+      {/* C4 (his 17 Dec 2026 word): ONLY Business Premium and Business Max; every other package never sees it */}
+      {meetingRecord ? <MeetingRecord eventId={event.id} /> : null}
 
       <section className="mt-ax-6">
         <div className="flex items-center gap-2">

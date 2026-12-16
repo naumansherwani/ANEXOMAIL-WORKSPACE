@@ -22,6 +22,8 @@ export const PLAN_ORB: Record<string, { core: string; glow: string; ring?: strin
   // 16 Dec 2026 his word: the approved Hub demo line colours (src/lib/business-skin-pure.ts BUSINESS_ORB; old gold and ruby kept there as history).
   business: { core: "#4a76c4", glow: "#8FB8FF", ring: "#FFAA46", layers: 3, label: "Business" },
   business_pro: { core: "#4a76c4", glow: "#8FB8FF", ring: "#FFAA46", layers: 4, label: "Business Pro" },
+  // Business Premium (his 17 Dec 2026 02:34 word): Carbon and Copper (src/lib/premium-skin-pure.ts PREMIUM_ORB). The other plans above are untouched.
+  business_premium: { core: "#CF7A45", glow: "#F2C2A0", ring: "#7E4022", layers: 5, label: "Business Premium" },
   // Business Max: its own sapphire ambient with a thin amber rim (the approved Max skin); before this it fell back to the Basic blue.
   business_max: { core: "#2F6FD0", glow: "#5FA8FF", ring: "#FFAA46", layers: 5, label: "Business Max" },
 };
