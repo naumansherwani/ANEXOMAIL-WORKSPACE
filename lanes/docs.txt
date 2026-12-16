@@ -600,6 +600,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-DASHBOARD-CLOCK-
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-COLOURS-DEMO-APPROVED-PRESERVE-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-DEMO-17DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-DEMO-V1-PRESERVE-17DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DOMAIN-SETUP-AND-RENAME-DEMO-16DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10DEC.html
