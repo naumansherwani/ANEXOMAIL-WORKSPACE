@@ -702,7 +702,6 @@ server/lib/mfa-challenge.ts 9d1bdfbd0e3c6b43
 server/routes/analytics.ts 25f75423495ba227
 server/rust/wtrpc_core.rs 059b4df6399166c2
 server/rust/wtrpc_glue.rs 8bdbfcba0dd2c712
-src/components/app/security/TwoStepCard.tsx f2048d4ab0db90db
 src/lib/kernel/kernel.test.ts efa6dc805542a38d
 src/lib/kernel/kernel.ts 0b9ba1c10700eef9
 src/lib/kernel/pin.gen.ts 32a41b534e428d91
@@ -1556,3 +1555,4 @@ src/components/app/BasicProSkin.tsx 37bac4eb7bc94e34
 src/lib/basic-pro-skin-pure.test.ts 8c29771dc977244b
 docs/cursor-work/sql/seed-complete-test-account.sql 090c6c92a170a37e
 src/lib/workspace-kind-route.ts 555e7c3ef004b28b
+src/lib/workspace-kind-route.test.ts 1f3db53a6faa3e78

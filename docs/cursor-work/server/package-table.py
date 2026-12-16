@@ -20,6 +20,9 @@ def counts(path=CSV):
             k = (r.get("starts_at") or "").strip()
             if k not in c:
                 continue
+            # an endpoint removed on his word (status RETIRED, e.g. the five two-step routes, his 16 Dec 2026 word) no longer exists: not counted anywhere
+            if (r.get("status") or "").strip() == "RETIRED":
+                continue
             c[k][0] += 1
             s = (r.get("status") or "").strip()
             if s == "RUST-FIRST":

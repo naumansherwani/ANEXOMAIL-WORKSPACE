@@ -24,7 +24,7 @@
 //   * a password change only stamped rows; here the other devices are signed out for real and the change is a ledger line (SHA-256 AND SHA-512).
 // ============================================================================
 
-pub const PUBLIC_DOORS: &[&str] = &["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify"];
+pub const PUBLIC_DOORS: &[&str] = &["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.oauth.callback"];
 pub const ME_DOORS: &[&str] = &["me.password.change", "me.profile.update", "me.onboarding.complete", "me.recovery.get", "me.recovery.set", "me.address.claim"];
 /// S5 TWO-ID (SQL E242, 15 Dec 2026): the second sign-in name of an account (a company address), read, added and removed by its owner (signed me. area).
 pub const SIGNIN_NAME_DOORS: &[&str] = &["me.signin_names.list", "me.signin_names.add", "me.signin_names.remove"];
@@ -185,6 +185,17 @@ pub fn reset_token_ok(t: &str) -> bool {
 }
 
 /// The token of a sign-in link: 1 to 512 visible characters.
+/// auth.oauth.callback (his 16 Dec 2026 05:45 word: the social sign-in callback goes to Rule 52): the PKCE code the auth service hands back on
+/// /auth/callback?code=... is a uuid; the code verifier (RFC 7636 section 4.1) is 43 to 128 characters of [A-Z a-z 0-9 - . _ ~]. Anything else is
+/// refused before the auth service is asked. The old Bun route asked the auth service with NO verifier (it can never succeed server side); the twin
+/// asks only when the browser sends its own verifier, otherwise it answers exactly what the old route answered in practice: verification failed.
+pub fn pkce_code_ok(c: &str) -> bool {
+    c.len() == 36 && c.bytes().enumerate().all(|(i, b)| if [8, 13, 18, 23].contains(&i) { b == b'-' } else { b.is_ascii_hexdigit() })
+}
+pub fn pkce_verifier_ok(v: &str) -> bool {
+    (43..=128).contains(&v.len()) && v.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~'))
+}
+
 pub fn link_token_ok(t: &str) -> bool {
     !t.is_empty() && t.len() <= 512 && t.bytes().all(|b| b.is_ascii_graphic())
 }
@@ -444,6 +455,8 @@ mod tests {
     fn tokens() {
         assert!(reset_token_ok(&"a1".repeat(32)) && !reset_token_ok(&"A1".repeat(32)) && !reset_token_ok("abc") && !reset_token_ok(&"g".repeat(64)));
         assert!(link_token_ok("pkce_abc123") && !link_token_ok("") && !link_token_ok("a b") && !link_token_ok(&"a".repeat(513)));
+        assert!(pkce_code_ok("3f2504e0-4f89-11d3-9a0c-0305e82c3301") && !pkce_code_ok("3f2504e0-4f89-11d3-9a0c-0305e82c330") && !pkce_code_ok("3f2504e0x4f89-11d3-9a0c-0305e82c3301") && !pkce_code_ok("zz2504e0-4f89-11d3-9a0c-0305e82c3301"));
+        assert!(pkce_verifier_ok(&"a".repeat(43)) && pkce_verifier_ok(&"A-._~9".repeat(20)) && !pkce_verifier_ok(&"a".repeat(42)) && !pkce_verifier_ok(&"a".repeat(129)) && !pkce_verifier_ok(&format!("{}+", "a".repeat(43))));
     }
 
     #[test]

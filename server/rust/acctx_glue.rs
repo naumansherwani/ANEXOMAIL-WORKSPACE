@@ -826,6 +826,44 @@ async fn link_verify(input: &Value, h: &HeaderMap) -> Resp {
     }
 }
 
+/// auth.oauth.callback (his 16 Dec 2026 05:45 word, the Basic Bun endpoint /api/auth/oauth/callback goes to Rule 52): the PKCE code of /auth/callback?code=...
+/// becomes a session ONLY through the auth service's own pkce grant with the browser's own verifier; then the common end of every sign-in (loginx finish:
+/// device named on its ONE session row, DBSC offer, the same session body). A founder address is refused (founder portal only). Signed door: the answer
+/// carries Ed25519 AND ML-DSA-65 over the browser's nonce (SIGNED_EXACT_S2). Brake: 20 tries per address in ten minutes.
+async fn oauth_callback(input: &Value, h: &HeaderMap) -> Resp {
+    let ip = caller_ip(h).unwrap_or_else(|| "local".into());
+    if !allow("oauth-callback", &ip, 20, 600) {
+        return fail(StatusCode::TOO_MANY_REQUESTS, "too_many_attempts", "Too many attempts. Try again in a few minutes.");
+    }
+    let code = s(input, "code").trim();
+    if code.is_empty() {
+        return fail(StatusCode::BAD_REQUEST, "verification_code_required", "This link is missing its verification token.");
+    }
+    let verifier = s(input, "code_verifier").trim();
+    if !ac::pkce_code_ok(code) || !ac::pkce_verifier_ok(verifier) {
+        return fail(StatusCode::UNAUTHORIZED, "verification_failed", "This sign-in link is not valid any more. Ask for a new one.");
+    }
+    match gotrue(reqwest::Method::POST, "token?grant_type=pkce", None, false, Some(json!({ "auth_code": code, "code_verifier": verifier }))).await {
+        Ok((st, j)) if (200..300).contains(&st) && !s(&j, "access_token").is_empty() => {
+            let email = j.get("user").map(|u| s(u, "email")).unwrap_or("").to_lowercase();
+            if email.is_empty() || lg::is_founder_address(&email).await {
+                lg::auth_logout(s(&j, "access_token")).await;
+                return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE);
+            }
+            lg::finish(&j, &email, h).await
+        }
+        Ok((st, j)) => {
+            let (code, msg) = gotrue_error(&j);
+            match lc::classify(st, &code, &msg) {
+                lc::AuthFail::Pending => fail(StatusCode::FORBIDDEN, "account_pending", lc::PENDING_MESSAGE),
+                lc::AuthFail::Unavailable => busy(),
+                lc::AuthFail::Credentials => fail(StatusCode::UNAUTHORIZED, "verification_failed", "This sign-in link is not valid any more. Ask for a new one."),
+            }
+        }
+        Err(()) => busy(),
+    }
+}
+
 pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     match proc {
         "auth.signup" => signup(input, headers).await,
@@ -834,6 +872,7 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
         "auth.reset" => reset(input, headers).await,
         "auth.link.send" => link_send(input, headers).await,
         "auth.link.verify" => link_verify(input, headers).await,
+        "auth.oauth.callback" => oauth_callback(input, headers).await,
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
 }

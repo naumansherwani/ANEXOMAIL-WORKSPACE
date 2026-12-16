@@ -189,6 +189,30 @@ end $evt$;
 create or replace function pg_temp.e244_ok(_c boolean, _what text) returns void language plpgsql as $$
 begin if _c is not true then raise exception 'E244 selftest failed: %', _what; end if; end $$;
 
+-- a probe profile row that satisfies the LIVE table: email, legal_name and display_name are NOT NULL there (his 16 Dec 05:4x paste: the first run stopped on email), and any other
+-- NOT NULL column without a default that a later file may add is filled with a neutral value of its own type, so the probe never depends on the exact shape of the table
+create or replace function pg_temp.e244_profile(_uid uuid, _prefs jsonb) returns void language plpgsql as $$
+declare cols text := 'user_id, preferences'; vals text := format('%L::uuid, %L::jsonb', _uid, _prefs); c record;
+begin
+  for c in select a.attname, format_type(a.atttypid, a.atttypmod) as typ
+             from pg_attribute a
+            where a.attrelid = 'public.account_profiles'::regclass and a.attnum > 0 and not a.attisdropped and a.attnotnull
+              and a.atthasdef = false and a.attgenerated = '' and a.attidentity = '' and a.attname not in ('user_id', 'preferences')
+            order by a.attnum loop
+    cols := cols || ', ' || quote_ident(c.attname);
+    vals := vals || ', ' || case
+      when c.attname = 'email' then quote_literal('e244.probe.' || left(replace(_uid::text, '-', ''), 12) || '@e244.invalid')
+      when c.typ in ('text', 'character varying') or c.typ like 'character varying(%' or c.typ like 'character(%' then quote_literal('E244 probe')
+      when c.typ = 'boolean' then 'false'
+      when c.typ in ('integer', 'bigint', 'smallint', 'numeric', 'real', 'double precision') then '0'
+      when c.typ in ('jsonb', 'json') then quote_literal('{}') || '::' || c.typ
+      when c.typ like 'timestamp%' or c.typ = 'date' then 'now()'
+      when c.typ = 'uuid' then quote_literal(_uid::text) || '::uuid'
+      else 'null' end;
+  end loop;
+  execute format('insert into public.account_profiles (%s) values (%s)', cols, vals);
+end $$;
+
 do $selftest$
 declare a text; b text; refused boolean; n0 bigint; n1 bigint; has_users boolean;
   u_new uuid := 'e2440000-0000-4000-8000-000000000001'; u_old uuid := 'e2440000-0000-4000-8000-000000000002';
@@ -219,11 +243,11 @@ begin
       select count(*) into n0 from public.org_system_ledger225 where kind = 'workspace.kind';
       -- REFUSAL 1: a brand new profile stored personal
       refused := false;
-      begin insert into public.account_profiles (user_id, preferences) values (u_new, '{"workspace_kind":"personal"}');
+      begin perform pg_temp.e244_profile(u_new, '{"workspace_kind":"personal"}');
       exception when sqlstate 'P0E44' then refused := true; end;
       perform pg_temp.e244_ok(refused, 'refusal: a NEW profile stored personal is refused (P0E44)');
       -- a new profile with nothing stored, then business: allowed, one ledger line
-      insert into public.account_profiles (user_id, preferences) values (u_new, '{}');
+      perform pg_temp.e244_profile(u_new, '{}');
       update public.account_profiles set preferences = preferences || '{"workspace_kind":"business"}' where user_id = u_new;
       -- REFUSAL 2: business back to personal
       refused := false;
@@ -240,7 +264,7 @@ begin
       perform pg_temp.e244_ok(refused, 'refusal: nothing stored then personal is refused (the loophole path)');
       -- a legacy personal account (made before E244 with the wall off, as phase65 did) keeps personal, changes other preferences, and may convert to business
       alter table public.account_profiles disable trigger workspace_kind_guard244;
-      insert into public.account_profiles (user_id, preferences) values (u_old, '{"workspace_kind":"personal"}');
+      perform pg_temp.e244_profile(u_old, '{"workspace_kind":"personal"}');
       alter table public.account_profiles enable always trigger workspace_kind_guard244;
       update public.account_profiles set preferences = preferences || '{"theme":"dark"}' where user_id = u_old;
       perform pg_temp.e244_ok((select public.workspace_kind_of244(preferences) from public.account_profiles where user_id = u_old) = 'personal', 'a legacy personal account keeps its kind (nobody is locked out)');
@@ -250,7 +274,7 @@ begin
       -- lines: u_new none->business, u_new business->none (refusal 3 set-up), u_old insert personal (the wall was off, the ledger stayed on: none->personal), u_old personal->business;
       -- the insert of {} (none->none) and the theme change (personal->personal) write no line
       perform pg_temp.e244_ok(n1 - n0 = 4, format('exactly four ledger lines for four real changes (got %s)', n1 - n0));
-      perform pg_temp.e244_ok(not exists (select 1 from public.org_system_ledger225 where kind = 'workspace.kind' and payload::text ~ 'e244\.(new|old)@'), 'no address is ever written into a ledger line');
+      perform pg_temp.e244_ok(not exists (select 1 from public.org_system_ledger225 where kind = 'workspace.kind' and payload::text ~ 'e244\.(new|old|probe)'), 'no address is ever written into a ledger line');
       -- the census sees no personal row of the two test users any more
       perform pg_temp.e244_ok(not exists (select 1 from public.account_profiles where user_id in (u_new, u_old) and public.workspace_kind_of244(preferences) = 'personal'), 'no NEW personal row exists after the probe');
     else

@@ -19,6 +19,8 @@
  */
 
 /** The body attribute (the same one the Max and Business looks use; its value names the plan). */
+import { isBasicProSkinPlan } from "./plan-surface";
+
 export const BASIC_PRO_SKIN_ATTR = "data-axplan";
 
 /** The only plans that wear this look. */
@@ -27,7 +29,7 @@ export type BasicProSkinPlan = (typeof BASIC_PRO_SKIN_PLANS)[number];
 
 /** True only for basic and pro. Business, Business Pro, Premium, Max and junk are untouched. */
 export function isBasicProSkin(plan: unknown): plan is BasicProSkinPlan {
-  return plan === "basic" || plan === "pro";
+  return isBasicProSkinPlan(plan);
 }
 
 /**

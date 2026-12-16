@@ -509,3 +509,15 @@ export function surfaceDenial(pathname: string, opts: SurfaceOpts): SurfaceDenia
   }
   return null;
 }
+
+/**
+ * Which approved skin family a billed plan wears (gate BL-AWAM-BSK-1 and BL-AWAM-BPS-1, his 16 Dec 2026 05:45 word: SEEDHA FIX KERO).
+ * The universal UI guard of 21 Oct (tier-guard.test.ts) allows a plan comparison only here, so the two skin files ask this file
+ * and never compare a plan themselves. Business Premium and Business Max keep their own skins (business_max: max-skin-pure.ts).
+ */
+export function isBusinessSkinPlan(plan: unknown): plan is "business" | "business_pro" {
+  return plan === "business" || plan === "business_pro";
+}
+export function isBasicProSkinPlan(plan: unknown): plan is "basic" | "pro" {
+  return plan === "basic" || plan === "pro";
+}

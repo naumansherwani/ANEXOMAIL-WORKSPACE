@@ -89,12 +89,12 @@ auth.ts,POST,/api/auth/logout,basic,Account / auth / billing / People / dashboar
 auth.ts,POST,/api/auth/forgot-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.forgot
 auth.ts,POST,/api/auth/magic-link,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.link.send
 auth.ts,POST,/api/auth/magic-link/verify,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.link.verify
-auth.ts,GET,/api/auth/mfa,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/mfa/enroll,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/mfa/enroll/confirm,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/mfa/verify,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/mfa/disable,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-auth.ts,POST,/api/auth/oauth/callback,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+auth.ts,GET,/api/auth/mfa,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,removed 16 Dec 2026 (his no-2FA law)
+auth.ts,POST,/api/auth/mfa/enroll,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,removed 16 Dec 2026 (his no-2FA law)
+auth.ts,POST,/api/auth/mfa/enroll/confirm,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,removed 16 Dec 2026 (his no-2FA law)
+auth.ts,POST,/api/auth/mfa/verify,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,removed 16 Dec 2026 (his no-2FA law)
+auth.ts,POST,/api/auth/mfa/disable,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,removed 16 Dec 2026 (his no-2FA law)
+auth.ts,POST,/api/auth/oauth/callback,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.oauth.callback
 auth.ts,POST,/api/auth/reset-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,auth.reset
 auth.ts,POST,/api/auth/change-password,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.password.change
 auth.ts,GET,/api/auth/sessions,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,session.list
@@ -448,13 +448,13 @@ perf.ts,POST,/api/perf/search/run,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/devices,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/perf/regressions,founder,founder host only,PP1 #39,BUN-ONLY,
 perf.ts,GET,/api/founder/perf/overview,founder,founder host only,PP1 #39,BUN-ONLY,
-polar.ts,POST,/api/billing/checkout,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-polar.ts,GET,/api/billing/checkout/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-polar.ts,POST,/api/public/polar/webhook,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
-polar.ts,POST,/api/public/polar/replay,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+polar.ts,POST,/api/billing/checkout,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/checkout (Bun route retired 410)
+polar.ts,GET,/api/billing/checkout/:id,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/checkout/{id}
+polar.ts,POST,/api/public/polar/webhook,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/polar-webhook (Caddy direct)
+polar.ts,POST,/api/public/polar/replay,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /api/v1/replay
 polar.ts,GET,/api/billing/subscription,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.subscription
 polar.ts,GET,/api/billing/invoices,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.invoices
-polar.ts,GET,/api/billing/payment-health,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+polar.ts,GET,/api/billing/payment-health,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,polar-rust-payment :3400 /ready + /metrics
 release.ts,POST,/api/founder/release/run,founder,founder host only,PP1 #39,RUST-FIRST,founder.release.run
 release.ts,GET,/api/founder/release/checks,founder,founder host only,PP1 #39,RUST-FIRST,founder.release.checks
 release.ts,GET,/api/founder/release/overview,founder,founder host only,PP1 #39,RUST-FIRST,founder.release.overview

@@ -97,7 +97,7 @@ const SIGNED_AREAS_B: &[&str] = &["/rpc/settings."];
 /// S2 and S3 (13 Dec 2026, his word: T1 to T6 in one go): every other door that runs before a session exists is signed the same way: sign-up, the review request,
 /// forgot and reset password, the sign-in link, and the passkey and recovery-code sign-in (SIGNED_EXACT_S2; the two doors of S1b keep their own list).
 pub const SIGNED_EXACT: &[&str] = &["/rpc/auth.login", "/rpc/auth.refresh"];
-pub const SIGNED_EXACT_S2: &[&str] = &["/rpc/auth.signup", "/rpc/auth.signup.appeal", "/rpc/auth.forgot", "/rpc/auth.reset", "/rpc/auth.link.send", "/rpc/auth.link.verify", "/rpc/auth.passkey.options", "/rpc/auth.passkey.verify", "/rpc/auth.recovery.redeem"];
+pub const SIGNED_EXACT_S2: &[&str] = &["/rpc/auth.signup", "/rpc/auth.signup.appeal", "/rpc/auth.forgot", "/rpc/auth.reset", "/rpc/auth.link.send", "/rpc/auth.link.verify", "/rpc/auth.oauth.callback", "/rpc/auth.passkey.options", "/rpc/auth.passkey.verify", "/rpc/auth.recovery.redeem"];
 /// The passkey doors that need a session (status, list, add, remove, new recovery codes): exact paths, four proofs when the call carries its session ticket.
 /// auth.session (the session read of every page load) is NOT here on purpose: it must answer even when a browser has no kernel.
 pub const SIGNED_EXACT_AFTER: &[&str] = &["/rpc/auth.passkey.status", "/rpc/auth.passkey.list", "/rpc/auth.passkey.delete", "/rpc/auth.passkey.register.options", "/rpc/auth.passkey.register.verify", "/rpc/auth.recovery.generate"];
@@ -203,7 +203,7 @@ mod tests {
         assert!(!is_signed_path("/rpc/auth.login2") && !is_signed_path("/rpc/auth.loginx") && !is_signed_path("/rpc/auth.refreshes"), "exact paths only");
         assert!(!is_signed_path("/rpc/auth.session") && !is_signed_path("/rpc/auth.mfa") && !is_signed_path("/rpc/auth.signupx"), "the session read and look-alike names stay unsigned");
         // S2 and S3: every door before sign-in and the passkey doors are signed, by exact path
-        for p in ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem",
+        for p in ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.oauth.callback", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem",
                   "auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"] {
             assert!(is_signed_path(&format!("/rpc/{p}")), "{p}");
             assert!(!is_signed_path(&format!("/rpc/{p}x")) && !is_signed_path(&format!("/rpc/{p}.x")) || p == "auth.signup", "{p}: exact only");

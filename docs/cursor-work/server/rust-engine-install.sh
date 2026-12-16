@@ -266,7 +266,7 @@ CFG={
  "secpx": {"public": False, "label": "secpx", "procs": ['"security.proof"','"security.runProof"']},
  # crmw (wave B3, 13 Dec 2026, SQL E236): the nine CRM doors of the Lovable crm.ts; company filter, four-eyes approvals and the ledger live in the SQL doors; no founder branch.
  "crmw": {"public": False, "label": "crmw", "procs": ['"crm.evidence"','"crm.activities"','"crm.shared"','"crm.assignShared"','"crm.mentions"','"crm.approvals"','"crm.decideApproval"','"crm.audit"','"crm.permissions"']},
- "acctx": {"public": True, "label": "acctx", "procs": ['"auth.signup"','"auth.signup.appeal"','"auth.forgot"','"auth.reset"','"auth.link.send"','"auth.link.verify"','"me.password.change"','"me.profile.update"','"me.onboarding.complete"','"me.recovery.get"','"me.recovery.set"','"me.address.claim"'], "need_mods": ["vault_core"],
+ "acctx": {"public": True, "label": "acctx", "procs": ['"auth.signup"','"auth.signup.appeal"','"auth.forgot"','"auth.reset"','"auth.link.send"','"auth.link.verify"','"auth.oauth.callback"','"me.password.change"','"me.profile.update"','"me.onboarding.complete"','"me.recovery.get"','"me.recovery.set"','"me.address.claim"'], "need_mods": ["vault_core"],
            "public_call": "public(&proc, &input, &headers)"},
  "trialx": {"public": False, "label": "trialx", "procs": ['"account.signup.security"','"account.signup.events"','"account.signup.holds"']},
  "analytics": {"public": False, "label": "analytics", "procs": ['"analytics.responseDebt"','"analytics.threadEconomics"','"analytics.deepWork"','"analytics.attentionLeaks"','"analytics.promiseSla"','"analytics.forecast"','"analytics.team"','"founderAnalytics.overview"','"billing.revenueTruth"','"kernel.ticket"','"kernel.report"']},
