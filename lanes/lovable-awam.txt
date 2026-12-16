@@ -243,6 +243,7 @@ src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
 src/components/app/account/00-FOUNDER-TECH-RULE.md
 src/components/app/account/SignInNames.tsx
+src/components/app/account/TrustedDevicesLine.tsx
 src/components/app/ai/00-FOUNDER-TECH-RULE.md
 src/components/app/ai/AiBits.tsx
 src/components/app/analytics/00-FOUNDER-TECH-RULE.md
@@ -271,6 +272,7 @@ src/components/app/calendar/OutsideCalendars.tsx
 src/components/app/calendar/OverlapMatrix.tsx
 src/components/app/calendar/PhoneCalendar.tsx
 src/components/app/calendar/PhoneFeed.tsx
+src/components/app/calendar/ProLock.tsx
 src/components/app/calendar/ReminderWatcher.tsx
 src/components/app/calendar/RepeatPicker.tsx
 src/components/app/calendar/RoomsSettings.tsx
@@ -322,6 +324,7 @@ src/components/app/crm/CrmGraph.tsx
 src/components/app/crm/CrmStage.tsx
 src/components/app/crm/PipelineBoard.tsx
 src/components/app/dashboard/00-FOUNDER-TECH-RULE.md
+src/components/app/dashboard/DashClock.tsx
 src/components/app/dashboard/DashboardCard.tsx
 src/components/app/dashboard/ExpiryWatch.tsx
 src/components/app/dashboard/Greeting.tsx
@@ -571,6 +574,8 @@ src/lib/calendar-files.test.ts
 src/lib/calendar-files.ts
 src/lib/calendar-invites.ts
 src/lib/calendar-jump.ts
+src/lib/calendar-plan-pure.test.ts
+src/lib/calendar-plan-pure.ts
 src/lib/calendar-subs.test.ts
 src/lib/calendar-subs.ts
 src/lib/calendar.ts
@@ -608,6 +613,7 @@ src/lib/countries.ts
 src/lib/crm-i18n.ts
 src/lib/crm-setup.ts
 src/lib/crm.ts
+src/lib/dash-clock-pure.ts
 src/lib/dashboard.ts
 src/lib/deadline.test.ts
 src/lib/deadline.ts
@@ -745,6 +751,7 @@ src/lib/transfer-meter.ts
 src/lib/travel.test.ts
 src/lib/travel.ts
 src/lib/trial.ts
+src/lib/trusted-devices-pure.ts
 src/lib/use-drag-scroll.ts
 src/lib/use-pro-calendar.ts
 src/lib/useClockHealth.ts

@@ -521,3 +521,35 @@ export function isBusinessSkinPlan(plan: unknown): plan is "business" | "busines
 export function isBasicProSkinPlan(plan: unknown): plan is "basic" | "pro" {
   return plan === "basic" || plan === "pro";
 }
+
+/**
+ * Calendar package split (his 16 Dec 2026 07:29 word, the final list).
+ * Rooms are an office tool: NOT on Basic and NOT on Pro; Business and above. Server gate: rooms_core.rs plan_allows_rooms.
+ */
+export function showCalendarRooms(
+  workspacePlan: string | null | undefined,
+  aiPlan: string | null | undefined = null,
+  kind: KindArg = null,
+): boolean {
+  const p = powerOf(workspacePlan, aiPlan, kind);
+  return p !== "basic" && p !== "pro";
+}
+
+/** Public booking links by package (his 16 Dec 2026 07:29 word: Basic 1, Pro 2). null = no cap. Enforced in SQL (E88 trigger, numbers E246). */
+export function bookingLinkCap(plan: string | null | undefined): number | null {
+  const p = normalizeWorkspacePlan(plan);
+  return p === "basic" ? 1 : p === "pro" ? 2 : p === "business" ? 20 : null;
+}
+
+/** Trusted devices on the plan card (Basic 2, Pro 4, Business 10, Business Pro 50). null = the card names no number. */
+export function trustedDeviceLimit(plan: string | null | undefined): number | null {
+  if (plan === "business_premium") return null;
+  const p = normalizeWorkspacePlan(plan);
+  return p === "basic" ? 2 : p === "pro" ? 4 : p === "business" ? 10 : p === "business_pro" ? 50 : null;
+}
+
+/** The dashboard clock approved for the Basic look (demo v3, his 16 Dec 2026 07:29 word APPROVED). */
+export function showDashClock(plan: unknown): boolean {
+  return plan === "basic";
+}
+

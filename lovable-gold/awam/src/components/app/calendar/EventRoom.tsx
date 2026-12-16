@@ -1,3 +1,4 @@
+import { useCalendarRooms } from "@/lib/use-pro-calendar";
 import { DoorOpen, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -8,17 +9,15 @@ import { roomError, useBookRoom, useRoomState, useRooms } from "@/lib/rooms";
  * Room on a meeting (calendar #8). Shows the rooms free for this time; the organiser books or releases one.
  * The server re-checks at the moment of booking, so two people can never get the same room at overlapping times.
  */
-export function EventRoom({
-  eventId,
-  from,
-  to,
-  isOrganiser,
-}: {
-  eventId: string;
-  from: string;
-  to: string;
-  isOrganiser: boolean;
-}) {
+type EventRoomProps = { eventId: string; from: string; to: string; isOrganiser: boolean };
+
+/** Rooms are Business and above (his 16 Dec 2026 07:29 word): on Basic and Pro nothing is asked and nothing is shown. */
+export function EventRoom(props: EventRoomProps) {
+  const allowed = useCalendarRooms();
+  return allowed ? <EventRoomInner {...props} /> : null;
+}
+
+function EventRoomInner({ eventId, from, to, isOrganiser }: EventRoomProps) {
   const rooms = useRooms();
   const has = (rooms.data?.rooms.length ?? 0) > 0;
   const state = useRoomState(from, to, eventId, has);

@@ -9,7 +9,8 @@ import { wearsBasicProSkin } from "@/lib/basic-pro-skin-pure";
 import { useCalPrefs } from "@/lib/calprefs";
 import { dayPart } from "@/lib/greeting";
 import { useLocale } from "@/lib/i18n";
-import { showCrm, surfaceFromSession } from "@/lib/plan-surface";
+import { showCrm, showDashClock, surfaceFromSession } from "@/lib/plan-surface";
+import { DashClock } from "@/components/app/dashboard/DashClock";
 import { formatDuration, useAnalytics, useSummary, useUpcoming } from "@/lib/dashboard";
 
 /**
@@ -124,7 +125,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="flex items-start justify-between gap-6"
+      className="flex items-start justify-between gap-6 max-md:flex-wrap"
     >
       <div className="min-w-0">
         {/* "Command center" sirf founder ke liye (22 Oct hukm) — real user ko yeh label nahi dikhta */}
@@ -158,18 +159,23 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
         )}
       </div>
 
-      <motion.button
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.2, duration: 0.4, ease: "easeOut" }}
-        whileTap={{ scale: 0.95 }}
-        type="button"
-        onClick={onCompose}
-        className="ax-press ax-tap flex shrink-0 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-      >
-        <MailPlus className="size-4" />
-        <span className="hidden sm:inline">{t("New email")}</span>
-      </motion.button>
+      {/* Basic look (demo v3, his 16 Dec 2026 07:29 word): the clock sits where New email was; New email stays in Quick actions. */}
+      {wearsBasicProSkin(billed, copyName) && showDashClock(billed) ? (
+        <DashClock />
+      ) : (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2, duration: 0.4, ease: "easeOut" }}
+          whileTap={{ scale: 0.95 }}
+          type="button"
+          onClick={onCompose}
+          className="ax-press ax-tap flex shrink-0 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <MailPlus className="size-4" />
+          <span className="hidden sm:inline">{t("New email")}</span>
+        </motion.button>
+      )}
     </motion.header>
   );
 }

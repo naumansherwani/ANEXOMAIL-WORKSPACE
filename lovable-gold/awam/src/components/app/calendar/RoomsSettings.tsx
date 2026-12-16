@@ -1,3 +1,4 @@
+import { useCalendarRooms } from "@/lib/use-pro-calendar";
 import { DoorOpen, Loader2, Trash2 } from "lucide-react";
 import { useState } from "react";
 
@@ -8,6 +9,12 @@ import { MAX_ROOMS, roomError, useArchiveRoom, useCreateRoom, useRooms } from "@
 
 /** Rooms & resources (calendar #8). Owners and admins add or remove; everyone in the workspace sees them when booking a meeting. */
 export function RoomsSettings() {
+  // Rooms are Business and above (his 16 Dec 2026 07:29 word): Basic and Pro do not get this section.
+  const allowed = useCalendarRooms();
+  return allowed ? <RoomsSettingsInner /> : null;
+}
+
+function RoomsSettingsInner() {
   const list = useRooms();
   const create = useCreateRoom();
   const archive = useArchiveRoom();

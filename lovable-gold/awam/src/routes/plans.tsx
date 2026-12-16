@@ -80,7 +80,7 @@ const compare: { group: string; rows: Row[] }[] = [
       {
         label: "Public booking links",
         basic: "1",
-        pro: "3",
+        pro: "2",
         business: "20",
         business_pro: "Unlimited",
       },

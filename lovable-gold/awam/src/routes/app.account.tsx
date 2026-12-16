@@ -19,6 +19,7 @@ import { exportErrorMessage, startExport } from "@/lib/account-export";
 import { enrolPasskey, PASSKEY_STATUS_KEY, regenerateRecoveryCodes, usePasskeyStatus } from "@/lib/passkey";
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
 import { SignInNamesSection } from "@/components/app/account/SignInNames";
+import { TrustedDevicesLine } from "@/components/app/account/TrustedDevicesLine";
 import { signalAcceptedPasskeys } from "@/lib/passkey-signal";
 
 export const Route = createFileRoute("/app/account")({
@@ -508,6 +509,7 @@ function AccountPage() {
           <p className="ax-caption mt-1">
             Browsers that signed in. Revoke one and that device signs out. Server checks are not listed.
           </p>
+          <TrustedDevicesLine devices={visibleSessions.length} loaded={!sessions.isPending && !sessions.error} />
 
           <div className="mt-ax-3">
             {sessions.isLoading ? (
