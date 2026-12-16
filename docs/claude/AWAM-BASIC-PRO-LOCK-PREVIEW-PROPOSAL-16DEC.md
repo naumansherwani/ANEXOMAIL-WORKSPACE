@@ -50,3 +50,20 @@ web search 50 sites (Japan, China, Europe); discuss; write every line in the rep
 
 ## State
 NOT BUILT. UI law: demo first in the real Basic look, code only after his word.
+
+## 17 Dec 2026 00:1x PKT: his word "not traditional, the world's futuristic way", demo built (NOT BUILT AS SITE CODE)
+
+His 00:07 words: MERI BAAT SAMJH AYE HAIN? JO SAMJH AYE HAIN WOH BANAO; MUJHE TRADITIONAL NAHI BANANA; JO BASIC MAIN FEATURE NAHI HAI WOH DUNIYA KA FUTURISTIC TAREEKA BATAO, DISCUSS KERO.
+
+Demo: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-DEMO-17DEC.html (private artifact), Basic option C colours, his four lines as the main line, Claude's wording behind a switch, Unlock in Pro, no mock data ({placeholders} and empty shapes). Tested 390, 820, 1280: no sideways scroll, no button under 44 px, no page error, all four cards inside the screen.
+
+The futuristic way, one line each (his word decides):
+- F1 A look at the person's OWN calendar, worked out on this device (nothing sent): Avail. = own next free times; Load = shape of own week with no numbers; Files and Aim = own next meeting by name. Screen code only.
+- F2 One real try a month: a Basic person really uses one Pro tool once on one meeting, then it locks again (the Headspace idea of keeping a little real value open). Needs his word AND a server change (cal_core.rs is CORE FREEZE, his unfreeze line).
+- F3 Unlock and come back: after Pro the page returns to the same meeting with the clicked tool already open. Screen code only.
+- F4 Quiet hint at the moment of need: a small dot on Load when the person's own week is very full (worked out on this device); nothing opens by itself. His word (UI).
+- F5 Fair by design: no countdown, no "only today", no fake numbers, close always visible, at most once a day per tool after a close (EU Digital Fairness Act proposal of 11 Nov 2026).
+- F6 The price line appears only from the signed server answer checked on this device (Rule 52 road already live); otherwise the card shows the outcome and the button only.
+
+Web (17 Dec): Amplitude on reverse trials (paid features for a time, then the free plan; its figures are the author's estimates, no study); RevenueCat on hard and soft paywalls (Headspace kept some items free; Rootd made its paywall dismissible; numbers belong to those companies, not to us). No page gives a number that this card doubles conversion.
+STATE: demo only, NOT BUILT, NOT GREEN. Code only after his word code kero.
