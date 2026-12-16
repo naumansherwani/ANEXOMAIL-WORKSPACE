@@ -302,17 +302,6 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     if (mode === "login" && !challengeId) setSigningIn(true);
     setBusy(true);
     try {
-      if (challengeId) {
-        const res = await api<{ token: string }>("/api/auth/mfa/verify", {
-          method: "POST",
-          body: JSON.stringify({ challenge_id: challengeId, code }),
-          auth: false,
-        });
-        if (savePassword) storeBrowserPassword(mailbox || email, password);
-        await finish(res.token);
-        return;
-      }
-
       if (!mailbox && mode !== "reset") {
         setError("Enter your name only — @anexomail.com is already set.");
         return;
@@ -409,8 +398,9 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
       // S1b: the signed Rust door first (Ed25519 AND ML-DSA-65, checked by the kernel); the old road only when the Rust road is not ready. Founder page: old road.
       const res = await signIn<LoginResult>(mailbox, password, founderLogin);
       if ("mfa_required" in res && res.mfa_required) {
+        // two-step is RETIRED (his no-2FA law): no server answers this any more; a stray old answer is a plain refusal, never a second step
         setSigningIn(false);
-        setChallengeId(res.challenge_id);
+        setError("Two-step sign-in is no longer used on ANEXOMAIL. Contact support to sign in.");
         return;
       }
       if (savePassword) storeBrowserPassword(mailbox, password);

@@ -1328,7 +1328,6 @@ src/components/app/security/IdentityVaultPanel.tsx
 src/components/app/security/IntegrityGate.tsx
 src/components/app/security/PasskeyGate.tsx
 src/components/app/security/RecoveryCodesPanel.tsx
-src/components/app/security/TwoStepCard.tsx
 src/components/app/settings/00-FOUNDER-TECH-RULE.md
 src/components/app/settings/HomePlace.tsx
 src/components/app/settings/MaxLookSettings.tsx

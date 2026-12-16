@@ -24,13 +24,15 @@
 //   * a password change only stamped rows; here the other devices are signed out for real and the change is a ledger line (SHA-256 AND SHA-512).
 // ============================================================================
 
-pub const PUBLIC_DOORS: &[&str] = &["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.oauth.callback"];
+pub const PUBLIC_DOORS: &[&str] = &["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify"];
+/// S4 (16 Dec 2026, his word: the social sign-in callback goes to Rule 52): one more door before sign-in, kept in its own list.
+pub const PUBLIC_DOORS_S4: &[&str] = &["auth.oauth.callback"];
 pub const ME_DOORS: &[&str] = &["me.password.change", "me.profile.update", "me.onboarding.complete", "me.recovery.get", "me.recovery.set", "me.address.claim"];
 /// S5 TWO-ID (SQL E242, 15 Dec 2026): the second sign-in name of an account (a company address), read, added and removed by its owner (signed me. area).
 pub const SIGNIN_NAME_DOORS: &[&str] = &["me.signin_names.list", "me.signin_names.add", "me.signin_names.remove"];
 
 pub fn public_name(proc: &str) -> bool {
-    PUBLIC_DOORS.contains(&proc)
+    PUBLIC_DOORS.contains(&proc) || PUBLIC_DOORS_S4.contains(&proc)
 }
 
 pub fn owns_name(proc: &str) -> bool {

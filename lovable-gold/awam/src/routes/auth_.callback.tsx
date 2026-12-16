@@ -1,12 +1,12 @@
 import { BrandSpinner } from "@/components/state/BrandLoader";
-import { verifySignInLink } from "@/lib/account-doors";
+import { exchangeSignInCode, verifySignInLink } from "@/lib/account-doors";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { BrandMark } from "@/components/site/BrandMark";
 import { CinematicSplash } from "@/components/site/CinematicSplash";
 import { Button } from "@/components/ui/button";
-import { api, ApiError, sessionToken } from "@/lib/api";
+import { ApiError, sessionToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/auth_/callback")({
@@ -59,15 +59,10 @@ function CallbackPage() {
       try {
         // Social sign-in returns a provider code; magic links return a token.
         const res = code
-          ? await api<Result>("/api/auth/oauth/callback", {
-              method: "POST",
-              body: JSON.stringify({
-                provider,
-                code,
-                state: params.get("state"),
-                redirect_to: `${window.location.origin}/auth/callback`,
-              }),
-              auth: false,
+          ? await exchangeSignInCode<Result>(code, {
+              provider,
+              state: params.get("state"),
+              redirect_to: `${window.location.origin}/auth/callback`,
             })
           : await verifySignInLink<Result>(token ?? "");
         sessionToken.set(res.token);

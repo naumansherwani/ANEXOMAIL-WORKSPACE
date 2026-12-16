@@ -118,6 +118,20 @@ export async function verifySignInLink<T extends { token: string; refresh_token?
   return a;
 }
 
+/**
+ * The social / PKCE sign-in callback (his 16 Dec 2026 05:45 word: /api/auth/oauth/callback goes to Rule 52). The Rust door auth.oauth.callback turns the
+ * code into a session only with the browser's own PKCE verifier (RFC 7636), kept by the page that started the sign-in under PKCE_VERIFIER_KEY; the old
+ * road only when the Rust road is not ready. No screen of the site starts a social sign-in today, so without a verifier the answer stays the old one.
+ */
+export const PKCE_VERIFIER_KEY = "anexo.pkce.verifier";
+export async function exchangeSignInCode<T extends { token: string; refresh_token?: string | null; expires_at?: number | null }>(code: string, extra: Record<string, unknown> = {}): Promise<T> {
+  let verifier = "";
+  try { verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY) || ""; sessionStorage.removeItem(PKCE_VERIFIER_KEY); } catch { verifier = ""; }
+  const a = await publicDoor<T>("auth.oauth.callback", { code, code_verifier: verifier }, { path: "/api/auth/oauth/callback", body: { ...extra, code } });
+  if (a?.token && a.refresh_token) storeRefresh(a.refresh_token, a.expires_at);
+  return a;
+}
+
 export function changePassword(current: string, next: string): Promise<{ ok: boolean }> {
   return meDoor("me.password.change", { current_password: current, new_password: next }, { path: "/api/auth/change-password", body: { current_password: current, new_password: next } });
 }

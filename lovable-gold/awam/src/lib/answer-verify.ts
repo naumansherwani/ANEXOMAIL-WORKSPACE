@@ -33,7 +33,7 @@ export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_
 /** S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact names only; equal to SIGNED_EXACT in server/rust/ansign_core.rs (a test keeps them equal). */
 export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh"];
 /** S2 and S3 (13 Dec 2026): every other door before sign-in. Equal to SIGNED_EXACT_S2 in server/rust/ansign_core.rs (a test keeps them equal). They need the key page to say "acct":1. */
-export const PUBLIC_VERIFIED_S2: readonly string[] = ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem"];
+export const PUBLIC_VERIFIED_S2: readonly string[] = ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.oauth.callback", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem"];
 /** S2 and S3 (13 Dec 2026): the passkey doors that need a session. Exact names; equal to SIGNED_EXACT_AFTER in server/rust/ansign_core.rs (a test keeps them equal). */
 export const AFTER_VERIFIED: readonly string[] = ["auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"];
 export const DATA_UNAVAILABLE = "Data unavailable";
