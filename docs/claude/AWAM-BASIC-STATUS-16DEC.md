@@ -98,3 +98,10 @@ UPDATE 16 Dec 2026 20:3x PKT (his paste of 20:31):
 | O-72 an old Pro with 3 links keeps them | OPEN, his word (remove or keep) |
 | His 390 / 820 looks | OPEN, before launch |
 | Bun-only endpoints | 6: billing-sync 5 (next by his 07:29 word: the PLAN shown to him first, Polar untouched), old trial 1 (rebuilt at the end) |
+
+
+## 17 Dec 2026, 05:0x PKT
+- Red Delete button contrast (A11Y-1): GREEN, seen live 4.97:1.
+- Billing-sync 5: plan written (docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md), waits for his haan.
+- 100% slow-down: waits for his unfreeze line (advice given: attach_glue.rs only, download stream only, big files only, never a refusal).
+- O-71: advice = sign-in stays open, the limit is on trusted status. O-72: advice = keep old links, no new link above 2.
