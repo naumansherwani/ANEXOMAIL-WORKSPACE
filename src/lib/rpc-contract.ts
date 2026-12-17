@@ -23,6 +23,8 @@ export const PROC_MIN_PLAN = {
   "mail.handoff.delete": "pro",
   "calendar.availability": "pro",
   "calendar.focus": "pro",
+  // audit 17 Dec 2026: the server refuses calendar.load for Basic since his 16 Dec 20:31 haan (cal_core.rs pro_only_cal_proc); the contract follows
+  "calendar.load": "pro",
   "calendar.rates": "pro",
   "calendar.rates.set": "pro",
   "calendar.files.list": "pro",

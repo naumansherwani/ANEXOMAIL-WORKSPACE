@@ -157,3 +157,4 @@ His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO,
 - TD-8 An untrusted device could sign out the trusted devices and so make itself trusted: now refused (sessx_glue.rs pair_trust, sessx_core.rs may_end). Gate BL-AWAM-TI-110.
 - TD-9 An untrusted device could change the password, which signs every other device out (same take-over): now refused; the owner uses a trusted device or Forgot password (acctx_glue.rs). Gate BL-AWAM-TI-111.
 - TD-10 A forgotten old sign-in (never expires) held a trusted place for ever and could keep the owner's new device untrusted: a device not seen for 30 days holds no place (sessx_core.rs is_stale). Gate BL-AWAM-TI-112.
+- 17 Dec 2026 05:4x PKT: TD-1..TD-10 GREEN live (his WEB paste + my live Chrome on basic.test).

@@ -755,8 +755,8 @@ d5ff29c69418249c2b75a09ecbf5516011b1012c2c8009e437956ac33a2f50b0  awam/src/lib/r
 a03e9b6fa0a9839b5b820d0da728d3c9a77088cc4053a45c0724a6275a638cfd  awam/src/lib/revenue.ts
 be4189a43830b343b98c67144079f67b443d0a5c5aebe8de5748272163937f8e  awam/src/lib/rooms.test.ts
 40f078f91f5efb459780c9f3c285cbec596f14fd23378aeaee9633f0a76aa1ba  awam/src/lib/rooms.ts
-0587e9715a9304bba0b0ca43187360e8861cbaebd474c5ac294cae83d305a7fc  awam/src/lib/rpc-contract.test.ts
-f3a94954beb19c2e19ada3269924a01dcda3d41260daf2a394aae64aa45d2169  awam/src/lib/rpc-contract.ts
+00580f8dc36581356cb4afa1a7ef1a82295923e1e7fa54885e2acb81504fd606  awam/src/lib/rpc-contract.test.ts
+ffc9c1bd3ee846f004b695e132afe8edd6aca5f333ee4a6f3b7084523de45b68  awam/src/lib/rpc-contract.ts
 021d00205424202fe4a351e97ddd0fe632ef8ccb4fbc0a99e021961acf2345f4  awam/src/lib/rpc.ts
 52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
 07ac92a17bb72b47c959a2867163fc2a7883b992c5e73de7173784c263844987  awam/src/lib/security-platform.ts

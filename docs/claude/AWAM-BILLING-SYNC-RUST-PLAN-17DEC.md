@@ -10,7 +10,7 @@ billing.subscription, billing.invoices, billing.portal, billing.settle (main.rs)
 ## The 5 that are still Bun only (server/routes/billing-sync.ts)
 | # | Route | What it does | Risk |
 |---|---|---|---|
-| B1 | GET /api/auth/intent/:id | the "checkout done?" page reads the state of one intent | low, read only |
+| B1 | GET /api/billing/intent/:id | the "checkout done?" page reads one intent (owner only); if it is still open it scans the Polar receipt events, else asks Polar for the checkout, then billing_intent_confirm (CORRECTED 17 Dec: not read only) | medium, money step |
 | B2 | POST /api/billing/sync | every minute: claims open intents (billing_sync_claim), asks Polar for the truth, confirms or retries (billing_intent_confirm, billing_sync_touch, billing_sync_fail, billing_sync_abandon_stale) | medium, money truth |
 | B3 | POST /api/auth/intent | writes the intent row FIRST (billing_intent_open), then opens a Polar checkout (/v1/checkouts/), attaches it (billing_intent_attach_checkout) | high, starts a payment |
 | B4 | POST /api/billing/guest-intent | the same for a visitor without an account (billing_guest_intent_open) | high |
@@ -37,7 +37,7 @@ His SQL and WEB pastes, parity test pass, my live Chrome look (read only; I neve
 
 ## His 17 Dec 2026 04:57 word: every line below to the gates (each line = one checklist line BILL-n, gate id BL-AWAM-BILL-n)
 His words: "YEH LIST EK EK LINE EK EK WORD GATES KO DO"; on the SQL doors: "BUN TAB RETIRE HOTA HAIN JAB WEBSITE TOOTAY NAHI AUR SAB KUCH SAHI CHAL RAHA HAI".
-- BILL-1 The five routes: B1 "Checkout ho gaya?" page (low risk, read only); B2 every minute asks Polar for the truth (medium); B3 checkout for a signed-in user (high); B4 checkout for a visitor without an account (high); B5 plan upgrade or downgrade (highest).
+- BILL-1 The five routes: B1 "Checkout ho gaya?" page (CORRECTED 17 Dec 05:4x after reading the Bun code: not read only; for an intent still open it asks the payment truth and confirms the payment, so it is a money step, medium risk); B2 every minute asks Polar for the truth (medium); B3 checkout for a signed-in user (high); B4 checkout for a visitor without an account (high); B5 plan upgrade or downgrade (highest).
 - BILL-2 SAME SQL DOORS: the Rust twins call exactly the SQL doors Bun calls today (billing_intent_open, billing_intent_attach_checkout, billing_intent_confirm, billing_sync_claim, billing_sync_touch, billing_sync_fail, billing_sync_abandon_stale, billing_guest_intent_open, billing_guest_intent_claim, get_billing_subscription, get_billing_invoices).
 - BILL-3 BUN RETIRE RULE (his word): a Bun route is retired only when the website does not break and everything runs right: its Rust twin is GREEN live (his paste + my live look) AND he says so. Until then Bun stays the fallback.
 - BILL-4 HASH: a second press of Pay returns the SAME checkout, a second charge never happens (idempotency key = SHA-256 of account, product and the browser request id).
@@ -46,3 +46,9 @@ His words: "YEH LIST EK EK LINE EK EK WORD GATES KO DO"; on the SQL doors: "BUN 
 - BILL-7 POLAR UNTOUCHED: Polar code (server/rust/polar-payment, pm2 polar-rust-payment) is never touched. Trial is not in this plan.
 - BILL-8 ORDER: lowest risk first: read-only look, B1, B2, B3 and B4, then B5; each step its own install and its own live look.
 - BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay; one test checkout is made by him.
+
+## CORRECTION 17 Dec 2026 05:4x PKT (read in server/routes/billing-sync.ts lines 500-525 and 611-680, his "MERI HAAN" to step 1)
+B1 is NOT read only, as written above before. For an intent that is still open with a checkout it runs pullTruthForIntent: it scans the
+newest 50 Polar receipt events, else asks Polar for the checkout, refuses a product that does not match, and calls billing_intent_confirm.
+So B1 is a money step (medium risk), the same family as B2. The Rust billing.settle door already exists (main.rs) for paid and stuck intents
+but does not ask Polar. B1 code therefore waits for the read-only look (step 1, billing-look.sh) and his word on the B1 design; nothing coded.

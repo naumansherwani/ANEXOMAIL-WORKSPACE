@@ -148,3 +148,32 @@ S1 Company account (AW-DOMAIN-SETUP, AUTH-65..72, 77) -> S2 Company rename (AW-R
 
 ## HIS 16 Dec 2026 03:02-03:07 PKT WORD: BUSINESS AND BUSINESS PRO LOOK (BL-AWAM-BSK)
 The approved Hub demo colours for Business and Business Pro (each its own token block, colours only, nothing moves, widgets and icon tiles and greeting art like Max). Written and tested 16 Dec; GREEN only after his WEB line and my live look. Then S1 of AW-ONB as written above.
+
+## STATUS 17 Dec 2026 05:4x PKT (his 05:28 word: "REPO AJJ KO DATE KE SAATH ORIGINAL KE BLUEPRINT MAIN INTACT RAKHO ... NEW NUMBERS BLUEPRINT KO NAHI DAINA HAI EXISTING MAIN YEH BLUEPRINT KO SUBPHASES LAGAO")
+The work of 15 to 17 Dec placed as SUB-PHASES under the existing 16 rows. No new row number. GREEN = live on his server (his paste and/or my live Chrome).
+The names BL-AWAM-BSK, BPS, TI, DNS are only gate-id prefixes of these sub-phases, not new phases.
+
+| Row (original) | Sub-phase | State, date |
+|---|---|---|
+| 1 P7-AUTH AW-SIGNIN | S5 TWO-ID (company address sign-in) | GREEN 15 Dec 05:13 |
+| 1 P7-AUTH AW-SIGNIN | O-71 trusted devices (sign-in never refused, trust by plan, 12 hours, no vault, take-over closed) | GREEN 17 Dec 05:3x (his paste, my live Chrome: 2 of 2 trusted, both trusted, engine sends trust) |
+| 1 P7-AUTH AW-SIGNIN | AUTH-76 his own sign-in with a company address | parked by his word |
+| 2 P7-AUTH T7 DBSC | observe mode; first real binding seen ("Bound to this device") | GREEN 14 Dec, binding seen 16 Dec |
+| 3 P7-AUTH S4 | two-step routes retired, social callback Rust twin | GREEN 16 Dec 06:3x |
+| 10 P7 AW-MIGRATE (Bun zero) | Basic 137 / 131 Rust / 6 Bun (billing-sync 5 = B1..B5, old trial 1) | B plan written, BILL-1..9 at the gates, read-only look written 17 Dec; code waits |
+| 11 P8 AW-BILL | Polar | parked, Polar never touched |
+| 12 P9 AW-ONB | AW-DOMAIN-SETUP S1 step AW-DNS-PROVIDERS (E247 + wiring) | GREEN 16 Dec 22:5x |
+| 12 P9 AW-ONB | E243 mailbox owner ("Make me the owner") | GREEN 15 Dec 07:3x |
+| 12 P9 AW-ONB | S1 steps 3 and 4, S2 rename, S3 Hub and short addresses | NOT in code |
+| 13 P10 AW-PREM | Business and Business Pro look (BSK) | GREEN 16 Dec 03:2x |
+| 13 P10 AW-PREM | Basic and Pro look (BPS, options C and B) | GREEN 16 Dec 05:0x |
+| 13 P10 AW-PREM | strict tier isolation T1..T9, F1/F3/F5/F6, upgrade line + Billing button, T3b-4 | GREEN 17 Dec 01:2x to 02:3x |
+| 13 P10 AW-PREM | Business Premium look (Carbon and Copper, clock, sidebar light, scroll bar, amber, PM-LOOK-1/2, A11Y-1) | GREEN 17 Dec 04:2x to 05:0x |
+| 14 P10 AW-LIMITS | E244 personal retired, E245 transfer meter, E246 booking links, calendar split, trusted line | GREEN 16 Dec |
+| 14 P10 AW-LIMITS | E248 booking links and rooms by package (C1, C2) | GREEN 17 Dec 02:1x |
+| 14 P10 AW-LIMITS | E249 meeting record and cost (C4, C5) | GREEN 17 Dec 03:3x (C4 ticks not seen live: no meeting on the test account) |
+| 14 P10 AW-LIMITS | O-72 old Pro 3 links kept | GREEN 17 Dec by his word |
+| 14 P10 AW-LIMITS | 100% transfer slow-down | waits for his unfreeze line (attach_glue.rs, none recorded) |
+| 4..9, 15, 16 | files, AW-DX, mail areas, ANEXOChat, ORG-S3, ORG-S4, Rule 52 leftovers, trial | unchanged, NOT in code |
+
+Deep audit of mixing (17 Dec): docs/claude/AWAM-MIX-AUDIT-17DEC.md (no package or side mixed; one browser contract line fixed).
