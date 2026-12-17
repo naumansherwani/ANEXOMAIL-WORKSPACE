@@ -123,9 +123,9 @@ His words: "YEH DATABASE MAIN HER KEEMAT PE LIKHE GAY KE DO ACCOUNTS LOGIN KARAY
 | 4 | P7 wave D | Files 11 | NOT in code | after rows 1 to 3 |
 | 5 | AW-DX (with P7 wave D) | Export and Delete, bring-in from Gmail and Outlook, Org one-click export (O-22); Hub U13 attaches | demo only (DX demo lines), no code | with row 4 |
 | 6 | P7 wave E (AW4) | Mail areas and the new mailbox look (his demo first) | NOT in code | after rows 4 and 5 |
-| 7 | P11 AW-R52-D (wave F) | ANEXOChat with MoQ, 141 endpoints | NOT in code | his long slot |
-| 8 | P7-ORG ORG-S3 (ORG-138..146) | Parked lines and the role button | NOT in code (no gate ids 138..146 yet); ORG-1..137 and 148..184 registered and in code | his word |
-| 9 | P7-ORG ORG-S4 (ORG-147) | Hub lane | NOT in code (no gate id 147) | his word |
+| 7 | P7-ORG ORG-S3 (ORG-138..146) | Parked lines and the role button | NOT in code (no gate ids 138..146 yet); ORG-1..137 and 148..184 registered and in code | his word |
+| 8 | P7-ORG ORG-S4 (ORG-147) | Hub lane | NOT in code (no gate id 147) | his word |
+| 9 | P11 AW-R52-D (wave F) | ANEXOChat with MoQ, 141 endpoints | NOT in code | his long slot (moved from 7 to 9 by his 17 Dec 05:50 word) |
 | 10 | P7 AW-MIGRATE end (IO-R3) | Bun to zero, per package | partly: 162 + Org 21 + sign-in 17 + wave B 17 on Rust | after rows 4 to 7 |
 | 11 | P8 AW-BILL | Polar | parked, Polar code never touched | he creates the Polar products |
 | 12 | P9 AW-ONB | People and domain | NOT in code | after row 10 |
@@ -174,6 +174,11 @@ The names BL-AWAM-BSK, BPS, TI, DNS are only gate-id prefixes of these sub-phase
 | 14 P10 AW-LIMITS | E249 meeting record and cost (C4, C5) | GREEN 17 Dec 03:3x (C4 ticks not seen live: no meeting on the test account) |
 | 14 P10 AW-LIMITS | O-72 old Pro 3 links kept | GREEN 17 Dec by his word |
 | 14 P10 AW-LIMITS | 100% transfer slow-down | waits for his unfreeze line (attach_glue.rs, none recorded) |
-| 4..9, 15, 16 | files, AW-DX, mail areas, ANEXOChat, ORG-S3, ORG-S4, Rule 52 leftovers, trial | unchanged, NOT in code |
+| 4..9, 15, 16 | files, AW-DX, mail areas, ORG-S3 (now row 7), ORG-S4 (now row 8), ANEXOChat (now row 9), Rule 52 leftovers, trial | unchanged, NOT in code |
 
 Deep audit of mixing (17 Dec): docs/claude/AWAM-MIX-AUDIT-17DEC.md (no package or side mixed; one browser contract line fixed).
+
+## HIS 17 Dec 2026 05:50 PKT WORD: ROWS 7, 8, 9 RE-ORDERED (no new number)
+His words on the status table: P11 ANEXOChat "YEH NUMBER 9 PE LEKE JAO"; ORG-S3 "YEH NUMBER 7"; ORG-S4 "YEH NUMBER 8 PE AYE GA".
+Order now: 7 = P7-ORG ORG-S3 (parked lines and the role button), 8 = P7-ORG ORG-S4 (Hub lane), 9 = P11 AW-R52-D ANEXOChat with MoQ. Everything else unchanged.
+His full list of 17 Dec 05:28 (every part) is mapped line by line to the repo file that holds it: docs/claude/AWAM-HIS-LIST-17DEC-MAP.md.

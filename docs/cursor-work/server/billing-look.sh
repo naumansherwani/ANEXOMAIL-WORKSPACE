@@ -43,7 +43,7 @@ echo "== 7. who calls the Bun minute job (/api/public/billing/sync)"
 ( crontab -l 2>/dev/null; cat /etc/cron.d/* 2>/dev/null ) | grep -n "billing/sync" | sed -E 's/(x-anexomail-cron:)[^"'"'"' ]+/\1<hidden>/g' | cut -c1-160 || true
 [ -z "$( ( crontab -l 2>/dev/null; cat /etc/cron.d/* 2>/dev/null ) | grep 'billing/sync')" ] && echo "   no cron line found"
 
-echo "== 8. Rust billing doors answer (no sign-in: 401 = the door exists, 404 = not in this engine)"
+echo "== 8. Rust engine answers the billing doors without a sign-in (401 = the engine is up; WITHOUT a sign-in it says 401 for every door, so this does not prove a door exists)"
 for p in billing.subscription billing.state billing.settle billing.intentState; do
   c="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{}' "http://127.0.0.1:3200/rpc/$p" 2>/dev/null)"
   echo "   $p : ${c:-?}"

@@ -52,3 +52,11 @@ B1 is NOT read only, as written above before. For an intent that is still open w
 newest 50 Polar receipt events, else asks Polar for the checkout, refuses a product that does not match, and calls billing_intent_confirm.
 So B1 is a money step (medium risk), the same family as B2. The Rust billing.settle door already exists (main.rs) for paid and stuck intents
 but does not ask Polar. B1 code therefore waits for the read-only look (step 1, billing-look.sh) and his word on the B1 design; nothing coded.
+
+## STEP 1 RESULT: his paste of billing-look.sh (17 Dec 2026 05:50 PKT), read line by line
+- billing intents: 55, all state open, all with a checkout, all older than 1 day (10 of a signed-in account, 45 of a visitor). None paid, none entitled through this table.
+- NO cron line calls the Bun minute job (/api/public/billing/sync): B2 does not run on his server today; open intents are never swept by Bun.
+- No billing line in the E225 system ledger yet (BILL-5 needs its own line when B1..B5 are built).
+- Env names set: POLAR_ACCESS_TOKEN, CRON_SECRET, POLAR_SUCCESS_URL, the receipt secret, 18 product ids (plan, move-in, priority support), incl. old personal plan products. Values never printed.
+- Rust engine up (401 without a sign-in; that does not prove each door, see the corrected legend). polar-rust-payment online, 0 restarts (never touched).
+- Meaning (no guess presented as fact): the 55 look like checkouts that were opened and not paid; whether any of them was paid at Polar is NOT known from this look. B1 / B2 design is shown to him before any code.
