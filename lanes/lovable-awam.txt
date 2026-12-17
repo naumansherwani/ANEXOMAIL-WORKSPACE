@@ -769,6 +769,7 @@ src/lib/transfer-meter.ts
 src/lib/travel.test.ts
 src/lib/travel.ts
 src/lib/trial.ts
+src/lib/trusted-devices-o71.test.ts
 src/lib/trusted-devices-pure.ts
 src/lib/use-drag-scroll.ts
 src/lib/use-pro-calendar.ts

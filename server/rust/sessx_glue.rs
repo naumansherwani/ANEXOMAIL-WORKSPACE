@@ -97,6 +97,53 @@ fn name_rows(mut rows: Value) -> Value {
     rows
 }
 
+/// O-71 (his 17 Dec 2026 word): the plan's trusted-device number for this account (resolve_plan, the same door every Rust area asks).
+/// A failed lookup gives no limit: nobody is ever made untrusted on a guess.
+pub(crate) async fn trusted_limit(uid: &str, email: &str) -> Option<usize> {
+    let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": uid, "_email": email })).await.ok()?;
+    sc::trusted_device_limit(plan.as_str()?)
+}
+
+/// O-71: every listed device gets trusted = true or false (the oldest devices up to the plan number are trusted). Returns how many are trusted.
+fn mark_trust(mut rows: Value, limit: Option<usize>) -> (Value, usize) {
+    let ids: Vec<(String, Option<i64>)> = rows
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|r| {
+                    let id = r.get("id").and_then(|x| x.as_str())?.to_string();
+                    let t = r.get("created_at").and_then(|x| x.as_str()).and_then(sc::parse_iso_ms);
+                    Some((id, t))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let trusted = sc::trusted_ids(&ids, limit);
+    if let Some(a) = rows.as_array_mut() {
+        for r in a.iter_mut() {
+            let is = r.get("id").and_then(|x| x.as_str()).map(|id| trusted.iter().any(|t| t == id)).unwrap_or(false);
+            if let Some(o) = r.as_object_mut() {
+                o.insert("trusted".into(), json!(is));
+            }
+        }
+    }
+    (rows, trusted.len())
+}
+
+/// O-71: is THIS sign-in session trusted, and when did it begin. None = not known (the list could not be read): the caller then does nothing.
+pub(crate) async fn session_trust(uid: &str, email: &str, sid: &str) -> Option<(bool, Option<i64>)> {
+    let limit = trusted_limit(uid, email).await;
+    let v = crate::sb_rpc("session_list233", json!({ "p_user": uid, "p_sid": sid })).await.ok()?;
+    if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        return None;
+    }
+    let (rows, _) = mark_trust(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([]))), limit);
+    let row = rows.as_array()?.iter().find(|r| r.get("id").and_then(|x| x.as_str()).map(|i| i.eq_ignore_ascii_case(sid)) == Some(true))?.clone();
+    let trusted = row.get("trusted").and_then(|x| x.as_bool()).unwrap_or(true);
+    let created = row.get("created_at").and_then(|x| x.as_str()).and_then(sc::parse_iso_ms);
+    Some((trusted, created))
+}
+
 /// T7: a session whose device key is bound (SQL E239) carries bound = true; every other row carries bound = false. Nothing else of the binding leaves the engine.
 fn mark_bound(mut rows: Value, bound: &[String]) -> Value {
     if let Some(a) = rows.as_array_mut() {
@@ -111,7 +158,7 @@ fn mark_bound(mut rows: Value, bound: &[String]) -> Value {
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
-    let (uid, _email) = match crate::auth_user(token).await {
+    let (uid, email) = match crate::auth_user(token).await {
         Some(v) => v,
         None => return fail(StatusCode::UNAUTHORIZED, "unauthorized"),
     };
@@ -130,7 +177,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             match door("session_list233", json!({ "p_user": uid, "p_sid": sid })).await {
                 Ok(v) => {
                     let bound = crate::dbscx_glue::bound_sids(&uid).await;
-                    crate::ok(mark_bound(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([]))), &bound)).into_response()
+                    let limit = trusted_limit(&uid, &email).await;
+                    let (rows, _) = mark_trust(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([]))), limit);
+                    crate::ok(mark_bound(rows, &bound)).into_response()
                 }
                 Err(r) => r,
             }
@@ -214,6 +263,22 @@ mod tests {
         assert_eq!(door_reason("<html>bad gateway</html>"), "no database answer (transport)");
         let long = format!(r#"{{"code":"X","message":"{}"}}"#, "m".repeat(500));
         assert!(door_reason(&long).len() < 200);
+    }
+
+    #[test]
+    fn the_oldest_devices_up_to_the_plan_number_are_trusted() {
+        let rows = json!([
+            {"id": "new", "created_at": "2026-12-17T03:00:00+00:00", "current": true},
+            {"id": "old1", "created_at": "2026-12-10T03:00:00+00:00"},
+            {"id": "old2", "created_at": "2026-12-12T03:00:00.5+00:00"}
+        ]);
+        let (out, n) = mark_trust(rows.clone(), Some(2));
+        assert_eq!(n, 2);
+        let t = |id: &str| out.as_array().unwrap().iter().find(|r| r["id"] == id).unwrap()["trusted"].as_bool().unwrap();
+        assert!(t("old1") && t("old2") && !t("new"));
+        let (all, n_all) = mark_trust(rows, None);
+        assert_eq!(n_all, 3);
+        assert!(all.as_array().unwrap().iter().all(|r| r["trusted"] == true));
     }
 
     #[test]

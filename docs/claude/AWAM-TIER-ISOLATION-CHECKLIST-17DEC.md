@@ -138,3 +138,17 @@ His words: "Carbon & Copper ... YEH WALA APPROVED HAAN HAI MERI YEH CODES LIKHO,
 - PM-LOOK-1 (his 17 Dec 04:28 word, CEO look of every sidebar section on the Premium test account): the plan label on the dashboard and the This device line on Account wore the cyan accent of the default look; on Premium --cyan-accent = light copper #F2C2A0 (also the focus outline). Gate BL-AWAM-TI-98.
 - PM-LOOK-2 (same look): Org overview Seats used showed the raw plan id business_premium and Work execution chain showed "business_premium · 5000 open objects"; planDisplayName in plan-surface.ts gives the package name (every package), an unknown id shows nothing. Gates BL-AWAM-TI-99..101.
 - A11Y-1 (his 17 Dec 04:38 word): the solid red button and badge use --destructive-fill oklch(0.55 0.19 25), about 5:1 with the white text (was 3.9:1), every package. Gate BL-AWAM-TI-102.
+
+## O-71 trusted devices (his 17 Dec 2026 04:57 word: "THEEK HAI HAAN HAI ... ABHI BANE GA"), WRITTEN AND TESTED, NOT INSTALLED
+- TD-1 Sign-in is never refused for trust; the limit is on trust. Oldest live devices up to the plan number are trusted (server/rust/sessx_core.rs trusted_ids). Gate BL-AWAM-TI-103.
+- TD-2 Numbers equal the plan cards: Basic 2, Pro 4, Business 10, Business Pro 50; Premium and Max no limit (sessx_core.rs trusted_device_limit). Gate BL-AWAM-TI-104.
+- TD-3 An untrusted device stays signed in for at most 12 hours: auth.refresh ends an old untrusted session for real (loginx_glue.rs). Gate BL-AWAM-TI-105.
+- TD-4 An untrusted device gets no ANEXOChat device vault entry (device_glue.rs device_not_trusted). Gate BL-AWAM-TI-106.
+- TD-5 session.list marks every device trusted true or false (sessx_glue.rs mark_trust). Gate BL-AWAM-TI-107.
+- TD-6 Account page: "Not trusted" mark and "2 of 2 trusted devices. Remove one to trust this device." (account-sessions-pure.ts, trusted-devices-pure.ts). Gate BL-AWAM-TI-108.
+- TD-7 Installer: device needs sessx (rust-engine-install.sh). Gate BL-AWAM-TI-109.
+
+## O-72 old Pro accounts with 3 booking links = GREEN by his word (17 Dec 2026 04:57: "YEH GREEN MARK KERO TUMHARI BAAT MAAN LI HAI")
+- The old links stay (grandfather), no new link above 2 (E246 wall already does it, GREEN 16 Dec). No code.
+
+## Billing-sync plan lines BILL-1..BILL-9 (his 17 Dec 04:57 word: every line to the gates), PLAN ONLY, gate ids BL-AWAM-BILL-1..9 look into docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md.

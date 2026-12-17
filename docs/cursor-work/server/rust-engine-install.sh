@@ -93,9 +93,10 @@ MODS="${MODS# }"
 case " $MODS " in *" ansign "*) case " $MODS " in *" wtrpc "*) ;; *) echo "FAIL: module ansign needs module wtrpc (the session key for the answer MAC); install both"; exit 2;; esac;; esac
 # ORG-S3W (13 Dec 2026): wtrpc signs the answers of verified doors through ansign_glue (sign_for_wt), so the dependency holds both ways.
 case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module wtrpc needs module ansign (signed answers over WebTransport); install both"; exit 2;; esac;; esac
+# O-71 (17 Dec 2026): device (chat.device.vault) asks sessx_glue::session_trust, so device needs sessx.
 # T7 (14 Dec 2026): dbscx (device bound sessions). The sign-in answers (loginx, acctx, the passkey doors) call dbscx_glue::offer and the Devices list (sessx) asks
 # dbscx_glue::bound_sids, so these modules travel together; dbscx itself uses sessx_core, the answer signer (the receipt) and the ring crate (ES256).
-for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
+for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign" "device sessx"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
 case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module dbscx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
 # calrec (17 Dec 2026, E249) signs the head of the meeting record with the answer keys (ansign_glue::sign_statement) and reads repeating meetings with cal_core.

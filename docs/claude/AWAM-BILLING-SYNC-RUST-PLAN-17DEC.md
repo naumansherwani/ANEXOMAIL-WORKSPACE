@@ -34,3 +34,15 @@ billing.subscription, billing.invoices, billing.portal, billing.settle (main.rs)
 
 ## Proof for GREEN
 His SQL and WEB pastes, parity test pass, my live Chrome look (read only; I never press Pay), and one test checkout made by him.
+
+## His 17 Dec 2026 04:57 word: every line below to the gates (each line = one checklist line BILL-n, gate id BL-AWAM-BILL-n)
+His words: "YEH LIST EK EK LINE EK EK WORD GATES KO DO"; on the SQL doors: "BUN TAB RETIRE HOTA HAIN JAB WEBSITE TOOTAY NAHI AUR SAB KUCH SAHI CHAL RAHA HAI".
+- BILL-1 The five routes: B1 "Checkout ho gaya?" page (low risk, read only); B2 every minute asks Polar for the truth (medium); B3 checkout for a signed-in user (high); B4 checkout for a visitor without an account (high); B5 plan upgrade or downgrade (highest).
+- BILL-2 SAME SQL DOORS: the Rust twins call exactly the SQL doors Bun calls today (billing_intent_open, billing_intent_attach_checkout, billing_intent_confirm, billing_sync_claim, billing_sync_touch, billing_sync_fail, billing_sync_abandon_stale, billing_guest_intent_open, billing_guest_intent_claim, get_billing_subscription, get_billing_invoices).
+- BILL-3 BUN RETIRE RULE (his word): a Bun route is retired only when the website does not break and everything runs right: its Rust twin is GREEN live (his paste + my live look) AND he says so. Until then Bun stays the fallback.
+- BILL-4 HASH: a second press of Pay returns the SAME checkout, a second charge never happens (idempotency key = SHA-256 of account, product and the browser request id).
+- BILL-5 LEDGER: every change of an intent's state writes one ledger line carrying SHA-256 AND SHA-512.
+- BILL-6 RULE 52: every answer is signed (Ed25519 AND ML-DSA-65, HMAC-SHA256, SHA-256 + SHA-512 seal) and the browser kernel checks it; no checkout opens from an answer without proof.
+- BILL-7 POLAR UNTOUCHED: Polar code (server/rust/polar-payment, pm2 polar-rust-payment) is never touched. Trial is not in this plan.
+- BILL-8 ORDER: lowest risk first: read-only look, B1, B2, B3 and B4, then B5; each step its own install and its own live look.
+- BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay; one test checkout is made by him.

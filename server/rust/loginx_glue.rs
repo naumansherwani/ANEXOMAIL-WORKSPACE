@@ -225,6 +225,20 @@ async fn refresh(input: &Value, h: &HeaderMap) -> Resp {
     };
     if let Some(uid) = j.get("user").and_then(|u| u.get("id")).and_then(|x| x.as_str()).filter(|u| sc::is_uuid(u)) {
         touch(uid, &token, h).await;
+        // O-71 (his 17 Dec 2026 word): a device that is not one of the trusted devices of the plan stays signed in for at most 12 hours.
+        // Sign-in itself is never refused; only an old untrusted session ends here (the real sign-in session is deleted, one ledger line).
+        // Anything unknown (list unreadable, start time unknown, plan unknown) changes nothing.
+        let email = j.get("user").and_then(|u| u.get("email")).and_then(|x| x.as_str()).unwrap_or("");
+        if let Some(sid) = sc::token_sid(&token) {
+            if let Some((false, created)) = crate::sessx_glue::session_trust(uid, email, &sid).await {
+                let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+                if sc::untrusted_session_over(created, now_ms) {
+                    let _ = crate::sb_rpc("session_end233", json!({ "p_user": uid, "p_target": sid, "p_actor_sid": sid })).await;
+                    crate::sessx_glue::forget_session(&sid);
+                    return fail(StatusCode::UNAUTHORIZED, "device_not_trusted", sc::NOT_TRUSTED_MESSAGE);
+                }
+            }
+        }
     }
     crate::ok(json!({ "token": token, "refresh_token": if refresh.is_empty() { Value::Null } else { json!(refresh) }, "expires_at": expires })).into_response()
 }

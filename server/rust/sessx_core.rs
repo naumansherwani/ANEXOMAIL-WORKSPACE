@@ -180,9 +180,122 @@ pub fn error_status(code: &str) -> u16 {
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+// O-71 TRUSTED DEVICES (his 17 Dec 2026 04:57 word: "THEEK HAI HAAN HAI ... ABHI BANE GA"). Sign-in is NEVER refused (the owner must never lock himself out).
+// The limit is on TRUST: the oldest live devices of the account, up to the plan number, are trusted; a device signed in after them is NOT trusted:
+//   * it stays signed in for at most UNTRUSTED_SESSION_HOURS (auth.refresh ends it after that; it may sign in again, still untrusted),
+//   * it gets no ANEXOChat device vault entry (chat.device.vault answers device_not_trusted),
+//   * the Account page says "2 of 2 trusted devices. Remove one to trust this device."
+// Removing a trusted device frees its place: the next oldest device becomes trusted by itself. The numbers equal the plan cards (plan-surface.ts trustedDeviceLimit;
+// a browser test reads both files): Basic 2, Pro 4, Business 10, Business Pro 50; Business Premium and Business Max have no limit (every device trusted).
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+pub const UNTRUSTED_SESSION_HOURS: i64 = 12;
+
+pub fn trusted_device_limit(plan: &str) -> Option<usize> {
+    match plan.trim() {
+        "basic" => Some(2),
+        "pro" => Some(4),
+        "business" => Some(10),
+        "business_pro" => Some(50),
+        _ => None,
+    }
+}
+
+/// The ids that are trusted: the oldest devices (by the time their sign-in session began; an unknown time counts as the newest; ties by id), up to the limit.
+/// No limit = every device is trusted.
+pub fn trusted_ids(rows: &[(String, Option<i64>)], limit: Option<usize>) -> Vec<String> {
+    let mut v: Vec<&(String, Option<i64>)> = rows.iter().collect();
+    v.sort_by(|a, b| a.1.unwrap_or(i64::MAX).cmp(&b.1.unwrap_or(i64::MAX)).then_with(|| a.0.cmp(&b.0)));
+    let take = limit.unwrap_or(usize::MAX);
+    v.into_iter().take(take).map(|r| r.0.clone()).collect()
+}
+
+/// An untrusted session that began UNTRUSTED_SESSION_HOURS ago or more is over. An unknown start time is never treated as over (no one is thrown out on a guess).
+pub fn untrusted_session_over(created_ms: Option<i64>, now_ms: i64) -> bool {
+    match created_ms {
+        Some(c) => now_ms.saturating_sub(c) >= UNTRUSTED_SESSION_HOURS * 3_600_000,
+        None => false,
+    }
+}
+
+/// Plain words of the refusal (no technology word).
+pub const NOT_TRUSTED_MESSAGE: &str =
+    "This device is not one of the trusted devices on your plan, so it stays signed in for up to 12 hours. Remove a trusted device to trust this one.";
+
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y.rem_euclid(400);
+    let mp = if m > 2 { m - 3 } else { m + 9 };
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+/// `2026-12-17T07:54:03(.123456)?(Z|+00:00|+hh:mm|+hh)?` (a space instead of T too) to unix ms; None for any other shape. (Pattern of b5_core.rs, own copy.)
+pub fn parse_iso_ms(s: &str) -> Option<i64> {
+    let b = s.as_bytes();
+    if b.len() < 19 || !(b[10] == b'T' || b[10] == b' ') || b[4] != b'-' || b[7] != b'-' || b[13] != b':' || b[16] != b':' {
+        return None;
+    }
+    let n = |a: usize, z: usize| -> Option<i64> { s.get(a..z)?.parse::<i64>().ok() };
+    let (y, mo, d, h, mi, se) = (n(0, 4)?, n(5, 7)?, n(8, 10)?, n(11, 13)?, n(14, 16)?, n(17, 19)?);
+    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 || se > 60 {
+        return None;
+    }
+    let mut rest = &s[19..];
+    let mut ms = 0i64;
+    if let Some(r) = rest.strip_prefix('.') {
+        let digits: String = r.chars().take_while(|c| c.is_ascii_digit()).collect();
+        let frac = format!("{:0<3}", digits);
+        ms = frac.get(..3)?.parse().ok()?;
+        rest = &r[digits.len()..];
+    }
+    let mut off_min = 0i64;
+    if (rest.len() == 6 && rest.as_bytes()[3] == b':') || rest.len() == 3 {
+        let sign = match rest.as_bytes()[0] { b'+' => 1, b'-' => -1, _ => return None };
+        let hh = rest.get(1..3)?.parse::<i64>().ok()?;
+        let mm = if rest.len() == 6 { rest.get(4..6)?.parse::<i64>().ok()? } else { 0 };
+        off_min = sign * (hh * 60 + mm);
+    } else if !(rest.is_empty() || rest == "Z") {
+        return None;
+    }
+    Some(((days_from_civil(y, mo, d) * 86_400 + h * 3600 + mi * 60 + se) - off_min * 60) * 1000 + ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trusted_devices_follow_the_plan_cards_and_the_oldest_win() {
+        assert_eq!(trusted_device_limit("basic"), Some(2));
+        assert_eq!(trusted_device_limit("pro"), Some(4));
+        assert_eq!(trusted_device_limit("business"), Some(10));
+        assert_eq!(trusted_device_limit("business_pro"), Some(50));
+        assert_eq!(trusted_device_limit("business_premium"), None);
+        assert_eq!(trusted_device_limit("business_max"), None);
+        let rows = vec![("c".to_string(), Some(300)), ("a".to_string(), Some(100)), ("x".to_string(), None), ("b".to_string(), Some(200))];
+        assert_eq!(trusted_ids(&rows, Some(2)), vec!["a".to_string(), "b".to_string()]);
+        assert_eq!(trusted_ids(&rows, None).len(), 4);
+        assert_eq!(trusted_ids(&rows, Some(0)).len(), 0);
+        // ties by id, an unknown time counts as the newest
+        let tie = vec![("z".to_string(), Some(5)), ("y".to_string(), Some(5)), ("n".to_string(), None)];
+        assert_eq!(trusted_ids(&tie, Some(2)), vec!["y".to_string(), "z".to_string()]);
+    }
+
+    #[test]
+    fn an_untrusted_session_ends_after_twelve_hours_never_on_a_guess() {
+        let start = parse_iso_ms("2026-12-17T00:00:00+00:00").unwrap();
+        assert!(!untrusted_session_over(Some(start), start + 11 * 3_600_000));
+        assert!(untrusted_session_over(Some(start), start + 12 * 3_600_000));
+        assert!(!untrusted_session_over(None, i64::MAX));
+        assert_eq!(parse_iso_ms("2026-12-17T05:00:00.123456+05:00"), Some(start + 123));
+        assert_eq!(parse_iso_ms("2026-12-17 00:00:00Z"), Some(start));
+        assert_eq!(parse_iso_ms("2026-12-17T00:00:00+00"), Some(start));
+        assert_eq!(parse_iso_ms("not a time"), None);
+        assert!(!NOT_TRUSTED_MESSAGE.to_lowercase().contains("session id"));
+    }
 
     fn b64url(bytes: &[u8]) -> String {
         const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";

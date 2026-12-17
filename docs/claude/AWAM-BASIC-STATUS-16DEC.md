@@ -105,3 +105,11 @@ UPDATE 16 Dec 2026 20:3x PKT (his paste of 20:31):
 - Billing-sync 5: plan written (docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md), waits for his haan.
 - 100% slow-down: waits for his unfreeze line (advice given: attach_glue.rs only, download stream only, big files only, never a refusal).
 - O-71: advice = sign-in stays open, the limit is on trusted status. O-72: advice = keep old links, no new link above 2.
+
+## 17 Dec 2026, 05:1x PKT (his 04:57 words)
+| Item | State |
+|---|---|
+| O-72 old Pro 3 links | GREEN by his word (kept, no new link above 2, E246) |
+| O-71 trusted devices | IN CODE (Rust sessx, loginx, device + Account page), NOT INSTALLED |
+| 100% slow-down unfreeze line | NOT recorded: CORE-UNFREEZE-OK.txt has no line for attach_glue.rs; the sample is advice only, not in code, not on his server |
+| Billing-sync plan | BILL-1..9 given to the gates; code only after his haan |

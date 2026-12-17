@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api";
 import { rpc, rpcOrRest } from "@/lib/rpc";
-import { boundMark, browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, type DeviceSession } from "@/lib/account-sessions-pure";
+import { boundMark, browserName, sessionEndErrorText, sessionLooksLikeServer, sessionMeta, sessionTitle, trustMark, trustSummary, type DeviceSession } from "@/lib/account-sessions-pure";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { exportErrorMessage, startExport } from "@/lib/account-export";
@@ -120,6 +120,7 @@ function AccountPage() {
   });
 
   const visibleSessions = (sessions.data ?? []).filter((s) => !sessionLooksLikeServer(s));
+  const trust = trustSummary(visibleSessions);
 
   // E24 — account deletion (request → 7-day wait → founder-run purge)
   const deletion = useQuery<DeletionState, ApiError>({
@@ -509,7 +510,7 @@ function AccountPage() {
           <p className="ax-caption mt-1">
             Browsers that signed in. Revoke one and that device signs out. Server checks are not listed.
           </p>
-          <TrustedDevicesLine devices={visibleSessions.length} loaded={!sessions.isPending && !sessions.error} />
+          <TrustedDevicesLine devices={visibleSessions.length} trusted={trust?.trusted ?? null} currentUntrusted={trust?.currentUntrusted ?? false} loaded={!sessions.isPending && !sessions.error} />
 
           <div className="mt-ax-3">
             {sessions.isLoading ? (
@@ -533,6 +534,15 @@ function AccountPage() {
                         {s.current && (
                           <span className="ml-2 rounded-full bg-cyan-accent/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-accent">
                             This device
+                          </span>
+                        )}
+                        {trustMark(s) && (
+                          <span
+                            className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500"
+                            title="Not one of the trusted devices on your plan"
+                            data-ax-untrusted
+                          >
+                            {trustMark(s)}
                           </span>
                         )}
                         {boundMark(s) && (

@@ -14,6 +14,8 @@ export type DeviceSession = {
   known?: boolean;
   /** T7 (SQL E239): the sign-in session holds a key in this device's own secure hardware (device bound session). Only Chrome-based browsers can bind today. */
   bound?: boolean;
+  /** O-71 (his 17 Dec 2026 word): one of the plan's trusted devices (the oldest devices up to the plan number). Missing = the engine does not say yet. */
+  trusted?: boolean;
 };
 
 /** What this browser calls itself; the server turns it into "Chrome · Windows". Empty outside a browser. */
@@ -52,6 +54,17 @@ export function sessionMeta(s: DeviceSession, fmt: (iso: string) => string = (is
 /** T7: the plain words of the device binding mark. Shown only for a bound session; an unbound session (Firefox, Safari, older sign-ins) shows nothing. */
 export function boundMark(s: DeviceSession): string | null {
   return s.bound === true ? "Bound to this device" : null;
+}
+
+/** O-71: the plain mark of a device that is not one of the plan's trusted devices. A trusted device, or an engine that does not say, shows nothing. */
+export function trustMark(s: DeviceSession): string | null {
+  return s.trusted === false ? "Not trusted" : null;
+}
+
+/** O-71: how many listed devices are trusted, and whether THIS device is not trusted. null = the engine does not send trust yet (then the old count stays). */
+export function trustSummary(list: DeviceSession[]): { trusted: number; currentUntrusted: boolean } | null {
+  if (!list.length || !list.some((s) => typeof s.trusted === "boolean")) return null;
+  return { trusted: list.filter((s) => s.trusted === true).length, currentUntrusted: list.some((s) => s.current && s.trusted === false) };
 }
 
 /** The door answers short codes; the page says them in plain words. */

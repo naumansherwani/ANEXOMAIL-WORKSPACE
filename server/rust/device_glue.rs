@@ -26,12 +26,19 @@ fn st(v: &Value, k: &str) -> String {
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
-    let user = match crate::auth_user(token).await {
-        Some((id, _)) => id,
+    let (user, email) = match crate::auth_user(token).await {
+        Some((id, em)) => (id, em),
         None => return crate::err(StatusCode::UNAUTHORIZED, "unauthorized", "").into_response(),
     };
     let result: Result<Value, String> = match proc {
         "chat.device.vault" => {
+            // O-71 (his 17 Dec 2026 word): a device that is not one of the plan's trusted devices gets no ANEXOChat device vault entry.
+            // Unknown trust (no session id, list unreadable) changes nothing.
+            if let Some(sid) = dc::jwt_session_id(token) {
+                if let Some((false, _)) = crate::sessx_glue::session_trust(&user, &email, &sid).await {
+                    return crate::ok(json!({ "ok": false, "error": "device_not_trusted" })).into_response();
+                }
+            }
             let mut signals = input.get("signals").cloned().unwrap_or(json!({}));
             if let Some(obj) = signals.as_object_mut() {
                 obj.retain(|k, _| !dc::is_forbidden_signal(k));
