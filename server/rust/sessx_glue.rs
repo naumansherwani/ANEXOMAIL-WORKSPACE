@@ -105,12 +105,23 @@ pub(crate) async fn trusted_limit(uid: &str, email: &str) -> Option<usize> {
 }
 
 /// O-71: every listed device gets trusted = true or false (the oldest devices up to the plan number are trusted). Returns how many are trusted.
-fn mark_trust(mut rows: Value, limit: Option<usize>) -> (Value, usize) {
+fn mark_trust(rows: Value, limit: Option<usize>) -> (Value, usize) {
+    let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+    mark_trust_at(rows, limit, now_ms)
+}
+
+fn mark_trust_at(mut rows: Value, limit: Option<usize>, now_ms: i64) -> (Value, usize) {
     let ids: Vec<(String, Option<i64>)> = rows
         .as_array()
         .map(|a| {
             a.iter()
                 .filter_map(|r| {
+                    // a device not seen for 30 days holds no trusted place (the current device is never stale: it is being seen now)
+                    let current = r.get("current").and_then(|c| c.as_bool()) == Some(true);
+                    let seen = r.get("last_seen_at").and_then(|x| x.as_str()).and_then(sc::parse_iso_ms);
+                    if !current && sc::is_stale(seen, now_ms) {
+                        return None;
+                    }
                     let id = r.get("id").and_then(|x| x.as_str())?.to_string();
                     let t = r.get("created_at").and_then(|x| x.as_str()).and_then(sc::parse_iso_ms);
                     Some((id, t))
@@ -142,6 +153,20 @@ pub(crate) async fn session_trust(uid: &str, email: &str, sid: &str) -> Option<(
     let trusted = row.get("trusted").and_then(|x| x.as_bool()).unwrap_or(true);
     let created = row.get("created_at").and_then(|x| x.as_str()).and_then(sc::parse_iso_ms);
     Some((trusted, created))
+}
+
+/// Review fix O-71: the trust of the caller and of a target device in one read. None = not known.
+async fn pair_trust(uid: &str, email: &str, own: &str, target: &str) -> Option<(bool, bool)> {
+    let limit = trusted_limit(uid, email).await;
+    let v = crate::sb_rpc("session_list233", json!({ "p_user": uid, "p_sid": own })).await.ok()?;
+    if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        return None;
+    }
+    let (rows, _) = mark_trust(name_rows(v.get("sessions").cloned().unwrap_or_else(|| json!([]))), limit);
+    let t = |id: &str| -> Option<bool> {
+        rows.as_array()?.iter().find(|r| r.get("id").and_then(|x| x.as_str()).map(|i| i.eq_ignore_ascii_case(id)) == Some(true))?.get("trusted")?.as_bool()
+    };
+    Some((t(own)?, t(target).unwrap_or(false)))
 }
 
 /// T7: a session whose device key is bound (SQL E239) carries bound = true; every other row carries bound = false. Nothing else of the binding leaves the engine.
@@ -188,6 +213,16 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             let id = input.get("id").and_then(|x| x.as_str()).unwrap_or("").to_ascii_lowercase();
             if !sc::is_uuid(&id) {
                 return fail(StatusCode::BAD_REQUEST, "bad_request");
+            }
+            // Review fix O-71: an untrusted device may not sign out a trusted one (it would make itself trusted). Unknown trust changes nothing.
+            if let Some(own) = sid.as_deref() {
+                if !own.eq_ignore_ascii_case(&id) {
+                    if let Some((caller, target)) = pair_trust(&uid, &email, own, &id).await {
+                        if !sc::may_end(caller, target, false) {
+                            return crate::err(StatusCode::FORBIDDEN, "device_not_trusted", sc::NOT_TRUSTED_END_MESSAGE).into_response();
+                        }
+                    }
+                }
             }
             match door("session_end233", json!({ "p_user": uid, "p_target": id, "p_actor_sid": sid })).await {
                 Ok(v) => {
@@ -279,6 +314,17 @@ mod tests {
         let (all, n_all) = mark_trust(rows, None);
         assert_eq!(n_all, 3);
         assert!(all.as_array().unwrap().iter().all(|r| r["trusted"] == true));
+        // review fix: a forgotten device (not seen for 30 days) gives its place to the new device
+        let now = sc::parse_iso_ms("2026-12-17T04:00:00+00:00").unwrap();
+        let stale = json!([
+            {"id": "new", "created_at": "2026-12-17T03:00:00+00:00", "last_seen_at": "2026-12-17T03:00:00+00:00", "current": true},
+            {"id": "old1", "created_at": "2026-10-01T03:00:00+00:00", "last_seen_at": "2026-10-02T03:00:00+00:00"},
+            {"id": "old2", "created_at": "2026-12-12T03:00:00+00:00", "last_seen_at": "2026-12-16T03:00:00+00:00"}
+        ]);
+        let (o, k) = mark_trust_at(stale, Some(2), now);
+        assert_eq!(k, 2);
+        let t2 = |id: &str| o.as_array().unwrap().iter().find(|r| r["id"] == id).unwrap()["trusted"].as_bool().unwrap();
+        assert!(t2("new") && t2("old2") && !t2("old1"));
     }
 
     #[test]

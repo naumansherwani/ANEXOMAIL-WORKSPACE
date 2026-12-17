@@ -1,7 +1,7 @@
 // O-71 (his 17 Dec 2026 04:57 word: "THEEK HAI HAAN HAI ... ABHI BANE GA"): sign-in is never refused, the limit is on TRUST.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { trustMark, trustSummary, type DeviceSession } from "./account-sessions-pure";
+import { sessionEndErrorText, trustMark, trustSummary, type DeviceSession } from "./account-sessions-pure";
 import { trustedDeviceLine } from "./trusted-devices-pure";
 import { trustedDeviceLimit } from "./plan-surface";
 
@@ -47,5 +47,14 @@ describe("O-71 trusted devices", () => {
     expect(finish).not.toContain("session_trust");
     expect(login).toContain("sc::untrusted_session_over(created, now_ms)");
     expect(readFileSync("server/rust/device_glue.rs", "utf8")).toContain('"error": "device_not_trusted"');
+  });
+
+  test("review fix: an untrusted device cannot take over (sign out a trusted device or change the password), forgotten devices hold no place", () => {
+    const core = readFileSync("server/rust/sessx_core.rs", "utf8");
+    expect(core).toContain("pub fn may_end(caller_trusted: bool, target_trusted: bool, own: bool) -> bool {");
+    expect(core).toContain("pub const STALE_DAYS: i64 = 30;");
+    expect(readFileSync("server/rust/sessx_glue.rs", "utf8")).toContain("if !sc::may_end(caller, target, false) {");
+    expect(readFileSync("server/rust/acctx_glue.rs", "utf8")).toContain("crate::sessx_core::NOT_TRUSTED_PASSWORD_MESSAGE");
+    expect(sessionEndErrorText("device_not_trusted")).toContain("Forgot password");
   });
 });

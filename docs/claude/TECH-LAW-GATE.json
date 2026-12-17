@@ -16617,6 +16617,9 @@
 {"id": "BL-AWAM-BILL-6", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-6 RULE 52: every answer is signed (Ed25519 AND ML-DSA-65, HMAC-SHA256, SHA-256 + SHA-512 seal)", "status": "ok", "why": "Billing-sync plan line 6."},
 {"id": "BL-AWAM-BILL-7", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-7 POLAR UNTOUCHED:", "status": "ok", "why": "Billing-sync plan line 7."},
 {"id": "BL-AWAM-BILL-8", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-8 ORDER: lowest risk first: read-only look, B1, B2, B3 and B4, then B5", "status": "ok", "why": "Billing-sync plan line 8."},
-{"id": "BL-AWAM-BILL-9", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay", "status": "ok", "why": "Billing-sync plan line 9."}
+{"id": "BL-AWAM-BILL-9", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay", "status": "ok", "why": "Billing-sync plan line 9."},
+{"id": "BL-AWAM-TI-110", "file": "server/rust/sessx_glue.rs", "must": "if !sc::may_end(caller, target, false) {", "status": "ok", "why": "O-71 review fix TD-8: an untrusted device cannot sign out a trusted device."},
+{"id": "BL-AWAM-TI-111", "file": "server/rust/acctx_glue.rs", "must": "return fail(StatusCode::FORBIDDEN, \"device_not_trusted\", crate::sessx_core::NOT_TRUSTED_PASSWORD_MESSAGE);", "status": "ok", "why": "O-71 review fix TD-9: an untrusted device cannot change the password (that would sign the trusted devices out)."},
+{"id": "BL-AWAM-TI-112", "file": "server/rust/sessx_core.rs", "must": "pub const STALE_DAYS: i64 = 30;", "status": "ok", "why": "O-71 review fix TD-10: a device not seen for 30 days holds no trusted place."}
 ]
 }

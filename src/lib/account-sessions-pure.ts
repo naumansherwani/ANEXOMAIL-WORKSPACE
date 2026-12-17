@@ -70,6 +70,7 @@ export function trustSummary(list: DeviceSession[]): { trusted: number; currentU
 /** The door answers short codes; the page says them in plain words. */
 export function sessionEndErrorText(code: string | undefined | null, fallback = "Try again in a minute."): string {
   if (code === "session_not_found") return "That device is already signed out.";
+  if (code === "device_not_trusted") return "This device is not trusted, so it cannot sign out a trusted device. Do it from a trusted device, or use Forgot password to sign out everywhere.";
   if (code === "too_many") return "Too many devices were signed out in a short time. Try again in ten minutes.";
   if (code === "bad_request") return "That device could not be found. Refresh the list.";
   return fallback;

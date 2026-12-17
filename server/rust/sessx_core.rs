@@ -175,6 +175,7 @@ pub fn error_status(code: &str) -> u16 {
     match code {
         "bad_request" => 400,
         "session_not_found" => 404,
+        "device_not_trusted" => 403,
         "too_many" => 429,
         _ => 500,
     }
@@ -218,9 +219,30 @@ pub fn untrusted_session_over(created_ms: Option<i64>, now_ms: i64) -> bool {
     }
 }
 
+/// Review fix (17 Dec 2026): a device not seen for STALE_DAYS holds no trusted place (an old forgotten sign-in must never block the owner's
+/// new device). If it comes back it is ranked again by its first sign-in time.
+pub const STALE_DAYS: i64 = 30;
+pub fn is_stale(last_seen_ms: Option<i64>, now_ms: i64) -> bool {
+    match last_seen_ms {
+        Some(t) => now_ms.saturating_sub(t) >= STALE_DAYS * 86_400_000,
+        None => false,
+    }
+}
+
 /// Plain words of the refusal (no technology word).
 pub const NOT_TRUSTED_MESSAGE: &str =
     "This device is not one of the trusted devices on your plan, so it stays signed in for up to 12 hours. Remove a trusted device to trust this one.";
+
+/// Review fix (17 Dec 2026): an untrusted device must never take over the account. It may not end a TRUSTED device, and it may not change
+/// the password (a change signs every other device out, which would make the untrusted device trusted). The owner on a new device still has
+/// two ways: do it from a trusted device, or "Forgot password" (the reset link goes to the recovery inbox and signs out everywhere).
+pub const NOT_TRUSTED_END_MESSAGE: &str = "This device is not trusted, so it cannot sign out a trusted device. Do it from a trusted device, or use Forgot password to sign out everywhere.";
+pub const NOT_TRUSTED_PASSWORD_MESSAGE: &str = "This device is not trusted, so it cannot change the password. Change it from a trusted device, or use Forgot password.";
+
+/// May the caller end the target? Its own session always; an untrusted caller only another untrusted device; a trusted caller any device.
+pub fn may_end(caller_trusted: bool, target_trusted: bool, own: bool) -> bool {
+    own || caller_trusted || !target_trusted
+}
 
 fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
@@ -282,6 +304,23 @@ mod tests {
         // ties by id, an unknown time counts as the newest
         let tie = vec![("z".to_string(), Some(5)), ("y".to_string(), Some(5)), ("n".to_string(), None)];
         assert_eq!(trusted_ids(&tie, Some(2)), vec!["y".to_string(), "z".to_string()]);
+    }
+
+    #[test]
+    fn a_device_not_seen_for_thirty_days_holds_no_trusted_place() {
+        let now = 100 * 86_400_000;
+        assert!(is_stale(Some(now - 30 * 86_400_000), now));
+        assert!(!is_stale(Some(now - 29 * 86_400_000), now));
+        assert!(!is_stale(None, now));
+    }
+
+    #[test]
+    fn an_untrusted_device_cannot_sign_out_a_trusted_one() {
+        assert!(may_end(false, true, true));
+        assert!(!may_end(false, true, false));
+        assert!(may_end(false, false, false));
+        assert!(may_end(true, true, false));
+        assert!(!NOT_TRUSTED_END_MESSAGE.is_empty() && NOT_TRUSTED_PASSWORD_MESSAGE.contains("Forgot password"));
     }
 
     #[test]

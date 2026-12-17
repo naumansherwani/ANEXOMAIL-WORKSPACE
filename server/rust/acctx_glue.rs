@@ -888,6 +888,10 @@ async fn password_change(uid: &str, email: &str, sid: Option<&str>, input: &Valu
     let Some(sid) = sid else {
         return fail(StatusCode::CONFLICT, "sign_in_again", "Sign in again, then change your password.");
     };
+    // Review fix O-71 (17 Dec 2026): a change signs every other device out, which would make an untrusted device trusted. Unknown trust changes nothing.
+    if let Some((false, _)) = crate::sessx_glue::session_trust(uid, email, sid).await {
+        return fail(StatusCode::FORBIDDEN, "device_not_trusted", crate::sessx_core::NOT_TRUSTED_PASSWORD_MESSAGE);
+    }
     if !lc::password_ok(current) {
         return fail(StatusCode::UNAUTHORIZED, "current_password_wrong", ac::CURRENT_WRONG);
     }
