@@ -48,3 +48,32 @@ Order: S0 read-only Polar look of the 55 -> his word -> AA-1..3 + AA-6 (SQL) -> 
 - Whether yearly and Move-In one-time orders also switch ON automatically (proposed yes, same door).
 - What to do with paid-but-old intents found by S0.
 - Sweep interval (proposed 2 minutes).
+
+## 6. His 17 Dec 2026 06:13 PKT word (supersedes "Polar engine untouched" for this work only)
+
+His words: "MAINAY POLAR KI ... KO GHULAM BANYA HUWA HAI YEH WALA MERA WORKING KERTA HAI SYSTEM YANI INTACT SYSTEM KE ANDAR HUMNE AUR BHI ZEDIA ADVANCE KERNA HAI LEKIN KOI TOH TAREEKA HOGA KE POLAR KO GHULAM BANAYA JAYE ... AGAR SUPABASE SOYA HOGA MERA SERVER KARAY GA ALREADY PM2 POLAR RUST PAYMENT BANAA HUWA HAI AUR ISI PM2 KE ANDAR HI BANYE GA."
+Meaning taken: every existing line of the Polar engine stays as it is (intact); the new work is ADDED inside the same program (pm2 polar-rust-payment, :3400), not in Bun and not in a new program; the server must keep working while Supabase is asleep. Still discussion only, code only after his word.
+
+### How his existing system works today (read in server/rust/polar-payment/main.rs)
+
+1. Polar sends a signed paid/changed event to polarpayments.anexomail.com -> Caddy -> :3400.
+2. The engine checks Polar's signature (keys pulled from Polar itself); a bad signature is refused and kept as evidence, never counted.
+3. The event is written to a local file on HIS disk first (fsync), and only then Polar gets 200. Supabase is not needed for this step.
+4. A worker copies each file to the database every 2 seconds; on failure it retries 30s, 2m, 10m, 1h, 6h, then 24h; after 8 tries the file goes to dead/ (kept, replay by hand).
+5. Every 15 minutes the engine ASKS Polar for its subscriptions and repairs any it missed (this is the "Polar is our servant" part: we do not wait, we pull the truth).
+6. A watchdog writes an alert when the queue is older than 10 minutes.
+
+### What is added INSIDE the same program (proposal P1..P8)
+
+| # | Add | Why |
+|---|---|---|
+| P1 | Activation job: after the event reaches the database, the engine itself calls billing_intent_confirm (the one fulfil door). If Supabase is asleep, the activation waits as its own job file on disk and runs by itself the moment Supabase answers. | Account ON without the customer returning. Nothing lost while the database sleeps. |
+| P2 | Never give up on money: dead/ files are retried by themselves once a day for 30 days (today they stop after 8 tries). | A long Supabase outage cannot silently drop a payment. |
+| P3 | Pull more from Polar: reconcile also one-time orders and open checkouts, with paging past 100; open intents every 2 minutes, the rest every 15. | Polar's push is only a hint; our pull is the truth. |
+| P4 | Own proof on HIS disk: every ON, refusal and retry is a line in a local append-only journal with SHA-256 AND SHA-512 chain; its head is signed with Ed25519 AND ML-DSA-65 (own keys of this program, chmod 600); later mirrored to the E225 chain. | Proof exists even while Supabase sleeps (Rule 52). |
+| P5 | Checks before ON: product, amount, currency and intent id must match; mismatch = refusal line + alert, never ON. | Nobody gets a plan he did not pay for. |
+| P6 | Once only: a lock per intent plus the existing entitled state; a second event or a second sweep does nothing. | Stripe rule: one fulfil, many triggers. |
+| P7 | /ready and /metrics also show activation queue depth and oldest waiting payment. | He sees a stuck payment at once. |
+| P8 | One env line turns P1..P3 off; the old checkout-done page road keeps working. | Safe rollback. |
+
+Honest limit: an account cannot be switched ON while Supabase is asleep, because the plan row lives in Supabase and sign-in also needs it; what this design guarantees is that the payment is never lost and the account switches ON by itself the moment Supabase wakes, with proof on his disk the whole time.
