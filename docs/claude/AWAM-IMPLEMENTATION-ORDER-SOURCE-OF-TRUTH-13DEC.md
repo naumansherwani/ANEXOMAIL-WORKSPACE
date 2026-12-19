@@ -264,3 +264,12 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 - E250-14: no touch: the old confirm door is proved unchanged
 - E250-15: DDL guard
 - E250-16: G10 sandbox and live never mixed
+
+### 20 Dec 2026 04:2x PKT: qadam 1 SQL E250 = GREEN BY HIS WORD; qadam 2 P5 + P6 rules written (his 04:12 word: "MERI HAAN HAI AUR YEH HISA GREEN LIKHO")
+- E250: GREEN BY HIS WORD (20 Dec 04:12). His SQL paste was not in his message; CHECK_E250 rows on his live database are not seen by me.
+- Qadam 2 (row 11, P8 AW-BILL, sub-phases P5 and P6): NEW file server/rust/polar-payment/checks.rs (std only, no main.rs or pcp.rs line changed); WRITTEN AND TESTED, NOT INSTALLED (joins the engine at qadam 8 by one mod line and one deploy.sh copy line).
+- P5-1 verdict (product, price, currency, amount in minor units): the same rule as billing_paid_verdict250; the same 16 cases give the same 16 answers in Rust and in E250 (checked on a scratch database).
+- P5-2 to_minor without floating point; P5-3 the ISO 4217 list of E250; P5-4 sandbox and live never mixed (G10).
+- P6-1 only forward per Polar object by Polar's time, revoked is final (G1, G7); P6-2 once-only key with the database id shape (G6); P6-3 canceled and refund keep access to the end of the paid period, revoked ends it (G8, Polar docs).
+- Gate ids BL-AWAM-BILL-P5-1..4, BL-AWAM-BILL-P6-1..4.
+- Next: qadam 3 (P4 journal.rs).

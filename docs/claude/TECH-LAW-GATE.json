@@ -16640,6 +16640,14 @@
     {"id": "BL-AWAM-BILL-E250-13", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_mesh250(", "status": "planned", "why": "old phase49 state mesh extended, never blocks a payment"},
     {"id": "BL-AWAM-BILL-E250-14", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "'PARITY: billing_intent_confirm is untouched'", "status": "planned", "why": "no touch: the old confirm door is proved unchanged"},
     {"id": "BL-AWAM-BILL-E250-15", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create event trigger billing_paid_guard250 on ddl_command_end", "status": "planned", "why": "DDL guard"},
-    {"id": "BL-AWAM-BILL-E250-16", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "polar_env <> _polar_env", "status": "planned", "why": "G10 sandbox and live never mixed"}
+    {"id": "BL-AWAM-BILL-E250-16", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "polar_env <> _polar_env", "status": "planned", "why": "G10 sandbox and live never mixed"},
+    {"id": "BL-AWAM-BILL-P5-1", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn verdict(e: &Expected, g: &Got) -> Verdict {", "status": "planned", "why": "P5 G2 verdict, same rule as E250"},
+    {"id": "BL-AWAM-BILL-P5-2", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn to_minor(amount: &str, currency: &str) -> Option<i64> {", "status": "planned", "why": "ISO 4217 minor units without floating point"},
+    {"id": "BL-AWAM-BILL-P5-3", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn currency_exponent(currency: &str) -> Option<u32> {", "status": "planned", "why": "same exponent list as billing_currency_units250"},
+    {"id": "BL-AWAM-BILL-P5-4", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn env_same(engine: &str, intent: Option<&str>) -> bool {", "status": "planned", "why": "G10 sandbox and live never mixed"},
+    {"id": "BL-AWAM-BILL-P6-1", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn only_forward(prev: Option<Seen>, modified_ms: i64, k: Kind) -> Order {", "status": "planned", "why": "G1 G7 only forward per object, revoked final"},
+    {"id": "BL-AWAM-BILL-P6-2", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn once_key<'a>(message_id: &'a str", "status": "planned", "why": "G6 once-only key, id shape as the database"},
+    {"id": "BL-AWAM-BILL-P6-3", "file": "server/rust/polar-payment/checks.rs", "must": "Kind::SubCanceled | Kind::OrderRefunded => Access::OnUntilPeriodEnd,", "status": "planned", "why": "canceled and refund keep access to period end (G8)"},
+    {"id": "BL-AWAM-BILL-P6-4", "file": "server/rust/polar-payment/checks.rs", "must": "fn verdict_equals_e250_table()", "status": "planned", "why": "parity table with E250"}
   ]
 }
