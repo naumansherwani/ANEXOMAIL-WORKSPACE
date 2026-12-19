@@ -295,6 +295,7 @@ docs/cursor-work/server/plan-sites-scan.py
 docs/cursor-work/server/polar-control-plane-install.sh
 docs/cursor-work/server/polar-cp-proof.py
 docs/cursor-work/server/polar-nonroot-install.sh
+docs/cursor-work/server/polar-paid-look.sh
 docs/cursor-work/server/polar-product-ids-update.sh
 docs/cursor-work/server/polar-secrets-install.sh
 docs/cursor-work/server/polar-secrets-proof.py

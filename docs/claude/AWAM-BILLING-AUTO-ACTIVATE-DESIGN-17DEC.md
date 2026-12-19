@@ -77,3 +77,16 @@ Meaning taken: every existing line of the Polar engine stays as it is (intact); 
 | P8 | One env line turns P1..P3 off; the old checkout-done page road keeps working. | Safe rollback. |
 
 Honest limit: an account cannot be switched ON while Supabase is asleep, because the plan row lives in Supabase and sign-in also needs it; what this design guarantees is that the payment is never lost and the account switches ON by itself the moment Supabase wakes, with proof on his disk the whole time.
+
+## 7. HIS INSTRUCTIONS FOR P1..P8 (his 17 Dec 2026 words, written line by line, STANDING; "YEH EK EK LINE LIKHO REPO MAIN JO MERI INSTRUCTIONS HAI YEH ADD KERO")
+
+Practical check (when P1..P8 are built):
+- G1 OUT-OF-ORDER EVENTS: the 15 minute pull, the 2 minute open-checkout check and the 2 second disk worker run together, so the P6 lock and state change is STRICTLY MONOTONIC: after revoked or canceled an older paid event never turns the state back.
+- G2 MONEY IN EXACT MINOR UNITS: amount and currency are compared in exact minor units (pence / cents, whole numbers), never floating point.
+- G3 KEY ROTATION AND SIGNING SPEED: the Ed25519 + ML-DSA-65 signing of P4 is done on the ledger HEAD, never on the hot path that answers Polar's signed payment event (the answer is never slowed); every key has a clear key id (kid); a failed signature check or a key rotation problem raises an alert.
+
+Guardrail "No Lost User, No False Unlock":
+- G4 PENDING / VERIFYING STATE IS SHOWN: when a payment has arrived but checks or reconciliation still take seconds or minutes, the customer is never left in a silent black hole: the screen says plainly "Verifying payment / provisioning"; the features stay locked until the P5 and P6 checks pass, but the customer knows the payment is recorded.
+- G5 CLEAR RECONCILIATION TRAIL: when the 15 minute pull or the dead/ retry recovers a late or missed event and switches an account on, the ledger line carries a clear marker: recovered_via_poll or recovered_from_dead (and arrived_via_event for the normal road), so support and audit can see how it was recovered.
+
+S0 written (his haan "DO COMMAAND"): docs/cursor-work/server/polar-paid-look.sh = READ ONLY, asks Polar per open intent only "paid or not" (GET only, no write anywhere), prints a short SHA-256 reference, age, kind/plan, account yes/no, local state, Polar status and product same yes/no; never prints the token, checkout id, intent id, amount or email. Acting on a paid row only on his word.
