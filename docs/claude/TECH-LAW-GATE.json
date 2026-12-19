@@ -16620,6 +16620,9 @@
 {"id": "BL-AWAM-BILL-9", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay", "status": "ok", "why": "Billing-sync plan line 9."},
 {"id": "BL-AWAM-TI-110", "file": "server/rust/sessx_glue.rs", "must": "if !sc::may_end(caller, target, false) {", "status": "ok", "why": "O-71 review fix TD-8: an untrusted device cannot sign out a trusted device."},
 {"id": "BL-AWAM-TI-111", "file": "server/rust/acctx_glue.rs", "must": "return fail(StatusCode::FORBIDDEN, \"device_not_trusted\", crate::sessx_core::NOT_TRUSTED_PASSWORD_MESSAGE);", "status": "ok", "why": "O-71 review fix TD-9: an untrusted device cannot change the password (that would sign the trusted devices out)."},
-{"id": "BL-AWAM-TI-112", "file": "server/rust/sessx_core.rs", "must": "pub const STALE_DAYS: i64 = 30;", "status": "ok", "why": "O-71 review fix TD-10: a device not seen for 30 days holds no trusted place."}
+{"id": "BL-AWAM-TI-112", "file": "server/rust/sessx_core.rs", "must": "pub const STALE_DAYS: i64 = 30;", "status": "ok", "why": "O-71 review fix TD-10: a device not seen for 30 days holds no trusted place."},
+{"id": "BL-AWAM-BILL-S0", "file": "docs/cursor-work/server/polar-paid-look.sh", "must": "DONE (read only, nothing changed)", "status": "ok", "why": "S0 read-only Polar look GREEN by his 20 Dec paste: 56 checkouts, all expired, no paid customer missed."},
+{"id": "BL-AWAM-BILL-DEC1", "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md", "must": "8. S0 RESULT AND HIS ANSWERS", "status": "ok", "why": "His 20 Dec answers D1 yearly+Move-In auto, D2 old intents abandoned kept, D3 sweep 60 s, written line by line."},
+{"id": "BL-AWAM-BILL-DEC2", "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md", "must": "the safety sweep runs EVERY 60 SECONDS", "status": "ok", "why": "His 20 Dec word: 1 minute sweep instead of 2."}
 ]
 }

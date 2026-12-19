@@ -90,3 +90,41 @@ Guardrail "No Lost User, No False Unlock":
 - G5 CLEAR RECONCILIATION TRAIL: when the 15 minute pull or the dead/ retry recovers a late or missed event and switches an account on, the ledger line carries a clear marker: recovered_via_poll or recovered_from_dead (and arrived_via_event for the normal road), so support and audit can see how it was recovered.
 
 S0 written (his haan "DO COMMAAND"): docs/cursor-work/server/polar-paid-look.sh = READ ONLY, asks Polar per open intent only "paid or not" (GET only, no write anywhere), prints a short SHA-256 reference, age, kind/plan, account yes/no, local state, Polar status and product same yes/no; never prints the token, checkout id, intent id, amount or email. Acting on a paid row only on his word.
+
+## 8. S0 RESULT AND HIS ANSWERS (his 20 Dec 2026 03:06 PKT words, written line by line, STANDING)
+
+S0 RESULT (his paste, polar-paid-look.sh, read only): Polar asked about 56 checkouts; ALL 56 = expired; product_same yes on all; 0 confirmed, 0 succeeded, 0 open. Ages 2 to 127 days; 17 with an account, 39 visitors.
+MEANING: NO customer paid and was left switched off. No money is waiting. S0 = GREEN (WIRED: YES / REAL: YES, his paste, 20 Dec 2026).
+(55 on 17 Dec, 56 now: one new visitor checkout 2 days old, also expired.)
+
+HIS ANSWERS:
+D1 "haan hai yeh hona chaiye hai": yearly plans AND Move-In also switch on by themselves after payment.
+D1b Move-In: "MOVE IN KA TAREEKA KYA HOGA USER NE PAISA DIYA PHR NEXT KYA HOGA HUB KAISE IS MAIN USER KO HELP KARAY GA YEH MASHWARA DO" (advice in 8b, his word decides).
+D2 "FILHAL WEBSITE READY NAHI HAI TOH PHIR BHI IN KO BAAD MAIN ACCOMODATE KERO LEKIN FAISAL TUMHARA FINAL HAI WEBSEARCH SE TAREEKA DEKHO" -> Claude's FINAL decision in 8a.
+D3 "YEH 1MIN BAAD KA CHAKAR KERO": the safety sweep runs EVERY 60 SECONDS (was proposed 2 minutes).
+
+### 8a. Old intents, Claude's final decision (web: Stripe "Recover abandoned carts", Polar API rate limits, pages read 20 Dec 2026)
+- World way: a checkout that passes its expiry is ABANDONED; it is never paid later; the seller keeps the record and may bring the person back with a NEW checkout (Stripe: a recovery link makes a new session copied from the old one; emails only with consent; never spam).
+- DECISION: (1) every intent whose Polar checkout is expired becomes state abandoned in P3, row KEPT, never deleted, one ledger line each (marker expired_at_polar), SHA-256 AND SHA-512 chain; (2) nothing is charged, nothing is switched on; (3) when the website is ready, an account holder among them (17) can be offered ONE plain "finish your plan" line on his own Billing page that opens a NEW checkout (the old one is never reused); visitors (39) are not contacted (no consent was asked); (4) if Polar ever answers paid for an old intent, P1/P3 switch it on with marker recovered_via_poll (G5) after P5 and P6.
+- This is a write to billing_intents (state only) and comes with the P3 code, after his haan on the code.
+
+### 8b. Move-In after payment (advice, his word decides; Move-In machinery already exists: phase 37 state machine, capacity months, payment gates, server/rust/b5_core.rs movein_request)
+1. Customer pays the Move-In product on Polar -> Polar's signed event lands in the engine -> P1 confirms the intent kind movein (P5 product, amount in minor units G2, P6 once only).
+2. The move-in row passes its payment gate by itself and gets a capacity slot (or the waitlist, said plainly); the customer sees "Move-In booked, step 1 of N" on his own Move-In page (G4: "Verifying payment" until P5 and P6 pass).
+3. Next screen asks the customer only what his move needs (old provider, mailbox count, a date window); DNS proof uses the existing live check, never a fake tick.
+4. HUB: the Managed Move-In card (exists, not wired) shows the case as a number and a stage; staff may look inside ONLY after the customer approves with his passkey through the existing support-access door (consent); every Hub look is a line on the company chain (ORG-S4 pattern); staff never write company tables directly.
+5. Every stage change is a signed receipt to the customer (Ed25519 AND ML-DSA-65); blocked or customer-action-needed stages tell him in plain words what to do.
+6. Done: a final receipt; a refund path follows Polar's refund event (G8).
+
+### 8c. Claude's review of G1..G5 (asked by him: "KOI MISTAKE HAI AUR KYA TUM KUCH AUR BHI ADD KERNA CHATHAY HO")
+CORRECTIONS (proposed, his word):
+- G1 fix: "monotonic" must be PER Polar subscription or order id, ordered by Polar's own modified time, not per account for ever; otherwise a customer who cancels and later subscribes again (new subscription id) could never be switched on again.
+- G2 fix: exact pence is right, but a discount code or tax makes the paid amount differ from the list price; so check product_id AND price_id first, then the amount Polar says the order was for, in minor units, with the currency (GBP); a mismatch goes to stuck for review, never switched on silently and never refused silently.
+ADDITIONS (proposed, his word):
+- G6 once-only key = Polar event id and order id (P6), kept for ever in the journal.
+- G7 time order from Polar's own timestamps, never our server clock.
+- G8 refund and chargeback: Polar's refund or revoke event moves the account to its paid-up end in plain words, with a ledger line; never deletes data.
+- G9 the 60-second sweep stays far under Polar's limit (500 requests a minute in production; on 429 it waits the Retry-After time): every 60 s only intents younger than 24 hours; older open ones once an hour.
+- G10 sandbox and live keys never mixed: the engine refuses a sandbox event on live and the other way round.
+- G11 "Verifying payment" longer than 15 minutes: the customer sees a contact line and an alert reaches the Hub as a count.
+NOT BUILT. Code of P1..P8 only after his haan.
