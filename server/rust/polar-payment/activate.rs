@@ -1,0 +1,522 @@
+// ============================================================================
+// ANEXOMAIL POLAR ENGINE: P1 ACTIVATION + P7 READINESS + P8 OFF-SWITCH
+// (row 11, phase P8 AW-BILL; his 20 Dec 2026 04:32 word: "REAL WIRE KERO")
+//
+// The account turns ON the moment Polar says paid, also when the customer closed the page.
+// No line of the existing engine changes: this loop only READS wal/done (the Polar messages
+// the existing worker already wrote into the inbox table) and calls the E250 door
+// billing_paid_confirm250, which runs the P5 checks (product, price, currency, pence),
+// P6 once-only, only-forward, sandbox/live, and then the EXISTING billing_intent_confirm.
+//
+//   * Supabase asleep or E250 missing: the message stays on disk, retried, never lost.
+//   * Only order.paid switches an account on (one paid order = one switch-on; a
+//     subscription.active alone carries no order total, so it is journaled, never trusted).
+//   * order.refunded -> billing_paid_refund250 (recorded once, the account runs to the end of
+//     its paid time). subscription.canceled / revoked -> journaled (the existing road ends
+//     access; canceled keeps it to the period end, revoked ends it).
+//   * Every outcome = one line on the engine's own SHA-256 + SHA-512 journal (journal.rs);
+//     an entitlement record is sealed with Ed25519 AND ML-DSA-65; heads are signed off the
+//     answer path and the E250 head is stored through billing_paid_head_store250.
+//   * Markers: recovered_from_dead is set by P2 later; a message handled here is
+//     arrived_via_event.
+//   * P8: ANEXO_ACTIVATION=off stops switch-ons (messages wait on disk, journal untouched).
+// Runs on Tokio, its own task, nothing in Polar's answer path waits for it.
+// ============================================================================
+use crate::checks::{self, Access, Kind};
+use crate::journal::Journal;
+use crate::{AppState, Envelope, Wal};
+use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::time::Duration;
+
+static JOURNAL: OnceLock<Result<Journal, String>> = OnceLock::new();
+static SWITCHED_ON: AtomicU64 = AtomicU64::new(0);
+static STUCK: AtomicU64 = AtomicU64::new(0);
+static DUPLICATE: AtomicU64 = AtomicU64::new(0);
+static REFUSED: AtomicU64 = AtomicU64::new(0);
+static REFUNDS: AtomicU64 = AtomicU64::new(0);
+static JOURNALED: AtomicU64 = AtomicU64::new(0);
+static DB_WAITS: AtomicU64 = AtomicU64::new(0);
+static HEADS_STORED: AtomicU64 = AtomicU64::new(0);
+static LAST_OK_MS: AtomicI64 = AtomicI64::new(0);
+static LAST_PASS_MS: AtomicI64 = AtomicI64::new(0);
+static WAITING: AtomicU64 = AtomicU64::new(0);
+static E250_PRESENT: AtomicBool = AtomicBool::new(false);
+static OFF: AtomicBool = AtomicBool::new(false);
+
+fn now_ms() -> i64 {
+    crate::now_ms()
+}
+
+/// The same WAL root the existing engine uses (WAL_DIR); journal and markers live inside it.
+fn wal_root() -> PathBuf {
+    PathBuf::from(std::env::var("WAL_DIR").unwrap_or_else(|_| "/opt/polar-rust-payment/wal".into()))
+}
+
+/// Seal keys: ACTIVATION_KEY_DIR, else <engine folder>/keys (beside the WAL, never in the repo).
+fn key_dir() -> PathBuf {
+    std::env::var("ACTIVATION_KEY_DIR").map(PathBuf::from).unwrap_or_else(|_| {
+        wal_root().parent().map(|p| p.join("keys")).unwrap_or_else(|| PathBuf::from("/opt/polar-rust-payment/keys"))
+    })
+}
+
+fn polar_env() -> String {
+    let e = std::env::var("ANEXO_POLAR_ENV").unwrap_or_else(|_| "live".into());
+    if checks::env_ok(&e) { e } else { "invalid".into() }
+}
+
+pub fn journal() -> Option<&'static Journal> {
+    JOURNAL
+        .get_or_init(|| Journal::open(&wal_root().join("journal"), &key_dir()))
+        .as_ref()
+        .ok()
+}
+
+// ---------------------------------------------------------------------------
+// PURE: what one Polar message asks for (tested without a database)
+// ---------------------------------------------------------------------------
+#[derive(Debug, PartialEq)]
+pub enum Plan {
+    /// order.paid: ask E250 to switch on
+    Confirm(Paid),
+    /// order.refunded: record once
+    Refund { order_id: String, amount_minor: Option<i64> },
+    /// a subscription change: journal only (the existing road owns access)
+    Note { kind: Kind, object: Option<String>, status: Option<String> },
+    /// a message shape the engine refuses (never sent to the database)
+    Refuse(&'static str),
+    /// nothing to do for billing
+    Skip,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Paid {
+    pub intent: Option<String>,
+    pub checkout_id: Option<String>,
+    pub order_id: String,
+    pub subscription_id: Option<String>,
+    pub product_id: Option<String>,
+    pub price_id: Option<String>,
+    pub amount_minor: Option<i64>,
+    pub currency: Option<String>,
+    pub modified_at: Option<String>,
+    pub status: Option<String>,
+}
+
+fn s(v: &Value) -> Option<String> {
+    v.as_str().map(str::trim).filter(|x| !x.is_empty()).map(String::from)
+}
+
+fn uuid_ok(x: &str) -> bool {
+    let b = x.as_bytes();
+    b.len() == 36
+        && b.iter().enumerate().all(|(i, c)| if [8, 13, 18, 23].contains(&i) { *c == b'-' } else { c.is_ascii_hexdigit() })
+}
+
+/// Reads the Polar message (the envelope payload = Polar's whole JSON body).
+pub fn plan_for(event_type: &str, payload: &Value) -> Plan {
+    let kind = checks::kind_of(event_type);
+    let d = &payload["data"];
+    match kind {
+        Kind::OrderPaid => {
+            let Some(order_id) = s(&d["id"]).filter(|x| checks::id_ok(x)) else { return Plan::Refuse("bad_order_id") };
+            if d.get("paid").and_then(Value::as_bool) == Some(false) {
+                return Plan::Refuse("order_not_paid");
+            }
+            let meta = if d["metadata"].is_object() { &d["metadata"] } else { &d["checkout"]["metadata"] };
+            let intent = s(&meta["anexomail_intent_id"]).filter(|x| uuid_ok(x));
+            let checkout_id = s(&d["checkout_id"]).or_else(|| s(&d["checkout"]["id"])).filter(|x| checks::id_ok(x));
+            if intent.is_none() && checkout_id.is_none() {
+                return Plan::Refuse("no_intent_or_checkout");
+            }
+            let amount_minor = d["total_amount"].as_i64().filter(|a| *a >= 0);
+            let price_id = s(&d["items"][0]["product_price_id"]).or_else(|| s(&d["product_price_id"])).filter(|x| checks::id_ok(x));
+            let currency = s(&d["currency"]).map(|c| c.to_ascii_uppercase());
+            if let Some(c) = &currency {
+                if checks::currency_exponent(c).is_none() {
+                    return Plan::Refuse("unknown_currency");
+                }
+            }
+            Plan::Confirm(Paid {
+                intent,
+                checkout_id,
+                order_id,
+                subscription_id: s(&d["subscription_id"]).filter(|x| checks::id_ok(x)),
+                product_id: s(&d["product_id"]).or_else(|| s(&d["product"]["id"])).filter(|x| checks::id_ok(x)),
+                price_id,
+                amount_minor,
+                currency,
+                modified_at: s(&d["modified_at"]).or_else(|| s(&d["created_at"])),
+                status: s(&d["status"]),
+            })
+        }
+        Kind::OrderRefunded => match s(&d["id"]).filter(|x| checks::id_ok(x)) {
+            Some(order_id) => Plan::Refund { order_id, amount_minor: d["refunded_amount"].as_i64().filter(|a| *a >= 0) },
+            None => Plan::Refuse("bad_order_id"),
+        },
+        Kind::SubCreated | Kind::SubActive | Kind::SubUpdated | Kind::SubCanceled | Kind::SubUncanceled | Kind::SubRevoked => {
+            Plan::Note { kind, object: s(&d["id"]).filter(|x| checks::id_ok(x)), status: s(&d["status"]) }
+        }
+        Kind::Other => Plan::Skip,
+    }
+}
+
+fn access_word(a: Access) -> &'static str {
+    match a {
+        Access::On => "on",
+        Access::OnUntilPeriodEnd => "on_until_period_end",
+        Access::Off => "off",
+        Access::Unchanged => "unchanged",
+    }
+}
+
+fn h256(x: &str) -> String {
+    crate::journal::sha256_hex(x.as_bytes())
+}
+
+// ---------------------------------------------------------------------------
+// THE LOOP
+// ---------------------------------------------------------------------------
+fn marker_dir() -> PathBuf {
+    wal_root().join("activated")
+}
+
+fn marker_of(path: &Path) -> Option<PathBuf> {
+    path.file_name().map(|n| marker_dir().join(n))
+}
+
+/// Durable marker: tmp, fsync, rename (same way the WAL writes).
+fn write_marker(path: &Path, outcome: &str) {
+    use std::io::Write;
+    let Some(m) = marker_of(path) else { return };
+    let tmp = m.with_extension("tmp");
+    if let Ok(mut f) = std::fs::File::create(&tmp) {
+        let _ = f.write_all(outcome.as_bytes());
+        let _ = f.sync_all();
+        let _ = std::fs::rename(&tmp, &m);
+    }
+}
+
+enum Step {
+    Done(&'static str),
+    /// keep the message on disk and try again later (database asleep, E250 missing)
+    Wait,
+}
+
+pub async fn run(s: Arc<AppState>) {
+    OFF.store(std::env::var("ANEXO_ACTIVATION").map(|v| v.eq_ignore_ascii_case("off")).unwrap_or(false), Ordering::Relaxed);
+    let _ = std::fs::create_dir_all(marker_dir());
+    match journal() {
+        Some(j) => tracing::info!("activation: journal at seq {}, keys {}", j.head().seq, if j.keys.is_some() { "on" } else { "off" }),
+        None => tracing::error!("activation: journal did not open ({:?}); switch-ons wait", JOURNAL.get().and_then(|r| r.as_ref().err())),
+    }
+    tokio::spawn(head_loop(s.clone()));
+    let mut backoff = 3u64;
+    loop {
+        LAST_PASS_MS.store(now_ms(), Ordering::Relaxed);
+        let mut waiting = 0u64;
+        let mut db_down = false;
+        if !OFF.load(Ordering::Relaxed) && journal().is_some() {
+            for path in s.wal.list("done") {
+                if marker_of(&path).is_some_and(|m| m.exists()) {
+                    continue;
+                }
+                if db_down {
+                    waiting += 1;
+                    continue;
+                }
+                let Some(env) = Wal::read(&path) else { continue };
+                match handle(&s, &env).await {
+                    Step::Done(outcome) => write_marker(&path, outcome),
+                    Step::Wait => {
+                        db_down = true;
+                        waiting += 1;
+                    }
+                }
+            }
+        } else {
+            waiting = s.wal.list("done").iter().filter(|p| marker_of(p).is_some_and(|m| !m.exists())).count() as u64;
+        }
+        WAITING.store(waiting, Ordering::Relaxed);
+        backoff = if db_down { (backoff * 2).min(120) } else { 3 };
+        tokio::time::sleep(Duration::from_secs(backoff)).await;
+    }
+}
+
+fn journal_line(kind: &str, rec: Value, seal: bool) -> bool {
+    match journal().map(|j| j.append(now_ms(), kind, rec, seal)) {
+        Some(Ok(_)) => {
+            JOURNALED.fetch_add(1, Ordering::Relaxed);
+            true
+        }
+        _ => false,
+    }
+}
+
+async fn handle(s: &AppState, env: &Envelope) -> Step {
+    let event256 = h256(&env.event_id);
+    let plan = plan_for(&env.event_type, &env.payload);
+    match plan {
+        Plan::Skip => Step::Done("not_billing"),
+        Plan::Refuse(why) => {
+            REFUSED.fetch_add(1, Ordering::Relaxed);
+            if !journal_line("refused", json!({"event256": event256, "type": env.event_type, "why": why}), false) {
+                return Step::Wait;
+            }
+            Step::Done("refused")
+        }
+        Plan::Note { kind, object, status } => {
+            let rec = json!({
+                "event256": event256, "type": env.event_type, "status": status,
+                "object256": object.as_deref().map(h256), "access": access_word(checks::access_after(kind)),
+            });
+            if !journal_line("subscription", rec, false) {
+                return Step::Wait;
+            }
+            Step::Done("journaled")
+        }
+        Plan::Refund { order_id, amount_minor } => {
+            if checks::once_key(&env.event_id, Some(&order_id)).is_none() {
+                REFUSED.fetch_add(1, Ordering::Relaxed);
+                return if journal_line("refused", json!({"event256": event256, "why": "bad_event_id"}), false) { Step::Done("refused") } else { Step::Wait };
+            }
+            let r = sqlx::query_scalar::<_, Value>("select public.billing_paid_refund250($1, $2, 'refund', $3, $4)")
+                .bind(&env.event_id)
+                .bind(&order_id)
+                .bind(amount_minor)
+                .bind(polar_env())
+                .fetch_one(&s.db)
+                .await;
+            match r {
+                Ok(v) => {
+                    E250_PRESENT.store(true, Ordering::Relaxed);
+                    REFUNDS.fetch_add(1, Ordering::Relaxed);
+                    let rec = json!({"event256": event256, "order256": h256(&order_id), "answer": v, "access": access_word(Access::OnUntilPeriodEnd)});
+                    if !journal_line("refund", rec, true) {
+                        return Step::Wait;
+                    }
+                    Step::Done("refund")
+                }
+                Err(e) => db_wait(&e),
+            }
+        }
+        Plan::Confirm(p) => confirm(s, env, &event256, p).await,
+    }
+}
+
+fn db_wait(e: &sqlx::Error) -> Step {
+    DB_WAITS.fetch_add(1, Ordering::Relaxed);
+    let missing = e.as_database_error().and_then(|d| d.code()).is_some_and(|c| c == "42883");
+    if missing {
+        E250_PRESENT.store(false, Ordering::Relaxed);
+    }
+    tracing::warn!("activation: database not ready ({}); the message waits on disk", if missing { "E250 door missing" } else { "unreachable" });
+    Step::Wait
+}
+
+async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid) -> Step {
+    if checks::once_key(&env.event_id, Some(&p.order_id)).is_none() {
+        REFUSED.fetch_add(1, Ordering::Relaxed);
+        return if journal_line("refused", json!({"event256": event256, "why": "bad_event_id"}), false) { Step::Done("refused") } else { Step::Wait };
+    }
+    let penv = polar_env();
+    if !checks::env_ok(&penv) {
+        REFUSED.fetch_add(1, Ordering::Relaxed);
+        return if journal_line("refused", json!({"event256": event256, "why": "engine_env_invalid"}), false) { Step::Done("refused") } else { Step::Wait };
+    }
+    let r = sqlx::query_scalar::<_, Value>(
+        "select public.billing_paid_confirm250($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz, $11, $12, 'arrived_via_event', 'polar-engine')",
+    )
+    .bind(&env.event_id)
+    .bind(&p.intent)
+    .bind(&p.checkout_id)
+    .bind(&p.order_id)
+    .bind(&p.subscription_id)
+    .bind(&p.product_id)
+    .bind(&p.price_id)
+    .bind(p.amount_minor)
+    .bind(&p.currency)
+    .bind(&p.modified_at)
+    .bind(&p.status)
+    .bind(&penv)
+    .fetch_one(&s.db)
+    .await;
+    let v = match r {
+        Ok(v) => v,
+        Err(e) => return db_wait(&e),
+    };
+    E250_PRESENT.store(true, Ordering::Relaxed);
+    let state = v["state"].as_str().unwrap_or("");
+    let (kind, outcome, seal) = if v["duplicate"].as_bool() == Some(true) || v["already"].as_bool() == Some(true) {
+        DUPLICATE.fetch_add(1, Ordering::Relaxed);
+        ("duplicate", "duplicate", false)
+    } else if state == "entitled" {
+        SWITCHED_ON.fetch_add(1, Ordering::Relaxed);
+        LAST_OK_MS.store(now_ms(), Ordering::Relaxed);
+        ("entitlement", "switched_on", true)
+    } else if state == "stuck" {
+        STUCK.fetch_add(1, Ordering::Relaxed);
+        ("stuck", "stuck", false)
+    } else {
+        REFUSED.fetch_add(1, Ordering::Relaxed);
+        ("refused", "refused_by_e250", false)
+    };
+    // the canonical entitlement record (no address, no amount text of a person; ids only as SHA-256)
+    let rec = json!({
+        "event256": event256,
+        "intent": p.intent,
+        "checkout256": p.checkout_id.as_deref().map(h256),
+        "order256": h256(&p.order_id),
+        "product": p.product_id,
+        "effective_ms": now_ms(),
+        "polar_modified": p.modified_at,
+        "env": penv,
+        "marker": "arrived_via_event",
+        "verdict": v["verdict"].as_str().or(v["error"].as_str()).unwrap_or(state),
+        "access": if outcome == "switched_on" { "on" } else { "unchanged" },
+    });
+    if !journal_line(kind, rec, seal) {
+        return Step::Wait;
+    }
+    Step::Done(outcome)
+}
+
+/// Off the answer path: sign the local head, and the E250 head (both signatures), every 60 s.
+async fn head_loop(s: Arc<AppState>) {
+    loop {
+        tokio::time::sleep(Duration::from_secs(60)).await;
+        let Some(j) = journal() else { continue };
+        let now_s = now_ms() / 1000;
+        let _ = j.sign_local_head(now_s);
+        let due = sqlx::query_scalar::<_, Option<Value>>("select public.billing_paid_head_due250()").fetch_one(&s.db).await;
+        let Ok(Some(d)) = due else { continue };
+        let (Some(size), Some(root), Some(l512)) = (d["tree_size"].as_i64(), d["root"].as_str(), d["last512"].as_str()) else { continue };
+        let Some(sig) = j.sign_db_head(size, root, l512, now_s) else { continue };
+        let stored = sqlx::query_scalar::<_, Value>("select public.billing_paid_head_store250($1, $2, $3, $4)")
+            .bind(size)
+            .bind(root)
+            .bind(l512)
+            .bind(&sig)
+            .fetch_one(&s.db)
+            .await;
+        match stored {
+            Ok(v) if v["ok"].as_bool() == Some(true) => {
+                HEADS_STORED.fetch_add(1, Ordering::Relaxed);
+            }
+            Ok(v) => tracing::warn!("activation: head refused by E250: {}", v["error"].as_str().unwrap_or("?")),
+            Err(_) => {}
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// P7 READINESS + P8 SWITCH + PUBLIC KEYS
+// ---------------------------------------------------------------------------
+fn snapshot() -> Value {
+    let j = journal();
+    json!({
+        "activation": if OFF.load(Ordering::Relaxed) { "off" } else { "on" },
+        "polar_env": polar_env(),
+        "waiting_on_disk": WAITING.load(Ordering::Relaxed),
+        "e250_seen": E250_PRESENT.load(Ordering::Relaxed),
+        "journal_open": j.is_some(),
+        "journal_seq": j.map(|j| j.head().seq).unwrap_or(0),
+        "seal_keys": j.and_then(|j| j.keys.as_ref()).map(|k| k.kid.clone()),
+        "switched_on": SWITCHED_ON.load(Ordering::Relaxed),
+        "stuck_for_review": STUCK.load(Ordering::Relaxed),
+        "duplicates": DUPLICATE.load(Ordering::Relaxed),
+        "refused": REFUSED.load(Ordering::Relaxed),
+        "refunds_recorded": REFUNDS.load(Ordering::Relaxed),
+        "journal_lines_written": JOURNALED.load(Ordering::Relaxed),
+        "database_waits": DB_WAITS.load(Ordering::Relaxed),
+        "heads_stored": HEADS_STORED.load(Ordering::Relaxed),
+        "last_switch_on_ms": LAST_OK_MS.load(Ordering::Relaxed),
+        "last_pass_ms": LAST_PASS_MS.load(Ordering::Relaxed),
+    })
+}
+
+pub async fn ready(State(_s): State<Arc<AppState>>) -> impl IntoResponse {
+    let j_ok = journal().is_some();
+    let fresh = now_ms() - LAST_PASS_MS.load(Ordering::Relaxed) < 300_000;
+    let code = if j_ok && fresh { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
+    (code, Json(snapshot()))
+}
+
+pub async fn metrics(State(_s): State<Arc<AppState>>) -> impl IntoResponse {
+    Json(snapshot())
+}
+
+pub async fn keys(State(_s): State<Arc<AppState>>) -> impl IntoResponse {
+    match journal().and_then(|j| j.keys.as_ref()) {
+        Some(k) => (StatusCode::OK, Json(k.public_page())),
+        None => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error": "seal_keys_off"}))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn paid(extra: Value) -> Value {
+        let mut d = json!({
+            "id": "ord_123", "paid": true, "checkout_id": "co_9", "product_id": "prod_1",
+            "total_amount": 36000, "currency": "gbp", "modified_at": "2026-12-20T04:00:00Z", "status": "paid",
+            "items": [{"product_price_id": "price_7"}],
+            "metadata": {"anexomail_intent_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427"}
+        });
+        if let (Some(o), Some(e)) = (d.as_object_mut(), extra.as_object()) {
+            for (k, v) in e {
+                o.insert(k.clone(), v.clone());
+            }
+        }
+        json!({"type": "order.paid", "data": d})
+    }
+
+    #[test]
+    fn order_paid_becomes_one_confirm() {
+        match plan_for("order.paid", &paid(json!({}))) {
+            Plan::Confirm(p) => {
+                assert_eq!(p.order_id, "ord_123");
+                assert_eq!(p.intent.as_deref(), Some("1b4e28ba-2fa1-11d2-883f-0016d3cca427"));
+                assert_eq!(p.amount_minor, Some(36000));
+                assert_eq!(p.currency.as_deref(), Some("GBP"));
+                assert_eq!(p.price_id.as_deref(), Some("price_7"));
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn bad_shapes_are_refused_before_the_database() {
+        assert_eq!(plan_for("order.paid", &paid(json!({"id": "bad id"}))), Plan::Refuse("bad_order_id"));
+        assert_eq!(plan_for("order.paid", &paid(json!({"paid": false}))), Plan::Refuse("order_not_paid"));
+        assert_eq!(plan_for("order.paid", &paid(json!({"currency": "xyz"}))), Plan::Refuse("unknown_currency"));
+        assert_eq!(
+            plan_for("order.paid", &paid(json!({"checkout_id": null, "metadata": {"anexomail_intent_id": "not-a-uuid"}}))),
+            Plan::Refuse("no_intent_or_checkout")
+        );
+        // a negative total is never sent as an amount (E250 then answers amount_missing = stuck)
+        match plan_for("order.paid", &paid(json!({"total_amount": -5}))) {
+            Plan::Confirm(p) => assert_eq!(p.amount_minor, None),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn subscription_messages_are_journal_only() {
+        let m = json!({"type": "subscription.active", "data": {"id": "sub_1", "status": "active", "amount": 1}});
+        assert_eq!(plan_for("subscription.active", &m), Plan::Note { kind: Kind::SubActive, object: Some("sub_1".into()), status: Some("active".into()) });
+        assert_eq!(access_word(checks::access_after(Kind::SubCanceled)), "on_until_period_end");
+        assert_eq!(access_word(checks::access_after(Kind::SubRevoked)), "off");
+        assert_eq!(plan_for("checkout.created", &json!({"data": {}})), Plan::Skip);
+    }
+
+    #[test]
+    fn refund_is_recorded_once_by_order() {
+        let m = json!({"type": "order.refunded", "data": {"id": "ord_123", "refunded_amount": 36000}});
+        assert_eq!(plan_for("order.refunded", &m), Plan::Refund { order_id: "ord_123".into(), amount_minor: Some(36000) });
+    }
+}

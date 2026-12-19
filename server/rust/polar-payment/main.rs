@@ -90,6 +90,11 @@ use std::{
 use subtle::ConstantTimeEq;
 
 mod pcp;
+// P8 AW-BILL (20 Dec 2026): new files only; these three lines are the only change here
+#[allow(dead_code)]
+mod checks;
+mod journal;
+mod activate;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -392,6 +397,8 @@ async fn main() -> anyhow::Result<()> {
     // E22: package badalne par purani subscription band karna — alag task,
     // webhook / worker / reconcile se koi taalluq nahi; fail ho to sirf log.
     tokio::spawn(replace_loop(state.clone()));
+    // P1: the account turns on when Polar says paid (own task, reads wal/done only)
+    tokio::spawn(activate::run(state.clone()));
 
     // INTERNAL raaste: sirf localhost se, proxy se nahi; paisa/user wale raaste muhar ke saath.
     let internal = Router::new()
@@ -407,6 +414,9 @@ async fn main() -> anyhow::Result<()> {
         .route("/health", get(health))
         .route("/ready", get(ready))
         .route("/metrics", get(metrics))
+        .route("/ready/activation", get(activate::ready))
+        .route("/metrics/activation", get(activate::metrics))
+        .route("/keys/activation", get(activate::keys))
         .route("/api/v1/polar-webhook", post(handle_polar_webhook))
         .merge(internal)
         .layer(tower_http::cors::CorsLayer::permissive())

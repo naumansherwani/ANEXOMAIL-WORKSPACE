@@ -90,6 +90,21 @@ mod tests {
         assert_eq!(verify(&e, &q, "POST", PATH, &n, TS + 5, 120, b.as_bytes(), &h), OK);
     }
 
+    /// The Polar engine (server/rust/polar-payment/journal.rs) seals every entitlement record with Ed25519 AND ML-DSA-65 in this same statement shape: the browser
+    /// kernel verifies what that other implementation signed, and a changed record, another path or half a seal is refused.
+    #[test]
+    fn the_polar_engine_seal_verifies_in_the_kernel() {
+        let txt = include_str!("polar_seal_vector.txt");
+        let get = |k: &str| txt.lines().find_map(|l| l.strip_prefix(&format!("VECTOR_{k}="))).unwrap().to_string();
+        let (e, q, n, b, h) = (b64url(&get("ED_PUB")).unwrap(), b64url(&get("PQ_PUB")).unwrap(), get("NONCE"), get("BODY"), get("HEADER"));
+        assert_eq!(verify(&e, &q, "STATEMENT", "/polar/entitlement", &n, TS + 5, 120, b.as_bytes(), &h), OK);
+        assert_eq!(verify(&e, &q, "STATEMENT", "/polar/journal-head", &n, TS + 5, 120, b.as_bytes(), &h), BAD_SIG);
+        assert_eq!(verify(&e, &q, "STATEMENT", "/polar/entitlement", &n, TS + 5, 120, b"polar-entitlement-recorD", &h), BAD_SIG);
+        let p: Vec<&str> = h.split('.').collect();
+        let half = format!("v1.{}.{}.{}.", p[1], p[2], p[3]);
+        assert_eq!(verify(&e, &q, "STATEMENT", "/polar/entitlement", &n, TS + 5, 120, b.as_bytes(), &half), MALFORMED);
+    }
+
     #[test]
     fn a_changed_byte_another_door_another_call_or_an_old_answer_are_refused() {
         let (e, q, n, b, h) = vector();

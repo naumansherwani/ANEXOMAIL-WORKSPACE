@@ -39,6 +39,13 @@ for pair in "Cargo.toml:Cargo.toml" "main.rs:src/main.rs" "pcp.rs:src/pcp.rs"; d
   cp "$src" "$dst"
   echo "    synced: $dst"
 done
+# P8 AW-BILL (20 Dec 2026): the new files of the advance extension (added lines only)
+mkdir -p "$ENGINE_DIR/wal/activated" "$ENGINE_DIR/wal/journal"
+for f in checks.rs journal.rs activate.rs; do
+  if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
+  cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
+  echo "    synced: $ENGINE_DIR/src/$f"
+done
 
 if [ ! -f "$ENGINE_DIR/.env" ]; then
   echo "!!! $ENGINE_DIR/.env maujood nahi — secrets ke baghair engine nahi chalegi."
@@ -97,6 +104,7 @@ PORT_LOCAL="${PORT_LOCAL:-3400}"
 echo -n "  health : "; curl -s "http://127.0.0.1:$PORT_LOCAL/health"  || echo "DOWN"; echo
 echo -n "  ready  : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready"   || echo "DOWN"; echo
 echo -n "  metrics: "; curl -s "http://127.0.0.1:$PORT_LOCAL/metrics" || echo "DOWN"; echo
+echo -n "  activation: "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/activation" || echo "DOWN"; echo
 echo "==> public second-ingress checks (DNS must already point to 62.238.98.98)"
 echo -n "  health : "; curl -fsS --connect-timeout 5 "https://polarpayments.anexomail.com/health" || echo "DNS/TLS NOT READY"; echo
 echo -n "  h3 ad  : "; curl -fsSI --connect-timeout 5 "https://polarpayments.anexomail.com/health" | grep -i '^alt-svc:' || echo "Alt-Svc not visible yet"

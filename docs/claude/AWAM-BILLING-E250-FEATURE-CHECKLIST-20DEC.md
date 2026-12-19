@@ -26,3 +26,28 @@ SIDE: AWAM. Row 11, phase P8 AW-BILL, sub-phase P5 (with the database half of P6
 Web search (pages read 17 and 20 Dec 2026, own words): Polar delivery docs (up to 10 tries, the receiving address is switched off after 10 failures in a row, order not guaranteed, the same message can come twice, dedupe on the message id); Polar events docs (order.paid, subscription.active, canceled does not end access, revoked does, refund effect not stated); Stripe Fulfill orders and Recover abandoned carts; ISO 4217 minor-unit exponents (currency code pages of Adyen, Datatrans, Mastercard); RFC 9162 Merkle proofs.
 
 Rule 52: S = the chain head is signed by the Polar engine with Ed25519 AND ML-DSA-65 (heads table takes both in shape), the Rust doors answer signed and the WASM kernel checks; every line SHA-256 AND SHA-512 chained and checked by the database; M = not applicable; L = walls ENABLE ALWAYS, forced RLS with RESTRICTIVE deny, advisory locks, drift census, self-audit, DDL guard, rolled-back selftest with refusals and a parity proof.
+
+## Qadam 3 to 7 (20 Dec 2026): P4 journal and seal, P1 activation, P7 readiness, P8 switch and wiring
+
+| Line | What | File | Gate id | State |
+|---|---|---|---|---|
+| P4-1 | own journal chain SHA-256 AND SHA-512, any change found | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-1 | IN CODE, not installed |
+| P4-2 | hybrid seal Ed25519 AND ML-DSA-65, own signature checked again | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-2 | IN CODE, not installed |
+| P4-3 | head of the E250 chain signed off the answer path | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-3 | IN CODE, not installed |
+| P4-4 | cross vector: the browser kernel verifies the engine seal | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-4 | IN CODE, not installed |
+| P4-5 | kernel verifies the Polar entitlement seal, tamper refused | web-wasm/src/answer.rs | BL-AWAM-BILL-P4-5 | IN CODE, not installed |
+| P1-1 | Polar order.paid read into one confirm, bad shapes refused before the database | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P1-1 | IN CODE, not installed |
+| P1-2 | the engine calls the E250 door: checks, once-only, then the existing switch-on | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P1-2 | IN CODE, not installed |
+| P1-3 | database asleep or E250 missing: the message stays on disk, never lost | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P1-3 | IN CODE, not installed |
+| P1-4 | refund recorded once, the account runs to the end of its paid time | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P1-4 | IN CODE, not installed |
+| P1-5 | durable marker: nothing handled twice after a restart | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P1-5 | IN CODE, not installed |
+| P7-1 | /ready/activation: queue on disk, journal, keys, counters | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P7-1 | IN CODE, not installed |
+| P7-2 | /metrics/activation | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P7-2 | IN CODE, not installed |
+| P7-3 | /keys/activation: the public seal keys for the kernel | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P7-3 | IN CODE, not installed |
+| P8-1 | off-switch: switch-ons wait on disk, nothing lost | server/rust/polar-payment/activate.rs | BL-AWAM-BILL-P8-1 | IN CODE, not installed |
+| P8-2 | only added line in the existing engine: the activation task | server/rust/polar-payment/main.rs | BL-AWAM-BILL-P8-2 | IN CODE, not installed |
+| P8-3 | new paths only, old paths untouched | server/rust/polar-payment/main.rs | BL-AWAM-BILL-P8-3 | IN CODE, not installed |
+| P8-4 | deploy.sh copy line for the three new files | server/rust/polar-payment/deploy.sh | BL-AWAM-BILL-P8-4 | IN CODE, not installed |
+| P8-5 | ML-DSA-65 dependency of the seal | server/rust/polar-payment/Cargo.toml | BL-AWAM-BILL-P8-5 | IN CODE, not installed |
+
+Web search (20 Dec 2026, Polar order object read in own words: amounts in cents, total_amount after discount and tax, checkout_id, subscription_id, product_id, modified_at, metadata): applied in plan_for; Rule 52: Rust, Tokio task, Ed25519 AND ML-DSA-65, SHA-256 AND SHA-512, the Rust WASM kernel verifies the seal; WebTransport to the browser is the later live-feed step, not claimed here.

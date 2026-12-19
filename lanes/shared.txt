@@ -905,6 +905,7 @@ web-wasm/src/live.rs
 web-wasm/src/mailledger.rs
 web-wasm/src/mailparse.rs
 web-wasm/src/mldsa.rs
+web-wasm/src/polar_seal_vector.txt
 web-wasm/src/portable.rs
 web-wasm/src/rank.rs
 web-wasm/src/receipt.rs

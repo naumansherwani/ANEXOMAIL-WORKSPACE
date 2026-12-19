@@ -35,6 +35,9 @@ dotenvy = "0.15"
 anyhow = "1"
 tracing = "0.1"
 tracing-subscriber = "0.3"
+# P4 journal seal (20 Dec 2026): Ed25519 AND ML-DSA-65 (FIPS 204)
+ed25519-dalek = { version = "2", default-features = false }
+fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "default-rng"] }
 
 [profile.release]
 opt-level = 3

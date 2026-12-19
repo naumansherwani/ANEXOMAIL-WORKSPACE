@@ -16648,6 +16648,24 @@
     {"id": "BL-AWAM-BILL-P6-1", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn only_forward(prev: Option<Seen>, modified_ms: i64, k: Kind) -> Order {", "status": "planned", "why": "G1 G7 only forward per object, revoked final"},
     {"id": "BL-AWAM-BILL-P6-2", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn once_key<'a>(message_id: &'a str", "status": "planned", "why": "G6 once-only key, id shape as the database"},
     {"id": "BL-AWAM-BILL-P6-3", "file": "server/rust/polar-payment/checks.rs", "must": "Kind::SubCanceled | Kind::OrderRefunded => Access::OnUntilPeriodEnd,", "status": "planned", "why": "canceled and refund keep access to period end (G8)"},
-    {"id": "BL-AWAM-BILL-P6-4", "file": "server/rust/polar-payment/checks.rs", "must": "fn verdict_equals_e250_table()", "status": "planned", "why": "parity table with E250"}
+    {"id": "BL-AWAM-BILL-P6-4", "file": "server/rust/polar-payment/checks.rs", "must": "fn verdict_equals_e250_table()", "status": "planned", "why": "parity table with E250"},
+    {"id": "BL-AWAM-BILL-P4-1", "file": "server/rust/polar-payment/journal.rs", "must": "pub fn verify_file(path: &Path) -> Result<Head, Broken>", "status": "planned", "why": "own journal chain SHA-256 AND SHA-512, any change found"},
+    {"id": "BL-AWAM-BILL-P4-2", "file": "server/rust/polar-payment/journal.rs", "must": "pub fn sign(&self, path: &str, nonce: &str, ts: i64, body: &[u8]) -> Option<String>", "status": "planned", "why": "hybrid seal Ed25519 AND ML-DSA-65, own signature checked again"},
+    {"id": "BL-AWAM-BILL-P4-3", "file": "server/rust/polar-payment/journal.rs", "must": "pub fn sign_db_head(&self, tree_size: i64", "status": "planned", "why": "head of the E250 chain signed off the answer path"},
+    {"id": "BL-AWAM-BILL-P4-4", "file": "server/rust/polar-payment/journal.rs", "must": "fn print_seal_vector_for_the_kernel()", "status": "planned", "why": "cross vector: the browser kernel verifies the engine seal"},
+    {"id": "BL-AWAM-BILL-P4-5", "file": "web-wasm/src/answer.rs", "must": "fn the_polar_engine_seal_verifies_in_the_kernel()", "status": "planned", "why": "kernel verifies the Polar entitlement seal, tamper refused"},
+    {"id": "BL-AWAM-BILL-P1-1", "file": "server/rust/polar-payment/activate.rs", "must": "pub fn plan_for(event_type: &str, payload: &Value) -> Plan", "status": "planned", "why": "Polar order.paid read into one confirm, bad shapes refused before the database"},
+    {"id": "BL-AWAM-BILL-P1-2", "file": "server/rust/polar-payment/activate.rs", "must": "billing_paid_confirm250($1, $2::uuid", "status": "planned", "why": "the engine calls the E250 door: checks, once-only, then the existing switch-on"},
+    {"id": "BL-AWAM-BILL-P1-3", "file": "server/rust/polar-payment/activate.rs", "must": "Step::Wait", "status": "planned", "why": "database asleep or E250 missing: the message stays on disk, never lost"},
+    {"id": "BL-AWAM-BILL-P1-4", "file": "server/rust/polar-payment/activate.rs", "must": "billing_paid_refund250($1, $2, 'refund'", "status": "planned", "why": "refund recorded once, the account runs to the end of its paid time"},
+    {"id": "BL-AWAM-BILL-P1-5", "file": "server/rust/polar-payment/activate.rs", "must": "fn write_marker(path: &Path, outcome: &str)", "status": "planned", "why": "durable marker: nothing handled twice after a restart"},
+    {"id": "BL-AWAM-BILL-P7-1", "file": "server/rust/polar-payment/activate.rs", "must": "pub async fn ready(State(_s): State<Arc<AppState>>)", "status": "planned", "why": "/ready/activation: queue on disk, journal, keys, counters"},
+    {"id": "BL-AWAM-BILL-P7-2", "file": "server/rust/polar-payment/activate.rs", "must": "pub async fn metrics(State(_s): State<Arc<AppState>>)", "status": "planned", "why": "/metrics/activation"},
+    {"id": "BL-AWAM-BILL-P7-3", "file": "server/rust/polar-payment/activate.rs", "must": "pub async fn keys(State(_s): State<Arc<AppState>>)", "status": "planned", "why": "/keys/activation: the public seal keys for the kernel"},
+    {"id": "BL-AWAM-BILL-P8-1", "file": "server/rust/polar-payment/activate.rs", "must": "ANEXO_ACTIVATION", "status": "planned", "why": "off-switch: switch-ons wait on disk, nothing lost"},
+    {"id": "BL-AWAM-BILL-P8-2", "file": "server/rust/polar-payment/main.rs", "must": "tokio::spawn(activate::run(state.clone()));", "status": "planned", "why": "only added line in the existing engine: the activation task"},
+    {"id": "BL-AWAM-BILL-P8-3", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/activation\", get(activate::ready))", "status": "planned", "why": "new paths only, old paths untouched"},
+    {"id": "BL-AWAM-BILL-P8-4", "file": "server/rust/polar-payment/deploy.sh", "must": "for f in checks.rs journal.rs activate.rs; do", "status": "planned", "why": "deploy.sh copy line for the three new files"},
+    {"id": "BL-AWAM-BILL-P8-5", "file": "server/rust/polar-payment/Cargo.toml", "must": "fips204 = { version = \"0.5\"", "status": "planned", "why": "ML-DSA-65 dependency of the seal"}
   ]
 }

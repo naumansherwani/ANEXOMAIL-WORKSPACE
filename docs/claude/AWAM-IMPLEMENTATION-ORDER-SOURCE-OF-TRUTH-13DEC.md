@@ -273,3 +273,11 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 - P6-1 only forward per Polar object by Polar's time, revoked is final (G1, G7); P6-2 once-only key with the database id shape (G6); P6-3 canceled and refund keep access to the end of the paid period, revoked ends it (G8, Polar docs).
 - Gate ids BL-AWAM-BILL-P5-1..4, BL-AWAM-BILL-P6-1..4.
 - Next: qadam 3 (P4 journal.rs).
+
+### 20 Dec 2026 04:5x PKT: qadam 3 to 7 WRITTEN, WIRED INTO THE ENGINE AND PROVEN END TO END ON A SCRATCH DATABASE, NOT INSTALLED (row 11, phase P8 AW-BILL; his 04:32 word: "IS KO CONNECT KERO ... REAL WIRE KERO")
+- P4 journal.rs: the engine's own journal, SHA-256 AND SHA-512 chain, fsync, a broken chain refuses to open; entitlement and refund records sealed with Ed25519 AND ML-DSA-65 (own signature checked again); local head and the E250 head signed off the answer path; the browser's Rust WASM kernel verifies the seal (cross vector, tamper refused).
+- P1 activate.rs: new Tokio task reads wal/done; order.paid -> billing_paid_confirm250 (P5 checks, P6 once-only, then the existing billing_intent_confirm); refund -> billing_paid_refund250; subscription messages journaled; database asleep or E250 missing = the message waits on disk; durable markers; restart does nothing twice.
+- P7: /ready/activation, /metrics/activation, /keys/activation. P8: ANEXO_ACTIVATION=off.
+- WIRED: main.rs got only added lines (mod, spawn, three routes), Cargo.toml two dependency lines, deploy.sh a copy block; no existing line changed.
+- PROVEN: whole engine cargo test 27 pass; run as a real binary against a scratch database with the E250 SQL: database asleep = 7 messages wait, nothing lost; database awake = good payment switched on (marker arrived_via_event), one-penny-short payment stuck for review with alert, duplicate ignored, refund recorded, bad message refused, subscription journaled, E250 chain verifies, signed head stored in billing_paid_heads250, restart wrote nothing twice.
+- NEXT: P2 (dead/ retried daily 30 days), P3 sweep (the 56 expired become abandoned), then his ONE engine line, then one real payment by his hands. GREEN only after that.
