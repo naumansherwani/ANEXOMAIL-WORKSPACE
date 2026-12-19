@@ -243,3 +243,24 @@ Final blueprint
 - Refund se access khud khatam hota hai ya nahi, ye Polar docs nahi batate. Is liye G8 hamara apna qaida hai.
 
 Sources: Polar delivery docs and Polar events docs (polar.sh docs, integrate section; their links are not written here because the address carries the word the gate bans), [Stripe: Recover abandoned carts](https://docs.stripe.com/payments/checkout/abandoned-carts), [Stripe: Fulfill orders](https://docs.stripe.com/checkout/fulfillment), [Polar checkout API](https://polar.sh/docs/api-reference/checkouts/create-checkout-session.md)
+
+### Row 11 P8 AW-BILL, qadam 1: SQL E250 (sub-phase P5, with the database half of P6, P3.4, P4, G8, G10, G11) — checklist for the gates (20 Dec 2026, his "SHURU KERO ... GATES KO CHECK LIST DO")
+
+State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql + CHECK_E250.sql (16 rows). Gate ids BL-AWAM-BILL-E250-1..16.
+
+- E250-1: G2 verdict: product, price, currency, amount in minor units
+- E250-2: G6 once-only table: message id and order id
+- E250-3: G1 G7 only forward per Polar object by Polar time
+- E250-4: the confirm door: once, forward, env, verdict, then the untouched billing_intent_confirm
+- E250-5: P5: a mismatch goes to stuck with alert, log and chain line
+- E250-6: D2 P3.4 abandon expired checkouts, dry run by default
+- E250-7: G8 refund and chargeback recorded once, nothing deleted
+- E250-8: P4 chain SHA-256 AND SHA-512 checked by the database
+- E250-9: G11 verifying census
+- E250-10: ISO 4217 minor units by exponent
+- E250-11: RFC 9162 receipt of a payment with inclusion proof and signed head
+- E250-12: P4 G3 signed heads stored only through the door
+- E250-13: old phase49 state mesh extended, never blocks a payment
+- E250-14: no touch: the old confirm door is proved unchanged
+- E250-15: DDL guard
+- E250-16: G10 sandbox and live never mixed

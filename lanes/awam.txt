@@ -550,6 +550,7 @@ docs/cursor-work/sql/CHECK_E246.sql
 docs/cursor-work/sql/CHECK_E247.sql
 docs/cursor-work/sql/CHECK_E248.sql
 docs/cursor-work/sql/CHECK_E249.sql
+docs/cursor-work/sql/CHECK_E250.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -667,6 +668,7 @@ docs/cursor-work/sql/E247_dns_provider_registry.sql
 docs/cursor-work/sql/E248_calendar_counts_by_package.sql
 docs/cursor-work/sql/E249_meeting_record_and_cost.sql
 docs/cursor-work/sql/E24_account_deletion.sql
+docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql

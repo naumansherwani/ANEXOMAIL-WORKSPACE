@@ -1,0 +1,28 @@
+
+# AWAM BILLING E250 FEATURE CHECKLIST (20 Dec 2026)
+
+This is the gate's checklist file for one SQL (the Universal Law needs one for every new SQL, as E246 to E249 have). It is NOT a blueprint: the blueprint is the existing awam blueprint docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md, section ROWS 10 AND 11.
+
+SIDE: AWAM. Row 11, phase P8 AW-BILL, sub-phase P5 (with the database half of P6, P3.4, P4, G8, G10, G11). His words 20 Dec 2026 03:22 "YEH SAB MERI HAAN HAI" and 03:45 "SHURU KERO ... 1000+LINES SQL ... GATES KO CHECK LIST DO".
+
+| # | Feature | File | Gate id | State |
+|---|---|---|---|---|
+| E250-1 | G2 verdict: product id, price id, currency, amount in minor units; only an exact match is ok | E250_billing_paid_checks_once_only.sql | BL-AWAM-BILL-E250-1 | IN CODE, not installed |
+| E250-2 | G6 once-only: Polar's message id and the order id kept for ever | same | BL-AWAM-BILL-E250-2 | IN CODE, not installed |
+| E250-3 | G1, G7 only forward per Polar subscription or order id by Polar's own time | same | BL-AWAM-BILL-E250-3 | IN CODE, not installed |
+| E250-4 | The confirm door; the existing billing_intent_confirm stays untouched and does the switch-on | same | BL-AWAM-BILL-E250-4, 14 | IN CODE, not installed |
+| E250-5 | P5: a mismatch goes to stuck with an alert, a log line, a failure row and a chain line | same | BL-AWAM-BILL-E250-5 | IN CODE, not installed |
+| E250-6 | D2, P3.4: abandon an expired open checkout, dry run by default | same | BL-AWAM-BILL-E250-6 | IN CODE, not installed |
+| E250-7 | G8: refund and chargeback recorded once, nothing deleted | same | BL-AWAM-BILL-E250-7 | IN CODE, not installed |
+| E250-8 | P4: one chain, SHA-256 AND SHA-512, checked by the database when written | same | BL-AWAM-BILL-E250-8 | IN CODE, not installed |
+| E250-9 | G11: verifying census (waiting more than 15 minutes) | same | BL-AWAM-BILL-E250-9 | IN CODE, not installed |
+| E250-10 | ISO 4217 minor units by the currency's own exponent | same | BL-AWAM-BILL-E250-10 | IN CODE, not installed |
+| E250-11 | RFC 9162 receipt of a payment: inclusion proof and signed head | same | BL-AWAM-BILL-E250-11 | IN CODE, not installed |
+| E250-12 | P4, G3: signed heads stored only through the door (Ed25519 AND ML-DSA-65 in shape) | same | BL-AWAM-BILL-E250-12 | IN CODE, not installed |
+| E250-13 | The old phase49 state mesh is fed (PAYMENT_CONFIRMED, PAYMENT_REVIEW, CHECKOUT_EXPIRED); a mesh fault never blocks a payment | same | BL-AWAM-BILL-E250-13 | IN CODE, not installed |
+| E250-15 | DDL guard | same | BL-AWAM-BILL-E250-15 | IN CODE, not installed |
+| E250-16 | G10: sandbox and live never mixed | same | BL-AWAM-BILL-E250-16 | IN CODE, not installed |
+
+Web search (pages read 17 and 20 Dec 2026, own words): Polar delivery docs (up to 10 tries, the receiving address is switched off after 10 failures in a row, order not guaranteed, the same message can come twice, dedupe on the message id); Polar events docs (order.paid, subscription.active, canceled does not end access, revoked does, refund effect not stated); Stripe Fulfill orders and Recover abandoned carts; ISO 4217 minor-unit exponents (currency code pages of Adyen, Datatrans, Mastercard); RFC 9162 Merkle proofs.
+
+Rule 52: S = the chain head is signed by the Polar engine with Ed25519 AND ML-DSA-65 (heads table takes both in shape), the Rust doors answer signed and the WASM kernel checks; every line SHA-256 AND SHA-512 chained and checked by the database; M = not applicable; L = walls ENABLE ALWAYS, forced RLS with RESTRICTIVE deny, advisory locks, drift census, self-audit, DDL guard, rolled-back selftest with refusals and a parity proof.
