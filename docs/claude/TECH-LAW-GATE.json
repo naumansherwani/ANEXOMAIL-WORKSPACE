@@ -16624,6 +16624,6 @@
 {"id": "BL-AWAM-BILL-S0", "file": "docs/cursor-work/server/polar-paid-look.sh", "must": "DONE (read only, nothing changed)", "status": "ok", "why": "S0 read-only Polar look GREEN by his 20 Dec paste: 56 checkouts, all expired, no paid customer missed."},
 {"id": "BL-AWAM-BILL-DEC1", "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md", "must": "8. S0 RESULT AND HIS ANSWERS", "status": "ok", "why": "His 20 Dec answers D1 yearly+Move-In auto, D2 old intents abandoned kept, D3 sweep 60 s, written line by line."},
 {"id": "BL-AWAM-BILL-DEC2", "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md", "must": "the safety sweep runs EVERY 60 SECONDS", "status": "ok", "why": "His 20 Dec word: 1 minute sweep instead of 2."},
-    {"id": "BL-AWAM-BILL-FINAL", "file": "docs/claude/AWAM-BILLING-FINAL-BLUEPRINT-20DEC.md", "must": "THIS FILE IS THE ONE WE WORK FROM", "status": "planned", "why": "his 20 Dec 03:22 haan: one final billing blueprint, P1..P8 with G inside, B1..B5, polar-rust-payment no touch extend only"}
+    {"id": "BL-AWAM-BILL-FINAL", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "ROWS 10 AND 11: SUB-PHASES P1..P8", "status": "planned", "why": "his 20 Dec 03:22 haan: one final billing blueprint, P1..P8 with G inside, B1..B5, polar-rust-payment no touch extend only"}
   ]
 }
