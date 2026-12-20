@@ -142,6 +142,19 @@ pub fn keys_from_seeds(ed_seed: &[u8; 32], pq_seed: &[u8; 32]) -> Keys {
 fn seed_from(path: &Path) -> Option<[u8; 32]> {
     if let Ok(txt) = std::fs::read_to_string(path) {
         let t = txt.trim();
+        // An EMPTY seed file can only be left by a write that failed while it was being made
+        // (a full disk): no key was ever derived from it, so nothing was ever signed with it.
+        // It is kept beside as <name>.broken.<time> (never deleted) and a fresh seed is made.
+        // A non-empty damaged seed is still refused: it may be a real key that was harmed.
+        if t.is_empty() {
+            let ts = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let aside = path.with_extension(format!("seed.broken.{ts}"));
+            std::fs::rename(path, &aside).ok()?;
+            return seed_from(path);
+        }
         if t.len() != 64 || !t.bytes().all(|b| b.is_ascii_hexdigit()) {
             return None;
         }
@@ -545,6 +558,17 @@ mod tests {
         assert_eq!(k1.kid, k2.kid);
         let mode = std::fs::metadata(dir.join("keys/ed.seed")).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o600);
+        std::fs::write(dir.join("keys/pq.seed"), "broken").unwrap();
+        assert!(load_keys(&dir.join("keys")).is_none());
+        // empty seed (left by a full disk) = kept aside, a fresh seed is made, keys work again
+        std::fs::write(dir.join("keys/pq.seed"), "broken").unwrap();
+        std::fs::write(dir.join("keys/ed.seed"), "").unwrap();
+        std::fs::remove_file(dir.join("keys/pq.seed")).unwrap();
+        let k3 = load_keys(&dir.join("keys")).unwrap();
+        assert_ne!(k3.kid, k1.kid);
+        let aside = std::fs::read_dir(dir.join("keys")).unwrap()
+            .filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().contains(".broken.")).count();
+        assert_eq!(aside, 1);
         std::fs::write(dir.join("keys/pq.seed"), "broken").unwrap();
         assert!(load_keys(&dir.join("keys")).is_none());
         std::fs::remove_file(dir.join("keys/pq.seed")).unwrap();
