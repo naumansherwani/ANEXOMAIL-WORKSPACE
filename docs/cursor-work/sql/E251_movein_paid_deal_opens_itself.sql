@@ -1003,6 +1003,17 @@ begin
   select count(*) into l0 from public.movein_intake_ledger251;
   select count(*) into a0 from public.payment_alerts;
   begin
+    -- the live account_profiles keeps a foreign key to auth.users (his 21 Dec paste: account_profiles_user_id_fkey), so the two selftest people
+    -- are made in auth.users first, inside this rolled-back block (the E244 way, proven on his server); a live auth schema that refuses a made-up
+    -- person skips the data part with a plain notice instead of stopping the install
+    if to_regclass('auth.users') is not null then
+      begin
+        insert into auth.users (id, email) values (u, 'selftest.e251@example.invalid'), (g, 'guest.e251@example.invalid');
+      exception when others then
+        raise notice 'E251 selftest: auth.users refused a made-up person (%), the data part is skipped; the pure rules above passed', sqlerrm;
+        raise exception using errcode = 'P0E5Z', message = 'E251 selftest rollback';
+      end;
+    end if;
     insert into public.account_profiles (user_id, email, legal_name, display_name, preferences)
     values (u, 'selftest.e251@example.invalid', 'E251 Selftest Ltd', 'Selftest Person', jsonb_build_object('company_name', 'E251 Selftest Ltd'));
 
