@@ -13,3 +13,11 @@ describe("his 20 Dec 22:47 word: checkout over WebTransport", () => {
     expect(src).toContain("if (CHECKOUT_VIA_RUST) warmKernel();");
   });
 });
+
+describe("B5 (21 Dec 2026): plan change on the Rust engine", () => {
+  it("change-plan asks the Rust door first, over the kernel road", () => {
+    const src = readFileSync(new URL("../components/site/PlanCheckoutButton.tsx", import.meta.url), "utf8");
+    expect(src).toContain('? "billing.changePlan"');
+    expect(DIRECT_PROCS.has("billing.changePlan")).toBe(false);
+  });
+});

@@ -16733,6 +16733,10 @@
     {"id": "BL-AWAM-BILL-SPEED-2", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "the log row is written after the answer", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
     {"id": "BL-AWAM-BILL-SPEED-3", "file": "src/routes/__root.tsx", "must": "{ rel: \"preconnect\", href: \"https://polar.sh\" }", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
 {"id": "BL-AWAM-BILL-SPEED-4", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "if (CHECKOUT_VIA_RUST) warmKernel();", "status": "planned", "why": "checkout over WebTransport, kernel woken early, his 22:47 word"},
-{"id": "BL-AWAM-BILL-SPEED-5", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "intentcheckout timing: db_before_polar_ms=", "status": "planned", "why": "timing line, milliseconds only"}
-  ]
+{"id": "BL-AWAM-BILL-SPEED-5", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "intentcheckout timing: db_before_polar_ms=", "status": "planned", "why": "timing line, milliseconds only"},
+{"id": "BL-AWAM-BILL-B5-1", "file": "server/rust/billx_core.rs", "must": "pub fn change_step(target: &Product, active: &[(String, String)]) -> ChangeStep", "status": "planned", "why": "B5: only PLAN subscriptions count (Bun read the newest of any kind and could bill twice)"},
+{"id": "BL-AWAM-BILL-B5-2", "file": "server/rust/billx_glue.rs", "must": "async fn record_replacement(uid: &str, old_sub: &str, target: &c::Product, intent_id: &str, checkout_id: &str) -> bool", "status": "planned", "why": "B5: the replaces row is written before the URL is handed out"},
+{"id": "BL-AWAM-BILL-B5-3", "file": "server/rust/billx_glue.rs", "must": "\"billing.changePlan\" => {", "status": "planned", "why": "B5: plan change door on the Rust engine"},
+{"id": "BL-AWAM-BILL-B5-4", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "? \"billing.changePlan\"", "status": "planned", "why": "B5: the screen asks the Rust door first"}
+]
 }

@@ -68,7 +68,7 @@ export async function openPolarCheckout({
   type CheckoutAnswer = { url?: string; guest_token?: string; ok?: boolean };
   const body = { product_key: pk, seats: 1, return_to: returnTo };
   // B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): opening a checkout goes to the Rust engine first; the old
-  // Bun route is asked only while the Rust door is not installed. change-plan stays on its route until B5.
+  // Bun route is asked only while the Rust door is not installed. B5 (21 Dec 2026): change-plan too.
   // HIS 20 Dec 2026 22:47 WORD: checkout over WebTransport (see CHECKOUT_VIA_RUST).
   const rustDoor = !CHECKOUT_VIA_RUST
     ? null
@@ -76,7 +76,9 @@ export async function openPolarCheckout({
       ? "billing.intent"
       : endpoint === "/api/public/billing/guest-intent"
         ? "billing.guestIntent"
-        : null;
+        : endpoint === "/api/billing/change-plan"
+          ? "billing.changePlan" /* B5 (21 Dec 2026): plan change on the Rust engine, Bun route only as fallback */
+          : null;
   const result = rustDoor
     ? await rpcOrRest<CheckoutAnswer>(rustDoor, { path: endpoint, method: "POST", body }, body)
     : await api<CheckoutAnswer>(endpoint, { method: "POST", body: JSON.stringify(body) });

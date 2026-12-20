@@ -3,7 +3,7 @@
 // B1 (20 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): billing.settle moved here as a READ ONLY door (see settle_view).
 // Paisa banane wale (intent, change-plan, guest-intent, cron sync, pull-truth) C2 hain — founder ki ijazat + shadow-mode ke baad.
 
-pub const PROCS: [&str; 5] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent"];
+pub const PROCS: [&str; 6] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent", "billing.changePlan"];
 
 pub fn owns_name(p: &str) -> bool {
     PROCS.contains(&p)
@@ -136,6 +136,77 @@ pub fn never_fallback(status: u16) -> u16 {
     if matches!(status, 404 | 501 | 502 | 503) || status == 0 { 500 } else { status }
 }
 
+// ---------------------------------------------------------------------------
+// B5 (21 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): change plan (upgrade or downgrade). Bun twin POST /api/billing/change-plan.
+// HIS RULE (13 Oct 2026, E22): the new package is paid in FULL from the start, no credit for the old one, the old subscription
+// is closed by the Polar engine's replace loop ONLY after the new one is active. Checkout left = old plan untouched.
+// NO REFUND is offered anywhere in this door.
+// ---------------------------------------------------------------------------
+
+/// A plan product only (Move-In and Priority Support are never a "plan change").
+pub fn plan_product(key: &str) -> Option<Product> {
+    product(key).filter(|p| p.kind == "plan")
+}
+
+/// The product of a Polar product id, from the same list.
+pub fn product_by_id(id: &str) -> Option<Product> {
+    let k = id.trim();
+    PRODUCTS.iter().copied().find(|p| p.product_id == k)
+}
+
+/// A Polar subscription id: plain id shape only (it goes into a PostgREST filter).
+pub fn sub_id_ok(t: &str) -> Option<String> {
+    checkout_id_ok(t)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ChangeStep {
+    /// No active PLAN subscription: an ordinary first checkout, nothing to replace.
+    First,
+    /// Already on exactly this product: nothing to buy.
+    Unchanged(String),
+    /// A full-price checkout that replaces this subscription after the new one is active.
+    Replace(String),
+}
+
+/// `active` = (subscription id, product id) of the account's ACTIVE subscriptions, newest first.
+/// LOOPHOLE CLOSED (Bun read only the newest active subscription of ANY kind: an active Priority Support subscription newer
+/// than the plan made Bun think there was no plan, so it opened a first checkout and the old plan kept billing too).
+/// Here only PLAN subscriptions count, the newest one wins; a malformed id counts as no subscription for that row.
+pub fn change_step(target: &Product, active: &[(String, String)]) -> ChangeStep {
+    for (sid, pid) in active {
+        let Some(sid) = sub_id_ok(sid) else { continue };
+        match product_by_id(pid) {
+            Some(cur) if cur.kind == "plan" => {
+                return if cur.product_id == target.product_id { ChangeStep::Unchanged(sid) } else { ChangeStep::Replace(sid) };
+            }
+            _ => continue,
+        }
+    }
+    ChangeStep::First
+}
+
+/// UTC time as an ISO 8601 text (for done_at), from seconds since 1970. No outside crate.
+pub fn iso_utc(secs: i64) -> String {
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
+    let (h, m, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+    // civil from days (Howard Hinnant)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let mut y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let mo = if mp < 10 { mp + 3 } else { mp - 9 };
+    if mo <= 2 {
+        y += 1;
+    }
+    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{m:02}:{s:02}Z")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,5 +274,25 @@ mod tests {
             assert_eq!(never_fallback(st), st, "{code}");
             assert!(!msg.to_ascii_lowercase().contains("refund"), "no refund is offered");
         }
+    }
+    #[test]
+    fn b5_change_plan() {
+        assert!(owns_name("billing.changePlan"));
+        let pro = plan_product("POLAR_PRODUCT_PLAN_PRO_MONTHLY").unwrap();
+        assert!(plan_product("POLAR_PRODUCT_PRIORITY_SUPPORT").is_none());
+        assert!(plan_product("POLAR_PRODUCT_MOVEIN_1_5").is_none());
+        let basic_id = "5e1c7b50-fee5-4214-873c-ad9f350476d9".to_string();
+        let support_id = "8f6d7c8e-1722-421f-b28c-2a031f63731d".to_string();
+        assert_eq!(change_step(&pro, &[]), ChangeStep::First);
+        // newest active is Priority Support: Bun missed the plan, here the plan still counts
+        let subs = vec![("sub_support".to_string(), support_id.clone()), ("sub_basic".to_string(), basic_id.clone())];
+        assert_eq!(change_step(&pro, &subs), ChangeStep::Replace("sub_basic".into()));
+        assert_eq!(change_step(&pro, &[("sub_pro".into(), pro.product_id.to_string())]), ChangeStep::Unchanged("sub_pro".into()));
+        assert_eq!(change_step(&pro, &[("bad id&x".into(), basic_id.clone())]), ChangeStep::First);
+        assert_eq!(change_step(&pro, &[("sub_s".into(), support_id)]), ChangeStep::First);
+        assert_eq!(change_step(&pro, &[("sub_u".into(), "unknown".into())]), ChangeStep::First);
+        assert_eq!(iso_utc(0), "1970-01-01T00:00:00Z");
+        assert_eq!(iso_utc(1_797_811_200), "2026-12-21T00:00:00Z");
+        assert_eq!(iso_utc(951_782_400), "2000-02-29T00:00:00Z");
     }
 }

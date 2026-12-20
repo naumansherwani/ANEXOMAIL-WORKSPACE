@@ -108,7 +108,7 @@ auth.ts,POST,/api/auth/recovery,basic,Account / auth / billing / People / dashbo
 billing-support.ts,GET,/api/founder/support/replies,founder,founder host only,PP1 #39,BUN-ONLY,
 billing-support.ts,POST,/api/founder/support/replies/:id/replied,founder,founder host only,PP1 #39,BUN-ONLY,
 billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.intent
-billing-sync.ts,POST,/api/auth/change-plan,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",BUN-ONLY,
+billing-sync.ts,POST,/api/auth/change-plan,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.changePlan
 billing-sync.ts,GET,/api/auth/subscription,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.subscription
 billing-sync.ts,GET,/api/auth/invoices,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.invoices
 billing-sync.ts,POST,/api/auth/portal,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.portal

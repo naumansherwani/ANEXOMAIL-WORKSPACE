@@ -5,6 +5,7 @@
 //   billing.settle         AUTH {checkout_id}      -> {settled, state, verifying}  READ ONLY (B1, Bun POST /api/billing/settle)
 //   billing.claimGuest     AUTH {guest_token}      -> {intent_id, claimed}                                    (Bun POST /api/billing/claim-guest)
 //   billing.intent         AUTH {product_key, return_to?} -> {intent_id, checkout_id, url, reused}  (B3, Bun POST /api/billing/intent)
+//   billing.changePlan     AUTH {product_key, return_to?} -> {intent_id, checkout_id, url} | {ok, subscription_id, unchanged}  (B5, Bun POST /api/billing/change-plan)
 // LOOPHOLE FIX: Bun ka state-health har login wale ko poori company ke truth-gaps aur payment alerts dikhata tha;
 // Rust mein sirf founder_accounts. Polar ko yahan koi call nahi. Paisa banane wale raaste (intent/change-plan/guest-intent/sync) C2.
 // ============================================================================
@@ -124,37 +125,146 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         "billing.intent" => {
             // B3 (20 Dec 2026, row 10 P7 AW-MIGRATE): the intent row FIRST (price book checked in SQL), then the Polar engine opens
             // Polar's checkout FOR that intent (signed door). After the intent exists no answer may send the browser on to Bun.
+            // B5 (21 Dec 2026): the same steps now live in open_checkout() so billing.changePlan uses them too (one copy).
             let key = input.get("product_key").and_then(|x| x.as_str()).unwrap_or("");
             let prod = match c::product(key) {
                 Some(p) => p,
                 None => return fail(StatusCode::BAD_REQUEST, "product_required", "Please choose a plan."),
             };
             let return_to = input.get("return_to").and_then(|x| x.as_str()).map(str::to_string);
-            // Two tries at most: an intent whose old checkout expired is abandoned by the engine (D2) and opened afresh once.
-            for attempt in 0..2 {
-                let opened = crate::sb_rpc("billing_intent_open", json!({
-                    "p_user": uid, "p_kind": prod.kind, "p_plan": prod.plan, "p_band": prod.band,
-                    "p_product_key": prod.key, "p_product_id": prod.product_id, "p_seats": 1,
-                    "p_amount": prod.amount_gbp, "p_currency": "GBP", "p_billing_cycle": prod.cycle,
-                })).await;
-                let intent_id = match opened {
-                    Ok(v) => v.as_str().map(str::to_string).or_else(|| v.as_array().and_then(|a| a.first()).and_then(|x| x.as_str()).map(str::to_string)).unwrap_or_default(),
-                    Err(e) if e.contains("price_book_mismatch") => return fail(StatusCode::UNPROCESSABLE_ENTITY, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com."),
-                    Err(_) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later."),
-                };
-                if !is_uuid(&intent_id) {
-                    return fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later.");
-                }
-                match engine_checkout(&intent_id, return_to.as_deref(), Some(&email)).await {
-                    Ok(v) => return crate::ok(v).into_response(),
-                    Err((_, "checkout_expired", _)) if attempt == 0 => continue,
-                    Err((st, code, msg)) => return fail(StatusCode::from_u16(c::never_fallback(st)).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), code, msg),
+            match open_checkout(&uid, &email, &prod, return_to.as_deref()).await {
+                Ok(v) => crate::ok(v).into_response(),
+                Err(r) => r,
+            }
+        }
+        "billing.changePlan" => {
+            // B5 (21 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0). His rule: the new package in FULL, no credit, the old
+            // subscription closed by the engine's replace loop only after the new one is active. NO REFUND offered.
+            let key = input.get("product_key").and_then(|x| x.as_str()).unwrap_or("");
+            let target = match c::plan_product(key) {
+                Some(p) => p,
+                None if c::product(key).is_some() => return fail(StatusCode::BAD_REQUEST, "change_plan_plan_products_only", "Only a plan can be changed here."),
+                None => return fail(StatusCode::BAD_REQUEST, "product_required", "Please choose a plan."),
+            };
+            if account_kind(&uid).await.as_deref() == Some("personal") {
+                return fail(StatusCode::FORBIDDEN, "convert_to_business_first", "Convert your account to a Business workspace first, then pick this plan.");
+            }
+            let q = format!("polar_subscriptions?select=polar_subscription_id,product_id&user_id=eq.{u}&status=eq.active&order=updated_at.desc&limit=20");
+            let active: Vec<(String, String)> = match crate::sb_select(&q).await {
+                Ok(Value::Array(a)) => a
+                    .iter()
+                    .map(|r| (
+                        r.get("polar_subscription_id").and_then(|x| x.as_str()).unwrap_or("").to_string(),
+                        r.get("product_id").and_then(|x| x.as_str()).unwrap_or("").to_string(),
+                    ))
+                    .collect(),
+                // Unreadable = we cannot know the old plan: refuse (an extra checkout would bill twice).
+                _ => return fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later."),
+            };
+            let return_to = input.get("return_to").and_then(|x| x.as_str()).map(str::to_string);
+            match c::change_step(&target, &active) {
+                c::ChangeStep::Unchanged(sid) => crate::ok(json!({ "ok": true, "subscription_id": sid, "unchanged": true })).into_response(),
+                c::ChangeStep::First => match open_checkout(&uid, &email, &target, return_to.as_deref()).await {
+                    Ok(v) => crate::ok(v).into_response(),
+                    Err(r) => r,
+                },
+                c::ChangeStep::Replace(old_sub) => {
+                    let v = match open_checkout(&uid, &email, &target, return_to.as_deref()).await {
+                        Ok(v) => v,
+                        Err(r) => return r,
+                    };
+                    let intent_id = v.get("intent_id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+                    let checkout_id = v.get("checkout_id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+                    // The "replaces" row is written BEFORE the URL is handed out: without it he would pay and keep the old plan too.
+                    if record_replacement(&uid, &old_sub, &target, &intent_id, &checkout_id).await {
+                        crate::ok(v).into_response()
+                    } else {
+                        fail(StatusCode::INTERNAL_SERVER_ERROR, "replacement_record_failed", "Your plan change could not be prepared. Please try again.")
+                    }
                 }
             }
-            fail(StatusCode::CONFLICT, "checkout_expired", "This checkout has expired. Please choose your plan again.")
         }
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
+}
+
+// ---------------------------------------------------------------------------
+// B3 + B5: one copy of "open a checkout for this product" (intent row first, then the signed engine call).
+// ---------------------------------------------------------------------------
+async fn open_checkout(uid: &str, email: &str, prod: &c::Product, return_to: Option<&str>) -> Result<Value, Resp> {
+    // Two tries at most: an intent whose old checkout expired is abandoned by the engine (D2) and opened afresh once.
+    for attempt in 0..2 {
+        let opened = crate::sb_rpc("billing_intent_open", json!({
+            "p_user": uid, "p_kind": prod.kind, "p_plan": prod.plan, "p_band": prod.band,
+            "p_product_key": prod.key, "p_product_id": prod.product_id, "p_seats": 1,
+            "p_amount": prod.amount_gbp, "p_currency": "GBP", "p_billing_cycle": prod.cycle,
+        })).await;
+        let intent_id = match opened {
+            Ok(v) => v.as_str().map(str::to_string).or_else(|| v.as_array().and_then(|a| a.first()).and_then(|x| x.as_str()).map(str::to_string)).unwrap_or_default(),
+            Err(e) if e.contains("price_book_mismatch") => return Err(fail(StatusCode::UNPROCESSABLE_ENTITY, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com.")),
+            Err(_) => return Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later.")),
+        };
+        if !is_uuid(&intent_id) {
+            return Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later."));
+        }
+        match engine_checkout(&intent_id, return_to, Some(email)).await {
+            Ok(v) => return Ok(v),
+            Err((_, "checkout_expired", _)) if attempt == 0 => continue,
+            Err((st, code, msg)) => return Err(fail(StatusCode::from_u16(c::never_fallback(st)).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), code, msg)),
+        }
+    }
+    Err(fail(StatusCode::CONFLICT, "checkout_expired", "This checkout has expired. Please choose your plan again."))
+}
+
+/// The stored workspace kind (None = never stamped). Same read as wsx_glue::current_kind.
+async fn account_kind(uid: &str) -> Option<String> {
+    let p = first(&crate::sb_select(&format!("account_profiles?select=preferences&user_id=eq.{}&limit=1", enc(uid))).await)?;
+    p.get("preferences")?.get("workspace_kind")?.as_str().map(|k| k.trim().to_ascii_lowercase()).filter(|k| !k.is_empty())
+}
+
+/// B5: "this checkout replaces subscription X" (public.polar_plan_replacements, E22). Exactly one pending row per old subscription
+/// (unique index). The same checkout clicked twice keeps its row; another checkout's pending row is abandoned first.
+/// true = the row for THIS checkout is there.
+async fn record_replacement(uid: &str, old_sub: &str, target: &c::Product, intent_id: &str, checkout_id: &str) -> bool {
+    if c::sub_id_ok(old_sub).is_none() || !is_uuid(intent_id) || c::checkout_id_ok(checkout_id).is_none() {
+        return false;
+    }
+    let q = format!("polar_plan_replacements?select=id,checkout_id&old_subscription_id=eq.{}&state=eq.pending&limit=1", enc(old_sub));
+    let pending_ours = |v: &Result<Value, String>| -> Option<bool> {
+        let row = first(v)?;
+        Some(row.get("checkout_id").and_then(|x| x.as_str()) == Some(checkout_id))
+    };
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    let existing = crate::sb_select(&q).await;
+    if existing.is_err() {
+        return false;
+    }
+    match pending_ours(&existing) {
+        Some(true) => return true,
+        Some(false) => {
+            let id = first(&existing).and_then(|r| r.get("id").and_then(|x| x.as_str()).map(str::to_string)).unwrap_or_default();
+            if !is_uuid(&id) {
+                return false;
+            }
+            let patched = crate::sb_patch(
+                &format!("polar_plan_replacements?id=eq.{}&state=eq.pending", enc(&id)),
+                json!({ "state": "abandoned", "done_at": c::iso_utc(now), "last_error": "replaced_by_new_checkout" }),
+            ).await;
+            if patched.is_err() {
+                return false;
+            }
+        }
+        None => {}
+    }
+    let inserted = crate::sb_insert("polar_plan_replacements", json!({
+        "user_id": uid, "old_subscription_id": old_sub, "target_product_id": target.product_id,
+        "target_product_key": target.key, "intent_id": intent_id, "checkout_id": checkout_id,
+    })).await;
+    if inserted.is_ok() {
+        return true;
+    }
+    // A second click at the same moment: the unique index refused us; fine only if the pending row is OUR checkout.
+    pending_ours(&crate::sb_select(&q).await) == Some(true)
 }
 
 // ---------------------------------------------------------------------------

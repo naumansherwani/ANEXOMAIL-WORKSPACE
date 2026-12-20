@@ -405,3 +405,16 @@ The plan button opens the checkout through the Rust doors over WebTransport (the
 | Old route kept only as fallback | GREEN |
 | Timing line in the Polar engine (restart 11) | Installed; first line not yet seen in his log |
 | Next | B5 (change plan) to Rust |
+
+### 21 Dec 2026 checkout timing seen = GREEN; B5 (change plan) written and tested, NOT INSTALLED
+
+| Item | State | Proof |
+|---|---|---|
+| Checkout timing line | GREEN (WIRED: YES / REAL: YES) | his paste: db_before_polar_ms=1542 polar_and_save_ms=1101 total_ms=2643 |
+| Meaning | database part (1.5 s) is slower than Polar itself (1.1 s) | next speed work, only on his word: fewer database round trips before Polar |
+| B5 billing.changePlan (Rust billx) | IN CODE, NOT INSTALLED, NOT GREEN | billx_core 8 tests, whole engine compiles, bun 3 pass |
+| B5 loophole closed | only PLAN subscriptions count (Bun read the newest of any kind, so Priority Support could hide the plan and bill twice) | billx_core b5_change_plan test |
+| B5 replaces row | written BEFORE the URL; a double click keeps one row (E22 unique index) | billx_glue record_replacement |
+| Bun /change-plan | untouched, fallback until B5 is seen | |
+| Table | Basic 135 / 134 / 1 (only the old trial left, last by his word) | package-table.py |
+| Next after B5 | row 12 P9 AW-ONB, Basic domain work | his 20 Dec order |
