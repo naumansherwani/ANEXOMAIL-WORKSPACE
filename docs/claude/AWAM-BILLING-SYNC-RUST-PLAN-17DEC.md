@@ -60,3 +60,10 @@ but does not ask Polar. B1 code therefore waits for the read-only look (step 1, 
 - Env names set: POLAR_ACCESS_TOKEN, CRON_SECRET, POLAR_SUCCESS_URL, the receipt secret, 18 product ids (plan, move-in, priority support), incl. old personal plan products. Values never printed.
 - Rust engine up (401 without a sign-in; that does not prove each door, see the corrected legend). polar-rust-payment online, 0 restarts (never touched).
 - Meaning (no guess presented as fact): the 55 look like checkouts that were opened and not paid; whether any of them was paid at Polar is NOT known from this look. B1 / B2 design is shown to him before any code.
+
+## B SERIES BROUGHT FORWARD 20 Dec 2026 (his word: "B SERIES SAMNE LEKE AAO"), DESIGN AFTER P1..P8 ARE LIVE, NOT BUILT
+- B2 is DONE by P3 (the sweep asks Polar every 60 s for young checkouts, hourly for old ones, and every 15 min reads the orders); the Bun minute route is never built in Rust and goes off on his word.
+- B1 (GET intent state): read only in Rust through the E250 door. It never asks Polar and never confirms; the engine (P1 message, P3 poll) is the only road that switches an account on. It answers the intent state (owner only) and the G4 line "Verifying payment" when E250 says paid but not yet entitled. This closes the open finding (Bun page confirmed through the old door without the P5 checks).
+- B3 and B4 (open a checkout): intent row first, hash key SHA-256(account, product, browser request id), second press returns the same checkout, price id and exact pence stored on the intent so P5 can compare (G2), checkout address opened only from a signed answer. Real test checkout by him only.
+- B5 (change plan): last; replacing checkout, old plan ends only after the new one is paid. NO REFUND is offered anywhere in it.
+- Order: B1, B3 and B4, B5; each its own install and live look; Bun fallback stays until its twin is GREEN and he says so.
