@@ -322,3 +322,20 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 
 
 **Last item of the whole awam blueprint, 20 Dec 2026 06:48 PKT (his word):** the per-user Storage Box page (each user sees host, user name and password of his own sub-account; WebDAV, SFTP, SMB; External Reachability; read-only option) is done at the very END, when every package is GREEN and the website is ready for the user, then package by package. All of Hetzner's text is kept in the folder docs/claude/hetzner/ (README.md, HETZNER-STORAGE-BOX-NOTES-20DEC.md, USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md). No new phase number. Gate id BL-AWAM-HETZNER-LAST-1.
+
+AUDIT OF THE P AND B SERIES WITH THE G STEPS, 20 Dec 2026 (his words: "AUDIT P SERIES AND B SERIES. COMPLETE. LOOPHOLE MILE AUTOFIX KERO G SERIES"; "I DONT OFFER REFUND")
+
+| Found | Step | Fix | State |
+|---|---|---|---|
+| The poll could take a paid order seconds before Polar's own message and open a false polar_message_missing alert | P3, G5, G9 | the poll waits 3 minutes after the order was made (order_settled) | in code, tested, NOT INSTALLED |
+| A Polar error or a stop marked an old checkout as asked; it then waited an hour | P3, G9 | only a real answer counts as asked | in code, tested, NOT INSTALLED |
+| A stuck order was never tried again by the poll, even after the intent was corrected | P3, G2 | a stuck note holds for one day only (note_blocks) | in code, tested, NOT INSTALLED |
+| The sweep did not check that the engine environment and the Polar address are the same world | P3, G10 | env_base_ok; /ready/sweep says env_mismatch and asks nothing | in code, tested, NOT INSTALLED |
+| Nothing told the owner when the hybrid seal stopped signing (seen live on 20 Dec as seal_keys null) | P4, G3 | alert polar_seal_stopped, at most once a day | in code, tested, NOT INSTALLED |
+| billing_paid_verifying250 existed in E250 but nobody called it | P1, G11 | the engine asks it every minute; alert polar_payment_verifying_15m at most once an hour; /ready/activation shows verifying_over_15_min | in code, tested, NOT INSTALLED |
+| HIS RULE: no refund is offered | G8 | the poll never takes a refunded or part refunded order; the record-only line for a refund Polar or a bank forces stays (nothing offers one); the site already says not refunded | in code |
+| B1 today (Bun checkout-done page) confirms a payment through the old door without the P5 checks of E250 | B1 | NOT touched (billing-sync is NO TOUCH by his word); closes when B1 moves to Rust through the E250 door; no double switch-on is possible (E250 answers already) | OPEN, his word |
+| B3, B4, B5 | B | not built; nothing to audit in code; plan unchanged | NOT BUILT |
+
+G1, G6, G7 live in SQL E250 (CHECK_E250 16 of 16 on scratch, GREEN by his word). G4 (the Verifying payment line on the screen) belongs to B1 and is not built.
+

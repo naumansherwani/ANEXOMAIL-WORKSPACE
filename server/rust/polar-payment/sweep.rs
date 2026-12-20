@@ -83,6 +83,8 @@ static LAST_PASS_MS: AtomicI64 = AtomicI64::new(0);
 static LAST_ORDERS_MS: AtomicI64 = AtomicI64::new(0);
 static START_MS: AtomicI64 = AtomicI64::new(0);
 static PAUSED_UNTIL_MS: AtomicI64 = AtomicI64::new(0);
+static NOT_SETTLED: AtomicU64 = AtomicU64::new(0);
+static STUCK_RETRIED: AtomicU64 = AtomicU64::new(0);
 
 // ---------------------------------------------------------------------------
 // PURE RULES (tested)
@@ -120,6 +122,7 @@ pub fn order_candidate(order: &Value) -> bool {
         return false;
     }
     let status = order.get("status").and_then(Value::as_str).unwrap_or("");
+    // his 20 Dec word: NO REFUND IS OFFERED; a refunded or part refunded order is never taken by the poll
     if !matches!(status, "paid" | "") {
         return false;
     }
@@ -177,6 +180,68 @@ pub fn outcome_finishes(outcome: &str) -> bool {
     matches!(outcome, "switched_on" | "stuck" | "duplicate" | "refused" | "refused_by_e250" | "not_billing" | "journaled")
 }
 
+/// AUDIT (G5, G9): Polar's own message gets this long to arrive before the poll takes a paid
+/// order; without it the poll could win a race of a few seconds and open a false
+/// polar_message_missing alert on a healthy payment.
+pub const SETTLE_MS: i64 = 180_000;
+/// AUDIT (G2): a stuck order is tried again by the poll after a day, so a corrected intent
+/// switches on without a person replaying it (E250 keeps a stuck order unbound for this).
+pub const STUCK_RETRY_MS: i64 = 24 * 3600 * 1000;
+
+/// Seconds since 1970 of "YYYY-MM-DDTHH:MM:SS..." (UTC); None when the text has another shape.
+pub fn iso_to_secs(x: &str) -> Option<i64> {
+    let b = x.as_bytes();
+    if b.len() < 19 || b[4] != b'-' || b[7] != b'-' || (b[10] != b'T' && b[10] != b' ') || b[13] != b':' || b[16] != b':' {
+        return None;
+    }
+    let n = |a: usize, z: usize| x.get(a..z)?.parse::<i64>().ok();
+    let (y, mo, d, h, mi, s) = (n(0, 4)?, n(5, 7)?, n(8, 10)?, n(11, 13)?, n(14, 16)?, n(17, 19)?);
+    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 || s > 60 {
+        return None;
+    }
+    // Howard Hinnant's days_from_civil
+    let y2 = if mo <= 2 { y - 1 } else { y };
+    let era = y2.div_euclid(400);
+    let yoe = y2 - era * 400;
+    let doy = (153 * (if mo > 2 { mo - 3 } else { mo + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some((era * 146_097 + doe - 719_468) * 86_400 + h * 3600 + mi * 60 + s)
+}
+
+/// May the poll take this paid order now? Only after Polar's own message had SETTLE_MS to
+/// arrive. An order without a readable time is taken (never blocked on a guess).
+pub fn order_settled(created_at: Option<&str>, now: i64) -> bool {
+    match created_at.and_then(iso_to_secs) {
+        Some(s) => now - s * 1000 >= SETTLE_MS,
+        None => true,
+    }
+}
+
+/// Does a note still keep the poll away from its order? A stuck note only for a day.
+pub fn note_blocks(outcome: &str, age_ms: i64) -> bool {
+    if outcome.trim() == "stuck" {
+        return age_ms < STUCK_RETRY_MS;
+    }
+    true
+}
+
+/// AUDIT (G10): the engine's Polar environment and the Polar address must be the same world;
+/// live never asks the sandbox and the sandbox never asks live (127.0.0.1 is the test stand-in).
+pub fn env_base_ok(env: &str, base: &str) -> bool {
+    if base.starts_with("http://127.0.0.1:") {
+        return true;
+    }
+    match env {
+        "live" | "production" => base == "https://api.polar.sh",
+        "sandbox" => base == "https://sandbox-api.polar.sh",
+        _ => false,
+    }
+}
+
+fn base_now() -> String {
+    std::env::var("POLAR_API_BASE").ok().map(|b| b.trim_end_matches('/').to_string()).filter(|b| base_ok(b)).unwrap_or_else(|| "https://api.polar.sh".into())
+}
+
 // ---------------------------------------------------------------------------
 // NOTES (an order the poll is finished with), SHA-256 of the id only
 // ---------------------------------------------------------------------------
@@ -217,8 +282,7 @@ enum Got {
 
 impl Caller {
     fn new() -> Self {
-        let base = std::env::var("POLAR_API_BASE").ok().map(|b| b.trim_end_matches('/').to_string()).filter(|b| base_ok(b)).unwrap_or_else(|| "https://api.polar.sh".into());
-        Self { base, used: 0, minute_start: now_ms(), stopped: false }
+        Self { base: base_now(), used: 0, minute_start: now_ms(), stopped: false }
     }
 
     async fn get(&mut self, s: &AppState, path_and_query: &str) -> Got {
@@ -298,6 +362,9 @@ pub(crate) async fn pass(s: &AppState, asked: &mut std::collections::HashMap<Str
     if !activate::can_activate() || s.polar_token.is_empty() || now < PAUSED_UNTIL_MS.load(Ordering::Relaxed) {
         return;
     }
+    if !env_base_ok(&activate::polar_env(), &base_now()) {
+        return; // G10: sandbox and live are never mixed; /ready/sweep says env_mismatch
+    }
     let mut c = Caller::new();
     // a sleeping database skips the orders pass too (nothing could be written anyway)
     let db_ok = checkouts(s, &mut c, asked, now).await;
@@ -342,7 +409,11 @@ async fn checkouts(s: &AppState, c: &mut Caller, asked: &mut std::collections::H
             continue;
         }
         let got = c.get(s, &format!("checkouts/{checkout}")).await;
-        asked.insert(intent.clone(), now_ms());
+        // LOOPHOLE CLOSED (audit): only a real answer counts as asked; a Polar error or a stop
+        // used to mark an old checkout as asked and it then waited a whole hour
+        if matches!(got, Got::Ok(_) | Got::NotFound) {
+            asked.insert(intent.clone(), now_ms());
+        }
         let v = match got {
             Got::Ok(v) => v,
             Got::Stop => return true,
@@ -444,9 +515,18 @@ async fn orders(s: &AppState, c: &mut Caller) -> bool {
 async fn handle_order(s: &AppState, order: &Value) -> bool {
     let Some(env) = poll_envelope(order) else { return true };
     let id = order.get("id").and_then(Value::as_str).unwrap_or("");
+    if !order_settled(order.get("created_at").and_then(Value::as_str), now_ms()) {
+        NOT_SETTLED.fetch_add(1, Ordering::Relaxed);
+        return true; // Polar's own message still has its time; the next pass looks again
+    }
     let note = seen_path(s, id);
-    if note.exists() {
-        return true;
+    if let Ok(meta) = std::fs::metadata(&note) {
+        let age = meta.modified().ok().and_then(|m| m.elapsed().ok()).map(|d| d.as_millis() as i64).unwrap_or(0);
+        let what = std::fs::read_to_string(&note).unwrap_or_default();
+        if note_blocks(&what, age) {
+            return true;
+        }
+        STUCK_RETRIED.fetch_add(1, Ordering::Relaxed);
     }
     match activate::handle_marked(s, &env, "recovered_via_poll").await {
         Step::Wait => {
@@ -512,7 +592,9 @@ pub async fn ready(State(s): State<Arc<AppState>>) -> impl IntoResponse {
     let fresh = is_fresh(LAST_PASS_MS.load(Ordering::Relaxed), START_MS.load(Ordering::Relaxed), now);
     let code = if fresh { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
     let body = json!({
-        "sweep": if !activate::can_activate() { "off" } else if s.polar_token.is_empty() { "no_token" } else { "on" },
+        "sweep": if !activate::can_activate() { "off" } else if s.polar_token.is_empty() { "no_token" } else if !env_base_ok(&activate::polar_env(), &base_now()) { "env_mismatch" } else { "on" },
+        "waiting_for_polar_message": NOT_SETTLED.load(Ordering::Relaxed),
+        "stuck_tried_again": STUCK_RETRIED.load(Ordering::Relaxed),
         "fresh": fresh,
         "passes": PASSES.load(Ordering::Relaxed),
         "open_intents": OPEN_INTENTS.load(Ordering::Relaxed),
@@ -610,6 +692,30 @@ mod tests {
         assert!(orders_due(0, now));
         assert!(!orders_due(now - 60_000, now));
         assert!(orders_due(now - ORDERS_EVERY_MS, now));
+    }
+
+    #[test]
+    fn audit_rules() {
+        // his word: no refund is offered; a refunded or part refunded order is never taken
+        assert!(!order_candidate(&json!({"id":"o1","status":"partially_refunded","checkout_id":"c1"})));
+        // the poll waits for Polar's own message
+        let now = 1_797_724_800_000 + 3_600_000;
+        assert!(!order_settled(Some("2026-12-20T00:59:00Z"), now));
+        assert!(order_settled(Some("2026-12-20T00:56:59Z"), now));
+        assert!(order_settled(Some("2026-12-20T00:57:00.123456+00:00"), now));
+        assert!(order_settled(None, now) && order_settled(Some("soon"), now));
+        assert_eq!(iso_to_secs("2026-12-20T00:00:00Z"), Some(1_797_724_800));
+        assert_eq!(iso_to_secs("2000-02-29T00:00:00Z"), Some(951_782_400));
+        assert_eq!(iso_to_secs("1970-01-01T00:00:00"), Some(0));
+        assert_eq!(iso_to_secs(&iso_utc(1_234_567_890)), Some(1_234_567_890));
+        assert_eq!(iso_to_secs("2026-13-01T00:00:00Z"), None);
+        // G2: a stuck note keeps the poll away for a day only; every other note for ever
+        assert!(note_blocks("stuck", STUCK_RETRY_MS - 1) && !note_blocks("stuck\n", STUCK_RETRY_MS));
+        assert!(note_blocks("switched_on", i64::MAX) && note_blocks("duplicate", i64::MAX));
+        // G10: live and sandbox never mixed
+        assert!(env_base_ok("live", "https://api.polar.sh") && env_base_ok("sandbox", "https://sandbox-api.polar.sh"));
+        assert!(!env_base_ok("live", "https://sandbox-api.polar.sh") && !env_base_ok("sandbox", "https://api.polar.sh"));
+        assert!(!env_base_ok("invalid", "https://api.polar.sh") && env_base_ok("sandbox", "http://127.0.0.1:9"));
     }
 
     #[test]

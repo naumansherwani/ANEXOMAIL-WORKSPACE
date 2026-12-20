@@ -46,6 +46,14 @@ static LAST_PASS_MS: AtomicI64 = AtomicI64::new(0);
 static WAITING: AtomicU64 = AtomicU64::new(0);
 static E250_PRESENT: AtomicBool = AtomicBool::new(false);
 static OFF: AtomicBool = AtomicBool::new(false);
+static SEAL_ALERT_MS: AtomicI64 = AtomicI64::new(0);
+static VERIFY_ALERT_MS: AtomicI64 = AtomicI64::new(0);
+static VERIFYING: AtomicU64 = AtomicU64::new(0);
+
+/// AUDIT (G3, G11): an owner alert of one kind at most once in `gap` (pure, tested).
+pub fn alert_due(last_ms: i64, now: i64, gap_ms: i64) -> bool {
+    last_ms == 0 || now - last_ms >= gap_ms
+}
 
 fn now_ms() -> i64 {
     crate::now_ms()
@@ -63,7 +71,7 @@ fn key_dir() -> PathBuf {
     })
 }
 
-fn polar_env() -> String {
+pub(crate) fn polar_env() -> String {
     let e = std::env::var("ANEXO_POLAR_ENV").unwrap_or_else(|_| "live".into());
     if checks::env_ok(&e) { e } else { "invalid".into() }
 }
@@ -410,29 +418,58 @@ async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid, marker: 
 }
 
 /// Off the answer path: sign the local head, and the E250 head (both signatures), every 60 s.
+/// AUDIT: G11 (a paid signal that waits over 15 minutes tells the owner, once an hour) and
+/// G3 (signing that stopped tells the owner, once a day) are watched here too.
 async fn head_loop(s: Arc<AppState>) {
     loop {
         tokio::time::sleep(Duration::from_secs(60)).await;
-        let Some(j) = journal() else { continue };
-        let now_s = now_ms() / 1000;
-        let _ = j.sign_local_head(now_s);
-        let due = sqlx::query_scalar::<_, Option<Value>>("select public.billing_paid_head_due250()").fetch_one(&s.db).await;
-        let Ok(Some(d)) = due else { continue };
-        let (Some(size), Some(root), Some(l512)) = (d["tree_size"].as_i64(), d["root"].as_str(), d["last512"].as_str()) else { continue };
-        let Some(sig) = j.sign_db_head(size, root, l512, now_s) else { continue };
-        let stored = sqlx::query_scalar::<_, Value>("select public.billing_paid_head_store250($1, $2, $3, $4)")
-            .bind(size)
-            .bind(root)
-            .bind(l512)
-            .bind(&sig)
-            .fetch_one(&s.db)
-            .await;
-        match stored {
-            Ok(v) if v["ok"].as_bool() == Some(true) => {
-                HEADS_STORED.fetch_add(1, Ordering::Relaxed);
+        let now = now_ms();
+        // G11: numbers only, never an id or an address
+        if let Ok(Some(v)) = sqlx::query_scalar::<_, Option<Value>>("select public.billing_paid_verifying250(15)").fetch_one(&s.db).await {
+            let waiting = v["waiting"].as_i64().unwrap_or(0).max(0);
+            VERIFYING.store(waiting as u64, Ordering::Relaxed);
+            if waiting > 0 && alert_due(VERIFY_ALERT_MS.load(Ordering::Relaxed), now, 3_600_000) {
+                let msg = format!("{waiting} paid signal(s) wait more than 15 minutes for their account (stuck for review: {}, oldest: {} minutes)", v["stuck"].as_i64().unwrap_or(0), v["oldest_minutes"].as_i64().unwrap_or(0));
+                if sqlx::query("insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_payment_verifying_15m', $1)").bind(msg).execute(&s.db).await.is_ok() {
+                    VERIFY_ALERT_MS.store(now, Ordering::Relaxed);
+                }
             }
-            Ok(v) => tracing::warn!("activation: head refused by E250: {}", v["error"].as_str().unwrap_or("?")),
-            Err(_) => {}
+        }
+        let j = journal();
+        let mut seal_stopped = j.map_or(true, |j| j.keys.is_none());
+        if let Some(j) = j {
+            let now_s = now / 1000;
+            let _ = j.sign_local_head(now_s);
+            let due = sqlx::query_scalar::<_, Option<Value>>("select public.billing_paid_head_due250()").fetch_one(&s.db).await;
+            if let Ok(Some(d)) = due {
+                if let (Some(size), Some(root), Some(l512)) = (d["tree_size"].as_i64(), d["root"].as_str(), d["last512"].as_str()) {
+                    match j.sign_db_head(size, root, l512, now_s) {
+                        None => seal_stopped = true,
+                        Some(sig) => {
+                            let stored = sqlx::query_scalar::<_, Value>("select public.billing_paid_head_store250($1, $2, $3, $4)")
+                                .bind(size)
+                                .bind(root)
+                                .bind(l512)
+                                .bind(&sig)
+                                .fetch_one(&s.db)
+                                .await;
+                            match stored {
+                                Ok(v) if v["ok"].as_bool() == Some(true) => {
+                                    HEADS_STORED.fetch_add(1, Ordering::Relaxed);
+                                }
+                                Ok(v) => tracing::warn!("activation: head refused by E250: {}", v["error"].as_str().unwrap_or("?")),
+                                Err(_) => {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if seal_stopped && alert_due(SEAL_ALERT_MS.load(Ordering::Relaxed), now, 86_400_000) {
+            tracing::error!("activation: the hybrid seal is not signing (journal closed or seal keys off)");
+            if sqlx::query("insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_seal_stopped', 'The payment journal is not being signed (journal closed or seal keys off). Payments are still handled; the signed proof is missing until this is fixed.')").execute(&s.db).await.is_ok() {
+                SEAL_ALERT_MS.store(now, Ordering::Relaxed);
+            }
         }
     }
 }
@@ -446,6 +483,7 @@ fn snapshot() -> Value {
         "activation": if OFF.load(Ordering::Relaxed) { "off" } else { "on" },
         "polar_env": polar_env(),
         "waiting_on_disk": WAITING.load(Ordering::Relaxed),
+        "verifying_over_15_min": VERIFYING.load(Ordering::Relaxed),
         "e250_seen": E250_PRESENT.load(Ordering::Relaxed),
         "journal_open": j.is_some(),
         "journal_recovery": j.map(|j| format!("{:?}", j.recovery).chars().take(60).collect::<String>()),
@@ -538,6 +576,13 @@ mod tests {
         assert_eq!(access_word(checks::access_after(Kind::SubCanceled)), "on_until_period_end");
         assert_eq!(access_word(checks::access_after(Kind::SubRevoked)), "off");
         assert_eq!(plan_for("checkout.created", &json!({"data": {}})), Plan::Skip);
+    }
+
+    #[test]
+    fn owner_alerts_are_not_repeated_inside_their_gap() {
+        assert!(alert_due(0, 5, 3_600_000));
+        assert!(!alert_due(1_000, 1_000 + 3_599_999, 3_600_000));
+        assert!(alert_due(1_000, 1_000 + 3_600_000, 3_600_000));
     }
 
     #[test]

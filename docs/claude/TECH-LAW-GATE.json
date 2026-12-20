@@ -16702,6 +16702,12 @@
     {"id": "BL-AWAM-BILL-P3-6", "file": "server/rust/polar-payment/sweep.rs", "must": "fn mark_seen(", "status": "planned", "why": "a finished order is noted, no repeated alert"},
     {"id": "BL-AWAM-BILL-P3-7", "file": "server/rust/polar-payment/sweep.rs", "must": "polar_message_missing", "status": "planned", "why": "one alert when Polar's own message had not come"},
     {"id": "BL-AWAM-BILL-P3-8", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn orders_due(", "status": "planned", "why": "an orders pass cut short is retried (review fix)"},
-    {"id": "BL-AWAM-BILL-P3-9", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/sweep\", get(sweep::ready))", "status": "planned", "why": "readiness numbers only"}
+    {"id": "BL-AWAM-BILL-P3-9", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/sweep\", get(sweep::ready))", "status": "planned", "why": "readiness numbers only"},
+    {"id": "BL-AWAM-BILL-P3-10", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn order_settled(", "status": "planned", "why": "audit 20 Dec: the poll waits 3 minutes for Polar's own message, no false missing-message alert"},
+    {"id": "BL-AWAM-BILL-P3-11", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn note_blocks(", "status": "planned", "why": "audit 20 Dec G2: a stuck order is tried again after a day"},
+    {"id": "BL-AWAM-BILL-P3-12", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn env_base_ok(", "status": "planned", "why": "audit 20 Dec G10: live and sandbox never mixed in the sweep"},
+    {"id": "BL-AWAM-BILL-P3-13", "file": "server/rust/polar-payment/sweep.rs", "must": "NO REFUND IS OFFERED", "status": "planned", "why": "his 20 Dec word: no refund is offered; a refunded order is never taken by the poll"},
+    {"id": "BL-AWAM-BILL-P4-9", "file": "server/rust/polar-payment/activate.rs", "must": "polar_seal_stopped", "status": "planned", "why": "audit 20 Dec G3: signing that stopped tells the owner"},
+    {"id": "BL-AWAM-BILL-P1-6", "file": "server/rust/polar-payment/activate.rs", "must": "polar_payment_verifying_15m", "status": "planned", "why": "audit 20 Dec G11: a paid signal waiting over 15 minutes tells the owner"}
   ]
 }
