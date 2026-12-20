@@ -275,6 +275,7 @@ docs/cursor-work/server/max-account.sh
 docs/cursor-work/server/membership_guard.py
 docs/cursor-work/server/mig-live-test.sh
 docs/cursor-work/server/money-write-look.sh
+docs/cursor-work/server/movein-paid-look.sh
 docs/cursor-work/server/ops-ufw-passkey.sh
 docs/cursor-work/server/org-authz-check.sh
 docs/cursor-work/server/org-export-look.sh
