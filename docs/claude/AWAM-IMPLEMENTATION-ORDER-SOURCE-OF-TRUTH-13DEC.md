@@ -369,3 +369,16 @@ BUN RETIREMENT ASSESSMENT (Claude's, by his word):
 | POST /api/auth/change-plan (B5) | Bun only | after B5 is built and seen |
 | old trial | Bun only | very end (row 16) |
 Table after this step: Basic 135 / 133 / 2 (retired routes are not counted).
+
+### 20 Dec 2026 Bun retirement installed (his pull.sh paste) = GREEN WIRED
+
+| Package | Total | Rust twin | Bun-only |
+|---|---|---|---|
+| Basic | 135 | 133 | 2 |
+| Pro | 51 | 51 | 0 |
+| Business | 188 | 35 | 153 |
+| Business Pro | 5 | 5 | 0 |
+| Business Premium | Business Pro set, own colours and UI | | |
+| Business Max | 379 | 162 + Org 21 + sign-in 17 + wave B 17 | rest Not available yet |
+
+B1 GREEN, B2 by P3 GREEN, B3 and B4 GREEN WIRED (REAL at the first plan-button press), Bun intent/:id and billing/sync retired, settle read only, B5 next.
