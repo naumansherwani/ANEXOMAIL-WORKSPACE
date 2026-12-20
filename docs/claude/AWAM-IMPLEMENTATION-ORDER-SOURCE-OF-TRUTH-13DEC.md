@@ -348,3 +348,24 @@ My rec853 was WRONG: it sent the work back to row 4 (Files, a Business item) and
 - Basic also still owns: the old trial (1 Bun route, LAST) and the Basic domain work (row 12 P9 AW-ONB: AW-DOMAIN-SETUP S1 steps 3 and 4, S2 AW-RENAME, S3 Hub, help and short addresses, AUTH-76), which the other packages inherit.
 - Then the Org work, stuck in the middle: row 7 ORG-S3, row 8 ORG-S4. Then Business Bun 0 (row 4 Files, row 5 AW-DX), row 6 mail areas, rows 13 and 14 Premium and Max.
 - Row 9 ANEXOChat (MoQ) is SECOND LAST. Row 16 TRIAL is LAST, only when Anexomail is ready to be delivered to the awam.
+
+
+## PACKAGE CHAIN (his 20 Dec 2026 22:13 word) AND BUN RETIREMENT, B3 B4 GREEN
+
+His words: "MERI HAAN JAB DIL KARAY BUN KO RETIRE KER DO ... YEH ASSESMENT TUM KERO GAY KE BUN KAB RETIRE HOGA. BASIC KE CODES PRO KO JAYE GAY DONO KE CODES BUSINESS KO JAYE GAY, JAB BUSINESS GREEN HOGA USE KE CODES BUSINESS PRO KO JAYE GAY, PHIR BUSINESS PREMIUM AUR END PE BUSINESS MAX KO JAYE GAY".
+
+CHAIN (standing): Basic -> Pro -> Business -> Business Pro -> Business Premium -> Business Max. A package gets every Rust door of the packages before it; a door is built once and the plan gate decides who sees it.
+
+B3 and B4 = GREEN (WIRED: YES), his install pastes of 20 Dec 2026 (Polar engine rebuilt and online; awam engine 4703fcfbb9ff -> 8ff053aaaec5) and my live probe (/rpc/billing.guestIntent answers the new Rust module, /rpc/billing.intent 401 without a session). REAL: the first real checkout through Rust is seen at the first press of a plan button; no payment needed.
+
+BUN RETIREMENT ASSESSMENT (Claude's, by his word):
+| Bun route | State | When |
+|---|---|---|
+| GET /api/auth/intent/:id (B1) | RETIRED, answers 410 | no screen calls it; billing.settle GREEN |
+| POST /api/billing/settle fallback | READ ONLY (no Polar call, no old-door confirm) | closes the B1 open finding |
+| POST /api/public/billing/sync (B2) | RETIRED, answers 410 | no cron calls it; P3 sweep GREEN |
+| POST /api/auth/intent (B3) | fallback stays | after the first real checkout opens through Rust |
+| POST /api/public/billing/guest-intent (B4) | fallback stays | same |
+| POST /api/auth/change-plan (B5) | Bun only | after B5 is built and seen |
+| old trial | Bun only | very end (row 16) |
+Table after this step: Basic 135 / 133 / 2 (retired routes are not counted).

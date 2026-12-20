@@ -498,6 +498,11 @@ authRouter.get("/state", async (req, res) => {
 // 3) GET /api/billing/intent/:id — live pull-truth (user ke wait karte waqt)
 // ---------------------------------------------------------------------------
 authRouter.get("/intent/:id", async (req, res) => {
+  // RETIRED 20 Dec 2026 (his word: retire Bun when Claude judges it safe). No screen calls
+  // this route; the checkout done page asks Rust billing.settle (B1, GREEN). It also asked
+  // Polar and confirmed through the old door without the E250 checks. The body below is
+  // kept intact and never runs.
+  return res.status(410).json({ error: "moved_to_rust", use: "billing.settle" });
   if (!db) return res.status(503).json({ error: "supabase_not_configured" });
   const userId = await requireUser(req, res);
   if (!userId) return;
@@ -553,6 +558,16 @@ authRouter.post("/settle", async (req, res) => {
     .maybeSingle();
   if (error) return res.status(500).json({ error: "db_error", detail: error.message });
   if (!intent) return res.status(404).json({ error: "intent_not_found" });
+
+  // RETIRED AS A WRITER 20 Dec 2026 (B1, his word). This fallback is now READ ONLY, the same
+  // answer as Rust billing.settle: no Polar call, no billing_intent_confirm. Only the Polar
+  // engine switches an account on, through E250 (product, price, exact pence, once only).
+  // The old body below is kept intact and never runs.
+  return res.json({
+    settled: intent.state === "entitled",
+    state: intent.state,
+    verifying: ["open", "paid", "stuck"].includes(String(intent.state)),
+  });
 
   if (intent.state === "entitled") return res.json({ settled: true, state: "entitled" });
   if (intent.state === "open" && POLAR_TOKEN) {
@@ -682,6 +697,10 @@ async function pullTruthForIntent(intent: any): Promise<boolean> {
 
 // POST /api/public/billing/sync   header: x-anexomail-cron: $CRON_SECRET
 publicRouter.post("/billing/sync", async (req, res) => {
+  // RETIRED 20 Dec 2026 (B2, his word). No cron calls it on his server (billing-look, 17 Dec);
+  // the Polar engine sweep (P3, GREEN) asks Polar the truth every minute through E250.
+  // The body below is kept intact and never runs.
+  return res.status(410).json({ error: "moved_to_rust", use: "polar engine sweep (P3)" });
   if (!db) return res.status(503).json({ error: "supabase_not_configured" });
   const secret = process.env.CRON_SECRET || "";
   if (!secret || String(req.headers["x-anexomail-cron"] || "") !== secret) {

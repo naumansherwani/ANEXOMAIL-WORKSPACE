@@ -16724,6 +16724,10 @@
    {"id": "BL-AWAM-BILL-B3-10", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "await rpcOrRest<CheckoutAnswer>(rustDoor", "status": "planned", "why": "the screen asks the Rust door first"},
    {"id": "BL-AWAM-BILL-B4-1", "file": "server/rust/billpub_glue.rs", "must": "billing_guest_intent_open", "status": "planned", "why": "B4 visitor checkout: guest intent first"},
    {"id": "BL-AWAM-BILL-B4-2", "file": "server/rust/billpub_core.rs", "must": "pub const PER_ADDR: usize = 5;", "status": "planned", "why": "brake per network address and for the whole site"},
-   {"id": "BL-AWAM-BILL-B4-3", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"billpub\": {\"public\": True", "status": "planned", "why": "the public module in the installer"}
+   {"id": "BL-AWAM-BILL-B4-3", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"billpub\": {\"public\": True", "status": "planned", "why": "the public module in the installer"},
+{"id": "BL-AWAM-BILL-RET-1", "file": "server/routes/billing-sync.ts", "must": "return res.status(410).json({ error: \"moved_to_rust\", use: \"billing.settle\" });", "status": "planned", "why": "B1 Bun intent route retired, his 20 Dec word"},
+{"id": "BL-AWAM-BILL-RET-2", "file": "server/routes/billing-sync.ts", "must": "verifying: [\"open\", \"paid\", \"stuck\"].includes(String(intent.state)),", "status": "planned", "why": "Bun settle fallback read only, no old-door confirm"},
+{"id": "BL-AWAM-BILL-RET-3", "file": "server/routes/billing-sync.ts", "must": "use: \"polar engine sweep (P3)\"", "status": "planned", "why": "B2 Bun cron route retired"},
+{"id": "BL-AWAM-BILL-CHAIN", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "PACKAGE CHAIN (his 20 Dec 2026 22:13 word)", "status": "planned", "why": "Basic -> Pro -> Business -> Business Pro -> Premium -> Max"}
 ]
 }
