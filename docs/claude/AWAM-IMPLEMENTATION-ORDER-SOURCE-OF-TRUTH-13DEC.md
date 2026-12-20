@@ -341,5 +341,10 @@ G1, G6, G7 live in SQL E250 (CHECK_E250 16 of 16 on scratch, GREEN by his word).
 
 
 
-## STRICT ORDER RULE 20 Dec 2026 (his word: "BLUEPRINT ISRF FOLLOW HOGA WOH BHI TARTEEB SE")
-Work follows the rows of this file in number order and nothing else. Next = row 4 (P7 wave D, Files 11). Row 10 (B1..B5) waits for rows 4 to 7; the B1 offer of rec852 is withdrawn. Polar P1..P8 (row 11) stay as installed and intact.
+## HIS 20 Dec 2026 21:0x WORD, CORRECTS THE STRICT ORDER RULE ABOVE (rec854; no new number, no new row)
+His words: "B SERIES KA SUBPHASE P SERIES THA ... MUJHE BUN KO RETIRE KERNA THA BASIC KO GREEN KERNA THA BASIC KE DOMAIN WALA KAAM JO KE BAKI PACKAGES WALA KAAM BHI THA ORG WALA KAAM THA WOH BHI BEECH MAIN STUCK HAI ANEXOCHAT 2ND LAST MAIN HOGA, LAST MAIN HOGA TRIAL SIRF TAB HOGA JAB ANEXOMAIL AWAM KO DELIVER KERNE KE LIYE READY HOGA".
+My rec853 was WRONG: it sent the work back to row 4 (Files, a Business item) and withdrew B1. His standing 14 Dec 05:33 word stands: FIRST BASIC to Bun 0, THEN Business, then the packages one by one. Sub-phases, all under the original rows:
+- Row 11 P8 AW-BILL holds sub-phases P1..P8 (Polar engine, done and GREEN on his server). Row 10 P7 AW-MIGRATE holds the B series B1..B5 (Basic Bun 0, billing part): B1 is NEXT (read only Rust door through E250), then B3 and B4, then B5; B2 is done by P3.
+- Basic also still owns: the old trial (1 Bun route, LAST) and the Basic domain work (row 12 P9 AW-ONB: AW-DOMAIN-SETUP S1 steps 3 and 4, S2 AW-RENAME, S3 Hub, help and short addresses, AUTH-76), which the other packages inherit.
+- Then the Org work, stuck in the middle: row 7 ORG-S3, row 8 ORG-S4. Then Business Bun 0 (row 4 Files, row 5 AW-DX), row 6 mail areas, rows 13 and 14 Premium and Max.
+- Row 9 ANEXOChat (MoQ) is SECOND LAST. Row 16 TRIAL is LAST, only when Anexomail is ready to be delivered to the awam.
