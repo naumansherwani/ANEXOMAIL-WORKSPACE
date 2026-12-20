@@ -849,6 +849,29 @@ begin
   end if;
 end $pol3$;
 
+-- the selftest of this file may register its own made-up key inside its rolled-back block; only the database owner running the file, never a PostgREST role
+create or replace function public.billing_key_selftest250()
+returns boolean language sql stable set search_path = public, pg_temp as $$
+  -- never null: an unset setting is false (a null here would let a check fall through)
+  select coalesce(current_setting('anexo.e250_selftest', true), '') = 'on'
+     and current_user not in ('service_role', 'anon', 'authenticated', 'authenticator')
+     and session_user not in ('service_role', 'anon', 'authenticated', 'authenticator')
+$$;
+
+-- RETIRE a key (the owner's hands only; never granted to the service role); one line on the E225 ledger; a head signed before stays checkable
+create or replace function public.billing_paid_key_retire250(_kid text, _reason text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if _kid is null or _kid !~ '^[0-9a-f]{16}$' then return jsonb_build_object('ok', false, 'error', 'bad_kid'); end if;
+  if char_length(coalesce(_reason, '')) not between 10 and 300 then return jsonb_build_object('ok', false, 'error', 'reason_10_to_300_characters'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('billing_paid_keys250', 0));
+  if not exists (select 1 from public.billing_paid_keys250 x where x.kid = _kid) then return jsonb_build_object('ok', false, 'error', 'unknown_kid'); end if;
+  if exists (select 1 from public.billing_paid_keys250 x where x.kid = _kid and x.retired_at is not null) then return jsonb_build_object('ok', true, 'already', true); end if;
+  update public.billing_paid_keys250 set retired_at = clock_timestamp() where kid = _kid;
+  perform public.org_ledger_append225('billing.key.retire', 'E250', jsonb_build_object('kid', _kid, 'reason_sha256', encode(sha256(convert_to(_reason, 'UTF8')), 'hex')));
+  return jsonb_build_object('ok', true, 'retired', _kid);
+end $$;
+
 -- THE KEY DOOR: the Polar engine hands its own public page (base64url of both keys); the database computes the key id, keeps it once, one line on the E225 ledger
 create or replace function public.billing_paid_key_register250(_ed25519 text, _ml_dsa_65 text)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
@@ -856,9 +879,22 @@ declare ed bytea := public.billing_b64url_decode250(_ed25519); pq bytea := publi
 begin
   if ed is null or octet_length(ed) <> 32 or pq is null or octet_length(pq) <> 1952 then return jsonb_build_object('ok', false, 'error', 'bad_key'); end if;
   k := public.billing_kid250(ed, pq);
-  perform pg_advisory_xact_lock(hashtextextended('billing_paid_keys250:' || k, 0));
+  perform pg_advisory_xact_lock(hashtextextended('billing_paid_keys250', 0));
   if exists (select 1 from public.billing_paid_keys250 x where x.kid = k) then
     return jsonb_build_object('ok', true, 'already', true, 'kid', k, 'retired', (select x.retired_at is not null from public.billing_paid_keys250 x where x.kid = k));
+  end if;
+  -- L6 (review of this edit): the registry trusts its FIRST key only when it matches what is already signed, and holds ONE active key. So a stolen service
+  -- key can never slip in a key of its own: before any key exists, a new key must be the key of the newest head already kept (the history signed by shape);
+  -- once a key is active, a different key is refused until the owner retires the old one by hand (billing_paid_key_retire250, never the service role).
+  if not coalesce(public.billing_key_selftest250(), false) then
+    if exists (select 1 from public.billing_paid_keys250 x where x.retired_at is null) then
+      return jsonb_build_object('ok', false, 'error', 'another_key_is_active');
+    end if;
+    if not exists (select 1 from public.billing_paid_keys250)
+       and exists (select 1 from public.billing_paid_heads250)
+       and split_part((select h.sig from public.billing_paid_heads250 h order by h.tree_size desc limit 1), '.', 2) <> k then
+      return jsonb_build_object('ok', false, 'error', 'key_differs_from_signed_history');
+    end if;
   end if;
   perform set_config('anexo.e250_key_door', 'on', true);
   insert into public.billing_paid_keys250 (kid, ed25519, ml_dsa_65) values (k, ed, pq);
@@ -1298,8 +1334,14 @@ begin
                               'REFUSAL: an Ed25519 key that is not 32 bytes');
       perform pg_temp.e250_ok(public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed' || tag, 'UTF8'))), 'x+y') ->> 'error' = 'bad_key',
                               'REFUSAL: an ML-DSA-65 key that is not base64url of 1952 bytes');
+      perform set_config('anexo.e250_selftest', 'on', true);
       v := public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed' || tag, 'UTF8'))), public.billing_b64url250(decode(repeat(md5(tag), 122), 'hex')));
+      perform set_config('anexo.e250_selftest', 'off', true);
       tk := v ->> 'kid';
+      perform pg_temp.e250_ok(public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed2' || tag, 'UTF8'))),
+                                public.billing_b64url250(decode(repeat(md5('e250pq2' || tag), 122), 'hex'))) ->> 'error'
+                              = 'another_key_is_active', 'REFUSAL (L6): a second key while one is active (a stolen service key can not add its own)');
+      perform pg_temp.e250_ok(public.billing_paid_key_retire250(tk, 'short') ->> 'error' = 'reason_10_to_300_characters', 'REFUSAL: a key is retired only with a reason');
       perform pg_temp.e250_ok((v ->> 'ok')::boolean and tk = public.billing_kid250(sha256(convert_to('e250ed' || tag, 'UTF8')), decode(repeat(md5(tag), 122), 'hex')),
                               'the engine key is registered with the key id the database computed');
       perform pg_temp.e250_ok((public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed' || tag, 'UTF8'))),

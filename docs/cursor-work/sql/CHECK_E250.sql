@@ -53,6 +53,10 @@ select item, ok from (
          and position('billing_paid_keys250' in pg_get_functiondef('public.billing_paid_heads_guard250()'::regprocedure)) > 0
          and exists (select 1 from pg_constraint c where c.conrelid = 'public.billing_paid_keys250'::regclass and c.conname = 'billing_paid_keys250_kid_is_real')
          and public.billing_paid_key_register250('AAAA', 'AAAA') ->> 'error' = 'bad_key'
+  union all select 20, 'L6: at most ONE active engine key; the retire door is the owner''s only (never the service role)',
+         (select count(*) <= 1 from public.billing_paid_keys250 k where k.retired_at is null)
+         and (not exists (select 1 from pg_roles where rolname = 'service_role')
+              or not has_function_privilege('service_role', 'public.billing_paid_key_retire250(text,text)'::regprocedure, 'execute'))
   union all select 18, 'every head kept since the first engine key was registered is signed by a registered key (info: heads of the time before the registry = '
            || (select count(*) from public.billing_paid_heads250 h where not exists (select 1 from public.billing_paid_keys250 k where k.kid = split_part(h.sig, '.', 2))
                  and h.at < coalesce((select min(k.at) from public.billing_paid_keys250 k), 'infinity'::timestamptz))::text || ', keys registered = '

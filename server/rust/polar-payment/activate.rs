@@ -37,6 +37,7 @@ static SWITCHED_ON: AtomicU64 = AtomicU64::new(0);
 /// 21 Dec 2026 (E250 edit, L1): the engine's PUBLIC keys are registered once per start in billing_paid_keys250 (the database computes the key id);
 /// a head is kept by E250 only when its key id is registered. A failure (E250 not yet edited) is tried again on the next pass; payments are never touched by it.
 static KEYS_REGISTERED: AtomicBool = AtomicBool::new(false);
+static KEY_WARN_MS: AtomicI64 = AtomicI64::new(0);
 
 /// The two public keys as the register door wants them (base64url, no padding). Pure, no secret.
 pub fn key_register_args(ed_pub: &[u8], pq_pub: &[u8]) -> (String, String) {
@@ -455,7 +456,18 @@ async fn head_loop(s: Arc<AppState>) {
                             KEYS_REGISTERED.store(true, Ordering::Relaxed);
                             tracing::info!("activation: signing key {} registered in E250", k.kid);
                         }
-                        Ok(v) => tracing::warn!("activation: key registration refused: {}", v["error"].as_str().unwrap_or("key id differs")),
+                        Ok(v) => {
+                            // L6: E250 refuses a key that is not the signed history or a second active key; tell the owner at most once an hour, never every pass
+                            let why = v["error"].as_str().unwrap_or("key id differs").to_string();
+                            if alert_due(KEY_WARN_MS.load(Ordering::Relaxed), now, 3_600_000) {
+                                KEY_WARN_MS.store(now, Ordering::Relaxed);
+                                tracing::error!("activation: key registration refused by E250: {why}");
+                                let _ = sqlx::query("insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_key_refused', $1)")
+                                    .bind(format!("The payment engine signing key was not accepted ({why}). Payments are still handled; the signed receipts wait until the owner retires the old key."))
+                                    .execute(&s.db)
+                                    .await;
+                            }
+                        }
                         Err(_) => {}
                     }
                 }

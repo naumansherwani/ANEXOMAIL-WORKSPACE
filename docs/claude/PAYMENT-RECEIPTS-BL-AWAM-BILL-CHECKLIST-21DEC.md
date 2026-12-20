@@ -34,3 +34,8 @@ RCPT-25 SHA-256 AND SHA-512 recomputed on the device (gate id BL-AWAM-BILL-RCPT-
 RCPT-26 gap 2: the Billing page section (gate id BL-AWAM-BILL-RCPT-26, file src/components/app/billing/PaymentReceipts.tsx)
 RCPT-27 mounted on the Billing page for every package (gate id BL-AWAM-BILL-RCPT-27, file src/routes/app.billing.tsx)
 RCPT-28 cross vector: a real E250 receipt, head signed by the Polar engine code (gate id BL-AWAM-BILL-RCPT-28, file web-wasm/src/polar_receipt_vector.txt)
+RCPT-29 L6: one active engine key; a stolen service key can not add its own (gate id BL-AWAM-BILL-RCPT-29, file docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql)
+RCPT-30 L6: the first key must be the key of the history already signed (gate id BL-AWAM-BILL-RCPT-30, file docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql)
+RCPT-31 L7: an unset setting is false, never null (a null let the check fall through) (gate id BL-AWAM-BILL-RCPT-31, file docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql)
+RCPT-32 the owner retires a key by hand, never the service role (gate id BL-AWAM-BILL-RCPT-32, file docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql)
+RCPT-33 the engine tells the owner at most once an hour when its key is refused (gate id BL-AWAM-BILL-RCPT-33, file server/rust/polar-payment/activate.rs)
