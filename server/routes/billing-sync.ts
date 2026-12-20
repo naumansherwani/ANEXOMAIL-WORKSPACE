@@ -267,6 +267,10 @@ async function openCheckoutIntent(
 }
 
 authRouter.post("/intent", async (req, res) => {
+  // RETIRED 21 Dec 2026 (his word: Claude decides when a Bun route retires; "BUN TAB RETIRE HOTA HAIN JAB WEBSITE TOOTAY NAHI").
+  // B3 is GREEN and real checkouts opened over WebTransport through Rust billing.intent (his timing paste of 21 Dec).
+  // The body below is kept intact and never runs.
+  return res.status(410).json({ error: "moved_to_rust", use: "billing.intent" });
   if (!db) return res.status(503).json({ error: "supabase_not_configured" });
   const userId = await requireUser(req, res);
   if (!userId) return;
@@ -752,6 +756,9 @@ publicRouter.post("/billing/sync", async (req, res) => {
 // Sign-in ke baad /api/billing/claim-guest intent ko asli user se jodta hai.
 // ---------------------------------------------------------------------------
 publicRouter.post("/billing/guest-intent", async (req, res) => {
+  // RETIRED 21 Dec 2026 (same word): B4 is GREEN, Rust billing.guestIntent opens the visitor checkout, with a brake the Bun
+  // route never had. The body below is kept intact and never runs.
+  return res.status(410).json({ error: "moved_to_rust", use: "billing.guestIntent" });
   if (!db) return res.status(503).json({ error: "supabase_not_configured" });
   const { product_key, seats = 1, email, return_to } = req.body || {};
   const selected = product_key ? configuredProduct(String(product_key)) : null;

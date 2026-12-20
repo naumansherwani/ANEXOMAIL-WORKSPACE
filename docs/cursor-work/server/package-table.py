@@ -15,6 +15,7 @@ ORDER = [("basic", "Basic"), ("pro", "Pro"), ("business", "Business"), ("busines
 
 def counts(path=CSV):
     c = {k: [0, 0, 0] for k, _ in ORDER}
+    names = {k: [] for k, _ in ORDER}
     with open(path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             k = (r.get("starts_at") or "").strip()
@@ -29,6 +30,8 @@ def counts(path=CSV):
                 c[k][1] += 1
             elif s == "BUN-ONLY":
                 c[k][2] += 1
+                names[k].append((r.get("bun_file") or "").strip())
+    counts.names = names
     return c
 
 def table(path=CSV):
@@ -36,7 +39,16 @@ def table(path=CSV):
     out = ["Package\tTotal\tRust twin\tBun-only"]
     for k, name in ORDER:
         t, r, b = c[k]
-        out.append(f"{name}\t{t}\t{r}\t{b}")
+        # his 21 Dec 2026 word: a small Bun-only number says WHAT it is (e.g. "1 (purana trial)")
+        nm = getattr(counts, "names", {}).get(k, [])
+        label = ""
+        if 0 < b <= 5:
+            words = {"trial.ts": "purana trial", "billing-sync.ts": "billing-sync", "auth.ts": "sign-in"}
+            parts = []
+            for f in sorted(set(nm)):
+                parts.append(f"{words.get(f, f)}{' ' + str(nm.count(f)) if nm.count(f) > 1 else ''}")
+            label = " (" + ", ".join(parts) + ")"
+        out.append(f"{name}\t{t}\t{r}\t{b}{label}")
     out.append("Business Premium\tBusiness Pro jaisa set, apne rang aur UI, exact set P10 mein\t\t")
     total = sum(c[k][0] for k, _ in ORDER)
     # His 13 Dec 19:52 word: Business Max keeps its EXISTING number, no new sum.

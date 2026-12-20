@@ -107,7 +107,7 @@ auth.ts,GET,/api/auth/recovery,basic,Account / auth / billing / People / dashboa
 auth.ts,POST,/api/auth/recovery,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,me.recovery.set
 billing-support.ts,GET,/api/founder/support/replies,founder,founder host only,PP1 #39,BUN-ONLY,
 billing-support.ts,POST,/api/founder/support/replies/:id/replied,founder,founder host only,PP1 #39,BUN-ONLY,
-billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.intent
+billing-sync.ts,POST,/api/auth/intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,billing.intent
 billing-sync.ts,POST,/api/auth/change-plan,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.changePlan
 billing-sync.ts,GET,/api/auth/subscription,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.subscription
 billing-sync.ts,GET,/api/auth/invoices,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.invoices
@@ -117,7 +117,7 @@ billing-sync.ts,GET,/api/auth/intent/:id,basic,Account / auth / billing / People
 billing-sync.ts,POST,/api/auth/settle,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.settle
 billing-sync.ts,GET,/api/auth/state-health,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.stateHealth
 billing-sync.ts,POST,/api/billing/sync,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,retired 20 Dec 2026 (B2 Polar engine sweep P3 GREEN)
-billing-sync.ts,POST,/api/billing/guest-intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.guestIntent
+billing-sync.ts,POST,/api/billing/guest-intent,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,billing.guestIntent
 billing-sync.ts,POST,/api/auth/claim-guest,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,billing.claimGuest
 calendar.ts,GET,/api/calendar/events,basic,Calendar core,PP1 #1,RUST-FIRST,calendar.create
 calendar.ts,GET,/api/calendar/events/:id,basic,Calendar core,PP1 #1,RUST-FIRST,calendar.event
