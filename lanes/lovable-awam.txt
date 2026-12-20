@@ -688,6 +688,8 @@ src/lib/meeting-record.test.ts
 src/lib/meeting-record.ts
 src/lib/migration-report.ts
 src/lib/migration.ts
+src/lib/movein-stage.test.ts
+src/lib/movein-stage.ts
 src/lib/movein.ts
 src/lib/network.test.ts
 src/lib/network.ts

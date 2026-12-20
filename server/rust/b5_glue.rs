@@ -471,7 +471,26 @@ async fn customer_deal(uid: &str, input: &Value) -> axum::response::Response {
         return crate::ok(json!({ "deal": Value::Null })).into_response();
     };
     match crate::sb_rpc("movein_customer_view", json!({ "p_deal": id })).await {
-        Ok(d) => crate::ok(json!({ "deal": d })).into_response(),
+        Ok(mut d) => {
+            // M2: "Step N of 11". The deal id was proven to belong to this caller above. If E251 is not installed yet, or the row
+            // is out of shape, the page simply has no stage block; the rest of the answer is unchanged.
+            if let Ok(s) = crate::sb_rpc("movein_stage251", json!({ "_deal": id })).await {
+                let step = s.get("step").and_then(|x| x.as_i64()).unwrap_or(-1);
+                let of = s.get("of").and_then(|x| x.as_i64()).unwrap_or(0);
+                if c::stage_shape_ok(step, of) {
+                    let who = js_str(s.get("waiting_on"));
+                    let mut st = s.clone();
+                    if let Some(o) = st.as_object_mut() {
+                        o.insert("waiting_text".into(), json!(c::waiting_text(&who)));
+                        o.insert("steps_done".into(), json!(c::steps_done(step, &who)));
+                    }
+                    if let Some(o) = d.as_object_mut() {
+                        o.insert("stage".into(), st);
+                    }
+                }
+            }
+            crate::ok(json!({ "deal": d })).into_response()
+        }
         Err(e) => db_fail("movein_customer_view", e),
     }
 }

@@ -708,7 +708,9 @@ a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/m
 7c95ea10a371339bbb43a1f37d1d600543d5033459573aaeb97e81961e96d93a  awam/src/lib/meeting-record.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
 d0b8fbc0336aea9c818b785677e7652fb3181e3f946b8372edba75bf5efed4d3  awam/src/lib/migration.ts
-dc7bcb28cd703f5cfb50a084db3a16f7b8ce9d6bfef2d8df9fea0057adef1706  awam/src/lib/movein.ts
+1c00607d8c4d5a0b1ad93c7d634d55c1f1e5d5c6874be1d3aaebdbd008e4ca49  awam/src/lib/movein-stage.test.ts
+d129065e695423f77e0debfc1a570b69aaeb6033915edbe5652e8139e0202276  awam/src/lib/movein-stage.ts
+a0540e3cd93a3a388af89152e2e6cb6c022de0f58e83d7e6d2b75a3f3b478a04  awam/src/lib/movein.ts
 ba87fcc413990b23e0c592df9eda49c8f207b4539e27de0bf5677cde2f4f36b4  awam/src/lib/network.test.ts
 efaf1bcaa64bf503e96b6b8a2997a73f16beb60390caebf0d6bce14f9c73e88e  awam/src/lib/network.ts
 efe260ab0b7535d87f7b5d310efd4b62f383a0120aa888391a1c54358e316e83  awam/src/lib/no-tech-text-in-accounts.test.ts
@@ -904,7 +906,7 @@ c9ee76cdaeba078e740eeb63e412c6cb5af0534fd6770cb7b44a36d8e6394733  awam/src/route
 3d6f241e2a2693a47bce5617c7bbc9943c713b96b004136e26f9510ca175cd13  awam/src/routes/app.mail.$folder.tsx
 ecb5467a811097e049c7f1373258956f70df3145ed3723abe7ddb20268215625  awam/src/routes/app.mail.index.tsx
 a68ab86384a65b74887a581b5ab3474d3ff22c11320d3a01ea3697cb4eccb481  awam/src/routes/app.mail.outbox.tsx
-db2a5d33410818439dc42ec41b952da64b8e267f8599a986cfd839981c7d9bb3  awam/src/routes/app.movein.tsx
+260c3f127611d88a9f54f45230b4655a22ba2a6b6d45f31b3b014045aa2729e4  awam/src/routes/app.movein.tsx
 91f8085b7d2be02516adf4d2c8a4cbe33e18859b10a34e71c40a8f495689f6e8  awam/src/routes/app.org.audit.tsx
 0ae8a720dc80dd3b432326d12963b72b222c95783128e90f70e4d6269133e9b9  awam/src/routes/app.org.compliance.tsx
 c569c113d0f30c8c3ff71f7a9a8899067a834ef7550f1e321bf33f0297b978ea  awam/src/routes/app.org.departments.tsx

@@ -597,6 +597,40 @@ pub fn age_hours(now_ms: i64, then_ms: i64) -> i64 {
     ((now_ms - then_ms).max(0)) / 3_600_000
 }
 
+
+// ---------------------------------------------------------------- M2: Step N of 11 (Move-In customer page)
+// The 11 steps live as DATA in E251 (movein_stage_map251). Here only the SHAPE is checked and the plain words for "who is waited on"
+// are fixed, so a wrong or missing row can never put a made-up step in front of a customer. Nothing here knows an address or a person.
+
+pub const MOVEIN_STEPS: i64 = 11;
+
+/// A step number is shown to the customer only when it is 0 (on hold or cancelled) or 1..=11 and the total says 11.
+pub fn stage_shape_ok(step: i64, of: i64) -> bool {
+    of == MOVEIN_STEPS && (0..=MOVEIN_STEPS).contains(&step)
+}
+
+/// Plain words for who the next action belongs to. An unknown value says nothing rather than guess.
+pub fn waiting_text(waiting_on: &str) -> &'static str {
+    match waiting_on {
+        "customer" => "Waiting for you",
+        "anexomail" => "We are working on this",
+        "nobody" => "Nothing is waiting",
+        _ => "",
+    }
+}
+
+/// How many of the 11 steps are finished, for the progress bar: step N means steps 1..N-1 are done; step 11 is complete when nobody is waited on.
+pub fn steps_done(step: i64, waiting_on: &str) -> i64 {
+    if !(1..=MOVEIN_STEPS).contains(&step) {
+        return 0;
+    }
+    if step == MOVEIN_STEPS && waiting_on == "nobody" {
+        MOVEIN_STEPS
+    } else {
+        step - 1
+    }
+}
+
 // ================================================================== tests
 #[cfg(test)]
 mod tests {
@@ -866,5 +900,20 @@ mod tests {
         assert_eq!(parse_iso_ms("nonsense"), None);
         assert_eq!(parse_iso_ms("2026-13-21T07:00:00Z"), None);
         assert_eq!(days_from_civil(2024, 2, 29), 19_782);
+    }
+
+    #[test]
+    fn m2_stage_shape_words_and_progress() {
+        assert!(stage_shape_ok(1, 11) && stage_shape_ok(11, 11) && stage_shape_ok(0, 11));
+        assert!(!stage_shape_ok(12, 11) && !stage_shape_ok(-1, 11) && !stage_shape_ok(5, 10));
+        assert_eq!(waiting_text("customer"), "Waiting for you");
+        assert_eq!(waiting_text("anexomail"), "We are working on this");
+        assert_eq!(waiting_text("nobody"), "Nothing is waiting");
+        assert_eq!(waiting_text("someone else"), "");
+        assert_eq!(steps_done(1, "anexomail"), 0);
+        assert_eq!(steps_done(4, "anexomail"), 3);
+        assert_eq!(steps_done(11, "nobody"), 11);
+        assert_eq!(steps_done(0, "nobody"), 0);
+        assert_eq!(steps_done(99, "nobody"), 0);
     }
 }

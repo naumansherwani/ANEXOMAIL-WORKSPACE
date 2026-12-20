@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Clock, Database } from "lucide-react";
 
 import { gbp, stateLabel, useMyMoveIn, RESULT_TONE } from "@/lib/movein";
+import { slotLine, stageHeading, stageSegments, stageUsable } from "@/lib/movein-stage";
 
 export const Route = createFileRoute("/app/movein")({
   component: MyMoveIn,
@@ -64,6 +65,29 @@ function MyMoveIn() {
 
       {d && (
         <>
+          {stageUsable(d.stage) && (
+            <section aria-label="Where your move is" className="space-y-3 rounded-xl border p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold tracking-tight">{stageHeading(d.stage)}</h3>
+                {d.stage.waiting_text && (
+                  <span className="text-xs text-muted-foreground">{d.stage.waiting_text}</span>
+                )}
+              </div>
+              <ol className="grid grid-cols-11 gap-1" aria-label="Eleven steps">
+                {stageSegments(d.stage).map((s, i) => (
+                  <li
+                    key={i}
+                    aria-current={s === "current" ? "step" : undefined}
+                    className={`h-2 rounded-full ${s === "done" ? "bg-success" : s === "current" ? "bg-primary" : "bg-muted"}`}
+                  />
+                ))}
+              </ol>
+              {d.stage.step > 0 && <p className="text-sm font-medium">{d.stage.title}</p>}
+              <p className="text-sm text-muted-foreground">{d.stage.next}</p>
+              {slotLine(d.stage) && <p className="text-sm">{slotLine(d.stage)}</p>}
+            </section>
+          )}
+
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Reference" value={d.reference} />
             <Stat label="Stage" value={stateLabel(d.state)} />

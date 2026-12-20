@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, type ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
+import type { MoveInStage } from "@/lib/movein-stage";
 
 export type MoveInResult =
   | "PENDING"
@@ -135,6 +136,8 @@ export type CustomerDeal = {
   mailboxes_total: number;
   customer_action: { reason: string; required_action: string | null }[];
   health: Record<string, number>;
+  /** M2: Step N of 11, from the Rust door; absent on the old fallback route. */
+  stage?: MoveInStage | null;
 };
 
 /* ------------------------------- public -------------------------------- */
