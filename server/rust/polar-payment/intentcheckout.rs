@@ -296,19 +296,25 @@ pub async fn create(State(s): State<Arc<AppState>>, Json(b): Json<Body>) -> impl
         // The checkout exists at Polar but is not on the intent: P3 finds the order by the intent id in the metadata.
         return refuse(StatusCode::SERVICE_UNAVAILABLE, "database_unavailable");
     }
+    // GOLI SPEED (20 Dec 2026): the log row is written after the answer, so the person is not kept waiting for it.
+    let db = s.db.clone();
+    let (log_cid, log_pk, log_pid, log_uid, log_email, log_rt) = (cid.clone(), product_key.clone().unwrap_or_default(), pid.clone(), user_id.clone(), email.clone(), return_to.clone());
+    let log_payload = json!({ "intent_id": id, "price_id": price, "polar_env": env });
+    tokio::spawn(async move {
     let _ = sqlx::query(
         "insert into public.polar_checkout_log (checkout_id, product_key, product_id, user_id, email, return_to, payload) \
          values ($1,$2,$3,$4::uuid,$5,$6,$7) on conflict (checkout_id) do nothing",
     )
-    .bind(&cid)
-    .bind(product_key.clone().unwrap_or_default())
-    .bind(&pid)
-    .bind(&user_id)
-    .bind(&email)
-    .bind(&return_to)
-    .bind(json!({ "intent_id": id, "price_id": price, "polar_env": env }))
-    .execute(&s.db)
+    .bind(&log_cid)
+    .bind(&log_pk)
+    .bind(&log_pid)
+    .bind(&log_uid)
+    .bind(&log_email)
+    .bind(&log_rt)
+    .bind(log_payload)
+    .execute(&db)
     .await;
+    });
     answer(StatusCode::OK, json!({ "intent_id": id, "checkout_id": cid, "url": url, "reused": false }))
 }
 

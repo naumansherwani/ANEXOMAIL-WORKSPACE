@@ -125,6 +125,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      // GOLI SPEED (20 Dec 2026): the browser opens the road to the checkout page early, so it shows faster after the plan button.
+      { rel: "preconnect", href: "https://polar.sh" },
       {
         rel: "preconnect",
         href: "https://fonts.gstatic.com",

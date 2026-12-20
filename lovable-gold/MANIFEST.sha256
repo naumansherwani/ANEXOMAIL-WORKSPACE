@@ -629,6 +629,7 @@ ff0170ac5a2ea9881d3e9e6d60cbe3b556f74d5630cc6ddda8f3d1f9cdee7c17  awam/src/lib/c
 1269bfc005ab6803d79beaaac9f1c542bbf205eee990495fbf184b7866baa503  awam/src/lib/chat-video-quality.ts
 c623a1b04efd619debac598160af860e5dcaaf0eeb85d4728da4e53f2e200332  awam/src/lib/chat-video.ts
 623c0ec681c7b8a6f822fd6f81680d325984689ba9b6fff76294626f5677395f  awam/src/lib/chat.ts
+ffff268ad1abccf82c91297c49ef92ccdadb3c634cab49e359659cb66ea4c347  awam/src/lib/checkout-speed.test.ts
 5521ddfd9248e2ed6657b355713061e50399c3d9aad0369f9d5ece9f3928628d  awam/src/lib/clock-sync.test.ts
 c9402c27a223b60ac7906e44c4eb3a4a86793241fb71d7e4a1bfd74fb499017f  awam/src/lib/clock-sync.ts
 520932e296eb2a8c78d8cc5e6e16da33314d3b1bb028ce1d163ae163e685182d  awam/src/lib/compose.ts
@@ -758,7 +759,7 @@ be4189a43830b343b98c67144079f67b443d0a5c5aebe8de5748272163937f8e  awam/src/lib/r
 40f078f91f5efb459780c9f3c285cbec596f14fd23378aeaee9633f0a76aa1ba  awam/src/lib/rooms.ts
 00580f8dc36581356cb4afa1a7ef1a82295923e1e7fa54885e2acb81504fd606  awam/src/lib/rpc-contract.test.ts
 ffc9c1bd3ee846f004b695e132afe8edd6aca5f333ee4a6f3b7084523de45b68  awam/src/lib/rpc-contract.ts
-021d00205424202fe4a351e97ddd0fe632ef8ccb4fbc0a99e021961acf2345f4  awam/src/lib/rpc.ts
+a149279f08bbdc68f7bb108fb471e4c91f45fcebb55ae43687469f16e08f932f  awam/src/lib/rpc.ts
 52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
 07ac92a17bb72b47c959a2867163fc2a7883b992c5e73de7173784c263844987  awam/src/lib/security-platform.ts
 b6ed27fd6d2c994a8eeb0816f041794ab54ee668cb02645503901dc063d6969b  awam/src/lib/settings.ts
@@ -808,7 +809,7 @@ a3618a632d1a8b6503654dd629f0452a24a260e91bcf0bd65f6085b6802a90e2  awam/src/lib/z
 3b7aceb40294eb299c842019a841df995b6165d1ad6cda78753df9dc70272f0f  awam/src/router.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/routes/00-FOUNDER-TECH-RULE.md
 edbd5d3cd5a427882c60b7b7dcdd12c7031f2f8ac0c085d20d2f6abec719e95d  awam/src/routes/README.md
-accbdda84ae313f90f0f04f8f73132cfc8f89e680c206b8bbfa00ee99b710b49  awam/src/routes/__root.tsx
+5d470e3e4f5fec2496793cd22466956d7fc7b4dcb463f688f60f0751ad86afa9  awam/src/routes/__root.tsx
 7fa2e3c9ec74358c04f139eeaf3c0de617e05a57130acfb5581a16fe95f893a4  awam/src/routes/about.tsx
 b66da64d14f010b46d0d74844b731d3418cd57fc36f4b7878c4395215594e7ac  awam/src/routes/ai.tsx
 72ed00309ddf4373028900f19ba005d59b99470861035847e8ff68480c13d53b  awam/src/routes/ai_.automation.tsx

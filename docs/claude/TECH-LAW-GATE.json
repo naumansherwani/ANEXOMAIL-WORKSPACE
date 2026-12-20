@@ -16728,6 +16728,9 @@
 {"id": "BL-AWAM-BILL-RET-1", "file": "server/routes/billing-sync.ts", "must": "return res.status(410).json({ error: \"moved_to_rust\", use: \"billing.settle\" });", "status": "planned", "why": "B1 Bun intent route retired, his 20 Dec word"},
 {"id": "BL-AWAM-BILL-RET-2", "file": "server/routes/billing-sync.ts", "must": "verifying: [\"open\", \"paid\", \"stuck\"].includes(String(intent.state)),", "status": "planned", "why": "Bun settle fallback read only, no old-door confirm"},
 {"id": "BL-AWAM-BILL-RET-3", "file": "server/routes/billing-sync.ts", "must": "use: \"polar engine sweep (P3)\"", "status": "planned", "why": "B2 Bun cron route retired"},
-{"id": "BL-AWAM-BILL-CHAIN", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "PACKAGE CHAIN (his 20 Dec 2026 22:13 word)", "status": "planned", "why": "Basic -> Pro -> Business -> Business Pro -> Premium -> Max"}
-]
+{"id": "BL-AWAM-BILL-CHAIN", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "PACKAGE CHAIN (his 20 Dec 2026 22:13 word)", "status": "planned", "why": "Basic -> Pro -> Business -> Business Pro -> Premium -> Max"},
+    {"id": "BL-AWAM-BILL-SPEED-1", "file": "src/lib/rpc.ts", "must": "DIRECT_PROCS.has(procedure) ? null : await kernelRpc", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
+    {"id": "BL-AWAM-BILL-SPEED-2", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "the log row is written after the answer", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
+    {"id": "BL-AWAM-BILL-SPEED-3", "file": "src/routes/__root.tsx", "must": "{ rel: \"preconnect\", href: \"https://polar.sh\" }", "status": "planned", "why": "checkout goli speed, his 20 Dec word"}
+  ]
 }

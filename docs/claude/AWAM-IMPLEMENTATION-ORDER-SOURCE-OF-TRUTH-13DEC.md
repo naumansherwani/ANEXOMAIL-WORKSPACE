@@ -382,3 +382,13 @@ Table after this step: Basic 135 / 133 / 2 (retired routes are not counted).
 | Business Max | 379 | 162 + Org 21 + sign-in 17 + wave B 17 | rest Not available yet |
 
 B1 GREEN, B2 by P3 GREEN, B3 and B4 GREEN WIRED (REAL at the first plan-button press), Bun intent/:id and billing/sync retired, settle read only, B5 next.
+
+### 20 Dec 2026 checkout speed (his word: "GOLI SPEED WAPIS DAI")
+
+| Cause found in code | Fix (written + tested, NOT INSTALLED) |
+|---|---|
+| The plan button asked the Rust door through the kernel road; on a plan page the kernel was not awake, so the call waited up to 1.2 s (EARLY_WAIT_MS) plus the kernel load before going out | billing.intent and billing.guestIntent go straight to the same Rust engine over the HTTP/3 call (DIRECT_PROCS in src/lib/rpc.ts); no kernel wait |
+| The engine wrote its checkout log row before answering | The log row is written after the answer (tokio::spawn) |
+| The spinner after the button = the browser opening polar.sh from zero | preconnect to https://polar.sh, so the checkout page opens faster |
+
+Table unchanged: Basic 135 / 133 / 2. B5 next.

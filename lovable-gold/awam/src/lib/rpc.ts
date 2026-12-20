@@ -19,6 +19,9 @@ import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isM
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
 /** Rust service ka tRPC-compatible endpoint: POST {BASE}/rpc/{procedure} */
+/** Doors a person waits on with a spinner: asked over the direct HTTP/3 call, never after a kernel wait. */
+export const DIRECT_PROCS: ReadonlySet<string> = new Set(["billing.intent", "billing.guestIntent"]);
+
 export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   if (!BASE && typeof window === "undefined") {
     throw new ApiError("API base URL is not configured (VITE_API_URL).", 0, "no_api_url");
@@ -48,8 +51,10 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
     }
   }
 
+  // GOLI SPEED (20 Dec 2026, his word): opening a checkout never waits for the kernel to wake (up to EARLY_WAIT_MS plus the wasm load on a
+  // public plan page). These doors go straight to the same Rust engine over the HTTP/3 call; nothing else changes.
   // WASM kernel (Rule 52): ek QUIC connection, wahi server dispatcher. Kernel tayyar na ho / session na ho => neeche purana fetch.
-  const viaKernel = await kernelRpc(procedure.replace(/^\//, ""), input);
+  const viaKernel = DIRECT_PROCS.has(procedure) ? null : await kernelRpc(procedure.replace(/^\//, ""), input);
   if (viaKernel) {
     const kj = viaKernel.body;
     if (viaKernel.status >= 200 && viaKernel.status < 300) {
