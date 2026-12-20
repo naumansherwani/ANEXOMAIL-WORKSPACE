@@ -59,3 +59,4 @@ Web search (20 Dec 2026, Polar order object read in own words: amounts in cents,
 | P2-8 | the guard is wired by added lines only (layer, task, /ready/wal) | server/rust/polar-payment/main.rs | BL-AWAM-BILL-P2-8 | IN CODE, not installed |
 | P8-7 | the install hands the journal and key folders to the engine's own user and proves it can write | server/rust/polar-payment/deploy.sh | BL-AWAM-BILL-P8-7 | IN CODE, not installed |
 | P8-8 | the install prints the disk state and a WRITABLE or NOT writable verdict | server/rust/polar-payment/deploy.sh | BL-AWAM-BILL-P8-8 | IN CODE, not installed |
+| P8-9 | free disk space safely and restart only the Polar engine | docs/cursor-work/server/disk-free.sh | BL-AWAM-BILL-P8-9 | IN CODE, not run |

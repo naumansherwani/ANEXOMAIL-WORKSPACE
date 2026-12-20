@@ -16674,6 +16674,7 @@
     {"id": "BL-AWAM-BILL-P2-7", "file": "server/rust/polar-payment/walguard.rs", "must": "pub fn spool_write(dir: &Path, name: &str, rec: &Value) -> std::io::Result<PathBuf>", "status": "planned", "why": "a spare copy of the refused message (signature headers and exact bytes, mode 600) and its replay into the same door"},
     {"id": "BL-AWAM-BILL-P2-8", "file": "server/rust/polar-payment/main.rs", "must": ".layer(axum::middleware::from_fn(walguard::guard))", "status": "planned", "why": "the guard is wired by added lines only (layer, task, /ready/wal)"},
     {"id": "BL-AWAM-BILL-P8-7", "file": "server/rust/polar-payment/deploy.sh", "must": "chown -R \"$ENG_UID:$ENG_GID\" \"$WAL_REAL\" \"$KEY_REAL\"", "status": "planned", "why": "the install hands the journal and key folders to the engine's own user and proves it can write"},
-    {"id": "BL-AWAM-BILL-P8-8", "file": "server/rust/polar-payment/deploy.sh", "must": "VERDICT: payment journal WRITABLE", "status": "planned", "why": "the install prints the disk state and a WRITABLE or NOT writable verdict"}
+    {"id": "BL-AWAM-BILL-P8-8", "file": "server/rust/polar-payment/deploy.sh", "must": "VERDICT: payment journal WRITABLE", "status": "planned", "why": "the install prints the disk state and a WRITABLE or NOT writable verdict"},
+    {"id": "BL-AWAM-BILL-P8-9", "file": "docs/cursor-work/server/disk-free.sh", "must": "journalctl --vacuum-size=200M", "status": "planned", "why": "free disk space safely (only self-rebuilding caches and logs) and restart only the Polar engine so its seal keys are made"}
   ]
 }
