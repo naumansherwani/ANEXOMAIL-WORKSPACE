@@ -3,7 +3,42 @@
 // B1 (20 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): billing.settle moved here as a READ ONLY door (see settle_view).
 // Paisa banane wale (intent, change-plan, guest-intent, cron sync, pull-truth) C2 hain — founder ki ijazat + shadow-mode ke baad.
 
-pub const PROCS: [&str; 6] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent", "billing.changePlan"];
+pub const PROCS: [&str; 8] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent", "billing.changePlan",
+    "billing.receipts", "billing.receipt"];
+
+// PAYMENT RECEIPTS (21 Dec 2026, his words "YEH PURI JITNE PACKAGES UN KI RASEED KE LIYE BANAO POLAR SE CONNECTED DIRECTLY RAKHO"; SQL E250 section 7c):
+// the customer's own payment receipts, every package. The head the Polar engine signed is statement path POLAR_HEAD_PATH, nonce = the first 32 hex of the
+// root, body = "size\nroot\nlast512" (equal to journal.rs sign_db_head and E250 billing_paid_receipt_for250); the browser kernel checks it with Polar's key.
+pub const POLAR_HEAD_PATH: &str = "/polar/billing-head";
+
+/// A uuid in its plain 8-4-4-4-12 lowercase/uppercase hex shape (the intent id of a receipt).
+pub fn intent_id_ok(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 36
+        && b.iter().enumerate().all(|(i, c)| if matches!(i, 8 | 13 | 18 | 23) { *c == b'-' } else { c.is_ascii_hexdigit() })
+}
+
+/// The receipt line asked for: none (the newest confirm line) or a positive line number below the proof limit.
+pub fn receipt_line_ok(seq: Option<i64>) -> bool {
+    match seq {
+        None => true,
+        Some(n) => (1..=100_000).contains(&n),
+    }
+}
+
+/// The body the Polar engine signs for an E250 head.
+pub fn polar_head_body(size: i64, root: &str, last512: &str) -> String {
+    format!("{size}\n{root}\n{last512}")
+}
+
+/// The answer status of a receipt refusal from E250 (plain words; never a technology word on the screen).
+pub fn receipt_refusal(code: &str) -> (u16, &'static str, &'static str) {
+    match code {
+        "not_signed_yet" => (409, "not_signed_yet", "This receipt is being signed. Please try again in a moment."),
+        "key_unknown" => (409, "not_signed_yet", "This receipt is being signed. Please try again in a moment."),
+        _ => (404, "not_found", "We could not find this receipt in your account."),
+    }
+}
 
 pub fn owns_name(p: &str) -> bool {
     PROCS.contains(&p)
@@ -210,6 +245,20 @@ pub fn iso_utc(secs: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn receipts_shapes_and_words() {
+        assert!(owns_name("billing.receipts") && owns_name("billing.receipt") && !owns_name("billing.receipt.x"));
+        assert!(intent_id_ok("e2500000-0000-4000-8000-0000000000a1") && !intent_id_ok("e2500000-0000-4000-8000-0000000000a") && !intent_id_ok("x' or 1=1"));
+        assert!(receipt_line_ok(None) && receipt_line_ok(Some(3)) && !receipt_line_ok(Some(0)) && !receipt_line_ok(Some(100_001)));
+        assert_eq!(polar_head_body(3, "ab", "cd"), "3\nab\ncd");
+        assert_eq!(receipt_refusal("not_signed_yet").0, 409);
+        assert_eq!(receipt_refusal("key_unknown").1, "not_signed_yet");
+        assert_eq!(receipt_refusal("not_found").0, 404);
+        assert_eq!(receipt_refusal("anything").0, 404);
+        for (_, _, w) in [receipt_refusal("not_signed_yet"), receipt_refusal("x")] {
+            for bad in ["SHA", "Ed25519", "Merkle", "kernel", "RFC", "Polar"] { assert!(!w.contains(bad)); }
+        }
+    }
     #[test]
     fn names() {
         assert!(owns_name("billing.state"));

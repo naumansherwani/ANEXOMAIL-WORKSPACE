@@ -67,6 +67,28 @@
 --   hashes; M = not applicable; L = walls ENABLE ALWAYS (session_replication_role replica does not bypass them), forced RLS with RESTRICTIVE deny for client roles,
 --   advisory locks per intent and per message, drift census, self-audit, DDL guard, rolled-back selftest with refusals and a parity proof of the untouched confirm door.
 
+-- EDIT 21 Dec 2026 (his 04:27 words: "YEH TEEN KAMI ADVANCE LEVEL PE E250 MAIN ADD KERO LOOPHOLE FIX KERO YEH SQL E250 EDIT HOGI LEKIN JO IS KE AGAY WALI SQL HAI US KO SAMNE
+--   RAKH KE. TAKAY E251, E252 OVER SHADOW NAHI HO JAYE. SQL KA REFRENCE LAGAI AUR CODES INTACT RAKHY"; his 04:11 words: "YEH PURI JITNE PACKAGES UN KI RASEED KE LIYE BANAO
+--   POLAR SE CONNECTED DIRECTLY RAKHO. WORLDS ADVANCE LIKHO CODES"). Every line above stays word for word; only ADDED: section 7c and the lines that name billing_paid_keys250.
+-- E-SERIES-READ (this edit): E251 (movein_paid_deal: its trigger on billing_intents and its use of billing_to_minor250 are kept exactly; this edit touches neither),
+--   E252 (movein answers: the owner re-check in the database, a foreign row answers like a missing one; taken for the customer receipt door), E253 (movein stage receipts:
+--   signed heads kept only after the database recomputes size, root and SHA-512, the receipt at the newest SIGNED size, not_signed_yet; taken for the payment receipt),
+--   E249 (calendar_record_path249 / incl_ok249 / sig_shape249 reused, never copied), E225 (the key registration is a line on the system ledger).
+-- WHAT THIS EDIT ADDS (the three gaps of the payment receipt, every package, straight from Polar's own engine):
+--   (13) billing_paid_keys250 = the registry of the Polar engine's PUBLIC signing keys (Ed25519 32 bytes AND ML-DSA-65 1952 bytes); the key id is computed BY THE DATABASE
+--   (first 8 bytes of SHA-256 over both keys, the same rule as the engine's journal.rs kid_of) and enforced by a table constraint; registered only through its door
+--   (billing_paid_key_register250, the engine calls it with its own public page), append-only, a key is only ever retired, never changed or removed; each new key is one
+--   line on the E225 ledger with the SHA-256 AND SHA-512 of the key bytes.
+--   (14) billing_paid_receipts_for250(user) = the customer's OWN payment receipts (confirm and refund lines of his own intents only), numbers and plain words only.
+--   (15) billing_paid_receipt_for250(user, intent, seq) = one receipt: the owner is re-checked in the database (a foreign or missing intent answers the same not_found),
+--   the line with its text and both hashes, the RFC 9162 inclusion proof at the newest SIGNED head (never an unsigned size: not_signed_yet), the head body the engine signed
+--   (/polar/billing-head, size, root, SHA-512 of the last line) and the registered public key of that head, so the customer's own device checks BOTH signatures with
+--   Polar's engine key (the Rust WASM kernel, answer@1 method STATEMENT).
+-- LOOPHOLES CLOSED BY THIS EDIT: L1 a head was accepted when its signatures were only IN SHAPE, from any key (a made-up key could sign a head); now the head's key id must be a
+--   registered, not retired key, in the head wall AND in the head door. L2 billing_paid_receipt250 hands an UNSIGNED size when no head covers the line; it stays as it is
+--   (inner, service role), the customer door never does. L3 there was no owner check: billing_paid_receipt250 answers any intent id; the customer door re-checks the owner.
+--   L4 a refund line had no receipt (only confirm); the customer door hands both. L5 the heads drift census did not see a head whose key is unknown; it does now.
+
 set search_path = public, extensions, pg_temp;
 select set_config('anexo.e250_install', 'on', false);
 
@@ -632,6 +654,11 @@ begin
   select e.h512 into real512 from public.billing_paid_ledger250 e where e.seq = new.tree_size;
   if new.last512 is distinct from real512 then raise exception 'E250: the head SHA-512 is not the real one' using errcode = 'P0E50'; end if;
   if not public.calendar_record_sig_shape249(new.sig) then raise exception 'E250: both signatures (Ed25519 AND ML-DSA-65) must be in shape' using errcode = 'P0E50'; end if;
+  -- L1 (21 Dec 2026 edit): the head's key id must be a registered key of the Polar engine that is not retired
+  if to_regclass('public.billing_paid_keys250') is null
+     or not exists (select 1 from public.billing_paid_keys250 k where k.kid = split_part(new.sig, '.', 2) and k.retired_at is null) then
+    raise exception 'E250: the head is signed by a key that is not registered (or retired)' using errcode = 'P0E50';
+  end if;
   return new;
 end $$;
 drop trigger if exists billing_paid_heads_guard250 on public.billing_paid_heads250;
@@ -689,6 +716,10 @@ begin
   select e.h512 into real512 from public.billing_paid_ledger250 e where e.seq = _size;
   if coalesce(_last512, '') <> real512 then return jsonb_build_object('ok', false, 'error', 'sha512_differs'); end if;
   if not public.calendar_record_sig_shape249(_sig) then return jsonb_build_object('ok', false, 'error', 'bad_signature_shape'); end if;
+  if to_regclass('public.billing_paid_keys250') is null
+     or not exists (select 1 from public.billing_paid_keys250 k where k.kid = split_part(_sig, '.', 2) and k.retired_at is null) then
+    return jsonb_build_object('ok', false, 'error', 'key_not_registered');
+  end if;
   perform set_config('anexo.e250_head_door', 'on', true);
   insert into public.billing_paid_heads250 (tree_size, root, last512, sig) values (_size, _root, _last512, _sig);
   perform set_config('anexo.e250_head_door', 'off', true);
@@ -743,6 +774,162 @@ returns table (tree_size bigint, problem text) language sql stable security defi
 $$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 7c. (21 Dec 2026 edit) THE POLAR ENGINE'S PUBLIC KEYS AND THE CUSTOMER'S OWN PAYMENT RECEIPT (every package; E251, E252 and E253 untouched)
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- base64url without padding (RFC 4648 section 5), exact both ways; anything else is refused (null), never guessed
+create or replace function public.billing_b64url250(_b bytea)
+returns text language sql immutable parallel safe set search_path = public, pg_temp as $$
+  select case when _b is null then null else rtrim(translate(replace(encode(_b, 'base64'), E'\n', ''), '+/', '-_'), '=') end
+$$;
+create or replace function public.billing_b64url_decode250(_t text)
+returns bytea language plpgsql immutable parallel safe set search_path = public, pg_temp as $$
+declare s text;
+begin
+  if _t is null or _t !~ '^[A-Za-z0-9_-]*$' or length(_t) % 4 = 1 then return null; end if;
+  s := translate(_t, '-_', '+/');
+  s := s || repeat('=', (4 - length(s) % 4) % 4);
+  return decode(s, 'base64');
+exception when others then return null;
+end $$;
+-- the key id: the first 8 bytes of SHA-256 over the Ed25519 key and the ML-DSA-65 key, in hex (the engine's journal.rs kid_of, the browser kernel's own rule)
+create or replace function public.billing_kid250(_ed bytea, _pq bytea)
+returns text language sql immutable parallel safe set search_path = public, pg_temp as $$
+  select case when _ed is null or _pq is null then null else substr(encode(sha256(_ed || _pq), 'hex'), 1, 16) end
+$$;
+
+create table if not exists public.billing_paid_keys250 (
+  kid        text primary key check (kid ~ '^[0-9a-f]{16}$'),
+  ed25519    bytea not null check (octet_length(ed25519) = 32),
+  ml_dsa_65  bytea not null check (octet_length(ml_dsa_65) = 1952),
+  at         timestamptz not null default clock_timestamp(),
+  retired_at timestamptz,
+  constraint billing_paid_keys250_kid_is_real check (kid = substr(encode(sha256(ed25519 || ml_dsa_65), 'hex'), 1, 16))
+);
+alter table public.billing_paid_keys250 enable row level security;
+alter table public.billing_paid_keys250 force row level security;
+
+-- the wall: a key comes in only through its door; the key bytes and its id never change; a key is only retired, once; never removed, never truncated
+create or replace function public.billing_paid_keys_guard250() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if tg_op = 'TRUNCATE' then raise exception 'E250: the signing key registry is never truncated' using errcode = 'P0E50'; end if;
+  if tg_op = 'DELETE' then raise exception 'E250: a signing key is never removed (it is retired)' using errcode = 'P0E50'; end if;
+  if tg_op = 'INSERT' then
+    if current_setting('anexo.e250_key_door', true) is distinct from 'on' then raise exception 'E250: a signing key is registered only through its door' using errcode = 'P0E50'; end if;
+    return new;
+  end if;
+  if new.kid is distinct from old.kid or new.ed25519 is distinct from old.ed25519 or new.ml_dsa_65 is distinct from old.ml_dsa_65 or new.at is distinct from old.at
+     or old.retired_at is not null or new.retired_at is null then
+    raise exception 'E250: a signing key never changes; it is only retired, once' using errcode = 'P0E50';
+  end if;
+  return new;
+end $$;
+drop trigger if exists billing_paid_keys_guard250 on public.billing_paid_keys250;
+create trigger billing_paid_keys_guard250 before insert or update or delete on public.billing_paid_keys250 for each row execute function public.billing_paid_keys_guard250();
+drop trigger if exists billing_paid_keys_trunc250 on public.billing_paid_keys250;
+create trigger billing_paid_keys_trunc250 before truncate on public.billing_paid_keys250 for each statement execute function public.billing_paid_keys_guard250();
+alter table public.billing_paid_keys250 enable always trigger billing_paid_keys_guard250;
+alter table public.billing_paid_keys250 enable always trigger billing_paid_keys_trunc250;
+
+do $pol3$
+begin
+  if not exists (select 1 from pg_policy p where p.polrelid = 'public.billing_paid_keys250'::regclass and p.polname = 'billing_paid_keys250_deny_client') then
+    create policy billing_paid_keys250_deny_client on public.billing_paid_keys250 as restrictive for all to anon, authenticated using (false) with check (false);
+  end if;
+  if not exists (select 1 from pg_policy p where p.polrelid = 'public.billing_paid_keys250'::regclass and p.polname = 'billing_paid_keys250_service_read') then
+    create policy billing_paid_keys250_service_read on public.billing_paid_keys250 for select to service_role using (true);
+  end if;
+  if not exists (select 1 from pg_policy p where p.polrelid = 'public.billing_paid_keys250'::regclass and p.polname = 'billing_paid_keys250_owner_doors') then
+    execute format('create policy billing_paid_keys250_owner_doors on public.billing_paid_keys250 for all to %I using (true) with check (true)', current_user);
+  end if;
+  revoke all on public.billing_paid_keys250 from public, anon, authenticated;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    revoke insert, update, delete, truncate, references, trigger on public.billing_paid_keys250 from service_role;
+    grant select on public.billing_paid_keys250 to service_role;
+  end if;
+end $pol3$;
+
+-- THE KEY DOOR: the Polar engine hands its own public page (base64url of both keys); the database computes the key id, keeps it once, one line on the E225 ledger
+create or replace function public.billing_paid_key_register250(_ed25519 text, _ml_dsa_65 text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare ed bytea := public.billing_b64url_decode250(_ed25519); pq bytea := public.billing_b64url_decode250(_ml_dsa_65); k text;
+begin
+  if ed is null or octet_length(ed) <> 32 or pq is null or octet_length(pq) <> 1952 then return jsonb_build_object('ok', false, 'error', 'bad_key'); end if;
+  k := public.billing_kid250(ed, pq);
+  perform pg_advisory_xact_lock(hashtextextended('billing_paid_keys250:' || k, 0));
+  if exists (select 1 from public.billing_paid_keys250 x where x.kid = k) then
+    return jsonb_build_object('ok', true, 'already', true, 'kid', k, 'retired', (select x.retired_at is not null from public.billing_paid_keys250 x where x.kid = k));
+  end if;
+  perform set_config('anexo.e250_key_door', 'on', true);
+  insert into public.billing_paid_keys250 (kid, ed25519, ml_dsa_65) values (k, ed, pq);
+  perform set_config('anexo.e250_key_door', 'off', true);
+  perform public.org_ledger_append225('billing.key', 'E250', jsonb_build_object('kid', k, 'sha256', encode(sha256(ed || pq), 'hex'), 'sha512', encode(sha512(ed || pq), 'hex')));
+  return jsonb_build_object('ok', true, 'registered', true, 'kid', k);
+end $$;
+
+-- THE CUSTOMER'S OWN RECEIPT LIST (gap 1): confirm and refund lines of his own payments only; no Polar id, no address, no other person's row
+create or replace function public.billing_paid_receipts_for250(_user uuid)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare out jsonb; top bigint := (select max(h.tree_size) from public.billing_paid_heads250 h);
+begin
+  if _user is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  select coalesce(jsonb_agg(s.x order by s.seq desc), '[]'::jsonb) into out from (
+    select l.seq, jsonb_build_object('intent', i.id, 'seq', l.seq, 'kind', l.kind, 'purchase', i.kind, 'plan', i.plan, 'band', i.band, 'billing_cycle', i.billing_cycle,
+             'amount', i.amount_paid, 'currency', i.currency, 'at', l.at, 'refund_kind', case when l.kind = 'refund' then l.detail ->> 'kind' end,
+             'refund_minor', case when l.kind = 'refund' then l.detail -> 'amount_minor' end,
+             'signed', top is not null and top >= l.seq) as x
+      from public.billing_intents i
+      join public.billing_paid_ledger250 l on l.intent_id = i.id and l.kind in ('confirm', 'refund')
+     where i.user_id = _user
+     order by l.seq desc
+     limit 200) s;
+  return jsonb_build_object('ok', true, 'receipts', out);
+end $$;
+
+-- ONE RECEIPT (gap 1 and 3): the owner re-checked; the proof only at the newest SIGNED head; the head body the engine signed; the registered key of that head
+create or replace function public.billing_paid_receipt_for250(_user uuid, _intent uuid, _seq bigint default null)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare owner uuid; l public.billing_paid_ledger250; h public.billing_paid_heads250; k public.billing_paid_keys250; found boolean;
+begin
+  if _user is null or _intent is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  select i.user_id, true into owner, found from public.billing_intents i where i.id = _intent;
+  if not coalesce(found, false) or owner is distinct from _user then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  if _seq is null then
+    select * into l from public.billing_paid_ledger250 e where e.intent_id = _intent and e.kind = 'confirm' order by e.seq desc limit 1;
+  else
+    select * into l from public.billing_paid_ledger250 e where e.seq = _seq and e.intent_id = _intent and e.kind in ('confirm', 'refund');
+  end if;
+  if l.seq is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  select * into h from public.billing_paid_heads250 x where x.tree_size >= l.seq order by x.tree_size desc limit 1;
+  if h.tree_size is null then return jsonb_build_object('ok', false, 'error', 'not_signed_yet'); end if;
+  if h.tree_size > 100000 then return jsonb_build_object('ok', false, 'error', 'chain_too_long_for_a_proof_here'); end if;
+  select * into k from public.billing_paid_keys250 x where x.kid = split_part(h.sig, '.', 2);
+  if k.kid is null then return jsonb_build_object('ok', false, 'error', 'key_unknown'); end if;
+  return jsonb_build_object('ok', true, 'intent', _intent, 'seq', l.seq, 'kind', l.kind, 'at', l.at,
+    'text', public.billing_paid_text250(l.seq, l.intent_id, l.kind, l.marker, l.detail, l.at),
+    'prev256', l.prev256, 'h256', l.h256, 'prev512', l.prev512, 'h512', l.h512, 'index', l.seq - 1,
+    'path', to_jsonb(public.calendar_record_path249(public.billing_paid_leaves250(h.tree_size), (l.seq - 1)::int)),
+    'head', jsonb_build_object('tree_size', h.tree_size, 'root', h.root, 'last512', h.last512, 'sig', h.sig, 'at', h.at, 'path', '/polar/billing-head',
+                               'nonce', substr(h.root, 1, 32), 'body', h.tree_size::text || E'\n' || h.root || E'\n' || h.last512),
+    'key', jsonb_build_object('kid', k.kid, 'ed25519', public.billing_b64url250(k.ed25519), 'ml_dsa_65', public.billing_b64url250(k.ml_dsa_65), 'retired', k.retired_at is not null));
+end $$;
+
+-- L5: the heads drift census now also names a head whose key is unknown, for every head stored once the registry holds a key (a head of the time before the registry
+--   was kept by its shape only; CHECK_E250 row 18 counts those as information); the earlier body above stays as it was written
+create or replace function public.billing_paid_heads_drift250()
+returns table (tree_size bigint, problem text) language sql stable security definer set search_path = public, pg_temp as $$
+  select h.tree_size, 'root_differs' from public.billing_paid_heads250 h where h.root <> public.billing_paid_root250(h.tree_size)
+  union all
+  select h.tree_size, 'sha512_differs' from public.billing_paid_heads250 h
+   where h.last512 is distinct from (select e.h512 from public.billing_paid_ledger250 e where e.seq = h.tree_size)
+  union all
+  select h.tree_size, 'head_key_unknown' from public.billing_paid_heads250 h
+   where to_regclass('public.billing_paid_keys250') is not null
+     and h.at >= coalesce((select min(k.at) from public.billing_paid_keys250 k), 'infinity'::timestamptz)
+     and not exists (select 1 from public.billing_paid_keys250 k where k.kid = split_part(h.sig, '.', 2))
+$$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 8. VERIFYING (G11), CENSUS, DRIFT, SELF-AUDIT (numbers only, never an address or a person id)
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.billing_paid_verifying250(_minutes int default 15)
@@ -766,6 +953,9 @@ returns table (item text, n bigint) language sql stable security definer set sea
   union all select 'signed heads', count(*) from public.billing_paid_heads250
   union all select 'state mesh gaps (mesh faults that never blocked a payment)', count(*) from public.billing_mesh_gaps250
   union all select 'currencies with an ISO 4217 exponent', count(*) from public.billing_currency_units250
+  union all select 'Polar engine signing keys registered', count(*) from public.billing_paid_keys250
+  union all select 'customer receipts with a signed head (confirm and refund lines)', count(*) from public.billing_paid_ledger250 l
+     where l.kind in ('confirm', 'refund') and l.intent_id is not null and l.seq <= coalesce((select max(h.tree_size) from public.billing_paid_heads250 h), 0)
 $$;
 
 create or replace function public.billing_paid_drift250()
@@ -812,10 +1002,11 @@ returns table (item text, ok boolean) language sql stable security definer set s
          and exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_paid_events250'::regclass and g.tgname = 'billing_paid_events_guard250' and g.tgenabled = 'A')
          and exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_object_state250'::regclass and g.tgname = 'billing_object_state_guard250' and g.tgenabled = 'A')
   union all
-  select 'row level security is forced on all six tables of this file with a RESTRICTIVE deny for client roles',
+  select 'row level security is forced on all seven tables of this file with a RESTRICTIVE deny for client roles',
          (select bool_and(c.relforcerowsecurity) from pg_class c where c.oid in ('public.billing_paid_ledger250'::regclass, 'public.billing_paid_events250'::regclass,
-            'public.billing_object_state250'::regclass, 'public.billing_currency_units250'::regclass, 'public.billing_mesh_gaps250'::regclass, 'public.billing_paid_heads250'::regclass))
-         and (select count(*) from pg_policy p where p.polname like 'billing\_%250\_deny\_client' and not p.polpermissive) = 6
+            'public.billing_object_state250'::regclass, 'public.billing_currency_units250'::regclass, 'public.billing_mesh_gaps250'::regclass, 'public.billing_paid_heads250'::regclass,
+            'public.billing_paid_keys250'::regclass))
+         and (select count(*) from pg_policy p where p.polname like 'billing\_%250\_deny\_client' and not p.polpermissive) = 7
   union all
   select 'ISO 4217 minor units: GBP 2, JPY 0, BHD 3, an unknown currency is refused',
          public.billing_to_minor250(40.00, 'GBP') = 4000 and public.billing_to_minor250(500, 'JPY') = 500 and public.billing_to_minor250(1.234, 'BHD') = 1234
@@ -825,6 +1016,13 @@ returns table (item text, ok boolean) language sql stable security definer set s
          exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_paid_heads250'::regclass and g.tgname = 'billing_paid_heads_guard250' and g.tgenabled = 'A')
          and exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_currency_units250'::regclass and g.tgname = 'billing_currency_units_guard250' and g.tgenabled = 'A')
          and exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_mesh_gaps250'::regclass and g.tgname = 'billing_mesh_gaps_guard250' and g.tgenabled = 'A')
+         and exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_paid_keys250'::regclass and g.tgname = 'billing_paid_keys_guard250' and g.tgenabled = 'A')
+         and exists (select 1 from pg_trigger g where g.tgrelid = 'public.billing_paid_keys250'::regclass and g.tgname = 'billing_paid_keys_trunc250' and g.tgenabled = 'A')
+  union all
+  select 'the key id is the database''s own (first 8 bytes of SHA-256 over Ed25519 and ML-DSA-65); base64url round trip is exact',
+         public.billing_kid250(decode(repeat('01', 32), 'hex'), decode(repeat('02', 1952), 'hex')) = substr(encode(sha256(decode(repeat('01', 32) || repeat('02', 1952), 'hex')), 'hex'), 1, 16)
+         and public.billing_b64url_decode250(public.billing_b64url250(decode('fbff00', 'hex'))) = decode('fbff00', 'hex')
+         and public.billing_b64url_decode250('a+b') is null
   union all
   select 'the Merkle tree over the chain is the RFC 9162 tree (every inclusion proof of 1 to 9 leaves verifies)',
          (select bool_and(public.calendar_record_incl_ok249(lv[m + 1], m, n, public.calendar_record_mth249(lv), public.calendar_record_path249(lv, m)))
@@ -848,7 +1046,9 @@ begin
                and p.proname in ('billing_paid_confirm250', 'billing_paid_abandon250', 'billing_paid_refund250', 'billing_paid_verify250', 'billing_paid_head250',
                                  'billing_paid_verifying250', 'billing_paid_counts250', 'billing_paid_drift250', 'billing_paid_audit250',
                                  'billing_paid_verdict250', 'billing_minor250', 'billing_to_minor250', 'billing_paid_head_store250', 'billing_paid_head_due250',
-                                 'billing_paid_receipt250', 'billing_paid_consistency250', 'billing_paid_heads_drift250', 'billing_paid_root250') loop
+                                 'billing_paid_receipt250', 'billing_paid_consistency250', 'billing_paid_heads_drift250', 'billing_paid_root250',
+                                 'billing_paid_key_register250', 'billing_paid_receipts_for250', 'billing_paid_receipt_for250', 'billing_kid250',
+                                 'billing_b64url250', 'billing_b64url_decode250') loop
       execute format('grant execute on function %s to service_role', f.sig);
     end loop;
     for f in select p.oid::regprocedure as sig from pg_proc p where p.pronamespace = 'public'::regnamespace
@@ -868,7 +1068,7 @@ begin
   if current_setting('anexo.e250_install', true) = 'on' then return; end if;
   if tg_event = 'sql_drop' then
     for r in select * from pg_event_trigger_dropped_objects() loop
-      if r.object_identity ~ '(billing_paid_ledger250|billing_paid_events250|billing_object_state250|billing_paid_confirm250|billing_paid_verdict250|billing_paid_ledger_guard250|billing_paid_events_guard250|billing_object_state_guard250|billing_paid_append250|billing_minor250|billing_paid_heads250|billing_currency_units250|billing_to_minor250|billing_paid_heads_guard250)' then
+      if r.object_identity ~ '(billing_paid_ledger250|billing_paid_events250|billing_object_state250|billing_paid_confirm250|billing_paid_verdict250|billing_paid_ledger_guard250|billing_paid_events_guard250|billing_object_state_guard250|billing_paid_append250|billing_minor250|billing_paid_heads250|billing_currency_units250|billing_to_minor250|billing_paid_heads_guard250|billing_paid_keys250|billing_paid_keys_guard250|billing_paid_receipt_for250)' then
         raise exception 'E250 guard: % may not be dropped (the payment checks are held by it); disable the event trigger billing_paid_guard250 on purpose first', r.object_identity;
       end if;
     end loop;
@@ -891,6 +1091,11 @@ begin
   if to_regclass('public.billing_paid_heads250') is not null
      and not exists (select 1 from pg_trigger t where t.tgrelid = 'public.billing_paid_heads250'::regclass and t.tgname = 'billing_paid_heads_guard250' and t.tgenabled = 'A') then
     raise exception 'E250 guard: the signed heads wall must stay ENABLE ALWAYS';
+  end if;
+  if to_regclass('public.billing_paid_keys250') is not null and (
+       not exists (select 1 from pg_trigger t where t.tgrelid = 'public.billing_paid_keys250'::regclass and t.tgname = 'billing_paid_keys_guard250' and t.tgenabled = 'A')
+    or not (select c.relforcerowsecurity from pg_class c where c.oid = 'public.billing_paid_keys250'::regclass)) then
+    raise exception 'E250 guard: the signing key registry wall must stay ENABLE ALWAYS with row level security forced';
   end if;
   if to_regclass('public.billing_currency_units250') is not null
      and not exists (select 1 from pg_trigger t where t.tgrelid = 'public.billing_currency_units250'::regclass and t.tgname = 'billing_currency_units_guard250' and t.tgenabled = 'A') then
@@ -946,6 +1151,7 @@ end $$;
 
 do $selftest$
 declare i1 uuid; i2 uuid; i3 uuid; i4 uuid; v jsonb; n0 bigint; seeded boolean := true; tag text := substr(md5(random()::text || clock_timestamp()::text), 1, 10);
+        tk text; u1 uuid := gen_random_uuid(); owned boolean := false; ff boolean;
 begin
   -- pure rules (no data)
   perform pg_temp.e250_ok(public.billing_minor250(40.00) = 4000 and public.billing_minor250(2850.00) = 285000, 'pounds become pence exactly');
@@ -1077,13 +1283,42 @@ begin
         perform pg_temp.e250_ok((select fsm_state from public.billing_intents where id = i2) = 'CHECKOUT_EXPIRED'
                                 or exists (select 1 from public.billing_mesh_gaps250 g where g.intent_id = i2), 'an abandoned intent moved the mesh to CHECKOUT_EXPIRED (or left a counted gap)');
       end if;
-      perform pg_temp.e250_ok(exists (select 1 from public.billing_failures f where f.intent_id = i4 and f.scope = 'E250') or to_regclass('public.billing_failures') is null,
-                              'a stuck intent left a billing_failures row');
+      -- (21 Dec 2026 edit: a database without the phase49 table parsed this check and stopped; it is now asked only where the table exists)
+      if to_regclass('public.billing_failures') is not null then
+        execute 'select exists (select 1 from public.billing_failures f where f.intent_id = $1 and f.scope = ''E250'')' into ff using i4;
+        perform pg_temp.e250_ok(ff, 'a stuck intent left a billing_failures row');
+      end if;
       -- an unknown currency on an intent is never guessed: stuck
       update public.billing_intents set currency = 'XXZ', state = 'open', review_reason = null where id = i3;
       update public.billing_intents set polar_env = null where id = i3;
       perform pg_temp.e250_ok(public.billing_paid_confirm250('evt_c2_' || tag, i3, _product_id => 'prod_e250_' || tag, _amount_minor => 4000, _currency => 'XXZ') ->> 'verdict' = 'amount_missing',
                               'REFUSAL: an unknown currency has no exponent, so the payment is held, never guessed');
+      -- 21 Dec 2026 edit: a test signing key of the engine (rolled back) and the customer's own door before any head exists
+      perform pg_temp.e250_ok(public.billing_paid_key_register250('AAAA', public.billing_b64url250(decode(repeat(md5(tag), 122), 'hex'))) ->> 'error' = 'bad_key',
+                              'REFUSAL: an Ed25519 key that is not 32 bytes');
+      perform pg_temp.e250_ok(public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed' || tag, 'UTF8'))), 'x+y') ->> 'error' = 'bad_key',
+                              'REFUSAL: an ML-DSA-65 key that is not base64url of 1952 bytes');
+      v := public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed' || tag, 'UTF8'))), public.billing_b64url250(decode(repeat(md5(tag), 122), 'hex')));
+      tk := v ->> 'kid';
+      perform pg_temp.e250_ok((v ->> 'ok')::boolean and tk = public.billing_kid250(sha256(convert_to('e250ed' || tag, 'UTF8')), decode(repeat(md5(tag), 122), 'hex')),
+                              'the engine key is registered with the key id the database computed');
+      perform pg_temp.e250_ok((public.billing_paid_key_register250(public.billing_b64url250(sha256(convert_to('e250ed' || tag, 'UTF8'))),
+                                 public.billing_b64url250(decode(repeat(md5(tag), 122), 'hex'))) ->> 'already')::boolean, 'the same key twice is answered already (one row per key)');
+      perform pg_temp.e250_ok(pg_temp.e250_refused(format('update public.billing_paid_keys250 set ed25519 = %L where kid = %L', decode(repeat('00', 32), 'hex'), tk), 'P0E50'),
+                              'REFUSAL: a registered key is never changed');
+      perform pg_temp.e250_ok(pg_temp.e250_refused(format('delete from public.billing_paid_keys250 where kid = %L', tk), 'P0E50'), 'REFUSAL: a registered key is never removed');
+      perform pg_temp.e250_ok(pg_temp.e250_refused(format('insert into public.billing_paid_keys250 (kid, ed25519, ml_dsa_65) values (%L, %L, %L)',
+                                public.billing_kid250(decode(repeat('03', 32), 'hex'), decode(repeat('04', 1952), 'hex')), decode(repeat('03', 32), 'hex'), decode(repeat('04', 1952), 'hex')), 'P0E50'),
+                              'REFUSAL: a key written past its door');
+      perform pg_temp.e250_ok(pg_temp.e250_refused('truncate public.billing_paid_keys250', 'P0E50'), 'REFUSAL: the key registry can not be truncated');
+      begin
+        update public.billing_intents set user_id = u1 where id = i1;
+        owned := true;
+      exception when others then raise notice 'E250 selftest: this database refused a made-up owner (%); the owner part of the customer door is judged by CHECK_E250', sqlerrm;
+      end;
+      if owned and exists (select 1 from public.billing_paid_ledger250 l where l.intent_id = i1 and l.kind = 'confirm') then
+        perform pg_temp.e250_ok(public.billing_paid_receipt_for250(u1, i1) ->> 'error' = 'not_signed_yet', 'REFUSAL: no customer receipt before a signed head covers the line');
+      end if;
       -- the signed heads and the receipt (RFC 9162)
       v := public.billing_paid_head_due250();
       perform pg_temp.e250_ok(v is not null and (v ->> 'tree_size')::bigint = (select max(seq) from public.billing_paid_ledger250) and v ->> 'root' = public.billing_paid_root250(null),
@@ -1091,15 +1326,18 @@ begin
       perform pg_temp.e250_ok(public.billing_paid_head_store250((v ->> 'tree_size')::bigint, v ->> 'root', v ->> 'last512', 'v1.short') ->> 'error' = 'bad_signature_shape',
                               'REFUSAL: a head without both signatures in shape');
       perform pg_temp.e250_ok(public.billing_paid_head_store250((v ->> 'tree_size')::bigint, repeat('ab', 32), v ->> 'last512',
-                                'v1.' || repeat('a', 16) || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'error' = 'root_differs', 'REFUSAL: a head with a root that is not the real one');
+                                'v1.' || tk || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'error' = 'root_differs', 'REFUSAL: a head with a root that is not the real one');
       perform pg_temp.e250_ok(public.billing_paid_head_store250((v ->> 'tree_size')::bigint, v ->> 'root', repeat('ab', 64),
-                                'v1.' || repeat('a', 16) || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'error' = 'sha512_differs', 'REFUSAL: a head with a wrong SHA-512');
+                                'v1.' || tk || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'error' = 'sha512_differs', 'REFUSAL: a head with a wrong SHA-512');
       perform pg_temp.e250_ok(public.billing_paid_head_store250(999999999, v ->> 'root', v ->> 'last512', 'x') ->> 'error' = 'size_not_real', 'REFUSAL: a head for lines that do not exist');
+      perform pg_temp.e250_ok(public.billing_paid_head_store250((v ->> 'tree_size')::bigint, v ->> 'root', v ->> 'last512',
+                                'v1.' || repeat('f', 16) || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'error' = 'key_not_registered',
+                              'REFUSAL (L1): a head in shape but signed by a key that is not registered');
       perform pg_temp.e250_ok(pg_temp.e250_refused(format($s$insert into public.billing_paid_heads250 (tree_size, root, last512, sig) values (%s, %L, %L, %L)$s$,
-                                v ->> 'tree_size', v ->> 'root', v ->> 'last512', 'v1.' || repeat('a', 16) || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)), 'P0E50'),
+                                v ->> 'tree_size', v ->> 'root', v ->> 'last512', 'v1.' || tk || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)), 'P0E50'),
                               'REFUSAL: a head written past its door');
       perform pg_temp.e250_ok((public.billing_paid_head_store250((v ->> 'tree_size')::bigint, v ->> 'root', v ->> 'last512',
-                                'v1.' || repeat('a', 16) || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'ok')::boolean, 'a real head with both signatures in shape is stored');
+                                'v1.' || tk || '.1797000000.' || repeat('A', 86) || '.' || repeat('B', 4412)) ->> 'ok')::boolean, 'a real head with both signatures in shape is stored');
       perform pg_temp.e250_ok((public.billing_paid_head_store250((v ->> 'tree_size')::bigint - 1, public.billing_paid_root250((v ->> 'tree_size')::bigint - 1), 'x', 'x') ->> 'already')::boolean,
                               'an older head than the top is answered already (heads only grow)');
       perform pg_temp.e250_ok(public.billing_paid_head_due250() is null, 'nothing is due right after the head');
@@ -1115,6 +1353,26 @@ begin
                                   array(select jsonb_array_elements_text(v -> 'path'))), 'REFUSAL: a changed line fails the receipt proof');
       end if;
       perform pg_temp.e250_ok(public.billing_paid_receipt250(i4) ->> 'error' = 'no_confirm_line', 'REFUSAL: no receipt for a payment that was never switched on');
+      -- 21 Dec 2026 edit: the customer's own receipt door (owner re-checked; the proof at the newest SIGNED head; the engine's registered key handed with it)
+      perform pg_temp.e250_ok(public.billing_paid_receipt_for250(gen_random_uuid(), i1) ->> 'error' = 'not_found', 'REFUSAL: another person asks for this payment: not found');
+      perform pg_temp.e250_ok(public.billing_paid_receipt_for250(u1, gen_random_uuid()) ->> 'error' = 'not_found', 'REFUSAL: a made-up payment answers the same not found');
+      perform pg_temp.e250_ok(public.billing_paid_receipt_for250(null, i1) ->> 'error' = 'not_found', 'REFUSAL: no person, no receipt');
+      perform pg_temp.e250_ok(public.billing_paid_receipts_for250(gen_random_uuid()) -> 'receipts' = '[]'::jsonb, 'a stranger''s receipt list is empty');
+      if owned and exists (select 1 from public.billing_paid_ledger250 l where l.intent_id = i1 and l.kind = 'confirm') then
+        perform pg_temp.e250_ok(jsonb_array_length(public.billing_paid_receipts_for250(u1) -> 'receipts') >= 1, 'the owner sees his own payment receipt in his list');
+        v := public.billing_paid_receipt_for250(u1, i1);
+        perform pg_temp.e250_ok((v ->> 'ok')::boolean and v -> 'key' ->> 'kid' = tk and v -> 'head' ->> 'path' = '/polar/billing-head'
+                                and v -> 'head' ->> 'nonce' = substr(v -> 'head' ->> 'root', 1, 32), 'the customer receipt names the engine key of its head and the signed path');
+        perform pg_temp.e250_ok(v -> 'head' ->> 'body' = (v -> 'head' ->> 'tree_size') || E'\n' || (v -> 'head' ->> 'root') || E'\n' || (v -> 'head' ->> 'last512'),
+                                'the head body is exactly what the engine signs (size, root, SHA-512 of the last line)');
+        perform pg_temp.e250_ok(public.calendar_record_incl_ok249(v ->> 'h256', (v ->> 'index')::int, (v -> 'head' ->> 'tree_size')::int, v -> 'head' ->> 'root',
+                                  array(select jsonb_array_elements_text(v -> 'path'))), 'the customer receipt proof verifies at the signed head (RFC 9162)');
+        perform pg_temp.e250_ok(encode(sha256(convert_to((v ->> 'prev256') || E'\n' || (v ->> 'text'), 'UTF8')), 'hex') = v ->> 'h256'
+                                and encode(sha512(convert_to((v ->> 'prev512') || E'\n' || (v ->> 'text'), 'UTF8')), 'hex') = v ->> 'h512', 'the customer receipt line recomputes to both hashes');
+        perform pg_temp.e250_ok(public.billing_kid250(public.billing_b64url_decode250(v -> 'key' ->> 'ed25519'), public.billing_b64url_decode250(v -> 'key' ->> 'ml_dsa_65')) = tk,
+                                'the handed key bytes give back the same key id');
+        perform pg_temp.e250_ok(public.billing_paid_receipt_for250(u1, i1, 999999999) ->> 'error' = 'not_found', 'REFUSAL: a line that is not of this payment');
+      end if;
       if (select max(seq) from public.billing_paid_ledger250) >= 3 then
         v := public.billing_paid_consistency250(2, (select max(seq) from public.billing_paid_ledger250));
         perform pg_temp.e250_ok(public.calendar_record_cons_ok249(2, (v ->> 'second')::int, v ->> 'first_root', v ->> 'second_root', array(select jsonb_array_elements_text(v -> 'path'))),

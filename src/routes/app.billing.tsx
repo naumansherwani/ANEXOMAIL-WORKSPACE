@@ -29,6 +29,7 @@ import { motion } from "framer-motion";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { ManageBilling } from "@/components/app/billing/ManageBilling";
+import { PaymentReceipts } from "@/components/app/billing/PaymentReceipts";
 import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { Button } from "@/components/ui/button";
 import { gbp, useInvoices, useSubscription } from "@/lib/billing-platform";
@@ -487,6 +488,8 @@ function WorkspaceBilling() {
             </div>
           )}
         </section>
+
+        <PaymentReceipts />
 
         {/* ── Invoices — real data from workspace_invoices ──────── */}
         <section className="mt-ax-8">

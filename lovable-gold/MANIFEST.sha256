@@ -268,6 +268,7 @@ ccbc8742ddae48367fae8b608a51335b7df4aa06455bc5cb49983e71297c5198  awam/src/compo
 e708b137b00448782deeea5eae069b9908a542139f4607f84406a28f26fdb9b6  awam/src/components/app/analytics/AnalyticsBits.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/billing/00-FOUNDER-TECH-RULE.md
 40b1b719c89392107d81c905c5a71a2283a51103b1853e04fc89e49ec6ce7e8e  awam/src/components/app/billing/ManageBilling.tsx
+03ddaf14306955d6c7b067a401beb7ce9773073b68e76c7f036787150373c8f3  awam/src/components/app/billing/PaymentReceipts.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/calendar/00-FOUNDER-TECH-RULE.md
 42cc922382dbbcc1e8aed9b3ee63992aeea97000e0b90523cfdb9e0ffb46f661  awam/src/components/app/calendar/Availability.tsx
 f89ee569d2850c47745eba5155ed0bed7e9ee88a75a0ae0a9d5acab355eaa303  awam/src/components/app/calendar/BillingDeadline.tsx
@@ -575,7 +576,7 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 2543c450314a900de22e9c9d9b5386fdf6033d3b6cac3b56d7ca407481182328  awam/src/lib/anexomail-address.test.ts
 6e89c2a6db0536aac716ef4a7f9c3dbf3acf9b0152c470e4d03fb2c72e5174d9  awam/src/lib/anexomail-address.ts
 4a1ce42e68ef759e647d3bf12ad0833f316741bdc1186b51907fd08c56e397d0  awam/src/lib/answer-verify.test.ts
-97896c336cff1541693ffa19268f0b1dc4952221ab276c6adf446ae382cd1e77  awam/src/lib/answer-verify.ts
+95a09242832a68908bd1e610721613695c77f4b5940dd0a53abc3a48c7059f33  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 4144b1e6a06122ca5109ee6f9c4b57920b06eefa266bc17a4a08c63495198414  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
@@ -736,6 +737,8 @@ f4f9a63456d0242654d83d6957dc234d5555518372eccf345c94397f1bd8ea79  awam/src/lib/o
 87d7072ae882ef092edc3a5753354c2468e84271518b876b4ae1b2fa95a21d20  awam/src/lib/passkey-signal.test.ts
 35e33eed4b47585c7459a7e42772f18c27136d25374290ab4cb560f4bb94aa31  awam/src/lib/passkey-signal.ts
 a2997b155e68b6d764ff33ac969254e040de961c1bc832e4080aa01ba1b181fd  awam/src/lib/passkey.ts
+728cf37245e3affb64bb0ead23e10174e4eba9d1e1a956838aea657e249bd949  awam/src/lib/payment-receipt.test.ts
+5af76e6a6d1e472568703d8dc344d3a2af43cf181fd3eef5c63b587e28ff6c93  awam/src/lib/payment-receipt.ts
 27cc4ad8f6fead5cac87514f47a99bdea224757f20507b84c993a34dac93f396  awam/src/lib/perf.ts
 5ead6de1d9a9109be1bf70bc1ef8108824ea87c88acbf3daaf4b432c3b4a9ed4  awam/src/lib/places.test.ts
 5a22d3c8fab0f5ffa3970a9653e6a257c2cca8ee48c6387db6e8ab9ed85ef7dc  awam/src/lib/places.ts
@@ -855,7 +858,7 @@ b213b58a324b9a1a57662b6fa93df01cc34bdff4a999c41988a7db14d9dd41c2  awam/src/route
 1f16015b964437c4142c945e5dac1553b760866815a7211c1aef22245e64ba95  awam/src/routes/app.analytics.threads.tsx
 b54eba06f36bab56f91d46f45d2f1a1ebd3277b932040529ef28c4acaa1d5661  awam/src/routes/app.analytics.tsx
 7138c5b5a99b422a2292b724d07ecf4124f0b6ca1388f241d1c506af8a49cf40  awam/src/routes/app.billing.state.tsx
-6c7e467b6ec36a2eced1f6d2d0eddf6bd760a24d416fe7eea073c64135429596  awam/src/routes/app.billing.tsx
+03c4b4f2f8a2b6026a9af29d445852364f4d03f4ed052af132cf9484f31952b6  awam/src/routes/app.billing.tsx
 c5b7a5a9e8673c4458c4581f2c9fe07a0d7f774f94a2981b1b8db2ea0770e1f5  awam/src/routes/app.calendar.tsx
 907ca7f5b7a67217f3bd22b7a58cb9e8d9b2badf6103c8f6671ba24e033db9a8  awam/src/routes/app.chat.tsx
 f80d9e172297b53e8d27fdec1f02dd50a9bb3db8edb8050186d4e763a7df2b2b  awam/src/routes/app.consent.tsx

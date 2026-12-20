@@ -1244,6 +1244,7 @@ src/components/app/analytics/00-FOUNDER-TECH-RULE.md
 src/components/app/analytics/AnalyticsBits.tsx
 src/components/app/billing/00-FOUNDER-TECH-RULE.md
 src/components/app/billing/ManageBilling.tsx
+src/components/app/billing/PaymentReceipts.tsx
 src/components/app/calendar/00-FOUNDER-TECH-RULE.md
 src/components/app/calendar/Availability.tsx
 src/components/app/calendar/BillingDeadline.tsx
@@ -1702,6 +1703,8 @@ src/lib/passkey-login.test.ts
 src/lib/passkey-signal.test.ts
 src/lib/passkey-signal.ts
 src/lib/passkey.ts
+src/lib/payment-receipt.test.ts
+src/lib/payment-receipt.ts
 src/lib/perf.ts
 src/lib/places.test.ts
 src/lib/places.ts

@@ -16061,7 +16061,7 @@
   {
    "id": "BL-AWAM-TI-21",
    "file": "server/rust/ansign_core.rs",
-   "must": "pub const SIGNED_EXACT_PRICE: &[&str] = &[\"/rpc/billing.subscription\"];",
+   "must": "pub const SIGNED_EXACT_PRICE: &[&str] = &[\"/rpc/billing.subscription\",",
    "status": "ok",
    "why": "F6 the plan and price answer is signed"
   },
@@ -16075,7 +16075,7 @@
   {
    "id": "BL-AWAM-TI-23",
    "file": "src/lib/answer-verify.ts",
-   "must": "export const PRICE_VERIFIED: readonly string[] = [\"billing.subscription\"];",
+   "must": "export const PRICE_VERIFIED: readonly string[] = [\"billing.subscription\",",
    "status": "ok",
    "why": "F6 browser list"
   },
@@ -16883,6 +16883,34 @@
 {"id": "BL-AWAMMOVEIN-M4-29", "file": "src/lib/movein-receipt.ts", "must": "return k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: \"STATEMENT\", path: MOVEIN_HEAD_PATH, nonce: head.root.slice(0, 32), nowS: ts, skewS: 1, body: enc.encode(head.text), header: head.sig }) === 0;", "status": "ok", "why": "BOTH signatures checked by the kernel"},
 {"id": "BL-AWAMMOVEIN-M4-30", "file": "src/components/app/movein/MoveInReceipts.tsx", "must": "<h2 className=\"text-base font-semibold\">Signed receipts</h2>", "status": "ok", "why": "the panel on the customer page"},
 {"id": "BL-AWAMMOVEIN-M4-31", "file": "src/routes/app.movein.tsx", "must": "{d.id && <MoveInReceipts dealId={d.id} />}", "status": "ok", "why": "mounted for every package (no plan limit)"},
-{"id": "BL-AWAMMOVEIN-M4-32", "file": "web-wasm/src/movein_vector.txt", "must": "MOVEIN_DEAL=e2530000-0000-4000-8000-0000000000d1", "status": "ok", "why": "cross vector: a real head signed by the server code, checked by the kernel"}
+{"id": "BL-AWAMMOVEIN-M4-32", "file": "web-wasm/src/movein_vector.txt", "must": "MOVEIN_DEAL=e2530000-0000-4000-8000-0000000000d1", "status": "ok", "why": "cross vector: a real head signed by the server code, checked by the kernel"},
+{"id": "BL-AWAM-BILL-RCPT-1", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create table if not exists public.billing_paid_keys250 (", "status": "ok", "why": "the Polar engine's public keys are kept in their own registry (gap 3)"},
+{"id": "BL-AWAM-BILL-RCPT-2", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "constraint billing_paid_keys250_kid_is_real check (kid = substr(encode(sha256(ed25519 || ml_dsa_65), 'hex'), 1, 16))", "status": "ok", "why": "the key id is the database's own (SHA-256 over both keys)"},
+{"id": "BL-AWAM-BILL-RCPT-3", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_key_register250(_ed25519 text, _ml_dsa_65 text)", "status": "ok", "why": "the key door: registered only through it"},
+{"id": "BL-AWAM-BILL-RCPT-4", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "perform public.org_ledger_append225('billing.key', 'E250'", "status": "ok", "why": "each new key is one line on the E225 ledger with SHA-256 AND SHA-512"},
+{"id": "BL-AWAM-BILL-RCPT-5", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "raise exception 'E250: a signing key never changes; it is only retired, once' using errcode = 'P0E50';", "status": "ok", "why": "a key never changes, only retired once"},
+{"id": "BL-AWAM-BILL-RCPT-6", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "alter table public.billing_paid_keys250 enable always trigger billing_paid_keys_guard250;", "status": "ok", "why": "the key wall is ENABLE ALWAYS"},
+{"id": "BL-AWAM-BILL-RCPT-7", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "raise exception 'E250: the head is signed by a key that is not registered (or retired)' using errcode = 'P0E50';", "status": "ok", "why": "L1: the head wall refuses a head of an unknown key"},
+{"id": "BL-AWAM-BILL-RCPT-8", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "return jsonb_build_object('ok', false, 'error', 'key_not_registered');", "status": "ok", "why": "L1: the head door refuses a head of an unknown key"},
+{"id": "BL-AWAM-BILL-RCPT-9", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "select h.tree_size, 'head_key_unknown' from public.billing_paid_heads250 h", "status": "ok", "why": "L5: drift census names a head of an unknown key"},
+{"id": "BL-AWAM-BILL-RCPT-10", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_receipts_for250(_user uuid)", "status": "ok", "why": "gap 1: the customer's own receipt list"},
+{"id": "BL-AWAM-BILL-RCPT-11", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_receipt_for250(_user uuid, _intent uuid, _seq bigint default null)", "status": "ok", "why": "gap 1: one receipt, owner re-checked (L3)"},
+{"id": "BL-AWAM-BILL-RCPT-12", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "if not coalesce(found, false) or owner is distinct from _user then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;", "status": "ok", "why": "L3: a foreign payment answers like a missing one"},
+{"id": "BL-AWAM-BILL-RCPT-13", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "if h.tree_size is null then return jsonb_build_object('ok', false, 'error', 'not_signed_yet'); end if;", "status": "ok", "why": "L2: the proof only at a SIGNED head"},
+{"id": "BL-AWAM-BILL-RCPT-14", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "e.kind in ('confirm', 'refund')", "status": "ok", "why": "L4: refund lines get a receipt too"},
+{"id": "BL-AWAM-BILL-RCPT-15", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "'REFUSAL (L1): a head in shape but signed by a key that is not registered');", "status": "ok", "why": "selftest refusal of an unknown key"},
+{"id": "BL-AWAM-BILL-RCPT-16", "file": "docs/cursor-work/sql/CHECK_E250.sql", "must": "union all select 17, 'L1: a head is kept only when its key id is a REGISTERED engine key", "status": "ok", "why": "CHECK row for L1"},
+{"id": "BL-AWAM-BILL-RCPT-17", "file": "server/rust/polar-payment/activate.rs", "must": "select public.billing_paid_key_register250($1, $2)", "status": "ok", "why": "the Polar engine registers its own public keys"},
+{"id": "BL-AWAM-BILL-RCPT-18", "file": "server/rust/billx_core.rs", "must": "\"billing.receipts\", \"billing.receipt\"];", "status": "ok", "why": "the two customer doors in the billing module"},
+{"id": "BL-AWAM-BILL-RCPT-19", "file": "server/rust/billx_core.rs", "must": "pub const POLAR_HEAD_PATH: &str = \"/polar/billing-head\";", "status": "ok", "why": "the signed path of the engine head"},
+{"id": "BL-AWAM-BILL-RCPT-20", "file": "server/rust/billx_glue.rs", "must": "crate::sb_rpc(\"billing_paid_receipt_for250\", args)", "status": "ok", "why": "the receipt door asks E250 with the caller's own id"},
+{"id": "BL-AWAM-BILL-RCPT-21", "file": "server/rust/ansign_core.rs", "must": "pub const SIGNED_EXACT_PRICE: &[&str] = &[\"/rpc/billing.subscription\", \"/rpc/billing.receipts\", \"/rpc/billing.receipt\"];", "status": "ok", "why": "gap 1: the doors are on the signed road"},
+{"id": "BL-AWAM-BILL-RCPT-22", "file": "src/lib/answer-verify.ts", "must": "export const PRICE_VERIFIED: readonly string[] = [\"billing.subscription\", \"billing.receipts\", \"billing.receipt\"];", "status": "ok", "why": "browser list equals the server list"},
+{"id": "BL-AWAM-BILL-RCPT-23", "file": "src/lib/payment-receipt.ts", "must": "return k.answerVerify({ edPub, pqPub, method: \"STATEMENT\", path: POLAR_HEAD_PATH", "status": "ok", "why": "gap 3: the kernel checks BOTH signatures with the Polar engine's key"},
+{"id": "BL-AWAM-BILL-RCPT-24", "file": "src/lib/payment-receipt.ts", "must": "if (!inclusionOk(k, r.h256, r.index, r.head.tree_size, r.head.root, r.path)) return fail(\"proof\");", "status": "ok", "why": "the RFC 9162 proof is checked on the device"},
+{"id": "BL-AWAM-BILL-RCPT-25", "file": "src/lib/payment-receipt.ts", "must": "return k.sha256Bytes(enc.encode(`${r.prev256}\\n${r.text}`)) === r.h256 && k.sha512Bytes(enc.encode(`${r.prev512}\\n${r.text}`)) === r.h512;", "status": "ok", "why": "SHA-256 AND SHA-512 recomputed on the device"},
+{"id": "BL-AWAM-BILL-RCPT-26", "file": "src/components/app/billing/PaymentReceipts.tsx", "must": "<h3 className=\"ax-heading text-foreground\">Payment receipts</h3>", "status": "ok", "why": "gap 2: the Billing page section"},
+{"id": "BL-AWAM-BILL-RCPT-27", "file": "src/routes/app.billing.tsx", "must": "<PaymentReceipts />", "status": "ok", "why": "mounted on the Billing page for every package"},
+{"id": "BL-AWAM-BILL-RCPT-28", "file": "web-wasm/src/polar_receipt_vector.txt", "must": "\"path\": \"/polar/billing-head\"", "status": "ok", "why": "cross vector: a real E250 receipt, head signed by the Polar engine code"}
 ]
 }

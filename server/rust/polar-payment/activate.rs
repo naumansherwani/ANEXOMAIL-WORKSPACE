@@ -34,6 +34,14 @@ use std::time::Duration;
 
 static JOURNAL: OnceLock<Result<Journal, String>> = OnceLock::new();
 static SWITCHED_ON: AtomicU64 = AtomicU64::new(0);
+/// 21 Dec 2026 (E250 edit, L1): the engine's PUBLIC keys are registered once per start in billing_paid_keys250 (the database computes the key id);
+/// a head is kept by E250 only when its key id is registered. A failure (E250 not yet edited) is tried again on the next pass; payments are never touched by it.
+static KEYS_REGISTERED: AtomicBool = AtomicBool::new(false);
+
+/// The two public keys as the register door wants them (base64url, no padding). Pure, no secret.
+pub fn key_register_args(ed_pub: &[u8], pq_pub: &[u8]) -> (String, String) {
+    (crate::journal::b64url(ed_pub), crate::journal::b64url(pq_pub))
+}
 static STUCK: AtomicU64 = AtomicU64::new(0);
 static DUPLICATE: AtomicU64 = AtomicU64::new(0);
 static REFUSED: AtomicU64 = AtomicU64::new(0);
@@ -439,6 +447,19 @@ async fn head_loop(s: Arc<AppState>) {
         let mut seal_stopped = j.map_or(true, |j| j.keys.is_none());
         if let Some(j) = j {
             let now_s = now / 1000;
+            if !KEYS_REGISTERED.load(Ordering::Relaxed) {
+                if let Some(k) = j.keys.as_ref() {
+                    let (ed, pq) = key_register_args(&k.ed_pub, &k.pq_pub);
+                    match sqlx::query_scalar::<_, Value>("select public.billing_paid_key_register250($1, $2)").bind(&ed).bind(&pq).fetch_one(&s.db).await {
+                        Ok(v) if v["ok"].as_bool() == Some(true) && v["kid"].as_str() == Some(k.kid.as_str()) => {
+                            KEYS_REGISTERED.store(true, Ordering::Relaxed);
+                            tracing::info!("activation: signing key {} registered in E250", k.kid);
+                        }
+                        Ok(v) => tracing::warn!("activation: key registration refused: {}", v["error"].as_str().unwrap_or("key id differs")),
+                        Err(_) => {}
+                    }
+                }
+            }
             let _ = j.sign_local_head(now_s);
             let due = sqlx::query_scalar::<_, Option<Value>>("select public.billing_paid_head_due250()").fetch_one(&s.db).await;
             if let Ok(Some(d)) = due {
@@ -489,6 +510,7 @@ fn snapshot() -> Value {
         "journal_recovery": j.map(|j| format!("{:?}", j.recovery).chars().take(60).collect::<String>()),
         "journal_seq": j.map(|j| j.head().seq).unwrap_or(0),
         "seal_keys": j.and_then(|j| j.keys.as_ref()).map(|k| k.kid.clone()),
+        "keys_registered": KEYS_REGISTERED.load(Ordering::Relaxed),
         "switched_on": SWITCHED_ON.load(Ordering::Relaxed),
         "stuck_for_review": STUCK.load(Ordering::Relaxed),
         "duplicates": DUPLICATE.load(Ordering::Relaxed),
@@ -523,6 +545,16 @@ pub async fn keys(State(_s): State<Arc<AppState>>) -> impl IntoResponse {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn key_register_args_are_the_published_keys() {
+        let k = crate::journal::keys_from_seeds(&[7u8; 32], &[9u8; 32]);
+        let (ed, pq) = key_register_args(&k.ed_pub, &k.pq_pub);
+        let page = k.public_page();
+        assert_eq!(page["ed25519"].as_str(), Some(ed.as_str()));
+        assert_eq!(page["ml_dsa_65"].as_str(), Some(pq.as_str()));
+        assert!(!ed.contains('=') && !pq.contains('+') && !pq.contains('/'));
+    }
 
     fn paid(extra: Value) -> Value {
         let mut d = json!({

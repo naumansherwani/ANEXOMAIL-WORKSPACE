@@ -1,17 +1,17 @@
 
 -- CHECK E250: reads only. Every row ok = true (the last rows are information).
 select item, ok from (
-  select 1 as n, 'the six tables exist with forced row level security' as item,
-         (select count(*) = 6 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relforcerowsecurity
-            and c.relname in ('billing_paid_ledger250', 'billing_paid_events250', 'billing_object_state250', 'billing_currency_units250', 'billing_mesh_gaps250', 'billing_paid_heads250')) as ok
-  union all select 2, 'a RESTRICTIVE deny for client roles on all six, and no client right on them',
-         (select count(*) = 6 from pg_policy p where p.polname like 'billing\_%250\_deny\_client' and not p.polpermissive)
+  select 1 as n, 'the seven tables exist with forced row level security (the signing key registry of the 21 Dec 2026 edit included)' as item,
+         (select count(*) = 7 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relforcerowsecurity
+            and c.relname in ('billing_paid_ledger250', 'billing_paid_events250', 'billing_object_state250', 'billing_currency_units250', 'billing_mesh_gaps250', 'billing_paid_heads250', 'billing_paid_keys250')) as ok
+  union all select 2, 'a RESTRICTIVE deny for client roles on all seven, and no client right on them',
+         (select count(*) = 7 from pg_policy p where p.polname like 'billing\_%250\_deny\_client' and not p.polpermissive)
          and not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon', 'authenticated')
-                           and g.table_name in ('billing_paid_ledger250', 'billing_paid_events250', 'billing_object_state250', 'billing_currency_units250', 'billing_mesh_gaps250', 'billing_paid_heads250'))
-  union all select 3, 'every wall trigger stands and is ENABLE ALWAYS (chain, once-only, only-forward, units, mesh gaps, heads)',
-         (select count(*) = 12 from pg_trigger t where t.tgenabled = 'A' and t.tgname in ('billing_paid_ledger_guard250', 'billing_paid_ledger_trunc250', 'billing_paid_events_guard250',
+                           and g.table_name in ('billing_paid_ledger250', 'billing_paid_events250', 'billing_object_state250', 'billing_currency_units250', 'billing_mesh_gaps250', 'billing_paid_heads250', 'billing_paid_keys250'))
+  union all select 3, 'every wall trigger stands and is ENABLE ALWAYS (chain, once-only, only-forward, units, mesh gaps, heads, signing keys)',
+         (select count(*) = 14 from pg_trigger t where t.tgenabled = 'A' and t.tgname in ('billing_paid_ledger_guard250', 'billing_paid_ledger_trunc250', 'billing_paid_events_guard250',
             'billing_paid_events_trunc250', 'billing_object_state_guard250', 'billing_object_state_trunc250', 'billing_currency_units_guard250', 'billing_currency_units_trunc250',
-            'billing_mesh_gaps_guard250', 'billing_mesh_gaps_trunc250', 'billing_paid_heads_guard250', 'billing_paid_heads_trunc250'))
+            'billing_mesh_gaps_guard250', 'billing_mesh_gaps_trunc250', 'billing_paid_heads_guard250', 'billing_paid_heads_trunc250', 'billing_paid_keys_guard250', 'billing_paid_keys_trunc250'))
   union all select 4, 'the verdict (G2): product, price, currency, amount in minor units; only an exact match is ok',
          public.billing_paid_verdict250('p', 'p', null, null, 4000, 4000, 'GBP', 'gbp') = 'ok'
          and public.billing_paid_verdict250('p', 'p', null, null, 4000, 4001, 'GBP', 'GBP') = 'amount_mismatch'
@@ -45,9 +45,25 @@ select item, ok from (
   union all select 14, 'the install line of E250 is on the E225 ledger with SHA-256 AND SHA-512',
          exists (select 1 from public.org_system_ledger225 l where l.kind = 'sql.install' and l.subject = 'E250'
                    and l.payload ->> 'sha256' ~ '^[0-9a-f]{64}$' and l.payload ->> 'sha512' ~ '^[0-9a-f]{128}$')
-  union all select 16, 'the role that owns the doors has its own policy on all six tables (forced row level security, the E224 way)',
-         (select count(*) = 6 from pg_policy p where p.polname like 'billing\_%250\_owner\_doors')
+  union all select 16, 'the role that owns the doors has its own policy on all seven tables (forced row level security, the E224 way)',
+         (select count(*) = 7 from pg_policy p where p.polname like 'billing\_%250\_owner\_doors')
   union all select 15, 'every stored signed head fits its chain (RFC 9162 root and SHA-512 recomputed)', not exists (select 1 from public.billing_paid_heads_drift250())
+  union all select 17, 'L1: a head is kept only when its key id is a REGISTERED engine key (head wall and head door); the key id is the database''s own (table constraint)',
+         position('key_not_registered' in pg_get_functiondef('public.billing_paid_head_store250(bigint,text,text,text)'::regprocedure)) > 0
+         and position('billing_paid_keys250' in pg_get_functiondef('public.billing_paid_heads_guard250()'::regprocedure)) > 0
+         and exists (select 1 from pg_constraint c where c.conrelid = 'public.billing_paid_keys250'::regclass and c.conname = 'billing_paid_keys250_kid_is_real')
+         and public.billing_paid_key_register250('AAAA', 'AAAA') ->> 'error' = 'bad_key'
+  union all select 18, 'every head kept since the first engine key was registered is signed by a registered key (info: heads of the time before the registry = '
+           || (select count(*) from public.billing_paid_heads250 h where not exists (select 1 from public.billing_paid_keys250 k where k.kid = split_part(h.sig, '.', 2))
+                 and h.at < coalesce((select min(k.at) from public.billing_paid_keys250 k), 'infinity'::timestamptz))::text || ', keys registered = '
+           || (select count(*) from public.billing_paid_keys250)::text || ')',
+         not exists (select 1 from public.billing_paid_heads250 h where h.at >= coalesce((select min(k.at) from public.billing_paid_keys250 k), 'infinity'::timestamptz)
+                       and not exists (select 1 from public.billing_paid_keys250 k where k.kid = split_part(h.sig, '.', 2)))
+  union all select 19, 'the customer receipt doors answer a made-up person or payment with not_found (the same for everybody); no client role may run them',
+         public.billing_paid_receipt_for250(gen_random_uuid(), gen_random_uuid()) ->> 'error' = 'not_found'
+         and public.billing_paid_receipts_for250(gen_random_uuid()) -> 'receipts' = '[]'::jsonb
+         and not has_function_privilege('authenticated', 'public.billing_paid_receipt_for250(uuid,uuid,bigint)'::regprocedure, 'execute')
+         and not has_function_privilege('anon', 'public.billing_paid_receipts_for250(uuid)'::regprocedure, 'execute')
 ) x order by n;
 
 -- information (numbers only)

@@ -6,6 +6,8 @@
 //   billing.claimGuest     AUTH {guest_token}      -> {intent_id, claimed}                                    (Bun POST /api/billing/claim-guest)
 //   billing.intent         AUTH {product_key, return_to?} -> {intent_id, checkout_id, url, reused}  (B3, Bun POST /api/billing/intent)
 //   billing.changePlan     AUTH {product_key, return_to?} -> {intent_id, checkout_id, url} | {ok, subscription_id, unchanged}  (B5, Bun POST /api/billing/change-plan)
+//   billing.receipts       AUTH {}                 -> {receipts[]}  the customer's own payment receipts (E250 7c, every package, signed answer)
+//   billing.receipt        AUTH {intent, seq?}     -> line, RFC 9162 proof at the signed head, head body, Polar engine key (E250 7c, signed answer)
 // LOOPHOLE FIX: Bun ka state-health har login wale ko poori company ke truth-gaps aur payment alerts dikhata tha;
 // Rust mein sirf founder_accounts. Polar ko yahan koi call nahi. Paisa banane wale raaste (intent/change-plan/guest-intent/sync) C2.
 // ============================================================================
@@ -137,6 +139,42 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Err(r) => r,
             }
         }
+        "billing.receipts" => {
+            // 21 Dec 2026: the customer's own payment receipts (every package); E250 re-checks the owner, never a Polar id or an address in the answer
+            match crate::sb_rpc("billing_paid_receipts_for250", json!({ "_user": uid })).await {
+                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(json!({ "receipts": v.get("receipts").cloned().unwrap_or(json!([])) })).into_response(),
+                Ok(_) => fail(StatusCode::NOT_FOUND, "not_found", "We could not find this receipt in your account."),
+                Err(e) => receipt_db_fail(e),
+            }
+        }
+        "billing.receipt" => {
+            let intent = input.get("intent").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            let seq = input.get("seq").and_then(|x| x.as_i64());
+            if !c::intent_id_ok(&intent) || !c::receipt_line_ok(seq) {
+                return fail(StatusCode::NOT_FOUND, "not_found", "We could not find this receipt in your account.");
+            }
+            let mut args = json!({ "_user": uid, "_intent": intent });
+            if let Some(n) = seq {
+                args["_seq"] = json!(n);
+            }
+            match crate::sb_rpc("billing_paid_receipt_for250", args).await {
+                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {
+                    // the head body must be exactly the one the Polar engine signs; anything else is never handed to the browser
+                    let h = v.get("head").cloned().unwrap_or(Value::Null);
+                    let body = c::polar_head_body(h.get("tree_size").and_then(|x| x.as_i64()).unwrap_or(0), h.get("root").and_then(|x| x.as_str()).unwrap_or(""),
+                                                  h.get("last512").and_then(|x| x.as_str()).unwrap_or(""));
+                    if h.get("body").and_then(|x| x.as_str()) != Some(body.as_str()) || h.get("path").and_then(|x| x.as_str()) != Some(c::POLAR_HEAD_PATH) {
+                        return fail(StatusCode::CONFLICT, "not_signed_yet", "This receipt is being signed. Please try again in a moment.");
+                    }
+                    crate::ok(v).into_response()
+                }
+                Ok(v) => {
+                    let (s, code, msg) = c::receipt_refusal(v.get("error").and_then(|x| x.as_str()).unwrap_or(""));
+                    fail(StatusCode::from_u16(s).unwrap_or(StatusCode::NOT_FOUND), code, msg)
+                }
+                Err(e) => receipt_db_fail(e),
+            }
+        }
         "billing.changePlan" => {
             // B5 (21 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0). His rule: the new package in FULL, no credit, the old
             // subscription closed by the engine's replace loop only after the new one is active. NO REFUND offered.
@@ -217,6 +255,13 @@ async fn open_checkout(uid: &str, email: &str, prod: &c::Product, return_to: Opt
 }
 
 /// The stored workspace kind (None = never stamped). Same read as wsx_glue::current_kind.
+fn receipt_db_fail(e: String) -> Resp {
+    if e.contains("PGRST202") || e.contains("Could not find the function") {
+        return fail(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This part is not available yet. Please try again a little later.");
+    }
+    fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", "Data unavailable")
+}
+
 async fn account_kind(uid: &str) -> Option<String> {
     let p = first(&crate::sb_select(&format!("account_profiles?select=preferences&user_id=eq.{}&limit=1", enc(uid))).await)?;
     p.get("preferences")?.get("workspace_kind")?.as_str().map(|k| k.trim().to_ascii_lowercase()).filter(|k| !k.is_empty())
