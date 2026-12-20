@@ -226,7 +226,10 @@ const compare: { group: string; rows: Row[] }[] = [
         label: "Priority Support",
         basic: "Add-on £790/mo",
         pro: "Add-on £790/mo",
-        business: "Add-on £790/mo",
+        business: "Included",
+        business_pro: "Included",
+        business_premium: "Included",
+        business_max: "Included",
       },
       {
         label: "Managed move-in from your old provider",
@@ -284,8 +287,8 @@ const faqs = [
     a: "No. Basic, Pro, Business, Business Pro, Business Premium and Business Max are email and workspace only. ANEXOMAIL AI is a separate product that is coming soon. Nothing in your mail is used to train anything.",
   },
   {
-    q: "How does the Managed Move-In deposit work?",
-    a: "Half of the agreed fee is invoiced when you accept the written plan, and the other half on the working day after cut-over, once your mail is arriving in ANEXOMAIL and your domain records read green. Nothing is charged before you have read and accepted the written plan.",
+    q: "How is the Managed Move-In paid?",
+    a: "The fixed band price for your number of mailboxes is paid once, in full, at secure checkout when you book. Our engineers then start the planning call the same week and send the written plan before any mailbox switches. If you are unsure which band fits, email moveyourbusiness@anexomail.com first.",
   },
   {
     q: "Why only two move-ins a month?",
@@ -293,7 +296,7 @@ const faqs = [
   },
   {
     q: "Can I cancel Priority Support?",
-    a: "Yes — it is monthly, invoiced in advance, and you can stop it at the end of any month from billing. Your workspace plan is untouched; only the support tier changes.",
+    a: "Priority Support is included in Business, Business Pro, Business Premium and Business Max at no extra charge. On Basic and Pro it is an optional add-on: monthly, invoiced in advance, and you can stop it at the end of any month from billing. Your workspace plan is untouched; only the support tier changes.",
   },
   {
     q: "How is the Managed Move-In price decided?",
@@ -409,18 +412,18 @@ const services = [
       "A written item-by-item move log is handed to you at the end",
     ],
     terms:
-      "50% on accepting the plan, 50% the day after cut-over. Old mailboxes are copied, never deleted.",
+      "Fixed price, paid in full at checkout when you book. Old mailboxes are copied, never deleted.",
     capacity: "Two move-ins a month, each handled personally by our team",
-    cta: "Email us to start your move-in",
-    to: "/migration" as const,
+    cta: "Book your move-in",
+    to: "/move-in" as const,
   },
   {
     name: "Priority Support",
     price: "£790",
     unit: " / month",
-    body: "For companies that want their requests handled first, with a guaranteed reply time. Sits on top of any plan.",
+    body: "For Basic and Pro companies that want their requests handled first, with a guaranteed reply time. Included at no charge in Business, Business Pro, Business Premium and Business Max.",
     tiers: [
-      "Any plan · added or dropped monthly",
+      "Basic and Pro · added or dropped monthly",
       "Invoiced monthly in advance",
       "Three companies at a time",
     ],
@@ -521,8 +524,8 @@ function PlansPage() {
         <section className="ax-container pb-20">
           <h2 className="text-2xl text-foreground md:text-3xl">Done-for-you services</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Two things you can buy on top of a plan: getting moved in without doing the work
-            yourself, and priority support afterwards. Both are limited on purpose, so every company
+            Two done-for-you services: getting moved in without doing the work yourself, and priority
+            support afterwards (an add-on for Basic and Pro, included from Business upwards). Both are limited on purpose, so every company
             we take on receives proper attention.
           </p>
 

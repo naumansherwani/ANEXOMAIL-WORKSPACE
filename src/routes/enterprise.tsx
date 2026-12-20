@@ -9,17 +9,17 @@ import { SLA_PRICE_MONTHLY } from "@/lib/revenue";
 export const Route = createFileRoute("/enterprise")({
   head: () => ({
     meta: [
-      { title: "Priority Support — a response within 2 business days, a named human" },
+      { title: "Priority Support — included from Business upwards" },
       {
         name: "description",
         content:
-          "Priority Support: a priority support queue, a response within 2 business days, quarterly service and security review and priority migration scheduling — £790 a month, cancel any month.",
+          "Priority Support: a priority support queue, quarterly service and security review and priority migration scheduling. Included in Business, Business Pro, Business Premium and Business Max; £790 a month for Basic and Pro, cancel any month.",
       },
-      { property: "og:title", content: "Priority Support — a response within 2 business days" },
+      { property: "og:title", content: "Priority Support — included from Business upwards" },
       {
         property: "og:description",
         content:
-          "A priority support queue, response within 2 business days, quarterly review, priority migration scheduling. £790 a month.",
+          "A priority support queue, quarterly review and priority migration scheduling. Included in Business and above; £790 a month for Basic and Pro.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/enterprise")({
 });
 
 const items = [
-  "Response within 2 business days, every business day.",
+  "A priority queue ahead of standard requests, every business day.",
   "Priority replies from a support team that knows your domain.",
   "Quarterly service and security review: DKIM/SPF/DMARC, retention, exports, access.",
   "Priority migration scheduling — your move-in is slotted first.",
@@ -56,7 +56,7 @@ const detail = [
   },
   {
     title: "Response and availability",
-    body: "A response within 2 business days, every business day, measured and reported back to you. Availability outside business days, and anything faster than two business days, is agreed during onboarding and written into your terms — we do not advertise numbers we have not agreed with you.",
+    body: "Priority requests are answered first, every business day, measured and reported back to you. On Business, Business Pro, Business Premium and Max the response time is the one on your plan card. Availability outside business days, and anything faster than the plan card, is agreed during onboarding and written into your terms — we do not advertise numbers we have not agreed with you.",
   },
   {
     title: "Security controls",
@@ -99,8 +99,9 @@ function EnterprisePage() {
             When email stops, you call a person — not a portal.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Every plan already gets human support. This adds a priority support queue, a response
-            within 2 business days, and a quarterly review you can put in front of an auditor.
+            Every plan already gets human support. Priority Support adds a priority queue and a quarterly
+            review you can put in front of an auditor. It is included in Business, Business Pro,
+            Business Premium and Business Max, and an add-on for Basic and Pro.
           </p>
         </section>
 
@@ -112,7 +113,7 @@ function EnterprisePage() {
               <span className="text-base text-muted-foreground"> /month</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              On top of any plan. Monthly, cancel any month, no minimum term.
+              Add-on for Basic and Pro. Included in every Business plan. Monthly, cancel any month, no minimum term.
             </p>
             <ul className="mt-6 space-y-3 border-t border-border pt-6">
               {items.map((i) => (

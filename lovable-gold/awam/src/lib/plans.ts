@@ -224,6 +224,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       BUSINESS_CALENDAR_LINES[0] as string,
       CALENDAR_COUNT_LINES.business,
       ...BUSINESS_CALENDAR_LINES.slice(1),
+      "Priority Support included — resolved@anexomail.com",
     ],
   },
   {
@@ -262,6 +263,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       planHeading(BASIC_CALENDAR_HEADING),
       ...BUSINESS_PRO_CALENDAR_LINES,
       CALENDAR_COUNT_LINES.business_pro,
+      "Priority Support included — resolved@anexomail.com",
     ],
   },
 ];
@@ -299,6 +301,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       TOP_CALENDAR_LINES[0] as string,
       CALENDAR_COUNT_LINES.business_premium,
       ...TOP_CALENDAR_LINES.slice(1),
+      "Priority Support included — resolved@anexomail.com",
     ],
   },
   {
@@ -325,6 +328,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       TOP_CALENDAR_LINES[0] as string,
       CALENDAR_COUNT_LINES.business_max,
       ...TOP_CALENDAR_LINES.slice(1),
+      "Priority Support included — resolved@anexomail.com",
     ],
   },
 ];

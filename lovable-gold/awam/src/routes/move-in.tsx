@@ -158,8 +158,8 @@ function MoveInPage() {
         <section className="ax-container pb-16">
           <h2 className="text-2xl text-foreground md:text-3xl">Book your move</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Fixed one-off bands by mailbox count. Pay securely, and our engineers start the planning
-            call the same week. 50% books the move, 50% the working day after cut-over.
+            Fixed one-off bands by mailbox count. The full price is paid once, securely, at checkout, and
+            our engineers start the planning call the same week.
           </p>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[

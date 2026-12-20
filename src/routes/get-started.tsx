@@ -6,13 +6,13 @@ import { SiteNav } from "@/components/site/SiteNav";
 export const Route = createFileRoute("/get-started")({
   head: () => ({
     meta: [
-      { title: "Start free for 2 days — ANEXOMAIL Workspace" },
+      { title: "Get started — ANEXOMAIL Workspace" },
       {
         name: "description",
         content:
-          "Create your company email on ANEXOMAIL in four steps. Two days free, your own @anexomail.com address, a recovery account you choose, and passkey sign-in with your fingerprint.",
+          "Create your company email on ANEXOMAIL in four steps. Your own @anexomail.com address, a recovery account you choose, and passkey sign-in with your fingerprint.",
       },
-      { property: "og:title", content: "Start free for 2 days — ANEXOMAIL Workspace" },
+      { property: "og:title", content: "Get started — ANEXOMAIL Workspace" },
       {
         property: "og:description",
         content:
@@ -29,10 +29,10 @@ const STEPS = [
   {
     n: "1",
     title: "Create your account",
-    body: "Create an account with an email you already use and secure it with a passkey. No card is asked for, and nothing is charged during the two free days.",
+    body: "Create an account with an email you already use and secure it with a passkey. Nothing is charged until you confirm a plan at checkout.",
     points: [
-      "Two days of real but limited workspace access",
-      "No card, no auto-charge when the trial ends",
+      "Your plan is chosen on the pricing page",
+      "Nothing is charged until you confirm a plan",
       "Takes about a minute",
     ],
   },
@@ -71,7 +71,7 @@ const STEPS = [
 const AFTER = [
   {
     title: "Invite your team",
-    body: "Add people by name, give each one an address, and they get the same two free days.",
+    body: "Add people by name, give each one an address, and they sit on the same plan.",
   },
   {
     title: "Bring your old mail",
@@ -85,12 +85,12 @@ const AFTER = [
 
 const FAQ = [
   {
-    q: "What happens after the two days?",
-    a: "Nothing is charged automatically. Your workspace goes read-only until you pick a plan, and your mail stays exactly where it is. Choose a plan and it opens again in the same state.",
+    q: "When am I charged?",
+    a: "Only when you confirm a plan at checkout. Nothing is charged automatically before that. You can cancel any month from billing, and your mail stays yours to export.",
   },
   {
-    q: "Do I need a card to start?",
-    a: "No. The two free days need only an email address and a recovery route. You add billing details when you decide to stay.",
+    q: "What do I need to create an account?",
+    a: "An email address you already use and a recovery route. You add billing details only when you choose a plan.",
   },
   {
     q: "Can I use my existing email to create an ANEXOMAIL account?",
@@ -111,19 +111,19 @@ function GetStarted() {
         <section className="ax-container pt-16 pb-10 md:pt-24">
           <span className="ax-eyebrow">Getting started</span>
           <h1 className="mt-5 max-w-3xl text-4xl font-extrabold tracking-tight text-foreground md:text-6xl">
-            Two days free. Your own company email in four steps.
+            Your own company email in four steps.
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
             Create your account, claim your @anexomail.com address, choose the recovery account you
-            trust, and sign in with your fingerprint. No card, no lock-in, and your mail is yours to
-            export on day one.
+            trust, and sign in with your fingerprint. No lock-in, and your mail is yours to export on day
+            one.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               to="/signup"
               className="ax-press ax-focus rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-elev-1 transition-colors hover:bg-primary/85"
             >
-              Start my 2 free days
+              Create my account
             </Link>
             <Link
               to="/plans"

@@ -490,13 +490,13 @@ function Index() {
                     your domain passes all required authentication and security checks.
                   </p>
                   <p className="mt-2 text-[15px] leading-relaxed text-foreground">
-                    <strong className="font-extrabold">Priority Support (£790 a Month)</strong>
-                    <br />A priority support queue, a reply within 2 business days, and a quarterly
-                    service and security review.
+                    <strong className="font-extrabold">Priority Support</strong>
+                    <br />Included in Business, Business Pro, Business Premium and Business Max. For
+                    Basic and Pro it is an add-on at £790 a month: a priority support queue and a
+                    quarterly service and security review.
                   </p>
                   <p className="mt-3 text-[13px] text-muted-foreground">
-                    We take on two move-ins a month and three Priority Support companies at a time,
-                    so each one gets proper attention.
+                    We take on two move-ins a month, so each one gets proper attention.
                   </p>
                 </div>
                 <div className="flex flex-col gap-3">

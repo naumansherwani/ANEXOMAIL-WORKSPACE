@@ -92,8 +92,8 @@ const SWITCH_FAQ = [
     a: "No. Until the cut-over, mail keeps arriving at your current provider. After it, new mail lands in ANEXOMAIL and your old mailbox stays readable until you delete it.",
   },
   {
-    q: "Can I try ANEXOMAIL before moving the company?",
-    a: "Yes. Start the two free days — no card — claim an @anexomail.com address and use it alongside your old mailbox. When you are sure, we move the rest.",
+    q: "Can I keep my old mailbox while the company moves?",
+    a: "Yes. Both providers run side by side until the cut-over. Mail is copied, never deleted, and you choose the switch day. Your old mailbox stays readable afterwards.",
   },
   {
     q: "Which providers can you move from?",
@@ -270,8 +270,7 @@ function MigrationPage() {
                     £{quote.total.toLocaleString("en-GB")}
                   </p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    50% deposit (£{quote.deposit.toLocaleString("en-GB")}), rest on proven cut-over
-                    · delivery {quote.window}
+                    paid in full at checkout · delivery {quote.window}
                     {quote.capped ? " · capped at our £3,350 ceiling" : ""}
                   </p>
                 </div>
@@ -297,7 +296,7 @@ function MigrationPage() {
               quoteGbp={quote.total}
               seats={input.mailboxes}
               detail={{ ...input, window: quote.window }}
-              note="No card now. We confirm scope in writing first, then invoice the deposit. Or email moveyourbusiness@anexomail.com directly."
+              note="No card now. We confirm scope in writing first. The fixed price is paid in full at checkout when you book. Or email moveyourbusiness@anexomail.com directly."
             />
           </div>
         </section>

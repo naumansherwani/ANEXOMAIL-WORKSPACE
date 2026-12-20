@@ -107,7 +107,6 @@ export const AI_FEATURE_GROUPS: { title: string; items: string[] }[] = [
   {
     title: "AI Benefits",
     items: [
-      "1,200 monthly AI credits on the £400 plan",
       "10 complimentary credits per cycle (5/day for 2 days)",
       "Priority AI queue",
       "AI provider routing",
