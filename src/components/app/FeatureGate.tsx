@@ -39,7 +39,7 @@ const PLAN_META: Record<
   },
   business_pro: {
     label: "Business Pro",
-    badge: "Most complete",
+    badge: "Up to 570 people",
     tagline: "Up to 570 users, 1TB storage, 1.5GB files, 40-person calls, promise engine.",
   },
   business_premium: {

@@ -234,7 +234,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "The complete company communication stack — one price for the whole company, not per user.",
     annual: "two-months-free",
-    badge: "Most complete",
+    badge: "Up to 570 people",
     userCap: "Up to 570 users · flat price for the whole company, no per-user fees",
     features: [
       "Everything in Basic + Pro + Business",

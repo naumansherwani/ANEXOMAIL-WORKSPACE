@@ -740,8 +740,10 @@ function PageMap() {
 
   const reviewed = ready ? Object.values(checked).filter(Boolean).length : 0;
 
-  // Founder-only surface. The public never sees the internal route inventory.
-  if (ready && !allowed) {
+  // Founder-only surface. The public never sees the internal route inventory, and neither does the server-rendered
+  // first HTML: the map is drawn only once the browser has proven founder access (found live 21 Dec 2026: the server
+  // HTML carried the whole list for everyone before the browser hid it).
+  if (!(ready && allowed)) {
     return (
       <div className="flex min-h-svh flex-col">
         <SiteNav />
