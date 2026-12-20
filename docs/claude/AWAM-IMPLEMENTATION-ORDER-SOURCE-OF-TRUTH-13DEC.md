@@ -185,6 +185,9 @@ His full list of 17 Dec 05:28 (every part) is mapped line by line to the repo fi
 
 ## ROWS 10 AND 11: SUB-PHASES P1..P8 (G inside) AND B1..B5 (his 20 Dec 2026 03:22 PKT haan; his 03:30 word: "ISI BLUEPRINT KO EXISTING MAIN TARTEEB SE ADD KERO BUS"; no separate file, no new number)
 
+**Step 8c, 20 Dec 2026 06:3x PKT (his word "STORAGE BOX MAIN LE JAO"):** way A chosen. docs/cursor-work/server/bak-move-box.sh moves only the OLDER program install copies (*.bak*, directly inside /opt/anexomail-founder, -desk, -controlplane, -customer-relay, /opt/anexomail-rust/target/release; newest 2 of each name stay) to his Storage Box directly over SSH port 23 with the pinned host key; a local copy is removed only after the box answers the same SHA-256; dry run first, APPLY=1 moves. Never touched: tunnels, /etc, /root, his backups, src folders, anexvox, his other projects. Box notes and growth plan (1 TB now, 5 TB later, up to 20 TB): docs/claude/HETZNER-STORAGE-BOX-NOTES-20DEC.md. Gate ids BL-AWAM-BILL-P8-10, P8-11.
+
+
 Final blueprint
 
 1. Aap ka system bilkul nahi chhuega, sirf barhega

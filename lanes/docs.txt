@@ -337,6 +337,7 @@ docs/claude/GO-TO-MARKET-AND-CAPACITY-26OCT.md
 docs/claude/GREEN-LIST-06NOV.md
 docs/claude/HAND-CURSOR-LAW-04DEC.md
 docs/claude/HANDOFF-LIVE.md
+docs/claude/HETZNER-STORAGE-BOX-NOTES-20DEC.md
 docs/claude/HUB-FREEZE.json
 docs/claude/HUB-PARKED-AWAM-MONTH-10DEC.md
 docs/claude/HUB-PLATINUM-RESTRICTED-09DEC.md
