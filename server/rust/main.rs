@@ -786,60 +786,13 @@ async fn dispatch_billing(proc: &str, token: &str, input: &Value) -> axum::respo
                 .and_then(|v| v.as_str())
                 .unwrap_or("")
                 .to_string();
-            match state.as_str() {
-                "entitled" => Ok(json!({ "settled": true, "state": "entitled" })),
-                "paid" | "stuck" => {
-                    let intent_id = intent
-                        .get("id")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string();
-                    let currency = intent
-                        .get("currency")
-                        .and_then(|v| v.as_str())
-                        .filter(|c| !c.is_empty())
-                        .unwrap_or("GBP")
-                        .to_string();
-                    let product_id = intent.get("product_id").cloned().unwrap_or(Value::Null);
-                    // Bun jaisa: confirm ka error yahan settle ko fail nahi karta
-                    // (jaise payment_amount_mismatch) -- state dobara padhi jati hai.
-                    let _ = sb_rpc(
-                        "billing_intent_confirm",
-                        json!({
-                            "p_intent": intent_id,
-                            "p_checkout_id": checkout_id,
-                            "p_order_id": Value::Null,
-                            "p_amount": Value::Null,
-                            "p_source": "settle",
-                            "p_currency": currency,
-                            "p_product_id": product_id,
-                        }),
-                    )
-                    .await;
-                    let fresh = sb_select(&format!(
-                        "billing_intents?select=state&id=eq.{intent_id}&limit=1"
-                    ))
-                    .await
-                    .ok()
-                    .and_then(|v| {
-                        v.as_array()
-                            .and_then(|a| a.first())
-                            .and_then(|r| r.get("state"))
-                            .and_then(|x| x.as_str())
-                            .map(|x| x.to_string())
-                    })
-                    .unwrap_or_else(|| state.clone());
-                    Ok(json!({ "settled": fresh == "entitled", "state": fresh }))
-                }
-                "open" => {
-                    return err(
-                        StatusCode::SERVICE_UNAVAILABLE,
-                        "settle_pull_in_bun",
-                        "Open checkouts are pulled from Polar by the Bun fallback.",
-                    )
-                    .into_response()
-                }
-                _ => Ok(json!({ "settled": false, "state": state })),
+            // B1 (20 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): this door is READ ONLY now. It never calls the old
+            // billing_intent_confirm (that door had none of the E250 checks: price, exact pence, once only) and never
+            // asks Polar. The account is switched on only by the Polar engine (P1 signed message, P3 poll) through E250.
+            // "open" no longer falls back to Bun: the poll (P3) asks Polar every minute for a young checkout.
+            {
+                let (settled, verifying) = settle_view(state.as_str());
+                Ok(json!({ "settled": settled, "state": state, "verifying": verifying }))
             }
         }
 
@@ -849,6 +802,16 @@ async fn dispatch_billing(proc: &str, token: &str, input: &Value) -> axum::respo
     match result {
         Ok(data) => ok(data).into_response(),
         Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, "billing_error", &e).into_response(),
+    }
+}
+
+/// B1 (row 10, his 20 Dec 2026 word): the "checkout done?" door is READ ONLY. Returns (settled, verifying).
+/// verifying = paid, stuck or still open: the Polar engine (P1 signed message, P3 poll) has not switched the account on yet.
+fn settle_view(state: &str) -> (bool, bool) {
+    match state {
+        "entitled" => (true, false),
+        "open" | "paid" | "stuck" => (false, true),
+        _ => (false, false),
     }
 }
 
