@@ -72,3 +72,21 @@ export function slotLine(s: MoveInStage): string {
   }
   return "";
 }
+
+/**
+ * The payment lines the customer sees. A move paid in full (his 21 Dec 02:06 decision) is ONE line, never two 50 percent legs;
+ * only an older deal that really has two legs shows them, with plain names.
+ */
+export function paymentLines(
+  stage: MoveInStage | null | undefined,
+  legs: { leg: string; amount_gbp: number; state: string }[],
+): { label: string; amount_gbp: number | null; paid: boolean }[] {
+  if (stage && stageUsable(stage) && stage.paid_in_full) {
+    return [{ label: "Paid in full", amount_gbp: stage.price_gbp, paid: true }];
+  }
+  return legs.map((p) => ({
+    label: p.leg === "deposit" ? "First payment" : "Second payment",
+    amount_gbp: p.amount_gbp,
+    paid: p.state === "paid",
+  }));
+}

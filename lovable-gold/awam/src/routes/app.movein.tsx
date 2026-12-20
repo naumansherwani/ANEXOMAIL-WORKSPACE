@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Clock, Database } from "lucide-react";
 
 import { gbp, stateLabel, useMyMoveIn, RESULT_TONE } from "@/lib/movein";
-import { slotLine, stageHeading, stageSegments, stageUsable } from "@/lib/movein-stage";
+import { paymentLines, slotLine, stageHeading, stageSegments, stageUsable } from "@/lib/movein-stage";
 
 export const Route = createFileRoute("/app/movein")({
   component: MyMoveIn,
@@ -112,16 +112,14 @@ function MyMoveIn() {
           <section className="space-y-2">
             <h3 className="text-sm font-medium">Payments</h3>
             <ul className="space-y-1 text-sm">
-              {d.payments.map((p) => (
+              {paymentLines(d.stage, d.payments).map((p) => (
                 <li
-                  key={p.leg}
+                  key={p.label}
                   className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
                 >
-                  <span>{p.leg === "deposit" ? "Deposit 50%" : "Final 50%"}</span>
-                  <span
-                    className={p.state === "paid" ? "text-success" : "text-muted-foreground"}
-                  >
-                    {gbp(p.amount_gbp)} · {p.state}
+                  <span>{p.label}</span>
+                  <span className={p.paid ? "text-success" : "text-muted-foreground"}>
+                    {gbp(p.amount_gbp)} · {p.paid ? "paid" : "not paid yet"}
                   </span>
                 </li>
               ))}

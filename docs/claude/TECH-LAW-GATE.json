@@ -16808,6 +16808,7 @@
 {"id": "BL-AWAMMOVEIN-M2-34", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your switch is booked overnight in the window you chose.", "status": "ok", "why": "M2: step 8 next text in the map"},
 {"id": "BL-AWAMMOVEIN-M2-35", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "New mail now arrives in ANEXOMAIL. We are checking your domain records.", "status": "ok", "why": "M2: step 9 next text in the map"},
 {"id": "BL-AWAMMOVEIN-M2-36", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your domain records read green. We prepare your handover report.", "status": "ok", "why": "M2: step 10 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-37", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your move is complete. The item-by-item move log is in your account.", "status": "ok", "why": "M2: step 11 next text in the map"}
+{"id": "BL-AWAMMOVEIN-M2-37", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your move is complete. The item-by-item move log is in your account.", "status": "ok", "why": "M2: step 11 next text in the map"},
+{"id": "BL-AWAMMOVEIN-M2-38", "file": "src/lib/movein-stage.ts", "must": "label: \"Paid in full\"", "status": "ok", "why": "M2: paid in full is one line"}
 ]
 }

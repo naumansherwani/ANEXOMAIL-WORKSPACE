@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { slotLine, stageHeading, stageSegments, stageUsable, type MoveInStage } from "./movein-stage";
+import { paymentLines, slotLine, stageHeading, stageSegments, stageUsable, type MoveInStage } from "./movein-stage";
 
 const base: MoveInStage = {
   reference: "MI-1", state: "PLAN_ACCEPTED", step: 4, of: 11, title: "Plan accepted",
@@ -39,5 +39,14 @@ describe("move-in stage (M2)", () => {
     expect(slotLine({ ...base, slot: "none", slot_month: null })).toBe("");
     expect(slotLine({ ...base, slot_month: "2027-12-01T00:00:00+00:00" })).toBe("Your move is booked for December 2027.");
     expect(slotLine({ ...base, slot_month: "garbage" })).toBe("Your move is booked.");
+  });
+  it("a move paid in full is one line, never two 50 percent legs", () => {
+    const legs = [
+      { leg: "deposit", amount_gbp: 835, state: "paid" },
+      { leg: "final", amount_gbp: 835, state: "paid" },
+    ];
+    expect(paymentLines(base, legs)).toEqual([{ label: "Paid in full", amount_gbp: 1670, paid: true }]);
+    expect(paymentLines({ ...base, paid_in_full: false }, legs).map((l) => l.label)).toEqual(["First payment", "Second payment"]);
+    expect(paymentLines(null, legs).some((l) => /50/.test(l.label))).toBe(false);
   });
 });

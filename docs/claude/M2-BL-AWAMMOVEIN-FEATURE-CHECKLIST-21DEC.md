@@ -39,6 +39,7 @@ M2-34 Step 8 of 11 next text for the customer: Your switch is booked overnight i
 M2-35 Step 9 of 11 next text for the customer: New mail now arrives in ANEXOMAIL. We are checking your domain records.. File: docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql. Gate id: BL-AWAMMOVEIN-M2-35.
 M2-36 Step 10 of 11 next text for the customer: Your domain records read green. We prepare your handover report.. File: docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql. Gate id: BL-AWAMMOVEIN-M2-36.
 M2-37 Step 11 of 11 next text for the customer: Your move is complete. The item-by-item move log is in your account.. File: docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql. Gate id: BL-AWAMMOVEIN-M2-37.
+M2-38 A move paid in full shows ONE payment line, Paid in full, never two 50 percent legs (his 21 Dec 02:06 decision; found in the deep audit). File: src/lib/movein-stage.ts. Gate id: BL-AWAMMOVEIN-M2-38.
 
 Web search (pages read 21 Dec 2026, own words): W3C WAI and the eBay and US Web Design System step indicators say the current step must be shown visually AND to a screen reader (aria-current step) and the steps belong in an ordered list; Google Workspace migration planning says the customer must always know the phase, what happens next and who acts, which is the next text and the waiting words here.
 
