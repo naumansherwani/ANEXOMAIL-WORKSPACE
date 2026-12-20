@@ -16666,6 +16666,9 @@
     {"id": "BL-AWAM-BILL-P8-2", "file": "server/rust/polar-payment/main.rs", "must": "tokio::spawn(activate::run(state.clone()));", "status": "planned", "why": "only added line in the existing engine: the activation task"},
     {"id": "BL-AWAM-BILL-P8-3", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/activation\", get(activate::ready))", "status": "planned", "why": "new paths only, old paths untouched"},
     {"id": "BL-AWAM-BILL-P8-4", "file": "server/rust/polar-payment/deploy.sh", "must": "for f in checks.rs journal.rs activate.rs; do", "status": "planned", "why": "deploy.sh copy line for the three new files"},
-    {"id": "BL-AWAM-BILL-P8-5", "file": "server/rust/polar-payment/Cargo.toml", "must": "fips204 = { version = \"0.5\"", "status": "planned", "why": "ML-DSA-65 dependency of the seal"}
+    {"id": "BL-AWAM-BILL-P8-5", "file": "server/rust/polar-payment/Cargo.toml", "must": "fips204 = { version = \"0.5\"", "status": "planned", "why": "ML-DSA-65 dependency of the seal"},
+    {"id": "BL-AWAM-BILL-P4-6", "file": "server/rust/polar-payment/journal.rs", "must": "Recovery::NewSegment { kept, broken }", "status": "planned", "why": "a damaged journal never stops the engine: mirror takes over, or a new segment names the damaged files"},
+    {"id": "BL-AWAM-BILL-P4-7", "file": "server/rust/polar-payment/journal.rs", "must": "if let Ok(mut m) = std::fs::OpenOptions::new().create(true).append(true).open(&self.mirror)", "status": "planned", "why": "every journal line is written to two files"},
+    {"id": "BL-AWAM-BILL-P8-6", "file": "docs/cursor-work/server/polar-engine-install.sh", "must": "git -C \"$WEB\" archive origin/main server/rust/polar-payment | tar -x -C \"$T\"", "status": "planned", "why": "engine install from origin/main without a git pull"}
   ]
 }

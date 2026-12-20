@@ -210,7 +210,17 @@ pub async fn run(s: Arc<AppState>) {
     OFF.store(std::env::var("ANEXO_ACTIVATION").map(|v| v.eq_ignore_ascii_case("off")).unwrap_or(false), Ordering::Relaxed);
     let _ = std::fs::create_dir_all(marker_dir());
     match journal() {
-        Some(j) => tracing::info!("activation: journal at seq {}, keys {}", j.head().seq, if j.keys.is_some() { "on" } else { "off" }),
+        Some(j) => {
+            tracing::info!("activation: journal at seq {}, keys {}", j.head().seq, if j.keys.is_some() { "on" } else { "off" });
+            if j.recovery != crate::journal::Recovery::Clean {
+                tracing::error!("activation: journal recovered at start ({:?}); the engine keeps running, the damaged file is kept", j.recovery);
+                // the owner is told through the existing alert table (best effort, never blocks)
+                let _ = sqlx::query("insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_journal_recovered', $1)")
+                    .bind(format!("{:?}", j.recovery).chars().take(400).collect::<String>())
+                    .execute(&s.db)
+                    .await;
+            }
+        }
         None => tracing::error!("activation: journal did not open ({:?}); switch-ons wait", JOURNAL.get().and_then(|r| r.as_ref().err())),
     }
     tokio::spawn(head_loop(s.clone()));
@@ -423,6 +433,7 @@ fn snapshot() -> Value {
         "waiting_on_disk": WAITING.load(Ordering::Relaxed),
         "e250_seen": E250_PRESENT.load(Ordering::Relaxed),
         "journal_open": j.is_some(),
+        "journal_recovery": j.map(|j| format!("{:?}", j.recovery).chars().take(60).collect::<String>()),
         "journal_seq": j.map(|j| j.head().seq).unwrap_or(0),
         "seal_keys": j.and_then(|j| j.keys.as_ref()).map(|k| k.kid.clone()),
         "switched_on": SWITCHED_ON.load(Ordering::Relaxed),

@@ -51,3 +51,6 @@ Rule 52: S = the chain head is signed by the Polar engine with Ed25519 AND ML-DS
 | P8-5 | ML-DSA-65 dependency of the seal | server/rust/polar-payment/Cargo.toml | BL-AWAM-BILL-P8-5 | IN CODE, not installed |
 
 Web search (20 Dec 2026, Polar order object read in own words: amounts in cents, total_amount after discount and tax, checkout_id, subscription_id, product_id, modified_at, metadata): applied in plan_for; Rule 52: Rust, Tokio task, Ed25519 AND ML-DSA-65, SHA-256 AND SHA-512, the Rust WASM kernel verifies the seal; WebTransport to the browser is the later live-feed step, not claimed here.
+| P4-6 | a damaged journal never stops the engine: mirror takes over, or a new segment names the damaged files | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-6 | IN CODE, not installed |
+| P4-7 | every journal line is written to two files | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-7 | IN CODE, not installed |
+| P8-6 | engine install from origin/main without a git pull | docs/cursor-work/server/polar-engine-install.sh | BL-AWAM-BILL-P8-6 | IN CODE, not installed |

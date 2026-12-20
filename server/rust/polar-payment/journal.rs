@@ -18,6 +18,7 @@
 //      engine's public keys (GET /keys/activation). No outside company, no secret printed.
 // Keys: two 32-byte seeds made once from /dev/urandom (files mode 600, folder 700),
 // never in the repo, never in a log. A broken seed = signing off (records still chained).
+// BACKUP: every line goes to two files; a damaged journal never stops the engine (see Journal::open).
 // ============================================================================
 use ed25519_dalek::{Signer as _, SigningKey};
 use fips204::ml_dsa_65 as m;
@@ -227,6 +228,8 @@ pub struct Head {
 
 pub struct Journal {
     path: PathBuf,
+    mirror: PathBuf,
+    pub recovery: Recovery,
     heads_path: PathBuf,
     head: Mutex<Head>,
     pub keys: Option<Keys>,
@@ -281,21 +284,93 @@ pub fn verify_file(path: &Path) -> Result<Head, Broken> {
     Ok(head)
 }
 
+/// What open() had to do so the engine keeps running (never a silent repair: it is written as the first new line).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Recovery {
+    Clean,
+    /// the primary file was damaged; the mirror copy was whole and took its place (damaged file kept as evidence)
+    FromMirror { kept: String, broken: String },
+    /// the mirror was damaged (or missing); it was rebuilt from the whole primary
+    MirrorRebuilt,
+    /// both copies damaged: both kept as evidence, a new segment starts and names them by SHA-256
+    NewSegment { kept: Vec<String>, broken: String },
+}
+
+fn quarantine(path: &Path, stamp: i64) -> Option<String> {
+    if !path.exists() {
+        return None;
+    }
+    let name = format!("{}.broken.{stamp}", path.file_name()?.to_string_lossy());
+    let to = path.with_file_name(&name);
+    std::fs::rename(path, &to).ok()?;
+    Some(name)
+}
+
+fn file_sha256(path: &Path) -> String {
+    std::fs::read(path).map(|b| sha256_hex(&b)).unwrap_or_default()
+}
+
 impl Journal {
-    /// Opens (or starts) the journal. A broken chain refuses to open: nothing is written on a
-    /// chain that cannot be trusted (the activation loop then holds its work, never loses it).
+    /// Opens (or starts) the journal. THE ENGINE NEVER STOPS ON A DAMAGED JOURNAL (his 20 Dec 2026 04:59 word):
+    /// every line is written to TWO files (primary and mirror, both fsync). If one is damaged the whole one
+    /// takes over; if both are damaged both are kept as evidence (never deleted), a new segment starts and its
+    /// first line names the damaged files by SHA-256. Every recovery is itself a journal line.
     pub fn open(dir: &Path, key_dir: &Path) -> Result<Journal, String> {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         let path = dir.join("journal.ndjson");
-        let head = verify_file(&path).map_err(|b| format!("journal chain broken: {b:?}"))?;
+        let mirror = dir.join("journal.mirror.ndjson");
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+        let (a, b) = (verify_file(&path), verify_file(&mirror));
+        let (head, recovery) = match (a, b) {
+            (Ok(ha), Ok(hb)) if ha == hb => (ha, Recovery::Clean),
+            // both whole but one is behind (a crash between the two writes): the longer one is the truth
+            (Ok(ha), Ok(hb)) => {
+                if ha.seq >= hb.seq {
+                    std::fs::copy(&path, &mirror).map_err(|e| e.to_string())?;
+                    (ha, Recovery::MirrorRebuilt)
+                } else {
+                    let kept = quarantine(&path, stamp).unwrap_or_default();
+                    std::fs::copy(&mirror, &path).map_err(|e| e.to_string())?;
+                    (hb, Recovery::FromMirror { kept, broken: "behind the mirror".into() })
+                }
+            }
+            (Ok(ha), Err(_)) => {
+                let _ = quarantine(&mirror, stamp);
+                std::fs::copy(&path, &mirror).map_err(|e| e.to_string())?;
+                (ha, Recovery::MirrorRebuilt)
+            }
+            (Err(e), Ok(hb)) => {
+                let kept = quarantine(&path, stamp).unwrap_or_default();
+                std::fs::copy(&mirror, &path).map_err(|e| e.to_string())?;
+                (hb, Recovery::FromMirror { kept, broken: format!("{e:?}") })
+            }
+            (Err(e), Err(_)) => {
+                let (s1, s2) = (file_sha256(&path), file_sha256(&mirror));
+                let mut kept = Vec::new();
+                if let Some(n) = quarantine(&path, stamp) {
+                    kept.push(format!("{n} sha256 {s1}"));
+                }
+                if let Some(n) = quarantine(&mirror, stamp) {
+                    kept.push(format!("{n} sha256 {s2}"));
+                }
+                (Head { seq: 0, h256: GENESIS.into(), h512: GENESIS.into() }, Recovery::NewSegment { kept, broken: format!("{e:?}") })
+            }
+        };
         let keys = load_keys(key_dir);
-        Ok(Journal {
-            path,
-            heads_path: dir.join("heads.ndjson"),
-            signed_seq: Mutex::new(0),
-            head: Mutex::new(head),
-            keys,
-        })
+        let j = Journal { path, mirror, heads_path: dir.join("heads.ndjson"), signed_seq: Mutex::new(0), head: Mutex::new(head), keys, recovery: recovery.clone() };
+        match &recovery {
+            Recovery::Clean => {}
+            Recovery::MirrorRebuilt => {
+                j.append(stamp, "journal_recovered", json!({"how": "mirror rebuilt from the whole primary"}), false)?;
+            }
+            Recovery::FromMirror { kept, broken } => {
+                j.append(stamp, "journal_recovered", json!({"how": "primary replaced by the whole mirror", "kept": kept, "broken": broken}), true)?;
+            }
+            Recovery::NewSegment { kept, broken } => {
+                j.append(stamp, "journal_new_segment", json!({"how": "both copies damaged, kept as evidence", "kept": kept, "broken": broken}), true)?;
+            }
+        }
+        Ok(j)
     }
 
     pub fn head(&self) -> Head {
@@ -317,9 +392,15 @@ impl Journal {
                 None => Value::Null,
             };
         }
+        // two copies, each with fsync; the primary decides, a mirror fault is repaired at the next open
+        let bytes = format!("{line}\n");
         let mut f = std::fs::OpenOptions::new().create(true).append(true).open(&self.path).map_err(|e| e.to_string())?;
-        f.write_all(format!("{line}\n").as_bytes()).map_err(|e| e.to_string())?;
+        f.write_all(bytes.as_bytes()).map_err(|e| e.to_string())?;
         f.sync_all().map_err(|e| e.to_string())?;
+        if let Ok(mut m) = std::fs::OpenOptions::new().create(true).append(true).open(&self.mirror) {
+            let _ = m.write_all(bytes.as_bytes());
+            let _ = m.sync_all();
+        }
         *g = Head { seq, h256, h512 };
         Ok(g.clone())
     }
@@ -425,8 +506,33 @@ mod tests {
         sw.swap(1, 2);
         std::fs::write(&p, sw.join("\n") + "\n").unwrap();
         assert_eq!(verify_file(&p), Err(Broken::Order(2)));
-        // a broken chain refuses to open (nothing written on an untrusted chain)
-        assert!(Journal::open(&dir, &dir.join("keys")).is_err());
+        // THE ENGINE NEVER STOPS: the damaged primary is kept as evidence and the whole mirror takes over
+        let j3 = Journal::open(&dir, &dir.join("keys")).unwrap();
+        assert!(matches!(j3.recovery, Recovery::FromMirror { .. }));
+        assert_eq!(j3.head().seq, 7); // 6 lines + the recovery line
+        assert_eq!(verify_file(&p).unwrap().seq, 7);
+        assert_eq!(verify_file(&dir.join("journal.mirror.ndjson")).unwrap().seq, 7);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().contains(".broken.")).count(), 1);
+        drop(j3);
+        // a half-written last line (crash in the middle of a write) on the mirror: rebuilt from the primary
+        let mut mtxt = std::fs::read_to_string(dir.join("journal.mirror.ndjson")).unwrap();
+        mtxt.truncate(mtxt.len() - 40);
+        std::fs::write(dir.join("journal.mirror.ndjson"), mtxt).unwrap();
+        let j4 = Journal::open(&dir, &dir.join("keys")).unwrap();
+        assert_eq!(j4.recovery, Recovery::MirrorRebuilt);
+        assert_eq!(j4.head().seq, 8);
+        drop(j4);
+        // BOTH copies damaged: both kept, a new segment starts, its first line names them, the engine writes on
+        std::fs::write(&p, "garbage\n").unwrap();
+        std::fs::write(dir.join("journal.mirror.ndjson"), "garbage too\n").unwrap();
+        let j5 = Journal::open(&dir, &dir.join("keys")).unwrap();
+        assert!(matches!(j5.recovery, Recovery::NewSegment { .. }));
+        assert_eq!(j5.head().seq, 1);
+        j5.append(3_000, "entitlement", json!({"after": "damage"}), true).unwrap();
+        assert_eq!(verify_file(&p).unwrap().seq, 2);
+        let first = std::fs::read_to_string(&p).unwrap();
+        assert!(first.lines().next().unwrap().contains("journal_new_segment") && first.contains("sha256"));
+        assert!(std::fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().contains(".broken.")).count() >= 3);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

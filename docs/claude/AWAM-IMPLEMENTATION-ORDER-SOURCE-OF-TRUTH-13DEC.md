@@ -281,3 +281,9 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 - WIRED: main.rs got only added lines (mod, spawn, three routes), Cargo.toml two dependency lines, deploy.sh a copy block; no existing line changed.
 - PROVEN: whole engine cargo test 27 pass; run as a real binary against a scratch database with the E250 SQL: database asleep = 7 messages wait, nothing lost; database awake = good payment switched on (marker arrived_via_event), one-penny-short payment stuck for review with alert, duplicate ignored, refund recorded, bad message refused, subscription journaled, E250 chain verifies, signed head stored in billing_paid_heads250, restart wrote nothing twice.
 - NEXT: P2 (dead/ retried daily 30 days), P3 sweep (the 56 expired become abandoned), then his ONE engine line, then one real payment by his hands. GREEN only after that.
+
+### 20 Dec 2026 05:1x PKT: his engine line stopped at "git pull" (NOTHING changed on the server), new install line; journal backup so the engine never stops (row 11, phase P8 AW-BILL)
+- His paste: git pull in /opt/anexomail-web aborted ("local changes would be overwritten"); the && chain stopped, deploy.sh did NOT run, the running engine is untouched. Cause: that folder is kept by fetch + git show, its working tree is never merged.
+- New docs/cursor-work/server/polar-engine-install.sh: takes server/rust/polar-payment out of origin/main into a temporary folder and runs the engine's own deploy.sh; no git pull, nothing changed in /opt/anexomail-web.
+- His 04:59 word (the engine must not stop when the chain is damaged): journal.rs writes every line to TWO files; damaged primary = the whole mirror takes over; damaged mirror = rebuilt; both damaged = both kept as evidence, a new segment starts and names them by SHA-256; every recovery is a journal line and an alert. Engine tests 27 pass.
+- E250: the end-to-end run found no loophole, so E250 is unchanged.
