@@ -22,6 +22,10 @@
 //     the P8 off switch) longer than that would be deleted before the account was switched
 //     on. P2 copies such a message into wal/dead at 12 days (a copy, the done file is not
 //     touched), so this daily road brings it back with recovered_from_dead.
+//     While that done/ file is still there and unhandled, P1 handles it and the copy waits
+//     (never two handlers for one message at once).
+//   * Tries notes whose dead file is gone (a manual replay) are removed; never a message.
+//   * /ready/dead says 503 also when the task died before its first pass.
 //   * P8: while activation is off or the journal is closed, nothing is brought back.
 //
 // No line of the existing engine changes: main.rs only gains a mod line, one spawn line and
@@ -56,6 +60,9 @@ static SAFETY_COPIES: AtomicU64 = AtomicU64::new(0);
 static DEPTH: AtomicU64 = AtomicU64::new(0);
 static LAST_PASS_MS: AtomicI64 = AtomicI64::new(0);
 static LAST_RECOVERED_MS: AtomicI64 = AtomicI64::new(0);
+static START_MS: AtomicI64 = AtomicI64::new(0);
+static FIRST_MS: AtomicI64 = AtomicI64::new(0);
+static ORPHAN_NOTES: AtomicU64 = AtomicU64::new(0);
 
 /// The tries of one dead file, kept beside it (wal/dead_retry/<file name>).
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
@@ -95,6 +102,22 @@ pub fn decide(event_type: &str, received_ms: i64, tries: &Tries, now: i64) -> De
 /// A done/ message needs a safety copy when it is unhandled and close to the 14-day purge.
 pub fn needs_safety_copy(event_type: &str, received_ms: i64, handled: bool, now: i64) -> bool {
     !handled && !event_type.starts_with("signature_reject:") && now - received_ms >= SAFETY_COPY_MS
+}
+
+/// Readiness (pure): fresh when the last pass is under 25 hours old; before the first pass,
+/// fresh only while the task started and its first pass is not more than an hour late.
+/// A task that never started or died before its first pass is NOT fresh.
+pub fn is_fresh(last: i64, start: i64, first_ms: i64, now: i64) -> bool {
+    if last > 0 {
+        return now - last < 25 * 3600 * 1000;
+    }
+    start > 0 && now - start < first_ms + 3600 * 1000
+}
+
+/// Tries notes whose dead file is gone (moved by a manual replay, or brought back): only
+/// these notes are removed, never a message.
+pub fn orphan_notes(notes: &[String], dead_names: &[String]) -> Vec<String> {
+    notes.iter().filter(|n| !n.ends_with(".tmp") && !dead_names.contains(n)).cloned().collect()
 }
 
 /// The error text kept on disk: short, one line, no control characters.
@@ -145,6 +168,8 @@ pub async fn run(s: Arc<AppState>) {
     let _ = std::fs::create_dir_all(tries_dir());
     let every: u64 = std::env::var("DEAD_RETRY_EVERY_SECS").ok().and_then(|v| v.parse().ok()).filter(|v| *v >= 60).unwrap_or(86_400);
     let first: u64 = std::env::var("DEAD_RETRY_FIRST_SECS").ok().and_then(|v| v.parse().ok()).filter(|v| *v >= 5).unwrap_or(FIRST_PASS_SECS);
+    START_MS.store(now_ms(), Ordering::Relaxed);
+    FIRST_MS.store(first as i64 * 1000, Ordering::Relaxed);
     tokio::time::sleep(Duration::from_secs(first)).await;
     loop {
         pass(&s).await;
@@ -176,9 +201,15 @@ pub(crate) async fn pass(s: &AppState) {
             }
             Decide::Try => {}
         }
+        let twin_waits = path.file_name().map(|n| s.wal.dir("done").join(n)).is_some_and(|d| d.exists());
         if activate::marker_of(&path).is_some_and(|m| m.exists()) {
             // handled before a crash between the marker and the move: only the move is left
             s.wal.move_to(&path, "done", &env);
+            continue;
+        }
+        if twin_waits {
+            // a safety copy whose done/ file is still there and unhandled: P1 handles that file;
+            // this copy is only needed once the worker has purged it (no two handlers at once)
             continue;
         }
         if db_down || !activate::can_activate() {
@@ -213,6 +244,7 @@ pub(crate) async fn pass(s: &AppState) {
             }
         }
     }
+    clean_orphan_notes(s);
     KEPT_AFTER_30_DAYS.store(kept_old, Ordering::Relaxed);
     if kept_old > 0 {
         // the owner is told through the existing alert table (best effort, never blocks)
@@ -220,6 +252,21 @@ pub(crate) async fn pass(s: &AppState) {
             .bind(format!("{kept_old} Polar message(s) older than 30 days are kept in wal/dead and are no longer tried"))
             .execute(&s.db)
             .await;
+    }
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    std::fs::read_dir(dir)
+        .map(|rd| rd.filter_map(|e| e.ok().and_then(|e| e.file_name().into_string().ok())).collect())
+        .unwrap_or_default()
+}
+
+fn clean_orphan_notes(s: &AppState) {
+    let dead = names(&s.wal.dir("dead"));
+    for n in orphan_notes(&names(&tries_dir()), &dead) {
+        if std::fs::remove_file(tries_dir().join(&n)).is_ok() {
+            ORPHAN_NOTES.fetch_add(1, Ordering::Relaxed);
+        }
     }
 }
 
@@ -254,17 +301,17 @@ fn snapshot() -> Value {
         "kept_after_30_days": KEPT_AFTER_30_DAYS.load(Ordering::Relaxed),
         "unreadable_kept": UNREADABLE.load(Ordering::Relaxed),
         "safety_copies": SAFETY_COPIES.load(Ordering::Relaxed),
+        "orphan_notes_removed": ORPHAN_NOTES.load(Ordering::Relaxed),
         "last_pass_ms": LAST_PASS_MS.load(Ordering::Relaxed),
         "last_recovered_ms": LAST_RECOVERED_MS.load(Ordering::Relaxed),
         "retry_window_days": RETRY_WINDOW_MS / 86_400_000,
     })
 }
 
-/// GET /ready/dead: 200 while the daily pass has run in the last 25 hours (or the engine has
-/// not yet reached its first pass), 503 otherwise. Numbers only, no id, no amount.
+/// GET /ready/dead: 200 while the daily pass has run in the last 25 hours (or its first pass is
+/// not yet due), 503 otherwise (also when the task died before its first pass). Numbers only, no id, no amount.
 pub async fn ready(State(_s): State<Arc<AppState>>) -> impl IntoResponse {
-    let last = LAST_PASS_MS.load(Ordering::Relaxed);
-    let fresh = last == 0 || now_ms() - last < 25 * 3600 * 1000;
+    let fresh = is_fresh(LAST_PASS_MS.load(Ordering::Relaxed), START_MS.load(Ordering::Relaxed), FIRST_MS.load(Ordering::Relaxed), now_ms());
     (if fresh { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE }, Json(snapshot()))
 }
 
@@ -322,6 +369,23 @@ mod tests {
         let s = short_error(&long);
         assert_eq!(s.chars().count(), 200);
         assert!(!s.contains('\n'));
+    }
+
+    #[test]
+    fn readiness_is_not_fooled_by_a_task_that_never_ran() {
+        let h = 3600 * 1000;
+        assert!(is_fresh(0, 1000, 600_000, 1000 + 10 * 60 * 1000), "first pass not yet due");
+        assert!(!is_fresh(0, 1000, 600_000, 1000 + 2 * h), "first pass more than an hour late");
+        assert!(!is_fresh(0, 0, 600_000, 5 * h), "task never started");
+        assert!(is_fresh(100, 1, 1, 100 + 24 * h));
+        assert!(!is_fresh(100, 1, 1, 100 + 26 * h));
+    }
+
+    #[test]
+    fn only_notes_without_their_dead_file_are_removed() {
+        let notes = vec!["a.json".to_string(), "b.json".to_string(), "c.tmp".to_string()];
+        let dead = vec!["a.json".to_string()];
+        assert_eq!(orphan_notes(&notes, &dead), vec!["b.json".to_string()]);
     }
 
     #[test]
