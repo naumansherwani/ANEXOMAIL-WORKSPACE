@@ -28,6 +28,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
+import { rpcOrRest } from "@/lib/rpc";
 import { useAuth } from "@/lib/auth";
 import type { BillingCycle } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -59,10 +60,19 @@ export async function openPolarCheckout({
   endpoint: string;
   returnTo: string;
 }): Promise<void> {
-  const result = await api<{ url?: string; guest_token?: string; ok?: boolean }>(endpoint, {
-    method: "POST",
-    body: JSON.stringify({ product_key: pk, seats: 1, return_to: returnTo }),
-  });
+  type CheckoutAnswer = { url?: string; guest_token?: string; ok?: boolean };
+  const body = { product_key: pk, seats: 1, return_to: returnTo };
+  // B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): opening a checkout goes to the Rust engine first; the old
+  // Bun route is asked only while the Rust door is not installed. change-plan stays on its route until B5.
+  const rustDoor =
+    endpoint === "/api/billing/intent"
+      ? "billing.intent"
+      : endpoint === "/api/public/billing/guest-intent"
+        ? "billing.guestIntent"
+        : null;
+  const result = rustDoor
+    ? await rpcOrRest<CheckoutAnswer>(rustDoor, { path: endpoint, method: "POST", body }, body)
+    : await api<CheckoutAnswer>(endpoint, { method: "POST", body: JSON.stringify(body) });
 
   // change-plan changed the subscription in place — no checkout to open.
   if (result.ok && !result.url) {

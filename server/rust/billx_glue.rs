@@ -4,6 +4,7 @@
 //   billing.stateHealth    AUTH FOUNDER {}         -> {health, gaps[50], alerts[50]}                          (Bun GET /api/billing/state-health)
 //   billing.settle         AUTH {checkout_id}      -> {settled, state, verifying}  READ ONLY (B1, Bun POST /api/billing/settle)
 //   billing.claimGuest     AUTH {guest_token}      -> {intent_id, claimed}                                    (Bun POST /api/billing/claim-guest)
+//   billing.intent         AUTH {product_key, return_to?} -> {intent_id, checkout_id, url, reused}  (B3, Bun POST /api/billing/intent)
 // LOOPHOLE FIX: Bun ka state-health har login wale ko poori company ke truth-gaps aur payment alerts dikhata tha;
 // Rust mein sirf founder_accounts. Polar ko yahan koi call nahi. Paisa banane wale raaste (intent/change-plan/guest-intent/sync) C2.
 // ============================================================================
@@ -40,7 +41,7 @@ fn rows(v: Result<Value, String>) -> Value {
 }
 
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
-    let (uid, _email) = match crate::auth_user(token).await {
+    let (uid, email) = match crate::auth_user(token).await {
         Some(v) => v,
         None => return fail(StatusCode::UNAUTHORIZED, "unauthorized", "unauthorized"),
     };
@@ -120,6 +121,111 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             let (settled, verifying) = c::settle_view(&state);
             crate::ok(json!({ "settled": settled, "state": state, "verifying": verifying })).into_response()
         }
+        "billing.intent" => {
+            // B3 (20 Dec 2026, row 10 P7 AW-MIGRATE): the intent row FIRST (price book checked in SQL), then the Polar engine opens
+            // Polar's checkout FOR that intent (signed door). After the intent exists no answer may send the browser on to Bun.
+            let key = input.get("product_key").and_then(|x| x.as_str()).unwrap_or("");
+            let prod = match c::product(key) {
+                Some(p) => p,
+                None => return fail(StatusCode::BAD_REQUEST, "product_required", "Please choose a plan."),
+            };
+            let return_to = input.get("return_to").and_then(|x| x.as_str()).map(str::to_string);
+            // Two tries at most: an intent whose old checkout expired is abandoned by the engine (D2) and opened afresh once.
+            for attempt in 0..2 {
+                let opened = crate::sb_rpc("billing_intent_open", json!({
+                    "p_user": uid, "p_kind": prod.kind, "p_plan": prod.plan, "p_band": prod.band,
+                    "p_product_key": prod.key, "p_product_id": prod.product_id, "p_seats": 1,
+                    "p_amount": prod.amount_gbp, "p_currency": "GBP", "p_billing_cycle": prod.cycle,
+                })).await;
+                let intent_id = match opened {
+                    Ok(v) => v.as_str().map(str::to_string).or_else(|| v.as_array().and_then(|a| a.first()).and_then(|x| x.as_str()).map(str::to_string)).unwrap_or_default(),
+                    Err(e) if e.contains("price_book_mismatch") => return fail(StatusCode::UNPROCESSABLE_ENTITY, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com."),
+                    Err(_) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later."),
+                };
+                if !is_uuid(&intent_id) {
+                    return fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later.");
+                }
+                match engine_checkout(&intent_id, return_to.as_deref(), Some(&email)).await {
+                    Ok(v) => return crate::ok(v).into_response(),
+                    Err((_, "checkout_expired", _)) if attempt == 0 => continue,
+                    Err((st, code, msg)) => return fail(StatusCode::from_u16(c::never_fallback(st)).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), code, msg),
+                }
+            }
+            fail(StatusCode::CONFLICT, "checkout_expired", "This checkout has expired. Please choose your plan again.")
+        }
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
+}
+
+// ---------------------------------------------------------------------------
+// B3 + B4: the one signed call to the Polar engine (same canonical text and key as b6 / pcp.rs).
+// ---------------------------------------------------------------------------
+static CTR: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+pub(crate) fn is_uuid(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 36 && b.iter().enumerate().all(|(i, ch)| if matches!(i, 8 | 13 | 18 | 23) { *ch == b'-' } else { ch.is_ascii_hexdigit() })
+}
+
+fn pcp_key() -> Vec<u8> {
+    let path = std::env::var("PCP_KEY_FILE").unwrap_or_else(|_| "/etc/anexomail/pcp.key".into());
+    if let Ok(s) = std::fs::read_to_string(&path) {
+        let t = s.trim();
+        if !t.is_empty() {
+            return t.as_bytes().to_vec();
+        }
+    }
+    crate::env_var("PCP_KEY").trim().as_bytes().to_vec()
+}
+
+fn engine_url() -> String {
+    let u = crate::env_var("POLAR_ENGINE_URL");
+    let u = if u.trim().is_empty() { "http://127.0.0.1:3400".to_string() } else { u };
+    u.trim_end_matches('/').to_string()
+}
+
+const UNAVAILABLE: (u16, &str, &str) = (500, "checkout_unavailable", "Checkout is not available right now. Please try again later.");
+
+/// Ask the Polar engine to open (or give back) Polar's checkout for ONE intent. Err = (status, code, plain words), never a fallback status.
+pub(crate) async fn engine_checkout(intent_id: &str, return_to: Option<&str>, email: Option<&str>) -> Result<Value, (u16, &'static str, &'static str)> {
+    use hmac::{Hmac, Mac};
+    use sha2::{Digest, Sha256};
+    let key = pcp_key();
+    if key.len() < 32 {
+        return Err(UNAVAILABLE);
+    }
+    let body = json!({ "intent_id": intent_id, "return_to": return_to, "email": email }).to_string();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    let ts = now.as_secs() as i64;
+    let nonce = c::nonce(now.as_nanos(), CTR.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
+    let canon = c::canonical("POST", c::INTENT_PATH, ts, &nonce, &c::hex(&Sha256::digest(body.as_bytes())));
+    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(&key) else { return Err(UNAVAILABLE) };
+    mac.update(canon.as_bytes());
+    let sig = c::hex(&mac.finalize().into_bytes());
+    let sent = crate::http()
+        .post(format!("{}{}", engine_url(), c::INTENT_PATH))
+        .header("content-type", "application/json")
+        .header("x-pcp-ts", ts.to_string())
+        .header("x-pcp-nonce", &nonce)
+        .header("x-pcp-sig", sig)
+        .body(body)
+        .timeout(std::time::Duration::from_secs(45))
+        .send()
+        .await;
+    let Ok(resp) = sent else { return Err(UNAVAILABLE) };
+    let status = resp.status().as_u16();
+    let j: Value = resp.json().await.unwrap_or(Value::Null);
+    if status == 200 {
+        let url = j.get("url").and_then(|v| v.as_str()).unwrap_or("");
+        let cid = j.get("checkout_id").and_then(|v| v.as_str()).unwrap_or("");
+        if !c::checkout_url_ok(url) || c::checkout_id_ok(cid).is_none() {
+            return Err(UNAVAILABLE);
+        }
+        return Ok(json!({
+            "intent_id": intent_id, "checkout_id": cid, "url": url,
+            "reused": j.get("reused").and_then(|v| v.as_bool()).unwrap_or(false),
+        }));
+    }
+    let code = j.get("error").and_then(|v| v.as_str()).unwrap_or("");
+    Err(c::engine_refusal(code))
 }

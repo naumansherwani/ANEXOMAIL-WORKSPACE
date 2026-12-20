@@ -570,6 +570,7 @@ src/lib/basic-pro-skin-pure.test.ts
 src/lib/basic-pro-skin-pure.ts
 src/lib/billing-platform.ts
 src/lib/billing-policy-seats.test.ts
+src/lib/billing-products-rust.test.ts
 src/lib/booking.ts
 src/lib/brand-refresh-pure.test.ts
 src/lib/brand-refresh-pure.ts

@@ -32,6 +32,7 @@
 #   authx  -> server/rust/authx_core.rs + authx_glue.rs (auth.session: profile+workspace+plan+orgs — har page-load, Bun GET /api/auth/session se Rust)
 #   contx  -> server/rust/contx_core.rs + contx_glue.rs (People/Companies/universal search: contacts.*, companies.*, search.universal — sab plans, Bun se Rust)
 #   basx   -> server/rust/basx_core.rs + basx_glue.rs (storage x5, support.sla(PUBLIC)/drafts/draftDiscard, workspace.setActive — Bun se Rust; support drafts ka login-loophole band)
+#   billpub -> server/rust/billpub_core.rs + billpub_glue.rs (B4: billing.guestIntent, PUBLIC, visitor checkout)
 #   billx  -> server/rust/billx_core.rs + billx_glue.rs (Batch C1: billing.state, billing.stateHealth (FOUNDER-only, Bun loophole band), billing.claimGuest — padhne wale; paisa banane wale C2)
 #   setx   -> server/rust/setx_core.rs + setx_glue.rs (Batch D: settings.list/explain/save/history/revert, integrations.* 10, founderSettings/founderIntegrations/founderSecurity.overview — founder-only; Business settings + Leo actions Bun par)
 #   wsx    -> server/rust/wsx_core.rs + wsx_glue.rs (onboarding: workspace.personal + workspace.organisations — naya user ka workspace, Bun se Rust; invitations = team.invites.create pehle se Rust)
@@ -66,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -205,7 +206,11 @@ CFG={
  # wsx (Rule 52/56): onboarding workspace banana (personal/organisations), sab plans (login). Koi SQL nahi. Bun twin fallback.
  "wsx": {"public": False, "label": "wsx", "procs": ['"workspace.personal"','"workspace.organisations"']},
  # billx (Batch C1, Rule 52/56/57): billing padhne wale 3 raaste, Polar ko call nahi. stateHealth founder-only. Koi SQL nahi.
- "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"','"billing.settle"']},
+ "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"','"billing.settle"','"billing.intent"']},
+ # billpub (B4, 20 Dec 2026, row 10 P7 AW-MIGRATE): checkout for a VISITOR (no sign-in). PUBLIC; headers for the brake per network address.
+ # Uses billx_core (product list) and billx_glue (the signed Polar engine call), so billx comes first in ALL_MODULES. Koi SQL nahi.
+ "billpub": {"public": True, "label": "billpub", "procs": ['"billing.guestIntent"'],
+             "public_call": "public(&proc, &input, &headers)"},
  # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
  # calrec (SQL E249, his 17 Dec 2026 02:34 word): C4 the signed meeting record (receipt, RFC 9162 inclusion and consistency proofs, the head signed Ed25519 AND
@@ -818,6 +823,14 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> billx: Rust ne billing.state/stateHealth/claimGuest pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> billx: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> billx: jawab upar dekhein";;
+      esac;;
+    billpub)
+      r="$(probe billing.guestIntent '{"input":{"product_key":"x"}}')"
+      echo "   billing.guestIntent (galat product): $r"
+      case "$r" in
+        *'"product_required"'*) echo "   -> billpub: Rust ne billing.guestIntent pakda (galat product 400 = theek, kuch nahi likha).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> billpub: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
+        *) echo "   -> billpub: jawab upar dekhein";;
       esac;;
     setx)
       r="$(probe settings.list '{"input":{"scope":"personal"}}')"

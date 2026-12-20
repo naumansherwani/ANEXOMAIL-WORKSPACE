@@ -3,7 +3,7 @@
 // B1 (20 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): billing.settle moved here as a READ ONLY door (see settle_view).
 // Paisa banane wale (intent, change-plan, guest-intent, cron sync, pull-truth) C2 hain — founder ki ijazat + shadow-mode ke baad.
 
-pub const PROCS: [&str; 4] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle"];
+pub const PROCS: [&str; 5] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent"];
 
 pub fn owns_name(p: &str) -> bool {
     PROCS.contains(&p)
@@ -45,6 +45,97 @@ pub fn checkout_id_ok(t: &str) -> Option<String> {
     }
 }
 
+
+// ---------------------------------------------------------------------------
+// B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): open a checkout.
+// The product list is the SAME as server/config/billing-products.ts (personal products retired 2 Nov 2026).
+// The price itself is checked again in SQL (billing_price_book inside billing_intent_open) and the product id
+// again inside the Polar engine (its own list must equal the intent's product id): three locks, one truth.
+// ---------------------------------------------------------------------------
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Product {
+    pub key: &'static str,
+    pub product_id: &'static str,
+    pub kind: &'static str,
+    pub plan: Option<&'static str>,
+    pub band: Option<&'static str>,
+    pub cycle: Option<&'static str>,
+    pub amount_gbp: i64,
+}
+
+const fn p(key: &'static str, product_id: &'static str, kind: &'static str, plan: Option<&'static str>, band: Option<&'static str>, cycle: Option<&'static str>, amount_gbp: i64) -> Product {
+    Product { key, product_id, kind, plan, band, cycle, amount_gbp }
+}
+
+pub const PRODUCTS: [Product; 13] = [
+    p("POLAR_PRODUCT_PLAN_BASIC_MONTHLY", "5e1c7b50-fee5-4214-873c-ad9f350476d9", "plan", Some("basic"), None, Some("monthly"), 40),
+    p("POLAR_PRODUCT_PLAN_BASIC_YEARLY", "d3642ce7-a750-484c-940f-eb39039ed9c2", "plan", Some("basic"), None, Some("yearly"), 440),
+    p("POLAR_PRODUCT_PLAN_PRO_MONTHLY", "df1aa320-346f-451b-a16a-e737c0703e12", "plan", Some("pro"), None, Some("monthly"), 105),
+    p("POLAR_PRODUCT_PLAN_PRO_YEARLY", "7d87a72e-6be6-4aa2-86d6-5eca3d448956", "plan", Some("pro"), None, Some("yearly"), 1155),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_MONTHLY", "b12be1b1-a02d-4701-9475-08e796d99b69", "plan", Some("business"), None, Some("monthly"), 360),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_YEARLY", "7a1d5445-92c5-4472-81a3-4820b8579854", "plan", Some("business"), None, Some("yearly"), 3600),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_PRO_MONTHLY", "3a1e1699-59c0-4334-8be0-d4b08a1202d1", "plan", Some("business_pro"), None, Some("monthly"), 2850),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_PRO_YEARLY", "80bca014-b832-474e-bd3e-084a04453de0", "plan", Some("business_pro"), None, Some("yearly"), 28500),
+    p("POLAR_PRODUCT_MOVEIN_1_5", "fdcdabc2-9e50-4e4b-91d4-45e4128ef829", "movein", None, Some("1-5"), None, 568),
+    p("POLAR_PRODUCT_MOVEIN_6_15", "a9d1bec3-0d5f-4b9b-ae1c-993efde66da2", "movein", None, Some("6-15"), None, 1670),
+    p("POLAR_PRODUCT_MOVEIN_16_29", "c7b502c5-ff75-4138-b34d-25d94878fe79", "movein", None, Some("16-29"), None, 2210),
+    p("POLAR_PRODUCT_MOVEIN_30PLUS", "f3ff5002-b55f-45b5-b0b9-d80c1f33d3c8", "movein", None, Some("30plus"), None, 3350),
+    p("POLAR_PRODUCT_PRIORITY_SUPPORT", "8f6d7c8e-1722-421f-b28c-2a031f63731d", "support", None, None, Some("monthly"), 790),
+];
+
+pub fn product(key: &str) -> Option<Product> {
+    let k = key.trim();
+    PRODUCTS.iter().copied().find(|p| p.key == k)
+}
+
+/// The engine door all checkouts go through (signed, HMAC-SHA256, the same canonical text as pcp.rs).
+pub const INTENT_PATH: &str = "/api/v1/checkout/intent";
+
+pub fn canonical(method: &str, path: &str, ts: i64, nonce: &str, body_sha256_hex: &str) -> String {
+    format!("v1\n{}\n{}\n{}\n{}\n{}", method.to_ascii_uppercase(), path, ts, nonce, body_sha256_hex)
+}
+
+pub fn hex(bytes: &[u8]) -> String {
+    const H: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        s.push(H[(b >> 4) as usize] as char);
+        s.push(H[(b & 15) as usize] as char);
+    }
+    s
+}
+
+/// 32 hex characters, unique per call (time + counter + process id), inside pcp's 16..64 window.
+pub fn nonce(nanos: u128, counter: u64) -> String {
+    format!("{:016x}{:08x}{:08x}", (nanos as u64) ^ ((nanos >> 64) as u64), counter as u32, std::process::id())
+}
+
+/// Only Polar's own checkout page goes back to the browser (the screen also accepts only https://polar.sh/).
+pub fn checkout_url_ok(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://") else { return false };
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    !host.contains('@') && !host.contains(':') && (host == "polar.sh" || host.ends_with(".polar.sh"))
+}
+
+/// The engine's refusal in plain words. After the intent is opened NO answer may be one the browser
+/// would send on to the old Bun route (404, 501, 502, 503): that would open a second checkout.
+/// So everything here is 409, 422, 429 or 500.
+pub fn engine_refusal(code: &str) -> (u16, &'static str, &'static str) {
+    match code {
+        "checkout_paused" => (409, "checkout_paused", "Checkout is paused for a moment. Please try again shortly."),
+        "intent_not_open" | "intent_expired" | "checkout_expired" => (409, "checkout_expired", "This checkout has expired. Please choose your plan again."),
+        "checkout_already_used" => (409, "checkout_already_used", "This checkout has already been used. Please check Billing."),
+        "product_mismatch" => (422, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com."),
+        "env_mismatch" | "polar_token_missing" => (500, "checkout_unavailable", "Checkout is not available right now. Please try again later."),
+        _ => (500, "checkout_unavailable", "Checkout is not available right now. Please try again later."),
+    }
+}
+
+/// A status the browser must never pass on to Bun once an intent exists.
+pub fn never_fallback(status: u16) -> u16 {
+    if matches!(status, 404 | 501 | 502 | 503) || status == 0 { 500 } else { status }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -53,7 +144,8 @@ mod tests {
         assert!(owns_name("billing.state"));
         assert!(owns_name("billing.stateHealth"));
         assert!(owns_name("billing.claimGuest"));
-        assert!(!owns_name("billing.intent"));
+        assert!(owns_name("billing.intent"));
+        assert!(!owns_name("billing.guestIntent"));
         assert!(owns_name("billing.settle"));
     }
     #[test]
@@ -80,5 +172,36 @@ mod tests {
     fn health_gate() {
         assert!(health_allowed(true));
         assert!(!health_allowed(false));
+    }
+
+    #[test]
+    fn product_lookup() {
+        assert!(product(" POLAR_PRODUCT_PLAN_PRO_MONTHLY ").is_some());
+        assert!(product("POLAR_PRODUCT_PLAN_PERSONAL").is_none());
+        assert_eq!(product("POLAR_PRODUCT_PLAN_BUSINESS_PRO_YEARLY").map(|p| p.amount_gbp), Some(28500));
+    }
+    #[test]
+    fn signing_text_equals_the_engine_rule() {
+        assert_eq!(canonical("post", INTENT_PATH, 7, "n", "h"), "v1\nPOST\n/api/v1/checkout/intent\n7\nn\nh");
+        assert_eq!(hex(&[0, 255, 16]), "00ff10");
+        let n = nonce(123456789, 9);
+        assert_eq!(n.len(), 32);
+        assert_ne!(n, nonce(123456789, 10));
+    }
+    #[test]
+    fn only_polar_pages_and_no_fallback_after_the_intent() {
+        assert!(checkout_url_ok("https://polar.sh/checkout/x") && checkout_url_ok("https://sandbox.polar.sh/c"));
+        for bad in ["http://polar.sh/x", "https://polar.sh.evil.com/x", "https://evil.com/polar.sh", "https://a@polar.sh/", "https://polar.sh:444/"] {
+            assert!(!checkout_url_ok(bad), "{bad}");
+        }
+        for s in [0u16, 404, 501, 502, 503] {
+            assert_eq!(never_fallback(s), 500);
+        }
+        assert_eq!(never_fallback(409), 409);
+        for code in ["checkout_paused", "intent_not_open", "checkout_already_used", "product_mismatch", "env_mismatch", "polar_unreachable", "x"] {
+            let (st, _, msg) = engine_refusal(code);
+            assert_eq!(never_fallback(st), st, "{code}");
+            assert!(!msg.to_ascii_lowercase().contains("refund"), "no refund is offered");
+        }
     }
 }

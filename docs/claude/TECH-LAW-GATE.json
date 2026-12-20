@@ -16711,6 +16711,19 @@
     {"id": "BL-AWAM-BILL-P1-6", "file": "server/rust/polar-payment/activate.rs", "must": "polar_payment_verifying_15m", "status": "planned", "why": "audit 20 Dec G11: a paid signal waiting over 15 minutes tells the owner"},
     {"id": "BL-AWAM-BILL-B1-1", "file": "server/rust/billx_core.rs", "must": "pub fn settle_view(", "status": "planned", "why": "B1: the checkout done door only reads the intent state and says settled or verifying"},
     {"id": "BL-AWAM-BILL-B1-2", "file": "server/rust/billx_glue.rs", "must": "READ ONLY. No billing_intent_confirm", "status": "planned", "why": "B1: billing.settle no longer calls the old billing_intent_confirm door and never asks Polar"},
-    {"id": "BL-AWAM-BILL-B1-3", "file": "server/rust/billx_glue.rs", "must": "\"verifying\": verifying", "status": "planned", "why": "B1 and G4: the answer carries the verifying line for the screen"}
-  ]
+    {"id": "BL-AWAM-BILL-B1-3", "file": "server/rust/billx_glue.rs", "must": "\"verifying\": verifying", "status": "planned", "why": "B1 and G4: the answer carries the verifying line for the screen"},
+   {"id": "BL-AWAM-BILL-B3-1", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "pg_advisory_xact_lock(hashtext('intentcheckout:'", "status": "planned", "why": "one lock per intent: a double click never opens two checkouts"},
+   {"id": "BL-AWAM-BILL-B3-2", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "s.products.get(key) == Some(p)", "status": "planned", "why": "the intent's product must equal the engine's own list (fail closed)"},
+   {"id": "BL-AWAM-BILL-B3-3", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "Existing::Reuse =>", "status": "planned", "why": "an open checkout of the intent is given back, never a second one"},
+   {"id": "BL-AWAM-BILL-B3-4", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "price_id = coalesce(price_id, $3)", "status": "planned", "why": "the price id Polar answers is stored for the E250 check (G2)"},
+   {"id": "BL-AWAM-BILL-B3-5", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "sweep::env_base_ok(&env, &base)", "status": "planned", "why": "live and sandbox never mixed (G10)"},
+   {"id": "BL-AWAM-BILL-B3-6", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "return_to={}\", app_url.trim_end_matches('/'), enc(return_to)", "status": "planned", "why": "the return path is encoded, it cannot add parameters"},
+   {"id": "BL-AWAM-BILL-B3-7", "file": "server/rust/polar-payment/main.rs", "must": ".route(intentcheckout::PATH, post(intentcheckout::create))", "status": "planned", "why": "the door sits behind the signed internal gate"},
+   {"id": "BL-AWAM-BILL-B3-8", "file": "server/rust/billx_glue.rs", "must": "\"billing.intent\" => {", "status": "planned", "why": "B3 Rust door: intent first, then the engine"},
+   {"id": "BL-AWAM-BILL-B3-9", "file": "server/rust/billx_core.rs", "must": "pub fn never_fallback(status: u16) -> u16", "status": "planned", "why": "after the intent exists no answer sends the browser on to Bun"},
+   {"id": "BL-AWAM-BILL-B3-10", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "await rpcOrRest<CheckoutAnswer>(rustDoor", "status": "planned", "why": "the screen asks the Rust door first"},
+   {"id": "BL-AWAM-BILL-B4-1", "file": "server/rust/billpub_glue.rs", "must": "billing_guest_intent_open", "status": "planned", "why": "B4 visitor checkout: guest intent first"},
+   {"id": "BL-AWAM-BILL-B4-2", "file": "server/rust/billpub_core.rs", "must": "pub const PER_ADDR: usize = 5;", "status": "planned", "why": "brake per network address and for the whole site"},
+   {"id": "BL-AWAM-BILL-B4-3", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"billpub\": {\"public\": True", "status": "planned", "why": "the public module in the installer"}
+]
 }

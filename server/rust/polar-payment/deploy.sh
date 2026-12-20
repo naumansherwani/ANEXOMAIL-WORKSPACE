@@ -57,7 +57,7 @@ for f in walguard.rs; do
   echo "    synced: $ENGINE_DIR/src/$f"
 done
 # P2 (20 Dec 2026, his word: P2 SHURU KERO): wal/dead tried again daily for 30 days, never deleted
-for f in deadretry.rs sweep.rs; do
+for f in deadretry.rs sweep.rs intentcheckout.rs; do
   if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
   cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
   echo "    synced: $ENGINE_DIR/src/$f"

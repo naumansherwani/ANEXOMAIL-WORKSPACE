@@ -238,7 +238,7 @@ pub fn env_base_ok(env: &str, base: &str) -> bool {
     }
 }
 
-fn base_now() -> String {
+pub(crate) fn base_now() -> String {
     std::env::var("POLAR_API_BASE").ok().map(|b| b.trim_end_matches('/').to_string()).filter(|b| base_ok(b)).unwrap_or_else(|| "https://api.polar.sh".into())
 }
 

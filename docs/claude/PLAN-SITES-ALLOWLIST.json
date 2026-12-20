@@ -77,6 +77,11 @@
    "reason": "PLAN_PRICE for the revenue pages. Money and Polar parked by his word (P8)."
   },
   {
+   "glob": "server/rust/billx_core.rs",
+   "reason_kind": "parked billing",
+   "reason": "The Rust copy of the Polar product list of server/config/billing-products.ts (B3 and B4, 20 Dec 2026). Business Premium and Business Max have no Polar product yet (his word: he creates them, PM-1 to PM-4, row 11); a bun test keeps both lists equal, so they are added in both files together."
+  },
+  {
    "glob": "server/config/billing-products.ts",
    "reason_kind": "billing parked",
    "reason": "Polar product ids. His rule: Polar code is never touched; he makes the Polar products for Premium and Max himself (P8)."

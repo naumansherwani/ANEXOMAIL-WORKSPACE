@@ -98,6 +98,8 @@ mod activate;
 mod walguard;
 mod deadretry;
 mod sweep;
+// B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): open Polar's checkout FOR a billing intent (signed internal door)
+mod intentcheckout;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -416,6 +418,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/v1/checkout/{id}", get(read_checkout))
         .route("/api/v1/billing/{user_id}", get(read_billing))
         .route("/api/v1/portal", post(create_portal))
+        .route(intentcheckout::PATH, post(intentcheckout::create))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), pcp_gate));
 
     let app = Router::new()
