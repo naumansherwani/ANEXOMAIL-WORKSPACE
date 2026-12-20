@@ -36,6 +36,8 @@ pub fn owns(proc: &str) -> bool {
     matches!(
         proc,
         "movein.deal"
+            | "movein.answers.set"
+            | "movein.plan.reply"
             | "outbox.send"
             | "founder.movein.cockpit"
             | "founder.movein.deal"
@@ -403,6 +405,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> axum::response:
     let email_or_founder = if email.trim().is_empty() { "founder".to_string() } else { email.clone() };
     match proc {
         "movein.deal" => customer_deal(&id, input).await,
+        "movein.answers.set" => m3_answers_set(&id, input).await,
+        "movein.plan.reply" => m3_plan_reply(&id, input).await,
         "outbox.send" => outbox_send(&id, input).await,
         "founder.movein.cockpit" => match crate::sb_rpc("movein_cockpit", json!({})).await {
             Ok(d) => crate::ok(d).into_response(),
@@ -446,6 +450,95 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> axum::response:
     }
 }
 
+/// M3: the answer of an E252 door. ok = 200 with the door's own answer; a refusal (data, plain English from the database) keeps its
+/// code and sentence and gets the matching status; anything else is a database fault (detail to the log only).
+fn m3_answer(what: &str, r: Result<Value, String>) -> axum::response::Response {
+    match r {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(false) => {
+            let code = js_str(v.get("error"));
+            let msg = js_str(v.get("message"));
+            let status = StatusCode::from_u16(c::m3_refusal_status(&code)).unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);
+            let code = if code.is_empty() { "refused".to_string() } else { code };
+            let msg = if msg.is_empty() { "This could not be saved. Please try again.".to_string() } else { msg };
+            fail(status, &code, &msg)
+        }
+        Ok(_) => db_fail(what, "unexpected answer shape".to_string()),
+        Err(e) => {
+            // before E252 is installed the door does not exist: say so plainly, never a made-up success
+            if e.contains("PGRST202") || e.contains("Could not find the function") {
+                return fail(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This step is not available yet. Please try again a little later.");
+            }
+            db_fail(what, e)
+        }
+    }
+}
+
+/// M3: the customer answers the few questions (old provider, mailbox count, date window, optional note).
+async fn m3_answers_set(uid: &str, input: &Value) -> axum::response::Response {
+    if !c::uuid_shape_ok(uid) {
+        return fail(StatusCode::UNAUTHORIZED, "unauthorized", "Session invalid");
+    }
+    let deal = js_str(input.get("id"));
+    if !c::uuid_shape_ok(&deal) {
+        return fail(StatusCode::NOT_FOUND, "not_found", "We could not find this move in your account.");
+    }
+    let provider = js_str(input.get("provider")).trim().to_lowercase();
+    let from = js_str(input.get("from"));
+    let to = js_str(input.get("to"));
+    let note = js_str(input.get("note"));
+    let mailboxes = match input.get("mailboxes") {
+        Some(Value::Number(n)) => n.as_i64(),
+        Some(Value::String(s)) => s.trim().parse::<i64>().ok(),
+        _ => None,
+    };
+    let Some(mailboxes) = mailboxes.filter(|n| c::mailbox_count_ok(*n)) else {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "mailboxes_missing", "Enter how many mailboxes you want to move.");
+    };
+    if provider.is_empty() || provider.len() > 20 {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "provider_unknown", "Choose your current email provider from the list.");
+    }
+    if !c::day_shape_ok(&from) || !c::day_shape_ok(&to) {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "window_missing", "Choose the first and the last day that suit you for the switch.");
+    }
+    if !c::note_len_ok(&note) {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "note_bad", "Your note is too long or has characters we can not save. Use up to 1000 plain characters.");
+    }
+    let note_v = if note.trim().is_empty() { Value::Null } else { json!(note) };
+    m3_answer(
+        "movein_answers_set252",
+        crate::sb_rpc(
+            "movein_answers_set252",
+            json!({ "_deal": deal, "_user": uid, "_provider": provider, "_mailboxes": mailboxes, "_from": from, "_to": to, "_note": note_v }),
+        )
+        .await,
+    )
+}
+
+/// M3: the customer accepts the written plan, or asks for a change and says what to change.
+async fn m3_plan_reply(uid: &str, input: &Value) -> axum::response::Response {
+    if !c::uuid_shape_ok(uid) {
+        return fail(StatusCode::UNAUTHORIZED, "unauthorized", "Session invalid");
+    }
+    let deal = js_str(input.get("id"));
+    if !c::uuid_shape_ok(&deal) {
+        return fail(StatusCode::NOT_FOUND, "not_found", "We could not find this move in your account.");
+    }
+    let reply = js_str(input.get("reply"));
+    if !c::plan_reply_ok(&reply) {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "reply_unknown", "Choose Accept, or ask for a change.");
+    }
+    let note = js_str(input.get("note"));
+    if !c::note_len_ok(&note) {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "note_bad", "Your note is too long or has characters we can not save. Use up to 1000 plain characters.");
+    }
+    let note_v = if note.trim().is_empty() { Value::Null } else { json!(note) };
+    m3_answer(
+        "movein_plan_reply252",
+        crate::sb_rpc("movein_plan_reply252", json!({ "_deal": deal, "_user": uid, "_reply": reply, "_note": note_v })).await,
+    )
+}
+
 /// Customer portal: the caller's newest deal, or one explicit deal they own.
 async fn customer_deal(uid: &str, input: &Value) -> axum::response::Response {
     if !c::uuid_shape_ok(uid) {
@@ -486,6 +579,15 @@ async fn customer_deal(uid: &str, input: &Value) -> axum::response::Response {
                     }
                     if let Some(o) = d.as_object_mut() {
                         o.insert("stage".into(), st);
+                    }
+                }
+            }
+            // M3: what this person may answer or reply now (SQL E252 re-checks the owner itself). A missing E252 changes nothing else.
+            if let Ok(m) = crate::sb_rpc("movein_m3_view252", json!({ "_deal": id, "_user": uid })).await {
+                if m.is_object() {
+                    if let Some(o) = d.as_object_mut() {
+                        o.insert("id".into(), json!(id));
+                        o.insert("m3".into(), m);
                     }
                 }
             }

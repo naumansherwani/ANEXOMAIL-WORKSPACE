@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Clock, Database } from "lucide-react";
 
 import { gbp, stateLabel, useMyMoveIn, RESULT_TONE } from "@/lib/movein";
+import { MoveInM3Panel } from "@/components/app/movein/MoveInM3Panel";
+import { m3Usable } from "@/lib/movein-m3";
 import { paymentLines, slotLine, stageHeading, stageSegments, stageUsable } from "@/lib/movein-stage";
 
 export const Route = createFileRoute("/app/movein")({
@@ -87,6 +89,8 @@ function MyMoveIn() {
               {slotLine(d.stage) && <p className="text-sm">{slotLine(d.stage)}</p>}
             </section>
           )}
+
+          {d.id && m3Usable(d.m3) && <MoveInM3Panel dealId={d.id} m3={d.m3} />}
 
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Reference" value={d.reference} />

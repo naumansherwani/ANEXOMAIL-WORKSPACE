@@ -8,7 +8,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, type ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
+import type { MoveInM3 } from "@/lib/movein-m3";
 import type { MoveInStage } from "@/lib/movein-stage";
 
 export type MoveInResult =
@@ -138,6 +139,9 @@ export type CustomerDeal = {
   health: Record<string, number>;
   /** M2: Step N of 11, from the Rust door; absent on the old fallback route. */
   stage?: MoveInStage | null;
+  /** M3: the deal id and what this person may answer or reply now (SQL E252 through the Rust door); absent before E252. */
+  id?: string;
+  m3?: MoveInM3 | null;
 };
 
 /* ------------------------------- public -------------------------------- */
@@ -192,6 +196,27 @@ export function useMyMoveIn() {
     queryFn: () =>
       rpcOrRest<{ deal: CustomerDeal | null }>("movein.deal", { path: "/api/movein/deal" }, {}),
     retry: false,
+  });
+}
+
+/** M3: what a saved answer or reply comes back with. */
+export type M3Saved = { ok: true; unchanged?: boolean; version?: number; reply?: string; state?: string; seq?: number };
+
+/** M3: the customer answers the few questions. Rust door only (SQL E252 decides every rule); there is no older road for it. */
+export function useMoveInAnswers() {
+  const qc = useQueryClient();
+  return useMutation<M3Saved, ApiError, { id: string; provider: string; mailboxes: number; from: string; to: string; note: string }>({
+    mutationFn: (body) => rpc<M3Saved>("movein.answers.set", body),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["movein", "mine"] }),
+  });
+}
+
+/** M3: accept the written plan, or ask for a change (with what to change). Rust door only. */
+export function useMoveInPlanReply() {
+  const qc = useQueryClient();
+  return useMutation<M3Saved, ApiError, { id: string; reply: "accept" | "change"; note: string }>({
+    mutationFn: (body) => rpc<M3Saved>("movein.plan.reply", body),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["movein", "mine"] }),
   });
 }
 

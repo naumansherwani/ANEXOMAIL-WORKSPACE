@@ -632,6 +632,53 @@ pub fn steps_done(step: i64, waiting_on: &str) -> i64 {
 }
 
 // ================================================================== tests
+// ------------------------------------------------------------------ M3 (21 Dec 2026): the customer's answers and the plan reply
+// Pure shape rules for the two doors movein.answers.set and movein.plan.reply. The database (SQL E252) is the judge of every rule
+// (band, date window, owner); these only stop a malformed request before the database is asked.
+
+/// The two M3 doors of the customer (names the screens call).
+pub const M3_PROCS: [&str; 2] = ["movein.answers.set", "movein.plan.reply"];
+
+/// A calendar day as the browser's date field sends it: YYYY-MM-DD, a real month and day number.
+pub fn day_shape_ok(s: &str) -> bool {
+    let b = s.as_bytes();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return false;
+    }
+    if !b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit()) {
+        return false;
+    }
+    let m: u32 = s[5..7].parse().unwrap_or(0);
+    let d: u32 = s[8..10].parse().unwrap_or(0);
+    (1..=12).contains(&m) && (1..=31).contains(&d)
+}
+
+/// A mailbox count as a whole number the database can take (its own rule decides the band).
+pub fn mailbox_count_ok(n: i64) -> bool {
+    (0..=100_000).contains(&n)
+}
+
+/// A note: at most 1000 characters (the SQL door checks the rest).
+pub fn note_len_ok(s: &str) -> bool {
+    s.chars().count() <= 1000
+}
+
+/// The reply to the written plan: exactly these two words.
+pub fn plan_reply_ok(s: &str) -> bool {
+    s == "accept" || s == "change"
+}
+
+/// HTTP status for a refusal the SQL door answered as data.
+pub fn m3_refusal_status(code: &str) -> u16 {
+    match code {
+        "not_found" => 404,
+        "too_many" => 429,
+        "paused" => 503,
+        "not_now" => 409,
+        _ => 422,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -900,6 +947,23 @@ mod tests {
         assert_eq!(parse_iso_ms("nonsense"), None);
         assert_eq!(parse_iso_ms("2026-13-21T07:00:00Z"), None);
         assert_eq!(days_from_civil(2024, 2, 29), 19_782);
+    }
+
+    #[test]
+    fn m3_shapes_and_statuses() {
+        assert!(day_shape_ok("2027-01-31") && day_shape_ok("2027-12-01"));
+        for bad in ["", "2027-1-31", "2027-13-01", "2027-00-10", "2027-01-32", "2027/01/31", "20270131xx", "2027-01-3a", "2027-01-31 "] {
+            assert!(!day_shape_ok(bad), "{bad}");
+        }
+        assert!(mailbox_count_ok(0) && mailbox_count_ok(5000) && !mailbox_count_ok(-1) && !mailbox_count_ok(100_001));
+        assert!(note_len_ok("") && note_len_ok(&"x".repeat(1000)) && !note_len_ok(&"x".repeat(1001)));
+        assert!(plan_reply_ok("accept") && plan_reply_ok("change") && !plan_reply_ok("Accept") && !plan_reply_ok("") && !plan_reply_ok("maybe"));
+        assert_eq!(m3_refusal_status("not_found"), 404);
+        assert_eq!(m3_refusal_status("too_many"), 429);
+        assert_eq!(m3_refusal_status("paused"), 503);
+        assert_eq!(m3_refusal_status("not_now"), 409);
+        assert_eq!(m3_refusal_status("mailboxes_over_band"), 422);
+        assert_eq!(M3_PROCS, ["movein.answers.set", "movein.plan.reply"]);
     }
 
     #[test]

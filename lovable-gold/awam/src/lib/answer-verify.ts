@@ -39,6 +39,8 @@ export const PUBLIC_VERIFIED_S4: readonly string[] = ["auth.oauth.callback"];
 /** S2 and S3 (13 Dec 2026): the passkey doors that need a session. Exact names; equal to SIGNED_EXACT_AFTER in server/rust/ansign_core.rs (a test keeps them equal). */
 /** F6 "Verified price only" (his 17 Dec 2026 00:38 word): the person's own plan and price. Exact name; equal to SIGNED_EXACT_PRICE in server/rust/ansign_core.rs (a test keeps them equal). Verified only when the key page says "price":1. */
 export const PRICE_VERIFIED: readonly string[] = ["billing.subscription"];
+/** M3 (21 Dec 2026): the customer's own Move-In doors. Exact names; equal to SIGNED_EXACT_MOVEIN in server/rust/ansign_core.rs (a test keeps them equal). */
+export const MOVEIN_VERIFIED: readonly string[] = ["movein.deal", "movein.answers.set", "movein.plan.reply"];
 export const AFTER_VERIFIED: readonly string[] = ["auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"];
 export const DATA_UNAVAILABLE = "Data unavailable";
 export const ANSWER_UNVERIFIED_CODE = "answer_unverified";
@@ -65,7 +67,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean; /** F6: the engine signs the plan and price answer (key page "price":1). */ price: boolean };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean; /** F6: the engine signs the plan and price answer (key page "price":1). */ price: boolean; /** M3: the engine signs the customer Move-In doors (key page "movein":1). */ movein: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -93,9 +95,9 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number; movein?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1 };
+  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1 };
 }
 
 export function resetAnswerKeys(): void {
@@ -320,6 +322,22 @@ export async function engineSignsPrice(fetchFn: (u: string, i?: RequestInit) => 
   try {
     if (!keysPromise) keysPromise = loadKeys({ fetchFn, base: BASE } as VerifyDeps);
     return (await keysPromise).price === true;
+  } catch {
+    keysPromise = null;
+    return false;
+  }
+}
+
+/** M3: is this one of the customer's own Move-In doors? */
+export function isMoveinVerified(procedure: string): boolean {
+  return MOVEIN_VERIFIED.includes(procedure.replace(/^\//, ""));
+}
+
+/** M3: does the engine sign the customer Move-In doors (key page "movein":1)? False for an older engine, or when the key page can not be read. */
+export async function engineSignsMovein(fetchFn: (u: string, i?: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): Promise<boolean> {
+  try {
+    if (!keysPromise) keysPromise = loadKeys({ fetchFn, base: BASE } as VerifyDeps);
+    return (await keysPromise).movein === true;
   } catch {
     keysPromise = null;
     return false;

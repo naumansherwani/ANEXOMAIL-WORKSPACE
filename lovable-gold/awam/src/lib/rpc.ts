@@ -13,7 +13,7 @@
 
 import { ApiError, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
-import { engineHasAccountDoors, engineSignsPrice, isAfterVerified, isPriceVerified, isVerifiedProcedure, rpcVerified, verificationNotTried } from "./answer-verify";
+import { engineHasAccountDoors, engineSignsMovein, engineSignsPrice, isAfterVerified, isMoveinVerified, isPriceVerified, isVerifiedProcedure, rpcVerified, verificationNotTried } from "./answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -45,6 +45,16 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   // F6 "Verified price only" (his 17 Dec 2026 word): the plan and price answer carries the four proofs when the engine signs it. An answer that
   // arrived and failed its check is Data unavailable, so no unverified price is ever shown; if the check can not even be tried the plain road answers.
   if (isPriceVerified(procedure) && sessionToken.get() && (await engineSignsPrice())) {
+    try {
+      return await rpcVerified<T>(procedure, input);
+    } catch (e) {
+      if (!verificationNotTried(e)) throw e;
+    }
+  }
+
+  // M3 (21 Dec 2026): the customer's own Move-In doors (deal, answers, plan reply) carry the four proofs when the engine signs them. An answer that
+  // arrived and failed its check is Data unavailable and a write is never repeated on another road; if the check can not even be tried the plain road answers.
+  if (isMoveinVerified(procedure) && sessionToken.get() && (await engineSignsMovein())) {
     try {
       return await rpcVerified<T>(procedure, input);
     } catch (e) {
