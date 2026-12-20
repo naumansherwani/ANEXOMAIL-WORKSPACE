@@ -344,26 +344,14 @@ function AboutPage() {
               </p>
               <p>Thank you for giving ANEXOMAIL a chance.</p>
 
-              <p className="pt-2">And there is something else we are building.</p>
-              <p>We have not opened this door yet.</p>
+              <p className="pt-2">There is one more thing we are building.</p>
               <p className="text-base font-semibold text-foreground">
-                ANEXOMAIL AI is coming soon. We call him Leo.
+                ANEXOMAIL AI is coming soon.
               </p>
               <p>
-                Leo will not simply sit beside your inbox and answer questions. He is being built to
-                understand the work happening inside it — the conversations, the context, the
-                commitments, the meetings, the follow-ups and the things that should never be
-                forgotten.
-              </p>
-              <p>
-                You will be able to ask. You will be able to write. You will be able to search. You
-                will be able to turn conversations into action.
-              </p>
-              <p>And eventually, you may find yourself wondering how you ever worked without it.</p>
-              <p>
-                We are keeping the door closed for now because we would rather release something
-                worth waiting for than release an unfinished promise. When the door opens, you will
-                understand why we kept it closed.
+                It is a separate product with its own door, and it is not open yet. We would rather
+                release something worth waiting for than an unfinished promise. Your email plan does
+                not depend on it and does not include it.
               </p>
               <p className="text-base font-semibold text-foreground">
                 Your communication. Your data. Your choice. You own it. This is your own workspace.

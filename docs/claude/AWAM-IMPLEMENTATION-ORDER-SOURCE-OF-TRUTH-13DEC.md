@@ -481,3 +481,23 @@ Found too: the Move-In ladder movein_price_for (500, 1500, 2000, 3000) is not th
 
 Web (Rule 52, page read 21 Dec 2026): Microsoft FastTrack data migration runs Plan, Configure, Schedule, Migrate, Monitor and report; the customer schedules the events and gets status reports. Applied: the customer's own date window (M3) and a status line per stage (M2, M4).
 Gate ids BL-AWAM-MOVEIN-1..4 are written WITH their code (the gate looks into the code).
+
+### 21 Dec 2026 02:0x MOVE-IN: WHAT BELONGS TO THE HUB AND WHAT TO THE AWAM CUSTOMER PAGE (read from the repo, decided; not subphases, no new numbers; his 01:39 word: "HUB KO KYA CHAIYE HAIN YEH BHI REPO MAIN READ KERO")
+
+Read in full: docs/claude/MOVE-IN-SYSTEM-PLAN-24NOV.md (his 24 Nov plan, 11 stages, pilot, customer and staff views), docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md section 8b (his 20 Dec advice, steps 1 to 6), the OS-IMPORT-CONNECT-PLAN and D6-CARDS-LIST (B7 card, C1 queue), the phase 37 SQL (stages, legs, runbook, exceptions, evidence bundle, customer view, cockpit) and the live routes (server/routes/movein.ts, src/routes/app.movein.tsx). Nothing was found that contradicts the split below; his 4 Dec word keeps Managed Move-In OFF the founder side, so it is Hub (Resolution Hub, Folder 8 phase P) and the awam customer page only.
+
+| What | Where | Why (from the repo) |
+|---|---|---|
+| Pay for Move-In, the deal opens by itself, price actually paid, slot or waitlist said plainly | AWAM engine (M1, SQL E251) | design 8b steps 1 and 2; a paid customer must never wait for a person to open a case |
+| "Move-In booked, step N of 11", stage, cut-over window, mailboxes verified, DNS proof, what the customer must do next | AWAM customer page app.movein (M2) | plan section 5, customer view: request, agreed scope, current stage, cut-over, verification, handover; movein_customer_view exists |
+| The few questions the move needs (old provider, mailbox count, a date window) and secure access that can be revoked, never a password by email | AWAM customer page (M3) | plan sections 1 and 6; FastTrack web read 21 Dec |
+| Signed receipt at every stage change (Ed25519 AND ML-DSA-65) | AWAM engine, shown on the customer page (M4) | plan section 6 audit proof; design 8b step 5 |
+| Queue by stage, one named owner, checklist, deadlines, escalation, evidence | HUB (Resolution Hub), card B7 "Move-in board" and the movein queue (C1) | plan section 5 staff view; D6 card list |
+| Counts only on the Hub card (open, stuck over 24 h, waiting for the customer, due this month, capacity left) | HUB card, M5, ON HIS WORD | his 4 Dec law: Hub shows numbers, never mail content, subject or address |
+| Looking inside one company's move | HUB, ONLY after the customer approves with his passkey through the existing support-access door; every look is a line on the company chain | design 8b step 4; ORG-S4 pattern; staff never write company tables directly |
+| The Rust IMAP migrator run by staff, pilot first, then the rest, old provider not closed at once | HUB side engine (Folder 8 phase P), same engine as the self-serve import page, one sealed receipt | plan notes 2 and 4; waits for Folder 8 |
+| Policy still open (data-size limits per quote, which data moves, failed or partial move, support after cut-over) | HIS WORD before a customer is shown a final scope | plan last paragraph; kept as open policy items |
+
+Order inside my work, unchanged: M1 (E251), M2, M3, M4 in the awam engine and page, then M5 the Hub card on his word. Nothing of the Hub side is built now (Hub freeze keeps its files closed).
+Finding for his word: the sold Move-In product on Polar charges the full band price, while the Move-In page and the Plans FAQ say half when the plan is accepted and half the working day after cut-over (phase 37 has two legs, deposit and final). M1 marks both legs paid by the one payment; the public wording should then say what really happens. Which of the two is true is his word, text is not changed.
+Also done in the same step (public site): Plans FAQ now has Business Premium, Business Max and which plan a large company chooses; About says ANEXOMAIL AI is coming soon in four short lines; the AI page no longer shows plans, prices, credit top-ups or the wallet example (SHOW_AI_PLANS = false in src/routes/ai.tsx, code kept).

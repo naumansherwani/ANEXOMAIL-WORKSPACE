@@ -268,8 +268,20 @@ const faqs = [
     a: "No. You bring the company address you already own, we generate every record it needs, and nothing else is charged for.",
   },
   {
+    q: "What is Business Premium?",
+    a: "Business Premium is £21,000 a month for the whole company, or £210,000 a year, for up to 7,000 people. It has 70TB of shared storage, 100MB attachments, 350TB of monthly transfer, unlimited booking links and meeting rooms, and a support reply within 12 hours.",
+  },
+  {
+    q: "What is Business Max?",
+    a: "Business Max is £125,000 a month for the whole company, for very large organisations, with unlimited people. It has 250TB of shared storage, 250MB attachments, 500TB of monthly transfer, ANEXOChat files up to 10GB and a support reply within 12 hours. Both plans keep your own company domain and all the workspace features of the plans below them.",
+  },
+  {
+    q: "Which plan should a large company choose?",
+    a: "Count the people who need their own sign-in. Up to 5 is Basic, up to 20 is Pro, up to 60 is Business, up to 570 is Business Pro, up to 7,000 is Business Premium, and above that is Business Max. Every plan is one flat price for the whole company, so you can move up at any time without changing your address.",
+  },
+  {
     q: "Is there AI in these plans?",
-    a: "No. Basic, Pro, Business, Business Pro, Business Premium and Business Max are email and workspace only. Nothing in your mail is used to train anything.",
+    a: "No. Basic, Pro, Business, Business Pro, Business Premium and Business Max are email and workspace only. ANEXOMAIL AI is a separate product that is coming soon. Nothing in your mail is used to train anything.",
   },
   {
     q: "How does the Managed Move-In deposit work?",

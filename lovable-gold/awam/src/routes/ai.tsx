@@ -24,17 +24,17 @@ import { AI_PRICED_PLANS, priceFor, type BillingCycle } from "@/lib/plans";
 export const Route = createFileRoute("/ai")({
   head: () => ({
     meta: [
-      { title: "ANEXOMAIL AI — AI credits, wallet and plans from £400/mo" },
+      { title: "ANEXOMAIL AI — coming soon" },
       {
         name: "description",
         content:
-          "ANEXOMAIL AI is a separate AI workspace with LEO: chat, studio, knowledge and automation. Plans from £400/month with 1,200 AI credits, pre-flight estimates and a receipt for every action.",
+          "ANEXOMAIL AI is a separate AI workspace with LEO: chat, studio, knowledge and automation. It is coming soon and not open to the public yet.",
       },
-      { property: "og:title", content: "ANEXOMAIL AI — plans from £400/month" },
+      { property: "og:title", content: "ANEXOMAIL AI — coming soon" },
       {
         property: "og:description",
         content:
-          "A dedicated AI workspace with a real credit wallet: pre-flight estimates, receipts and no hidden deductions.",
+          "A dedicated AI workspace, coming soon: pre-flight estimates, receipts and no hidden deductions.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -42,6 +42,13 @@ export const Route = createFileRoute("/ai")({
   }),
   component: AiPage,
 });
+
+/**
+ * AI plans and prices are hidden on the public site (his word, 21 Dec 2026: "ai ke plan packages ko hide kero,
+ * yeh plans ab nahi dekhay"). The plan cards, the price line, the top-up buttons and the wallet example stay in the
+ * code below and come back by setting this to true on his word. AI is coming soon; nothing here is sold yet.
+ */
+const SHOW_AI_PLANS = false;
 
 const fadeUp = {
   initial: { opacity: 0, y: 18 },
@@ -140,11 +147,11 @@ function AiPage() {
               transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted-foreground"
             >
-              A dedicated AI workspace with credits you can actually see. LEO reads the thread,
-              writes the reply in your voice, pulls out the tasks — and shows you the cost of every
-              answer before you spend a penny.
+              ANEXOMAIL AI is coming soon. It is a separate product, built around LEO, and it is not
+              open yet. When it opens, you will see exactly what it does before you use it.
             </motion.p>
 
+            {SHOW_AI_PLANS && (
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -165,12 +172,13 @@ function AiPage() {
                 <Wallet className="size-4" /> Buy AI credits
               </button>
             </motion.div>
+            )}
 
             <p className="mt-5 text-xs text-muted-foreground">
-              Not open to the public yet · from {gbp(400)}/month with 1,200 AI credits · 10
-              complimentary credits per cycle · your mailbox never pauses.
+              Not open to the public yet · coming soon · your mailbox never pauses.
             </p>
 
+            {SHOW_AI_PLANS && (
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
@@ -182,6 +190,7 @@ function AiPage() {
                 Example of the wallet you get inside the AI workspace.
               </p>
             </motion.div>
+            )}
           </div>
         </section>
 
@@ -212,7 +221,8 @@ function AiPage() {
           </div>
         </section>
 
-        {/* Plans */}
+        {/* Plans (hidden while SHOW_AI_PLANS is false) */}
+        {SHOW_AI_PLANS && (
         <section id="plans" className="scroll-mt-24 py-20 md:py-24">
           <div className="ax-container">
             <p className="ax-eyebrow">AI plans</p>
@@ -324,6 +334,7 @@ function AiPage() {
             </motion.div>
           </div>
         </section>
+        )}
 
         {/* Feature groups */}
         <section className="border-t border-border bg-card/40 py-20 md:py-24">
@@ -352,7 +363,8 @@ function AiPage() {
           </div>
         </section>
 
-        {/* Credit model */}
+        {/* Credit model (hidden while SHOW_AI_PLANS is false) */}
+        {SHOW_AI_PLANS && (
         <section className="py-20 md:py-24">
           <div className="ax-container grid gap-10 lg:grid-cols-[1fr_1.1fr]">
             <div>
@@ -411,6 +423,7 @@ function AiPage() {
             </div>
           </div>
         </section>
+        )}
 
         {/* CTA */}
         <section className="border-t border-border bg-card/40 py-16">
