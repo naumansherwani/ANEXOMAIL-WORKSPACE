@@ -73,6 +73,7 @@ docs/cursor-work/server/axum-upgrade.sh
 docs/cursor-work/server/axum8_patch.py
 docs/cursor-work/server/b5-sandbox-proof.py
 docs/cursor-work/server/b6-sandbox-proof.py
+docs/cursor-work/server/bak-look.sh
 docs/cursor-work/server/basic-gate-probe.sh
 docs/cursor-work/server/billing-look.sh
 docs/cursor-work/server/bizpro-login-fix.sh
