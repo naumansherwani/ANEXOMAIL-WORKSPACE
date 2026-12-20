@@ -25,7 +25,7 @@ NODE=$(hostname -s 2>/dev/null | tr -cd 'a-zA-Z0-9-'); NODE="${NODE:-server}"
 REMOTE_ROOT="anexomail-bak-move/$NODE"
 mkdir -p "$WORK" 2>/dev/null; chmod 700 "$WORK" 2>/dev/null
 SSHO=(-p 23 -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KNOWN" -o GlobalKnownHostsFile=/dev/null -o ControlMaster=auto -o ControlPath="$WORK/cm-%r@%h" -o ControlPersist=120)
-box(){ ssh "${SSHO[@]}" "$BOXUSER@$BOXHOST" "$@"; }
+box(){ ssh -n "${SSHO[@]}" "$BOXUSER@$BOXHOST" "$@"; }   # -n: ssh never reads the loop list from stdin (rec830 fix: the first run moved only 1 file)
 mb(){ awk -v b="$1" 'BEGIN{printf "%.1f", b/1048576}'; }
 
 echo "== mode: $([ "$APPLY" = 1 ] && echo 'APPLY (moves files)' || echo 'DRY RUN (only the list, nothing changes)')"
@@ -67,7 +67,7 @@ fi
 echo "== 3/4 moving (copy, SHA-256 on the box, then remove the local copy)"
 MOVED="$WORK/moved-$(date -u +%Y%m%dT%H%M%SZ).tsv"; : > "$MOVED"
 ok=0; bad=0; freed=0
-while IFS=$'\t' read -r SIZE P; do
+while IFS=$'\t' read -r SIZE P <&3; do
   [ -f "$P" ] || continue
   case "$P" in */src/*|/etc/*|/root/*) continue;; esac
   R="$REMOTE_ROOT$P"; RD="${R%/*}"
@@ -80,7 +80,7 @@ while IFS=$'\t' read -r SIZE P; do
   if [ "$B" = "$L" ]; then
     rm -f -- "$P" && { ok=$((ok+1)); freed=$((freed+SIZE)); printf '%s\t%s\t%s\t%s\n' "$P" "$SIZE" "$L" "$R" >> "$MOVED"; }
   else bad=$((bad+1)); echo "   KEPT (SHA-256 on the box did not match): $P"; fi
-done < "$LIST"
+done 3< "$LIST"
 scp -q -P 23 -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KNOWN" -o GlobalKnownHostsFile=/dev/null -o ControlPath="$WORK/cm-%r@%h" "$MOVED" "$BOXUSER@$BOXHOST:$REMOTE_ROOT/${MOVED##*/}" 2>/dev/null \
   && echo "   the list of moved files is also on the box: $REMOTE_ROOT/${MOVED##*/}"
 echo "   moved $ok files ($(mb $freed) MB freed); kept on the server because of a problem: $bad"
