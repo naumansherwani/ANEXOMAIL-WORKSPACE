@@ -54,3 +54,8 @@ Web search (20 Dec 2026, Polar order object read in own words: amounts in cents,
 | P4-6 | a damaged journal never stops the engine: mirror takes over, or a new segment names the damaged files | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-6 | IN CODE, not installed |
 | P4-7 | every journal line is written to two files | server/rust/polar-payment/journal.rs | BL-AWAM-BILL-P4-7 | IN CODE, not installed |
 | P8-6 | engine install from origin/main without a git pull | docs/cursor-work/server/polar-engine-install.sh | BL-AWAM-BILL-P8-6 | IN CODE, not installed |
+| P2-6 | a payment message is never acknowledged unless it is on disk: unwritable journal folder = 503 so Polar delivers again | server/rust/polar-payment/walguard.rs | BL-AWAM-BILL-P2-6 | IN CODE, not installed |
+| P2-7 | a spare copy of the refused message (signature headers and exact bytes, mode 600) and its replay into the same door | server/rust/polar-payment/walguard.rs | BL-AWAM-BILL-P2-7 | IN CODE, not installed |
+| P2-8 | the guard is wired by added lines only (layer, task, /ready/wal) | server/rust/polar-payment/main.rs | BL-AWAM-BILL-P2-8 | IN CODE, not installed |
+| P8-7 | the install hands the journal and key folders to the engine's own user and proves it can write | server/rust/polar-payment/deploy.sh | BL-AWAM-BILL-P8-7 | IN CODE, not installed |
+| P8-8 | the install prints the disk state and a WRITABLE or NOT writable verdict | server/rust/polar-payment/deploy.sh | BL-AWAM-BILL-P8-8 | IN CODE, not installed |

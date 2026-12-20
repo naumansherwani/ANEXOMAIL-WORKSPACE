@@ -1097,6 +1097,7 @@ server/rust/polar-payment/pcp-call.sh
 server/rust/polar-payment/pcp.rs
 server/rust/polar-payment/polarpayments.Caddyfile
 server/rust/polar-payment/test-event.sh
+server/rust/polar-payment/walguard.rs
 server/rust/promx_core.rs
 server/rust/promx_glue.rs
 server/rust/q_anchor_vector.json

@@ -95,6 +95,7 @@ mod pcp;
 mod checks;
 mod journal;
 mod activate;
+mod walguard;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -399,6 +400,7 @@ async fn main() -> anyhow::Result<()> {
     tokio::spawn(replace_loop(state.clone()));
     // P1: the account turns on when Polar says paid (own task, reads wal/done only)
     tokio::spawn(activate::run(state.clone()));
+    tokio::spawn(walguard::run());
 
     // INTERNAL raaste: sirf localhost se, proxy se nahi; paisa/user wale raaste muhar ke saath.
     let internal = Router::new()
@@ -417,9 +419,11 @@ async fn main() -> anyhow::Result<()> {
         .route("/ready/activation", get(activate::ready))
         .route("/metrics/activation", get(activate::metrics))
         .route("/keys/activation", get(activate::keys))
+        .route("/ready/wal", get(walguard::ready))
         .route("/api/v1/polar-webhook", post(handle_polar_webhook))
         .merge(internal)
         .layer(tower_http::cors::CorsLayer::permissive())
+        .layer(axum::middleware::from_fn(walguard::guard))
         .with_state(state);
 
     let port: u16 = env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(3400);

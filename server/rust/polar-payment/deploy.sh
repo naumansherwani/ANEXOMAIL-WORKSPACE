@@ -47,6 +47,46 @@ for f in checks.rs journal.rs activate.rs; do
   echo "    synced: $ENGINE_DIR/src/$f"
 done
 
+# P8 AW-BILL (20 Dec 2026, his word: FIX IT ROOT SE): the engine must OWN what it writes.
+# This script runs as root, so the folders it makes are root's; the engine runs as its own
+# user (pm2) and then cannot write its payment journal or make its key folder. Added lines only.
+#OWN-BEGIN
+for f in walguard.rs; do
+  if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
+  cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
+  echo "    synced: $ENGINE_DIR/src/$f"
+done
+envval() { [ -f "$ENGINE_DIR/.env" ] && grep -E "^$1=" "$ENGINE_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '[:space:]' | tr -d '"' || true; }
+WAL_REAL="$(envval WAL_DIR)"; WAL_REAL="${WAL_REAL:-$ENGINE_DIR/wal}"
+KEY_REAL="$(envval ACTIVATION_KEY_DIR)"; KEY_REAL="${KEY_REAL:-$(dirname "$WAL_REAL")/keys}"
+ENG_UID=""
+ENG_PID="$(pm2 pid "$PM2_NAME" 2>/dev/null | tail -1 | tr -d '[:space:]' || true)"
+case "$ENG_PID" in ''|0|*[!0-9]*) ENG_PID="" ;; esac
+if [ -n "$ENG_PID" ]; then ENG_UID="$(ps -o uid= -p "$ENG_PID" 2>/dev/null | tr -d '[:space:]' || true)"; fi
+case "$ENG_UID" in *[!0-9]*) ENG_UID="" ;; esac
+OWN_OK=1
+if [ -n "$ENG_UID" ] && [ "$ENG_UID" != "0" ]; then
+  ENG_GID="$(id -g "$ENG_UID" 2>/dev/null || echo "$ENG_UID")"
+  ENG_NAME="$(id -nu "$ENG_UID" 2>/dev/null || echo "$ENG_UID")"
+  mkdir -p "$WAL_REAL/pending" "$WAL_REAL/done" "$WAL_REAL/dead" "$WAL_REAL/rejects" "$WAL_REAL/activated" "$WAL_REAL/journal" "$WAL_REAL/spool" "$KEY_REAL"
+  chown -R "$ENG_UID:$ENG_GID" "$WAL_REAL" "$KEY_REAL"
+  chmod 700 "$KEY_REAL"
+  echo "==> owner: engine runs as $ENG_NAME; its journal folder and key folder now belong to it"
+  for d in "$WAL_REAL/pending" "$WAL_REAL/journal" "$WAL_REAL/activated" "$KEY_REAL"; do
+    if command -v runuser >/dev/null 2>&1; then
+      if runuser -u "$ENG_NAME" -- sh -c 'f="$1/.own.$$"; : > "$f" && rm -f "$f"' sh "$d" 2>/dev/null; then echo "    can write: $d"; else echo "!!! engine user still CANNOT write: $d (see the disk line below)"; OWN_OK=0; fi
+    fi
+  done
+else
+  echo "==> owner: engine user not seen yet or root (nothing to hand over)"
+fi
+DISK_FREE_KB="$(df -Pk "$WAL_REAL" 2>/dev/null | awk 'NR==2 {print $4}')"
+DISK_USE="$(df -Pk "$WAL_REAL" 2>/dev/null | awk 'NR==2 {print $5}')"
+echo "==> disk under the journal: used ${DISK_USE:-?}, free ${DISK_FREE_KB:-?} kB"
+case "${DISK_FREE_KB:-0}" in ''|*[!0-9]*) DISK_FREE_KB=0 ;; esac
+if [ "$DISK_FREE_KB" -lt 204800 ]; then echo "!!! DISK NEARLY FULL: under 200 MB free. A full disk also stops the payment journal; free space is needed (nothing was deleted by this script)."; fi
+#OWN-END
+
 if [ ! -f "$ENGINE_DIR/.env" ]; then
   echo "!!! $ENGINE_DIR/.env maujood nahi — secrets ke baghair engine nahi chalegi."
   echo "!!! docs/polar-rust-payment.md ka .env block bharo, phir yeh script dobara chalao."
@@ -105,6 +145,8 @@ echo -n "  health : "; curl -s "http://127.0.0.1:$PORT_LOCAL/health"  || echo "D
 echo -n "  ready  : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready"   || echo "DOWN"; echo
 echo -n "  metrics: "; curl -s "http://127.0.0.1:$PORT_LOCAL/metrics" || echo "DOWN"; echo
 echo -n "  activation: "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/activation" || echo "DOWN"; echo
+echo -n "  wal    : "; WAL_ANS="$(curl -s "http://127.0.0.1:$PORT_LOCAL/ready/wal" || true)"; echo "${WAL_ANS:-DOWN}"
+case "$WAL_ANS" in *'"wal_writable":true'*) echo "  VERDICT: payment journal WRITABLE (a payment message is stored before it is acknowledged)";; *) echo "!!! VERDICT: payment journal NOT writable. Payment messages are refused with 503 (Polar delivers them again); nothing is lost, but fix the owner or the disk.";; esac
 echo "==> public second-ingress checks (DNS must already point to 62.238.98.98)"
 echo -n "  health : "; curl -fsS --connect-timeout 5 "https://polarpayments.anexomail.com/health" || echo "DNS/TLS NOT READY"; echo
 echo -n "  h3 ad  : "; curl -fsSI --connect-timeout 5 "https://polarpayments.anexomail.com/health" | grep -i '^alt-svc:' || echo "Alt-Svc not visible yet"
