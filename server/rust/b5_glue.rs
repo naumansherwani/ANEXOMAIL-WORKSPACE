@@ -38,6 +38,8 @@ pub fn owns(proc: &str) -> bool {
         "movein.deal"
             | "movein.answers.set"
             | "movein.plan.reply"
+            | "movein.receipts"
+            | "movein.receipt"
             | "outbox.send"
             | "founder.movein.cockpit"
             | "founder.movein.deal"
@@ -407,6 +409,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> axum::response:
         "movein.deal" => customer_deal(&id, input).await,
         "movein.answers.set" => m3_answers_set(&id, input).await,
         "movein.plan.reply" => m3_plan_reply(&id, input).await,
+        "movein.receipts" => m4_receipts(&id, input).await,
+        "movein.receipt" => m4_receipt(&id, input).await,
         "outbox.send" => outbox_send(&id, input).await,
         "founder.movein.cockpit" => match crate::sb_rpc("movein_cockpit", json!({})).await {
             Ok(d) => crate::ok(d).into_response(),
@@ -537,6 +541,119 @@ async fn m3_plan_reply(uid: &str, input: &Value) -> axum::response::Response {
         "movein_plan_reply252",
         crate::sb_rpc("movein_plan_reply252", json!({ "_deal": deal, "_user": uid, "_reply": reply, "_note": note_v })).await,
     )
+}
+
+/// M4: the signed head of one customer chain ("stage" = every step, E253; "m3" = the answers, E252). What SQL says must be signed now is signed by the engine
+/// (Ed25519 AND ML-DSA-65) and kept ONCE per size (E253 movein_head_store253: the database recomputes size, root and SHA-512 before it keeps it).
+/// Null when the chain is empty or E253 is not installed. A head the engine can not sign comes back without a signature, and the browser then shows no tick.
+async fn movein_signed_head(chain: &str) -> Value {
+    if !c::movein_chain_ok(chain) {
+        return Value::Null;
+    }
+    let now = match crate::sb_rpc("movein_head_now253", json!({ "_chain": chain })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => v,
+        _ => return Value::Null,
+    };
+    let size = now.get("tree_size").and_then(|x| x.as_i64()).unwrap_or(0);
+    if size <= 0 {
+        return Value::Null;
+    }
+    let root = js_str(now.get("root"));
+    let last512 = js_str(now.get("last512"));
+    let text = c::movein_head_text(chain, size, &root, &last512);
+    // the text must be exactly the database's own text (the browser checks the size and the root inside it)
+    if js_str(now.get("text")) != text || !c::movein_is_hex(&root, 64) || !c::movein_is_hex(&last512, 128) {
+        eprintln!("b5: movein head text of the database differs from the engine's; no head is signed");
+        return Value::Null;
+    }
+    let Some(nonce) = c::movein_head_nonce(&root) else { return Value::Null };
+    let mut sig = js_str(now.get("sig"));
+    if !c::movein_sig_shape_ok(&sig) {
+        sig = match crate::ansign_glue::sign_statement(c::MOVEIN_HEAD_PATH, &nonce, text.as_bytes()) {
+            Some(s) if c::movein_sig_shape_ok(&s) => s,
+            _ => String::new(),
+        };
+        if !sig.is_empty() {
+            match crate::sb_rpc("movein_head_store253", json!({ "_chain": chain, "_size": size, "_root": root, "_last512": last512, "_sig": sig })).await {
+                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {}
+                Ok(v) => eprintln!("b5: movein head not kept: {}", js_str(v.get("error"))),
+                Err(e) => eprintln!("b5: movein head not kept: {}", e.chars().take(160).collect::<String>()),
+            }
+        }
+    }
+    json!({ "chain": chain, "tree_size": size, "root": root, "last512": last512, "text": text,
+            "sig": if sig.is_empty() { Value::Null } else { json!(sig) }, "nonce": nonce, "path": c::MOVEIN_HEAD_PATH })
+}
+
+/// M4: the steps of the customer's own deal (every change one line of the E253 chain) and the signed head of that chain.
+async fn m4_receipts(uid: &str, input: &Value) -> axum::response::Response {
+    if !c::uuid_shape_ok(uid) {
+        return fail(StatusCode::UNAUTHORIZED, "unauthorized", "Session invalid");
+    }
+    let deal = js_str(input.get("id"));
+    if !c::uuid_shape_ok(&deal) {
+        return fail(StatusCode::NOT_FOUND, "not_found", "We could not find this move in your account.");
+    }
+    match crate::sb_rpc("movein_stage_lines253", json!({ "_deal": deal, "_user": uid })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {
+            // sign the newest heads now so every step already on the chain has its receipt (off the database's own answer; nothing is invented)
+            let head = movein_signed_head("stage").await;
+            let _ = movein_signed_head("m3").await;
+            crate::ok(json!({ "lines": v.get("lines").cloned().unwrap_or(json!([])), "gaps": v.get("gaps").cloned().unwrap_or(json!(0)), "head": head })).into_response()
+        }
+        Ok(_) => fail(StatusCode::NOT_FOUND, "not_found", "We could not find this move in your account."),
+        Err(e) => {
+            if e.contains("PGRST202") || e.contains("Could not find the function") {
+                return fail(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This step is not available yet. Please try again a little later.");
+            }
+            db_fail("movein_stage_lines253", e)
+        }
+    }
+}
+
+/// M4: one receipt: the line, its RFC 9162 inclusion proof and the signed head of the SAME size (so proof and head always agree).
+/// chain "stage" = a step of the deal (E253), chain "m3" = an answer or reply of the customer (E252).
+async fn m4_receipt(uid: &str, input: &Value) -> axum::response::Response {
+    if !c::uuid_shape_ok(uid) {
+        return fail(StatusCode::UNAUTHORIZED, "unauthorized", "Session invalid");
+    }
+    let deal = js_str(input.get("id"));
+    let chain = js_str(input.get("chain"));
+    let seq = input.get("seq").and_then(|x| x.as_i64()).unwrap_or(0);
+    if !c::uuid_shape_ok(&deal) || !c::movein_chain_ok(&chain) || !c::receipt_seq_ok(seq) {
+        return fail(StatusCode::NOT_FOUND, "not_found", "We could not find this receipt in your account.");
+    }
+    let head = movein_signed_head(&chain).await;
+    let r = if chain == "stage" {
+        crate::sb_rpc("movein_stage_receipt253", json!({ "_deal": deal, "_user": uid, "_seq": seq })).await
+    } else {
+        crate::sb_rpc("movein_m3_receipt252", json!({ "_deal": deal, "_user": uid, "_seq": seq })).await
+    };
+    match r {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {
+            if chain == "stage" {
+                return crate::ok(v).into_response();
+            }
+            // the answers chain: its proof is against the size of now; the head must be of that very size, else no head (the browser shows no tick)
+            let size = v.get("tree_size").and_then(|x| x.as_i64()).unwrap_or(0);
+            let head = if head.get("tree_size").and_then(|x| x.as_i64()) == Some(size) && head.get("sig").map(|s| s.is_string()) == Some(true) { head } else { Value::Null };
+            crate::ok(json!({ "seq": v.get("seq"), "leaf": v.get("h256"), "index": seq - 1, "tree_size": size, "root": v.get("root"),
+                              "path": v.get("path").cloned().unwrap_or(json!([])), "head": head })).into_response()
+        }
+        Ok(v) => {
+            let code = js_str(v.get("error"));
+            if code == "not_signed_yet" {
+                return fail(StatusCode::CONFLICT, "not_signed_yet", "This receipt is being signed. Please try again in a moment.");
+            }
+            fail(StatusCode::NOT_FOUND, "not_found", "We could not find this receipt in your account.")
+        }
+        Err(e) => {
+            if e.contains("PGRST202") || e.contains("Could not find the function") {
+                return fail(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This step is not available yet. Please try again a little later.");
+            }
+            db_fail("movein receipt", e)
+        }
+    }
 }
 
 /// Customer portal: the caller's newest deal, or one explicit deal they own.
@@ -1247,4 +1364,24 @@ async fn founder_command() -> axum::response::Response {
         "money": money,
     }))
     .into_response()
+}
+
+#[cfg(test)]
+mod m4_tests {
+    use crate::b5_core as c;
+
+    /// M4 cross vector (21 Dec 2026): a REAL head of SQL E253 (scratch database, a made-up deal with three steps), signed by the engine code with the fixed test
+    /// keys of ansign_glue (the same public keys as web-wasm/src/answer_vector.txt); written to web-wasm/src/movein_vector.txt and checked by the browser kernel in
+    /// src/lib/movein-receipt.test.ts.
+    #[test]
+    fn print_movein_head_vector_for_the_kernel() {
+        let k = crate::ansign_glue::keys_from_seeds(&[7u8; 32], &[9u8; 32]);
+        let root = "51762a5471987b3d1770e4f02565f38ee8c91c01c01ffb3eb0239ab96a4c489c";
+        let last512 = "2fc08c1c36868914eb72ed69a9a0426575d0d4cede27a82ea6f96bc5331fcdac7ca142f0c3e48c16426e40ab25fccb53309dd8e3caf87b6b65972149acb13fbb";
+        let text = c::movein_head_text("stage", 3, root, last512);
+        let nonce = c::movein_head_nonce(root).unwrap();
+        let sig = crate::ansign_glue::sign_header(&k, "STATEMENT", c::MOVEIN_HEAD_PATH, &nonce, 1_797_800_000, text.as_bytes(), Some([8u8; 32])).unwrap();
+        assert!(c::movein_sig_shape_ok(&sig));
+        println!("MOVEIN_HEAD_SIG={sig}");
+    }
 }

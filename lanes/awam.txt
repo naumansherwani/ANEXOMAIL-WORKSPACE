@@ -563,6 +563,7 @@ docs/cursor-work/sql/CHECK_E249.sql
 docs/cursor-work/sql/CHECK_E250.sql
 docs/cursor-work/sql/CHECK_E251.sql
 docs/cursor-work/sql/CHECK_E252.sql
+docs/cursor-work/sql/CHECK_E253.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -683,6 +684,7 @@ docs/cursor-work/sql/E24_account_deletion.sql
 docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql
 docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql
 docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql
+docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1347,6 +1349,7 @@ src/components/app/migrate/00-FOUNDER-TECH-RULE.md
 src/components/app/migrate/ImportMailPage.tsx
 src/components/app/movein/00-FOUNDER-TECH-RULE.md
 src/components/app/movein/MoveInM3Panel.tsx
+src/components/app/movein/MoveInReceipts.tsx
 src/components/app/org/00-FOUNDER-TECH-RULE.md
 src/components/app/org/EndAccess.tsx
 src/components/app/org/LedgerExport.tsx
@@ -1676,6 +1679,8 @@ src/lib/migration-report.ts
 src/lib/migration.ts
 src/lib/movein-m3.test.ts
 src/lib/movein-m3.ts
+src/lib/movein-receipt.test.ts
+src/lib/movein-receipt.ts
 src/lib/movein-stage.test.ts
 src/lib/movein-stage.ts
 src/lib/movein.ts

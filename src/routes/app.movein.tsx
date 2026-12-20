@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, Database } from "lucide-react";
 
 import { gbp, stateLabel, useMyMoveIn, RESULT_TONE } from "@/lib/movein";
 import { MoveInM3Panel } from "@/components/app/movein/MoveInM3Panel";
+import { MoveInReceipts } from "@/components/app/movein/MoveInReceipts";
 import { m3Usable } from "@/lib/movein-m3";
 import { paymentLines, slotLine, stageHeading, stageSegments, stageUsable } from "@/lib/movein-stage";
 
@@ -91,6 +92,7 @@ function MyMoveIn() {
           )}
 
           {d.id && m3Usable(d.m3) && <MoveInM3Panel dealId={d.id} m3={d.m3} />}
+          {d.id && <MoveInReceipts dealId={d.id} />}
 
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Reference" value={d.reference} />

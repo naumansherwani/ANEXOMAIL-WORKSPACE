@@ -679,6 +679,59 @@ pub fn m3_refusal_status(code: &str) -> u16 {
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// M4 (21 Dec 2026, his blueprint line "Har stage badalne par customer ko Ed25519 aur ML-DSA-65 se sign ki hui raseed"): pure rules of the signed receipts.
+// SQL E253 keeps the chain of every step and the heads; the engine signs a head (Ed25519 AND ML-DSA-65, ansign_glue::sign_statement) and the browser checks it.
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+/// The two M4 doors of the customer.
+pub const M4_PROCS: [&str; 2] = ["movein.receipts", "movein.receipt"];
+
+/// The path a head statement is signed for (the browser checks the same path).
+pub const MOVEIN_HEAD_PATH: &str = "/receipt/movein.head";
+
+/// Only the two customer chains have heads: the steps ("stage", E253) and the answers ("m3", E252).
+pub fn movein_chain_ok(chain: &str) -> bool {
+    chain == "stage" || chain == "m3"
+}
+
+pub fn movein_is_hex(s: &str, len: usize) -> bool {
+    s.len() == len && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// The text the engine signs for a head. Equal, byte for byte, to SQL movein_head_text253 and to the browser (movein-receipt.ts headText).
+pub fn movein_head_text(chain: &str, size: i64, root: &str, last512: &str) -> String {
+    format!("anexo-movein-head-v1\n{chain}\n{size}\n{root}\n{last512}")
+}
+
+/// The statement nonce of a head: the first 32 hex characters of its root. None when the root is not a root.
+pub fn movein_head_nonce(root: &str) -> Option<String> {
+    if movein_is_hex(root, 64) {
+        Some(root[..32].to_string())
+    } else {
+        None
+    }
+}
+
+/// A head the browser may check carries BOTH signatures in shape (v1.kid.ts.ed.pq), the same shape SQL keeps (calendar_record_sig_shape249).
+pub fn movein_sig_shape_ok(sig: &str) -> bool {
+    let p: Vec<&str> = sig.split('.').collect();
+    p.len() == 5
+        && p[0] == "v1"
+        && movein_is_hex(p[1], 16)
+        && (9..=12).contains(&p[2].len())
+        && p[2].bytes().all(|b| b.is_ascii_digit())
+        && (80..=100).contains(&p[3].len())
+        && (4000..=4500).contains(&p[4].len())
+        && p[3].bytes().chain(p[4].bytes()).all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+/// A line number of a receipt: a whole number from 1.
+pub fn receipt_seq_ok(n: i64) -> bool {
+    (1..=10_000_000).contains(&n)
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -979,5 +1032,21 @@ mod tests {
         assert_eq!(steps_done(11, "nobody"), 11);
         assert_eq!(steps_done(0, "nobody"), 0);
         assert_eq!(steps_done(99, "nobody"), 0);
+    }
+
+    #[test]
+    fn m4_head_text_nonce_and_shapes() {
+        assert_eq!(M4_PROCS, ["movein.receipts", "movein.receipt"]);
+        assert!(movein_chain_ok("stage") && movein_chain_ok("m3") && !movein_chain_ok("x") && !movein_chain_ok(""));
+        let root = "a".repeat(64);
+        let l512 = "b".repeat(128);
+        assert_eq!(movein_head_text("stage", 3, &root, &l512), format!("anexo-movein-head-v1\nstage\n3\n{root}\n{l512}"));
+        assert_eq!(movein_head_nonce(&root).unwrap(), "a".repeat(32));
+        assert!(movein_head_nonce("xyz").is_none());
+        let good = format!("v1.{}.1797800000.{}.{}", "a".repeat(16), "E".repeat(86), "Q".repeat(4412));
+        assert!(movein_sig_shape_ok(&good));
+        assert!(!movein_sig_shape_ok(&format!("v1.{}.1797800000.{}.", "a".repeat(16), "E".repeat(86))));
+        assert!(receipt_seq_ok(1) && !receipt_seq_ok(0) && !receipt_seq_ok(-3));
+        assert_eq!(MOVEIN_HEAD_PATH, "/receipt/movein.head");
     }
 }
