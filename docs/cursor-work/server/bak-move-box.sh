@@ -9,6 +9,11 @@
 # any src folder, anexvox or any other project of his. This script reads two files it does not change: the witness key and the pinned box host key.
 # KEEP: the newest 2 copies of every name stay on the server. A local copy is removed ONLY after the box holds the same bytes (SHA-256 checked on the box).
 # Every moved file is written to a list (local and on the box) with its size and SHA-256, so any file can be brought back with one scp line.
+# rec840 (his paste: client_loop: send disconnect: Connection reset; his word: CODES AUDIT KERO LOOPHOLE MILE AUTO FIX KERO):
+#   APPLY=1 now runs DETACHED from the SSH window (setsid nohup, its own copy of this script from origin/main, log file), so a dropped
+#   SSH connection can no longer stop it half way; a lock lets only one move run at a time; every moved line is written to the list
+#   BEFORE the local copy is removed, and the list is copied to the box every 25 files and at the end, so no moved file is ever
+#   without its record. bak-move-verify.sh (read only) proves each listed file is on the box with the same SHA-256.
 set -u
 FOLDERS=(/opt/anexomail-founder /opt/anexomail-desk /opt/anexomail-controlplane /opt/anexomail-customer-relay /opt/anexomail-rust/target/release)
 KEEP="${KEEP:-2}"; APPLY="${APPLY:-0}"
@@ -24,6 +29,22 @@ printf '%s' "$BOXHOST" | grep -Eq '^[a-z0-9-]+\.your-storagebox\.de$' || { echo 
 NODE=$(hostname -s 2>/dev/null | tr -cd 'a-zA-Z0-9-'); NODE="${NODE:-server}"
 REMOTE_ROOT="anexomail-bak-move/$NODE"
 mkdir -p "$WORK" 2>/dev/null; chmod 700 "$WORK" 2>/dev/null
+# DETACH (rec840): the moving part must survive a dropped SSH window. The script is fetched again from origin/main into $WORK
+# and started with setsid nohup; this window only prints where to watch. DETACHED=1 marks the copy that does the work.
+if [ "$APPLY" = 1 ] && [ "${DETACHED:-0}" != 1 ]; then
+  if git -C /opt/anexomail-web show origin/main:docs/cursor-work/server/bak-move-box.sh > "$WORK/run.sh" 2>/dev/null && [ -s "$WORK/run.sh" ]; then
+    chmod 700 "$WORK/run.sh"; LOGF="$WORK/move-$(date -u +%Y%m%dT%H%M%SZ).log"
+    APPLY=1 DETACHED=1 KEEP="$KEEP" setsid nohup bash "$WORK/run.sh" > "$LOGF" 2>&1 < /dev/null &
+    echo "== the move now runs on its own (it keeps running even if this SSH window closes)"
+    echo "   log: $LOGF"
+    echo "   watch it any time with the read-only progress line; check the box with the read-only verify line."
+    exit 0
+  fi
+  echo "   NOTE: could not fetch a detached copy; running in this window (keep it open)"
+fi
+trap '' HUP
+exec 9>"$WORK/move.lock"
+if ! flock -n 9; then echo "FAIL: another move is already running (lock $WORK/move.lock). Nothing changed."; exit 4; fi
 SSHO=(-p 23 -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KNOWN" -o GlobalKnownHostsFile=/dev/null -o ControlMaster=auto -o ControlPath="$WORK/cm-%r@%h" -o ControlPersist=120)
 box(){ ssh -n "${SSHO[@]}" "$BOXUSER@$BOXHOST" "$@"; }   # -n: ssh never reads the loop list from stdin (rec830 fix: the first run moved only 1 file)
 mb(){ awk -v b="$1" 'BEGIN{printf "%.1f", b/1048576}'; }
@@ -66,6 +87,8 @@ fi
 
 echo "== 3/4 moving (copy, SHA-256 on the box, then remove the local copy)"
 MOVED="$WORK/moved-$(date -u +%Y%m%dT%H%M%SZ).tsv"; : > "$MOVED"
+push_list(){ scp -q -P 23 -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KNOWN" -o GlobalKnownHostsFile=/dev/null -o ControlPath="$WORK/cm-%r@%h" "$MOVED" "$BOXUSER@$BOXHOST:$REMOTE_ROOT/${MOVED##*/}" < /dev/null 2>/dev/null; }
+trap 'push_list' EXIT
 ok=0; bad=0; freed=0
 while IFS=$'\t' read -r SIZE P <&3; do
   [ -f "$P" ] || continue
@@ -78,10 +101,13 @@ while IFS=$'\t' read -r SIZE P <&3; do
     bad=$((bad+1)); echo "   KEPT (copy failed): $P"; continue; fi
   B=$(box sha256sum "$R" 2>/dev/null | cut -d' ' -f1)
   if [ "$B" = "$L" ]; then
-    rm -f -- "$P" && { ok=$((ok+1)); freed=$((freed+SIZE)); printf '%s\t%s\t%s\t%s\n' "$P" "$SIZE" "$L" "$R" >> "$MOVED"; }
+    # record FIRST (rec840), then remove: a stop between the two leaves a listed file that is still also on the server, never an unlisted one
+    printf '%s\t%s\t%s\t%s\n' "$P" "$SIZE" "$L" "$R" >> "$MOVED" && sync -f "$MOVED" 2>/dev/null
+    if rm -f -- "$P"; then ok=$((ok+1)); freed=$((freed+SIZE)); [ $((ok % 25)) -eq 0 ] && push_list
+    else echo "   NOTE (listed, local copy could not be removed, it stays too): $P"; fi
   else bad=$((bad+1)); echo "   KEPT (SHA-256 on the box did not match): $P"; fi
 done 3< "$LIST"
-scp -q -P 23 -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KNOWN" -o GlobalKnownHostsFile=/dev/null -o ControlPath="$WORK/cm-%r@%h" "$MOVED" "$BOXUSER@$BOXHOST:$REMOTE_ROOT/${MOVED##*/}" 2>/dev/null \
+push_list \
   && echo "   the list of moved files is also on the box: $REMOTE_ROOT/${MOVED##*/}"
 echo "   moved $ok files ($(mb $freed) MB freed); kept on the server because of a problem: $bad"
 echo "   list on this server: $MOVED  (bring one back: scp -P 23 -i $KEY $BOXUSER@$BOXHOST:<box path> <server path>)"

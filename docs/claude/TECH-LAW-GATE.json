@@ -16682,6 +16682,9 @@
     {"id": "BL-AWAM-HETZNER-LAST-1", "file": "docs/claude/hetzner/USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md", "must": "LAST phase of the awam blueprint", "status": "planned", "why": "his 20 Dec 06:48 word: the per-user storage page is the last item, written in the Hetzner folder"},
     {"id": "BL-AWAM-HETZNER-LAST-2", "file": "docs/claude/hetzner/HETZNER-PLAN-LIMITS-AND-SCALE-20DEC.md", "must": "Har box mein max 100 sub-accounts", "status": "planned", "why": "his 20 Dec word: every line of the Hetzner limits and scale text saved in the Hetzner folder"},
     {"id": "BL-AWAM-BILL-P8-13", "file": "docs/cursor-work/server/bak-move-progress.sh", "must": "READ ONLY", "status": "planned", "why": "progress look while the box move runs (his paste: command stuck)"},
+    {"id": "BL-AWAM-BILL-P8-14", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "setsid nohup bash", "status": "planned", "why": "rec840: his SSH window dropped during APPLY=1; the move now runs detached with a lock so a dropped connection cannot stop it half way"},
+    {"id": "BL-AWAM-BILL-P8-15", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "record FIRST (rec840), then remove", "status": "planned", "why": "rec840: a moved file is listed before its local copy is removed and the list is copied to the box every 25 files, so no removed file is ever without its record"},
+    {"id": "BL-AWAM-BILL-P8-16", "file": "docs/cursor-work/server/bak-move-verify.sh", "must": "READ ONLY", "status": "planned", "why": "rec840: proves file by file that every removed file is on the Storage Box with the same SHA-256 (his word: data lost)"},
     {"id": "BL-AWAM-BILL-P4-8", "file": "server/rust/polar-payment/journal.rs", "must": "An EMPTY seed file can only be left by a write that failed", "status": "planned", "why": "seal_keys null after the full disk: an empty seed is kept aside and a fresh seed made; a damaged non-empty seed is still refused"}
   ]
 }

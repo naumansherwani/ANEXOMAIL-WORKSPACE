@@ -6,7 +6,8 @@ set -u
 WORK=/var/lib/anexomail-bak-move
 echo "== is the move still running"
 # the move runs as bash /dev/fd/63 (process substitution), so it is found by its scp copy to the box
-if pgrep -f 'scp -q -P 23' >/dev/null 2>&1; then echo "   YES, a copy to the Storage Box is running now (do not press Ctrl+C)"; else echo "   no copy running this second"; fi
+if pgrep -f 'anexomail-bak-move/run.sh' >/dev/null 2>&1; then echo "   YES, the detached move is running (an SSH drop cannot stop it)"; elif pgrep -f 'scp -q -P 23' >/dev/null 2>&1; then echo "   YES, a copy to the Storage Box is running now (do not press Ctrl+C)"; else echo "   no move running"; fi
+LG=$(ls -t "$WORK"/move-*.log 2>/dev/null | head -1); [ -n "$LG" ] && { echo "   last log lines ($LG):"; tail -3 "$LG" | sed 's/^/     /'; }
 L=$(ls -t "$WORK"/moved-*.tsv 2>/dev/null | head -1)
 [ -n "$L" ] && echo "   moved list last written $(( ( $(date +%s) - $(stat -c %Y "$L") ) )) seconds ago"
 if [ -n "$L" ]; then
