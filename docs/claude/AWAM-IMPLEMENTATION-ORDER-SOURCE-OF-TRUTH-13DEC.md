@@ -396,3 +396,12 @@ Table unchanged: Basic 135 / 133 / 2. B5 next.
 ### 20 Dec 2026 22:47 his word: "CHECKOUT KO WEBTRANSPORT PE LE JAO"
 
 The plan button opens the checkout through the Rust doors over WebTransport (the kernel road). The kernel is woken as soon as a plan button appears (warmKernel), so the QUIC session is up before the click and no wait happens. The old route stays only as the fallback. The Polar engine writes one timing line per checkout (milliseconds only) so the speed is measured, not guessed. Table: Basic 135 / 133 / 2 unchanged.
+
+### 21 Dec 2026 checkout over WebTransport = GREEN (installed, his word "pehle se better speed hai")
+| Item | State |
+|---|---|
+| Checkout over the kernel WebTransport road (B3, B4) | GREEN, installed (Rust engine 6229e259d8c6) |
+| Kernel woken when a plan button appears | GREEN, installed |
+| Old route kept only as fallback | GREEN |
+| Timing line in the Polar engine (restart 11) | Installed; first line not yet seen in his log |
+| Next | B5 (change plan) to Rust |
