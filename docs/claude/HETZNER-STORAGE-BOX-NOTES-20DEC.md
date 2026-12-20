@@ -21,3 +21,10 @@ His words: "STORAGE BOX MAIN LE JAO LEKIN YEH SERVER SE DIRECTLY CONNECTED HO. J
 ## Rules that stay
 - Only Caddy, Namecheap (his hands), Hetzner and his own Rust. No other vendor.
 - Nothing on the box is deleted by a Claude script. The 10 concurrent connections limit: Claude's scripts use one reused SSH connection.
+
+## Hetzner's steps for protocols and sub-accounts (his paste, 20 Dec 2026 06:34 PKT; Claude's advice beside each)
+- Console > Storage Boxes > the box > Actions > Change settings: SMB Support, WebDAV Support (https://uXXXXX.your-storagebox.de), SSH Support (turns on port 23; port 22 SFTP is always on), External Reachability (connections from outside Hetzner's network). Takes a few minutes.
+- FTP (21) and SFTP/SCP (22) are always on and cannot be switched off.
+- Sub-accounts: Subaccounts tab > Create subaccount; each gets uXXXXX-subX, its own host name uXXXXX-subX.your-storagebox.de, its own password (Actions > Reset password), access only to its own sub-directory, can be set read-only (Edit); SFTP, SMB, WebDAV, SSH work with the sub-account's own host name.
+- An SSH key for a sub-account goes only into .ssh/authorized_keys inside its own directory, by hand; the Console adds a key only at creation.
+- Claude's advice (his word decides): the server already reaches the box (dry run 20 Dec proved the key login), so nothing has to be switched on now. SMB, WebDAV and External Reachability open the box to more of the internet: keep them OFF until the per-company storage feature is built; then one sub-account per paying company, read-only where the company only reads, keys placed by the server itself.
