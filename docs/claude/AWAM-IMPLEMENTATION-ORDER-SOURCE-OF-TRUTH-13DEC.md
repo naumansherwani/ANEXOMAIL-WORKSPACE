@@ -392,3 +392,7 @@ B1 GREEN, B2 by P3 GREEN, B3 and B4 GREEN WIRED (REAL at the first plan-button p
 | The spinner after the button = the browser opening polar.sh from zero | preconnect to https://polar.sh, so the checkout page opens faster |
 
 Table unchanged: Basic 135 / 133 / 2. B5 next.
+
+### 20 Dec 2026 22:47 his word: "CHECKOUT KO WEBTRANSPORT PE LE JAO"
+
+The plan button opens the checkout through the Rust doors over WebTransport (the kernel road). The kernel is woken as soon as a plan button appears (warmKernel), so the QUIC session is up before the click and no wait happens. The old route stays only as the fallback. The Polar engine writes one timing line per checkout (milliseconds only) so the speed is measured, not guessed. Table: Basic 135 / 133 / 2 unchanged.

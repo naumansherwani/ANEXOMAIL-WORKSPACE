@@ -20,7 +20,8 @@ const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\
 
 /** Rust service ka tRPC-compatible endpoint: POST {BASE}/rpc/{procedure} */
 /** Doors a person waits on with a spinner: asked over the direct HTTP/3 call, never after a kernel wait. */
-export const DIRECT_PROCS: ReadonlySet<string> = new Set(["billing.intent", "billing.guestIntent"]);
+// HIS 20 Dec 2026 22:47 WORD: the checkout doors travel WebTransport, so none skip the kernel now (the plan button wakes it early).
+export const DIRECT_PROCS: ReadonlySet<string> = new Set<string>([]);
 
 export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
   if (!BASE && typeof window === "undefined") {

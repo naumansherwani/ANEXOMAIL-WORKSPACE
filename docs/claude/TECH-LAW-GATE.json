@@ -16731,6 +16731,8 @@
 {"id": "BL-AWAM-BILL-CHAIN", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "PACKAGE CHAIN (his 20 Dec 2026 22:13 word)", "status": "planned", "why": "Basic -> Pro -> Business -> Business Pro -> Premium -> Max"},
     {"id": "BL-AWAM-BILL-SPEED-1", "file": "src/lib/rpc.ts", "must": "DIRECT_PROCS.has(procedure) ? null : await kernelRpc", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
     {"id": "BL-AWAM-BILL-SPEED-2", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "the log row is written after the answer", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
-    {"id": "BL-AWAM-BILL-SPEED-3", "file": "src/routes/__root.tsx", "must": "{ rel: \"preconnect\", href: \"https://polar.sh\" }", "status": "planned", "why": "checkout goli speed, his 20 Dec word"}
+    {"id": "BL-AWAM-BILL-SPEED-3", "file": "src/routes/__root.tsx", "must": "{ rel: \"preconnect\", href: \"https://polar.sh\" }", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
+{"id": "BL-AWAM-BILL-SPEED-4", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "if (CHECKOUT_VIA_RUST) warmKernel();", "status": "planned", "why": "checkout over WebTransport, kernel woken early, his 22:47 word"},
+{"id": "BL-AWAM-BILL-SPEED-5", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "intentcheckout timing: db_before_polar_ms=", "status": "planned", "why": "timing line, milliseconds only"}
   ]
 }

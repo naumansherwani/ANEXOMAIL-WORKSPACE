@@ -154,6 +154,8 @@ pub async fn create(State(s): State<Arc<AppState>>, Json(b): Json<Body>) -> impl
         return refuse(StatusCode::SERVICE_UNAVAILABLE, "env_mismatch");
     }
 
+    // Timing (his 20 Dec 22:46 word: measure before choosing Rust or the old route). Milliseconds only, no id or amount.
+    let t0 = std::time::Instant::now();
     let mut tx = match s.db.begin().await {
         Ok(t) => t,
         Err(_) => return refuse(StatusCode::SERVICE_UNAVAILABLE, "database_unavailable"),
@@ -255,6 +257,7 @@ pub async fn create(State(s): State<Arc<AppState>>, Json(b): Json<Body>) -> impl
         payload["customer_email"] = json!(e);
     }
 
+    let t_db = t0.elapsed().as_millis();
     let sent = s.http.post(format!("{base}/v1/checkouts/")).bearer_auth(&s.polar_token).json(&payload).timeout(std::time::Duration::from_secs(20)).send().await;
     let fail_line = |why: String| {
         let db = s.db.clone();
@@ -296,6 +299,7 @@ pub async fn create(State(s): State<Arc<AppState>>, Json(b): Json<Body>) -> impl
         // The checkout exists at Polar but is not on the intent: P3 finds the order by the intent id in the metadata.
         return refuse(StatusCode::SERVICE_UNAVAILABLE, "database_unavailable");
     }
+    eprintln!("intentcheckout timing: db_before_polar_ms={} polar_and_save_ms={} total_ms={}", t_db, t0.elapsed().as_millis() - t_db, t0.elapsed().as_millis());
     // GOLI SPEED (20 Dec 2026): the log row is written after the answer, so the person is not kept waiting for it.
     let db = s.db.clone();
     let (log_cid, log_pk, log_pid, log_uid, log_email, log_rt) = (cid.clone(), product_key.clone().unwrap_or_default(), pid.clone(), user_id.clone(), email.clone(), return_to.clone());

@@ -29,6 +29,11 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
+import { warmKernel } from "@/lib/kernel/boot";
+
+/** HIS 20 Dec 2026 22:47 WORD: "CHECKOUT KO WEBTRANSPORT PE LE JAO". The checkout doors go to the Rust engine over WebTransport (the kernel
+ *  road); the kernel is woken when the plan button appears, so it is ready before the click. The old route stays only as the fallback. */
+export const CHECKOUT_VIA_RUST = true;
 import { useAuth } from "@/lib/auth";
 import type { BillingCycle } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -64,8 +69,10 @@ export async function openPolarCheckout({
   const body = { product_key: pk, seats: 1, return_to: returnTo };
   // B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): opening a checkout goes to the Rust engine first; the old
   // Bun route is asked only while the Rust door is not installed. change-plan stays on its route until B5.
-  const rustDoor =
-    endpoint === "/api/billing/intent"
+  // HIS 20 Dec 2026 22:47 WORD: checkout over WebTransport (see CHECKOUT_VIA_RUST).
+  const rustDoor = !CHECKOUT_VIA_RUST
+    ? null
+    : endpoint === "/api/billing/intent"
       ? "billing.intent"
       : endpoint === "/api/public/billing/guest-intent"
         ? "billing.guestIntent"
@@ -162,6 +169,11 @@ export function CheckoutButton({
   // Polar. If the user comes BACK (browser back button restores the page from
   // the back/forward cache with its old state) or the navigation never happens,
   // it would spin forever. Reset on pageshow and after a safety timeout.
+  // WebTransport ready before the click: wake the kernel as soon as a plan button is on the page.
+  useEffect(() => {
+    if (CHECKOUT_VIA_RUST) warmKernel();
+  }, []);
+
   useEffect(() => {
     const onShow = () => setBusy(false);
     window.addEventListener("pageshow", onShow);
