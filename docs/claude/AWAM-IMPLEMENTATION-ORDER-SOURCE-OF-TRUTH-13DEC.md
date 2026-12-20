@@ -462,3 +462,22 @@ The plan button opens the checkout through the Rust doors over WebTransport (the
 | 6 (nahi) | 18 | P4 head copy onto E225 | the signed head of the payment journal onto the E225 system ledger |
 | 7 (nahi) | 31 | Ek asli payment | his hands only, when he chooses |
 | then | row 12 | P9 AW-ONB, Basic domain work | after 6 |
+
+STANDING (his 21 Dec 2026 01:00 word): this order table of rows 10 and 11 is sent in EVERY reply until all the Polar work is GREEN.
+
+### 21 Dec 2026 01:0x ORDER 2 (line 33 Move-In) STARTED: what Claude is starting
+
+Found by reading the code (not guessed): a customer who pays a Move-In product himself today gets only entitlement_state.movein_band (phase43 billing_intent_confirm). No Move-In deal opens, no capacity slot is booked, no payment leg is marked paid; the Move-In page has nothing to show him. Deals open only from the public request form or the founder cockpit.
+Found too: the Move-In ladder movein_price_for (500, 1500, 2000, 3000) is not the sold price of the products (568, 1670, 2210, 3350 in billing_price_book). A deal opened from a payment must carry the price actually paid; which number is right on the request form is his word.
+
+| Step | Kaam | Technology | State |
+|---|---|---|---|
+| M0 | read-only look on his server (movein-paid-look.sh): paid Move-In intents without a deal, both prices, capacity | bash, psql, counts only | WRITTEN, his paste needed |
+| M1 | when a Move-In intent becomes entitled, ONE deal opens for that account (once per intent), band and price from the intent, both payment legs marked paid with the intent, slot booked or waitlist said plainly, audit line and a SHA-256 AND SHA-512 ledger line | SQL E251 at the SQL super advance level, trigger plus door, selftest with refusals | after M0 |
+| M2 | his Move-In page shows "Move-In booked, step 1 of N" or the waitlist, from the real deal | Rust movein.deal (exists), screen | after M1 |
+| M3 | the next screen asks only what the move needs: old provider, mailbox count, a date window; DNS proof by the live check | Rust door, screen | after M2 |
+| M4 | every stage change gives him a receipt signed Ed25519 AND ML-DSA-65 | Rust ansign | after M3 |
+| M5 | Hub Managed Move-In card | Hub lane, his word | his word |
+
+Web (Rule 52, page read 21 Dec 2026): Microsoft FastTrack data migration runs Plan, Configure, Schedule, Migrate, Monitor and report; the customer schedules the events and gets status reports. Applied: the customer's own date window (M3) and a status line per stage (M2, M4).
+Gate ids BL-AWAM-MOVEIN-1..4 are written WITH their code (the gate looks into the code).
