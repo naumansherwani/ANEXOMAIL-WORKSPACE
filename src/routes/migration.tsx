@@ -8,7 +8,6 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { quoteMigration, type MigrationInput } from "@/lib/revenue";
 
 export const Route = createFileRoute("/migration")({
@@ -70,9 +69,9 @@ const MOVES: { what: string; state: "moved" | "ask" | "stays"; note: string }[] 
   { what: "Mail, folders and sent items", state: "moved", note: "Counted in, counted out." },
   { what: "Aliases", state: "moved", note: "Every alias carried over with the mailbox." },
   {
-    what: "Contacts and calendar",
-    state: "ask",
-    note: "Not in the fixed price today. Export from your old provider (CSV, vCard, .ics) and tell us on the form — we confirm in writing, before you pay, what we can include.",
+    what: "Contacts, calendars and signatures",
+    state: "moved",
+    note: "Contacts, calendars, shared addresses and signatures rebuilt in ANEXOMAIL.",
   },
   {
     what: "Drive, Docs, Sheets, OneDrive",
@@ -245,39 +244,11 @@ function MigrationPage() {
                   <option value="other">Something else</option>
                 </select>
               </div>
-              <div>
-                <Label htmlFor="urgency">Cut-over window</Label>
-                <select
-                  id="urgency"
-                  value={input.urgency}
-                  onChange={(e) =>
-                    setInput({ ...input, urgency: e.target.value as MigrationInput["urgency"] })
-                  }
-                  className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                >
-                  <option value="standard">Working hours (standard)</option>
-                  <option value="weekend">Weekend</option>
-                  <option value="overnight">Overnight</option>
-                </select>
-              </div>
             </div>
 
-            <div className="mt-6 space-y-4">
-              <label className="ax-tap flex items-center justify-between gap-4 text-sm text-foreground">
-                <span>DNS and deliverability handled for us</span>
-                <Switch
-                  checked={input.dns}
-                  onCheckedChange={(v) => setInput({ ...input, dns: v })}
-                />
-              </label>
-              <label className="ax-tap flex items-center justify-between gap-4 text-sm text-foreground">
-                <span>Live onboarding session for the team</span>
-                <Switch
-                  checked={input.training}
-                  onCheckedChange={(v) => setInput({ ...input, training: v })}
-                />
-              </label>
-            </div>
+            <p className="mt-6 text-sm text-muted-foreground">
+              DNS and deliverability (MX, SPF, DKIM, DMARC proven green) and the cut-over window you choose are part of the price. Nothing is added afterwards.
+            </p>
 
             <div className="mt-7 border-t border-border pt-6">
               <ul className="space-y-2">

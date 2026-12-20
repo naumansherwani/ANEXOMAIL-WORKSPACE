@@ -20,13 +20,13 @@ export const Route = createFileRoute("/plans")({
       {
         name: "description",
         content:
-          "Business email on your own company address from £40 a month for the whole company. Basic, Pro and Business — mailboxes, aliases, calendar and work included.",
+          "Business email on your own company address from £40 a month for the whole company. Basic, Pro, Business, Business Pro, Business Premium and Business Max — mailboxes, aliases, calendar and work included.",
       },
       { property: "og:title", content: "Plans & Pricing — ANEXOMAIL Workspace" },
       {
         property: "og:description",
         content:
-          "Basic £40, Pro £105, Business £360 — sealed mailboxes on your own company address with the workspace tools your team uses daily.",
+          "Basic £40, Pro £105, Business £360, Business Pro £2,850, Business Premium £21,000, Business Max £125,000 — one flat price for the whole company, on your own company address.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,8 +35,19 @@ export const Route = createFileRoute("/plans")({
   component: PlansPage,
 });
 
-type Row = { label: string; basic: string; pro: string; business: string; business_pro?: string };
+type Row = {
+  label: string;
+  basic: string;
+  pro: string;
+  business: string;
+  business_pro?: string;
+  business_premium?: string;
+  business_max?: string;
+};
 
+/** Every number below is his package chart (SQL E201 package_fact + package_seat_cap, E230 support hours,
+ *  E248 booking links and rooms, E15 domain caps). Business Premium and Business Max columns added by his
+ *  21 Dec 2026 word (the table named only four packages). A cell left empty falls back to the package below. */
 const compare: { group: string; rows: Row[] }[] = [
   {
     group: "Mailboxes and storage",
@@ -46,28 +57,45 @@ const compare: { group: string; rows: Row[] }[] = [
         basic: "£40 / month (up to 5 users)",
         pro: "£105 / month (up to 20 users)",
         business: "£360 / month (up to 60 users)",
-        business_pro: "£2,850 / company",
+        business_pro: "£2,850 / month (up to 570 users)",
+        business_premium: "£21,000 / month (up to 7,000 users)",
+        business_max: "£125,000 / month (unlimited users)",
       },
       {
         label: "Users included",
         basic: "Up to 5",
         pro: "Up to 20",
         business: "Up to 60",
-        business_pro: "Unlimited",
+        business_pro: "Up to 570",
+        business_premium: "Up to 7,000",
+        business_max: "Unlimited",
       },
       {
         label: "Mailboxes included",
-        basic: "3",
-        pro: "10",
-        business: "On request",
-        business_pro: "Unlimited internal users",
+        basic: "5",
+        pro: "20",
+        business: "60",
+        business_pro: "570",
+        business_premium: "No limit, on your own domain",
+        business_max: "No limit, on your own domain",
       },
       {
         label: "Storage",
         basic: "15GB shared",
         pro: "300GB shared",
-        business: "25GB per mailbox",
-        business_pro: "1TB pooled",
+        business: "1.5TB shared",
+        business_pro: "10TB shared",
+        business_premium: "70TB shared",
+        business_max: "250TB shared",
+      },
+      {
+        label: "Monthly transfer for the whole company",
+        basic: "250GB",
+        pro: "1TB",
+        business: "3TB",
+        business_pro: "28.5TB",
+        business_premium: "350TB",
+        business_max: "500TB",
       },
       { label: "Company domains you can host", basic: "1", pro: "3", business: "Unlimited" },
       {
@@ -76,13 +104,35 @@ const compare: { group: string; rows: Row[] }[] = [
         pro: "35MB",
         business: "45MB",
         business_pro: "60MB",
+        business_premium: "100MB",
+        business_max: "250MB",
+      },
+      {
+        label: "ANEXOChat files up to",
+        basic: "—",
+        pro: "—",
+        business: "500MB",
+        business_pro: "1.5GB",
+        business_premium: "4GB",
+        business_max: "10GB",
       },
       {
         label: "Public booking links",
         basic: "1",
         pro: "2",
         business: "20",
-        business_pro: "Unlimited",
+        business_pro: "50",
+        business_premium: "Unlimited",
+        business_max: "Unlimited",
+      },
+      {
+        label: "Meeting rooms",
+        basic: "—",
+        pro: "—",
+        business: "Up to 10",
+        business_pro: "Up to 50",
+        business_premium: "Unlimited",
+        business_max: "Unlimited",
       },
       {
         label: "Trusted devices",
@@ -90,6 +140,8 @@ const compare: { group: string; rows: Row[] }[] = [
         pro: "4",
         business: "10",
         business_pro: "50",
+        business_premium: "No limit",
+        business_max: "No limit",
       },
       { label: "Free aliases", basic: "Included", pro: "Included", business: "Included" },
       { label: "Undo send window", basic: "30 seconds", pro: "30 seconds", business: "30 seconds" },
@@ -118,7 +170,8 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       { label: "Tasks and notes on a thread", basic: "—", pro: "Included", business: "Included" },
       { label: "Thread analytics", basic: "—", pro: "Included", business: "Included" },
-      { label: "Native integrations and LEO Actions", basic: "—", pro: "—", business: "Included" },
+      { label: "ANEXOChat company chat", basic: "—", pro: "—", business: "Included" },
+      { label: "Native integrations", basic: "—", pro: "—", business: "Included" },
     ],
   },
   {
@@ -159,6 +212,9 @@ const compare: { group: string; rows: Row[] }[] = [
         basic: "Reply within 72h",
         pro: "Reply within 48h",
         business: "Reply within 24h",
+        business_pro: "Reply within 12h",
+        business_premium: "Reply within 12h",
+        business_max: "Reply within 12h",
       },
       {
         label: "Answered by a person, not a portal",
@@ -185,11 +241,11 @@ const compare: { group: string; rows: Row[] }[] = [
 const faqs = [
   {
     q: "Is VAT included in these prices?",
-    a: "No. £40, £105, £360 and £2,850 are the prices before tax. VAT or local sales tax is added at checkout based on the country and VAT number you enter, and it appears as a separate line on every receipt.",
+    a: "No. £40, £105, £360, £2,850, £21,000 and £125,000 are the prices before tax. VAT or local sales tax is added at checkout based on the country and VAT number you enter, and it appears as a separate line on every receipt.",
   },
   {
     q: "How does billing work?",
-    a: "Monthly, per person, by card. You are billed for the seats you have on the day the invoice is raised — add someone mid-month and the next invoice reflects it. There is no setup fee and no minimum term.",
+    a: "Monthly or yearly, by card. Every plan is one flat price for the whole company, not per person: your plan sets how many people can sign in, and adding someone inside that number costs nothing extra. There is no setup fee and no minimum term.",
   },
   {
     q: "What counts as a seat?",
@@ -197,7 +253,7 @@ const faqs = [
   },
   {
     q: "What happens if I go over my storage?",
-    a: "Storage is shared across the company on Basic (15GB) and Pro (300GB),, Business (1.5TB) and Business Pro (10TB) — one shared pool for the whole company. When a mailbox gets close, the owner and that person are both warned in the workspace so nothing is silently dropped. Moving that person up a plan raises it immediately.",
+    a: "Storage is one shared pool for the whole company: Basic 15GB, Pro 300GB, Business 1.5TB, Business Pro 10TB, Business Premium 70TB and Business Max 250TB. When the company gets close, the owner is warned in the workspace so nothing is silently dropped. Moving the company up a plan raises the pool immediately.",
   },
   {
     q: "Can I cancel any time?",
@@ -213,11 +269,11 @@ const faqs = [
   },
   {
     q: "Is there AI in these plans?",
-    a: "No. Basic, Pro and Business are email and workspace only. Nothing in your mail is used to train anything.",
+    a: "No. Basic, Pro, Business, Business Pro, Business Premium and Business Max are email and workspace only. Nothing in your mail is used to train anything.",
   },
   {
     q: "How does the Managed Move-In deposit work?",
-    a: "Half of the agreed fee is invoiced when you accept the written plan, and the other half on the working day after cut-over, once your mail is arriving in ANEXOMAIL and your domain records read green. If we cannot complete the move, the deposit is returned — you do not pay for a move that did not happen.",
+    a: "Half of the agreed fee is invoiced when you accept the written plan, and the other half on the working day after cut-over, once your mail is arriving in ANEXOMAIL and your domain records read green. Nothing is charged before you have read and accepted the written plan.",
   },
   {
     q: "Why only two move-ins a month?",
@@ -235,12 +291,16 @@ const faqs = [
 
 type CompareGroup = { group: string; rows: { label: string; cells: string[] }[] };
 
-/** Business table — same rows as `compare` above, one cell per column (Business Pro falls back to Business). */
+/** Business table — same rows as `compare` above, one cell per column (each package falls back to the one below it). */
 const businessCompare: CompareGroup[] = compare.map((g) => ({
   group: g.group,
   rows: g.rows.map((r) => ({
     label: r.label,
-    cells: [r.basic, r.pro, r.business, r.business_pro ?? r.business],
+    cells: (() => {
+      const bp = r.business_pro ?? r.business;
+      const prem = r.business_premium ?? bp;
+      return [r.basic, r.pro, r.business, bp, prem, r.business_max ?? prem];
+    })(),
   })),
 }));
 
@@ -390,7 +450,7 @@ function PlansPage() {
             <BillingToggle value={cycle} onChange={setCycle} yearlyNote="Save with yearly" />
           </div>
           <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-muted-foreground">
-            Basic and Pro get 1 month free yearly. Business and Business Pro get 2 months free.
+            Basic and Pro get 1 month free yearly. Business, Business Pro and Business Premium get 2 months free. Business Max gets 3 months free.
           </p>
         </section>
 
@@ -515,9 +575,16 @@ function PlansPage() {
           </p>
 
             <CompareTable
-              heads={["Basic · £40", "Pro · £105", "Business · £360", "Business Pro · £2,850"]}
+              heads={[
+                "Basic · £40",
+                "Pro · £105",
+                "Business · £360",
+                "Business Pro · £2,850",
+                "Business Premium · £21,000",
+                "Business Max · £125,000",
+              ]}
               groups={businessCompare}
-              minWidth="min-w-[42rem]"
+              minWidth="min-w-[64rem]"
             />
         </section>
 

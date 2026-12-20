@@ -23,6 +23,8 @@ export const PLAN_PRICE = { basic: 40, pro: 105, business: 360, business_pro: 28
 export const SLA_PRICE_MONTHLY = 790;
 export const MIGRATION_FLOOR = 568;
 export const MIGRATION_CEILING = 3350;
+/** His 21 Dec 2026 word: the Managed Move-In price is the band price only, DNS included, nothing added afterwards (pricing page: "the number does not move"). The old surcharge lines stay in the code, switched off, never shown. */
+const MOVEIN_EXTRAS = false;
 
 /** Locked Managed Move-In bands (one-off cash, never MRR). */
 export const MIGRATION_BANDS = [
@@ -67,52 +69,54 @@ export function quoteMigration(input: MigrationInput): MigrationQuote {
     amount: band.price,
     detail: `Fixed band price for ${mailboxes} mailbox${mailboxes === 1 ? "" : "es"} — mapping, dry run, full history, cut-over plan`,
   });
-  if (gb > 200)
-    lines.push({
-      label: `Large archive (${gb} GB)`,
-      amount: 250,
-      detail: "Over 200GB of history — extra verification passes",
-    });
+  if (MOVEIN_EXTRAS) {
+    if (gb > 200)
+      lines.push({
+        label: `Large archive (${gb} GB)`,
+        amount: 250,
+        detail: "Over 200GB of history — extra verification passes",
+      });
 
-  const providerFee: Record<MigrationInput["provider"], number> = {
-    gmail: 0,
-    outlook: 100,
-    zoho: 75,
-    imap: 50,
-    other: 150,
-  };
-  const pf = providerFee[input.provider];
-  if (pf > 0)
-    lines.push({
-      label: "Source complexity",
-      amount: pf,
-      detail: `${input.provider.toUpperCase()} export + label/folder rebuild`,
-    });
+    const providerFee: Record<MigrationInput["provider"], number> = {
+      gmail: 0,
+      outlook: 100,
+      zoho: 75,
+      imap: 50,
+      other: 150,
+    };
+    const pf = providerFee[input.provider];
+    if (pf > 0)
+      lines.push({
+        label: "Source complexity",
+        amount: pf,
+        detail: `${input.provider.toUpperCase()} export + label/folder rebuild`,
+      });
 
-  if (input.urgency === "weekend")
-    lines.push({
-      label: "Weekend cut-over",
-      amount: 200,
-      detail: "Cut-over outside working hours, engineer watching the switch",
-    });
-  if (input.urgency === "overnight")
-    lines.push({
-      label: "Overnight cut-over",
-      amount: 400,
-      detail: "Same-night switch, engineer on call",
-    });
-  if (input.dns)
-    lines.push({
-      label: "DNS + deliverability",
-      amount: 150,
-      detail: "MX, SPF, DKIM, DMARC set to green and proven",
-    });
-  if (input.training)
-    lines.push({
-      label: "Team onboarding",
-      amount: 200,
-      detail: "Live session + written runbook for the team",
-    });
+    if (input.urgency === "weekend")
+      lines.push({
+        label: "Weekend cut-over",
+        amount: 200,
+        detail: "Cut-over outside working hours, engineer watching the switch",
+      });
+    if (input.urgency === "overnight")
+      lines.push({
+        label: "Overnight cut-over",
+        amount: 400,
+        detail: "Same-night switch, engineer on call",
+      });
+    if (input.dns)
+      lines.push({
+        label: "DNS + deliverability",
+        amount: 150,
+        detail: "MX, SPF, DKIM, DMARC set to green and proven",
+      });
+    if (input.training)
+      lines.push({
+        label: "Team onboarding",
+        amount: 200,
+        detail: "Live session + written runbook for the team",
+      });
+  }
 
   const raw = lines.reduce((s, l) => s + l.amount, 0);
   const total = Math.min(MIGRATION_CEILING, raw);

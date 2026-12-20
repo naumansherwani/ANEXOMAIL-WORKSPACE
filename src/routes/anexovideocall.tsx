@@ -98,7 +98,7 @@ function VideoCallLanding() {
             </Link>
           </div>
           <p className="ax-caption mt-5 text-steel">
-            Included with Business Pro and AI Executive plans. Calls require ANEXOChat access.
+            Included with Business Pro, Business Premium, Business Max and AI Executive plans. Calls require ANEXOChat access.
           </p>
         </section>
 

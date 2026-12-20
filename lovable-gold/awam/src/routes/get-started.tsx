@@ -86,7 +86,7 @@ const AFTER = [
 const FAQ = [
   {
     q: "What happens after the two days?",
-    a: "Nothing is charged automatically. Your workspace goes read-only until you pick a plan, and your mail stays exactly where it is. Choose Basic, Pro or Business and it opens again in the same state.",
+    a: "Nothing is charged automatically. Your workspace goes read-only until you pick a plan, and your mail stays exactly where it is. Choose a plan and it opens again in the same state.",
   },
   {
     q: "Do I need a card to start?",

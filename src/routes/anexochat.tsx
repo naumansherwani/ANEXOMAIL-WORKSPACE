@@ -38,13 +38,13 @@ export const Route = createFileRoute("/anexochat")({
       {
         name: "description",
         content:
-          "ANEXOChat: resumable file transfer up to 4GB, evidence-backed delivery states, self-hosted file safety, device trust and message-to-task work chains. Relay video calls up to 8K.",
+          "ANEXOChat: resumable file transfer (500MB on Business up to 10GB on Business Max), evidence-backed delivery states, self-hosted file safety, device trust and message-to-task work chains. Video calls are coming soon.",
       },
       { property: "og:title", content: "ANEXOChat & Relay Video — ANEXOMAIL" },
       {
         property: "og:description",
         content:
-          "Business messaging with proof: resumable transfers up to 4GB, evidence chain instead of fake 'Delivered', self-hosted safety, and work that closes only with evidence.",
+          "Business messaging with proof: resumable transfers up to 10GB on Business Max, evidence chain instead of fake 'Delivered', self-hosted safety, and work that closes only with evidence.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -61,8 +61,8 @@ const pillars = [
   },
   {
     icon: Paperclip,
-    title: "Up to 4GB files, resumable",
-    body: "A 3.8GB file at 94% does not start again. Lose the connection and the transfer pauses; reconnect and it resumes from 94%. Every chunk is hashed on both sides — only a mismatched chunk is re-sent.",
+    title: "Large files, resumable",
+    body: "Files up to 500MB on Business, 1.5GB on Business Pro, 4GB on Business Premium and 10GB on Business Max. A 3.8GB file at 94% does not start again. Lose the connection and the transfer pauses; reconnect and it resumes from 94%. Every chunk is hashed on both sides — only a mismatched chunk is re-sent.",
   },
   {
     icon: BadgeCheck,
@@ -93,7 +93,7 @@ const messaging = [
   "Delete for everyone still works after 48 hours — no silent time limit",
   "Reply quoting, forwarding and starring messages",
   "Typing, presence and read state that reflect the server, not a guess",
-  "Voice notes, photos, video and documents up to 500MB (Business), 1.5GB (Business Pro) or 4GB (Business Premium)",
+  "Voice notes, photos, video and documents up to 500MB (Business), 1.5GB (Business Pro), 4GB (Business Premium) or 10GB (Business Max)",
   "Search across every past conversation, not just the recent window",
   "Pinned messages and per-conversation mute",
   "Draft and scroll position resume on any device you sign in from",
@@ -102,7 +102,7 @@ const messaging = [
 ];
 
 const video = [
-  { icon: Video, label: "Up to 8K capable pipeline with adaptive layers" },
+  { icon: Video, label: "Up to 8K video pipeline with adaptive layers — coming soon" },
   { icon: Gauge, label: "Simulcast + bandwidth estimation, no frozen grid" },
   { icon: Signal, label: "Trickle ICE and ICE restart — survive network switches" },
   { icon: Cctv, label: "Own Relay servers (TURN) on our infrastructure" },
@@ -142,7 +142,7 @@ function AnexoChatLanding() {
             </Link>
           </div>
           <p className="ax-caption mt-5 text-steel">
-            Included with Business, Business Pro and every AI plan. Basic and Pro are mail-only —
+            Included with Business, Business Pro, Business Premium, Business Max and every AI plan. Basic and Pro are mail-only —
             the app says so honestly instead of failing quietly.
           </p>
         </section>

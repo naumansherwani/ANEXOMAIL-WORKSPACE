@@ -33,7 +33,7 @@ const SECTIONS: { id: string; title: string; body: string; rows: [string, string
     rows: [
       [
         "Create the organisation",
-        "Sign in, name the company, pick the plan (Basic £40 · Pro £105 · Business and Business Pro on the Plans page).",
+        "Sign in, name the company, pick the plan (Basic £40 · Pro £105 · Business £360 · Business Pro £2,850 · Business Premium £21,000 · Business Max £125,000 on the Plans page).",
       ],
       [
         "Add your domain",

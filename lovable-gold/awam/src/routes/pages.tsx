@@ -44,7 +44,7 @@ const GROUPS: { title: string; blurb: string; items: Entry[] }[] = [
         path: "/about",
         note: "Why it exists, the four promises, why it is different, who runs it",
       },
-      { label: "Plans", path: "/plans", note: "Basic £40 · Pro £105 · Business and Business Pro" },
+      { label: "Plans", path: "/plans", note: "Basic £40 · Pro £105 · Business £360 · Business Pro £2,850 · Business Premium £21,000 · Business Max £125,000" },
       { label: "Leo (AI)", path: "/ai", note: "Coming soon page — AI not public yet" },
       {
         label: "AI Studio (AI)",
