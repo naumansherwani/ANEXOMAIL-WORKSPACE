@@ -467,3 +467,17 @@ B5 = GREEN for the install (WIRED: YES) by his WEB paste: Rust engine 6229e259d8
 | then | row 12 P9 AW-ONB | Basic domain work | after N3 |
 
 Table wording (his 21 Dec word): a small Bun-only number names what it is: Basic Bun-only = 1 (purana trial), last of all by his word.
+
+### 21 Dec 2026 00:45 HIS LIST, IN ORDER (replaces the H1..N4 order of 00:41; lines 21 and 24 were GREEN on his server and are NOT in this list)
+
+| Order | Line | Kaam | State |
+|---|---|---|---|
+| 0 | 30 | B5 plan upar ya neeche | GREEN for the install (his 00:41 paste, Rust d130ff9c7fb9); REAL at the first real plan change |
+| 1 (adha) | 32 | Bun routes band | intent/:id, settle, sync band (installed); intent and guest-intent 410 IN CODE (commit 10aacab3a), WEB line; change-plan after the first real change-plan through Rust |
+| 2 (adha) | 33 | Move-In ke 5 qadam, Hub card | switch-on after payment installed; the page steps next; Hub card on his word |
+| 3 (adha) | 10 | G11: 15 minute se zyada | alert row installed; the customer contact line and the Hub count next, words shown to him first |
+| 4 (adha) | 8 | G4: "Verifying payment" | engine sends verifying (installed); the screen words, his wording |
+| 5 (nahi) | 26 | B1 signed jawab, kernel check | billing.settle joins the signed doors (Ed25519 AND ML-DSA-65, HMAC, seal) |
+| 6 (nahi) | 18 | P4 head copy onto E225 | the signed head of the payment journal onto the E225 system ledger |
+| 7 (nahi) | 31 | Ek asli payment | his hands only, when he chooses |
+| then | row 12 | P9 AW-ONB, Basic domain work | after 6 |
