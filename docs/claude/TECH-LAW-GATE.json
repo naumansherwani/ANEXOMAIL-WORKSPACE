@@ -16679,6 +16679,8 @@
     {"id": "BL-AWAM-BILL-P8-10", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "StrictHostKeyChecking=yes", "status": "planned", "why": "move (never delete for ever) older program install copies of five Anexomail folders to his Storage Box, directly over SSH port 23, SHA-256 checked on the box before a local copy is removed"},
     {"id": "BL-AWAM-BILL-P8-11", "file": "docs/claude/hetzner/HETZNER-STORAGE-BOX-NOTES-20DEC.md", "must": "100 sub-accounts per box", "status": "planned", "why": "his Hetzner Storage Box notes kept in the repo as important"},
     {"id": "BL-AWAM-BILL-P8-12", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "ssh -n", "status": "planned", "why": "rec830: ssh inside the move loop must never read the file list from stdin (first run moved only 1 file)"},
-    {"id": "BL-AWAM-HETZNER-LAST-1", "file": "docs/claude/hetzner/USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md", "must": "LAST phase of the awam blueprint", "status": "planned", "why": "his 20 Dec 06:48 word: the per-user storage page is the last item, written in the Hetzner folder"}
+    {"id": "BL-AWAM-HETZNER-LAST-1", "file": "docs/claude/hetzner/USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md", "must": "LAST phase of the awam blueprint", "status": "planned", "why": "his 20 Dec 06:48 word: the per-user storage page is the last item, written in the Hetzner folder"},
+    {"id": "BL-AWAM-HETZNER-LAST-2", "file": "docs/claude/hetzner/HETZNER-PLAN-LIMITS-AND-SCALE-20DEC.md", "must": "Har box mein max 100 sub-accounts", "status": "planned", "why": "his 20 Dec word: every line of the Hetzner limits and scale text saved in the Hetzner folder"},
+    {"id": "BL-AWAM-BILL-P8-13", "file": "docs/cursor-work/server/bak-move-progress.sh", "must": "READ ONLY", "status": "planned", "why": "progress look while the box move runs (his paste: command stuck)"}
   ]
 }

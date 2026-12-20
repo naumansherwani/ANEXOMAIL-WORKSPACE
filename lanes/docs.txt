@@ -1119,6 +1119,7 @@ docs/claude/endpoint-package-map.py
 docs/claude/features/00-FOUNDER-TECH-RULE.md
 docs/claude/features/QC1c.json
 docs/claude/hetzner/00-FOUNDER-TECH-RULE.md
+docs/claude/hetzner/HETZNER-PLAN-LIMITS-AND-SCALE-20DEC.md
 docs/claude/hetzner/HETZNER-STORAGE-BOX-NOTES-20DEC.md
 docs/claude/hetzner/README.md
 docs/claude/hetzner/USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md
