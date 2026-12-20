@@ -298,8 +298,17 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 | 7 | P7 + P8 (/ready/activation, /metrics/activation, off switch) | installed |
 | 8a | engine install line without git pull | GREEN (his paste 05:08 and 05:29) |
 | 8b | walguard: a payment message not on disk is refused with 503, never 200 | GREEN (his paste 05:29: /ready/wal answers, VERDICT line printed) |
-| 8c | payment journal folder writable (wal_writable, ready, seal_keys) | NOT GREEN: still false after the owner step; the owner and disk lines were above tail -30; next = the read-only look |
+| 8c | payment journal folder writable (wal_writable, ready, seal_keys) | NOT GREEN. ROOT CAUSE PROVEN 20 Dec 05:39 (his look): the disk / is FULL (75G, 0 free; inodes 17%); owners are now right (polar). Engine log 17 Dec 00:51: 4 x "No space left on device", answered 200 by the old handler; no payment was lost (S0: every Polar checkout expired, 0 paid). Next: read-only disk-look.sh, then cleanup only with his yes |
 | 5 | P2 dead/ retried daily | not written yet |
 | 6 | P3 sweep (56 expired -> abandoned) | not written yet |
 | 9 | one real payment by his hands | after 8c |
 | 10 | B1, B3, B4, B5 | after 9 |
+
+### 20 Dec 2026 05:4x PKT: Business Premium and Business Max on Polar (his 05:39 word: "POLAR KO BUSINESS PREMIUM, BUSINESS MAX SE CONNECT KERNA HAI REAL ... JAISE REPO MAIN BAKI PACKAGES HAIN"; part of this phase)
+| # | Kaam | Halat |
+|---|---|---|
+| PM-1 | He creates the two Polar products (monthly and yearly each) and gives the product ids; the engine reads them as POLAR_PRODUCT_* env lines like the other plans (product_map in main.rs) | waits for his ids |
+| PM-2 | SQL: the intent and confirm doors accept business_premium and business_max (today these plans are contract only: workspace_plans active false, E221) | to write, his word on the price ids |
+| PM-3 | Landing page and Billing page show the two plans with the same checkout button (B3, B4) | after PM-1 |
+| PM-4 | One real payment by his hands per plan | after PM-3 |
+| AMOUNT LIMIT (web, 20 Dec) | Stripe (under Polar): card payments up to 12 digits in minor units; other methods 8 digits = at most 999,999.99 in GBP; Polar custom prices list a GBP maximum of 999,999.99. Max monthly GBP 125,000 and Premium monthly 21,000 and yearly 210,000 fit. Max YEARLY GBP 1,125,000 is ABOVE 999,999.99: one charge may be refused. Also a card issuer may decline a single charge this large. His word decides: Max yearly in two parts, or monthly only, or a bank transfer invoice. | his word |

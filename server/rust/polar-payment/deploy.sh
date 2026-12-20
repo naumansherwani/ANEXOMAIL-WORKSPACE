@@ -74,7 +74,7 @@ if [ -n "$ENG_UID" ] && [ "$ENG_UID" != "0" ]; then
   echo "==> owner: engine runs as $ENG_NAME; its journal folder and key folder now belong to it"
   for d in "$WAL_REAL/pending" "$WAL_REAL/journal" "$WAL_REAL/activated" "$KEY_REAL"; do
     if command -v runuser >/dev/null 2>&1; then
-      if runuser -u "$ENG_NAME" -- sh -c 'f="$1/.own.$$"; : > "$f" && rm -f "$f"' sh "$d" 2>/dev/null; then echo "    can write: $d"; else echo "!!! engine user still CANNOT write: $d (see the disk line below)"; OWN_OK=0; fi
+      if runuser -u "$ENG_NAME" -- sh -c 'f="$1/.own.$$"; head -c 8192 /dev/zero > "$f" && sync "$f" && rm -f "$f"' sh "$d" 2>/dev/null; then echo "    can write: $d"; else echo "!!! engine user still CANNOT write: $d (see the disk line below)"; OWN_OK=0; fi
     fi
   done
 else
