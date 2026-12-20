@@ -16,6 +16,7 @@ ORDER = [("basic", "Basic"), ("pro", "Pro"), ("business", "Business"), ("busines
 def counts(path=CSV):
     c = {k: [0, 0, 0] for k, _ in ORDER}
     names = {k: [] for k, _ in ORDER}
+    counts.trial = 0
     with open(path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             k = (r.get("starts_at") or "").strip()
@@ -23,6 +24,10 @@ def counts(path=CSV):
                 continue
             # an endpoint removed on his word (status RETIRED, e.g. the five two-step routes, his 16 Dec 2026 word) no longer exists: not counted anywhere
             if (r.get("status") or "").strip() == "RETIRED":
+                continue
+            # his 21 Dec 2026 00:53 word: the old trial's Bun-only route is not Basic's work; it is its own line under Business Max
+            if (r.get("bun_file") or "").strip() == "trial.ts" and (r.get("status") or "").strip() == "BUN-ONLY":
+                counts.trial = getattr(counts, "trial", 0) + 1
                 continue
             c[k][0] += 1
             s = (r.get("status") or "").strip()
@@ -42,8 +47,8 @@ def table(path=CSV):
         # his 21 Dec 2026 word: a small Bun-only number says WHAT it is (e.g. "1 (purana trial)")
         nm = getattr(counts, "names", {}).get(k, [])
         label = ""
-        if 0 < b <= 5:
-            words = {"trial.ts": "purana trial", "billing-sync.ts": "billing-sync", "auth.ts": "sign-in"}
+        if b > 0:
+            words = {"trial.ts": "purana trial", "billing-sync.ts": "billing-sync", "auth.ts": "sign-in", "chat.ts": "ANEXOChat", "files.ts": "files", "org.ts": "Org export"}
             parts = []
             for f in sorted(set(nm)):
                 parts.append(f"{words.get(f, f)}{' ' + str(nm.count(f)) if nm.count(f) > 1 else ''}")
@@ -53,6 +58,9 @@ def table(path=CSV):
     total = sum(c[k][0] for k, _ in ORDER)
     # His 13 Dec 19:52 word: Business Max keeps its EXISTING number, no new sum.
     out.append(f"Business Max\t{total}\t162 + Org 21 + sign-in 17 + wave B 17\tbaqi \"Not available yet\", Bun fallback off")
+    tr = getattr(counts, "trial", 0)
+    if tr:
+        out.append(f"Trial\t{tr}\t0\t{tr} (purana trial, sab se aakhir mein naye sire se, his word)")
     return "\n".join(out)
 
 if __name__ == "__main__":

@@ -449,31 +449,12 @@ The plan button opens the checkout through the Rust doors over WebTransport (the
 | Bun intent, guest-intent, change-plan retired | fallback only, his word | no |
 | Move-In 5 steps, Hub card | switch-on yes; the page steps and Hub card NOT | half |
 
-### 21 Dec 2026 00:41 HIS ORDER FOR ROWS 10 AND 11: the HALF lines first, then the NOT lines, then row 12 (written into the original blueprint, no new number)
-
-B5 = GREEN for the install (WIRED: YES) by his WEB paste: Rust engine 6229e259d8c6 -> d130ff9c7fb9 installed, build OK, health 200, kernel SAME, WebTransport signed frames yes. REAL: the first real plan change through Rust is seen at his first press of a change button (no payment needed to see the checkout open).
-
-| Order | Line of the 21 Dec table | What closes it | State |
-|---|---|---|---|
-| H1 | 32 Bun routes off | Bun POST /api/billing/intent and /api/public/billing/guest-intent answer 410 moved_to_rust (bodies kept); Bun /change-plan retires after the first real change-plan through Rust | intent and guest-intent IN CODE 21 Dec, NOT INSTALLED |
-| H2 | 21 revoked ends access | the engine itself applies Polar's subscription state forward only (E250 object state) and ends access only at revoked, keeps it at canceled to the paid end | NEXT CODE |
-| H3 | 33 Move-In | the five Move-In page steps after payment; the Hub card on his word | after H2 |
-| H4 | 10 G11 | a contact line on the checkout done page after 15 minutes of verifying, and the Hub count | after H3, words shown to him first |
-| H5 | 8 G4 | the "Verifying payment" words on the screen | after H4, his wording |
-| N1 | 26 B1 signed answer | billing.settle joins the signed doors, the kernel checks Ed25519 AND ML-DSA-65 and the seal before the screen believes it | after H5 |
-| N2 | 18 P4 copy | the signed head of the payment journal copied onto the E225 system ledger | after N1 |
-| N3 | 24 G10 | the engine refuses to start when its key and address are of different worlds | after N2 |
-| N4 | 31 real payment | his one real payment, his hands only | when he chooses |
-| then | row 12 P9 AW-ONB | Basic domain work | after N3 |
-
-Table wording (his 21 Dec word): a small Bun-only number names what it is: Basic Bun-only = 1 (purana trial), last of all by his word.
-
-### 21 Dec 2026 00:45 HIS LIST, IN ORDER (replaces the H1..N4 order of 00:41; lines 21 and 24 were GREEN on his server and are NOT in this list)
+### 21 Dec 2026 00:45 HIS LIST, IN ORDER = THE ORIGINAL ORDER OF ROWS 10 AND 11 (his 00:53 word: "YEH ORIGINAL WALA HAI ... MAIN YEHI RAKHO"; the H1..N4 order of 00:41 is removed by his word "NSERIES KO NIKAL DO"; lines 21 and 24 were GREEN on his server)
 
 | Order | Line | Kaam | State |
 |---|---|---|---|
 | 0 | 30 | B5 plan upar ya neeche | GREEN for the install (his 00:41 paste, Rust d130ff9c7fb9); REAL at the first real plan change |
-| 1 (adha) | 32 | Bun routes band | intent/:id, settle, sync band (installed); intent and guest-intent 410 IN CODE (commit 10aacab3a), WEB line; change-plan after the first real change-plan through Rust |
+| 1 (adha) | 32 | Bun routes band | intent/:id, settle, sync band; intent and guest-intent 410 INSTALLED = GREEN by his 00:53 WEB paste (build OK, health 200); only change-plan left, after the first real change-plan through Rust |
 | 2 (adha) | 33 | Move-In ke 5 qadam, Hub card | switch-on after payment installed; the page steps next; Hub card on his word |
 | 3 (adha) | 10 | G11: 15 minute se zyada | alert row installed; the customer contact line and the Hub count next, words shown to him first |
 | 4 (adha) | 8 | G4: "Verifying payment" | engine sends verifying (installed); the screen words, his wording |
