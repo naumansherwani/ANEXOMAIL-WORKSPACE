@@ -57,7 +57,7 @@ for f in walguard.rs; do
   echo "    synced: $ENGINE_DIR/src/$f"
 done
 # P2 (20 Dec 2026, his word: P2 SHURU KERO): wal/dead tried again daily for 30 days, never deleted
-for f in deadretry.rs; do
+for f in deadretry.rs sweep.rs; do
   if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
   cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
   echo "    synced: $ENGINE_DIR/src/$f"
@@ -76,6 +76,7 @@ if [ -n "$ENG_UID" ] && [ "$ENG_UID" != "0" ]; then
   ENG_NAME="$(id -nu "$ENG_UID" 2>/dev/null || echo "$ENG_UID")"
   mkdir -p "$WAL_REAL/pending" "$WAL_REAL/done" "$WAL_REAL/dead" "$WAL_REAL/rejects" "$WAL_REAL/activated" "$WAL_REAL/journal" "$WAL_REAL/spool" "$KEY_REAL"
   mkdir -p "$WAL_REAL/dead_retry"   # P2: the daily tries of each dead message
+  mkdir -p "$WAL_REAL/sweep_seen"   # P3: orders the poll has finished with (SHA-256 names only)
   chown -R "$ENG_UID:$ENG_GID" "$WAL_REAL" "$KEY_REAL"
   chmod 700 "$KEY_REAL"
   echo "==> owner: engine runs as $ENG_NAME; its journal folder and key folder now belong to it"
@@ -154,6 +155,7 @@ echo -n "  metrics: "; curl -s "http://127.0.0.1:$PORT_LOCAL/metrics" || echo "D
 echo -n "  activation: "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/activation" || echo "DOWN"; echo
 echo -n "  wal    : "; WAL_ANS="$(curl -s "http://127.0.0.1:$PORT_LOCAL/ready/wal" || true)"; echo "${WAL_ANS:-DOWN}"
 echo -n "  dead   : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/dead" || echo DOWN; echo
+echo -n "  sweep  : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/sweep" || echo DOWN; echo
 case "$WAL_ANS" in *'"wal_writable":true'*) echo "  VERDICT: payment journal WRITABLE (a payment message is stored before it is acknowledged)";; *) echo "!!! VERDICT: payment journal NOT writable. Payment messages are refused with 503 (Polar delivers them again); nothing is lost, but fix the owner or the disk.";; esac
 echo "==> public second-ingress checks (DNS must already point to 62.238.98.98)"
 echo -n "  health : "; curl -fsS --connect-timeout 5 "https://polarpayments.anexomail.com/health" || echo "DNS/TLS NOT READY"; echo

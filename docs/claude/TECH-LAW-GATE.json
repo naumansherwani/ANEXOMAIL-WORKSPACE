@@ -16693,6 +16693,15 @@
     {"id": "BL-AWAM-BILL-P8-14", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "setsid nohup bash", "status": "planned", "why": "rec840: his SSH window dropped during APPLY=1; the move now runs detached with a lock so a dropped connection cannot stop it half way"},
     {"id": "BL-AWAM-BILL-P8-15", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "record FIRST (rec840), then remove", "status": "planned", "why": "rec840: a moved file is listed before its local copy is removed and the list is copied to the box every 25 files, so no removed file is ever without its record"},
     {"id": "BL-AWAM-BILL-P8-16", "file": "docs/cursor-work/server/bak-move-verify.sh", "must": "READ ONLY", "status": "planned", "why": "rec840: proves file by file that every removed file is on the Storage Box with the same SHA-256 (his word: data lost)"},
-    {"id": "BL-AWAM-BILL-P4-8", "file": "server/rust/polar-payment/journal.rs", "must": "An EMPTY seed file can only be left by a write that failed", "status": "planned", "why": "seal_keys null after the full disk: an empty seed is kept aside and a fresh seed made; a damaged non-empty seed is still refused"}
+    {"id": "BL-AWAM-BILL-P4-8", "file": "server/rust/polar-payment/journal.rs", "must": "An EMPTY seed file can only be left by a write that failed", "status": "planned", "why": "seal_keys null after the full disk: an empty seed is kept aside and a fresh seed made; a damaged non-empty seed is still refused"},
+    {"id": "BL-AWAM-BILL-P3-1", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn checkout_due(", "status": "planned", "why": "young checkouts every 60 s, old hourly (D3, G9)"},
+    {"id": "BL-AWAM-BILL-P3-2", "file": "server/rust/polar-payment/sweep.rs", "must": "billing_paid_abandon250($1::uuid, 'expired', true)", "status": "planned", "why": "expired checkout becomes abandoned, row kept (D2)"},
+    {"id": "BL-AWAM-BILL-P3-3", "file": "server/rust/polar-payment/sweep.rs", "must": "handle_marked(s, &env, \"recovered_via_poll\")", "status": "planned", "why": "paid order switched on through the same door with marker recovered_via_poll (G5)"},
+    {"id": "BL-AWAM-BILL-P3-4", "file": "server/rust/polar-payment/sweep.rs", "must": "sorting=-created_at&created_after=", "status": "planned", "why": "one-time orders and more than 100, page by page"},
+    {"id": "BL-AWAM-BILL-P3-5", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn backoff_secs(", "status": "planned", "why": "429 Retry-After obeyed, budget 120 a minute (G9)"},
+    {"id": "BL-AWAM-BILL-P3-6", "file": "server/rust/polar-payment/sweep.rs", "must": "fn mark_seen(", "status": "planned", "why": "a finished order is noted, no repeated alert"},
+    {"id": "BL-AWAM-BILL-P3-7", "file": "server/rust/polar-payment/sweep.rs", "must": "polar_message_missing", "status": "planned", "why": "one alert when Polar's own message had not come"},
+    {"id": "BL-AWAM-BILL-P3-8", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn orders_due(", "status": "planned", "why": "an orders pass cut short is retried (review fix)"},
+    {"id": "BL-AWAM-BILL-P3-9", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/sweep\", get(sweep::ready))", "status": "planned", "why": "readiness numbers only"}
   ]
 }

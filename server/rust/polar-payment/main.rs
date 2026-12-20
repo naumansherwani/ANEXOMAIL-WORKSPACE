@@ -97,6 +97,7 @@ mod journal;
 mod activate;
 mod walguard;
 mod deadretry;
+mod sweep;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -404,6 +405,8 @@ async fn main() -> anyhow::Result<()> {
     tokio::spawn(walguard::run());
     // P2: wal/dead tried again once a day for 30 days, never deleted (own task)
     tokio::spawn(deadretry::run(state.clone()));
+    // P3: ask Polar itself (open checkouts every 60 s, orders every 15 min, past 100)
+    tokio::spawn(sweep::run(state.clone()));
 
     // INTERNAL raaste: sirf localhost se, proxy se nahi; paisa/user wale raaste muhar ke saath.
     let internal = Router::new()
@@ -424,6 +427,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/keys/activation", get(activate::keys))
         .route("/ready/wal", get(walguard::ready))
         .route("/ready/dead", get(deadretry::ready))
+        .route("/ready/sweep", get(sweep::ready))
         .route("/api/v1/polar-webhook", post(handle_polar_webhook))
         .merge(internal)
         .layer(tower_http::cors::CorsLayer::permissive())

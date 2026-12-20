@@ -1104,6 +1104,7 @@ server/rust/polar-payment/main.rs
 server/rust/polar-payment/pcp-call.sh
 server/rust/polar-payment/pcp.rs
 server/rust/polar-payment/polarpayments.Caddyfile
+server/rust/polar-payment/sweep.rs
 server/rust/polar-payment/test-event.sh
 server/rust/polar-payment/walguard.rs
 server/rust/promx_core.rs
