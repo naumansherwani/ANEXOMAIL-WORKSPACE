@@ -16709,8 +16709,8 @@
     {"id": "BL-AWAM-BILL-P3-13", "file": "server/rust/polar-payment/sweep.rs", "must": "NO REFUND IS OFFERED", "status": "planned", "why": "his 20 Dec word: no refund is offered; a refunded order is never taken by the poll"},
     {"id": "BL-AWAM-BILL-P4-9", "file": "server/rust/polar-payment/activate.rs", "must": "polar_seal_stopped", "status": "planned", "why": "audit 20 Dec G3: signing that stopped tells the owner"},
     {"id": "BL-AWAM-BILL-P1-6", "file": "server/rust/polar-payment/activate.rs", "must": "polar_payment_verifying_15m", "status": "planned", "why": "audit 20 Dec G11: a paid signal waiting over 15 minutes tells the owner"},
-    {"id": "BL-AWAM-BILL-B1-1", "file": "server/rust/main.rs", "must": "fn settle_view(", "status": "planned", "why": "B1: the checkout done door only reads the intent state and says settled or verifying"},
-    {"id": "BL-AWAM-BILL-B1-2", "file": "server/rust/main.rs", "must": "this door is READ ONLY now", "status": "planned", "why": "B1: billing.settle no longer calls the old billing_intent_confirm door and never asks Polar"},
-    {"id": "BL-AWAM-BILL-B1-3", "file": "server/rust/main.rs", "must": "\"verifying\": verifying", "status": "planned", "why": "B1 and G4: the answer carries the verifying line for the screen"}
+    {"id": "BL-AWAM-BILL-B1-1", "file": "server/rust/billx_core.rs", "must": "pub fn settle_view(", "status": "planned", "why": "B1: the checkout done door only reads the intent state and says settled or verifying"},
+    {"id": "BL-AWAM-BILL-B1-2", "file": "server/rust/billx_glue.rs", "must": "READ ONLY. No billing_intent_confirm", "status": "planned", "why": "B1: billing.settle no longer calls the old billing_intent_confirm door and never asks Polar"},
+    {"id": "BL-AWAM-BILL-B1-3", "file": "server/rust/billx_glue.rs", "must": "\"verifying\": verifying", "status": "planned", "why": "B1 and G4: the answer carries the verifying line for the screen"}
   ]
 }

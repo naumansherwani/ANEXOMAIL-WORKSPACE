@@ -2,6 +2,7 @@
 // billx_glue — Batch C1: billing padhne/jodne wale 3 raaste, Rust PRIMARY (Tokio async; /rpc + /wt/rpc; Rule 52/56/57/59).
 //   billing.state          AUTH {}                 -> {source_of_truth, entitlement, intents[20], log[20]}   (Bun GET /api/billing/state)
 //   billing.stateHealth    AUTH FOUNDER {}         -> {health, gaps[50], alerts[50]}                          (Bun GET /api/billing/state-health)
+//   billing.settle         AUTH {checkout_id}      -> {settled, state, verifying}  READ ONLY (B1, Bun POST /api/billing/settle)
 //   billing.claimGuest     AUTH {guest_token}      -> {intent_id, claimed}                                    (Bun POST /api/billing/claim-guest)
 // LOOPHOLE FIX: Bun ka state-health har login wale ko poori company ke truth-gaps aur payment alerts dikhata tha;
 // Rust mein sirf founder_accounts. Polar ko yahan koi call nahi. Paisa banane wale raaste (intent/change-plan/guest-intent/sync) C2.
@@ -98,6 +99,26 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 }
                 Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, "claim_failed", &e),
             }
+        }
+        "billing.settle" => {
+            // B1 (20 Dec 2026): READ ONLY. No billing_intent_confirm (the old door had none of the E250 checks), no Polar call,
+            // no Bun fallback. The account is switched on only by the Polar engine (P1 signed message, P3 poll) through E250.
+            let cid = match c::checkout_id_ok(input.get("checkout_id").and_then(|x| x.as_str()).unwrap_or("")) {
+                Some(v) => v,
+                None => return fail(StatusCode::BAD_REQUEST, "checkout_id_required", "checkout_id is required"),
+            };
+            let q = format!("billing_intents?select=state&polar_checkout_id=eq.{}&user_id=eq.{u}&limit=1", enc(&cid));
+            let row = match crate::sb_select(&q).await {
+                Ok(v) => v.as_array().and_then(|a| a.first()).cloned(),
+                Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+            };
+            let row = match row {
+                Some(r) => r,
+                None => return fail(StatusCode::NOT_FOUND, "intent_not_found", "No such checkout for this account"),
+            };
+            let state = row.get("state").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            let (settled, verifying) = c::settle_view(&state);
+            crate::ok(json!({ "settled": settled, "state": state, "verifying": verifying })).into_response()
         }
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
