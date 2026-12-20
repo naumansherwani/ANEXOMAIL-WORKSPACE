@@ -535,7 +535,7 @@ if _desk_code and os.path.exists(cur):
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -957,6 +957,26 @@ try:
         warn("AUDIT EVERY 3 PHASES", "3 phases since the last audit: the audit is DUE now, before the next phase")
 except FileNotFoundError:
     fail("AUDIT EVERY 3 PHASES", "docs/claude/AUDIT-COUNTER.json is missing")
+# POLAR ENGINE INTACT (his 20 Dec 2026 03:22 word, row 11 P8 AW-BILL blueprint: "main.rs aur pcp.rs ki koi purani line nahi badlegi aur nahi hategi;
+# ek gate check dekhega ke main.rs ki har purani line usi tarteeb mein maujood hai"). Baseline = the engine as it was before the P series (commit 0bc898b11).
+try:
+    _pb = "0bc898b11"
+    _old_main = subprocess.run(["git", "show", _pb + ":server/rust/polar-payment/main.rs"], capture_output=True, text=True).stdout.splitlines()
+    _old_pcp = subprocess.run(["git", "show", _pb + ":server/rust/polar-payment/pcp.rs"], capture_output=True, text=True).stdout
+    if not _old_main or not _old_pcp:
+        fail("POLAR ENGINE INTACT", "baseline commit 0bc898b11 of the Polar engine cannot be read; the check must run")
+    else:
+        _cur_main = open("server/rust/polar-payment/main.rs", errors="ignore").read().splitlines()
+        _j = 0
+        for _ln in _cur_main:
+            if _j < len(_old_main) and _ln == _old_main[_j]:
+                _j += 1
+        if _j < len(_old_main):
+            fail("POLAR ENGINE INTACT", f"server/rust/polar-payment/main.rs: old line {_j + 1} of the engine is changed, moved or gone ({_old_main[_j].strip()[:80]!r}); only ADDED lines are allowed (his 20 Dec 2026 word)")
+        if open("server/rust/polar-payment/pcp.rs", errors="ignore").read() != _old_pcp:
+            fail("POLAR ENGINE INTACT", "server/rust/polar-payment/pcp.rs changed; it is NO TOUCH (his 20 Dec 2026 word)")
+except Exception as _xp:
+    fail("POLAR ENGINE INTACT", "check cannot run: " + str(_xp)[:120])
 for w in warns:
     print(w)
 for x in fails:

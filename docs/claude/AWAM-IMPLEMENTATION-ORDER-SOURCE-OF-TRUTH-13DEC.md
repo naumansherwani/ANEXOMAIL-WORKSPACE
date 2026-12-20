@@ -418,3 +418,33 @@ The plan button opens the checkout through the Rust doors over WebTransport (the
 | Bun /change-plan | untouched, fallback until B5 is seen | |
 | Table | Basic 135 / 134 / 1 (only the old trial left, last by his word) | package-table.py |
 | Next after B5 | row 12 P9 AW-ONB, Basic domain work | his 20 Dec order |
+
+### 21 Dec 2026 rows 10 and 11: every blueprint line matched with the code, and what is on his server
+
+| Blueprint line | Code | His server |
+|---|---|---|
+| main.rs and pcp.rs: no old line changed | true (gate POLAR ENGINE INTACT, new 21 Dec, baseline 0bc898b11, catches a changed line) | yes |
+| New files only | activate.rs, journal.rs, sweep.rs, checks.rs plus deadretry.rs, walguard.rs, intentcheckout.rs | yes |
+| /health /ready /metrics same, new /ready/activation /metrics/activation | yes (also /ready/wal /ready/dead /ready/sweep /keys/activation) | yes |
+| Old worker untouched, new loop reads wal/done | yes | yes |
+| deploy.sh added lines | yes | yes |
+| P1 switch-on, waits on disk, yearly and Move-In same road, Polar time order | yes | yes; first real switch-on waits for his one real payment |
+| G4 "Verifying payment" | engine and billing.settle send verifying; screen words NOT written (his wording) | half |
+| G11 over 15 min | payment_alerts row every hour; customer contact line and Hub card NOT | half |
+| P2 dead files 30 days daily, never deleted, recovered_from_dead | yes | yes |
+| P3 60 s new / hourly old, one-time and past 100, 500/min with Retry-After, expired abandoned, markers, Polar off after 10 failures found and alerted | yes | yes; 56 abandoned seen |
+| P4 SHA-256 + SHA-512 chain, Ed25519 + ML-DSA-65 head, own keys, off the answer path, alert if signing stops | yes | yes (seal key c71db992a3afe1d7) |
+| P4 copy onto E225 | NOT written | no |
+| P5 product, price id, pence and GBP, stuck and alert (E250) | yes | yes |
+| P6 message id and order id once, forward only, refund kept to end of period, revoked ends access | yes (rules); switch-off on revoked stays with the existing subscription system | yes |
+| P7 counts | yes | yes |
+| P8 one env line off | yes | yes |
+| G10 sandbox and live never mixed | refused and shown env_mismatch; the program keeps running (not "will not start") | yes |
+| B1 read-only settle | yes | yes |
+| B1 signed answer checked by the kernel | NOT: billing doors are not in the signed list | no |
+| B2 replaced by P3, Bun sync retired | yes | yes |
+| B3 B4 intent row first, signed engine door, double click = same checkout | yes | yes (double click proven in sandbox) |
+| B5 change plan | written 21 Dec | no (WEB line) |
+| His one real payment | | not done |
+| Bun intent, guest-intent, change-plan retired | fallback only, his word | no |
+| Move-In 5 steps, Hub card | switch-on yes; the page steps and Hub card NOT | half |
