@@ -287,3 +287,19 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 - New docs/cursor-work/server/polar-engine-install.sh: takes server/rust/polar-payment out of origin/main into a temporary folder and runs the engine's own deploy.sh; no git pull, nothing changed in /opt/anexomail-web.
 - His 04:59 word (the engine must not stop when the chain is damaged): journal.rs writes every line to TWO files; damaged primary = the whole mirror takes over; damaged mirror = rebuilt; both damaged = both kept as evidence, a new segment starts and names them by SHA-256; every recovery is a journal line and an alert. Engine tests 27 pass.
 - E250: the end-to-end run found no loophole, so E250 is unchanged.
+
+### 20 Dec 2026 05:3x PKT: STATUS OF ROW 11 P8 AW-BILL (his 05:29 paste)
+| Qadam | Kya | Halat |
+|---|---|---|
+| 1 | SQL E250 (P5, database half of P6) | GREEN by his word (20 Dec 04:12) |
+| 2 | P5 + P6 rules (checks.rs) | installed (20 Dec 05:08) |
+| 3 | P4 journal (journal.rs, two files, hybrid seal) | installed, journal open, recovery Clean; seal keys OFF until the folder is writable |
+| 4 | P1 activation (activate.rs) | installed, running (activation on, live) |
+| 7 | P7 + P8 (/ready/activation, /metrics/activation, off switch) | installed |
+| 8a | engine install line without git pull | GREEN (his paste 05:08 and 05:29) |
+| 8b | walguard: a payment message not on disk is refused with 503, never 200 | GREEN (his paste 05:29: /ready/wal answers, VERDICT line printed) |
+| 8c | payment journal folder writable (wal_writable, ready, seal_keys) | NOT GREEN: still false after the owner step; the owner and disk lines were above tail -30; next = the read-only look |
+| 5 | P2 dead/ retried daily | not written yet |
+| 6 | P3 sweep (56 expired -> abandoned) | not written yet |
+| 9 | one real payment by his hands | after 8c |
+| 10 | B1, B3, B4, B5 | after 9 |
