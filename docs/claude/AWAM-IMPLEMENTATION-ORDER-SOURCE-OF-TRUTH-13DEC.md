@@ -339,3 +339,7 @@ AUDIT OF THE P AND B SERIES WITH THE G STEPS, 20 Dec 2026 (his words: "AUDIT P S
 
 G1, G6, G7 live in SQL E250 (CHECK_E250 16 of 16 on scratch, GREEN by his word). G4 (the Verifying payment line on the screen) belongs to B1 and is not built.
 
+
+
+## STRICT ORDER RULE 20 Dec 2026 (his word: "BLUEPRINT ISRF FOLLOW HOGA WOH BHI TARTEEB SE")
+Work follows the rows of this file in number order and nothing else. Next = row 4 (P7 wave D, Files 11). Row 10 (B1..B5) waits for rows 4 to 7; the B1 offer of rec852 is withdrawn. Polar P1..P8 (row 11) stay as installed and intact.
