@@ -302,7 +302,7 @@ State: WRITTEN AND TESTED, NOT INSTALLED, NOT GREEN. File docs/cursor-work/sql/E
 | 8a | engine install line without git pull | GREEN (his paste 05:08 and 05:29) |
 | 8b | walguard: a payment message not on disk is refused with 503, never 200 | GREEN (his paste 05:29: /ready/wal answers, VERDICT line printed) |
 | 8c | payment journal folder writable (wal_writable, ready, seal_keys) | NOT GREEN. ROOT CAUSE PROVEN 20 Dec 05:39 (his look): the disk / is FULL (75G, 0 free; inodes 17%); owners are now right (polar). Engine log 17 Dec 00:51: 4 x "No space left on device", answered 200 by the old handler; no payment was lost (S0: every Polar checkout expired, 0 paid). Next: read-only disk-look.sh, then cleanup only with his yes |
-| 5 | P2 dead/ retried daily | not written yet |
+| 5 | P2 dead/ retried daily (deadretry.rs) | WRITTEN AND TESTED 20 Dec 2026 (his word: "P2 SHURU KERO CODES LIKHO"): once a day for 30 days, then kept for ever; brought back with recovered_from_dead; loophole closed: an unhandled paid message is copied to dead/ at 12 days before the worker's 14-day purge of done/; /ready/dead. NOT INSTALLED: his ONE engine line |
 | 6 | P3 sweep (56 expired -> abandoned) | not written yet |
 | 9 | one real payment by his hands | after 8c |
 | 10 | B1, B3, B4, B5 | after 9 |

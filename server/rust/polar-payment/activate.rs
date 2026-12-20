@@ -17,8 +17,8 @@
 //   * Every outcome = one line on the engine's own SHA-256 + SHA-512 journal (journal.rs);
 //     an entitlement record is sealed with Ed25519 AND ML-DSA-65; heads are signed off the
 //     answer path and the E250 head is stored through billing_paid_head_store250.
-//   * Markers: recovered_from_dead is set by P2 later; a message handled here is
-//     arrived_via_event.
+//   * Markers: a message handled here is arrived_via_event; a message P2 (deadretry.rs)
+//     brings back from wal/dead is handled through handle_marked with recovered_from_dead.
 //   * P8: ANEXO_ACTIVATION=off stops switch-ons (messages wait on disk, journal untouched).
 // Runs on Tokio, its own task, nothing in Polar's answer path waits for it.
 // ============================================================================
@@ -180,16 +180,16 @@ fn h256(x: &str) -> String {
 // ---------------------------------------------------------------------------
 // THE LOOP
 // ---------------------------------------------------------------------------
-fn marker_dir() -> PathBuf {
+pub(crate) fn marker_dir() -> PathBuf {
     wal_root().join("activated")
 }
 
-fn marker_of(path: &Path) -> Option<PathBuf> {
+pub(crate) fn marker_of(path: &Path) -> Option<PathBuf> {
     path.file_name().map(|n| marker_dir().join(n))
 }
 
 /// Durable marker: tmp, fsync, rename (same way the WAL writes).
-fn write_marker(path: &Path, outcome: &str) {
+pub(crate) fn write_marker(path: &Path, outcome: &str) {
     use std::io::Write;
     let Some(m) = marker_of(path) else { return };
     let tmp = m.with_extension("tmp");
@@ -200,7 +200,7 @@ fn write_marker(path: &Path, outcome: &str) {
     }
 }
 
-enum Step {
+pub(crate) enum Step {
     Done(&'static str),
     /// keep the message on disk and try again later (database asleep, E250 missing)
     Wait,
@@ -266,7 +266,21 @@ fn journal_line(kind: &str, rec: Value, seal: bool) -> bool {
     }
 }
 
+/// P2 asks this before it brings a message back: activation on and the journal open.
+pub(crate) fn can_activate() -> bool {
+    !OFF.load(Ordering::Relaxed) && journal().is_some()
+}
+
 async fn handle(s: &AppState, env: &Envelope) -> Step {
+    handle_marked(s, env, "arrived_via_event").await
+}
+
+/// The same handling for every road; only the G5 marker differs (arrived_via_event,
+/// recovered_from_dead). An unknown marker is refused here, before the database is asked.
+pub(crate) async fn handle_marked(s: &AppState, env: &Envelope, marker: &'static str) -> Step {
+    if !checks::marker_ok(marker) {
+        return Step::Wait;
+    }
     let event256 = h256(&env.event_id);
     let plan = plan_for(&env.event_type, &env.payload);
     match plan {
@@ -313,7 +327,7 @@ async fn handle(s: &AppState, env: &Envelope) -> Step {
                 Err(e) => db_wait(&e),
             }
         }
-        Plan::Confirm(p) => confirm(s, env, &event256, p).await,
+        Plan::Confirm(p) => confirm(s, env, &event256, p, marker).await,
     }
 }
 
@@ -327,7 +341,7 @@ fn db_wait(e: &sqlx::Error) -> Step {
     Step::Wait
 }
 
-async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid) -> Step {
+async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid, marker: &'static str) -> Step {
     if checks::once_key(&env.event_id, Some(&p.order_id)).is_none() {
         REFUSED.fetch_add(1, Ordering::Relaxed);
         return if journal_line("refused", json!({"event256": event256, "why": "bad_event_id"}), false) { Step::Done("refused") } else { Step::Wait };
@@ -338,7 +352,7 @@ async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid) -> Step 
         return if journal_line("refused", json!({"event256": event256, "why": "engine_env_invalid"}), false) { Step::Done("refused") } else { Step::Wait };
     }
     let r = sqlx::query_scalar::<_, Value>(
-        "select public.billing_paid_confirm250($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz, $11, $12, 'arrived_via_event', 'polar-engine')",
+        "select public.billing_paid_confirm250($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz, $11, $12, $13, 'polar-engine')",
     )
     .bind(&env.event_id)
     .bind(&p.intent)
@@ -352,6 +366,7 @@ async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid) -> Step 
     .bind(&p.modified_at)
     .bind(&p.status)
     .bind(&penv)
+    .bind(marker)
     .fetch_one(&s.db)
     .await;
     let v = match r {
@@ -384,7 +399,7 @@ async fn confirm(s: &AppState, env: &Envelope, event256: &str, p: Paid) -> Step 
         "effective_ms": now_ms(),
         "polar_modified": p.modified_at,
         "env": penv,
-        "marker": "arrived_via_event",
+        "marker": marker,
         "verdict": v["verdict"].as_str().or(v["error"].as_str()).unwrap_or(state),
         "access": if outcome == "switched_on" { "on" } else { "unchanged" },
     });

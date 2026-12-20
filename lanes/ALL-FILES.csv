@@ -4511,6 +4511,7 @@ server/rust/polar-payment/00-FOUNDER-TECH-RULE.md,awam,"awam server (Bun / Rust 
 server/rust/polar-payment/Cargo.toml,awam,"awam server (Bun / Rust / deploy)"
 server/rust/polar-payment/activate.rs,awam,"awam server (Bun / Rust / deploy)"
 server/rust/polar-payment/checks.rs,awam,"awam server (Bun / Rust / deploy)"
+server/rust/polar-payment/deadretry.rs,awam,"awam server (Bun / Rust / deploy)"
 server/rust/polar-payment/deploy.sh,awam,"awam server (Bun / Rust / deploy)"
 server/rust/polar-payment/journal.rs,awam,"awam server (Bun / Rust / deploy)"
 server/rust/polar-payment/main.rs,awam,"awam server (Bun / Rust / deploy)"
