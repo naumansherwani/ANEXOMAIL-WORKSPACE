@@ -394,7 +394,6 @@ src/components/app/settings/MaxLookSettings.tsx
 src/components/app/settings/PremiumLookSettings.tsx
 src/components/app/settings/SettingsBits.tsx
 src/components/app/trial/00-FOUNDER-TECH-RULE.md
-src/components/app/trial/TrialStrip.tsx
 src/components/app/work/00-FOUNDER-TECH-RULE.md
 src/components/app/work/CallRecordPanel.tsx
 src/components/app/work/ConversationTruth.tsx

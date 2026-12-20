@@ -189,12 +189,6 @@ export function CheckoutButton({
     setError(null);
     setShowFallback(false);
 
-    // Trial: no payment — direct signup
-    if (pk === "TRIAL") {
-      window.location.assign("/signup");
-      return;
-    }
-
     // Personal products — guest must sign up first (account_kind is decided
     // at signup; there is no "guest personal" to attach a kind to).
     if (requireSignIn && status !== "signed-in") {

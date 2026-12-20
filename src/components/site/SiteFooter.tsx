@@ -16,6 +16,8 @@ const groups = [
   },
   {
     title: "ANEXOMAIL AI",
+    // His 21 Dec 02:24 word: the AI links are not clickable (blocked cursor), the heading says Coming soon.
+    soon: true,
     items: [
       { label: "AI plans & credits", to: "/ai" as const },
       { label: "Meet LEO", to: "/ai" as const },
@@ -41,13 +43,25 @@ const groups = [
 const stack = [
   { where: "Built into your browser", what: "A Rust WebAssembly kernel verifies every answer" },
   { where: "Backend Engine", what: "Rust + Tokio + Axum engine" },
-  { where: "Advance Network Layer", what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE" },
-  { where: "Transport security", what: "TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange" },
+  {
+    where: "Advance Network Layer",
+    what: "WebTransport · QUIC · HTTP/3 · Media over QUIC (IETF MoQ) added for ANEXOCHAT with HTTP Message Signatures (RFC 9421) · IETF WIMSE",
+  },
+  {
+    where: "Transport security",
+    what: "TLS 1.3 with AES-256-GCM · X25519MLKEM768 post-quantum key exchange",
+  },
   { where: "Signatures", what: "Ed25519 + ML-DSA hybrid signatures · OpenPGP PQC (RFC 9980)" },
   { where: "Mail trust", what: "MTA-STS · DANE · DMARC (RFC 9989)" },
   { where: "Sessions", what: "Passkeys · DBSC device-bound sessions" },
-  { where: "Data", what: "PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 6962)" },
-  { where: "Website", what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend" },
+  {
+    where: "Data",
+    what: "PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 6962)",
+  },
+  {
+    where: "Website",
+    what: "React 19 · TypeScript · TanStack Router · Vite 8 · Tailwind CSS 4 · Radix / shadcn · Framer Motion · GSAP · Three.js with 3D Cinematic Frontend",
+  },
   { where: "Files", what: "Hetzner Storage Box for attachments · ClamAV virus scanning" },
 ];
 
@@ -91,16 +105,31 @@ export function SiteFooter() {
           <div key={g.title}>
             <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               {g.title}
+              {"soon" in g && g.soon ? (
+                <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold tracking-normal normal-case text-muted-foreground">
+                  Coming soon
+                </span>
+              ) : null}
             </h3>
             <ul className="mt-5 space-y-3">
               {g.items.map((item) => (
                 <li key={item.label}>
-                  <Link
-                    to={item.to}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {item.label}
-                  </Link>
+                  {"soon" in g && g.soon ? (
+                    <span
+                      aria-disabled="true"
+                      title="Coming soon"
+                      className="cursor-not-allowed text-sm text-muted-foreground/60 select-none"
+                    >
+                      {item.label}
+                    </span>
+                  ) : (
+                    <Link
+                      to={item.to}
+                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

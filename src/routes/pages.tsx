@@ -100,9 +100,9 @@ const GROUPS: { title: string; blurb: string; items: Entry[] }[] = [
         note: "Phase 28 — £790/mo add-on: priority support queue, response within 2 business days, quarterly review",
       },
       {
-        label: "Get started (2-day trial)",
+        label: "Get started",
         path: "/get-started",
-        note: "Awam onboarding — 2 free days, claim @anexomail.com, recovery account of their choice, passkey sign-in",
+        note: "Awam onboarding — claim @anexomail.com, recovery account of their choice, passkey sign-in",
       },
       {
         label: "Trial ended",

@@ -49,7 +49,6 @@ import { BasicProSkin } from "@/components/app/BasicProSkin";
 import { wearsBasicProSkin } from "@/lib/basic-pro-skin-pure";
 import { PremiumSkin } from "@/components/app/PremiumSkin";
 import { isPremiumSkin } from "@/lib/premium-skin-pure";
-import { TrialStrip } from "@/components/app/trial/TrialStrip";
 import { PasskeyGate } from "@/components/app/security/PasskeyGate";
 import { IntegrityGate } from "@/components/app/security/IntegrityGate";
 import { founderSurfaceAllowed, isAiHost, isPublicMailHost } from "@/lib/host";
@@ -387,7 +386,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </div>
       </header>
-      <TrialStrip />
       <IntegrityGate />
       <PasskeyGate />
 

@@ -2,11 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, LifeBuoy, LogIn, Mail, ShieldCheck } from "lucide-react";
 
 import { BrandMark } from "@/components/site/BrandMark";
-import { formatHoursLeft, useAccountState } from "@/lib/trial";
+import { useAccountState } from "@/lib/trial";
 
 /**
  * Phase 32 — trial ended. Locked shape:
- *   - Sirf sach: "Your 2-day trial has ended."
+ *   - Sirf sach: "Choose a plan to open your workspace."
  *   - See plans + "Already subscribed? Sign in with @anexomail.com"
  *   - Social login band, lekin RECOVERY PATH khula — koi account permanently
  *     inaccessible nahi hota, warna support nightmare.
@@ -18,13 +18,13 @@ export const Route = createFileRoute("/trial-ended")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Your trial has ended — ANEXOMAIL Workspace" },
+      { title: "Choose a plan — ANEXOMAIL Workspace" },
       {
         name: "description",
         content:
-          "Your two free days are over. Pick Basic, Pro or Business to open your workspace again, or sign in with your @anexomail.com address.",
+          "Your workspace is closed until a plan is chosen. Pick a plan to open it again, or sign in with your @anexomail.com address.",
       },
-      { property: "og:title", content: "Your trial has ended — ANEXOMAIL" },
+      { property: "og:title", content: "Choose a plan — ANEXOMAIL" },
       {
         property: "og:description",
         content:
@@ -54,7 +54,7 @@ function TrialEnded() {
           Your 2-day trial has ended
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-          Nothing was charged and nothing was deleted. Your workspace is closed for now —
+          Nothing was deleted. Your workspace is closed for now —
           {address ? (
             <>
               {" "}
@@ -103,8 +103,8 @@ function TrialEnded() {
             <LifeBuoy aria-hidden className="size-4 text-muted-foreground" />
             <h2 className="mt-3 text-sm font-bold text-foreground">You can always get back in</h2>
             <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              Google, Apple and GitHub sign-in stop working after the trial, but the recovery route
-              you chose still opens your account. No account is ever locked shut.
+              Google, Apple and GitHub sign-in are paused until you choose a plan, but the recovery
+              route you chose still opens your account. No account is ever locked shut.
             </p>
             <a
               className="ax-caption mt-3 inline-flex font-semibold text-foreground underline"
@@ -122,16 +122,6 @@ function TrialEnded() {
             </p>
           </div>
         </section>
-
-        {data?.state === "trial" ? (
-          <p className="mt-8 text-[13px] text-muted-foreground">
-            Your trial is actually still running — {formatHoursLeft(data.hours_left)} left.{" "}
-            <Link to="/app" className="font-semibold text-foreground underline">
-              Open your workspace
-            </Link>
-            .
-          </p>
-        ) : null}
 
         {error ? (
           <p className="mt-8 text-[13px] text-muted-foreground">

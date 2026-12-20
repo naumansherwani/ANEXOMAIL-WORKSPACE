@@ -550,7 +550,7 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                 Create my passkey
               </Button>
               <p className="ax-caption mt-ax-3">
-                Two days of real, limited workspace access start the moment your passkey is saved.
+                Your passkey is saved on this device and signs you in without a password.
               </p>
             </>
           )}
