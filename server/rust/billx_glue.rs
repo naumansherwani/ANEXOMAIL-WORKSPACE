@@ -2,7 +2,7 @@
 // billx_glue — Batch C1: billing padhne/jodne wale 3 raaste, Rust PRIMARY (Tokio async; /rpc + /wt/rpc; Rule 52/56/57/59).
 //   billing.state          AUTH {}                 -> {source_of_truth, entitlement, intents[20], log[20]}   (Bun GET /api/billing/state)
 //   billing.stateHealth    AUTH FOUNDER {}         -> {health, gaps[50], alerts[50]}                          (Bun GET /api/billing/state-health)
-//   billing.settle         AUTH {checkout_id}      -> {settled, state, verifying}  READ ONLY (B1, Bun POST /api/billing/settle)
+//   billing.settle         AUTH {checkout_id}      -> {settled, state, verifying, waiting_minutes, late}  READ ONLY (B1, Bun POST /api/billing/settle; G11 adds the two waiting fields)
 //   billing.claimGuest     AUTH {guest_token}      -> {intent_id, claimed}                                    (Bun POST /api/billing/claim-guest)
 //   billing.intent         AUTH {product_key, return_to?} -> {intent_id, checkout_id, url, reused}  (B3, Bun POST /api/billing/intent)
 //   billing.changePlan     AUTH {product_key, return_to?} -> {intent_id, checkout_id, url} | {ok, subscription_id, unchanged}  (B5, Bun POST /api/billing/change-plan)
@@ -111,7 +111,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Some(v) => v,
                 None => return fail(StatusCode::BAD_REQUEST, "checkout_id_required", "checkout_id is required"),
             };
-            let q = format!("billing_intents?select=state&polar_checkout_id=eq.{}&user_id=eq.{u}&limit=1", enc(&cid));
+            let q = format!("billing_intents?select=state,updated_at&polar_checkout_id=eq.{}&user_id=eq.{u}&limit=1", enc(&cid));
             let row = match crate::sb_select(&q).await {
                 Ok(v) => v.as_array().and_then(|a| a.first()).cloned(),
                 Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
@@ -122,7 +122,11 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             };
             let state = row.get("state").and_then(|x| x.as_str()).unwrap_or("").to_string();
             let (settled, verifying) = c::settle_view(&state);
-            crate::ok(json!({ "settled": settled, "state": state, "verifying": verifying })).into_response()
+            // G11 (21 Dec 2026): how long the engine has owed the switch-on, in whole minutes, ONLY for paid or stuck; "late" from 15 minutes on
+            // (the same limit as the engine alert). The page shows its contact line from "late". Numbers and a flag only, never an address.
+            let now_epoch = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+            let waiting = c::waiting_minutes(&state, row.get("updated_at").and_then(|x| x.as_str()).unwrap_or(""), now_epoch);
+            crate::ok(json!({ "settled": settled, "state": state, "verifying": verifying, "waiting_minutes": waiting, "late": c::is_late(waiting) })).into_response()
         }
         "billing.intent" => {
             // B3 (20 Dec 2026, row 10 P7 AW-MIGRATE): the intent row FIRST (price book checked in SQL), then the Polar engine opens

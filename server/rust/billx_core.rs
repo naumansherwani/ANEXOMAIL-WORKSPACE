@@ -70,6 +70,93 @@ pub fn settle_view(state: &str) -> (bool, bool) {
     }
 }
 
+/// G11 (21 Dec 2026, his word "G11 SHURU KERO ... ONE GO MAIN"): a paid or stuck payment that the engine has not switched on after this many minutes is LATE.
+/// It is the same number as the engine alert (billing_paid_verifying250(15), activate.rs) so the customer line and the alert agree.
+pub const VERIFYING_LATE_MINUTES: u64 = 15;
+
+/// Days since 1970-01-01 of a calendar day (proleptic Gregorian, Howard Hinnant's civil-days algorithm), None for an impossible day.
+fn civil_days(y: i64, m: i64, d: i64) -> Option<i64> {
+    if !(1970..=9999).contains(&y) || !(1..=12).contains(&m) || d < 1 {
+        return None;
+    }
+    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let dim = [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][(m - 1) as usize];
+    if d > dim {
+        return None;
+    }
+    let y2 = if m <= 2 { y - 1 } else { y };
+    let era = y2 / 400;
+    let yoe = y2 - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146097 + doe - 719468)
+}
+
+/// Seconds since 1970 of a database timestamp: "2026-12-21T05:31:02.123456+00:00", "...Z" or "2026-12-21 05:31:02+00". Any other shape is None
+/// (a timestamp we cannot read is never taken as "late").
+pub fn rfc3339_epoch(t: &str) -> Option<i64> {
+    let b = t.trim().as_bytes();
+    if b.len() < 20 || !b.iter().all(|c| c.is_ascii()) {
+        return None;
+    }
+    let num = |a: usize, z: usize| -> Option<i64> {
+        let s = std::str::from_utf8(&b[a..z]).ok()?;
+        if s.bytes().all(|c| c.is_ascii_digit()) { s.parse().ok() } else { None }
+    };
+    if b[4] != b'-' || b[7] != b'-' || (b[10] != b'T' && b[10] != b' ') || b[13] != b':' || b[16] != b':' {
+        return None;
+    }
+    let (y, mo, d, hh, mi, ss) = (num(0, 4)?, num(5, 7)?, num(8, 10)?, num(11, 13)?, num(14, 16)?, num(17, 19)?);
+    if hh > 23 || mi > 59 || ss > 60 {
+        return None;
+    }
+    let mut i = 19;
+    if i < b.len() && b[i] == b'.' {
+        i += 1;
+        let start = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            i += 1;
+        }
+        if i == start {
+            return None;
+        }
+    }
+    let off: i64 = match b.get(i) {
+        Some(b'Z') | Some(b'z') if i + 1 == b.len() => 0,
+        Some(sign @ (b'+' | b'-')) => {
+            let rest = &b[i + 1..];
+            let (oh, om) = match rest.len() {
+                2 => (num(i + 1, i + 3)?, 0),
+                4 => (num(i + 1, i + 3)?, num(i + 3, i + 5)?),
+                5 if rest[2] == b':' => (num(i + 1, i + 3)?, num(i + 4, i + 6)?),
+                _ => return None,
+            };
+            if oh > 14 || om > 59 {
+                return None;
+            }
+            let v = oh * 3600 + om * 60;
+            if *sign == b'+' { v } else { -v }
+        }
+        _ => return None,
+    };
+    Some(civil_days(y, mo, d)? * 86400 + hh * 3600 + mi * 60 + ss - off)
+}
+
+/// Whole minutes this payment has waited, ONLY while the engine owes the switch-on (state paid or stuck, the same two states as the engine alert in
+/// E250 billing_paid_verifying250). An open checkout, an entitled one and an abandoned one never wait (None); a clock that reads before the stamp is 0.
+pub fn waiting_minutes(state: &str, updated_at: &str, now_epoch: i64) -> Option<u64> {
+    if state != "paid" && state != "stuck" {
+        return None;
+    }
+    let then = rfc3339_epoch(updated_at)?;
+    Some(if now_epoch > then { ((now_epoch - then) / 60) as u64 } else { 0 })
+}
+
+/// The customer line is shown from VERIFYING_LATE_MINUTES on, never before.
+pub fn is_late(waiting: Option<u64>) -> bool {
+    matches!(waiting, Some(m) if m >= VERIFYING_LATE_MINUTES)
+}
+
 /// checkout_id: plain id shape only (it goes into a PostgREST filter).
 pub fn checkout_id_ok(t: &str) -> Option<String> {
     let s = t.trim();
@@ -244,6 +331,35 @@ pub fn iso_utc(secs: i64) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn g11_late_rule() {
+        // epoch checks against known instants
+        assert_eq!(rfc3339_epoch("1970-01-01T00:00:00Z"), Some(0));
+        assert_eq!(rfc3339_epoch("2026-12-21T05:30:00+00:00"), Some(1_797_831_000));
+        assert_eq!(rfc3339_epoch("2026-12-21 05:30:00+00"), Some(1_797_831_000));
+        assert_eq!(rfc3339_epoch("2026-12-21T10:30:00.123456+05:00"), Some(1_797_831_000));
+        assert_eq!(rfc3339_epoch("2026-12-21T00:30:00-05:00"), Some(1_797_831_000));
+        assert_eq!(rfc3339_epoch("2028-02-29T00:00:00Z"), Some(1_835_395_200));
+        // refusals: never read a bad stamp as late
+        for bad in ["", "yesterday", "2026-13-01T00:00:00Z", "2026-02-30T00:00:00Z", "2027-02-29T00:00:00Z", "2026-12-21T24:00:00Z", "2026-12-21T05:30:00",
+                    "2026-12-21T05:30:00+25:00", "2026-12-21T05:30:00.Z", "2026-12-21T05:30:00+0", "1969-12-31T23:59:59Z"] {
+            assert_eq!(rfc3339_epoch(bad), None, "{bad}");
+        }
+        let t0 = 1_797_831_000;
+        // only paid and stuck wait
+        assert_eq!(waiting_minutes("paid", "2026-12-21T05:30:00Z", t0 + 14 * 60 + 59), Some(14));
+        assert_eq!(waiting_minutes("paid", "2026-12-21T05:30:00Z", t0 + 15 * 60), Some(15));
+        assert_eq!(waiting_minutes("stuck", "2026-12-21T05:30:00Z", t0 + 3 * 3600), Some(180));
+        for s in ["open", "entitled", "abandoned", ""] {
+            assert_eq!(waiting_minutes(s, "2026-12-21T05:30:00Z", t0 + 9999), None, "{s}");
+        }
+        assert_eq!(waiting_minutes("paid", "not a time", t0), None);
+        assert_eq!(waiting_minutes("paid", "2026-12-21T05:30:00Z", t0 - 500), Some(0)); // clock before the stamp
+        // the line: 14 no, 15 yes, nothing no
+        assert!(!is_late(Some(14)) && is_late(Some(15)) && is_late(Some(900)) && !is_late(None));
+        assert_eq!(VERIFYING_LATE_MINUTES, 15); // equal to billing_paid_verifying250(15) in activate.rs
+    }
     use super::*;
     #[test]
     fn receipts_shapes_and_words() {

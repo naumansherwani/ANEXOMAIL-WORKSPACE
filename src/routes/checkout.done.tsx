@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/site/BrandMark";
 import { reportGlitch } from "@/lib/telemetry";
 import { api, ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
+import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
 
@@ -56,6 +57,8 @@ function CheckoutDonePage() {
   // E23: Polar's "confirmed" is not enough — our own intent must be settled so the
   // plan is entitled and the account goes active. false = payment seen, still activating.
   const [settled, setSettled] = useState(true);
+  // G11 (21 Dec 2026): the engine says the payment has waited 15 minutes or more for its switch-on -> show the contact line.
+  const [late, setLate] = useState(false);
 
   useEffect(() => {
     if (!checkoutId) {
@@ -78,12 +81,13 @@ function CheckoutDonePage() {
             try {
               // E23: Rust /rpc/billing.settle PRIMARY; Bun /api/billing/settle only
               // when Rust is down or the checkout is still "open" (Polar pull is Bun).
-              const r = await rpcOrRest<{ settled: boolean }>(
+              const r = await rpcOrRest<SettleAnswer & { settled: boolean }>(
                 "billing.settle",
                 { path: "/api/billing/settle", method: "POST", body: { checkout_id: checkoutId } },
                 { checkout_id: checkoutId },
               );
               ok = r.settled;
+              if (!cancelled) setLate(isLate(r));
             } catch (e: unknown) {
               // 404 = no intent for this checkout (older path) — nothing to settle.
               if (e instanceof ApiError && e.status === 404) {
@@ -132,6 +136,31 @@ function CheckoutDonePage() {
     return () => clearTimeout(timer);
   }, [status, returnTo, settled]);
 
+  // G11: while the plan is still being switched on, ask again every 15 seconds (read only) so the page turns green by itself,
+  // or shows the contact line the moment the engine says 15 minutes have passed. Stops when settled or when the page closes.
+  useEffect(() => {
+    if (status !== "success" || settled || !checkoutId) return;
+    let stop = false;
+    const id = window.setInterval(async () => {
+      try {
+        const r = await rpcOrRest<SettleAnswer & { settled: boolean }>(
+          "billing.settle",
+          { path: "/api/billing/settle", method: "POST", body: { checkout_id: checkoutId } },
+          { checkout_id: checkoutId },
+        );
+        if (stop) return;
+        if (r.settled) setSettled(true);
+        setLate(isLate(r));
+      } catch {
+        /* a failed look keeps the page as it is; the next look tries again */
+      }
+    }, 15000);
+    return () => {
+      stop = true;
+      window.clearInterval(id);
+    };
+  }, [status, settled, checkoutId]);
+
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-md space-y-8 text-center">
@@ -157,6 +186,15 @@ function CheckoutDonePage() {
                 ? t("A receipt and next steps have been sent to your email.")
                 : t("Your plan is being activated — this can take a minute. Refresh in a moment, then continue.")}
             </p>
+            {!settled && late && (
+              <div role="status" data-testid="checkout-late-line" className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-left">
+                <p className="text-sm font-medium">{t(LATE_HEADING)}</p>
+                <p className="text-sm text-muted-foreground">{t(LATE_BODY)}</p>
+                <Button asChild variant="outline" className="w-full">
+                  <a href={LATE_MAILTO}>{t("Write to support")}</a>
+                </Button>
+              </div>
+            )}
             {returnTo ? (
               <Button asChild className="w-full">
                 <a href={returnTo}>{t("Continue where you left off")}</a>

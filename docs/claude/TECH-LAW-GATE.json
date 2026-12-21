@@ -16919,6 +16919,17 @@
 {"id": "BL-AWAM-BILL-RCPT-33", "file": "server/rust/polar-payment/activate.rs", "must": "insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_key_refused', $1)", "status": "ok", "why": "the engine tells the owner at most once an hour when its key is refused"},
 {"id": "BL-AWAM-BILL-B1-4", "file": "server/rust/ansign_core.rs", "must": "\"/rpc/billing.receipt\", \"/rpc/billing.settle\"];", "status": "ok", "why": "B1 line 26: the engine signs the checkout-done answer with Ed25519 AND ML-DSA-65, HMAC and the SHA-512 seal"},
 {"id": "BL-AWAM-BILL-B1-5", "file": "src/lib/answer-verify.ts", "must": "\"billing.receipt\", \"billing.settle\"];", "status": "ok", "why": "B1 line 26: the browser kernel checks the checkout-done answer; a failed check is Data unavailable, never Bun"},
-{"id": "BL-AWAM-BILL-B1-6", "file": "server/rust/ansign_core.rs", "must": "B1: the checkout-done answer is signed, exact name only", "status": "ok", "why": "B1 line 26: a look-alike name is never signed"}
+{"id": "BL-AWAM-BILL-B1-6", "file": "server/rust/ansign_core.rs", "must": "B1: the checkout-done answer is signed, exact name only", "status": "ok", "why": "B1 line 26: a look-alike name is never signed"},
+{"id": "BL-AWAM-BILL-G11-1", "file": "server/rust/billx_core.rs", "must": "pub const VERIFYING_LATE_MINUTES: u64 = 15;", "status": "ok", "why": "G11 line 3: the customer limit equals the engine alert limit"},
+{"id": "BL-AWAM-BILL-G11-2", "file": "server/rust/billx_core.rs", "must": "pub fn rfc3339_epoch(t: &str) -> Option<i64> {", "status": "ok", "why": "G11 line 4: a database timestamp is read std-only and every bad shape is refused"},
+{"id": "BL-AWAM-BILL-G11-3", "file": "server/rust/billx_core.rs", "must": "if state != \"paid\" && state != \"stuck\" {", "status": "ok", "why": "G11 line 5: only paid and stuck payments wait, the same two states as the engine alert"},
+{"id": "BL-AWAM-BILL-G11-4", "file": "server/rust/billx_core.rs", "must": "matches!(waiting, Some(m) if m >= VERIFYING_LATE_MINUTES)", "status": "ok", "why": "G11 line 6: late from exactly 15 minutes, never before"},
+{"id": "BL-AWAM-BILL-G11-5", "file": "server/rust/billx_glue.rs", "must": "\"waiting_minutes\": waiting, \"late\": c::is_late(waiting)", "status": "ok", "why": "G11 line 7: billing.settle answers the waiting minutes and the late flag, read only"},
+{"id": "BL-AWAM-BILL-G11-6", "file": "server/rust/billx_core.rs", "must": "fn g11_late_rule()", "status": "ok", "why": "G11 line 8: the late rule is tested with known instants and refusals"},
+{"id": "BL-AWAM-BILL-G11-7", "file": "src/lib/checkout-late.ts", "must": "a.late !== true) return false;", "status": "ok", "why": "G11 line 9: the page trusts the answer only when flag and minutes agree and never when settled"},
+{"id": "BL-AWAM-BILL-G11-8", "file": "src/lib/checkout-late.ts", "must": "export const SUPPORT_ADDRESS = \"resolved@anexomail.com\";", "status": "ok", "why": "G11 line 10: one support address in plain words"},
+{"id": "BL-AWAM-BILL-G11-9", "file": "src/routes/checkout.done.tsx", "must": "data-testid=\"checkout-late-line\"", "status": "ok", "why": "G11 line 11: the contact line is on the checkout done page"},
+{"id": "BL-AWAM-BILL-G11-10", "file": "src/routes/checkout.done.tsx", "must": "window.setInterval(async () => {", "status": "ok", "why": "G11 line 12: the page asks again every 15 seconds while the plan is not switched on"},
+{"id": "BL-AWAM-BILL-G11-11", "file": "src/lib/checkout-late.test.ts", "must": "a bad or missing field is never late", "status": "ok", "why": "G11 line 14: the screen rule is tested"}
 ]
 }
