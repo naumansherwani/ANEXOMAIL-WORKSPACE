@@ -22,3 +22,5 @@ Rule: every security or technology sentence that appears on a page or footer is 
 When a new line is added to any page, add its row here in the same commit.
 
 | P-PRIO | Landing Enterprise/Priority Support says "a named founder contact" | OPEN (his 11:18: the Desk is independent, Priority Support is answered by the support team from resolved@ with a priority label and the SLA; he must approve the exact new words before the landing line changes; landing UI untouched) |
+
+| P3 UPDATE 22 Dec 2026 | Managed Move-In prices and the move-in sentences on landing, Plans, About, Partners, Enterprise | AWAM site | PARKED BY HIS WORD (21 Dec 22:42): every such line says Coming soon with a blocked cursor until April or May 2027; the promise is not delivered yet and is never shown as available | code: src/lib/coming-soon-pure.ts (PARKED_PRODUCTS), commits 105e91574 and a0125fa11; returns only on his word |
