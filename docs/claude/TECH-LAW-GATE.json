@@ -19200,6 +19200,83 @@
    "must": "every copy line on E225 carries the head''s size, root, last SHA-512 and key id",
    "status": "ok",
    "why": "P4 copy check file"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql",
+   "must": "create or replace function cp.movein() returns jsonb",
+   "status": "ok",
+   "why": "M5-1 the one counts-only door"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql",
+   "must": "op.waiting_on = 'anexomail' and op.moved_at < now() - interval '24 hours'",
+   "status": "ok",
+   "why": "M5-2 stuck on our side 24 h from the chain"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql",
+   "must": "jsonb_build_object('step', st.step, 'count', st.cnt, 'ours', st.ours, 'theirs', st.theirs)",
+   "status": "ok",
+   "why": "M5-3 steps with who is waited on"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql",
+   "must": "create or replace function cp.movein_window(p_months int) returns date[]",
+   "status": "ok",
+   "why": "M5-4 six months of slots"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql",
+   "must": "parity with E253: a step change without its signed receipt",
+   "status": "ok",
+   "why": "M5-5 parity proof of the must-be-zero counts"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD82.sql",
+   "must": "counts only: no deal id, company, address, domain, reference or money in the answer",
+   "status": "ok",
+   "why": "M5-6 never shown"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/scripts/awam-sql.sh",
+   "must": "show admin-desk/sql/AD82.sql",
+   "status": "ok",
+   "why": "M5-7 installer runs AD82"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/tests/sim-awam.sh",
+   "must": "tests/sim-awam-movein.sql",
+   "status": "ok",
+   "why": "M5-8 harness builds the Move-In objects"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-9",
+   "file": "control-plane/src/census.rs",
+   "must": "pub const AUD_MOVEIN: &str = \"desk-movein\";",
+   "status": "ok",
+   "why": "M5-9 own audience"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-10",
+   "file": "control-plane/src/h3srv.rs",
+   "must": "pub const MOVEIN_PATH: &str = \"/control/v1/movein\";",
+   "status": "ok",
+   "why": "M5-10 the door path"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-11",
+   "file": "control-plane/src/core.rs",
+   "must": "pub async fn handle_movein(&self, body: &str, now: i64) -> (u16, String) {",
+   "status": "ok",
+   "why": "M5-10 the handler"
   }
  ]
 }

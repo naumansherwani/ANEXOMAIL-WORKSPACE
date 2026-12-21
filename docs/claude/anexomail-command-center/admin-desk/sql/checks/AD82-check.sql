@@ -1,0 +1,13 @@
+-- AD82 CHECK (BL-HUB-MOVEIN, M5 Managed Move-In card): every row must be true
+select 'cp.movein exists, SECURITY DEFINER, fixed search_path' as what,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'cp' and p.proname = 'movein' and p.prosecdef and p.proconfig::text like '%search_path=pg_catalog, pg_temp%') as ok
+union all select 'cp_lookup can execute the door and the window', has_function_privilege('cp_lookup', 'cp.movein()', 'execute') and has_function_privilege('cp_lookup', 'cp.movein_window(int)', 'execute')
+union all select 'PUBLIC cannot execute them', not has_function_privilege('public', 'cp.movein()', 'execute') and not has_function_privilege('public', 'cp.movein_window(int)', 'execute')
+union all select 'cp_lookup has no table right on the Move-In tables', not has_table_privilege('cp_lookup', 'public.movein_deals', 'select') and not has_table_privilege('cp_lookup', 'public.movein_stage_ledger253', 'select')
+union all select 'the door is STABLE (read only) and returns jsonb', exists (select 1 from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname = 'movein' and p.provolatile = 's' and p.prorettype = 'jsonb'::regtype)
+union all select 'the answer has 12 step rows, 6 slot months, 11 top keys and 5 look keys', jsonb_array_length(cp.movein()->'steps') = 12 and jsonb_array_length(cp.movein()->'slots') = 6 and (select count(*) from jsonb_object_keys(cp.movein())) = 11 and (select count(*) from jsonb_object_keys(cp.movein()->'look')) = 5
+union all select 'steps 0..10 add up to the open moves', (select coalesce(sum((e->>'count')::int), 0) from jsonb_array_elements(cp.movein()->'steps') with ordinality q(e, o) where o <= 11) = (cp.movein()->>'open_moves')::int
+union all select 'slots left this month = total minus booked, never below zero', (cp.movein()->>'slots_left_month')::int = greatest((cp.movein()->'slots'->0->>'total')::int - (cp.movein()->'slots'->0->>'booked')::int, 0)
+union all select 'the answer holds no id, address, domain, reference or money', cp.movein()::text !~* '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|@|MOVE-IN-|gbp|price)'
+union all select 'the door has a 5 s statement timeout, a 1 s lock timeout and a comment', exists (select 1 from pg_proc p where p.pronamespace = 'cp'::regnamespace and p.proname = 'movein' and p.proconfig::text like '%statement_timeout=5s%' and p.proconfig::text like '%lock_timeout=1s%' and obj_description(p.oid, 'pg_proc') is not null)
+union all select 'the window is six UTC months from this one', array_length(cp.movein_window(6), 1) = 6 and (cp.movein_window(6))[1] = date_trunc('month', now() at time zone 'utc')::date;

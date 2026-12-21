@@ -43,6 +43,16 @@ impl Pg {
         };
         tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
     }
+    /// Hub M5 (BL-HUB-MOVEIN): `select cp.movein()::text` (counts only, AD82). Err = database unavailable (503).
+    pub async fn movein(&self) -> Result<Option<Value>, String> {
+        let c = tokio::time::timeout(Duration::from_secs(CONNECT_S), self.client()).await.map_err(|_| "database timeout (connect)".to_string())??;
+        let work = async {
+            let r = c.query_one("select cp.movein()::text", &[]).await.map_err(|e| e.to_string())?;
+            let t: Option<String> = r.get(0);
+            match t { None => Ok(None), Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| e.to_string()) }
+        };
+        tokio::time::timeout(Duration::from_secs(8), work).await.map_err(|_| "database timeout (query)".to_string())?
+    }
     /// Phase 1m-4 B9: `select cp.census($1)::text` (counts only). Ok(None) = the function refused the limits (null); Err = database unavailable (503, never a made-up number).
     pub async fn census(&self, limits: &Value) -> Result<Option<Value>, String> {
         let arg = limits.to_string();

@@ -98,6 +98,7 @@ admin-desk/INSTALL-LINES-FINAL.txt
 admin-desk/INSTALL-SPLIT-RULE-25NOV.md
 admin-desk/ITEMA-BL-R3A0-FEATURE-CHECKLIST-05DEC.md
 admin-desk/LV-BL-29CC1-EXECWORD-FEATURE-CHECKLIST-04DEC.md
+admin-desk/M5-BL-HUB-MOVEIN-FEATURE-CHECKLIST-21DEC.md
 admin-desk/MAILBOX-ROLES-PLAN-22NOV.md
 admin-desk/MASTER-PLAN-22NOV.md
 admin-desk/ML-DSA-HYBRID-GAP-PLAN-23NOV.md
@@ -521,6 +522,7 @@ admin-desk/sql/AD78.sql
 admin-desk/sql/AD79.sql
 admin-desk/sql/AD80.sql
 admin-desk/sql/AD81.sql
+admin-desk/sql/AD82.sql
 admin-desk/sql/README.md
 admin-desk/sql/checks/00-FOUNDER-TECH-RULE.md
 admin-desk/sql/checks/AD01-check.sql
@@ -611,6 +613,7 @@ admin-desk/sql/checks/AD78-check.sql
 admin-desk/sql/checks/AD79-check.sql
 admin-desk/sql/checks/AD80-check.sql
 admin-desk/sql/checks/AD81-check.sql
+admin-desk/sql/checks/AD82-check.sql
 admin-desk/sql/checks/README.md
 admin-desk/sql/checks/legacy-rename-check.sql
 admin-desk/sql/legacy-rename.sql
@@ -627,6 +630,7 @@ admin-desk/tests/ad49-upgrade-sim.sh
 admin-desk/tests/key-make-sim.sh
 admin-desk/tests/mail-install-sim.sh
 admin-desk/tests/sim-auto.sh
+admin-desk/tests/sim-awam-movein.sql
 admin-desk/tests/sim-awam.sh
 admin-desk/tests/sim-twice.sh
 admin-desk/tests/wkd-caddy-sim.sh

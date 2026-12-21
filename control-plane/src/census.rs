@@ -13,6 +13,9 @@ pub struct CensusReq { pub request_id: String, pub limits: Value }
 pub const AUD_DELIV: &str = "desk-deliv";
 /// Phase 1m-5 B6: the deliverability request. Own audience (a census request can never be replayed as this one), no input at all: a "limits" field is refused.
 pub fn verify_deliv(env: &str, desk_pub_hex: &str, seen: &Seen, now: i64) -> Result<CensusReq, &'static str> { verify_inner(env, desk_pub_hex, seen, now, AUD_DELIV, false) }
+pub const AUD_MOVEIN: &str = "desk-movein";
+/// Hub M5 (BL-HUB-MOVEIN, 21 Dec 2026): the Managed Move-In request. Own audience (no census or deliverability request can be replayed as this one), no input at all: a "limits" field is refused.
+pub fn verify_movein(env: &str, desk_pub_hex: &str, seen: &Seen, now: i64) -> Result<CensusReq, &'static str> { verify_inner(env, desk_pub_hex, seen, now, AUD_MOVEIN, false) }
 pub fn verify_census(env: &str, desk_pub_hex: &str, seen: &Seen, now: i64) -> Result<CensusReq, &'static str> { verify_inner(env, desk_pub_hex, seen, now, AUD_CENSUS, true) }
 fn verify_inner(env: &str, desk_pub_hex: &str, seen: &Seen, now: i64, aud: &str, with_limits: bool) -> Result<CensusReq, &'static str> {
     let b = signed_body(env, desk_pub_hex)?;
