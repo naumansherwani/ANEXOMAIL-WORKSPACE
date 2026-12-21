@@ -1,0 +1,237 @@
+<title>Setting up your plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Demo of the Anexomail screen a customer sees right after paying: a dark cinematic scene that says Setting up your plan, three steps light up, then the original Anexomail workspace loader and the dashboard. Also shows the taking-longer-than-usual state after 15 minutes. A checkout success and onboarding loading screen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+/* Layout: one full-screen stage (the customer's screen) with a small demo control bar under it.
+   Tokens copied from the awam app (src/styles.css dark :root); this look is dark only, like the app. */
+:root{
+  --background: oklch(0.135 0.005 265);
+  --foreground: oklch(0.955 0.004 250);
+  --card: oklch(0.185 0.008 264);
+  --border: oklch(0.285 0.011 264);
+  --primary: oklch(0.455 0.093 258);
+  --primary-hi: oklch(0.62 0.11 258);
+  --muted-foreground: oklch(0.70 0.012 255);
+  --steel: oklch(0.735 0.017 252);
+  --ok: oklch(0.72 0.15 155);
+  --warn: oklch(0.80 0.13 75);
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{background:var(--background);color:var(--foreground);font-family:var(--sans);margin:0}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;max-width:1100px;margin:0 auto;display:grid;gap:14px}
+.note{font-size:13px;color:var(--muted-foreground);line-height:1.55;max-width:70ch}
+.note b{color:var(--foreground);font-weight:600}
+
+/* ── the customer's screen ── */
+.stage{position:relative;min-height:min(640px,82vh);border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--background);isolation:isolate}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-cine),visibility 0s linear .6s}
+.scene.on{opacity:1;visibility:visible;transition:opacity .6s var(--ease-cine),visibility 0s}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 40%,oklch(0.09 0.004 265 / 70%) 100%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.keylight{position:absolute;left:50%;top:46%;width:26rem;height:26rem;max-width:100%;transform:translate(-50%,-50%);border-radius:50%;filter:blur(110px);background:radial-gradient(50% 50% at 50% 50%,oklch(0.455 0.093 258 / 38%) 0%,oklch(0.455 0.093 258 / 12%) 45%,transparent 70%);animation:glow 3s var(--ease-cine) infinite alternate;pointer-events:none}
+@keyframes glow{from{opacity:.7;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+
+/* scene 1: Setting up your plan */
+.orbit{position:relative;width:200px;height:200px;max-width:60vw;max-height:60vw;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in oklch,var(--border) 80%,transparent)}
+.ring.r2{inset:22px;border-style:dashed;opacity:.5}
+.arc{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,color-mix(in oklch,var(--primary-hi) 85%,white 10%) 92%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mark{width:96px;height:96px;filter:drop-shadow(0 0 28px rgba(86,120,210,.42));animation:swing 3.6s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:perspective(700px) rotateY(-16deg)}50%{transform:perspective(700px) rotateY(16deg) translateY(-5px)}}
+.done-ring .arc{animation:none;background:conic-gradient(var(--ok) 0 100%)}
+h1.big{font-size:clamp(24px,4.4vw,34px);font-weight:800;letter-spacing:-.02em;margin:28px 0 8px;text-align:center;text-wrap:balance}
+p.small{font-size:15px;color:var(--muted-foreground);margin:0;text-align:center;max-width:44ch;line-height:1.5}
+.steps{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px;width:min(360px,100%)}
+.step{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid color-mix(in oklch,var(--border) 70%,transparent);border-radius:10px;background:color-mix(in oklch,var(--card) 70%,transparent);font-size:14px;color:var(--muted-foreground);transition:color .4s,border-color .4s,background .4s}
+.step .dot{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid color-mix(in oklch,var(--muted-foreground) 45%,transparent);display:grid;place-items:center}
+.step.now{color:var(--foreground);border-color:color-mix(in oklch,var(--primary-hi) 55%,transparent)}
+.step.now .dot{border-color:var(--primary-hi);position:relative}
+.step.now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary-hi);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.step.ok{color:var(--foreground)}
+.step.ok .dot{border-color:var(--ok);background:color-mix(in oklch,var(--ok) 18%,transparent)}
+.step.ok .dot::after{content:"";width:9px;height:5px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg) translate(1px,-1px)}
+
+/* scene 2: ORIGINAL WorkspaceLoader (copied from src/styles.css .ax-loader-*) */
+.ld-scene{position:relative;width:21rem;height:13rem;max-width:88vw;perspective:900px;transform-style:preserve-3d}
+.ld-panel{position:absolute;top:0;height:100%;border-radius:.75rem;border:1px solid color-mix(in oklch,var(--border) 80%,transparent);background:linear-gradient(160deg,color-mix(in oklch,var(--card) 92%,white 4%) 0%,var(--card) 100%);box-shadow:0 24px 60px -24px oklch(0.09 0.004 265 / 65%),inset 0 1px 0 oklch(1 0 0 / 6%);padding:.875rem;display:flex;flex-direction:column;gap:.625rem;opacity:0;transform:rotateX(14deg) rotateY(-22deg) translateZ(-160px) translateY(24px)}
+.on .ld-panel{animation:pin .9s var(--ease-cine) forwards,pfloat 5s ease-in-out infinite}
+.ld-rail{left:0;width:3.25rem;align-items:center;animation-delay:.05s,1s!important}
+.ld-list{left:3.75rem;width:8.25rem;animation-delay:.2s,1.15s!important}
+.ld-read{left:12.5rem;width:8.5rem;animation-delay:.35s,1.3s!important}
+.ld-dot{width:.625rem;height:.625rem;border-radius:999px;background:color-mix(in oklch,var(--muted-foreground) 35%,transparent)}
+.ld-dot:first-child{background:var(--primary)}
+.ld-row{height:.5rem;border-radius:999px;background:color-mix(in oklch,var(--muted-foreground) 22%,transparent)}
+.ld-row.t{height:.625rem;width:70%;background:color-mix(in oklch,var(--foreground) 45%,transparent)}
+.ld-row.s{width:45%}
+@keyframes pin{to{opacity:1;transform:rotateX(8deg) rotateY(-10deg) translateZ(0) translateY(0)}}
+@keyframes pfloat{0%,100%{transform:rotateX(8deg) rotateY(-10deg) translateY(0)}50%{transform:rotateX(8deg) rotateY(-10deg) translateY(-6px)}}
+.ld-logo{margin-top:40px;width:96px;height:96px;filter:drop-shadow(0 0 28px rgba(86,120,210,.38));animation:swing 3.6s ease-in-out infinite}
+.word{display:inline-flex;flex-direction:column;line-height:1;margin-top:10px}
+.word b{font-size:15px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(180deg,oklch(0.985 0.003 250),oklch(0.78 0.014 252));-webkit-background-clip:text;background-clip:text;color:transparent}
+.word i{font-style:normal;margin-top:5px;display:flex;justify-content:space-between;font-size:8px;font-weight:600;color:var(--steel)}
+.cap{font-size:12px;color:var(--muted-foreground);margin-top:16px}
+.prog{width:10rem;height:2px;border-radius:999px;background:color-mix(in oklch,var(--border) 70%,transparent);overflow:hidden;margin-top:12px}
+.prog span{display:block;height:100%;width:40%;border-radius:inherit;background:var(--primary);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+
+/* scene 3: dashboard landing (the existing setup flow, shown only as a sketch) */
+.dash{position:absolute;inset:0;display:grid;grid-template-columns:56px 1fr;opacity:0;visibility:hidden;transition:opacity .6s var(--ease-cine)}
+.dash.on{opacity:1;visibility:visible}
+.dash nav{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:16px;background:color-mix(in oklch,var(--card) 60%,transparent)}
+.dash nav span{width:22px;height:22px;border-radius:6px;background:color-mix(in oklch,var(--muted-foreground) 22%,transparent)}
+.dash nav span:first-child{background:var(--primary)}
+.dash main{padding:22px clamp(14px,3vw,32px);min-width:0;display:grid;align-content:start;gap:14px}
+.dash h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.dash .sub{color:var(--muted-foreground);font-size:14px;margin:0}
+.card{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:16px;min-width:0}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;color:var(--muted-foreground);font-size:13px;line-height:1.5}
+.cta{display:inline-flex;align-items:center;min-height:40px;margin-top:12px;padding:0 14px;border-radius:9px;background:var(--primary);color:var(--foreground);font-size:14px;font-weight:600;border:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;color:var(--muted-foreground)}
+.tile b{display:block;font-size:20px;color:var(--foreground);font-variant-numeric:tabular-nums}
+
+/* late state (G11 words, already live) */
+.late{margin-top:22px;width:min(440px,100%);border:1px solid color-mix(in oklch,var(--warn) 35%,transparent);background:color-mix(in oklch,var(--warn) 7%,transparent);border-radius:10px;padding:14px;display:none}
+.late.show{display:block}
+.late p{margin:0 0 6px;font-size:14px;line-height:1.5}
+.late p.m{color:var(--muted-foreground);font-size:13px}
+.late .addr{font-family:ui-monospace,Menlo,monospace;font-size:13px;user-select:all;color:var(--foreground)}
+
+/* demo controls (not part of the product) */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font:500 14px var(--sans);cursor:pointer}
+.ctrl button:focus-visible{outline:2px solid var(--primary-hi);outline-offset:2px}
+.ctrl button.pri{background:var(--primary);border-color:transparent}
+.ctrl .lab{font-size:12px;color:var(--muted-foreground);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.table{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted-foreground);font-weight:500}
+tr:last-child td{border-bottom:0}
+
+@media (max-width:520px){.dash{grid-template-columns:1fr}.dash nav{display:none}.steps{width:100%}}
+@media (prefers-reduced-motion:reduce){
+  .keylight,.arc,.mark,.ld-logo,.prog span,.step.now .dot::after{animation:none!important}
+  .on .ld-panel{animation:none!important;opacity:1;transform:none}
+  .scene,.dash{transition:none}
+}
+</style>
+
+<div class="wrap">
+  <div class="note"><b>G4 demo, Option C words.</b> This is the customer's screen right after Polar says the payment is done. Nothing is built yet; real code only after your word. Press <b>Play the flow</b>.</div>
+
+  <div class="stage" id="stage" aria-live="polite">
+    <!-- Scene 1: setting up your plan -->
+    <section class="scene on" id="s1" role="status">
+      <div class="vignette"></div><div class="grain"></div><div class="keylight"></div>
+      <div class="orbit" id="orbit">
+        <div class="ring"></div><div class="ring r2"></div><div class="arc"></div>
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="a1" x1="12" y1="4" x2="54" y2="60"><stop offset="0" stop-color="oklch(0.50 0.098 258)"/><stop offset="1" stop-color="oklch(0.295 0.066 258)"/></linearGradient>
+            <linearGradient id="b1" x1="20" y1="18" x2="46" y2="46"><stop offset="0" stop-color="oklch(0.375 0.080 258)"/><stop offset="1" stop-color="oklch(0.245 0.052 258)"/></linearGradient>
+            <linearGradient id="e1" x1="4" y1="4" x2="60" y2="60"><stop offset="0" stop-color="oklch(0.975 0.004 250)"/><stop offset=".6" stop-color="oklch(0.80 0.012 252)"/><stop offset="1" stop-color="oklch(0.60 0.016 253)"/></linearGradient>
+          </defs>
+          <path d="M32 4 L61 59 L45.5 59 L32 32 L18.5 59 L3 59 Z" fill="url(#a1)" stroke="url(#e1)" stroke-width="1.6"/>
+          <path d="M32 19 L43 41 L21 41 Z" fill="url(#b1)" stroke="url(#e1)" stroke-width="1.3"/>
+          <path d="M9 52 L56 33" stroke="url(#e1)" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+          <circle cx="15" cy="49.6" r="2.4" fill="oklch(0.975 0.004 250)"/><circle cx="32" cy="42.7" r="2.4" fill="oklch(0.975 0.004 250)"/><circle cx="50" cy="35.4" r="2.4" fill="oklch(0.975 0.004 250)"/>
+        </svg>
+      </div>
+      <h1 class="big">Setting up your plan</h1>
+      <p class="small">We have your payment and are activating your account now.</p>
+      <ol class="steps">
+        <li class="step ok" id="st1"><span class="dot"></span>Payment received</li>
+        <li class="step now" id="st2"><span class="dot"></span>Activating your account</li>
+        <li class="step" id="st3"><span class="dot"></span>Opening your workspace</li>
+      </ol>
+      <div class="late" id="late" role="status">
+        <p><b>Your payment is taking longer than usual to confirm.</b></p>
+        <p class="m">Your payment has been received and your money is safe. It is taking us longer than usual to switch on your plan. Please write to <span class="addr">resolved@anexomail.com</span> from the email address you signed up with, say when you paid, and a person will reply.</p>
+      </div>
+    </section>
+
+    <!-- Scene 2: the ORIGINAL Anexomail loader (WorkspaceLoader) -->
+    <section class="scene" id="s2" role="status">
+      <div class="vignette"></div><div class="grain"></div><div class="keylight"></div>
+      <div class="ld-scene" aria-hidden="true">
+        <div class="ld-panel ld-rail"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>
+        <div class="ld-panel ld-list"><span class="ld-row"></span><span class="ld-row"></span><span class="ld-row"></span><span class="ld-row"></span><span class="ld-row"></span></div>
+        <div class="ld-panel ld-read"><span class="ld-row t"></span><span class="ld-row"></span><span class="ld-row"></span><span class="ld-row s"></span></div>
+      </div>
+      <svg class="ld-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 L61 59 L45.5 59 L32 32 L18.5 59 L3 59 Z" fill="url(#a1)" stroke="url(#e1)" stroke-width="1.6"/>
+        <path d="M32 19 L43 41 L21 41 Z" fill="url(#b1)" stroke="url(#e1)" stroke-width="1.3"/>
+        <path d="M9 52 L56 33" stroke="url(#e1)" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+        <circle cx="15" cy="49.6" r="2.4" fill="oklch(0.975 0.004 250)"/><circle cx="32" cy="42.7" r="2.4" fill="oklch(0.975 0.004 250)"/><circle cx="50" cy="35.4" r="2.4" fill="oklch(0.975 0.004 250)"/>
+      </svg>
+      <span class="word"><b>ANEXOMAIL</b><i><span>W</span><span>O</span><span>R</span><span>K</span><span>S</span><span>P</span><span>A</span><span>C</span><span>E</span></i></span>
+      <p class="cap">Opening your workspace</p>
+      <div class="prog" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- Scene 3: lands on the dashboard (existing setup flow, sketch only) -->
+    <section class="dash" id="s3">
+      <nav aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></nav>
+      <main>
+        <div><h2>Welcome to your workspace</h2><p class="sub">Your plan is active.</p></div>
+        <div class="card"><h3>Finish setting up</h3><p>Connect your company domain and add your team. This is the setup that already exists today; nothing new here.</p><button class="cta" type="button">Continue setup</button></div>
+        <div class="tiles"><div class="tile"><b>0</b>Unread mail</div><div class="tile"><b>0</b>Meetings today</div><div class="tile"><b>1</b>Team members</div></div>
+      </main>
+    </section>
+  </div>
+
+  <div class="ctrl" role="group" aria-label="Demo controls">
+    <span class="lab">Demo</span>
+    <button class="pri" id="bPlay" type="button">Play the flow</button>
+    <button id="bConf" type="button">Payment confirmed</button>
+    <button id="bLate" type="button">After 15 minutes</button>
+    <button id="bReset" type="button">Start again</button>
+  </div>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>Moment</th><th>What the customer sees</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Polar says paid</td><td>Setting up your plan. We have your payment and are activating your account now. Step 1 ticked, step 2 pulsing.</td><td>No time promise, no percentage, no refund word, no technology word.</td></tr>
+        <tr><td>Our engine switches the plan on</td><td>Step 2 ticks, step 3 lights, then the original Anexomail loader (Opening your workspace).</td><td>The loader is today's WorkspaceLoader, unchanged.</td></tr>
+        <tr><td>Loader ends</td><td>The dashboard, with the setup steps that already exist.</td><td>Same as today's return after 2 seconds.</td></tr>
+        <tr><td>Still not switched on after 15 minutes</td><td>The G11 line under the steps (already live): money is safe, write to resolved@anexomail.com.</td><td>The page keeps checking; it turns green by itself when the plan is on.</td></tr>
+        <tr><td>Reduced motion on</td><td>The same words and ticks, nothing moves.</td><td>System setting and Anexomail calm mode both respected.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var timers=[];
+  function clear(){timers.forEach(clearTimeout);timers=[]}
+  function show(id){["s1","s2","s3"].forEach(function(s){$(s).classList.toggle("on",s===id)})}
+  function reset(){
+    clear();show("s1");$("late").classList.remove("show");
+    $("st1").className="step ok";$("st2").className="step now";$("st3").className="step";
+    $("orbit").classList.remove("done-ring");
+    // restart loader animations
+    var sc=$("s2").querySelector(".ld-scene");var c=sc.cloneNode(true);sc.parentNode.replaceChild(c,sc);
+  }
+  function confirm(){
+    clear();$("late").classList.remove("show");show("s1");
+    $("st2").className="step ok";$("st3").className="step now";$("orbit").classList.add("done-ring");
+    timers.push(setTimeout(function(){show("s2")},1100));
+    timers.push(setTimeout(function(){show("s3")},1100+2600));
+  }
+  $("bPlay").addEventListener("click",function(){reset();timers.push(setTimeout(confirm,3800))});
+  $("bConf").addEventListener("click",function(){reset();confirm()});
+  $("bLate").addEventListener("click",function(){reset();$("late").classList.add("show")});
+  $("bReset").addEventListener("click",reset);
+})();
+</script>

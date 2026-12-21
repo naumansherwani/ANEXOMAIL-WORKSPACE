@@ -620,6 +620,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-BASIC-PRO-LOCK-FUTURE-DEMO-V2-APPROVED-PRESERVE-17DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DELETE-EXPORT-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DOMAIN-SETUP-AND-RENAME-DEMO-16DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-G4-PLAN-LOADING-CINEMATIC-DEMO-21DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html
