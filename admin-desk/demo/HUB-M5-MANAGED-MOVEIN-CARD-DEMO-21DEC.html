@@ -1,0 +1,221 @@
+<title>Managed Move-In card</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Original Resolution Hub tokens, copied from the approved Hub demo of 16 Dec (founder-web/src/desk/DeskShell.tsx .dsk). Demo only, no mock numbers. */
+:root{color-scheme:dark;--ink:#E8EEF9;--mute:#9FB3D6;--glass:rgba(12,22,46,.62);--line:rgba(160,200,255,.16);--amber:255,170,70;--acc:#8FB8FF;--good:#5fe0a8;--warn:#ffc46b;--bad:#ff6b7a;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{background:#060B19}
+body{margin:0;color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,#060B19 0%,#0A1730 48%,#0F3460 100%);min-height:100dvh;overflow-x:clip}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5}
+.sky .a{width:60vw;height:50vw;right:-12vw;top:-18vw;background:radial-gradient(closest-side,rgba(var(--amber),.5),transparent)}
+.sky .b{width:70vw;height:45vw;left:-20vw;bottom:-20vw;background:radial-gradient(closest-side,rgba(111,166,242,.42),transparent)}
+main{position:relative;z-index:1;max-width:72rem;margin:0 auto;padding-block:24px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.demo{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;background:rgba(6,11,25,.55);font-size:12.5px;color:var(--mute)}
+.demo b{color:var(--warn);letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:600 12.5px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(14px)}
+.pill[aria-pressed="true"]{color:#fff;border-color:rgba(143,184,255,.6);background:rgba(111,166,242,.18);box-shadow:0 0 18px rgba(143,184,255,.2)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin:20px 0 14px}
+.eyebrow{margin:0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+h1{margin:6px 0 0;font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.015em;line-height:1.1;text-wrap:balance}
+h1 span{background:linear-gradient(90deg,#fff,var(--acc) 55%,rgb(var(--amber)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.clock{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right}
+.trust{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(18px) saturate(140%);font-size:12.5px}
+.tk{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}
+.tk .d{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:10px;color:transparent;transition:all .4s}
+.tk.on .d{border-color:var(--good);color:var(--good);box-shadow:0 0 10px rgba(95,224,168,.45)}
+.tk.on{color:var(--ink)}
+.tk.off .d{border-color:var(--bad);color:var(--bad)}
+.mono{font-family:var(--mono);font-size:11.5px;color:var(--mute);overflow-wrap:anywhere}
+.kpis{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.box{position:relative;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(18px) saturate(140%);min-width:0;overflow:hidden;
+  opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.box.in{opacity:1;transform:none}
+.box h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box.hot{border-color:rgba(var(--amber),.45);box-shadow:0 0 0 1px rgba(var(--amber),.15),0 0 30px rgba(var(--amber),.1)}
+.tag{font-size:10px;letter-spacing:.08em;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:1px 8px}
+.n{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.box small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+.grid2{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-height:40px}
+.steps .no{font-family:var(--mono);font-size:12px;color:var(--acc)}
+.steps .who{font-size:10.5px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.steps .who.c{border-color:rgba(255,196,107,.45);color:var(--warn)}
+.steps .cnt{font-family:var(--mono);font-size:13px;min-width:2ch;text-align:right}
+.cap{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 4.5rem;gap:10px;align-items:center;min-height:30px}
+.bar i{display:block;height:8px;border-radius:99px;background:rgba(143,184,255,.14);overflow:hidden}
+.bar i em{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4a76c4,var(--acc),rgb(var(--amber)))}
+.bar span{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right}
+ul.sig{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.sig li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}
+ul.sig b{font-family:var(--mono);font-weight:500}
+.req{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(111,166,242,.14);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);white-space:nowrap}
+.chip.w{border-color:rgba(255,196,107,.5);color:var(--warn)}.chip.g{border-color:rgba(95,224,168,.5);color:var(--good)}.chip.b{border-color:rgba(255,107,122,.5);color:var(--bad)}
+.sub{margin-top:24px}
+.sub h2{font-size:1.05rem;margin:0 0 6px}
+.note{color:var(--mute);font-size:12.5px;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.pill:focus-visible,.btn:focus-visible{outline:2px solid #BFD6FF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.box{transition:none;opacity:1;transform:none}.bar i em{transition:none!important}}
+</style>
+
+<div class="sky" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+<main>
+  <div class="demo"><b>Demo</b> · M5, the Hub Managed Move-In card. Not built. Every number is a dash: the live number from the database goes there. No company name, mail subject, mail text or address is ever shown on this card (his 4 Dec law). Buttons only change the preview.</div>
+
+  <div class="top">
+    <div>
+      <p class="eyebrow">Customer Operations</p>
+      <h1><span>Managed Move-In</span></h1>
+      <p class="lead">Every company we are moving to Anexomail, counted. Names stay hidden until the customer says yes.</p>
+    </div>
+    <div class="clock" id="clk">Updated —</div>
+  </div>
+
+  <div class="trust" role="status" aria-label="How these numbers are checked">
+    <span class="tk" id="t1"><span class="d">✓</span>Signed Ed25519</span>
+    <span class="tk" id="t2"><span class="d">✓</span>Signed ML-DSA-65</span>
+    <span class="tk" id="t3"><span class="d">✓</span>SHA-256 + SHA-512 seal</span>
+    <span class="tk" id="t4"><span class="d">✓</span>Checked on this device</span>
+    <span class="tk" id="t5"><span class="d">✓</span>Witnessed 2 of 2</span>
+  </div>
+
+  <div class="row" style="margin-top:12px" role="group" aria-label="Preview">
+    <span class="mono">Preview:</span>
+    <button class="pill" data-v="live" aria-pressed="true">Live card</button>
+    <button class="pill" data-v="fail" aria-pressed="false">Check failed</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Counts">
+    <div class="box"><h3>Open moves <span class="tag">LIVE</span></h3><div class="n">—</div><small>Paid, not yet handed over</small></div>
+    <div class="box hot"><h3>Stuck on our side <span class="tag">24 h</span></h3><div class="n">—</div><small>No step forward in 24 hours and the next step is ours</small></div>
+    <div class="box"><h3>Waiting for the customer</h3><div class="n">—</div><small>Clock paused while the customer answers</small></div>
+    <div class="box"><h3>Due this month</h3><div class="n">—</div><small>Booked to switch this calendar month</small></div>
+    <div class="box"><h3>Slots left this month</h3><div class="n">—</div><small>Free move slots in the booked month</small></div>
+    <div class="box"><h3>On the waiting list</h3><div class="n">—</div><small>Paid, every month of the next 12 is full</small></div>
+  </section>
+
+  <div class="grid2">
+    <section class="box" aria-labelledby="h-steps">
+      <h3 id="h-steps">Where the moves are · 11 steps</h3>
+      <ol class="steps">
+        <li><span class="no">1</span><span>Move-In booked</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">2</span><span>Your details</span><span class="who c">customer</span><span class="cnt">—</span></li>
+        <li><span class="no">3</span><span>Written plan sent</span><span class="who c">customer</span><span class="cnt">—</span></li>
+        <li><span class="no">4</span><span>Plan accepted</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">5</span><span>Preparing, then ready to copy</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">6</span><span>Copying the mail</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">7</span><span>Copy checked</span><span class="who c">customer</span><span class="cnt">—</span></li>
+        <li><span class="no">8</span><span>Switch date set</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">9</span><span>Switched</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">10</span><span>Checked after the switch</span><span class="who">us</span><span class="cnt">—</span></li>
+        <li><span class="no">11</span><span>Handed over</span><span class="who">done</span><span class="cnt">—</span></li>
+      </ol>
+      <small>Step 0 (on hold or cancelled) is counted apart: <span class="mono">—</span></small>
+    </section>
+
+    <section class="box" aria-labelledby="h-cap">
+      <h3 id="h-cap">Move slots · next 6 months</h3>
+      <div class="cap" id="cap"></div>
+      <small style="margin-top:10px">Booked of total slots per month. The total is set by us in the database; the card only reads it.</small>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="box" aria-labelledby="h-prob">
+      <h3 id="h-prob">Needs a look</h3>
+      <ul class="sig">
+        <li><span>Open problems on a move</span><b>—</b></li>
+        <li><span>Domain records failing after the switch</span><b>—</b></li>
+        <li><span>Copy check not passed</span><b>—</b></li>
+        <li><span>Step change without its signed receipt</span><b>—</b></li>
+        <li><span>Paid move with no move opened</span><b>—</b></li>
+      </ul>
+      <small style="margin-top:10px">Each line is a count. The last two must always be 0; anything else opens a case.</small>
+    </section>
+
+    <section class="box" aria-labelledby="h-look">
+      <h3 id="h-look">Look inside one move</h3>
+      <p class="note" style="margin:0">This card never names a company. To open one move, staff send a request with a case number, and the customer approves it with their passkey. Every look is one line on that company's own record.</p>
+      <div class="req" id="req"></div>
+      <div class="row" style="margin-top:8px" role="group" aria-label="Request preview">
+        <span class="mono">Request preview:</span>
+        <button class="pill" data-r="none" aria-pressed="true">No request</button>
+        <button class="pill" data-r="wait" aria-pressed="false">Waiting</button>
+        <button class="pill" data-r="ok" aria-pressed="false">Approved</button>
+        <button class="pill" data-r="end" aria-pressed="false">Ended</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="sub">
+    <h2>What the card never shows</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Never on this card</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Company name, domain, person, address</td><td>Counts only; a name opens only after the customer's passkey yes</td></tr>
+        <tr><td>Mail subject, mail text, attachment</td><td>His law of 4 Dec 2026: the Hub never reads customer mail</td></tr>
+        <tr><td>Money amounts of a single move</td><td>Billing stays in Billing; this card counts moves</td></tr>
+        <tr><td>A number that failed its check</td><td>The card shows "Data unavailable", never a guess</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sub">
+    <h2>Taken from the world, and what only Anexomail adds</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Idea</th><th>Where it comes from</th><th>On this card</th></tr></thead>
+      <tbody>
+        <tr><td>Status groups with counts (queued, processing, failed, completed)</td><td>Google Workspace Migrate, monitor progress page</td><td>The 11 steps with a count each</td></tr>
+        <tr><td>Pause the clock while waiting on the customer</td><td>Zendesk SLA: the timer pauses when a ticket is pending</td><td>"Waiting for the customer" is apart from "Stuck on our side"</td></tr>
+        <tr><td>Customer approves before staff see data</td><td>Microsoft Customer Lockbox (read 16 Dec)</td><td>Look inside only after the customer's passkey yes</td></tr>
+        <tr><td>Every number signed twice and checked on the device</td><td>Anexomail only (Rule 52)</td><td>Ed25519 and ML-DSA-65, SHA-256 + SHA-512, witnessed</td></tr>
+        <tr><td>Every step change has its own signed receipt</td><td>Anexomail only (M4, E253)</td><td>"Step change without its signed receipt" must be 0</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Honest count: three web searches and three pages read today (Google Workspace Migrate, Zendesk SLA pause, Microsoft FastTrack FAQ list), plus the Customer Lockbox page read on 16 Dec. Not 50.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var months=[];var d=new Date();for(var i=0;i<6;i++){var m=new Date(d.getFullYear(),d.getMonth()+i,1);months.push(m.toLocaleString('en-GB',{month:'short',year:'numeric'}));}
+  var cap=document.getElementById('cap');
+  cap.innerHTML=months.map(function(m){return '<div class="bar"><span style="text-align:left">'+m+'</span><i><em></em></i><span>— / —</span></div>';}).join('');
+  var boxes=[].slice.call(document.querySelectorAll('.box'));
+  boxes.forEach(function(b,i){setTimeout(function(){b.classList.add('in');},90*i);});
+  var ticks=['t1','t2','t3','t4','t5'];
+  function setTicks(ok){ticks.forEach(function(id,i){var el=document.getElementById(id);el.classList.remove('on','off');setTimeout(function(){el.classList.add(ok?'on':(i<2?'on':'off'));if(!ok&&i>=2)el.querySelector('.d').textContent='✕';else el.querySelector('.d').textContent='✓';},250*i);});}
+  setTicks(true);
+  var kpis=document.getElementById('kpis');var nums=[].slice.call(document.querySelectorAll('.n,.cnt,ul.sig b'));
+  document.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('[data-v]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    var fail=b.dataset.v==='fail';setTicks(!fail);
+    nums.forEach(function(n){n.textContent=fail?'·':'—';});
+    document.getElementById('clk').textContent=fail?'Data unavailable: the check failed, nothing is shown':'Updated —';
+  });});
+  var req=document.getElementById('req');
+  var R={
+    none:'<span>No request open</span><button class="btn" type="button">Request access (case number needed)</button>',
+    wait:'<span>Request for one move · case <span class="mono">—</span></span><span class="chip w">Waiting for the customer</span>',
+    ok:'<span>Approved by the customer · details for 60 minutes · <span class="mono">—</span> looks recorded</span><button class="btn" type="button">End access now</button>',
+    end:'<span>Access ended · every look is a line on the company record</span><span class="chip g">Closed</span>'
+  };
+  function setR(k){req.innerHTML=R[k];document.querySelectorAll('[data-r]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.r===k));});}
+  setR('none');
+  document.querySelectorAll('[data-r]').forEach(function(b){b.addEventListener('click',function(){setR(b.dataset.r);});});
+})();
+</script>
