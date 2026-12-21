@@ -62,3 +62,4 @@ docs/claude/anexomail-command-center/admin-desk/sql/checks/AD24-check.sql | 21 D
 docs/claude/anexomail-command-center/admin-desk/sql/checks/AD22-check.sql | 21 Dec 2026 | HIS WORD: "HUB KE LIYE HAAN HAI PEHLE YEH KERO ... Hub ke andar alag se 15 minute se zyada ki ginti ... MADARCHOD IS KO FIX KERO JO KERNA HAI KERO"
 docs/claude/anexomail-command-center/admin-desk/server/src/customers.rs | 21 Dec 2026 | HIS WORD: "HUB KE LIYE HAAN HAI PEHLE YEH KERO ... Hub ke andar alag se 15 minute se zyada ki ginti ... MADARCHOD IS KO FIX KERO JO KERNA HAI KERO"
 founder-web/src/desk/desk_customers_pure.ts | 21 Dec 2026 | HIS WORD: "HUB KE LIYE HAAN HAI PEHLE YEH KERO ... Hub ke andar alag se 15 minute se zyada ki ginti ... MADARCHOD IS KO FIX KERO JO KERNA HAI KERO"
+docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql | 21 Dec 2026 | HIS WORD: "SQL ERROR HAI EDIT KER KE LIKHO ERROR KO KHTAHAM KERO. SERVER PE SAHI CHALI HAI. SUPABASE FAILED HAI"

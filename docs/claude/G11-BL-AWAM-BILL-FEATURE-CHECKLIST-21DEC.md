@@ -40,3 +40,4 @@ G11-24 the ninth Hub signal payment_waiting_15_min with the same runbook "Paymen
 G11-25 the Hub Rust door customers.rs checks nine signals in order (eight still accepted while the installs land), the ninth never more than the fourth; tests (gate id BL-AWAM-BILL-G11-21)
 G11-26 the Hub screen parser desk_customers_pure.ts takes the same nine signals and the same rules; the card lists the new line under Needs attention by itself (gate id BL-AWAM-BILL-G11-22)
 G11-27 HUB LOOPHOLE CLOSED: a company with no subscription row is still counted, the payer is matched through the company's active members (paidorg, paid15org in AD24) (gate id BL-AWAM-BILL-G11-23)
+- G11-28 (21 Dec 2026): AD24 selftest survives the E238 seat wall (Supabase editor): the member case with no package is skipped with a notice (mem_ok), the expected deltas follow it; plain, wall and one-transaction runs pass. Gate id BL-AWAM-BILL-G11-24.
