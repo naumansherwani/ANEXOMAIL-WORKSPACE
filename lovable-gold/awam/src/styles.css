@@ -1592,3 +1592,97 @@ html[data-ax-ts] [class*="text-[19px]"] { font-size: calc(19px * var(--ax-ts, 1)
 @media (prefers-reduced-motion: reduce) {
   .ax-ink, .ax-caret { animation: none; }
 }
+
+/* ── G4 (21 Dec 2026, his word OPTION C): "Setting up your plan" on the checkout page, every package ──
+   Same light language as the sign-in splash and the original WorkspaceLoader; tokens only; calm and reduced motion stop it. */
+.ax-setup-orbit {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  max-width: 60vw;
+  max-height: 60vw;
+  display: grid;
+  place-items: center;
+}
+.ax-setup-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+}
+.ax-setup-ring-inner { inset: 22px; border-style: dashed; opacity: 0.5; }
+.ax-setup-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in oklch, var(--ring) 85%, white 10%) 92%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  animation: ax-setup-spin 2.4s linear infinite;
+}
+.ax-setup-orbit.is-done .ax-setup-arc { animation: none; background: conic-gradient(var(--success) 0 100%); }
+.ax-setup-mark {
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 0 28px rgba(86, 120, 210, 0.42));
+  animation: ax-setup-swing 3.6s ease-in-out infinite;
+}
+.ax-setup-heading {
+  font-size: clamp(24px, 4.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ax-setup-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+  font-size: 14px;
+  color: var(--muted-foreground);
+  transition: color 0.4s, border-color 0.4s, background 0.4s;
+}
+.ax-setup-dot {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+  display: grid;
+  place-items: center;
+}
+.ax-setup-step[data-state="now"] { color: var(--foreground); border-color: color-mix(in oklch, var(--ring) 55%, transparent); }
+.ax-setup-step[data-state="now"] .ax-setup-dot { border-color: var(--ring); }
+.ax-setup-step[data-state="now"] .ax-setup-dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--ring);
+  animation: ax-setup-pulse 1.1s ease-in-out infinite;
+}
+.ax-setup-step[data-state="ok"] { color: var(--foreground); }
+.ax-setup-step[data-state="ok"] .ax-setup-dot { border-color: var(--success); background: color-mix(in oklch, var(--success) 18%, transparent); }
+.ax-setup-step[data-state="ok"] .ax-setup-dot::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--success);
+  border-bottom: 2px solid var(--success);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+@keyframes ax-setup-spin { to { transform: rotate(360deg); } }
+@keyframes ax-setup-swing {
+  0%, 100% { transform: perspective(700px) rotateY(-16deg); }
+  50% { transform: perspective(700px) rotateY(16deg) translateY(-5px); }
+}
+@keyframes ax-setup-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-setup-arc, .ax-setup-mark, .ax-setup-step[data-state="now"] .ax-setup-dot::after { animation: none !important; }
+}

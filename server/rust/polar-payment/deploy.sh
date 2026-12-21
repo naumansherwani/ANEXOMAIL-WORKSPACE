@@ -57,7 +57,7 @@ for f in walguard.rs; do
   echo "    synced: $ENGINE_DIR/src/$f"
 done
 # P2 (20 Dec 2026, his word: P2 SHURU KERO): wal/dead tried again daily for 30 days, never deleted
-for f in deadretry.rs sweep.rs intentcheckout.rs; do
+for f in deadretry.rs sweep.rs intentcheckout.rs mailout.rs; do
   if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
   cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
   echo "    synced: $ENGINE_DIR/src/$f"
@@ -156,6 +156,7 @@ echo -n "  activation: "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/activation
 echo -n "  wal    : "; WAL_ANS="$(curl -s "http://127.0.0.1:$PORT_LOCAL/ready/wal" || true)"; echo "${WAL_ANS:-DOWN}"
 echo -n "  dead   : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/dead" || echo DOWN; echo
 echo -n "  sweep  : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/sweep" || echo DOWN; echo
+echo -n "  welcome: "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/mailout" || echo DOWN; echo
 case "$WAL_ANS" in *'"wal_writable":true'*) echo "  VERDICT: payment journal WRITABLE (a payment message is stored before it is acknowledged)";; *) echo "!!! VERDICT: payment journal NOT writable. Payment messages are refused with 503 (Polar delivers them again); nothing is lost, but fix the owner or the disk.";; esac
 echo "==> public second-ingress checks (DNS must already point to 62.238.98.98)"
 echo -n "  health : "; curl -fsS --connect-timeout 5 "https://polarpayments.anexomail.com/health" || echo "DNS/TLS NOT READY"; echo

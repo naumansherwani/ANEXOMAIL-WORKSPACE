@@ -9,6 +9,9 @@ import { rpcOrRest } from "@/lib/rpc";
 import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
+import { PlanSetup } from "@/components/app/PlanSetup"; // G4
+import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
+import { LOADER_MS, OPENING_MS, polarPaid, setupSteps, setupView } from "@/lib/plan-setup";
 
 export const Route = createFileRoute("/checkout/done")({
   ssr: false,
@@ -59,6 +62,10 @@ function CheckoutDonePage() {
   const [settled, setSettled] = useState(true);
   // G11 (21 Dec 2026): the engine says the payment has waited 15 minutes or more for its switch-on -> show the contact line.
   const [late, setLate] = useState(false);
+  // G4 (21 Dec 2026, his word OPTION C): Polar has taken the money -> "Setting up your plan" at once, for every package;
+  // after the switch-on the third step shows, then the ORIGINAL ANEXOMAIL loader, then the workspace (the setup that exists today).
+  const [paid, setPaid] = useState(false);
+  const [handoff, setHandoff] = useState(false);
 
   useEffect(() => {
     if (!checkoutId) {
@@ -73,7 +80,8 @@ function CheckoutDonePage() {
         const data = await api<{ status: string }>(`/api/billing/checkout/${checkoutId}`);
         if (cancelled) return;
         setDetail(data.status);
-        if (data.status === "confirmed" || data.status === "succeeded") {
+        if (polarPaid(data.status)) {
+          setPaid(true);
           // Settle our intent now (same pull-truth the cron uses) instead of waiting
           // for the sweep; retry briefly while the entitlement is written.
           let ok = false;
@@ -132,9 +140,22 @@ function CheckoutDonePage() {
     } catch {
       /* ignore */
     }
-    const timer = setTimeout(() => window.location.assign(returnTo), 2000);
-    return () => clearTimeout(timer);
+    // G4: third step lit, then the original loader, then the workspace
+    const toLoader = setTimeout(() => setHandoff(true), OPENING_MS);
+    const timer = setTimeout(() => window.location.assign(returnTo), OPENING_MS + LOADER_MS);
+    return () => {
+      clearTimeout(toLoader);
+      clearTimeout(timer);
+    };
   }, [status, returnTo, settled]);
+  // the plan is on but the place to go is not known yet (sign-in still loading): the third step, then the loader, waits for it
+  useEffect(() => {
+    if (status !== "success" || !settled || returnTo) return;
+    const toLoader = setTimeout(() => setHandoff(true), OPENING_MS);
+    return () => clearTimeout(toLoader);
+  }, [status, settled, returnTo]);
+
+  const view = setupView({ status, paid, settled, handoff });
 
   // G11: while the plan is still being switched on, ask again every 15 seconds (read only) so the page turns green by itself,
   // or shows the contact line the moment the engine says 15 minutes have passed. Stops when settled or when the page closes.
@@ -171,6 +192,23 @@ function CheckoutDonePage() {
     };
   }, [status, settled, checkoutId]);
 
+  if (view === "loader") return <WorkspaceLoader label={t("Opening your workspace")} />;
+  if (view === "activating" || view === "opening") {
+    return (
+      <PlanSetup steps={setupSteps(view)}>
+        {view === "activating" && late && (
+          <div role="status" data-testid="checkout-late-line" className="mt-6 w-full space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-left">
+            <p className="text-sm font-medium">{t(LATE_HEADING)}</p>
+            <p className="text-sm text-muted-foreground">{t(LATE_BODY)}</p>
+            <Button asChild variant="outline" className="min-h-11 w-full">
+              <a href={LATE_MAILTO}>{t("Write to support")}</a>
+            </Button>
+          </div>
+        )}
+      </PlanSetup>
+    );
+  }
+
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-md space-y-8 text-center">
@@ -184,33 +222,6 @@ function CheckoutDonePage() {
               <p className="text-xs text-muted-foreground">
                 {t("Status")}: {detail}
               </p>
-            )}
-          </div>
-        )}
-
-        {status === "success" && (
-          <div className="space-y-4 rounded-xl border p-6 bg-green-500/5 border-green-500/20">
-            <p className="text-lg font-medium text-green-600">{t("Payment confirmed.")}</p>
-            <p className="text-sm text-muted-foreground">
-              {settled
-                ? t("A receipt and next steps have been sent to your email.")
-                : t("Your plan is being activated — this can take a minute. Refresh in a moment, then continue.")}
-            </p>
-            {!settled && late && (
-              <div role="status" data-testid="checkout-late-line" className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-left">
-                <p className="text-sm font-medium">{t(LATE_HEADING)}</p>
-                <p className="text-sm text-muted-foreground">{t(LATE_BODY)}</p>
-                <Button asChild variant="outline" className="w-full">
-                  <a href={LATE_MAILTO}>{t("Write to support")}</a>
-                </Button>
-              </div>
-            )}
-            {returnTo ? (
-              <Button asChild className="w-full">
-                <a href={returnTo}>{t("Continue where you left off")}</a>
-              </Button>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t("Opening your workspace…")}</p>
             )}
           </div>
         )}

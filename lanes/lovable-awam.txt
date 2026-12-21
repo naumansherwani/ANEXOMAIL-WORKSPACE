@@ -237,6 +237,7 @@ src/components/app/MaxSkin.tsx
 src/components/app/MobileNav.tsx
 src/components/app/Panel.tsx
 src/components/app/PlanBillingButton.tsx
+src/components/app/PlanSetup.tsx
 src/components/app/PlanSurfaceGate.tsx
 src/components/app/PremiumSkin.tsx
 src/components/app/PullRefresh.tsx
@@ -727,6 +728,8 @@ src/lib/places.ts
 src/lib/plan-cards-plain-words.test.ts
 src/lib/plan-company-signin.test.ts
 src/lib/plan-name-for.test.ts
+src/lib/plan-setup.test.ts
+src/lib/plan-setup.ts
 src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
 src/lib/plan-transfer-pool.test.ts

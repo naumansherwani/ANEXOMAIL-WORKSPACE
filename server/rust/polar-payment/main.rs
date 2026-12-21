@@ -100,6 +100,8 @@ mod deadretry;
 mod sweep;
 // B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): open Polar's checkout FOR a billing intent (signed internal door)
 mod intentcheckout;
+// Welcome mail from hello@anexomail.com: sends the welcome rows the payment door already queues (added line)
+mod mailout;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -409,6 +411,7 @@ async fn main() -> anyhow::Result<()> {
     tokio::spawn(deadretry::run(state.clone()));
     // P3: ask Polar itself (open checkouts every 60 s, orders every 15 min, past 100)
     tokio::spawn(sweep::run(state.clone()));
+    tokio::spawn(mailout::run(state.clone()));
 
     // INTERNAL raaste: sirf localhost se, proxy se nahi; paisa/user wale raaste muhar ke saath.
     let internal = Router::new()
@@ -431,6 +434,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/ready/wal", get(walguard::ready))
         .route("/ready/dead", get(deadretry::ready))
         .route("/ready/sweep", get(sweep::ready))
+        .route("/ready/mailout", get(mailout::ready))
         .route("/api/v1/polar-webhook", post(handle_polar_webhook))
         .merge(internal)
         .layer(tower_http::cors::CorsLayer::permissive())
