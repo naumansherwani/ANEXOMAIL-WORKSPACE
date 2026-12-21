@@ -525,6 +525,14 @@ BUSINESS MAX YEARLY, TWO TRACKS (his 05:32 decision, written line by line; discu
 - Same yearly total on both tracks; the free months come only after the 9 paid months (no early-exit gain: free months are never given before they are earned).
 - Monthly Business Max (no yearly) stays GBP 125,000 every month, no free months.
 - OPEN FOR P8 (not decided, not built): how Polar runs a 5-month first charge followed by monthly charges (one product per track or a custom schedule), what happens if a Track B buyer stops before month 9 (contract wording, his legal word), and whether the same two tracks apply to Business Premium yearly (GBP 210,000 fits in one charge, so not needed).
+- 22 Dec 2026 01:10 PKT HIS QUESTION (P8 serious discussion): give Max a yearly package or not, and if yes how, in two parts. CLAUDE'S PROPOSAL (NOT DECIDED, his word decides):
+  - YES, offer Max yearly, but sold by CONTRACT (Max is already active = false, sold by contract), not as a self-serve card checkout.
+  - TRACK C, TWO PARTS (proposed to replace Track A): Part 1 on signing = GBP 750,000 (months 1 to 6, six paid months); Part 2 at the start of month 7 = GBP 375,000 (months 7 to 12: three paid months + the three free months). Total GBP 1,125,000. Each part is below Polar's GBP 999,999.99. The free months sit only in the second half, so stopping after month 6 gains nothing.
+  - Payment road for both parts: bank transfer invoice to his own bank (the 11 Dec design: Hub issues the invoice and reference, marked paid only with his fresh passkey touch, then the E221 contract door switches the account on). A card through Polar only on his word: a card issuer may decline a single charge this large.
+  - TRACK B (nine monthly GBP 125,000, months 10 to 12 free) can stay for a company that will not pay in advance.
+  - TRACK A (625,000 then four x 125,000) is dropped in this proposal: five charges, harder to explain, no gain over Track C.
+  - Option D, no Max yearly at all: possible; then Max is monthly GBP 125,000 only.
+  - Business Premium yearly GBP 210,000 fits in one charge; no tracks needed.
 
 
 ## 21 Dec 2026 09:1x PKT HIS WORD: RECEIPT AND GRACE MAILS LEAVE THE AWAM ORDER, THEY GO TO THE HUB MAILBOX PHASE

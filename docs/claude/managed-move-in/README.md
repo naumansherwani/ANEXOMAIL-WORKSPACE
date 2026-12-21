@@ -1,6 +1,8 @@
 
 # MANAGED MOVE IN: THE PRODUCT (PARKED UNTIL AFTER THE AWAM LAUNCH)
 
+> READ FIRST: BUILD-ORDER-APRIL-MAY-2027.md = the ordered build blueprint (P series first, then awam screens, then Hub), research facts, open decisions (his 22 Dec 2026 01:10 word).
+
 PHASE NAME: **MMI-PRODUCT (Managed Move-In product)**. Under the original numbers it carries migrator phase P (order line 8), AW-DX (order row 5) on the awam side and the Hub Managed Move-In lane (R4-11 / B7). No new order number.
 STATE: PARKED BY HIS WORD. Nothing of the product below is built. It starts only on his word.
 WHEN: after the awam product launch, i.e. **April or May 2027**. Size: **at least 2 months** (his word), Hub software and awam software both.

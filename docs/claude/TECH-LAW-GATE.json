@@ -19732,6 +19732,20 @@
    "must": "| A1 | The app can read ONLY the mailboxes on the customer's own move list",
    "status": "ok",
    "why": "Microsoft research: Anexomail-only features A1..A8 and the ordered lines MIG-MS-1..9"
+  },
+  {
+   "id": "BL-AWAM-MMI-20",
+   "file": "docs/claude/managed-move-in/BUILD-ORDER-APRIL-MAY-2027.md",
+   "must": "### Stage 1: P series = the engine (no screen yet)",
+   "status": "ok",
+   "why": "Managed Move-In build order: P series first (his 22 Dec 01:10 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-21",
+   "file": "docs/claude/managed-move-in/BUILD-ORDER-APRIL-MAY-2027.md",
+   "must": "## 7. Open decisions (ask him only these, one at a time, at phase start)",
+   "status": "ok",
+   "why": "open decisions kept for April or May 2027"
   }
  ]
 }
