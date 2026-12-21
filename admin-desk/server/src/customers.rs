@@ -14,7 +14,10 @@ pub const AUD_CENSUS: &str = "desk-census";
 pub const CENSUS_PATH: &str = "/control/v1/census";
 const PKGS: [&str; 6] = ["basic", "pro", "business", "business_pro", "business_premium", "business_max"];
 const PKG_ALL: [&str; 8] = ["basic", "pro", "business", "business_pro", "business_premium", "business_max", "none", "unknown"];
-const SIGNALS: [&str; 8] = ["grace_period", "not_active_yet", "ended", "payment_received_not_active", "seats_90", "seats_95", "storage_90", "storage_95"];
+// G11 (21 Dec 2026, his word): the ninth signal = payment received 15 minutes ago or more, service not active (AD24). An answer of the eight signals before AD24 is still accepted
+// while his SQL and WEB installs land (never a gap on the card); it may never carry a ninth signal that is not this one, and the ninth may never be more than the fourth.
+const SIGNALS: [&str; 9] = ["grace_period", "not_active_yet", "ended", "payment_received_not_active", "seats_90", "seats_95", "storage_90", "storage_95", "payment_waiting_15_min"];
+const SIGNALS_BEFORE_G11: usize = 8;
 
 fn out(status: StatusCode, body: String) -> Response { (status, [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response() }
 fn err(status: StatusCode, e: &str) -> Response { out(status, json!({"error": e}).to_string()) }
@@ -71,7 +74,7 @@ fn by_package_ok(v: &Value, companies: i64) -> bool {
     }
     seats == n(v, "seats_in_use")
 }
-/// The shape the card relies on: closed key lists, no negative number, every grouping adds up to the companies, eight fixed signals in order. No personal field is allowed anywhere.
+/// The shape the card relies on: closed key lists, no negative number, every grouping adds up to the companies, nine fixed signals in order (eight before AD24 G11). No personal field is allowed anywhere.
 pub fn census_shape_ok(v: &Value) -> bool {
     let Some(o) = v.as_object() else { return false };
     let keys = ["generated_at", "companies", "seats_in_use", "packages", "states", "intervals", "size_bands", "growth_12m", "ended_30d", "renewals_7d", "over_limit", "by_package", "signals"];
@@ -86,7 +89,9 @@ pub fn census_shape_ok(v: &Value) -> bool {
     if sum_of(&v["size_bands"], &["1", "2-5", "6-20", "21-100", "101+"]).map(|t| t > companies).unwrap_or(true) { return false; }
     if !v["growth_12m"].as_array().map(|a| a.len() == 12 && a.iter().all(|x| x.as_i64().map(|m| m >= 0).unwrap_or(false))).unwrap_or(false) { return false; }
     if !v["over_limit"].as_object().map(|m| m.iter().all(|(k, x)| PKGS.contains(&k.as_str()) && x.as_i64().map(|m| m >= 0 && m <= companies).unwrap_or(false))).unwrap_or(false) { return false; }
-    v["signals"].as_array().map(|a| a.len() == SIGNALS.len() && a.iter().zip(SIGNALS.iter()).all(|(s, k)| {
+    let late_ok = v["signals"].as_array().map(|a| a.len() < SIGNALS.len() || a[8]["count"].as_i64().unwrap_or(i64::MAX) <= a[3]["count"].as_i64().unwrap_or(-1)).unwrap_or(false);
+    if !late_ok { return false; }
+    v["signals"].as_array().map(|a| (a.len() == SIGNALS.len() || a.len() == SIGNALS_BEFORE_G11) && a.iter().zip(SIGNALS.iter()).all(|(s, k)| {
         s.as_object().map(|m| m.len() == 4).unwrap_or(false) && s["key"].as_str() == Some(*k)
             && s["label"].as_str().map(|l| !l.is_empty() && l.len() <= 80).unwrap_or(false)
             && (s["runbook"].is_null() || s["runbook"].as_str().map(|r| !r.is_empty() && r.len() <= 80).unwrap_or(false))
@@ -201,10 +206,18 @@ mod tests {
         bad(&|v| { v["signals"].as_array_mut().unwrap().swap(0, 1); });
         bad(&|v| v["signals"][0]["email"] = json!("a@b.c"));
         bad(&|v| v["signals"][2]["count"] = json!(8));
-        bad(&|v| { v["signals"].as_array_mut().unwrap().pop(); });
+        bad(&|v| { let a = v["signals"].as_array_mut().unwrap(); a.pop(); a.pop(); });
+        bad(&|v| { v["signals"].as_array_mut().unwrap().push(json!({"key": "evil", "label": "x", "runbook": null, "count": 0})); });
+        bad(&|v| v["signals"][8]["key"] = json!("evil"));
+        bad(&|v| { v["signals"][3]["count"] = json!(0); v["signals"][8]["count"] = json!(1); });
         bad(&|v| v["company_names"] = json!(["Acme"]));
         bad(&|v| { v.as_object_mut().unwrap().remove("renewals_7d"); });
         assert!(!census_shape_ok(&json!(null)) && !census_shape_ok(&json!({})));
+    }
+    #[test] fn g11_ninth_signal_and_the_answer_before_ad24() {
+        let g = good(); assert_eq!(g["signals"].as_array().unwrap().len(), 9); assert!(census_shape_ok(&g));
+        let mut old = good(); old["signals"].as_array_mut().unwrap().pop(); assert!(census_shape_ok(&old), "the eight signals before AD24 still pass while the installs land");
+        let mut late = good(); late["signals"][8]["count"] = json!(1); late["signals"][3]["count"] = json!(1); assert!(census_shape_ok(&late));
     }
     #[test] fn series_shape() {
         assert!(series_shape_ok(&json!({"spark": vec![Value::Null; 24], "trend": "unknown"})));

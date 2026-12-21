@@ -3,7 +3,10 @@
 export const PKGS = ["basic", "pro", "business", "business_pro", "business_premium", "business_max"] as const;
 export const PKG_ALL = [...PKGS, "none", "unknown"] as const;
 export const STATES = ["active", "trialing", "grace_period", "not_active_yet", "ended"] as const;
-export const SIGNAL_KEYS = ["grace_period", "not_active_yet", "ended", "payment_received_not_active", "seats_90", "seats_95", "storage_90", "storage_95"] as const;
+// G11 (21 Dec 2026, his word): the ninth signal = payment received 15 minutes ago or more, service not active (AD24). The eight-signal answer from before AD24 still parses while the installs land;
+// the ninth may never be more than the fourth (the same payments, waiting longer). The Rust door (customers.rs) checks the same rules.
+export const SIGNAL_KEYS = ["grace_period", "not_active_yet", "ended", "payment_received_not_active", "seats_90", "seats_95", "storage_90", "storage_95", "payment_waiting_15_min"] as const;
+export const SIGNALS_BEFORE_G11 = 8;
 export type Signal = { key: string; label: string; runbook: string | null; count: number };
 export type PlanDetail = { companies: number; seats_in_use: number; states: Record<string, number>; intervals: Record<string, number>; size_bands: Record<string, number>; storage_90: number };
 export type Census = { generated_at: string; companies: number; seats_in_use: number; packages: Record<string, number>; states: Record<string, number>; intervals: Record<string, number>; size_bands: Record<string, number>; growth_12m: number[]; ended_30d: number; renewals_7d: number; over_limit: Record<string, number>; by_package: Record<string, PlanDetail>; signals: Signal[] };
@@ -36,13 +39,14 @@ export function parseCustomers(j: unknown): Customers | null {
   if (!Array.isArray(c.growth_12m) || c.growth_12m.length !== 12 || !c.growth_12m.every(nat)) return null;
   const ol = rec(c.over_limit); if (!ol) return null; const over: Record<string, number> = {};
   for (const [k, v] of Object.entries(ol)) { if (!(PKGS as readonly string[]).includes(k) || !nat(v) || v > n) return null; over[k] = v; }
-  if (!Array.isArray(c.signals) || c.signals.length !== SIGNAL_KEYS.length) return null;
+  if (!Array.isArray(c.signals) || (c.signals.length !== SIGNAL_KEYS.length && c.signals.length !== SIGNALS_BEFORE_G11)) return null;
   const signals: Signal[] = [];
-  for (let i = 0; i < SIGNAL_KEYS.length; i++) {
+  for (let i = 0; i < c.signals.length; i++) {
     const g = rec(c.signals[i]);
     if (!g || Object.keys(g).length !== 4 || g.key !== SIGNAL_KEYS[i] || typeof g.label !== "string" || !g.label || g.label.length > 80 || !(g.runbook === null || (typeof g.runbook === "string" && g.runbook.length > 0 && g.runbook.length <= 80)) || !nat(g.count) || g.count > n) return null;
     signals.push({ key: g.key as string, label: g.label, runbook: g.runbook as string | null, count: g.count });
   }
+  if (signals.length === SIGNAL_KEYS.length && signals[8].count > signals[3].count) return null;
   if (!Array.isArray(s.spark) || s.spark.length !== 24 || !s.spark.every((x) => x === null || nat(x)) || !["up", "steady", "down", "unknown"].includes(s.trend as string)) return null;
   return { census: { generated_at: c.generated_at, companies: n, seats_in_use: c.seats_in_use, packages, states, intervals, size_bands: bands, growth_12m: c.growth_12m as number[], ended_30d: c.ended_30d, renewals_7d: c.renewals_7d, over_limit: over, by_package: by, signals }, spark: s.spark as (number | null)[], trend: s.trend as Trend };
 }

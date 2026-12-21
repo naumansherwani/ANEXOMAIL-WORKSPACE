@@ -4,6 +4,7 @@
 -- SCHEMA-FIRST: AD22 (cp.census, role cp_lookup, SECURITY DEFINER, counts only), AD21 (cp.lookup), the live awam schema snapshot docs/cursor-work/live-snapshot/sql/schema-public.sql (orgs, workspace_subscriptions, org_members, billing_intents, admin_storage_snapshots), AD06 (package limits).
 -- ADVANCE-RESEARCH: [1m] 1m-8 Zendesk plan view (plan, seats bought vs used, allowances), Salesforce account view: SIX packages (basic, pro, business, business_pro, business_premium, business_max) + a real 'none' bucket (no subscription yet) beside 'unknown' (a plan name nobody knows), and a per-package breakdown (states, intervals, size bands, seats in use, storage at 90 percent) in the SAME single set-based pass, so a plan detail page needs no new door.
 -- CHECK-FILE: docs/claude/anexomail-command-center/admin-desk/sql/checks/AD24-check.sql
+-- G11 EXTENSION (21 Dec 2026, his word in chat: MADARCHOD IS KO FIX KERO JO KERNA HAI KERO, the Hub count of payments waiting 15 minutes or more): a NINTH signal 'payment_waiting_15_min' = companies whose payment Polar said paid 15 minutes ago or more (billing_intents.paid_at) and whose service is not active; the same definition as the 'Payment received, service not active' signal plus the 15 minute line of the awam engine alert (activate.rs, billing_paid_verifying250(15)) and the customer late line (billx_core.rs VERIFYING_LATE_MINUTES 15). Counts only. The other eight signals are unchanged word for word.
 -- WHAT IT CHANGES (nothing else): cp.census gets 'business_premium', 'business_max', 'none' in packages (sum still = companies), and 'by_package' (8 keys, each counts only). A company with NO subscription is 'none' (was wrongly 'unknown' = "Plan not recognised"). p_limits may now name the six packages. Still counts only: no company id, e-mail, name, or a money value.
 create schema if not exists cp;
 do $$ begin if not exists (select 1 from pg_roles where rolname = 'cp_lookup') then create role cp_lookup nologin; end if; end $$;
@@ -21,6 +22,11 @@ begin
             from public.workspace_subscriptions s where s.org_id is not null order by s.org_id, s.updated_at desc nulls last),
   mem as (select m.org_id, count(*)::int as n from public.org_members m where coalesce(m.status, 'active') = 'active' group by m.org_id),
   paid as (select distinct bi.user_id from public.billing_intents bi where bi.paid_at is not null and bi.resolved_at is null and bi.user_id is not null),
+  -- G11 (21 Dec 2026, his word): the same payments, waiting 15 minutes or more since Polar said paid (awam E250 L9 gives a stuck payment its paid_at too). Counts only.
+  paid15 as (select distinct bi.user_id from public.billing_intents bi where bi.paid_at is not null and bi.paid_at <= now() - interval '15 minutes' and bi.resolved_at is null and bi.user_id is not null),
+  -- G11 LOOPHOLE CLOSED (21 Dec 2026): a company whose payment is waiting often has NO subscription row yet, so the payer is also matched through the company's active members.
+  paidorg as (select distinct m.org_id from public.org_members m join paid p on p.user_id = m.user_id where coalesce(m.status, 'active') = 'active'),
+  paid15org as (select distinct m.org_id from public.org_members m join paid15 p on p.user_id = m.user_id where coalesce(m.status, 'active') = 'active'),
   snap as (select distinct on (a.user_id, a.mailbox) a.user_id, a.used_bytes, a.quota_bytes from public.admin_storage_snapshots a order by a.user_id, a.mailbox, a.day desc),
   stor as (select m.org_id, sum(sn.used_bytes)::numeric as used, sum(sn.quota_bytes)::numeric as quota
              from public.org_members m join snap sn on sn.user_id = m.user_id where coalesce(m.status, 'active') = 'active' group by m.org_id),
@@ -29,8 +35,8 @@ begin
            case when su.state is null or su.state = 'none' then 'not_active_yet' when su.state = 'active' then 'active' when su.state = 'trialing' then 'trialing'
                 when su.state = 'past_due' then 'grace_period' when su.state = 'cancelled' then 'ended' else 'not_active_yet' end as svc,
            greatest(coalesce(su.seats_used, 0), coalesce(me.n, 0)) as size,
-           (pd.user_id is not null) as paid_open, st.used, st.quota
-         from public.orgs o left join sub su on su.org_id = o.id left join mem me on me.org_id = o.id left join paid pd on pd.user_id = su.user_id left join stor st on st.org_id = o.id),
+           (pd.user_id is not null or po.org_id is not null) as paid_open, (p15.user_id is not null or p15o.org_id is not null) as paid_late, st.used, st.quota
+         from public.orgs o left join sub su on su.org_id = o.id left join mem me on me.org_id = o.id left join paid pd on pd.user_id = su.user_id left join paid15 p15 on p15.user_id = su.user_id left join paidorg po on po.org_id = o.id left join paid15org p15o on p15o.org_id = o.id left join stor st on st.org_id = o.id),
   cnt as (select
       count(*) as companies,
       coalesce(sum(size), 0) as seats_in_use,
@@ -47,6 +53,7 @@ begin
       count(*) filter (where svc = 'not_active_yet') as sig_not_active,
       count(*) filter (where svc = 'ended') as sig_ended,
       count(*) filter (where paid_open and svc not in ('active','trialing')) as sig_paid_not_active,
+      count(*) filter (where paid_open and paid_late and svc not in ('active','trialing')) as sig_paid_15,
       count(*) filter (where svc in ('active','trialing','grace_period') and seats > 0 and seats_used * 100 >= seats * 90 and seats_used * 100 < seats * 95) as sig_seats_90,
       count(*) filter (where svc in ('active','trialing','grace_period') and seats > 0 and seats_used * 100 >= seats * 95) as sig_seats_95,
       count(*) filter (where svc in ('active','trialing','grace_period') and quota > 0 and used * 100 >= quota * 90 and used * 100 < quota * 95) as sig_storage_90,
@@ -87,43 +94,64 @@ begin
                   (5, 'seats_90',                   'Seats at 90 percent or more',                      'Storage or seats limit reached',       'sig_seats_90'),
                   (6, 'seats_95',                   'Seats at 95 percent or more',                      'Storage or seats limit reached',       'sig_seats_95'),
                   (7, 'storage_90',                 'Storage at 90 percent or more',                    'Storage or seats limit reached',       'sig_storage_90'),
-                  (8, 'storage_95',                 'Storage at 95 percent or more',                    'Storage or seats limit reached',       'sig_storage_95')) as d(ord, key, label, runbook, src)))
+                  (8, 'storage_95',                 'Storage at 95 percent or more',                    'Storage or seats limit reached',       'sig_storage_95'),
+                  (9, 'payment_waiting_15_min',     'Payment received 15 minutes ago or more, service not active', 'Payment received, service not active', 'sig_paid_15')) as d(ord, key, label, runbook, src)))
   into r from cnt, gr, ol, bp;
   return r;
 end $f$;
 revoke all on function cp.census(jsonb) from public;
 revoke all on schema cp from public; grant usage on schema cp to cp_lookup; grant execute on function cp.census(jsonb) to cp_lookup;
-comment on function cp.census(jsonb) is 'AD24: the Control Plane census, counts only, six packages + none + unknown, per-package breakdown, one set-based pass.';
+comment on function cp.census(jsonb) is 'AD24: the Control Plane census, counts only, six packages + none + unknown, per-package breakdown, nine signals (the ninth: payment received 15 minutes ago or more, service not active; G11 21 Dec 2026), one set-based pass.';
 
 -- SELFTEST (rolls back; success is the exception P0CP4). Needs a superuser installer for synthetic rows. Runs on the LIVE database too: DELTAS only.
-create function pg_temp.cp4_ok(c boolean, msg text) returns void language plpgsql as $f$ begin if c is not true then raise exception 'AD24 selftest: %', msg using errcode = 'P0CP3'; end if; end $f$;
+create function pg_temp.ad24_ok(c boolean, msg text) returns void language plpgsql as $f$ begin if c is not true then raise exception 'AD24 selftest: %', msg using errcode = 'P0CP3'; end if; end $f$;
 do $$
 declare c0 jsonb; c1 jsonb; o record; u uuid; k text;
 begin
   begin set local session_replication_role = replica; exception when insufficient_privilege then raise notice 'AD24 selftest: skipped (needs a superuser installer)'; return; end;
   c0 := cp.census('{}'::jsonb);
-  perform pg_temp.cp4_ok(jsonb_typeof(c0->'by_package') = 'object' and (select count(*) from jsonb_object_keys(c0->'by_package')) = 8, 'by_package has the eight keys');
-  perform pg_temp.cp4_ok(cp.census('{"business_premium": 7000, "business_max": 100000}'::jsonb) is not null and cp.census('{"evil": 1}'::jsonb) is null, 'the six packages are valid limit keys, anything else is null');
+  perform pg_temp.ad24_ok(jsonb_array_length(c0->'signals') = 9 and c0->'signals'->8->>'key' = 'payment_waiting_15_min' and c0->'signals'->8->>'runbook' = 'Payment received, service not active', 'G11: the ninth signal is payment waiting 15 minutes or more, with the same runbook');
+  perform pg_temp.ad24_ok((c0->'signals'->8->>'count')::int <= (c0->'signals'->3->>'count')::int, 'G11: the 15 minute count is never more than the payment received count');
+  perform pg_temp.ad24_ok(jsonb_typeof(c0->'by_package') = 'object' and (select count(*) from jsonb_object_keys(c0->'by_package')) = 8, 'by_package has the eight keys');
+  perform pg_temp.ad24_ok(cp.census('{"business_premium": 7000, "business_max": 100000}'::jsonb) is not null and cp.census('{"evil": 1}'::jsonb) is null, 'the six packages are valid limit keys, anything else is null');
   for o in select * from (values
      ('p1','business_premium','active',7000,10,'month'),('p2','business_premium','trialing',7000,2,'year'),
      ('m1','business_max','active',100000,200,'month'),
      ('none1',null,'none',1,1,null),('none2',null,null,1,1,null),
-     ('weird','mystery_plan','active',3,3,'month'),('b1','basic','active',5,1,'month')) as t(nm, plan, st, seats, used, iv) loop
+     ('weird','mystery_plan','active',3,3,'month'),('b1','basic','active',5,1,'month'),
+     ('late5','pro','none',5,1,'month'),('done30','pro','none',5,1,'month')) as t(nm, plan, st, seats, used, iv) loop
     u := gen_random_uuid(); insert into public.orgs (id) values (u);
     if o.nm <> 'none2' then insert into public.workspace_subscriptions (user_id, org_id, plan, state, seats, seats_used, "interval", updated_at) values (u, u, o.plan, o.st, o.seats, o.used, coalesce(o.iv, 'month'), now()); end if;
+    -- G11: payments by Polar's paid time: none1 paid 20 minutes ago (waiting), late5 paid 5 minutes ago (not yet 15), done30 paid 30 minutes ago but resolved, weird paid 40 minutes ago but active
+    if o.nm = 'none1' then insert into public.billing_intents (user_id, state, paid_at) values (u, 'stuck', now() - interval '20 minutes'); end if;
+    if o.nm = 'late5' then insert into public.billing_intents (user_id, state, paid_at) values (u, 'paid', now() - interval '5 minutes'); end if;
+    if o.nm = 'done30' then insert into public.billing_intents (user_id, state, paid_at, resolved_at) values (u, 'entitled', now() - interval '30 minutes', now()); end if;
+    if o.nm = 'none2' then insert into public.org_members (org_id, user_id) values (u, u); insert into public.billing_intents (user_id, state, paid_at) values (u, 'stuck', now() - interval '25 minutes'); end if;  -- no subscription row at all: found through the member
+    if o.nm = 'weird' then insert into public.billing_intents (user_id, state, paid_at) values (u, 'paid', now() - interval '40 minutes'); end if;
   end loop;
   c1 := cp.census('{}'::jsonb);
-  perform pg_temp.cp4_ok((c1->>'companies')::int - (c0->>'companies')::int = 7, 'seven synthetic companies counted');
-  perform pg_temp.cp4_ok((c1->'packages'->>'business_premium')::int - (c0->'packages'->>'business_premium')::int = 2 and (c1->'packages'->>'business_max')::int - (c0->'packages'->>'business_max')::int = 1
+  perform pg_temp.ad24_ok((c1->>'companies')::int - (c0->>'companies')::int = 9, 'nine synthetic companies counted');
+  perform pg_temp.ad24_ok((c1->'packages'->>'business_premium')::int - (c0->'packages'->>'business_premium')::int = 2 and (c1->'packages'->>'business_max')::int - (c0->'packages'->>'business_max')::int = 1
     and (c1->'packages'->>'none')::int - (c0->'packages'->>'none')::int = 2 and (c1->'packages'->>'unknown')::int - (c0->'packages'->>'unknown')::int = 1 and (c1->'packages'->>'basic')::int - (c0->'packages'->>'basic')::int = 1, 'packages: premium 2, max 1, none 2 (no plan yet), unknown 1 (a plan name nobody knows), basic 1');
-  perform pg_temp.cp4_ok((select sum(v::int) from jsonb_each_text(c1->'packages') e(k, v)) = (c1->>'companies')::int, 'the package counts add up to the companies');
-  perform pg_temp.cp4_ok((c1->'by_package'->'business_premium'->>'companies')::int - (c0->'by_package'->'business_premium'->>'companies')::int = 2
+  perform pg_temp.ad24_ok((select sum(v::int) from jsonb_each_text(c1->'packages') e(k, v)) = (c1->>'companies')::int, 'the package counts add up to the companies');
+  perform pg_temp.ad24_ok((c1->'by_package'->'business_premium'->>'companies')::int - (c0->'by_package'->'business_premium'->>'companies')::int = 2
     and (c1->'by_package'->'business_premium'->'states'->>'trialing')::int - (c0->'by_package'->'business_premium'->'states'->>'trialing')::int = 1
     and (c1->'by_package'->'business_premium'->'intervals'->>'year')::int - (c0->'by_package'->'business_premium'->'intervals'->>'year')::int = 1
     and (c1->'by_package'->'business_max'->>'seats_in_use')::int - (c0->'by_package'->'business_max'->>'seats_in_use')::int = 200, 'by_package: premium companies 2 (one trial, one yearly), max seats in use 200');
-  perform pg_temp.cp4_ok((select sum((v->>'companies')::int) from jsonb_each(c1->'by_package') e(k, v)) = (c1->>'companies')::int and (select sum((v->>'seats_in_use')::int) from jsonb_each(c1->'by_package') e(k, v)) = (c1->>'seats_in_use')::int, 'the per-package parts add up to the whole (companies and seats)');
-  perform pg_temp.cp4_ok(c1::text !~* '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|@|amoun[t]|pric[e]|currenc[y]|invoic[e])', 'counts only: no company id, e-mail or money word');
-  perform pg_temp.cp4_ok(has_function_privilege('cp_lookup', 'cp.census(jsonb)', 'EXECUTE') and not has_function_privilege('public', 'cp.census(jsonb)', 'EXECUTE'), 'cp_lookup may run the census, PUBLIC may not');
+  perform pg_temp.ad24_ok((select sum((v->>'companies')::int) from jsonb_each(c1->'by_package') e(k, v)) = (c1->>'companies')::int and (select sum((v->>'seats_in_use')::int) from jsonb_each(c1->'by_package') e(k, v)) = (c1->>'seats_in_use')::int, 'the per-package parts add up to the whole (companies and seats)');
+  perform pg_temp.ad24_ok(c1::text !~* '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|@|amoun[t]|pric[e]|currenc[y]|invoic[e])', 'counts only: no company id, e-mail or money word');
+  perform pg_temp.ad24_ok(has_function_privilege('cp_lookup', 'cp.census(jsonb)', 'EXECUTE') and not has_function_privilege('public', 'cp.census(jsonb)', 'EXECUTE'), 'cp_lookup may run the census, PUBLIC may not');
+  -- G11 (21 Dec 2026): the ninth signal, by deltas so it is true on the live database too
+  perform pg_temp.ad24_ok((c1->'signals'->3->>'count')::int - (c0->'signals'->3->>'count')::int = 3, 'G11: payment received, service not active counts the waiting payment, the 5 minute one and the company with no subscription row (3), never the resolved or the active one');
+  perform pg_temp.ad24_ok((c1->'signals'->8->>'count')::int - (c0->'signals'->8->>'count')::int = 2, 'G11: the 15 minute signal counts the payments paid 20 and 25 minutes ago (2, one of them with no subscription row), not the 5 minute, the resolved or the active one');
+  perform pg_temp.ad24_ok((c1->'signals'->8->>'count')::int <= (c1->'signals'->3->>'count')::int, 'G11: the 15 minute count is never more than the payment received count');
+  perform pg_temp.ad24_ok(jsonb_array_length(c1->'signals') = 9 and (select array_agg(s->>'key' order by n) from jsonb_array_elements(c1->'signals') with ordinality x(s, n)) = array['grace_period','not_active_yet','ended','payment_received_not_active','seats_90','seats_95','storage_90','storage_95','payment_waiting_15_min'], 'G11: nine signals in the fixed order, the older eight unchanged');
+  perform pg_temp.ad24_ok(c1->'signals'->8->>'label' = 'Payment received 15 minutes ago or more, service not active' and length(c1->'signals'->8->>'label') <= 80, 'G11: the ninth label in plain words, 80 characters or less');
+  perform pg_temp.ad24_ok((select bool_and((s->>'count')::int between 0 and (c1->>'companies')::int) from jsonb_array_elements(c1->'signals') s), 'every signal count is between 0 and the number of companies');
+  -- REFUSALS: the census door is the only way in for cp_lookup; it may never read or write a payment row or a company row itself
+  begin execute 'set local role cp_lookup'; perform 1 from public.billing_intents limit 1; RAISE EXCEPTION 'no refusal'; exception when insufficient_privilege then null; end;
+  begin execute 'set local role cp_lookup'; insert into public.orgs (id) values (gen_random_uuid()); RAISE EXCEPTION 'no refusal'; exception when insufficient_privilege then null; end;
+  perform pg_temp.ad24_ok(current_user <> 'cp_lookup', 'G11: the refusal blocks leave the installer role, never cp_lookup');
   raise exception 'AD24 selftest passed, rolling back' using errcode = 'P0CP4';
 exception when sqlstate 'P0CP4' then raise notice 'AD24 selftest: ALL RULES PASSED (rows rolled back)';
 end $$;
