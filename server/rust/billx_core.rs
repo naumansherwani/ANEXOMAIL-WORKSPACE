@@ -152,6 +152,19 @@ pub fn waiting_minutes(state: &str, updated_at: &str, now_epoch: i64) -> Option<
     Some(if now_epoch > then { ((now_epoch - then) / 60) as u64 } else { 0 })
 }
 
+/// G11 AUDIT (21 Dec 2026): E250 stamps updated_at again every time the engine re-checks a stuck payment (billing_paid_stuck, line "updated_at = now()"),
+/// so counting only from updated_at made the wait start again and the customer line vanish and come back. The wait is counted from the EARLIEST
+/// readable stamp: the first paid signal of this intent kept in billing_paid_events250 (append-only, never moves), else updated_at.
+pub fn waiting_minutes_since(state: &str, updated_at: &str, first_paid_at: &str, now_epoch: i64) -> Option<u64> {
+    let a = waiting_minutes(state, updated_at, now_epoch);
+    let b = waiting_minutes(state, first_paid_at, now_epoch);
+    match (a, b) {
+        (Some(x), Some(y)) => Some(x.max(y)),
+        (x, None) => x,
+        (None, y) => y,
+    }
+}
+
 /// The customer line is shown from VERIFYING_LATE_MINUTES on, never before.
 pub fn is_late(waiting: Option<u64>) -> bool {
     matches!(waiting, Some(m) if m >= VERIFYING_LATE_MINUTES)
@@ -331,6 +344,21 @@ pub fn iso_utc(secs: i64) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn g11_audit_wait_counts_from_the_first_paid_signal() {
+        let t0 = 1_797_831_000; // 2026-12-21T05:30:00Z
+        // re-checked 2 minutes ago, first paid signal 40 minutes ago: the wait is 40, not 2
+        assert_eq!(waiting_minutes_since("stuck", "2026-12-21T06:08:00Z", "2026-12-21T05:30:00Z", t0 + 40 * 60), Some(40));
+        assert!(is_late(waiting_minutes_since("stuck", "2026-12-21T06:08:00Z", "2026-12-21T05:30:00Z", t0 + 40 * 60)));
+        // no paid signal kept: updated_at alone, as before
+        assert_eq!(waiting_minutes_since("paid", "2026-12-21T05:30:00Z", "", t0 + 20 * 60), Some(20));
+        // unreadable updated_at but a good signal stamp still counts
+        assert_eq!(waiting_minutes_since("paid", "junk", "2026-12-21T05:30:00Z", t0 + 16 * 60), Some(16));
+        // an entitled or open intent never waits, whatever the stamps say
+        assert_eq!(waiting_minutes_since("entitled", "2026-12-21T05:30:00Z", "2026-12-21T05:30:00Z", t0 + 9999), None);
+        assert_eq!(waiting_minutes_since("open", "", "2026-12-21T05:30:00Z", t0 + 9999), None);
+    }
 
     #[test]
     fn g11_late_rule() {

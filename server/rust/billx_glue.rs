@@ -111,7 +111,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Some(v) => v,
                 None => return fail(StatusCode::BAD_REQUEST, "checkout_id_required", "checkout_id is required"),
             };
-            let q = format!("billing_intents?select=state,updated_at&polar_checkout_id=eq.{}&user_id=eq.{u}&limit=1", enc(&cid));
+            let q = format!("billing_intents?select=id,state,updated_at&polar_checkout_id=eq.{}&user_id=eq.{u}&limit=1", enc(&cid));
             let row = match crate::sb_select(&q).await {
                 Ok(v) => v.as_array().and_then(|a| a.first()).cloned(),
                 Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
@@ -125,7 +125,20 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             // G11 (21 Dec 2026): how long the engine has owed the switch-on, in whole minutes, ONLY for paid or stuck; "late" from 15 minutes on
             // (the same limit as the engine alert). The page shows its contact line from "late". Numbers and a flag only, never an address.
             let now_epoch = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
-            let waiting = c::waiting_minutes(&state, row.get("updated_at").and_then(|x| x.as_str()).unwrap_or(""), now_epoch);
+            // G11 AUDIT: the first paid signal of THIS intent (append-only, E250) is the start of the wait; only while the engine owes the switch-on
+            // (paid or stuck) is it asked, and only with an id of plain uuid shape. A failed read counts from updated_at alone, never a guess.
+            let mut first_paid = String::new();
+            if verifying && state != "open" {
+                if let Some(iid) = row.get("id").and_then(|x| x.as_str()).filter(|s| s.len() == 36 && s.chars().all(|ch| ch.is_ascii_hexdigit() || ch == '-')) {
+                    let eq = format!("billing_paid_events250?select=at&intent_id=eq.{iid}&kind=eq.paid&order=at.asc&limit=1");
+                    if let Ok(v) = crate::sb_select(&eq).await {
+                        if let Some(s) = v.as_array().and_then(|a| a.first()).and_then(|r| r.get("at")).and_then(|x| x.as_str()) {
+                            first_paid = s.to_string();
+                        }
+                    }
+                }
+            }
+            let waiting = c::waiting_minutes_since(&state, row.get("updated_at").and_then(|x| x.as_str()).unwrap_or(""), &first_paid, now_epoch);
             crate::ok(json!({ "settled": settled, "state": state, "verifying": verifying, "waiting_minutes": waiting, "late": c::is_late(waiting) })).into_response()
         }
         "billing.intent" => {

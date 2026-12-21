@@ -21,6 +21,12 @@ G11-12 src/routes/checkout.done.tsx asks again every 15 seconds while not settle
 G11-13 The door stays on the signed road (billing.settle in SIGNED_EXACT_PRICE and PRICE_VERIFIED, B1): the two new fields travel inside the signed answer.
 G11-14 src/lib/checkout-late.test.ts: 4 tests (late rule, bad fields never late, settled never late, words plain). (gate id BL-AWAM-BILL-G11-11)
 
+## Audit of 21 Dec 2026 (his word: codes audit first), loopholes closed
+G11-16 the wait is counted from the FIRST paid signal of the intent (billing_paid_events250, append-only), never only from updated_at, which E250 stamps again on every re-check of a stuck payment (gate id BL-AWAM-BILL-G11-12)
+G11-17 billing.settle reads that first signal for the caller's own intent only, uuid shape checked (gate id BL-AWAM-BILL-G11-13)
+G11-18 the page does not ask while the tab is hidden, stops after two hours and stops for good on 401, 403 or 404 (gate id BL-AWAM-BILL-G11-14, BL-AWAM-BILL-G11-15)
+G11-19 FOUND, HUB SIDE, NOT CHANGED: the Hub Customers card already counts "Payment received, service not active" (cp.census AD24, paid_at not null and resolved_at null), but E250 never sets paid_at on a stuck payment, so a stuck payment is not in that count
+
 ## Part 3, Hub count (NOT in this step)
 G11-15 The Hub shows only a COUNT (payments waiting over 15 minutes), never a name, address or mail. The data door exists (billing_paid_verifying250, numbers only). The Hub card is a Hub file: Hub freeze, needs his own words per file and a backup branch first. NOT BUILT.
 

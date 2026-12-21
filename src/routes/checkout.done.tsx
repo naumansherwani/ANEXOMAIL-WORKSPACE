@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/site/BrandMark";
 import { reportGlitch } from "@/lib/telemetry";
 import { api, ApiError } from "@/lib/api";
 import { rpcOrRest } from "@/lib/rpc";
-import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, type SettleAnswer } from "@/lib/checkout-late"; // G11
+import { isLate, LATE_BODY, LATE_HEADING, LATE_MAILTO, POLL_MS, pollStep, type SettleAnswer } from "@/lib/checkout-late"; // G11
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
 
@@ -141,7 +141,16 @@ function CheckoutDonePage() {
   useEffect(() => {
     if (status !== "success" || settled || !checkoutId) return;
     let stop = false;
+    const startedAt = Date.now();
+    let lastStatus: number | null = null;
     const id = window.setInterval(async () => {
+      // G11 AUDIT: no asking while the tab is hidden, at most two hours, and never again after the server refuses this visitor.
+      const step = pollStep({ hidden: document.hidden, elapsedMs: Date.now() - startedAt, lastStatus });
+      if (step === "stop") {
+        window.clearInterval(id);
+        return;
+      }
+      if (step === "skip") return;
       try {
         const r = await rpcOrRest<SettleAnswer & { settled: boolean }>(
           "billing.settle",
@@ -151,10 +160,11 @@ function CheckoutDonePage() {
         if (stop) return;
         if (r.settled) setSettled(true);
         setLate(isLate(r));
-      } catch {
-        /* a failed look keeps the page as it is; the next look tries again */
+      } catch (e: unknown) {
+        /* a failed look keeps the page as it is; a refusal stops the asking, any other fault tries again next time */
+        lastStatus = e instanceof ApiError ? e.status : null;
       }
-    }, 15000);
+    }, POLL_MS);
     return () => {
       stop = true;
       window.clearInterval(id);

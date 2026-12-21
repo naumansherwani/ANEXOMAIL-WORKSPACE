@@ -26,3 +26,15 @@ export const LATE_BODY =
 
 /** The mail link of the line: opens a new mail to support with a fixed subject, nothing about the customer in the link. */
 export const LATE_MAILTO = "mailto:" + SUPPORT_ADDRESS + "?subject=" + encodeURIComponent("My payment is not confirmed yet");
+
+/** G11 AUDIT: how the page keeps asking while the plan is not yet switched on. */
+export const POLL_MS = 15_000;
+export const POLL_MAX_MS = 2 * 60 * 60 * 1000; // after two hours the page stops asking (the line stays); a reload starts again
+
+/** One tick of the re-check: skip while the tab is hidden, stop after the limit or when the server says this visitor may not ask. */
+export function pollStep(o: { hidden: boolean; elapsedMs: number; lastStatus?: number | null }): "ask" | "skip" | "stop" {
+  if (o.lastStatus === 401 || o.lastStatus === 403 || o.lastStatus === 404) return "stop";
+  if (o.elapsedMs >= POLL_MAX_MS) return "stop";
+  if (o.hidden) return "skip";
+  return "ask";
+}
