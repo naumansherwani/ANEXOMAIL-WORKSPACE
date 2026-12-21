@@ -13,6 +13,8 @@
  */
 
 import { isPlanHeading, planHeadingText } from "@/lib/calendar-plan-pure";
+import { COMING_SOON, isSoonHeading, isSoonLine, soonText } from "@/lib/coming-soon-pure";
+import { ComingSoonChip } from "@/components/site/ComingSoon";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -83,7 +85,18 @@ function FeatureList({ features }: { features: string[] }) {
       <ul className="flex flex-col gap-1.5">
         {shown.map((f) =>
           // a heading inside the card (his 16 and 17 Dec 2026 words: every card carries its own Calendar section) is a heading, never a tick line
-          isPlanHeading(f) ? (
+          // a parked product (his 21 Dec 2026 22:42 word): Coming soon heading, muted lines with a blocked cursor
+          isSoonHeading(f) ? (
+            <li key={f} data-plan-heading data-coming-soon className="list-none pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80">
+              {soonText(f)}
+              <ComingSoonChip />
+            </li>
+          ) : isSoonLine(f) ? (
+            <li key={f} aria-disabled="true" title={COMING_SOON} data-coming-soon className="flex cursor-not-allowed select-none items-start gap-2 text-[12px] leading-snug text-muted-foreground/55">
+              <span aria-hidden className="mt-0.5 inline-block size-3 shrink-0 text-center leading-none">–</span>
+              <span>{soonText(f)}</span>
+            </li>
+          ) : isPlanHeading(f) ? (
             <li key={f} data-plan-heading className="list-none pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/80">
               {planHeadingText(f)}
             </li>

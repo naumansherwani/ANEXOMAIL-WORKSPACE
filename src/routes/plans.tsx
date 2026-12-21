@@ -12,6 +12,7 @@ import { CheckoutButton, PlanCheckoutButton } from "@/components/site/PlanChecko
 import { PlanFeatureList } from "@/components/site/PlanFeatureList";
 import { ALL_PLAN_CARDS, ANNUAL_NOTE, priceFor, money, type BillingCycle } from "@/lib/plans";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
+import { ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -108,13 +109,14 @@ const compare: { group: string; rows: Row[] }[] = [
         business_max: "250MB",
       },
       {
+        // ANEXOChat parked (his 21 Dec 2026 22:42 word): Coming soon in every package
         label: "ANEXOChat files up to",
         basic: "—",
         pro: "—",
-        business: "500MB",
-        business_pro: "1.5GB",
-        business_premium: "4GB",
-        business_max: "10GB",
+        business: "Coming soon",
+        business_pro: "Coming soon",
+        business_premium: "Coming soon",
+        business_max: "Coming soon",
       },
       {
         label: "Public booking links",
@@ -170,7 +172,7 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       { label: "Tasks and notes on a thread", basic: "—", pro: "Included", business: "Included" },
       { label: "Thread analytics", basic: "—", pro: "Included", business: "Included" },
-      { label: "ANEXOChat company chat", basic: "—", pro: "—", business: "Included" },
+      { label: "ANEXOChat company chat", basic: "—", pro: "—", business: "Coming soon" },
       { label: "Native integrations", basic: "—", pro: "—", business: "Included" },
     ],
   },
@@ -232,10 +234,11 @@ const compare: { group: string; rows: Row[] }[] = [
         business_max: "Included",
       },
       {
+        // Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word)
         label: "Managed move-in from your old provider",
-        basic: "From £568 one-off",
-        pro: "From £568 one-off",
-        business: "From £568 one-off",
+        basic: "Coming soon",
+        pro: "Coming soon",
+        business: "Coming soon",
       },
     ],
   },
@@ -416,6 +419,8 @@ const services = [
     capacity: "Two move-ins a month, each handled personally by our team",
     cta: "Book your move-in",
     to: "/move-in" as const,
+    // Managed Move-In is parked until after the launch (his 21 Dec 2026 22:42 word): Coming soon, no booking
+    soon: true,
   },
   {
     name: "Priority Support",
@@ -532,7 +537,7 @@ function PlansPage() {
           <div className="mt-7 grid gap-5 md:grid-cols-2">
             {services.map((s) => (
               <article key={s.name} className="ax-plane rounded-3xl p-7">
-                <h3 className="text-sm font-bold tracking-tight text-foreground">{s.name}</h3>
+                <h3 className="text-sm font-bold tracking-tight text-foreground">{s.name}{"soon" in s && s.soon ? <ComingSoonChip /> : null}</h3>
                 <p className="mt-4 text-4xl font-extrabold tracking-tight text-foreground">
                   {s.price}
                   <span className="text-sm font-medium text-muted-foreground">{s.unit}</span>
@@ -562,12 +567,16 @@ function PlansPage() {
                 <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{s.terms}</p>
                 <p className="mt-2 text-xs font-semibold text-foreground">{s.capacity}</p>
 
+                {"soon" in s && s.soon ? (
+                  <ComingSoonButton label={s.cta} className="mt-6 w-full rounded-xl" />
+                ) : (
                 <Link
                   to={s.to}
                   className="mt-6 block rounded-xl border border-border bg-card px-4 py-3 text-center text-sm font-semibold text-foreground transition-colors hover:bg-surface-2"
                 >
                   {s.cta}
                 </Link>
+                )}
               </article>
             ))}
           </div>
@@ -608,17 +617,15 @@ function PlansPage() {
           <div className="mt-7 grid gap-4 md:grid-cols-2">
             {faqs.map((f) => (
               <article key={f.q} className="ax-plane rounded-3xl p-6">
-                <h3 className="text-base font-bold text-foreground">{f.q}</h3>
+                <h3 className="text-base font-bold text-foreground">{f.q}{/move-in|anexochat/i.test(f.q) ? <ComingSoonChip /> : null}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
               </article>
             ))}
           </div>
           <p className="mt-7 text-sm text-muted-foreground">
-                Something not answered here?{" "}
-                <Link to="/migration" className="text-foreground underline underline-offset-4">
-                  Ask us on the move-in form
-                </Link>{" "}
-                — a person replies, not a portal.
+                Something not answered here? Write to{" "}
+                <span className="text-foreground select-all">resolved@anexomail.com</span>
+                {" "}— a person replies, not a portal.
           </p>
         </section>
       </main>

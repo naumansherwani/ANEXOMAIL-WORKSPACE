@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { ConvergenceCanvas } from "@/components/site/ConvergenceCanvas";
 import { LeadForm } from "@/components/site/LeadForm";
+import { ComingSoonBanner, ComingSoonButton } from "@/components/site/ComingSoon";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { Label } from "@/components/ui/label";
@@ -137,13 +138,10 @@ function MigrationPage() {
               >
                 Price my move
               </a>
-              <a
-                href="mailto:moveyourbusiness@anexomail.com"
-                className="ax-press ax-focus ax-tap inline-flex items-center rounded-full border border-border px-6 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-steel/45"
-              >
-                Talk to a person
-              </a>
+              <ComingSoonButton label="Talk to a person" className="rounded-full py-3.5" />
             </div>
+            {/* Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word): the price can be read, nothing can be booked */}
+            <ComingSoonBanner product="managed_move_in" className="mt-6 max-w-xl" />
             <ul className="mt-7 flex flex-wrap gap-2">
               {["Dry run first", "Old mailbox stays readable", "Named engineer"].map((t) => (
                 <li
@@ -290,14 +288,16 @@ function MigrationPage() {
                 ))}
               </ul>
             </div>
-            <LeadForm
+            {/* the quote form is closed while Move-In is parked (LeadForm kept in code) */}
+            <ComingSoonButton label="Email us this migration quote" className="w-full rounded-xl" />
+            {false && <LeadForm
               kind="migration"
               cta="Email us this migration quote"
               quoteGbp={quote.total}
               seats={input.mailboxes}
               detail={{ ...input, window: quote.window }}
               note="No card now. We confirm scope in writing first. The fixed price is paid in full at checkout when you book. Or email moveyourbusiness@anexomail.com directly."
-            />
+            />}
           </div>
         </section>
 

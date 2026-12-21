@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useState } from "react";
 import {
-  ArrowRight,
   BadgeCheck,
   CalendarDays,
   Check,
@@ -27,6 +26,7 @@ import { SlaProof } from "@/components/site/SlaProof";
 import { BillingToggle } from "@/components/site/BillingToggle";
 import { PlanCheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { PlanFeatureList } from "@/components/site/PlanFeatureList";
+import { ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 import { ALL_PLAN_CARDS, priceFor, ANNUAL_NOTE, type BillingCycle } from "@/lib/plans";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 
@@ -222,13 +222,8 @@ function Index() {
                 transition={{ duration: 0.7, delay: 0.45, ease: EASE }}
                 className="mt-10 flex flex-wrap items-center gap-4"
               >
-                <Link
-                  to="/migration"
-                  className="group inline-flex items-center gap-2.5 rounded-lg bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-stage transition-colors duration-500 hover:bg-primary/85"
-                >
-                  Get your company moved in
-                  <ArrowRight className="size-4 transition-transform duration-500 group-hover:translate-x-1" />
-                </Link>
+                {/* Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word): Coming soon, blocked cursor */}
+                <ComingSoonButton label="Get your company moved in" className="py-3.5" />
                 <Link
                   to="/app"
                   className="inline-flex items-center gap-2.5 rounded-lg border border-steel/30 px-6 py-3.5 text-sm font-semibold text-foreground transition-colors duration-200 hover:border-steel/60"
@@ -372,6 +367,7 @@ function Index() {
         <Stage id="move-in" volume="quiet">
           <Reveal className="max-w-xl">
             <Eyebrow>Move in</Eyebrow>
+            <ComingSoonChip className="ml-0 mt-3" />
             <h2 className="mt-6 text-3xl md:text-4xl">
               You do nothing. We move the whole company.
             </h2>
@@ -482,6 +478,7 @@ function Index() {
                   </span>
                   <p className="mt-4 text-[15px] leading-relaxed text-foreground">
                     <strong className="font-extrabold">Managed Move-In (One-Off)</strong>
+                    <ComingSoonChip />
                     <br />
                     £568 for 1–5 mailboxes, £1,670 for 6–15, £2,210 for 16–29, and £3,350 for 30 or
                     more.
@@ -500,12 +497,7 @@ function Index() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-3">
-                  <Link
-                    to="/migration"
-                    className="inline-flex items-center justify-center rounded-lg border border-border px-6 py-3.5 text-sm font-semibold text-foreground transition-colors duration-500 hover:border-steel/45"
-                  >
-                    Email us to start your move-in
-                  </Link>
+                  <ComingSoonButton label="Email us to start your move-in" className="py-3.5" />
                   <Link
                     to="/plans"
                     className="inline-flex items-center justify-center rounded-lg border border-border px-6 py-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-500 hover:text-foreground"
@@ -575,13 +567,7 @@ function Index() {
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
-              <Link
-                to="/migration"
-                className="mt-14 inline-flex items-center gap-2.5 rounded-lg border border-steel/30 px-7 py-3.5 text-sm font-semibold text-foreground transition-colors duration-500 hover:border-steel/60"
-              >
-                Book a managed move
-                <ArrowRight className="size-4" />
-              </Link>
+              <ComingSoonButton label="Book a managed move" className="mt-14 px-7 py-3.5" />
             </Reveal>
           </div>
         </section>

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { soonText } from "./coming-soon-pure"; // ANEXOChat lines are Coming soon lines now (his 21 Dec 2026 22:42 word), words unchanged
 import { WORKSPACE_PLANS, CONTRACT_PLANS } from "./plans";
 
 /**
@@ -24,7 +25,7 @@ describe("plan cards speak plain words", () => {
   test("ANEXOChat is named plainly on Business and Business Pro", () => {
     for (const id of ["business", "business_pro"]) {
       const card = WORKSPACE_PLANS.find((p) => p.id === id)!;
-      expect(card.features.some((f) => f.startsWith("ANEXOChat included"))).toBe(true);
+      expect(card.features.some((f) => soonText(f).startsWith("ANEXOChat included"))).toBe(true);
     }
   });
 });
@@ -35,8 +36,8 @@ describe("Business Premium and Business Max cards follow his table", () => {
     const prem = CONTRACT_PLANS.find((p) => p.id === "business_premium")!;
     const max = CONTRACT_PLANS.find((p) => p.id === "business_max")!;
     expect([prem.monthly, prem.yearly, max.monthly, max.yearly]).toEqual([21000, 210000, 125000, 1125000]);
-    for (const l of ["Up to 7,000 users — no per-user fees", "70TB shared storage for the whole company", "Email attachments up to 100MB", "350TB monthly transfer for the whole company", "ANEXOChat included — send files and videos up to 4GB in chat"]) expect(prem.features).toContain(l);
-    for (const l of ["Unlimited users — no per-user fees", "250TB shared storage for the whole company", "Email attachments up to 250MB", "500TB monthly transfer for the whole company", "ANEXOChat included — send files and videos up to 10GB in chat"]) expect(max.features).toContain(l);
+    for (const l of ["Up to 7,000 users — no per-user fees", "70TB shared storage for the whole company", "Email attachments up to 100MB", "350TB monthly transfer for the whole company", "ANEXOChat included — send files and videos up to 4GB in chat"]) expect(prem.features.map(soonText)).toContain(l);
+    for (const l of ["Unlimited users — no per-user fees", "250TB shared storage for the whole company", "Email attachments up to 250MB", "500TB monthly transfer for the whole company", "ANEXOChat included — send files and videos up to 10GB in chat"]) expect(max.features.map(soonText)).toContain(l);
     expect(ANNUAL_NOTE[max.annual]).toBe("Get 3 months free");
     expect(ALL_PLAN_CARDS.map((p) => p.id)).toEqual(["basic", "pro", "business", "business_pro", "business_premium", "business_max"]);
   });

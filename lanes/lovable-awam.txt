@@ -236,6 +236,7 @@ src/components/app/HScroll.tsx
 src/components/app/MaxSkin.tsx
 src/components/app/MobileNav.tsx
 src/components/app/Panel.tsx
+src/components/app/ParkedPage.tsx
 src/components/app/PlanBillingButton.tsx
 src/components/app/PlanSetup.tsx
 src/components/app/PlanSurfaceGate.tsx
@@ -442,6 +443,7 @@ src/components/site/BillingToggle.tsx
 src/components/site/BootSplash.tsx
 src/components/site/BrandMark.tsx
 src/components/site/CinematicSplash.tsx
+src/components/site/ComingSoon.tsx
 src/components/site/ComingSoonGate.tsx
 src/components/site/ConvergenceCanvas.tsx
 src/components/site/ConvertToBusiness.tsx
@@ -621,6 +623,8 @@ src/lib/checkout-late.ts
 src/lib/checkout-speed.test.ts
 src/lib/clock-sync.test.ts
 src/lib/clock-sync.ts
+src/lib/coming-soon-pure.ts
+src/lib/coming-soon.test.ts
 src/lib/compose.ts
 src/lib/contacts-import.ts
 src/lib/contacts.ts

@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+
+import { ParkedPage } from "@/components/app/ParkedPage";
 import {
   Check,
   Paperclip,
@@ -71,7 +73,8 @@ export const Route = createFileRoute("/app/chat")({
   head: () => ({
     meta: [{ title: "ANEXOChat — ANEXOMAIL Workspace" }, { name: "robots", content: "noindex" }],
   }),
-  component: ChatPage,
+  // Parked until after the awam launch (his 21 Dec 2026 22:42 word): Coming soon; ChatPage stays below, unmounted
+  component: () => <ParkedPage product="anexochat" heading="ANEXOChat" />,
 });
 
 function ChatPage() {
@@ -771,3 +774,6 @@ function ChatPage() {
     </div>
   );
 }
+
+// kept intact for the day the product comes back (his word)
+void ChatPage;

@@ -1,4 +1,5 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { ComingSoonBanner, ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 import { Cctv, Gauge, MonitorPlay, PhoneCall, Signal, Video } from "lucide-react";
 
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -74,7 +75,9 @@ function VideoCallLanding() {
       <main>
         {/* Hero */}
         <section className="ax-container py-20 md:py-28">
-          <p className="ax-caption text-primary">ANEXOVideoCall</p>
+          <p className="ax-caption text-primary">ANEXOVideoCall<ComingSoonChip /></p>
+          {/* ANEXOChat parked until after the awam launch (his 21 Dec 2026 22:42 word) */}
+          <ComingSoonBanner product="anexochat" className="mt-5 max-w-2xl" />
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl">
             Video calls that live inside your workspace.
           </h1>
@@ -84,12 +87,7 @@ function VideoCallLanding() {
             call record ties back to the conversation it came from.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link
-              to="/auth"
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elev-1 transition-colors hover:bg-primary/85"
-            >
-              Open your workspace
-            </Link>
+            <ComingSoonButton label="Open your workspace" className="rounded-full" />
             <Link
               to="/anexochat"
               className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-2"

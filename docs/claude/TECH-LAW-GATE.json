@@ -19578,6 +19578,139 @@
    "must": "## 3. The Anexomail design (original; what nobody in the list does)",
    "status": "ok",
    "why": "Migrator phase P (his 21 Dec 2026 words): the original Anexomail design"
+  },
+  {
+   "id": "BL-AWAM-MMI-1",
+   "file": "src/lib/coming-soon-pure.ts",
+   "must": "export const PARKED_PRODUCTS = [\"managed_move_in\", \"anexochat\"] as const;",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-2",
+   "file": "src/components/site/ComingSoon.tsx",
+   "must": "inline-flex min-h-11 cursor-not-allowed select-none",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-3",
+   "file": "src/components/site/PlanFeatureList.tsx",
+   "must": "isSoonLine(f) ? (",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-4",
+   "file": "src/routes/app.billing.tsx",
+   "must": "isSoonLine(f) ? (",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-5",
+   "file": "src/lib/plans.ts",
+   "must": "soonLine(\"ANEXOChat included — company chat for your whole team\"),",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-6",
+   "file": "src/lib/plans.ts",
+   "must": "soonLine(\"ANEXOChat included — send files and videos up to 10GB in chat\"),",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-7",
+   "file": "src/routes/index.tsx",
+   "must": "<ComingSoonButton label=\"Get your company moved in\"",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-8",
+   "file": "src/routes/move-in.tsx",
+   "must": "<ComingSoonButton label=\"Book this move\"",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-9",
+   "file": "src/routes/migration.tsx",
+   "must": "<ComingSoonBanner product=\"managed_move_in\"",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-10",
+   "file": "src/routes/plans.tsx",
+   "must": "<ComingSoonButton label={s.cta}",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-11",
+   "file": "src/routes/anexochat.tsx",
+   "must": "<ComingSoonBanner product=\"anexochat\"",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-12",
+   "file": "src/components/site/SiteNav.tsx",
+   "must": "{ key: \"chat\", to: \"/anexochat\", soon: true },",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-13",
+   "file": "src/components/site/SiteFooter.tsx",
+   "must": "{ label: \"Move in\", to: \"/move-in\" as const, soon: true },",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-14",
+   "file": "src/components/app/chat/ChatRailLink.tsx",
+   "must": "if (!isParked(\"anexochat\")) return <ChatRailLinkLive",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-15",
+   "file": "src/routes/app.chat.tsx",
+   "must": "<ParkedPage product=\"anexochat\" heading=\"ANEXOChat\" />",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-16",
+   "file": "src/routes/app.movein.tsx",
+   "must": "<ParkedPage product=\"managed_move_in\" heading=\"Managed Move-In\" />",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-17",
+   "file": "docs/claude/managed-move-in/README.md",
+   "must": "PHASE NAME: **MMI-PRODUCT (Managed Move-In product)**",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-18",
+   "file": "docs/claude/managed-move-in/HUB.md",
+   "must": "H1 | PHASE 1: the staff queue demo",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MMI-19",
+   "file": "docs/claude/managed-move-in/AWAM.md",
+   "must": "A1 | Sidebar item \"Move in Anexomail\" in every package",
+   "status": "ok",
+   "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
   }
  ]
 }

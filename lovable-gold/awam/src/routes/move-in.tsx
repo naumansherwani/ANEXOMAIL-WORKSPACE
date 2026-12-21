@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
+import { ComingSoonBanner, ComingSoonButton, ComingSoonText } from "@/components/site/ComingSoon";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
@@ -124,6 +124,8 @@ function MoveInPage() {
             Moving is the part everyone fears, so we take it off your desk entirely — planned,
             proven and signed off before a single mailbox switches.
           </p>
+          {/* Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word): nothing on this page books or charges */}
+          <ComingSoonBanner product="managed_move_in" className="mt-6 max-w-xl" />
         </section>
 
         <section className="ax-container pb-16">
@@ -140,12 +142,7 @@ function MoveInPage() {
           </ol>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link
-              to="/migration"
-              className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              Get a move-in quote
-            </Link>
+            <ComingSoonButton label="Get a move-in quote" className="rounded-xl px-5" />
             <Link
               to="/security"
               className="rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-2"
@@ -174,19 +171,14 @@ function MoveInPage() {
                   {m.price}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">one-off · managed move</p>
-                <CheckoutButton
-                  productKey={m.key}
-                  label="Book this move"
-                  source={`movein:${m.band}`}
-                />
+                {/* the Polar checkout of this band is closed while Move-In is parked (CheckoutButton kept in code) */}
+                <ComingSoonButton label="Book this move" className="mt-4 w-full rounded-xl px-3" />
               </article>
             ))}
           </div>
           <p className="mt-4 max-w-2xl text-xs leading-relaxed text-muted-foreground">
             Not sure which band fits?{" "}
-            <Link to="/migration" className="underline">
-              Get a move-in quote
-            </Link>{" "}
+            <ComingSoonText label="Get a move-in quote" />{" "}
             and we confirm the band in writing before anything starts.
           </p>
         </section>

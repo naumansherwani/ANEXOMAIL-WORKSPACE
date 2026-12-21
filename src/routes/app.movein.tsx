@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+
+import { ParkedPage } from "@/components/app/ParkedPage";
 import { CheckCircle2, Clock, Database } from "lucide-react";
 
 import { gbp, stateLabel, useMyMoveIn, RESULT_TONE } from "@/lib/movein";
@@ -8,7 +10,8 @@ import { m3Usable } from "@/lib/movein-m3";
 import { paymentLines, slotLine, stageHeading, stageSegments, stageUsable } from "@/lib/movein-stage";
 
 export const Route = createFileRoute("/app/movein")({
-  component: MyMoveIn,
+  // Parked until after the awam launch (his 21 Dec 2026 22:42 word): Coming soon; MyMoveIn stays below, unmounted
+  component: () => <ParkedPage product="managed_move_in" heading="Managed Move-In" />,
   head: () => ({
     meta: [
       { title: "My move-in · ANEXOMAIL" },
@@ -189,3 +192,6 @@ function Stat({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+// kept intact for the day the product comes back (his word)
+void MyMoveIn;

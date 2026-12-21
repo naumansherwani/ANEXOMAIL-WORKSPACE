@@ -1,4 +1,5 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { ComingSoonBanner, ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 import {
   BadgeCheck,
   Cctv,
@@ -117,7 +118,9 @@ function AnexoChatLanding() {
 
       <main>
         <section className="ax-container py-20 md:py-28">
-          <p className="ax-caption text-primary">ANEXOChat · Relay video</p>
+          <p className="ax-caption text-primary">ANEXOChat · Relay video<ComingSoonChip /></p>
+          {/* ANEXOChat parked until after the awam launch (his 21 Dec 2026 22:42 word) */}
+          <ComingSoonBanner product="anexochat" className="mt-5 max-w-2xl" />
 
           <h1 className="mt-4 max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-foreground md:text-6xl">
             Business messaging that can prove what happened.
@@ -128,12 +131,7 @@ function AnexoChatLanding() {
             own servers, and every state you see on screen exists as a record you can check later.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link
-              to="/auth"
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elev-1 transition-colors hover:bg-primary/85"
-            >
-              Start your workspace
-            </Link>
+            <ComingSoonButton label="Start your workspace" className="rounded-full" />
             <Link
               to="/plans"
               className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-2"

@@ -9,8 +9,9 @@ const groups = [
     items: [
       { label: "Workspace", to: "/app" as const },
       { label: "Pricing", to: "/plans" as const },
-      { label: "Managed migration", to: "/migration" as const },
-      { label: "Move in", to: "/move-in" as const },
+      // His 21 Dec 2026 22:42 word: Managed Move-In says Coming soon everywhere, the cursor shows the block sign
+      { label: "Managed migration", to: "/migration" as const, soon: true },
+      { label: "Move in", to: "/move-in" as const, soon: true },
       { label: "Sign in", to: "/auth" as const },
     ],
   },
@@ -91,13 +92,14 @@ export function SiteFooter() {
               <span>hello@anexomail.com — enquiries</span>
             </a>
 
-            <a
-              href="mailto:moveyourbusiness@anexomail.com"
-              className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            <span
+              aria-disabled="true"
+              title="Coming soon"
+              className="flex cursor-not-allowed select-none items-center gap-2 text-sm text-muted-foreground/60"
             >
               <Mail className="size-4 shrink-0" aria-hidden="true" />
-              <span>moveyourbusiness@anexomail.com — managed move-in</span>
-            </a>
+              <span>moveyourbusiness@anexomail.com — managed move-in · Coming soon</span>
+            </span>
           </div>
         </div>
 
@@ -114,13 +116,14 @@ export function SiteFooter() {
             <ul className="mt-5 space-y-3">
               {g.items.map((item) => (
                 <li key={item.label}>
-                  {"soon" in g && g.soon ? (
+                  {("soon" in g && g.soon) || ("soon" in item && item.soon) ? (
                     <span
                       aria-disabled="true"
                       title="Coming soon"
                       className="cursor-not-allowed text-sm text-muted-foreground/60 select-none"
                     >
                       {item.label}
+                      {"soon" in item && item.soon ? " · Coming soon" : null}
                     </span>
                   ) : (
                     <Link

@@ -1149,6 +1149,10 @@ docs/claude/inventory/00-FOUNDER-TECH-RULE.md
 docs/claude/inventory/INV-1-CALENDAR-MAIL.md
 docs/claude/inventory/INV-2-CHAT-CRM-WORK-ANALYTICS.md
 docs/claude/inventory/INV-3-ORG-SECURITY-STORAGE-LANDING.md
+docs/claude/managed-move-in/00-FOUNDER-TECH-RULE.md
+docs/claude/managed-move-in/AWAM.md
+docs/claude/managed-move-in/HUB.md
+docs/claude/managed-move-in/README.md
 docs/claude/proofs/00-FOUNDER-TECH-RULE.md
 docs/claude/proofs/Q1D-GMAIL-AUTH-RESULTS-16NOV.txt
 docs/claude/state/00-FOUNDER-TECH-RULE.md

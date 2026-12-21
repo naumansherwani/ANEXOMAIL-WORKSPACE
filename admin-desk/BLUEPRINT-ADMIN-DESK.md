@@ -317,3 +317,10 @@ FV9 B12 SQL COPY (1 Dec 2026 PKT, his 02:05 order 'SQL edit kero, rename kero, f
 
 ### FV4a GREEN (1 Dec 2026 01:5x PKT)
 FV4a = Security folder in the founder sidebar + screen rendered live on his device from the live state door (his screenshots 01:35, installs 01:50): WIRED: YES / REAL: YES. FV2 state door REAL: YES. FV4b OPEN = his first passkey, unlock, make + seal, open, prove, lock.  TECH-LAW CHECKED.
+
+
+## MMI-PRODUCT (Managed Move-In product), HUB SIDE, PARKED UNTIL APRIL OR MAY 2027 (his 21 Dec 2026 22:42 PKT word)
+His words: "HUB SIDE PE KYA BANANA HAI YEH HUB BLUEPRINT MAIN AYE GA"; "YEH MAIN PRODUCT LAUNCH KE BAAD YANI APRIL YA MAY 2027 MAIN BANYE GA"; "YEH KAAM KAM SE KAM 2MONTHS KA HAI YEH HUB SE PE BHI SOFTWARE MAIN CHEEZEIN ADD HOGI"; "IS MAIN MAIL BOX BHI OFFERD HAI WOH BHI UI MAIN BANYE GAY".
+State: PARKED, nothing new built. M5 card stays GREEN as it is (counts only, paid moves only, sidebar only). Full list H1..H8 in docs/claude/managed-move-in/HUB.md:
+H1 PHASE 1 staff queue demo then screen; H2 M5 card unchanged; H3 look inside one move only after the customer's passkey approval; H4 the Move-In mailbox in the Hub UI tied to the case number; H5 the four bands as counts; H6 moves by provider and state (numbers only); H7 export counts (U13) beside move-in counts; H8 staff never start an import and never hold an old password.
+Hub lane only, own install, Hub freeze rules.

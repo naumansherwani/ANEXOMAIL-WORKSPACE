@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
+import { COMING_SOON } from "@/lib/coming-soon-pure";
 import { useLocale } from "@/lib/i18n";
 import type { LocaleKey } from "@/lib/locales";
 
@@ -11,14 +12,16 @@ import { LanguagePicker } from "./LanguagePicker";
 const links: {
   key: LocaleKey;
   to: "/app" | "/about" | "/security" | "/ownership" | "/plans" | "/move-in" | "/anexochat";
+  /** Managed Move-In and ANEXOChat are parked until after the launch (his 21 Dec 2026 22:42 word). */
+  soon?: boolean;
 }[] = [
   { key: "workspace", to: "/app" },
   { key: "about", to: "/about" },
   { key: "security", to: "/security" },
   { key: "ownership", to: "/ownership" },
   { key: "pricing", to: "/plans" },
-  { key: "migration", to: "/move-in" },
-  { key: "chat", to: "/anexochat" },
+  { key: "migration", to: "/move-in", soon: true },
+  { key: "chat", to: "/anexochat", soon: true },
 ];
 
 export function SiteNav() {
@@ -33,7 +36,18 @@ export function SiteNav() {
         </Link>
 
         <div className="mx-auto hidden items-center gap-7 xl:flex">
-          {links.map((l) => (
+          {links.map((l) => l.soon ? (
+            <span
+              key={l.to}
+              aria-disabled="true"
+              title={COMING_SOON}
+              data-coming-soon
+              className="cursor-not-allowed select-none py-1 text-sm font-medium whitespace-nowrap text-muted-foreground/55"
+            >
+              {t(l.key)}
+              <span className="ml-1.5 rounded-full border border-border px-1.5 align-middle text-[9px] font-semibold">{COMING_SOON}</span>
+            </span>
+          ) : (
             <Link
               key={l.to}
               to={l.to}
@@ -85,7 +99,18 @@ export function SiteNav() {
       {open && (
         <div className="border-t border-border bg-card xl:hidden">
           <div className="ax-container flex flex-col gap-1 py-4">
-            {links.map((l) => (
+            {links.map((l) => l.soon ? (
+              <span
+                key={l.to}
+                aria-disabled="true"
+                title={COMING_SOON}
+                data-coming-soon
+                className="ax-tap flex cursor-not-allowed select-none items-center justify-between rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground/55"
+              >
+                {t(l.key)}
+                <span className="rounded-full border border-border px-2 text-[10px] font-semibold">{COMING_SOON}</span>
+              </span>
+            ) : (
               <Link
                 key={l.to}
                 to={l.to}
