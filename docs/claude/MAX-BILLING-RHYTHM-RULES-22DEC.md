@@ -163,3 +163,11 @@ Allow plan changes OFF, Allow unit changes OFF, Allow seat management OFF, Allow
 | D1 mail kept while stopped | YES | mail delivery does not read the account state, so mail keeps arriving; not yet tried live with a paused company |
 | D2, D3, D4 | YES | alternation; no best value; 14/7/3/1 |
 | Five product ids saved | YES | table above, Rust, SQL, installer, shared list, one test keeps them equal |
+
+## HIS 22 Dec 04:32 WORD: EVERY WORD OF HIS IN CODE, HIS DECISION IS FINAL
+
+- His refund reason (3-day trial in which everything is offered) = now the FIRST reason on the Billing Policy page.
+- His example text = now in the Business Max section almost word for word (three billing cycles, single predictable payment, 25% saving equivalent to GBP 375,000 over twelve months, active for the full period paid, cancel any time, GBP excluding taxes calculated at checkout, Polar merchant of record, hello@anexomail.com for a different arrangement, resolved@anexomail.com for support).
+- FINAL: never two 3-month periods in a row, never two 6-month periods in a row (written on the page, enforced by E256).
+- Renewal: monthly renews automatically; a 3-month or 6-month period is followed by the other length, paid from the Billing page, reminders 14, 7, 3, 1 days.
+- Still later by his own word (R5 BAAD MAIN): the payment mail from billing@anexomail.com, with the Hub mailbox.

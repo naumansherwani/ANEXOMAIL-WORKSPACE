@@ -20159,6 +20159,34 @@
    "must": "Each period is one single, predictable payment for the months it covers",
    "status": "ok",
    "why": "MAXR his example text line 60: the predictable-payment sentence in the Business Max section"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-60",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "We give a 3-day trial",
+   "status": "ok",
+   "why": "R10 his own refund reason, first in the list: a 3-day trial in which everything is offered."
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-61",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "three billing cycles",
+   "status": "ok",
+   "why": "R11 his example text: three billing cycles, 25% saving equivalent to 375,000 over twelve months."
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-62",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "Two 3-month periods in a row are never possible",
+   "status": "ok",
+   "why": "R12 FINAL: never two 3-month periods in a row, never two 6-month periods."
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-63",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "Need a different arrangement",
+   "status": "ok",
+   "why": "R11 his example text: cancel any time, GBP excl. taxes, Polar merchant of record, hello@ and resolved@ contacts."
   }
  ]
 }

@@ -65,3 +65,7 @@ P8-56 billing-rhythm.test.ts test: ids and prices equal everywhere. (gate id BL-
 P8-57 MAX-BILLING-RHYTHM-RULES-22DEC.md R14: the ids saved in the table. (gate id BL-AWAM-BILL-MAXR-57)
 P8-58 BillingAlertBanner.tsx his line 19: the paid-until reminder (14, 7, 3, 1 days) shows inside the app on every page, with Open Billing; closable for the session. (gate id BL-AWAM-BILL-MAXR-58)
 P8-59 billing-policy.tsx his example text: each period is one single, predictable payment; active for the full period paid. (gate id BL-AWAM-BILL-MAXR-59)
+P8-60 billing-policy.tsx R10 his own refund reason, first in the list: a 3-day trial in which everything is offered. (gate id BL-AWAM-BILL-MAXR-60)
+P8-61 billing-policy.tsx R11 his example text: three billing cycles, 25% saving equivalent to 375,000 over twelve months. (gate id BL-AWAM-BILL-MAXR-61)
+P8-62 billing-policy.tsx R12 FINAL: never two 3-month periods in a row, never two 6-month periods. (gate id BL-AWAM-BILL-MAXR-62)
+P8-63 billing-policy.tsx R11 his example text: cancel any time, GBP excl. taxes, Polar merchant of record, hello@ and resolved@ contacts. (gate id BL-AWAM-BILL-MAXR-63)

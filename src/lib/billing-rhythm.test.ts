@@ -121,7 +121,11 @@ describe("Business Max billing rhythm", () => {
     expect(p).toContain("Your billing period starts on the day you buy.");
     expect(p).toContain("merchant of record");
     expect(p).toContain("single, predictable payment");
-    expect(p.toLowerCase()).not.toContain("free trial"); // no trial is offered today (website promises law)
+    expect(p).toContain("We give a 3-day trial"); // his own refund reason, first in the list (his 22 Dec 04:32 word)
+    expect(p).toContain("three billing cycles");
+    expect(p).toContain("Two 3-month periods in a row are never possible");
+    expect(p).toContain("merchant of record");
+    expect(p).toContain("Need a different arrangement");
     expect(p.toLowerCase()).not.toContain("money back");
     const link = r("src/components/site/PolicyGuidanceLink.tsx");
     expect(link).toContain("For further questions, please visit our");

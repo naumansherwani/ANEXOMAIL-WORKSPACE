@@ -203,19 +203,37 @@ function BillingPolicyPage() {
       <section id="business-max-periods" className="mt-12 max-w-3xl space-y-4">
         <h2 className="ax-heading text-foreground">Business Max: 3-month and 6-month periods</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Business Max can be paid monthly ({money(125000)}), every 3 months ({money(MAX_RHYTHMS[0]!.price)}) or
-          every 6 months ({money(MAX_RHYTHMS[1]!.price)}). A 3-month period saves {money(rhythmSaving("quarterly"))}{" "}
-          and a 6-month period saves {money(rhythmSaving("six_monthly"))} against monthly billing: 25% in both cases.
-          Over twelve months that is {money(375000)} less than twelve monthly payments.
+          Business Max is available on three billing cycles: monthly ({money(125000)}), every 3 months (
+          {money(MAX_RHYTHMS[0]!.price)}) and every 6 months ({money(MAX_RHYTHMS[1]!.price)}).
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Each period is one single, predictable payment for the months it covers, so your finance team can plan with
-          confidence. Your plan is active for the full period you have paid for.
+          confidence. The 3-month and 6-month cycles are priced at a 25% saving against monthly billing (
+          {money(rhythmSaving("quarterly"))} on a 3-month period, {money(rhythmSaving("six_monthly"))} on a 6-month
+          period), equivalent to {money(375000)} over twelve months.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Your plan is active for the full period you have paid for. On the monthly cycle your plan renews
+          automatically at the end of each month. On the 3-month and 6-month cycles the next period is the other
+          length (see below), so you confirm and pay it from your Billing page; we remind you 14, 7, 3 and 1 days
+          before your paid period ends.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          You can cancel at any time. Your plan stays active until the end of the period you have already paid for.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          All prices are in GBP and exclude any applicable taxes, which are calculated at checkout. Payments are
+          processed by Polar, our merchant of record, so the name Polar may appear on your statement.
+        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Need a different arrangement, such as invoicing for a specific contract? Contact us at{" "}
+          <span className="select-all text-foreground">hello@anexomail.com</span>. For help with your account, our
+          support team is at <span className="select-all text-foreground">resolved@anexomail.com</span>.
         </p>
         <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <li>
             <strong className="text-foreground">The two periods take turns.</strong> After a 3-month period, your next
-            period is 6 months. After a 6-month period, your next period is 3 months. The period that is not
+            period is 6 months. After a 6-month period, your next period is 3 months. Two 3-month periods in a row are never possible, and neither are two 6-month periods. The period that is not
             available is shown with a block sign and cannot be bought.
           </li>
           <li>
@@ -311,6 +329,11 @@ function BillingPolicyPage() {
           another plan before a period ends. We want to be open about the reasons:
         </p>
         <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <li>
+            <strong className="text-foreground">You try everything before you pay.</strong> We give a 3-day trial
+            in which everything is offered, so you experience the whole service first and choose your plan knowing
+            exactly what you are buying.
+          </li>
           <li>
             <strong className="text-foreground">The price is known before you pay.</strong> Every plan is one flat,
             published price. Nothing is added later, so there is never an unexpected charge to give back.
