@@ -83,9 +83,79 @@ pub fn scan(dir: &Path, pubkey: &[u8; 32]) -> Result<Vec<(Note, String)>, String
     Ok(out)
 }
 
+/// Write a NEW file, never overwrite. 21 Dec 2026 (his word "YEH SAB FAILED AYA HAI SEEHDA FIX KERO"): the text goes to a temporary name first (not a note name, so a scan never
+/// reads it), is synced and read back, and only then gets the note name (hard link, which refuses an existing name; where the filesystem has no hard links, a rename only while
+/// the name is free). So a full disk or a cut connection can never again leave a half-written note under a note name (the cause of "no signature line" on his server, 21 Dec 2026).
 fn write_new(path: &Path, text: &str) -> Result<(), String> {
-    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| format!("ERROR: cannot create {}: {e}", path.display()))?;
-    f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("ERROR: cannot write {}: {e}", path.display()))
+    if path.exists() { return Err(format!("ERROR: cannot create {}: it already exists", path.display())); }
+    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let tmp = path.with_file_name(format!(".{name}.tmp-{}", std::process::id()));
+    let _ = std::fs::remove_file(&tmp);
+    let done = (|| -> Result<(), String> {
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp).map_err(|e| format!("ERROR: cannot create {}: {e}", path.display()))?;
+        f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("ERROR: cannot write {}: {e}", path.display()))?;
+        if std::fs::read(&tmp).map_err(|e| format!("ERROR: cannot read back {}: {e}", path.display()))? != text.as_bytes() { return Err(format!("ERROR: read-back of {} differs", path.display())); }
+        match std::fs::hard_link(&tmp, path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(format!("ERROR: cannot create {}: it already exists", path.display())),
+            Err(_) => { if path.exists() { return Err(format!("ERROR: cannot create {}: it already exists", path.display())); } std::fs::rename(&tmp, path).map_err(|e| format!("ERROR: cannot name {}: {e}", path.display())) }
+        }
+    })();
+    let _ = std::fs::remove_file(&tmp);
+    done
+}
+
+/// A file under a note name that is EMPTY or only the START of a well-formed note of that size: what a write cut off half way leaves (a full disk, a cut connection).
+/// Anything else that fails to verify (a changed size, root, key or signature, a complete line that does not verify) is NOT torn and stays TAMPER.
+pub fn is_torn(text: &str, size: i64) -> bool {
+    if text.bytes().any(|b| b < 0x20 && b != b'\n') { return false; }
+    let head = format!("{ORIGIN}\n{size}\n");
+    if text.len() <= head.len() { return head.starts_with(text); }
+    let Some(rest) = text.strip_prefix(&head) else { return false };
+    let b64 = |c: char| c.is_ascii_alphanumeric() || c == '+' || c == '/' || c == '=';
+    let root: String = rest.chars().take_while(|c| b64(*c)).collect();
+    if root.len() > 44 { return false; }
+    let mut rest = &rest[root.len()..];
+    if rest.is_empty() { return true; }
+    if root.len() != 44 { return false; }
+    let sep = format!("\n\n\u{2014} {ORIGIN} ");
+    if rest.len() <= sep.len() { return sep.starts_with(rest); }
+    let Some(r) = rest.strip_prefix(&sep) else { return false };
+    rest = r;
+    rest.len() < 92 && rest.chars().all(b64)   // the signature line was cut before its last character and its final newline
+}
+
+/// Before the scan: a torn note is set aside under <name>.torn-<unix time> (kept as evidence, never deleted) and, when another folder holds the full byte-equal note, that one is copied in.
+/// Only sizes the DATABASE holds a signed checkpoint for may be torn (the signature is stored there BEFORE any file is written, so a torn file always has its row).
+/// Returns the sizes that had no full copy anywhere (their row stays in the database; a newer checkpoint is signed in the same run) and how many were restored.
+fn repair_torn(dirs: &[PathBuf], pk: &[u8; 32], db_sizes: &[i64]) -> Result<(Vec<i64>, usize), String> {
+    let mut bad: Vec<(usize, i64, String)> = Vec::new();
+    let mut good: Vec<(i64, String)> = Vec::new();
+    for (i, d) in dirs.iter().enumerate() {
+        for e in std::fs::read_dir(d).map_err(|e| format!("ERROR: cannot read {}: {e}", d.display()))? {
+            let n = e.map_err(|e| format!("ERROR: {e}"))?.file_name().to_string_lossy().to_string();
+            let Some(q) = size_of(&n) else { continue };
+            let raw = std::fs::read(d.join(&n)).map_err(|e| format!("ERROR: cannot read {n}: {e}"))?;
+            // a write cut inside the one long character (the dash) leaves an incomplete character only at the END; any other broken byte is not a cut write
+            let text = match String::from_utf8(raw) { Ok(t) => t, Err(e) if e.utf8_error().error_len().is_none() => { let k = e.utf8_error().valid_up_to(); String::from_utf8_lossy(&e.into_bytes()[..k]).to_string() } Err(_) => continue };
+            match verify_note(&text, pk) { Ok(v) if v.size == q => good.push((q, text)), _ => bad.push((i, q, text)) }
+        }
+    }
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|t| t.as_secs()).unwrap_or(0);
+    let (mut lost, mut fixed) = (Vec::new(), 0usize);
+    for (i, q, text) in bad {
+        // only the final newline is missing and the note with it verifies: the full note is known exactly
+        let own = format!("{text}\n"); let own_ok = matches!(verify_note(&own, pk), Ok(v) if v.size == q);
+        if !(own_ok || is_torn(&text, q)) || !db_sizes.contains(&q) { continue; }   // not torn, or no signed row: the scan below reports it as TAMPER, nothing is touched
+        let full = if own_ok { Some(own) } else { good.iter().find(|(z, t)| *z == q && t.starts_with(&text)).map(|(_, t)| t.clone()) };
+        let p = dirs[i].join(note_name(q));
+        let aside = dirs[i].join(format!("{}.torn-{stamp}", note_name(q)));
+        std::fs::rename(&p, &aside).map_err(|e| format!("ERROR: cannot set aside {}: {e}", p.display()))?;
+        println!("   ledger note {} in {} was cut off half way (a full disk or a cut connection): kept as {}", note_name(q), dirs[i].display(), aside.display());
+        match full { Some(t) => { write_new(&p, &t)?; fixed += 1; } None => if !lost.contains(&q) { lost.push(q) } }
+    }
+    lost.retain(|q| !good.iter().any(|(z, _)| z == q));
+    Ok((lost, fixed))
 }
 /// The public key file of a folder: created once (create_new), later it must equal the key in use.
 fn ensure_pub(dir: &Path, pubhex: &str) -> Result<(), String> {
@@ -109,6 +179,9 @@ pub async fn run(c: &tokio_postgres::Client, s: &sign::Signer, dirs: &[PathBuf])
     let pubhex = s.public_hex(); let pk = pub_of(&pubhex)?;
     if dirs.is_empty() { return Err("ERROR: no folder given".into()); }
     for d in dirs { std::fs::create_dir_all(d).map_err(|e| format!("ERROR: cannot create {}: {e}", d.display()))?; ensure_pub(d, &pubhex)?; }
+    // 0) a note cut off half way (21 Dec 2026, his server: "no signature line") is set aside and restored from a full copy where one exists; real damage is not touched and stays TAMPER
+    let db_sizes: Vec<i64> = rows(c, "select tree_size::text from desk.ledger_checkpoint_verify(20)").await?.iter().filter_map(|z| z.parse().ok()).collect();
+    let (lost, restored) = repair_torn(dirs, &pk, &db_sizes)?;
     // 1) every folder: every older note verifies; the same note is byte-equal everywhere; a note missing in one folder is copied from another (never overwritten)
     let mut all: Vec<Vec<(Note, String)>> = Vec::new();
     for d in dirs { all.push(scan(d, &pk).map_err(|e| format!("TAMPER: {e}"))?); }
@@ -127,7 +200,7 @@ pub async fn run(c: &tokio_postgres::Client, s: &sign::Signer, dirs: &[PathBuf])
     // 3) the head
     // a checkpoint the database holds must have its file (a failed file write is an ERROR, never silently forgotten)
     if let Some(top) = verdict.first().and_then(|r| r.split('|').nth(1)).and_then(|z| z.parse::<i64>().ok()) {
-        if newest.as_ref().map_or(true, |n| n.0 < top) { return Err(format!("ERROR: the database holds a checkpoint for {top} but no folder has its signed note")); }
+        if newest.as_ref().map_or(true, |n| n.0 < top) && !lost.contains(&top) { return Err(format!("ERROR: the database holds a checkpoint for {top} but no folder has its signed note")); }
     }
     let head_txt = rows(c, "select coalesce(desk.ledger_checkpoint_head()::text, '')").await?.into_iter().next().unwrap_or_default();
     let mut new = 0usize; let mut last = newest.as_ref().map_or(0, |n| n.0);
@@ -140,7 +213,9 @@ pub async fn run(c: &tokio_postgres::Client, s: &sign::Signer, dirs: &[PathBuf])
             if size == *nz && root != *nr { return Err(format!("TAMPER: the ledger line {size} has another root than the signed checkpoint")); }
         }
         // every put adds ONE ledger line of its own (kind ckpt.recorded): a ledger that is only that one line longer than the newest signed checkpoint has nothing new to sign, else the timer would chase its own tail forever
-        if newest.as_ref().map_or(true, |n| size > n.0 + 1) {
+        // a torn newest note with no full copy: its signed row stays in the database and a NEWER checkpoint is signed now, so the folders again end at a full signed note
+        let after_torn = lost.iter().max().map_or(false, |t| size > *t && newest.as_ref().map_or(true, |n| n.0 < size));
+        if newest.as_ref().map_or(true, |n| size > n.0 + 1) || after_torn {
             let sig: [u8; 64] = sign::unhex(&s.sign_raw(body.as_bytes())).and_then(|b| <[u8; 64]>::try_from(b).ok()).ok_or("ERROR: signer")?;
             let word: String = c.query_one("select desk.ledger_checkpoint_put($1, $2, $3)", &[&size, &s.kid(), &sig.to_vec()]).await.map_err(|e| format!("ERROR: database: {e}"))?.get(0);
             if word != "recorded" && word != "already" { return Err(format!("ERROR: the database refused the checkpoint: {word}")); }
@@ -167,7 +242,7 @@ pub async fn run(c: &tokio_postgres::Client, s: &sign::Signer, dirs: &[PathBuf])
         }
     }
     let files = all[0].len() + usize::from(new == 1);
-    Ok(Summary { files, new, last, copied, witnessed })
+    Ok(Summary { files, new, last, copied: copied + restored, witnessed })
 }
 
 /// `anexomail-desk ledger-export <local dir> [<box dir>]`: exit 0 ok, 3 tamper, 4 error.
@@ -249,6 +324,46 @@ mod tests {
     }
     #[test] fn a_note_is_never_overwritten() {
         let d = tmp("new"); let p = d.join(note_name(1)); write_new(&p, "a").unwrap(); assert!(write_new(&p, "b").is_err()); assert_eq!(std::fs::read_to_string(&p).unwrap(), "a"); std::fs::remove_dir_all(&d).ok();
+    }
+    #[test] fn a_note_cut_off_half_way_is_torn_and_real_damage_is_not() {
+        let s = signer(); let t = note(&s, 54670);
+        for k in 0..t.len() - 1 { if t.is_char_boundary(k) { assert!(is_torn(&t[..k], 54670), "cut at {k} must read as torn"); } }
+        assert!(!is_torn(&t[..t.len() - 1], 54670), "a whole signature line without its newline is checked by its signature, not by shape");
+        let a = tmp("torne"); std::fs::write(a.join(note_name(54670)), &t[..t.len() - 1]).unwrap();
+        assert_eq!(repair_torn(&[a.clone()], &pk(&s), &[54670]).unwrap(), (vec![], 1)); assert_eq!(std::fs::read_to_string(a.join(note_name(54670))).unwrap(), t); std::fs::remove_dir_all(&a).ok();
+        assert!(!is_torn(&t, 54670), "a whole note is never torn");
+        assert!(!is_torn(&t.replace("\n54670\n", "\n54671\n"), 54670)); assert!(!is_torn(&t[..40].replace("54670", "54671"), 54670));
+        assert!(!is_torn("hello", 54670)); assert!(!is_torn(&format!("{}X", &t[..t.len() - 1]), 54670));
+        let other = sign::Signer::from_seed_hex(&"07".repeat(32)).unwrap(); assert!(!is_torn(&note(&other, 54670), 54670), "a whole note of another key is TAMPER, not torn");
+    }
+    #[test] fn a_torn_note_is_set_aside_and_restored_from_the_full_copy() {
+        let s = signer(); let k = pk(&s); let (a, b) = (tmp("torna"), tmp("tornb")); let dirs = vec![a.clone(), b.clone()];
+        let full = note(&s, 9); std::fs::write(b.join(note_name(9)), &full).unwrap(); std::fs::write(a.join(note_name(9)), &full[..17]).unwrap();
+        assert!(scan(&a, &k).unwrap_err().contains("no signature line"));
+        let (lost, fixed) = repair_torn(&dirs, &k, &[9]).unwrap(); assert_eq!((lost.len(), fixed), (0, 1));
+        assert_eq!(std::fs::read_to_string(a.join(note_name(9))).unwrap(), full); assert_eq!(scan(&a, &k).unwrap().len(), 1);
+        assert_eq!(std::fs::read_dir(&a).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().contains(".torn-")).count(), 1, "the cut file is kept as evidence");
+        std::fs::remove_dir_all(&a).ok(); std::fs::remove_dir_all(&b).ok();
+    }
+    #[test] fn a_torn_note_with_no_copy_is_set_aside_only_when_the_database_holds_its_checkpoint() {
+        let s = signer(); let k = pk(&s); let a = tmp("tornc"); let dirs = vec![a.clone()];
+        std::fs::write(a.join(note_name(5)), note(&s, 5)).unwrap(); std::fs::write(a.join(note_name(7)), "").unwrap();
+        let (lost, _) = repair_torn(&dirs, &k, &[5]).unwrap(); assert!(lost.is_empty()); assert!(a.join(note_name(7)).exists(), "no database row: not touched, the scan says TAMPER");
+        let (lost, fixed) = repair_torn(&dirs, &k, &[5, 7]).unwrap(); assert_eq!((lost, fixed), (vec![7], 0)); assert!(!a.join(note_name(7)).exists());
+        assert_eq!(scan(&a, &k).unwrap().len(), 1);
+        let t = note(&s, 5); std::fs::write(a.join(note_name(5)), t.replace(&root(5), &root(6))).unwrap();
+        let _ = repair_torn(&dirs, &k, &[5]).unwrap(); assert!(scan(&a, &k).is_err(), "a changed root is TAMPER and is never set aside");
+        std::fs::remove_dir_all(&a).ok();
+    }
+    #[test] fn a_write_cut_inside_the_dash_is_torn_but_other_broken_bytes_are_not() {
+        let s = signer(); let k = pk(&s); let a = tmp("tornd"); let dirs = vec![a.clone()]; let t = note(&s, 4); let cut = t.find('\u{2014}').unwrap() + 1;
+        std::fs::write(a.join(note_name(4)), &t.as_bytes()[..cut]).unwrap(); let (lost, _) = repair_torn(&dirs, &k, &[4]).unwrap(); assert_eq!(lost, vec![4]);
+        let mut bad = t.as_bytes().to_vec(); bad[3] = 0xff; std::fs::write(a.join(note_name(4)), &bad).unwrap(); let (lost, _) = repair_torn(&dirs, &k, &[4]).unwrap(); assert!(lost.is_empty()); assert!(a.join(note_name(4)).exists());
+        std::fs::remove_dir_all(&a).ok();
+    }
+    #[test] fn write_new_leaves_no_temporary_file_and_never_overwrites() {
+        let d = tmp("atomic"); let p = d.join(note_name(3)); write_new(&p, "x").unwrap(); assert!(write_new(&p, "y").is_err());
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "x"); assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1); std::fs::remove_dir_all(&d).ok();
     }
     #[test] fn a_checkpoint_body_can_never_pass_for_a_rule_52_message() {
         let b = body_of(4, &root(4)); assert!(b.starts_with(ORIGIN)); assert!(!b.starts_with("anexo-desk-")); assert!(!b.contains('|'));

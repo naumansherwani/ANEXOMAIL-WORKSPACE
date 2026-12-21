@@ -76,7 +76,7 @@
   "docs/claude/anexomail-command-center/admin-desk/server/src/ident_proposal.rs": "21e9a9a31c3f38ca47cdd2dee646804f0bd20545cdd775ab3b2494083ff2a989",
   "docs/claude/anexomail-command-center/admin-desk/server/src/key_transfer.rs": "945d62268e1a8225bffb144416b0e3366067e5b6141fee2dc269172150662154",
   "docs/claude/anexomail-command-center/admin-desk/server/src/ledger.rs": "36ea4ccf2e48aff2f939e6e9b186d5a39ed1bdea4a984688f0391db04ced5e2d",
-  "docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs": "4c38545a768aa4509ad9111d882a78965573eeee018cfdec598664e0076dc439",
+  "docs/claude/anexomail-command-center/admin-desk/server/src/ledger_cp.rs": "8df8bd04d232f0d2b2b3758b596e5be1fc699afd401c74701e8e11f6d4b80e88",
   "docs/claude/anexomail-command-center/admin-desk/server/src/level.rs": "acd12d90b9033ec4147f94afb6e80a1db8406c5d3f284a25c0ccb403a9921cdc",
   "docs/claude/anexomail-command-center/admin-desk/server/src/lmtp.rs": "e4648a0b387b050c2366fd813cbb9c41649be342192e04e75b5ba67c9d0af8d2",
   "docs/claude/anexomail-command-center/admin-desk/server/src/lookup.rs": "2f815aeb7ee5636276d82d5dc3497729e0b18c62b981e6e7a0705c4f6cd90082",
