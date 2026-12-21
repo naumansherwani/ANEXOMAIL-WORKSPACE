@@ -22,7 +22,7 @@ export const CARDS: Card[] = [
   { id: "staff", key: "t", label: "Anexo Team", track: "lookup", phase: "D6", wired: true, onBar: false, what: "Everyone who works in this Hub: who is online, who is on shift, who holds temporary access right now", waits: "" },
   { id: "deliverability", key: "v", label: "Deliverability", track: "lookup", phase: "1m-5", wired: true, onBar: false, what: "Which company domains pass SPF, DKIM, DMARC and MX, which checks are stale, and which domains are stuck in verification", waits: "" },
   { id: "settings", key: "", label: "Settings", track: "lookup", phase: "BL-R3A0-MIGRATE", wired: true, onBar: false, what: "Your look on this device: the account button, its soft light and the light speed", waits: "" },
-  { id: "movein", key: "m", label: "Managed Move-In", track: null, phase: "P", wired: false, onBar: false, what: "Batches, retries, domain verification", waits: "Not connected yet. Shows when customer move-in starts." },
+  { id: "movein", key: "m", label: "Managed Move-In", track: "lookup", phase: "M5", wired: true, onBar: false, what: "Every company we are moving to Anexomail, counted: where each move is, what waits on us or on the customer, move slots and what needs a look; names stay hidden until the customer says yes", waits: "" },
   { id: "reports", key: "r", label: "Reports", track: "lookup", phase: "1m-6", wired: true, onBar: false, what: "Volume, first response, resolution, backlog", waits: "Not connected yet. Shows when reports are ready." },
   { id: "audit", key: "u", label: "Ledger", track: "lookup", phase: "1m-L", wired: true, onBar: false, what: "Append-only ledger: the newest lines, who wrote them (by kind of account) and a live chain check", waits: "" },
 ];

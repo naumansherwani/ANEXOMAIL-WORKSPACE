@@ -1,0 +1,11 @@
+-- AD83 CHECK (BL-HUB-MOVEIN, M5 Managed Move-In card, Desk database): every row must be true
+SELECT 'fadm_movein_sample exists with forced RLS' AS what, (SELECT c.relrowsecurity AND c.relforcerowsecurity FROM pg_class c WHERE c.oid = 'desk.fadm_movein_sample'::regclass) AS ok
+UNION ALL SELECT 'the series is frozen against UPDATE, DELETE and TRUNCATE and chained on INSERT', (SELECT count(*) = 3 FROM pg_trigger t WHERE t.tgrelid = 'desk.fadm_movein_sample'::regclass AND t.tgname IN ('fadm_movein_sample_chain', 'fadm_movein_sample_frozen', 'fadm_movein_sample_frozen_t'))
+UNION ALL SELECT 'desk_app has no right on the series table', NOT has_table_privilege('desk_app', 'desk.fadm_movein_sample', 'SELECT') AND NOT has_table_privilege('desk_app', 'desk.fadm_movein_sample', 'INSERT')
+UNION ALL SELECT 'desk_app can run the two doors and the verify', has_function_privilege('desk_app', 'desk.fadm_movein_begin(uuid)', 'EXECUTE') AND has_function_privilege('desk_app', 'desk.fadm_movein_record(uuid,jsonb)', 'EXECUTE') AND has_function_privilege('desk_app', 'desk.fadm_movein_chain_verify()', 'EXECUTE')
+UNION ALL SELECT 'PUBLIC can run none of them', NOT has_function_privilege('public', 'desk.fadm_movein_begin(uuid)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.fadm_movein_record(uuid,jsonb)', 'EXECUTE') AND NOT has_function_privilege('public', 'desk.fadm_movein_valid(jsonb)', 'EXECUTE')
+UNION ALL SELECT 'desk_app cannot run the right check or the rule directly', NOT has_function_privilege('desk_app', 'desk.fadm_movein_allowed(uuid)', 'EXECUTE')
+UNION ALL SELECT 'the doors are SECURITY DEFINER with a fixed search_path and timeouts', (SELECT count(*) = 2 FROM pg_proc p WHERE p.pronamespace = 'desk'::regnamespace AND p.proname IN ('fadm_movein_begin', 'fadm_movein_record') AND p.prosecdef AND p.proconfig::text LIKE '%search_path=pg_catalog, desk%' AND p.proconfig::text LIKE '%statement_timeout=5s%')
+UNION ALL SELECT 'the rule refuses an empty object and null', NOT desk.fadm_movein_valid('{}'::jsonb) AND NOT desk.fadm_movein_valid(NULL)
+UNION ALL SELECT 'the series chain verifies', desk.fadm_movein_chain_verify()
+UNION ALL SELECT 'an unknown person gets nothing from the door', desk.fadm_movein_begin('00000000-0000-4000-8000-000000000000'::uuid) IS NULL;

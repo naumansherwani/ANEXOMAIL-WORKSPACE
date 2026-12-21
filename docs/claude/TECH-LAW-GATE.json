@@ -19277,6 +19277,76 @@
    "must": "pub async fn handle_movein(&self, body: &str, now: i64) -> (u16, String) {",
    "status": "ok",
    "why": "M5-10 the handler"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD83.sql",
+   "must": "desk.fadm_movein_record",
+   "status": "ok",
+   "why": "M5 AD83 records the counts hourly, SHA-256 chained"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD83.sql",
+   "must": "desk.fadm_movein_valid",
+   "status": "ok",
+   "why": "M5 the same shape and sums rule in SQL"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-14",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/movein.rs",
+   "must": "pub const AUD_MOVEIN: &str = \"desk-movein\";",
+   "status": "ok",
+   "why": "M5-13 Desk door own audience"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-15",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/movein.rs",
+   "must": "pub fn shape_ok(v: &Value) -> bool",
+   "status": "ok",
+   "why": "M5-13 Desk checks shape and sums"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-16",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/main.rs",
+   "must": ".route(\"/desk/v1/movein/board\", post(movein::board))",
+   "status": "ok",
+   "why": "M5-14 Desk route"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-17",
+   "file": "founder-web/src/desk/desk_movein_pure.ts",
+   "must": "export function parseBoard(j: unknown): Board | null",
+   "status": "ok",
+   "why": "M5-15 screen parser, fail closed"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-18",
+   "file": "founder-web/src/desk/DeskMoveIn.tsx",
+   "must": "deskCall(\"POST\", \"/desk/v1/movein/board\", {})",
+   "status": "ok",
+   "why": "M5-16 screen through the kernel"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-19",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "if (card.id === \"movein\") return <Shell title=\"Managed Move-In\"",
+   "status": "ok",
+   "why": "M5-18 sidebar page renders the card"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-20",
+   "file": "founder-web/src/desk/modules/admin-desk/movein/meta.ts",
+   "must": "\"status\": \"live\"",
+   "status": "ok",
+   "why": "M5-18 sidebar item live"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-21",
+   "file": "founder-web/src/desk/desk_cards.ts",
+   "must": "{ id: \"movein\", key: \"m\", label: \"Managed Move-In\", track: \"lookup\", phase: \"M5\", wired: true",
+   "status": "ok",
+   "why": "M5-18 card wired"
   }
  ]
 }

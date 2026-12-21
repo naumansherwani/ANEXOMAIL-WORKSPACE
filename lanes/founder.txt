@@ -669,6 +669,7 @@ founder-web/src/desk/DeskLevelLine.tsx
 founder-web/src/desk/DeskLock.tsx
 founder-web/src/desk/DeskMailGuard.tsx
 founder-web/src/desk/DeskMailPosture.tsx
+founder-web/src/desk/DeskMoveIn.tsx
 founder-web/src/desk/DeskNav.tsx
 founder-web/src/desk/DeskPages.tsx
 founder-web/src/desk/DeskPhoto.tsx
@@ -752,6 +753,8 @@ founder-web/src/desk/desk_mailguard_pure.test.ts
 founder-web/src/desk/desk_mailguard_pure.ts
 founder-web/src/desk/desk_mailposture_pure.test.ts
 founder-web/src/desk/desk_mailposture_pure.ts
+founder-web/src/desk/desk_movein_pure.test.ts
+founder-web/src/desk/desk_movein_pure.ts
 founder-web/src/desk/desk_packages_pure.test.ts
 founder-web/src/desk/desk_packages_pure.ts
 founder-web/src/desk/desk_peers_pure.test.ts

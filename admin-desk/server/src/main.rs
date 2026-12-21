@@ -44,6 +44,7 @@ mod vault_gate;
 mod staff;
 mod customers;
 mod deliverability;
+mod movein;   // Hub M5 (BL-HUB-MOVEIN, 21 Dec 2026): Managed Move-In card, counts only
 mod mailposture;
 mod ledger;
 mod reports;
@@ -245,6 +246,7 @@ async fn main() {
         .route("/desk/v1/staff/board", post(staff::board))
         .route("/desk/v1/customers/census", post(customers::census))
         .route("/desk/v1/deliverability/board", post(deliverability::board))
+        .route("/desk/v1/movein/board", post(movein::board))
         .route("/desk/v1/reports/summary", post(reports::summary))
         .route("/desk/v1/ledger/board", post(ledger::board))
         .route("/desk/v1/mailposture/board", post(mailposture::board))

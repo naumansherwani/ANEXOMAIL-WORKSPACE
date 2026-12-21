@@ -14,6 +14,6 @@ describe("desk module registry", () => {
     expect(MODULES.find((m) => m.key === "bridge")?.group).toBe("Anexomail Command OS");
     expect(MODULES.some((m) => (m.group as string) === "Company")).toBe(false);
   });
-  test("only wired modules are live: today Escalations, Alerts, SLA clocks (D5c), Bridge (BL-29CC1-D5) and Systems (D7)", () => { expect(MODULES.filter((m) => m.status === "live").map((m) => m.key).sort()).toEqual(["alerts", "bridge", "escalations", "plans", "settings", "sla", "systems", "team"]); });
+  test("only wired modules are live: today Escalations, Alerts, SLA clocks (D5c), Bridge (BL-29CC1-D5) , Systems (D7) and Managed Move-In (M5, 21 Dec 2026)", () => { expect(MODULES.filter((m) => m.status === "live").map((m) => m.key).sort()).toEqual(["alerts", "bridge", "escalations", "movein", "plans", "settings", "sla", "systems", "team"]); });
   test("Finance and Polar are not Desk modules", () => { expect(MODULES.some((m) => /finance|polar/i.test(m.key))).toBe(false); });
 });

@@ -27,6 +27,7 @@ import { CINEMATIC_CSS } from "./desk_cinematic_pure";
 import { DeskTeam } from "./DeskTeam";
 import { DeskCustomers } from "./DeskCustomers";
 import { DeskDeliverability } from "./DeskDeliverability";
+import { DeskMoveIn } from "./DeskMoveIn";   // Hub M5 (BL-HUB-MOVEIN, 21 Dec 2026): sidebar item Managed Move-In
 import { DeskReports } from "./DeskReports";
 import { DeskLedger } from "./DeskLedger";
 import { DeskMailPosture } from "./DeskMailPosture";
@@ -129,6 +130,7 @@ export function DeskSubPage({ sub, search, hash, snap, nav, role = "", act }: { 
   if (card.id === "audit") return <Shell title="Ledger" back nav={nav}><p>{card.what}.</p><DeskLedger /></Shell>;
   if (card.id === "reports") return <Shell title="Reports" back nav={nav}><p>{card.what}.</p><DeskReports /></Shell>;
   if (card.id === "deliverability") return <Shell title="Deliverability" back nav={nav}><p>{card.what}.</p><DeskDeliverability /><DeskMailPosture /></Shell>;
+  if (card.id === "movein") return <Shell title="Managed Move-In" back nav={nav}><p>{card.what}.</p><DeskMoveIn openConsent={() => nav(route("consent"))} /></Shell>;   // his 21 Dec 2026 word: the approved M5 demo lives in the sidebar item Managed Move-In
   if (card.id === "customers") return <Shell title="Customers and plans" back nav={nav}><p>{card.what}.</p><DeskCustomers plansFrame={snap.data.plans} /></Shell>;
   if (card.id === "staff") return <Shell title="Anexo Team" back nav={nav}><DeskTeam /></Shell>;
   if (card.id === "setup") return <Shell title="Bridge Setup Wizard" back nav={nav}><DeskLock words={SETUP_LOCK}><DeskSetup /></DeskLock></Shell>;   // his 9 Dec 2026 U12: owner only, behind the same passkey lock as the Security Vault, no Dashboard tile
