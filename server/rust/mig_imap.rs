@@ -111,6 +111,26 @@ pub enum Resp {
 
 /* ------------------------------------------------------------------ text helpers */
 
+/// MIG-MS-1: the SASL XOAUTH2 initial response, base64 of
+/// "user=" + address + ^A + "auth=Bearer " + token + ^A ^A (Microsoft and Google doc).
+/// Refuses an empty part, a control character or a space in the address, and any
+/// character outside the visible ASCII range in the token (a token is base64url/JWT text).
+pub fn xoauth2_initial(user: &str, token: &str) -> Option<String> {
+    if user.is_empty() || token.is_empty() || user.len() > 320 || token.len() > 16384 {
+        return None;
+    }
+    if user.chars().any(|c| c.is_control() || c == ' ') {
+        return None;
+    }
+    if !token.bytes().all(|b| (0x21..=0x7e).contains(&b)) {
+        return None;
+    }
+    let mut raw = format!("user={user}\x01auth=Bearer {token}\x01\x01").into_bytes();
+    let out = base64_encode(&raw);
+    wipe(&mut raw);
+    Some(out)
+}
+
 pub fn base64_encode(b: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity((b.len() + 2) / 3 * 4);
@@ -565,6 +585,44 @@ impl<S: Read + Write> Conn<S> {
         }
     }
 
+    /// MIG-MS-1 (21/22 Dec 2026): SASL XOAUTH2 for Microsoft 365 and Google Workspace
+    /// (OAuth access token, never a password). Uses SASL-IR when the server offers it.
+    /// On a refused token the server sends a continuation with a JSON error; the client
+    /// answers with an empty line and then gets the tagged NO (Microsoft and Google doc).
+    /// The token is never logged and the buffers are wiped.
+    pub fn login_xoauth2(&mut self, user: &str, token: &str, caps: &[String]) -> R<()> {
+        if !caps.iter().any(|c| c == "AUTH=XOAUTH2") {
+            return Err(ImapError::new(ErrKind::Auth, "this server does not offer XOAUTH2 sign-in"));
+        }
+        let mut init = xoauth2_initial(user, token).ok_or_else(|| ImapError::new(ErrKind::Auth, "address or token has a character that is not allowed"))?;
+        let tag = self.next_tag();
+        let sasl_ir = caps.iter().any(|c| c == "SASL-IR");
+        let mut first = if sasl_ir { format!("{tag} AUTHENTICATE XOAUTH2 {init}\r\n") } else { format!("{tag} AUTHENTICATE XOAUTH2\r\n") }.into_bytes();
+        let w = self.write_all(&first);
+        wipe(&mut first);
+        if let Err(e) = w { wipe_string(&mut init); return Err(e); }
+        let mut sent_init = sasl_ir;
+        loop {
+            match self.next_response(0) {
+                Ok(Resp::Continue(_)) => {
+                    // First continuation without SASL-IR = send the token; any later one = error JSON, answer empty.
+                    let mut line = if sent_init { b"\r\n".to_vec() } else { format!("{init}\r\n").into_bytes() };
+                    sent_init = true;
+                    let w = self.write_all(&line);
+                    wipe(&mut line);
+                    if let Err(e) = w { wipe_string(&mut init); return Err(e); }
+                }
+                Ok(Resp::Untagged(_)) => continue,
+                Ok(Resp::Tagged { tag: t, ok, text, .. }) if t == tag => {
+                    wipe_string(&mut init);
+                    return if ok { Ok(()) } else { Err(auth_error(ImapError::new(classify_imap_text(&text), text))) };
+                }
+                Ok(_) => continue,
+                Err(e) => { wipe_string(&mut init); return Err(e); }
+            }
+        }
+    }
+
     fn authenticate_plain(&mut self, user: &str, pass: &str) -> R<()> {
         let tag = self.next_tag();
         let mut first = format!("{tag} AUTHENTICATE PLAIN\r\n").into_bytes();
@@ -949,6 +1007,20 @@ mod tests {
         assert_eq!(decode_mutf7("&ZeVnLIqe-"), "日本語");
         assert_eq!(decode_mutf7("bad&!!!-x"), "bad&!!!-x");
         assert_eq!(decode_mutf7("dangling&"), "dangling&");
+    }
+
+    #[test]
+    fn xoauth2_initial_follows_the_documented_shape() {
+        let s = super::xoauth2_initial("a@contoso.com", "eyJ0.abc-_x").unwrap();
+        let back = super::super::mime::base64_decode(s.as_bytes());
+        assert_eq!(back, b"user=a@contoso.com\x01auth=Bearer eyJ0.abc-_x\x01\x01".to_vec());
+        assert!(super::xoauth2_initial("", "t").is_none());
+        assert!(super::xoauth2_initial("a@b", "").is_none());
+        assert!(super::xoauth2_initial("a b@c", "t").is_none());
+        assert!(super::xoauth2_initial("a\x01@c", "t").is_none());
+        assert!(super::xoauth2_initial("a@c", "t ok").is_none());
+        assert!(super::xoauth2_initial("a@c", "t\x01").is_none());
+        assert!(super::xoauth2_initial("a@c", "tóken").is_none());
     }
 
     #[test]

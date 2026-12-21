@@ -19711,6 +19711,27 @@
    "must": "A1 | Sidebar item \"Move in Anexomail\" in every package",
    "status": "ok",
    "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
+  },
+  {
+   "id": "BL-AWAM-MIG-MS-1",
+   "file": "server/rust/mig_imap.rs",
+   "must": "pub fn xoauth2_initial(user: &str, token: &str) -> Option<String> {",
+   "status": "ok",
+   "why": "Microsoft 365 move-in MIG-MS-1 (his 22 Dec 2026 word): SASL XOAUTH2 initial response, documented shape, refuses bad characters"
+  },
+  {
+   "id": "BL-AWAM-MIG-MS-2",
+   "file": "server/rust/mig_imap.rs",
+   "must": "pub fn login_xoauth2(&mut self, user: &str, token: &str, caps: &[String]) -> R<()> {",
+   "status": "ok",
+   "why": "MIG-MS-1: XOAUTH2 sign-in with SASL-IR and continuation, error JSON answered with an empty line, token wiped"
+  },
+  {
+   "id": "BL-AWAM-MIG-MS-3",
+   "file": "docs/claude/managed-move-in/MICROSOFT-365-MOVE-IN-RESEARCH-22DEC.md",
+   "must": "| A1 | The app can read ONLY the mailboxes on the customer's own move list",
+   "status": "ok",
+   "why": "Microsoft research: Anexomail-only features A1..A8 and the ordered lines MIG-MS-1..9"
   }
  ]
 }
