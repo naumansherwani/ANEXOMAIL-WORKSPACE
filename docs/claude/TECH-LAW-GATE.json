@@ -16597,362 +16597,2609 @@
    "status": "ok",
    "why": "PM-RAIL-5 dark-room comfort: softer Premium sidebar edge light (his 17 Dec 2026 04:19 word: DARK ROOM MAIN USER KI AANKHON KO CHUBAY NAHI, BAKI ALL GOOD INTACT RAKHO)"
   },
-{"id": "BL-AWAM-TI-98", "file": "src/lib/premium-skin-pure.ts", "must": "\"--cyan-accent\": PREMIUM_COPPER.light,", "status": "ok", "why": "PM-LOOK-1 (his 17 Dec 04:28 word: look at every sidebar section like a CEO, fix any loophole): the cyan accent of the default look (plan label on the dashboard, This device on Account, focus outline) is light copper on Premium."},
-{"id": "BL-AWAM-TI-99", "file": "src/lib/plan-surface.ts", "must": "export function planDisplayName(plan: string | null | undefined): string | null {", "status": "ok", "why": "PM-LOOK-2: a screen never prints a raw plan id; known ids answer their name, anything else null."},
-{"id": "BL-AWAM-TI-100", "file": "src/components/app/work/WorkChainBoard.tsx", "must": "{planDisplayName(plan.plan) ?? \"Your plan\"}", "status": "ok", "why": "PM-LOOK-2: Work execution chain showed business_premium raw, now the package name (every package)."},
-{"id": "BL-AWAM-TI-101", "file": "src/lib/max-dashboard-pure.ts", "must": "hint: planDisplayName(plan) ?? undefined };", "status": "ok", "why": "PM-LOOK-2: Org overview Seats used hint showed business_premium raw, now the package name (every package)."},
-{"id": "BL-AWAM-TI-102", "file": "src/components/ui/button.tsx", "must": "bg-destructive-fill text-destructive-foreground", "status": "ok", "why": "A11Y-1 (his 17 Dec 04:38 word: fix it): the solid red button carries white text at about 5:1 (WCAG 2.2 AA), every package."},
-{"id": "BL-AWAM-TI-103", "file": "server/rust/sessx_core.rs", "must": "pub fn trusted_ids(rows: &[(String, Option<i64>)], limit: Option<usize>) -> Vec<String> {", "status": "ok", "why": "O-71 TD-1: sign-in never refused; the oldest devices up to the plan number are trusted."},
-{"id": "BL-AWAM-TI-104", "file": "server/rust/sessx_core.rs", "must": "\"business_pro\" => Some(50),", "status": "ok", "why": "O-71 TD-2: trusted device numbers equal the plan cards (Basic 2, Pro 4, Business 10, Business Pro 50, Premium and Max no limit)."},
-{"id": "BL-AWAM-TI-105", "file": "server/rust/loginx_glue.rs", "must": "if sc::untrusted_session_over(created, now_ms) {", "status": "ok", "why": "O-71 TD-3: an untrusted device stays signed in for at most 12 hours (refresh ends it for real)."},
-{"id": "BL-AWAM-TI-106", "file": "server/rust/device_glue.rs", "must": "return crate::ok(json!({ \"ok\": false, \"error\": \"device_not_trusted\" })).into_response();", "status": "ok", "why": "O-71 TD-4: an untrusted device gets no ANEXOChat device vault entry."},
-{"id": "BL-AWAM-TI-107", "file": "server/rust/sessx_glue.rs", "must": "let (rows, _) = mark_trust(name_rows(v.get(\"sessions\").cloned().unwrap_or_else(|| json!([]))), limit);", "status": "ok", "why": "O-71 TD-5: session.list marks every device trusted true or false."},
-{"id": "BL-AWAM-TI-108", "file": "src/lib/trusted-devices-pure.ts", "must": "\"Remove one to trust this device. Until then it stays signed in for up to 12 hours.\"", "status": "ok", "why": "O-71 TD-6: the Account page says his approved words when this device is not trusted."},
-{"id": "BL-AWAM-TI-109", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"device sessx\"", "status": "ok", "why": "O-71 TD-7: the installer refuses device without sessx."},
-{"id": "BL-AWAM-BILL-1", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-1 The five routes: B1", "status": "ok", "why": "Billing-sync plan line 1 (his 17 Dec 04:57 word: every line to the gates)."},
-{"id": "BL-AWAM-BILL-2", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-2 SAME SQL DOORS:", "status": "ok", "why": "Billing-sync plan line 2."},
-{"id": "BL-AWAM-BILL-3", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-3 BUN RETIRE RULE (his word): a Bun route is retired only when the website does not break and everything runs right", "status": "ok", "why": "Billing-sync plan line 3, his Bun retire word."},
-{"id": "BL-AWAM-BILL-4", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-4 HASH: a second press of Pay returns the SAME checkout, a second charge never happens", "status": "ok", "why": "Billing-sync plan line 4."},
-{"id": "BL-AWAM-BILL-5", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-5 LEDGER: every change of an intent's state writes one ledger line carrying SHA-256 AND SHA-512.", "status": "ok", "why": "Billing-sync plan line 5."},
-{"id": "BL-AWAM-BILL-6", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-6 RULE 52: every answer is signed (Ed25519 AND ML-DSA-65, HMAC-SHA256, SHA-256 + SHA-512 seal)", "status": "ok", "why": "Billing-sync plan line 6."},
-{"id": "BL-AWAM-BILL-7", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-7 POLAR UNTOUCHED:", "status": "ok", "why": "Billing-sync plan line 7."},
-{"id": "BL-AWAM-BILL-8", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-8 ORDER: lowest risk first: read-only look, B1, B2, B3 and B4, then B5", "status": "ok", "why": "Billing-sync plan line 8."},
-{"id": "BL-AWAM-BILL-9", "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md", "must": "- BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay", "status": "ok", "why": "Billing-sync plan line 9."},
-{"id": "BL-AWAM-TI-110", "file": "server/rust/sessx_glue.rs", "must": "if !sc::may_end(caller, target, false) {", "status": "ok", "why": "O-71 review fix TD-8: an untrusted device cannot sign out a trusted device."},
-{"id": "BL-AWAM-TI-111", "file": "server/rust/acctx_glue.rs", "must": "return fail(StatusCode::FORBIDDEN, \"device_not_trusted\", crate::sessx_core::NOT_TRUSTED_PASSWORD_MESSAGE);", "status": "ok", "why": "O-71 review fix TD-9: an untrusted device cannot change the password (that would sign the trusted devices out)."},
-{"id": "BL-AWAM-TI-112", "file": "server/rust/sessx_core.rs", "must": "pub const STALE_DAYS: i64 = 30;", "status": "ok", "why": "O-71 review fix TD-10: a device not seen for 30 days holds no trusted place."},
-{"id": "BL-AWAM-BILL-S0", "file": "docs/cursor-work/server/polar-paid-look.sh", "must": "DONE (read only, nothing changed)", "status": "ok", "why": "S0 read-only Polar look GREEN by his 20 Dec paste: 56 checkouts, all expired, no paid customer missed."},
-{"id": "BL-AWAM-BILL-DEC1", "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md", "must": "8. S0 RESULT AND HIS ANSWERS", "status": "ok", "why": "His 20 Dec answers D1 yearly+Move-In auto, D2 old intents abandoned kept, D3 sweep 60 s, written line by line."},
-{"id": "BL-AWAM-BILL-DEC2", "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md", "must": "the safety sweep runs EVERY 60 SECONDS", "status": "ok", "why": "His 20 Dec word: 1 minute sweep instead of 2."},
-    {"id": "BL-AWAM-BILL-FINAL", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "ROWS 10 AND 11: SUB-PHASES P1..P8", "status": "planned", "why": "his 20 Dec 03:22 haan: one final billing blueprint, P1..P8 with G inside, B1..B5, polar-rust-payment no touch extend only"},
-    {"id": "BL-AWAM-BILL-E250-1", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_verdict250(", "status": "planned", "why": "G2 verdict: product, price, currency, amount in minor units"},
-    {"id": "BL-AWAM-BILL-E250-2", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create table if not exists public.billing_paid_events250 (", "status": "planned", "why": "G6 once-only table: message id and order id"},
-    {"id": "BL-AWAM-BILL-E250-3", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_object_state_guard250()", "status": "planned", "why": "G1 G7 only forward per Polar object by Polar time"},
-    {"id": "BL-AWAM-BILL-E250-4", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_confirm250(", "status": "planned", "why": "the confirm door: once, forward, env, verdict, then the untouched billing_intent_confirm"},
-    {"id": "BL-AWAM-BILL-E250-5", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_stuck250(", "status": "planned", "why": "P5: a mismatch goes to stuck with alert, log and chain line"},
-    {"id": "BL-AWAM-BILL-E250-6", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_abandon250(", "status": "planned", "why": "D2 P3.4 abandon expired checkouts, dry run by default"},
-    {"id": "BL-AWAM-BILL-E250-7", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_refund250(", "status": "planned", "why": "G8 refund and chargeback recorded once, nothing deleted"},
-    {"id": "BL-AWAM-BILL-E250-8", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_ledger_guard250()", "status": "planned", "why": "P4 chain SHA-256 AND SHA-512 checked by the database"},
-    {"id": "BL-AWAM-BILL-E250-9", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_verifying250(", "status": "planned", "why": "G11 verifying census"},
-    {"id": "BL-AWAM-BILL-E250-10", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_to_minor250(", "status": "planned", "why": "ISO 4217 minor units by exponent"},
-    {"id": "BL-AWAM-BILL-E250-11", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_receipt250(", "status": "planned", "why": "RFC 9162 receipt of a payment with inclusion proof and signed head"},
-    {"id": "BL-AWAM-BILL-E250-12", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_head_store250(", "status": "planned", "why": "P4 G3 signed heads stored only through the door"},
-    {"id": "BL-AWAM-BILL-E250-13", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_mesh250(", "status": "planned", "why": "old phase49 state mesh extended, never blocks a payment"},
-    {"id": "BL-AWAM-BILL-E250-14", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "'PARITY: billing_intent_confirm is untouched'", "status": "planned", "why": "no touch: the old confirm door is proved unchanged"},
-    {"id": "BL-AWAM-BILL-E250-15", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create event trigger billing_paid_guard250 on ddl_command_end", "status": "planned", "why": "DDL guard"},
-    {"id": "BL-AWAM-BILL-E250-16", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "polar_env <> _polar_env", "status": "planned", "why": "G10 sandbox and live never mixed"},
-    {"id": "BL-AWAM-BILL-P5-1", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn verdict(e: &Expected, g: &Got) -> Verdict {", "status": "planned", "why": "P5 G2 verdict, same rule as E250"},
-    {"id": "BL-AWAM-BILL-P5-2", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn to_minor(amount: &str, currency: &str) -> Option<i64> {", "status": "planned", "why": "ISO 4217 minor units without floating point"},
-    {"id": "BL-AWAM-BILL-P5-3", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn currency_exponent(currency: &str) -> Option<u32> {", "status": "planned", "why": "same exponent list as billing_currency_units250"},
-    {"id": "BL-AWAM-BILL-P5-4", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn env_same(engine: &str, intent: Option<&str>) -> bool {", "status": "planned", "why": "G10 sandbox and live never mixed"},
-    {"id": "BL-AWAM-BILL-P6-1", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn only_forward(prev: Option<Seen>, modified_ms: i64, k: Kind) -> Order {", "status": "planned", "why": "G1 G7 only forward per object, revoked final"},
-    {"id": "BL-AWAM-BILL-P6-2", "file": "server/rust/polar-payment/checks.rs", "must": "pub fn once_key<'a>(message_id: &'a str", "status": "planned", "why": "G6 once-only key, id shape as the database"},
-    {"id": "BL-AWAM-BILL-P6-3", "file": "server/rust/polar-payment/checks.rs", "must": "Kind::SubCanceled | Kind::OrderRefunded => Access::OnUntilPeriodEnd,", "status": "planned", "why": "canceled and refund keep access to period end (G8)"},
-    {"id": "BL-AWAM-BILL-P6-4", "file": "server/rust/polar-payment/checks.rs", "must": "fn verdict_equals_e250_table()", "status": "planned", "why": "parity table with E250"},
-    {"id": "BL-AWAM-BILL-P4-1", "file": "server/rust/polar-payment/journal.rs", "must": "pub fn verify_file(path: &Path) -> Result<Head, Broken>", "status": "planned", "why": "own journal chain SHA-256 AND SHA-512, any change found"},
-    {"id": "BL-AWAM-BILL-P4-2", "file": "server/rust/polar-payment/journal.rs", "must": "pub fn sign(&self, path: &str, nonce: &str, ts: i64, body: &[u8]) -> Option<String>", "status": "planned", "why": "hybrid seal Ed25519 AND ML-DSA-65, own signature checked again"},
-    {"id": "BL-AWAM-BILL-P4-3", "file": "server/rust/polar-payment/journal.rs", "must": "pub fn sign_db_head(&self, tree_size: i64", "status": "planned", "why": "head of the E250 chain signed off the answer path"},
-    {"id": "BL-AWAM-BILL-P4-4", "file": "server/rust/polar-payment/journal.rs", "must": "fn print_seal_vector_for_the_kernel()", "status": "planned", "why": "cross vector: the browser kernel verifies the engine seal"},
-    {"id": "BL-AWAM-BILL-P4-5", "file": "web-wasm/src/answer.rs", "must": "fn the_polar_engine_seal_verifies_in_the_kernel()", "status": "planned", "why": "kernel verifies the Polar entitlement seal, tamper refused"},
-    {"id": "BL-AWAM-BILL-P1-1", "file": "server/rust/polar-payment/activate.rs", "must": "pub fn plan_for(event_type: &str, payload: &Value) -> Plan", "status": "planned", "why": "Polar order.paid read into one confirm, bad shapes refused before the database"},
-    {"id": "BL-AWAM-BILL-P1-2", "file": "server/rust/polar-payment/activate.rs", "must": "billing_paid_confirm250($1, $2::uuid", "status": "planned", "why": "the engine calls the E250 door: checks, once-only, then the existing switch-on"},
-    {"id": "BL-AWAM-BILL-P1-3", "file": "server/rust/polar-payment/activate.rs", "must": "Step::Wait", "status": "planned", "why": "database asleep or E250 missing: the message stays on disk, never lost"},
-    {"id": "BL-AWAM-BILL-P1-4", "file": "server/rust/polar-payment/activate.rs", "must": "billing_paid_refund250($1, $2, 'refund'", "status": "planned", "why": "refund recorded once, the account runs to the end of its paid time"},
-    {"id": "BL-AWAM-BILL-P1-5", "file": "server/rust/polar-payment/activate.rs", "must": "fn write_marker(path: &Path, outcome: &str)", "status": "planned", "why": "durable marker: nothing handled twice after a restart"},
-    {"id": "BL-AWAM-BILL-P7-1", "file": "server/rust/polar-payment/activate.rs", "must": "pub async fn ready(State(_s): State<Arc<AppState>>)", "status": "planned", "why": "/ready/activation: queue on disk, journal, keys, counters"},
-    {"id": "BL-AWAM-BILL-P7-2", "file": "server/rust/polar-payment/activate.rs", "must": "pub async fn metrics(State(_s): State<Arc<AppState>>)", "status": "planned", "why": "/metrics/activation"},
-    {"id": "BL-AWAM-BILL-P7-3", "file": "server/rust/polar-payment/activate.rs", "must": "pub async fn keys(State(_s): State<Arc<AppState>>)", "status": "planned", "why": "/keys/activation: the public seal keys for the kernel"},
-    {"id": "BL-AWAM-BILL-P8-1", "file": "server/rust/polar-payment/activate.rs", "must": "ANEXO_ACTIVATION", "status": "planned", "why": "off-switch: switch-ons wait on disk, nothing lost"},
-    {"id": "BL-AWAM-BILL-P8-2", "file": "server/rust/polar-payment/main.rs", "must": "tokio::spawn(activate::run(state.clone()));", "status": "planned", "why": "only added line in the existing engine: the activation task"},
-    {"id": "BL-AWAM-BILL-P8-3", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/activation\", get(activate::ready))", "status": "planned", "why": "new paths only, old paths untouched"},
-    {"id": "BL-AWAM-BILL-P8-4", "file": "server/rust/polar-payment/deploy.sh", "must": "for f in checks.rs journal.rs activate.rs; do", "status": "planned", "why": "deploy.sh copy line for the three new files"},
-    {"id": "BL-AWAM-BILL-P8-5", "file": "server/rust/polar-payment/Cargo.toml", "must": "fips204 = { version = \"0.5\"", "status": "planned", "why": "ML-DSA-65 dependency of the seal"},
-    {"id": "BL-AWAM-BILL-P4-6", "file": "server/rust/polar-payment/journal.rs", "must": "Recovery::NewSegment { kept, broken }", "status": "planned", "why": "a damaged journal never stops the engine: mirror takes over, or a new segment names the damaged files"},
-    {"id": "BL-AWAM-BILL-P4-7", "file": "server/rust/polar-payment/journal.rs", "must": "if let Ok(mut m) = std::fs::OpenOptions::new().create(true).append(true).open(&self.mirror)", "status": "planned", "why": "every journal line is written to two files"},
-    {"id": "BL-AWAM-BILL-P8-6", "file": "docs/cursor-work/server/polar-engine-install.sh", "must": "git -C \"$WEB\" archive origin/main server/rust/polar-payment | tar -x -C \"$T\"", "status": "planned", "why": "engine install from origin/main without a git pull"},
-    {"id": "BL-AWAM-BILL-P2-1", "file": "server/rust/polar-payment/deadretry.rs", "must": "pub const RETRY_WINDOW_MS: i64 = 30 * 24 * 3600 * 1000;", "status": "planned", "why": "a dead message is tried again for 30 days after it arrived, then kept for ever, never deleted"},
-    {"id": "BL-AWAM-BILL-P2-2", "file": "server/rust/polar-payment/deadretry.rs", "must": "pub const MIN_GAP_MS: i64 = 23 * 3600 * 1000;", "status": "planned", "why": "once a day per file; the tries note in wal/dead_retry survives a restart"},
-    {"id": "BL-AWAM-BILL-P2-3", "file": "server/rust/polar-payment/deadretry.rs", "must": "match activate::handle_marked(s, &env, \"recovered_from_dead\").await {", "status": "planned", "why": "a message brought back carries the G5 marker recovered_from_dead into E250"},
-    {"id": "BL-AWAM-BILL-P2-4", "file": "server/rust/polar-payment/deadretry.rs", "must": "pub const SAFETY_COPY_MS: i64 = 12 * 24 * 3600 * 1000;", "status": "planned", "why": "loophole closed: a paid message waiting for activation is copied to wal/dead before the worker's 14-day purge of wal/done"},
-    {"id": "BL-AWAM-BILL-P2-5", "file": "server/rust/polar-payment/main.rs", "must": "    tokio::spawn(deadretry::run(state.clone()));", "status": "planned", "why": "wired by added lines only (mod, one spawn, /ready/dead)"},
-    {"id": "BL-AWAM-BILL-P2-9", "file": "server/rust/polar-payment/deadretry.rs", "must": "        if twin_waits {", "status": "planned", "why": "review fix: a safety copy waits while its done/ file is still unhandled, so P1 and P2 never handle one message at once"},
-    {"id": "BL-AWAM-BILL-P2-10", "file": "server/rust/polar-payment/deadretry.rs", "must": "pub fn is_fresh(last: i64, start: i64, first_ms: i64, now: i64) -> bool {", "status": "planned", "why": "review fix: /ready/dead says 503 when the task died before its first pass"},
-    {"id": "BL-AWAM-BILL-P2-11", "file": "server/rust/polar-payment/deadretry.rs", "must": "pub fn orphan_notes(notes: &[String], dead_names: &[String]) -> Vec<String> {", "status": "planned", "why": "review fix: tries notes of files gone from wal/dead (manual replay) are removed, never a message"},
-    {"id": "BL-AWAM-BILL-P2-6", "file": "server/rust/polar-payment/walguard.rs", "must": "(StatusCode::SERVICE_UNAVAILABLE, [(\"retry-after\", \"60\")], \"Not stored yet, please deliver again\").into_response()", "status": "planned", "why": "a payment message is never acknowledged unless it is on disk: unwritable journal folder = 503 so Polar delivers again"},
-    {"id": "BL-AWAM-BILL-P2-7", "file": "server/rust/polar-payment/walguard.rs", "must": "pub fn spool_write(dir: &Path, name: &str, rec: &Value) -> std::io::Result<PathBuf>", "status": "planned", "why": "a spare copy of the refused message (signature headers and exact bytes, mode 600) and its replay into the same door"},
-    {"id": "BL-AWAM-BILL-P2-8", "file": "server/rust/polar-payment/main.rs", "must": ".layer(axum::middleware::from_fn(walguard::guard))", "status": "planned", "why": "the guard is wired by added lines only (layer, task, /ready/wal)"},
-    {"id": "BL-AWAM-BILL-P8-7", "file": "server/rust/polar-payment/deploy.sh", "must": "chown -R \"$ENG_UID:$ENG_GID\" \"$WAL_REAL\" \"$KEY_REAL\"", "status": "planned", "why": "the install hands the journal and key folders to the engine's own user and proves it can write"},
-    {"id": "BL-AWAM-BILL-P8-8", "file": "server/rust/polar-payment/deploy.sh", "must": "VERDICT: payment journal WRITABLE", "status": "planned", "why": "the install prints the disk state and a WRITABLE or NOT writable verdict"},
-    {"id": "BL-AWAM-BILL-P8-9", "file": "docs/cursor-work/server/disk-free.sh", "must": "journalctl --vacuum-size=200M", "status": "planned", "why": "free disk space safely (only self-rebuilding caches and logs) and restart only the Polar engine so its seal keys are made"},
-    {"id": "BL-AWAM-BILL-P8-10", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "StrictHostKeyChecking=yes", "status": "planned", "why": "move (never delete for ever) older program install copies of five Anexomail folders to his Storage Box, directly over SSH port 23, SHA-256 checked on the box before a local copy is removed"},
-    {"id": "BL-AWAM-BILL-P8-11", "file": "docs/claude/hetzner/HETZNER-STORAGE-BOX-NOTES-20DEC.md", "must": "100 sub-accounts per box", "status": "planned", "why": "his Hetzner Storage Box notes kept in the repo as important"},
-    {"id": "BL-AWAM-BILL-P8-12", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "ssh -n", "status": "planned", "why": "rec830: ssh inside the move loop must never read the file list from stdin (first run moved only 1 file)"},
-    {"id": "BL-AWAM-HETZNER-LAST-1", "file": "docs/claude/hetzner/USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md", "must": "LAST phase of the awam blueprint", "status": "planned", "why": "his 20 Dec 06:48 word: the per-user storage page is the last item, written in the Hetzner folder"},
-    {"id": "BL-AWAM-HETZNER-LAST-2", "file": "docs/claude/hetzner/HETZNER-PLAN-LIMITS-AND-SCALE-20DEC.md", "must": "Har box mein max 100 sub-accounts", "status": "planned", "why": "his 20 Dec word: every line of the Hetzner limits and scale text saved in the Hetzner folder"},
-    {"id": "BL-AWAM-BILL-P8-13", "file": "docs/cursor-work/server/bak-move-progress.sh", "must": "READ ONLY", "status": "planned", "why": "progress look while the box move runs (his paste: command stuck)"},
-    {"id": "BL-AWAM-BILL-P8-14", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "setsid nohup bash", "status": "planned", "why": "rec840: his SSH window dropped during APPLY=1; the move now runs detached with a lock so a dropped connection cannot stop it half way"},
-    {"id": "BL-AWAM-BILL-P8-15", "file": "docs/cursor-work/server/bak-move-box.sh", "must": "record FIRST (rec840), then remove", "status": "planned", "why": "rec840: a moved file is listed before its local copy is removed and the list is copied to the box every 25 files, so no removed file is ever without its record"},
-    {"id": "BL-AWAM-BILL-P8-16", "file": "docs/cursor-work/server/bak-move-verify.sh", "must": "READ ONLY", "status": "planned", "why": "rec840: proves file by file that every removed file is on the Storage Box with the same SHA-256 (his word: data lost)"},
-    {"id": "BL-AWAM-BILL-P4-8", "file": "server/rust/polar-payment/journal.rs", "must": "An EMPTY seed file can only be left by a write that failed", "status": "planned", "why": "seal_keys null after the full disk: an empty seed is kept aside and a fresh seed made; a damaged non-empty seed is still refused"},
-    {"id": "BL-AWAM-BILL-P3-1", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn checkout_due(", "status": "planned", "why": "young checkouts every 60 s, old hourly (D3, G9)"},
-    {"id": "BL-AWAM-BILL-P3-2", "file": "server/rust/polar-payment/sweep.rs", "must": "billing_paid_abandon250($1::uuid, 'expired', true)", "status": "planned", "why": "expired checkout becomes abandoned, row kept (D2)"},
-    {"id": "BL-AWAM-BILL-P3-3", "file": "server/rust/polar-payment/sweep.rs", "must": "handle_marked(s, &env, \"recovered_via_poll\")", "status": "planned", "why": "paid order switched on through the same door with marker recovered_via_poll (G5)"},
-    {"id": "BL-AWAM-BILL-P3-4", "file": "server/rust/polar-payment/sweep.rs", "must": "sorting=-created_at&created_after=", "status": "planned", "why": "one-time orders and more than 100, page by page"},
-    {"id": "BL-AWAM-BILL-P3-5", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn backoff_secs(", "status": "planned", "why": "429 Retry-After obeyed, budget 120 a minute (G9)"},
-    {"id": "BL-AWAM-BILL-P3-6", "file": "server/rust/polar-payment/sweep.rs", "must": "fn mark_seen(", "status": "planned", "why": "a finished order is noted, no repeated alert"},
-    {"id": "BL-AWAM-BILL-P3-7", "file": "server/rust/polar-payment/sweep.rs", "must": "polar_message_missing", "status": "planned", "why": "one alert when Polar's own message had not come"},
-    {"id": "BL-AWAM-BILL-P3-8", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn orders_due(", "status": "planned", "why": "an orders pass cut short is retried (review fix)"},
-    {"id": "BL-AWAM-BILL-P3-9", "file": "server/rust/polar-payment/main.rs", "must": ".route(\"/ready/sweep\", get(sweep::ready))", "status": "planned", "why": "readiness numbers only"},
-    {"id": "BL-AWAM-BILL-P3-10", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn order_settled(", "status": "planned", "why": "audit 20 Dec: the poll waits 3 minutes for Polar's own message, no false missing-message alert"},
-    {"id": "BL-AWAM-BILL-P3-11", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn note_blocks(", "status": "planned", "why": "audit 20 Dec G2: a stuck order is tried again after a day"},
-    {"id": "BL-AWAM-BILL-P3-12", "file": "server/rust/polar-payment/sweep.rs", "must": "pub fn env_base_ok(", "status": "planned", "why": "audit 20 Dec G10: live and sandbox never mixed in the sweep"},
-    {"id": "BL-AWAM-BILL-P3-13", "file": "server/rust/polar-payment/sweep.rs", "must": "NO REFUND IS OFFERED", "status": "planned", "why": "his 20 Dec word: no refund is offered; a refunded order is never taken by the poll"},
-    {"id": "BL-AWAM-BILL-P4-9", "file": "server/rust/polar-payment/activate.rs", "must": "polar_seal_stopped", "status": "planned", "why": "audit 20 Dec G3: signing that stopped tells the owner"},
-    {"id": "BL-AWAM-BILL-P1-6", "file": "server/rust/polar-payment/activate.rs", "must": "polar_payment_verifying_15m", "status": "planned", "why": "audit 20 Dec G11: a paid signal waiting over 15 minutes tells the owner"},
-    {"id": "BL-AWAM-BILL-B1-1", "file": "server/rust/billx_core.rs", "must": "pub fn settle_view(", "status": "planned", "why": "B1: the checkout done door only reads the intent state and says settled or verifying"},
-    {"id": "BL-AWAM-BILL-B1-2", "file": "server/rust/billx_glue.rs", "must": "READ ONLY. No billing_intent_confirm", "status": "planned", "why": "B1: billing.settle no longer calls the old billing_intent_confirm door and never asks Polar"},
-    {"id": "BL-AWAM-BILL-B1-3", "file": "server/rust/billx_glue.rs", "must": "\"verifying\": verifying", "status": "planned", "why": "B1 and G4: the answer carries the verifying line for the screen"},
-   {"id": "BL-AWAM-BILL-B3-1", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "pg_advisory_xact_lock(hashtext('intentcheckout:'", "status": "planned", "why": "one lock per intent: a double click never opens two checkouts"},
-   {"id": "BL-AWAM-BILL-B3-2", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "s.products.get(key) == Some(p)", "status": "planned", "why": "the intent's product must equal the engine's own list (fail closed)"},
-   {"id": "BL-AWAM-BILL-B3-3", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "Existing::Reuse =>", "status": "planned", "why": "an open checkout of the intent is given back, never a second one"},
-   {"id": "BL-AWAM-BILL-B3-4", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "price_id = coalesce(price_id, $3)", "status": "planned", "why": "the price id Polar answers is stored for the E250 check (G2)"},
-   {"id": "BL-AWAM-BILL-B3-5", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "sweep::env_base_ok(&env, &base)", "status": "planned", "why": "live and sandbox never mixed (G10)"},
-   {"id": "BL-AWAM-BILL-B3-6", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "return_to={}\", app_url.trim_end_matches('/'), enc(return_to)", "status": "planned", "why": "the return path is encoded, it cannot add parameters"},
-   {"id": "BL-AWAM-BILL-B3-7", "file": "server/rust/polar-payment/main.rs", "must": ".route(intentcheckout::PATH, post(intentcheckout::create))", "status": "planned", "why": "the door sits behind the signed internal gate"},
-   {"id": "BL-AWAM-BILL-B3-8", "file": "server/rust/billx_glue.rs", "must": "\"billing.intent\" => {", "status": "planned", "why": "B3 Rust door: intent first, then the engine"},
-   {"id": "BL-AWAM-BILL-B3-9", "file": "server/rust/billx_core.rs", "must": "pub fn never_fallback(status: u16) -> u16", "status": "planned", "why": "after the intent exists no answer sends the browser on to Bun"},
-   {"id": "BL-AWAM-BILL-B3-10", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "await rpcOrRest<CheckoutAnswer>(rustDoor", "status": "planned", "why": "the screen asks the Rust door first"},
-   {"id": "BL-AWAM-BILL-B4-1", "file": "server/rust/billpub_glue.rs", "must": "billing_guest_intent_open", "status": "planned", "why": "B4 visitor checkout: guest intent first"},
-   {"id": "BL-AWAM-BILL-B4-2", "file": "server/rust/billpub_core.rs", "must": "pub const PER_ADDR: usize = 5;", "status": "planned", "why": "brake per network address and for the whole site"},
-   {"id": "BL-AWAM-BILL-B4-3", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"billpub\": {\"public\": True", "status": "planned", "why": "the public module in the installer"},
-{"id": "BL-AWAM-BILL-RET-1", "file": "server/routes/billing-sync.ts", "must": "return res.status(410).json({ error: \"moved_to_rust\", use: \"billing.settle\" });", "status": "planned", "why": "B1 Bun intent route retired, his 20 Dec word"},
-{"id": "BL-AWAM-BILL-RET-2", "file": "server/routes/billing-sync.ts", "must": "verifying: [\"open\", \"paid\", \"stuck\"].includes(String(intent.state)),", "status": "planned", "why": "Bun settle fallback read only, no old-door confirm"},
-{"id": "BL-AWAM-BILL-RET-3", "file": "server/routes/billing-sync.ts", "must": "use: \"polar engine sweep (P3)\"", "status": "planned", "why": "B2 Bun cron route retired"},
-{"id": "BL-AWAM-BILL-CHAIN", "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md", "must": "PACKAGE CHAIN (his 20 Dec 2026 22:13 word)", "status": "planned", "why": "Basic -> Pro -> Business -> Business Pro -> Premium -> Max"},
-    {"id": "BL-AWAM-BILL-SPEED-1", "file": "src/lib/rpc.ts", "must": "DIRECT_PROCS.has(procedure) ? null : await kernelRpc", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
-    {"id": "BL-AWAM-BILL-SPEED-2", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "the log row is written after the answer", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
-    {"id": "BL-AWAM-BILL-SPEED-3", "file": "src/routes/__root.tsx", "must": "{ rel: \"preconnect\", href: \"https://polar.sh\" }", "status": "planned", "why": "checkout goli speed, his 20 Dec word"},
-{"id": "BL-AWAM-BILL-SPEED-4", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "if (CHECKOUT_VIA_RUST) warmKernel();", "status": "planned", "why": "checkout over WebTransport, kernel woken early, his 22:47 word"},
-{"id": "BL-AWAM-BILL-SPEED-5", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "intentcheckout timing: db_before_polar_ms=", "status": "planned", "why": "timing line, milliseconds only"},
-{"id": "BL-AWAM-BILL-B5-1", "file": "server/rust/billx_core.rs", "must": "pub fn change_step(target: &Product, active: &[(String, String)]) -> ChangeStep", "status": "planned", "why": "B5: only PLAN subscriptions count (Bun read the newest of any kind and could bill twice)"},
-{"id": "BL-AWAM-BILL-B5-2", "file": "server/rust/billx_glue.rs", "must": "async fn record_replacement(uid: &str, old_sub: &str, target: &c::Product, intent_id: &str, checkout_id: &str) -> bool", "status": "planned", "why": "B5: the replaces row is written before the URL is handed out"},
-{"id": "BL-AWAM-BILL-B5-3", "file": "server/rust/billx_glue.rs", "must": "\"billing.changePlan\" => {", "status": "planned", "why": "B5: plan change door on the Rust engine"},
-{"id": "BL-AWAM-BILL-B5-4", "file": "src/components/site/PlanCheckoutButton.tsx", "must": "? \"billing.changePlan\"", "status": "planned", "why": "B5: the screen asks the Rust door first"},
-{"id": "BL-AWAMMOVEIN-M1-1", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create trigger movein_intake_trg251 after insert or update of state, user_id on public.billing_intents", "status": "ok", "why": "M1 E251: A paid Move-In opens its deal by itself: the trigger on billing_intents (his line 1)"},
-{"id": "BL-AWAMMOVEIN-M1-2", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "alter table public.billing_intents enable always trigger movein_intake_trg251", "status": "ok", "why": "M1 E251: The trigger is ENABLE ALWAYS: replica mode does not bypass it (his line 1)"},
-{"id": "BL-AWAMMOVEIN-M1-3", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "perform pg_advisory_xact_lock(hashtextextended('movein_intake251:' || _intent::text, 0));", "status": "ok", "why": "M1 E251: One advisory lock per intent (his line 1)"},
-{"id": "BL-AWAMMOVEIN-M1-4", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create unique index if not exists movein_deals_source_intent251 on public.movein_deals (source_intent_id)", "status": "ok", "why": "M1 E251: ONE deal per paid intent: unique index, a database wall (his line 1)"},
-{"id": "BL-AWAMMOVEIN-M1-5", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "v_paid_minor := public.billing_to_minor250(coalesce(i.amount_paid, i.amount_expected), i.currency);", "status": "ok", "why": "M1 E251: The payment is matched to the band price in pence: E250 billing_to_minor250 (ISO 4217) reused (his line 2)"},
-{"id": "BL-AWAMMOVEIN-M1-6", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "values ('critical', 'movein_payment_review',", "status": "ok", "why": "M1 E251: A wrong amount opens no deal: a critical review alert (his line 2)"},
-{"id": "BL-AWAMMOVEIN-M1-7", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "perform public.movein_sync_payments(v_deal);", "status": "ok", "why": "M1 E251: Both phase37 legs paid by the one payment through the existing movein_sync_payments, unchanged (his line 3)"},
-{"id": "BL-AWAMMOVEIN-M1-8", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "update public.movein_payments m set state = 'paid', covered_intent_id = _intent", "status": "ok", "why": "M1 E251: The final leg says the same full payment covered it (phase38 one-intent-per-leg kept) (his line 3)"},
-{"id": "BL-AWAMMOVEIN-M1-9", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "v_month := public.movein_free_month251(v_start, 12, v_deal);", "status": "ok", "why": "M1 E251: Slot: the first free month inside 12 months (his line 4)"},
-{"id": "BL-AWAMMOVEIN-M1-10", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "v_book := public.movein_book_slot(v_deal, coalesce(v_month, v_start));", "status": "ok", "why": "M1 E251: Slot booked by the existing movein_book_slot, unchanged (his line 4)"},
-{"id": "BL-AWAMMOVEIN-M1-11", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "v_slot := 'waitlisted'; v_pos := (v_book ->> 'position')::int;", "status": "ok", "why": "M1 E251: Else the waitlist with its position, said plainly (his line 4)"},
-{"id": "BL-AWAMMOVEIN-M1-12", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create table if not exists public.movein_stage_map251 (", "status": "ok", "why": "M1 E251: Step N of 11 for the customer: the steps live as DATA (E226 way) (his line 5)"},
-{"id": "BL-AWAMMOVEIN-M1-13", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "'step', s.step, 'of', 11", "status": "ok", "why": "M1 E251: The customer read shows step N of 11 in plain English (his line 5)"},
-{"id": "BL-AWAMMOVEIN-M1-14", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "or new.h512 is distinct from encode(sha512(convert_to(new.prev512", "status": "ok", "why": "M1 E251: Every step one line on a chain checked with SHA-256 AND SHA-512 (his line 6)"},
-{"id": "BL-AWAMMOVEIN-M1-15", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "'path', to_jsonb(public.calendar_record_path249(public.movein_intake_leaves251(size)", "status": "ok", "why": "M1 E251: RFC 9162 Merkle receipt with the E249 functions reused (his line 6)"},
-{"id": "BL-AWAMMOVEIN-M1-16", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "if not public.calendar_record_sig_shape249(new.sig) then raise exception 'E251: both signatures", "status": "ok", "why": "M1 E251: Signed heads stored only with Ed25519 AND ML-DSA-65 in shape (his line 6)"},
-{"id": "BL-AWAMMOVEIN-M1-17", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "if tg_op = 'UPDATE' and old.user_id is null and new.user_id is not null then", "status": "ok", "why": "M1 E251: Guest checkout: the deal joins the account when it is claimed, a second trigger branch (his line 7)"},
-{"id": "BL-AWAMMOVEIN-M1-18", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create or replace function public.movein_intake_repair251(_apply boolean default false", "status": "ok", "why": "M1 E251: No payment is lost: the repair sweep, dry run first (his line 8)"},
-{"id": "BL-AWAMMOVEIN-M1-19", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create or replace function public.movein_intake_drift251()", "status": "ok", "why": "M1 E251: Drift census (his line 8)"},
-{"id": "BL-AWAMMOVEIN-M1-20", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "alter table public.movein_intake_ledger251 force row level security;", "status": "ok", "why": "M1 E251: Walls: forced RLS (his line 9)"},
-{"id": "BL-AWAMMOVEIN-M1-21", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "as restrictive for all to anon, authenticated using (false) with check (false)", "status": "ok", "why": "M1 E251: Walls: RESTRICTIVE deny for client roles (his line 9)"},
-{"id": "BL-AWAMMOVEIN-M1-22", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create event trigger movein_intake_guard251 on ddl_command_end", "status": "ok", "why": "M1 E251: Walls: DDL guard (his line 9)"},
-{"id": "BL-AWAMMOVEIN-M1-23", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "raise exception 'E251: a Move-In chain line is never changed or removed'", "status": "ok", "why": "M1 E251: Walls: no line is ever changed or removed (his line 9)"},
-{"id": "BL-AWAMMOVEIN-M1-24", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "'PARITY: billing_intent_confirm, movein_attach_intent, movein_sync_payments, movein_book_slot, movein_open_deal, movein_transition are untouched'", "status": "ok", "why": "M1 E251: Parity proof: phase37, phase39 and billing_intent_confirm stay exactly as they were (his line 10)"},
-{"id": "BL-AWAMMOVEIN-M1-25", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create or replace function pg_temp.e251_refused(_sql text, _state text)", "status": "ok", "why": "M1 E251: Selftest with refusal tests (his line 10)"},
-{"id": "BL-AWAMMOVEIN-M1-26", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create table if not exists public.movein_intake251 (", "status": "ok", "why": "M1 E251: The file runs twice: once only by the intake record (his line 10)"},
-{"id": "BL-AWAMMOVEIN-M1-27", "file": "docs/cursor-work/sql/CHECK_E251.sql", "must": "not exists (select 1 from public.movein_intake_drift251())", "status": "ok", "why": "M1 E251: Reverse test: the CHECK demands an empty drift census (his line 10)"},
-{"id": "BL-AWAMMOVEIN-M1-28", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "current_setting('anexo.movein_intake_pause', true) = 'on'", "status": "ok", "why": "M1 E251: Kill switch (Rule 52 L)"},
-{"id": "BL-AWAMMOVEIN-M1-29", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create trigger movein_deals_paid_wall251 before update or delete on public.movein_deals", "status": "ok", "why": "M1 E251: A paid deal and its money link never change (Rule 52 L)"},
-{"id": "BL-AWAMMOVEIN-M1-30", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "raise warning 'E251: the Move-In fault line could not be written", "status": "ok", "why": "M1 E251: A fault never blocks the payment (Rule 52 L)"},
-{"id": "BL-AWAMMOVEIN-M1-31", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "perform public.org_ledger_append225('sql.install', 'E251'", "status": "ok", "why": "M1 E251: Install line on the E225 ledger with SHA-256 AND SHA-512 (Rule 52 S)"},
-{"id": "BL-AWAMMOVEIN-M1-32", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "if k.intent_id is not null then", "status": "ok", "why": "M1 E251: Web search, Stripe Fulfill orders and Polar order.paid: fulfil once, a second call answers the first"},
-{"id": "BL-AWAMMOVEIN-M1-33", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "create or replace function public.movein_band_floor251(_band text)", "status": "ok", "why": "M1 E251: Web search, Google Workspace migration guide: scope first, the mailbox count starts at the band floor until the customer answers"},
-{"id": "BL-AWAMMOVEIN-M1-34", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "next_text  text not null check", "status": "ok", "why": "M1 E251: Web search, Microsoft FastTrack: the customer sees the step and the next action"},
-{"id": "BL-AWAMMOVEIN-M2-1", "file": "src/lib/movein-stage.ts", "must": "`Step ${s.step} of ${MOVEIN_TOTAL_STEPS}`", "status": "ok", "why": "M2: Step N of 11 heading"},
-{"id": "BL-AWAMMOVEIN-M2-2", "file": "src/lib/movein-stage.ts", "must": "s.step === 0 ? s.title", "status": "ok", "why": "M2: on hold word"},
-{"id": "BL-AWAMMOVEIN-M2-3", "file": "src/lib/movein-stage.ts", "must": "Array.from({ length: MOVEIN_TOTAL_STEPS }", "status": "ok", "why": "M2: eleven segments"},
-{"id": "BL-AWAMMOVEIN-M2-4", "file": "src/lib/movein-stage.ts", "must": "s.of === MOVEIN_TOTAL_STEPS", "status": "ok", "why": "M2: shape guard in the screen"},
-{"id": "BL-AWAMMOVEIN-M2-5", "file": "src/lib/movein-stage.ts", "must": "in the queue for the next free month", "status": "ok", "why": "M2: slot line"},
-{"id": "BL-AWAMMOVEIN-M2-6", "file": "server/rust/b5_core.rs", "must": "pub fn stage_shape_ok", "status": "ok", "why": "M2: Rust shape guard"},
-{"id": "BL-AWAMMOVEIN-M2-7", "file": "server/rust/b5_core.rs", "must": "\"customer\" => \"Waiting for you\"", "status": "ok", "why": "M2: waiting words"},
-{"id": "BL-AWAMMOVEIN-M2-8", "file": "server/rust/b5_core.rs", "must": "pub fn steps_done", "status": "ok", "why": "M2: progress count"},
-{"id": "BL-AWAMMOVEIN-M2-9", "file": "server/rust/b5_glue.rs", "must": "sb_rpc(\"movein_stage251\"", "status": "ok", "why": "M2: door adds stage"},
-{"id": "BL-AWAMMOVEIN-M2-10", "file": "server/rust/b5_glue.rs", "must": "if c::stage_shape_ok(step, of)", "status": "ok", "why": "M2: ownership first, shape second"},
-{"id": "BL-AWAMMOVEIN-M2-11", "file": "server/rust/b5_glue.rs", "must": "if let Ok(s) = crate::sb_rpc(\"movein_stage251\"", "status": "ok", "why": "M2: fail soft"},
-{"id": "BL-AWAMMOVEIN-M2-12", "file": "src/lib/movein.ts", "must": "stage?: MoveInStage | null", "status": "ok", "why": "M2: type, fallback safe"},
-{"id": "BL-AWAMMOVEIN-M2-13", "file": "src/routes/app.movein.tsx", "must": "stageUsable(d.stage)", "status": "ok", "why": "M2: screen guard"},
-{"id": "BL-AWAMMOVEIN-M2-14", "file": "src/routes/app.movein.tsx", "must": "aria-current={s === \"current\" ? \"step\" : undefined}", "status": "ok", "why": "M2: Web search: W3C and eBay step indicator accessibility"},
-{"id": "BL-AWAMMOVEIN-M2-15", "file": "src/routes/app.movein.tsx", "must": "aria-label=\"Eleven steps\"", "status": "ok", "why": "M2: Web search: ordered list pattern for steps"},
-{"id": "BL-AWAMMOVEIN-M2-16", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "1, 'Move-In booked'", "status": "ok", "why": "M2: step 1 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-17", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "2, 'Your details'", "status": "ok", "why": "M2: step 2 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-18", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "3, 'Written plan sent'", "status": "ok", "why": "M2: step 3 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-19", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "4, 'Plan accepted'", "status": "ok", "why": "M2: step 4 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-20", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "5, 'Preparing'", "status": "ok", "why": "M2: step 5 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-21", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "6, 'Copying your mail'", "status": "ok", "why": "M2: step 6 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-22", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "7, 'Copy checked'", "status": "ok", "why": "M2: step 7 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-23", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "8, 'Switch date set'", "status": "ok", "why": "M2: step 8 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-24", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "9, 'Switched'", "status": "ok", "why": "M2: step 9 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-25", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "10, 'Checked after the switch'", "status": "ok", "why": "M2: step 10 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-26", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "11, 'Handed over'", "status": "ok", "why": "M2: step 11 title in the map"},
-{"id": "BL-AWAMMOVEIN-M2-27", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "We confirm your booking and the planning call by email within one working day.", "status": "ok", "why": "M2: step 1 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-28", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Please answer the short questions about your mailboxes, your old provider and your date window.", "status": "ok", "why": "M2: step 2 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-29", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Please read the written plan and accept it, or ask us to change it.", "status": "ok", "why": "M2: step 3 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-30", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "We prepare your new mailboxes. Nothing changes for your team yet.", "status": "ok", "why": "M2: step 4 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-31", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "We create your mailboxes and check access to your old provider.", "status": "ok", "why": "M2: step 5 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-32", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Mail, folders, contacts and calendars are being copied. Your old mailbox keeps working.", "status": "ok", "why": "M2: step 6 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-33", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Every mailbox was counted and checked. We agree the switch date with you.", "status": "ok", "why": "M2: step 7 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-34", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your switch is booked overnight in the window you chose.", "status": "ok", "why": "M2: step 8 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-35", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "New mail now arrives in ANEXOMAIL. We are checking your domain records.", "status": "ok", "why": "M2: step 9 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-36", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your domain records read green. We prepare your handover report.", "status": "ok", "why": "M2: step 10 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-37", "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql", "must": "Your move is complete. The item-by-item move log is in your account.", "status": "ok", "why": "M2: step 11 next text in the map"},
-{"id": "BL-AWAMMOVEIN-M2-38", "file": "src/lib/movein-stage.ts", "must": "label: \"Paid in full\"", "status": "ok", "why": "M2: paid in full is one line"},
-{"id": "BL-AWAMMOVEIN-M3-1", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "select coalesce(_p in ('gmail', 'outlook', 'zoho', 'imap', 'other'), false)", "status": "ok", "why": "M3: The customer names the old provider from a closed list."},
-{"id": "BL-AWAMMOVEIN-M3-2", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "when _n > public.movein_band_max252(_band) then 'mailboxes_over_band'", "status": "ok", "why": "M3: A mailbox count is taken only inside the paid band; one more is refused, never s"},
-{"id": "BL-AWAMMOVEIN-M3-3", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "when _from < _today + 7 then 'window_too_soon'", "status": "ok", "why": "M3: The date window: at least 7 days ahead."},
-{"id": "BL-AWAMMOVEIN-M3-4", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "when _to - _from > 60 then 'window_too_long'", "status": "ok", "why": "M3: The date window: 60 days or less, inside one year."},
-{"id": "BL-AWAMMOVEIN-M3-5", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "when 'mailboxes_over_band' then 'That is more mailboxes than your booked move covers.", "status": "ok", "why": "M3: Every refusal is plain English with no address (W3C forms: name the field and ho"},
-{"id": "BL-AWAMMOVEIN-M3-6", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "or new.h512 is distinct from encode(sha512(convert_to(new.prev512 || E'\\n' || t, 'UTF8')), 'hex') then", "status": "ok", "why": "M3: The answers chain: SHA-256 AND SHA-512, checked by the database when a line is w"},
-{"id": "BL-AWAMMOVEIN-M3-7", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "alter table public.movein_m3_ledger252 enable always trigger movein_m3_ledger_guard252;", "status": "ok", "why": "M3: The chain walls are ENABLE ALWAYS (replica mode does not bypass)."},
-{"id": "BL-AWAMMOVEIN-M3-8", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "if current_setting('anexo.e252_door', true) is distinct from 'on' then raise exception 'E252: written only through its door'", "status": "ok", "why": "M3: What a customer said is append-only and written only through its door."},
-{"id": "BL-AWAMMOVEIN-M3-9", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "create unique index if not exists movein_plan_replies252_one_accept on public.movein_plan_replies252 (deal_id) where reply = 'accept';", "status": "ok", "why": "M3: ONE accept per deal is a database wall."},
-{"id": "BL-AWAMMOVEIN-M3-10", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "select * into d from public.movein_deals x where x.id = _deal and x.user_id = _user for update;", "status": "ok", "why": "M3: The door re-checks the owner in the database under one lock per deal; a foreign "},
-{"id": "BL-AWAMMOVEIN-M3-11", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "'from', to_char(_from, 'YYYY-MM-DD'), 'to', to_char(_to, 'YYYY-MM-DD'), 'has_note', nt is not null, 'text256', h256, 'text512', h512));", "status": "ok", "why": "M3: The chain line carries both hashes of the canonical answer text, never the words"},
-{"id": "BL-AWAMMOVEIN-M3-12", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "tr := public.movein_transition(d.id, 'SCOPE_CONFIRMED'::public.movein_state, 'customer', 'the customer answered the questions'", "status": "ok", "why": "M3: Every state change goes the one phase38 road (movein_transition): questions answ"},
-{"id": "BL-AWAMMOVEIN-M3-13", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "if ver > 5 then return public.movein_m3_refuse252(d.id, 'answers', 'too_many'); end if;", "status": "ok", "why": "M3: A brake: at most five versions of the answers."},
-{"id": "BL-AWAMMOVEIN-M3-14", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "and e.detail ->> 'door' = _door and e.at > clock_timestamp() - interval '10 minutes') then", "status": "ok", "why": "M3: ONE refused line per deal and reason in ten minutes (the chain is never flooded)"},
-{"id": "BL-AWAMMOVEIN-M3-15", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "tr := public.movein_transition(d.id, 'PLAN_ACCEPTED'::public.movein_state, 'customer', 'the customer accepted the written plan'", "status": "ok", "why": "M3: Accept moves the deal to Plan accepted through the phase38 road."},
-{"id": "BL-AWAMMOVEIN-M3-16", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "perform public.movein_transition(d.id, 'DEPOSIT_PAID_50'::public.movein_state, 'system', 'paid in full at checkout', null, null);", "status": "ok", "why": "M3: A move paid in full needs no invoice after the accept (E251 transition, still ga"},
-{"id": "BL-AWAMMOVEIN-M3-17", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "values (d.id, 'customer', _user, 'plan_change_requested', d.state, d.state,", "status": "ok", "why": "M3: A change request needs words and is written into the deal history for the team."},
-{"id": "BL-AWAMMOVEIN-M3-18", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "return jsonb_build_object('ok', true, 'unchanged', true, 'reply', 'accept', 'state', d.state);", "status": "ok", "why": "M3: A second click on Accept is not an error and writes nothing."},
-{"id": "BL-AWAMMOVEIN-M3-19", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "'tree_size', size, 'root', public.movein_m3_root252(size), 'path', to_jsonb(public.calendar_record_path249(public.movein_m3_leaves252(size), (l.seq - 1)::int)));", "status": "ok", "why": "M3: A receipt of any line with its RFC 9162 inclusion proof (E249 functions reused, "},
-{"id": "BL-AWAMMOVEIN-M3-20", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "select 'answers_hash_wrong', a.deal_id, 'version ' || a.version::text from public.movein_answers252 a", "status": "ok", "why": "M3: Drift census: a row changed behind the wall is found by its hashes."},
-{"id": "BL-AWAMMOVEIN-M3-21", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "raise exception 'E252 guard: the mailbox rule may not be loosened", "status": "ok", "why": "M3: DDL guard: the mailbox rule may not be loosened, the walls may not be dropped."},
-{"id": "BL-AWAMMOVEIN-M3-22", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "if current_setting('anexo.movein_m3', true) = 'off' then", "status": "ok", "why": "M3: Kill switch for the two doors."},
-{"id": "BL-AWAMMOVEIN-M3-23", "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql", "must": "perform public.org_ledger_append225('sql.install', 'E252',", "status": "ok", "why": "M3: Install line on the E225 ledger with SHA-256 AND SHA-512."},
-{"id": "BL-AWAMMOVEIN-M3-24", "file": "docs/cursor-work/sql/CHECK_E252.sql", "must": "not exists (select 1 from public.movein_m3_drift252())", "status": "ok", "why": "M3: CHECK file: the drift census must be empty on live data."},
-{"id": "BL-AWAMMOVEIN-M3-25", "file": "server/rust/b5_glue.rs", "must": "\"movein.answers.set\" => m3_answers_set(&id, input).await,", "status": "ok", "why": "M3: Rust door movein.answers.set."},
-{"id": "BL-AWAMMOVEIN-M3-26", "file": "server/rust/b5_glue.rs", "must": "\"movein.plan.reply\" => m3_plan_reply(&id, input).await,", "status": "ok", "why": "M3: Rust door movein.plan.reply."},
-{"id": "BL-AWAMMOVEIN-M3-27", "file": "server/rust/b5_glue.rs", "must": "let status = StatusCode::from_u16(c::m3_refusal_status(&code)).unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);", "status": "ok", "why": "M3: A refusal of the database keeps its code and plain sentence and gets its HTTP st"},
-{"id": "BL-AWAMMOVEIN-M3-28", "file": "server/rust/b5_glue.rs", "must": "return fail(StatusCode::SERVICE_UNAVAILABLE, \"not_ready\", \"This step is not available yet. Please try again a little later.\");", "status": "ok", "why": "M3: Before E252 is installed the door says not ready, never a made-up success."},
-{"id": "BL-AWAMMOVEIN-M3-29", "file": "server/rust/b5_glue.rs", "must": "crate::sb_rpc(\"movein_m3_view252\", json!({ \"_deal\": id, \"_user\": uid }))", "status": "ok", "why": "M3: movein.deal carries what the person may answer or reply now."},
-{"id": "BL-AWAMMOVEIN-M3-30", "file": "server/rust/b5_core.rs", "must": "pub fn day_shape_ok(s: &str) -> bool {", "status": "ok", "why": "M3: Pure shape rule of a calendar day in Rust."},
-{"id": "BL-AWAMMOVEIN-M3-31", "file": "server/rust/ansign_core.rs", "must": "pub const SIGNED_EXACT_MOVEIN: &[&str] = &[\"/rpc/movein.deal\", \"/rpc/movein.answers.set\", \"/rpc/movein.plan.reply\",", "status": "ok", "why": "M3: The customer Move-In doors travel the signed road: Ed25519 AND ML-DSA-65, HMAC, "},
-{"id": "BL-AWAMMOVEIN-M3-32", "file": "server/rust/ansign_glue.rs", "must": "\\\"price\\\":1,\\\"movein\\\":1,", "status": "ok", "why": "M3: The key page says the engine signs them."},
-{"id": "BL-AWAMMOVEIN-M3-33", "file": "src/lib/answer-verify.ts", "must": "export const MOVEIN_VERIFIED: readonly string[] = [\"movein.deal\", \"movein.answers.set\", \"movein.plan.reply\",", "status": "ok", "why": "M3: The browser list of verified Move-In doors equals the server list."},
-{"id": "BL-AWAMMOVEIN-M3-34", "file": "src/lib/rpc.ts", "must": "if (isMoveinVerified(procedure) && sessionToken.get() && (await engineSignsMovein())) {", "status": "ok", "why": "M3: A verified Move-In write is never repeated on another road after a failed check."},
-{"id": "BL-AWAMMOVEIN-M3-35", "file": "src/lib/movein.ts", "must": "mutationFn: (body) => rpc<M3Saved>(\"movein.answers.set\", body),", "status": "ok", "why": "M3: The hooks call the engine doors only (no older road)."},
-{"id": "BL-AWAMMOVEIN-M3-36", "file": "src/lib/movein-m3.ts", "must": "export function answersFormError(f: AnswersForm, m: MoveInM3): string | null {", "status": "ok", "why": "M3: A typing slip is told before sending, in the database's own sentences."},
-{"id": "BL-AWAMMOVEIN-M3-37", "file": "src/lib/movein-m3.ts", "must": "const a = Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10));", "status": "ok", "why": "M3: Days are read from the text, never the browser clock."},
-{"id": "BL-AWAMMOVEIN-M3-38", "file": "src/lib/movein-m3.ts", "must": "return \"This could not be saved. Please try again.\";", "status": "ok", "why": "M3: A technical error never reaches the customer."},
-{"id": "BL-AWAMMOVEIN-M3-39", "file": "src/components/app/movein/MoveInM3Panel.tsx", "must": "{save.isPending ? \"Saving…\" : \"Save my details\"}", "status": "ok", "why": "M3: The page: Your details form with labels on every field and a 44 px Save button."},
-{"id": "BL-AWAMMOVEIN-M3-40", "file": "src/components/app/movein/MoveInM3Panel.tsx", "must": "{reply.isPending ? \"Saving…\" : \"Accept the plan\"}", "status": "ok", "why": "M3: The page: Accept the plan."},
-{"id": "BL-AWAMMOVEIN-M3-41", "file": "src/components/app/movein/MoveInM3Panel.tsx", "must": "Ask for a change", "status": "ok", "why": "M3: The page: Ask for a change."},
-{"id": "BL-AWAMMOVEIN-M3-42", "file": "src/routes/app.movein.tsx", "must": "{d.id && m3Usable(d.m3) && <MoveInM3Panel dealId={d.id} m3={d.m3} />}", "status": "ok", "why": "M3: The panel is mounted only for a usable block of the caller's own deal."},
-{"id": "BL-AWAMMOVEIN-M4-1", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "create table if not exists public.movein_stage_ledger253 (", "status": "ok", "why": "every step change is one line of its own chain"},
-{"id": "BL-AWAMMOVEIN-M4-2", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "or new.h512 is distinct from encode(sha512(convert_to(new.prev512 || E'\\n' || t, 'UTF8')), 'hex') then", "status": "ok", "why": "SHA-256 AND SHA-512 checked by the database when a line is written"},
-{"id": "BL-AWAMMOVEIN-M4-3", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "if new.step is distinct from (select m.step::int from public.movein_stage_map251 m where m.state::text = new.to_state) then", "status": "ok", "why": "the step of a line is the step of its state in the 11-step map"},
-{"id": "BL-AWAMMOVEIN-M4-4", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "create trigger movein_stage_watch253 after insert or update of state on public.movein_deals for each row execute function public.movein_stage_watch253();", "status": "ok", "why": "the watcher writes a line for every move of the deal"},
-{"id": "BL-AWAMMOVEIN-M4-5", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "alter table public.movein_deals enable always trigger movein_stage_watch253;", "status": "ok", "why": "the watcher is ENABLE ALWAYS"},
-{"id": "BL-AWAMMOVEIN-M4-6", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "insert into public.movein_stage_gaps253 (deal_id, to_state, sqlstate) values (new.id, new.state::text, st);", "status": "ok", "why": "a watcher fault never blocks a move; it is kept as a gap row"},
-{"id": "BL-AWAMMOVEIN-M4-7", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "perform public.movein_stage_append253(d.id, 'snapshot', d.last_to, d.state::text);", "status": "ok", "why": "snapshot and repair: a step without its line gets one honest snapshot line"},
-{"id": "BL-AWAMMOVEIN-M4-8", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "sig        text not null check (public.calendar_record_sig_shape249(sig)),", "status": "ok", "why": "a head is kept only with BOTH signatures in shape"},
-{"id": "BL-AWAMMOVEIN-M4-9", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "if _root is distinct from t.root then return jsonb_build_object('ok', false, 'error', 'root_differs'); end if;", "status": "ok", "why": "the database recomputes the root before it keeps a head"},
-{"id": "BL-AWAMMOVEIN-M4-10", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "if top is not null and _size < top then return jsonb_build_object('ok', false, 'error', 'head_goes_back'); end if;", "status": "ok", "why": "heads only grow"},
-{"id": "BL-AWAMMOVEIN-M4-11", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "create or replace function public.movein_chain_ok253(_chain text) returns boolean", "status": "ok", "why": "heads for the two customer chains: steps and answers (M3)"},
-{"id": "BL-AWAMMOVEIN-M4-12", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "select * into h from public.movein_heads253 x where x.chain = 'stage' and x.tree_size >= l.seq order by x.tree_size desc limit 1;", "status": "ok", "why": "the receipt proof is at the newest SIGNED size (proof and head always agree)"},
-{"id": "BL-AWAMMOVEIN-M4-13", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "'path', to_jsonb(public.calendar_record_path249(public.movein_stage_leaves253(h.tree_size), (l.seq - 1)::int)),", "status": "ok", "why": "RFC 9162 inclusion proof with the E249 functions"},
-{"id": "BL-AWAMMOVEIN-M4-14", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "if _deal is null or _user is null or not exists (select 1 from public.movein_deals d where d.id = _deal and d.user_id = _user) then", "status": "ok", "why": "the owner is re-checked in the database; a foreign deal answers like a missing one"},
-{"id": "BL-AWAMMOVEIN-M4-15", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "create or replace function public.movein_m4_drift253()", "status": "ok", "why": "drift census: a step without its line, a head that does not fit"},
-{"id": "BL-AWAMMOVEIN-M4-16", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "create event trigger movein_m4_guard253 on ddl_command_end when tag in ('ALTER TABLE', 'CREATE TRIGGER', 'CREATE FUNCTION', 'ALTER POLICY', 'DROP POLICY')", "status": "ok", "why": "DDL guard"},
-{"id": "BL-AWAMMOVEIN-M4-17", "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql", "must": "'PARITY: movein_transition, movein_stage251 and the E252 doors are untouched');", "status": "ok", "why": "parity proof"},
-{"id": "BL-AWAMMOVEIN-M4-18", "file": "docs/cursor-work/sql/CHECK_E253.sql", "must": "union all select 6, 'a head is kept only with BOTH signatures in shape (Ed25519 AND ML-DSA-65); one signature alone is refused',", "status": "ok", "why": "CHECK file"},
-{"id": "BL-AWAMMOVEIN-M4-19", "file": "server/rust/b5_core.rs", "must": "pub const MOVEIN_HEAD_PATH: &str = \"/receipt/movein.head\";", "status": "ok", "why": "the head statement path"},
-{"id": "BL-AWAMMOVEIN-M4-20", "file": "server/rust/b5_core.rs", "must": "format!(\"anexo-movein-head-v1\\n{chain}\\n{size}\\n{root}\\n{last512}\")", "status": "ok", "why": "the head text, equal to SQL and browser"},
-{"id": "BL-AWAMMOVEIN-M4-21", "file": "server/rust/b5_glue.rs", "must": "sig = match crate::ansign_glue::sign_statement(c::MOVEIN_HEAD_PATH, &nonce, text.as_bytes()) {", "status": "ok", "why": "the engine signs the head with Ed25519 AND ML-DSA-65"},
-{"id": "BL-AWAMMOVEIN-M4-22", "file": "server/rust/b5_glue.rs", "must": "match crate::sb_rpc(\"movein_head_store253\", json!({ \"_chain\": chain, \"_size\": size, \"_root\": root, \"_last512\": last512, \"_sig\": sig })).await {", "status": "ok", "why": "the signed head is kept through the database door"},
-{"id": "BL-AWAMMOVEIN-M4-23", "file": "server/rust/b5_glue.rs", "must": "\"movein.receipts\" => m4_receipts(&id, input).await,", "status": "ok", "why": "door movein.receipts"},
-{"id": "BL-AWAMMOVEIN-M4-24", "file": "server/rust/b5_glue.rs", "must": "\"movein.receipt\" => m4_receipt(&id, input).await,", "status": "ok", "why": "door movein.receipt (steps and answers)"},
-{"id": "BL-AWAMMOVEIN-M4-25", "file": "server/rust/ansign_core.rs", "must": "\"/rpc/movein.receipts\", \"/rpc/movein.receipt\"];", "status": "ok", "why": "the receipt doors travel the signed road"},
-{"id": "BL-AWAMMOVEIN-M4-26", "file": "src/lib/answer-verify.ts", "must": "\"movein.receipts\", \"movein.receipt\"];", "status": "ok", "why": "browser list equals server list"},
-{"id": "BL-AWAMMOVEIN-M4-27", "file": "src/lib/movein-receipt.ts", "must": "if (l.text !== stageText(l.seq, deal, l.kind, l.step, l.from, l.to, l.at)) return false;", "status": "ok", "why": "the browser rebuilds the line text itself"},
-{"id": "BL-AWAMMOVEIN-M4-28", "file": "src/lib/movein-receipt.ts", "must": "if (!inclusionOk(k, r.leaf, r.index, r.tree_size, r.root, r.path)) return fail(\"proof\");", "status": "ok", "why": "RFC 9162 proof checked on the device"},
-{"id": "BL-AWAMMOVEIN-M4-29", "file": "src/lib/movein-receipt.ts", "must": "return k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: \"STATEMENT\", path: MOVEIN_HEAD_PATH, nonce: head.root.slice(0, 32), nowS: ts, skewS: 1, body: enc.encode(head.text), header: head.sig }) === 0;", "status": "ok", "why": "BOTH signatures checked by the kernel"},
-{"id": "BL-AWAMMOVEIN-M4-30", "file": "src/components/app/movein/MoveInReceipts.tsx", "must": "<h2 className=\"text-base font-semibold\">Signed receipts</h2>", "status": "ok", "why": "the panel on the customer page"},
-{"id": "BL-AWAMMOVEIN-M4-31", "file": "src/routes/app.movein.tsx", "must": "{d.id && <MoveInReceipts dealId={d.id} />}", "status": "ok", "why": "mounted for every package (no plan limit)"},
-{"id": "BL-AWAMMOVEIN-M4-32", "file": "web-wasm/src/movein_vector.txt", "must": "MOVEIN_DEAL=e2530000-0000-4000-8000-0000000000d1", "status": "ok", "why": "cross vector: a real head signed by the server code, checked by the kernel"},
-{"id": "BL-AWAM-BILL-RCPT-1", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create table if not exists public.billing_paid_keys250 (", "status": "ok", "why": "the Polar engine's public keys are kept in their own registry (gap 3)"},
-{"id": "BL-AWAM-BILL-RCPT-2", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "constraint billing_paid_keys250_kid_is_real check (kid = substr(encode(sha256(ed25519 || ml_dsa_65), 'hex'), 1, 16))", "status": "ok", "why": "the key id is the database's own (SHA-256 over both keys)"},
-{"id": "BL-AWAM-BILL-RCPT-3", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_key_register250(_ed25519 text, _ml_dsa_65 text)", "status": "ok", "why": "the key door: registered only through it"},
-{"id": "BL-AWAM-BILL-RCPT-4", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "perform public.org_ledger_append225('billing.key', 'E250'", "status": "ok", "why": "each new key is one line on the E225 ledger with SHA-256 AND SHA-512"},
-{"id": "BL-AWAM-BILL-RCPT-5", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "raise exception 'E250: a signing key never changes; it is only retired, once' using errcode = 'P0E50';", "status": "ok", "why": "a key never changes, only retired once"},
-{"id": "BL-AWAM-BILL-RCPT-6", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "alter table public.billing_paid_keys250 enable always trigger billing_paid_keys_guard250;", "status": "ok", "why": "the key wall is ENABLE ALWAYS"},
-{"id": "BL-AWAM-BILL-RCPT-7", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "raise exception 'E250: the head is signed by a key that is not registered (or retired)' using errcode = 'P0E50';", "status": "ok", "why": "L1: the head wall refuses a head of an unknown key"},
-{"id": "BL-AWAM-BILL-RCPT-8", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "return jsonb_build_object('ok', false, 'error', 'key_not_registered');", "status": "ok", "why": "L1: the head door refuses a head of an unknown key"},
-{"id": "BL-AWAM-BILL-RCPT-9", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "select h.tree_size, 'head_key_unknown' from public.billing_paid_heads250 h", "status": "ok", "why": "L5: drift census names a head of an unknown key"},
-{"id": "BL-AWAM-BILL-RCPT-10", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_receipts_for250(_user uuid)", "status": "ok", "why": "gap 1: the customer's own receipt list"},
-{"id": "BL-AWAM-BILL-RCPT-11", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_receipt_for250(_user uuid, _intent uuid, _seq bigint default null)", "status": "ok", "why": "gap 1: one receipt, owner re-checked (L3)"},
-{"id": "BL-AWAM-BILL-RCPT-12", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "if not coalesce(found, false) or owner is distinct from _user then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;", "status": "ok", "why": "L3: a foreign payment answers like a missing one"},
-{"id": "BL-AWAM-BILL-RCPT-13", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "if h.tree_size is null then return jsonb_build_object('ok', false, 'error', 'not_signed_yet'); end if;", "status": "ok", "why": "L2: the proof only at a SIGNED head"},
-{"id": "BL-AWAM-BILL-RCPT-14", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "e.kind in ('confirm', 'refund')", "status": "ok", "why": "L4: refund lines get a receipt too"},
-{"id": "BL-AWAM-BILL-RCPT-15", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "'REFUSAL (L1): a head in shape but signed by a key that is not registered');", "status": "ok", "why": "selftest refusal of an unknown key"},
-{"id": "BL-AWAM-BILL-RCPT-16", "file": "docs/cursor-work/sql/CHECK_E250.sql", "must": "union all select 17, 'L1: a head is kept only when its key id is a REGISTERED engine key", "status": "ok", "why": "CHECK row for L1"},
-{"id": "BL-AWAM-BILL-RCPT-17", "file": "server/rust/polar-payment/activate.rs", "must": "select public.billing_paid_key_register250($1, $2)", "status": "ok", "why": "the Polar engine registers its own public keys"},
-{"id": "BL-AWAM-BILL-RCPT-18", "file": "server/rust/billx_core.rs", "must": "\"billing.receipts\", \"billing.receipt\"];", "status": "ok", "why": "the two customer doors in the billing module"},
-{"id": "BL-AWAM-BILL-RCPT-19", "file": "server/rust/billx_core.rs", "must": "pub const POLAR_HEAD_PATH: &str = \"/polar/billing-head\";", "status": "ok", "why": "the signed path of the engine head"},
-{"id": "BL-AWAM-BILL-RCPT-20", "file": "server/rust/billx_glue.rs", "must": "crate::sb_rpc(\"billing_paid_receipt_for250\", args)", "status": "ok", "why": "the receipt door asks E250 with the caller's own id"},
-{"id": "BL-AWAM-BILL-RCPT-21", "file": "server/rust/ansign_core.rs", "must": "pub const SIGNED_EXACT_PRICE: &[&str] = &[\"/rpc/billing.subscription\", \"/rpc/billing.receipts\", \"/rpc/billing.receipt\",", "status": "ok", "why": "gap 1: the doors are on the signed road"},
-{"id": "BL-AWAM-BILL-RCPT-22", "file": "src/lib/answer-verify.ts", "must": "export const PRICE_VERIFIED: readonly string[] = [\"billing.subscription\", \"billing.receipts\", \"billing.receipt\",", "status": "ok", "why": "browser list equals the server list"},
-{"id": "BL-AWAM-BILL-RCPT-23", "file": "src/lib/payment-receipt.ts", "must": "return k.answerVerify({ edPub, pqPub, method: \"STATEMENT\", path: POLAR_HEAD_PATH", "status": "ok", "why": "gap 3: the kernel checks BOTH signatures with the Polar engine's key"},
-{"id": "BL-AWAM-BILL-RCPT-24", "file": "src/lib/payment-receipt.ts", "must": "if (!inclusionOk(k, r.h256, r.index, r.head.tree_size, r.head.root, r.path)) return fail(\"proof\");", "status": "ok", "why": "the RFC 9162 proof is checked on the device"},
-{"id": "BL-AWAM-BILL-RCPT-25", "file": "src/lib/payment-receipt.ts", "must": "return k.sha256Bytes(enc.encode(`${r.prev256}\\n${r.text}`)) === r.h256 && k.sha512Bytes(enc.encode(`${r.prev512}\\n${r.text}`)) === r.h512;", "status": "ok", "why": "SHA-256 AND SHA-512 recomputed on the device"},
-{"id": "BL-AWAM-BILL-RCPT-26", "file": "src/components/app/billing/PaymentReceipts.tsx", "must": "<h3 className=\"ax-heading text-foreground\">Payment receipts</h3>", "status": "ok", "why": "gap 2: the Billing page section"},
-{"id": "BL-AWAM-BILL-RCPT-27", "file": "src/routes/app.billing.tsx", "must": "<PaymentReceipts />", "status": "ok", "why": "mounted on the Billing page for every package"},
-{"id": "BL-AWAM-BILL-RCPT-28", "file": "web-wasm/src/polar_receipt_vector.txt", "must": "\"path\": \"/polar/billing-head\"", "status": "ok", "why": "cross vector: a real E250 receipt, head signed by the Polar engine code"},
-{"id": "BL-AWAM-BILL-RCPT-29", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "return jsonb_build_object('ok', false, 'error', 'another_key_is_active');", "status": "ok", "why": "L6: one active engine key; a stolen service key can not add its own"},
-{"id": "BL-AWAM-BILL-RCPT-30", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "return jsonb_build_object('ok', false, 'error', 'key_differs_from_signed_history');", "status": "ok", "why": "L6: the first key must be the key of the history already signed"},
-{"id": "BL-AWAM-BILL-RCPT-31", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "select coalesce(current_setting('anexo.e250_selftest', true), '') = 'on'", "status": "ok", "why": "L7: an unset setting is false, never null (a null let the check fall through)"},
-{"id": "BL-AWAM-BILL-RCPT-32", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "create or replace function public.billing_paid_key_retire250(_kid text, _reason text)", "status": "ok", "why": "the owner retires a key by hand, never the service role"},
-{"id": "BL-AWAM-BILL-RCPT-33", "file": "server/rust/polar-payment/activate.rs", "must": "insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_key_refused', $1)", "status": "ok", "why": "the engine tells the owner at most once an hour when its key is refused"},
-{"id": "BL-AWAM-BILL-B1-4", "file": "server/rust/ansign_core.rs", "must": "\"/rpc/billing.receipt\", \"/rpc/billing.settle\"];", "status": "ok", "why": "B1 line 26: the engine signs the checkout-done answer with Ed25519 AND ML-DSA-65, HMAC and the SHA-512 seal"},
-{"id": "BL-AWAM-BILL-B1-5", "file": "src/lib/answer-verify.ts", "must": "\"billing.receipt\", \"billing.settle\"];", "status": "ok", "why": "B1 line 26: the browser kernel checks the checkout-done answer; a failed check is Data unavailable, never Bun"},
-{"id": "BL-AWAM-BILL-B1-6", "file": "server/rust/ansign_core.rs", "must": "B1: the checkout-done answer is signed, exact name only", "status": "ok", "why": "B1 line 26: a look-alike name is never signed"},
-{"id": "BL-AWAM-BILL-G11-1", "file": "server/rust/billx_core.rs", "must": "pub const VERIFYING_LATE_MINUTES: u64 = 15;", "status": "ok", "why": "G11 line 3: the customer limit equals the engine alert limit"},
-{"id": "BL-AWAM-BILL-G11-2", "file": "server/rust/billx_core.rs", "must": "pub fn rfc3339_epoch(t: &str) -> Option<i64> {", "status": "ok", "why": "G11 line 4: a database timestamp is read std-only and every bad shape is refused"},
-{"id": "BL-AWAM-BILL-G11-3", "file": "server/rust/billx_core.rs", "must": "if state != \"paid\" && state != \"stuck\" {", "status": "ok", "why": "G11 line 5: only paid and stuck payments wait, the same two states as the engine alert"},
-{"id": "BL-AWAM-BILL-G11-4", "file": "server/rust/billx_core.rs", "must": "matches!(waiting, Some(m) if m >= VERIFYING_LATE_MINUTES)", "status": "ok", "why": "G11 line 6: late from exactly 15 minutes, never before"},
-{"id": "BL-AWAM-BILL-G11-5", "file": "server/rust/billx_glue.rs", "must": "\"waiting_minutes\": waiting, \"late\": c::is_late(waiting)", "status": "ok", "why": "G11 line 7: billing.settle answers the waiting minutes and the late flag, read only"},
-{"id": "BL-AWAM-BILL-G11-6", "file": "server/rust/billx_core.rs", "must": "fn g11_late_rule()", "status": "ok", "why": "G11 line 8: the late rule is tested with known instants and refusals"},
-{"id": "BL-AWAM-BILL-G11-7", "file": "src/lib/checkout-late.ts", "must": "a.late !== true) return false;", "status": "ok", "why": "G11 line 9: the page trusts the answer only when flag and minutes agree and never when settled"},
-{"id": "BL-AWAM-BILL-G11-8", "file": "src/lib/checkout-late.ts", "must": "export const SUPPORT_ADDRESS = \"resolved@anexomail.com\";", "status": "ok", "why": "G11 line 10: one support address in plain words"},
-{"id": "BL-AWAM-BILL-G11-9", "file": "src/routes/checkout.done.tsx", "must": "data-testid=\"checkout-late-line\"", "status": "ok", "why": "G11 line 11: the contact line is on the checkout done page"},
-{"id": "BL-AWAM-BILL-G11-10", "file": "src/routes/checkout.done.tsx", "must": "window.setInterval(async () => {", "status": "ok", "why": "G11 line 12: the page asks again every 15 seconds while the plan is not switched on"},
-{"id": "BL-AWAM-BILL-G11-11", "file": "src/lib/checkout-late.test.ts", "must": "a bad or missing field is never late", "status": "ok", "why": "G11 line 14: the screen rule is tested"},
-{"id": "BL-AWAM-BILL-G11-12", "file": "server/rust/billx_core.rs", "must": "pub fn waiting_minutes_since(state: &str, updated_at: &str, first_paid_at: &str, now_epoch: i64) -> Option<u64> {", "status": "ok", "why": "G11 audit 1: the wait counts from the first paid signal, a re-check of a stuck payment never restarts it"},
-{"id": "BL-AWAM-BILL-G11-13", "file": "server/rust/billx_glue.rs", "must": "billing_paid_events250?select=at&intent_id=eq.{iid}&kind=eq.paid&order=at.asc&limit=1", "status": "ok", "why": "G11 audit 1: billing.settle reads the first paid signal of the caller's own intent"},
-{"id": "BL-AWAM-BILL-G11-14", "file": "src/lib/checkout-late.ts", "must": "export function pollStep(o: { hidden: boolean; elapsedMs: number; lastStatus?: number | null }): \"ask\" | \"skip\" | \"stop\" {", "status": "ok", "why": "G11 audit 2 and 3: no asking while hidden, at most two hours, stop on a refusal"},
-{"id": "BL-AWAM-BILL-G11-15", "file": "src/routes/checkout.done.tsx", "must": "const step = pollStep({ hidden: document.hidden, elapsedMs: Date.now() - startedAt, lastStatus });", "status": "ok", "why": "G11 audit: the checkout page uses the limits"},
-{"id": "BL-AWAM-BILL-G11-16", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "paid_at = coalesce(paid_at, now())  -- L9 (21 Dec 2026)", "status": "ok", "why": "L9: a stuck payment carries paid_at so the Hub count sees it"},
-{"id": "BL-AWAM-BILL-G11-17", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "'repair', 'L9 paid_at from the first paid signal'", "status": "ok", "why": "L9: one-time repair of old stuck intents"},
-{"id": "BL-AWAM-BILL-G11-18", "file": "docs/cursor-work/sql/CHECK_E250.sql", "must": "union all select 21, 'L9: every stuck intent carries paid_at", "status": "ok", "why": "L9: CHECK_E250 row 21"},
-{"id": "BL-AWAM-BILL-G11-19", "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql", "must": "paid15 as (select distinct bi.user_id from public.billing_intents bi where bi.paid_at is not null and bi.paid_at <= now() - interval '15 minutes'", "status": "ok", "why": "G11 Hub: cp.census counts payments received 15 minutes ago or more (paid_at), service not active"},
-{"id": "BL-AWAM-BILL-G11-20", "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD24-check.sql", "must": "G11: nine signals, the ninth is payment received 15 minutes ago or more", "status": "ok", "why": "G11 Hub: AD24-check asserts the ninth signal and that it never exceeds the fourth"},
-{"id": "BL-AWAM-BILL-G11-21", "file": "docs/claude/anexomail-command-center/admin-desk/server/src/customers.rs", "must": "const SIGNALS: [&str; 9] = [\"grace_period\", \"not_active_yet\", \"ended\", \"payment_received_not_active\", \"seats_90\", \"seats_95\", \"storage_90\", \"storage_95\", \"payment_waiting_15_min\"];", "status": "ok", "why": "G11 Hub: the Rust door checks the nine signals"},
-{"id": "BL-AWAM-BILL-G11-22", "file": "founder-web/src/desk/desk_customers_pure.ts", "must": "if (signals.length === SIGNAL_KEYS.length && signals[8].count > signals[3].count) return null;", "status": "ok", "why": "G11 Hub: the screen parser takes the nine signals, the ninth never more than the fourth"},
-{"id": "BL-AWAM-BILL-G11-23", "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql", "must": "paid15org as (select distinct m.org_id from public.org_members m join paid15 p on p.user_id = m.user_id", "status": "ok", "why": "G11 Hub loophole: payer matched through active members when no subscription row exists"},
-  {"id": "BL-AWAM-BILL-G11-24", "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql", "must": "AD24 selftest: the member case (company with no subscription row) is skipped here, the seat wall E238 refuses a member without a package", "status": "ok", "why": "AD24 selftest survives the E238 seat wall in the Supabase editor, the census is never skipped"},
-{"id": "BL-AWAM-BILL-G4-1", "file": "src/lib/plan-setup.ts", "must": "export const SETUP_HEADING = \"Setting up your plan\";", "status": "ok", "why": "G4 Option C heading, his word"},
-{"id": "BL-AWAM-BILL-G4-2", "file": "src/lib/plan-setup.ts", "must": "export const SETUP_BODY = \"We have your payment and are activating your account now.\";", "status": "ok", "why": "G4 Option C line, no time promise"},
-{"id": "BL-AWAM-BILL-G4-3", "file": "src/components/app/PlanSetup.tsx", "must": "data-testid=\"plan-setup\"", "status": "ok", "why": "G4 cinematic setup scene on every package"},
-{"id": "BL-AWAM-BILL-G4-4", "file": "src/components/app/PlanSetup.tsx", "must": "<BrandMark compact home={false}", "status": "ok", "why": "G4 original ANEXOMAIL mark inside the ring"},
-{"id": "BL-AWAM-BILL-G4-5", "file": "src/routes/checkout.done.tsx", "must": "if (view === \"loader\") return <WorkspaceLoader", "status": "ok", "why": "G4 then the original WorkspaceLoader, then the dashboard"},
-{"id": "BL-AWAM-BILL-G4-6", "file": "src/routes/checkout.done.tsx", "must": "<PlanSetup steps={setupSteps(view)}>", "status": "ok", "why": "G4 setup scene wired in checkout done"},
-{"id": "BL-AWAM-BILL-G4-7", "file": "server/rust/polar-payment/mailout.rs", "must": "pub const FROM: &str = \"hello@anexomail.com\";", "status": "ok", "why": "Welcome mail from hello@anexomail.com"},
-{"id": "BL-AWAM-BILL-G4-8", "file": "server/rust/polar-payment/mailout.rs", "must": "where kind = 'welcome' and sent_at is null and attempts < $1", "status": "ok", "why": "Sends the welcome rows phase50 queues, nobody sent them before"},
-{"id": "BL-AWAM-BILL-G4-9", "file": "server/rust/polar-payment/main.rs", "must": "tokio::spawn(mailout::run(state.clone()));", "status": "ok", "why": "Welcome mail task wired by an added line"},
-{"id": "BL-AWAM-BILL-G4-10", "file": "server/rust/polar-payment/deploy.sh", "must": "for f in deadretry.rs sweep.rs intentcheckout.rs mailout.rs; do", "status": "ok", "why": "Install copies mailout.rs"}
-]
+  {
+   "id": "BL-AWAM-TI-98",
+   "file": "src/lib/premium-skin-pure.ts",
+   "must": "\"--cyan-accent\": PREMIUM_COPPER.light,",
+   "status": "ok",
+   "why": "PM-LOOK-1 (his 17 Dec 04:28 word: look at every sidebar section like a CEO, fix any loophole): the cyan accent of the default look (plan label on the dashboard, This device on Account, focus outline) is light copper on Premium."
+  },
+  {
+   "id": "BL-AWAM-TI-99",
+   "file": "src/lib/plan-surface.ts",
+   "must": "export function planDisplayName(plan: string | null | undefined): string | null {",
+   "status": "ok",
+   "why": "PM-LOOK-2: a screen never prints a raw plan id; known ids answer their name, anything else null."
+  },
+  {
+   "id": "BL-AWAM-TI-100",
+   "file": "src/components/app/work/WorkChainBoard.tsx",
+   "must": "{planDisplayName(plan.plan) ?? \"Your plan\"}",
+   "status": "ok",
+   "why": "PM-LOOK-2: Work execution chain showed business_premium raw, now the package name (every package)."
+  },
+  {
+   "id": "BL-AWAM-TI-101",
+   "file": "src/lib/max-dashboard-pure.ts",
+   "must": "hint: planDisplayName(plan) ?? undefined };",
+   "status": "ok",
+   "why": "PM-LOOK-2: Org overview Seats used hint showed business_premium raw, now the package name (every package)."
+  },
+  {
+   "id": "BL-AWAM-TI-102",
+   "file": "src/components/ui/button.tsx",
+   "must": "bg-destructive-fill text-destructive-foreground",
+   "status": "ok",
+   "why": "A11Y-1 (his 17 Dec 04:38 word: fix it): the solid red button carries white text at about 5:1 (WCAG 2.2 AA), every package."
+  },
+  {
+   "id": "BL-AWAM-TI-103",
+   "file": "server/rust/sessx_core.rs",
+   "must": "pub fn trusted_ids(rows: &[(String, Option<i64>)], limit: Option<usize>) -> Vec<String> {",
+   "status": "ok",
+   "why": "O-71 TD-1: sign-in never refused; the oldest devices up to the plan number are trusted."
+  },
+  {
+   "id": "BL-AWAM-TI-104",
+   "file": "server/rust/sessx_core.rs",
+   "must": "\"business_pro\" => Some(50),",
+   "status": "ok",
+   "why": "O-71 TD-2: trusted device numbers equal the plan cards (Basic 2, Pro 4, Business 10, Business Pro 50, Premium and Max no limit)."
+  },
+  {
+   "id": "BL-AWAM-TI-105",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "if sc::untrusted_session_over(created, now_ms) {",
+   "status": "ok",
+   "why": "O-71 TD-3: an untrusted device stays signed in for at most 12 hours (refresh ends it for real)."
+  },
+  {
+   "id": "BL-AWAM-TI-106",
+   "file": "server/rust/device_glue.rs",
+   "must": "return crate::ok(json!({ \"ok\": false, \"error\": \"device_not_trusted\" })).into_response();",
+   "status": "ok",
+   "why": "O-71 TD-4: an untrusted device gets no ANEXOChat device vault entry."
+  },
+  {
+   "id": "BL-AWAM-TI-107",
+   "file": "server/rust/sessx_glue.rs",
+   "must": "let (rows, _) = mark_trust(name_rows(v.get(\"sessions\").cloned().unwrap_or_else(|| json!([]))), limit);",
+   "status": "ok",
+   "why": "O-71 TD-5: session.list marks every device trusted true or false."
+  },
+  {
+   "id": "BL-AWAM-TI-108",
+   "file": "src/lib/trusted-devices-pure.ts",
+   "must": "\"Remove one to trust this device. Until then it stays signed in for up to 12 hours.\"",
+   "status": "ok",
+   "why": "O-71 TD-6: the Account page says his approved words when this device is not trusted."
+  },
+  {
+   "id": "BL-AWAM-TI-109",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"device sessx\"",
+   "status": "ok",
+   "why": "O-71 TD-7: the installer refuses device without sessx."
+  },
+  {
+   "id": "BL-AWAM-BILL-1",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-1 The five routes: B1",
+   "status": "ok",
+   "why": "Billing-sync plan line 1 (his 17 Dec 04:57 word: every line to the gates)."
+  },
+  {
+   "id": "BL-AWAM-BILL-2",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-2 SAME SQL DOORS:",
+   "status": "ok",
+   "why": "Billing-sync plan line 2."
+  },
+  {
+   "id": "BL-AWAM-BILL-3",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-3 BUN RETIRE RULE (his word): a Bun route is retired only when the website does not break and everything runs right",
+   "status": "ok",
+   "why": "Billing-sync plan line 3, his Bun retire word."
+  },
+  {
+   "id": "BL-AWAM-BILL-4",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-4 HASH: a second press of Pay returns the SAME checkout, a second charge never happens",
+   "status": "ok",
+   "why": "Billing-sync plan line 4."
+  },
+  {
+   "id": "BL-AWAM-BILL-5",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-5 LEDGER: every change of an intent's state writes one ledger line carrying SHA-256 AND SHA-512.",
+   "status": "ok",
+   "why": "Billing-sync plan line 5."
+  },
+  {
+   "id": "BL-AWAM-BILL-6",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-6 RULE 52: every answer is signed (Ed25519 AND ML-DSA-65, HMAC-SHA256, SHA-256 + SHA-512 seal)",
+   "status": "ok",
+   "why": "Billing-sync plan line 6."
+  },
+  {
+   "id": "BL-AWAM-BILL-7",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-7 POLAR UNTOUCHED:",
+   "status": "ok",
+   "why": "Billing-sync plan line 7."
+  },
+  {
+   "id": "BL-AWAM-BILL-8",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-8 ORDER: lowest risk first: read-only look, B1, B2, B3 and B4, then B5",
+   "status": "ok",
+   "why": "Billing-sync plan line 8."
+  },
+  {
+   "id": "BL-AWAM-BILL-9",
+   "file": "docs/claude/AWAM-BILLING-SYNC-RUST-PLAN-17DEC.md",
+   "must": "- BILL-9 REAL CHECKOUT TEST BY HIM ONLY: Claude never presses Pay",
+   "status": "ok",
+   "why": "Billing-sync plan line 9."
+  },
+  {
+   "id": "BL-AWAM-TI-110",
+   "file": "server/rust/sessx_glue.rs",
+   "must": "if !sc::may_end(caller, target, false) {",
+   "status": "ok",
+   "why": "O-71 review fix TD-8: an untrusted device cannot sign out a trusted device."
+  },
+  {
+   "id": "BL-AWAM-TI-111",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "return fail(StatusCode::FORBIDDEN, \"device_not_trusted\", crate::sessx_core::NOT_TRUSTED_PASSWORD_MESSAGE);",
+   "status": "ok",
+   "why": "O-71 review fix TD-9: an untrusted device cannot change the password (that would sign the trusted devices out)."
+  },
+  {
+   "id": "BL-AWAM-TI-112",
+   "file": "server/rust/sessx_core.rs",
+   "must": "pub const STALE_DAYS: i64 = 30;",
+   "status": "ok",
+   "why": "O-71 review fix TD-10: a device not seen for 30 days holds no trusted place."
+  },
+  {
+   "id": "BL-AWAM-BILL-S0",
+   "file": "docs/cursor-work/server/polar-paid-look.sh",
+   "must": "DONE (read only, nothing changed)",
+   "status": "ok",
+   "why": "S0 read-only Polar look GREEN by his 20 Dec paste: 56 checkouts, all expired, no paid customer missed."
+  },
+  {
+   "id": "BL-AWAM-BILL-DEC1",
+   "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md",
+   "must": "8. S0 RESULT AND HIS ANSWERS",
+   "status": "ok",
+   "why": "His 20 Dec answers D1 yearly+Move-In auto, D2 old intents abandoned kept, D3 sweep 60 s, written line by line."
+  },
+  {
+   "id": "BL-AWAM-BILL-DEC2",
+   "file": "docs/claude/AWAM-BILLING-AUTO-ACTIVATE-DESIGN-17DEC.md",
+   "must": "the safety sweep runs EVERY 60 SECONDS",
+   "status": "ok",
+   "why": "His 20 Dec word: 1 minute sweep instead of 2."
+  },
+  {
+   "id": "BL-AWAM-BILL-FINAL",
+   "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md",
+   "must": "ROWS 10 AND 11: SUB-PHASES P1..P8",
+   "status": "planned",
+   "why": "his 20 Dec 03:22 haan: one final billing blueprint, P1..P8 with G inside, B1..B5, polar-rust-payment no touch extend only"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-1",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_verdict250(",
+   "status": "planned",
+   "why": "G2 verdict: product, price, currency, amount in minor units"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-2",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create table if not exists public.billing_paid_events250 (",
+   "status": "planned",
+   "why": "G6 once-only table: message id and order id"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-3",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_object_state_guard250()",
+   "status": "planned",
+   "why": "G1 G7 only forward per Polar object by Polar time"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-4",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_confirm250(",
+   "status": "planned",
+   "why": "the confirm door: once, forward, env, verdict, then the untouched billing_intent_confirm"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-5",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_stuck250(",
+   "status": "planned",
+   "why": "P5: a mismatch goes to stuck with alert, log and chain line"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-6",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_abandon250(",
+   "status": "planned",
+   "why": "D2 P3.4 abandon expired checkouts, dry run by default"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-7",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_refund250(",
+   "status": "planned",
+   "why": "G8 refund and chargeback recorded once, nothing deleted"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-8",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_ledger_guard250()",
+   "status": "planned",
+   "why": "P4 chain SHA-256 AND SHA-512 checked by the database"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-9",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_verifying250(",
+   "status": "planned",
+   "why": "G11 verifying census"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-10",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_to_minor250(",
+   "status": "planned",
+   "why": "ISO 4217 minor units by exponent"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-11",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_receipt250(",
+   "status": "planned",
+   "why": "RFC 9162 receipt of a payment with inclusion proof and signed head"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-12",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_head_store250(",
+   "status": "planned",
+   "why": "P4 G3 signed heads stored only through the door"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-13",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_mesh250(",
+   "status": "planned",
+   "why": "old phase49 state mesh extended, never blocks a payment"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-14",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "'PARITY: billing_intent_confirm is untouched'",
+   "status": "planned",
+   "why": "no touch: the old confirm door is proved unchanged"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-15",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create event trigger billing_paid_guard250 on ddl_command_end",
+   "status": "planned",
+   "why": "DDL guard"
+  },
+  {
+   "id": "BL-AWAM-BILL-E250-16",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "polar_env <> _polar_env",
+   "status": "planned",
+   "why": "G10 sandbox and live never mixed"
+  },
+  {
+   "id": "BL-AWAM-BILL-P5-1",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "pub fn verdict(e: &Expected, g: &Got) -> Verdict {",
+   "status": "planned",
+   "why": "P5 G2 verdict, same rule as E250"
+  },
+  {
+   "id": "BL-AWAM-BILL-P5-2",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "pub fn to_minor(amount: &str, currency: &str) -> Option<i64> {",
+   "status": "planned",
+   "why": "ISO 4217 minor units without floating point"
+  },
+  {
+   "id": "BL-AWAM-BILL-P5-3",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "pub fn currency_exponent(currency: &str) -> Option<u32> {",
+   "status": "planned",
+   "why": "same exponent list as billing_currency_units250"
+  },
+  {
+   "id": "BL-AWAM-BILL-P5-4",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "pub fn env_same(engine: &str, intent: Option<&str>) -> bool {",
+   "status": "planned",
+   "why": "G10 sandbox and live never mixed"
+  },
+  {
+   "id": "BL-AWAM-BILL-P6-1",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "pub fn only_forward(prev: Option<Seen>, modified_ms: i64, k: Kind) -> Order {",
+   "status": "planned",
+   "why": "G1 G7 only forward per object, revoked final"
+  },
+  {
+   "id": "BL-AWAM-BILL-P6-2",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "pub fn once_key<'a>(message_id: &'a str",
+   "status": "planned",
+   "why": "G6 once-only key, id shape as the database"
+  },
+  {
+   "id": "BL-AWAM-BILL-P6-3",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "Kind::SubCanceled | Kind::OrderRefunded => Access::OnUntilPeriodEnd,",
+   "status": "planned",
+   "why": "canceled and refund keep access to period end (G8)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P6-4",
+   "file": "server/rust/polar-payment/checks.rs",
+   "must": "fn verdict_equals_e250_table()",
+   "status": "planned",
+   "why": "parity table with E250"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-1",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "pub fn verify_file(path: &Path) -> Result<Head, Broken>",
+   "status": "planned",
+   "why": "own journal chain SHA-256 AND SHA-512, any change found"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-2",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "pub fn sign(&self, path: &str, nonce: &str, ts: i64, body: &[u8]) -> Option<String>",
+   "status": "planned",
+   "why": "hybrid seal Ed25519 AND ML-DSA-65, own signature checked again"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-3",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "pub fn sign_db_head(&self, tree_size: i64",
+   "status": "planned",
+   "why": "head of the E250 chain signed off the answer path"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-4",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "fn print_seal_vector_for_the_kernel()",
+   "status": "planned",
+   "why": "cross vector: the browser kernel verifies the engine seal"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-5",
+   "file": "web-wasm/src/answer.rs",
+   "must": "fn the_polar_engine_seal_verifies_in_the_kernel()",
+   "status": "planned",
+   "why": "kernel verifies the Polar entitlement seal, tamper refused"
+  },
+  {
+   "id": "BL-AWAM-BILL-P1-1",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "pub fn plan_for(event_type: &str, payload: &Value) -> Plan",
+   "status": "planned",
+   "why": "Polar order.paid read into one confirm, bad shapes refused before the database"
+  },
+  {
+   "id": "BL-AWAM-BILL-P1-2",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "billing_paid_confirm250($1, $2::uuid",
+   "status": "planned",
+   "why": "the engine calls the E250 door: checks, once-only, then the existing switch-on"
+  },
+  {
+   "id": "BL-AWAM-BILL-P1-3",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "Step::Wait",
+   "status": "planned",
+   "why": "database asleep or E250 missing: the message stays on disk, never lost"
+  },
+  {
+   "id": "BL-AWAM-BILL-P1-4",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "billing_paid_refund250($1, $2, 'refund'",
+   "status": "planned",
+   "why": "refund recorded once, the account runs to the end of its paid time"
+  },
+  {
+   "id": "BL-AWAM-BILL-P1-5",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "fn write_marker(path: &Path, outcome: &str)",
+   "status": "planned",
+   "why": "durable marker: nothing handled twice after a restart"
+  },
+  {
+   "id": "BL-AWAM-BILL-P7-1",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "pub async fn ready(State(_s): State<Arc<AppState>>)",
+   "status": "planned",
+   "why": "/ready/activation: queue on disk, journal, keys, counters"
+  },
+  {
+   "id": "BL-AWAM-BILL-P7-2",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "pub async fn metrics(State(_s): State<Arc<AppState>>)",
+   "status": "planned",
+   "why": "/metrics/activation"
+  },
+  {
+   "id": "BL-AWAM-BILL-P7-3",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "pub async fn keys(State(_s): State<Arc<AppState>>)",
+   "status": "planned",
+   "why": "/keys/activation: the public seal keys for the kernel"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-1",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "ANEXO_ACTIVATION",
+   "status": "planned",
+   "why": "off-switch: switch-ons wait on disk, nothing lost"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-2",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": "tokio::spawn(activate::run(state.clone()));",
+   "status": "planned",
+   "why": "only added line in the existing engine: the activation task"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-3",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": ".route(\"/ready/activation\", get(activate::ready))",
+   "status": "planned",
+   "why": "new paths only, old paths untouched"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-4",
+   "file": "server/rust/polar-payment/deploy.sh",
+   "must": "for f in checks.rs journal.rs activate.rs; do",
+   "status": "planned",
+   "why": "deploy.sh copy line for the three new files"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-5",
+   "file": "server/rust/polar-payment/Cargo.toml",
+   "must": "fips204 = { version = \"0.5\"",
+   "status": "planned",
+   "why": "ML-DSA-65 dependency of the seal"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-6",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "Recovery::NewSegment { kept, broken }",
+   "status": "planned",
+   "why": "a damaged journal never stops the engine: mirror takes over, or a new segment names the damaged files"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-7",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "if let Ok(mut m) = std::fs::OpenOptions::new().create(true).append(true).open(&self.mirror)",
+   "status": "planned",
+   "why": "every journal line is written to two files"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-6",
+   "file": "docs/cursor-work/server/polar-engine-install.sh",
+   "must": "git -C \"$WEB\" archive origin/main server/rust/polar-payment | tar -x -C \"$T\"",
+   "status": "planned",
+   "why": "engine install from origin/main without a git pull"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-1",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "pub const RETRY_WINDOW_MS: i64 = 30 * 24 * 3600 * 1000;",
+   "status": "planned",
+   "why": "a dead message is tried again for 30 days after it arrived, then kept for ever, never deleted"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-2",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "pub const MIN_GAP_MS: i64 = 23 * 3600 * 1000;",
+   "status": "planned",
+   "why": "once a day per file; the tries note in wal/dead_retry survives a restart"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-3",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "match activate::handle_marked(s, &env, \"recovered_from_dead\").await {",
+   "status": "planned",
+   "why": "a message brought back carries the G5 marker recovered_from_dead into E250"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-4",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "pub const SAFETY_COPY_MS: i64 = 12 * 24 * 3600 * 1000;",
+   "status": "planned",
+   "why": "loophole closed: a paid message waiting for activation is copied to wal/dead before the worker's 14-day purge of wal/done"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-5",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": "    tokio::spawn(deadretry::run(state.clone()));",
+   "status": "planned",
+   "why": "wired by added lines only (mod, one spawn, /ready/dead)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-9",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "        if twin_waits {",
+   "status": "planned",
+   "why": "review fix: a safety copy waits while its done/ file is still unhandled, so P1 and P2 never handle one message at once"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-10",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "pub fn is_fresh(last: i64, start: i64, first_ms: i64, now: i64) -> bool {",
+   "status": "planned",
+   "why": "review fix: /ready/dead says 503 when the task died before its first pass"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-11",
+   "file": "server/rust/polar-payment/deadretry.rs",
+   "must": "pub fn orphan_notes(notes: &[String], dead_names: &[String]) -> Vec<String> {",
+   "status": "planned",
+   "why": "review fix: tries notes of files gone from wal/dead (manual replay) are removed, never a message"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-6",
+   "file": "server/rust/polar-payment/walguard.rs",
+   "must": "(StatusCode::SERVICE_UNAVAILABLE, [(\"retry-after\", \"60\")], \"Not stored yet, please deliver again\").into_response()",
+   "status": "planned",
+   "why": "a payment message is never acknowledged unless it is on disk: unwritable journal folder = 503 so Polar delivers again"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-7",
+   "file": "server/rust/polar-payment/walguard.rs",
+   "must": "pub fn spool_write(dir: &Path, name: &str, rec: &Value) -> std::io::Result<PathBuf>",
+   "status": "planned",
+   "why": "a spare copy of the refused message (signature headers and exact bytes, mode 600) and its replay into the same door"
+  },
+  {
+   "id": "BL-AWAM-BILL-P2-8",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": ".layer(axum::middleware::from_fn(walguard::guard))",
+   "status": "planned",
+   "why": "the guard is wired by added lines only (layer, task, /ready/wal)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-7",
+   "file": "server/rust/polar-payment/deploy.sh",
+   "must": "chown -R \"$ENG_UID:$ENG_GID\" \"$WAL_REAL\" \"$KEY_REAL\"",
+   "status": "planned",
+   "why": "the install hands the journal and key folders to the engine's own user and proves it can write"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-8",
+   "file": "server/rust/polar-payment/deploy.sh",
+   "must": "VERDICT: payment journal WRITABLE",
+   "status": "planned",
+   "why": "the install prints the disk state and a WRITABLE or NOT writable verdict"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-9",
+   "file": "docs/cursor-work/server/disk-free.sh",
+   "must": "journalctl --vacuum-size=200M",
+   "status": "planned",
+   "why": "free disk space safely (only self-rebuilding caches and logs) and restart only the Polar engine so its seal keys are made"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-10",
+   "file": "docs/cursor-work/server/bak-move-box.sh",
+   "must": "StrictHostKeyChecking=yes",
+   "status": "planned",
+   "why": "move (never delete for ever) older program install copies of five Anexomail folders to his Storage Box, directly over SSH port 23, SHA-256 checked on the box before a local copy is removed"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-11",
+   "file": "docs/claude/hetzner/HETZNER-STORAGE-BOX-NOTES-20DEC.md",
+   "must": "100 sub-accounts per box",
+   "status": "planned",
+   "why": "his Hetzner Storage Box notes kept in the repo as important"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-12",
+   "file": "docs/cursor-work/server/bak-move-box.sh",
+   "must": "ssh -n",
+   "status": "planned",
+   "why": "rec830: ssh inside the move loop must never read the file list from stdin (first run moved only 1 file)"
+  },
+  {
+   "id": "BL-AWAM-HETZNER-LAST-1",
+   "file": "docs/claude/hetzner/USER-STORAGE-SUBACCOUNT-PAGE-LAST-PHASE.md",
+   "must": "LAST phase of the awam blueprint",
+   "status": "planned",
+   "why": "his 20 Dec 06:48 word: the per-user storage page is the last item, written in the Hetzner folder"
+  },
+  {
+   "id": "BL-AWAM-HETZNER-LAST-2",
+   "file": "docs/claude/hetzner/HETZNER-PLAN-LIMITS-AND-SCALE-20DEC.md",
+   "must": "Har box mein max 100 sub-accounts",
+   "status": "planned",
+   "why": "his 20 Dec word: every line of the Hetzner limits and scale text saved in the Hetzner folder"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-13",
+   "file": "docs/cursor-work/server/bak-move-progress.sh",
+   "must": "READ ONLY",
+   "status": "planned",
+   "why": "progress look while the box move runs (his paste: command stuck)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-14",
+   "file": "docs/cursor-work/server/bak-move-box.sh",
+   "must": "setsid nohup bash",
+   "status": "planned",
+   "why": "rec840: his SSH window dropped during APPLY=1; the move now runs detached with a lock so a dropped connection cannot stop it half way"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-15",
+   "file": "docs/cursor-work/server/bak-move-box.sh",
+   "must": "record FIRST (rec840), then remove",
+   "status": "planned",
+   "why": "rec840: a moved file is listed before its local copy is removed and the list is copied to the box every 25 files, so no removed file is ever without its record"
+  },
+  {
+   "id": "BL-AWAM-BILL-P8-16",
+   "file": "docs/cursor-work/server/bak-move-verify.sh",
+   "must": "READ ONLY",
+   "status": "planned",
+   "why": "rec840: proves file by file that every removed file is on the Storage Box with the same SHA-256 (his word: data lost)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-8",
+   "file": "server/rust/polar-payment/journal.rs",
+   "must": "An EMPTY seed file can only be left by a write that failed",
+   "status": "planned",
+   "why": "seal_keys null after the full disk: an empty seed is kept aside and a fresh seed made; a damaged non-empty seed is still refused"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-1",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "pub fn checkout_due(",
+   "status": "planned",
+   "why": "young checkouts every 60 s, old hourly (D3, G9)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-2",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "billing_paid_abandon250($1::uuid, 'expired', true)",
+   "status": "planned",
+   "why": "expired checkout becomes abandoned, row kept (D2)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-3",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "handle_marked(s, &env, \"recovered_via_poll\")",
+   "status": "planned",
+   "why": "paid order switched on through the same door with marker recovered_via_poll (G5)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-4",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "sorting=-created_at&created_after=",
+   "status": "planned",
+   "why": "one-time orders and more than 100, page by page"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-5",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "pub fn backoff_secs(",
+   "status": "planned",
+   "why": "429 Retry-After obeyed, budget 120 a minute (G9)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-6",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "fn mark_seen(",
+   "status": "planned",
+   "why": "a finished order is noted, no repeated alert"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-7",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "polar_message_missing",
+   "status": "planned",
+   "why": "one alert when Polar's own message had not come"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-8",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "pub fn orders_due(",
+   "status": "planned",
+   "why": "an orders pass cut short is retried (review fix)"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-9",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": ".route(\"/ready/sweep\", get(sweep::ready))",
+   "status": "planned",
+   "why": "readiness numbers only"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-10",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "pub fn order_settled(",
+   "status": "planned",
+   "why": "audit 20 Dec: the poll waits 3 minutes for Polar's own message, no false missing-message alert"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-11",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "pub fn note_blocks(",
+   "status": "planned",
+   "why": "audit 20 Dec G2: a stuck order is tried again after a day"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-12",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "pub fn env_base_ok(",
+   "status": "planned",
+   "why": "audit 20 Dec G10: live and sandbox never mixed in the sweep"
+  },
+  {
+   "id": "BL-AWAM-BILL-P3-13",
+   "file": "server/rust/polar-payment/sweep.rs",
+   "must": "NO REFUND IS OFFERED",
+   "status": "planned",
+   "why": "his 20 Dec word: no refund is offered; a refunded order is never taken by the poll"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4-9",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "polar_seal_stopped",
+   "status": "planned",
+   "why": "audit 20 Dec G3: signing that stopped tells the owner"
+  },
+  {
+   "id": "BL-AWAM-BILL-P1-6",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "polar_payment_verifying_15m",
+   "status": "planned",
+   "why": "audit 20 Dec G11: a paid signal waiting over 15 minutes tells the owner"
+  },
+  {
+   "id": "BL-AWAM-BILL-B1-1",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub fn settle_view(",
+   "status": "planned",
+   "why": "B1: the checkout done door only reads the intent state and says settled or verifying"
+  },
+  {
+   "id": "BL-AWAM-BILL-B1-2",
+   "file": "server/rust/billx_glue.rs",
+   "must": "READ ONLY. No billing_intent_confirm",
+   "status": "planned",
+   "why": "B1: billing.settle no longer calls the old billing_intent_confirm door and never asks Polar"
+  },
+  {
+   "id": "BL-AWAM-BILL-B1-3",
+   "file": "server/rust/billx_glue.rs",
+   "must": "\"verifying\": verifying",
+   "status": "planned",
+   "why": "B1 and G4: the answer carries the verifying line for the screen"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-1",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "pg_advisory_xact_lock(hashtext('intentcheckout:'",
+   "status": "planned",
+   "why": "one lock per intent: a double click never opens two checkouts"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-2",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "s.products.get(key) == Some(p)",
+   "status": "planned",
+   "why": "the intent's product must equal the engine's own list (fail closed)"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-3",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "Existing::Reuse =>",
+   "status": "planned",
+   "why": "an open checkout of the intent is given back, never a second one"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-4",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "price_id = coalesce(price_id, $3)",
+   "status": "planned",
+   "why": "the price id Polar answers is stored for the E250 check (G2)"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-5",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "sweep::env_base_ok(&env, &base)",
+   "status": "planned",
+   "why": "live and sandbox never mixed (G10)"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-6",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "return_to={}\", app_url.trim_end_matches('/'), enc(return_to)",
+   "status": "planned",
+   "why": "the return path is encoded, it cannot add parameters"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-7",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": ".route(intentcheckout::PATH, post(intentcheckout::create))",
+   "status": "planned",
+   "why": "the door sits behind the signed internal gate"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-8",
+   "file": "server/rust/billx_glue.rs",
+   "must": "\"billing.intent\" => {",
+   "status": "planned",
+   "why": "B3 Rust door: intent first, then the engine"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-9",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub fn never_fallback(status: u16) -> u16",
+   "status": "planned",
+   "why": "after the intent exists no answer sends the browser on to Bun"
+  },
+  {
+   "id": "BL-AWAM-BILL-B3-10",
+   "file": "src/components/site/PlanCheckoutButton.tsx",
+   "must": "await rpcOrRest<CheckoutAnswer>(rustDoor",
+   "status": "planned",
+   "why": "the screen asks the Rust door first"
+  },
+  {
+   "id": "BL-AWAM-BILL-B4-1",
+   "file": "server/rust/billpub_glue.rs",
+   "must": "billing_guest_intent_open",
+   "status": "planned",
+   "why": "B4 visitor checkout: guest intent first"
+  },
+  {
+   "id": "BL-AWAM-BILL-B4-2",
+   "file": "server/rust/billpub_core.rs",
+   "must": "pub const PER_ADDR: usize = 5;",
+   "status": "planned",
+   "why": "brake per network address and for the whole site"
+  },
+  {
+   "id": "BL-AWAM-BILL-B4-3",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"billpub\": {\"public\": True",
+   "status": "planned",
+   "why": "the public module in the installer"
+  },
+  {
+   "id": "BL-AWAM-BILL-RET-1",
+   "file": "server/routes/billing-sync.ts",
+   "must": "return res.status(410).json({ error: \"moved_to_rust\", use: \"billing.settle\" });",
+   "status": "planned",
+   "why": "B1 Bun intent route retired, his 20 Dec word"
+  },
+  {
+   "id": "BL-AWAM-BILL-RET-2",
+   "file": "server/routes/billing-sync.ts",
+   "must": "verifying: [\"open\", \"paid\", \"stuck\"].includes(String(intent.state)),",
+   "status": "planned",
+   "why": "Bun settle fallback read only, no old-door confirm"
+  },
+  {
+   "id": "BL-AWAM-BILL-RET-3",
+   "file": "server/routes/billing-sync.ts",
+   "must": "use: \"polar engine sweep (P3)\"",
+   "status": "planned",
+   "why": "B2 Bun cron route retired"
+  },
+  {
+   "id": "BL-AWAM-BILL-CHAIN",
+   "file": "docs/claude/AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md",
+   "must": "PACKAGE CHAIN (his 20 Dec 2026 22:13 word)",
+   "status": "planned",
+   "why": "Basic -> Pro -> Business -> Business Pro -> Premium -> Max"
+  },
+  {
+   "id": "BL-AWAM-BILL-SPEED-1",
+   "file": "src/lib/rpc.ts",
+   "must": "DIRECT_PROCS.has(procedure) ? null : await kernelRpc",
+   "status": "planned",
+   "why": "checkout goli speed, his 20 Dec word"
+  },
+  {
+   "id": "BL-AWAM-BILL-SPEED-2",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "the log row is written after the answer",
+   "status": "planned",
+   "why": "checkout goli speed, his 20 Dec word"
+  },
+  {
+   "id": "BL-AWAM-BILL-SPEED-3",
+   "file": "src/routes/__root.tsx",
+   "must": "{ rel: \"preconnect\", href: \"https://polar.sh\" }",
+   "status": "planned",
+   "why": "checkout goli speed, his 20 Dec word"
+  },
+  {
+   "id": "BL-AWAM-BILL-SPEED-4",
+   "file": "src/components/site/PlanCheckoutButton.tsx",
+   "must": "if (CHECKOUT_VIA_RUST) warmKernel();",
+   "status": "planned",
+   "why": "checkout over WebTransport, kernel woken early, his 22:47 word"
+  },
+  {
+   "id": "BL-AWAM-BILL-SPEED-5",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "intentcheckout timing: db_before_polar_ms=",
+   "status": "planned",
+   "why": "timing line, milliseconds only"
+  },
+  {
+   "id": "BL-AWAM-BILL-B5-1",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub fn change_step(target: &Product, active: &[(String, String)]) -> ChangeStep",
+   "status": "planned",
+   "why": "B5: only PLAN subscriptions count (Bun read the newest of any kind and could bill twice)"
+  },
+  {
+   "id": "BL-AWAM-BILL-B5-2",
+   "file": "server/rust/billx_glue.rs",
+   "must": "async fn record_replacement(uid: &str, old_sub: &str, target: &c::Product, intent_id: &str, checkout_id: &str) -> bool",
+   "status": "planned",
+   "why": "B5: the replaces row is written before the URL is handed out"
+  },
+  {
+   "id": "BL-AWAM-BILL-B5-3",
+   "file": "server/rust/billx_glue.rs",
+   "must": "\"billing.changePlan\" => {",
+   "status": "planned",
+   "why": "B5: plan change door on the Rust engine"
+  },
+  {
+   "id": "BL-AWAM-BILL-B5-4",
+   "file": "src/components/site/PlanCheckoutButton.tsx",
+   "must": "? \"billing.changePlan\"",
+   "status": "planned",
+   "why": "B5: the screen asks the Rust door first"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-1",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create trigger movein_intake_trg251 after insert or update of state, user_id on public.billing_intents",
+   "status": "ok",
+   "why": "M1 E251: A paid Move-In opens its deal by itself: the trigger on billing_intents (his line 1)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-2",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "alter table public.billing_intents enable always trigger movein_intake_trg251",
+   "status": "ok",
+   "why": "M1 E251: The trigger is ENABLE ALWAYS: replica mode does not bypass it (his line 1)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-3",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "perform pg_advisory_xact_lock(hashtextextended('movein_intake251:' || _intent::text, 0));",
+   "status": "ok",
+   "why": "M1 E251: One advisory lock per intent (his line 1)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-4",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create unique index if not exists movein_deals_source_intent251 on public.movein_deals (source_intent_id)",
+   "status": "ok",
+   "why": "M1 E251: ONE deal per paid intent: unique index, a database wall (his line 1)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-5",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "v_paid_minor := public.billing_to_minor250(coalesce(i.amount_paid, i.amount_expected), i.currency);",
+   "status": "ok",
+   "why": "M1 E251: The payment is matched to the band price in pence: E250 billing_to_minor250 (ISO 4217) reused (his line 2)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-6",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "values ('critical', 'movein_payment_review',",
+   "status": "ok",
+   "why": "M1 E251: A wrong amount opens no deal: a critical review alert (his line 2)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-7",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "perform public.movein_sync_payments(v_deal);",
+   "status": "ok",
+   "why": "M1 E251: Both phase37 legs paid by the one payment through the existing movein_sync_payments, unchanged (his line 3)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-8",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "update public.movein_payments m set state = 'paid', covered_intent_id = _intent",
+   "status": "ok",
+   "why": "M1 E251: The final leg says the same full payment covered it (phase38 one-intent-per-leg kept) (his line 3)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-9",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "v_month := public.movein_free_month251(v_start, 12, v_deal);",
+   "status": "ok",
+   "why": "M1 E251: Slot: the first free month inside 12 months (his line 4)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-10",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "v_book := public.movein_book_slot(v_deal, coalesce(v_month, v_start));",
+   "status": "ok",
+   "why": "M1 E251: Slot booked by the existing movein_book_slot, unchanged (his line 4)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-11",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "v_slot := 'waitlisted'; v_pos := (v_book ->> 'position')::int;",
+   "status": "ok",
+   "why": "M1 E251: Else the waitlist with its position, said plainly (his line 4)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-12",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create table if not exists public.movein_stage_map251 (",
+   "status": "ok",
+   "why": "M1 E251: Step N of 11 for the customer: the steps live as DATA (E226 way) (his line 5)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-13",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "'step', s.step, 'of', 11",
+   "status": "ok",
+   "why": "M1 E251: The customer read shows step N of 11 in plain English (his line 5)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-14",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "or new.h512 is distinct from encode(sha512(convert_to(new.prev512",
+   "status": "ok",
+   "why": "M1 E251: Every step one line on a chain checked with SHA-256 AND SHA-512 (his line 6)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-15",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "'path', to_jsonb(public.calendar_record_path249(public.movein_intake_leaves251(size)",
+   "status": "ok",
+   "why": "M1 E251: RFC 9162 Merkle receipt with the E249 functions reused (his line 6)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-16",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "if not public.calendar_record_sig_shape249(new.sig) then raise exception 'E251: both signatures",
+   "status": "ok",
+   "why": "M1 E251: Signed heads stored only with Ed25519 AND ML-DSA-65 in shape (his line 6)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-17",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "if tg_op = 'UPDATE' and old.user_id is null and new.user_id is not null then",
+   "status": "ok",
+   "why": "M1 E251: Guest checkout: the deal joins the account when it is claimed, a second trigger branch (his line 7)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-18",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create or replace function public.movein_intake_repair251(_apply boolean default false",
+   "status": "ok",
+   "why": "M1 E251: No payment is lost: the repair sweep, dry run first (his line 8)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-19",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create or replace function public.movein_intake_drift251()",
+   "status": "ok",
+   "why": "M1 E251: Drift census (his line 8)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-20",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "alter table public.movein_intake_ledger251 force row level security;",
+   "status": "ok",
+   "why": "M1 E251: Walls: forced RLS (his line 9)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-21",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "as restrictive for all to anon, authenticated using (false) with check (false)",
+   "status": "ok",
+   "why": "M1 E251: Walls: RESTRICTIVE deny for client roles (his line 9)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-22",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create event trigger movein_intake_guard251 on ddl_command_end",
+   "status": "ok",
+   "why": "M1 E251: Walls: DDL guard (his line 9)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-23",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "raise exception 'E251: a Move-In chain line is never changed or removed'",
+   "status": "ok",
+   "why": "M1 E251: Walls: no line is ever changed or removed (his line 9)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-24",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "'PARITY: billing_intent_confirm, movein_attach_intent, movein_sync_payments, movein_book_slot, movein_open_deal, movein_transition are untouched'",
+   "status": "ok",
+   "why": "M1 E251: Parity proof: phase37, phase39 and billing_intent_confirm stay exactly as they were (his line 10)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-25",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create or replace function pg_temp.e251_refused(_sql text, _state text)",
+   "status": "ok",
+   "why": "M1 E251: Selftest with refusal tests (his line 10)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-26",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create table if not exists public.movein_intake251 (",
+   "status": "ok",
+   "why": "M1 E251: The file runs twice: once only by the intake record (his line 10)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-27",
+   "file": "docs/cursor-work/sql/CHECK_E251.sql",
+   "must": "not exists (select 1 from public.movein_intake_drift251())",
+   "status": "ok",
+   "why": "M1 E251: Reverse test: the CHECK demands an empty drift census (his line 10)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-28",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "current_setting('anexo.movein_intake_pause', true) = 'on'",
+   "status": "ok",
+   "why": "M1 E251: Kill switch (Rule 52 L)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-29",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create trigger movein_deals_paid_wall251 before update or delete on public.movein_deals",
+   "status": "ok",
+   "why": "M1 E251: A paid deal and its money link never change (Rule 52 L)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-30",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "raise warning 'E251: the Move-In fault line could not be written",
+   "status": "ok",
+   "why": "M1 E251: A fault never blocks the payment (Rule 52 L)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-31",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "perform public.org_ledger_append225('sql.install', 'E251'",
+   "status": "ok",
+   "why": "M1 E251: Install line on the E225 ledger with SHA-256 AND SHA-512 (Rule 52 S)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-32",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "if k.intent_id is not null then",
+   "status": "ok",
+   "why": "M1 E251: Web search, Stripe Fulfill orders and Polar order.paid: fulfil once, a second call answers the first"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-33",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "create or replace function public.movein_band_floor251(_band text)",
+   "status": "ok",
+   "why": "M1 E251: Web search, Google Workspace migration guide: scope first, the mailbox count starts at the band floor until the customer answers"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M1-34",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "next_text  text not null check",
+   "status": "ok",
+   "why": "M1 E251: Web search, Microsoft FastTrack: the customer sees the step and the next action"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-1",
+   "file": "src/lib/movein-stage.ts",
+   "must": "`Step ${s.step} of ${MOVEIN_TOTAL_STEPS}`",
+   "status": "ok",
+   "why": "M2: Step N of 11 heading"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-2",
+   "file": "src/lib/movein-stage.ts",
+   "must": "s.step === 0 ? s.title",
+   "status": "ok",
+   "why": "M2: on hold word"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-3",
+   "file": "src/lib/movein-stage.ts",
+   "must": "Array.from({ length: MOVEIN_TOTAL_STEPS }",
+   "status": "ok",
+   "why": "M2: eleven segments"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-4",
+   "file": "src/lib/movein-stage.ts",
+   "must": "s.of === MOVEIN_TOTAL_STEPS",
+   "status": "ok",
+   "why": "M2: shape guard in the screen"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-5",
+   "file": "src/lib/movein-stage.ts",
+   "must": "in the queue for the next free month",
+   "status": "ok",
+   "why": "M2: slot line"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-6",
+   "file": "server/rust/b5_core.rs",
+   "must": "pub fn stage_shape_ok",
+   "status": "ok",
+   "why": "M2: Rust shape guard"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-7",
+   "file": "server/rust/b5_core.rs",
+   "must": "\"customer\" => \"Waiting for you\"",
+   "status": "ok",
+   "why": "M2: waiting words"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-8",
+   "file": "server/rust/b5_core.rs",
+   "must": "pub fn steps_done",
+   "status": "ok",
+   "why": "M2: progress count"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-9",
+   "file": "server/rust/b5_glue.rs",
+   "must": "sb_rpc(\"movein_stage251\"",
+   "status": "ok",
+   "why": "M2: door adds stage"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-10",
+   "file": "server/rust/b5_glue.rs",
+   "must": "if c::stage_shape_ok(step, of)",
+   "status": "ok",
+   "why": "M2: ownership first, shape second"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-11",
+   "file": "server/rust/b5_glue.rs",
+   "must": "if let Ok(s) = crate::sb_rpc(\"movein_stage251\"",
+   "status": "ok",
+   "why": "M2: fail soft"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-12",
+   "file": "src/lib/movein.ts",
+   "must": "stage?: MoveInStage | null",
+   "status": "ok",
+   "why": "M2: type, fallback safe"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-13",
+   "file": "src/routes/app.movein.tsx",
+   "must": "stageUsable(d.stage)",
+   "status": "ok",
+   "why": "M2: screen guard"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-14",
+   "file": "src/routes/app.movein.tsx",
+   "must": "aria-current={s === \"current\" ? \"step\" : undefined}",
+   "status": "ok",
+   "why": "M2: Web search: W3C and eBay step indicator accessibility"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-15",
+   "file": "src/routes/app.movein.tsx",
+   "must": "aria-label=\"Eleven steps\"",
+   "status": "ok",
+   "why": "M2: Web search: ordered list pattern for steps"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-16",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "1, 'Move-In booked'",
+   "status": "ok",
+   "why": "M2: step 1 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-17",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "2, 'Your details'",
+   "status": "ok",
+   "why": "M2: step 2 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-18",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "3, 'Written plan sent'",
+   "status": "ok",
+   "why": "M2: step 3 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-19",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "4, 'Plan accepted'",
+   "status": "ok",
+   "why": "M2: step 4 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-20",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "5, 'Preparing'",
+   "status": "ok",
+   "why": "M2: step 5 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-21",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "6, 'Copying your mail'",
+   "status": "ok",
+   "why": "M2: step 6 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-22",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "7, 'Copy checked'",
+   "status": "ok",
+   "why": "M2: step 7 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-23",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "8, 'Switch date set'",
+   "status": "ok",
+   "why": "M2: step 8 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-24",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "9, 'Switched'",
+   "status": "ok",
+   "why": "M2: step 9 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-25",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "10, 'Checked after the switch'",
+   "status": "ok",
+   "why": "M2: step 10 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-26",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "11, 'Handed over'",
+   "status": "ok",
+   "why": "M2: step 11 title in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-27",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "We confirm your booking and the planning call by email within one working day.",
+   "status": "ok",
+   "why": "M2: step 1 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-28",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Please answer the short questions about your mailboxes, your old provider and your date window.",
+   "status": "ok",
+   "why": "M2: step 2 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-29",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Please read the written plan and accept it, or ask us to change it.",
+   "status": "ok",
+   "why": "M2: step 3 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-30",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "We prepare your new mailboxes. Nothing changes for your team yet.",
+   "status": "ok",
+   "why": "M2: step 4 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-31",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "We create your mailboxes and check access to your old provider.",
+   "status": "ok",
+   "why": "M2: step 5 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-32",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Mail, folders, contacts and calendars are being copied. Your old mailbox keeps working.",
+   "status": "ok",
+   "why": "M2: step 6 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-33",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Every mailbox was counted and checked. We agree the switch date with you.",
+   "status": "ok",
+   "why": "M2: step 7 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-34",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Your switch is booked overnight in the window you chose.",
+   "status": "ok",
+   "why": "M2: step 8 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-35",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "New mail now arrives in ANEXOMAIL. We are checking your domain records.",
+   "status": "ok",
+   "why": "M2: step 9 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-36",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Your domain records read green. We prepare your handover report.",
+   "status": "ok",
+   "why": "M2: step 10 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-37",
+   "file": "docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql",
+   "must": "Your move is complete. The item-by-item move log is in your account.",
+   "status": "ok",
+   "why": "M2: step 11 next text in the map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M2-38",
+   "file": "src/lib/movein-stage.ts",
+   "must": "label: \"Paid in full\"",
+   "status": "ok",
+   "why": "M2: paid in full is one line"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-1",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "select coalesce(_p in ('gmail', 'outlook', 'zoho', 'imap', 'other'), false)",
+   "status": "ok",
+   "why": "M3: The customer names the old provider from a closed list."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-2",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "when _n > public.movein_band_max252(_band) then 'mailboxes_over_band'",
+   "status": "ok",
+   "why": "M3: A mailbox count is taken only inside the paid band; one more is refused, never s"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-3",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "when _from < _today + 7 then 'window_too_soon'",
+   "status": "ok",
+   "why": "M3: The date window: at least 7 days ahead."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-4",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "when _to - _from > 60 then 'window_too_long'",
+   "status": "ok",
+   "why": "M3: The date window: 60 days or less, inside one year."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-5",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "when 'mailboxes_over_band' then 'That is more mailboxes than your booked move covers.",
+   "status": "ok",
+   "why": "M3: Every refusal is plain English with no address (W3C forms: name the field and ho"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-6",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "or new.h512 is distinct from encode(sha512(convert_to(new.prev512 || E'\\n' || t, 'UTF8')), 'hex') then",
+   "status": "ok",
+   "why": "M3: The answers chain: SHA-256 AND SHA-512, checked by the database when a line is w"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-7",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "alter table public.movein_m3_ledger252 enable always trigger movein_m3_ledger_guard252;",
+   "status": "ok",
+   "why": "M3: The chain walls are ENABLE ALWAYS (replica mode does not bypass)."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-8",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "if current_setting('anexo.e252_door', true) is distinct from 'on' then raise exception 'E252: written only through its door'",
+   "status": "ok",
+   "why": "M3: What a customer said is append-only and written only through its door."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-9",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "create unique index if not exists movein_plan_replies252_one_accept on public.movein_plan_replies252 (deal_id) where reply = 'accept';",
+   "status": "ok",
+   "why": "M3: ONE accept per deal is a database wall."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-10",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "select * into d from public.movein_deals x where x.id = _deal and x.user_id = _user for update;",
+   "status": "ok",
+   "why": "M3: The door re-checks the owner in the database under one lock per deal; a foreign "
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-11",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "'from', to_char(_from, 'YYYY-MM-DD'), 'to', to_char(_to, 'YYYY-MM-DD'), 'has_note', nt is not null, 'text256', h256, 'text512', h512));",
+   "status": "ok",
+   "why": "M3: The chain line carries both hashes of the canonical answer text, never the words"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-12",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "tr := public.movein_transition(d.id, 'SCOPE_CONFIRMED'::public.movein_state, 'customer', 'the customer answered the questions'",
+   "status": "ok",
+   "why": "M3: Every state change goes the one phase38 road (movein_transition): questions answ"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-13",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "if ver > 5 then return public.movein_m3_refuse252(d.id, 'answers', 'too_many'); end if;",
+   "status": "ok",
+   "why": "M3: A brake: at most five versions of the answers."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-14",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "and e.detail ->> 'door' = _door and e.at > clock_timestamp() - interval '10 minutes') then",
+   "status": "ok",
+   "why": "M3: ONE refused line per deal and reason in ten minutes (the chain is never flooded)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-15",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "tr := public.movein_transition(d.id, 'PLAN_ACCEPTED'::public.movein_state, 'customer', 'the customer accepted the written plan'",
+   "status": "ok",
+   "why": "M3: Accept moves the deal to Plan accepted through the phase38 road."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-16",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "perform public.movein_transition(d.id, 'DEPOSIT_PAID_50'::public.movein_state, 'system', 'paid in full at checkout', null, null);",
+   "status": "ok",
+   "why": "M3: A move paid in full needs no invoice after the accept (E251 transition, still ga"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-17",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "values (d.id, 'customer', _user, 'plan_change_requested', d.state, d.state,",
+   "status": "ok",
+   "why": "M3: A change request needs words and is written into the deal history for the team."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-18",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "return jsonb_build_object('ok', true, 'unchanged', true, 'reply', 'accept', 'state', d.state);",
+   "status": "ok",
+   "why": "M3: A second click on Accept is not an error and writes nothing."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-19",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "'tree_size', size, 'root', public.movein_m3_root252(size), 'path', to_jsonb(public.calendar_record_path249(public.movein_m3_leaves252(size), (l.seq - 1)::int)));",
+   "status": "ok",
+   "why": "M3: A receipt of any line with its RFC 9162 inclusion proof (E249 functions reused, "
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-20",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "select 'answers_hash_wrong', a.deal_id, 'version ' || a.version::text from public.movein_answers252 a",
+   "status": "ok",
+   "why": "M3: Drift census: a row changed behind the wall is found by its hashes."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-21",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "raise exception 'E252 guard: the mailbox rule may not be loosened",
+   "status": "ok",
+   "why": "M3: DDL guard: the mailbox rule may not be loosened, the walls may not be dropped."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-22",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "if current_setting('anexo.movein_m3', true) = 'off' then",
+   "status": "ok",
+   "why": "M3: Kill switch for the two doors."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-23",
+   "file": "docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql",
+   "must": "perform public.org_ledger_append225('sql.install', 'E252',",
+   "status": "ok",
+   "why": "M3: Install line on the E225 ledger with SHA-256 AND SHA-512."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-24",
+   "file": "docs/cursor-work/sql/CHECK_E252.sql",
+   "must": "not exists (select 1 from public.movein_m3_drift252())",
+   "status": "ok",
+   "why": "M3: CHECK file: the drift census must be empty on live data."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-25",
+   "file": "server/rust/b5_glue.rs",
+   "must": "\"movein.answers.set\" => m3_answers_set(&id, input).await,",
+   "status": "ok",
+   "why": "M3: Rust door movein.answers.set."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-26",
+   "file": "server/rust/b5_glue.rs",
+   "must": "\"movein.plan.reply\" => m3_plan_reply(&id, input).await,",
+   "status": "ok",
+   "why": "M3: Rust door movein.plan.reply."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-27",
+   "file": "server/rust/b5_glue.rs",
+   "must": "let status = StatusCode::from_u16(c::m3_refusal_status(&code)).unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);",
+   "status": "ok",
+   "why": "M3: A refusal of the database keeps its code and plain sentence and gets its HTTP st"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-28",
+   "file": "server/rust/b5_glue.rs",
+   "must": "return fail(StatusCode::SERVICE_UNAVAILABLE, \"not_ready\", \"This step is not available yet. Please try again a little later.\");",
+   "status": "ok",
+   "why": "M3: Before E252 is installed the door says not ready, never a made-up success."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-29",
+   "file": "server/rust/b5_glue.rs",
+   "must": "crate::sb_rpc(\"movein_m3_view252\", json!({ \"_deal\": id, \"_user\": uid }))",
+   "status": "ok",
+   "why": "M3: movein.deal carries what the person may answer or reply now."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-30",
+   "file": "server/rust/b5_core.rs",
+   "must": "pub fn day_shape_ok(s: &str) -> bool {",
+   "status": "ok",
+   "why": "M3: Pure shape rule of a calendar day in Rust."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-31",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub const SIGNED_EXACT_MOVEIN: &[&str] = &[\"/rpc/movein.deal\", \"/rpc/movein.answers.set\", \"/rpc/movein.plan.reply\",",
+   "status": "ok",
+   "why": "M3: The customer Move-In doors travel the signed road: Ed25519 AND ML-DSA-65, HMAC, "
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-32",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "\\\"price\\\":1,\\\"movein\\\":1,",
+   "status": "ok",
+   "why": "M3: The key page says the engine signs them."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-33",
+   "file": "src/lib/answer-verify.ts",
+   "must": "export const MOVEIN_VERIFIED: readonly string[] = [\"movein.deal\", \"movein.answers.set\", \"movein.plan.reply\",",
+   "status": "ok",
+   "why": "M3: The browser list of verified Move-In doors equals the server list."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-34",
+   "file": "src/lib/rpc.ts",
+   "must": "if (isMoveinVerified(procedure) && sessionToken.get() && (await engineSignsMovein())) {",
+   "status": "ok",
+   "why": "M3: A verified Move-In write is never repeated on another road after a failed check."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-35",
+   "file": "src/lib/movein.ts",
+   "must": "mutationFn: (body) => rpc<M3Saved>(\"movein.answers.set\", body),",
+   "status": "ok",
+   "why": "M3: The hooks call the engine doors only (no older road)."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-36",
+   "file": "src/lib/movein-m3.ts",
+   "must": "export function answersFormError(f: AnswersForm, m: MoveInM3): string | null {",
+   "status": "ok",
+   "why": "M3: A typing slip is told before sending, in the database's own sentences."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-37",
+   "file": "src/lib/movein-m3.ts",
+   "must": "const a = Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10));",
+   "status": "ok",
+   "why": "M3: Days are read from the text, never the browser clock."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-38",
+   "file": "src/lib/movein-m3.ts",
+   "must": "return \"This could not be saved. Please try again.\";",
+   "status": "ok",
+   "why": "M3: A technical error never reaches the customer."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-39",
+   "file": "src/components/app/movein/MoveInM3Panel.tsx",
+   "must": "{save.isPending ? \"Saving…\" : \"Save my details\"}",
+   "status": "ok",
+   "why": "M3: The page: Your details form with labels on every field and a 44 px Save button."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-40",
+   "file": "src/components/app/movein/MoveInM3Panel.tsx",
+   "must": "{reply.isPending ? \"Saving…\" : \"Accept the plan\"}",
+   "status": "ok",
+   "why": "M3: The page: Accept the plan."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-41",
+   "file": "src/components/app/movein/MoveInM3Panel.tsx",
+   "must": "Ask for a change",
+   "status": "ok",
+   "why": "M3: The page: Ask for a change."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M3-42",
+   "file": "src/routes/app.movein.tsx",
+   "must": "{d.id && m3Usable(d.m3) && <MoveInM3Panel dealId={d.id} m3={d.m3} />}",
+   "status": "ok",
+   "why": "M3: The panel is mounted only for a usable block of the caller's own deal."
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-1",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "create table if not exists public.movein_stage_ledger253 (",
+   "status": "ok",
+   "why": "every step change is one line of its own chain"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-2",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "or new.h512 is distinct from encode(sha512(convert_to(new.prev512 || E'\\n' || t, 'UTF8')), 'hex') then",
+   "status": "ok",
+   "why": "SHA-256 AND SHA-512 checked by the database when a line is written"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-3",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "if new.step is distinct from (select m.step::int from public.movein_stage_map251 m where m.state::text = new.to_state) then",
+   "status": "ok",
+   "why": "the step of a line is the step of its state in the 11-step map"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-4",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "create trigger movein_stage_watch253 after insert or update of state on public.movein_deals for each row execute function public.movein_stage_watch253();",
+   "status": "ok",
+   "why": "the watcher writes a line for every move of the deal"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-5",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "alter table public.movein_deals enable always trigger movein_stage_watch253;",
+   "status": "ok",
+   "why": "the watcher is ENABLE ALWAYS"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-6",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "insert into public.movein_stage_gaps253 (deal_id, to_state, sqlstate) values (new.id, new.state::text, st);",
+   "status": "ok",
+   "why": "a watcher fault never blocks a move; it is kept as a gap row"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-7",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "perform public.movein_stage_append253(d.id, 'snapshot', d.last_to, d.state::text);",
+   "status": "ok",
+   "why": "snapshot and repair: a step without its line gets one honest snapshot line"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-8",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "sig        text not null check (public.calendar_record_sig_shape249(sig)),",
+   "status": "ok",
+   "why": "a head is kept only with BOTH signatures in shape"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-9",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "if _root is distinct from t.root then return jsonb_build_object('ok', false, 'error', 'root_differs'); end if;",
+   "status": "ok",
+   "why": "the database recomputes the root before it keeps a head"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-10",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "if top is not null and _size < top then return jsonb_build_object('ok', false, 'error', 'head_goes_back'); end if;",
+   "status": "ok",
+   "why": "heads only grow"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-11",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "create or replace function public.movein_chain_ok253(_chain text) returns boolean",
+   "status": "ok",
+   "why": "heads for the two customer chains: steps and answers (M3)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-12",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "select * into h from public.movein_heads253 x where x.chain = 'stage' and x.tree_size >= l.seq order by x.tree_size desc limit 1;",
+   "status": "ok",
+   "why": "the receipt proof is at the newest SIGNED size (proof and head always agree)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-13",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "'path', to_jsonb(public.calendar_record_path249(public.movein_stage_leaves253(h.tree_size), (l.seq - 1)::int)),",
+   "status": "ok",
+   "why": "RFC 9162 inclusion proof with the E249 functions"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-14",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "if _deal is null or _user is null or not exists (select 1 from public.movein_deals d where d.id = _deal and d.user_id = _user) then",
+   "status": "ok",
+   "why": "the owner is re-checked in the database; a foreign deal answers like a missing one"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-15",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "create or replace function public.movein_m4_drift253()",
+   "status": "ok",
+   "why": "drift census: a step without its line, a head that does not fit"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-16",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "create event trigger movein_m4_guard253 on ddl_command_end when tag in ('ALTER TABLE', 'CREATE TRIGGER', 'CREATE FUNCTION', 'ALTER POLICY', 'DROP POLICY')",
+   "status": "ok",
+   "why": "DDL guard"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-17",
+   "file": "docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql",
+   "must": "'PARITY: movein_transition, movein_stage251 and the E252 doors are untouched');",
+   "status": "ok",
+   "why": "parity proof"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-18",
+   "file": "docs/cursor-work/sql/CHECK_E253.sql",
+   "must": "union all select 6, 'a head is kept only with BOTH signatures in shape (Ed25519 AND ML-DSA-65); one signature alone is refused',",
+   "status": "ok",
+   "why": "CHECK file"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-19",
+   "file": "server/rust/b5_core.rs",
+   "must": "pub const MOVEIN_HEAD_PATH: &str = \"/receipt/movein.head\";",
+   "status": "ok",
+   "why": "the head statement path"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-20",
+   "file": "server/rust/b5_core.rs",
+   "must": "format!(\"anexo-movein-head-v1\\n{chain}\\n{size}\\n{root}\\n{last512}\")",
+   "status": "ok",
+   "why": "the head text, equal to SQL and browser"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-21",
+   "file": "server/rust/b5_glue.rs",
+   "must": "sig = match crate::ansign_glue::sign_statement(c::MOVEIN_HEAD_PATH, &nonce, text.as_bytes()) {",
+   "status": "ok",
+   "why": "the engine signs the head with Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-22",
+   "file": "server/rust/b5_glue.rs",
+   "must": "match crate::sb_rpc(\"movein_head_store253\", json!({ \"_chain\": chain, \"_size\": size, \"_root\": root, \"_last512\": last512, \"_sig\": sig })).await {",
+   "status": "ok",
+   "why": "the signed head is kept through the database door"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-23",
+   "file": "server/rust/b5_glue.rs",
+   "must": "\"movein.receipts\" => m4_receipts(&id, input).await,",
+   "status": "ok",
+   "why": "door movein.receipts"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-24",
+   "file": "server/rust/b5_glue.rs",
+   "must": "\"movein.receipt\" => m4_receipt(&id, input).await,",
+   "status": "ok",
+   "why": "door movein.receipt (steps and answers)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-25",
+   "file": "server/rust/ansign_core.rs",
+   "must": "\"/rpc/movein.receipts\", \"/rpc/movein.receipt\"];",
+   "status": "ok",
+   "why": "the receipt doors travel the signed road"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-26",
+   "file": "src/lib/answer-verify.ts",
+   "must": "\"movein.receipts\", \"movein.receipt\"];",
+   "status": "ok",
+   "why": "browser list equals server list"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-27",
+   "file": "src/lib/movein-receipt.ts",
+   "must": "if (l.text !== stageText(l.seq, deal, l.kind, l.step, l.from, l.to, l.at)) return false;",
+   "status": "ok",
+   "why": "the browser rebuilds the line text itself"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-28",
+   "file": "src/lib/movein-receipt.ts",
+   "must": "if (!inclusionOk(k, r.leaf, r.index, r.tree_size, r.root, r.path)) return fail(\"proof\");",
+   "status": "ok",
+   "why": "RFC 9162 proof checked on the device"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-29",
+   "file": "src/lib/movein-receipt.ts",
+   "must": "return k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: \"STATEMENT\", path: MOVEIN_HEAD_PATH, nonce: head.root.slice(0, 32), nowS: ts, skewS: 1, body: enc.encode(head.text), header: head.sig }) === 0;",
+   "status": "ok",
+   "why": "BOTH signatures checked by the kernel"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-30",
+   "file": "src/components/app/movein/MoveInReceipts.tsx",
+   "must": "<h2 className=\"text-base font-semibold\">Signed receipts</h2>",
+   "status": "ok",
+   "why": "the panel on the customer page"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-31",
+   "file": "src/routes/app.movein.tsx",
+   "must": "{d.id && <MoveInReceipts dealId={d.id} />}",
+   "status": "ok",
+   "why": "mounted for every package (no plan limit)"
+  },
+  {
+   "id": "BL-AWAMMOVEIN-M4-32",
+   "file": "web-wasm/src/movein_vector.txt",
+   "must": "MOVEIN_DEAL=e2530000-0000-4000-8000-0000000000d1",
+   "status": "ok",
+   "why": "cross vector: a real head signed by the server code, checked by the kernel"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-1",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create table if not exists public.billing_paid_keys250 (",
+   "status": "ok",
+   "why": "the Polar engine's public keys are kept in their own registry (gap 3)"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-2",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "constraint billing_paid_keys250_kid_is_real check (kid = substr(encode(sha256(ed25519 || ml_dsa_65), 'hex'), 1, 16))",
+   "status": "ok",
+   "why": "the key id is the database's own (SHA-256 over both keys)"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-3",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_key_register250(_ed25519 text, _ml_dsa_65 text)",
+   "status": "ok",
+   "why": "the key door: registered only through it"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-4",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "perform public.org_ledger_append225('billing.key', 'E250'",
+   "status": "ok",
+   "why": "each new key is one line on the E225 ledger with SHA-256 AND SHA-512"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-5",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "raise exception 'E250: a signing key never changes; it is only retired, once' using errcode = 'P0E50';",
+   "status": "ok",
+   "why": "a key never changes, only retired once"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-6",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "alter table public.billing_paid_keys250 enable always trigger billing_paid_keys_guard250;",
+   "status": "ok",
+   "why": "the key wall is ENABLE ALWAYS"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-7",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "raise exception 'E250: the head is signed by a key that is not registered (or retired)' using errcode = 'P0E50';",
+   "status": "ok",
+   "why": "L1: the head wall refuses a head of an unknown key"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-8",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "return jsonb_build_object('ok', false, 'error', 'key_not_registered');",
+   "status": "ok",
+   "why": "L1: the head door refuses a head of an unknown key"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-9",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "select h.tree_size, 'head_key_unknown' from public.billing_paid_heads250 h",
+   "status": "ok",
+   "why": "L5: drift census names a head of an unknown key"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-10",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_receipts_for250(_user uuid)",
+   "status": "ok",
+   "why": "gap 1: the customer's own receipt list"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-11",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_receipt_for250(_user uuid, _intent uuid, _seq bigint default null)",
+   "status": "ok",
+   "why": "gap 1: one receipt, owner re-checked (L3)"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-12",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "if not coalesce(found, false) or owner is distinct from _user then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;",
+   "status": "ok",
+   "why": "L3: a foreign payment answers like a missing one"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-13",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "if h.tree_size is null then return jsonb_build_object('ok', false, 'error', 'not_signed_yet'); end if;",
+   "status": "ok",
+   "why": "L2: the proof only at a SIGNED head"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-14",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "e.kind in ('confirm', 'refund')",
+   "status": "ok",
+   "why": "L4: refund lines get a receipt too"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-15",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "'REFUSAL (L1): a head in shape but signed by a key that is not registered');",
+   "status": "ok",
+   "why": "selftest refusal of an unknown key"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-16",
+   "file": "docs/cursor-work/sql/CHECK_E250.sql",
+   "must": "union all select 17, 'L1: a head is kept only when its key id is a REGISTERED engine key",
+   "status": "ok",
+   "why": "CHECK row for L1"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-17",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "select public.billing_paid_key_register250($1, $2)",
+   "status": "ok",
+   "why": "the Polar engine registers its own public keys"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-18",
+   "file": "server/rust/billx_core.rs",
+   "must": "\"billing.receipts\", \"billing.receipt\"];",
+   "status": "ok",
+   "why": "the two customer doors in the billing module"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-19",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub const POLAR_HEAD_PATH: &str = \"/polar/billing-head\";",
+   "status": "ok",
+   "why": "the signed path of the engine head"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-20",
+   "file": "server/rust/billx_glue.rs",
+   "must": "crate::sb_rpc(\"billing_paid_receipt_for250\", args)",
+   "status": "ok",
+   "why": "the receipt door asks E250 with the caller's own id"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-21",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub const SIGNED_EXACT_PRICE: &[&str] = &[\"/rpc/billing.subscription\", \"/rpc/billing.receipts\", \"/rpc/billing.receipt\",",
+   "status": "ok",
+   "why": "gap 1: the doors are on the signed road"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-22",
+   "file": "src/lib/answer-verify.ts",
+   "must": "export const PRICE_VERIFIED: readonly string[] = [\"billing.subscription\", \"billing.receipts\", \"billing.receipt\",",
+   "status": "ok",
+   "why": "browser list equals the server list"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-23",
+   "file": "src/lib/payment-receipt.ts",
+   "must": "return k.answerVerify({ edPub, pqPub, method: \"STATEMENT\", path: POLAR_HEAD_PATH",
+   "status": "ok",
+   "why": "gap 3: the kernel checks BOTH signatures with the Polar engine's key"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-24",
+   "file": "src/lib/payment-receipt.ts",
+   "must": "if (!inclusionOk(k, r.h256, r.index, r.head.tree_size, r.head.root, r.path)) return fail(\"proof\");",
+   "status": "ok",
+   "why": "the RFC 9162 proof is checked on the device"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-25",
+   "file": "src/lib/payment-receipt.ts",
+   "must": "return k.sha256Bytes(enc.encode(`${r.prev256}\\n${r.text}`)) === r.h256 && k.sha512Bytes(enc.encode(`${r.prev512}\\n${r.text}`)) === r.h512;",
+   "status": "ok",
+   "why": "SHA-256 AND SHA-512 recomputed on the device"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-26",
+   "file": "src/components/app/billing/PaymentReceipts.tsx",
+   "must": "<h3 className=\"ax-heading text-foreground\">Payment receipts</h3>",
+   "status": "ok",
+   "why": "gap 2: the Billing page section"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-27",
+   "file": "src/routes/app.billing.tsx",
+   "must": "<PaymentReceipts />",
+   "status": "ok",
+   "why": "mounted on the Billing page for every package"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-28",
+   "file": "web-wasm/src/polar_receipt_vector.txt",
+   "must": "\"path\": \"/polar/billing-head\"",
+   "status": "ok",
+   "why": "cross vector: a real E250 receipt, head signed by the Polar engine code"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-29",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "return jsonb_build_object('ok', false, 'error', 'another_key_is_active');",
+   "status": "ok",
+   "why": "L6: one active engine key; a stolen service key can not add its own"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-30",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "return jsonb_build_object('ok', false, 'error', 'key_differs_from_signed_history');",
+   "status": "ok",
+   "why": "L6: the first key must be the key of the history already signed"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-31",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "select coalesce(current_setting('anexo.e250_selftest', true), '') = 'on'",
+   "status": "ok",
+   "why": "L7: an unset setting is false, never null (a null let the check fall through)"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-32",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "create or replace function public.billing_paid_key_retire250(_kid text, _reason text)",
+   "status": "ok",
+   "why": "the owner retires a key by hand, never the service role"
+  },
+  {
+   "id": "BL-AWAM-BILL-RCPT-33",
+   "file": "server/rust/polar-payment/activate.rs",
+   "must": "insert into public.payment_alerts (severity, kind, message) values ('high', 'polar_key_refused', $1)",
+   "status": "ok",
+   "why": "the engine tells the owner at most once an hour when its key is refused"
+  },
+  {
+   "id": "BL-AWAM-BILL-B1-4",
+   "file": "server/rust/ansign_core.rs",
+   "must": "\"/rpc/billing.receipt\", \"/rpc/billing.settle\"];",
+   "status": "ok",
+   "why": "B1 line 26: the engine signs the checkout-done answer with Ed25519 AND ML-DSA-65, HMAC and the SHA-512 seal"
+  },
+  {
+   "id": "BL-AWAM-BILL-B1-5",
+   "file": "src/lib/answer-verify.ts",
+   "must": "\"billing.receipt\", \"billing.settle\"];",
+   "status": "ok",
+   "why": "B1 line 26: the browser kernel checks the checkout-done answer; a failed check is Data unavailable, never Bun"
+  },
+  {
+   "id": "BL-AWAM-BILL-B1-6",
+   "file": "server/rust/ansign_core.rs",
+   "must": "B1: the checkout-done answer is signed, exact name only",
+   "status": "ok",
+   "why": "B1 line 26: a look-alike name is never signed"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-1",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub const VERIFYING_LATE_MINUTES: u64 = 15;",
+   "status": "ok",
+   "why": "G11 line 3: the customer limit equals the engine alert limit"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-2",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub fn rfc3339_epoch(t: &str) -> Option<i64> {",
+   "status": "ok",
+   "why": "G11 line 4: a database timestamp is read std-only and every bad shape is refused"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-3",
+   "file": "server/rust/billx_core.rs",
+   "must": "if state != \"paid\" && state != \"stuck\" {",
+   "status": "ok",
+   "why": "G11 line 5: only paid and stuck payments wait, the same two states as the engine alert"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-4",
+   "file": "server/rust/billx_core.rs",
+   "must": "matches!(waiting, Some(m) if m >= VERIFYING_LATE_MINUTES)",
+   "status": "ok",
+   "why": "G11 line 6: late from exactly 15 minutes, never before"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-5",
+   "file": "server/rust/billx_glue.rs",
+   "must": "\"waiting_minutes\": waiting, \"late\": c::is_late(waiting)",
+   "status": "ok",
+   "why": "G11 line 7: billing.settle answers the waiting minutes and the late flag, read only"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-6",
+   "file": "server/rust/billx_core.rs",
+   "must": "fn g11_late_rule()",
+   "status": "ok",
+   "why": "G11 line 8: the late rule is tested with known instants and refusals"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-7",
+   "file": "src/lib/checkout-late.ts",
+   "must": "a.late !== true) return false;",
+   "status": "ok",
+   "why": "G11 line 9: the page trusts the answer only when flag and minutes agree and never when settled"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-8",
+   "file": "src/lib/checkout-late.ts",
+   "must": "export const SUPPORT_ADDRESS = \"resolved@anexomail.com\";",
+   "status": "ok",
+   "why": "G11 line 10: one support address in plain words"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-9",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "data-testid=\"checkout-late-line\"",
+   "status": "ok",
+   "why": "G11 line 11: the contact line is on the checkout done page"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-10",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "window.setInterval(async () => {",
+   "status": "ok",
+   "why": "G11 line 12: the page asks again every 15 seconds while the plan is not switched on"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-11",
+   "file": "src/lib/checkout-late.test.ts",
+   "must": "a bad or missing field is never late",
+   "status": "ok",
+   "why": "G11 line 14: the screen rule is tested"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-12",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub fn waiting_minutes_since(state: &str, updated_at: &str, first_paid_at: &str, now_epoch: i64) -> Option<u64> {",
+   "status": "ok",
+   "why": "G11 audit 1: the wait counts from the first paid signal, a re-check of a stuck payment never restarts it"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-13",
+   "file": "server/rust/billx_glue.rs",
+   "must": "billing_paid_events250?select=at&intent_id=eq.{iid}&kind=eq.paid&order=at.asc&limit=1",
+   "status": "ok",
+   "why": "G11 audit 1: billing.settle reads the first paid signal of the caller's own intent"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-14",
+   "file": "src/lib/checkout-late.ts",
+   "must": "export function pollStep(o: { hidden: boolean; elapsedMs: number; lastStatus?: number | null }): \"ask\" | \"skip\" | \"stop\" {",
+   "status": "ok",
+   "why": "G11 audit 2 and 3: no asking while hidden, at most two hours, stop on a refusal"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-15",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "const step = pollStep({ hidden: document.hidden, elapsedMs: Date.now() - startedAt, lastStatus });",
+   "status": "ok",
+   "why": "G11 audit: the checkout page uses the limits"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-16",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "paid_at = coalesce(paid_at, now())  -- L9 (21 Dec 2026)",
+   "status": "ok",
+   "why": "L9: a stuck payment carries paid_at so the Hub count sees it"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-17",
+   "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql",
+   "must": "'repair', 'L9 paid_at from the first paid signal'",
+   "status": "ok",
+   "why": "L9: one-time repair of old stuck intents"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-18",
+   "file": "docs/cursor-work/sql/CHECK_E250.sql",
+   "must": "union all select 21, 'L9: every stuck intent carries paid_at",
+   "status": "ok",
+   "why": "L9: CHECK_E250 row 21"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-19",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql",
+   "must": "paid15 as (select distinct bi.user_id from public.billing_intents bi where bi.paid_at is not null and bi.paid_at <= now() - interval '15 minutes'",
+   "status": "ok",
+   "why": "G11 Hub: cp.census counts payments received 15 minutes ago or more (paid_at), service not active"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-20",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/checks/AD24-check.sql",
+   "must": "G11: nine signals, the ninth is payment received 15 minutes ago or more",
+   "status": "ok",
+   "why": "G11 Hub: AD24-check asserts the ninth signal and that it never exceeds the fourth"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-21",
+   "file": "docs/claude/anexomail-command-center/admin-desk/server/src/customers.rs",
+   "must": "const SIGNALS: [&str; 9] = [\"grace_period\", \"not_active_yet\", \"ended\", \"payment_received_not_active\", \"seats_90\", \"seats_95\", \"storage_90\", \"storage_95\", \"payment_waiting_15_min\"];",
+   "status": "ok",
+   "why": "G11 Hub: the Rust door checks the nine signals"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-22",
+   "file": "founder-web/src/desk/desk_customers_pure.ts",
+   "must": "if (signals.length === SIGNAL_KEYS.length && signals[8].count > signals[3].count) return null;",
+   "status": "ok",
+   "why": "G11 Hub: the screen parser takes the nine signals, the ninth never more than the fourth"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-23",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql",
+   "must": "paid15org as (select distinct m.org_id from public.org_members m join paid15 p on p.user_id = m.user_id",
+   "status": "ok",
+   "why": "G11 Hub loophole: payer matched through active members when no subscription row exists"
+  },
+  {
+   "id": "BL-AWAM-BILL-G11-24",
+   "file": "docs/claude/anexomail-command-center/admin-desk/sql/AD24.sql",
+   "must": "AD24 selftest: the member case (company with no subscription row) is skipped here, the seat wall E238 refuses a member without a package",
+   "status": "ok",
+   "why": "AD24 selftest survives the E238 seat wall in the Supabase editor, the census is never skipped"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-1",
+   "file": "src/lib/plan-setup.ts",
+   "must": "export const SETUP_HEADING = \"Setting up your plan\";",
+   "status": "ok",
+   "why": "G4 Option C heading, his word"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-2",
+   "file": "src/lib/plan-setup.ts",
+   "must": "export const SETUP_BODY = \"We have your payment and are activating your account now.\";",
+   "status": "ok",
+   "why": "G4 Option C line, no time promise"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-3",
+   "file": "src/components/app/PlanSetup.tsx",
+   "must": "data-testid=\"plan-setup\"",
+   "status": "ok",
+   "why": "G4 cinematic setup scene on every package"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-4",
+   "file": "src/components/app/PlanSetup.tsx",
+   "must": "<BrandMark compact home={false}",
+   "status": "ok",
+   "why": "G4 original ANEXOMAIL mark inside the ring"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-5",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "if (view === \"loader\") return <WorkspaceLoader",
+   "status": "ok",
+   "why": "G4 then the original WorkspaceLoader, then the dashboard"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-6",
+   "file": "src/routes/checkout.done.tsx",
+   "must": "<PlanSetup steps={setupSteps(view)}>",
+   "status": "ok",
+   "why": "G4 setup scene wired in checkout done"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-7",
+   "file": "server/rust/polar-payment/mailout.rs",
+   "must": "pub const FROM: &str = \"hello@anexomail.com\";",
+   "status": "ok",
+   "why": "Welcome mail from hello@anexomail.com"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-8",
+   "file": "server/rust/polar-payment/mailout.rs",
+   "must": "where kind = 'welcome' and sent_at is null and attempts < $1",
+   "status": "ok",
+   "why": "Sends the welcome rows phase50 queues, nobody sent them before"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-9",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": "tokio::spawn(mailout::run(state.clone()));",
+   "status": "ok",
+   "why": "Welcome mail task wired by an added line"
+  },
+  {
+   "id": "BL-AWAM-BILL-G4-10",
+   "file": "server/rust/polar-payment/deploy.sh",
+   "must": "for f in deadretry.rs sweep.rs intentcheckout.rs mailout.rs; do",
+   "status": "ok",
+   "why": "Install copies mailout.rs"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-1",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "create table if not exists public.billing_head_copies254 (",
+   "status": "ok",
+   "why": "P4 copy the head copy table"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-2",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "anexo-billing-head-copy-v1",
+   "status": "ok",
+   "why": "P4 copy the copy text"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-3",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "sq := public.org_ledger_append225('billing.head', h.tree_size::text,",
+   "status": "ok",
+   "why": "P4 copy the writer"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-4",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "E254: the E225 line named by the copy is not the line of this head",
+   "status": "ok",
+   "why": "P4 copy copy wall"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-5",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "create or replace trigger billing_head_copy_after254 after insert on public.billing_paid_heads250",
+   "status": "ok",
+   "why": "P4 copy the watcher"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-6",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "insert into public.billing_head_copy_gaps254 (tree_size, reason) values (new.tree_size, 'copy_switched_off');",
+   "status": "ok",
+   "why": "P4 copy never blocks"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-7",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "create or replace function public.billing_head_copy_catchup254()",
+   "status": "ok",
+   "why": "P4 copy catch-up"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-8",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "select 'head_without_copy', h.tree_size::text from public.billing_paid_heads250 h",
+   "status": "ok",
+   "why": "P4 copy drift census"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-9",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "create or replace function public.billing_head_copy_verify254()",
+   "status": "ok",
+   "why": "P4 copy verify"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-10",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "as restrictive for all to anon, authenticated using (false) with check (false)",
+   "status": "ok",
+   "why": "P4 copy walls and rights"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-11",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "create or replace function public.billing_head_copy_guard254_ddl()",
+   "status": "ok",
+   "why": "P4 copy DDL guard"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-12",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "REVERSE: the drift census names the head without its copy",
+   "status": "ok",
+   "why": "P4 copy selftest reverse"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-13",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "PARITY: the E250 head door, the E250 head guard, head_due and the E225 writer are untouched",
+   "status": "ok",
+   "why": "P4 copy parity"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-14",
+   "file": "docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql",
+   "must": "perform public.org_ledger_append225('sql.install', 'E254'",
+   "status": "ok",
+   "why": "P4 copy install line"
+  },
+  {
+   "id": "BL-AWAM-BILL-P4C-15",
+   "file": "docs/cursor-work/sql/CHECK_E254.sql",
+   "must": "every copy line on E225 carries the head''s size, root, last SHA-512 and key id",
+   "status": "ok",
+   "why": "P4 copy check file"
+  }
+ ]
 }
