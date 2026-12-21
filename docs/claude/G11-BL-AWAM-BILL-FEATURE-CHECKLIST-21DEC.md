@@ -32,3 +32,6 @@ G11-15 The Hub shows only a COUNT (payments waiting over 15 minutes), never a na
 
 ## Web search (Rule 52, 21 Dec 2026)
 Help pages of Shopify (troubleshooting checkout payments, pending payments), Redbubble, Novo and Paytm (contacting support for a processing payment): the customer is told the payment is received, that it is still being checked, and when and how to write to support. Applied: the line says the money is safe, gives one address and asks for the sign-up email and the time of payment. Not applied, told: no refund word and no promise of a time (his no-refund law).
+G11-20 L9 CLOSED (his 06:24 word, Hub-first): billing_paid_stuck250 now sets paid_at = coalesce(paid_at, now()) on a stuck payment, so the Hub card "Payment received, service not active" (cp.census, AD24, unchanged) counts it (gate id BL-AWAM-BILL-G11-16)
+G11-21 L9 one-time repair: every stuck intent without paid_at gets the time of its first paid signal, one E250 chain line each, idempotent (gate id BL-AWAM-BILL-G11-17)
+G11-22 CHECK_E250 row 21: no stuck intent without paid_at; Hub side needs NO Hub file change (the system now follows the Hub's own definition) (gate id BL-AWAM-BILL-G11-18)

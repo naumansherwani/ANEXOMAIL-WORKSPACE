@@ -68,6 +68,8 @@ select item, ok from (
          and public.billing_paid_receipts_for250(gen_random_uuid()) -> 'receipts' = '[]'::jsonb
          and not has_function_privilege('authenticated', 'public.billing_paid_receipt_for250(uuid,uuid,bigint)'::regprocedure, 'execute')
          and not has_function_privilege('anon', 'public.billing_paid_receipts_for250(uuid)'::regprocedure, 'execute')
+  union all select 21, 'L9: every stuck intent carries paid_at (Polar said paid), so the Hub count Payment received, service not active sees it',
+         not exists (select 1 from public.billing_intents i where i.state = 'stuck' and i.paid_at is null)
 ) x order by n;
 
 -- information (numbers only)

@@ -89,6 +89,16 @@
 --   (inner, service role), the customer door never does. L3 there was no owner check: billing_paid_receipt250 answers any intent id; the customer door re-checks the owner.
 --   L4 a refund line had no receipt (only confirm); the customer door hands both. L5 the heads drift census did not see a head whose key is unknown; it does now.
 
+-- EDIT 21 Dec 2026 06:2x (his words: "HUB KE MUTABIQ SYSTEM CHALAO ... YEH BUG HAI ... FIX KERO"; "JO LOOPHOLE TUMNE UPER BATYA HAI WOH BHI ISI INSTALL MAIN FIX KERO").
+-- E-SERIES-READ (this edit): the Hub census AD24 (cp.census, Hub lane, counts only: "Payment received, service not active" = billing_intents with paid_at set and
+--   resolved_at empty, for a company whose service is not active), phase43 billing_intent_confirm (sets paid_at = coalesce(paid_at, now()) only on the success road),
+--   phase36 state sync (paid_at not null and no entitlement from this intent = drift), E251 (its trigger watches state and user_id only, never paid_at).
+-- LOOPHOLE L9 CLOSED: a payment Polar reported as PAID that the checks held for review (stuck) never got paid_at, so the Hub's own count of payments received
+--   and not active, and the phase36 drift report, did not see it: exactly the payment that needs a person. Now billing_paid_stuck250 sets
+--   paid_at = coalesce(paid_at, now()) (a stuck intent is always one Polar said was paid; resolved_at stays empty until the account is switched on), and a
+--   one-time repair gives every stuck intent that has no paid_at the time of its FIRST paid signal (billing_paid_events250) or else its updated_at; one chain
+--   line per repaired intent. No Hub file is changed: the Hub reads the same column it always read. CHECK_E250 row 21: no stuck intent without paid_at.
+
 set search_path = public, extensions, pg_temp;
 select set_config('anexo.e250_install', 'on', false);
 
@@ -446,7 +456,8 @@ end $$;
 create or replace function public.billing_paid_stuck250(_r public.billing_intents, _reason text, _detail jsonb, _event text, _source text)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
 begin
-  update public.billing_intents set state = 'stuck', review_reason = left(_reason, 200), last_error = left(_reason, 200), updated_at = now()
+  update public.billing_intents set state = 'stuck', review_reason = left(_reason, 200), last_error = left(_reason, 200), updated_at = now(),
+         paid_at = coalesce(paid_at, now())  -- L9 (21 Dec 2026): Polar said paid, so the Hub's 'Payment received, service not active' count sees it
    where id = _r.id;
   insert into public.payment_alerts (severity, kind, polar_event_id, message)
   values ('critical', 'payment_check_failed', _event, 'paid signal held for review: ' || left(_reason, 120));
@@ -458,6 +469,19 @@ begin
   end if;
   perform public.billing_paid_mesh250(_r.id, 'PAYMENT_REVIEW', _source, null, null);
 end $$;
+
+-- L9 one-time repair (idempotent): a stuck intent with no paid_at gets the time of its first paid signal, else its updated_at; one chain line each
+do $l9$
+declare r record; n int := 0;
+begin
+  for r in select i.id, coalesce((select min(e.at) from public.billing_paid_events250 e where e.intent_id = i.id and e.kind = 'paid'), i.updated_at, now()) as at
+             from public.billing_intents i where i.state = 'stuck' and i.paid_at is null for update loop
+    update public.billing_intents set paid_at = r.at where id = r.id and paid_at is null;
+    perform public.billing_paid_append250(r.id, 'stuck', null, jsonb_build_object('repair', 'L9 paid_at from the first paid signal'));
+    n := n + 1;
+  end loop;
+  if n > 0 then raise notice 'E250 L9: % stuck intent(s) got their paid_at', n; end if;
+end $l9$;
 
 create or replace function public.billing_paid_confirm250(
   _event_id text, _intent uuid default null, _checkout_id text default null, _order_id text default null, _subscription_id text default null,
@@ -1261,6 +1285,8 @@ begin
                               'the intent says stuck with its reason');
       perform pg_temp.e250_ok(exists (select 1 from public.payment_alerts a where a.polar_event_id = 'evt_a1_' || tag and a.kind = 'payment_check_failed'), 'the stuck intent raised a critical alert');
       perform pg_temp.e250_ok((select count(*) from public.billing_paid_ledger250 l where l.intent_id = i1 and l.kind = 'stuck') = 1, 'one stuck line on the chain');
+      perform pg_temp.e250_ok((select paid_at from public.billing_intents where id = i1) is not null and (select resolved_at from public.billing_intents where id = i1) is null,
+                              'L9: a stuck payment carries paid_at and no resolved_at, so the Hub counts it as received and not active');
       -- the same message again changes nothing (G6)
       v := public.billing_paid_confirm250('evt_a1_' || tag, i1, _order_id => 'ord_a1_' || tag, _product_id => 'prod_e250_' || tag, _amount_minor => 4000, _currency => 'GBP');
       perform pg_temp.e250_ok((v ->> 'duplicate')::boolean and (select state from public.billing_intents where id = i1) = 'stuck', 'the same message a second time changes nothing');

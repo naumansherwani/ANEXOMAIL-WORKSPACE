@@ -16934,6 +16934,9 @@
 {"id": "BL-AWAM-BILL-G11-12", "file": "server/rust/billx_core.rs", "must": "pub fn waiting_minutes_since(state: &str, updated_at: &str, first_paid_at: &str, now_epoch: i64) -> Option<u64> {", "status": "ok", "why": "G11 audit 1: the wait counts from the first paid signal, a re-check of a stuck payment never restarts it"},
 {"id": "BL-AWAM-BILL-G11-13", "file": "server/rust/billx_glue.rs", "must": "billing_paid_events250?select=at&intent_id=eq.{iid}&kind=eq.paid&order=at.asc&limit=1", "status": "ok", "why": "G11 audit 1: billing.settle reads the first paid signal of the caller's own intent"},
 {"id": "BL-AWAM-BILL-G11-14", "file": "src/lib/checkout-late.ts", "must": "export function pollStep(o: { hidden: boolean; elapsedMs: number; lastStatus?: number | null }): \"ask\" | \"skip\" | \"stop\" {", "status": "ok", "why": "G11 audit 2 and 3: no asking while hidden, at most two hours, stop on a refusal"},
-{"id": "BL-AWAM-BILL-G11-15", "file": "src/routes/checkout.done.tsx", "must": "const step = pollStep({ hidden: document.hidden, elapsedMs: Date.now() - startedAt, lastStatus });", "status": "ok", "why": "G11 audit: the checkout page uses the limits"}
+{"id": "BL-AWAM-BILL-G11-15", "file": "src/routes/checkout.done.tsx", "must": "const step = pollStep({ hidden: document.hidden, elapsedMs: Date.now() - startedAt, lastStatus });", "status": "ok", "why": "G11 audit: the checkout page uses the limits"},
+{"id": "BL-AWAM-BILL-G11-16", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "paid_at = coalesce(paid_at, now())  -- L9 (21 Dec 2026)", "status": "ok", "why": "L9: a stuck payment carries paid_at so the Hub count sees it"},
+{"id": "BL-AWAM-BILL-G11-17", "file": "docs/cursor-work/sql/E250_billing_paid_checks_once_only.sql", "must": "'repair', 'L9 paid_at from the first paid signal'", "status": "ok", "why": "L9: one-time repair of old stuck intents"},
+{"id": "BL-AWAM-BILL-G11-18", "file": "docs/cursor-work/sql/CHECK_E250.sql", "must": "union all select 21, 'L9: every stuck intent carries paid_at", "status": "ok", "why": "L9: CHECK_E250 row 21"}
 ]
 }
