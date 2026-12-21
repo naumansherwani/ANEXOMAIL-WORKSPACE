@@ -46,7 +46,8 @@ echo "== 7. who calls the Bun minute job (/api/public/billing/sync)"
 echo "== 8. Rust engine answers the billing doors without a sign-in (401 = the engine is up; WITHOUT a sign-in it says 401 for every door, so this does not prove a door exists)"
 for p in billing.subscription billing.state billing.settle billing.intentState; do
   c="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{}' "http://127.0.0.1:3200/rpc/$p" 2>/dev/null)"
-  echo "   $p : ${c:-?}"
+  case "$c" in [0-9][0-9][0-9]) ;; *) c="?" ;; esac
+  echo "   $p : $c"
 done
 
 echo "== 9. Polar payment engine (pm2 state only; its code is never touched)"
