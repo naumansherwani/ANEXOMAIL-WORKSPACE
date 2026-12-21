@@ -1088,7 +1088,10 @@ begin
       execute format('grant execute on function %s to service_role', f.sig);
     end loop;
     for f in select p.oid::regprocedure as sig from pg_proc p where p.pronamespace = 'public'::regnamespace
-               and p.proname in ('billing_paid_append250', 'billing_paid_stuck250', 'billing_paid_mesh250') loop
+               and p.proname in ('billing_paid_append250', 'billing_paid_stuck250', 'billing_paid_mesh250',
+                                 -- L8 (found on his live database 21 Dec): the platform's default privileges hand EXECUTE on every new function to the service role,
+                                 -- so a grant left out is not enough; the owner-only retire door and the selftest switch are taken back from it by name
+                                 'billing_paid_key_retire250', 'billing_key_selftest250') loop
       execute format('revoke all on function %s from service_role', f.sig);
     end loop;
   end if;
