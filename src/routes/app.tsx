@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/app/AppShell";
 import { PlanSurfaceGate } from "@/components/app/PlanSurfaceGate";
+import { BillingAlertBanner } from "@/components/app/billing/BillingAlertBanner";
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
 import { ErrorState } from "@/components/state/StateBlock";
 import { sessionToken } from "@/lib/api";
@@ -158,6 +159,8 @@ function AppLayout() {
           </button>
         </div>
       )}
+      {/* His 22 Dec 2026 word: the paid-until reminder (14, 7, 3, 1 days) shows inside the app, on every page. */}
+      {status === "signed-in" && !preview && <BillingAlertBanner />}
       <PlanSurfaceGate>
         <Outlet />
       </PlanSurfaceGate>

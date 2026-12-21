@@ -20145,6 +20145,20 @@
    "must": "### PRODUCT IDS (his 22 Dec 2026 03:46 paste, in his order)",
    "status": "ok",
    "why": "MAXR R14: the ids saved in the table"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-58",
+   "file": "src/components/app/billing/BillingAlertBanner.tsx",
+   "must": "const text = alertText(level);",
+   "status": "ok",
+   "why": "MAXR his line 19: the paid-until reminder 14, 7, 3, 1 days shows INSIDE the app on every page, not only on Billing"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-59",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "Each period is one single, predictable payment for the months it covers",
+   "status": "ok",
+   "why": "MAXR his example text line 60: the predictable-payment sentence in the Business Max section"
   }
  ]
 }

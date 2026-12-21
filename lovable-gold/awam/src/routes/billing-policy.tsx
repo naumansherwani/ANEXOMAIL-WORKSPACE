@@ -208,6 +208,10 @@ function BillingPolicyPage() {
           and a 6-month period saves {money(rhythmSaving("six_monthly"))} against monthly billing: 25% in both cases.
           Over twelve months that is {money(375000)} less than twelve monthly payments.
         </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Each period is one single, predictable payment for the months it covers, so your finance team can plan with
+          confidence. Your plan is active for the full period you have paid for.
+        </p>
         <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <li>
             <strong className="text-foreground">The two periods take turns.</strong> After a 3-month period, your next

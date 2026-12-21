@@ -133,3 +133,33 @@ Allow plan changes OFF, Allow unit changes OFF, Allow seat management OFF, Allow
 - "Incoming mail is kept while paused" is true because mail delivery does not read the account state; it has not been tried live with a paused company.
 - A paused person who is already inside the workspace is refused by the server doors; the screen sends him to the paused page at the next load.
 - The policy page does not name a trial (none is offered today).
+
+## MATCH OF HIS PASTE (22 Dec 2026 04:24 PKT, "IS MAIN SE KYA KYA AYA HAI REAL CODES MAIN JO NAHI AYA HAI WOH BHI CODES MAIN DALO MATCH KERO")
+| His line | In code | Where |
+|---|---|---|
+| Paid until per company, every payment moves it, advance stacks | YES | E256 max_rhythm_apply256, billing_until_guard256 |
+| No payment after paid until = account stops | YES | E256 account_state edit, stop for buyer and company |
+| Alert 14/7/3/1 IN THE APP | YES (added now) | BillingAlertBanner.tsx on every workspace page + Billing page |
+| Billing page: paid until, next payment and amount, signed receipts | YES | BillingDays.tsx (next Max period and its price), PaymentReceipts.tsx |
+| Block sign + note, loophole closed at screen, Rust, SQL, payment | YES | MaxRhythm.tsx, billx_glue.rs rhythm_gate, E256 wall, switch-on refusal |
+| Polar portal switch off | HIS HANDS | all six switches OFF |
+| Dropdown 3 months first, 6 months second, price and one line change | YES | MaxRhythm.tsx, plans.tsx, index.tsx |
+| Max monthly intact | YES | untouched |
+| a phase43 cycles widened, loophole proof | YES | E256 (extension, the applied file is never edited) |
+| b price rows to the penny | YES | E256 + price wall + price door |
+| c E250 exact pence | YES | E250 reads the intent amount; one penny wrong is not switched on |
+| c later: one mail from billing@ with the receipts | LATER (his launch rule) | Hub mailbox phase |
+| d month starts on the purchase day, day counter, Settings toggle, every package | YES | billing_days256, BillingDays.tsx, BillingDaySettings.tsx |
+| e active until = paid until | YES | E256 |
+| best value not written | YES | test checks every file |
+| Billing Policy page, footer section, card line | YES | billing-policy.tsx, SiteFooter.tsx, PolicyGuidanceLink.tsx |
+| Refund section with reasons | YES, five reasons | billing-policy.tsx #refunds |
+| His own reason (3-day trial) | NOT WRITTEN, ON PURPOSE | no trial is offered today; a page line is a promise (website promises law); goes in the day the trial is live |
+| Example text rewritten for every package, rest in FAQ | YES | billing-policy.tsx, 9 questions; predictable-payment sentence added now |
+| Example text "renews automatically" for Max | CHANGED, ON PURPOSE | a 3-month period renewing as 3 months again would break his strict alternation, so 3/6-month periods end at their period end and the customer pays the other one; monthly and yearly renew automatically |
+| "Contact us at ___" (blank in his text) | hello@anexomail.com | billing-policy.tsx |
+| Strict alternation, database very strict, WASM kernel, hash, double signatures | YES | E256 chains SHA-256 AND SHA-512, signed answer Ed25519 AND ML-DSA-65 checked by the Rust WASM kernel |
+| The older "year" rule (line 21 of the paste) | SUPERSEDED by his own alternation word | both together can not work |
+| D1 mail kept while stopped | YES | mail delivery does not read the account state, so mail keeps arriving; not yet tried live with a paused company |
+| D2, D3, D4 | YES | alternation; no best value; 14/7/3/1 |
+| Five product ids saved | YES | table above, Rust, SQL, installer, shared list, one test keeps them equal |

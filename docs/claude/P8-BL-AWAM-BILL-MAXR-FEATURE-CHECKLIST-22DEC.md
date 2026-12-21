@@ -63,3 +63,5 @@ P8-54 billing-policy.tsx R11: the rest in questions and answers. (gate id BL-AWA
 P8-55 SiteFooter.tsx R9: a separate Billing Policy section in the footer (his verbatim order). (gate id BL-AWAM-BILL-MAXR-55)
 P8-56 billing-rhythm.test.ts test: ids and prices equal everywhere. (gate id BL-AWAM-BILL-MAXR-56)
 P8-57 MAX-BILLING-RHYTHM-RULES-22DEC.md R14: the ids saved in the table. (gate id BL-AWAM-BILL-MAXR-57)
+P8-58 BillingAlertBanner.tsx his line 19: the paid-until reminder (14, 7, 3, 1 days) shows inside the app on every page, with Open Billing; closable for the session. (gate id BL-AWAM-BILL-MAXR-58)
+P8-59 billing-policy.tsx his example text: each period is one single, predictable payment; active for the full period paid. (gate id BL-AWAM-BILL-MAXR-59)

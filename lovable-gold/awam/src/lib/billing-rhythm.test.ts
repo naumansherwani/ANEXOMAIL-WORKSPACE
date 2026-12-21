@@ -97,6 +97,8 @@ describe("Business Max billing rhythm", () => {
     expect(r("src/components/site/MaxRhythm.tsx")).toContain("requireSignIn");
     expect(r("src/routes/app.tsx")).toContain('stop_reason === "paid_until_passed"');
     expect(r("src/routes/trial-ended.tsx")).toContain("Your paid period has ended");
+    expect(r("src/routes/app.tsx")).toContain("<BillingAlertBanner />"); // the reminder shows inside the app, on every page
+    expect(r("src/components/app/billing/BillingAlertBanner.tsx")).toContain("alertText(level)");
   });
 
   test("R2: Max monthly is untouched; R8: best value is never shown", () => {
@@ -118,6 +120,7 @@ describe("Business Max billing rhythm", () => {
     expect(p).toContain("The two periods take turns.");
     expect(p).toContain("Your billing period starts on the day you buy.");
     expect(p).toContain("merchant of record");
+    expect(p).toContain("single, predictable payment");
     expect(p.toLowerCase()).not.toContain("free trial"); // no trial is offered today (website promises law)
     expect(p.toLowerCase()).not.toContain("money back");
     const link = r("src/components/site/PolicyGuidanceLink.tsx");
