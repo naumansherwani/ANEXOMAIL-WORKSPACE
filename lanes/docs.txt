@@ -385,6 +385,7 @@ docs/claude/POLAR-COPY-V6-BUSINESS-PRO.md
 docs/claude/POLAR-COPY-V6-BUSINESS.md
 docs/claude/POLAR-COPY-V6-PRO.md
 docs/claude/POLAR-ENGINE-MAP.md
+docs/claude/POLAR-PREMIUM-MAX-PRODUCTS-22DEC.md
 docs/claude/PP0-FEATURE-INVENTORY-26OCT.md
 docs/claude/PP1-FULL-GATE-TABLE-26OCT.md
 docs/claude/PREMIUM-MAX-PLAN-21NOV.md

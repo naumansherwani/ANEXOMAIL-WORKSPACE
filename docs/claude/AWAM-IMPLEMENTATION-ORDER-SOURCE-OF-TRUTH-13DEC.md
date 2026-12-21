@@ -531,6 +531,7 @@ BUSINESS MAX YEARLY, TWO TRACKS (his 05:32 decision, written line by line; discu
   - Payment road for both parts: bank transfer invoice to his own bank (the 11 Dec design: Hub issues the invoice and reference, marked paid only with his fresh passkey touch, then the E221 contract door switches the account on). A card through Polar only on his word: a card issuer may decline a single charge this large.
   - TRACK B (nine monthly GBP 125,000, months 10 to 12 free) can stay for a company that will not pay in advance.
   - TRACK A (625,000 then four x 125,000) is dropped in this proposal: five charges, harder to explain, no gain over Track C.
+  - DECIDED BY HIS WORD 22 Dec 2026 01:47 PKT (replaces Track C and the proposal above): Business Max = a MONTHLY Polar product GBP 125,000 and a product billed EVERY 6 MONTHS at GBP 562,500 (two charges a year = GBP 1,125,000 = 9 months, 3 months free; Polar has no free months, it is a fixed 25 percent lower price). Business Premium = MONTHLY GBP 21,000 and YEARLY GBP 210,000. Existing checkout used, monthly checkout intact. Pricing page: 'Billed every 6 months' with a note that enquiries go to hello@anexomail.com. Product names, descriptions, metadata, env names and the order of work: docs/claude/POLAR-PREMIUM-MAX-PRODUCTS-22DEC.md. He makes the four products in the Polar sandbox first and sends the ids; wiring only after the ids.
   - Option D, no Max yearly at all: possible; then Max is monthly GBP 125,000 only.
   - Business Premium yearly GBP 210,000 fits in one charge; no tracks needed.
 
