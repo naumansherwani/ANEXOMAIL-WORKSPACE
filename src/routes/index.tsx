@@ -31,11 +31,11 @@ import { ALL_PLAN_CARDS, priceFor, ANNUAL_NOTE, type BillingCycle } from "@/lib/
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
 
 /* Hero trust badges — every claim verifiable, nothing invented. */
-const badges = ["DKIM verified", "DMARC protected", "TLS 1.3"];
+const badges = ["DKIM verified", "DMARC protected", "TLS 1.3", "Post-quantum key exchange", "Passkey sign-in"];
 
 /* Section 8 — compliance strip. Verifiable facts instead of placeholder logos. */
 const compliance = [
-  { k: "TLS 1.3", v: "Strict transport on every hop" },
+  { k: "Signed answers", v: "Workspace answers signed with Ed25519 and ML-DSA-65, checked in your browser before they are shown" },
   { k: "DKIM · SPF · DMARC", v: "Generated per domain, checked continuously" },
   { k: "Owned infrastructure", v: "No third-party mail relay in the path" },
   { k: "One-click export", v: "Mail, contacts and calendar in open formats" },
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Private business email for your company: mail, people, calendar and shared work on one fast surface. We move your company across for you. From £40 per month for the whole company.",
+          "Private business email for your company: mail, people, calendar and shared work on one fast surface. Post-quantum encryption on the connection and passkey sign-in. From £40 per month for the whole company.",
       },
       {
         property: "og:title",
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Mail, people, calendar and shared work on one fast surface — signed with your own name, and moved across for you.",
+          "Mail, people, calendar and shared work on one fast surface — signed with your own name, protected by post-quantum encryption.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -86,7 +86,7 @@ const stamps = [
   {
     code: "TLS 1.3",
     title: "Sealed",
-    detail: "Encrypted in transit and at rest, with strict transport on every hop.",
+    detail: "TLS 1.3 with AES-256 only and a post-quantum key exchange (X25519MLKEM768) on the way to your browser.",
   },
 ];
 
@@ -134,7 +134,7 @@ const keys = [
   {
     icon: History,
     title: "Audit trail",
-    body: "Who read, sent, forwarded, exported — recorded, searchable, exportable.",
+    body: "Access changes, exports and ended sessions — recorded on a tamper-evident chain you can check and export.",
   },
   {
     icon: Lock,
@@ -213,7 +213,7 @@ function Index() {
                 className="mt-8 max-w-lg text-[17px] leading-relaxed text-muted-foreground"
               >
                 Private business email for your company — mail, people, calendar and shared work on
-                one fast surface. And our team moves the whole company across for you.
+                one fast surface.
               </motion.p>
 
               <motion.div

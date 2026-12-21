@@ -788,7 +788,7 @@ b225ec9a7d1647063d805c62cc141925668cef6a555ddf208cbd072d012f721c  awam/src/lib/s
 27f85666459e3a9a5fcbef216393ac8133a7ee3fff9afd7a71ec21e36ef20333  awam/src/lib/signin.test.ts
 ae353262e1c9a57e42226fbcd23bb73d2a79a321cd09fced3d29bd8d99fb3dcf  awam/src/lib/signin.ts
 e4790f01c5617024d1ec80a6872f9bb1e5d1ff0d865864e000f83a3d75cc8a2f  awam/src/lib/signx.ts
-20521549f81e2d0aab701902511f6a3333dc23f82f5cbca00a8b7928fa870833  awam/src/lib/site-i18n-rest.ts
+d3091b84f053be57d74582d0a82f590371c136d28658826ecd7338f7616d8527  awam/src/lib/site-i18n-rest.ts
 0a897723733bdc90c1f5b06ae7cf515193bdc827bb67a9cc78e2bf4a0d6e1eb8  awam/src/lib/site-lock.ts
 c0f62c771d5645dfd767f91b3d78aa88637fc936450038f415b248a17eaf8b2f  awam/src/lib/storage-client.ts
 4c66b5268014cccef50cbb97501411149e5eb514439e323d4e2c20e341f73cd2  awam/src/lib/sun.test.ts
@@ -989,7 +989,7 @@ d06a4a7af147f264112024bfb983567ef64833fa9697f31a47bb9fd8b5cc69d3  founder/src/ro
 2146604b56bdedaf5a46ffaf4a6125de8a4ce08e630cae5da5fd965a552fdeda  founder/src/routes/founderlogin.tsx
 f36d168ae82093573e7ede718cd06c6a4bcf293c5d3881307ae1c9f61634ec4a  awam/src/routes/get-started.tsx
 85f2636bdf8d683dff1213a1ce6e67b2f902a92fde3b86ddd3c725681182c47d  awam/src/routes/health.ts
-30b3f7da8a9d73f66591c670c7a8032a43f1a6551768dd6ecd56f843ae46fc25  awam/src/routes/index.tsx
+7636d517aa75f2c33b75b88985b2bee3d6fbcd07e5066b82dde93288c07f5a54  awam/src/routes/index.tsx
 084983ff425598919fd60801c6f88dc73554320583bd8f83d944c9bb94b278c8  awam/src/routes/join.tsx
 7e2abbe3258413f51b4672258e715047d262eb6893e344dded7910b94789f5d6  awam/src/routes/mail.tsx
 16b5754be17642567fc34f1f571a341c51426daeabda439d33ffb925b8fc8af6  awam/src/routes/migration.tsx

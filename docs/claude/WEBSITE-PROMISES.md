@@ -24,3 +24,10 @@ When a new line is added to any page, add its row here in the same commit.
 | P-PRIO | Landing Enterprise/Priority Support says "a named founder contact" | OPEN (his 11:18: the Desk is independent, Priority Support is answered by the support team from resolved@ with a priority label and the SLA; he must approve the exact new words before the landing line changes; landing UI untouched) |
 
 | P3 UPDATE 22 Dec 2026 | Managed Move-In prices and the move-in sentences on landing, Plans, About, Partners, Enterprise | AWAM site | PARKED BY HIS WORD (21 Dec 22:42): every such line says Coming soon with a blocked cursor until April or May 2027; the promise is not delivered yet and is never shown as available | code: src/lib/coming-soon-pure.ts (PARKED_PRODUCTS), commits 105e91574 and a0125fa11; returns only on his word |
+
+## 22 Dec 2026 landing page lines changed (his 00:31 word: world-advanced text, inspiration from web search, Anexomail original)
+- Hero badges now also say "Post-quantum key exchange" and "Passkey sign-in": PROOF = P6 GREEN (X25519MLKEM768 negotiated on anexomail.com, his paste 11 Dec) and passkeys LIVE.
+- TLS stamp now says "TLS 1.3 with AES-256 only and a post-quantum key exchange (X25519MLKEM768)": PROOF = P6 GREEN (AES-128 and TLS 1.2 refused). The old "at rest" words were removed (not proven).
+- Compliance strip "Signed answers": PROOF = P4 and WT-ALL GREEN (Ed25519 AND ML-DSA-65 checked by the browser kernel on the verified areas).
+- Audit trail card now names only what the tamper-evident ledger records (access changes, exports, ended sessions): PROOF = E224, E231 GREEN. The old "who read" line was removed (not proven).
+- Hero and page description no longer promise that the team moves the company across (Managed Move-In parked, MMI-PRODUCT, April or May 2027).

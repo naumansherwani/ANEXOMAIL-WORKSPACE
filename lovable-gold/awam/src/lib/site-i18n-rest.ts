@@ -49,8 +49,8 @@ export const SITE_I18N_REST: Record<string, Record<string, string>> = {
     "About ANEXOMAIL AI": "Sobre ANEXOMAIL AI",
     "Back to home": "Volver al inicio",
     "ANEXOMAIL Workspace": "Espacio ANEXOMAIL",
-    "Private business email for your company — mail, people, calendar and shared work on one fast surface. And our team moves the whole company across for you.":
-      "Correo privado para tu empresa: correo, personas, calendario y trabajo compartido en una sola superficie. Nuestro equipo traslada toda la empresa.",
+    "Private business email for your company — mail, people, calendar and shared work on one fast surface.":
+      "Correo privado para tu empresa: correo, personas, calendario y trabajo compartido en una sola superficie.",
     "Private business email — mail, contacts, calendar and shared work on one fast surface. Your data, your keys.":
       "Correo privado: correo, contactos, calendario y trabajo compartido. Tus datos, tus claves.",
     "Sign in": "Iniciar sesión",
@@ -105,8 +105,8 @@ export const SITE_I18N_REST: Record<string, Record<string, string>> = {
     "About ANEXOMAIL AI": "À propos d’ANEXOMAIL AI",
     "Back to home": "Retour à l’accueil",
     "ANEXOMAIL Workspace": "Espace ANEXOMAIL",
-    "Private business email for your company — mail, people, calendar and shared work on one fast surface. And our team moves the whole company across for you.":
-      "Courrier privé pour votre entreprise : mail, personnes, agenda et travail partagé. Notre équipe déménage toute l’entreprise.",
+    "Private business email for your company — mail, people, calendar and shared work on one fast surface.":
+      "Courrier privé pour votre entreprise : mail, personnes, agenda et travail partagé.",
     "Private business email — mail, contacts, calendar and shared work on one fast surface. Your data, your keys.":
       "Courrier privé : mail, contacts, agenda et travail partagé. Vos données, vos clés.",
     "Sign in": "Connexion",
@@ -161,8 +161,8 @@ export const SITE_I18N_REST: Record<string, Record<string, string>> = {
     "About ANEXOMAIL AI": "Über ANEXOMAIL AI",
     "Back to home": "Zur Startseite",
     "ANEXOMAIL Workspace": "ANEXOMAIL Workspace",
-    "Private business email for your company — mail, people, calendar and shared work on one fast surface. And our team moves the whole company across for you.":
-      "Private Geschäfts-E-Mail: Mail, Personen, Kalender und gemeinsame Arbeit. Unser Team zieht das ganze Unternehmen um.",
+    "Private business email for your company — mail, people, calendar and shared work on one fast surface.":
+      "Private Geschäfts-E-Mail: Mail, Personen, Kalender und gemeinsame Arbeit.",
     "Private business email — mail, contacts, calendar and shared work on one fast surface. Your data, your keys.":
       "Private Geschäfts-E-Mail: Mail, Kontakte, Kalender und Arbeit. Ihre Daten, Ihre Schlüssel.",
     "Sign in": "Anmelden",
