@@ -614,9 +614,12 @@ for _sf in _sqlnew:
         _reg = []
         fail("DECISION READ", "docs/claude/DECISION-REGISTRY.json is missing or broken: the gate must know the saved decisions")
     _dm = re.search(r"-- DECISION-READ: (\S+)", _hd)
+    # 21 Dec 2026: a file that touches the words of TWO saved decisions must name EACH of them in its own '-- DECISION-READ:' line (before, only the first line was read,
+    # so such a file could never pass); every needed decision is still required by name, nothing is loosened
+    _dms = set(re.findall(r"-- DECISION-READ: (\S+)", _hd))
     for _e in _reg:
         if any(w.lower() in _st.lower() for w in _e.get("words", [])):
-            if not _dm or _dm.group(1) != _e["decision"] or not os.path.exists(_e["decision"]):
+            if _e["decision"] not in _dms or not os.path.exists(_e["decision"]):
                 fail("DECISION READ", f"{_sf}: touches {_e['words']} so the first 60 lines need '-- DECISION-READ: {_e['decision']}' (read it line by line before writing SQL; his saved decision, 24 Nov 09:29)")
     if _dm and not os.path.exists(_dm.group(1)):
         fail("DECISION READ", f"{_sf}: DECISION-READ names {_dm.group(1)} which does not exist")

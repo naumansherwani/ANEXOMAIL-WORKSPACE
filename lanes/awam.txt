@@ -565,6 +565,7 @@ docs/cursor-work/sql/CHECK_E251.sql
 docs/cursor-work/sql/CHECK_E252.sql
 docs/cursor-work/sql/CHECK_E253.sql
 docs/cursor-work/sql/CHECK_E254.sql
+docs/cursor-work/sql/CHECK_E255.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -687,6 +688,7 @@ docs/cursor-work/sql/E251_movein_paid_deal_opens_itself.sql
 docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql
 docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql
 docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql
+docs/cursor-work/sql/E255_movein_migrator_work_queue.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
