@@ -505,3 +505,23 @@ Also done in the same step (public site): Plans FAQ now has Business Premium, Bu
 21 Dec 2026 02:2x HIS THREE DECISIONS (his 02:06 word, written in code, no new number, no subphase): (1) Move-In is paid IN FULL at checkout, directly at Polar through the four existing band products; the 50-50 text is removed from the Move-In page, migration page and Plans FAQ and card; the phase-37 two legs are both marked paid by the one payment in M1 (E251). (2) The free-days and no-card wording is removed from get-started and migration; the whole Trial (badge on top, a free Trial plan in pricing) is built LAST and its method is decided then. (3) Priority Support is INCLUDED (resolved@anexomail.com) in Business, Business Pro, Business Premium and Business Max, written at the end of each plan card; the 790 add-on stays for Basic and Pro only. The earlier install (d83113a84, 67e53437d) is GREEN by his paste and live Chrome.
 
 21 Dec 2026 02:4x HIS 02:24 DECISIONS AND M1 (order 2 line 33): (a) TRIAL: every trial word is taken off the customer screens now (stage 1); the old trial machinery behind them is removed with a dependency map (stage 2), the new Trial is built from zero LAST by his word. (b) FOOTER: the ANEXOMAIL AI links are blocked (no click, blocked cursor) with Coming soon above them; AI pages show coming soon only. (c) M1 = SQL E251, AWAM side only (no Hub table, key or install; the Hub card M5 reads the counts later through its own door on his word): a paid Move-In opens its own deal once, both legs paid by the one full payment, first free month or the waitlist position, step N of 11 as data, chain with receipts. Checklist docs/claude/M1-BL-AWAMMOVEIN-FEATURE-CHECKLIST-21DEC.md. Next after his SQL paste: M2 (customer page shows the step), M3, M4, then M5 on his word.
+
+## 21 Dec 2026 05:3x HIS WORD: B1 FIRST, M5 PARKED FOR A SHORT TIME, BUSINESS MAX YEARLY = TWO TRACKS (row 11 P8 AW-BILL)
+
+His words 05:32: "PEHLE B1 KER LETE HAIN. M5 END PE KERTE HAIN KYUN YEH UI KA COMPLICATED MAMLA HAI AUR MAIN HUB KI TARAF JAUN GA ... YEH SAB COMPLETE KERNE KE BAAD M5 PE AYE GAY ... M5 PARKED SIRF THORAY TIME KE LIYE."
+
+ORDER NOW (rows 10 and 11):
+1. line 26 B1 signed answer of billing.settle (IN CODE 21 Dec 05:3x, gate ids BL-AWAM-BILL-B1-4..6)
+2. line 10 G11 (over 15 minutes: customer contact line and Hub count)
+3. line 8 G4 (Verifying payment words, his words)
+4. line 18 P4 (copy of the payment head onto the E225 ledger)
+5. THEN M5 (Hub Managed Move-In card B7). M5 is PARKED only until 1 to 4 are done; nothing of M5 is built before; demo first, own Hub install, Hub freeze.
+
+BUSINESS MAX YEARLY, TWO TRACKS (his 05:32 decision, written line by line; discussed and built only in P8 when Polar's turn comes; Polar code never touched):
+- WHY: Polar's single charge stops at GBP 999,999.99, Business Max yearly is GBP 1,125,000 (12 months minus 3 free = 9 paid x GBP 125,000).
+- TRACK A, FRONT-LOADED: month 1 one charge of 5 months in advance = GBP 625,000; months 6, 7, 8, 9 one charge each of GBP 125,000 = GBP 500,000; months 10, 11, 12 FREE = GBP 0; total GBP 1,125,000.
+- TRACK B, MONTHLY: months 1 to 9 one charge each of GBP 125,000 = GBP 1,125,000; months 10, 11, 12 FREE; a Track B buyer does NOT pay 5 months in advance.
+- Every single charge (625,000 or 125,000) stays below the Polar ceiling of 999,999.99.
+- Same yearly total on both tracks; the free months come only after the 9 paid months (no early-exit gain: free months are never given before they are earned).
+- Monthly Business Max (no yearly) stays GBP 125,000 every month, no free months.
+- OPEN FOR P8 (not decided, not built): how Polar runs a 5-month first charge followed by monthly charges (one product per track or a custom schedule), what happens if a Track B buyer stops before month 9 (contract wording, his legal word), and whether the same two tracks apply to Business Premium yearly (GBP 210,000 fits in one charge, so not needed).

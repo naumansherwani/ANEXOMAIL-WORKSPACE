@@ -65,7 +65,7 @@ describe("payment receipts, checked on this device with the real kernel and the 
     for (const bad of ["SHA", "Ed25519", "ML-DSA", "Merkle", "kernel", "RFC", "Polar", "hash"]) expect(ui.includes(bad)).toBe(false);
     for (const w of [paymentCheckWords(null), paymentCheckWords({ ok: false, reason: "x" }), paymentCheckWords({ ok: false, reason: "not_signed_yet" })])
       for (const bad of ["SHA", "Ed25519", "Merkle", "kernel", "Polar"]) expect(w.includes(bad)).toBe(false);
-    expect(PRICE_VERIFIED).toEqual(["billing.subscription", "billing.receipts", "billing.receipt"]);
+    expect(PRICE_VERIFIED).toEqual(["billing.subscription", "billing.receipts", "billing.receipt", "billing.settle"]);
     expect(read("src/routes/app.billing.tsx")).toContain("<PaymentReceipts />");
     expect(read("src/components/app/billing/PaymentReceipts.tsx")).toContain("min-h-11");
   });

@@ -107,7 +107,8 @@ pub const SIGNED_EXACT_AFTER: &[&str] = &["/rpc/auth.passkey.status", "/rpc/auth
 /// F6 "Verified price only" (his 17 Dec 2026 00:38 PKT word): the answer that carries the person's own plan and price is signed
 /// (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal) so the Billing page shows a price only after the kernel checked it.
 /// Exact door only, never a prefix: the checkout and plan-change doors are not touched (billing-sync, his NO TOUCH word).
-pub const SIGNED_EXACT_PRICE: &[&str] = &["/rpc/billing.subscription", "/rpc/billing.receipts", "/rpc/billing.receipt"];
+/// B1 line 26 (21 Dec 2026, his word "PEHLE B1 KER LETE HAIN"): the checkout-done answer billing.settle (settled, state, verifying) also carries the four proofs.
+pub const SIGNED_EXACT_PRICE: &[&str] = &["/rpc/billing.subscription", "/rpc/billing.receipts", "/rpc/billing.receipt", "/rpc/billing.settle"];
 /// M3 (21 Dec 2026): the customer's own Move-In doors (his deal, his answers, his reply to the written plan) carry the four proofs. Exact names only;
 /// equal to MOVEIN_VERIFIED in src/lib/answer-verify.ts (a test keeps them equal). The founder Move-In doors and the public ones are NOT in this list.
 pub const SIGNED_EXACT_MOVEIN: &[&str] = &["/rpc/movein.deal", "/rpc/movein.answers.set", "/rpc/movein.plan.reply", "/rpc/movein.receipts", "/rpc/movein.receipt"];
@@ -211,6 +212,7 @@ mod tests {
         assert!(is_signed_path("/rpc/movein.deal") && is_signed_path("/rpc/movein.answers.set") && is_signed_path("/rpc/movein.plan.reply"), "M3: the customer's Move-In doors are signed");
         assert!(is_signed_path("/rpc/movein.receipts") && is_signed_path("/rpc/movein.receipt") && !is_signed_path("/rpc/movein.receipt.x"), "M4: the receipt doors are signed, exact names only");
         assert!(is_signed_path("/rpc/billing.receipts") && is_signed_path("/rpc/billing.receipt") && !is_signed_path("/rpc/billing.receiptx") && !is_signed_path("/rpc/billing.state"), "payment receipts: signed, exact names only");
+        assert!(is_signed_path("/rpc/billing.settle") && !is_signed_path("/rpc/billing.settlex") && !is_signed_path("/rpc/billing.settle/") && !is_signed_path("/rpc/billing.claimGuest"), "B1: the checkout-done answer is signed, exact name only");
         assert!(!is_signed_path("/rpc/movein.capacity") && !is_signed_path("/rpc/movein.request") && !is_signed_path("/rpc/founder.movein.deal") && !is_signed_path("/rpc/movein.dealx") && !is_signed_path("/rpc/movein.answers"), "M3: exact names only; public and founder doors are not in the list");
         assert!(is_signed_path("/rpc/auth.login") && is_signed_path("/rpc/auth.refresh"), "the two sign-in doors are signed (S1b)");
         assert!(!is_signed_path("/rpc/auth.login2") && !is_signed_path("/rpc/auth.loginx") && !is_signed_path("/rpc/auth.refreshes"), "exact paths only");
