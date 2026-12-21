@@ -106,6 +106,7 @@ import { Route as AppAnalyticsIndexRouteImport } from './routes/app.analytics.in
 import { Route as AppAnalyticsDeepWorkRouteImport } from './routes/app.analytics.deep-work'
 import { Route as AppAnalyticsForecastRouteImport } from './routes/app.analytics.forecast'
 import { Route as AppAnalyticsLeaksRouteImport } from './routes/app.analytics.leaks'
+import { Route as AppAnalyticsMeetingCostRouteImport } from './routes/app.analytics.meeting-cost'
 import { Route as AppAnalyticsPromisesRouteImport } from './routes/app.analytics.promises'
 import { Route as AppAnalyticsTeamRouteImport } from './routes/app.analytics.team'
 import { Route as AppAnalyticsThreadsRouteImport } from './routes/app.analytics.threads'
@@ -674,6 +675,11 @@ const AppAnalyticsLeaksRoute = AppAnalyticsLeaksRouteImport.update({
   path: '/leaks',
   getParentRoute: () => AppAnalyticsRoute,
 } as any)
+const AppAnalyticsMeetingCostRoute = AppAnalyticsMeetingCostRouteImport.update({
+  id: '/meeting-cost',
+  path: '/meeting-cost',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
 const AppAnalyticsPromisesRoute = AppAnalyticsPromisesRouteImport.update({
   id: '/promises',
   path: '/promises',
@@ -1184,6 +1190,7 @@ export interface FileRoutesByFullPath {
   '/app/analytics/deep-work': typeof AppAnalyticsDeepWorkRoute
   '/app/analytics/forecast': typeof AppAnalyticsForecastRoute
   '/app/analytics/leaks': typeof AppAnalyticsLeaksRoute
+  '/app/analytics/meeting-cost': typeof AppAnalyticsMeetingCostRoute
   '/app/analytics/promises': typeof AppAnalyticsPromisesRoute
   '/app/analytics/team': typeof AppAnalyticsTeamRoute
   '/app/analytics/threads': typeof AppAnalyticsThreadsRoute
@@ -1357,6 +1364,7 @@ export interface FileRoutesByTo {
   '/app/analytics/deep-work': typeof AppAnalyticsDeepWorkRoute
   '/app/analytics/forecast': typeof AppAnalyticsForecastRoute
   '/app/analytics/leaks': typeof AppAnalyticsLeaksRoute
+  '/app/analytics/meeting-cost': typeof AppAnalyticsMeetingCostRoute
   '/app/analytics/promises': typeof AppAnalyticsPromisesRoute
   '/app/analytics/team': typeof AppAnalyticsTeamRoute
   '/app/analytics/threads': typeof AppAnalyticsThreadsRoute
@@ -1536,6 +1544,7 @@ export interface FileRoutesById {
   '/app/analytics/deep-work': typeof AppAnalyticsDeepWorkRoute
   '/app/analytics/forecast': typeof AppAnalyticsForecastRoute
   '/app/analytics/leaks': typeof AppAnalyticsLeaksRoute
+  '/app/analytics/meeting-cost': typeof AppAnalyticsMeetingCostRoute
   '/app/analytics/promises': typeof AppAnalyticsPromisesRoute
   '/app/analytics/team': typeof AppAnalyticsTeamRoute
   '/app/analytics/threads': typeof AppAnalyticsThreadsRoute
@@ -1719,6 +1728,7 @@ export interface FileRouteTypes {
     | '/app/analytics/deep-work'
     | '/app/analytics/forecast'
     | '/app/analytics/leaks'
+    | '/app/analytics/meeting-cost'
     | '/app/analytics/promises'
     | '/app/analytics/team'
     | '/app/analytics/threads'
@@ -1892,6 +1902,7 @@ export interface FileRouteTypes {
     | '/app/analytics/deep-work'
     | '/app/analytics/forecast'
     | '/app/analytics/leaks'
+    | '/app/analytics/meeting-cost'
     | '/app/analytics/promises'
     | '/app/analytics/team'
     | '/app/analytics/threads'
@@ -2070,6 +2081,7 @@ export interface FileRouteTypes {
     | '/app/analytics/deep-work'
     | '/app/analytics/forecast'
     | '/app/analytics/leaks'
+    | '/app/analytics/meeting-cost'
     | '/app/analytics/promises'
     | '/app/analytics/team'
     | '/app/analytics/threads'
@@ -2893,6 +2905,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAnalyticsLeaksRouteImport
       parentRoute: typeof AppAnalyticsRoute
     }
+    '/app/analytics/meeting-cost': {
+      id: '/app/analytics/meeting-cost'
+      path: '/meeting-cost'
+      fullPath: '/app/analytics/meeting-cost'
+      preLoaderRoute: typeof AppAnalyticsMeetingCostRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
     '/app/analytics/promises': {
       id: '/app/analytics/promises'
       path: '/promises'
@@ -3510,6 +3529,7 @@ interface AppAnalyticsRouteChildren {
   AppAnalyticsDeepWorkRoute: typeof AppAnalyticsDeepWorkRoute
   AppAnalyticsForecastRoute: typeof AppAnalyticsForecastRoute
   AppAnalyticsLeaksRoute: typeof AppAnalyticsLeaksRoute
+  AppAnalyticsMeetingCostRoute: typeof AppAnalyticsMeetingCostRoute
   AppAnalyticsPromisesRoute: typeof AppAnalyticsPromisesRoute
   AppAnalyticsTeamRoute: typeof AppAnalyticsTeamRoute
   AppAnalyticsThreadsRoute: typeof AppAnalyticsThreadsRoute
@@ -3520,6 +3540,7 @@ const AppAnalyticsRouteChildren: AppAnalyticsRouteChildren = {
   AppAnalyticsDeepWorkRoute: AppAnalyticsDeepWorkRoute,
   AppAnalyticsForecastRoute: AppAnalyticsForecastRoute,
   AppAnalyticsLeaksRoute: AppAnalyticsLeaksRoute,
+  AppAnalyticsMeetingCostRoute: AppAnalyticsMeetingCostRoute,
   AppAnalyticsPromisesRoute: AppAnalyticsPromisesRoute,
   AppAnalyticsTeamRoute: AppAnalyticsTeamRoute,
   AppAnalyticsThreadsRoute: AppAnalyticsThreadsRoute,
