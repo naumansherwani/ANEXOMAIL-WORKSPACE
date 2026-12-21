@@ -42,7 +42,7 @@ const included = [
   "One console for every client — add a company, add mailboxes, done.",
   "Commission paid monthly on every live client company, not just year one.",
   "We never contact your clients directly. They are yours.",
-  "Migration jobs quoted for you at partner rates — resell at your price.",
+  "Migration jobs quoted for you at partner rates — resell at your price. Coming soon.",
   "Ownership proof pack per client, so audits are a download, not a project.",
 ];
 

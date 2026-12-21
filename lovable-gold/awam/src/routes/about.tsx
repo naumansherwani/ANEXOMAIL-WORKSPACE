@@ -3,6 +3,7 @@ import { Download, Gauge, KeyRound, Layers, MailCheck, Trash2, Zap } from "lucid
 
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
+import { ComingSoonButton } from "@/components/site/ComingSoon";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -139,7 +140,7 @@ const differences = [
   ],
   [
     "Move-in with proof",
-    "Moving your company from another provider shouldn't mean hoping everything arrived. ANEXOMAIL's move-in process is designed around staged migration, verification, DNS proof, scheduled cut-over and rollback points with evidence along the way.",
+    "Moving your company from another provider shouldn't mean hoping everything arrived. ANEXOMAIL's move-in process is designed around staged migration, verification, DNS proof, scheduled cut-over and rollback points with evidence along the way. Managed move-in is coming soon.",
   ],
   [
     "A door out on day one",
@@ -380,12 +381,7 @@ function AboutPage() {
               >
                 See plans
               </Link>
-              <Link
-                to="/migration"
-                className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-              >
-                Book a managed move
-              </Link>
+              <ComingSoonButton label="Book a managed move" />
             </div>
           </div>
         </section>

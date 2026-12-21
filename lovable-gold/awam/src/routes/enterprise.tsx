@@ -13,13 +13,13 @@ export const Route = createFileRoute("/enterprise")({
       {
         name: "description",
         content:
-          "Priority Support: a priority support queue, quarterly service and security review and priority migration scheduling. Included in Business, Business Pro, Business Premium and Business Max; £790 a month for Basic and Pro, cancel any month.",
+          "Priority Support: a priority support queue, quarterly service and security review and priority migration scheduling (coming soon). Included in Business, Business Pro, Business Premium and Business Max; £790 a month for Basic and Pro, cancel any month.",
       },
       { property: "og:title", content: "Priority Support — included from Business upwards" },
       {
         property: "og:description",
         content:
-          "A priority support queue, quarterly review and priority migration scheduling. Included in Business and above; £790 a month for Basic and Pro.",
+          "A priority support queue, quarterly review and priority migration scheduling (coming soon). Included in Business and above; £790 a month for Basic and Pro.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +32,7 @@ const items = [
   "A priority queue ahead of standard requests, every business day.",
   "Priority replies from a support team that knows your domain.",
   "Quarterly service and security review: DKIM/SPF/DMARC, retention, exports, access.",
-  "Priority migration scheduling — your move-in is slotted first.",
+  "Priority migration scheduling — your move-in is slotted first. Coming soon.",
   "Direct escalation line for delivery incidents, with a written timeline after.",
   "Up to 3 companies at a time, so the promise stays real.",
 ];
@@ -44,7 +44,7 @@ const detail = [
   },
   {
     title: "Migration",
-    body: "Handled as a managed move-in: both providers run in parallel, mail and history are copied with a per-item log, and the switch is one DNS change on a date you choose. The move itself is quoted separately as a one-off — support cover does not hide the cost of the move.",
+    body: "Handled as a managed move-in: both providers run in parallel, mail and history are copied with a per-item log, and the switch is one DNS change on a date you choose. The move itself is quoted separately as a one-off — support cover does not hide the cost of the move. Managed move-in is coming soon.",
   },
   {
     title: "Implementation timeline",

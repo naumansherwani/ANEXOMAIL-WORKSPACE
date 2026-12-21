@@ -60,14 +60,15 @@ export function SiteNav() {
               {t(l.key)}
             </Link>
           ))}
-          <a
-            href="/ai"
-            target="_blank"
-            rel="noopener"
-            className="text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+          <span
+            aria-disabled="true"
+            title={COMING_SOON}
+            data-coming-soon
+            className="cursor-not-allowed select-none py-1 text-sm font-medium whitespace-nowrap text-muted-foreground/55"
           >
             {t("ai")}
-          </a>
+            <span className="ml-1.5 rounded-full border border-border px-1.5 align-middle text-[9px] font-semibold">{COMING_SOON}</span>
+          </span>
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
@@ -125,15 +126,15 @@ export function SiteNav() {
               </Link>
             ))}
 
-            <a
-              href="/ai"
-              target="_blank"
-              rel="noopener"
-              onClick={() => setOpen(false)}
-              className="ax-tap flex items-center rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+            <span
+              aria-disabled="true"
+              title={COMING_SOON}
+              data-coming-soon
+              className="ax-tap flex cursor-not-allowed select-none items-center justify-between rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground/55"
             >
               {t("ai")}
-            </a>
+              <span className="rounded-full border border-border px-2 text-[10px] font-semibold">{COMING_SOON}</span>
+            </span>
             <div className="px-2 py-2">
               <LanguagePicker />
             </div>

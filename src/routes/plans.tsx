@@ -436,7 +436,7 @@ const services = [
       "Response within 2 business days, every business day",
       "Priority replies from our support team, within 2 business days",
       "Quarterly service and security review for your domain",
-      "Priority migration scheduling — your move-in goes to the front of the queue",
+      "Priority migration scheduling — your move-in goes to the front of the queue (coming soon)",
       "Up to 3 companies at a time, so the promise stays real",
     ],
     terms:
