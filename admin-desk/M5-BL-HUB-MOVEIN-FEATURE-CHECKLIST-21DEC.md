@@ -42,6 +42,7 @@ M5-19 Google Workspace Migrate monitor page: status groups with a count each -> 
 M5-20 Zendesk SLA: the timer pauses while the customer is waited on -> waiting_customer is counted apart and is never "stuck on our side".
 M5-21 Microsoft Customer Lockbox: looking inside needs the customer's own yes -> M5-17, the existing consent door.
 M5-22 Microsoft FastTrack data migration (plan, schedule, migrate, monitor, report) -> the slots of six months and the needs-a-look list.
+M5-23 Sidebar only (his 21 Dec 2026 19:51 word): the Managed Move-In card and its counts are NOT a dashboard tile; SIDEBAR_ONLY in desk_cards.ts and the DeskCardGrid filter keep it off the dashboard; the sidebar page stays wired.
 Files named by this checklist: sql/AD82.sql, sql/AD83.sql, tests/sim-awam-movein.sql (harness), control-plane census.rs core.rs db.rs answer.rs h3srv.rs, server/src/movein.rs.
 
 ## Honest limits

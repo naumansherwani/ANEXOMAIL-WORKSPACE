@@ -39,3 +39,14 @@ describe("managed move-in board (M5)", () => {
     expect(monthWords("2026-12")).toBe("Dec 2026"); expect(monthWords("2027-01")).toBe("Jan 2027"); expect(share(2, 2)).toBe(100); expect(share(3, 2)).toBe(100); expect(share(1, 0)).toBe(0);
   });
 });
+
+import { readFileSync } from "node:fs";
+import { SIDEBAR_ONLY } from "./desk_cards";
+describe("Managed Move-In lives only in the sidebar (his 21 Dec 2026 19:51 word)", () => {
+  test("is not a dashboard tile, but its sidebar page is wired", () => {
+    expect(SIDEBAR_ONLY).toContain("movein");
+    const src = readFileSync(new URL("./DeskCards.tsx", import.meta.url), "utf8");
+    expect(src).toContain("!SIDEBAR_ONLY.includes(c.id)");
+    expect(src).toContain('card.id === "movein"');
+  });
+});

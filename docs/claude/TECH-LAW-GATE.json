@@ -19347,6 +19347,20 @@
    "must": "{ id: \"movein\", key: \"m\", label: \"Managed Move-In\", track: \"lookup\", phase: \"M5\", wired: true",
    "status": "ok",
    "why": "M5-18 card wired"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-22",
+   "file": "founder-web/src/desk/desk_cards.ts",
+   "must": "export const SIDEBAR_ONLY: readonly string[] = [\"movein\"];",
+   "status": "ok",
+   "why": "M5-23: Managed Move-In is sidebar only, not a dashboard tile (his 21 Dec 2026 19:51 word)"
+  },
+  {
+   "id": "BL-HUB-MOVEIN-23",
+   "file": "founder-web/src/desk/DeskCards.tsx",
+   "must": "!SIDEBAR_ONLY.includes(c.id)",
+   "status": "ok",
+   "why": "M5-23: the dashboard grid filter keeps Managed Move-In off the dashboard"
   }
  ]
 }

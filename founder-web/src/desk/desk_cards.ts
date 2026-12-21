@@ -30,6 +30,8 @@ export const CARDS: Card[] = [
 export const VAULT_GROUP = "Restricted Vault Perimeter", VAULT_KEY = "security";
 /** U12 (his 9 Dec 2026 22:03 and 22:08 words): the Bridge Setup Wizard lives in the same folder as the Security Vault, for the Chairman alone, behind the same passkey lock, and has NO tile on the Dashboard ("DASHBOARD PE KOI SHORT CUTS AB AUR NAHI BANYE GA"). Every place that hides the Security Vault from staff or from the Dashboard grid uses this one list. */
 export const VAULT_ONLY: readonly string[] = [VAULT_KEY, "setup"];
+/** his 21 Dec 2026 19:51 word: the Managed Move-In card and its counts are NOT shown on the dashboard; it lives ONLY in the sidebar item Managed Move-In (/dashboard/movein). */
+export const SIDEBAR_ONLY: readonly string[] = ["movein"];
 /** Cards with no keyboard shortcut: all 36 letters and digits are taken, so Settings opens by click (his 6 Dec 2026 Settings page). */
 export const NO_SHORTCUT: readonly string[] = ["settings", "setup"];
 export const route = (id: string) => `/dashboard/${id}`;
