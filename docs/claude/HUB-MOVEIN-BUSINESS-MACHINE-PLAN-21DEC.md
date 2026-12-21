@@ -34,3 +34,18 @@ No mock data; an unpaid enquiry is never a move; no company name, address or mai
 8. "MAILBOX BHI ISI MAIN CONNECTED" -> the Hub Move-In mailbox is built inside the Hub mailbox phase and linked to the move by case number; he is asked there, not in awam work.
 9. "WEB SEARCH SE INFORMATION" -> Rule 52 research at phase start, never from memory.
 10. "AWAM COMPLETE KERNE KE BAAD ISKO BADA KARAY GAY" -> order: finish the awam site first; this plan is parked until then.
+
+## His words of 21 Dec 2026 20:34: the Move-In mailbox by case number, and the ONE-BUTTON DATA EXPORT (anti lock-in), line by line (PLAN ONLY, nothing built)
+
+1. The Move-In mailbox is built INSIDE Managed Move-In and is tied to a move by its CASE NUMBER; the move system is designed for the user around that number.
+2. "main one button export data offer kerta hoon jis ko anexomail pe migrate hona hai": ONE button, the whole company's data, no vendor lock-in. It is the biggest trust point of the pitch.
+3. Why it wins: Google (Takeout with broken folders), Microsoft (PST and PowerShell), Zoho (manual CSV per app) make leaving hard on purpose; a buyer's real fear is "if we must leave, is our data trapped?"; our answer: "press one button, take all your data".
+4. Standard open formats only: EML / MBOX (mail), ICS (calendar), VCF (contacts), CSV / JSON (CRM, tasks, audit logs, signed meeting receipts), so any IT team can verify them.
+5. Symmetric import: a one-click bring-in from Google, Microsoft, Zoho and IMAP (mail, calendar, contacts) without downtime, so switching friction is zero.
+6. Sovereign proof: every export bundle carries a SHA-256 manifest and a signed receipt under the ANEXOMAIL identity (Ed25519 AND ML-DSA-65, the M4 receipt technology), so the buyer knows not one mail or record is missing.
+7. It is an anti lock-in guarantee, not a marketing line.
+
+WHERE EACH PART LIVES (read in the order file, AWAM-IMPLEMENTATION-ORDER-SOURCE-OF-TRUTH-13DEC.md lines 49 and 124, and the Hub blueprint):
+- The customer's one-click export button and the bring-in from Gmail and Outlook = AWAM phase AW-DX (order row 5, "Export and Delete, bring-in from Gmail and Outlook, Org one-click export (O-22)"). Awam code, never mixed with the Hub.
+- The Hub side = THREE Hub phases: (a) Hub U13 Export (Part 6, AD76+, "Hub U13 attaches" to AW-DX): the staff view and the signed manifest check; (b) Managed Move-In business hub (this plan, after the awam site): the staff queue with the Rust migrator (phase P), the four packages, the provider counts; (c) Hub phase I Mailboxes: the Move-In mailbox tied to the case number, decided with him there.
+- The signed manifest and receipt reuse the E253 / M4 receipt chain; nothing new is invented.
