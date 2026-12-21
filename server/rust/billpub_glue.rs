@@ -43,6 +43,10 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let Some(prod) = bx::product(key) else {
         return fail(400, "product_required", "Please choose a plan.");
     };
+    // 22 Dec 2026 (E256): the 3-month and 6-month Business Max periods follow each other by the account's own history, so a visitor signs in first.
+    if bx::is_max_rhythm(&prod) {
+        return fail(409, "sign_in_first", "Please create your account or sign in first, then choose your Business Max billing period.");
+    }
     let addr = c::client_addr(headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).unwrap_or(""));
     let refused = BRAKE.get_or_init(|| Mutex::new(c::Brake::default())).lock().map(|mut b| b.refused(&addr, now_ms())).unwrap_or(true);
     if refused {

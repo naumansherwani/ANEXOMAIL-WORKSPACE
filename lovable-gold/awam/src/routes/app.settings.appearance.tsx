@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 
 import { MaxLookSettings } from "@/components/app/settings/MaxLookSettings";
+import { BillingDaySettings } from "@/components/app/settings/BillingDaySettings";
 import { PremiumLookSettings } from "@/components/app/settings/PremiumLookSettings";
 import { SettingsScope } from "@/components/app/settings/SettingsBits";
 import { Segmented, Toggle } from "@/components/app/premium/PremiumBits";
@@ -134,6 +135,7 @@ function AppearancePage() {
 
         <MaxLookSettings />
         <PremiumLookSettings />
+        <BillingDaySettings />
       </div>
 
       <SettingsScope

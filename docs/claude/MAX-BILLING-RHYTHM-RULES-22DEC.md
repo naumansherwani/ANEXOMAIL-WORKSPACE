@@ -67,3 +67,69 @@ SIDE: AWAM. Row 11, P8 AW-BILL. DISCUSSION ONLY, NOTHING BUILT. Code only after 
 ## Web (honest count: 2 searches, 2 pages read, 22 Dec 2026)
 - Polar docs: Settings > Customer Portal > "Enable subscription plan changes" off stops customers changing plans themselves; changes then only by our API.
 - Google Workspace Annual/Fixed-Term plan: commitment for the term, monthly payment possible, cancel without penalty only at the end; switching takes effect at renewal. Inspiration only.
+
+---
+
+## HIS 22 DEC 2026 03:46 PKT WORDS, LINE BY LINE (these replace the proposal above where they differ)
+
+| # | His word (short, his meaning kept) | How it is built |
+|---|---|---|
+| R1 | Max yearly area = ONE DROP DOWN: first "Every 3 months", second "Every 6 months". The card price changes with the choice. All features stay the same; only the 3-month line or the 6-month line changes. Same idea as today's monthly / yearly switch. | Max card, yearly switch on: a select with the two rhythms, price and one note line change. |
+| R2 | MAX MONTHLY STAYS INTACT, NO TOUCH. | Max monthly card, product, checkout untouched. |
+| R3 | a: phase43 cycles widened, written at the world's advanced level, loophole proof. | SQL E256 (extension; applied files never edited, the sha ledger would re-run them). |
+| R4 | b: price book rows for the five products, to the penny: haan. | E256 section 2. |
+| R5 | c: E250 accepts the new products with exact pence. LATER: join the receipts and send ONE payment mail automatically from billing@anexomail.com with the receipts. | E250 reads the intent's amount (unchanged); the mail waits for the Hub mailbox phase (launch rule). |
+| R6 | d: the month starts on the day the user buys. No fixed billing day like Hetzner's 18th. The billing page tells the date; even the days are counted: a 31-day month counts 31, a 30-day month 30; Day 1, Day 2, Day 3, remaining days. A user who does not want it switches it OFF in Settings (toggle), ON again any time. EVERY PACKAGE gets it. | Billing page "Day N of M, K days left", Settings > Billing day counter toggle; period from the purchase day (calendar months). |
+| R7 | e: account active until = paid until. | E256 billing_apply_entitlement: rhythm periods add 3 or 6 calendar months to the later of now and paid until. |
+| R8 | "best value" is NOT written; rest of the text stays. | Card and policy say "fewest invoices" nowhere false; "best value" removed. |
+| R9 | ALL billing matters move to BILLING POLICY. A separate BILLING POLICY section in the FOOTER, in every case. Every package plan card says: "For further questions, please visit our Billing Policy page." and the user is redirected there. | /billing-policy rewritten; footer section by his verbatim order (CHAIRMAN_FOOTER_OK for that commit); plan card line. |
+| R10 | Refund section: say WHY Anexomail does not refund. His personal reason: the trial gives the experience first. Other reasons from web search. | Policy page refund section. TRIAL NOTE: the trial is rebuilt last and is NOT offered today, so the page does not promise a trial (website promises law); the trial reason goes in when the trial is live. |
+| R11 | Policy example text: rewrite professionally for EVERY package, rest into the FAQ, grammar checked. | Policy page: one section per package, then FAQ. |
+| R12 | STRICT ALTERNATION: after a 3-month payment the next long period MUST be 6 months (3 months is blocked); after a 6-month payment the next MUST be 3 months (6 months is blocked). Mandatory. | Screen block sign + note, Rust door refusal, SQL wall on the intent, and the switch-on refuses (payment goes to review, never silent). |
+| R13 | Very strict in the database, the WASM kernel, hash and double signatures, every hard Rule 52 technology. | Ledger SHA-256 AND SHA-512 checked by the database; the rhythm answer travels the signed road (Ed25519 AND ML-DSA-65, HMAC, SHA-512 seal) checked by the Rust WASM kernel. |
+| R14 | Product IDs saved in the table (below). | Done; code lists equal the table. |
+
+### Decisions taken from his words
+- D2 is answered by R12: a direct 3-month buyer must take 6 months next.
+- The older rule "no second 6-month inside one year from the purchase day" is SUPERSEDED by R12 (strict alternation). Both together cannot work (6, then 3, then a 3 would be needed but R12 blocks it), so the newest word wins.
+- D3 answered by R8. D1 (mail kept while stopped) and D4 (alerts 14/7/3/1) stay the proposal; alerts show inside the app, mail only after the Hub mailbox.
+- The 3-month and 6-month periods DO NOT renew by themselves: the Polar engine sets "cancel at period end" right after the period starts (Polar PATCH /v1/subscriptions/{id} cancel_at_period_end true). The customer pays the next period himself, which by R12 is the other rhythm; unpaid = the account waits (his 03:05 rule). Max monthly renews automatically as today.
+- Advance payment: the next rhythm can be bought before the current period ends; its months start after the paid-until date (stacked), never lost.
+- Max rhythm to Max rhythm is never a "replace" (the old period is never cut short); any other plan change keeps his old rule (new plan in full, old closed after the new is active, no refund).
+
+### PRODUCT IDS (his 22 Dec 2026 03:46 paste, in his order)
+| # | Product | Env name | Product id | Price | Billing |
+|---|---|---|---|---|---|
+| 1 | Business Premium monthly | POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_MONTHLY | 44ba4f25-03ae-4993-b446-12a3ca855ea6 | GBP 21,000 | every month |
+| 2 | Business Premium yearly | POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY | 49dbf040-e3be-4b12-8ce8-e2dc2ad944e0 | GBP 210,000 | every year (2 months free) |
+| 3 | Business Max monthly | POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY | ed0708d6-9772-4991-9dce-8f76b01ea237 | GBP 125,000 | every month (intact) |
+| 4 | Business Max every 6 months | POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH | 5463349a-5ac6-4f41-8247-6fcba43b75c7 | GBP 562,500 | 6 months, save 25% |
+| 5 | Business Max every 3 months | POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH | ca01ff21-45fb-4293-bbbc-0ad8026a9ae4 | GBP 281,250 | 3 months, save 25% |
+
+---
+
+## BUILT ON 22 DEC 2026 (written and tested, see the checklist docs/claude/P8-BL-AWAM-BILL-MAXR-FEATURE-CHECKLIST-22DEC.md, 57 lines)
+
+### Polar Customer Portal (his 03:16 question): ALL SIX SWITCHES OFF
+Allow plan changes OFF, Allow unit changes OFF, Allow seat management OFF, Allow pausing OFF, Allow email address changes OFF, Show metered usage OFF. Reason: a plan change inside Polar would go around the alternation; seats, pausing and usage are not sold; the account address is the Anexomail sign-in.
+
+### Loopholes found while reading the old SQL, all closed in E256
+- a. Nothing stopped an account when its paid-until date passed. Now it stops (account_state), and the Billing page stays open.
+- b. Members of the buyer's company kept working after the buyer's period ended. Now the stop holds for the whole company.
+- c. A Priority Support payment (1 month) could cut the plan's paid-until date down to one month. Now an add-on can never shorten it.
+- d. A renewal of a monthly or yearly plan never moved the paid-until date. Now it does.
+- e. A rhythm checkout could be opened with the wrong key and the right product id (or the other way). The wall needs both.
+- f. An old open checkout of a rhythm that became blocked was handed out again. Now it is not.
+
+### Rules added while building (his word decides, each can be changed)
+- A 3-month or 6-month period needs a signed-in account; a visitor is asked to create an account first.
+- Max monthly, Premium monthly and Premium yearly use the ordinary checkout button; only the two Max rhythms use the dropdown.
+- A paused company: workspace closed for everyone, Billing page open, mail kept; the page says "Your paid period has ended", never "trial".
+- The day counter is on by default for every package; Settings > Appearance > Billing day counter turns it off (this device).
+- Price door (owner only): if the Max monthly price ever changes, the 3-month and 6-month rows follow by the same promise (2.25x and 4.5x).
+
+### Honest limits
+- Nothing is installed yet. The first real 3-month or 6-month payment is seen only when a customer pays.
+- "Incoming mail is kept while paused" is true because mail delivery does not read the account state; it has not been tried live with a paused company.
+- A paused person who is already inside the workspace is refused by the server doors; the screen sends him to the paused page at the next load.
+- The policy page does not name a trial (none is offered today).

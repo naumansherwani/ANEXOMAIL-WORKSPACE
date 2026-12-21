@@ -1,4 +1,4 @@
-export type BillingCycle = "monthly" | "yearly";
+export type BillingCycle = "monthly" | "yearly" | "quarterly" | "six_monthly";
 
 export type BillingProduct = {
   envKey: string;
@@ -90,6 +90,53 @@ export const BILLING_PRODUCTS: Record<string, BillingProduct> = {
     plan: "business_pro",
     cycle: "yearly",
     amountGbp: 28500,
+    perSeat: false,
+  },
+  // 22 Dec 2026 (row 11 P8 AW-BILL, his product ids of 03:46): Business Premium and Business Max. Equal to server/rust/billx_core.rs PRODUCTS
+  // and to the E256 price book. Max monthly is intact; the 3-month and 6-month periods follow his strict alternation (E256).
+  POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_MONTHLY: {
+    envKey: "POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_MONTHLY",
+    productId: "44ba4f25-03ae-4993-b446-12a3ca855ea6",
+    kind: "plan",
+    plan: "business_premium",
+    cycle: "monthly",
+    amountGbp: 21000,
+    perSeat: false,
+  },
+  POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY: {
+    envKey: "POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY",
+    productId: "49dbf040-e3be-4b12-8ce8-e2dc2ad944e0",
+    kind: "plan",
+    plan: "business_premium",
+    cycle: "yearly",
+    amountGbp: 210000,
+    perSeat: false,
+  },
+  POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY: {
+    envKey: "POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY",
+    productId: "ed0708d6-9772-4991-9dce-8f76b01ea237",
+    kind: "plan",
+    plan: "business_max",
+    cycle: "monthly",
+    amountGbp: 125000,
+    perSeat: false,
+  },
+  POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH: {
+    envKey: "POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH",
+    productId: "5463349a-5ac6-4f41-8247-6fcba43b75c7",
+    kind: "plan",
+    plan: "business_max",
+    cycle: "six_monthly",
+    amountGbp: 562500,
+    perSeat: false,
+  },
+  POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH: {
+    envKey: "POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH",
+    productId: "ca01ff21-45fb-4293-bbbc-0ad8026a9ae4",
+    kind: "plan",
+    plan: "business_max",
+    cycle: "quarterly",
+    amountGbp: 281250,
     perSeat: false,
   },
   // Personal plans were retired on 2 Nov 2026 (founder): only the Business ladder is sold.

@@ -12,6 +12,7 @@ import { CheckoutButton, PlanCheckoutButton } from "@/components/site/PlanChecko
 import { PlanFeatureList } from "@/components/site/PlanFeatureList";
 import { ALL_PLAN_CARDS, ANNUAL_NOTE, priceFor, money, type BillingCycle } from "@/lib/plans";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
+import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
 import { ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 
 export const Route = createFileRoute("/plans")({
@@ -449,6 +450,8 @@ const services = [
 
 function PlansPage() {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
+  // His 22 Dec 2026 03:46 word (R1): the Business Max yearly area is one dropdown, 3 months first, 6 months second.
+  const [rhythm, setRhythm, rhythmAnswer] = useMaxRhythmChoice();
   // A signed-in account that still carries the old "personal" workspace kind keeps its escape hatch (Business plans need a business workspace).
   const { status, session } = useAuth();
   const legacyPersonal = status === "signed-in" && session?.user.account_kind === "personal";
@@ -470,7 +473,7 @@ function PlansPage() {
             <BillingToggle value={cycle} onChange={setCycle} yearlyNote="Save with yearly" />
           </div>
           <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-muted-foreground">
-            Basic and Pro get 1 month free yearly. Business, Business Pro and Business Premium get 2 months free. Business Max gets 3 months free.
+            Basic and Pro get 1 month free yearly. Business, Business Pro and Business Premium get 2 months free. Business Max is billed every 3 or every 6 months and saves 25% against monthly billing.
           </p>
         </section>
 
@@ -486,7 +489,8 @@ function PlansPage() {
           className="ax-container grid gap-5 pb-24 md:grid-cols-2 xl:grid-cols-3"
         >
           {ALL_PLAN_CARDS.map((p) => {
-            const price = priceFor(p, cycle);
+            const maxRhythm = p.id === "business_max" && cycle === "yearly";
+            const price = maxRhythm ? maxRhythmPrice(rhythm) : priceFor(p, cycle);
             return (
               <TiltCard key={p.id} className="flex">
               <article
@@ -507,6 +511,7 @@ function PlansPage() {
                 <p className="mt-1 text-xs font-semibold text-primary">
                   {cycle === "yearly" ? price.note : ANNUAL_NOTE[p.annual] + " on yearly billing"}
                 </p>
+                {maxRhythm && <MaxRhythmSelect value={rhythm} onChange={setRhythm} answer={rhythmAnswer} className="mt-4" />}
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.tagline}</p>
                 <PlanFeatureList
                   features={p.features}
@@ -518,7 +523,11 @@ function PlansPage() {
                     </li>
                   )}
                 />
-                <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" className="mt-5" />
+                {maxRhythm ? (
+                  <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="plans" className="mt-5" />
+                ) : (
+                  <PlanCheckoutButton planId={p.id} cycle={cycle} source="plans" className="mt-5" />
+                )}
                 <PolicyGuidanceLink from="/plans" className="mt-3" />
               </article>
               </TiltCard>

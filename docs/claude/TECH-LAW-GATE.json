@@ -14801,7 +14801,7 @@
   {
    "id": "BL-AWAM-BASE-73",
    "file": "src/components/site/PolicyGuidanceLink.tsx",
-   "must": "For further guidance, please visit our",
+   "must": "For further questions, please visit our",
    "status": "ok",
    "why": "BASE-33: his 14 Dec 02:16 word, the last line of every plan card links to the policy page."
   },
@@ -18728,7 +18728,7 @@
   {
    "id": "BL-AWAM-BILL-RCPT-18",
    "file": "server/rust/billx_core.rs",
-   "must": "\"billing.receipts\", \"billing.receipt\"];",
+   "must": "\"billing.receipts\", \"billing.receipt\", \"billing.rhythm\"];",
    "status": "ok",
    "why": "the two customer doors in the billing module"
   },
@@ -18840,14 +18840,14 @@
   {
    "id": "BL-AWAM-BILL-B1-4",
    "file": "server/rust/ansign_core.rs",
-   "must": "\"/rpc/billing.receipt\", \"/rpc/billing.settle\"];",
+   "must": "\"/rpc/billing.receipt\", \"/rpc/billing.settle\", \"/rpc/billing.rhythm\"];",
    "status": "ok",
    "why": "B1 line 26: the engine signs the checkout-done answer with Ed25519 AND ML-DSA-65, HMAC and the SHA-512 seal"
   },
   {
    "id": "BL-AWAM-BILL-B1-5",
    "file": "src/lib/answer-verify.ts",
-   "must": "\"billing.receipt\", \"billing.settle\"];",
+   "must": "\"billing.receipt\", \"billing.settle\", \"billing.rhythm\"];",
    "status": "ok",
    "why": "B1 line 26: the browser kernel checks the checkout-done answer; a failed check is Data unavailable, never Bun"
   },
@@ -19746,6 +19746,405 @@
    "must": "## 7. Open decisions (ask him only these, one at a time, at phase start)",
    "status": "ok",
    "why": "open decisions kept for April or May 2027"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-1",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_cycle_ok256(_c text)",
+   "status": "ok",
+   "why": "MAXR R3: the two new cycles (quarterly, six_monthly) are known by ONE pure rule; the phase43 checks are widened from it"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-2",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_next_ok256(_last text, _target text)",
+   "status": "ok",
+   "why": "MAXR R12: strict alternation as a pure rule: after 3 months only 6, after 6 months only 3"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-3",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_open_guard256(_user uuid, _cycle text)",
+   "status": "ok",
+   "why": "MAXR R12 loophole: an old open checkout of a blocked rhythm is never handed out again (billing_intent_open edited on its live text)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-4",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create table if not exists public.max_rhythm_periods256 (",
+   "status": "ok",
+   "why": "MAXR R7: every paid 3-month or 6-month period is one row: paid from, paid until, amount; one chain per buyer"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-5",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_periods_wall256() returns trigger",
+   "status": "ok",
+   "why": "MAXR R13: the periods are append-only, written only through the door, SHA-256 AND SHA-512 checked by the database when written"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-6",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_apply256(_user uuid, _intent uuid, _cycle text)",
+   "status": "ok",
+   "why": "MAXR R7 + advance payment: a period adds 3 or 6 calendar months after the later of now and paid until; a blocked rhythm is refused at switch-on (payment goes to review)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-7",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create table if not exists public.max_billing_events256 (",
+   "status": "ok",
+   "why": "MAXR R13: one append-only ledger of every Max billing event (refusal, price change, stop), SHA-256 AND SHA-512, no address in a line"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-8",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_price_wall256() returns trigger",
+   "status": "ok",
+   "why": "MAXR R4: the five price rows can not be changed or deleted outside the price door, also not in replica mode"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-9",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_price_set256(_plan text, _monthly numeric, _reason text, _apply boolean default false)",
+   "status": "ok",
+   "why": "MAXR R4: ONE owner-only price door, dry run by default, keeps 3 months = 2.25x and 6 months = 4.5x monthly (25% saving) and yearly = 10x for Premium"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-10",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_intent_wall256() returns trigger",
+   "status": "ok",
+   "why": "MAXR R12 + R14: the wall on billing_intents: a rhythm checkout needs the right key AND product id, a signed-in buyer, and the allowed rhythm"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-11",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_until_guard256(_user uuid, _kind text, _plan text, _new timestamptz)",
+   "status": "ok",
+   "why": "MAXR loophole c: a Priority Support or other add-on payment can never shorten the paid-until date of the plan"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-12",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_renewal_until256() returns trigger",
+   "status": "ok",
+   "why": "MAXR loophole d: a renewal of a monthly or yearly plan moves active_until forward (never back)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-13",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_buyer_stopped256(_user uuid, _now timestamptz default now())",
+   "status": "ok",
+   "why": "MAXR his 03:05 rule: after paid until with no payment the account stops, not one second before"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-14",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_stopped256(_user uuid, _now timestamptz default now())",
+   "status": "ok",
+   "why": "MAXR loophole b: the stop holds for every member of the buyer's company (account_state edited on its live text)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-15",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_cancel_due256(_limit integer default 20)",
+   "status": "ok",
+   "why": "MAXR 3-month and 6-month periods never renew by themselves: the list of subscriptions the engine must set to end at period end"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-16",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_days256(_start timestamptz, _end timestamptz, _months integer, _now timestamptz, _tz text default 'UTC')",
+   "status": "ok",
+   "why": "MAXR R6: Day N of M and days left from the purchase day, real calendar months (31, 30, 28, 29), in the customer's own time zone"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-17",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_period_state256(_user uuid, _now timestamptz default now(), _tz text default 'UTC')",
+   "status": "ok",
+   "why": "MAXR R6 for EVERY package: the period of a paid rhythm, a subscription or the last payment"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-18",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_plan256(_user uuid, _now timestamptz default now())",
+   "status": "ok",
+   "why": "MAXR the plan ahead: the next twelve months in alternating periods with amounts and the saving"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-19",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_alert256(_until timestamptz, _now timestamptz)",
+   "status": "ok",
+   "why": "MAXR D4: alerts 14, 7, 3 and 1 days before paid until, then stopped"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-20",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_rhythm_answer256(_user uuid, _now timestamptz default now(), _tz text default 'UTC')",
+   "status": "ok",
+   "why": "MAXR ONE answer for the Billing page: period, rhythm, alert, plan ahead, and the chain check with its SHA-512 head"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-21",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_drift256()",
+   "status": "ok",
+   "why": "MAXR drift census: a period without its payment, a broken chain, a paid-until that differs from the entitlement (must be EMPTY)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-22",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.max_rhythm_guard256() returns event_trigger",
+   "status": "ok",
+   "why": "MAXR DDL guard: walls stay ENABLE ALWAYS, the alternation strict, the stop wired; a drop is refused"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-23",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function pg_temp.e256_ok(_c boolean, _m text) returns void language plpgsql as $$",
+   "status": "ok",
+   "why": "MAXR rolled-back selftest with refusals: alternation, advance payment, the stop for buyer and employee, add-on can not shorten, alerts, chain"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-24",
+   "file": "docs/cursor-work/sql/CHECK_E256.sql",
+   "must": "select item, ok from (",
+   "status": "ok",
+   "why": "MAXR CHECK_E256: 20 rows on the live database"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-25",
+   "file": "server/rust/billx_core.rs",
+   "must": "p(\"POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH\", \"ca01ff21-45fb-4293-bbbc-0ad8026a9ae4\", \"plan\", Some(\"business_max\"), None, Some(\"quarterly\"), 281250),",
+   "status": "ok",
+   "why": "MAXR R14: Max 3 months product id and exact price in the Rust list"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-26",
+   "file": "server/rust/billx_core.rs",
+   "must": "p(\"POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH\", \"5463349a-5ac6-4f41-8247-6fcba43b75c7\", \"plan\", Some(\"business_max\"), None, Some(\"six_monthly\"), 562500),",
+   "status": "ok",
+   "why": "MAXR R14: Max 6 months product id and exact price in the Rust list"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-27",
+   "file": "server/rust/billx_core.rs",
+   "must": "p(\"POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY\", \"49dbf040-e3be-4b12-8ce8-e2dc2ad944e0\", \"plan\", Some(\"business_premium\"), None, Some(\"yearly\"), 210000),",
+   "status": "ok",
+   "why": "MAXR R14: Premium yearly product id and price"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-28",
+   "file": "server/rust/billx_core.rs",
+   "must": "pub fn rhythm_next_ok(last: Option<&str>, target: &str) -> bool {",
+   "status": "ok",
+   "why": "MAXR R12: the same alternation rule in the Rust door"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-29",
+   "file": "server/rust/billx_glue.rs",
+   "must": "async fn rhythm_gate(uid: &str, prod: &c::Product) -> Option<Resp> {",
+   "status": "ok",
+   "why": "MAXR R12: the Rust door asks the database before any checkout opens and fails closed"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-30",
+   "file": "server/rust/billx_glue.rs",
+   "must": "match crate::sb_rpc(\"billing_rhythm_answer256\", json!({ \"_user\": uid, \"_tz\": tz })).await {",
+   "status": "ok",
+   "why": "MAXR R6 + R13: billing.rhythm, the caller's own account only; a broken chain shows no date"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-31",
+   "file": "server/rust/billpub_glue.rs",
+   "must": "return fail(409, \"sign_in_first\", \"Please create your account or sign in first, then choose your Business Max billing period.\");",
+   "status": "ok",
+   "why": "MAXR a visitor without an account can not buy a rhythm (the period is tied to a company from the first second)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-32",
+   "file": "server/rust/ansign_core.rs",
+   "must": "/rpc/billing.rhythm",
+   "status": "ok",
+   "why": "MAXR R13: the answer is signed with Ed25519 AND ML-DSA-65, HMAC and the SHA-512 seal"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-33",
+   "file": "server/rust/polar-payment/maxrhythm.rs",
+   "must": "pub fn verdict(status: u16, body: &Value, retry_after: Option<u64>) -> Verdict {",
+   "status": "ok",
+   "why": "MAXR Polar engine: sets cancel at period end for a paid rhythm; only a confirmed answer is marked done"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-34",
+   "file": "server/rust/polar-payment/maxrhythm.rs",
+   "must": "pub async fn ready(State(s): State<Arc<AppState>>) -> impl IntoResponse {",
+   "status": "ok",
+   "why": "MAXR GET /ready/maxrhythm: numbers only"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-35",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": "    tokio::spawn(maxrhythm::run(state.clone()));",
+   "status": "ok",
+   "why": "MAXR the rhythm task runs inside the existing Polar engine (added line, old code intact)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-36",
+   "file": "docs/cursor-work/server/polar-engine-install.sh",
+   "must": "POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH ca01ff21-45fb-4293-bbbc-0ad8026a9ae4",
+   "status": "ok",
+   "why": "MAXR R14: the engine install adds the five product ids when missing, never changes an existing line"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-37",
+   "file": "server/config/billing-products.ts",
+   "must": "envKey: \"POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH\",",
+   "status": "ok",
+   "why": "MAXR R14: the same products in the shared product list"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-38",
+   "file": "src/lib/answer-verify.ts",
+   "must": "\"billing.rhythm\"",
+   "status": "ok",
+   "why": "MAXR R13: the Rust WASM kernel checks the answer in the browser before a date is shown"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-39",
+   "file": "src/lib/billing-rhythm.ts",
+   "must": "export function rhythmBlocked(a: RhythmAnswer | undefined | null, id: MaxRhythm): boolean {",
+   "status": "ok",
+   "why": "MAXR R12 on screen: the block follows the signed server answer"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-40",
+   "file": "src/lib/billing-rhythm.ts",
+   "must": "export function dayLine(p: RhythmAnswer[\"period\"] | undefined | null): string | null {",
+   "status": "ok",
+   "why": "MAXR R6: Day N of M, days left, only from real numbers"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-41",
+   "file": "src/lib/billing-rhythm.ts",
+   "must": "export const DAY_COUNTER_KEY = \"ax.billingdays.v1\";",
+   "status": "ok",
+   "why": "MAXR R6: the Settings switch, device only, default on"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-42",
+   "file": "src/components/site/MaxRhythm.tsx",
+   "must": "aria-label=\"Business Max billing period\"",
+   "status": "ok",
+   "why": "MAXR R1: ONE dropdown, Every 3 months first, Every 6 months second"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-43",
+   "file": "src/components/site/MaxRhythm.tsx",
+   "must": "<Ban className=\"size-4\" aria-hidden=\"true\" />",
+   "status": "ok",
+   "why": "MAXR R12: the blocked period wears the block sign and says why"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-44",
+   "file": "src/routes/plans.tsx",
+   "must": "const maxRhythm = p.id === \"business_max\" && cycle === \"yearly\";",
+   "status": "ok",
+   "why": "MAXR R1 + R2: only the Max card in the yearly view changes; Max monthly untouched"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-45",
+   "file": "src/routes/index.tsx",
+   "must": "const maxRhythm = p.id === \"business_max\" && cycle === \"yearly\";",
+   "status": "ok",
+   "why": "MAXR R1 on the landing page"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-46",
+   "file": "src/components/app/billing/BillingDays.tsx",
+   "must": "data-testid=\"billing-day-line\"",
+   "status": "ok",
+   "why": "MAXR R6: the day counter on the Billing page of every package"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-47",
+   "file": "src/components/app/billing/BillingDays.tsx",
+   "must": "function PayNextPeriod(",
+   "status": "ok",
+   "why": "MAXR a Max buyer pays the next period from the Billing page, also while paused"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-48",
+   "file": "src/components/app/settings/BillingDaySettings.tsx",
+   "must": "label=\"Count the days of my billing period\"",
+   "status": "ok",
+   "why": "MAXR R6: Settings > Appearance > Billing day counter"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-49",
+   "file": "src/routes/app.tsx",
+   "must": "if (s === \"expired\" && account.data?.stop_reason === \"paid_until_passed\" && onBilling) return;",
+   "status": "ok",
+   "why": "MAXR a paused company keeps its Billing page open"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-50",
+   "file": "src/routes/trial-ended.tsx",
+   "must": "{paidEnded ? \"Your paid period has ended\" : \"Your 2-day trial has ended\"}",
+   "status": "ok",
+   "why": "MAXR a paused Max company is told the truth, not that a trial ended"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-51",
+   "file": "src/components/site/PolicyGuidanceLink.tsx",
+   "must": "For further questions, please visit our{\" \"}",
+   "status": "ok",
+   "why": "MAXR R9: the card line For further questions, please visit our Billing Policy page"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-52",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "<section id=\"refunds\" className=\"mt-12 max-w-3xl space-y-4\">",
+   "status": "ok",
+   "why": "MAXR R10: the refund section with the reasons"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-53",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "<section id=\"business-max-periods\" className=\"mt-12 max-w-3xl space-y-4\">",
+   "status": "ok",
+   "why": "MAXR R11 + R12: Business Max periods explained"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-54",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "const BILLING_FAQ = [",
+   "status": "ok",
+   "why": "MAXR R11: the rest in questions and answers"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-55",
+   "file": "src/components/site/SiteFooter.tsx",
+   "must": "title: \"Billing Policy\",",
+   "status": "ok",
+   "why": "MAXR R9: a separate Billing Policy section in the footer (his verbatim order)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-56",
+   "file": "src/lib/billing-rhythm.test.ts",
+   "must": "the five product ids are the same in the browser list, the Bun list and the Rust list",
+   "status": "ok",
+   "why": "MAXR test: ids and prices equal everywhere"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-57",
+   "file": "docs/claude/MAX-BILLING-RHYTHM-RULES-22DEC.md",
+   "must": "### PRODUCT IDS (his 22 Dec 2026 03:46 paste, in his order)",
+   "status": "ok",
+   "why": "MAXR R14: the ids saved in the table"
   }
  ]
 }

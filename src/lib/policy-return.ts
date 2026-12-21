@@ -6,7 +6,7 @@
 // person to another website (no open redirect).
 
 export const POLICY_PATH = "/billing-policy";
-export const POLICY_HASH = "users-and-seats";
+export const POLICY_HASH = "billing-and-renewal";
 
 const ALLOWED = /^\/[A-Za-z0-9/_\-.]*$/;
 

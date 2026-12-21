@@ -39,7 +39,7 @@ export const PUBLIC_VERIFIED_S4: readonly string[] = ["auth.oauth.callback"];
 /** S2 and S3 (13 Dec 2026): the passkey doors that need a session. Exact names; equal to SIGNED_EXACT_AFTER in server/rust/ansign_core.rs (a test keeps them equal). */
 /** F6 "Verified price only" (his 17 Dec 2026 00:38 word): the person's own plan and price. Exact name; equal to SIGNED_EXACT_PRICE in server/rust/ansign_core.rs (a test keeps them equal). Verified only when the key page says "price":1. */
 /** B1 line 26 (21 Dec 2026): billing.settle, the checkout-done answer, is checked too (equal to SIGNED_EXACT_PRICE, a test keeps them equal). */
-export const PRICE_VERIFIED: readonly string[] = ["billing.subscription", "billing.receipts", "billing.receipt", "billing.settle"];
+export const PRICE_VERIFIED: readonly string[] = ["billing.subscription", "billing.receipts", "billing.receipt", "billing.settle", "billing.rhythm"];
 /** M3 (21 Dec 2026): the customer's own Move-In doors. Exact names; equal to SIGNED_EXACT_MOVEIN in server/rust/ansign_core.rs (a test keeps them equal). */
 export const MOVEIN_VERIFIED: readonly string[] = ["movein.deal", "movein.answers.set", "movein.plan.reply", "movein.receipts", "movein.receipt"];
 export const AFTER_VERIFIED: readonly string[] = ["auth.passkey.status", "auth.passkey.list", "auth.passkey.delete", "auth.passkey.register.options", "auth.passkey.register.verify", "auth.recovery.generate"];

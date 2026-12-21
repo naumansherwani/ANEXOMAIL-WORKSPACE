@@ -148,3 +148,14 @@ Cancel at the end of any 6-month period. Questions: hello@anexomail.com
 - GBP on his Polar account is not confirmed by me; the dashboard shows it.
 - A card issuer may decline a very large single charge even below the Polar ceiling. A bank transfer invoice (11 Dec design) stays the fallback, on his word.
 - No refund is offered anywhere.
+
+## PRODUCT IDS RECEIVED (his 22 Dec 2026 03:46 paste)
+| Env name | Product id |
+|---|---|
+| POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_MONTHLY | 44ba4f25-03ae-4993-b446-12a3ca855ea6 |
+| POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY | 49dbf040-e3be-4b12-8ce8-e2dc2ad944e0 |
+| POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY | ed0708d6-9772-4991-9dce-8f76b01ea237 |
+| POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH | 5463349a-5ac6-4f41-8247-6fcba43b75c7 |
+| POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH | ca01ff21-45fb-4293-bbbc-0ad8026a9ae4 |
+
+Product 5 (made by him on Polar): name "ANEXOMAIL Business Max (billed every 3 months)", Recurring, every 3 months, Fixed price GBP 281,250, metadata billing_cycle quarterly. The full rules are in docs/claude/MAX-BILLING-RHYTHM-RULES-22DEC.md.

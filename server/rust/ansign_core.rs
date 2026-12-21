@@ -108,7 +108,7 @@ pub const SIGNED_EXACT_AFTER: &[&str] = &["/rpc/auth.passkey.status", "/rpc/auth
 /// (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal) so the Billing page shows a price only after the kernel checked it.
 /// Exact door only, never a prefix: the checkout and plan-change doors are not touched (billing-sync, his NO TOUCH word).
 /// B1 line 26 (21 Dec 2026, his word "PEHLE B1 KER LETE HAIN"): the checkout-done answer billing.settle (settled, state, verifying) also carries the four proofs.
-pub const SIGNED_EXACT_PRICE: &[&str] = &["/rpc/billing.subscription", "/rpc/billing.receipts", "/rpc/billing.receipt", "/rpc/billing.settle"];
+pub const SIGNED_EXACT_PRICE: &[&str] = &["/rpc/billing.subscription", "/rpc/billing.receipts", "/rpc/billing.receipt", "/rpc/billing.settle", "/rpc/billing.rhythm"];
 /// M3 (21 Dec 2026): the customer's own Move-In doors (his deal, his answers, his reply to the written plan) carry the four proofs. Exact names only;
 /// equal to MOVEIN_VERIFIED in src/lib/answer-verify.ts (a test keeps them equal). The founder Move-In doors and the public ones are NOT in this list.
 pub const SIGNED_EXACT_MOVEIN: &[&str] = &["/rpc/movein.deal", "/rpc/movein.answers.set", "/rpc/movein.plan.reply", "/rpc/movein.receipts", "/rpc/movein.receipt"];

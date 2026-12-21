@@ -9,8 +9,8 @@ const ts = readFileSync(join(root, "server/config/billing-products.ts"), "utf8")
 
 describe("billx product list equals the Bun list", () => {
   const rows = [...rs.matchAll(/p\("(POLAR_PRODUCT_[A-Z0-9_]+)", "([0-9a-f-]{36})", "(plan|movein|support)", .*, (\d+)\),$/gm)];
-  test("thirteen products", () => {
-    expect(rows.length).toBe(13);
+  test("eighteen products (13 + the five of Business Premium and Business Max, his 22 Dec 2026 ids)", () => {
+    expect(rows.length).toBe(18);
     expect((ts.match(/envKey: "POLAR_PRODUCT_/g) || []).length).toBe(rows.length);
   });
   for (const [, key, id, kind, amount] of rows) {

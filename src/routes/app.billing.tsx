@@ -32,6 +32,7 @@ import { motion } from "framer-motion";
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { ManageBilling } from "@/components/app/billing/ManageBilling";
 import { PaymentReceipts } from "@/components/app/billing/PaymentReceipts";
+import { BillingDays } from "@/components/app/billing/BillingDays";
 import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { Button } from "@/components/ui/button";
 import { gbp, useInvoices, useSubscription } from "@/lib/billing-platform";
@@ -391,6 +392,8 @@ function WorkspaceBilling() {
               </div>
             )}
           </CardBody>
+          {/* His 22 Dec 2026 03:46 word (R6, R7): the billing dates of every package, counted from the purchase day; paid until; Max rhythm. */}
+          <BillingDays />
           {/* B6 (G16): self-serve cancel / card / VAT via Polar's portal. Lifetime (family) accounts pay nothing, so no portal. */}
           {sub.data?.plan && !sub.data.lifetime ? (
             <ManageBilling />

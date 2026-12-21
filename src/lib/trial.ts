@@ -33,6 +33,8 @@ export type AccountState = {
   needs_claim: boolean;
   needs_passkey: boolean;
   needs_recovery: boolean;
+  /** E256 (22 Dec 2026): why an active plan is closed now; "paid_until_passed" = the paid period of Business Max ended. */
+  stop_reason?: "paid_until_passed" | null;
 };
 
 export type TrialEvent = {

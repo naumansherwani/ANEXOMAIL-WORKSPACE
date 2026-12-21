@@ -3,8 +3,8 @@
 // B1 (20 Dec 2026, row 10 P7 AW-MIGRATE, Basic Bun 0): billing.settle moved here as a READ ONLY door (see settle_view).
 // Paisa banane wale (intent, change-plan, guest-intent, cron sync, pull-truth) C2 hain — founder ki ijazat + shadow-mode ke baad.
 
-pub const PROCS: [&str; 8] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent", "billing.changePlan",
-    "billing.receipts", "billing.receipt"];
+pub const PROCS: [&str; 9] = ["billing.state", "billing.stateHealth", "billing.claimGuest", "billing.settle", "billing.intent", "billing.changePlan",
+    "billing.receipts", "billing.receipt", "billing.rhythm"];
 
 // PAYMENT RECEIPTS (21 Dec 2026, his words "YEH PURI JITNE PACKAGES UN KI RASEED KE LIYE BANAO POLAR SE CONNECTED DIRECTLY RAKHO"; SQL E250 section 7c):
 // the customer's own payment receipts, every package. The head the Polar engine signed is statement path POLAR_HEAD_PATH, nonce = the first 32 hex of the
@@ -202,7 +202,7 @@ const fn p(key: &'static str, product_id: &'static str, kind: &'static str, plan
     Product { key, product_id, kind, plan, band, cycle, amount_gbp }
 }
 
-pub const PRODUCTS: [Product; 13] = [
+pub const PRODUCTS: [Product; 18] = [
     p("POLAR_PRODUCT_PLAN_BASIC_MONTHLY", "5e1c7b50-fee5-4214-873c-ad9f350476d9", "plan", Some("basic"), None, Some("monthly"), 40),
     p("POLAR_PRODUCT_PLAN_BASIC_YEARLY", "d3642ce7-a750-484c-940f-eb39039ed9c2", "plan", Some("basic"), None, Some("yearly"), 440),
     p("POLAR_PRODUCT_PLAN_PRO_MONTHLY", "df1aa320-346f-451b-a16a-e737c0703e12", "plan", Some("pro"), None, Some("monthly"), 105),
@@ -211,6 +211,12 @@ pub const PRODUCTS: [Product; 13] = [
     p("POLAR_PRODUCT_PLAN_BUSINESS_YEARLY", "7a1d5445-92c5-4472-81a3-4820b8579854", "plan", Some("business"), None, Some("yearly"), 3600),
     p("POLAR_PRODUCT_PLAN_BUSINESS_PRO_MONTHLY", "3a1e1699-59c0-4334-8be0-d4b08a1202d1", "plan", Some("business_pro"), None, Some("monthly"), 2850),
     p("POLAR_PRODUCT_PLAN_BUSINESS_PRO_YEARLY", "80bca014-b832-474e-bd3e-084a04453de0", "plan", Some("business_pro"), None, Some("yearly"), 28500),
+    // 22 Dec 2026 (row 11 P8 AW-BILL, his product ids of 03:46): equal to server/config/billing-products.ts and the E256 price book.
+    p("POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_MONTHLY", "44ba4f25-03ae-4993-b446-12a3ca855ea6", "plan", Some("business_premium"), None, Some("monthly"), 21000),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY", "49dbf040-e3be-4b12-8ce8-e2dc2ad944e0", "plan", Some("business_premium"), None, Some("yearly"), 210000),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY", "ed0708d6-9772-4991-9dce-8f76b01ea237", "plan", Some("business_max"), None, Some("monthly"), 125000),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH", "5463349a-5ac6-4f41-8247-6fcba43b75c7", "plan", Some("business_max"), None, Some("six_monthly"), 562500),
+    p("POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH", "ca01ff21-45fb-4293-bbbc-0ad8026a9ae4", "plan", Some("business_max"), None, Some("quarterly"), 281250),
     p("POLAR_PRODUCT_MOVEIN_1_5", "fdcdabc2-9e50-4e4b-91d4-45e4128ef829", "movein", None, Some("1-5"), None, 568),
     p("POLAR_PRODUCT_MOVEIN_6_15", "a9d1bec3-0d5f-4b9b-ae1c-993efde66da2", "movein", None, Some("6-15"), None, 1670),
     p("POLAR_PRODUCT_MOVEIN_16_29", "c7b502c5-ff75-4138-b34d-25d94878fe79", "movein", None, Some("16-29"), None, 2210),
@@ -302,6 +308,9 @@ pub enum ChangeStep {
     Unchanged(String),
     /// A full-price checkout that replaces this subscription after the new one is active.
     Replace(String),
+    /// MAX RHYTHM (his 22 Dec 2026 03:46 word): a Business Max 3-month or 6-month period bought while another rhythm period is active.
+    /// It never replaces (the paid period is never cut short); its months start after the paid-until date (E256).
+    Stack,
 }
 
 /// `active` = (subscription id, product id) of the account's ACTIVE subscriptions, newest first.
@@ -313,12 +322,84 @@ pub fn change_step(target: &Product, active: &[(String, String)]) -> ChangeStep 
         let Some(sid) = sub_id_ok(sid) else { continue };
         match product_by_id(pid) {
             Some(cur) if cur.kind == "plan" => {
+                if is_max_rhythm(&cur) && is_max_rhythm(target) {
+                    return ChangeStep::Stack;
+                }
                 return if cur.product_id == target.product_id { ChangeStep::Unchanged(sid) } else { ChangeStep::Replace(sid) };
             }
             _ => continue,
         }
     }
     ChangeStep::First
+}
+
+// ---------------------------------------------------------------------------
+// MAX RHYTHM (22 Dec 2026, row 11 P8 AW-BILL; his 03:05 and 03:46 words). Business Max can be paid monthly (intact), every 3 months or every
+// 6 months. STRICT ALTERNATION, MANDATORY: after a 3-month period the next long period must be 6 months; after a 6-month period it must be
+// 3 months. The SAME rule lives in SQL E256 (max_rhythm_next_ok256, the wall on billing_intents and the switch-on); this copy refuses at the
+// door before an intent is opened, so a direct call can not pass either.
+// ---------------------------------------------------------------------------
+pub const RHYTHM_QUARTERLY: &str = "quarterly";
+pub const RHYTHM_SIX_MONTHLY: &str = "six_monthly";
+
+/// A Business Max 3-month or 6-month product (Max monthly is not a rhythm product and is never touched).
+pub fn is_max_rhythm(p: &Product) -> bool {
+    p.kind == "plan" && p.plan == Some("business_max") && matches!(p.cycle, Some(RHYTHM_QUARTERLY) | Some(RHYTHM_SIX_MONTHLY))
+}
+
+/// The months a rhythm period gives (0 for anything else).
+pub fn rhythm_months(cycle: &str) -> u32 {
+    match cycle {
+        RHYTHM_QUARTERLY => 3,
+        RHYTHM_SIX_MONTHLY => 6,
+        _ => 0,
+    }
+}
+
+/// His alternation rule: no last period = either rhythm; after 3 months only 6; after 6 months only 3. An unknown last value refuses.
+pub fn rhythm_next_ok(last: Option<&str>, target: &str) -> bool {
+    match (last, target) {
+        (_, t) if rhythm_months(t) == 0 => false,
+        (None, _) => true,
+        (Some(RHYTHM_QUARTERLY), RHYTHM_SIX_MONTHLY) => true,
+        (Some(RHYTHM_SIX_MONTHLY), RHYTHM_QUARTERLY) => true,
+        _ => false,
+    }
+}
+
+/// The rhythm that must come next after `last` (None = no rule yet).
+pub fn rhythm_next(last: Option<&str>) -> Option<&'static str> {
+    match last {
+        Some(RHYTHM_QUARTERLY) => Some(RHYTHM_SIX_MONTHLY),
+        Some(RHYTHM_SIX_MONTHLY) => Some(RHYTHM_QUARTERLY),
+        _ => None,
+    }
+}
+
+/// The refusal in plain words (409, never a status the browser would send on to Bun).
+pub fn rhythm_refusal(next: Option<&str>) -> (u16, &'static str, &'static str) {
+    match next {
+        Some(RHYTHM_SIX_MONTHLY) => (409, "rhythm_blocked", "Your last Business Max period was 3 months, so your next period is 6 months. You can pay it now in advance."),
+        Some(RHYTHM_QUARTERLY) => (409, "rhythm_blocked", "Your last Business Max period was 6 months, so your next period is 3 months. You can pay it now in advance."),
+        _ => (409, "rhythm_blocked", "This billing period can not be bought right now. Please contact resolved@anexomail.com."),
+    }
+}
+
+/// The next rhythm named in the database's own refusal ("rhythm_blocked next six_monthly").
+pub fn rhythm_next_in(e: &str) -> Option<&'static str> {
+    if e.contains("next six_monthly") {
+        Some(RHYTHM_SIX_MONTHLY)
+    } else if e.contains("next quarterly") {
+        Some(RHYTHM_QUARTERLY)
+    } else {
+        None
+    }
+}
+
+/// A browser's time zone name ("Asia/Karachi"); anything that is not in that shape counts as UTC (the database checks the name again).
+pub fn zone_ok(z: &str) -> &str {
+    let ok = !z.is_empty() && z.len() <= 64 && z.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'_' | b'-' | b'+'));
+    if ok { z } else { "UTC" }
 }
 
 /// UTC time as an ISO 8601 text (for done_at), from seconds since 1970. No outside crate.
@@ -466,6 +547,43 @@ mod tests {
             let (st, _, msg) = engine_refusal(code);
             assert_eq!(never_fallback(st), st, "{code}");
             assert!(!msg.to_ascii_lowercase().contains("refund"), "no refund is offered");
+        }
+    }
+    #[test]
+    fn max_rhythm_rule() {
+        assert!(owns_name("billing.rhythm"));
+        let m3 = product("POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH").unwrap();
+        let m6 = product("POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH").unwrap();
+        let mm = product("POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY").unwrap();
+        assert_eq!((m3.amount_gbp, m6.amount_gbp, mm.amount_gbp), (281250, 562500, 125000));
+        assert!(is_max_rhythm(&m3) && is_max_rhythm(&m6) && !is_max_rhythm(&mm));
+        assert!(!is_max_rhythm(&product("POLAR_PRODUCT_PLAN_BUSINESS_PREMIUM_YEARLY").unwrap()));
+        // the yearly total of his promise: 6 + 3 + 3 = 4 x 3-month prices = 1,125,000 = 9 monthly prices (3 months free)
+        assert_eq!(m6.amount_gbp + 2 * m3.amount_gbp, 9 * mm.amount_gbp);
+        assert_eq!(m3.amount_gbp * 4, 75 * mm.amount_gbp * 12 / 100);
+        assert!(rhythm_next_ok(None, RHYTHM_QUARTERLY) && rhythm_next_ok(None, RHYTHM_SIX_MONTHLY));
+        assert!(rhythm_next_ok(Some(RHYTHM_QUARTERLY), RHYTHM_SIX_MONTHLY));
+        assert!(!rhythm_next_ok(Some(RHYTHM_QUARTERLY), RHYTHM_QUARTERLY));
+        assert!(rhythm_next_ok(Some(RHYTHM_SIX_MONTHLY), RHYTHM_QUARTERLY));
+        assert!(!rhythm_next_ok(Some(RHYTHM_SIX_MONTHLY), RHYTHM_SIX_MONTHLY));
+        assert!(!rhythm_next_ok(Some("weird"), RHYTHM_QUARTERLY));
+        assert!(!rhythm_next_ok(None, "monthly"));
+        assert_eq!(rhythm_next(Some(RHYTHM_QUARTERLY)), Some(RHYTHM_SIX_MONTHLY));
+        let (st, code, msg) = rhythm_refusal(Some(RHYTHM_SIX_MONTHLY));
+        assert_eq!((never_fallback(st), code), (409, "rhythm_blocked"));
+        assert!(!msg.to_ascii_lowercase().contains("refund"));
+        assert_eq!(rhythm_next_in("{\"message\":\"rhythm_blocked next six_monthly\"}"), Some(RHYTHM_SIX_MONTHLY));
+        assert_eq!((rhythm_next_in("rhythm_blocked next quarterly"), rhythm_next_in("rhythm_blocked: x")), (Some(RHYTHM_QUARTERLY), None));
+        assert_eq!((zone_ok("Asia/Karachi"), zone_ok("a'; drop"), zone_ok("")), ("Asia/Karachi", "UTC", "UTC"));
+        // rhythm to rhythm never replaces; monthly to a rhythm keeps his old replace rule
+        assert_eq!(change_step(&m3, &[("sub_m6".into(), m6.product_id.to_string())]), ChangeStep::Stack);
+        assert_eq!(change_step(&m6, &[("sub_m6".into(), m6.product_id.to_string())]), ChangeStep::Stack);
+        assert_eq!(change_step(&m3, &[("sub_mm".into(), mm.product_id.to_string())]), ChangeStep::Replace("sub_mm".into()));
+        // every product id is unique and every key appears once
+        for (i, a) in PRODUCTS.iter().enumerate() {
+            for b in &PRODUCTS[i + 1..] {
+                assert!(a.key != b.key && a.product_id != b.product_id);
+            }
         }
     }
     #[test]

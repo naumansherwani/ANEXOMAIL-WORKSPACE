@@ -29,6 +29,7 @@ import { PlanFeatureList } from "@/components/site/PlanFeatureList";
 import { ComingSoonButton, ComingSoonChip } from "@/components/site/ComingSoon";
 import { ALL_PLAN_CARDS, priceFor, ANNUAL_NOTE, type BillingCycle } from "@/lib/plans";
 import { PolicyGuidanceLink } from "@/components/site/PolicyGuidanceLink";
+import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
 
 /* Hero trust badges — every claim verifiable, nothing invented. */
 const badges = ["DKIM verified", "DMARC protected", "TLS 1.3", "Post-quantum key exchange", "Passkey sign-in"];
@@ -173,6 +174,8 @@ function Eyebrow({ children }: { children: string }) {
 
 function Index() {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
+  // His 22 Dec 2026 03:46 word (R1): the Business Max yearly area is one dropdown, 3 months first, 6 months second.
+  const [rhythm, setRhythm, rhythmAnswer] = useMaxRhythmChoice();
   return (
     <div id="top" className="min-h-screen bg-background">
       <LaunchBanner />
@@ -400,7 +403,7 @@ function Index() {
             </h2>
             <p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">
               Yearly billing gives Basic and Pro 1 month free, Business, Business Pro and Business
-              Premium 2 months free, and Business Max 3 months free. Your normal monthly price stays
+              Premium 2 months free, and Business Max is billed every 3 or every 6 months with a 25% saving. Your normal monthly price stays
               visible on every card.
             </p>
             <div className="mt-7">
@@ -410,7 +413,8 @@ function Index() {
 
           <div data-ax-pricing="landing" className="mt-14 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {ALL_PLAN_CARDS.map((p, i) => {
-              const price = priceFor(p, cycle);
+              const maxRhythm = p.id === "business_max" && cycle === "yearly";
+              const price = maxRhythm ? maxRhythmPrice(rhythm) : priceFor(p, cycle);
               return (
                 <Reveal key={p.id} delay={i * 0.08} className="h-full">
                   <article className="ax-plane flex h-full flex-col rounded-xl p-8 transition-colors duration-300 hover:border-primary/55">
@@ -435,6 +439,7 @@ function Index() {
                         ? price.note
                         : `${ANNUAL_NOTE[p.annual]} on yearly billing`}
                     </p>
+                    {maxRhythm && <MaxRhythmSelect value={rhythm} onChange={setRhythm} answer={rhythmAnswer} className="mt-4" />}
                     <p className="mt-4 text-[13px] text-muted-foreground">{p.tagline}</p>
 
                     <div aria-hidden className="ax-hairline my-8 h-px" />
@@ -455,12 +460,16 @@ function Index() {
                       )}
                     />
 
-                    <PlanCheckoutButton
-                      planId={p.id}
-                      cycle={cycle}
-                      source="home"
-                      className="mt-3"
-                    />
+                    {maxRhythm ? (
+                      <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="home" className="mt-3" />
+                    ) : (
+                      <PlanCheckoutButton
+                        planId={p.id}
+                        cycle={cycle}
+                        source="home"
+                        className="mt-3"
+                      />
+                    )}
                     <PolicyGuidanceLink from="/" className="mt-2" />
                   </article>
                 </Reveal>

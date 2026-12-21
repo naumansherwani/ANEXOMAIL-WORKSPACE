@@ -16,6 +16,7 @@ describe("billing policy: users and seats", () => {
     expect(page).toContain("within 48 business hours (Monday to Friday)");
   });
   test("the backend cap is never named", () => {
-    expect(page).not.toMatch(/125[,.]?000/);
+    // the Business Max PRICE (£125,000 a month) is public; the backend user cap is never named as a number of people
+    expect(page).not.toMatch(/125[,.]?000\s*(users|people|seats|user)/i);
   });
 });

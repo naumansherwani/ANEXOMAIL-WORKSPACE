@@ -42,6 +42,8 @@ function TrialEnded() {
   const { data, error } = useAccountState();
   const address = data?.address ?? null;
   const reservedDays = data?.address_reserved_days_left ?? null;
+  // E256 (his 22 Dec 2026 word): a Business Max company whose paid period ended is paused, not a trial that ended.
+  const paidEnded = data?.stop_reason === "paid_until_passed";
 
   return (
     <main className="min-h-screen bg-background px-6 py-12">
@@ -51,9 +53,19 @@ function TrialEnded() {
         </Link>
 
         <h1 className="mt-10 text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-          Your 2-day trial has ended
+          {paidEnded ? "Your paid period has ended" : "Your 2-day trial has ended"}
         </h1>
-        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+        {paidEnded ? (
+          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground" data-testid="paid-period-ended">
+            Your workspace is paused because the period you paid for is over. Nothing was deleted and your mail is
+            kept safe. Pay your next period from Billing and everyone in your company continues exactly where they
+            left off.{" "}
+            <Link to="/billing-policy" className="font-semibold text-foreground underline underline-offset-2">
+              Billing Policy
+            </Link>
+          </p>
+        ) : null}
+        <p hidden={paidEnded} className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
           Nothing was deleted. Your workspace is closed for now —
           {address ? (
             <>
@@ -76,10 +88,10 @@ function TrialEnded() {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            to="/plans"
+            to={paidEnded ? "/app/billing" : "/plans"}
             className="ax-press ax-focus rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-elev-1 transition-colors hover:bg-primary/85"
           >
-            See plans
+            {paidEnded ? "Pay your next period" : "See plans"}
           </Link>
           <Link
             to="/auth"

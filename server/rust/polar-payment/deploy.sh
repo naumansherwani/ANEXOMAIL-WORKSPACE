@@ -62,6 +62,12 @@ for f in deadretry.rs sweep.rs intentcheckout.rs mailout.rs; do
   cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
   echo "    synced: $ENGINE_DIR/src/$f"
 done
+# Business Max every 3 or 6 months (22 Dec 2026, SQL E256): the new file, added lines only
+for f in maxrhythm.rs; do
+  if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
+  cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
+  echo "    synced: $ENGINE_DIR/src/$f"
+done
 envval() { [ -f "$ENGINE_DIR/.env" ] && grep -E "^$1=" "$ENGINE_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '[:space:]' | tr -d '"' || true; }
 WAL_REAL="$(envval WAL_DIR)"; WAL_REAL="${WAL_REAL:-$ENGINE_DIR/wal}"
 KEY_REAL="$(envval ACTIVATION_KEY_DIR)"; KEY_REAL="${KEY_REAL:-$(dirname "$WAL_REAL")/keys}"
@@ -157,6 +163,7 @@ echo -n "  wal    : "; WAL_ANS="$(curl -s "http://127.0.0.1:$PORT_LOCAL/ready/wa
 echo -n "  dead   : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/dead" || echo DOWN; echo
 echo -n "  sweep  : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/sweep" || echo DOWN; echo
 echo -n "  welcome: "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/mailout" || echo DOWN; echo
+echo -n "  max    : "; curl -s "http://127.0.0.1:$PORT_LOCAL/ready/maxrhythm" || echo DOWN; echo
 case "$WAL_ANS" in *'"wal_writable":true'*) echo "  VERDICT: payment journal WRITABLE (a payment message is stored before it is acknowledged)";; *) echo "!!! VERDICT: payment journal NOT writable. Payment messages are refused with 503 (Polar delivers them again); nothing is lost, but fix the owner or the disk.";; esac
 echo "==> public second-ingress checks (DNS must already point to 62.238.98.98)"
 echo -n "  health : "; curl -fsS --connect-timeout 5 "https://polarpayments.anexomail.com/health" || echo "DNS/TLS NOT READY"; echo

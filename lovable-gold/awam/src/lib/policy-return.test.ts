@@ -19,13 +19,14 @@ describe("policy link and back button (his 14 Dec 02:16 word)", () => {
     expect(r("routes/index.tsx")).toContain('<PolicyGuidanceLink from="/"');
     expect(r("routes/plans.tsx")).toContain('<PolicyGuidanceLink from="/plans"');
     expect(r("routes/app.billing.tsx")).toContain('<PolicyGuidanceLink from="/app/billing"');
-    expect(r("components/site/PolicyGuidanceLink.tsx")).toContain("For further guidance, please visit our");
+    expect(r("components/site/PolicyGuidanceLink.tsx")).toContain("For further questions, please visit our");
   });
   test("the policy page has the back button that returns to that page", () => {
     const p = r("routes/billing-policy.tsx");
     expect(p).toContain("to={returnTarget(from)}");
     expect(p).toContain("validateSearch");
     expect(p).toContain('id="users-and-seats"');
+    expect(p).toContain('id="billing-and-renewal"');
   });
   test("the footer links to the policy page (his order)", () => {
     expect(r("components/site/SiteFooter.tsx")).toContain('to: "/billing-policy"');

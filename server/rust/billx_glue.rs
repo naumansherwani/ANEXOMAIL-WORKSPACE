@@ -150,10 +150,23 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Some(p) => p,
                 None => return fail(StatusCode::BAD_REQUEST, "product_required", "Please choose a plan."),
             };
+            if let Some(r) = rhythm_gate(&uid, &prod).await {
+                return r;
+            }
             let return_to = input.get("return_to").and_then(|x| x.as_str()).map(str::to_string);
             match open_checkout(&uid, &email, &prod, return_to.as_deref()).await {
                 Ok(v) => crate::ok(v).into_response(),
                 Err(r) => r,
+            }
+        }
+        "billing.rhythm" => {
+            // 22 Dec 2026 (SQL E256, row 11 P8 AW-BILL): the billing page's own dates for EVERY package (day N of M from the purchase day, paid until) and
+            // the Business Max rhythm (which period is next, which is blocked, the alert, the plan ahead). Read only; the caller's own account only.
+            let tz = c::zone_ok(input.get("tz").and_then(|x| x.as_str()).unwrap_or(""));
+            match crate::sb_rpc("billing_rhythm_answer256", json!({ "_user": uid, "_tz": tz })).await {
+                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) && v.get("chain_ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+                Ok(_) => fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", "Data unavailable"),   // a broken chain shows no date at all
+                Err(e) => receipt_db_fail(e),
             }
         }
         "billing.receipts" => {
@@ -204,6 +217,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             if account_kind(&uid).await.as_deref() == Some("personal") {
                 return fail(StatusCode::FORBIDDEN, "convert_to_business_first", "Convert your account to a Business workspace first, then pick this plan.");
             }
+            if let Some(r) = rhythm_gate(&uid, &target).await {
+                return r;
+            }
             let q = format!("polar_subscriptions?select=polar_subscription_id,product_id&user_id=eq.{u}&status=eq.active&order=updated_at.desc&limit=20");
             let active: Vec<(String, String)> = match crate::sb_select(&q).await {
                 Ok(Value::Array(a)) => a
@@ -219,7 +235,8 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             let return_to = input.get("return_to").and_then(|x| x.as_str()).map(str::to_string);
             match c::change_step(&target, &active) {
                 c::ChangeStep::Unchanged(sid) => crate::ok(json!({ "ok": true, "subscription_id": sid, "unchanged": true })).into_response(),
-                c::ChangeStep::First => match open_checkout(&uid, &email, &target, return_to.as_deref()).await {
+                // Stack = the other Business Max rhythm while one is running: an ordinary checkout, nothing is replaced, its months start after paid until (E256)
+                c::ChangeStep::First | c::ChangeStep::Stack => match open_checkout(&uid, &email, &target, return_to.as_deref()).await {
                     Ok(v) => crate::ok(v).into_response(),
                     Err(r) => r,
                 },
@@ -257,6 +274,10 @@ async fn open_checkout(uid: &str, email: &str, prod: &c::Product, return_to: Opt
         let intent_id = match opened {
             Ok(v) => v.as_str().map(str::to_string).or_else(|| v.as_array().and_then(|a| a.first()).and_then(|x| x.as_str()).map(str::to_string)).unwrap_or_default(),
             Err(e) if e.contains("price_book_mismatch") => return Err(fail(StatusCode::UNPROCESSABLE_ENTITY, "product_mismatch", "This plan cannot be bought right now. Please contact resolved@anexomail.com.")),
+            Err(e) if e.contains("rhythm_blocked") => {
+                let (st, code, msg) = c::rhythm_refusal(c::rhythm_next_in(&e));
+                return Err(fail(StatusCode::from_u16(st).unwrap_or(StatusCode::CONFLICT), code, msg));
+            }
             Err(_) => return Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later.")),
         };
         if !is_uuid(&intent_id) {
@@ -269,6 +290,21 @@ async fn open_checkout(uid: &str, email: &str, prod: &c::Product, return_to: Opt
         }
     }
     Err(fail(StatusCode::CONFLICT, "checkout_expired", "This checkout has expired. Please choose your plan again."))
+}
+
+/// MAX RHYTHM: asked before anything is opened. None = go on; Some = the refusal. Fail closed: no answer from the database = no checkout.
+async fn rhythm_gate(uid: &str, prod: &c::Product) -> Option<Resp> {
+    if !c::is_max_rhythm(prod) {
+        return None;
+    }
+    match crate::sb_rpc("max_rhythm_check256", json!({ "_user": uid, "_cycle": prod.cycle })).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => None,
+        Ok(v) if v.get("error").and_then(|x| x.as_str()) == Some("rhythm_blocked") => {
+            let (st, code, msg) = c::rhythm_refusal(v.get("next").and_then(|x| x.as_str()));
+            Some(fail(StatusCode::from_u16(st).unwrap_or(StatusCode::CONFLICT), code, msg))
+        }
+        _ => Some(fail(StatusCode::INTERNAL_SERVER_ERROR, "checkout_unavailable", "Checkout is not available right now. Please try again later.")),
+    }
 }
 
 /// The stored workspace kind (None = never stamped). Same read as wsx_glue::current_kind.

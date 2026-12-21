@@ -102,6 +102,8 @@ mod sweep;
 mod intentcheckout;
 // Welcome mail from hello@anexomail.com: sends the welcome rows the payment door already queues (added line)
 mod mailout;
+// Business Max every 3 or 6 months never renews by itself (22 Dec 2026, SQL E256; added line)
+mod maxrhythm;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -412,6 +414,7 @@ async fn main() -> anyhow::Result<()> {
     // P3: ask Polar itself (open checkouts every 60 s, orders every 15 min, past 100)
     tokio::spawn(sweep::run(state.clone()));
     tokio::spawn(mailout::run(state.clone()));
+    tokio::spawn(maxrhythm::run(state.clone()));
 
     // INTERNAL raaste: sirf localhost se, proxy se nahi; paisa/user wale raaste muhar ke saath.
     let internal = Router::new()
@@ -435,6 +438,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/ready/dead", get(deadretry::ready))
         .route("/ready/sweep", get(sweep::ready))
         .route("/ready/mailout", get(mailout::ready))
+        .route("/ready/maxrhythm", get(maxrhythm::ready))
         .route("/api/v1/polar-webhook", post(handle_polar_webhook))
         .merge(internal)
         .layer(tower_http::cors::CorsLayer::permissive())

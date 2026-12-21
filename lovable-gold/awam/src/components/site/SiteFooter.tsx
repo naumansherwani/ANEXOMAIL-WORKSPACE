@@ -38,6 +38,17 @@ const groups = [
       { label: "Billing & seats policy", to: "/billing-policy" as const },
     ],
   },
+  {
+    // His 22 Dec 2026 03:46 word: a separate BILLING POLICY section in the footer, in every case.
+    title: "Billing Policy",
+    items: [
+      { label: "Billing Policy", to: "/billing-policy" as const },
+      { label: "Renewal and billing periods", to: "/billing-policy" as const, hash: "billing-and-renewal" },
+      { label: "Cancelling", to: "/billing-policy" as const, hash: "cancelling" },
+      { label: "Why we do not refund", to: "/billing-policy" as const, hash: "refunds" },
+      { label: "Billing questions", to: "/billing-policy" as const, hash: "billing-faq" },
+    ],
+  },
 ];
 
 // Wording decided by the founder (1 Nov 13:53). Technology names must stay true: do not add a name that is not in the code or on the server.
@@ -69,7 +80,7 @@ const stack = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-card/50">
-      <div className="ax-container grid gap-x-8 gap-y-12 py-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className="ax-container grid gap-x-8 gap-y-12 py-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <BrandMark />
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
@@ -128,6 +139,7 @@ export function SiteFooter() {
                   ) : (
                     <Link
                       to={item.to}
+                      {...("hash" in item && item.hash ? { hash: item.hash } : {})}
                       className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}

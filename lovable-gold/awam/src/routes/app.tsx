@@ -93,6 +93,9 @@ function AppLayout() {
     if (preview) return;
     const s = account.data?.state;
     if (s === "expired" || s === "frozen" || s === "released") {
+      // E256 (his 22 Dec 2026 word): a company whose PAID PERIOD ended keeps its Billing page open, so it can pay the next period.
+      const onBilling = /^\/app\/billing(\/|$)/.test(window.location.pathname);
+      if (s === "expired" && account.data?.stop_reason === "paid_until_passed" && onBilling) return;
       void navigate({ to: "/trial-ended", replace: true });
     } else if (s === "pending_plan") {
       // E20 (13 Oct 2026): claim ho gaya, koi plan abhi select/pay nahi
@@ -101,7 +104,7 @@ function AppLayout() {
       // milega, normal /app flow milta hai.
       void navigate({ to: "/plans", replace: true });
     }
-  }, [account.data?.state, preview, navigate]);
+  }, [account.data?.state, account.data?.stop_reason, preview, navigate]);
 
   useEffect(() => {
     if (preview || !account.data?.trial_limited) return;

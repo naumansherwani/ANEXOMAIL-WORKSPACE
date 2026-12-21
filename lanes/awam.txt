@@ -566,6 +566,7 @@ docs/cursor-work/sql/CHECK_E252.sql
 docs/cursor-work/sql/CHECK_E253.sql
 docs/cursor-work/sql/CHECK_E254.sql
 docs/cursor-work/sql/CHECK_E255.sql
+docs/cursor-work/sql/CHECK_E256.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -689,6 +690,7 @@ docs/cursor-work/sql/E252_movein_customer_answers_plan_reply.sql
 docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql
 docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql
 docs/cursor-work/sql/E255_movein_migrator_work_queue.sql
+docs/cursor-work/sql/E256_max_billing_rhythm.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1116,6 +1118,7 @@ server/rust/polar-payment/intentcheckout.rs
 server/rust/polar-payment/journal.rs
 server/rust/polar-payment/mailout.rs
 server/rust/polar-payment/main.rs
+server/rust/polar-payment/maxrhythm.rs
 server/rust/polar-payment/pcp-call.sh
 server/rust/polar-payment/pcp.rs
 server/rust/polar-payment/polarpayments.Caddyfile
@@ -1250,6 +1253,7 @@ src/components/app/ai/AiBits.tsx
 src/components/app/analytics/00-FOUNDER-TECH-RULE.md
 src/components/app/analytics/AnalyticsBits.tsx
 src/components/app/billing/00-FOUNDER-TECH-RULE.md
+src/components/app/billing/BillingDays.tsx
 src/components/app/billing/ManageBilling.tsx
 src/components/app/billing/PaymentReceipts.tsx
 src/components/app/calendar/00-FOUNDER-TECH-RULE.md
@@ -1392,6 +1396,7 @@ src/components/app/security/IntegrityGate.tsx
 src/components/app/security/PasskeyGate.tsx
 src/components/app/security/RecoveryCodesPanel.tsx
 src/components/app/settings/00-FOUNDER-TECH-RULE.md
+src/components/app/settings/BillingDaySettings.tsx
 src/components/app/settings/HomePlace.tsx
 src/components/app/settings/MaxLookSettings.tsx
 src/components/app/settings/PremiumLookSettings.tsx
@@ -1448,6 +1453,7 @@ src/components/site/HeroComposition.tsx
 src/components/site/LanguagePicker.tsx
 src/components/site/LaunchBanner.tsx
 src/components/site/LeadForm.tsx
+src/components/site/MaxRhythm.tsx
 src/components/site/PlanCheckoutButton.tsx
 src/components/site/PlanFeatureList.tsx
 src/components/site/PolicyGuidanceLink.tsx
@@ -1574,6 +1580,8 @@ src/lib/basic-pro-skin-pure.ts
 src/lib/billing-platform.ts
 src/lib/billing-policy-seats.test.ts
 src/lib/billing-products-rust.test.ts
+src/lib/billing-rhythm.test.ts
+src/lib/billing-rhythm.ts
 src/lib/booking.ts
 src/lib/brand-refresh-pure.test.ts
 src/lib/brand-refresh-pure.ts
