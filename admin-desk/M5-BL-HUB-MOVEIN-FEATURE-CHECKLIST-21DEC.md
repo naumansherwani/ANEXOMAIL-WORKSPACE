@@ -43,6 +43,7 @@ M5-20 Zendesk SLA: the timer pauses while the customer is waited on -> waiting_c
 M5-21 Microsoft Customer Lockbox: looking inside needs the customer's own yes -> M5-17, the existing consent door.
 M5-22 Microsoft FastTrack data migration (plan, schedule, migrate, monitor, report) -> the slots of six months and the needs-a-look list.
 M5-23 Sidebar only (his 21 Dec 2026 19:51 word): the Managed Move-In card and its counts are NOT a dashboard tile; SIDEBAR_ONLY in desk_cards.ts and the DeskCardGrid filter keep it off the dashboard; the sidebar page stays wired.
+M5-24 Only PAID moves are counted (his 21 Dec 2026 20:06 word: a 1 from an unpaid row is mock): cp.movein counts a deal only when paid_in_full or its deposit leg is paid; an unpaid enquiry (LEAD) changes no count, no slot and no waiting-list number; selftest and CHECK row prove it.
 Files named by this checklist: sql/AD82.sql, sql/AD83.sql, tests/sim-awam-movein.sql (harness), control-plane census.rs core.rs db.rs answer.rs h3srv.rs, server/src/movein.rs.
 
 ## Honest limits

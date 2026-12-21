@@ -13,7 +13,7 @@
 -- WHAT IT ADDS (nothing else changes):
 --   1. cp.movein_window(p_months int) returns date[]: the first day of p_months UTC months starting with this one; refuses fewer than 1 or more than 12 (check_violation). The answer is AS OF its generated_at.
 --   2. cp.movein() returns jsonb, COUNTS ONLY. Role cp_lookup gets EXECUTE on these two functions and nothing else (still no table right).
---      open_moves (every move not handed over, closed or cancelled), stuck_ours_24h (open, waiting on Anexomail, no step change for 24 hours: the newest line of the APPEND-ONLY E253 chain, else the deal's updated_at),
+--      open_moves (every PAID move not handed over, closed or cancelled; an unpaid enquiry is never a move, his 21 Dec 2026 20:06 word), stuck_ours_24h (open, waiting on Anexomail, no step change for 24 hours: the newest line of the APPEND-ONLY E253 chain, else the deal's updated_at),
 --      waiting_customer (open, waiting on the customer: the clock is paused), due_this_month (open, booked, this month), slots_left_month, waitlist, handed_over,
 --      steps (12 rows, step 0..11 of E251: count, ours, theirs), slots (6 months: booked, total; total = movein_capacity.slots_total or the column default that movein_book_slot uses for a month without a row),
 --      look (closed list: open_problems, dns_failing, copy_failed, step_without_receipt, paid_without_move).
@@ -44,7 +44,9 @@ begin
   with
   dl as (select d.id, d.state::text as state, d.waitlisted, d.scheduled_month, d.updated_at, m.step, m.waiting_on,
                 d.state::text not in ('HANDOVER_COMPLETE', 'CLOSED', 'CANCELLED') as open
-           from public.movein_deals d join public.movein_stage_map251 m on m.state = d.state),
+           from public.movein_deals d join public.movein_stage_map251 m on m.state = d.state
+          -- his 21 Dec 2026 20:06 word: a move counts only when it is PAID (paid in full at checkout, or the deposit leg paid); an unpaid enquiry (LEAD) is never shown as a move
+          where (d.paid_in_full or d.deposit_paid_at is not null)),
   la as (select e.deal_id, max(e.at) as at from public.movein_stage_ledger253 e group by e.deal_id),
   op as (select dl.*, coalesce(la.at, dl.updated_at) as moved_at from dl left join la on la.deal_id = dl.id where dl.open),
   st as (select g.step, (select count(*) from dl where dl.step = g.step and dl.state <> 'CANCELLED')::int as cnt,
@@ -52,7 +54,7 @@ begin
                 (select count(*) from op where op.step = g.step and op.waiting_on = 'customer')::int as theirs
            from generate_series(0, 11) g(step)),
   sl as (select w.m, coalesce((select c.slots_total from public.movein_capacity c where c.month = w.m), dflt) as total,
-                (select count(*) from public.movein_deals d where d.scheduled_month = w.m and d.waitlisted = false and d.state::text <> 'CANCELLED')::int as booked, w.o
+                (select count(*) from public.movein_deals d where d.scheduled_month = w.m and d.waitlisted = false and d.state::text <> 'CANCELLED' and (d.paid_in_full or d.deposit_paid_at is not null))::int as booked, w.o
            from unnest(win) with ordinality w(m, o)),
   cnt as (select
       (select count(*) from op)::int as open_moves,
@@ -60,7 +62,7 @@ begin
       (select count(*) from op where op.waiting_on = 'customer')::int as waiting_customer,
       (select count(*) from op where op.waitlisted = false and op.scheduled_month = win[1])::int as due_this_month,
       (select greatest(sl.total - sl.booked, 0) from sl where sl.o = 1)::int as slots_left_month,
-      (select count(*) from public.movein_waitlist w where w.released_at is null)::int as waitlist,
+      (select count(*) from public.movein_waitlist w join public.movein_deals d on d.id = w.deal_id where w.released_at is null and (d.paid_in_full or d.deposit_paid_at is not null))::int as waitlist,
       (select count(*) from dl where dl.state in ('HANDOVER_COMPLETE', 'CLOSED'))::int as handed_over,
       (select count(*) from public.movein_exceptions e join op on op.id = e.deal_id where e.resolved_at is null)::int as open_problems,
       (select count(distinct p.deal_id) from public.movein_dns_proof p join op on op.id = p.deal_id
@@ -96,7 +98,7 @@ grant execute on function cp.movein(), cp.movein_window(int) to cp_lookup;
 -- SELFTEST (rolls back; success is the exception P0CM3). It runs on the LIVE database too, so every count is a DELTA of the rows it adds. Needs a superuser installer (replica mode for synthetic rows; the E251 and E253 walls are ENABLE ALWAYS and still run).
 create function pg_temp.ad82_ok(c boolean, msg text) returns void language plpgsql as $f$ begin if c is not true then raise exception 'AD82 selftest: %', msg using errcode = 'P0CM1'; end if; end $f$;
 do $$
-declare c0 jsonb; c1 jsonb; w date[]; m0 date; a uuid; b uuid; h uuid; k uuid; x uuid; led boolean;
+declare c0 jsonb; c1 jsonb; w date[]; m0 date; a uuid; b uuid; h uuid; k uuid; x uuid; u uuid; led boolean;
   s0 int; s1 int; t0 int; t1 int;
 begin
   begin set local session_replication_role = replica; exception when insufficient_privilege then raise notice 'AD82 selftest: skipped (needs a superuser installer)'; return; end;
@@ -108,17 +110,21 @@ begin
   perform pg_temp.ad82_ok(c0 is not null and jsonb_array_length(c0->'steps') = 12 and jsonb_array_length(c0->'slots') = 6, 'twelve step rows (0..11) and six slot months');
   perform pg_temp.ad82_ok((select count(*) from jsonb_object_keys(c0)) = 11 and (select count(*) from jsonb_object_keys(c0->'look')) = 5, 'closed key lists: 11 top keys and 5 look keys');
   -- four synthetic moves: a waiting on the customer (step 2), b waiting on us and old (step 6, booked this month), h on hold (step 0), k handed over (step 11), and one cancelled that is never counted
-  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at)
-    values ('AD82 selftest A', 'ad82-a@selftest.invalid', 'SCOPE_REQUESTED', null, false, now()) returning id into a;
-  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at)
-    values ('AD82 selftest B', 'ad82-b@selftest.invalid', 'DATA_COPY', m0, false, now() - interval '3 days') returning id into b;
-  insert into public.movein_deals (company, contact_email, state, waitlisted, updated_at)
-    values ('AD82 selftest H', 'ad82-h@selftest.invalid', 'ON_HOLD', false, now()) returning id into h;
-  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at)
-    values ('AD82 selftest K', 'ad82-k@selftest.invalid', 'HANDOVER_COMPLETE', m0, false, now()) returning id into k;
-  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at)
-    values ('AD82 selftest X', 'ad82-x@selftest.invalid', 'CANCELLED', m0, false, now()) returning id into x;
-  insert into public.movein_waitlist (deal_id, month, position) values (a, (m0 + interval '1 month')::date, 1);
+  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at, paid_in_full)
+    values ('AD82 selftest A', 'ad82-a@selftest.invalid', 'SCOPE_REQUESTED', null, false, now(), true) returning id into a;
+  -- an UNPAID enquiry (LEAD, booked this month, on the waiting list, with a problem): it must change NO count (his 21 Dec 20:06 word: an unpaid row on the card is mock)
+  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at, paid_in_full)
+    values ('AD82 selftest U', 'ad82-u@selftest.invalid', 'LEAD', m0, false, now() - interval '3 days', false) returning id into u;
+  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at, paid_in_full)
+    values ('AD82 selftest B', 'ad82-b@selftest.invalid', 'DATA_COPY', m0, false, now() - interval '3 days', true) returning id into b;
+  insert into public.movein_deals (company, contact_email, state, waitlisted, updated_at, paid_in_full)
+    values ('AD82 selftest H', 'ad82-h@selftest.invalid', 'ON_HOLD', false, now(), true) returning id into h;
+  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at, paid_in_full)
+    values ('AD82 selftest K', 'ad82-k@selftest.invalid', 'HANDOVER_COMPLETE', m0, false, now(), true) returning id into k;
+  insert into public.movein_deals (company, contact_email, state, scheduled_month, waitlisted, updated_at, paid_in_full)
+    values ('AD82 selftest X', 'ad82-x@selftest.invalid', 'CANCELLED', m0, false, now(), true) returning id into x;
+  insert into public.movein_waitlist (deal_id, month, position) values (a, (m0 + interval '1 month')::date, 1), (u, (m0 + interval '1 month')::date, 2);
+  insert into public.movein_exceptions (deal_id, scope, severity, reason) values (u, 'general', 'BLOCKED', 'AD82 selftest problem on an unpaid enquiry');
   insert into public.movein_exceptions (deal_id, scope, severity, reason) values (b, 'mailbox', 'BLOCKED', 'AD82 selftest problem');
   insert into public.movein_exceptions (deal_id, scope, severity, reason, resolved_at) values (b, 'mailbox', 'WARNING', 'AD82 selftest solved', now());
   insert into public.movein_exceptions (deal_id, scope, severity, reason) values (k, 'general', 'WARNING', 'AD82 selftest on a handed-over move');
@@ -126,14 +132,14 @@ begin
   insert into public.movein_mailboxes (deal_id, address, result) values (b, 'one@ad82.invalid', 'FAILED'), (b, 'two@ad82.invalid', 'BLOCKED'), (a, 'three@ad82.invalid', 'VERIFIED');
   c1 := cp.movein();
   led := exists (select 1 from public.movein_stage_ledger253 e where e.deal_id = b);
-  perform pg_temp.ad82_ok((c1->>'open_moves')::int - (c0->>'open_moves')::int = 3, 'three open moves (customer, ours, on hold); handed over and cancelled are not open');
+  perform pg_temp.ad82_ok((c1->>'open_moves')::int - (c0->>'open_moves')::int = 3, 'three open moves (customer, ours, on hold); handed over, cancelled and the unpaid enquiry are not open');
   perform pg_temp.ad82_ok((c1->>'waiting_customer')::int - (c0->>'waiting_customer')::int = 1, 'one move waits on the customer');
   perform pg_temp.ad82_ok((c1->>'stuck_ours_24h')::int - (c0->>'stuck_ours_24h')::int = case when led then 0 else 1 end,
     'stuck 24 h follows the newest line of the E253 chain when there is one (written now = not stuck), else the deal''s last change (3 days = stuck)');
   perform pg_temp.ad82_ok((c1->>'due_this_month')::int - (c0->>'due_this_month')::int = 1, 'one open move is booked this month (the handed-over and the cancelled one are not due)');
   perform pg_temp.ad82_ok((c1->>'handed_over')::int - (c0->>'handed_over')::int = 1, 'one move is handed over');
-  perform pg_temp.ad82_ok((c1->>'waitlist')::int - (c0->>'waitlist')::int = 1, 'one waiting-list place');
-  perform pg_temp.ad82_ok((c1->'slots'->0->>'booked')::int - (c0->'slots'->0->>'booked')::int = 2, 'this month books the open and the handed-over move, never the cancelled one');
+  perform pg_temp.ad82_ok((c1->>'waitlist')::int - (c0->>'waitlist')::int = 1, 'one waiting-list place (the unpaid enquiry''s place is not counted)');
+  perform pg_temp.ad82_ok((c1->'slots'->0->>'booked')::int - (c0->'slots'->0->>'booked')::int = 2, 'this month books the open and the handed-over move, never the cancelled one or the unpaid enquiry');
   perform pg_temp.ad82_ok((c1->>'slots_left_month')::int = greatest((c1->'slots'->0->>'total')::int - (c1->'slots'->0->>'booked')::int, 0), 'slots left this month = total minus booked, never below zero');
   perform pg_temp.ad82_ok((c1->'steps'->2->>'theirs')::int - (c0->'steps'->2->>'theirs')::int = 1 and (c1->'steps'->6->>'ours')::int - (c0->'steps'->6->>'ours')::int = 1
     and (c1->'steps'->0->>'count')::int - (c0->'steps'->0->>'count')::int = 1 and (c1->'steps'->11->>'count')::int - (c0->'steps'->11->>'count')::int = 1, 'each move sits on its own step; the cancelled one on none');
