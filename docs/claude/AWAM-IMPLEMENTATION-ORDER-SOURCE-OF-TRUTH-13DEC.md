@@ -525,3 +525,9 @@ BUSINESS MAX YEARLY, TWO TRACKS (his 05:32 decision, written line by line; discu
 - Same yearly total on both tracks; the free months come only after the 9 paid months (no early-exit gain: free months are never given before they are earned).
 - Monthly Business Max (no yearly) stays GBP 125,000 every month, no free months.
 - OPEN FOR P8 (not decided, not built): how Polar runs a 5-month first charge followed by monthly charges (one product per track or a custom schedule), what happens if a Track B buyer stops before month 9 (contract wording, his legal word), and whether the same two tracks apply to Business Premium yearly (GBP 210,000 fits in one charge, so not needed).
+
+
+## 21 Dec 2026 09:1x PKT HIS WORD: RECEIPT AND GRACE MAILS LEAVE THE AWAM ORDER, THEY GO TO THE HUB MAILBOX PHASE
+- P4 (line 18) = GREEN by his SQL paste (CHECK_E254 all OK, copies on the E225 ledger 2, gaps 0).
+- The old awam order row "Receipt aur grace mails" is REMOVED from the awam order. The three customer payment mails (welcome, receipt, grace_warning, made by sql/phase50) are decided in the Hub mailbox phase: admin-desk/MAILBOX-ROLES-PLAN-22NOV.md section of 21 Dec 2026 (M-1..M-3). He is asked about them there, not in awam work.
+- NEXT IN AWAM ORDER: M5 (Hub Managed Move-In card, his haan of 21 Dec 03:25, after M3 and M4 which are GREEN). Hub lane, own install, demo first (UI law), code only after his word.
