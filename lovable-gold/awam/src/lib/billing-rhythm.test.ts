@@ -109,6 +109,10 @@ describe("Business Max billing rhythm", () => {
     expect(r("src/components/app/billing/FreezeLayer.tsx")).toContain("FREEZE_POPUP");
     expect(r("src/routes/app.tsx")).toContain("<FreezeLayer");
     expect(r("src/routes/app.billing.tsx")).toContain('label="Pay now"');
+    // his 22 Dec 05:36 word: Business Premium and Business Max on the Billing page too, Max with the same 3/6-month dropdown
+    expect(r("src/routes/app.billing.tsx")).toContain("{ALL_PLAN_CARDS.map((plan) => (");
+    expect(r("src/routes/app.billing.tsx")).not.toContain("{WORKSPACE_PLANS.map((plan) => (");
+    expect(r("src/routes/app.billing.tsx")).toContain("<MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source=\"billing\" label={label} changePlan />");
   });
 
   test("R2: Max monthly is untouched; R8: best value is never shown", () => {

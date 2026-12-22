@@ -83,3 +83,7 @@ P8-74 billing-policy.tsx the policy says his grace and freeze rule. (gate id BL-
 P8-75 app.billing.tsx unpaid (grace or frozen): green tick on the current plan and Pay now; smaller Downgrade, bigger Upgrade. (gate id BL-AWAM-BILL-MAXR-75)
 P8-76 billpub_glue.rs a visitor's Max checkout goes to Polar like every package, never to the signup page. (gate id BL-AWAM-BILL-MAXR-76)
 P8-77 E256_max_billing_rhythm.sql a visitor's Max intent opens (cycle taken from the product); the switch-on still checks the alternation. (gate id BL-AWAM-BILL-MAXR-77)
+
+P8-78 (BL-AWAM-BILL-MAXR-78) His 22 Dec 2026 05:36 word: the account Billing page shows all six packages (Basic, Pro, Business, Business Pro, Business Premium, Business Max) from the same list as the Plans page. IN CODE.
+P8-79 (BL-AWAM-BILL-MAXR-79) The Max card on Billing in the yearly view carries the same one dropdown: Every 3 months first, Every 6 months second; price and note change, features stay. IN CODE.
+P8-80 (BL-AWAM-BILL-MAXR-80) A signed-in customer buying Premium or a Max period from Billing goes through billing.changePlan: Upgrade or Downgrade label, a Max rhythm period stacks after paid-until. IN CODE.

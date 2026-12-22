@@ -39,7 +39,9 @@ import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { Button } from "@/components/ui/button";
 import { gbp, useInvoices, useSubscription } from "@/lib/billing-platform";
 import { useLocale } from "@/lib/i18n";
-import { money, PLAN_TRANSFER_POOL, planNameFor, priceFor, WORKSPACE_PLANS, type BillingCycle, type PricedPlan } from "@/lib/plans";
+import { ALL_PLAN_CARDS, money, PLAN_TRANSFER_POOL, planNameFor, priceFor, type AnnualRule, type BillingCycle, type PricedPlan } from "@/lib/plans";
+import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice, useMaxRhythmChoice } from "@/components/site/MaxRhythm";
+import { rhythmById, type MaxRhythm, type RhythmAnswer } from "@/lib/billing-rhythm";
 import { useAuth } from "@/lib/auth";
 import { surfaceFromSession } from "@/lib/plan-surface";
 import { ConvertToBusiness } from "@/components/site/ConvertToBusiness";
@@ -160,6 +162,9 @@ function PlanCard({
   cycle,
   onConvert,
   frozen = false,
+  rhythm = "quarterly",
+  onRhythm,
+  rhythmAnswer,
 }: {
   planId: string;
   name: string;
@@ -167,7 +172,7 @@ function PlanCard({
   tagline: string;
   monthly: number;
   yearly: number;
-  yearlyRule: "one-month-free" | "two-months-free";
+  yearlyRule: AnnualRule;
   unit: string;
   userCap?: string | undefined;
   features: string[];
@@ -182,10 +187,15 @@ function PlanCard({
   onConvert?: (planId: string, name: string) => void;
   /** His 22 Dec 2026 words (04:49, 05:12): unpaid = the current plan shows a green tick and Pay now; smaller packages Downgrade, bigger ones Upgrade. */
   frozen?: boolean;
+  /** His 22 Dec 2026 05:36 word: Business Premium and Business Max on the Billing page too; the Max yearly area is the same 3/6-month dropdown as the Plans page. */
+  rhythm?: MaxRhythm;
+  onRhythm?: (r: MaxRhythm) => void;
+  rhythmAnswer?: RhythmAnswer | undefined;
 }) {
   const isCurrent = !onConvert && currentPlanId === planId;
-  const shown = priceFor({ monthly, yearly, unit, annual: yearlyRule } as PricedPlan, cycle);
-  const productKey = `POLAR_PRODUCT_PLAN_${planId.toUpperCase()}_${cycle.toUpperCase()}`;
+  const maxYearly = planId === "business_max" && cycle === "yearly";
+  const shown = maxYearly ? maxRhythmPrice(rhythm) : priceFor({ monthly, yearly, unit, annual: yearlyRule } as PricedPlan, cycle);
+  const productKey = maxYearly ? rhythmById(rhythm).productKey : `POLAR_PRODUCT_PLAN_${planId.toUpperCase()}_${cycle.toUpperCase()}`;
   const label = ctaLabel(currentPlanId, planId);
 
   return (
@@ -227,7 +237,9 @@ function PlanCard({
           </span>
           <span className="text-[12px] text-muted-foreground">{shown.suffix}</span>
         </div>
-        {cycle === "yearly" && (
+        {maxYearly ? (
+          <p className="mt-0.5 text-[11px] text-emerald-400">{maxRhythmPrice(rhythm).note}</p>
+        ) : cycle === "yearly" && (
           <p className="mt-0.5 text-[11px] text-emerald-400">
             {yearlyRule === "two-months-free" ? "2 months free" : "1 month free"} · billed
             yearly
@@ -236,6 +248,7 @@ function PlanCard({
         {userCap && (
           <p className="mt-1 text-[12px] font-semibold text-foreground">{userCap}</p>
         )}
+        {maxYearly && onRhythm && <MaxRhythmSelect value={rhythm} onChange={onRhythm} answer={rhythmAnswer} className="mt-3" />}
       </div>
 
       {/* Features */}
@@ -272,6 +285,8 @@ function PlanCard({
           >
             Convert to Business
           </Button>
+        ) : maxYearly ? (
+          <MaxRhythmCheckout rhythm={rhythm} answer={rhythmAnswer} source="billing" label={label} changePlan />
         ) : (
           <CheckoutButton
             productKey={productKey}
@@ -315,7 +330,9 @@ function WorkspaceBilling() {
   const invoices = useInvoices();
 
   // Current plan display name for the header card (Personal packages are retired: only the Business ladder names exist)
-  const currentPlanName = WORKSPACE_PLANS.find((p) => p.id === billed)?.name ?? "No active plan";
+  const currentPlanName = ALL_PLAN_CARDS.find((p) => p.id === billed)?.name ?? "No active plan";
+  // His 22 Dec 2026 05:36 word: the Max card on Billing carries the same 3/6-month dropdown as the Plans page.
+  const [maxRhythm, setMaxRhythm, maxRhythmAnswer] = useMaxRhythmChoice();
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
@@ -491,8 +508,9 @@ function WorkspaceBilling() {
               </p>
             </div>
           )}
-          <div className="mt-ax-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {WORKSPACE_PLANS.map((plan) => (
+          {/* His 22 Dec 2026 05:36 word: every package on Billing too, Business Premium and Business Max included (ALL_PLAN_CARDS, the same list as the Plans page). */}
+          <div className="mt-ax-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {ALL_PLAN_CARDS.map((plan) => (
               <PlanCard
                 key={plan.id}
                 planId={plan.id}
@@ -508,6 +526,9 @@ function WorkspaceBilling() {
                 currentPlanId={kind === "personal" ? null : billed}
                 cycle={cycle}
                 frozen={frozen}
+                rhythm={maxRhythm}
+                onRhythm={setMaxRhythm}
+                rhythmAnswer={maxRhythmAnswer}
                 {...(kind === "personal"
                   ? {
                       onConvert: (planId: string, name: string) =>

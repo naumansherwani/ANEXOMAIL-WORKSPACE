@@ -68,11 +68,16 @@ export function MaxRhythmCheckout({
   answer,
   source,
   className,
+  label,
+  changePlan = false,
 }: {
   rhythm: MaxRhythm;
   answer?: RhythmAnswer | undefined;
   source: string;
   className?: string;
+  /** Billing page (his 22 Dec 05:36 word): an existing customer sees Upgrade or Downgrade and the change goes through billing.changePlan (a rhythm period stacks, never cuts paid time). */
+  label?: string;
+  changePlan?: boolean;
 }) {
   if (rhythmBlocked(answer, rhythm)) {
     return (
@@ -94,7 +99,12 @@ export function MaxRhythmCheckout({
   return (
     <div className={className}>
       {/* His 22 Dec 05:12 word: a visitor goes straight to the Polar checkout like every package. */}
-      <CheckoutButton productKey={rhythmById(rhythm).productKey} source={`${source}:business_max:${rhythm}`} />
+      <CheckoutButton
+        productKey={rhythmById(rhythm).productKey}
+        source={`${source}:business_max:${rhythm}`}
+        {...(label ? { label } : {})}
+        {...(changePlan ? { changePlan: true, className: "h-9 rounded-xl py-0 text-[12px]" } : {})}
+      />
     </div>
   );
 }

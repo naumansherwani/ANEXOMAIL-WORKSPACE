@@ -20285,6 +20285,27 @@
    "must": "if new.user_id is null or (tg_op = 'UPDATE' and old.user_id is null) then",
    "status": "ok",
    "why": "a visitor's Max intent opens; the switch-on still checks the alternation"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-78",
+   "file": "src/routes/app.billing.tsx",
+   "must": "{ALL_PLAN_CARDS.map((plan) => (",
+   "status": "ok",
+   "why": "Billing page shows every package, Business Premium and Business Max included (his 22 Dec 05:36 word)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-79",
+   "file": "src/routes/app.billing.tsx",
+   "must": "{maxYearly && onRhythm && <MaxRhythmSelect value={rhythm} onChange={onRhythm} answer={rhythmAnswer} className=\"mt-3\" />}",
+   "status": "ok",
+   "why": "Max card on Billing carries the same 3/6-month dropdown as the Plans page"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-80",
+   "file": "src/components/site/MaxRhythm.tsx",
+   "must": "{...(changePlan ? { changePlan: true, className: \"h-9 rounded-xl py-0 text-[12px]\" } : {})}",
+   "status": "ok",
+   "why": "an existing customer's Max period goes through billing.changePlan (stacks, never cuts paid time)"
   }
  ]
 }
