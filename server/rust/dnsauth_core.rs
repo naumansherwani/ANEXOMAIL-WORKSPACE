@@ -440,6 +440,16 @@ pub fn company_head_text(org: &str, size: i64, root: &str, last512: &str) -> Opt
     Some(format!("anexo-company-account-head-v1\n{org}\n{size}\n{root}\n{last512}"))
 }
 
+/// SQL E261: the text the engine signs for a head of the mail key log (equal to SQL pqc_head_text261 and src/lib/mail-key-watch.ts). Built only from checked parts;
+/// None = nothing is signed.
+pub fn pqc_log_head_text(size: i64, root: &str, last512: &str) -> Option<String> {
+    let hex = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+    if size < 1 || !hex(root, 64) || !hex(last512, 128) {
+        return None;
+    }
+    Some(format!("anexo-mail-key-log-head-v1\n{size}\n{root}\n{last512}"))
+}
+
 /// SQL E259: the SEAL statement the engine signs (equal to SQL company_seal_text259 and src/lib/company-receipt.ts companySealText). It binds one signed head to its
 /// line on the E225 system ledger (number, SHA-256, SHA-512), so a NEW device can start from the second chain. Built only from checked parts; None = nothing is signed.
 pub fn company_seal_text(org: &str, size: i64, root: &str, head512: &str, seq: i64, hash: &str, hash512: &str) -> Option<String> {

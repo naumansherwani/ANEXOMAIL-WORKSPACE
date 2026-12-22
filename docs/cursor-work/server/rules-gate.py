@@ -535,7 +535,7 @@ if _desk_code and os.path.exists(cur):
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -980,6 +980,63 @@ try:
             fail("POLAR ENGINE INTACT", "server/rust/polar-payment/pcp.rs changed; it is NO TOUCH (his 20 Dec 2026 word)")
 except Exception as _xp:
     fail("POLAR ENGINE INTACT", "check cannot run: " + str(_xp)[:120])
+# TECH STACK REGISTRY (his 22 Dec 2026 19:40 PKT word, STANDING). RULE A: every advance technology that web search brings into code is added to Rule 52
+# by itself and the old technology is removed. RULE B: every new technology in code goes straight into the footer stack (every place the footer is), into
+# the package cards and into the pricing table. One list: docs/claude/TECH-STACK-REGISTRY.json. Adding only: no older check is changed.
+try:
+    _tr = json.load(open("docs/claude/TECH-STACK-REGISTRY.json"))
+    _rd = lambda _f: open(_f, errors="ignore").read() if os.path.exists(_f) else ""
+    _cards, _price = _rd(_tr["plan_cards"]), _rd(_tr["pricing"])
+    _ids = set()
+    for _t in _tr["technologies"]:
+        _ids.add(_t.get("rule52_entry") or "")
+        if _t.get("status") != "live":
+            continue
+        if not _t.get("code") or not _t.get("footer"):
+            fail("TECH STACK REGISTRY", f"{_t['id']}: a live technology needs at least one code marker and one footer text (Rule B, his 22 Dec 2026 word)")
+        for _c in _t.get("code", []):
+            if _c["must"] not in _rd(_c["file"]):
+                fail("TECH STACK REGISTRY", f"{_t['id']}: the code marker {_c['must']!r} is not in {_c['file']}; a technology is never shown on a page without its code (website promises law)")
+        for _ff in _t.get("footer_only_in") or _tr["footers"]:
+            for _tx in _t.get("footer", []):
+                if _tx not in _rd(_ff):
+                    fail("TECH STACK REGISTRY", f"{_t['id']}: {_tx!r} is missing from {_ff} (Rule B: a new technology in code goes straight into the footer stack, everywhere the footer is)")
+        for _pl, _lines in (_t.get("plans") or {}).items():
+            _m = re.search(r'id: "' + re.escape(_pl) + r'",(.*?)\n  \},\n', _cards, re.S)
+            for _ln in _lines:
+                if not _m or _ln not in _m.group(1):
+                    fail("TECH STACK REGISTRY", f"{_t['id']}: the {_pl} card in {_tr['plan_cards']} does not carry {_ln!r} (Rule B: the package plan is updated wherever it is)")
+        for _tx in _t.get("pricing", []):
+            if _tx not in _price:
+                fail("TECH STACK REGISTRY", f"{_t['id']}: {_tx!r} is missing from the pricing table {_tr['pricing']} (Rule B)")
+        if _t.get("plans") and not _t.get("pricing"):
+            fail("TECH STACK REGISTRY", f"{_t['id']}: it has package lines but no pricing table line (Rule B)")
+    if _tr.get("pricing_heading") and _tr["pricing_heading"] not in _price:
+        fail("TECH STACK REGISTRY", f"the pricing page {_tr['pricing']} lost its heading {_tr['pricing_heading']!r} (his 22 Dec 2026 20:05 word)")
+    for _x in _tr["retired"]:
+        for _f in _tr["retired_scan"]:
+            if _x["text"] in _rd(_f):
+                fail("TECH STACK REGISTRY", f"the retired text {_x['text']!r} is still in {_f}; Rule A: the old technology is removed (now: {_x['replaced_by']})")
+    # Rule A: every Rule 52 entry from the first tracked one on is in the registry (or named in no_new_technology with a reason)
+    _ones = ["", "FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHTH", "NINTH"]
+    _tens = {5: "FIFTY", 6: "SIXTY", 7: "SEVENTY", 8: "EIGHTY", 9: "NINETY"}
+    _tenth = {5: "FIFTIETH", 6: "SIXTIETH", 7: "SEVENTIETH", 8: "EIGHTIETH", 9: "NINETIETH"}
+    _ord = {(_tenth[_a] if _b == 0 else _tens[_a] + "-" + _ones[_b]): _a * 10 + _b for _a in _tens for _b in range(10)}
+    _first = _ord[_tr["first_tracked_rule52_entry"]]
+    _r52 = _rd("docs/claude/RULE-52-COMBO-LAW-24NOV.md")
+    for _w in set(re.findall(r"\b([A-Z]+(?:-[A-Z]+)?) ENTRY \(", _r52)):
+        if _ord.get(_w, 0) >= _first and _w not in _ids and _w not in _tr.get("no_new_technology", {}):
+            fail("TECH STACK REGISTRY", f"Rule 52 {_w} ENTRY is not in docs/claude/TECH-STACK-REGISTRY.json (a technology with rule52_entry, or no_new_technology with the reason); Rule A and Rule B, his 22 Dec 2026 word")
+    # Rule B: a NEW awam E-file from the first tracked number on is named in the registry
+    _efiles = {int(_n) for _t in _tr["technologies"] for _n in _t.get("e_files", [])} | {int(_k) for _k in _tr.get("no_new_technology", {}) if str(_k).isdigit()}
+    for _f in sh("git", "diff", "--cached", "--name-only", "--diff-filter=A").splitlines():
+        _m = re.match(r"docs/cursor-work/sql/E(\d+)_", _f)
+        if _m and int(_m.group(1)) >= int(_tr["first_tracked_e_file"]) and int(_m.group(1)) not in _efiles:
+            fail("TECH STACK REGISTRY", f"{_f} is a new E-file that the registry does not name (e_files of a technology, or no_new_technology with the reason); Rule B, his 22 Dec 2026 word")
+    if subprocess.run([sys.executable, "docs/cursor-work/server/tech-stack-sync.py", "check"], capture_output=True, text=True).returncode != 0:
+        fail("TECH STACK REGISTRY", "the TECH-STACK block of docs/claude/RULE-52-COMBO-LAW-24NOV.md is not what the registry says (Rule A: Rule 52 is updated by itself); run python3 docs/cursor-work/server/tech-stack-sync.py sync")
+except Exception as _xt:
+    fail("TECH STACK REGISTRY", "check cannot run: " + str(_xt)[:160])
 for w in warns:
     print(w)
 for x in fails:

@@ -175,6 +175,7 @@ admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html
 admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-22DEC.html
 admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V1-PRESERVE-22DEC.html
 admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V2-22DEC.html
+admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V2-APPROVED-PRESERVE-22DEC.html
 admin-desk/demo/AWAM-PREMIUM-C4-C5-DEMO-17DEC.html
 admin-desk/demo/AWAM-PREMIUM-C4-C5-DEMO-V1-REJECTED-17DEC.html
 admin-desk/demo/AWAM-PREMIUM-C4-C5-DEMO-V2-PRESERVE-17DEC.html
@@ -918,6 +919,7 @@ web-wasm/src/keylog.rs
 web-wasm/src/lease.rs
 web-wasm/src/lib.rs
 web-wasm/src/live.rs
+web-wasm/src/mail_key_log_vector.txt
 web-wasm/src/mailledger.rs
 web-wasm/src/mailparse.rs
 web-wasm/src/mldsa.rs

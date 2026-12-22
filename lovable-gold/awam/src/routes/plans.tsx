@@ -208,6 +208,68 @@ const compare: { group: string; rows: Row[] }[] = [
     ],
   },
   {
+    // His 22 Dec 2026 20:05 word: the feature matrix by plan, on the pricing page. Rule B: every technology in code is written here
+    // (docs/claude/TECH-STACK-REGISTRY.json, gate check TECH STACK REGISTRY). A row that is not built yet says Coming soon.
+    group: "Security technology",
+    rows: [
+      {
+        label: "Post-quantum connection, passkeys and hybrid signatures",
+        basic: "Included",
+        pro: "Included",
+        business: "Included",
+      },
+      {
+        label: "Signed answers your browser checks (RFC 9421)",
+        basic: "—",
+        pro: "—",
+        business: "Included",
+      },
+      {
+        label: "Workload identity between our own programs (IETF WIMSE)",
+        basic: "—",
+        pro: "—",
+        business: "Included",
+      },
+      {
+        // SQL E260 + E261, Premium and Max only, each its own policy
+        label: "Post-quantum mail key with a key record you check on your own device",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "Included · a revoked key stops within 2 minutes",
+        business_max: "Included · a revoked key stops within 30 seconds",
+      },
+      {
+        label: "Post-quantum mail (RFC 9980): mail locked with these keys",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "Coming soon",
+        business_max: "Coming soon",
+      },
+      {
+        label: "Time Machine and dual-signed export receipts",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "Coming soon",
+        business_max: "Coming soon",
+      },
+      {
+        label: "Public key directory for other mail systems, copies on two sites, dedicated machines",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "—",
+        business_max: "Coming soon",
+      },
+    ],
+  },
+  {
     group: "Support",
     rows: [
       {
@@ -602,7 +664,7 @@ function PlansPage() {
         </section>
 
         <section className="ax-container pb-20">
-          <h2 className="text-2xl text-foreground md:text-3xl">Feature by feature</h2>
+          <h2 className="text-2xl text-foreground md:text-3xl">Feature Matrix by Plan</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Exactly what is in each plan, and what is not. A dash means it is not included on that plan.
           </p>

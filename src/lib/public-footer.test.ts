@@ -14,6 +14,6 @@ describe("the technology stack is on every public page", () => {
   });
   test("his stack lines are all in the footer", () => {
     const f = read("components/site/SiteFooter.tsx");
-    for (const w of ["TLS 1.3 with AES-256-GCM", "X25519MLKEM768", "Ed25519 + ML-DSA", "OpenPGP PQC (RFC 9980)", "MTA-STS · DANE · DMARC (RFC 9989)", "Passkeys · DBSC", "PostgreSQL 16 row-level security", "Merkle logs (RFC 9162)", "Rust + Tokio + Axum", "Media over QUIC", "RFC 9421", "IETF WIMSE"]) expect(f).toContain(w);
+    for (const w of ["TLS 1.3 with AES-256-GCM", "X25519MLKEM768", "Ed25519 + ML-DSA", "OpenPGP PQC (RFC 9980)", "MTA-STS · DANE · DMARC (RFC 9989)", "Passkeys · DBSC", "PostgreSQL 16 row-level security", "Merkle logs (RFC 9162)", "Rust + Tokio + Axum", "Media over QUIC", "RFC 9421", "IETF WIMSE", "Key transparency log, checked on your own device"]) expect(f).toContain(w);
   });
 });

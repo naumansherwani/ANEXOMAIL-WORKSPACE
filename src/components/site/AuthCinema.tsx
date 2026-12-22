@@ -24,6 +24,7 @@ const stack: string[] = [
   "X25519MLKEM768 post-quantum key exchange",
   "Ed25519 + ML-DSA hybrid signatures",
   "OpenPGP PQC (RFC 9980)",
+  "Key transparency log, checked on your own device",
   "MTA-STS · DANE · DMARC (RFC 9989)",
   "Passkeys · DBSC device-bound sessions",
   "PostgreSQL 16 row-level security",

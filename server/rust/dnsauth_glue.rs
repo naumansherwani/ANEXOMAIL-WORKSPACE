@@ -44,6 +44,89 @@ pub fn owns(proc: &str) -> bool {
         || company_owns(proc)
         // 22 Dec 2026 (SQL E260, footer promise OpenPGP PQC RFC 9980, Business Premium and Business Max only): the post-quantum key directory.
         || pqc_owns(proc)
+        // 22 Dec 2026 (SQL E261, his demo v2 approval): the key record on the person's own device, key watch, fresh answers.
+        || pqc_watch_owns(proc)
+}
+
+/// The four doors of the key log (SQL E261). Exact names only.
+pub fn pqc_watch_owns(proc: &str) -> bool {
+    matches!(proc, "mail.pqc.watch" | "mail.pqc.answer" | "mail.pqc.consistency" | "mail.pqc.still")
+}
+
+/// true only when the database says the function is not there yet (E261 not installed); every other fault stays a fault, so a broken log can never fall back quietly.
+pub(crate) fn pqc_door_missing(e: &str) -> bool {
+    e.contains("PGRST202")
+}
+
+/// SQL E261: signs the newest head of the mail key log with BOTH keys (Ed25519 AND ML-DSA-65) and stores it. The text is rebuilt here from checked parts and must equal
+/// the database's. false = nothing signed (already signed, empty, signing off, or refused); the key itself is never undone by it.
+async fn pqc_sign_log() -> bool {
+    let Ok(next) = crate::sb_rpc("pqc_log_head_next261", json!({})).await else { return false };
+    if next.get("ok").and_then(|v| v.as_bool()) != Some(true) {
+        return false;
+    }
+    let g = |k: &str| next.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let size = next.get("tree_size").and_then(|v| v.as_i64()).unwrap_or(0);
+    let (root, last512) = (g("root"), g("last512"));
+    let Some(text) = dc::pqc_log_head_text(size, &root, &last512) else { return false };
+    if text != g("text") {
+        return false;
+    }
+    let nonce: String = root.chars().take(32).collect();
+    let Some(sig) = crate::ansign_glue::sign_statement("/mail-key-log-head", &nonce, text.as_bytes()) else { return false };
+    crate::sb_rpc("pqc_log_head_store261", json!({ "p_size": size, "p_root": root, "p_last512": last512, "p_sig": sig }))
+        .await
+        .map(|v| v.get("ok").and_then(|x| x.as_bool()) == Some(true))
+        .unwrap_or(false)
+}
+
+/// true when an answer shows a line of the log that no signed head covers yet (pure, tested).
+pub(crate) fn pqc_line_unsigned(v: &Value) -> bool {
+    match v.get("line") {
+        Some(l) if l.is_object() => !l.get("head").map(|h| h.is_object()).unwrap_or(false),
+        _ => false,
+    }
+}
+
+/// The body of one E261 door (pure, tested). The actor and the company are always the signed-in person's, never a field of the request.
+pub(crate) fn pqc_watch_call(proc: &str, org: &str, me: &str, input: &Value) -> Option<(&'static str, Value)> {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let uuid = |s: &str| s.len() == 36 && s.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
+    match proc {
+        "mail.pqc.watch" if uuid(&g("address_id")) => Some(("pqc_watch261", json!({ "p_org": org, "p_actor": me, "p_address_id": g("address_id"), "p_seen_fp": g("seen_fp") }))),
+        "mail.pqc.answer" if uuid(&g("alert_id")) => Some(("pqc_watch_answer261", json!({ "p_org": org, "p_actor": me, "p_alert": g("alert_id"), "p_answer": g("answer") }))),
+        "mail.pqc.consistency" => {
+            let first = dc::company_seen_size(&g("first"))?;
+            let second = if g("second").is_empty() { Value::Null } else { json!(dc::company_seen_size(&g("second"))?) };
+            Some(("pqc_log_consistency261", json!({ "p_first": first, "p_second": second })))
+        }
+        "mail.pqc.still" if g("address").len() <= 320 && g("fp").len() == 64 => Some(("pqc_key_still261", json!({ "p_address": g("address"), "p_fp": g("fp") }))),
+        _ => None,
+    }
+}
+
+async fn pqc_watch(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
+    let Some((door, body)) = pqc_watch_call(proc, org, me, input) else {
+        return company_refusal(400, "bad_request", "This could not be checked. Please try again.");
+    };
+    let mut v = match crate::sb_rpc(door, body.clone()).await {
+        Ok(v) => v,
+        Err(e) => return company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
+    };
+    if proc == "mail.pqc.watch" && pqc_line_unsigned(&v) && pqc_sign_log().await {
+        if let Ok(again) = crate::sb_rpc(door, body).await {
+            v = again;
+        }
+    }
+    if v.get("ok").and_then(|x| x.as_bool()) == Some(true) {
+        return crate::ok(v).into_response();
+    }
+    let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or("refused").to_string();
+    let words = match crate::sb_rpc("pqc_words261", json!({ "p_reason": reason })).await {
+        Ok(Value::String(w)) => w,
+        _ => "This could not be checked. Please try again.".to_string(),
+    };
+    company_refusal(if reason == "not_signed_yet" { 503 } else { pqc_status(&reason) }, &reason, &words)
 }
 
 /// The four doors of the RFC 9980 key directory (SQL E260). Exact names only.
@@ -86,11 +169,30 @@ fn pqc_status(reason: &str) -> u16 {
     }
 }
 
+/// The sender road (SQL E261): the key with its own time, a life of two minutes at most and its line of the signed log. Only while E261 is not installed at all the
+/// plain E260 answer is given; any other fault is a refusal, never an older answer.
+async fn pqc_lookup(address: &str) -> Resp {
+    let ask = || crate::sb_rpc("pqc_key_fresh261", json!({ "p_address": address }));
+    let mut got = ask().await;
+    if matches!(&got, Ok(v) if pqc_line_unsigned(v)) && pqc_sign_log().await {
+        got = ask().await;
+    }
+    if matches!(&got, Err(e) if pqc_door_missing(e)) {
+        got = crate::sb_rpc("pqc_key_lookup260", json!({ "p_address": address })).await;
+    }
+    match got {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+        Ok(v) if v.get("reason").and_then(|x| x.as_str()) == Some("off") => company_refusal(503, "off", "This is paused for a moment. Please try again later."),
+        Ok(_) => company_refusal(404, "not_found", "No key was found for this address."),
+        Err(e) => company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
+    }
+}
+
 async fn pqc(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
     let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
     let call = match proc {
         "mail.pqc.list" => Some(("pqc_keys_list260", json!({ "p_org": org, "p_actor": me }))),
-        "mail.pqc.lookup" => Some(("pqc_key_lookup260", json!({ "p_address": g("address") }))),
+        "mail.pqc.lookup" => return pqc_lookup(&g("address")).await,
         "mail.pqc.revoke" => Some(("pqc_key_revoke260", json!({ "p_org": org, "p_actor": me, "p_key_id": g("key_id"), "p_reason": g("reason") }))),
         _ => pqc_publish_body(org, me, input).map(|b| ("pqc_key_publish260", b)),
     };
@@ -105,6 +207,10 @@ async fn pqc(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
     let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or(if ok { "ok" } else { "refused" }).to_string();
     let status = if ok { 200 } else { pqc_status(&reason) };
     if status == 200 {
+        // SQL E261: the publish or revoke is a new line of the key log; its head is signed now. A failure never undoes the key: the next look signs it.
+        if matches!(proc, "mail.pqc.publish" | "mail.pqc.revoke") && v.get("dry_run").is_none() {
+            pqc_sign_log().await;
+        }
         return crate::ok(v).into_response();
     }
     let words = match crate::sb_rpc("pqc_reason_words260", json!({ "p_reason": reason })).await {
@@ -305,6 +411,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         Err((status, code, detail)) => return crate::err(status, code, &detail).into_response(),
     };
     // SQL E260: the owner of a mailbox (a plain member) publishes his own key; the database checks owner or manager and the plan itself.
+    if pqc_watch_owns(proc) {
+        return pqc_watch(proc, &me.org_id, &me.id, input).await;
+    }
     if pqc_owns(proc) {
         return pqc(proc, &me.org_id, &me.id, input).await;
     }
@@ -1062,6 +1171,27 @@ mod tests {
         assert!(pqc_publish_body("o", "m", &json!({ "address_id": "x'; drop", "key": b64 })).is_none(), "REFUSED: a malformed mailbox id");
         assert_eq!(pqc_status("plan_not_entitled"), 402);
         assert_eq!(pqc_status("secret_key_refused"), 422);
+    }
+    #[test]
+    fn e261_doors_bodies_and_the_head_text() {
+        for p in ["mail.pqc.watch", "mail.pqc.answer", "mail.pqc.consistency", "mail.pqc.still"] {
+            assert!(owns(p) && pqc_watch_owns(p) && !pqc_owns(p), "{p}");
+        }
+        assert!(!pqc_watch_owns("mail.pqc.watchx") && !owns("mail.pqc.head"));
+        let id = "00000000-0000-4000-8000-000000000001";
+        let (d, b) = pqc_watch_call("mail.pqc.watch", "o", "me", &json!({ "address_id": id, "p_actor": "other", "seen_fp": "ab" })).unwrap();
+        assert_eq!((d, b["p_actor"].as_str()), ("pqc_watch261", Some("me")));
+        assert!(pqc_watch_call("mail.pqc.watch", "o", "m", &json!({ "address_id": "x' or 1=1" })).is_none(), "REFUSED: malformed mailbox id");
+        assert!(pqc_watch_call("mail.pqc.answer", "o", "m", &json!({ "answer": "not_me" })).is_none(), "REFUSED: no alert");
+        assert!(pqc_watch_call("mail.pqc.consistency", "o", "m", &json!({ "first": "0" })).is_none(), "REFUSED: size zero");
+        assert!(pqc_watch_call("mail.pqc.consistency", "o", "m", &json!({ "first": "3", "second": "-1" })).is_none(), "REFUSED: a negative size");
+        assert_eq!(pqc_watch_call("mail.pqc.consistency", "o", "m", &json!({ "first": "3" })).unwrap().1["p_second"], Value::Null);
+        assert!(pqc_watch_call("mail.pqc.still", "o", "m", &json!({ "address": "a@b.c", "fp": "12" })).is_none(), "REFUSED: a short fingerprint");
+        assert!(pqc_door_missing(r#"{"code":"PGRST202"}"#) && !pqc_door_missing(r#"{"code":"57014"}"#), "only a missing door falls back");
+        assert!(pqc_line_unsigned(&json!({ "line": { "head": null } })) && !pqc_line_unsigned(&json!({ "line": { "head": {} } })) && !pqc_line_unsigned(&json!({})));
+        let (r, l) = ("a".repeat(64), "b".repeat(128));
+        assert_eq!(dc::pqc_log_head_text(7, &r, &l).unwrap(), format!("anexo-mail-key-log-head-v1\n7\n{r}\n{l}"));
+        assert!(dc::pqc_log_head_text(0, &r, &l).is_none() && dc::pqc_log_head_text(1, "A", &l).is_none(), "REFUSED: a malformed head");
     }
     // ---- 22 Dec 2026, SQL E257 ----
     #[test]

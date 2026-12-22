@@ -20,7 +20,8 @@ Y = the package gets it. - = it does not.
 | Signed company account receipt and witness (E258, E259) | - | - | Y | Y | Y | Y | live, no receipt seen yet |
 | Hash-chained company audit with Merkle head (RFC 9162) | - | - | Y | Y | Y | Y | partly (Org chain live) |
 | ANEXOChat with MoQ | - | - | Y | Y | Y | Y | not built |
-| World's most advanced: post-quantum OpenPGP mail (RFC 9980) | - | - | - | - | Y | Y | not built (mail keys) |
+| World's most advanced: post-quantum OpenPGP mail key directory (RFC 9980, SQL E260) | - | - | - | - | Y | Y | E260 GREEN, Rust doors installed (22 Dec); locking mail not built |
+| World's most advanced: key transparency log checked on the person's own device, key watch, answers that live 2 minutes at most (SQL E261) | - | - | - | - | Y (120 s) | Y (30 s, highest strength advised) | written and tested, not installed |
 | World's most advanced: dual-signed export receipts, Time Machine, Consent Timer | - | - | - | - | Y | Y | not built |
 | World's most advanced: key directory (WKD), two-copy Merkle vault, Shadow Simulation, own machines | - | - | - | - | - | Y | not built |
 

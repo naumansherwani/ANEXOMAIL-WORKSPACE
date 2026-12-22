@@ -1,7 +1,9 @@
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 
 import { HScroll } from "@/components/app/HScroll";
+import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
+import { isMaxPlan, isPremiumPlan, surfaceFromSession } from "@/lib/plan-surface";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,6 +41,7 @@ type Tab = {
     | "/app/settings/appearance"
     | "/app/settings/notifications"
     | "/app/settings/privacy"
+    | "/app/settings/mailkey"
     | "/app/settings/ai"
     | "/app/settings/history"
     | "/app/settings/health";
@@ -52,6 +55,7 @@ const TABS: Tab[] = [
   { to: "/app/settings/appearance", label: "Appearance" },
   { to: "/app/settings/notifications", label: "Notifications" },
   { to: "/app/settings/privacy", label: "Privacy" },
+  { to: "/app/settings/mailkey", label: "Mail security" },
   { to: "/app/settings/ai", label: "AI settings" },
   { to: "/app/settings/history", label: "Time machine" },
   { to: "/app/settings/health", label: "Drift & schedule" },
@@ -60,7 +64,11 @@ const TABS: Tab[] = [
 function SettingsLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // Workspace plans (Basic/Pro/Business/Business Pro) mein AI ZERO hai — "AI settings" sirf AI host par.
-  const tabs = isAiHost() ? TABS : TABS.filter((t) => t.to !== "/app/settings/ai");
+  // Mail security (the post-quantum mail key, SQL E260 and E261) is shown only to the two packages that have it; every other package sees the tabs exactly as before.
+  const { session, organisation } = useAuth();
+  const { billed } = surfaceFromSession(session?.user, organisation?.slug);
+  const mailKey = isPremiumPlan(billed) || isMaxPlan(billed);
+  const tabs = (isAiHost() ? TABS : TABS.filter((t) => t.to !== "/app/settings/ai")).filter((t) => mailKey || t.to !== "/app/settings/mailkey");
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="shrink-0 border-b border-border px-ax-5 pt-ax-4">

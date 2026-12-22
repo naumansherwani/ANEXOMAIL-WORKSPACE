@@ -362,6 +362,7 @@ docs/cursor-work/server/t16-accounts-look.sh
 docs/cursor-work/server/t7-send-identity-test.sh
 docs/cursor-work/server/tag-enforce.sh
 docs/cursor-work/server/tech-proof.py
+docs/cursor-work/server/tech-stack-sync.py
 docs/cursor-work/server/test-accounts-check.sh
 docs/cursor-work/server/tests/00-FOUNDER-TECH-RULE.md
 docs/cursor-work/server/tests/attach/00-FOUNDER-TECH-RULE.md
@@ -572,6 +573,7 @@ docs/cursor-work/sql/CHECK_E257.sql
 docs/cursor-work/sql/CHECK_E258.sql
 docs/cursor-work/sql/CHECK_E259.sql
 docs/cursor-work/sql/CHECK_E260.sql
+docs/cursor-work/sql/CHECK_E261.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -700,6 +702,7 @@ docs/cursor-work/sql/E257_company_account_one_transaction.sql
 docs/cursor-work/sql/E258_company_account_signed_receipt.sql
 docs/cursor-work/sql/E259_company_head_seal_bootstrap.sql
 docs/cursor-work/sql/E260_pqc_key_directory.sql
+docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1373,6 +1376,10 @@ src/components/app/mail/ThreadInsights.tsx
 src/components/app/mail/ThreadList.tsx
 src/components/app/mail/ThreadNote.tsx
 src/components/app/mail/ThreadRescue.tsx
+src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
+src/components/app/mailkey/MailKeyCards.tsx
+src/components/app/mailkey/MaxMailKey.tsx
+src/components/app/mailkey/PremiumMailKey.tsx
 src/components/app/migrate/00-FOUNDER-TECH-RULE.md
 src/components/app/migrate/ImportMailPage.tsx
 src/components/app/movein/00-FOUNDER-TECH-RULE.md
@@ -1702,6 +1709,8 @@ src/lib/mail-attachments-core.test.ts
 src/lib/mail-attachments-core.ts
 src/lib/mail-attachments.ts
 src/lib/mail-identity.ts
+src/lib/mail-key-watch.test.ts
+src/lib/mail-key-watch.ts
 src/lib/mail-predict.ts
 src/lib/mail-rpc.test.ts
 src/lib/mail-thread.test.ts
@@ -1932,6 +1941,7 @@ src/routes/app.settings.appearance.tsx
 src/routes/app.settings.health.tsx
 src/routes/app.settings.history.tsx
 src/routes/app.settings.index.tsx
+src/routes/app.settings.mailkey.tsx
 src/routes/app.settings.notifications.tsx
 src/routes/app.settings.privacy.tsx
 src/routes/app.settings.tsx

@@ -33,3 +33,6 @@ When a new line is added to any page, add its row here in the same commit.
 - Hero and page description no longer promise that the team moves the company across (Managed Move-In parked, MMI-PRODUCT, April or May 2027).
 
 22 Dec 2026 (AW-HTTPSIG): the footer line "HTTP Message Signatures (RFC 9421)" has code on the awam answer doors (Business packages), written and tested, NOT installed. "IETF WIMSE" and "OpenPGP PQC (RFC 9980)" stay OPEN on awam.
+
+22 Dec 2026 (TECH STACK LAW, his 19:40 word): NEW footer and sign-in panel line "Key transparency log, checked on your own device"; NEW card lines on Business Premium ("Post-quantum mail keys for your mailboxes, with a key record you can check on your own device", "A revoked mail key stops being handed out within 2 minutes") and Business Max (the same first line, "within 30 seconds"); NEW pricing table row. PROOF IN CODE: SQL E261 (CHECK 15 of 15 on a scratch database), Rust dnsauth doors, src/lib/mail-key-watch.ts with 13 tests on the real kernel. STATE: written and tested, NOT installed; DELIVERED only after his SQL and WEB lines and my live look. The lines do not say that mail is encrypted with these keys (that is N4, not built).
+

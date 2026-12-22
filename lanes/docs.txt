@@ -459,6 +459,7 @@ docs/claude/TECH-FLOW-REGISTRY.json
 docs/claude/TECH-LAW-GATE.json
 docs/claude/TECH-RATCHET.json
 docs/claude/TECH-STACK-BEAST.md
+docs/claude/TECH-STACK-REGISTRY.json
 docs/claude/TECHNOLOGY-MAP-27OCT.md
 docs/claude/TECHNOLOGY-PROOF-LEDGER-01NOV.md
 docs/claude/TLS-AES256-PLAN-01NOV.md
@@ -646,6 +647,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERV
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V1-PRESERVE-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V2-22DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V2-APPROVED-PRESERVE-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PREMIUM-C4-C5-DEMO-17DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PREMIUM-C4-C5-DEMO-V1-REJECTED-17DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PREMIUM-C4-C5-DEMO-V2-PRESERVE-17DEC.html

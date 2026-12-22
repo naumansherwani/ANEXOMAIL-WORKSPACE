@@ -20770,6 +20770,23 @@
   {"id": "BL-AWAM-AUTH-204", "file": "server/rust/dnsauth_glue.rs", "must": "pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value)", "status": "ok", "why": "AW-PQC: publish body"},
     {"id": "BL-AWAM-AUTH-205", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "miss=[n for n in c.get(\"need_mods\", []) if (\"mod %s;\"%n) not in s]", "status": "ok", "why": "Installer: need_mods of an already joined module (WIMSE build fail root fix)"},
     {"id": "BL-AWAM-AUTH-206", "file": "docs/cursor-work/server/wimse-look.sh", "must": "at least 20 proven calls and 0 failed before enforce", "status": "ok", "why": "WIMSE observe to enforce is decided on log facts (his 22 Dec check 1)"},
-    {"id": "BL-AWAM-AUTH-207", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (proposed, not built) Fresh answers", "status": "ok", "why": "Revocation freshness rule for senders (his 22 Dec check 2) and demo v2 road N6..N8"}
+    {"id": "BL-AWAM-AUTH-207", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (BUILT 22 Dec 2026 by his 19:40 word, see the BUILT section below; this line is the demo v2 proposal as it was written) Fresh answers", "status": "ok", "why": "Revocation freshness rule for senders (his 22 Dec check 2); re-pointed openly 22 Dec 19:40: the proposal became code (E261), the line now says BUILT"},
+    {"id": "BL-AWAM-AUTH-208", "file": "src/routes/app.settings.mailkey.tsx", "must": "isMaxPlan", "status": "ok", "why": "AW-PQC N1: the Mail security page picks the package screen"},
+    {"id": "BL-AWAM-AUTH-209", "file": "src/components/app/mailkey/MailKeyCards.tsx", "must": "export function MailKeyScreen", "status": "ok", "why": "AW-PQC N1: the six cards of the approved demo v2"},
+    {"id": "BL-AWAM-AUTH-210", "file": "src/routes/app.settings.tsx", "must": "\"/app/settings/mailkey\"", "status": "ok", "why": "AW-PQC N1: Settings tab Mail security, Premium and Max only"},
+    {"id": "BL-AWAM-AUTH-211", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "pqc_log_head_store261", "status": "ok", "why": "AW-PQC N6: signed heads of the key log stored through the door, E225 line"},
+    {"id": "BL-AWAM-AUTH-212", "file": "server/rust/dnsauth_glue.rs", "must": "async fn pqc_sign_log()", "status": "ok", "why": "AW-PQC N6: the engine signs the key log head with Ed25519 AND ML-DSA-65"},
+    {"id": "BL-AWAM-AUTH-213", "file": "src/lib/mail-key-watch.ts", "must": "export async function checkMailKey", "status": "ok", "why": "AW-PQC N6: the device recomputes chain, RFC 9162 proof and both signatures"},
+    {"id": "BL-AWAM-AUTH-214", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "pqc_watch_answer261", "status": "ok", "why": "AW-PQC N7: key watch alerts kept until the owner answers"},
+    {"id": "BL-AWAM-AUTH-215", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "pqc_life_cap261", "status": "ok", "why": "AW-PQC N8: an answer lives two minutes at most (his 22 Dec word)"},
+    {"id": "BL-AWAM-AUTH-216", "file": "server/rust/dnsauth_glue.rs", "must": "pqc_key_fresh261", "status": "ok", "why": "AW-PQC N8: the lookup door hands fresh answers only"},
+    {"id": "BL-AWAM-AUTH-217", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "the Max policy is mixed with Premium", "status": "ok", "why": "AW-PQC: Premium and Max policies never mixed (DDL guard)"},
+    {"id": "BL-AWAM-AUTH-218", "file": "docs/claude/TECH-STACK-REGISTRY.json", "must": "\"id\": \"mail-key-transparency\"", "status": "ok", "why": "TECH STACK LAW: the registry names the new technology"},
+    {"id": "BL-AWAM-AUTH-219", "file": "docs/cursor-work/server/rules-gate.py", "must": "fail(\"TECH STACK REGISTRY\"", "status": "ok", "why": "TECH STACK LAW: Rule A and Rule B are a gate check"},
+    {"id": "BL-AWAM-AUTH-220", "file": "docs/cursor-work/server/tech-stack-sync.py", "must": "TECH-STACK:BEGIN", "status": "ok", "why": "Rule A: the Rule 52 live and retired lists are made from the registry"},
+    {"id": "BL-AWAM-AUTH-221", "file": "src/components/site/SiteFooter.tsx", "must": "Key transparency log, checked on your own device", "status": "ok", "why": "Rule B: the new technology in the footer stack"},
+    {"id": "BL-AWAM-AUTH-222", "file": "src/lib/plans.ts", "must": "A revoked mail key stops being handed out within 30 seconds", "status": "ok", "why": "Rule B: the Max card carries its own line"},
+    {"id": "BL-AWAM-AUTH-223", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (built, E261) Fresh answers", "status": "ok", "why": "AW-PQC: N8 built with 120 seconds"},
+    {"id": "BL-AWAM-AUTH-224", "file": "src/routes/plans.tsx", "must": "group: \"Security technology\"", "status": "ok", "why": "His 22 Dec 20:05 word: the feature matrix by plan on the pricing page"}
   ]
 }
