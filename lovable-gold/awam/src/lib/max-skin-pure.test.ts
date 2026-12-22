@@ -208,3 +208,13 @@ describe("Max look: wiring in the real files", () => {
     expect(orbFor("basic").core).not.toBe(orbFor("business_max").core);
   });
 });
+
+describe("his 23 Dec 04:24 word: the v4 ground and aurora are not hidden by the shell", () => {
+  test("the shell is see-through on Max only and the storage bar always shows its start", () => {
+    const css = maxSkinCss();
+    expect(css).toContain(`body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-shell]{background:transparent}`);
+    const fs = require("node:fs");
+    expect(fs.readFileSync("src/components/app/AppShell.tsx", "utf8")).toContain('data-ax-shell=""');
+    expect(fs.readFileSync("src/components/app/mail/max/max-mailbox-css.ts", "utf8")).toContain("min-width:10px");
+  });
+});

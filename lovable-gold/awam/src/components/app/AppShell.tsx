@@ -246,6 +246,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div
+      data-ax-shell=""
       className="flex h-dvh flex-col overflow-hidden bg-background"
       style={{ paddingBottom: "var(--ax-bottom-strip, 0px)" }}
     >

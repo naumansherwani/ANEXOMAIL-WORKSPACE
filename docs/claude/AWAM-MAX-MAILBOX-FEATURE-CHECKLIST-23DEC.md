@@ -113,3 +113,4 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C52: approved demo v4 preserved; the real Max look carries the original demo v4 (ground, vignette, aurora strengths behind the content, header running light, amber rim only on the bottom edge) (BL-AWAM-AUTH-369, 370, 372).
 - MBX-C53: pricing matrix row for the large attachment upload, Business packages, Coming soon until the engine install is seen live (BL-AWAM-AUTH-371).
 - MBX-C54: attachup_glue.rs owns() and dispatch() for the installer's rpc hook (build error E0425 of his 04:10 log) (BL-AWAM-AUTH-373).
+- MBX-C55: the real Max mailbox shows the demo v4 ground and aurora (the app shell no longer paints a solid colour over them), the storage bar always shows its start, the Storage update card shows again (BL-AWAM-AUTH-374).

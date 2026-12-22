@@ -77,6 +77,8 @@ export function maxSkinCss(): string {
     // The approved cinematic demo (AWAM-MAX-CINEMATIC-DEMO-10DEC): a running light along the top, a slowly drifting sapphire aurora and a thin amber rim at the bottom.
     // CSS only (GPU transform / background-position), pointer-events none, under the content layer of the ambient edge, Max scope only.
     // HIS WORD 10 Dec 20:00: the running light travels ON the line the header already has (the bottom border of the top bar), not along the screen edge.
+    // his 23 Dec 04:24 word: the app shell no longer paints a solid colour over the v4 ground and aurora
+    `${SCOPE} [data-ax-shell]{background:transparent}`,
     `${SCOPE} ${TOPLINE}{position:relative}`,
     `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));filter:drop-shadow(0 0 6px rgba(156,203,255,.55));animation:axmx-run 5s linear infinite}`,
     // HIS WORD 23 Dec 2026 02:5x (photo): the bottom colours hurt the eyes. Hub pattern (DeskShell .dsk-glow): the ambient light lies BEHIND

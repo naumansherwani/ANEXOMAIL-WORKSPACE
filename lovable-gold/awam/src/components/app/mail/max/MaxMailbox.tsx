@@ -76,7 +76,7 @@ const ICON: Record<MailFolder, ComponentType<{ className?: string }>> = {
   trash: Trash2,
 };
 
-const STORE_KEY = "ax.max.store-card";
+const STORE_KEY = "ax.max.store-card.v2"; // his 23 Dec 04:24 word: the Storage update card is shown as in demo v4 (old dismissal key retired once)
 
 export type MaxMailboxProps = {
   folder: MailFolder;
