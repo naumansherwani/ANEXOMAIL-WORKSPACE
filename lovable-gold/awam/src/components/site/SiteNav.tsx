@@ -24,18 +24,22 @@ const links: {
   { key: "chat", to: "/anexochat", soon: true },
 ];
 
+// His 22 Dec 2026 06:02 word (live Chrome look): the top menu with its three
+// "Coming soon" chips needs about 1,400 px, more than the 78rem page column, so it
+// spilled sideways on every computer. The full menu shows from 1536 px in a wider
+// header column; below that the menu button opens the same list (chips included).
 export function SiteNav() {
   const [open, setOpen] = useState(false);
   const { t } = useLocale();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <nav className="ax-container flex h-20 items-center gap-6">
+      <nav className="ax-container flex h-20 items-center gap-4 2xl:max-w-[96rem]!">
         <Link to="/" className="shrink-0">
           <BrandMark home={false} />
         </Link>
 
-        <div className="mx-auto hidden items-center gap-7 xl:flex">
+        <div className="mx-auto hidden items-center gap-4 2xl:flex">
           {links.map((l) => l.soon ? (
             <span
               key={l.to}
@@ -71,7 +75,7 @@ export function SiteNav() {
           </span>
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 xl:flex">
+        <div className="hidden shrink-0 items-center gap-2 2xl:flex">
           <LanguagePicker />
           <Link
             to="/auth"
@@ -91,14 +95,14 @@ export function SiteNav() {
           type="button"
           aria-label="Toggle menu"
           onClick={() => setOpen((v) => !v)}
-          className="ax-focus ax-tap ml-auto flex size-9 items-center justify-center rounded-xl border border-border text-foreground xl:hidden"
+          className="ax-focus ax-tap ml-auto flex size-9 items-center justify-center rounded-xl border border-border text-foreground 2xl:hidden"
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-border bg-card xl:hidden">
+        <div className="border-t border-border bg-card 2xl:hidden">
           <div className="ax-container flex flex-col gap-1 py-4">
             {links.map((l) => l.soon ? (
               <span

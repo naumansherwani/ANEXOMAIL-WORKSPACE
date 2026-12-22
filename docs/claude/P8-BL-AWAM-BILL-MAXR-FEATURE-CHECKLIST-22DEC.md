@@ -92,3 +92,6 @@ P8-82 (BL-AWAM-BILL-MAXR-82) His 22 Dec 2026 05:50 word: Pro card says its user 
 P8-83 (BL-AWAM-BILL-MAXR-83) His 22 Dec 2026 05:50 word: Business card says its user count. IN CODE.
 P8-84 (BL-AWAM-BILL-MAXR-84) His 22 Dec 2026 05:50 word: Business Premium card says its user count. IN CODE.
 P8-85 (BL-AWAM-BILL-MAXR-85) His 22 Dec 2026 05:50 word: the locked-feature panel says the same user counts. IN CODE.
+P8-86 (BL-AWAM-BILL-MAXR-86) His 22 Dec 2026 06:02 word: the public top menu sits in a wider header column from 1536 px, so it never spills sideways. IN CODE.
+P8-87 (BL-AWAM-BILL-MAXR-87) His 22 Dec 2026 06:02 word: below 1536 px the menu button opens the same list, Coming soon chips included. IN CODE.
+P8-88 (BL-AWAM-BILL-MAXR-88) His 22 Dec 2026 06:02 word: his saved lines matched with the repo; the exact restart point is written. IN CODE.

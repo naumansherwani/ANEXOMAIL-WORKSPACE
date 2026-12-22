@@ -778,6 +778,7 @@ src/lib/signin.ts
 src/lib/signx.ts
 src/lib/site-i18n-rest.ts
 src/lib/site-lock.ts
+src/lib/site-nav-fit.test.ts
 src/lib/storage-client.ts
 src/lib/sun.test.ts
 src/lib/sun.ts

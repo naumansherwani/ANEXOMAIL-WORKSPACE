@@ -20341,6 +20341,27 @@
    "must": "badge: \"Up to 7,000 people\",",
    "status": "ok",
    "why": "the locked-feature panel says the same user counts"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-86",
+   "file": "src/components/site/SiteNav.tsx",
+   "must": "2xl:max-w-[96rem]!",
+   "status": "ok",
+   "why": "the public top menu sits in a wider header column from 1536 px, so it never spills sideways"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-87",
+   "file": "src/components/site/SiteNav.tsx",
+   "must": "mx-auto hidden items-center gap-4 2xl:flex",
+   "status": "ok",
+   "why": "below 1536 px the menu button opens the same list, Coming soon chips included"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-88",
+   "file": "docs/claude/AWAM-RESUME-MATCH-22DEC.md",
+   "must": "The work stopped at **row 12, P9 AW-ONB, sub-phase S1 (AW-DOMAIN-SETUP), Domains steps 3 and 4**",
+   "status": "ok",
+   "why": "his saved lines matched with the repo; the exact restart point is written"
   }
  ]
 }

@@ -479,7 +479,7 @@ abdb7ff4b228d94455fbb70690bd988d70eab9d10efafc453aca33bfc8b03b79  awam/src/compo
 20d82f7a4bc54e8728d87954d8f5e32c0e4e4574afadecb6eebce531ebf06c83  awam/src/components/site/Reveal.tsx
 f71e9b8771dd1d4a174e226d8e4355f81526f75de41e0f9ab518fc5c148411ef  awam/src/components/site/SiteFooter.tsx
 4e3a7abb9db17e43189d5f314b22866e9cb93071ebc6db265a613dd6ca562556  awam/src/components/site/SiteLock.tsx
-3eeaae2981b529f214b2aec60244702b5363e4e1a5d647bf7f0a66636b05ea9b  awam/src/components/site/SiteNav.tsx
+ac95c79a20d449dd47c5ad4e98a4b7bab73d28e1743c578ec217b00cd61e7258  awam/src/components/site/SiteNav.tsx
 589e27ddd7ff036add7c4662b74173983e120d3bb0ccbf910f6abf8a3dd6c40d  awam/src/components/site/SlaProof.tsx
 26207e341490352c353ad531a361bc3d8e525f53017a7948f578e73c009049a0  awam/src/components/site/Stage.tsx
 bc0ede06f583e89dc92d301bc3aaaac04fb928513e1f83a17a21fac695b943c0  awam/src/components/site/VisitorBadge.tsx
@@ -798,6 +798,7 @@ ae353262e1c9a57e42226fbcd23bb73d2a79a321cd09fced3d29bd8d99fb3dcf  awam/src/lib/s
 e4790f01c5617024d1ec80a6872f9bb1e5d1ff0d865864e000f83a3d75cc8a2f  awam/src/lib/signx.ts
 d3091b84f053be57d74582d0a82f590371c136d28658826ecd7338f7616d8527  awam/src/lib/site-i18n-rest.ts
 0a897723733bdc90c1f5b06ae7cf515193bdc827bb67a9cc78e2bf4a0d6e1eb8  awam/src/lib/site-lock.ts
+acca0308ccf5bc5401b0e307d4ea4dede80d6435a22454ea56bd408afb2cc78d  awam/src/lib/site-nav-fit.test.ts
 c0f62c771d5645dfd767f91b3d78aa88637fc936450038f415b248a17eaf8b2f  awam/src/lib/storage-client.ts
 4c66b5268014cccef50cbb97501411149e5eb514439e323d4e2c20e341f73cd2  awam/src/lib/sun.test.ts
 e5d3015be50b99255c15c319f0ac0a56bdd2c9f767fa38ec3f2abb3e915505ae  awam/src/lib/sun.ts
