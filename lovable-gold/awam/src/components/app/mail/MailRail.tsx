@@ -44,6 +44,8 @@ const FOLDER_ICON: Record<MailFolder, ComponentType<{ className?: string }>> = {
   starred: Star,
   allmail: Layers,
   scheduled: Clock,
+  important: Tag,
+  purchases: Layers,
 };
 
 /**
@@ -270,7 +272,7 @@ export function MailRail({
 }
 
 /** Accounts: "Your login" (free @anexomail.com) aur "Company" alag, har ek ka apna rang. */
-function AccountGroups({
+export function AccountGroups({
   accounts,
   active,
   onPick,

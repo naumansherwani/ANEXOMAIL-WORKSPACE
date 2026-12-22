@@ -537,7 +537,7 @@ export function surfaceDenial(pathname: string, opts: SurfaceOpts): SurfaceDenia
   }
   // Business Max mailbox (demo v3 approved 23 Dec 2026): Starred, All Mail and Scheduled are Max views (the server answers 403 to
   // every other package), so a typed address on another package gets the one plain line.
-  for (const v of ["starred", "allmail", "scheduled"]) {
+  for (const v of ["starred", "allmail", "scheduled", "important", "purchases"]) {
     if (path === `/app/mail/${v}` || path.startsWith(`/app/mail/${v}/`)) {
       if (isMaxPlan(opts.plan)) return null;
       return { title: "This page is not part of your plan", body: "" };

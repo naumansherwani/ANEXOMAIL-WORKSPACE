@@ -13,6 +13,8 @@ import { DetailPanel, EmptyState, ListPanel } from "@/components/app/Panel";
 import { HScroll } from "@/components/app/HScroll";
 import { MailRail } from "@/components/app/mail/MailRail";
 import { ThreadList } from "@/components/app/mail/ThreadList";
+import { MaxMailbox } from "@/components/app/mail/max/MaxMailbox";
+import { filterMaxTab, type MaxTab } from "@/lib/max-mailbox";
 import { HandoffBanner } from "@/components/app/CrossPlatformBar";
 import { MAIL_FOLDERS, isMailFolder, mailFoldersFor } from "@/lib/ia";
 import { useNetwork } from "@/lib/network";
@@ -29,7 +31,7 @@ import {
 } from "@/lib/mail";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
-import { showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
+import { isMaxPlan, showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
 
 export const Route = createFileRoute("/app/mail/$folder")({
   loader: ({ params }) => {
@@ -72,6 +74,9 @@ function MailFolderPage() {
   const { session, organisation } = useAuth();
   const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
   const proMail = showProMailTools(billed, null, kind);
+  // Business Max: the approved demo v3 screen. Every other package keeps the screen below exactly as it was.
+  const isMax = isMaxPlan(billed);
+  const [maxTab, setMaxTab] = useState<MaxTab>("all");
 
   const [label, setLabel] = useState<string | null>(null);
   const [account, setAccount] = useState<string | null>(null);
@@ -81,7 +86,7 @@ function MailFolderPage() {
   const [composing, setComposing] = useState(false);
 
   const query = useThreads({ folder, label, account, category, q });
-  const threads = query.data?.threads;
+  const threads = isMax ? filterMaxTab(query.data?.threads, maxTab) : query.data?.threads;
   const action = useThreadAction();
   const counts = useFolderCounts();
   const accounts = useAccounts();
@@ -174,6 +179,65 @@ function MailFolderPage() {
   }, [threads, cursor, folder, navigate, act, proMail]);
 
   const folderLabel = MAIL_FOLDERS.find((f) => f.id === folder)?.label ?? "Mail";
+
+  if (isMax) {
+    const move = (id: string, to: "archive" | "trash") =>
+      act(id, { kind: "move", folder: to }, to === "archive" ? "Archived" : "Moved to Trash", "POST /api/mail/thread/:id/move");
+    return (
+      <>
+        <MaxMailbox
+          folder={folder}
+          folderLabel={folderLabel}
+          activeId={activeId}
+          label={label}
+          onLabel={setLabel}
+          account={account}
+          onAccount={setAccount}
+          accounts={accounts.data?.accounts}
+          accountsPending={accounts.isPending}
+          accountsError={accounts.error?.message ?? null}
+          category={category}
+          onCategory={setCategory}
+          tab={maxTab}
+          onTab={(next) => {
+            setMaxTab(next);
+            setCursor(0);
+          }}
+          q={q}
+          onQ={setQ}
+          threads={threads}
+          isPending={query.isPending}
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          cursor={cursor}
+          onCursor={setCursor}
+          lowData={net.lowData}
+          unreadByFolder={(f) => counts.data?.folders[f]?.unread ?? 0}
+          liveWords={live.transport === "webtransport" ? "Live" : "Updating"}
+          onCompose={() => setComposing(true)}
+          onDropLabel={(labelId, threadId) =>
+            act(threadId, { kind: "labels", add: [labelId] }, "Filed", "POST /api/mail/thread/:id/labels")
+          }
+          onArchive={(id) => move(id, "archive")}
+          onTrash={(id) => move(id, "trash")}
+          onSnooze={(id) =>
+            act(
+              id,
+              { kind: "snooze", until: new Date(Date.now() + 86_400_000).toISOString() },
+              "Snoozed until tomorrow",
+              "POST /api/mail/thread/:id/snooze",
+            )
+          }
+          onStar={(id, starred) =>
+            act(id, { kind: "star", starred }, starred ? "Starred" : "Star removed", "POST /api/mail/thread/:id/star")
+          }
+        >
+          <Outlet />
+        </MaxMailbox>
+        {composing && <ComposeOverlay onClose={() => setComposing(false)} />}
+      </>
+    );
+  }
 
   return (
     <>

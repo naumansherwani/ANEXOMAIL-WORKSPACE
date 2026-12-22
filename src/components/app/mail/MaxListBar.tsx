@@ -19,12 +19,15 @@ export function MaxListBar({
   selected,
   onSelect,
   onRefresh,
+  hideViews = false,
 }: {
   folder: MailFolder;
   threads: ThreadListItem[];
   selected: ReadonlySet<string>;
   onSelect: (ids: string[]) => void;
   onRefresh: () => void;
+  /** The demo v3 screen carries its own folder chips on a phone. */
+  hideViews?: boolean;
 }) {
   const [menu, setMenu] = useState<"none" | "select" | "more">("none");
   const [note, setNote] = useState<string | null>(null);
@@ -160,7 +163,7 @@ export function MaxListBar({
       )}
 
       {/* Phone and tablet: the rail is hidden, so the Max views are offered here. */}
-      <nav className="flex gap-1.5 overflow-x-auto lg:hidden" aria-label="Business Max views">
+      <nav className={cn("flex gap-1.5 overflow-x-auto lg:hidden", hideViews && "hidden")} aria-label="Business Max views">
         {MAX_VIEW_FOLDERS.map(({ id, label }) => (
           <Link
             key={id}

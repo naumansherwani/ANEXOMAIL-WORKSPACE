@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/app/Panel";
 import { InlineReply } from "@/components/app/mail/InlineReply";
 import { QuoteInChat } from "@/components/app/mail/QuoteInChat";
 import { SafeMailBody } from "@/components/app/mail/SafeMailBody";
+import { LockedMailBody } from "@/components/app/mail/LockedMailBody";
+import { isLockedBody } from "@/lib/mail-device-key";
 import { ThreadHeaderActions } from "@/components/app/mail/ThreadHeaderActions";
 import { ThreadInsights } from "@/components/app/mail/ThreadInsights";
 import { ThreadNote } from "@/components/app/mail/ThreadNote";
@@ -290,7 +292,10 @@ function MailMessage({
       )}
 
       <div ref={bodyRef}>
-        {message.body_html ? (
+        {isLockedBody(message.body_text) ? (
+          // AW-PQC N2: a locked mail is opened only here, on this device (demo v3 words)
+          <LockedMailBody body={message.body_text ?? ""} addresses={[...message.to, ...message.cc, message.from_address]} />
+        ) : message.body_html ? (
           // Bahar ki HTML kabhi app ke page mein seedha nahi: band dabba (koi script nahi, tracking images default band).
           <SafeMailBody html={message.body_html} />
         ) : (

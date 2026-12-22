@@ -470,6 +470,9 @@ pub fn max_view_filter(view: &str) -> Option<&'static str> {
         "starred" => Some("&starred=is.true&folder=not.in.(trash,spam)"),
         "allmail" => Some("&folder=not.in.(trash,spam,drafts)"),
         "scheduled" => Some(""),
+        // E263 (approved demo v3, 23 Dec 2026): Important and Purchases, never Trash or Spam.
+        "important" => Some("&max_important=is.true&folder=not.in.(trash,spam)"),
+        "purchases" => Some("&max_purchase=is.true&folder=not.in.(trash,spam)"),
         _ => None,
     }
 }
@@ -542,6 +545,18 @@ pub fn max_pct(s: &str) -> String {
 }
 
 /// The thread query of one Max view (pure, tested). The organisation is always in it.
+/// Plain words for an E263 refusal (pure, tested): (HTTP status, sentence). No technology word.
+pub fn max_door_refusal(reason: &str) -> (u16, &'static str) {
+    match reason {
+        "not_business_max" => (403, "This part of the mailbox is included in Business Max."),
+        "not_allowed" => (403, "You are not a member of this company mailbox."),
+        "ids_1_to_200" => (400, "Select between 1 and 200 messages."),
+        "bad_flag" => (400, "This mark is not known."),
+        "not_found" => (404, "This sender was not found."),
+        _ => (400, "This could not be done. Please try again."),
+    }
+}
+
 pub fn max_view_path(org: &str, view: &str, account: &str, category: &str, q: &str, only_ids: Option<&[String]>) -> Option<String> {
     let f = max_view_filter(view)?;
     if !max_uuid_ok(org) {
@@ -575,6 +590,8 @@ mod max_mailbox_tests {
     #[test]
     fn max_views_and_old_folders() {
         assert!(max_view_filter("starred").is_some() && max_view_filter("allmail").is_some() && max_view_filter("scheduled").is_some());
+        assert!(max_view_filter("important").unwrap().contains("max_important=is.true") && max_view_filter("purchases").unwrap().contains("max_purchase=is.true"));
+        assert!(max_view_filter("important").unwrap().contains("not.in.(trash,spam)"));
         for old in ["inbox", "snoozed", "assigned", "waiting", "sent", "drafts", "archive", "spam", "trash", "", "x"] {
             assert!(max_view_filter(old).is_none(), "{old} must keep the old road");
         }
@@ -591,6 +608,15 @@ mod max_mailbox_tests {
         assert!(max_view_path(ORG, "scheduled", "", "", "", Some(&[])).is_none());
         let bad = max_view_path(ORG, "starred", "", "", "x)&org_id=eq.z", None).unwrap();
         assert!(!bad.contains("x)") && !bad.contains("org_id=eq.z") && bad.matches("org_id=eq.").count() == 1);
+    }
+    #[test]
+    fn max_door_refusals_are_plain_words() {
+        assert_eq!(max_door_refusal("not_business_max").0, 403);
+        assert_eq!(max_door_refusal("not_found").0, 404);
+        for r in ["not_business_max", "not_allowed", "ids_1_to_200", "bad_flag", "not_found", "x"] {
+            let w = max_door_refusal(r).1.to_lowercase();
+            assert!(!w.contains("sql") && !w.contains("rpc") && !w.contains("e263"));
+        }
     }
     #[test]
     fn max_label_names_and_ids() {

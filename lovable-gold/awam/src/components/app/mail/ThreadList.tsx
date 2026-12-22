@@ -1,7 +1,7 @@
 import { Fx3D } from "@/components/fx/Fx3D";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Archive, Check, Clock, Mail, Paperclip, RefreshCw, Star, UserCheck } from "lucide-react";
+import { Archive, Check, Clock, Lock, Mail, Paperclip, RefreshCw, Star, UserCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { isMaxPlan, surfaceFromSession } from "@/lib/plan-surface";
 import { MaxListBar } from "@/components/app/mail/MaxListBar";
+import { isLockedPreview } from "@/lib/max-mailbox";
 
 // ─── avatar helpers ───────────────────────────────────────────────────────────
 const AVATAR_PALETTES = [
@@ -73,16 +74,18 @@ type MaxSel = { selected: ReadonlySet<string>; toggle: (id: string) => void };
 export function ThreadList(props: ThreadListProps) {
   const { session, organisation } = useAuth();
   const isMax = isMaxPlan(surfaceFromSession(session?.user, organisation?.slug).billed);
-  const [selected, setSelected] = useState<Set<string>>(() => new Set());
-  useEffect(() => setSelected(new Set()), [props.folder]);
+  const [own, setOwn] = useState<Set<string>>(() => new Set());
+  // The demo v3 screen holds the pick itself (its header buttons act on it); elsewhere the list holds it.
+  const selected = props.maxPick?.selected ?? own;
+  const setSelected = props.maxPick?.setSelected ?? setOwn;
+  useEffect(() => setSelected(new Set()), [props.folder, setSelected]);
   if (!isMax) return <ThreadListInner {...props} />;
-  const toggle = (id: string) =>
-    setSelected((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  const toggle = (id: string) => {
+    const n = new Set(selected);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    setSelected(n);
+  };
   return (
     <>
       <MaxListBar
@@ -91,6 +94,7 @@ export function ThreadList(props: ThreadListProps) {
         selected={selected}
         onSelect={(ids) => setSelected(new Set(ids))}
         onRefresh={props.onRetry}
+        hideViews={Boolean(props.maxPick)}
       />
       <ThreadListInner {...props} maxSel={{ selected, toggle }} />
     </>
@@ -114,6 +118,8 @@ type ThreadListProps = {
   onCompose?: () => void;
   filtered?: boolean;
   maxSel?: MaxSel;
+  /** Business Max demo v3 screen: the pick lives with the screen. */
+  maxPick?: { selected: ReadonlySet<string>; setSelected: (next: Set<string>) => void };
 };
 
 function ThreadListInner({
@@ -416,7 +422,7 @@ function ThreadListInner({
                 {/* Row 3: snippet — only on data-rich connections */}
                 {thread.snippet && !lowData && (
                   <p className="ax-caption mt-0.5 truncate font-normal text-muted-foreground/55">
-                    {thread.snippet}
+                    {maxSel && isLockedPreview(thread.snippet) ? "Locked mail — open it to read it on this device" : thread.snippet}
                   </p>
                 )}
 
@@ -431,6 +437,17 @@ function ThreadListInner({
                 )}
 
                 {/* Business Max: a file chip under a mail that carries a file */}
+                {maxSel && (isLockedPreview(thread.snippet) || thread.important || thread.purchase) && (
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {isLockedPreview(thread.snippet) && (
+                      <span data-max-lock className="mk lock inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium">
+                        <Lock className="size-2.5" aria-hidden="true" /> Locked
+                      </span>
+                    )}
+                    {thread.important && <span data-max-important className="mk inline-flex rounded-full border px-1.5 py-0.5 text-[10px] font-medium">Important</span>}
+                    {thread.purchase && <span data-max-purchase className="mk inline-flex rounded-full border px-1.5 py-0.5 text-[10px] font-medium">Purchase</span>}
+                  </div>
+                )}
                 {maxSel && thread.has_attachments && (
                   <div className="mt-1.5 flex">
                     <span data-max-file className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">

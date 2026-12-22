@@ -64,6 +64,9 @@ type Exports = {
   hmac_sha512(kp: number, kl: number, mp: number, ml: number): number;
   hmac512_verify(kp: number, kl: number, mp: number, ml: number, tp: number, tl: number): number;
   answer_verify(ptr: number, len: number, nowS: number, skewS: number): number;
+  /** mailkey@1 (0.31.0): absent in an older kernel file. */
+  mailkey_make?(sp: number, sl: number, ap: number, al: number, created: number): number;
+  mailkey_open?(mp: number, ml: number, kp: number, kl: number): number;
   /** answer9421@1 (0.30.0): absent in an older kernel file. */
   answer9421_verify?(ptr: number, len: number, nowS: number, skewS: number): number;
   sniff_check(np: number, nl: number, hp: number, hl: number): number;
@@ -331,6 +334,30 @@ export class Kernel {
   }
 
   /** Constant-time tag check. */
+  /** mailkey@1: the device mail key from 64 random bytes. status 0 = done; null = this kernel file has no mail key module. */
+  mailkeyMake(seed: Uint8Array, address: Uint8Array, createdS: number): { status: number; out: Uint8Array } | null {
+    const make = this.x.mailkey_make;
+    if (!make) return null;
+    return this.withBytes(seed, (s) =>
+      this.withBytes(address, (a) => {
+        const status = make(s.ptr, s.len, a.ptr, a.len, createdS >>> 0);
+        return { status, out: status === 0 ? this.out(this.x.kernel_out_len()) : new Uint8Array() };
+      }),
+    );
+  }
+
+  /** mailkey@1: a locked mail opened with the device secret subkey. */
+  mailkeyOpen(locked: Uint8Array, secret: Uint8Array): { status: number; out: Uint8Array } | null {
+    const open = this.x.mailkey_open;
+    if (!open) return null;
+    return this.withBytes(locked, (m) =>
+      this.withBytes(secret, (k) => {
+        const status = open(m.ptr, m.len, k.ptr, k.len);
+        return { status, out: status === 0 ? this.out(this.x.kernel_out_len()) : new Uint8Array() };
+      }),
+    );
+  }
+
   hmacVerify(key: Uint8Array, msg: Uint8Array, tag: Uint8Array): boolean {
     return this.withBytes(key, (k) => this.withBytes(msg, (m) => this.withBytes(tag, (t) => this.x.hmac_verify(k.ptr, k.len, m.ptr, m.len, t.ptr, t.len)))) === 1;
   }

@@ -46,7 +46,7 @@ export const ADDRESS_MANAGER_FLAG = {
 export type MailFolder =
   | "inbox" | "snoozed" | "assigned" | "waiting" | "sent" | "drafts" | "archive" | "spam" | "trash"
   // Business Max mailbox views (his 23 Dec 2026 00:05 word: demo v3 APPROVED). Only a Max account sees or opens them.
-  | "starred" | "allmail" | "scheduled";
+  | "starred" | "allmail" | "scheduled" | "important" | "purchases";
 
 export const MAIL_FOLDERS: { id: MailFolder; label: string }[] = [
   { id: "inbox", label: "Inbox" },
@@ -65,17 +65,19 @@ export const MAX_VIEW_FOLDERS: { id: MailFolder; label: string }[] = [
   { id: "starred", label: "Starred" },
   { id: "allmail", label: "All Mail" },
   { id: "scheduled", label: "Scheduled" },
+  { id: "important", label: "Important" },
+  { id: "purchases", label: "Purchases" },
 ];
 
 /** Business Max only (demo v3): these views never show on another package. */
-export const MAX_MAIL_VIEWS: readonly MailFolder[] = ["starred", "allmail", "scheduled"];
+export const MAX_MAIL_VIEWS: readonly MailFolder[] = ["starred", "allmail", "scheduled", "important", "purchases"];
 export function isMaxMailView(id: string): boolean {
   return (MAX_MAIL_VIEWS as readonly string[]).includes(id);
 }
 
 /** Business Max rail, approved demo v3: the main folders first, the rest behind "More". */
-export const MAX_MAIL_MAIN: readonly MailFolder[] = ["inbox", "starred", "snoozed", "sent", "drafts"];
-export const MAX_MAIL_MORE: readonly MailFolder[] = ["scheduled", "allmail", "assigned", "waiting", "archive", "spam", "trash"];
+export const MAX_MAIL_MAIN: readonly MailFolder[] = ["inbox", "starred", "snoozed", "sent", "drafts", "purchases"];
+export const MAX_MAIL_MORE: readonly MailFolder[] = ["important", "scheduled", "allmail", "assigned", "waiting", "archive", "spam", "trash"];
 export function maxMailFolders(part: "main" | "more"): { id: MailFolder; label: string }[] {
   const ids = part === "main" ? MAX_MAIL_MAIN : MAX_MAIL_MORE;
   return ids.map((id) => [...MAIL_FOLDERS, ...MAX_VIEW_FOLDERS].find((f) => f.id === id)!).filter(Boolean);

@@ -55,6 +55,9 @@ export type ThreadListItem = {
   category: ThreadCategory | null;
   snoozed_until: string | null;
   last_message_at: string;
+  /** Business Max (E263): the Important and Purchases marks; absent on every other package. */
+  important?: boolean;
+  purchase?: boolean;
 };
 
 export type MailAttachment = {

@@ -17,7 +17,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { FileContextCard } from "@/components/app/compose/FileContextCard";
@@ -77,6 +77,8 @@ import {
 } from "@/lib/mail-attachments-core";
 import { notify } from "@/lib/notify";
 import { useIdentities, useSendMail } from "@/lib/mail";
+import { type CompanyMode, type LockChoice, type LockFileIn, afterLock, askLock, choiceLocked, fetchLockMode, fileToB64, lockSwitchShown, startChoice } from "@/lib/compose-lock";
+import { LockSwitch } from "@/components/app/compose/LockSwitch";
 import { addressTone } from "@/lib/mail-identity";
 import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
@@ -194,6 +196,14 @@ export function ComposeStudio({
   const schedule = useScheduleSend();
   const qc = useQueryClient();
   const send = useSendMail();
+  // AW-PQC N4: the lock switch (approved demo v3), only Business Premium and Business Max
+  const lockShown = lockSwitchShown(billed);
+  const lockMode = useQuery({ queryKey: ["mail", "lock-mode"], queryFn: fetchLockMode, enabled: lockShown, retry: false, staleTime: 60_000 });
+  const companyMode: CompanyMode | null = lockMode.data?.ok ? lockMode.data.mode : null;
+  const [lockPick, setLockPick] = useState<LockChoice | null>(null);
+  const lockChoice: LockChoice = choiceLocked(companyMode) ? "always" : (lockPick ?? startChoice(companyMode));
+  const [locking, setLocking] = useState(false);
+  const rawFiles = useRef(new Map<string, File>());
   const leo = useLeoCompose();
   const jimmy = useAskJimmy();
   const followUp = useCreateFollowUp();
@@ -255,7 +265,7 @@ export function ComposeStudio({
 
   const openVars = findVariables(body).filter((name) => !variables[name]?.trim());
   const stats = readingStats(body);
-  const busy = send.isPending || schedule.isPending || confidence.isPending || anyUploading(files);
+  const busy = send.isPending || schedule.isPending || confidence.isPending || anyUploading(files) || locking;
 
   const insertSnippet = (text: string) => {
     const el = bodyRef.current;
@@ -283,6 +293,7 @@ export function ComposeStudio({
         continue;
       }
       const key = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      rawFiles.current.set(key, file); // kept in this screen only, for the lock (Premium and Max)
       const ctl = new AbortController();
       aborts.current.set(key, ctl);
       setFilesBoth([
@@ -315,12 +326,13 @@ export function ComposeStudio({
     aborts.current.get(item.key)?.abort();
     if (item.id) void removeAttachment(item.id).catch(() => undefined); // server 24 ghante baad bhi saaf kar deta hai
     setFilesBoth(filesRef.current.filter((f) => f.key !== item.key));
+    rawFiles.current.delete(item.key);
   };
 
-  const finalSend = () => {
+  const dispatchSend = (p: DraftPayload, ids: string[]) => {
     if (scheduling && sendAt) {
       schedule.mutate(
-        { ...payload, attachment_ids: readyIds(files), hold_seconds: 0 },
+        { ...p, attachment_ids: ids, hold_seconds: 0 },
         {
           onSuccess: () => {
             notify.done("Scheduled", `Leaves at ${new Date(sendAt).toLocaleString()}.`);
@@ -335,7 +347,7 @@ export function ComposeStudio({
 
     // Undo Send = a real server-side hold, not a browser timer.
     schedule.mutate(
-      { ...payload, attachment_ids: readyIds(files), hold_seconds: UNDO_HOLD_SECONDS },
+      { ...p, attachment_ids: ids, hold_seconds: UNDO_HOLD_SECONDS },
       {
         onSuccess: (res) => {
           notify.undoable(
@@ -369,8 +381,8 @@ export function ComposeStudio({
           // Hold queue not wired yet: send directly rather than lose the mail.
           send.mutate(
             {
-              ...payload,
-              attachment_ids: readyIds(files),
+              ...p,
+              attachment_ids: ids,
               ...(inReplyTo ? { in_reply_to: inReplyTo } : {}),
             },
             {
@@ -386,6 +398,51 @@ export function ComposeStudio({
         },
       },
     );
+  };
+
+  // AW-PQC N4 (Business Premium and Business Max): words, subject and files are locked together BEFORE the same send and hold as always
+  const finalSend = () => {
+    if (!lockShown || lockChoice === "off") {
+      dispatchSend(payload, readyIds(files));
+      return;
+    }
+    void (async () => {
+      setLocking(true);
+      try {
+        const ready = files.filter((f) => f.status === "ready");
+        const lockFiles = await Promise.all(
+          ready.map(async (f) => {
+            const raw = rawFiles.current.get(f.key);
+            return raw ? { name: f.name, type: raw.type || "application/octet-stream", data_b64: await fileToB64(raw) } : null;
+          }),
+        );
+        if (lockFiles.some((x) => x === null)) {
+          notify.failed("Not sent", { description: "A file could not be read for the lock. Attach it again." });
+          return;
+        }
+        const res = await askLock({
+          to: recipientList(to, cc, bcc),
+          from: identity || session?.user?.email || null,
+          subject,
+          text: applyVariables(body, variables),
+          files: lockFiles as LockFileIn[],
+        });
+        const step = afterLock(lockChoice, res.answer, res.error, subject);
+        if (step.kind === "stop") {
+          notify.failed("Not sent", { description: step.words });
+          return;
+        }
+        if (step.kind === "send_plain") {
+          if (step.note) notify.done("Sent without the lock", step.note);
+          dispatchSend(payload, readyIds(files));
+          return;
+        }
+        notify.done("Locked", "Only the people you wrote to can open it.");
+        dispatchSend({ ...payload, subject: step.subject, body: step.body }, step.dropFiles ? [] : readyIds(files));
+      } finally {
+        setLocking(false);
+      }
+    })();
   };
 
   /** Phase 12A: send ke baad user ke apne likhe se pattern seekha jata hai. */
@@ -908,6 +965,8 @@ export function ComposeStudio({
             </button>
           </div>
         ) : null}
+
+        {lockShown ? <LockSwitch value={lockChoice} fixed={choiceLocked(companyMode)} onChange={setLockPick} /> : null}
 
         {/* G38 — attachments: asli upload (Rust), type/virus/size server dekhta hai; yahan sirf wahi dikhta hai jo sach hai */}
         <div className="flex flex-wrap items-center gap-2">

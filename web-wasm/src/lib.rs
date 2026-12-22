@@ -18,6 +18,10 @@ pub mod hash;
 pub mod intent;
 pub mod host;
 pub mod live;
+pub mod mailkey;
+// the shared engine file pqckey_core names these at the crate root in its own tests
+#[cfg(test)]
+pub(crate) use mailkey::{pqclock_core, pqcsig_core};
 #[cfg(feature = "founder")]
 pub mod portable;
 #[cfg(feature = "founder")]
@@ -66,12 +70,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 30, 0);
+pub const VERSION: (u32, u32, u32) = (0, 31, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
 #[cfg(feature = "founder")]
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "answer9421@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "answer9421@1", "envelope@1", "envelope@2", "mldsa@1", "mailkey@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 #[cfg(not(feature = "founder"))]
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "answer9421@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "answer9421@1", "envelope@1", "envelope@2", "mldsa@1", "mailkey@1", "flive@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -149,6 +153,32 @@ pub extern "C" fn kernel_host_complete(req_id: u32, status: i32, ptr: u32, len: 
 }
 
 /* ------------------------------------------------------------------ sha256 */
+/// mailkey@1: make the device mail key. Status 0 = the key is in the out buffer.
+#[unsafe(no_mangle)]
+pub extern "C" fn mailkey_make(sp: u32, sl: u32, ap: u32, al: u32, created: u32) -> i32 {
+    let seed = unsafe { bytes(sp, sl) };
+    let addr = unsafe { text(ap, al) };
+    match mailkey::make(seed, addr, created) {
+        Ok(v) => {
+            set_out(v);
+            0
+        }
+        Err(e) => mailkey::code(e),
+    }
+}
+
+/// mailkey@1: open a locked mail with the device secret subkey. Status 0 = the whole mail is in the out buffer.
+#[unsafe(no_mangle)]
+pub extern "C" fn mailkey_open(mp: u32, ml: u32, kp: u32, kl: u32) -> i32 {
+    match mailkey::open(unsafe { bytes(mp, ml) }, unsafe { bytes(kp, kl) }) {
+        Ok(v) => {
+            set_out(v);
+            0
+        }
+        Err(e) => mailkey::code(e),
+    }
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn sha256_new() -> u32 {
     hash::new_hasher()

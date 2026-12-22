@@ -16,7 +16,7 @@
   "server/rust/mailx_core.rs": "db6f3fabb41d2aae28f8f05a6a26e00ffd1ade3434ea4d458b2c9ce478e17e5e",
   "server/rust/mailx_glue.rs": "a0b889cf231d1f851cf861eea5571554808694c03e76d0a855a49f06ed202cc1",
   "server/storage/mount-box.sh": "b5fb419dbd77dc1ca3f6ce746ad410380d9aa71da3af65bdfe6792ee66e7ffc2",
-  "src/components/app/compose/ComposeStudio.tsx": "9f1dc4dcea0029299e4b32c77d01416d90cefce2a3229fc64d03f42b9261f230",
+  "src/components/app/compose/ComposeStudio.tsx": "0d3e353916689ef875e3847c6bd2cafee3f38cc8fb8016c697a6a39807b464cc",
   "src/components/app/compose/FileContextCard.tsx": "933ddd2500f6648b6dcc6a54a7e2d8a877708957a7b4ca2465dc4b237f4753af",
   "src/components/app/compose/GhostTextArea.tsx": "334813a5117f97ee16ac562b78467400af68aad76540c5f2cfe1d3f830889225",
   "src/components/app/compose/OutcomesBar.tsx": "7bc378b478e7ba7787ed67ca64ca62adf585e1e836e67573aba9b637af461d77",
@@ -37,11 +37,11 @@
   "src/lib/mail-predict.ts": "338586f676d5dbe35800c4fb47df8a8ff70b80f6f491c885b95628e10e83c225",
   "src/lib/mail-rpc.test.ts": "d7eb203ea04402f08d14ffa976e788d7ca4fbdd8c76244e4761cf1e876766210",
   "src/lib/mail-thread.test.ts": "c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904",
-  "src/lib/mail.ts": "04b60f1f9ba8824589a7db6cfa7b88af8a73a10eb49c5edd729a4293242d34f4",
+  "src/lib/mail.ts": "968c376bc4466005e09d27a32dec43f7d4e9168be7239308c3a0990aca2af391",
   "src/routes/app.calendar.tsx": "c5b7a5a9e8673c4458c4581f2c9fe07a0d7f774f94a2981b1b8db2ea0770e1f5",
-  "src/routes/app.mail.$folder.$threadId.tsx": "d9cf4dd871202ee35812681d1fe93b4bb1d5caa962c1b61b6ab7ee9a5dc07206",
+  "src/routes/app.mail.$folder.$threadId.tsx": "35ffc8465c0321e996303022315eda111abc49913f8985cedf117931ec15ad2d",
   "src/routes/app.mail.$folder.index.tsx": "c9ee76cdaeba078e740eeb63e412c6cb5af0534fd6770cb7b44a36d8e6394733",
-  "src/routes/app.mail.$folder.tsx": "3d6f241e2a2693a47bce5617c7bbc9943c713b96b004136e26f9510ca175cd13",
+  "src/routes/app.mail.$folder.tsx": "f21adcce5a1b1e1a4153331269b2c06d5c6870715cc99dfc1227cf130cf70f50",
   "src/routes/app.mail.index.tsx": "ecb5467a811097e049c7f1373258956f70df3145ed3723abe7ddb20268215625",
   "src/routes/app.mail.outbox.tsx": "a68ab86384a65b74887a581b5ab3474d3ff22c11320d3a01ea3697cb4eccb481"
  }

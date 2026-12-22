@@ -38,20 +38,20 @@ describe("Business Max mailbox (demo v3 approved 23 Dec 2026)", () => {
     const basic = mailFoldersFor(false).map((f) => f.id);
     expect(pro).toEqual(["inbox", "snoozed", "assigned", "waiting", "sent", "drafts", "archive", "spam", "trash"]);
     expect(basic).toEqual(["inbox", "assigned", "waiting", "sent", "drafts", "archive", "spam", "trash"]);
-    for (const v of ["starred", "allmail", "scheduled"]) {
+    for (const v of ["starred", "allmail", "scheduled", "important", "purchases"]) {
       expect(isMaxMailView(v)).toBe(true);
       expect(isMailFolder(v)).toBe(true);
       expect(pro).not.toContain(v);
     }
-    expect(maxMailFolders("main").map((f) => f.label)).toEqual(["Inbox", "Starred", "Snoozed", "Sent", "Drafts"]);
-    expect(maxMailFolders("more").map((f) => f.label)).toEqual(["Scheduled", "All Mail", "Assigned to me", "Waiting", "Archive", "Spam", "Trash"]);
+    expect(maxMailFolders("main").map((f) => f.label)).toEqual(["Inbox", "Starred", "Snoozed", "Sent", "Drafts", "Purchases"]);
+    expect(maxMailFolders("more").map((f) => f.label)).toEqual(["Important", "Scheduled", "All Mail", "Assigned to me", "Waiting", "Archive", "Spam", "Trash"]);
     // every old folder is still reachable on Max
     for (const f of pro) expect([...MAX_MAIL_MAIN, ...MAX_MAIL_MORE]).toContain(f);
     expect(MAIL_FOLDERS.length).toBe(9);
   });
 
   test("a typed Max view on another package gets the plain line", () => {
-    for (const v of ["starred", "allmail", "scheduled"]) {
+    for (const v of ["starred", "allmail", "scheduled", "important", "purchases"]) {
       expect(surfaceDenial(`/app/mail/${v}`, { plan: "business_pro", kind: "business" } as never)?.title).toBe("This page is not part of your plan");
       expect(surfaceDenial(`/app/mail/${v}`, { plan: "business_premium", kind: "business" } as never)).not.toBeNull();
       expect(surfaceDenial(`/app/mail/${v}`, { plan: "business_max", kind: "business" } as never)).toBeNull();

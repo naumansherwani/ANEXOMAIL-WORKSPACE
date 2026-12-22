@@ -36,3 +36,16 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-P5 "N new" count on Primary, Promotions, Updates: the chips live in src/routes/app.mail.$folder.tsx (CORE FREEZE), his own unfreeze words needed.
 - MBX-P6 Storage card (250TB shared storage is part of Business Max).
 - MBX-P7 The three-pane Max look of the demo (reader beside the list, phone bar and round button): the page file is CORE FREEZE, his own unfreeze words needed.
+
+
+## 23 Dec 2026 01:2x PKT: MBX-P1..P7 ARE NOW CODE (his 00:37 word "SAB PE NFREEZE HAI MERI HAAN", 01:12 word "JO VAADA KIYA HAI ... SAB MILE GA")
+- MBX-P1 IN CODE: one lock switch in compose (LockSwitch.tsx, compose-lock.ts, ComposeStudio.tsx), Premium and Max only, subject and files go to mail.pqc.lock. Gate BL-AWAM-AUTH-294..296.
+- MBX-P2 IN CODE: N2, a locked mail opens on this device inside the one Rust WASM kernel (module mailkey@1, kernel 0.31.0; LockedMailBody.tsx, mail-device-key.ts). Gate 297..300.
+- MBX-P3 IN CODE: Purchases and Important (E263 signal, flag door, Rust dnsauth doors, rail folders). Gate 301, 302.
+- MBX-P4 IN CODE: Manage subscriptions with one-press Unsubscribe (E263 table and door, MaxSubscriptions.tsx). Gate 303, 304.
+- MBX-P5 IN CODE: "N new" on Primary, Promotions, Updates (mail_max_counts263, MaxMailbox.tsx). Gate 305, 306.
+- MBX-P6 IN CODE: storage card "X of 250 TB", pool from package_fact (mail_max_storage263, MaxMailbox.tsx). Gate 307, 308.
+- MBX-P7 IN CODE: the three-pane demo v3 look (MaxMailbox.tsx, max-mailbox-css.ts; the route renders it only for Business Max, every other package keeps its old screen). Gate 309, 310.
+- MAX CARD PROMISES: mail_max_promise263 reads every Max card line from the data that keeps it; CHECK_E263 fails if one has no data. Gate 311. Signed heads 312, property sweep 313.
+- NEW SQL FILE OF THIS PHASE: docs/cursor-work/sql/E263_max_mailbox_views.sql with docs/cursor-work/sql/CHECK_E263.sql (MBX-P3..P6, the Max card promises, signed heads).
+- NEW KERNEL MODULE OF THIS PHASE: web-wasm/src/mailkey.rs (mailkey@1, MBX-P2).

@@ -11687,9 +11687,9 @@
   {
    "id": "BL-AWAM-MX-110",
    "file": "src/lib/kernel/pin.gen.ts",
-   "must": "0.30.0",
+   "must": "0.31.0",
    "status": "ok",
-   "why": "awam slim kernel pin (0.30.0 since 22 Dec 2026 for module answer9421@1; 0.29.0 since 13 Dec 2026: module sha512@1 for the answer seal; the version moved up, the check is as strict as before); supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
+   "why": "awam slim kernel pin (0.31.0 since 23 Dec 2026 for module mailkey@1, the device mail key inside the one kernel; 0.30.0 since 22 Dec 2026 for module answer9421@1; 0.29.0 since 13 Dec 2026: module sha512@1 for the answer seal; the version moved up, the check is as strict as before); supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01"
   },
@@ -20734,128 +20734,1006 @@
    "status": "ok",
    "why": "AUTH-S1-R25: no downgrade, a new device without a seal shows no tick"
   },
-  {"id": "BL-AWAM-AUTH-171", "file": "server/rust/ansign_core.rs", "must": "pub const H9421_COVERED", "status": "ok", "why": "AW-HTTPSIG: covered components: @status, content-type, content-digest, @method;req, @path;req"},
-  {"id": "BL-AWAM-AUTH-172", "file": "server/rust/ansign_core.rs", "must": "pub fn h9421_content_digest", "status": "ok", "why": "AW-HTTPSIG: RFC 9530 Content-Digest with SHA-256 AND SHA-512"},
-  {"id": "BL-AWAM-AUTH-173", "file": "server/rust/ansign_core.rs", "must": "pub fn h9421_params", "status": "ok", "why": "AW-HTTPSIG: two members, Ed25519 names its alg, ML-DSA-65 carries none"},
-  {"id": "BL-AWAM-AUTH-174", "file": "server/rust/ansign_glue.rs", "must": "pub fn sign_9421", "status": "ok", "why": "AW-HTTPSIG: the engine signs both members"},
-  {"id": "BL-AWAM-AUTH-175", "file": "server/rust/ansign_glue.rs", "must": "\"no-store, no-transform\"", "status": "ok", "why": "AW-HTTPSIG: a signed digest answer is never compressed on the way"},
-  {"id": "BL-AWAM-AUTH-176", "file": "server/rust/wtrpc_core.rs", "must": "pub fn signed_frame_9421", "status": "ok", "why": "AW-HTTPSIG: the WebTransport frame carries the three fields"},
-  {"id": "BL-AWAM-AUTH-177", "file": "server/rust/wtrpc_glue.rs", "must": "sign_9421_for_wt", "status": "ok", "why": "AW-HTTPSIG: the WebTransport road signs them when asked"},
-  {"id": "BL-AWAM-AUTH-178", "file": "web-wasm/src/answer9421.rs", "must": "pub fn verify", "status": "ok", "why": "AW-HTTPSIG: the Rust WASM kernel rebuilds and checks everything"},
-  {"id": "BL-AWAM-AUTH-179", "file": "web-wasm/src/lib.rs", "must": "answer9421_verify", "status": "ok", "why": "AW-HTTPSIG: kernel export"},
-  {"id": "BL-AWAM-AUTH-180", "file": "src/lib/sig-mode.ts", "must": "MESSAGE_SIGNATURE_PLANS", "status": "ok", "why": "AW-HTTPSIG: Business packages only; Basic and Pro outside"},
-  {"id": "BL-AWAM-AUTH-181", "file": "src/lib/answer-verify.ts", "must": "headers.set(ACCEPT_SIGNATURE_HEADER, ACCEPT_SIGNATURE)", "status": "ok", "why": "AW-HTTPSIG: the browser asks with Accept-Signature"},
-  {"id": "BL-AWAM-AUTH-182", "file": "src/lib/answer-verify.ts", "must": "throw unavailable(`h9421_${c9421}`)", "status": "ok", "why": "AW-HTTPSIG: asked = required"},
-  {"id": "BL-AWAM-AUTH-183", "file": "src/lib/answer-verify.ts", "must": "const ask9421 = d.want9421?.() === true && seen9421;", "status": "ok", "why": "AW-HTTPSIG: no downgrade inside a page"},
-  {"id": "BL-AWAM-AUTH-184", "file": "src/components/app/AppShell.tsx", "must": "setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));", "status": "ok", "why": "AW-HTTPSIG: the workspace switches the layer on by package"},
-  {"id": "BL-AWAM-AUTH-185", "file": "server/rust/wimse_core.rs", "must": "pub const WIT_TYP: &str = \"wit+jwt\";", "status": "ok", "why": "AW-WIMSE: WIT type"},
-  {"id": "BL-AWAM-AUTH-186", "file": "server/rust/wimse_core.rs", "must": "\"cnf\":{\"jwk\":{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":B64U.encode(wl.as_bytes())}}});", "status": "ok", "why": "AW-WIMSE: WIT claims with cnf key"},
-  {"id": "BL-AWAM-AUTH-187", "file": "server/rust/wimse_core.rs", "must": "pub const COVERED: &str = \"(\\\"@method\\\" \\\"@request-target\\\" \\\"content-digest\\\" \\\"workload-identity-token\\\")\";", "status": "ok", "why": "AW-WIMSE: RFC 9421 covered list"},
-  {"id": "BL-AWAM-AUTH-188", "file": "server/rust/wimse_core.rs", "must": "if digest != content_digest(body) { return Err(Fail::DigestWrong); }", "status": "ok", "why": "AW-WIMSE: RFC 9530 digest checked"},
-  {"id": "BL-AWAM-AUTH-189", "file": "server/rust/wimse_core.rs", "must": "if !workload_ok(sub) || !allowed.contains(&sub) { return Err(Fail::NotAllowed); }", "status": "ok", "why": "AW-WIMSE: only listed workloads"},
-  {"id": "BL-AWAM-AUTH-190", "file": "server/rust/wimse_glue.rs", "must": "*g = Some(Held { wl, wit, renew_at: t + 3000 });", "status": "ok", "why": "AW-WIMSE: WIT renewed after 50 minutes"},
-  {"id": "BL-AWAM-AUTH-191", "file": "server/rust/billx_glue.rs", "must": "if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {", "status": "ok", "why": "AW-WIMSE: billx sends WIMSE headers"},
-  {"id": "BL-AWAM-AUTH-192", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "match std::env::var(\"ANEXO_WIMSE\").unwrap_or_default().as_str() { \"off\" => \"off\", \"enforce\" => \"enforce\", _ => \"observe\" }", "status": "ok", "why": "AW-WIMSE: Polar engine checks, observe default"},
-  {"id": "BL-AWAM-AUTH-193", "file": "server/rust/polar-payment/main.rs", "must": "mod wimse_core;", "status": "ok", "why": "AW-WIMSE: module line added"},
-  {"id": "BL-AWAM-AUTH-194", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "billx) echo \"wimse_core.rs wimse_glue.rs\";;", "status": "ok", "why": "AW-WIMSE: installer carries the files"},
-  {"id": "BL-AWAM-AUTH-195", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "in ('business_premium', 'business_max')", "status": "ok", "why": "AW-PQC: plan rule"},
-  {"id": "BL-AWAM-AUTH-196", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "'secret_key_refused'", "status": "ok", "why": "AW-PQC: secret key refused"},
-  {"id": "BL-AWAM-AUTH-197", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "when 30 then 32 + 1952 when 31 then 57 + 2592 when 35 then 32 + 1184 when 36 then 56 + 1568", "status": "ok", "why": "AW-PQC: RFC 9980 lengths"},
-  {"id": "BL-AWAM-AUTH-198", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "sha256('\\x9b'::bytea || int4send(length(p_body)) || p_body)", "status": "ok", "why": "AW-PQC: v6 fingerprint"},
-  {"id": "BL-AWAM-AUTH-199", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "'address_not_in_key'", "status": "ok", "why": "AW-PQC: address binding"},
-  {"id": "BL-AWAM-AUTH-200", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "public.org_ledger_append225('pqc.key.publish', 'E260'", "status": "ok", "why": "AW-PQC: publish ledger line"},
-  {"id": "BL-AWAM-AUTH-201", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "create or replace function public.pqc_key_lookup260(p_address text)", "status": "ok", "why": "AW-PQC: sender road"},
-  {"id": "BL-AWAM-AUTH-202", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "create event trigger pqc_key_guard260 on ddl_command_end", "status": "ok", "why": "AW-PQC: DDL guard"},
-  {"id": "BL-AWAM-AUTH-203", "file": "server/rust/dnsauth_glue.rs", "must": "matches!(proc, \"mail.pqc.list\" | \"mail.pqc.publish\" | \"mail.pqc.revoke\" | \"mail.pqc.lookup\")", "status": "ok", "why": "AW-PQC: Rust doors"},
-  {"id": "BL-AWAM-AUTH-204", "file": "server/rust/dnsauth_glue.rs", "must": "pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value)", "status": "ok", "why": "AW-PQC: publish body"},
-    {"id": "BL-AWAM-AUTH-205", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "miss=[n for n in c.get(\"need_mods\", []) if (\"mod %s;\"%n) not in s]", "status": "ok", "why": "Installer: need_mods of an already joined module (WIMSE build fail root fix)"},
-    {"id": "BL-AWAM-AUTH-206", "file": "docs/cursor-work/server/wimse-look.sh", "must": "at least 20 proven calls and 0 failed before enforce", "status": "ok", "why": "WIMSE observe to enforce is decided on log facts (his 22 Dec check 1)"},
-    {"id": "BL-AWAM-AUTH-207", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (BUILT 22 Dec 2026 by his 19:40 word, see the BUILT section below; this line is the demo v2 proposal as it was written) Fresh answers", "status": "ok", "why": "Revocation freshness rule for senders (his 22 Dec check 2); re-pointed openly 22 Dec 19:40: the proposal became code (E261), the line now says BUILT"},
-    {"id": "BL-AWAM-AUTH-208", "file": "src/routes/app.settings.mailkey.tsx", "must": "isMaxPlan", "status": "ok", "why": "AW-PQC N1: the Mail security page picks the package screen"},
-    {"id": "BL-AWAM-AUTH-209", "file": "src/components/app/mailkey/MailKeyCards.tsx", "must": "export function MailKeyScreen", "status": "ok", "why": "AW-PQC N1: the six cards of the approved demo v2"},
-    {"id": "BL-AWAM-AUTH-210", "file": "src/routes/app.settings.tsx", "must": "\"/app/settings/mailkey\"", "status": "ok", "why": "AW-PQC N1: Settings tab Mail security, Premium and Max only"},
-    {"id": "BL-AWAM-AUTH-211", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "pqc_log_head_store261", "status": "ok", "why": "AW-PQC N6: signed heads of the key log stored through the door, E225 line"},
-    {"id": "BL-AWAM-AUTH-212", "file": "server/rust/dnsauth_glue.rs", "must": "async fn pqc_sign_log()", "status": "ok", "why": "AW-PQC N6: the engine signs the key log head with Ed25519 AND ML-DSA-65"},
-    {"id": "BL-AWAM-AUTH-213", "file": "src/lib/mail-key-watch.ts", "must": "export async function checkMailKey", "status": "ok", "why": "AW-PQC N6: the device recomputes chain, RFC 9162 proof and both signatures"},
-    {"id": "BL-AWAM-AUTH-214", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "pqc_watch_answer261", "status": "ok", "why": "AW-PQC N7: key watch alerts kept until the owner answers"},
-    {"id": "BL-AWAM-AUTH-215", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "pqc_life_cap261", "status": "ok", "why": "AW-PQC N8: an answer lives two minutes at most (his 22 Dec word)"},
-    {"id": "BL-AWAM-AUTH-216", "file": "server/rust/dnsauth_glue.rs", "must": "pqc_key_fresh261", "status": "ok", "why": "AW-PQC N8: the lookup door hands fresh answers only"},
-    {"id": "BL-AWAM-AUTH-217", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "the Max policy is mixed with Premium", "status": "ok", "why": "AW-PQC: Premium and Max policies never mixed (DDL guard)"},
-    {"id": "BL-AWAM-AUTH-218", "file": "docs/claude/TECH-STACK-REGISTRY.json", "must": "\"id\": \"mail-key-transparency\"", "status": "ok", "why": "TECH STACK LAW: the registry names the new technology"},
-    {"id": "BL-AWAM-AUTH-219", "file": "docs/cursor-work/server/rules-gate.py", "must": "fail(\"TECH STACK REGISTRY\"", "status": "ok", "why": "TECH STACK LAW: Rule A and Rule B are a gate check"},
-    {"id": "BL-AWAM-AUTH-220", "file": "docs/cursor-work/server/tech-stack-sync.py", "must": "TECH-STACK:BEGIN", "status": "ok", "why": "Rule A: the Rule 52 live and retired lists are made from the registry"},
-    {"id": "BL-AWAM-AUTH-221", "file": "src/components/site/SiteFooter.tsx", "must": "Key transparency log, checked on your own device", "status": "ok", "why": "Rule B: the new technology in the footer stack"},
-    {"id": "BL-AWAM-AUTH-222", "file": "src/lib/plans.ts", "must": "A revoked mail key stops being handed out within 30 seconds", "status": "ok", "why": "Rule B: the Max card carries its own line"},
-    {"id": "BL-AWAM-AUTH-223", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (built, E261) Fresh answers", "status": "ok", "why": "AW-PQC: N8 built with 120 seconds"},
-    {"id": "BL-AWAM-AUTH-224", "file": "src/routes/plans.tsx", "must": "group: \"Security technology\"", "status": "ok", "why": "His 22 Dec 20:05 word: the feature matrix by plan on the pricing page"},
-    {"id": "BL-AWAM-AUTH-225", "file": "src/components/app/mailkey/MailKeyWatcher.tsx", "must": "isMaxPlan(billed) || isPremiumPlan(billed)", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L1 key watch at EVERY sign-in, Premium and Max only (demo v2 line 27)"},
-    {"id": "BL-AWAM-AUTH-226", "file": "src/routes/app.tsx", "must": "<MailKeyWatcher />", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L1 the watcher is mounted on every signed-in page"},
-    {"id": "BL-AWAM-AUTH-227", "file": "src/lib/mail-key-watch.ts", "must": "if (remembered === \"none\") return worldFp === \"none\" ? \"no_key\" : \"changed\";", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L2 a revoked key is remembered; a key appearing later is a change"},
-    {"id": "BL-AWAM-AUTH-228", "file": "src/lib/mail-key-watch.ts", "must": "if (l.kind === \"key.active\") return false;", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L3 world none: a stale active line never passes"},
-    {"id": "BL-AWAM-AUTH-229", "file": "src/lib/mail-key-watch.ts", "must": "watch.log_agrees === false", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L3 the server's log_agrees word is never shown as a tick"},
-    {"id": "BL-AWAM-AUTH-230", "file": "src/components/app/mailkey/MailKeyCards.tsx", "must": "writeKeptFp(look.data.addr256, r.fp)", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L4 the first publish is remembered on the owner's device"},
-    {"id": "BL-AWAM-AUTH-231", "file": "server/rust/dnsauth_glue.rs", "must": "let _ = pqc_sign_log().await;", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L6 ask again after signing either way"},
-    {"id": "BL-AWAM-AUTH-232", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "REVIEW FIX: the old gap is filled before the new key", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L7 the feed fills an old gap before a new key; selftest proves it"},
-    {"id": "BL-AWAM-AUTH-233", "file": "src/components/site/SiteFooter.tsx", "must": "Managed Migration to Anexomail · Coming soon", "status": "ok", "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"},
-    {"id": "BL-AWAM-AUTH-234", "file": "src/routes/plans.tsx", "must": "/move-in|managed migration|anexochat/i.test(f.q)", "status": "ok", "why": "His 22 Dec 20:49 rename: the renamed FAQ questions keep their Coming soon mark"},
-    {"id": "BL-AWAM-AUTH-235", "file": "src/lib/coming-soon-pure.ts", "must": "title: \"Managed Migration to Anexomail is coming soon\"", "status": "ok", "why": "His 22 Dec 20:49 word: parked notice carries the new name"},
-    {"id": "BL-AWAM-AUTH-236", "file": "server/rust/pqcsig_core.rs", "must": "if digest.get(..2) != Some(sig.left16) || !both_halves(alg, material, &digest, sig.material)", "status": "ok", "why": "PQC-N3: every signature of a mail key must verify, both halves"},
-    {"id": "BL-AWAM-AUTH-237", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(reason) = pqc_key_signature_refusal(input) {", "status": "ok", "why": "PQC-N3: the publish door refuses a key whose own signatures do not hold"},
-    {"id": "BL-AWAM-AUTH-238", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "dnsauth) echo \"pqcsig_core.rs pqclock_core.rs\";;", "status": "ok", "why": "PQC-N3: the installer brings pqcsig_core.rs with dnsauth (22 Dec N4: the same line now also brings pqclock_core.rs; re-pointed openly, as strict as before)"},
-    {"id": "BL-AWAM-AUTH-239", "file": "docs/cursor-work/server/cargo_migration_deps.py", "must": "NEED_PQCSIG", "status": "ok", "why": "PQC-N3: the engine gets ML-DSA-87, SHA-3 and Ed448"},
-    {"id": "BL-AWAM-AUTH-240", "file": "src/routes/plans.tsx", "must": "Your mail key's own signatures checked before it is accepted", "status": "ok", "why": "His 22 Dec 21:04 rule: what is in code goes on the pricing page"},
-    {"id": "BL-AWAM-AUTH-241", "file": "server/rust/pqcsig_core.rs", "must": "if sig.alg != alg || named_other {", "status": "ok", "why": "PQC-N3 review: a signature that names another key as its maker is refused; one date and one maker only"},
-    {"id": "BL-AWAM-AUTH-242", "file": "server/rust/pqclock_core.rs", "must": "pub fn lock(recipients: &[Recipient], content: &[u8])", "status": "ok", "why": "PQC-N4: one mail locked for every recipient (RFC 9980 PKESK v6 + SEIPD v2 AES-256-OCB)"},
-    {"id": "BL-AWAM-AUTH-243", "file": "server/rust/pqclock_core.rs", "must": "the_official_messages_open_with_the_published_session_keys", "status": "ok", "why": "PQC-N4: proven against the official RFC 9980 sample messages, both strengths"},
-    {"id": "BL-AWAM-AUTH-244", "file": "server/rust/dnsauth_glue.rs", "must": "async fn pqc_lock(proc: &str, org: &str, me: &str, input: &Value)", "status": "ok", "why": "PQC-N4: the door mail.pqc.lock (plan, engine check, lock, record)"},
-    {"id": "BL-AWAM-AUTH-245", "file": "server/rust/dnsauth_glue.rs", "must": "crate::pqcsig_core::verify_key(&bytes, now_s).map_err(|_| \"lock_key_shape\")?;", "status": "ok", "why": "PQC-N4: the engine checks each key's own signatures again before it locks"},
-    {"id": "BL-AWAM-AUTH-246", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "s := public.pqc_key_still261(a, it ->> 'fp');", "status": "ok", "why": "PQC-N4: every key asked again the same second before a lock is recorded"},
-    {"id": "BL-AWAM-AUTH-247", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "create or replace function public.pqc_lock_policy_max262() returns jsonb", "status": "ok", "why": "PQC-N4: Premium and Max lock policies are separate functions"},
-    {"id": "BL-AWAM-AUTH-248", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "if not exists (select 1 from public.pqc_lock_ledger262 l where l.org_id = new.org_id and l.n = new.line_n and l.kind = 'mode'", "status": "ok", "why": "PQC-N4: the lock mode changes only through its door and its ledger line"},
-    {"id": "BL-AWAM-AUTH-249", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "public.pqc_lock_policy262(p_org) is not null and public.pqc_lock_member262(p_org, p_actor)", "status": "ok", "why": "PQC-N4 review: a stranger can never add a line to a company's chain"},
-    {"id": "BL-AWAM-AUTH-250", "file": "docs/cursor-work/server/cargo_migration_deps.py", "must": "NEED_PQCLOCK = [", "status": "ok", "why": "PQC-N4: the installer adds the pure Rust crates of the mail lock (idempotent)"},
-    {"id": "BL-AWAM-AUTH-251", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"need_mods\": [\"pqcsig_core\", \"pqclock_core\"]", "status": "ok", "why": "PQC-N4: dnsauth brings pqclock_core.rs"},
-    {"id": "BL-AWAM-AUTH-252", "file": "docs/cursor-work/sql/CHECK_E262.sql", "must": "E262 the record door asks every key again this second and refuses old keys", "status": "ok", "why": "PQC-N4: CHECK_E262"},
-    {"id": "BL-AWAM-AUTH-253", "file": "server/rust/wsx_glue.rs", "must": "format!(\"address=ilike.{}\", enc(&c::ilike_literal(email)))", "status": "ok", "why": "AUDIT 22 Dec: a new company attaches only the mailbox of the exact address, never a look-alike through an ILIKE wildcard"},
-    {"id": "BL-AWAM-AUTH-254", "file": "server/rust/crmd_glue.rs", "must": "let e = enc(&c::ilike_literal(&email));", "status": "ok", "why": "AUDIT 22 Dec: CRM memory finds the exact contact address only"},
-    {"id": "BL-AWAM-AUTH-255", "file": "server/rust/contx_glue.rs", "must": "enc(&c::ilike_literal(&c::safe_term(&name)))", "status": "ok", "why": "AUDIT 22 Dec: a tag name is matched exactly, an underscore is not a wildcard"},
-    {"id": "BL-AWAM-AUTH-256", "file": "src/lib/api.ts", "must": "export function plainServerMessage(code: string | undefined, message: string | undefined): string {", "status": "ok", "why": "AUDIT 22 Dec: an internal door-is-not-here answer never shows its internal words to a customer"},
-    {"id": "BL-AWAM-AUTH-257", "file": "src/lib/rpc.ts", "must": "This part is not reachable right now. Please try again in a moment.", "status": "ok", "why": "AUDIT 22 Dec: plain English when the engine can not be reached"},
-    {"id": "BL-AWAM-AUTH-258", "file": "server/routes/mail.ts", "must": ".ilike(\"address\", likeLit(userEmail))", "status": "ok", "why": "AUDIT 22 Dec: the old road finds a workspace by the exact address only"},
-    {"id": "BL-AWAM-AUTH-259", "file": "server/rust/mail_glue.rs", "must": "crate::dnsauth_glue::pqc_send_gate(&me.org_id, &me.id, &to, &cc, &bcc, input).await", "status": "ok", "why": "N4 GATE (his 22 Dec 22:36 unfreeze): a company in always lock sends no mail without the lock, in send and in schedule"},
-    {"id": "BL-AWAM-AUTH-260", "file": "server/rust/dnsauth_glue.rs", "must": "pub async fn pqc_send_gate(", "status": "ok", "why": "N4 GATE: the Rust door asks the database gate and refuses with plain words; a missing E262 changes nothing"},
-    {"id": "BL-AWAM-AUTH-261", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "pqc_lock_send_gate262", "status": "ok", "why": "N4 GATE: the database gate (one block only, same SHA-256 as a recorded lock, every recipient covered, no file, no web part)"},
-    {"id": "BL-AWAM-AUTH-262", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "pqc_lock_send_wall262", "status": "ok", "why": "N4 WALL: mail_messages and mail_scheduled refuse an unlocked mail of an always-lock company by every road (ENABLE ALWAYS, SQLSTATE P0L62)"},
-    {"id": "BL-AWAM-AUTH-263", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "pqc_lock_dearmor262", "status": "ok", "why": "N4 GATE: the body must be exactly one locked block, no words before or after"},
-    {"id": "BL-AWAM-AUTH-264", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "echo \"mail_core.rs mail_glue.rs\"", "status": "ok", "why": "N4 GATE: the gate lines of mail_glue.rs reach the server with the ONE web line"},
-    {"id": "BL-AWAM-AUTH-265", "file": "server/rust/mailx_core.rs", "must": "The subject is empty.", "status": "ok", "why": "O-76 closed (his HAAN): the two pre-send messages are plain English"},
-    {"id": "BL-AWAM-AUTH-266", "file": "src/components/app/mailkey/MailKeyCards.tsx", "must": "text-[22px] font-semibold leading-[1.3] tracking-normal", "status": "ok", "why": "his 22 Dec 22:39 word: the Mail security heading and text have room, no words on top of each other"},
-    {"id": "BL-AWAM-AUTH-267", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-COMPOSE-LOCK-DEMO-22DEC.html", "must": "Locked and sent. Record line {n}.", "status": "ok", "why": "his 22:36 word: the compose lock button demo is kept in the demo folder (live UI only after his approval)"},
-    {"id": "BL-AWAM-AUTH-268", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "E262 send wall: mode_check_failed", "status": "ok", "why": "his 22 Dec 22:57 word (fix it directly): a company in always lock is refused when the mode lookup is broken, the wall fails closed"},
-    {"id": "BL-AWAM-AUTH-269", "file": "server/rust/pqclock_core.rs", "must": "pub fn protected_entity(subject: Option<&str>, text: &str, files: &[LockFile])", "status": "ok", "why": "his 22 Dec 23:04 word: the subject and the files are locked INSIDE the mail (RFC 9788 protected entity), nothing of them readable on the road"},
-    {"id": "BL-AWAM-AUTH-270", "file": "server/rust/dnsauth_glue.rs", "must": "return Ok(LockAsk { to, from, content, protected: true });", "status": "ok", "why": "mail.pqc.lock takes subject and files and locks them together with the text"},
-    {"id": "BL-AWAM-AUTH-271", "file": "server/rust/pqclock_core.rs", "must": "is readable in the locked mail", "status": "ok", "why": "test: subject, file name, file type and text are not readable in the locked bytes, the file comes back byte for byte, header injection and path names refused"},
-    {"id": "BL-AWAM-AUTH-272", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html", "must": "Words, subject and files are locked together.", "status": "ok", "why": "his 22 Dec 23:41 word: a whole mailbox demo for Business Max on the founder mailbox layout in the Max colours, simple for the awam (one lock switch), demo only, compose lock demo kept intact"},
-    {"id": "BL-AWAM-AUTH-273", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-23DEC.html", "must": "Only you can open it, here on this device.", "status": "ok", "why": "his 22 Dec 23:57 word: demo v3 = v2 (kept intact) plus every part of his Gmail picture and N2 (open a locked mail inside Anexomail), demo only"},
-    {"id": "BL-AWAM-AUTH-274", "file": "server/rust/dnsauth_core.rs", "must": "\"starred\" => Some(\"&starred=is.true&folder=not.in.(trash,spam)\"),", "status": "ok", "why": "MBX-1 Starred view of the Max mailbox (demo v3 approved 23 Dec 2026)"},
-    {"id": "BL-AWAM-AUTH-275", "file": "server/rust/dnsauth_core.rs", "must": "\"allmail\" => Some(\"&folder=not.in.(trash,spam,drafts)\"),", "status": "ok", "why": "MBX-2 All Mail view"},
-    {"id": "BL-AWAM-AUTH-276", "file": "server/rust/dnsauth_glue.rs", "must": "mail_messages?select=thread_id&org_id=eq.{org}&scheduled_at=gt.{now}&limit=500", "status": "ok", "why": "MBX-3 Scheduled view, own company only"},
-    {"id": "BL-AWAM-AUTH-277", "file": "server/rust/dnsauth_glue.rs", "must": "return crate::mailx_glue::dispatch(proc, token, input).await;", "status": "ok", "why": "MBX-4 old packages intact: every other folder goes to the old road unchanged"},
-    {"id": "BL-AWAM-AUTH-278", "file": "server/rust/dnsauth_glue.rs", "must": "This part of the mailbox is included in Business Max.", "status": "ok", "why": "MBX-5 Max doors answer 403 to every other package"},
-    {"id": "BL-AWAM-AUTH-279", "file": "src/lib/ia.ts", "must": "export const MAX_MAIL_MORE: readonly MailFolder[] = [\"scheduled\", \"allmail\", \"assigned\", \"waiting\", \"archive\", \"spam\", \"trash\"];", "status": "ok", "why": "MBX-6 rail main folders and More / Less"},
-    {"id": "BL-AWAM-AUTH-280", "file": "src/lib/ia.ts", "must": "/** Business Max views (demo v3): kept OUT of MAIL_FOLDERS, so every older package keeps exactly its list. */", "status": "ok", "why": "MBX-7 old packages keep exactly their folder lists"},
-    {"id": "BL-AWAM-AUTH-281", "file": "src/components/app/mail/MaxLabelTools.tsx", "must": "run({ op: \"create\", name: name.trim() }, \"Label created.\");", "status": "ok", "why": "MBX-8 Create new label"},
-    {"id": "BL-AWAM-AUTH-282", "file": "server/rust/dnsauth_glue.rs", "must": "// The label leaves the mail; the mail itself is never touched or removed.", "status": "ok", "why": "MBX-9 Manage labels: rename and remove"},
-    {"id": "BL-AWAM-AUTH-283", "file": "src/lib/max-mailbox.ts", "must": "export function pickIds(threads: readonly ThreadListItem[], how: MaxSelect): string[] {", "status": "ok", "why": "MBX-10 select menu"},
-    {"id": "BL-AWAM-AUTH-284", "file": "src/components/app/mail/MaxListBar.tsx", "must": "setNote(\"Up to date.\");", "status": "ok", "why": "MBX-11 Refresh"},
-    {"id": "BL-AWAM-AUTH-285", "file": "src/components/app/mail/MaxListBar.tsx", "must": "Select messages to see more actions", "status": "ok", "why": "MBX-12 more menu, mark as read"},
-    {"id": "BL-AWAM-AUTH-286", "file": "src/components/app/mail/ThreadList.tsx", "must": "if (!isMax) return <ThreadListInner {...props} />;", "status": "ok", "why": "MBX-13 the row box only on Max; every other package renders the old list"},
-    {"id": "BL-AWAM-AUTH-287", "file": "src/components/app/mail/ThreadList.tsx", "must": "data-max-file", "status": "ok", "why": "MBX-14 file chip"},
-    {"id": "BL-AWAM-AUTH-288", "file": "src/components/app/mail/MaxListBar.tsx", "must": "aria-label=\"Business Max views\"", "status": "ok", "why": "MBX-15 Max views on phone and tablet"},
-    {"id": "BL-AWAM-AUTH-289", "file": "src/lib/plan-surface.ts", "must": "for (const v of [\"starred\", \"allmail\", \"scheduled\"]) {", "status": "ok", "why": "MBX-16 typed Max view on another package"},
-    {"id": "BL-AWAM-AUTH-290", "file": "src/lib/max-mailbox.test.ts", "must": "older packages keep exactly their folders; Max views are never in their list", "status": "ok", "why": "MBX-17 tests"},
-    {"id": "BL-AWAM-AUTH-291", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"dnsauth mailx\"", "status": "ok", "why": "MBX-18 installer: dnsauth needs mailx"},
-    {"id": "BL-AWAM-AUTH-292", "file": "docs/claude/AWAM-MAX-MAILBOX-FEATURE-CHECKLIST-23DEC.md", "must": "MBX-P7 The three-pane Max look of the demo", "status": "ok", "why": "the gate list of demo v3, his 23 Dec 00:05 word"},
-    {"id": "BL-AWAM-AUTH-293", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-APPROVED-PRESERVE-23DEC.html", "must": "Only you can open it, here on this device.", "status": "ok", "why": "approved demo v3 preserved"}
-  ]
+  {
+   "id": "BL-AWAM-AUTH-171",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub const H9421_COVERED",
+   "status": "ok",
+   "why": "AW-HTTPSIG: covered components: @status, content-type, content-digest, @method;req, @path;req"
+  },
+  {
+   "id": "BL-AWAM-AUTH-172",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub fn h9421_content_digest",
+   "status": "ok",
+   "why": "AW-HTTPSIG: RFC 9530 Content-Digest with SHA-256 AND SHA-512"
+  },
+  {
+   "id": "BL-AWAM-AUTH-173",
+   "file": "server/rust/ansign_core.rs",
+   "must": "pub fn h9421_params",
+   "status": "ok",
+   "why": "AW-HTTPSIG: two members, Ed25519 names its alg, ML-DSA-65 carries none"
+  },
+  {
+   "id": "BL-AWAM-AUTH-174",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "pub fn sign_9421",
+   "status": "ok",
+   "why": "AW-HTTPSIG: the engine signs both members"
+  },
+  {
+   "id": "BL-AWAM-AUTH-175",
+   "file": "server/rust/ansign_glue.rs",
+   "must": "\"no-store, no-transform\"",
+   "status": "ok",
+   "why": "AW-HTTPSIG: a signed digest answer is never compressed on the way"
+  },
+  {
+   "id": "BL-AWAM-AUTH-176",
+   "file": "server/rust/wtrpc_core.rs",
+   "must": "pub fn signed_frame_9421",
+   "status": "ok",
+   "why": "AW-HTTPSIG: the WebTransport frame carries the three fields"
+  },
+  {
+   "id": "BL-AWAM-AUTH-177",
+   "file": "server/rust/wtrpc_glue.rs",
+   "must": "sign_9421_for_wt",
+   "status": "ok",
+   "why": "AW-HTTPSIG: the WebTransport road signs them when asked"
+  },
+  {
+   "id": "BL-AWAM-AUTH-178",
+   "file": "web-wasm/src/answer9421.rs",
+   "must": "pub fn verify",
+   "status": "ok",
+   "why": "AW-HTTPSIG: the Rust WASM kernel rebuilds and checks everything"
+  },
+  {
+   "id": "BL-AWAM-AUTH-179",
+   "file": "web-wasm/src/lib.rs",
+   "must": "answer9421_verify",
+   "status": "ok",
+   "why": "AW-HTTPSIG: kernel export"
+  },
+  {
+   "id": "BL-AWAM-AUTH-180",
+   "file": "src/lib/sig-mode.ts",
+   "must": "MESSAGE_SIGNATURE_PLANS",
+   "status": "ok",
+   "why": "AW-HTTPSIG: Business packages only; Basic and Pro outside"
+  },
+  {
+   "id": "BL-AWAM-AUTH-181",
+   "file": "src/lib/answer-verify.ts",
+   "must": "headers.set(ACCEPT_SIGNATURE_HEADER, ACCEPT_SIGNATURE)",
+   "status": "ok",
+   "why": "AW-HTTPSIG: the browser asks with Accept-Signature"
+  },
+  {
+   "id": "BL-AWAM-AUTH-182",
+   "file": "src/lib/answer-verify.ts",
+   "must": "throw unavailable(`h9421_${c9421}`)",
+   "status": "ok",
+   "why": "AW-HTTPSIG: asked = required"
+  },
+  {
+   "id": "BL-AWAM-AUTH-183",
+   "file": "src/lib/answer-verify.ts",
+   "must": "const ask9421 = d.want9421?.() === true && seen9421;",
+   "status": "ok",
+   "why": "AW-HTTPSIG: no downgrade inside a page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-184",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));",
+   "status": "ok",
+   "why": "AW-HTTPSIG: the workspace switches the layer on by package"
+  },
+  {
+   "id": "BL-AWAM-AUTH-185",
+   "file": "server/rust/wimse_core.rs",
+   "must": "pub const WIT_TYP: &str = \"wit+jwt\";",
+   "status": "ok",
+   "why": "AW-WIMSE: WIT type"
+  },
+  {
+   "id": "BL-AWAM-AUTH-186",
+   "file": "server/rust/wimse_core.rs",
+   "must": "\"cnf\":{\"jwk\":{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":B64U.encode(wl.as_bytes())}}});",
+   "status": "ok",
+   "why": "AW-WIMSE: WIT claims with cnf key"
+  },
+  {
+   "id": "BL-AWAM-AUTH-187",
+   "file": "server/rust/wimse_core.rs",
+   "must": "pub const COVERED: &str = \"(\\\"@method\\\" \\\"@request-target\\\" \\\"content-digest\\\" \\\"workload-identity-token\\\")\";",
+   "status": "ok",
+   "why": "AW-WIMSE: RFC 9421 covered list"
+  },
+  {
+   "id": "BL-AWAM-AUTH-188",
+   "file": "server/rust/wimse_core.rs",
+   "must": "if digest != content_digest(body) { return Err(Fail::DigestWrong); }",
+   "status": "ok",
+   "why": "AW-WIMSE: RFC 9530 digest checked"
+  },
+  {
+   "id": "BL-AWAM-AUTH-189",
+   "file": "server/rust/wimse_core.rs",
+   "must": "if !workload_ok(sub) || !allowed.contains(&sub) { return Err(Fail::NotAllowed); }",
+   "status": "ok",
+   "why": "AW-WIMSE: only listed workloads"
+  },
+  {
+   "id": "BL-AWAM-AUTH-190",
+   "file": "server/rust/wimse_glue.rs",
+   "must": "*g = Some(Held { wl, wit, renew_at: t + 3000 });",
+   "status": "ok",
+   "why": "AW-WIMSE: WIT renewed after 50 minutes"
+  },
+  {
+   "id": "BL-AWAM-AUTH-191",
+   "file": "server/rust/billx_glue.rs",
+   "must": "if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {",
+   "status": "ok",
+   "why": "AW-WIMSE: billx sends WIMSE headers"
+  },
+  {
+   "id": "BL-AWAM-AUTH-192",
+   "file": "server/rust/polar-payment/intentcheckout.rs",
+   "must": "match std::env::var(\"ANEXO_WIMSE\").unwrap_or_default().as_str() { \"off\" => \"off\", \"enforce\" => \"enforce\", _ => \"observe\" }",
+   "status": "ok",
+   "why": "AW-WIMSE: Polar engine checks, observe default"
+  },
+  {
+   "id": "BL-AWAM-AUTH-193",
+   "file": "server/rust/polar-payment/main.rs",
+   "must": "mod wimse_core;",
+   "status": "ok",
+   "why": "AW-WIMSE: module line added"
+  },
+  {
+   "id": "BL-AWAM-AUTH-194",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "billx) echo \"wimse_core.rs wimse_glue.rs\";;",
+   "status": "ok",
+   "why": "AW-WIMSE: installer carries the files"
+  },
+  {
+   "id": "BL-AWAM-AUTH-195",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "in ('business_premium', 'business_max')",
+   "status": "ok",
+   "why": "AW-PQC: plan rule"
+  },
+  {
+   "id": "BL-AWAM-AUTH-196",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "'secret_key_refused'",
+   "status": "ok",
+   "why": "AW-PQC: secret key refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-197",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "when 30 then 32 + 1952 when 31 then 57 + 2592 when 35 then 32 + 1184 when 36 then 56 + 1568",
+   "status": "ok",
+   "why": "AW-PQC: RFC 9980 lengths"
+  },
+  {
+   "id": "BL-AWAM-AUTH-198",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "sha256('\\x9b'::bytea || int4send(length(p_body)) || p_body)",
+   "status": "ok",
+   "why": "AW-PQC: v6 fingerprint"
+  },
+  {
+   "id": "BL-AWAM-AUTH-199",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "'address_not_in_key'",
+   "status": "ok",
+   "why": "AW-PQC: address binding"
+  },
+  {
+   "id": "BL-AWAM-AUTH-200",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "public.org_ledger_append225('pqc.key.publish', 'E260'",
+   "status": "ok",
+   "why": "AW-PQC: publish ledger line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-201",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "create or replace function public.pqc_key_lookup260(p_address text)",
+   "status": "ok",
+   "why": "AW-PQC: sender road"
+  },
+  {
+   "id": "BL-AWAM-AUTH-202",
+   "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+   "must": "create event trigger pqc_key_guard260 on ddl_command_end",
+   "status": "ok",
+   "why": "AW-PQC: DDL guard"
+  },
+  {
+   "id": "BL-AWAM-AUTH-203",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "matches!(proc, \"mail.pqc.list\" | \"mail.pqc.publish\" | \"mail.pqc.revoke\" | \"mail.pqc.lookup\")",
+   "status": "ok",
+   "why": "AW-PQC: Rust doors"
+  },
+  {
+   "id": "BL-AWAM-AUTH-204",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value)",
+   "status": "ok",
+   "why": "AW-PQC: publish body"
+  },
+  {
+   "id": "BL-AWAM-AUTH-205",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "miss=[n for n in c.get(\"need_mods\", []) if (\"mod %s;\"%n) not in s]",
+   "status": "ok",
+   "why": "Installer: need_mods of an already joined module (WIMSE build fail root fix)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-206",
+   "file": "docs/cursor-work/server/wimse-look.sh",
+   "must": "at least 20 proven calls and 0 failed before enforce",
+   "status": "ok",
+   "why": "WIMSE observe to enforce is decided on log facts (his 22 Dec check 1)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-207",
+   "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md",
+   "must": "PQC-N8 (BUILT 22 Dec 2026 by his 19:40 word, see the BUILT section below; this line is the demo v2 proposal as it was written) Fresh answers",
+   "status": "ok",
+   "why": "Revocation freshness rule for senders (his 22 Dec check 2); re-pointed openly 22 Dec 19:40: the proposal became code (E261), the line now says BUILT"
+  },
+  {
+   "id": "BL-AWAM-AUTH-208",
+   "file": "src/routes/app.settings.mailkey.tsx",
+   "must": "isMaxPlan",
+   "status": "ok",
+   "why": "AW-PQC N1: the Mail security page picks the package screen"
+  },
+  {
+   "id": "BL-AWAM-AUTH-209",
+   "file": "src/components/app/mailkey/MailKeyCards.tsx",
+   "must": "export function MailKeyScreen",
+   "status": "ok",
+   "why": "AW-PQC N1: the six cards of the approved demo v2"
+  },
+  {
+   "id": "BL-AWAM-AUTH-210",
+   "file": "src/routes/app.settings.tsx",
+   "must": "\"/app/settings/mailkey\"",
+   "status": "ok",
+   "why": "AW-PQC N1: Settings tab Mail security, Premium and Max only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-211",
+   "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+   "must": "pqc_log_head_store261",
+   "status": "ok",
+   "why": "AW-PQC N6: signed heads of the key log stored through the door, E225 line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-212",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "async fn pqc_sign_log()",
+   "status": "ok",
+   "why": "AW-PQC N6: the engine signs the key log head with Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAM-AUTH-213",
+   "file": "src/lib/mail-key-watch.ts",
+   "must": "export async function checkMailKey",
+   "status": "ok",
+   "why": "AW-PQC N6: the device recomputes chain, RFC 9162 proof and both signatures"
+  },
+  {
+   "id": "BL-AWAM-AUTH-214",
+   "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+   "must": "pqc_watch_answer261",
+   "status": "ok",
+   "why": "AW-PQC N7: key watch alerts kept until the owner answers"
+  },
+  {
+   "id": "BL-AWAM-AUTH-215",
+   "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+   "must": "pqc_life_cap261",
+   "status": "ok",
+   "why": "AW-PQC N8: an answer lives two minutes at most (his 22 Dec word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-216",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "pqc_key_fresh261",
+   "status": "ok",
+   "why": "AW-PQC N8: the lookup door hands fresh answers only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-217",
+   "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+   "must": "the Max policy is mixed with Premium",
+   "status": "ok",
+   "why": "AW-PQC: Premium and Max policies never mixed (DDL guard)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-218",
+   "file": "docs/claude/TECH-STACK-REGISTRY.json",
+   "must": "\"id\": \"mail-key-transparency\"",
+   "status": "ok",
+   "why": "TECH STACK LAW: the registry names the new technology"
+  },
+  {
+   "id": "BL-AWAM-AUTH-219",
+   "file": "docs/cursor-work/server/rules-gate.py",
+   "must": "fail(\"TECH STACK REGISTRY\"",
+   "status": "ok",
+   "why": "TECH STACK LAW: Rule A and Rule B are a gate check"
+  },
+  {
+   "id": "BL-AWAM-AUTH-220",
+   "file": "docs/cursor-work/server/tech-stack-sync.py",
+   "must": "TECH-STACK:BEGIN",
+   "status": "ok",
+   "why": "Rule A: the Rule 52 live and retired lists are made from the registry"
+  },
+  {
+   "id": "BL-AWAM-AUTH-221",
+   "file": "src/components/site/SiteFooter.tsx",
+   "must": "Key transparency log, checked on your own device",
+   "status": "ok",
+   "why": "Rule B: the new technology in the footer stack"
+  },
+  {
+   "id": "BL-AWAM-AUTH-222",
+   "file": "src/lib/plans.ts",
+   "must": "A revoked mail key stops being handed out within 30 seconds",
+   "status": "ok",
+   "why": "Rule B: the Max card carries its own line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-223",
+   "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md",
+   "must": "PQC-N8 (built, E261) Fresh answers",
+   "status": "ok",
+   "why": "AW-PQC: N8 built with 120 seconds"
+  },
+  {
+   "id": "BL-AWAM-AUTH-224",
+   "file": "src/routes/plans.tsx",
+   "must": "group: \"Security technology\"",
+   "status": "ok",
+   "why": "His 22 Dec 20:05 word: the feature matrix by plan on the pricing page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-225",
+   "file": "src/components/app/mailkey/MailKeyWatcher.tsx",
+   "must": "isMaxPlan(billed) || isPremiumPlan(billed)",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L1 key watch at EVERY sign-in, Premium and Max only (demo v2 line 27)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-226",
+   "file": "src/routes/app.tsx",
+   "must": "<MailKeyWatcher />",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L1 the watcher is mounted on every signed-in page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-227",
+   "file": "src/lib/mail-key-watch.ts",
+   "must": "if (remembered === \"none\") return worldFp === \"none\" ? \"no_key\" : \"changed\";",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L2 a revoked key is remembered; a key appearing later is a change"
+  },
+  {
+   "id": "BL-AWAM-AUTH-228",
+   "file": "src/lib/mail-key-watch.ts",
+   "must": "if (l.kind === \"key.active\") return false;",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L3 world none: a stale active line never passes"
+  },
+  {
+   "id": "BL-AWAM-AUTH-229",
+   "file": "src/lib/mail-key-watch.ts",
+   "must": "watch.log_agrees === false",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L3 the server's log_agrees word is never shown as a tick"
+  },
+  {
+   "id": "BL-AWAM-AUTH-230",
+   "file": "src/components/app/mailkey/MailKeyCards.tsx",
+   "must": "writeKeptFp(look.data.addr256, r.fp)",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L4 the first publish is remembered on the owner's device"
+  },
+  {
+   "id": "BL-AWAM-AUTH-231",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "let _ = pqc_sign_log().await;",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L6 ask again after signing either way"
+  },
+  {
+   "id": "BL-AWAM-AUTH-232",
+   "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+   "must": "REVIEW FIX: the old gap is filled before the new key",
+   "status": "ok",
+   "why": "Review before his pull, 22 Dec 20:1x: L7 the feed fills an old gap before a new key; selftest proves it"
+  },
+  {
+   "id": "BL-AWAM-AUTH-233",
+   "file": "src/components/site/SiteFooter.tsx",
+   "must": "Managed Migration to Anexomail · Coming soon",
+   "status": "ok",
+   "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-234",
+   "file": "src/routes/plans.tsx",
+   "must": "/move-in|managed migration|anexochat/i.test(f.q)",
+   "status": "ok",
+   "why": "His 22 Dec 20:49 rename: the renamed FAQ questions keep their Coming soon mark"
+  },
+  {
+   "id": "BL-AWAM-AUTH-235",
+   "file": "src/lib/coming-soon-pure.ts",
+   "must": "title: \"Managed Migration to Anexomail is coming soon\"",
+   "status": "ok",
+   "why": "His 22 Dec 20:49 word: parked notice carries the new name"
+  },
+  {
+   "id": "BL-AWAM-AUTH-236",
+   "file": "server/rust/pqcsig_core.rs",
+   "must": "if digest.get(..2) != Some(sig.left16) || !both_halves(alg, material, &digest, sig.material)",
+   "status": "ok",
+   "why": "PQC-N3: every signature of a mail key must verify, both halves"
+  },
+  {
+   "id": "BL-AWAM-AUTH-237",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "if let Some(reason) = pqc_key_signature_refusal(input) {",
+   "status": "ok",
+   "why": "PQC-N3: the publish door refuses a key whose own signatures do not hold"
+  },
+  {
+   "id": "BL-AWAM-AUTH-238",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "dnsauth) echo \"pqcsig_core.rs pqclock_core.rs\";;",
+   "status": "ok",
+   "why": "PQC-N3: the installer brings pqcsig_core.rs with dnsauth (22 Dec N4: the same line now also brings pqclock_core.rs; re-pointed openly, as strict as before)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-239",
+   "file": "docs/cursor-work/server/cargo_migration_deps.py",
+   "must": "NEED_PQCSIG",
+   "status": "ok",
+   "why": "PQC-N3: the engine gets ML-DSA-87, SHA-3 and Ed448"
+  },
+  {
+   "id": "BL-AWAM-AUTH-240",
+   "file": "src/routes/plans.tsx",
+   "must": "Your mail key's own signatures checked before it is accepted",
+   "status": "ok",
+   "why": "His 22 Dec 21:04 rule: what is in code goes on the pricing page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-241",
+   "file": "server/rust/pqcsig_core.rs",
+   "must": "if sig.alg != alg || named_other {",
+   "status": "ok",
+   "why": "PQC-N3 review: a signature that names another key as its maker is refused; one date and one maker only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-242",
+   "file": "server/rust/pqclock_core.rs",
+   "must": "pub fn lock(recipients: &[Recipient], content: &[u8])",
+   "status": "ok",
+   "why": "PQC-N4: one mail locked for every recipient (RFC 9980 PKESK v6 + SEIPD v2 AES-256-OCB)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-243",
+   "file": "server/rust/pqclock_core.rs",
+   "must": "the_official_messages_open_with_the_published_session_keys",
+   "status": "ok",
+   "why": "PQC-N4: proven against the official RFC 9980 sample messages, both strengths"
+  },
+  {
+   "id": "BL-AWAM-AUTH-244",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "async fn pqc_lock(proc: &str, org: &str, me: &str, input: &Value)",
+   "status": "ok",
+   "why": "PQC-N4: the door mail.pqc.lock (plan, engine check, lock, record)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-245",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "crate::pqcsig_core::verify_key(&bytes, now_s).map_err(|_| \"lock_key_shape\")?;",
+   "status": "ok",
+   "why": "PQC-N4: the engine checks each key's own signatures again before it locks"
+  },
+  {
+   "id": "BL-AWAM-AUTH-246",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "s := public.pqc_key_still261(a, it ->> 'fp');",
+   "status": "ok",
+   "why": "PQC-N4: every key asked again the same second before a lock is recorded"
+  },
+  {
+   "id": "BL-AWAM-AUTH-247",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "create or replace function public.pqc_lock_policy_max262() returns jsonb",
+   "status": "ok",
+   "why": "PQC-N4: Premium and Max lock policies are separate functions"
+  },
+  {
+   "id": "BL-AWAM-AUTH-248",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "if not exists (select 1 from public.pqc_lock_ledger262 l where l.org_id = new.org_id and l.n = new.line_n and l.kind = 'mode'",
+   "status": "ok",
+   "why": "PQC-N4: the lock mode changes only through its door and its ledger line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-249",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "public.pqc_lock_policy262(p_org) is not null and public.pqc_lock_member262(p_org, p_actor)",
+   "status": "ok",
+   "why": "PQC-N4 review: a stranger can never add a line to a company's chain"
+  },
+  {
+   "id": "BL-AWAM-AUTH-250",
+   "file": "docs/cursor-work/server/cargo_migration_deps.py",
+   "must": "NEED_PQCLOCK = [",
+   "status": "ok",
+   "why": "PQC-N4: the installer adds the pure Rust crates of the mail lock (idempotent)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-251",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"need_mods\": [\"pqcsig_core\", \"pqclock_core\"]",
+   "status": "ok",
+   "why": "PQC-N4: dnsauth brings pqclock_core.rs"
+  },
+  {
+   "id": "BL-AWAM-AUTH-252",
+   "file": "docs/cursor-work/sql/CHECK_E262.sql",
+   "must": "E262 the record door asks every key again this second and refuses old keys",
+   "status": "ok",
+   "why": "PQC-N4: CHECK_E262"
+  },
+  {
+   "id": "BL-AWAM-AUTH-253",
+   "file": "server/rust/wsx_glue.rs",
+   "must": "format!(\"address=ilike.{}\", enc(&c::ilike_literal(email)))",
+   "status": "ok",
+   "why": "AUDIT 22 Dec: a new company attaches only the mailbox of the exact address, never a look-alike through an ILIKE wildcard"
+  },
+  {
+   "id": "BL-AWAM-AUTH-254",
+   "file": "server/rust/crmd_glue.rs",
+   "must": "let e = enc(&c::ilike_literal(&email));",
+   "status": "ok",
+   "why": "AUDIT 22 Dec: CRM memory finds the exact contact address only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-255",
+   "file": "server/rust/contx_glue.rs",
+   "must": "enc(&c::ilike_literal(&c::safe_term(&name)))",
+   "status": "ok",
+   "why": "AUDIT 22 Dec: a tag name is matched exactly, an underscore is not a wildcard"
+  },
+  {
+   "id": "BL-AWAM-AUTH-256",
+   "file": "src/lib/api.ts",
+   "must": "export function plainServerMessage(code: string | undefined, message: string | undefined): string {",
+   "status": "ok",
+   "why": "AUDIT 22 Dec: an internal door-is-not-here answer never shows its internal words to a customer"
+  },
+  {
+   "id": "BL-AWAM-AUTH-257",
+   "file": "src/lib/rpc.ts",
+   "must": "This part is not reachable right now. Please try again in a moment.",
+   "status": "ok",
+   "why": "AUDIT 22 Dec: plain English when the engine can not be reached"
+  },
+  {
+   "id": "BL-AWAM-AUTH-258",
+   "file": "server/routes/mail.ts",
+   "must": ".ilike(\"address\", likeLit(userEmail))",
+   "status": "ok",
+   "why": "AUDIT 22 Dec: the old road finds a workspace by the exact address only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-259",
+   "file": "server/rust/mail_glue.rs",
+   "must": "crate::dnsauth_glue::pqc_send_gate(&me.org_id, &me.id, &to, &cc, &bcc, input).await",
+   "status": "ok",
+   "why": "N4 GATE (his 22 Dec 22:36 unfreeze): a company in always lock sends no mail without the lock, in send and in schedule"
+  },
+  {
+   "id": "BL-AWAM-AUTH-260",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "pub async fn pqc_send_gate(",
+   "status": "ok",
+   "why": "N4 GATE: the Rust door asks the database gate and refuses with plain words; a missing E262 changes nothing"
+  },
+  {
+   "id": "BL-AWAM-AUTH-261",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "pqc_lock_send_gate262",
+   "status": "ok",
+   "why": "N4 GATE: the database gate (one block only, same SHA-256 as a recorded lock, every recipient covered, no file, no web part)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-262",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "pqc_lock_send_wall262",
+   "status": "ok",
+   "why": "N4 WALL: mail_messages and mail_scheduled refuse an unlocked mail of an always-lock company by every road (ENABLE ALWAYS, SQLSTATE P0L62)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-263",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "pqc_lock_dearmor262",
+   "status": "ok",
+   "why": "N4 GATE: the body must be exactly one locked block, no words before or after"
+  },
+  {
+   "id": "BL-AWAM-AUTH-264",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "echo \"mail_core.rs mail_glue.rs\"",
+   "status": "ok",
+   "why": "N4 GATE: the gate lines of mail_glue.rs reach the server with the ONE web line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-265",
+   "file": "server/rust/mailx_core.rs",
+   "must": "The subject is empty.",
+   "status": "ok",
+   "why": "O-76 closed (his HAAN): the two pre-send messages are plain English"
+  },
+  {
+   "id": "BL-AWAM-AUTH-266",
+   "file": "src/components/app/mailkey/MailKeyCards.tsx",
+   "must": "text-[22px] font-semibold leading-[1.3] tracking-normal",
+   "status": "ok",
+   "why": "his 22 Dec 22:39 word: the Mail security heading and text have room, no words on top of each other"
+  },
+  {
+   "id": "BL-AWAM-AUTH-267",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-COMPOSE-LOCK-DEMO-22DEC.html",
+   "must": "Locked and sent. Record line {n}.",
+   "status": "ok",
+   "why": "his 22:36 word: the compose lock button demo is kept in the demo folder (live UI only after his approval)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-268",
+   "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql",
+   "must": "E262 send wall: mode_check_failed",
+   "status": "ok",
+   "why": "his 22 Dec 22:57 word (fix it directly): a company in always lock is refused when the mode lookup is broken, the wall fails closed"
+  },
+  {
+   "id": "BL-AWAM-AUTH-269",
+   "file": "server/rust/pqclock_core.rs",
+   "must": "pub fn protected_entity(subject: Option<&str>, text: &str, files: &[LockFile])",
+   "status": "ok",
+   "why": "his 22 Dec 23:04 word: the subject and the files are locked INSIDE the mail (RFC 9788 protected entity), nothing of them readable on the road"
+  },
+  {
+   "id": "BL-AWAM-AUTH-270",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "return Ok(LockAsk { to, from, content, protected: true });",
+   "status": "ok",
+   "why": "mail.pqc.lock takes subject and files and locks them together with the text"
+  },
+  {
+   "id": "BL-AWAM-AUTH-271",
+   "file": "server/rust/pqclock_core.rs",
+   "must": "is readable in the locked mail",
+   "status": "ok",
+   "why": "test: subject, file name, file type and text are not readable in the locked bytes, the file comes back byte for byte, header injection and path names refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-272",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html",
+   "must": "Words, subject and files are locked together.",
+   "status": "ok",
+   "why": "his 22 Dec 23:41 word: a whole mailbox demo for Business Max on the founder mailbox layout in the Max colours, simple for the awam (one lock switch), demo only, compose lock demo kept intact"
+  },
+  {
+   "id": "BL-AWAM-AUTH-273",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-23DEC.html",
+   "must": "Only you can open it, here on this device.",
+   "status": "ok",
+   "why": "his 22 Dec 23:57 word: demo v3 = v2 (kept intact) plus every part of his Gmail picture and N2 (open a locked mail inside Anexomail), demo only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-274",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "\"starred\" => Some(\"&starred=is.true&folder=not.in.(trash,spam)\"),",
+   "status": "ok",
+   "why": "MBX-1 Starred view of the Max mailbox (demo v3 approved 23 Dec 2026)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-275",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "\"allmail\" => Some(\"&folder=not.in.(trash,spam,drafts)\"),",
+   "status": "ok",
+   "why": "MBX-2 All Mail view"
+  },
+  {
+   "id": "BL-AWAM-AUTH-276",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "mail_messages?select=thread_id&org_id=eq.{org}&scheduled_at=gt.{now}&limit=500",
+   "status": "ok",
+   "why": "MBX-3 Scheduled view, own company only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-277",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "return crate::mailx_glue::dispatch(proc, token, input).await;",
+   "status": "ok",
+   "why": "MBX-4 old packages intact: every other folder goes to the old road unchanged"
+  },
+  {
+   "id": "BL-AWAM-AUTH-278",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "This part of the mailbox is included in Business Max.",
+   "status": "ok",
+   "why": "MBX-5 Max doors answer 403 to every other package"
+  },
+  {
+   "id": "BL-AWAM-AUTH-279",
+   "file": "src/lib/ia.ts",
+   "must": "export const MAX_MAIL_MORE: readonly MailFolder[] = [\"important\", \"scheduled\", \"allmail\", \"assigned\", \"waiting\", \"archive\", \"spam\", \"trash\"];",
+   "status": "ok",
+   "why": "MBX-6 rail main folders and More / Less (re-pointed openly 23 Dec 2026 by his word: demo v3 adds Important under More, as strict as before)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-280",
+   "file": "src/lib/ia.ts",
+   "must": "/** Business Max views (demo v3): kept OUT of MAIL_FOLDERS, so every older package keeps exactly its list. */",
+   "status": "ok",
+   "why": "MBX-7 old packages keep exactly their folder lists"
+  },
+  {
+   "id": "BL-AWAM-AUTH-281",
+   "file": "src/components/app/mail/MaxLabelTools.tsx",
+   "must": "run({ op: \"create\", name: name.trim() }, \"Label created.\");",
+   "status": "ok",
+   "why": "MBX-8 Create new label"
+  },
+  {
+   "id": "BL-AWAM-AUTH-282",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "// The label leaves the mail; the mail itself is never touched or removed.",
+   "status": "ok",
+   "why": "MBX-9 Manage labels: rename and remove"
+  },
+  {
+   "id": "BL-AWAM-AUTH-283",
+   "file": "src/lib/max-mailbox.ts",
+   "must": "export function pickIds(threads: readonly ThreadListItem[], how: MaxSelect): string[] {",
+   "status": "ok",
+   "why": "MBX-10 select menu"
+  },
+  {
+   "id": "BL-AWAM-AUTH-284",
+   "file": "src/components/app/mail/MaxListBar.tsx",
+   "must": "setNote(\"Up to date.\");",
+   "status": "ok",
+   "why": "MBX-11 Refresh"
+  },
+  {
+   "id": "BL-AWAM-AUTH-285",
+   "file": "src/components/app/mail/MaxListBar.tsx",
+   "must": "Select messages to see more actions",
+   "status": "ok",
+   "why": "MBX-12 more menu, mark as read"
+  },
+  {
+   "id": "BL-AWAM-AUTH-286",
+   "file": "src/components/app/mail/ThreadList.tsx",
+   "must": "if (!isMax) return <ThreadListInner {...props} />;",
+   "status": "ok",
+   "why": "MBX-13 the row box only on Max; every other package renders the old list"
+  },
+  {
+   "id": "BL-AWAM-AUTH-287",
+   "file": "src/components/app/mail/ThreadList.tsx",
+   "must": "data-max-file",
+   "status": "ok",
+   "why": "MBX-14 file chip"
+  },
+  {
+   "id": "BL-AWAM-AUTH-288",
+   "file": "src/components/app/mail/MaxListBar.tsx",
+   "must": "aria-label=\"Business Max views\"",
+   "status": "ok",
+   "why": "MBX-15 Max views on phone and tablet"
+  },
+  {
+   "id": "BL-AWAM-AUTH-289",
+   "file": "src/lib/plan-surface.ts",
+   "must": "for (const v of [\"starred\", \"allmail\", \"scheduled\", \"important\", \"purchases\"]) {",
+   "status": "ok",
+   "why": "MBX-16 typed Max view on another package (re-pointed openly 23 Dec 2026: Important and Purchases are Max views too, stricter)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-290",
+   "file": "src/lib/max-mailbox.test.ts",
+   "must": "older packages keep exactly their folders; Max views are never in their list",
+   "status": "ok",
+   "why": "MBX-17 tests"
+  },
+  {
+   "id": "BL-AWAM-AUTH-291",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"dnsauth mailx\"",
+   "status": "ok",
+   "why": "MBX-18 installer: dnsauth needs mailx"
+  },
+  {
+   "id": "BL-AWAM-AUTH-292",
+   "file": "docs/claude/AWAM-MAX-MAILBOX-FEATURE-CHECKLIST-23DEC.md",
+   "must": "MBX-P7 The three-pane Max look of the demo",
+   "status": "ok",
+   "why": "the gate list of demo v3, his 23 Dec 00:05 word"
+  },
+  {
+   "id": "BL-AWAM-AUTH-293",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-APPROVED-PRESERVE-23DEC.html",
+   "must": "Only you can open it, here on this device.",
+   "status": "ok",
+   "why": "approved demo v3 preserved"
+  },
+  {
+   "id": "BL-AWAM-AUTH-294",
+   "file": "src/lib/compose-lock.ts",
+   "must": "export function lockSwitchShown(billed",
+   "status": "ok",
+   "why": "MBX-P1 compose lock switch shown only on Premium and Max (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-295",
+   "file": "src/components/app/compose/LockSwitch.tsx",
+   "must": "export function LockSwitch(",
+   "status": "ok",
+   "why": "MBX-P1 the one lock switch in compose (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-296",
+   "file": "src/components/app/compose/ComposeStudio.tsx",
+   "must": "import { LockSwitch } from \"@/components/app/compose/LockSwitch\";",
+   "status": "ok",
+   "why": "MBX-P1 compose studio carries the switch, old parts intact (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-297",
+   "file": "src/components/app/mail/LockedMailBody.tsx",
+   "must": "export function LockedMailBody",
+   "status": "ok",
+   "why": "MBX-P2 N2 open a locked mail on this device (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-298",
+   "file": "src/lib/mail-device-key.ts",
+   "must": "mailkeyOpen",
+   "status": "ok",
+   "why": "MBX-P2 N2 the mail opens inside the one Rust WASM kernel (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-299",
+   "file": "web-wasm/src/lib.rs",
+   "must": "\"mailkey@1\"",
+   "status": "ok",
+   "why": "MBX-P2 module mailkey@1 inside the one awam kernel (Rule 52) (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-300",
+   "file": "web-wasm/src/mailkey.rs",
+   "must": "pub fn open(",
+   "status": "ok",
+   "why": "MBX-P2 pure open of an RFC 9980 locked mail in the kernel (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-301",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_purchase_signal263",
+   "status": "ok",
+   "why": "MBX-P3 Purchases signal in SQL (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-302",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_flag_set263",
+   "status": "ok",
+   "why": "MBX-P3 Important and Purchase door (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-303",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_unsubscribe263",
+   "status": "ok",
+   "why": "MBX-P4 one-press unsubscribe door (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-304",
+   "file": "src/components/app/mail/max/MaxSubscriptions.tsx",
+   "must": "Unsubscribed",
+   "status": "ok",
+   "why": "MBX-P4 Manage subscriptions sheet (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-305",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_counts263",
+   "status": "ok",
+   "why": "MBX-P5 N new counts door (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-306",
+   "file": "src/components/app/mail/max/MaxMailbox.tsx",
+   "must": "newWords",
+   "status": "ok",
+   "why": "MBX-P5 N new on the category chips (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-307",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_storage263",
+   "status": "ok",
+   "why": "MBX-P6 storage card from package_fact (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-308",
+   "file": "src/components/app/mail/max/MaxMailbox.tsx",
+   "must": "Nothing to unlock: it is part of",
+   "status": "ok",
+   "why": "MBX-P6 storage card words (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-309",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": "grid-template-columns",
+   "status": "ok",
+   "why": "MBX-P7 three-pane demo v3 look (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-310",
+   "file": "src/routes/app.mail.$folder.tsx",
+   "must": "<MaxMailbox",
+   "status": "ok",
+   "why": "MBX-P7 Max renders the demo v3 screen (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-311",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_promise263",
+   "status": "ok",
+   "why": "Max card promises read from the data that keeps them (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-312",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_head_store263",
+   "status": "ok",
+   "why": "signed heads of the mailbox ledger, Ed25519 AND ML-DSA-65 (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-313",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create or replace function public.mail_max_property263",
+   "status": "ok",
+   "why": "property sweep of the pure rules (his 23 Dec 2026 00:37 and 01:12 words)"
+  }
+ ]
 }

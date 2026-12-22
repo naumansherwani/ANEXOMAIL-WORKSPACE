@@ -3,6 +3,7 @@ import { Check, Minus, X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { keptKey, makeDeviceKey } from "@/lib/mail-device-key";
 import {
   PROOF_STEPS, answerAlert, checkMailKey, fetchKeyList, fpGroups, keyFileBase64, keyReceiptFile, proofWords, publishKey, revokeKey, writeKeptFp,
   type KeyMailbox, type ProofResult, type StepState,
@@ -116,6 +117,22 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
     },
     onError: (e) => setNote({ tone: "bad", text: errText(e) }),
   });
+  // AW-PQC N2: the key is MADE ON THIS DEVICE; only the public key goes to the server, the secret part stays here (wrapped, never exported)
+  const here = useQuery({ queryKey: ["mailkey", "here", box?.address ?? ""], queryFn: () => keptKey(box!.address), enabled: Boolean(box?.mine), retry: false, staleTime: 0 });
+  const holdsKey = Boolean(here.data && box?.key && here.data.primaryFpr === box.key.fp);
+  const makeHere = useMutation({
+    mutationFn: async () => {
+      const made = await makeDeviceKey(box!.address);
+      if (!made.ok) throw new Error(made.reason);
+      return publishKey(box!.address_id, made.publicB64);
+    },
+    onSuccess: (r) => {
+      if (box?.mine && look.data?.addr256) writeKeptFp(look.data.addr256, r.fp);
+      setNote({ tone: "ok", text: "Your mail key was made on this device and published. Locked mail for you opens here." });
+      refresh();
+    },
+    onError: (e) => setNote({ tone: "bad", text: errText(e) }),
+  });
   const revoke = useMutation({
     mutationFn: async () => {
       const r = await revokeKey(box!.key!.id, reason.trim());
@@ -182,10 +199,12 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
                 <>
                   <Pill tone="ok">Active · senders can find it</Pill>
                   <p className="mt-2 break-all rounded-lg bg-background px-3 py-2 font-mono text-[13px] leading-relaxed" aria-label="Fingerprint">{fpGroups(box.key.fp)}</p>
+                  {box.mine ? <p className="mt-2 text-[12.5px] text-muted-foreground" data-testid="mk-here">{holdsKey ? "This device holds your key: locked mail for you opens here." : "This device does not hold this key. Locked mail for you opens on the device that made it."}</p> : null}
                   <Rows rows={[["Signing", lv.sign], ["Encryption", lv.enc], ["Published", when(box.key.published)],
                     ["Record", `Line ${box.key.ledger_seq} on the company's signed system ledger (SHA-256 and SHA-512). Your address is not written in it.`]]} />
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button type="button" variant="outline" className="min-h-11" disabled={publish.isPending} onClick={() => file.current?.click()}>Replace key</Button>
+                    {box.mine ? <Button type="button" variant="outline" className="min-h-11" disabled={makeHere.isPending} onClick={() => makeHere.mutate()}>{makeHere.isPending ? "Making your key..." : "Make a new key on this device"}</Button> : null}
                     <Button type="button" variant="destructive" className="min-h-11" onClick={() => setRevoking(true)}>Revoke key</Button>
                   </div>
                 </>
@@ -197,7 +216,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
                     <p className="mt-1 text-[12.5px] text-muted-foreground">An OpenPGP version 6 key file (.asc or .pgp). Upload only the public key. Your private key never leaves your device.</p>
                     <div className="mt-3 flex flex-wrap justify-center gap-2">
                       <Button type="button" className="min-h-11" disabled={publish.isPending} onClick={() => file.current?.click()}>{publish.isPending ? "The server is reading your key..." : "Choose file"}</Button>
-                      <Button type="button" variant="outline" className="min-h-11" disabled title="Not available yet">Make a key on this device · not available yet</Button>
+                      {box.mine ? <Button type="button" variant="outline" className="min-h-11" disabled={makeHere.isPending} onClick={() => makeHere.mutate()} data-testid="mk-make-here">{makeHere.isPending ? "Making your key..." : "Make a key on this device"}</Button> : null}
                     </div>
                   </div>
                 </>

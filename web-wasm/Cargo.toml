@@ -3,7 +3,7 @@
 # (wasm-bindgen ke bina: sandbox mein CLI nahi, aur ABI chhota/auditable rehta hai). Version har naye module ke saath badhta hai.
 [package]
 name = "anexo-kernel"
-version = "0.30.0"
+version = "0.31.0"
 edition = "2024"
 publish = false
 
@@ -19,10 +19,16 @@ base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 # S3b (11 Nov 2026): ML-DSA-65 for browsers without WebCrypto ML-DSA. no_std, no rng feature (the browser supplies every random byte), same crate as the server.
 fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65"] }
 # DK-a (20 Nov 2026): the kernel OPENS post-quantum mail. Same ML-KEM crate as the server (fips203 0.4, FIPS 203), no rng (decapsulation needs none), + X25519 + HKDF-SHA256 + AES-256-GCM, all pure Rust, no vendor.
-fips203 = { optional = true, version = "0.4", default-features = false, features = ["ml-kem-768"] }
-x25519-dalek = { optional = true, version = "2", default-features = false, features = ["static_secrets"] }
-hkdf = { version = "0.12", optional = true }
+fips203 = { version = "0.4", default-features = false, features = ["ml-kem-768", "ml-kem-1024", "default-rng"] }
+x25519-dalek = { version = "2", default-features = false, features = ["static_secrets"] }
+hkdf = { version = "0.12" }
 hmac = { version = "0.12", default-features = false }
+# mailkey@1 (0.31.0, AW-PQC N2): the RFC 9980 mail key made and a locked mail opened on the device; the same crates as the engine lock.
+sha3 = "0.10"
+x448 = "0.6"
+aes = "0.8"
+aes-kw = "0.2"
+ocb3 = "0.1"
 aes-gcm = { optional = true, version = "0.10", default-features = false, features = ["aes", "alloc"] }
 # DK-a mailparse@1: the same parser version as the server (=0.11.5; newer ones need Rust 1.98). Features decided by measurement of the wasm size.
 mail-parser = { optional = true, version = "=0.11.5" }
@@ -30,7 +36,7 @@ mail-parser = { optional = true, version = "=0.11.5" }
 pgp = { optional = true, version = "0.21.1", default-features = false, features = ["pqc"] }
 rand = { optional = true, version = "0.8", default-features = false }
 rand_chacha = { optional = true, version = "0.3", default-features = false }
-getrandom = { optional = true, version = "0.2", default-features = false, features = ["custom"] }
+getrandom = { version = "0.2", default-features = false, features = ["custom"] }
 smallvec = { version = "1", optional = true }
 zeroize = { optional = true, version = "1", default-features = false, features = ["alloc"] }
 
@@ -38,11 +44,12 @@ zeroize = { optional = true, version = "1", default-features = false, features =
 # AWAM SLIM KERNEL (11 Dec 2026, his word: awam first, the 3.4 MB wasm is too slow): the founder-only modules (post-quantum mail, vault, mail parser,
 # signed-chain verifiers, leases) and their heavy crates are built ONLY with the `founder` feature. Awam builds with --no-default-features.
 default = ["founder"]
-founder = ["dep:fips203", "dep:x25519-dalek", "dep:hkdf", "dep:aes-gcm", "dep:mail-parser", "dep:pgp", "dep:rand", "dep:rand_chacha", "dep:getrandom", "dep:smallvec", "dep:zeroize"]
+founder = ["dep:aes-gcm", "dep:mail-parser", "dep:pgp", "dep:rand", "dep:rand_chacha", "dep:smallvec", "dep:zeroize"]
 
 [dev-dependencies]
+ed448-goldilocks-plus = "0.16"
 fips203 = { version = "0.4", default-features = false, features = ["ml-kem-768", "default-rng"] }
-fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "default-rng"] }
+fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "ml-dsa-87", "default-rng"] }
 base64 = "0.22"
 ring = "0.17"
 tokio = { version = "1", features = ["rt", "macros", "time"] }

@@ -531,7 +531,10 @@ pub fn company_owns(proc: &str) -> bool {
 
 /// The Max mailbox doors. Exact names only.
 pub fn max_owns(proc: &str) -> bool {
-    matches!(proc, "mail.threads" | "mail.max.read" | "mail.max.labels.create" | "mail.max.labels.rename" | "mail.max.labels.delete")
+    matches!(
+        proc,
+        "mail.threads" | "mail.max.read" | "mail.max.labels.create" | "mail.max.labels.rename" | "mail.max.labels.delete" | "mail.max.flag" | "mail.max.counts" | "mail.max.subs" | "mail.max.unsubscribe"
+    )
 }
 
 /// One row of the thread list, the same shape the old road answers (so the screen reads both the same way).
@@ -549,6 +552,8 @@ pub(crate) fn max_thread_item(t: &Value, labels: Vec<Value>) -> Value {
         "unread": unread,
         "starred": t.get("starred").and_then(|v| v.as_bool()).unwrap_or(false),
         "has_attachments": t.get("has_attachments").and_then(|v| v.as_bool()).unwrap_or(false),
+        "important": t.get("max_important").and_then(|v| v.as_bool()).unwrap_or(false),
+        "purchase": t.get("max_purchase").and_then(|v| v.as_bool()).unwrap_or(false),
         "status": t.get("status").and_then(|v| v.as_str()).or_else(|| t.get("state").and_then(|v| v.as_str())).unwrap_or("open"),
         "assignee": t.get("assignee"),
         "labels": labels,
@@ -710,8 +715,49 @@ async fn max_mailbox(proc: &str, me: &crate::MailMe, input: &Value) -> Resp {
                 Err(e) => max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
             }
         }
+        // E263 (approved demo v3): Important / Purchases flags, the "N new" counts, Manage subscriptions. Every door asks the database for the signed-in person's own company.
+        "mail.max.flag" => {
+            let Some(ids) = dc::max_ids(&max_raw_ids(input), 200) else {
+                return max_fail(StatusCode::BAD_REQUEST, "ids_required", "Select one or more messages.");
+            };
+            let flag = st("flag");
+            if flag != "important" && flag != "purchase" {
+                return max_fail(StatusCode::BAD_REQUEST, "bad_flag", "This mark is not known.");
+            }
+            let on = input.get("on").and_then(|v| v.as_bool()).unwrap_or(false);
+            max_door("mail_max_flag_set263", json!({ "p_org": org, "p_user": me.id, "p_ids": ids, "p_flag": flag, "p_on": on })).await
+        }
+        "mail.max.counts" => max_door("mail_max_counts263", json!({ "p_org": org, "p_user": me.id })).await,
+        "mail.max.subs" => max_door("mail_max_subs263", json!({ "p_org": org, "p_user": me.id })).await,
+        "mail.max.unsubscribe" => {
+            let id = st("id");
+            if !dc::max_uuid_ok(&id) {
+                return max_fail(StatusCode::BAD_REQUEST, "bad_request", "This sender was not found.");
+            }
+            max_door("mail_max_unsubscribe263", json!({ "p_org": org, "p_user": me.id, "p_id": id })).await
+        }
         _ => max_fail(StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure"),
     }
+}
+
+/// One E263 door: a refusal comes back as data and is turned into plain words; a missing E263 says "not ready", never a made-up answer.
+async fn max_door(fname: &str, body: Value) -> Resp {
+    match crate::sb_rpc(fname, body).await {
+        Ok(v) => {
+            if v.get("ok").and_then(|x| x.as_bool()) == Some(false) {
+                let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or("not_allowed");
+                let (status, words) = dc::max_door_refusal(reason);
+                return max_fail(status_of(status), reason, words);
+            }
+            crate::ok(v).into_response()
+        }
+        Err(e) if e.contains("PGRST202") || e.contains("does not exist") => max_fail(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This part is being set up. Please try again in a minute."),
+        Err(e) => max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+    }
+}
+
+fn status_of(code: u16) -> StatusCode {
+    StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST)
 }
 
 pub(crate) fn address_create_body(org: &str, me: &str, input: &Value) -> Value {
@@ -1565,7 +1611,7 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
 mod tests {
     #[test]
     fn max_mailbox_doors_and_row_shape() {
-        assert!(max_owns("mail.threads") && max_owns("mail.max.read") && max_owns("mail.max.labels.delete"));
+        assert!(max_owns("mail.threads") && max_owns("mail.max.read") && max_owns("mail.max.labels.delete") && max_owns("mail.max.counts") && max_owns("mail.max.subs") && max_owns("mail.max.unsubscribe") && max_owns("mail.max.flag"));
         assert!(!max_owns("mail.move") && !max_owns("mail.max") && !max_owns("mail.threadsx"));
         let row = max_thread_item(&json!({"id": "a", "subject": "Hi", "mailbox_address": "x@y.z", "starred": true, "has_attachments": true}), vec![json!("Contracts")]);
         assert_eq!(row["account_address"], "x@y.z");

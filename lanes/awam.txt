@@ -575,6 +575,7 @@ docs/cursor-work/sql/CHECK_E259.sql
 docs/cursor-work/sql/CHECK_E260.sql
 docs/cursor-work/sql/CHECK_E261.sql
 docs/cursor-work/sql/CHECK_E262.sql
+docs/cursor-work/sql/CHECK_E263.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -705,6 +706,7 @@ docs/cursor-work/sql/E259_company_head_seal_bootstrap.sql
 docs/cursor-work/sql/E260_pqc_key_directory.sql
 docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql
 docs/cursor-work/sql/E262_pqc_mail_lock.sql
+docs/cursor-work/sql/E263_max_mailbox_views.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1140,12 +1142,14 @@ server/rust/polar-payment/sweep.rs
 server/rust/polar-payment/test-event.sh
 server/rust/polar-payment/walguard.rs
 server/rust/polar-payment/wimse_core.rs
+server/rust/pqckey_core.rs
 server/rust/pqclock_core.rs
 server/rust/pqclock_vector_65_message.bin
 server/rust/pqclock_vector_65_sk.bin
 server/rust/pqclock_vector_87_message.bin
 server/rust/pqclock_vector_87_sk.bin
 server/rust/pqcsig_core.rs
+server/rust/pqcsig_core_stub.rs
 server/rust/pqcsig_vector_65.bin
 server/rust/pqcsig_vector_87.bin
 server/rust/promx_core.rs
@@ -1336,6 +1340,7 @@ src/components/app/compose/00-FOUNDER-TECH-RULE.md
 src/components/app/compose/ComposeStudio.tsx
 src/components/app/compose/FileContextCard.tsx
 src/components/app/compose/GhostTextArea.tsx
+src/components/app/compose/LockSwitch.tsx
 src/components/app/compose/OutcomesBar.tsx
 src/components/app/compose/emoji/00-FOUNDER-TECH-RULE.md
 src/components/app/compose/emoji/CompanyEmoji.tsx
@@ -1378,6 +1383,7 @@ src/components/app/mail/AddressChip.tsx
 src/components/app/mail/DiscussInChat.tsx
 src/components/app/mail/InboxWelcome.tsx
 src/components/app/mail/InlineReply.tsx
+src/components/app/mail/LockedMailBody.tsx
 src/components/app/mail/MailRail.tsx
 src/components/app/mail/MaxLabelTools.tsx
 src/components/app/mail/MaxListBar.tsx
@@ -1388,6 +1394,11 @@ src/components/app/mail/ThreadInsights.tsx
 src/components/app/mail/ThreadList.tsx
 src/components/app/mail/ThreadNote.tsx
 src/components/app/mail/ThreadRescue.tsx
+src/components/app/mail/max/00-FOUNDER-TECH-RULE.md
+src/components/app/mail/max/MaxMailbox.tsx
+src/components/app/mail/max/MaxSubscriptions.tsx
+src/components/app/mail/max/max-mailbox-css.ts
+src/components/app/mail/max/max-mailbox-screen.test.ts
 src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
 src/components/app/mailkey/MailKeyCards.tsx
 src/components/app/mailkey/MailKeyWatcher.tsx
@@ -1671,6 +1682,7 @@ src/lib/company-account-pure.ts
 src/lib/company-account.ts
 src/lib/company-receipt.test.ts
 src/lib/company-receipt.ts
+src/lib/compose-lock.ts
 src/lib/compose.ts
 src/lib/contacts-import.ts
 src/lib/contacts.ts
@@ -1721,6 +1733,8 @@ src/lib/locales.ts
 src/lib/mail-attachments-core.test.ts
 src/lib/mail-attachments-core.ts
 src/lib/mail-attachments.ts
+src/lib/mail-device-key.test.ts
+src/lib/mail-device-key.ts
 src/lib/mail-identity.ts
 src/lib/mail-key-watch.test.ts
 src/lib/mail-key-watch.ts

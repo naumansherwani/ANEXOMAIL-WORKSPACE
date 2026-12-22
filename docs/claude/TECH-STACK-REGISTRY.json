@@ -278,7 +278,7 @@
       "id": "mail-lock",
       "name": "Mail locked with the recipient's own post-quantum key (RFC 9980: ML-KEM-768+X25519 or ML-KEM-1024+X448, AES-256 key wrap, AES-256-OCB), every lock a chained line",
       "status": "engine",
-      "note": "In the engine and the database (door mail.pqc.lock, SQL E262). It turns live, with its footer, card and pricing lines, when the compose screen has its lock button (UI law: his demo and word first). Until then the pricing row stays Coming soon (website promises law).",
+      "note": "In the engine and the database (door mail.pqc.lock, SQL E262). It turns live, with its footer, card and pricing lines, when the compose screen has its lock button (UI law: his demo and word first). Until then the pricing row stays Coming soon (website promises law). 23 Dec 2026: the compose lock switch (LockSwitch.tsx) and N2 (open on this device inside kernel module mailkey@1) are in code; live after his WEB line and the live look.",
       "rule52_entry": "FIFTY-FIFTH",
       "e_files": [
         262
@@ -291,6 +291,30 @@
         {
           "file": "server/rust/dnsauth_glue.rs",
           "must": "pqc_lock_record262"
+        }
+      ]
+    },
+    {
+      "id": "max-mailbox",
+      "name": "Business Max mailbox of approved demo v3: Purchases, Important, Manage subscriptions, N new, 250TB storage card, every lock and unsubscribe a SHA-256 AND SHA-512 chained line with signed heads (Ed25519 AND ML-DSA-65), the Max card promises read from their data",
+      "status": "engine",
+      "note": "Code (E263, Rust dnsauth doors, MaxMailbox screen). Live after his SQL and WEB lines and the live look; no card or footer line is added (the Max card already promises the mailbox).",
+      "rule52_entry": "FIFTY-SIXTH",
+      "e_files": [
+        263
+      ],
+      "code": [
+        {
+          "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+          "must": "create or replace function public.mail_max_head_store263"
+        },
+        {
+          "file": "src/components/app/mail/max/MaxMailbox.tsx",
+          "must": "newWords"
+        },
+        {
+          "file": "web-wasm/src/mailkey.rs",
+          "must": "pub fn open("
         }
       ]
     }
