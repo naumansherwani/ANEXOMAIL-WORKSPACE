@@ -344,6 +344,8 @@ src/components/app/dashboard/Panels.tsx
 src/components/app/dashboard/PremiumDashClock.tsx
 src/components/app/dashboard/SetupChecklist.tsx
 src/components/app/dashboard/TeamTime.tsx
+src/components/app/domains/00-FOUNDER-TECH-RULE.md
+src/components/app/domains/CompanyAccountStep.tsx
 src/components/app/files/00-FOUNDER-TECH-RULE.md
 src/components/app/files/AttachmentChip.tsx
 src/components/app/mail/00-FOUNDER-TECH-RULE.md
@@ -632,6 +634,9 @@ src/lib/clock-sync.test.ts
 src/lib/clock-sync.ts
 src/lib/coming-soon-pure.ts
 src/lib/coming-soon.test.ts
+src/lib/company-account-pure.test.ts
+src/lib/company-account-pure.ts
+src/lib/company-account.ts
 src/lib/compose.ts
 src/lib/contacts-import.ts
 src/lib/contacts.ts

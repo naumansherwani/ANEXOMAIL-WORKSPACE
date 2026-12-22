@@ -290,6 +290,120 @@ pub fn dmarc_ok(values: &[String]) -> bool {
     values.iter().any(|t| t.trim().to_ascii_uppercase().starts_with("V=DMARC1"))
 }
 
+// ============================================================================
+// 22 Dec 2026 (SQL E257, P9 AW-ONB S1): "Create your company account". Pure helpers of the mail.company.* doors (std only, tested below).
+// Web finding applied (IETF draft-ietf-httpapi-idempotency-key-header-09): one unique key per request that changes something; the key is a
+// String item (RFC 9651), so a value that arrives in double quotes is unwrapped; the database answers a finished retry with the first answer,
+// refuses the same key with other details (422) and a retry that arrives while the first call still runs (409).
+// ============================================================================
+
+/// The request key (Idempotency-Key) in the one shape the database accepts: 16 to 128 characters of a closed alphabet. A value wrapped in
+/// double quotes (the RFC 9651 String form) is unwrapped first. Anything else is None.
+pub fn idem_key(raw: &str) -> Option<String> {
+    let t = raw.trim();
+    let t = if t.len() >= 2 && t.starts_with('"') && t.ends_with('"') { &t[1..t.len() - 1] } else { t };
+    let ok = (16..=128).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'));
+    if ok {
+        Some(t.to_string())
+    } else {
+        None
+    }
+}
+
+/// HTTP status of one answer code of SQL E257 (the draft's codes for the key; the rest are plain refusals).
+pub fn company_status(reason: &str) -> u16 {
+    match reason {
+        "ok" => 200,
+        "key_required" | "key_bad" => 400,
+        "not_allowed" => 403,
+        "not_found" => 404,
+        "key_in_use" => 409,
+        "key_reused" => 422,
+        "too_many" | "too_soon" => 429,
+        "switched_off" => 503,
+        _ => 200, // a refusal about what was typed is an answer the form shows (ok false + plain words)
+    }
+}
+
+/// One address in the only shape a mail header may carry here (no space, no control character, no angle bracket, exactly one @).
+pub fn header_addr_ok(a: &str) -> bool {
+    !a.is_empty()
+        && a.len() <= 254
+        && a.matches('@').count() == 1
+        && !a.starts_with('@')
+        && !a.ends_with('@')
+        && a.bytes().all(|b| b > 0x20 && b < 0x7f && !matches!(b, b'<' | b'>' | b'"' | b'\\' | b',' | b';' | b'(' | b')'))
+}
+
+/// The display name as it may stand in the BODY of the welcome mail: one line, no control character, at most 80 characters.
+pub fn one_line(s: &str, max: usize) -> String {
+    s.chars().filter(|c| !c.is_control()).take(max).collect::<String>().trim().to_string()
+}
+
+/// RFC 5322 date of a Unix time (UTC), no outside crate.
+pub fn rfc5322_date(epoch: i64) -> String {
+    let days = epoch.div_euclid(86400);
+    let secs = epoch.rem_euclid(86400);
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z.rem_euclid(146097);
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    let wd = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][(days.rem_euclid(7)) as usize];
+    let mn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][(m - 1) as usize];
+    format!("{}, {:02} {} {} {:02}:{:02}:{:02} +0000", wd, d, mn, y, secs / 3600, (secs % 3600) / 60, secs % 60)
+}
+
+/// The welcome mail of a new company mailbox. It is ALSO the delivery test: SQL E257 ticks "mail delivered" only when the mail with THIS
+/// message id is found in the new mailbox. Headers are ASCII only and built from checked values (no header can be injected); the display name
+/// stands only in the body. None when an address or the message id has a wrong shape.
+pub fn welcome_mail(from: &str, to: &str, display: &str, message_id: &str, epoch: i64, signin_on: bool) -> Option<String> {
+    if !header_addr_ok(from) || !header_addr_ok(to) || !header_addr_ok(message_id) {
+        return None;
+    }
+    let name = one_line(display, 80);
+    let mut m = String::new();
+    m.push_str(&format!("From: ANEXOMAIL <{}>\r\n", from));
+    m.push_str(&format!("To: <{}>\r\n", to));
+    m.push_str("Subject: Welcome to your company mailbox\r\n");
+    m.push_str(&format!("Message-ID: <{}>\r\n", message_id));
+    m.push_str(&format!("Date: {}\r\n", rfc5322_date(epoch)));
+    m.push_str("MIME-Version: 1.0\r\n");
+    m.push_str("Auto-Submitted: auto-generated\r\n");
+    m.push_str("X-ANEXOMAIL-Mail: company-welcome\r\n");
+    m.push_str("Content-Type: text/plain; charset=\"UTF-8\"\r\n");
+    m.push_str("Content-Transfer-Encoding: 8bit\r\n\r\n");
+    m.push_str(&format!("Hello {},\r\n\r\n", if name.is_empty() { "there".to_string() } else { name }));
+    m.push_str(&format!("Your company address {} is ready.\r\n\r\n", to));
+    m.push_str("This mail is also the delivery test of your new mailbox: you are reading it, so your mailbox receives mail.\r\n\r\n");
+    if signin_on {
+        m.push_str("You can now sign in with this address or with your Anexomail name. Both open the same account.\r\n\r\n");
+    }
+    m.push_str("Next: invite your team from the Domains page. Each person gets an invitation and sets up their own passkey.\r\n\r\n");
+    m.push_str("Questions: resolved@anexomail.com\r\n\r\nANEXOMAIL\r\n");
+    Some(m)
+}
+
+/// SMTP dot-stuffing (RFC 5321 4.5.2): a body line that starts with a dot gets one more dot; the end mark is added by the sender.
+pub fn dot_stuffed(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len() + 16);
+    for line in raw.replace("\r\n", "\n").split('\n') {
+        if line.starts_with('.') {
+            out.push('.');
+        }
+        out.push_str(line);
+        out.push_str("\r\n");
+    }
+    if raw.ends_with('\n') && out.ends_with("\r\n\r\n") {
+        out.truncate(out.len() - 2);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -418,5 +532,66 @@ mod tests {
         assert!(!spf_ok(&["v=spf1 include:_spf.google.com ~all".into()], "mail.anexomail.com"));
         assert!(dmarc_ok(&[" v=DMARC1; p=none".into()]));
         assert!(!dmarc_ok(&["v=spf1".into()]));
+    }
+    // ---- 22 Dec 2026, SQL E257: company account helpers ----
+    #[test]
+    fn e257_request_key_shape() {
+        assert_eq!(idem_key("abcdefghijklmnop").as_deref(), Some("abcdefghijklmnop"));
+        assert_eq!(idem_key("  \"key-1234567890abcdef\" ").as_deref(), Some("key-1234567890abcdef"), "the RFC 9651 String form is unwrapped");
+        assert!(idem_key("short").is_none() && idem_key("").is_none() && idem_key(&"a".repeat(129)).is_none());
+        assert!(idem_key("has a space 1234567").is_none() && idem_key("semi;colon1234567890").is_none() && idem_key("new\nline1234567890ab").is_none());
+        assert!(idem_key(&"a".repeat(128)).is_some() && idem_key(&"a".repeat(16)).is_some());
+    }
+
+    #[test]
+    fn e257_status_of_every_answer() {
+        assert_eq!(company_status("ok"), 200);
+        assert_eq!(company_status("key_in_use"), 409, "a retry while the first call runs is a conflict");
+        assert_eq!(company_status("key_reused"), 422, "the same key with other details is refused");
+        assert_eq!(company_status("key_bad"), 400);
+        assert_eq!(company_status("key_required"), 400);
+        assert_eq!(company_status("not_allowed"), 403);
+        assert_eq!(company_status("not_found"), 404);
+        assert_eq!(company_status("too_many"), 429);
+        assert_eq!(company_status("address_taken"), 200, "a refusal about what was typed is shown by the form");
+        // none of the statuses is one the browser would hand to another road (404, 501, 502 are never produced for a refusal of the form)
+        for r in ["address_taken", "role_name", "domain_not_verified", "signin_refused", "mailbox_limit", "address_too_similar"] {
+            assert_eq!(company_status(r), 200);
+        }
+    }
+
+    #[test]
+    fn e257_welcome_mail_is_safe_and_carries_its_id() {
+        let m = welcome_mail("no-reply@anexomail.com", "nauman@company.example", "Nauman Sherwani", "setup.0123456789abcdef0123456789abcdef@anexomail.com", 1_797_900_000, true).unwrap();
+        assert!(m.contains("Message-ID: <setup.0123456789abcdef0123456789abcdef@anexomail.com>\r\n"));
+        assert!(m.contains("To: <nauman@company.example>\r\n") && m.contains("Hello Nauman Sherwani,"));
+        assert!(m.contains("Both open the same account."));
+        assert!(m.contains("resolved@anexomail.com"));
+        let head = m.split("\r\n\r\n").next().unwrap();
+        assert!(head.is_ascii(), "headers are ASCII only");
+        assert!(!head.contains("Nauman"), "the display name never stands in a header");
+        // a display name that tries to add a header stays one body line
+        let evil = welcome_mail("no-reply@anexomail.com", "a@b.example", "X\r\nBcc: thief@evil.example", "setup.0123456789abcdef0123456789abcdef@anexomail.com", 0, false).unwrap();
+        assert!(!evil.contains("\r\nBcc:"), "no header can be injected through the display name");
+        assert!(!evil.contains("Both open the same account."), "without the switch the sign-in sentence is not written");
+        // refusals: an address with a line break, a space or a second @
+        assert!(welcome_mail("no-reply@anexomail.com", "a@b.example\r\nBcc: x@y.z", "N", "setup.x@anexomail.com", 0, false).is_none());
+        assert!(welcome_mail("no-reply@anexomail.com", "a b@c.example", "N", "setup.x@anexomail.com", 0, false).is_none());
+        assert!(welcome_mail("no-reply@anexomail.com", "a@b@c.example", "N", "setup.x@anexomail.com", 0, false).is_none());
+        assert!(welcome_mail("no-reply@anexomail.com", "a@b.example", "N", "bad id", 0, false).is_none());
+        // no technology word in the mail
+        for w in ["Rust", "SQL", "hash", "SHA", "WebTransport", "kernel", "Postfix"] {
+            assert!(!m.contains(w), "technology word {w} in the welcome mail");
+        }
+    }
+
+    #[test]
+    fn e257_date_and_dot_stuffing() {
+        assert_eq!(rfc5322_date(0), "Thu, 01 Jan 1970 00:00:00 +0000");
+        assert_eq!(rfc5322_date(951_782_400), "Tue, 29 Feb 2000 00:00:00 +0000");
+        assert_eq!(rfc5322_date(1_798_000_496), "Wed, 23 Dec 2026 04:34:56 +0000");
+        assert_eq!(dot_stuffed("a\r\n.b\r\n"), "a\r\n..b\r\n");
+        assert_eq!(dot_stuffed(".\r\n"), "..\r\n", "a lone dot can never end the mail early");
+        assert_eq!(one_line("  A\tB\r\nC  ", 80), "ABC");
     }
 }

@@ -60,6 +60,7 @@ import {
   type ExistingMail,
   useSetAddressOwner,
 } from "@/lib/domains";
+import { CompanyAccountStep } from "@/components/app/domains/CompanyAccountStep";
 import { dnsProviderHint } from "@/lib/dns-provider-pure";
 import { useLocale } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
@@ -1946,6 +1947,9 @@ function DomainsPage() {
           </ul>
         )}
       </section>
+
+      {/* P9 AW-ONB S1 (SQL E257): step 3 and step 4 sit right after the domains, before the address list. */}
+      <CompanyAccountStep enabled={domains.length > 0} />
 
       <section aria-labelledby="ax-addresses-h" className="space-y-ax-3">
         <div className="flex flex-wrap items-center gap-3">

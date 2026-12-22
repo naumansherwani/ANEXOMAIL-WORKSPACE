@@ -567,6 +567,7 @@ docs/cursor-work/sql/CHECK_E253.sql
 docs/cursor-work/sql/CHECK_E254.sql
 docs/cursor-work/sql/CHECK_E255.sql
 docs/cursor-work/sql/CHECK_E256.sql
+docs/cursor-work/sql/CHECK_E257.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -691,6 +692,7 @@ docs/cursor-work/sql/E253_movein_signed_stage_receipts.sql
 docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql
 docs/cursor-work/sql/E255_movein_migrator_work_queue.sql
 docs/cursor-work/sql/E256_max_billing_rhythm.sql
+docs/cursor-work/sql/E257_company_account_one_transaction.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1344,6 +1346,8 @@ src/components/app/dashboard/Panels.tsx
 src/components/app/dashboard/PremiumDashClock.tsx
 src/components/app/dashboard/SetupChecklist.tsx
 src/components/app/dashboard/TeamTime.tsx
+src/components/app/domains/00-FOUNDER-TECH-RULE.md
+src/components/app/domains/CompanyAccountStep.tsx
 src/components/app/files/00-FOUNDER-TECH-RULE.md
 src/components/app/files/AttachmentChip.tsx
 src/components/app/mail/00-FOUNDER-TECH-RULE.md
@@ -1632,6 +1636,9 @@ src/lib/clock-sync.test.ts
 src/lib/clock-sync.ts
 src/lib/coming-soon-pure.ts
 src/lib/coming-soon.test.ts
+src/lib/company-account-pure.test.ts
+src/lib/company-account-pure.ts
+src/lib/company-account.ts
 src/lib/compose.ts
 src/lib/contacts-import.ts
 src/lib/contacts.ts

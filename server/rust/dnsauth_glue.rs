@@ -40,6 +40,13 @@ pub fn owns(proc: &str) -> bool {
         // These two doors therefore live HERE, in a module the installer copies, and are taken before the old mail dispatch.
         || proc == "mail.addresses.create"
         || proc == "mail.addresses.setOwner"
+        // 22 Dec 2026 (SQL E257, P9 AW-ONB S1): "Create your company account" lives here too, for the same installer reason.
+        || company_owns(proc)
+}
+
+/// The five doors of "Create your company account" (SQL E257). Exact names only.
+pub fn company_owns(proc: &str) -> bool {
+    matches!(proc, "mail.company.offer" | "mail.company.check" | "mail.company.create" | "mail.company.state" | "mail.company.retry")
 }
 
 /// The body of org_address_create (E15 + E243 owner rule) for one request (pure, tested): a mailbox with no owner given gets the
@@ -229,6 +236,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     };
     if !crate::mail_can_manage(&me.org_id, &me.id).await {
         return crate::forbidden();
+    }
+    if company_owns(proc) {
+        return company(proc, &me.org_id, &me.id, input).await;
     }
     if proc == "mail.addresses.create" || proc == "mail.addresses.setOwner" {
         let (door, body) = if proc == "mail.addresses.create" {
@@ -520,6 +530,206 @@ async fn verify(org: &str, actor: &str, id: &str) -> Result<Value, String> {
     }))
 }
 
+// ============================================================================
+// 22 Dec 2026, SQL E257 (P9 AW-ONB S1, AUTH-65..72): "Create your company account" inside the Domains page.
+//   mail.company.offer  {}                                              -> what the form may show (verified domains, the sign-in switch, the account already made)
+//   mail.company.check  {domain_id, local}                              -> is this name free right now (nothing is written)
+//   mail.company.create {domain_id, local, display_name, signin, idempotency_key}
+//                         -> ONE database transaction (mailbox with the maker as owner, the sign-in name when asked, the welcome mail record, a ledger line;
+//                            or nothing), then the welcome mail is handed to the local mail server and the four ticks are answered
+//   mail.company.state  {setup_id}                                      -> the ticks; "mail delivered" is true only when the welcome mail is IN the mailbox
+//   mail.company.retry  {setup_id}                                      -> sends the welcome mail again (never makes anything twice)
+// The request key (IETF draft-ietf-httpapi-idempotency-key-header-09): the browser makes one key per press; it travels in the request body as
+// idempotency_key because the WebTransport road carries no HTTP header; a finished retry gets the first answer, a retry while the first call
+// runs gets 409, the same key with other details gets 422, a missing or malformed key 400.
+// RULE 52: the answers travel the signed mail. road (Ed25519 AND ML-DSA-65, HMAC-SHA256, the SHA-256 + SHA-512 seal, checked by the WASM kernel).
+// The caller is already proven an owner or admin of the company by dispatch(); the database checks it again.
+// ============================================================================
+
+fn company_from() -> String {
+    let v = crate::env_var("COMPANY_WELCOME_FROM").trim().to_lowercase();
+    if dc::header_addr_ok(&v) {
+        v
+    } else {
+        "no-reply@anexomail.com".to_string()
+    }
+}
+
+fn unix_now() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+}
+
+/// One SMTP reply (possibly several lines): the code of the last line and its text.
+async fn smtp_reply(sock: &mut TcpStream) -> Result<(u16, String), String> {
+    let mut buf: Vec<u8> = Vec::with_capacity(512);
+    let mut chunk = [0u8; 512];
+    loop {
+        let n = tokio::time::timeout(Duration::from_secs(15), sock.read(&mut chunk))
+            .await
+            .map_err(|_| "mail server did not answer in time".to_string())?
+            .map_err(|e| e.to_string())?;
+        if n == 0 {
+            return Err("mail server closed the connection".to_string());
+        }
+        buf.extend_from_slice(&chunk[..n]);
+        if buf.len() > 16 * 1024 {
+            return Err("mail server answer too long".to_string());
+        }
+        let text = String::from_utf8_lossy(&buf).to_string();
+        if let Some(last) = text.trim_end().lines().last() {
+            if text.ends_with('\n') && last.len() >= 4 && last.as_bytes()[3] == b' ' {
+                let code: u16 = last[..3].parse().map_err(|_| "mail server answer not understood".to_string())?;
+                return Ok((code, last[4..].to_string()));
+            }
+        }
+    }
+}
+
+async fn smtp_cmd(sock: &mut TcpStream, line: &str, want: &[u16]) -> Result<(), String> {
+    sock.write_all(format!("{}\r\n", line).as_bytes()).await.map_err(|e| e.to_string())?;
+    let (code, text) = smtp_reply(sock).await?;
+    if want.contains(&code) {
+        Ok(())
+    } else {
+        Err(format!("{} {}", code, text))
+    }
+}
+
+/// Hands one mail to the LOCAL mail server (127.0.0.1:25; the same road the invitations use). Nothing leaves the server from here.
+async fn company_smtp_send(from: &str, rcpt: &str, raw: &str) -> Result<(), String> {
+    if !dc::header_addr_ok(from) || !dc::header_addr_ok(rcpt) {
+        return Err("address shape".to_string());
+    }
+    let host = {
+        let h = crate::env_var("MAIL_SMTP_HOST");
+        if h.is_empty() { "127.0.0.1".to_string() } else { h }
+    };
+    let port: u16 = crate::env_var("MAIL_SMTP_PORT").parse().unwrap_or(25);
+    let mut sock = tokio::time::timeout(Duration::from_secs(8), TcpStream::connect((host.as_str(), port)))
+        .await
+        .map_err(|_| "mail server connect timeout".to_string())?
+        .map_err(|e| format!("mail server connect: {}", e))?;
+    let (code, greeting) = smtp_reply(&mut sock).await?;
+    if code != 220 {
+        return Err(format!("greeting {}", greeting));
+    }
+    smtp_cmd(&mut sock, "EHLO anexomail.com", &[250]).await?;
+    smtp_cmd(&mut sock, &format!("MAIL FROM:<{}>", from), &[250]).await?;
+    smtp_cmd(&mut sock, &format!("RCPT TO:<{}>", rcpt), &[250, 251]).await?;
+    smtp_cmd(&mut sock, "DATA", &[354]).await?;
+    sock.write_all(format!("{}.\r\n", dc::dot_stuffed(raw)).as_bytes()).await.map_err(|e| e.to_string())?;
+    let (code, text) = smtp_reply(&mut sock).await?;
+    if code >= 400 {
+        return Err(format!("refused {} {}", code, text));
+    }
+    let _ = smtp_cmd(&mut sock, "QUIT", &[221, 250]).await;
+    Ok(())
+}
+
+/// The body of company_account_create257 for one request (pure, tested). None = the key is missing or malformed (400, nothing is asked).
+pub(crate) fn company_create_body(org: &str, me: &str, input: &Value) -> Option<Value> {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let key = dc::idem_key(&g("idempotency_key"))?;
+    let signin = input.get("signin").and_then(|v| v.as_bool()).unwrap_or(false);
+    Some(json!({ "p_org": org, "p_actor": me, "p_domain": g("domain_id"), "p_local": g("local"), "p_display": g("display_name"), "p_signin": signin, "p_key": key }))
+}
+
+/// What the browser gets from an answer of SQL E257 (pure, tested): the internal message id of the welcome mail never leaves the server.
+pub(crate) fn company_public(mut v: Value) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        o.remove("welcome_mid");
+    }
+    v
+}
+
+fn company_answer(v: Value) -> Resp {
+    let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or("ok").to_string();
+    let ok = v.get("ok").and_then(|x| x.as_bool()).unwrap_or(false);
+    let status = dc::company_status(if ok { "ok" } else { &reason });
+    if status == 200 {
+        return crate::ok(company_public(v)).into_response();
+    }
+    let words = v.get("words").and_then(|x| x.as_str()).unwrap_or("This could not be done. Please try again.").to_string();
+    crate::err(StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST), &reason, &words).into_response()
+}
+
+/// Sends the welcome mail of one company account and tells the database what the mail server said. Never fails the request: the tick tells.
+async fn company_welcome(org: &str, made: &Value) {
+    let g = |k: &str| made.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let (setup, to, mid) = (g("setup_id"), g("address"), g("welcome_mid"));
+    let signin = made.get("signin_on").and_then(|v| v.as_bool()).unwrap_or(false);
+    let from = company_from();
+    let sent = match dc::welcome_mail(&from, &to, &g("display_name"), &mid, unix_now(), signin) {
+        Some(raw) => company_smtp_send(&from, &to, &raw).await,
+        None => Err("welcome mail could not be built".to_string()),
+    };
+    let note = sent.as_ref().err().map(|e| dc::one_line(e, 180));
+    if let Some(n) = &note {
+        eprintln!("company: welcome mail not accepted by the mail server: {}", n);
+    }
+    let _ = crate::sb_rpc("company_account_welcome_mark257", json!({ "p_org": org, "p_setup": setup, "p_ok": sent.is_ok(), "p_note": note })).await;
+}
+
+async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let db = |e: String| crate::err(StatusCode::SERVICE_UNAVAILABLE, "company_not_ready", &dc::one_line(&e, 200)).into_response();
+    match proc {
+        "mail.company.offer" => match crate::sb_rpc("company_account_offer257", json!({ "p_org": org, "p_actor": me })).await {
+            Ok(v) => company_answer(v),
+            Err(e) => db(e),
+        },
+        "mail.company.check" => {
+            match crate::sb_rpc("company_account_check257", json!({ "p_org": org, "p_actor": me, "p_domain": g("domain_id"), "p_local": g("local") })).await {
+                Ok(v) => company_answer(v),
+                Err(e) => db(e),
+            }
+        }
+        "mail.company.create" => {
+            let body = match company_create_body(org, me, input) {
+                Some(b) => b,
+                None => return crate::err(StatusCode::BAD_REQUEST, "key_bad", "Something went wrong. Please try again.").into_response(),
+            };
+            let made = match crate::sb_rpc("company_account_create257", body).await {
+                Ok(v) => v,
+                Err(e) => return db(e),
+            };
+            if made.get("ok").and_then(|v| v.as_bool()) != Some(true) {
+                return company_answer(made);
+            }
+            // the welcome mail goes out once: on the first answer, or on a retry of the same key while it was never accepted by the mail server
+            let state = made.get("welcome_state").and_then(|v| v.as_str()).unwrap_or("");
+            if state == "queued" || state == "failed" {
+                company_welcome(org, &made).await;
+            }
+            let setup = made.get("setup_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let ticks = crate::sb_rpc("company_account_state257", json!({ "p_org": org, "p_actor": me, "p_setup": setup })).await.unwrap_or(Value::Null);
+            let mut out = company_public(made);
+            if let Some(o) = out.as_object_mut() {
+                o.insert("ticks".to_string(), company_public(ticks));
+            }
+            crate::ok(out).into_response()
+        }
+        "mail.company.state" => match crate::sb_rpc("company_account_state257", json!({ "p_org": org, "p_actor": me, "p_setup": g("setup_id") })).await {
+            Ok(v) => company_answer(v),
+            Err(e) => db(e),
+        },
+        _ => {
+            let again = match crate::sb_rpc("company_account_retry257", json!({ "p_org": org, "p_actor": me, "p_setup": g("setup_id") })).await {
+                Ok(v) => v,
+                Err(e) => return db(e),
+            };
+            if again.get("ok").and_then(|v| v.as_bool()) != Some(true) {
+                return company_answer(again);
+            }
+            company_welcome(org, &again).await;
+            match crate::sb_rpc("company_account_state257", json!({ "p_org": org, "p_actor": me, "p_setup": g("setup_id") })).await {
+                Ok(v) => company_answer(v),
+                Err(e) => db(e),
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -605,5 +815,37 @@ mod tests {
         assert_eq!(s, json!({"p_org":"o1","p_address":"a1","p_owner":"u1","p_actor":"u1"}));
         let s = owner_set_body("o1", "u1", &json!({"address_id":"a1","owner_user_id":"u3"}));
         assert_eq!(s["p_owner"], json!("u3"));
+    }
+    // ---- 22 Dec 2026, SQL E257 ----
+    #[test]
+    fn e257_company_doors_are_owned_by_exact_name() {
+        for p in ["mail.company.offer", "mail.company.check", "mail.company.create", "mail.company.state", "mail.company.retry"] {
+            assert!(owns(p) && company_owns(p), "{p}");
+        }
+        for p in ["mail.company", "mail.company.", "mail.company.createx", "mail.companyx.create", "mail.company.delete", "team.company.create"] {
+            assert!(!company_owns(p), "{p}");
+        }
+    }
+
+    #[test]
+    fn e257_create_body_needs_a_good_key_and_never_trusts_the_caller_for_who_he_is() {
+        let input = json!({ "domain_id": "d", "local": "Nauman", "display_name": "Nauman S", "signin": true, "idempotency_key": "key-0123456789abcdef",
+                            "p_actor": "someone-else", "org_id": "another-org" });
+        let b = company_create_body("org-1", "me-1", &input).unwrap();
+        assert_eq!(b["p_org"], "org-1");
+        assert_eq!(b["p_actor"], "me-1", "the maker is the signed-in person, never a field of the request");
+        assert_eq!(b["p_key"], "key-0123456789abcdef");
+        assert_eq!(b["p_signin"], true);
+        assert!(company_create_body("o", "m", &json!({ "domain_id": "d", "local": "x" })).is_none(), "REFUSED: no key");
+        assert!(company_create_body("o", "m", &json!({ "idempotency_key": "short" })).is_none(), "REFUSED: a malformed key");
+        let quiet = company_create_body("o", "m", &json!({ "idempotency_key": "key-0123456789abcdef", "signin": "yes" })).unwrap();
+        assert_eq!(quiet["p_signin"], false, "the switch is on only for a real true");
+    }
+
+    #[test]
+    fn e257_the_message_id_of_the_welcome_mail_never_leaves_the_server() {
+        let v = company_public(json!({ "ok": true, "address": "a@b.example", "welcome_mid": "setup.x@anexomail.com", "welcome_state": "sent" }));
+        assert!(v.get("welcome_mid").is_none() && v["welcome_state"] == "sent" && v["address"] == "a@b.example");
+        assert_eq!(company_public(Value::Null), Value::Null);
     }
 }

@@ -20362,6 +20362,118 @@
    "must": "The work stopped at **row 12, P9 AW-ONB, sub-phase S1 (AW-DOMAIN-SETUP), Domains steps 3 and 4**",
    "status": "ok",
    "why": "his saved lines matched with the repo; the exact restart point is written"
+  },
+  {
+   "id": "BL-AWAM-AUTH-118",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "create or replace function public.company_account_create257(",
+   "status": "ok",
+   "why": "AUTH-70: ONE button = ONE server call = ONE transaction (mailbox with the maker as owner, sign-in name, welcome record, ledger line, or nothing)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-119",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "raise exception using errcode = 'P0A57', message = 'refused';",
+   "status": "ok",
+   "why": "AUTH-70: a refused part undoes the whole inner block; nothing is left half made (proven in the selftest by a forced sign-in refusal)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-120",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "return public.company_answer257(false, 'key_reused');",
+   "status": "ok",
+   "why": "RULE 52 web finding (IETF Idempotency-Key draft-09): the same key with other details is refused (422)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-121",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "return public.company_answer257(false, 'key_in_use');",
+   "status": "ok",
+   "why": "RULE 52 web finding: a retry while the first call still runs is a conflict (409), it never waits and never runs twice"
+  },
+  {
+   "id": "BL-AWAM-AUTH-122",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "select min(m.created_at) into found_at from public.mail_messages m where m.message_id = s.welcome_mid and m.org_id = p_org",
+   "status": "ok",
+   "why": "AUTH-71: the delivery tick is proven by the welcome mail itself in the new mailbox, never by the sender's word"
+  },
+  {
+   "id": "BL-AWAM-AUTH-123",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "create or replace function public.company_signin_pre257(",
+   "status": "ok",
+   "why": "AUTH-68 / AUTH-77: the sign-in switch only on the four Business packages; every pre-condition known before anything is written"
+  },
+  {
+   "id": "BL-AWAM-AUTH-124",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "if d.status <> 'verified' or not (d.txt_ok and d.mx_ok and d.spf_ok and d.dkim_ok and d.dmarc_ok) then",
+   "status": "ok",
+   "why": "AUTH-69: the form works only on a domain with all five ticks green"
+  },
+  {
+   "id": "BL-AWAM-AUTH-125",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "create or replace function public.company_local_canon257(",
+   "status": "ok",
+   "why": "loophole closed: a look-alike of an existing company address (n.auman vs nauman) is refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-126",
+   "file": "docs/cursor-work/sql/E257_company_account_one_transaction.sql",
+   "must": "when btrim(p_name) ~ '[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]' then 'display_bad'",
+   "status": "ok",
+   "why": "loophole closed: invisible and direction-changing characters in a display name are refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-127",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "pub fn welcome_mail(",
+   "status": "ok",
+   "why": "AUTH-70: the welcome mail (also the delivery test); ASCII headers from checked values, the display name only in the body (no header injection)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-128",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "matches!(proc, \"mail.company.offer\" | \"mail.company.check\" | \"mail.company.create\" | \"mail.company.state\" | \"mail.company.retry\")",
+   "status": "ok",
+   "why": "the five doors live in the installed dnsauth module (the installer never replaces the live main.rs)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-129",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "pub fn idem_key(raw: &str) -> Option<String> {",
+   "status": "ok",
+   "why": "RULE 52 web finding: the request key in the one accepted shape; the RFC 9651 String form is unwrapped"
+  },
+  {
+   "id": "BL-AWAM-AUTH-130",
+   "file": "src/components/app/domains/CompanyAccountStep.tsx",
+   "must": "{t(CREATE_BUTTON)}",
+   "status": "ok",
+   "why": "AUTH-65 / AUTH-66 / AUTH-67: step 3 form inside the Domains page with the approved button words"
+  },
+  {
+   "id": "BL-AWAM-AUTH-131",
+   "file": "src/components/app/domains/CompanyAccountStep.tsx",
+   "must": "function FinishCard({ setupId }: { setupId: string }) {",
+   "status": "ok",
+   "why": "AUTH-71: the finish card with four live ticks and Retry"
+  },
+  {
+   "id": "BL-AWAM-AUTH-132",
+   "file": "src/components/app/domains/CompanyAccountStep.tsx",
+   "must": "function TeamStep({ domains }: { domains: { id: string; domain: string }[] }) {",
+   "status": "ok",
+   "why": "AUTH-72: step 4, an invitation per person, own passkey, never a password"
+  },
+  {
+   "id": "BL-AWAM-AUTH-133",
+   "file": "src/lib/company-account-pure.ts",
+   "must": "export const HELP_LINE = \"Need help? Write to resolved@anexomail.com\";",
+   "status": "ok",
+   "why": "AUTH-74: help line with the support address as text"
   }
  ]
 }

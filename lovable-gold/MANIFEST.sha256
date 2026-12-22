@@ -360,6 +360,8 @@ d9b8d1afba41f1726af2ed053d5b0dbf9486c9035e38137ca5be5220c5c680ed  awam/src/compo
 0c163d1689866631aa7bbd6399b31b57ec52a83fbe576dcd122eb35976b244f4  awam/src/components/app/dashboard/PremiumDashClock.tsx
 aa2fdac16a9d78aeb71e185bdfb090a43153871a7c883c82e1afb82ed8454d22  awam/src/components/app/dashboard/SetupChecklist.tsx
 7575770735326ffe51d6bd4e71eeafb1b7ab43be219743a00386c9b17d59d26d  awam/src/components/app/dashboard/TeamTime.tsx
+5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/domains/00-FOUNDER-TECH-RULE.md
+7e16fafd59ef3a3a9bc6e83930c39f321b8d778b8aa5bb4d0b763535329c5126  awam/src/components/app/domains/CompanyAccountStep.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/files/00-FOUNDER-TECH-RULE.md
 68e1fbdeb8e34251345b4b4ec3a281445e6432e29355d8ac72251d85e42bd591  awam/src/components/app/files/AttachmentChip.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mail/00-FOUNDER-TECH-RULE.md
@@ -649,6 +651,9 @@ c5b79d3cb878dfb712f5c94f0a62140f5a1269db84a2da500b45003e2672f7fc  awam/src/lib/c
 c9402c27a223b60ac7906e44c4eb3a4a86793241fb71d7e4a1bfd74fb499017f  awam/src/lib/clock-sync.ts
 d25462c1dfe7081a1b99e03355145e997578582da7f9a8cf2e0b9adc523c4f62  awam/src/lib/coming-soon-pure.ts
 6b1dfc37d47dc733f7d6794bb3ebc2bde5ac1cda2b5d0ef1d3336e0df2944e1d  awam/src/lib/coming-soon.test.ts
+af449b197ea31b6936a73681da6ab057d89f35502804d397b7da624b24d03546  awam/src/lib/company-account-pure.test.ts
+95945b894811b5859ea582e90690a6ba72ef0503149eb6d03baf896c18258605  awam/src/lib/company-account-pure.ts
+ea58ab40cfddadf8bebdbebc1cf98a45ba9d8fc5460b80d5836ed7afd8411d25  awam/src/lib/company-account.ts
 520932e296eb2a8c78d8cc5e6e16da33314d3b1bb028ce1d163ae163e685182d  awam/src/lib/compose.ts
 b0615264d021d4f1fa4f793731a0a461f63c2dbf6a8bdede26e9ff25aebbbd16  awam/src/lib/contacts-import.ts
 1921f286f06462693b7c268813194b0b4446c86c2960a657444b4cc206585c9d  awam/src/lib/contacts.ts
@@ -892,7 +897,7 @@ b70f9ecf172d87f6cafef4e389f293f62e0fbde21acfa4051d2222f0faa0e211  awam/src/route
 ee685a7357119441ad8e89a0a1af896b5e776316c406c45d00275f486eb8d591  awam/src/routes/app.crm.tasks.tsx
 8beddac9d861319575291b34163476698d90a815b5c1c721530a7911c791294e  awam/src/routes/app.crm.tsx
 99714621bc64f5727dc3f3382110e70d92f3ab4dc6b4d21598e492dd73846ba2  awam/src/routes/app.devices.tsx
-bfbc54e19250bec7c607a4485cfde156e82d1e8b5182274851c5943d6e080131  awam/src/routes/app.domains.tsx
+01b68bddee3c6aa2b1e8d2643556e0e07925bab259f940abfd2535241a6d3f5d  awam/src/routes/app.domains.tsx
 4a454b0a615576b6fa5df7093b94b2c5fb22c129150410804906cf119d88f1c8  founder/src/routes/app.founder.tsx
 1181111214d1d39b85e60840177cf81fdc9d87ca6f3169da65c0fb3584b715c3  founder/src/routes/app.founder_.admin.tsx
 9ec21d2fb75db7f8c79a1e7469db50283b0773594ac212cc70ff381a1560b718  founder/src/routes/app.founder_.ai.arena.tsx
