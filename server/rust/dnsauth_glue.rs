@@ -533,7 +533,7 @@ pub fn company_owns(proc: &str) -> bool {
 pub fn max_owns(proc: &str) -> bool {
     matches!(
         proc,
-        "mail.threads" | "mail.max.read" | "mail.max.labels.create" | "mail.max.labels.rename" | "mail.max.labels.delete" | "mail.max.flag" | "mail.max.counts" | "mail.max.subs" | "mail.max.unsubscribe"
+        "mail.threads" | "mail.max.read" | "mail.max.labels.create" | "mail.max.labels.rename" | "mail.max.labels.delete" | "mail.max.flag" | "mail.max.counts" | "mail.max.subs" | "mail.max.unsubscribe" | "mail.max.nudges"
     )
 }
 
@@ -729,6 +729,14 @@ async fn max_mailbox(proc: &str, me: &crate::MailMe, input: &Value) -> Resp {
         }
         "mail.max.counts" => max_door("mail_max_counts263", json!({ "p_org": org, "p_user": me.id })).await,
         "mail.max.subs" => max_door("mail_max_subs263", json!({ "p_org": org, "p_user": me.id })).await,
+        // his 23 Dec 2026 02:18 list: mails you sent that got no answer for N days (default 3, 1 to 14), E264 mail_nudges264
+        "mail.max.nudges" => {
+            let days = input.get("days").and_then(|v| v.as_i64()).unwrap_or(3);
+            if !(1..=14).contains(&days) {
+                return max_fail(StatusCode::BAD_REQUEST, "bad_days", "Choose between 1 and 14 days.");
+            }
+            max_door("mail_nudges264", json!({ "p_org": org, "p_user": me.id, "p_email": me.email, "p_days": days })).await
+        }
         "mail.max.unsubscribe" => {
             let id = st("id");
             if !dc::max_uuid_ok(&id) {
@@ -1611,7 +1619,7 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
 mod tests {
     #[test]
     fn max_mailbox_doors_and_row_shape() {
-        assert!(max_owns("mail.threads") && max_owns("mail.max.read") && max_owns("mail.max.labels.delete") && max_owns("mail.max.counts") && max_owns("mail.max.subs") && max_owns("mail.max.unsubscribe") && max_owns("mail.max.flag"));
+        assert!(max_owns("mail.threads") && max_owns("mail.max.read") && max_owns("mail.max.labels.delete") && max_owns("mail.max.counts") && max_owns("mail.max.subs") && max_owns("mail.max.unsubscribe") && max_owns("mail.max.flag") && max_owns("mail.max.nudges"));
         assert!(!max_owns("mail.move") && !max_owns("mail.max") && !max_owns("mail.threadsx"));
         let row = max_thread_item(&json!({"id": "a", "subject": "Hi", "mailbox_address": "x@y.z", "starred": true, "has_attachments": true}), vec![json!("Contracts")]);
         assert_eq!(row["account_address"], "x@y.z");

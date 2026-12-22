@@ -23,7 +23,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 type Resp = axum::response::Response;
 
 pub fn owns(proc: &str) -> bool {
-    matches!(proc, "mail.send" | "mail.schedule" | "mail.schedule.cancel" | "mail.footer.get" | "org.mailboxes.list" | "org.mailboxes.create")
+    matches!(proc, "mail.send" | "mail.schedule" | "mail.schedule.cancel" | "mail.footer.get" | "mail.footer.set" | "org.mailboxes.list" | "org.mailboxes.create")
 }
 
 fn fail(status: StatusCode, code: &str) -> Resp {
@@ -47,7 +47,7 @@ fn now_secs() -> i64 {
 // template, noscript, form and textarea is dropped with the tag. Any other tag is dropped and its text kept. Text keeps its entities;
 // a stray < or > becomes &lt; or &gt;. Above 1 MiB the formatted part is dropped and the plain text is sent (it is always there).
 const HTML_MAX: usize = 1_048_576;
-const HTML_KEEP: &[&str] = &["strong", "b", "em", "i", "u", "code", "a", "ul", "ol", "li", "blockquote", "p", "br", "div", "span"];
+const HTML_KEEP: &[&str] = &["strong", "b", "em", "i", "u", "s", "code", "a", "ul", "ol", "li", "blockquote", "p", "br", "hr", "div", "span", "h3", "table", "thead", "tbody", "tr", "th", "td"];
 const HTML_DROP_ALL: &[&str] = &["script", "style", "iframe", "object", "embed", "svg", "math", "template", "noscript", "form", "textarea", "title", "head"];
 
 fn html_attr_href(tag: &str) -> Option<String> {
@@ -103,14 +103,14 @@ pub(crate) fn mail_html_clean(input: &str) -> Option<String> {
                     continue;
                 }
                 if !HTML_KEEP.contains(&name.as_str()) { continue; }
-                if closing { if name != "br" { out.push_str(&format!("</{name}>")); } continue; }
+                if closing { if name != "br" && name != "hr" { out.push_str(&format!("</{name}>")); } continue; }
                 if name == "a" {
                     match html_attr_href(t) {
                         Some(h) => out.push_str(&format!("<a href=\"{h}\" rel=\"noopener noreferrer\">")),
                         None => out.push_str("<a>"),
                     }
-                } else if name == "br" {
-                    out.push_str("<br>");
+                } else if name == "br" || name == "hr" {
+                    out.push_str(&format!("<{name}>"));
                 } else {
                     out.push_str(&format!("<{name}>"));
                 }
@@ -194,7 +194,44 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value, headers: &HeaderMa
             Ok(v) => crate::ok(v).into_response(),
             Err(_) => crate::ok(json!({ "ok": false, "reason": "not_ready" })).into_response(),
         },
+        // his 23 Dec 2026 02:5x word: the screen that sets the company footer (Business Max). Owner or admin only (checked in E264),
+        // dry run first unless apply is true; plain text, 1 to 2000 characters, an empty text removes it.
+        "mail.footer.set" => {
+            let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": me.id, "_email": me.email }))
+                .await
+                .ok()
+                .and_then(|v| v.as_str().map(|s| s.to_string()))
+                .unwrap_or_default();
+            if plan != "business_max" {
+                return crate::err(StatusCode::FORBIDDEN, "feature_not_available", "The company footer is included in Business Max.").into_response();
+            }
+            let text = input.get("text").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            if text.chars().count() > 2000 {
+                return crate::err(StatusCode::BAD_REQUEST, "bad_footer", "The footer can be at most 2000 characters.").into_response();
+            }
+            let locked = input.get("locked").and_then(|v| v.as_bool()).unwrap_or(true);
+            let apply = input.get("apply").and_then(|v| v.as_bool()).unwrap_or(false);
+            match crate::sb_rpc("mail_footer_set264", json!({ "_user": me.id, "_body": text, "_locked": locked, "_apply": apply })).await {
+                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+                Ok(v) => {
+                    let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or("not_allowed").to_string();
+                    let (code, words) = footer_refusal(&reason);
+                    crate::err(code, &reason, words).into_response()
+                }
+                Err(_) => crate::err(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This part is being set up. Please try again in a minute.").into_response(),
+            }
+        }
         _ => fail(StatusCode::NOT_IMPLEMENTED, "use_bun_fallback"),
+    }
+}
+
+/// Plain words for a refusal of the footer door (E264 mail_footer_set264 reasons).
+pub(crate) fn footer_refusal(reason: &str) -> (StatusCode, &'static str) {
+    match reason {
+        "not_allowed" => (StatusCode::FORBIDDEN, "Only the owner or an admin of your company can change the footer."),
+        "bad_footer" => (StatusCode::BAD_REQUEST, "Use plain text only (no < or >), at most 2000 characters."),
+        "no_company" => (StatusCode::NOT_FOUND, "Your company was not found."),
+        _ => (StatusCode::BAD_REQUEST, "The footer could not be saved."),
     }
 }
 
@@ -1035,6 +1072,9 @@ async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc:
 mod tests {
     #[test]
     fn e264_company_footer_is_added_once_and_never_inside_a_lock() {
+        assert_eq!(footer_refusal("not_allowed").0, StatusCode::FORBIDDEN);
+        assert_eq!(footer_refusal("bad_footer").0, StatusCode::BAD_REQUEST);
+        assert!(!footer_refusal("anything").1.is_empty());
         assert_eq!(super::with_footer("Hi", ""), "Hi");
         assert_eq!(super::with_footer("Hi\n", "Acme Ltd."), "Hi\n\n-- \nAcme Ltd.");
         let twice = super::with_footer(&super::with_footer("Hi", "Acme Ltd."), "Acme Ltd.");
@@ -1066,7 +1106,7 @@ mod tests {
 
     #[test]
     fn owns_only_b3_procs() {
-        assert!(owns("mail.send") && owns("mail.schedule") && owns("mail.schedule.cancel") && owns("mail.footer.get") && owns("org.mailboxes.list") && owns("org.mailboxes.create"));
+        assert!(owns("mail.send") && owns("mail.schedule") && owns("mail.schedule.cancel") && owns("mail.footer.get") && owns("mail.footer.set") && owns("org.mailboxes.list") && owns("org.mailboxes.create"));
         assert!(!owns("mail.addresses.remove") && !owns("auth.passkey.list"));
     }
 

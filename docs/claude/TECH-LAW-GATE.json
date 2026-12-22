@@ -21819,6 +21819,22 @@
   {"id": "BL-AWAM-AUTH-329", "file": "src/components/app/mail/max/MaxComposeGuards.tsx", "must": "new BroadcastChannel(`ax-draft-${draftId}`)", "status": "ok", "why": "his 02:18 list P0: same draft open in another tab"},
   {"id": "BL-AWAM-AUTH-330", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "create or replace function public.mail_footer_set264(", "status": "ok", "why": "his 02:18 list P1: company footer door, owner or admin, SHA-256 AND SHA-512 history"},
   {"id": "BL-AWAM-AUTH-331", "file": "server/rust/mail_glue.rs", "must": "pub(crate) fn with_footer(body: &str, footer: &str) -> String {", "status": "ok", "why": "his 02:18 list P1: the server adds the locked footer after the hold"},
-  {"id": "BL-AWAM-AUTH-332", "file": "src/lib/schedule-presets.ts", "must": "export function zoneLabel(", "status": "ok", "why": "his 02:18 list P2: send-later times with the time zone"}
+  {"id": "BL-AWAM-AUTH-332", "file": "src/lib/schedule-presets.ts", "must": "export function zoneLabel(", "status": "ok", "why": "his 02:18 list P2: send-later times with the time zone"},
+{"id": "BL-AWAM-AUTH-333", "file": "docs/cursor-work/server/sql-run.sh", "must": "' [|] f$| [|] FAIL$'", "status": "ok", "why": "runner stops on a text FAIL row"},
+{"id": "BL-AWAM-AUTH-334", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "revoke insert, update, delete, truncate, references, trigger on table public.mail_scheduled from anon, authenticated", "status": "ok", "why": "no client write right on the scheduled hold"},
+{"id": "BL-AWAM-AUTH-335", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "function public.mail_nudges264", "status": "ok", "why": "3 day no reply door"},
+{"id": "BL-AWAM-AUTH-336", "file": "server/rust/dnsauth_glue.rs", "must": "mail.max.nudges", "status": "ok", "why": "nudge door in the engine"},
+{"id": "BL-AWAM-AUTH-337", "file": "server/rust/mail_glue.rs", "must": "mail.footer.set", "status": "ok", "why": "footer set door, Business Max"},
+{"id": "BL-AWAM-AUTH-338", "file": "src/components/app/mail/max/MaxFooterSettings.tsx", "must": "mail.footer.set", "status": "ok", "why": "footer screen"},
+{"id": "BL-AWAM-AUTH-339", "file": "src/components/app/mail/max/MaxNudges.tsx", "must": "mail.max.nudges", "status": "ok", "why": "nudge strip"},
+{"id": "BL-AWAM-AUTH-340", "file": "src/lib/slash-blocks.ts", "must": "SLASH_BLOCKS", "status": "ok", "why": "slash block menu"},
+{"id": "BL-AWAM-AUTH-341", "file": "src/lib/mail-security-badges.ts", "must": "mailSecurityBadges", "status": "ok", "why": "S/MIME and PGP badges"},
+{"id": "BL-AWAM-AUTH-342", "file": "server/rust/attachup_glue.rs", "must": "pub async fn wt_serve", "status": "ok", "why": "upload over WebTransport"},
+{"id": "BL-AWAM-AUTH-343", "file": "server/rust/attachup_glue.rs", "must": "part_hash_mismatch", "status": "ok", "why": "every part checked with SHA-256"},
+{"id": "BL-AWAM-AUTH-344", "file": "server/rust/attachup_core.rs", "must": "pub fn plan_ok", "status": "ok", "why": "chunked upload from Business only"},
+{"id": "BL-AWAM-AUTH-345", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "attachup_glue::wt_wants", "status": "ok", "why": "installer joins /wt/upload"},
+{"id": "BL-AWAM-AUTH-346", "file": "src/lib/chunked-upload.ts", "must": "/wt/upload", "status": "ok", "why": "browser sends parts over QUIC"},
+{"id": "BL-AWAM-AUTH-347", "file": "src/lib/mail-attachments.ts", "must": "useChunked(limits?.plan, file.size)", "status": "ok", "why": "Basic and Pro keep the single upload"},
+{"id": "BL-AWAM-AUTH-348", "file": "src/lib/max-skin-pure.ts", "must": "inset:-30%;z-index:-1", "status": "ok", "why": "ambient light behind the content"}
 ]
 }

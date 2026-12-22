@@ -10,6 +10,7 @@ import { InlineReply } from "@/components/app/mail/InlineReply";
 import { QuoteInChat } from "@/components/app/mail/QuoteInChat";
 import { SafeMailBody } from "@/components/app/mail/SafeMailBody";
 import { LockedMailBody } from "@/components/app/mail/LockedMailBody";
+import { MailSecurityBadges } from "@/components/app/mail/MailSecurityBadges";
 import { isLockedBody } from "@/lib/mail-device-key";
 import { ThreadHeaderActions } from "@/components/app/mail/ThreadHeaderActions";
 import { ThreadInsights } from "@/components/app/mail/ThreadInsights";
@@ -291,6 +292,7 @@ function MailMessage({
         </p>
       )}
 
+      <MailSecurityBadges message={message} />
       <div ref={bodyRef}>
         {isLockedBody(message.body_text) ? (
           // AW-PQC N2: a locked mail is opened only here, on this device (demo v3 words)

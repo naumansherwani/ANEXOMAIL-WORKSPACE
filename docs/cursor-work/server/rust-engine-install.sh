@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -310,6 +310,17 @@ CFG={
               '        .layer(axum::middleware::from_fn(ansign_glue::mw))\n        .layer(cors);\n',
               'router: answer signing middleware cors se andar', 'ansign_glue::mw')
            ]},
+ # attachup (his 23 Dec 2026 02:18 list, 02:5x word): POST /file/attach/part = the 250 MB upload in parts of 8 MiB with resume; the joined
+ # file goes through attach_glue::upload (same cap, type policy, ClamAV, SHA-256, register). Needs the attach module first. Koi SQL nahi.
+ "attachup": {"public": False, "label": "attachup", "procs": [], "need_mods": ["attach_core"],
+              "late_replace": [
+             ('    let Ok(request) = incoming.await else { return };\n',
+              '    let Ok(request) = incoming.await else { return };\n    if attachup_glue::wt_wants(request.path()) {\n        return attachup_glue::wt_serve(request).await;\n    }\n',
+              'wt_session: /wt/upload ko attachup_glue ko do', 'attachup_glue::wt_wants(request.path())')
+           ],
+              "route_marker": "attachup_glue::part",
+              "route_after": '.route("/file/attach/get", get(attach_glue::download))',
+              "route_add": '.route("/file/attach/part", post(attachup_glue::part))'},
  # attach (G38): bheji jane wali mail ke attachments (stream upload, org-ke-andar SHA-256 dedup, clamd, quota). SQL E48 PEHLE.
  # Routes: POST /file/attach (upload), GET /file/attach/get?id= (download). Thread read ka `url` (jo server ka disk_path de deta tha) band + `stored` flag.
  "attach": {"public": False, "label": "attach",    "procs": ['"mail.attach.limits"','"mail.attach.remove"'],
@@ -823,6 +834,13 @@ for m in $MODS; do
         *'"unauthorized"'*) echo "   -> calrec: Rust ne calendar.cost.report pakda (nakli login 401 = theek).";;
         *procedure_not_in_rust*|*unknown_proc*) echo "   -> calrec: Rust ne proc NAHI pakda — patch/build dobara dekhein";;
         *) echo "   -> calrec: jawab upar dekhein";;
+      esac;;
+    attachup)
+      r3="$(curl -s -m 8 -w ' [HTTP %{http_code}]' -X POST -H 'authorization: Bearer not-a-real-token' --data-binary 'x' "$RPC/file/attach/part" 2>/dev/null)"
+      echo "   POST /file/attach/part (nakli token): $r3"
+      case "$r3" in
+        *'[HTTP 401]'*) echo "   -> attachup: Rust ne /file/attach/part pakda (nakli login 401 = theek).";;
+        *) echo "   -> attachup: jawab upar dekhein";;
       esac;;
     meterx)
       r="$(probe dashboard.transfer '{"input":{}}')"

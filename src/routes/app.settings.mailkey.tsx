@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { MaxFooterSettings } from "@/components/app/mail/max/MaxFooterSettings";
 import { MaxMailKey } from "@/components/app/mailkey/MaxMailKey";
 import { PremiumMailKey } from "@/components/app/mailkey/PremiumMailKey";
 import { useAuth } from "@/lib/auth";
@@ -14,7 +15,13 @@ export const Route = createFileRoute("/app/settings/mailkey")({
 function MailKeyPage() {
   const { session, organisation } = useAuth();
   const { billed } = surfaceFromSession(session?.user, organisation?.slug);
-  if (isMaxPlan(billed)) return <MaxMailKey />;
+  if (isMaxPlan(billed))
+    return (
+      <>
+        <MaxMailKey />
+        <MaxFooterSettings />
+      </>
+    );
   if (isPremiumPlan(billed)) return <PremiumMailKey />;
   return <p className="px-6 py-8 text-[15px] font-semibold">This page is not part of your plan</p>;
 }

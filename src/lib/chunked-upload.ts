@@ -1,0 +1,121 @@
+// The network half of the big-file upload (rules in chunked-upload-pure.ts, server in server/rust/attachup_glue.rs).
+// Road 1: WebTransport /wt/upload, one QUIC stream per part, 4 in parallel. Road 2: POST /file/attach/part (HTTP/3).
+// A part that fails is sent again (up to 4 tries); the server keeps the parts it already has.
+import { ApiError } from "@/lib/api";
+import { PARALLEL_PARTS, partCount, partRange, wtFrame } from "@/lib/chunked-upload-pure";
+import { attachErrorText } from "@/lib/mail-attachments-core";
+import { wtBaseUrl } from "@/lib/wt-url";
+
+type Answer = { status: number; body: any };
+export type ChunkedResult = { id: string; filename: string; size_bytes: number; deduped: boolean; scanned: boolean };
+
+const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+
+async function openWt(): Promise<any | null> {
+  const base = wtBaseUrl();
+  const Ctor = (globalThis as any).WebTransport;
+  if (!base || !Ctor) return null;
+  try {
+    const wt = new Ctor(`${base}/wt/upload`);
+    await Promise.race([wt.ready, new Promise((_, no) => setTimeout(() => no(new Error("wt timeout")), 4000))]);
+    return wt;
+  } catch {
+    return null;
+  }
+}
+
+async function overWt(wt: any, header: Record<string, string>, bytes: Uint8Array): Promise<Answer> {
+  const stream = await wt.createBidirectionalStream();
+  const writer = stream.writable.getWriter();
+  await writer.write(wtFrame(header, bytes));
+  await writer.close();
+  const text = await new Response(stream.readable).text();
+  return JSON.parse(text) as Answer;
+}
+
+async function overHttp(api: string, header: Record<string, string>, bytes: Uint8Array, signal?: AbortSignal): Promise<Answer> {
+  const res = await fetch(`${api}/file/attach/part`, { method: "POST", headers: header, body: bytes as unknown as BodyInit, signal });
+  const body = await res.json().catch(() => null);
+  return { status: res.status, body };
+}
+
+/** `null` = this server or plan has no chunked road: the caller uses the single upload as before. */
+export async function chunkedUpload(
+  api: string,
+  token: string,
+  file: File,
+  opts: { onProgress?: (pct: number) => void; signal?: AbortSignal } = {},
+): Promise<ChunkedResult | null> {
+  const id = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  const parts = partCount(file.size);
+  let wt = await openWt();
+  let received = 0;
+  let finished: ChunkedResult | null = null;
+  let unavailable = false;
+
+  const sendPart = async (i: number): Promise<void> => {
+    const [from, to] = partRange(i, file.size);
+    const bytes = new Uint8Array(await file.slice(from, to).arrayBuffer());
+    const header: Record<string, string> = {
+      authorization: `Bearer ${token}`,
+      "x-upload-id": id,
+      "x-part": String(i),
+      "x-parts": String(parts),
+      "x-total-bytes": String(file.size),
+      "x-file-name": encodeURIComponent(file.name),
+      "x-file-type": file.type || "application/octet-stream",
+      "x-part-sha256": hex(await crypto.subtle.digest("SHA-256", bytes)),
+    };
+    let last: Answer | null = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (opts.signal?.aborted) throw new ApiError("Cancelled.", 0, "aborted");
+      try {
+        last = wt ? await overWt(wt, header, bytes) : await overHttp(api, header, bytes, opts.signal);
+      } catch {
+        // a broken QUIC session falls to HTTP/3 for the rest of this file
+        wt = null;
+        last = null;
+      }
+      const data = last?.body?.result?.data;
+      if (data?.id) {
+        finished = data as ChunkedResult;
+        return;
+      }
+      if (last && last.status >= 200 && last.status < 300) {
+        opts.onProgress?.(Math.min(99, Math.round((++received / parts) * 100)));
+        return;
+      }
+      const code: string | undefined = last?.body?.error?.code;
+      if (last && (last.status === 404 || code === "chunked_not_in_plan")) {
+        unavailable = true;
+        return;
+      }
+      if (code === "assembling") return; // another part of this file is joining it
+      if (last && last.status < 500 && !["part_hash_mismatch", "bad_part", "upload_stalled", "upload_aborted"].includes(code ?? "")) {
+        throw new ApiError(attachErrorText(code, last.body?.error?.message ?? "", last.body?.error?.limit_bytes), last.status, code);
+      }
+      await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
+    }
+    throw new ApiError("The upload could not be completed. Check your connection and try again.", last?.status ?? 0, "network");
+  };
+
+  try {
+    // the first part alone: it tells whether this road exists for this server and plan
+    await sendPart(0);
+    if (unavailable) return null;
+    let next = 1;
+    const worker = async () => {
+      while (next < parts) await sendPart(next++);
+    };
+    await Promise.all(Array.from({ length: PARALLEL_PARTS }, worker));
+  } finally {
+    try {
+      wt?.close();
+    } catch {
+      /* already closed */
+    }
+  }
+  if (!finished) throw new ApiError("The upload could not be completed. Please try again.", 0, "network");
+  opts.onProgress?.(100);
+  return finished;
+}

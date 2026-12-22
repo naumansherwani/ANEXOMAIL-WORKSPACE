@@ -76,7 +76,12 @@ export function maxSkinCss(): string {
     // HIS WORD 10 Dec 20:00: the running light travels ON the line the header already has (the bottom border of the top bar), not along the screen edge.
     `${SCOPE} ${TOPLINE}{position:relative}`,
     `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));animation:axmx-run 5s linear infinite}`,
-    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:4;pointer-events:none;opacity:1;mix-blend-mode:screen;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.35),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.22),transparent),radial-gradient(40% 40% at 60% 85%,rgba(74,58,154,.35),transparent),radial-gradient(45% 8% at 50% 82%,rgba(255,170,70,.4),transparent);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
+    // HIS WORD 23 Dec 2026 02:5x (photo): the bottom colours hurt the eyes. Hub pattern (DeskShell .dsk-glow): the ambient light lies BEHIND
+    // the content (z-index -1, no blend over text), the amber is only a soft corner at the bottom right, the violet is quiet; colours unchanged.
+    `${SCOPE}{background:transparent}`,
+    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;opacity:1;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.22),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.12),transparent),radial-gradient(40% 40% at 60% 85%,rgba(74,58,154,.14),transparent),radial-gradient(34% 22% at 88% 96%,rgba(255,170,70,.10),transparent 70%);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
+    `${SCOPE} .ax-fx-blob{opacity:.08}`,
+    `${SCOPE} .ax-fx-edge{opacity:.32}`,
     `@keyframes axmx-run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}`,
     `@keyframes axmx-drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}`,
     `@media (prefers-reduced-motion:reduce){${SCOPE} ${TOPLINE}::after,${SCOPE}::after{animation:none}}`,
@@ -167,6 +172,19 @@ export function maxComposeCss(): string[] {
     `${C} [data-ax-richbox] ul{list-style:disc;padding-left:22px}`,
     `${C} [data-ax-richbox] ol{list-style:decimal;padding-left:22px}`,
     `${C} [data-ax-richbox] code{padding:1px 5px;border-radius:6px;background:rgba(143,184,255,.12);font-size:13px}`,
+    // the "/" block menu and its blocks (his 23 Dec 2026 02:18 list)
+    `${C} [data-ax-rich]{position:relative}`,
+    `${C} [data-ax-richbox] h3{margin:8px 0 4px;font-size:17px;font-weight:700;color:#F2F6FD}`,
+    `${C} [data-ax-richbox] hr{margin:12px 0;border:0;border-top:1px solid rgba(143,184,255,.3)}`,
+    `${C} [data-ax-richbox] table{margin:8px 0;border-collapse:collapse;width:100%;max-width:520px;font-size:14px}`,
+    `${C} [data-ax-richbox] th,${C} [data-ax-richbox] td{border:1px solid rgba(143,184,255,.25);padding:6px 10px;text-align:left;vertical-align:top;min-width:60px}`,
+    `${C} [data-ax-richbox] th{background:rgba(143,184,255,.08);font-weight:600}`,
+    `${C} [data-ax-slash]{position:absolute;left:0;bottom:calc(100% - 40px);z-index:45;width:min(300px,100%);max-height:300px;overflow:auto;margin:0;padding:6px;list-style:none;background:#0E1D3D;border:1px solid rgba(143,184,255,.3);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55)}`,
+    `${C} [data-ax-slash] button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:44px;padding:6px 10px;border-radius:8px;text-align:left;color:#C9D6EE}`,
+    `${C} [data-ax-slash] button b{font-size:13px;color:#F2F6FD}`,
+    `${C} [data-ax-slash] button span{font-size:12px;color:#8FA3C8}`,
+    `${C} [data-ax-slash] [aria-selected="true"] button,${C} [data-ax-slash] button:hover{background:rgba(95,168,255,.18)}`,
+    `${C} [data-ax-slashhint]{display:block;margin-top:4px;font-size:11px;color:#6E83A8}`,
     `${C} [data-ax-presets]{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}`,
     `${C} [data-ax-zone]{flex-basis:100%;font-size:12px;color:#8FA3C8}`,
     `${C} [data-ax-guard]{margin:0;padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.45;color:#DCE6F7;background:rgba(143,184,255,.08);border:1px solid rgba(143,184,255,.18)}`,

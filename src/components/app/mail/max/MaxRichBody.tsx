@@ -3,9 +3,10 @@
 // always plain text, so nothing foreign (fonts, colours, images, scripts) can enter. The DOM is turned into mail HTML by the
 // allow-list walk in rich-mail-pure.ts (wall 1); the server cleans it again (wall 2). The plain twin keeps every other
 // compose feature working (drafts, the mail lock, the checks, the word count).
-import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
+import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import { Bold, Code, Italic, Link2, List, ListOrdered, Quote, Underline } from "lucide-react";
 import { richToHtml, richToText, safeHref, type RichNode } from "@/lib/rich-mail-pure";
+import { CHECK_BOX, filterBlocks, slashTrigger, todayWords, type SlashBlock, type SlashKey } from "@/lib/slash-blocks";
 
 export type MaxRichHandle = { insertText: (t: string) => void; focus: () => void; clear: () => void };
 
@@ -15,6 +16,8 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
   function MaxRichBody({ initialText, placeholder, onChange }, ref) {
     const box = useRef<HTMLDivElement | null>(null);
     const started = useRef(false);
+    // the "/" block menu (his 23 Dec 2026 02:18 list): open while the line before the caret ends with "/word"
+    const [slash, setSlash] = useState<{ items: SlashBlock[]; pick: number; len: number } | null>(null);
 
     const emit = useCallback(() => {
       const el = box.current;
@@ -41,6 +44,81 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
     const exec = (command: string, value?: string) => {
       box.current?.focus();
       document.execCommand(command, false, value);
+      emit();
+    };
+
+    /** Text of the current line before the caret (only inside this box). */
+    const lineBeforeCaret = (): string => {
+      const sel = window.getSelection();
+      const el = box.current;
+      if (!sel || !sel.rangeCount || !el || !el.contains(sel.anchorNode)) return "";
+      const node = sel.anchorNode;
+      if (!node || node.nodeType !== 3) return "";
+      return (node.textContent ?? "").slice(0, sel.anchorOffset).split("\n").pop() ?? "";
+    };
+
+    const checkSlash = () => {
+      const t = slashTrigger(lineBeforeCaret());
+      if (!t) { setSlash(null); return; }
+      const items = filterBlocks(t.query);
+      setSlash(items.length ? { items, pick: 0, len: t.length } : null);
+    };
+
+    /** Removes the typed "/query" and puts the chosen block in, built from DOM nodes (never an HTML string). */
+    const insertBlock = (key: SlashKey, len: number) => {
+      const el = box.current;
+      const sel = window.getSelection();
+      setSlash(null);
+      if (!el || !sel || !sel.rangeCount) return;
+      el.focus();
+      const r = sel.getRangeAt(0);
+      if (r.startContainer.nodeType === 3 && r.startOffset >= len) {
+        const del = document.createRange();
+        del.setStart(r.startContainer, r.startOffset - len);
+        del.setEnd(r.startContainer, r.startOffset);
+        del.deleteContents();
+      }
+      const put = (node: Node, caretInto?: Node) => {
+        const range = sel.getRangeAt(0);
+        range.insertNode(node);
+        const after = document.createRange();
+        if (caretInto) { after.selectNodeContents(caretInto); after.collapse(false); }
+        else { after.setStartAfter(node); after.collapse(true); }
+        sel.removeAllRanges();
+        sel.addRange(after);
+      };
+      if (key === "ul") { document.execCommand("insertUnorderedList"); }
+      else if (key === "ol") { document.execCommand("insertOrderedList"); }
+      else if (key === "quote") { document.execCommand("formatBlock", false, "blockquote"); }
+      else if (key === "date") { document.execCommand("insertText", false, todayWords()); }
+      else if (key === "h") {
+        const h = document.createElement("h3");
+        h.textContent = "Heading";
+        put(h, h);
+      } else if (key === "check") {
+        const ul = document.createElement("ul");
+        const li = document.createElement("li");
+        li.textContent = CHECK_BOX;
+        ul.appendChild(li);
+        put(ul, li);
+      } else if (key === "code") {
+        const c = document.createElement("code");
+        c.textContent = "code";
+        put(c, c);
+      } else if (key === "hr") {
+        put(document.createElement("hr"));
+      } else if (key === "table") {
+        const table = document.createElement("table");
+        const tb = document.createElement("tbody");
+        const head = document.createElement("tr");
+        ["Column 1", "Column 2"].forEach((t) => { const th = document.createElement("th"); th.textContent = t; head.appendChild(th); });
+        const row = document.createElement("tr");
+        let first: HTMLTableCellElement | null = null;
+        for (let i = 0; i < 2; i += 1) { const td = document.createElement("td"); td.appendChild(document.createElement("br")); row.appendChild(td); first = first ?? td; }
+        tb.append(head, row);
+        table.appendChild(tb);
+        put(table, first ?? undefined);
+      }
       emit();
     };
 
@@ -107,7 +185,8 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
           suppressContentEditableWarning
           data-ax-richbox=""
           data-placeholder={placeholder}
-          onInput={emit}
+          onInput={() => { emit(); checkSlash(); }}
+          onBlur={() => setSlash(null)}
           onPaste={(e) => {
             e.preventDefault();
             const t = e.clipboardData.getData("text/plain");
@@ -118,6 +197,20 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
             if (e.dataTransfer?.types?.includes("text/html")) e.preventDefault();
           }}
           onKeyDown={(e) => {
+            if (slash) {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const step = e.key === "ArrowDown" ? 1 : -1;
+                setSlash({ ...slash, pick: (slash.pick + step + slash.items.length) % slash.items.length });
+                return;
+              }
+              if (e.key === "Enter" || e.key === "Tab") {
+                e.preventDefault();
+                insertBlock(slash.items[slash.pick].key, slash.len);
+                return;
+              }
+              if (e.key === "Escape") { e.preventDefault(); setSlash(null); return; }
+            }
             if (!(e.ctrlKey || e.metaKey)) return;
             const k = e.key.toLowerCase();
             if (k === "b" || k === "i" || k === "u") {
@@ -126,6 +219,19 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
             }
           }}
         />
+        {slash ? (
+          <ul data-ax-slash="" role="listbox" aria-label="Insert a block">
+            {slash.items.map((b, i) => (
+              <li key={b.key} role="option" aria-selected={i === slash.pick}>
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); insertBlock(b.key, slash.len); }}>
+                  <b>{b.label}</b>
+                  <span>{b.hint}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <small data-ax-slashhint="">Type / for headings, checklists, tables and more</small>
       </div>
     );
   },

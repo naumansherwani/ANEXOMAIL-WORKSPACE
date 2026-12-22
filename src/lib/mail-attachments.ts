@@ -11,6 +11,8 @@ import { ApiError, sessionToken } from "@/lib/api";
 import { rpc } from "@/lib/rpc";
 import { kernelIfReady, getKernel } from "@/lib/kernel/boot";
 import { SNIFF } from "@/lib/kernel/kernel";
+import { chunkedUpload } from "@/lib/chunked-upload";
+import { PART_BYTES, useChunked } from "@/lib/chunked-upload-pure";
 import { attachErrorText, type AttachLimits } from "@/lib/mail-attachments-core";
 
 const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -52,6 +54,15 @@ export async function uploadAttachment(
     } catch (e) {
       if (e instanceof ApiError) throw e;
       /* kernel error => server ka faisla */
+    }
+  }
+  // Business and above, big file: parts over WebTransport (HTTP/3 fallback). Basic and Pro keep the single upload below.
+  const tok = sessionToken.get();
+  if (tok && file.size > PART_BYTES) {
+    const limits = await rpc<AttachLimitsResponse>("mail.attach.limits", {}).catch(() => null);
+    if (useChunked(limits?.plan, file.size)) {
+      const done = await chunkedUpload(BASE, tok, file, opts);
+      if (done) return done;
     }
   }
   return new Promise((resolve, reject) => {

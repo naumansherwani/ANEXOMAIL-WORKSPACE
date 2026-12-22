@@ -53,13 +53,16 @@ describe("Max look: the switch", () => {
     expect(css).toContain("@keyframes axmx-drift");
     expect(css).toContain("animation:axmx-run 5s linear infinite");
     expect(css).toContain("animation:axmx-drift 22s ease-in-out infinite alternate");
-    expect(css).toContain("rgba(255,170,70,.4)");
+    // his word 23 Dec 2026 02:5x: the bottom light lies behind the content (Hub pattern), never blended over text, amber only a soft corner
+    expect(css).toContain("radial-gradient(34% 22% at 88% 96%,rgba(255,170,70,.10),transparent 70%)");
+    expect(css).toContain(`body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]::after{content:"";position:fixed;inset:-30%;z-index:-1;`);
+    expect(css).not.toContain("rgba(255,170,70,.4)");
+    expect(css).not.toMatch(/business_max"\]::after\{[^}]*mix-blend-mode:screen/);
     expect(css).toContain("@media (prefers-reduced-motion:reduce)");
     for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]::after{display:none}`);
     // his word 10 Dec 20:00: the running light sits ON the header line, not on the screen edge; the aurora is as strong as in the demo
     expect(css).toContain(`body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-topbar]::after{content:"";position:absolute;left:0;right:0;bottom:-1px`);
     expect(css).not.toContain(`${MAX_SKIN_VALUE}"]::before`);
-    expect(css).toContain("opacity:1;mix-blend-mode:screen");
     for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-topbar]::after{animation:none}`);
     expect(require("node:fs").readFileSync("src/components/app/AppShell.tsx", "utf8")).toContain('data-ax-topbar=""');
     // his word 10 Dec 20:12: the light crosses the WHOLE line (a comet over a full-length base), not one corner
@@ -88,7 +91,7 @@ describe("Max look: colour tokens only, no widget touched, no technology claim",
     expect(css).not.toMatch(/content:"[^"]/);
     expect(css.toLowerCase()).not.toMatch(/rust|quic|webtransport|post-quantum|ml-dsa|tls|kernel|verified/);
     const classes = css.match(/\.[a-z][\w-]*/g) ?? [];
-    for (const c of classes) expect(c.startsWith(".axmx-tile")).toBe(true);
+    for (const c of classes) expect(c.startsWith(".axmx-tile") || c === ".ax-fx-blob" || c === ".ax-fx-edge").toBe(true);
   });
 });
 

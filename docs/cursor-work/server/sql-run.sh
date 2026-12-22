@@ -57,7 +57,7 @@ for n in "$@"; do
       out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -At -F ' | ' -f "$T" 2>&1)"; prc=$?
       echo "$out" | grep -v '^NOTICE' | sed 's/ | t$/ | OK/; s/ | f$/ | **FAIL**/'
       [ $prc -eq 0 ] || { echo "!! $n chal nahi saki"; rc=1; }
-      echo "$out" | grep -q ' | f$' && { echo "!! $n mein FAIL row hai"; rc=1; }
+      echo "$out" | grep -Eq ' [|] f$| [|] FAIL$' && { echo "!! $n mein FAIL row hai"; rc=1; }
       ;;
     *)
       alt=""; [ -z "$(head -n1 "$T")" ] && alt="$(tail -n +2 "$T" | sha256sum | cut -c1-16)"   # pehli khali line Rule 42 ne jodi — purani sha bhi pehchano
@@ -86,7 +86,7 @@ if [ $rc -eq 0 ] && [ -n "$APPLIED" ]; then
       echo "== CHECK_E65 (sirf padhta hai)"
       out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -At -F ' | ' -f "$T" 2>&1)"
       echo "$out" | grep -v '^NOTICE' | sed 's/ | t$/ | OK/; s/ | f$/ | **FAIL**/'
-      echo "$out" | grep -q ' | f$' && { echo "!! CHECK_E65 mein FAIL row hai"; rc=1; }
+      echo "$out" | grep -Eq ' [|] f$| [|] FAIL$' && { echo "!! CHECK_E65 mein FAIL row hai"; rc=1; }
     fi ;;
   esac
 fi
@@ -100,7 +100,7 @@ if [ "$AUTO" = 1 ] && [ $rc -eq 0 ]; then
     out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -At -F ' | ' -f "$T" 2>&1)"; prc=$?
     echo "$out" | grep -v '^NOTICE' | sed 's/ | t$/ | OK/; s/ | f$/ | **FAIL**/'
     [ $prc -eq 0 ] || { echo "!! CHECK_$num chal nahi saki"; rc=1; }
-    echo "$out" | grep -q ' | f$' && { echo "!! CHECK_$num mein FAIL row hai"; rc=1; }
+    echo "$out" | grep -Eq ' [|] f$| [|] FAIL$' && { echo "!! CHECK_$num mein FAIL row hai"; rc=1; }
   done
 fi
 [ $rc -eq 0 ] && echo "DONE: sab theek." || echo "DONE: lekin upar FAIL hai."

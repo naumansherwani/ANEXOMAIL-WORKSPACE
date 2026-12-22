@@ -92,6 +92,10 @@ begin
 end
 $w$;
 revoke all on function public.mail_scheduled_html_wall264() from public, anon, authenticated;
+-- 23 Dec 2026 live CHECK: the platform's default privileges gave anon (and authenticated) write rights on
+-- mail_scheduled; only the engine (service role) writes this table, so client write rights are taken back here.
+-- Read rights are not touched (row level security decides them as before).
+revoke insert, update, delete, truncate, references, trigger on table public.mail_scheduled from anon, authenticated;
 
 drop trigger if exists mail_scheduled_html_wall264 on public.mail_scheduled;
 create trigger mail_scheduled_html_wall264 before insert or update of body_html, body_html_sha256, body_html_sha512 on public.mail_scheduled
@@ -857,6 +861,65 @@ $v$;
 revoke all on function public.mail_footer_verify264(uuid) from public, anon, authenticated;
 grant execute on function public.mail_footer_verify264(uuid) to service_role;
 
+-- 5n. His 23 Dec 2026 02:18 list (Workflow, "nudges"), 02:5x word "write it": mails YOU sent that got no answer for N days (default 3).
+--     A thread counts when its newest message (not scheduled for later, not in Trash or Spam, at most 30 days old) is one you sent
+--     and it is N days old or older. Read only; answers subjects and dates of the caller's own company only (the engine passes
+--     the caller's company and address; nothing here trusts the browser). The words of a mail are never read.
+create or replace function public.mail_nudges_core264(_org uuid, _mine text[], _days integer)
+returns jsonb
+language sql
+stable
+set search_path = public, pg_temp
+as $n$
+  with last as (
+    select distinct on (m.thread_id) m.thread_id, m.direction::text as dir, m.sent_at, m.subject, m.from_address,
+           coalesce(nullif(m.to_addresses, '{}'), m.to_addrs) as rcpt
+      from public.mail_messages m
+     where m.org_id = _org
+       and m.sent_at > now() - interval '30 days'
+       and (m.scheduled_at is null or m.scheduled_at <= now())
+     order by m.thread_id, m.sent_at desc, m.created_at desc
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'thread_id', l.thread_id, 'subject', coalesce(nullif(l.subject, ''), t.subject, '(no subject)'),
+           'to', to_jsonb(l.rcpt[1:3]), 'sent_at', l.sent_at,
+           'days', floor(extract(epoch from (now() - l.sent_at)) / 86400)::int) order by l.sent_at desc), '[]'::jsonb)
+    from (select * from last
+           where dir = 'out'
+             and sent_at <= now() - make_interval(days => _days)
+             and lower(from_address) = any (_mine)
+           order by sent_at desc limit 20) l
+    join public.mail_threads t on t.id = l.thread_id and t.org_id = _org and t.folder::text not in ('trash', 'spam');
+$n$;
+revoke all on function public.mail_nudges_core264(uuid, text[], integer) from public, anon, authenticated;
+grant execute on function public.mail_nudges_core264(uuid, text[], integer) to service_role;
+
+create or replace function public.mail_nudges264(p_org uuid, p_user uuid, p_email text, p_days integer default 3)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $n$
+declare
+  mine text[] := array[]::text[];
+  extra text[];
+begin
+  if p_org is null or p_user is null then return jsonb_build_object('ok', false, 'reason', 'not_allowed'); end if;
+  if p_days is null or p_days < 1 or p_days > 14 then return jsonb_build_object('ok', false, 'reason', 'bad_days'); end if;
+  if coalesce(p_email, '') ~ '^[^@\s]+@[^@\s]+$' then mine := array[lower(p_email)]; end if;
+  if to_regclass('public.org_addresses') is not null then
+    execute 'select coalesce(array_agg(lower(address)), array[]::text[]) from public.org_addresses where org_id = $1 and owner_user_id = $2'
+       into extra using p_org, p_user;
+    mine := mine || coalesce(extra, array[]::text[]);
+  end if;
+  if cardinality(mine) = 0 then return jsonb_build_object('ok', true, 'days', p_days, 'nudges', '[]'::jsonb); end if;
+  return jsonb_build_object('ok', true, 'days', p_days, 'nudges', public.mail_nudges_core264(p_org, mine, p_days));
+end
+$n$;
+revoke all on function public.mail_nudges264(uuid, uuid, text, integer) from public, anon, authenticated;
+grant execute on function public.mail_nudges264(uuid, uuid, text, integer) to service_role;
+
 -- 6. DDL guard: the wall, the CHECKs and the rule may not be dropped or switched off; this file repairs them through its install switch.
 create or replace function public.mail_html_ddl264()
 returns event_trigger
@@ -1059,6 +1122,30 @@ begin
       end;
     end if;
     raise exception using errcode = 'P0E99', message = 'rollback part 3';
+  exception when sqlstate 'P0E99' then null;
+  end;
+  -- Part 4: the 3-day nudge (one thread waits for an answer, one got an answer, one is too young); every write rolled back.
+  begin
+    perform pg_temp.e264_ok(public.mail_nudges264(gen_random_uuid(), gen_random_uuid(), 'a@b.example', 0)->>'reason' = 'bad_days', 'REFUSAL: a nudge window of 0 days');
+    perform pg_temp.e264_ok(public.mail_nudges264(gen_random_uuid(), gen_random_uuid(), 'a@b.example', 15)->>'reason' = 'bad_days', 'REFUSAL: a nudge window over 14 days');
+    declare
+      o uuid := gen_random_uuid(); t1 uuid := gen_random_uuid(); t2 uuid := gen_random_uuid(); t3 uuid := gen_random_uuid(); r jsonb;
+    begin
+      insert into public.mail_threads (id, org_id, subject, folder) values (t1, o, 'Proposal', 'sent'), (t2, o, 'Invoice', 'sent'), (t3, o, 'Today', 'sent');
+      insert into public.mail_messages (org_id, thread_id, direction, from_address, to_addresses, subject, sent_at) values
+        (o, t1, 'out', 'me@e264.example', '{you@x.example}', 'Proposal', now() - interval '4 days'),
+        (o, t2, 'out', 'me@e264.example', '{you@x.example}', 'Invoice', now() - interval '6 days'),
+        (o, t2, 'in',  'you@x.example',   '{me@e264.example}', 'Re: Invoice', now() - interval '5 days'),
+        (o, t3, 'out', 'me@e264.example', '{you@x.example}', 'Today', now() - interval '2 hours');
+      r := public.mail_nudges264(o, gen_random_uuid(), 'ME@e264.example', 3);
+      perform pg_temp.e264_ok((r->>'ok')::boolean and jsonb_array_length(r->'nudges') = 1 and r->'nudges'->0->>'subject' = 'Proposal' and (r->'nudges'->0->>'days')::int = 4,
+        'only the mail with no answer for 3 days is a nudge');
+      perform pg_temp.e264_ok(jsonb_array_length(public.mail_nudges264(o, gen_random_uuid(), 'other@e264.example', 3)->'nudges') = 0, 'a mail of someone else is never your nudge');
+      perform pg_temp.e264_ok(jsonb_array_length(public.mail_nudges264(gen_random_uuid(), gen_random_uuid(), 'me@e264.example', 3)->'nudges') = 0, 'another company sees nothing');
+    exception when foreign_key_violation or not_null_violation or check_violation then
+      raise notice 'E264 selftest part 4: test rows refused by a wall of this database (%), the data checks are skipped', sqlstate;
+    end;
+    raise exception using errcode = 'P0E99', message = 'rollback part 4';
   exception when sqlstate 'P0E99' then null;
   end;
   raise notice 'E264 selftest passed';

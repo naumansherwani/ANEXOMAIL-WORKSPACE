@@ -74,3 +74,21 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C17 Send-later times show the time zone (zoneLabel). Gate id BL-AWAM-AUTH-332.
 - Already in code before: forgotten-attachment reminder, undo send 30 s hold, From row, rich text, send-later presets.
 - NOT in code: the "/" block palette (tables, callouts, checklists), chunked upload above the current limit, S/MIME and PGP badges, a no-reply nudge after 3 days, a screen to set the footer (the door exists).
+
+## 23 Dec 02:5x (codes mein hai, install baqi)
+- MBX-C18 runner stops on a text FAIL row — `docs/cursor-work/server/sql-run.sh` (BL-AWAM-AUTH-333)
+- MBX-C19 no client write right on the scheduled hold — `docs/cursor-work/sql/E264_mail_rich_html_hold.sql` (BL-AWAM-AUTH-334)
+- MBX-C20 3 day no reply door — `docs/cursor-work/sql/E264_mail_rich_html_hold.sql` (BL-AWAM-AUTH-335)
+- MBX-C21 nudge door in the engine — `server/rust/dnsauth_glue.rs` (BL-AWAM-AUTH-336)
+- MBX-C22 footer set door, Business Max — `server/rust/mail_glue.rs` (BL-AWAM-AUTH-337)
+- MBX-C23 footer screen — `src/components/app/mail/max/MaxFooterSettings.tsx` (BL-AWAM-AUTH-338)
+- MBX-C24 nudge strip — `src/components/app/mail/max/MaxNudges.tsx` (BL-AWAM-AUTH-339)
+- MBX-C25 slash block menu — `src/lib/slash-blocks.ts` (BL-AWAM-AUTH-340)
+- MBX-C26 S/MIME and PGP badges — `src/lib/mail-security-badges.ts` (BL-AWAM-AUTH-341)
+- MBX-C27 upload over WebTransport — `server/rust/attachup_glue.rs` (BL-AWAM-AUTH-342)
+- MBX-C28 every part checked with SHA-256 — `server/rust/attachup_glue.rs` (BL-AWAM-AUTH-343)
+- MBX-C29 chunked upload from Business only — `server/rust/attachup_core.rs` (BL-AWAM-AUTH-344)
+- MBX-C30 installer joins /wt/upload — `docs/cursor-work/server/rust-engine-install.sh` (BL-AWAM-AUTH-345)
+- MBX-C31 browser sends parts over QUIC — `src/lib/chunked-upload.ts` (BL-AWAM-AUTH-346)
+- MBX-C32 Basic and Pro keep the single upload — `src/lib/mail-attachments.ts` (BL-AWAM-AUTH-347)
+- MBX-C33 ambient light behind the content — `src/lib/max-skin-pure.ts` (BL-AWAM-AUTH-348)

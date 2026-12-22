@@ -36,6 +36,7 @@ import { AccountGroups } from "@/components/app/mail/MailRail";
 import { MaxLabelTools } from "@/components/app/mail/MaxLabelTools";
 import { ThreadList } from "@/components/app/mail/ThreadList";
 import { MAX_MAILBOX_CSS } from "@/components/app/mail/max/max-mailbox-css";
+import { MaxNudges } from "@/components/app/mail/max/MaxNudges";
 import { MaxSubscriptions } from "@/components/app/mail/max/MaxSubscriptions";
 import { HandoffBanner } from "@/components/app/CrossPlatformBar";
 import { useSummary } from "@/lib/dashboard";
@@ -430,6 +431,8 @@ export function MaxMailbox(p: MaxMailboxProps) {
             </button>
           </div>
         )}
+
+        {(p.folder === "inbox" || p.folder === "sent") && <MaxNudges />}
 
         <div className="mxv3-rows">
           <ThreadList

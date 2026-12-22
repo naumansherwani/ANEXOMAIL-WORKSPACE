@@ -13,7 +13,11 @@ export type RichNode = {
 };
 
 const INLINE: Record<string, string> = { b: "strong", strong: "strong", i: "em", em: "em", u: "u", code: "code" };
-const BLOCK: Record<string, string> = { ul: "ul", ol: "ol", li: "li", blockquote: "blockquote", p: "p", div: "p" };
+const BLOCK: Record<string, string> = {
+  ul: "ul", ol: "ol", li: "li", blockquote: "blockquote", p: "p", div: "p",
+  // his 23 Dec 2026 02:5x word: the "/" block menu (heading, checklist, table, divider) — the same tags pass wall 2 (mail_glue.rs HTML_KEEP)
+  h1: "h3", h2: "h3", h3: "h3", table: "table", thead: "thead", tbody: "tbody", tr: "tr", th: "th", td: "td", s: "s", strike: "s",
+};
 export const RICH_HTML_MAX = 1_048_576;
 
 export function escapeHtml(s: string): string {
@@ -34,6 +38,7 @@ function walk(n: RichNode): string {
   if (tag === "script" || tag === "style" || tag === "iframe" || tag === "object" || tag === "template") return "";
   const inner = Array.from(n.childNodes).map(walk).join("");
   if (tag === "br") return "<br>";
+  if (tag === "hr") return "<hr>";
   if (INLINE[tag]) return inner ? `<${INLINE[tag]}>${inner}</${INLINE[tag]}>` : "";
   if (tag === "a") {
     const href = safeHref(n.getAttribute?.("href"));
@@ -58,9 +63,11 @@ export function richToText(root: RichNode): string {
     if (n.nodeType !== 1) return;
     const tag = n.nodeName.toLowerCase();
     if (tag === "br") { out.push("\n"); return; }
+    if (tag === "hr") { out.push("\n———\n"); return; }
     if (tag === "li") out.push("• ");
     Array.from(n.childNodes).forEach(go);
-    if (tag === "p" || tag === "div" || tag === "li" || tag === "blockquote") out.push("\n");
+    if (tag === "td" || tag === "th") out.push(" | ");
+    if (tag === "p" || tag === "div" || tag === "li" || tag === "blockquote" || tag === "tr" || /^h[1-6]$/.test(tag)) out.push("\n");
     if (tag === "a") {
       const href = safeHref(n.getAttribute?.("href"));
       if (href && href !== (n.textContent ?? "")) out.push(` (${href})`);
