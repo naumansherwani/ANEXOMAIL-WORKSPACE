@@ -1,0 +1,495 @@
+<title>Max mailbox demo v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* DEMO V3 (23 Dec 2026), built on demo v2 (v2 kept intact, its own file). Adds by his word of 22 Dec 23:57: the parts of his Gmail picture
+   (Starred, Purchases, More/Less, Important, Scheduled, All Mail, Manage subscriptions, Manage labels, Create new label, select menu, refresh, more menu,
+   category tabs with new counts, file chips under a row, a storage card) and N2 (a locked mail is opened inside Anexomail, on this device).
+   DEMO ONLY (22 Dec 2026). Business Max mailbox, built on the layout pattern of the founder mailbox (three panes, New email, phone bar)
+   in the approved Max colours (max-skin-pure.ts: #060B19, #2F6FD0, #5FA8FF, amber rim, coloured tiles). One committed dark look, as the Max skin is.
+   No real data: every name, subject and number is a placeholder. The compose lock demo (AWAM-PQC-COMPOSE-LOCK-DEMO-22DEC.html) is kept as it is. */
+:root{color-scheme:dark;--bg:#060B19;--fg:#E8EEF9;--dim:#A9BAD6;--faint:#7286A8;--card:rgba(10,23,48,.78);--pop:#0A1730;--sec:#0F2347;--line:rgba(156,203,255,.18);--line2:rgba(156,203,255,.3);
+  --pri:#2F6FD0;--pri2:#5FA8FF;--pri3:#9CCBFF;--amber:#FFAA46;--ok:#4FD1A1;--warn:#F2B45A;--bad:#F07A7A;--side:#070E20;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.26),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.16),transparent),radial-gradient(50% 30% at 50% 100%,rgba(255,170,70,.10),transparent);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+@keyframes run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}
+@keyframes spin{to{--a:360deg}}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri2);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{position:relative;z-index:1;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+
+/* demo control strip (for the Chairman, not part of the product) */
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line2);border-radius:12px;font-size:12.5px;color:var(--dim)}
+.demo b{color:var(--fg);font-weight:600;margin-right:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:36px;padding:0 12px;border:0;background:transparent;color:var(--dim);font-size:12.5px}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+
+/* top bar */
+.top{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);backdrop-filter:blur(18px) saturate(1.2)}
+.top::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));animation:run 5s linear infinite}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand b{display:block;font-size:13.5px;letter-spacing:.09em;font-weight:700}
+.brand small{display:block;font-size:11.5px;color:var(--amber);letter-spacing:.06em;font-weight:600}
+.search{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:14px;background:rgba(6,11,25,.6);color:var(--dim);max-width:640px;width:100%;justify-self:center}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;min-height:42px}
+.search input::placeholder{color:var(--faint)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who select{min-height:44px;max-width:240px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--sec)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(145deg,hsl(var(--h,215) 70% 55%),hsl(var(--h,215) 70% 35%));flex:none}
+.av.lg{width:44px;height:44px;font-size:15px}
+
+/* three panes */
+.body{display:grid;grid-template-columns:240px minmax(300px,400px) minmax(0,1fr);gap:12px;margin-top:12px;min-height:min(74dvh,760px);min-width:0}
+.pane{border:1px solid var(--line);border-radius:var(--r);background:var(--card);backdrop-filter:blur(18px) saturate(1.2);min-width:0}
+.rail{display:flex;flex-direction:column;gap:2px;padding:10px;background:rgba(7,14,32,.82)}
+.new{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-bottom:10px;border:0;border-radius:12px;font-weight:600;font-size:14.5px;color:#fff;background:linear-gradient(180deg,#4b8fe8,#2F6FD0);box-shadow:0 10px 26px rgba(47,111,208,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.new::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;z-index:-1;pointer-events:none;opacity:.7;background:conic-gradient(from var(--a),#5FA8FF,#9CCBFF,#FFAA46,#5FA8FF);animation:spin 4.5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.cap{margin:10px 8px 4px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.f{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--dim);border-radius:11px;font-size:14px;text-align:left;width:100%}
+.f:hover{background:rgba(95,168,255,.08);color:var(--fg)}
+.f[aria-current=true]{background:rgba(95,168,255,.16);color:#fff;font-weight:600}
+.f span.l{flex:1}
+.f .n{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.f[aria-current=true] .n{color:var(--pri3)}
+.tile{width:26px;height:26px;border-radius:8px;display:inline-grid;place-items:center;flex:none;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.tile svg{width:16px;height:16px}
+.box{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.5);font-size:12.5px;color:var(--dim)}
+.box b{color:var(--fg)}
+.meter{height:6px;border-radius:6px;background:var(--sec);margin:8px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,var(--pri2),var(--amber))}
+
+.list{display:flex;flex-direction:column;overflow:hidden}
+.chips{display:none;gap:6px;overflow-x:auto;padding:10px 10px 0}
+.chips button{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--dim);font-size:13px}
+.chips button[aria-current=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.lh{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.lh h2{margin:0;font-size:16px;font-weight:650;text-wrap:balance}
+.sp{flex:1}
+.ib{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:var(--dim);border-radius:10px}
+.ib:hover{background:rgba(95,168,255,.1);color:var(--fg)}
+.ib svg{width:18px;height:18px}
+.tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--dim);font-size:13px}
+.tabs button[aria-pressed=true]{background:rgba(95,168,255,.16);color:#fff;font-weight:600}
+.rows{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;width:100%;padding:11px 10px;border:0;border-radius:12px;background:transparent;text-align:left;color:var(--dim)}
+.row:hover{background:rgba(95,168,255,.07)}
+.row[aria-current=true]{background:rgba(95,168,255,.15);box-shadow:inset 3px 0 0 var(--pri2)}
+.r1{display:flex;align-items:center;gap:7px;color:var(--fg);font-size:14px}
+.r1 b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.un .r1 b{font-weight:700}
+.r1 time{margin-left:auto;font-size:12px;color:var(--faint);flex:none}
+.r2{font-size:13.5px;color:var(--fg);opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pri2);box-shadow:0 0 0 3px rgba(95,168,255,.2);flex:none}
+.mk{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--pri3);flex:none}
+.mk svg{width:12px;height:12px}
+.mk.lock{color:var(--amber);border-color:rgba(255,170,70,.35)}
+.empty{margin:auto;padding:28px 18px;text-align:center;max-width:42ch;color:var(--dim)}
+.empty h3{margin:12px 0 6px;color:var(--fg);font-size:17px;text-wrap:balance}
+.addr{margin:14px auto 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.5)}
+.addr small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.addr b{display:block;margin:2px 0 8px;color:var(--fg);overflow-wrap:anywhere}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--sec);color:var(--fg);font-weight:500}
+.btn.pri{background:linear-gradient(180deg,#4b8fe8,#2F6FD0);border-color:transparent;color:#fff;font-weight:600}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+
+.read{display:flex;flex-direction:column;overflow:hidden}
+.rbar{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.back{display:none}
+.rin{padding:18px 20px 22px;overflow:auto;flex:1}
+.subj{margin:0 0 14px;font-size:22px;line-height:1.25;font-weight:650;text-wrap:balance}
+.from{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.from b{display:block}
+.from small{color:var(--dim)}
+.from time{margin-left:auto;color:var(--faint);font-size:12.5px;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.tag svg{width:13px;height:13px}
+.tag.ok{color:var(--ok);border-color:rgba(79,209,161,.35)}
+.tag.lock{color:var(--amber);border-color:rgba(255,170,70,.4)}
+.prose{max-width:65ch;color:var(--fg);font-size:15px;line-height:1.65}
+.prose p{margin:0 0 12px}
+.ph{color:var(--faint);font-style:italic}
+.att{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.att li{display:flex;align-items:center;gap:9px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.5);font-size:13px}
+.att svg{width:16px;height:16px;flex:none}
+.att small{color:var(--dim)}
+.reply{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* phone bar + FAB */
+.fab,.pbar{display:none}
+
+/* compose */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(3,6,14,.6);backdrop-filter:blur(3px)}
+.comp{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:18px;background:var(--pop);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.ch{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.ch h2{margin:0;font-size:15px;font-weight:650}
+.cb{padding:6px 16px 12px;overflow:auto}
+.fld{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;min-height:46px;border-bottom:1px solid var(--line)}
+.fld label{color:var(--faint);font-size:13px}
+.fld input{min-width:0;min-height:44px;border:0;background:transparent;outline:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:999px;background:var(--sec);border:1px solid var(--line);font-size:13px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pill.no i{background:transparent;border:1.5px solid var(--warn)}
+.cb textarea{display:block;width:100%;min-height:150px;margin-top:10px;padding:0;border:0;background:transparent;outline:0;resize:vertical;line-height:1.6}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.files span{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--dim)}
+.lockrow{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(6,11,25,.5)}
+.lockrow.on{border-color:rgba(255,170,70,.45);background:rgba(255,170,70,.07)}
+.lockrow p{margin:0;font-size:13px;color:var(--dim)}
+.lockrow b{display:block;color:var(--fg);font-size:14px}
+.sw{position:relative;width:48px;height:28px;border-radius:999px;border:1px solid var(--line2);background:var(--sec);flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s}
+.sw[aria-checked=true]{background:var(--amber);border-color:var(--amber)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.cf{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.toast{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px 6px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--pop);box-shadow:0 18px 50px rgba(0,0,0,.55);max-width:calc(100vw - 32px)}
+
+.notes{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--dim);font-size:13.5px}
+.notes h2{margin:0 0 8px;font-size:15px;color:var(--fg)}
+.tw{overflow-x:auto}
+.notes table{border-collapse:collapse;width:100%;min-width:520px}
+.notes th,.notes td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.notes th{color:var(--faint);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+
+
+/* v3 additions */
+.f.sub{min-height:40px;font-size:13.5px}
+.f.sub .ico{width:26px;display:grid;place-items:center;color:var(--faint)}
+.f.sub .ico svg{width:17px;height:17px}
+.lbl{width:10px;height:10px;border-radius:3px;background:var(--c,#5FA8FF);margin:0 8px}
+.lh2{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line);position:relative}
+.selb{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--dim)}
+.selb:hover{background:rgba(95,168,255,.1);color:var(--fg)}
+.box2{width:18px;height:18px;border:1.6px solid currentColor;border-radius:4px;display:inline-grid;place-items:center}
+.box2.on{background:var(--pri2);border-color:var(--pri2);color:#06101f}
+.box2.mid::after{content:"";width:8px;height:2px;background:currentColor;border-radius:1px}
+.menu{position:absolute;z-index:15;top:calc(100% - 2px);min-width:200px;padding:6px;border:1px solid var(--line2);border-radius:12px;background:var(--pop);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.menu button{display:block;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;text-align:left;color:var(--fg)}
+.menu button:hover{background:rgba(95,168,255,.12)}
+.menu button:disabled{color:var(--faint);cursor:default;background:transparent}
+.spin svg{animation:rot .8s linear}
+@keyframes rot{to{transform:rotate(360deg)}}
+.cats{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.cats button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dim);font-size:13.5px}
+.cats button[aria-pressed=true]{color:#fff;border-bottom-color:var(--pri2);font-weight:600}
+.cats em{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--amber);color:#1a1000}
+.store{display:flex;align-items:flex-start;gap:10px;margin:8px 8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.55);font-size:13px;color:var(--dim)}
+.store b{display:block;color:var(--fg);font-size:13.5px}
+.store .ib{width:32px;height:32px;margin-left:auto}
+.rw{display:flex;align-items:flex-start;gap:0}
+.rw .row{flex:1;min-width:0}
+.ckw{display:grid;place-items:center;width:34px;min-height:56px;flex:none;cursor:pointer;color:var(--faint)}
+.ckw input{position:absolute;opacity:0;width:1px;height:1px}
+.ckw input:focus-visible+.box2{outline:2px solid var(--pri2);outline-offset:2px}
+.ckw input:checked+.box2{background:var(--pri2);border-color:var(--pri2);color:#06101f}
+.star{width:32px;min-height:56px;display:grid;place-items:center;border:0;background:transparent;color:var(--faint);flex:none}
+.star svg{width:17px;height:17px}
+.star[aria-pressed=true]{color:var(--amber)}
+.star[aria-pressed=true] svg{fill:var(--amber)}
+.fchip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fchip i{font-style:normal;font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px;background:#C23B2A;color:#fff}
+.locked{margin:6px 0 4px;padding:22px 18px;border:1px solid rgba(255,170,70,.4);border-radius:16px;background:linear-gradient(180deg,rgba(255,170,70,.08),rgba(6,11,25,.5));text-align:center;max-width:520px}
+.locked .lk{width:52px;height:52px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;color:var(--amber);background:rgba(255,170,70,.12)}
+.locked .lk svg{width:26px;height:26px}
+.locked h3{margin:0 0 6px;font-size:17px}
+.locked p{margin:0 0 14px;color:var(--dim)}
+.sheet{position:fixed;z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;border:1px solid var(--line2);border-radius:18px;background:var(--pop);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sheet .sb{padding:6px 16px 16px}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.sheet li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet li small{color:var(--faint)}
+.sheet .inp{display:flex;gap:8px;margin-top:6px}
+.sheet .inp input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--sec)}
+.nog{margin-top:12px}
+.nog li{margin:6px 0}
+@media (max-width:760px){.ckw{display:none}.store{margin:8px}}
+@media (max-width:1100px){
+  .body{grid-template-columns:72px minmax(260px,340px) minmax(0,1fr)}
+  .rail .l,.rail .n,.rail .cap,.rail .box,.new span{display:none}
+  .f{justify-content:center;padding:0}
+  .who select{max-width:170px}
+}
+@media (max-width:760px){
+  .top{grid-template-columns:minmax(0,1fr) auto}
+  .search{grid-column:1/-1;order:3;max-width:none}
+  .who select{display:none}
+  .body{grid-template-columns:minmax(0,1fr);min-height:0}
+  .rail{display:none}
+  .chips{display:flex}
+  .read{display:none}
+  .body.sel .list{display:none}
+  .body.sel .read{display:flex;min-height:70dvh}
+  .back{display:grid}
+  .subj{font-size:19px}
+  .rin{padding:14px}
+  .fab{display:grid;place-items:center;position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border:0;border-radius:18px;color:#fff;background:linear-gradient(180deg,#4b8fe8,#2F6FD0);box-shadow:0 14px 34px rgba(47,111,208,.55)}
+  .pbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:19;left:0;right:0;bottom:0;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:rgba(7,14,32,.94);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+  .pbar button{display:grid;justify-items:center;gap:2px;min-height:48px;border:0;background:transparent;color:var(--dim);font-size:11px}
+  .pbar button[aria-current=true]{color:#fff}
+  .wrap{padding-bottom:96px}
+  .comp{right:0;left:0;bottom:0;width:auto;max-height:100dvh;border-radius:18px 18px 0 0}
+  .fld{grid-template-columns:52px minmax(0,1fr)}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gA" x1="12" y1="4" x2="54" y2="60"><stop offset="0%" stop-color="oklch(0.50 0.098 258)"/><stop offset="100%" stop-color="oklch(0.295 0.066 258)"/></linearGradient>
+  <linearGradient id="gB" x1="20" y1="18" x2="46" y2="46"><stop offset="0%" stop-color="oklch(0.375 0.080 258)"/><stop offset="100%" stop-color="oklch(0.245 0.052 258)"/></linearGradient>
+  <linearGradient id="gE" x1="4" y1="4" x2="60" y2="60"><stop offset="0%" stop-color="oklch(0.975 0.004 250)"/><stop offset="60%" stop-color="oklch(0.80 0.012 252)"/><stop offset="100%" stop-color="oklch(0.60 0.016 253)"/></linearGradient>
+  <symbol id="logo" viewBox="0 0 64 64"><path d="M32 4 L61 59 L45.5 59 L32 32 L18.5 59 L3 59 Z" fill="url(#gA)" stroke="url(#gE)" stroke-width="1.6"/><path d="M32 19 L43 41 L21 41 Z" fill="url(#gB)" stroke="url(#gE)" stroke-width="1.3"/><path d="M9 52 L56 33" stroke="url(#gE)" stroke-width="1.1" stroke-linecap="round" opacity=".9"/><circle cx="15" cy="49.6" r="2.4" fill="#f5f6f8"/><circle cx="32" cy="42.7" r="2.4" fill="#f5f6f8"/><circle cx="50" cy="35.4" r="2.4" fill="#f5f6f8"/></symbol>
+  <g id="i" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g>
+</defs></svg>
+
+<div class="wrap">
+  <div class="demo" role="region" aria-label="Demo controls">
+    <b>Demo v3, Business Max mailbox.</b>
+    <span>Nothing here is real data.</span>
+    <span class="seg" role="group" aria-label="What to show"><button id="vLayout" aria-pressed="true">Layout</button><button id="vEmpty" aria-pressed="false">New account</button></span>
+    <span class="seg" role="group" aria-label="Company lock setting"><button data-mode="when" aria-pressed="true">Lock when possible</button><button data-mode="always" aria-pressed="false">Always lock</button><button data-mode="off" aria-pressed="false">Lock off</button></span>
+  </div>
+
+  <header class="top">
+    <div class="brand"><svg width="36" height="36" role="img" aria-label="ANEXOMAIL"><use href="#logo"/></svg><div><b>ANEXOMAIL</b><small>BUSINESS MAX</small></div></div>
+    <label class="search"><span class="sr">Search mail</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search mail, people and files" /></label>
+    <div class="who"><select aria-label="Mailbox"><option>you@yourcompany.com</option><option>sales@yourcompany.com (shared)</option></select><span class="av" style="--h:215" aria-hidden="true">YN</span></div>
+  </header>
+
+  <div class="body" id="body">
+    <nav class="pane rail" aria-label="Mail folders" id="rail"></nav>
+
+    <section class="pane list" aria-label="Messages">
+      <nav class="chips" aria-label="Mail folders (phone)" id="chips"></nav>
+      <div class="lh2">
+        <button class="selb" id="selBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Select"><span class="box2" id="selBox"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>
+        <div class="menu" id="selMenu" role="menu" hidden style="left:8px"><button data-s="all">All</button><button data-s="none">None</button><button data-s="read">Read</button><button data-s="unread">Unread</button><button data-s="starred">Starred</button><button data-s="unstarred">Unstarred</button></div>
+        <button class="ib" id="refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+        <button class="ib" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+        <div class="menu" id="moreMenu" role="menu" hidden style="left:96px"><button data-m="allread">Mark all as read</button><button disabled>Select messages to see more actions</button></div>
+        <span class="sp"></span><span id="picked" class="r3"></span>
+      </div>
+      <div class="lh"><h2 id="fname">Inbox</h2><span class="sp"></span>
+        <button class="ib" aria-label="Archive" title="Archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg></button>
+        <button class="ib" aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        <button class="ib" aria-label="Mark unread" title="Mark unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></button>
+        <button class="ib" aria-label="Snooze" title="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 3 2 6M19 3l3 3"/></svg></button>
+      </div>
+      <div class="cats" id="cats" role="group" aria-label="Inbox sections"><button aria-pressed="true" data-cat="primary">Primary</button><button aria-pressed="false" data-cat="promo">Promotions <em>{n} new</em></button><button aria-pressed="false" data-cat="updates">Updates <em>{n} new</em></button></div>
+      <div class="tabs" role="group" aria-label="Filter"><button aria-pressed="true">All</button><button aria-pressed="false">Unread</button><button aria-pressed="false">Locked</button><button aria-pressed="false">With files</button></div>
+      <div class="store" id="store"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:var(--amber);flex:none;margin-top:2px"><path d="M4 7c0-2 16-2 16 0v10c0 2-16 2-16 0zM4 7c0 2 16 2 16 0M4 12c0 2 16 2 16 0"/></svg><span><b>Storage update</b>{used} of 250 TB shared storage used by your whole company. Nothing to unlock: it is part of Business Max.</span><button class="ib" id="storeX" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <ul class="rows" id="rows"></ul>
+      <div class="empty" id="listEmpty" hidden>
+        <svg width="56" height="56" aria-hidden="true"><use href="#logo"/></svg>
+        <h3>Your inbox is ready</h3>
+        <p>Mail sent to your address appears here the moment it arrives.</p>
+        <div class="addr"><small>Your address</small><b>you@yourcompany.com</b><button class="btn sm" id="copyAddr">Copy address</button></div>
+      </div>
+    </section>
+
+    <article class="pane read" aria-live="polite">
+      <div class="rbar">
+        <button class="ib back" id="back" aria-label="Back to the list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="ib" aria-label="Reply" title="Reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+        <button class="ib" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
+        <span class="sp"></span>
+        <button class="ib" aria-label="Star" title="Star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>
+        <button class="ib" aria-label="Archive" title="Archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg></button>
+        <button class="ib" aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      </div>
+      <div class="rin" id="reader"></div>
+    </article>
+  </div>
+
+  <section class="notes" aria-label="Notes for the Chairman">
+    <h2>What this demo shows</h2>
+    <div class="tw"><table>
+      <tr><th>Part</th><th>Where it comes from</th><th>What the user gets</th></tr>
+      <tr><td>Three panes, New email, phone bar</td><td>The founder mailbox layout, drawn again in Max colours. No founder code is used.</td><td>Folders, list and message on one screen. On a phone: one pane, a bottom bar and a round New email button.</td></tr>
+      <tr><td>Colours and tiles</td><td>The approved Max look, unchanged</td><td>Sapphire ground, running light on the top line, amber rim, coloured folder tiles</td></tr>
+      <tr><td>Folders</td><td>The folders the awam mailbox has today</td><td>Inbox, Snoozed, Assigned to me, Waiting, Sent, Drafts, Archive, Spam, Trash</td></tr>
+      <tr><td>Lock</td><td>One switch in New email</td><td>Words, subject and files are locked together. No extra step, no technical words.</td></tr>
+      <tr><td>Card promises</td><td>The Business Max card</td><td>Your own company address, files up to 250MB, 250TB shared storage, undo send for 30 seconds</td></tr>
+      <tr><td>From his Gmail picture (v3)</td><td>Gmail layout, drawn again in Max colours</td><td>Starred, Purchases, More and Less, Important, Scheduled, All Mail, Manage subscriptions, Manage labels, Create new label, select menu (All, None, Read, Unread, Starred, Unstarred), refresh, more menu, Primary / Promotions / Updates with new counts, file chips under a mail, a storage card</td></tr>
+      <tr><td>Opening a locked mail (N2, v3)</td><td>Inside Anexomail, on this device</td><td>A locked mail shows one button. One press opens it on this device; the words never reach the server open.</td></tr>
+    </table></div>
+    <h2 style="margin-top:16px">Codes mein kya nahi hai</h2>
+    <ul class="nog">
+      <li>Naya Max mailbox aur lock ka switch asli screen par. Aap ke "code kero" ke baad banega.</li>
+      <li>Lock shuda mail ko Anexomail ke andar kholna (N2). Is demo mein dikhaya hai; asli code abhi nahi.</li>
+      <li>Is demo ke naye hisse (Starred, Purchases, Important, Scheduled, All Mail, labels, subscriptions, select menu, sections) asli mailbox mein abhi nahi hain.</li>
+    </ul>
+  </section>
+</div>
+
+<button class="fab" id="fab" aria-label="New email"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
+<nav class="pbar" aria-label="Mail (phone)"><button aria-current="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Inbox</button><button><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 12 16-8-6 16-3-7z"/></svg>Sent</button><button><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button><button><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Folders</button></nav>
+
+<div id="layer" hidden>
+  <div class="scrim" id="scrim"></div>
+  <section class="comp" role="dialog" aria-modal="true" aria-labelledby="ct">
+    <div class="ch"><h2 id="ct">New email</h2><span class="sp"></span><button class="ib" id="cclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cb">
+      <div class="fld"><label for="cfrom">From</label><input id="cfrom" value="you@yourcompany.com" readonly></div>
+      <div class="fld"><label>To</label><div class="pills" id="pills"></div></div>
+      <div class="fld"><label for="csub">Subject</label><input id="csub" placeholder="Subject"></div>
+      <textarea id="cbody" aria-label="Message" placeholder="Write your message"></textarea>
+      <div class="files" id="cfiles" hidden><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 12.5 14.5 6a3.5 3.5 0 0 1 5 5L11 19.5a5 5 0 0 1-7-7L12 4.5"/></svg>{file name} · {size}</span></div>
+      <div class="lockrow" id="lockrow">
+        <button class="sw" id="lock" role="switch" aria-checked="false" aria-label="Lock this mail"></button>
+        <p><b id="lockT">Lock this mail</b><span id="lockS"></span></p>
+      </div>
+    </div>
+    <div class="cf">
+      <button class="btn pri" id="send">Send</button>
+      <button class="btn" id="later">Send later</button>
+      <button class="ib" id="attach" aria-label="Attach a file" title="Attach a file, up to 250MB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 12.5 14.5 6a3.5 3.5 0 0 1 5 5L11 19.5a5 5 0 0 1-7-7L12 4.5"/></svg></button>
+      <span class="sp"></span>
+      <button class="ib" id="who2" aria-label="Show the other recipient case" title="Demo: change who has a key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 5.5a3.5 3.5 0 0 1 0 6M18 14.5a6 6 0 0 1 3.5 5.5"/></svg></button>
+    </div>
+  </section>
+</div>
+<div id="sheetL" hidden><div class="scrim" id="sheetScrim"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="ch"><h2 id="shT"></h2><span class="sp"></span><button class="ib" id="shX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb" id="shB"></div></section></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button class="btn sm" id="undo">Undo</button></div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var ICON={
+    inbox:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>',snoozed:'<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/>',assigned:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    waiting:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/>',sent:'<path d="m4 12 16-8-6 16-3-7z"/>',drafts:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    archive:'<path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/>',spam:'<path d="M12 3 2.5 20h19zM12 10v4M12 17.5v.5"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    starred:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/>',purchases:'<path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/>',
+    important:'<path d="M4 6h11l5 6-5 6H4l4-6z"/>',scheduled:'<path d="m4 12 13-7-4 14-2-5z"/><circle cx="18" cy="17" r="3.5"/>',allmail:'<path d="M3 7h15v11H3zM3 8l7.5 5L18 8M6 4h15v11"/>',
+    subs:'<path d="M3 6h14v12H3zM3 7l7 5 7-5"/><circle cx="19" cy="17" r="3"/>',labels:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>'};
+  var MAIN=[["inbox","Inbox","#F0654D","#C23B2A"],["starred","Starred","#E8A23A","#BD7A12"],["snoozed","Snoozed","#E89A3A","#B5701A"],["sent","Sent","#2FA6C9","#1B7491"],["drafts","Drafts","#B35CE0","#8036B0"],["purchases","Purchases","#27B28A","#17806B"]];
+  var MORE=[["important","Important","#F0A04D","#C2702A"],["scheduled","Scheduled","#2BB5B0","#1B827E"],["allmail","All Mail","#6C7BF2","#4651C4"],["assigned","Assigned to me","#27B28A","#17806B"],["waiting","Waiting","#6C7BF2","#4651C4"],["archive","Archive","#5BBF5A","#3B8D3A"],["spam","Spam","#E2557B","#B02F55"],["trash","Trash","#7A68F0","#5143C2"]];
+  var FOLDERS=MAIN.concat(MORE),more=false,LABELS=[["{label}","#5FA8FF"]],opened={},cat="primary";
+  var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>';
+  var CLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 12.5 14.5 6a3.5 3.5 0 0 1 5 5L11 19.5a5 5 0 0 1-7-7L12 4.5"/></svg>';
+  var SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg>';
+  /* Placeholder rows: they show the layout only. No person, company or mail here is real. */
+  var ROWS=[{h:215,un:1,lock:1,file:1,st:1},{h:28,un:1,lock:0,file:0,st:0},{h:160,un:0,lock:1,file:0,st:0},{h:280,un:0,lock:0,file:1,st:1},{h:340,un:0,lock:0,file:0,st:0},{h:95,un:0,lock:1,file:1,st:0}],PICK={};
+  var storeOff=false,folder="inbox",sel=0,empty=false,mode="when",allKeys=true,lockOn=true,timer=null;
+
+  function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICON[k]+'</svg>'}
+  function rail(){
+    var h='<button class="new" id="newBtn">'+ '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>New email</span></button><p class="cap">Folders</p>';
+    var c='';
+    function fb(f){var on=f[0]===folder;return '<button class="f" data-f="'+f[0]+'" aria-current="'+on+'" title="'+f[1]+'"><span class="tile" style="--c1:'+f[2]+';--c2:'+f[3]+'">'+svg(f[0])+'</span><span class="l">'+f[1]+'</span><span class="n">'+(empty?'0':'{n}')+'</span></button>'}
+    MAIN.forEach(function(f){h+=fb(f)});
+    h+='<button class="f sub" id="moreF" aria-expanded="'+more+'"><span class="ico">'+svg(more?'up':'down')+'</span><span class="l">'+(more?'Less':'More')+'</span></button>';
+    if(more)MORE.forEach(function(f){h+=fb(f)});
+    h+='<button class="f sub" data-sheet="subs"><span class="ico">'+svg('subs')+'</span><span class="l">Manage subscriptions</span></button>';
+    h+='<button class="f sub" data-sheet="labels"><span class="ico">'+svg('labels')+'</span><span class="l">Manage labels</span></button>';
+    h+='<button class="f sub" data-sheet="newlabel"><span class="ico">'+svg('plus')+'</span><span class="l">Create new label</span></button>';
+    if(LABELS.length){h+='<p class="cap">Labels</p>';LABELS.forEach(function(l){h+='<button class="f sub" title="'+l[0]+'"><span class="ico"><i class="lbl" style="--c:'+l[1]+'"></i></span><span class="l">'+l[0]+'</span></button>'})}
+    FOLDERS.forEach(function(f){c+='<button data-f="'+f[0]+'" aria-current="'+(f[0]===folder)+'">'+f[1]+'</button>'});
+    h+='<div class="box"><b>Shared storage</b><div class="meter" style="--w:'+(empty?0:18)+'%"><i></i></div>'+(empty?'0 GB':'{used}')+' of 250 TB for the whole company</div>';
+    $("#rail").innerHTML=h;$("#chips").innerHTML=c;
+    $("#newBtn").onclick=openC;
+    $("#moreF").onclick=function(){more=!more;rail()};
+  }
+  function list(){
+    var name=FOLDERS.filter(function(f){return f[0]===folder})[0][1];$("#fname").textContent=name;
+    var show=!empty&&folder==="inbox";
+    $("#rows").hidden=!show;$("#listEmpty").hidden=show;
+    if(!show){$("#listEmpty").querySelector("h3").textContent=folder==="inbox"?"Your inbox is ready":name+" is empty";
+      $("#listEmpty").querySelector("p").textContent=folder==="inbox"?"Mail sent to your address appears here the moment it arrives.":"Nothing here yet.";
+      $("#listEmpty").querySelector(".addr").hidden=folder!=="inbox";}
+    var h='';
+    ROWS.forEach(function(r,i){
+      h+='<li class="rw"><label class="ckw" title="Select"><input type="checkbox" data-ck="'+i+'"'+(PICK[i]?' checked':'')+' aria-label="Select this mail"><span class="box2"></span></label><button class="star" data-star="'+i+'" aria-pressed="'+!!r.st+'" aria-label="Star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button><button class="row'+(r.un?' un':'')+'" data-i="'+i+'" aria-current="'+(i===sel)+'"><span class="av" style="--h:'+r.h+'" aria-hidden="true">'+String.fromCharCode(65+i)+'</span><span style="min-width:0"><span class="r1">'+(r.un?'<i class="dot" aria-label="unread"></i>':'')+'<b>{sender name}</b>'+(r.lock?'<span class="mk lock" title="Locked">'+LOCK+'</span>':'')+(r.file?'<span class="mk" title="Has files">'+CLIP+'</span>':'')+'<time>{time}</time></span><span class="r2" style="display:block">{subject}</span><span class="r3" style="display:block">'+(r.lock?'Locked. Open to read.':'{first line of the message}')+'</span>'+(r.file?'<span class="fchip"><i>PDF</i>{file name}</span>':'')+'</span></button></li>';});
+    $("#rows").innerHTML=h;
+    $("#cats").hidden=folder!=="inbox"||empty;$("#store").hidden=storeOff;
+    var n=Object.keys(PICK).filter(function(k){return PICK[k]}).length,b=$("#selBox");
+    b.className="box2"+(n&&n===ROWS.length?" on":n?" mid":"");$("#picked").textContent=n?n+" selected":"";
+  }
+  function reader(){
+    if(empty||folder!=="inbox"){$("#reader").innerHTML='<div class="empty"><svg width="56" height="56" aria-hidden="true"><use href="#logo"/></svg><h3>Select a message</h3><p>Your mail opens here.</p></div>';return;}
+    var r=ROWS[sel];
+    $("#reader").innerHTML='<h2 class="subj">{subject of the mail}</h2>'+
+      '<div class="from"><span class="av lg" style="--h:'+r.h+'" aria-hidden="true">'+String.fromCharCode(65+sel)+'</span><div style="min-width:0"><b>{sender name}</b><small>{sender address} to you</small></div><time>{date and time}</time></div>'+
+      '<div class="tags"><span class="tag ok">'+SHIELD+'Sender checked</span>'+(r.lock?'<span class="tag lock">'+LOCK+'Locked. Only you and the sender can open it.</span>':'')+'</div>'+
+      (r.lock&&!opened[sel]?'<div class="locked"><div class="lk">'+LOCK+'</div><h3>This mail is locked</h3><p>Only you can open it, here on this device.</p><button class="btn pri" data-unlock="'+sel+'">Open this mail</button></div>':
+      '<div class="prose">'+(r.lock?'<p><span class="tag ok">'+SHIELD+'Opened on this device</span></p>':'')+'<p class="ph">{The words of the mail appear here, in a clean reading column.}</p><p class="ph">{Pictures from outside are not loaded until you allow them.}</p></div>')+
+      (r.file&&!(r.lock&&!opened[sel])?'<ul class="att" aria-label="Files"><li>'+CLIP+'<span><b>{file name}</b><br><small>{size}'+(r.lock?' · locked with the mail':'')+'</small></span><button class="btn sm">Download</button></li></ul>':'')+
+      '<div class="reply"><button class="btn pri" data-open>Reply</button><button class="btn" data-open>Reply all</button><button class="btn" data-open>Forward</button></div>';
+  }
+  function paint(){rail();list();reader()}
+
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-f]");if(t){folder=t.dataset.f;$("#body").classList.remove("sel");paint();return}
+    t=e.target.closest("[data-i]");if(t){sel=+t.dataset.i;ROWS[sel].un=0;$("#body").classList.add("sel");paint();return}
+    t=e.target.closest("[data-unlock]");if(t){var k=+t.dataset.unlock;t.disabled=true;t.textContent="Opening…";setTimeout(function(){opened[k]=true;reader()},650);return}
+    t=e.target.closest("[data-star]");if(t){var r=ROWS[+t.dataset.star];r.st=r.st?0:1;list();return}
+    t=e.target.closest("[data-ck]");if(t){PICK[+t.dataset.ck]=t.checked;list();return}
+    t=e.target.closest("[data-s]");if(t){var m=t.dataset.s;ROWS.forEach(function(r,i){PICK[i]=m==="all"||(m==="read"&&!r.un)||(m==="unread"&&!!r.un)||(m==="starred"&&!!r.st)||(m==="unstarred"&&!r.st)});menus();list();return}
+    t=e.target.closest("[data-m]");if(t){ROWS.forEach(function(r){r.un=0});menus();list();return}
+    t=e.target.closest("[data-cat]");if(t){cat=t.dataset.cat;document.querySelectorAll("[data-cat]").forEach(function(b){b.setAttribute("aria-pressed",b===t)});return}
+    t=e.target.closest("[data-sheet]");if(t){sheet(t.dataset.sheet);return}
+    t=e.target.closest("[data-unsub]");if(t){t.disabled=true;t.textContent="Unsubscribed";return}
+    if(!e.target.closest(".menu,#selBtn,#moreBtn"))menus();
+    t=e.target.closest("[data-mode]");if(t){mode=t.dataset.mode;document.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",b===t)});lockOn=mode!=="off";lockUi();return}
+    if(e.target.closest("[data-open]"))openC();
+  });
+  $("#back").onclick=function(){$("#body").classList.remove("sel")};
+  function menus(open){["selMenu","moreMenu"].forEach(function(id){$("#"+id).hidden=id!==open});$("#selBtn").setAttribute("aria-expanded",open==="selMenu");$("#moreBtn").setAttribute("aria-expanded",open==="moreMenu")}
+  $("#selBtn").onclick=function(){menus($("#selMenu").hidden?"selMenu":null)};
+  $("#moreBtn").onclick=function(){menus($("#moreMenu").hidden?"moreMenu":null)};
+  $("#refresh").onclick=function(){var b=this;b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");toast("Up to date.",false)};
+  $("#storeX").onclick=function(){storeOff=true;list()};
+  function sheet(kind){var T=$("#shT"),B=$("#shB");$("#sheetL").hidden=false;
+    if(kind==="subs"){T.textContent="Manage subscriptions";B.innerHTML='<p class="r3">Senders who mail you often. One press stops their mail.</p><ul>'+[1,2,3].map(function(){return '<li><span class="av" style="--h:'+(60*Math.random()|0)*6+'" aria-hidden="true">S</span><span><b>{sender name}</b><br><small>{n} mails in the last month</small></span><button class="btn sm" data-unsub>Unsubscribe</button></li>'}).join('')+'</ul>'}
+    else if(kind==="labels"){T.textContent="Manage labels";B.innerHTML='<ul>'+LABELS.map(function(l){return '<li><i class="lbl" style="--c:'+l[1]+'"></i><span>'+l[0]+'</span><button class="btn sm">Rename</button><button class="btn sm">Remove</button></li>'}).join('')+'</ul><p class="r3" style="margin-top:10px">Labels are for your own sorting. A mail can carry more than one.</p>'}
+    else{T.textContent="Create new label";B.innerHTML='<label class="r3" for="nl">Label name</label><div class="inp"><input id="nl" maxlength="40" placeholder="For example, Contracts"><button class="btn pri" id="nlGo">Create</button></div>';
+      $("#nl").focus();$("#nlGo").onclick=function(){var v=$("#nl").value.trim();if(!v){$("#nl").focus();return}LABELS.push([v.replace(/[<>&"]/g,""),["#5FA8FF","#FFAA46","#27B28A","#B35CE0"][LABELS.length%4]]);closeS();rail();toast("Label created.",false)}}}
+  function closeS(){$("#sheetL").hidden=true}
+  $("#shX").onclick=closeS;$("#sheetScrim").onclick=closeS;
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeS();menus()}});
+  $("#vLayout").onclick=function(){empty=false;this.setAttribute("aria-pressed",true);$("#vEmpty").setAttribute("aria-pressed",false);paint()};
+  $("#vEmpty").onclick=function(){empty=true;this.setAttribute("aria-pressed",true);$("#vLayout").setAttribute("aria-pressed",false);$("#body").classList.remove("sel");paint()};
+  $("#copyAddr").onclick=function(){var b=this;var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy address"},1400)};try{navigator.clipboard.writeText("you@yourcompany.com").then(done,done)}catch(_){done()}};
+  $("#fab").onclick=openC;
+
+  function lockUi(){
+    $("#pills").innerHTML='<span class="pill"><i></i>{person} · has a key</span><span class="pill'+(allKeys?'':' no')+'"><i></i>{person} · '+(allKeys?'has a key':'no key yet')+'</span>';
+    var row=$("#lockrow"),sw=$("#lock"),send=$("#send"),T=$("#lockT"),S=$("#lockS");
+    row.hidden=mode==="off";send.disabled=false;
+    if(mode==="off"){send.textContent="Send";return}
+    if(mode==="always"){sw.setAttribute("aria-checked",true);sw.disabled=true;row.classList.add("on");
+      if(allKeys){T.textContent="Locked, always";S.textContent="Your company sends locked mail only. Words, subject and files are locked together.";send.textContent="Send locked"}
+      else{T.textContent="This mail can not be sent yet";S.textContent="One person has no key, and your company sends locked mail only. Nothing leaves unlocked.";send.textContent="Send locked";send.disabled=true}
+      return}
+    sw.disabled=false;
+    if(!allKeys){sw.setAttribute("aria-checked",false);row.classList.remove("on");T.textContent="Not locked";S.textContent="One person has no key yet, so this mail goes as a normal mail.";send.textContent="Send";return}
+    sw.setAttribute("aria-checked",lockOn);row.classList.toggle("on",lockOn);
+    T.textContent=lockOn?"Locked":"Lock this mail";
+    S.textContent=lockOn?"Only the people you send it to can open it. Words, subject and files are locked together.":"Everyone has a key. Turn this on to lock the mail.";
+    send.textContent=lockOn?"Send locked":"Send";
+  }
+  function openC(){$("#layer").hidden=false;lockUi();$("#csub").focus()}
+  function closeC(){$("#layer").hidden=true}
+  $("#cclose").onclick=closeC;$("#scrim").onclick=closeC;
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeC()});
+  $("#lock").onclick=function(){if(mode!=="when"||!allKeys)return;lockOn=!lockOn;lockUi()};
+  $("#who2").onclick=function(){allKeys=!allKeys;lockUi()};
+  $("#attach").onclick=function(){$("#cfiles").hidden=!$("#cfiles").hidden};
+  function toast(txt,undo){var n=30;clearInterval(timer);$("#toast").hidden=false;$("#undo").hidden=!undo;
+    var tick=function(){$("#toastT").textContent=undo?txt+" Undo for "+n+" seconds.":txt;if(n--<=0){clearInterval(timer);$("#toast").hidden=true}};tick();timer=setInterval(tick,undo?1000:2600);}
+  $("#send").onclick=function(){var locked=mode!=="off"&&allKeys&&(mode==="always"||lockOn);closeC();toast(locked?"Sent, locked.":"Sent.",true)};
+  $("#later").onclick=function(){closeC();toast("Saved to send later.",false)};
+  $("#undo").onclick=function(){clearInterval(timer);$("#toast").hidden=true;openC()};
+  paint();
+})();
+</script>
