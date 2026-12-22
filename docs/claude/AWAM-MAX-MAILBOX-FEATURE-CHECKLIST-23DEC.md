@@ -110,3 +110,5 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C49: E265 joined with E264 inside E265: attach_mail_census265, attach_mail_drift265, attach_mail_audit265; E265 refuses without E264 (BL-AWAM-AUTH-365, 366).
 - MBX-C50: CHECK_E265 rows for the join (BL-AWAM-AUTH-367).
 - MBX-C51: Max cinematic colours demo A/B/C (demo only, code after his word) (BL-AWAM-AUTH-368).
+- MBX-C52: approved demo v4 preserved; the real Max look carries the original demo v4 (ground, vignette, aurora strengths behind the content, header running light, amber rim only on the bottom edge) (BL-AWAM-AUTH-369, 370, 372).
+- MBX-C53: pricing matrix row for the large attachment upload, Business packages, Coming soon until the engine install is seen live (BL-AWAM-AUTH-371).

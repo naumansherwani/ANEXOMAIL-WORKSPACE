@@ -28,7 +28,7 @@ export function isMaxSkin(plan: unknown): boolean {
 export const MAX_SKIN_TOKENS: Readonly<Record<string, string>> = {
   "--background": "#060B19",
   "--foreground": "#E8EEF9",
-  "--card": "rgba(10,23,48,.78)",
+  "--card": "rgba(9,19,42,.58)",
   "--card-foreground": "#E8EEF9",
   "--popover": "#0A1730",
   "--popover-foreground": "#E8EEF9",
@@ -70,21 +70,25 @@ export function maxSkinCss(): string {
     .join(";");
   return [
     `${SCOPE}{${tokens}}`,
-    `html:has(${SCOPE}){background:#060B19}`,
+    // HIS WORD 23 Dec 2026 04:06: the ORIGINAL approved demo v4 (AWAM-MAX-MAILBOX-DEMO-V4-APPROVED-PRESERVE-23DEC) in code: its ground, vignette and lights exactly.
+    `html:has(${SCOPE}){background:radial-gradient(70% 50% at 50% 50%,transparent 55%,rgba(2,4,10,.55) 100%),radial-gradient(120% 90% at 50% -10%,#0A1530 0%,#060B19 46%,#03060F 100%);background-attachment:fixed}`,
+    // Amber only as a thin warm rim on the very bottom edge of the screen, with its own slow light (never over a word).
+    `html:has(${SCOPE})::after{content:"";position:fixed;left:0;right:0;bottom:0;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#FFE2B5 50%,transparent) 0 0/22% 100% no-repeat,linear-gradient(90deg,transparent 4%,rgba(255,170,70,0) 10%,rgba(255,170,70,.75) 50%,rgba(255,170,70,0) 90%,transparent 96%);box-shadow:0 -6px 18px rgba(255,170,70,.18);animation:axmx-run 9s linear infinite}`,
     // The approved cinematic demo (AWAM-MAX-CINEMATIC-DEMO-10DEC): a running light along the top, a slowly drifting sapphire aurora and a thin amber rim at the bottom.
     // CSS only (GPU transform / background-position), pointer-events none, under the content layer of the ambient edge, Max scope only.
     // HIS WORD 10 Dec 20:00: the running light travels ON the line the header already has (the bottom border of the top bar), not along the screen edge.
     `${SCOPE} ${TOPLINE}{position:relative}`,
-    `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));animation:axmx-run 5s linear infinite}`,
+    `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));filter:drop-shadow(0 0 6px rgba(156,203,255,.55));animation:axmx-run 5s linear infinite}`,
     // HIS WORD 23 Dec 2026 02:5x (photo): the bottom colours hurt the eyes. Hub pattern (DeskShell .dsk-glow): the ambient light lies BEHIND
     // the content (z-index -1, no blend over text), the amber is only a soft corner at the bottom right, the violet is quiet; colours unchanged.
     `${SCOPE}{background:transparent}`,
-    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;opacity:1;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.22),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.12),transparent),radial-gradient(40% 40% at 60% 85%,rgba(74,58,154,.14),transparent),radial-gradient(34% 22% at 88% 96%,rgba(255,170,70,.10),transparent 70%);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
-    `${SCOPE} .ax-fx-blob{opacity:.08}`,
+    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;opacity:1;background:radial-gradient(42% 42% at 18% 22%,rgba(95,168,255,.55),transparent 70%),radial-gradient(34% 34% at 82% 12%,rgba(156,203,255,.30),transparent 70%),radial-gradient(44% 40% at 62% 78%,rgba(109,91,208,.50),transparent 70%),radial-gradient(30% 26% at 8% 88%,rgba(47,111,208,.45),transparent 70%);filter:saturate(1.15);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
+    `${SCOPE} .ax-fx-blob{opacity:.14}`,
     `${SCOPE} .ax-fx-edge{opacity:.32}`,
     `@keyframes axmx-run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}`,
     `@keyframes axmx-drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}`,
-    `@media (prefers-reduced-motion:reduce){${SCOPE} ${TOPLINE}::after,${SCOPE}::after{animation:none}}`,
+    `@media (prefers-reduced-motion:reduce){${SCOPE} ${TOPLINE}::after,${SCOPE}::after,html:has(${SCOPE})::after{animation:none}}`,
+    ...MAX_SKIN_OFF_SWITCHES.map((s) => `html:has(${SCOPE})${s.slice(4)}::after{animation:none}`),
     ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${SCOPE}::after{display:none}`),
     ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${SCOPE} ${TOPLINE}::after{animation:none}`),
     // Settings > Appearance > Business Max look: his own switches (device only), one attribute each on <html>.

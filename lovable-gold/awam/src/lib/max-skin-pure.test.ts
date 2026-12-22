@@ -37,6 +37,9 @@ describe("Max look: the switch", () => {
       const ok =
         sel.startsWith(scope) ||
         sel === `html:has(${scope})` ||
+        // his 23 Dec 04:06 word (original demo v4): the thin amber rim on the bottom screen edge, still Max scope only
+        sel === `html:has(${scope})::after` ||
+        (sel.startsWith(`html:has(${scope})[data-ax-`) && sel.endsWith("::after")) ||
         /^@keyframes axmx-(run|drift|shine|fly)$/.test(sel) ||
         sel === "@media (prefers-reduced-motion:reduce)" ||
         // his 23 Dec 01:53 word: the Max compose opens in the middle on tablet and computer (the rule inside is still Max scope only)
@@ -54,7 +57,8 @@ describe("Max look: the switch", () => {
     expect(css).toContain("animation:axmx-run 5s linear infinite");
     expect(css).toContain("animation:axmx-drift 22s ease-in-out infinite alternate");
     // his word 23 Dec 2026 02:5x: the bottom light lies behind the content (Hub pattern), never blended over text, amber only a soft corner
-    expect(css).toContain("radial-gradient(34% 22% at 88% 96%,rgba(255,170,70,.10),transparent 70%)");
+    expect(css).toContain("rgba(255,170,70,.75) 50%"); // his 04:02 word: amber only as the thin rim on the bottom edge (demo v4)
+    expect(css).toContain("#0A1530 0%,#060B19 46%,#03060F 100%"); // the original approved demo v4 ground
     expect(css).toContain(`body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]::after{content:"";position:fixed;inset:-30%;z-index:-1;`);
     expect(css).not.toContain("rgba(255,170,70,.4)");
     expect(css).not.toMatch(/business_max"\]::after\{[^}]*mix-blend-mode:screen/);
