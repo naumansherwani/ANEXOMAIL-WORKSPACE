@@ -577,6 +577,7 @@ docs/cursor-work/sql/CHECK_E261.sql
 docs/cursor-work/sql/CHECK_E262.sql
 docs/cursor-work/sql/CHECK_E263.sql
 docs/cursor-work/sql/CHECK_E264.sql
+docs/cursor-work/sql/CHECK_E265.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -709,6 +710,7 @@ docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql
 docs/cursor-work/sql/E262_pqc_mail_lock.sql
 docs/cursor-work/sql/E263_max_mailbox_views.sql
 docs/cursor-work/sql/E264_mail_rich_html_hold.sql
+docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1629,6 +1631,8 @@ src/lib/appeal-evidence-core.test.ts
 src/lib/appeal-evidence-core.ts
 src/lib/appeal-evidence.ts
 src/lib/assignee-name.ts
+src/lib/attach-manifest.test.ts
+src/lib/attach-manifest.ts
 src/lib/auth.tsx
 src/lib/awam-keys.test.ts
 src/lib/awam-keys.ts

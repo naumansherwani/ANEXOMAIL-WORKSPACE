@@ -613,6 +613,8 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 ce9336ae3cd7e5f1facd072df0fe553e9555a54c600589bcb3837b9939d2b90a  awam/src/lib/appeal-evidence-core.ts
 0bdd2867ab46d13ed98fc5f874588c500d2ee43c2b9505a46650de2dcfc11207  awam/src/lib/appeal-evidence.ts
 428d9bfd3886d49fd92142378375071d2ae343691d9c9b05bb42ecd334abf35e  awam/src/lib/assignee-name.ts
+ee5af4e13e0a44b9410a20f87d6d0171f73b99778b452641401d6b2ef18da7dc  awam/src/lib/attach-manifest.test.ts
+a99701eabe50b9027daa43109e5273df5227c56721b74990ed2494ce803a7010  awam/src/lib/attach-manifest.ts
 d877b5e41b7fb816165bf358d5704e2d48f5f49c0fcc0a44204a6a710816d927  awam/src/lib/auth.tsx
 6ed7c9e7919efa4f29f6f4f8582185926b5a1e4cf404324cd752a64ebeab87dd  awam/src/lib/awam-keys.test.ts
 49f39c8d5f7cbd20b1c3a5cc13725d7d32d2527fda75d928b7ed2645f72cd7d0  awam/src/lib/awam-keys.ts
@@ -668,7 +670,7 @@ c5b79d3cb878dfb712f5c94f0a62140f5a1269db84a2da500b45003e2672f7fc  awam/src/lib/c
 8117011464d25f1a17369d130a651ebb0dab5d6cefb030453ed2fbb9f85285f5  awam/src/lib/checkout-late.ts
 5dac0ebd2353f24f13463f94c1b7c73c771de2a93f3e11d8da3017f880a819b0  awam/src/lib/checkout-speed.test.ts
 69dbb0a4f2de9466696d118f7de72f5d62db347fc5a244fe213bb044c7453a3d  awam/src/lib/chunked-upload-pure.ts
-88837920243abd196ad1fd1e31125e0805d3bab1dd882238314b14854c6be572  awam/src/lib/chunked-upload.ts
+bc148c2fd15bf8bc4550cdf8f0ee5296c0f7ce6d234b549fbe134b8224418e87  awam/src/lib/chunked-upload.ts
 5521ddfd9248e2ed6657b355713061e50399c3d9aad0369f9d5ece9f3928628d  awam/src/lib/clock-sync.test.ts
 c9402c27a223b60ac7906e44c4eb3a4a86793241fb71d7e4a1bfd74fb499017f  awam/src/lib/clock-sync.ts
 898b806272a4c28d6a02df73a7d966eb2d5af4a6c069dd15533591de935675a8  awam/src/lib/coming-soon-pure.ts

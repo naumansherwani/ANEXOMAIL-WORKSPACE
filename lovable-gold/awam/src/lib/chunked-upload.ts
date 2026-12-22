@@ -4,10 +4,11 @@
 import { ApiError } from "@/lib/api";
 import { PARALLEL_PARTS, partCount, partRange, wtFrame } from "@/lib/chunked-upload-pure";
 import { attachErrorText } from "@/lib/mail-attachments-core";
+import { verifyManifest, type AttachManifest, type ManifestCheck } from "@/lib/attach-manifest";
 import { wtBaseUrl } from "@/lib/wt-url";
 
 type Answer = { status: number; body: any };
-export type ChunkedResult = { id: string; filename: string; size_bytes: number; deduped: boolean; scanned: boolean };
+export type ChunkedResult = { id: string; filename: string; size_bytes: number; deduped: boolean; scanned: boolean; manifest?: AttachManifest; checked?: ManifestCheck | null };
 
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
 
@@ -52,6 +53,7 @@ export async function chunkedUpload(
   let received = 0;
   let finished: ChunkedResult | null = null;
   let unavailable = false;
+  const own: string[] = new Array(parts).fill("");
 
   const sendPart = async (i: number): Promise<void> => {
     const [from, to] = partRange(i, file.size);
@@ -66,6 +68,7 @@ export async function chunkedUpload(
       "x-file-type": file.type || "application/octet-stream",
       "x-part-sha256": hex(await crypto.subtle.digest("SHA-256", bytes)),
     };
+    own[i] = header["x-part-sha256"];
     let last: Answer | null = null;
     for (let attempt = 0; attempt < 4; attempt++) {
       if (opts.signal?.aborted) throw new ApiError("Cancelled.", 0, "aborted");
@@ -116,6 +119,12 @@ export async function chunkedUpload(
     }
   }
   if (!finished) throw new ApiError("The upload could not be completed. Please try again.", 0, "network");
+  // E265: this device recomputes the RFC 9162 root of its own part hashes and checks the server's manifest and its signed head
+  const done = finished as ChunkedResult;
+  const checked = await verifyManifest(own, done.manifest);
+  if (checked && !checked.ok) {
+    throw new ApiError("The file on the server is not the file you sent. Please send it again.", 0, "manifest_mismatch");
+  }
   opts.onProgress?.(100);
-  return finished;
+  return { ...done, checked };
 }

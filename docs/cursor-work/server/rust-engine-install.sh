@@ -103,6 +103,8 @@ case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { ech
 # calrec (17 Dec 2026, E249) signs the head of the meeting record with the answer keys (ansign_glue::sign_statement) and reads repeating meetings with cal_core.
 # WIMSE (22 Dec 2026): billx signs its Polar engine call with the workload key (wimse_core + wimse_glue, ed25519-dalek from ansign).
 case " $MODS " in *" billx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module billx needs module ansign (ed25519 for the WIMSE workload key); install both"; exit 2;; esac;; esac
+# attachup (23 Dec 2026, E265) signs the head of the attachment chain with the answer keys (ansign_glue::sign_statement) and hands the joined file to attach.
+case " $MODS " in *" attachup "*) for need in attach ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attachup needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its

@@ -21835,6 +21835,20 @@
 {"id": "BL-AWAM-AUTH-345", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "attachup_glue::wt_wants", "status": "ok", "why": "installer joins /wt/upload"},
 {"id": "BL-AWAM-AUTH-346", "file": "src/lib/chunked-upload.ts", "must": "/wt/upload", "status": "ok", "why": "browser sends parts over QUIC"},
 {"id": "BL-AWAM-AUTH-347", "file": "src/lib/mail-attachments.ts", "must": "useChunked(limits?.plan, file.size)", "status": "ok", "why": "Basic and Pro keep the single upload"},
-{"id": "BL-AWAM-AUTH-348", "file": "src/lib/max-skin-pure.ts", "must": "inset:-30%;z-index:-1", "status": "ok", "why": "ambient light behind the content"}
+{"id": "BL-AWAM-AUTH-348", "file": "src/lib/max-skin-pure.ts", "must": "inset:-30%;z-index:-1", "status": "ok", "why": "ambient light behind the content"},
+{"id": "BL-AWAM-AUTH-349", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create table if not exists public.attach_upload_parts265", "status": "ok", "why": "per part SHA-256 AND SHA-512 manifest"},
+{"id": "BL-AWAM-AUTH-350", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create or replace function public.attach_mth265(_leaves text[])", "status": "ok", "why": "RFC 9162 root of the parts"},
+{"id": "BL-AWAM-AUTH-351", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create table if not exists public.attach_ledger265", "status": "ok", "why": "company chain of uploads"},
+{"id": "BL-AWAM-AUTH-352", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create table if not exists public.attach_heads265", "status": "ok", "why": "signed heads only grow"},
+{"id": "BL-AWAM-AUTH-353", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "public.attach_plan_ok265", "status": "ok", "why": "Business and above send in parts"},
+{"id": "BL-AWAM-AUTH-354", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create or replace function public.attach_receipt265", "status": "ok", "why": "receipt with inclusion proof"},
+{"id": "BL-AWAM-AUTH-355", "file": "server/rust/attachup_glue.rs", "must": "attach_part_record265", "status": "ok", "why": "engine records each part with both hashes"},
+{"id": "BL-AWAM-AUTH-356", "file": "server/rust/attachup_glue.rs", "must": "crate::ansign_glue::sign_statement(uc::HEAD_PATH", "status": "ok", "why": "head signed Ed25519 AND ML-DSA-65"},
+{"id": "BL-AWAM-AUTH-357", "file": "server/rust/attachup_glue.rs", "must": "uc::mth(&leaves)", "status": "ok", "why": "engine recomputes the root"},
+{"id": "BL-AWAM-AUTH-358", "file": "server/rust/attachup_core.rs", "must": "adfc041dcc3c95f02453787450002613d61c869a9298ced53448e24e16ff7a2b", "status": "ok", "why": "Rust root equals SQL root"},
+{"id": "BL-AWAM-AUTH-359", "file": "src/lib/attach-manifest.ts", "must": "export function merkleRoot(", "status": "ok", "why": "browser kernel recomputes the root"},
+{"id": "BL-AWAM-AUTH-360", "file": "src/lib/attach-manifest.ts", "must": "method: \"STATEMENT\", path: ATTACH_HEAD_PATH", "status": "ok", "why": "browser checks both head signatures"},
+{"id": "BL-AWAM-AUTH-361", "file": "src/lib/chunked-upload.ts", "must": "verifyManifest(own, done.manifest)", "status": "ok", "why": "upload stops on a manifest mismatch"},
+{"id": "BL-AWAM-AUTH-362", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "module attachup needs module $need", "status": "ok", "why": "attachup needs attach and ansign"}
 ]
 }

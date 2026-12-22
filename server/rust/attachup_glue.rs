@@ -3,6 +3,10 @@
 // only when it is whole. When the last missing part arrives the parts are joined into ONE stream and handed to the existing
 // attach pipeline (attach_glue::upload), so the plan cap, the type policy, the ClamAV scan, the SHA-256 and the register are
 // exactly the same as for a small file. The staging folder is removed afterwards; old half sent files are removed after 24 h.
+// E265 (his 23 Dec 2026 03:09 word: SHA 256 + 512, dual signatures, WASM kernel): every upload, every part (SHA-256 AND SHA-512),
+// the joined file (SHA-256 AND SHA-512) and the RFC 9162 root of the parts are lines on the company's own chain in the database;
+// the engine then signs the chain head with Ed25519 AND ML-DSA-65 and the answer carries the manifest so the browser kernel can
+// recompute the root from its own part hashes. A fault of E265 is logged and NEVER stops an upload (the pipeline decides alone).
 
 use crate::attachup_core as uc;
 use axum::{
@@ -11,7 +15,7 @@ use axum::{
     response::IntoResponse,
 };
 use serde_json::json;
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha512};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio_stream::StreamExt;
@@ -74,6 +78,58 @@ async fn have_parts(dir: &str, parts: u64) -> Vec<u64> {
 }
 
 pub async fn part(headers: HeaderMap, body: Body) -> Resp {
+    part_on(headers, body, "http3").await
+}
+
+/// E265 calls: answer value or None, never an error to the customer.
+async fn e265(f: &str, args: serde_json::Value) -> Option<serde_json::Value> {
+    match crate::sb_rpc(f, args).await {
+        Ok(v) => {
+            if v.get("ok").and_then(|x| x.as_bool()) == Some(false) {
+                eprintln!("attachup: {f} refused: {}", v.get("reason").or_else(|| v.get("error")).and_then(|x| x.as_str()).unwrap_or("?"));
+            }
+            Some(v)
+        }
+        Err(_) => {
+            eprintln!("attachup: {f} not reachable (E265 missing or the database is busy); the upload goes on");
+            None
+        }
+    }
+}
+
+/// The company of this upload, by the same door the pipeline asks (mail_attach_ctx).
+async fn upload_org(uid: &str, headers: &HeaderMap) -> Option<String> {
+    let want = headers.get("x-org-id").and_then(|v| v.to_str().ok()).filter(|s| crate::attach_core::valid_uuid(s)).map(|s| s.to_string());
+    let c = crate::sb_rpc("mail_attach_ctx", json!({ "_user": uid, "_org": want })).await.ok()?;
+    let org = c.get("org_id").and_then(|x| x.as_str())?.to_string();
+    if crate::attach_core::valid_uuid(&org) {
+        Some(org)
+    } else {
+        None
+    }
+}
+
+/// Sign the newest head of the company chain (Ed25519 AND ML-DSA-65) and keep it; returns the head for the answer.
+async fn sign_head(org: &str) -> serde_json::Value {
+    let Some(now) = e265("attach_head_text265", json!({ "_org": org })).await else { return serde_json::Value::Null };
+    let size = now.get("tree_size").and_then(|x| x.as_i64()).unwrap_or(0);
+    let root = now.get("root").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let last512 = now.get("last512").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let text = uc::head_text(org, size, &root, &last512);
+    if size <= 0 || now.get("text").and_then(|x| x.as_str()) != Some(text.as_str()) || !uc::sha512_shape_ok(&last512) {
+        eprintln!("attachup: the head text of the database differs from the engine's; no head is signed");
+        return serde_json::Value::Null;
+    }
+    let Some(nonce) = uc::head_nonce(&root) else { return serde_json::Value::Null };
+    let sig = match crate::ansign_glue::sign_statement(uc::HEAD_PATH, &nonce, text.as_bytes()) {
+        Some(s) if uc::sig_shape_ok(&s) => s,
+        _ => return json!({ "tree_size": size, "root": root, "last512": last512, "text": text, "sig": null }),
+    };
+    let _ = e265("attach_head_store265", json!({ "p_org": org, "p_size": size, "p_root": root, "p_last512": last512, "p_sig": sig })).await;
+    json!({ "tree_size": size, "root": root, "last512": last512, "text": text, "sig": sig, "nonce": nonce, "path": uc::HEAD_PATH })
+}
+
+async fn part_on(headers: HeaderMap, body: Body, road: &'static str) -> Resp {
     let token = match crate::bearer(&headers) {
         Some(t) => t,
         None => return fail(StatusCode::UNAUTHORIZED, "unauthorized", ""),
@@ -122,6 +178,16 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
         }
     }
 
+    // E265: the upload row (idempotent, the first part writes it; every later part answers "same")
+    let org = upload_org(&uid, &headers).await;
+    if let Some(o) = &org {
+        let _ = e265(
+            "attach_upload_begin265",
+            json!({ "p_user": uid, "p_org": o, "p_upload": id, "p_total": total, "p_parts": parts, "p_name": name, "p_mime": mime.to_lowercase(), "p_road": road, "p_plan": plan }),
+        )
+        .await;
+    }
+
     // ── the part: streamed to a temporary name, exact size, then renamed into place (a broken part never counts) ──
     let tmp = format!("{dir}/{}.tmp", uc::part_name(index));
     let mut f = match tokio::fs::File::create(&tmp).await {
@@ -130,6 +196,7 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
     };
     let mut got: u64 = 0;
     let mut hasher = Sha256::new();
+    let mut hasher512 = Sha512::new();
     let mut stream = body.into_data_stream();
     let mut problem: Option<Resp> = None;
     loop {
@@ -154,6 +221,7 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
             break;
         }
         hasher.update(&chunk);
+        hasher512.update(&chunk);
         if f.write_all(&chunk).await.is_err() {
             problem = Some(fail(StatusCode::SERVICE_UNAVAILABLE, "storage_unavailable", "Could not write the upload."));
             break;
@@ -164,7 +232,9 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
     if problem.is_none() && (!flushed || got != want) {
         problem = Some(fail(StatusCode::BAD_REQUEST, "bad_part", "This part did not arrive whole. It will try again."));
     }
-    if problem.is_none() && !want_sha.is_empty() && uc::hex(&hasher.finalize()) != want_sha {
+    let part256 = uc::hex(&hasher.finalize());
+    let part512 = uc::hex(&hasher512.finalize());
+    if problem.is_none() && !want_sha.is_empty() && part256 != want_sha {
         problem = Some(fail(StatusCode::BAD_REQUEST, "part_hash_mismatch", "This part arrived damaged. It will try again."));
     }
     if let Some(p) = problem {
@@ -174,6 +244,15 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
     if tokio::fs::rename(&tmp, format!("{dir}/{}", uc::part_name(index))).await.is_err() {
         let _ = tokio::fs::remove_file(&tmp).await;
         return fail(StatusCode::SERVICE_UNAVAILABLE, "storage_unavailable", "Could not write the upload.");
+    }
+
+    // E265: the part line (size, SHA-256 AND SHA-512, road); a stored part with other bytes is refused there and logged
+    if org.is_some() {
+        let _ = e265(
+            "attach_part_record265",
+            json!({ "p_user": uid, "p_upload": id, "p_idx": index, "p_size": got, "p_sha256": part256, "p_sha512": part512, "p_road": road }),
+        )
+        .await;
     }
 
     let have = have_parts(&dir, parts).await;
@@ -195,10 +274,16 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
         let _ = tokio::fs::remove_dir_all(&dir).await;
         return fail(StatusCode::BAD_REQUEST, "upload_mismatch", "The parts did not add up. Start the upload again.");
     }
-    // the parts become ONE stream (read in 64 KiB pieces, in order) for the existing pipeline
+    if org.is_some() {
+        let _ = e265("attach_upload_assemble265", json!({ "p_user": uid, "p_upload": id })).await;
+    }
+    // the parts become ONE stream (read in 64 KiB pieces, in order) for the existing pipeline; the whole file is hashed on the way
     let (tx, rx) = tokio::sync::mpsc::channel::<Result<Bytes, std::io::Error>>(8);
+    let (htx, hrx) = tokio::sync::oneshot::channel::<(String, String)>();
     let feed_dir = dir.clone();
     tokio::spawn(async move {
+        let mut w256 = Sha256::new();
+        let mut w512 = Sha512::new();
         for i in 0..parts {
             let mut pf = match tokio::fs::File::open(format!("{feed_dir}/{}", uc::part_name(i))).await {
                 Ok(f) => f,
@@ -212,6 +297,8 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
                 match pf.read(&mut buf).await {
                     Ok(0) => break,
                     Ok(n) => {
+                        w256.update(&buf[..n]);
+                        w512.update(&buf[..n]);
                         if tx.send(Ok(Bytes::copy_from_slice(&buf[..n]))).await.is_err() {
                             return;
                         }
@@ -223,6 +310,7 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
                 }
             }
         }
+        let _ = htx.send((uc::hex(&w256.finalize()), uc::hex(&w512.finalize())));
     });
     let mut h = HeaderMap::new();
     for k in ["authorization", "x-file-name", "x-file-type", "x-org-id"] {
@@ -236,7 +324,41 @@ pub async fn part(headers: HeaderMap, body: Body) -> Resp {
     let whole = Body::from_stream(tokio_stream::wrappers::ReceiverStream::new(rx));
     let answer = crate::attach_glue::upload(h, whole).await;
     let _ = tokio::fs::remove_dir_all(&dir).await;
-    answer
+    let Some(org) = org else { return answer };
+    // ── E265 close: done with the file hashes and the root, or failed with a closed reason; then the signed head ──
+    let status = answer.status();
+    let raw = axum::body::to_bytes(answer.into_body(), 1 << 20).await.unwrap_or_default();
+    let Ok(mut v) = serde_json::from_slice::<serde_json::Value>(&raw) else {
+        return (status, [(header::CONTENT_TYPE, "application/json")], raw).into_response();
+    };
+    let att = v.pointer("/result/data/id").and_then(|x| x.as_str()).filter(|s| crate::attach_core::valid_uuid(s)).map(str::to_string);
+    if status == StatusCode::OK && att.is_some() {
+        if let Ok((f256, f512)) = hrx.await {
+            if let Some(fin) = e265("attach_upload_finish265", json!({ "p_user": uid, "p_upload": id, "p_file_sha256": f256, "p_file_sha512": f512, "p_attachment": att })).await {
+                if fin.get("ok").and_then(|x| x.as_bool()) == Some(true) {
+                    let leaves: Vec<String> = fin.get("leaves").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_string)).collect()).unwrap_or_default();
+                    let root = fin.get("root").and_then(|x| x.as_str()).unwrap_or("").to_string();
+                    // the engine works the root out again from the part hashes the database kept: both must agree
+                    let agree = uc::mth(&leaves).as_deref() == Some(root.as_str());
+                    if !agree {
+                        eprintln!("attachup: the database root and the engine root differ for one upload; no head is signed");
+                    }
+                    let head = if agree { sign_head(&org).await } else { serde_json::Value::Null };
+                    if let Some(d) = v.pointer_mut("/result/data").and_then(|d| d.as_object_mut()) {
+                        d.insert(
+                            "manifest".into(),
+                            json!({ "upload": id, "root": root, "parts": leaves, "file_sha256": f256, "file_sha512": f512, "seq": fin.get("seq"), "agree": agree, "head": head }),
+                        );
+                    }
+                }
+            }
+        }
+    } else if !status.is_success() {
+        let code = v.pointer("/error/code").or_else(|| v.get("code")).or_else(|| v.get("error")).and_then(|x| x.as_str()).unwrap_or("");
+        let _ = e265("attach_upload_fail265", json!({ "p_user": uid, "p_upload": id, "p_reason": uc::fail_reason(code) })).await;
+        let _ = sign_head(&org).await;
+    }
+    (status, axum::Json(v)).into_response()
 }
 
 // ── WebTransport (QUIC) road: /wt/upload, one bidirectional stream per part, parts in parallel ──
@@ -305,7 +427,7 @@ async fn wt_stream(mut send: wtransport::SendStream, mut recv: wtransport::RecvS
             }
         }
     });
-    let answer = part(headers, Body::from_stream(tokio_stream::wrappers::ReceiverStream::new(rx))).await;
+    let answer = part_on(headers, Body::from_stream(tokio_stream::wrappers::ReceiverStream::new(rx)), "webtransport").await;
     let status = answer.status().as_u16();
     let body = axum::body::to_bytes(answer.into_body(), 1 << 20).await.unwrap_or_default();
     let body: serde_json::Value = serde_json::from_slice(&body).unwrap_or(serde_json::Value::Null);

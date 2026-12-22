@@ -146,3 +146,117 @@ mod wt_tests {
         assert_eq!(hex(&[0, 15, 255]), "000fff");
     }
 }
+
+// ── E265 manifest (pure): RFC 9162 Merkle root over the part SHA-256 values, the company head text, the signed-head nonce ──
+// The same rules as docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql (attach_mth265, attach_head_text265); a test keeps them equal.
+
+pub const HEAD_PATH: &str = "/receipt/attach.head";
+
+fn unhex(s: &str) -> Option<Vec<u8>> {
+    if s.len() % 2 != 0 || !s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()) {
+        return None;
+    }
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect()
+}
+
+/// RFC 9162 MTH: leaf = SHA-256(0x00 || h), node = SHA-256(0x01 || left || right), split at the largest power of two below n.
+pub fn mth(leaves: &[String]) -> Option<String> {
+    fn node(l: &[Vec<u8>]) -> Vec<u8> {
+        let n = l.len();
+        if n == 0 {
+            return Sha256::digest([]).to_vec();
+        }
+        if n == 1 {
+            let mut h = Sha256::new();
+            h.update([0u8]);
+            h.update(&l[0]);
+            return h.finalize().to_vec();
+        }
+        let mut k = 1;
+        while k * 2 < n {
+            k *= 2;
+        }
+        let mut h = Sha256::new();
+        h.update([1u8]);
+        h.update(node(&l[..k]));
+        h.update(node(&l[k..]));
+        h.finalize().to_vec()
+    }
+    let raw: Option<Vec<Vec<u8>>> = leaves.iter().map(|x| if sha_shape_ok(x) { unhex(x) } else { None }).collect();
+    Some(hex(&node(&raw?)))
+}
+
+pub fn sha512_shape_ok(s: &str) -> bool {
+    s.len() == 128 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// The head text of one company chain (byte for byte the database's attach_head_text265 text).
+pub fn head_text(org: &str, size: i64, root: &str, last512: &str) -> String {
+    format!("anexo-attach-head-v1|{org}|{size}|{root}|{last512}")
+}
+
+pub fn head_nonce(root: &str) -> Option<String> {
+    if sha_shape_ok(root) {
+        Some(root[..32].to_string())
+    } else {
+        None
+    }
+}
+
+/// v1.<key id>.<unix time>.<Ed25519>.<ML-DSA-65> with the sizes ansign writes (E249 / E265 attach_sig_shape265).
+pub fn sig_shape_ok(sig: &str) -> bool {
+    let p: Vec<&str> = sig.split('.').collect();
+    let b64 = |x: &str| !x.is_empty() && x.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    p.len() == 5
+        && p[0] == "v1"
+        && p[1].len() == 16
+        && p[1].bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        && (9..=12).contains(&p[2].len())
+        && p[2].bytes().all(|b| b.is_ascii_digit())
+        && b64(p[3])
+        && (80..=100).contains(&p[3].len())
+        && b64(p[4])
+        && (4000..=4500).contains(&p[4].len())
+}
+
+/// A closed list of failure reasons for the chain line (E265 attach_upload_fail265); anything else is "other".
+pub fn fail_reason(code: &str) -> &'static str {
+    match code {
+        "virus_found" | "infected" | "virus" => "virus",
+        "file_too_large" => "too_large",
+        "type_blocked" | "blocked_type" => "type_blocked",
+        "storage_unavailable" => "storage",
+        "upload_mismatch" => "mismatch",
+        _ => "other",
+    }
+}
+
+#[cfg(test)]
+mod manifest_tests {
+    use super::*;
+
+    #[test]
+    fn merkle_root_and_head_rules() {
+        let h = |s: &str| hex(&Sha256::digest(s.as_bytes()));
+        // the same three part hashes the SQL selftest uses: a single leaf, a pair and an odd count follow RFC 9162
+        let one = mth(&[h("p0")]).unwrap();
+        let mut x = Sha256::new();
+        x.update([0u8]);
+        x.update(unhex(&h("p0")).unwrap());
+        assert_eq!(one, hex(&x.finalize()));
+        let three = mth(&[h("p0"), h("p1"), h("p2")]).unwrap();
+        assert_ne!(three, mth(&[h("p0"), h("p2"), h("p1")]).unwrap(), "order matters");
+        // the root the SQL attach_mth265 gives for the same three leaves (scratch PostgreSQL 16, 23 Dec 2026): Rust and SQL agree
+        assert_eq!(three, "adfc041dcc3c95f02453787450002613d61c869a9298ced53448e24e16ff7a2b");
+        assert!(mth(&[h("p0"), "ZZ".into()]).is_none(), "a malformed leaf is refused");
+        assert_eq!(mth(&[]).unwrap(), hex(&Sha256::digest([])));
+        assert_eq!(head_text("o", 5, "r", "l"), "anexo-attach-head-v1|o|5|r|l");
+        assert_eq!(head_nonce(&"a".repeat(64)).unwrap(), "a".repeat(32));
+        assert!(head_nonce("ab").is_none());
+        assert!(sig_shape_ok(&format!("v1.0123456789abcdef.1797000000.{}.{}", "a".repeat(86), "b".repeat(4412))));
+        assert!(!sig_shape_ok("v1.x.1.a.b"));
+        assert!(sha512_shape_ok(&"a".repeat(128)) && !sha512_shape_ok(&"a".repeat(64)));
+        assert_eq!(fail_reason("virus_found"), "virus");
+        assert_eq!(fail_reason("anything"), "other");
+    }
+}
