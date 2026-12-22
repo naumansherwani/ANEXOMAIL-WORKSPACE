@@ -2,7 +2,7 @@
 // His approved demo of 16 Dec 2026 (AWAM-DOMAIN-SETUP-AND-RENAME-DEMO-16DEC.html). Every rule is the database's (SQL E257); this file only shows
 // the server's plain words. One button = one server call = everything or nothing. The ticks of the finish card are the server's word only.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleAlert, Loader2, MinusCircle } from "lucide-react";
+import { Check, CircleAlert, Loader2, MinusCircle, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,8 +20,13 @@ import {
   HELP_LINE,
   VERIFY_FIRST,
   displayProblem,
+  busyRetryDelayMs,
   doorErrorWords,
   keepAsking,
+  nfcName,
+  pollDelayMs,
+  settledAfter,
+  showRetry,
   localProblem,
   newRequestKey,
   payloadSignature,
@@ -33,6 +38,7 @@ import {
   type CompanyCheck,
   type CompanyTicks,
 } from "@/lib/company-account-pure";
+import { checkCompanyReceipt, companyReceiptFile, companyReceiptWords, type CompanyReceipt, type ReceiptCheck } from "@/lib/company-receipt";
 import { useLocale } from "@/lib/i18n";
 import { usePasskeyStatus } from "@/lib/passkey";
 import { notify } from "@/lib/notify";
@@ -52,6 +58,11 @@ export function CompanyAccountStep({ enabled }: { enabled: boolean }) {
   const o = offer.data;
   const mine = o.mine ?? [];
   const current = justMade ?? mine[0]?.setup_id ?? null;
+  // SQL E258 (found live 22 Dec 2026): a person who already has a company mailbox (made before this form) is told so and goes on to step 4; the form stays
+  // only for a verified domain where he has none yet
+  const owned = o.owned ?? [];
+  const readyDomains = (o.domains ?? []).filter((d) => d.ready);
+  const freeDomains = readyDomains.filter((d) => !owned.some((x) => x.domain_id === d.id));
 
   return (
     <section aria-labelledby="ax-company-h" className="space-y-ax-3">
@@ -70,7 +81,24 @@ export function CompanyAccountStep({ enabled }: { enabled: boolean }) {
       ) : current ? (
         <>
           <FinishCard setupId={current} />
-          <TeamStep domains={(o.domains ?? []).filter((d) => d.ready)} />
+          <TeamStep domains={readyDomains} />
+        </>
+      ) : owned.length > 0 ? (
+        <>
+          <div className="ax-plane rounded-2xl p-ax-4">
+            <p className="ax-label">{t("You already have a company address")}</p>
+            <ul className="mt-2 space-y-1">
+              {owned.map((x) => (
+                <li key={x.address} className="ax-caption flex items-center gap-2 select-text [overflow-wrap:anywhere]">
+                  <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
+                  {x.address}
+                </li>
+              ))}
+            </ul>
+            <p className="ax-caption mt-2">{t("This step is done. You can invite your team below.")}</p>
+          </div>
+          {freeDomains.length > 0 ? <CompanyForm onMade={(id) => setJustMade(id)} only={freeDomains.map((d) => d.id)} /> : null}
+          <TeamStep domains={readyDomains} />
         </>
       ) : (
         <CompanyForm onMade={(id) => setJustMade(id)} />
@@ -80,11 +108,12 @@ export function CompanyAccountStep({ enabled }: { enabled: boolean }) {
   );
 }
 
-function CompanyForm({ onMade }: { onMade: (setupId: string) => void }) {
+function CompanyForm({ onMade, only }: { onMade: (setupId: string) => void; only?: string[] }) {
   const { t } = useLocale();
   const offer = useCompanyOffer(true);
   const o = offer.data!;
-  const ready = useMemo(() => (o.domains ?? []).filter((d) => d.ready), [o.domains]);
+  const onlyKey = only?.join(",") ?? "";
+  const ready = useMemo(() => (o.domains ?? []).filter((d) => d.ready && (!onlyKey || onlyKey.split(",").includes(d.id))), [o.domains, onlyKey]);
   const [domainId, setDomainId] = useState(ready[0]?.id ?? "");
   const [display, setDisplay] = useState(o.suggest_name ?? "");
   const [local, setLocal] = useState(suggestLocal(o.suggest_name));
@@ -131,12 +160,12 @@ function CompanyForm({ onMade }: { onMade: (setupId: string) => void }) {
   const lineWords = quick ?? (check && !check.ok ? check.words : null);
   const canPress = Boolean(domain) && !quick && !dProblem && check?.ok === true && !create.isPending;
 
-  const press = () => {
+  const press = (attempt = 0) => {
     setProblem(null);
     const sig = payloadSignature(domainId, local, display, signin && switchUsable);
     if (!keyRef.current || keyRef.current.sig !== sig) keyRef.current = { sig, key: newRequestKey() };
     create.mutate(
-      { domain_id: domainId, local: local.trim().toLowerCase(), display_name: display.trim(), signin: signin && switchUsable, idempotency_key: keyRef.current.key },
+      { domain_id: domainId, local: local.trim().toLowerCase(), display_name: nfcName(display), signin: signin && switchUsable, idempotency_key: keyRef.current.key },
       {
         onSuccess: (r) => {
           if (!r.ok || !r.setup_id) {
@@ -147,7 +176,19 @@ function CompanyForm({ onMade }: { onMade: (setupId: string) => void }) {
           notify.done(`${r.address ?? ""} ${t("is ready")}`.trim());
           onMade(r.setup_id);
         },
-        onError: (e) => setProblem(errWords(e)),
+        onError: (e) => {
+          const x = e as Partial<ApiError> | null;
+          // 409 = the first call is still running: wait and ask again with the SAME key (nothing is made twice); the server also sends Retry-After
+          const wait = x?.status === 409 || x?.code === "key_in_use" ? busyRetryDelayMs(attempt + 1) : null;
+          if (wait != null) {
+            setProblem(errWords(e));
+            setTimeout(() => press(attempt + 1), wait);
+            return;
+          }
+          // an expired key is never sent again: the next press takes a new one
+          if (x?.code === "key_expired") keyRef.current = null;
+          setProblem(errWords(e));
+        },
       },
     );
   };
@@ -250,10 +291,31 @@ function FinishCard({ setupId }: { setupId: string }) {
   const [problem, setProblem] = useState<string | null>(null);
   const retry = useRetryCompanyWelcome();
   const passkey = usePasskeyStatus(true);
+  const openedAt = useRef(Date.now());
+  const settled = settledAfter(Date.now() - openedAt.current);
+  const [receipt, setReceipt] = useState<{ check: ReceiptCheck; receipt: CompanyReceipt | null } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  // the signed receipt (SQL E258): checked on this device with the kernel; asked again a few times while the head is still being signed
+  useEffect(() => {
+    let alive = true;
+    let tries = 0;
+    const look = () => {
+      void checkCompanyReceipt(setupId).then((v) => {
+        if (!alive) return;
+        setReceipt(v);
+        if (!v.check.ok && v.check.reason === "not_signed_yet" && ++tries < 4) setTimeout(look, 3000);
+      });
+    };
+    look();
+    return () => {
+      alive = false;
+    };
+  }, [setupId]);
 
   useEffect(() => {
     let alive = true;
-    if (asked > 0 && !keepAsking(ticks, asked)) return;
+    if (asked > 0 && !keepAsking(ticks, asked, settledAfter(Date.now() - openedAt.current))) return;
     const h = setTimeout(
       () => {
         fetchCompanyTicks(setupId)
@@ -261,7 +323,7 @@ function FinishCard({ setupId }: { setupId: string }) {
           .catch((e) => alive && setProblem(errWords(e)))
           .finally(() => alive && setAsked((n) => n + 1));
       },
-      asked === 0 ? 0 : 3000,
+      pollDelayMs(asked),
     );
     return () => {
       alive = false;
@@ -270,8 +332,7 @@ function FinishCard({ setupId }: { setupId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setupId, asked]);
 
-  const rows = tickRows(ticks, passkey.data && !passkey.data.unknown ? passkey.data.count : null);
-  const failedMail = ticks?.welcome_state === "failed";
+  const rows = tickRows(ticks, passkey.data && !passkey.data.unknown ? passkey.data.count : null, settled);
   const allDone = rows.every((r) => r.state === "done" || r.state === "off");
 
   return (
@@ -291,7 +352,31 @@ function FinishCard({ setupId }: { setupId: string }) {
         ))}
       </ul>
       {problem ? <p className="ax-caption mt-2 text-warning">{problem}</p> : null}
-      {failedMail || (ticks?.can_retry && asked >= 40) ? (
+      <div className="mt-ax-3 flex items-start gap-2 border-t border-border pt-ax-3">
+        <span className="mt-0.5">
+          {receipt?.check.ok ? <ShieldCheck className="size-4 text-success" aria-hidden="true" /> : receipt ? <MinusCircle className="size-4 text-muted-foreground" aria-hidden="true" /> : <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />}
+        </span>
+        <span className="min-w-0">
+          <span className="ax-label block">{t("Signed receipt")}</span>
+          <span className="ax-caption block select-text">{t(companyReceiptWords(receipt?.check ?? null))}</span>
+          {receipt?.check.ok && receipt.receipt ? (
+            <Button
+              variant="ghost"
+              className="mt-1 min-h-11 px-2"
+              onClick={() => {
+                const text = companyReceiptFile(receipt.receipt!);
+                void navigator.clipboard
+                  ?.writeText(text)
+                  .then(() => setCopied(true))
+                  .catch(() => setCopied(false));
+              }}
+            >
+              {copied ? t("Receipt copied") : t("Copy receipt")}
+            </Button>
+          ) : null}
+        </span>
+      </div>
+      {showRetry(ticks, asked, settled) ? (
         <Button
           variant="outline"
           className="mt-ax-3 min-h-11"
@@ -302,6 +387,7 @@ function FinishCard({ setupId }: { setupId: string }) {
               onSuccess: (v) => {
                 if (!v.ok) setProblem(v.words ?? null);
                 else setTicks(v);
+                openedAt.current = Date.now();
                 setAsked(1);
               },
               onError: (e) => setProblem(errWords(e)),

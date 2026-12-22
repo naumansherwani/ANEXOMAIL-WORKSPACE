@@ -22,7 +22,7 @@ His words: "YEH MUJHE LIST AB HER DAFA ANI CHAIYE HAIN YEH JAB TAK 100% GREEN NA
 | P6 | HTTP/3, AES-256, X25519MLKEM768 | HAAN | Kuch nahi |
 | P7 | Migration (Lovable gold to Rust) | NAHI | ANEXOChat 141, files 11, Org export 1, mail areas |
 | P8 | Billing Max and Premium | NAHI | receipt and grace mails (Hub mailbox phase) |
-| P9 | Sign-up, people and domain | NAHI | S1 (in work), S2, S3, AUTH-76, name label, password length, people phases |
+| P9 | Sign-up, people and domain | NAHI | S1 (E257 and the form installed and seen live 22 Dec; E258 signed receipt written, not installed; one real company account made live not seen yet), S2, S3, AUTH-76, name label, password length, people phases |
 | P10 | Premium, Business Pro, Business | NAHI | 100% transfer slow-down (his unfreeze line) |
 | P11 | MoQ and ANEXOChat | NAHI | whole phase, after ORG-S4 |
 

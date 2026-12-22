@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   CREATE_BUTTON, HELP_LINE, VERIFY_FIRST, displayProblem, doorErrorWords, keepAsking, localProblem, newRequestKey, payloadSignature,
   showSigninSwitch, signinUsable, suggestLocal, teamProblem, tickRows,
+  GRACE_MS, busyRetryDelayMs, mixedScriptWord, nfcName, pollDelayMs, settledAfter, showRetry,
 } from "./company-account-pure";
 
 const root = join(import.meta.dir, "..", "..");
@@ -130,5 +131,68 @@ describe("company account form (SQL E257)", () => {
     expect(lib).toContain("idempotency_key");
     const rust = read("server/rust/dnsauth_glue.rs");
     for (const p of ["mail.company.offer", "mail.company.check", "mail.company.create", "mail.company.state", "mail.company.retry"]) expect(rust).toContain(`"${p}"`);
+  });
+
+  test("INTERNATIONAL NAMES: any script passes; one word mixing two alphabets is refused; NFC gives one form (SQL E258)", () => {
+    for (const n of ["نعمان شیروانی", "محمد", "山田太郎", "José Müller", "Иван Smith", "Zoë O'Brien-Smith"]) expect(displayProblem(n)).toBeNull();
+    expect(mixedScriptWord("N\u0430uman")).toBe(true);
+    expect(displayProblem("N\u0430uman")).toContain("two alphabets");
+    expect(displayProblem("P\u03B1ypal Team")).not.toBeNull();
+    expect(nfcName("  Jose\u0301 ")).toBe("Jos\u00e9");
+    expect(payloadSignature("d", "a", "Jose\u0301", true)).toBe(payloadSignature("d", "A ", " Jos\u00e9", true));
+    const sql = read("docs/cursor-work/sql/E258_company_account_signed_receipt.sql");
+    expect(sql).toContain("[\\u0370-\\u03FF\\u0400-\\u052F]");
+    expect(sql).toContain("normalize(btrim(coalesce(p_name, '')), NFC)");
+  });
+
+  test("THE GRACE TIME: a failed send is 'checking' for 15 seconds, then failed with Retry; pending and failed are never mixed up", () => {
+    const failed = { ok: true, mailbox_made: true, mail_delivered: false, welcome_state: "failed" as const, signin_asked: false, can_retry: true };
+    const sent = { ok: true, mailbox_made: true, mail_delivered: false, welcome_state: "sent" as const, signin_asked: false, can_retry: true };
+    expect(GRACE_MS).toBe(15000);
+    expect(settledAfter(14999)).toBe(false);
+    expect(settledAfter(15000)).toBe(true);
+    expect(tickRows(failed, 0, false).find((r) => r.key === "mail")!.state).toBe("waiting");
+    expect(tickRows(failed, 0, true).find((r) => r.key === "mail")!.state).toBe("failed");
+    expect(tickRows(sent, 0, true).find((r) => r.key === "mail")!.state).toBe("waiting");
+    expect(tickRows(sent, 0, true).find((r) => r.key === "mail")!.note).toContain("Waiting for it to arrive");
+    expect(keepAsking(failed, 3, false)).toBe(true);
+    expect(keepAsking(failed, 3, true)).toBe(false);
+    expect(showRetry(failed, 3, false)).toBe(false);
+    expect(showRetry(failed, 3, true)).toBe(true);
+    expect(showRetry(sent, 5, true)).toBe(false);
+    expect(showRetry(sent, 40, true)).toBe(true);
+    expect(showRetry({ ...sent, mail_delivered: true }, 40, true)).toBe(false);
+    expect(showRetry(null, 40, true)).toBe(false);
+  });
+
+  test("each tick has its own reason, and the looks start quick", () => {
+    const rows = tickRows({ ok: true, mailbox_made: false, mail_delivered: false, welcome_state: "failed", signin_asked: true, signin_on: false }, 0, true);
+    const notes = rows.map((r) => r.note);
+    expect(new Set(notes).size).toBe(notes.length);
+    expect(rows.find((r) => r.key === "mailbox")!.state).toBe("failed");
+    expect([0, 1, 6, 7, 12, 13].map(pollDelayMs)).toEqual([0, 1000, 1000, 2000, 2000, 3000]);
+    let total = 0;
+    for (let i = 0; i < 40; i++) total += pollDelayMs(i);
+    expect(total).toBeGreaterThan(90_000);
+    expect(total).toBeLessThan(120_000);
+  });
+
+  test("409 waits and asks again with the same key, at most three times; an expired key has plain words", () => {
+    expect([1, 2, 3, 4, 0].map(busyRetryDelayMs)).toEqual([2000, 4000, 6000, null, null]);
+    expect(doorErrorWords(422, "key_expired", "x")).toBe("Please press the button again.");
+    const step = read("src/components/app/domains/CompanyAccountStep.tsx");
+    expect(step).toContain('if (x?.code === "key_expired") keyRef.current = null;');
+    expect(step).toContain("setTimeout(() => press(attempt + 1), wait);");
+    const glue = read("server/rust/dnsauth_glue.rs");
+    expect(glue).toContain("axum::http::header::RETRY_AFTER");
+    expect(glue).toContain('company_refusal(422, "key_expired"');
+  });
+
+  test("a person who already has a company address is told so and reaches step 4 (found live 22 Dec 2026)", () => {
+    const step = read("src/components/app/domains/CompanyAccountStep.tsx");
+    expect(step).toContain('{t("You already have a company address")}');
+    expect(step).toContain("const freeDomains = readyDomains.filter((d) => !owned.some((x) => x.domain_id === d.id));");
+    expect(step.indexOf("owned.length > 0 ?")).toBeGreaterThan(0);
+    expect(read("server/rust/dnsauth_glue.rs")).toContain('"company_account_owned258"');
   });
 });

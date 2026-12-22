@@ -318,7 +318,7 @@ pub fn company_status(reason: &str) -> u16 {
         "not_allowed" => 403,
         "not_found" => 404,
         "key_in_use" => 409,
-        "key_reused" => 422,
+        "key_reused" | "key_expired" => 422,
         "too_many" | "too_soon" => 429,
         "switched_off" => 503,
         _ => 200, // a refusal about what was typed is an answer the form shows (ok false + plain words)
@@ -402,6 +402,42 @@ pub fn dot_stuffed(raw: &str) -> String {
         out.truncate(out.len() - 2);
     }
     out
+}
+
+/// How long a client should wait before the same request again (seconds), for the answers that mean "not now": 409 (the first call still runs) and 429 (too many).
+/// Sent as the Retry-After header (RFC 9110 10.2.3), so a client backs off instead of hammering.
+pub fn company_retry_after(status: u16, reason: &str) -> Option<u32> {
+    match (status, reason) {
+        (409, _) => Some(2),
+        (429, "too_soon") => Some(20),
+        (429, _) => Some(60),
+        (503, _) => Some(5),
+        _ => None,
+    }
+}
+
+/// PRIVACY: a text that goes into a log line or a stored note never carries a mail address. Every token with an @ (with or without angle brackets) becomes "[address]".
+pub fn no_address(s: &str) -> String {
+    s.split_whitespace().map(|w| if w.contains('@') { "[address]" } else { w }).collect::<Vec<_>>().join(" ")
+}
+
+/// The witness door takes one number: the size of the head this device saw before. Canonical decimal only (no sign, no leading zero, at most 15 digits).
+pub fn company_seen_size(s: &str) -> Option<i64> {
+    if s.is_empty() || s.len() > 15 || s.starts_with('0') || !s.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    s.parse().ok()
+}
+
+/// SQL E258: the text the engine signs for a head of a company's account chain (equal to SQL company_head_text258 and src/lib/company-receipt.ts). The engine builds it
+/// itself from checked parts and never signs a free text of the database. None = nothing is signed.
+pub fn company_head_text(org: &str, size: i64, root: &str, last512: &str) -> Option<String> {
+    let hex = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+    let org_ok = org.len() == 36 && org.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
+    if !org_ok || size < 1 || !hex(root, 64) || !hex(last512, 128) {
+        return None;
+    }
+    Some(format!("anexo-company-account-head-v1\n{org}\n{size}\n{root}\n{last512}"))
 }
 
 #[cfg(test)]
@@ -593,5 +629,33 @@ mod tests {
         assert_eq!(dot_stuffed("a\r\n.b\r\n"), "a\r\n..b\r\n");
         assert_eq!(dot_stuffed(".\r\n"), "..\r\n", "a lone dot can never end the mail early");
         assert_eq!(one_line("  A\tB\r\nC  ", 80), "ABC");
+    }
+
+    #[test]
+    fn retry_after_no_address_and_seen_size() {
+        assert_eq!(company_status("key_expired"), 422);
+        assert_eq!(company_retry_after(409, "key_in_use"), Some(2));
+        assert_eq!(company_retry_after(429, "too_soon"), Some(20));
+        assert_eq!(company_retry_after(429, "too_many"), Some(60));
+        assert_eq!(company_retry_after(200, "ok"), None);
+        assert_eq!(company_retry_after(422, "key_reused"), None);
+        assert_eq!(no_address("550 5.1.1 <nauman@axonetis.com>: rejected by nauman@axonetis.com"), "550 5.1.1 [address] rejected by [address]");
+        assert_eq!(no_address("connect refused"), "connect refused");
+        assert!(!no_address("to:a@b.com,c@d.com x").contains('@'));
+        assert_eq!(company_seen_size("12"), Some(12));
+        for bad in ["", "0", "012", "-1", "1.5", "1e3", " 1", "9999999999999999"] {
+            assert_eq!(company_seen_size(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn company_head_text_is_built_from_checked_parts_only() {
+        let org = "11111111-2222-3333-4444-555555555555";
+        let (r, h) = ("a".repeat(64), "b".repeat(128));
+        assert_eq!(company_head_text(org, 3, &r, &h).unwrap(), format!("anexo-company-account-head-v1\n{org}\n3\n{r}\n{h}"));
+        assert!(company_head_text("x", 3, &r, &h).is_none());
+        assert!(company_head_text(org, 0, &r, &h).is_none());
+        assert!(company_head_text(org, 3, "a", &h).is_none());
+        assert!(company_head_text(org, 3, &r, &"B".repeat(128)).is_none());
     }
 }

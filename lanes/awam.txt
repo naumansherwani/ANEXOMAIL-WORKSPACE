@@ -568,6 +568,7 @@ docs/cursor-work/sql/CHECK_E254.sql
 docs/cursor-work/sql/CHECK_E255.sql
 docs/cursor-work/sql/CHECK_E256.sql
 docs/cursor-work/sql/CHECK_E257.sql
+docs/cursor-work/sql/CHECK_E258.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -693,6 +694,7 @@ docs/cursor-work/sql/E254_billing_head_copy_on_e225.sql
 docs/cursor-work/sql/E255_movein_migrator_work_queue.sql
 docs/cursor-work/sql/E256_max_billing_rhythm.sql
 docs/cursor-work/sql/E257_company_account_one_transaction.sql
+docs/cursor-work/sql/E258_company_account_signed_receipt.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1639,6 +1641,8 @@ src/lib/coming-soon.test.ts
 src/lib/company-account-pure.test.ts
 src/lib/company-account-pure.ts
 src/lib/company-account.ts
+src/lib/company-receipt.test.ts
+src/lib/company-receipt.ts
 src/lib/compose.ts
 src/lib/contacts-import.ts
 src/lib/contacts.ts

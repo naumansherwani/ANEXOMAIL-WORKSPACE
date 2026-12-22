@@ -44,9 +44,9 @@ pub fn owns(proc: &str) -> bool {
         || company_owns(proc)
 }
 
-/// The five doors of "Create your company account" (SQL E257). Exact names only.
+/// The six doors of "Create your company account" (SQL E257, and the signed receipt of SQL E258). Exact names only.
 pub fn company_owns(proc: &str) -> bool {
-    matches!(proc, "mail.company.offer" | "mail.company.check" | "mail.company.create" | "mail.company.state" | "mail.company.retry")
+    matches!(proc, "mail.company.offer" | "mail.company.check" | "mail.company.create" | "mail.company.state" | "mail.company.retry" | "mail.company.receipt" | "mail.company.witness")
 }
 
 /// The body of org_address_create (E15 + E243 owner rule) for one request (pure, tested): a mailbox with no owner given gets the
@@ -642,6 +642,17 @@ pub(crate) fn company_public(mut v: Value) -> Value {
     v
 }
 
+/// A refusal with its status; "not now" answers (409, 429, 503) also carry Retry-After so the client backs off (RFC 9110).
+fn company_refusal(status: u16, reason: &str, words: &str) -> Resp {
+    let mut res = crate::err(StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST), reason, words).into_response();
+    if let Some(secs) = dc::company_retry_after(status, reason) {
+        if let Ok(v) = axum::http::HeaderValue::from_str(&secs.to_string()) {
+            res.headers_mut().insert(axum::http::header::RETRY_AFTER, v);
+        }
+    }
+    res
+}
+
 fn company_answer(v: Value) -> Resp {
     let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or("ok").to_string();
     let ok = v.get("ok").and_then(|x| x.as_bool()).unwrap_or(false);
@@ -650,7 +661,7 @@ fn company_answer(v: Value) -> Resp {
         return crate::ok(company_public(v)).into_response();
     }
     let words = v.get("words").and_then(|x| x.as_str()).unwrap_or("This could not be done. Please try again.").to_string();
-    crate::err(StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST), &reason, &words).into_response()
+    company_refusal(status, &reason, &words)
 }
 
 /// Sends the welcome mail of one company account and tells the database what the mail server said. Never fails the request: the tick tells.
@@ -663,21 +674,91 @@ async fn company_welcome(org: &str, made: &Value) {
         Some(raw) => company_smtp_send(&from, &to, &raw).await,
         None => Err("welcome mail could not be built".to_string()),
     };
-    let note = sent.as_ref().err().map(|e| dc::one_line(e, 180));
+    // PRIVACY: what the mail server said may name the address; neither the log line nor the stored note ever carries one
+    let note = sent.as_ref().err().map(|e| dc::one_line(&dc::no_address(e), 180));
     if let Some(n) = &note {
         eprintln!("company: welcome mail not accepted by the mail server: {}", n);
     }
     let _ = crate::sb_rpc("company_account_welcome_mark257", json!({ "p_org": org, "p_setup": setup, "p_ok": sent.is_ok(), "p_note": note })).await;
 }
 
+/// SQL E258: signs the newest head of the company's account chain with BOTH keys and stores it. false = nothing stored (no E258 yet, signing off, or refused).
+async fn company_sign_head(org: &str) -> bool {
+    let Ok(next) = crate::sb_rpc("company_head_next258", json!({ "p_org": org })).await else { return false };
+    let g = |k: &str| next.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let size = next.get("tree_size").and_then(|v| v.as_i64()).unwrap_or(0);
+    let (root, last512) = (g("root"), g("last512"));
+    let Some(text) = dc::company_head_text(org, size, &root, &last512) else { return false };
+    let nonce: String = root.chars().take(32).collect();
+    let Some(sig) = crate::ansign_glue::sign_statement("/company-account-head", &nonce, text.as_bytes()) else { return false };
+    let stored = crate::sb_rpc("company_head_store258", json!({ "p_org": org, "p_size": size, "p_root": root, "p_last512": last512, "p_sig": sig }))
+        .await
+        .map(|v| v.get("ok").and_then(|x| x.as_bool()) == Some(true))
+        .unwrap_or(false);
+    if stored {
+        // the anchor on the system ledger (at most one in ten minutes, the database decides) and the sweep of old brake rows; neither can undo the head
+        let _ = crate::sb_rpc("company_heads_anchor258", json!({ "p_force": false })).await;
+        let _ = crate::sb_rpc("company_receipt_sweep258", json!({ "p_dry_run": false })).await;
+    }
+    stored
+}
+
+/// THE WITNESS DOOR: the RFC 9162 consistency proof from the head this device saw before to the newest signed head. The device checks it with the kernel.
+async fn company_witness(org: &str, me: &str, seen: &str) -> Resp {
+    let Some(first) = dc::company_seen_size(seen) else {
+        return crate::err(StatusCode::BAD_REQUEST, "bad_size", "Something went wrong. Please try again.").into_response();
+    };
+    match crate::sb_rpc("company_head_consistency258", json!({ "p_org": org, "p_actor": me, "p_first": first })).await {
+        Ok(v) => match v.get("reason").and_then(|x| x.as_str()) {
+            Some("not_allowed") => company_refusal(403, "not_allowed", "Only a manager of the company can see this."),
+            Some("too_many") => company_refusal(429, "too_many", "Too many tries. Please wait a moment."),
+            _ => crate::ok(v).into_response(),
+        },
+        Err(e) => crate::err(StatusCode::SERVICE_UNAVAILABLE, "company_not_ready", &dc::one_line(&dc::no_address(&e), 200)).into_response(),
+    }
+}
+
+/// The signed receipt of one company account: the ledger line, its RFC 9162 proof and the signed head. A head that is still missing is signed on the spot.
+async fn company_receipt(org: &str, me: &str, setup: &str) -> Resp {
+    let ask = || crate::sb_rpc("company_account_receipt258", json!({ "p_org": org, "p_actor": me, "p_setup": setup }));
+    let db = |e: String| company_refusal(503, "company_not_ready", &dc::one_line(&dc::no_address(&e), 200));
+    let mut v = match ask().await {
+        Ok(v) => v,
+        Err(e) => return db(e),
+    };
+    if v.get("reason").and_then(|x| x.as_str()) == Some("not_signed_yet") && company_sign_head(org).await {
+        v = match ask().await {
+            Ok(v) => v,
+            Err(e) => return db(e),
+        };
+    }
+    match v.get("reason").and_then(|x| x.as_str()) {
+        Some("not_allowed") => company_refusal(403, "not_allowed", "Only a manager of the company can see this."),
+        Some("too_many") => company_refusal(429, "too_many", "Too many tries. Please wait a moment."),
+        _ => crate::ok(v).into_response(),
+    }
+}
+
 async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
     let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
-    let db = |e: String| crate::err(StatusCode::SERVICE_UNAVAILABLE, "company_not_ready", &dc::one_line(&e, 200)).into_response();
+    let db = |e: String| company_refusal(503, "company_not_ready", &dc::one_line(&dc::no_address(&e), 200));
     match proc {
         "mail.company.offer" => match crate::sb_rpc("company_account_offer257", json!({ "p_org": org, "p_actor": me })).await {
-            Ok(v) => company_answer(v),
+            Ok(mut v) => {
+                // SQL E258: the company mailboxes this person ALREADY has, so the form never leaves him at a dead end. Before E258 the field is simply absent.
+                if v.get("ok").and_then(|x| x.as_bool()) == Some(true) {
+                    if let Ok(owned) = crate::sb_rpc("company_account_owned258", json!({ "p_org": org, "p_actor": me })).await {
+                        if let (Some(o), true) = (v.as_object_mut(), owned.is_array()) {
+                            o.insert("owned".to_string(), owned);
+                        }
+                    }
+                }
+                company_answer(v)
+            }
             Err(e) => db(e),
         },
+        "mail.company.receipt" => company_receipt(org, me, &g("setup_id")).await,
+        "mail.company.witness" => company_witness(org, me, &g("seen_size")).await,
         "mail.company.check" => {
             match crate::sb_rpc("company_account_check257", json!({ "p_org": org, "p_actor": me, "p_domain": g("domain_id"), "p_local": g("local") })).await {
                 Ok(v) => company_answer(v),
@@ -696,11 +777,20 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
             if made.get("ok").and_then(|v| v.as_bool()) != Some(true) {
                 return company_answer(made);
             }
+            // SQL E258: a request key lives 24 hours. A replay of an older key gets no stale answer (422), and nothing is made or sent again.
+            if made.get("replayed").and_then(|v| v.as_bool()) == Some(true) {
+                let expired = crate::sb_rpc("company_key_expired258", json!({ "p_org": org, "p_key": dc::idem_key(&g("idempotency_key")).unwrap_or_default() })).await;
+                if expired.ok().and_then(|v| v.as_bool()) == Some(true) {
+                    return company_refusal(422, "key_expired", "Please press the button again.");
+                }
+            }
             // the welcome mail goes out once: on the first answer, or on a retry of the same key while it was never accepted by the mail server
             let state = made.get("welcome_state").and_then(|v| v.as_str()).unwrap_or("");
             if state == "queued" || state == "failed" {
                 company_welcome(org, &made).await;
             }
+            // SQL E258: the new head of the company's account chain is signed now (Ed25519 AND ML-DSA-65); a failure here never undoes the account, the receipt signs it later
+            company_sign_head(org).await;
             let setup = made.get("setup_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
             let ticks = crate::sb_rpc("company_account_state257", json!({ "p_org": org, "p_actor": me, "p_setup": setup })).await.unwrap_or(Value::Null);
             let mut out = company_public(made);
@@ -819,10 +909,10 @@ mod tests {
     // ---- 22 Dec 2026, SQL E257 ----
     #[test]
     fn e257_company_doors_are_owned_by_exact_name() {
-        for p in ["mail.company.offer", "mail.company.check", "mail.company.create", "mail.company.state", "mail.company.retry"] {
+        for p in ["mail.company.offer", "mail.company.check", "mail.company.create", "mail.company.state", "mail.company.retry", "mail.company.receipt", "mail.company.witness"] {
             assert!(owns(p) && company_owns(p), "{p}");
         }
-        for p in ["mail.company", "mail.company.", "mail.company.createx", "mail.companyx.create", "mail.company.delete", "team.company.create"] {
+        for p in ["mail.company", "mail.company.", "mail.company.receiptx", "mail.company.createx", "mail.companyx.create", "mail.company.delete", "team.company.create"] {
             assert!(!company_owns(p), "{p}");
         }
     }

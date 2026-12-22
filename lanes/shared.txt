@@ -893,6 +893,7 @@ web-wasm/src/answer_vector_org.txt
 web-wasm/src/answer_vector_signin.txt
 web-wasm/src/auditproof.rs
 web-wasm/src/calrec_vector.txt
+web-wasm/src/company_receipt_vector.txt
 web-wasm/src/contacts.rs
 web-wasm/src/contacts_vectors.json
 web-wasm/src/ed.rs

@@ -20436,7 +20436,7 @@
   {
    "id": "BL-AWAM-AUTH-128",
    "file": "server/rust/dnsauth_glue.rs",
-   "must": "matches!(proc, \"mail.company.offer\" | \"mail.company.check\" | \"mail.company.create\" | \"mail.company.state\" | \"mail.company.retry\")",
+   "must": "matches!(proc, \"mail.company.offer\" | \"mail.company.check\" | \"mail.company.create\" | \"mail.company.state\" | \"mail.company.retry\" | \"mail.company.receipt\" | \"mail.company.witness\")",
    "status": "ok",
    "why": "the five doors live in the installed dnsauth module (the installer never replaces the live main.rs)"
   },
@@ -20474,6 +20474,167 @@
    "must": "export const HELP_LINE = \"Need help? Write to resolved@anexomail.com\";",
    "status": "ok",
    "why": "AUTH-74: help line with the support address as text"
+  },
+  {
+   "id": "BL-AWAM-AUTH-134",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "create or replace function public.company_account_receipt258(p_org uuid, p_actor uuid, p_setup uuid) returns jsonb",
+   "status": "ok",
+   "why": "AUTH-S1-R2: the signed receipt of one company account: line, RFC 9162 proof, signed head"
+  },
+  {
+   "id": "BL-AWAM-AUTH-135",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "if top_ts is not null and v_ts < top_ts - 300 then return jsonb_build_object('ok', false, 'reason', 'time_goes_back'); end if;",
+   "status": "ok",
+   "why": "AUTH-S1-R4 / RULE 52 web finding (C2SP witness rule): no head from the future, no time that goes back, no smaller size, no retired key"
+  },
+  {
+   "id": "BL-AWAM-AUTH-136",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "values (p_org, p_size, p_root, p_last512, p_sig, public.company_head512_258(p_org, p_size, p_root, p_last512), v_kid, v_ts, coalesce(top, 0));",
+   "status": "ok",
+   "why": "AUTH-S1-R5 / RFC 10073 finding: SHA-512 of the signed head text stored beside the head"
+  },
+  {
+   "id": "BL-AWAM-AUTH-137",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "'proof', to_jsonb(public.calendar_record_cons249(lv, p_first::integer, true)));",
+   "status": "ok",
+   "why": "AUTH-S1-R3: the witness door, RFC 9162 consistency proof"
+  },
+  {
+   "id": "BL-AWAM-AUTH-138",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "sq := public.org_ledger_append225('company.receipt.anchor', 'E258', jsonb_build_object('heads', n, 'digest256', d256, 'digest512', d512));",
+   "status": "ok",
+   "why": "AUTH-S1-R6: the anchor of every company's newest head on the E225 system ledger (SHA-256 AND SHA-512)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-139",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "if not exists (select 1 from public.company_head_keys258 x where x.kid <> p_kid and x.state = 'active') then return jsonb_build_object('ok', false, 'reason', 'last_active_key'); end if;",
+   "status": "ok",
+   "why": "AUTH-S1-R7: key census and retirement, never the last active key"
+  },
+  {
+   "id": "BL-AWAM-AUTH-140",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "if public.calendar_record_mth249(lv) <> pg_temp.e258_mth(lv) then bad := bad + 1; end if;",
+   "status": "ok",
+   "why": "AUTH-S1-R9: property proof of the Merkle code against an independent algorithm"
+  },
+  {
+   "id": "BL-AWAM-AUTH-141",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "create or replace function public.company_account_owned258(p_org uuid, p_actor uuid) returns jsonb",
+   "status": "ok",
+   "why": "AUTH-S1-R10: the mailbox a person already has"
+  },
+  {
+   "id": "BL-AWAM-AUTH-142",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "and s.created_at < clock_timestamp() - coalesce(p_life, interval '24 hours'));",
+   "status": "ok",
+   "why": "AUTH-S1-R11: a request key lives 24 hours"
+  },
+  {
+   "id": "BL-AWAM-AUTH-143",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "let Some(sig) = crate::ansign_glue::sign_statement(\"/company-account-head\", &nonce, text.as_bytes()) else { return false };",
+   "status": "ok",
+   "why": "AUTH-S1-R1: the engine signs the head with Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAM-AUTH-144",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "res.headers_mut().insert(axum::http::header::RETRY_AFTER, v);",
+   "status": "ok",
+   "why": "AUTH-S1-R12: Retry-After on 409, 429 and 503"
+  },
+  {
+   "id": "BL-AWAM-AUTH-145",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "return company_refusal(422, \"key_expired\", \"Please press the button again.\");",
+   "status": "ok",
+   "why": "AUTH-S1-R11: no stale replay of an expired key"
+  },
+  {
+   "id": "BL-AWAM-AUTH-146",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "s.split_whitespace().map(|w| if w.contains('@') { \"[address]\" } else { w }).collect::<Vec<_>>().join(\" \")",
+   "status": "ok",
+   "why": "AUTH-S1-R16: no address in a log line or a stored note"
+  },
+  {
+   "id": "BL-AWAM-AUTH-147",
+   "file": "src/lib/company-receipt.ts",
+   "must": "return k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: \"STATEMENT\", path: COMPANY_HEAD_PATH, nonce: h.nonce, nowS: ts, skewS: 1, body: enc.encode(h.text), header: h.sig }) === 0;",
+   "status": "ok",
+   "why": "AUTH-S1-R1: BOTH signatures checked by the Rust WASM kernel in the browser"
+  },
+  {
+   "id": "BL-AWAM-AUTH-148",
+   "file": "src/lib/company-receipt.ts",
+   "must": "return consistencyOk(k, w.first, w.second, w.first_root, w.second_root, w.proof) ? \"grown\" : null;",
+   "status": "ok",
+   "why": "AUTH-S1-R3: this device is a witness"
+  },
+  {
+   "id": "BL-AWAM-AUTH-149",
+   "file": "src/lib/company-receipt.ts",
+   "must": "if (ts > nowS + FUTURE_SKEW_S) return false;",
+   "status": "ok",
+   "why": "RULE 52 web finding (C2SP): a signature from the future is refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-150",
+   "file": "src/components/app/domains/CompanyAccountStep.tsx",
+   "must": "{t(\"You already have a company address\")}",
+   "status": "ok",
+   "why": "AUTH-S1-R10: step 3 done state and step 4 reachable"
+  },
+  {
+   "id": "BL-AWAM-AUTH-151",
+   "file": "src/components/app/domains/CompanyAccountStep.tsx",
+   "must": "<span className=\"ax-label block\">{t(\"Signed receipt\")}</span>",
+   "status": "ok",
+   "why": "AUTH-S1-R2: the signed receipt row on the finish card"
+  },
+  {
+   "id": "BL-AWAM-AUTH-152",
+   "file": "src/lib/company-account-pure.ts",
+   "must": "export const GRACE_MS = 15_000;",
+   "status": "ok",
+   "why": "AUTH-S1-R13: grace time, pending and failed kept apart"
+  },
+  {
+   "id": "BL-AWAM-AUTH-153",
+   "file": "src/lib/company-account-pure.ts",
+   "must": "return name.split(/\\s+/).some((w) => /[A-Za-z]/.test(w) && /[\\u0370-\\u03FF\\u0400-\\u052F]/.test(w));",
+   "status": "ok",
+   "why": "AUTH-S1-R14: a word mixing two alphabets is refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-154",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "when public.company_display_mixed258(p_name) then 'display_bad'",
+   "status": "ok",
+   "why": "AUTH-S1-R14: the same rule in the database; every other script accepted"
+  },
+  {
+   "id": "BL-AWAM-AUTH-155",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "item := 'no address in any ledger line, note, anchor or system ledger line';",
+   "status": "ok",
+   "why": "AUTH-S1-R16: the ledger privacy audit"
+  },
+  {
+   "id": "BL-AWAM-AUTH-156",
+   "file": "docs/cursor-work/sql/E258_company_account_signed_receipt.sql",
+   "must": "perform pg_temp.e258_ok(public.company_signin_pre257(gen_random_uuid(), gen_random_uuid(), null) = 'package_not_business', 'REFUSED BY THE DATABASE: the sign-in switch for a company without a Business package');",
+   "status": "ok",
+   "why": "AUTH-S1-R15: the package gate is the database's"
   }
  ]
 }
