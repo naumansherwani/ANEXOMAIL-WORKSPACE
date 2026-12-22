@@ -20768,6 +20768,8 @@
   {"id": "BL-AWAM-AUTH-202", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "create event trigger pqc_key_guard260 on ddl_command_end", "status": "ok", "why": "AW-PQC: DDL guard"},
   {"id": "BL-AWAM-AUTH-203", "file": "server/rust/dnsauth_glue.rs", "must": "matches!(proc, \"mail.pqc.list\" | \"mail.pqc.publish\" | \"mail.pqc.revoke\" | \"mail.pqc.lookup\")", "status": "ok", "why": "AW-PQC: Rust doors"},
   {"id": "BL-AWAM-AUTH-204", "file": "server/rust/dnsauth_glue.rs", "must": "pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value)", "status": "ok", "why": "AW-PQC: publish body"},
-    {"id": "BL-AWAM-AUTH-205", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "miss=[n for n in c.get(\"need_mods\", []) if (\"mod %s;\"%n) not in s]", "status": "ok", "why": "Installer: need_mods of an already joined module (WIMSE build fail root fix)"}
+    {"id": "BL-AWAM-AUTH-205", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "miss=[n for n in c.get(\"need_mods\", []) if (\"mod %s;\"%n) not in s]", "status": "ok", "why": "Installer: need_mods of an already joined module (WIMSE build fail root fix)"},
+    {"id": "BL-AWAM-AUTH-206", "file": "docs/cursor-work/server/wimse-look.sh", "must": "at least 20 proven calls and 0 failed before enforce", "status": "ok", "why": "WIMSE observe to enforce is decided on log facts (his 22 Dec check 1)"},
+    {"id": "BL-AWAM-AUTH-207", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (proposed, not built) Fresh answers", "status": "ok", "why": "Revocation freshness rule for senders (his 22 Dec check 2) and demo v2 road N6..N8"}
   ]
 }

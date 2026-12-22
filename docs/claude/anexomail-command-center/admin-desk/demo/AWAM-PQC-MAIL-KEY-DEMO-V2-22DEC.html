@@ -1,0 +1,347 @@
+<title>Post-quantum mail key</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#0B0C0D;--card:#141518;--panel:#1B1C20;--line:rgba(255,255,255,.08);
+  --fg:#F3EEE8;--mute:#A9A29A;--acc:#CF7A45;--acc2:#F2C2A0;--acc3:#7E4022;
+  --ok:#5FD39A;--bad:#F07A7A;--warn:#F7C98A;color-scheme:dark}
+:root[data-pk="max"]{--bg:#060B19;--card:#0C1428;--panel:#111C36;--acc:#2F6FD0;--acc2:#5FA8FF;--acc3:#FFAA46;--mute:#9FB3D6;--fg:#E8EEF9}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+.wrap{max-width:1080px;margin:0 auto}
+.note{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.bar span{font-size:12px;color:var(--mute);margin-right:4px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;color:var(--acc2)}
+.crumb{font-size:13px;color:var(--mute)}
+h1{font:700 clamp(26px,4vw,36px)/1.15 "Cormorant Garamond",Georgia,serif;margin:6px 0 6px;letter-spacing:.2px;text-wrap:balance}
+:root[data-pk="max"] h1{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(22px,3.4vw,30px)}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--acc3),var(--acc),var(--acc2),var(--acc),var(--acc3))}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:600}
+.card .sub{font-size:13px;color:var(--mute);margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sel{min-height:44px;flex:1 1 240px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;padding:0 12px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc2)}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.tabs button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:500 13px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed="true"]{color:var(--fg);border-color:var(--acc)}
+.drop{border:1.5px dashed color-mix(in srgb,var(--acc) 60%,transparent);border-radius:14px;padding:22px;text-align:center;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.drop b{display:block;font-size:15px;margin-bottom:4px}
+.drop small{color:var(--mute)}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 10px;border-radius:10px;background:var(--panel);font-size:13.5px}
+.ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute)}
+.ic.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border-color:transparent}
+.ic.run{border-color:var(--acc);color:var(--acc2);animation:p 1s ease-in-out infinite}
+.ic.no{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);border-color:transparent}
+@keyframes p{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.ic.run{animation:none}}
+.steps em{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.fp{font:500 13px/1.7 "JetBrains Mono",ui-monospace,monospace;color:var(--acc2);word-break:break-all;background:var(--panel);border-radius:10px;padding:10px 12px;margin:8px 0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:10px 0;font-size:13.5px}
+dt{color:var(--mute)}dd{margin:0;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+.msg.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+.confirm{margin-top:12px;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.confirm textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:10px;margin:8px 0}
+.lock{text-align:center;padding:30px 16px}
+.lock .big{font-size:40px;line-height:1}
+.list{margin:0;padding-left:18px;font-size:13.5px}.list li{margin:5px 0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media (max-width:640px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.flow div{background:var(--panel);border-radius:10px;padding:10px;font-size:12.5px}
+.flow b{display:block;font-size:13px;color:var(--acc2);margin-bottom:2px}
+.full{grid-column:1/-1}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.y{color:var(--ok);font-weight:600}td.n{color:var(--mute)}
+code{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc2)}
+.tag{display:inline-block;font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.tag.in{color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.tag.pr{color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent)}
+.hero{position:relative;border-radius:18px;padding:18px 18px 4px;margin-bottom:14px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 55%),var(--card)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc3),#fff6ec,var(--acc2),transparent);background-size:36% 100%;background-repeat:no-repeat;animation:run 5s linear infinite}
+@keyframes run{from{background-position:-56% 0}to{background-position:156% 0}}
+@media (prefers-reduced-motion:reduce){.hero::after{animation:none;background-size:100% 100%}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.seg button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:500 13px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{color:var(--fg);border-color:var(--acc)}
+.tl{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:13.5px}
+.tl li{position:relative;padding:4px 0 10px 10px}.tl li::before{content:"";position:absolute;left:-20px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl li.old::before{background:var(--mute)}.tl small{display:block;color:var(--mute)}
+.world{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.world{grid-template-columns:minmax(0,1fr)}}
+.world div{background:var(--panel);border-radius:10px;padding:10px;font-size:12.5px}.world b{display:block;color:var(--acc2);font-size:13px}
+</style>
+
+<div class="wrap">
+  <div class="note">Demo version 2 for the Chairman, not the live site. Each block carries a mark: <span class="tag in">In code</span> is already written and tested; <span class="tag pr">Proposed</span> is a new idea from the research, not built, waiting for your word. Placeholders like {yourcompany.com} stand where real data goes; nothing here is sample data. The first two cards come from the code that already exists: SQL E260 and the Rust doors <code>mail.pqc.list</code>, <code>mail.pqc.publish</code>, <code>mail.pqc.revoke</code>, <code>mail.pqc.lookup</code>.</div>
+
+  <div class="bar" role="group" aria-label="Package">
+    <span>Package:</span>
+    <button class="chip" data-pk="premium" aria-pressed="true">Business Premium</button>
+    <button class="chip" data-pk="max" aria-pressed="false">Business Max</button>
+  </div>
+
+  <div class="hero">
+  <div class="crumb">Settings › Mail security</div>
+  <h1>Post-quantum mail key</h1>
+  <p class="lead">One key per mailbox. Senders use it to lock mail so that only this mailbox can open it, even against a quantum computer of the future. Your private key never leaves your device.</p>
+  </div>
+
+  <div id="main" class="grid">
+    <section class="card">
+      <h2>Your mailbox key <span class="tag in">In code</span></h2>
+      <p class="sub">Only the owner of this mailbox or a company admin can change it.</p>
+      <div class="row" style="margin-bottom:10px">
+        <select class="sel" aria-label="Mailbox"><option>{name}@{yourcompany.com}</option></select>
+      </div>
+      <div class="tabs" role="group" aria-label="Preview a state">
+        <button data-st="none" aria-pressed="true">No key yet</button>
+        <button data-st="check" aria-pressed="false">Checking</button>
+        <button data-st="active" aria-pressed="false">Active</button>
+        <button data-st="refused" aria-pressed="false">Refused</button>
+        <button data-st="revoked" aria-pressed="false">Revoked</button>
+      </div>
+
+      <div data-view="none">
+        <span class="pill warn">No key yet</span>
+        <div class="drop" style="margin-top:12px">
+          <b>Drop your public key here</b>
+          <small>An OpenPGP version 6 key file (.asc or .pgp). Upload only the public key.</small>
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <button class="btn" data-go="check">Choose file</button>
+            <button class="btn ghost" disabled title="Next step: the key is made here in your browser">Make a key on this device · next step</button>
+          </div>
+        </div>
+      </div>
+
+      <div data-view="check" hidden>
+        <span class="pill warn">The server is reading your key</span>
+        <ol class="steps" id="checks"></ol>
+      </div>
+
+      <div data-view="active" hidden>
+        <span class="pill ok">Active · senders can find it</span>
+        <div class="fp" aria-label="Fingerprint">{fingerprint, 64 characters, shown in groups of four}</div>
+        <dl>
+          <dt>Signing</dt><dd id="sgn">ML-DSA-65 + Ed25519</dd>
+          <dt>Encryption</dt><dd id="enc">ML-KEM-768 + X25519</dd>
+          <dt>Published</dt><dd>{date and time}</dd>
+          <dt>Record</dt><dd>Line {n} on the company's signed system ledger (SHA-256 and SHA-512). Your address is not written in it.</dd>
+        </dl>
+        <div class="row">
+          <button class="btn ghost" data-go="check">Replace key</button>
+          <button class="btn danger" id="revokeBtn">Revoke key</button>
+        </div>
+        <div class="confirm" id="revokeBox" hidden>
+          <b>Revoke this key?</b>
+          <div style="font-size:13px;color:var(--mute)">Senders stop finding it at once. The key stays in your history and is never deleted.</div>
+          <label for="why" style="display:block;margin-top:8px;font-size:13px">Reason (3 to 200 characters)</label>
+          <textarea id="why" maxlength="200"></textarea>
+          <div class="row"><button class="btn danger" id="revokeYes" disabled>Revoke</button><button class="btn ghost" id="revokeNo">Keep it</button></div>
+        </div>
+      </div>
+
+      <div data-view="refused" hidden>
+        <span class="pill bad">Not published</span>
+        <label for="why2" style="display:block;margin:12px 0 6px;font-size:13px;color:var(--mute)">Preview each refusal the server can give:</label>
+        <select class="sel" id="why2" style="width:100%"></select>
+        <div class="msg bad" id="refMsg"></div>
+        <div style="font-size:12.5px;color:var(--mute);margin-top:8px">Nothing is saved when a key is refused.</div>
+      </div>
+
+      <div data-view="revoked" hidden>
+        <span class="pill bad">Revoked</span>
+        <dl>
+          <dt>Revoked</dt><dd>{date and time}</dd>
+          <dt>Reason</dt><dd>{the reason you wrote}</dd>
+          <dt>Record</dt><dd>Line {n} on the system ledger</dd>
+        </dl>
+        <button class="btn" data-go="none">Add a new key</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How a sender finds your key <span class="tag in">In code</span></h2>
+      <p class="sub">The answer travels signed (Ed25519 and ML-DSA-65) and the browser checks it before showing anything.</p>
+      <div class="flow">
+        <div><b>1 · Ask</b>A sender asks for {name}@{yourcompany.com}.</div>
+        <div><b>2 · Check</b>Key active, mailbox active, owner unchanged.</div>
+        <div><b>3 · Plan</b>The company's plan is active.</div>
+        <div><b>4 · Answer</b>The key, or "not found". Nothing else.</div>
+      </div>
+      <p style="font-size:13px;color:var(--mute);margin-top:12px">A stranger, a closed mailbox and a company whose plan ended all get the same "not found". No one learns which mailboxes exist.</p>
+      <h2 style="margin-top:16px">If your plan ends</h2>
+      <p class="sub" style="margin:0">The key is kept safe and shown to no one. It comes back the day the plan comes back.</p>
+    </section>
+
+
+    <section class="card">
+      <h2>Strength of the key <span class="tag in">In code</span></h2>
+      <p class="sub">The database accepts two strengths and checks the exact size of each. The person chooses when the key is made.</p>
+      <div class="seg" role="group" aria-label="Strength">
+        <button data-lv="3" aria-pressed="true">Standard</button>
+        <button data-lv="5" aria-pressed="false">Highest</button>
+      </div>
+      <dl>
+        <dt>Signing</dt><dd id="lvS">ML-DSA-65 + Ed25519</dd>
+        <dt>Encryption</dt><dd id="lvE">ML-KEM-768 + X25519</dd>
+        <dt>For</dt><dd id="lvF">Everyday company mail. Fast on every device.</dd>
+      </dl>
+      <h2 style="margin-top:14px">Key history <span class="tag in">In code</span></h2>
+      <p class="sub" style="margin-bottom:4px">A key is only ever replaced or revoked. It is never deleted.</p>
+      <ol class="tl">
+        <li>Active key<small>{fingerprint} · published {date} · ledger line {n}</small></li>
+        <li class="old">Replaced<small>{fingerprint} · {date} to {date} · ledger line {n}</small></li>
+        <li class="old">Revoked<small>{fingerprint} · {date} · reason: {the reason written}</small></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Proof on this device <span class="tag pr">Proposed</span></h2>
+      <p class="sub">One button. Your own device checks that the record of your key is real and was never changed. No trust in our server is needed.</p>
+      <div class="row"><button class="btn" id="proofBtn">Check my key record</button><button class="btn ghost" id="proofBad">Preview a failed check</button></div>
+      <ol class="steps" id="proof"></ol>
+      <div class="msg ok" id="proofOk" hidden>All five checks passed on this device. You can save the receipt.</div>
+      <div class="msg bad" id="proofNo" hidden>The check stopped. No tick is shown. Write to resolved@anexomail.com and keep this screen.</div>
+    </section>
+
+    <section class="card">
+      <h2>Key watch <span class="tag pr">Proposed</span></h2>
+      <p class="sub">This device remembers your key. Every time you sign in it asks the directory what the world sees for your mailbox, and compares.</p>
+      <div class="seg" role="group" aria-label="Preview key watch">
+        <button data-kw="ok" aria-pressed="true">Matches</button>
+        <button data-kw="bad" aria-pressed="false">Changed without you</button>
+      </div>
+      <div class="msg ok" id="kwOk">The world sees the same key this device holds. Last checked {time}.</div>
+      <div class="msg bad" id="kwBad" hidden>The directory shows a key this device does not know. Senders may be locking mail with a key that is not yours. Revoke it now, then add your own key again.<div class="row" style="margin-top:10px"><button class="btn danger">Revoke that key</button><button class="btn ghost">It was me, on another device</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Fresh answers for senders <span class="tag pr">Proposed</span></h2>
+      <p class="sub">A sender never keeps your key. Every answer carries its own time and a short life.</p>
+      <dl>
+        <dt>Answer made</dt><dd>{time}, signed with Ed25519 and ML-DSA-65</dd>
+        <dt>Good for</dt><dd>10 minutes, then the sender must ask again</dd>
+        <dt>After you revoke</dt><dd>The very next ask says "not found". Today's code already answers live from the database; this adds the time stamp so an old answer cannot be reused.</dd>
+      </dl>
+    </section>
+
+    <section class="card full">
+      <h2>Anexomail and others</h2>
+      <p class="sub">From the pages read on 22 Dec 2026 (Proton key transparency paper, Tuta post-quantum page, Apple contact key verification page). "Not stated" means the page read does not say it; it does not prove the feature is absent.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Point</th><th>Anexomail</th><th>Proton Mail</th><th>Tuta Mail</th><th>Apple iMessage</th></tr></thead>
+        <tbody>
+          <tr><td>Post-quantum key on an open standard any mail system can read (RFC 9980)</td><td class="y">Yes</td><td class="n">Not stated in the paper</td><td class="n">Own format (Kyber-1024 + X25519)</td><td class="n">Messages, not mail</td></tr>
+          <tr><td>Post-quantum signature on the key itself</td><td class="y">Yes, ML-DSA + Ed25519</td><td class="n">Not stated</td><td class="n">Signing is classical only (its own page)</td><td class="n">Not stated</td></tr>
+          <tr><td>The answer that hands out a key is signed twice, one of them post-quantum</td><td class="y">Yes</td><td class="n">Classical (SHA-256, Ed25519 family)</td><td class="n">Not stated</td><td class="n">Not stated</td></tr>
+          <tr><td>The database refuses a private key and checks every size</td><td class="y">Yes</td><td class="n">Not stated</td><td class="n">Not stated</td><td class="n">Not stated</td></tr>
+          <tr><td>Every key change on a record that cannot be edited</td><td class="y">Yes, SHA-256 and SHA-512</td><td class="y">Yes, Merkle tree</td><td class="n">Not stated</td><td class="y">Yes</td></tr>
+          <tr><td>The person's own device checks that record</td><td class="n">Proposed above</td><td class="y">Yes (self audit)</td><td class="n">Not stated</td><td class="y">Yes</td></tr>
+          <tr><td>A revoked key stops being handed out</td><td class="y">At the next ask</td><td class="n">New tree about every 4 hours, 72 at most</td><td class="n">Not stated</td><td class="n">Within 48 hours merge time</td></tr>
+        </tbody>
+      </table></div>
+      <h2 style="margin-top:16px">What governments ask for</h2>
+      <p class="sub">From the GSMA country list read on 22 Dec 2026.</p>
+      <div class="world">
+        <div><b>Australia</b>Move finished by 2030.</div>
+        <div><b>South Korea</b>Pilot 2025 to 2028, finished by 2035.</div>
+        <div><b>European Union</b>One shared roadmap for member states by 2026.</div>
+        <div><b>Japan</b>CRYPTREC is writing detailed guidance.</div>
+        <div><b>China</b>Choosing its own algorithms.</div>
+        <div><b>Taiwan</b>Not on the page read.</div>
+      </div>
+      <h2 style="margin-top:16px">Not built yet (next, in this order)</h2>
+      <ol class="list">
+        <li>Make the key in the browser, so no tool is needed (a separate kernel file, loaded only on this page).</li>
+        <li>Check the key's own signatures cryptographically (today the server checks their place and version).</li>
+        <li>Lock outgoing mail with the recipient's key, and open incoming mail on the device.</li>
+        <li>Business Max: publish keys at the standard web address for other mail systems (WKD).</li>
+        <li>The three proposed cards above: proof on this device, key watch, fresh answers.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+const R=document.documentElement;
+const REASONS={
+ not_allowed:"Only the owner of this mailbox or a company admin can do this.",
+ secret_key_refused:"This file holds a private key. Upload only the public key. Your private key must stay on your device.",
+ address_not_in_key:"The key does not name this mailbox address. Make a key for this address.",
+ primary_not_pqc:"This is not a post-quantum key. Make a key with ML-DSA-65 and Ed25519.",
+ no_pqc_encryption_subkey:"The key has no post-quantum encryption part (ML-KEM-768 and X25519).",
+ key_in_use:"This key is already published for another mailbox.",
+ too_many:"Too many tries. Please wait ten minutes.",
+ off:"This is paused for a moment. Please try again later."};
+const CHECKS=[
+ ["New packet format only","old and partial formats are refused"],
+ ["No private key inside","a private key file is sent back at once"],
+ ["Signing part is post-quantum","ML-DSA-65 + Ed25519 (or ML-DSA-87 + Ed448), exact size"],
+ ["Encryption part is post-quantum","ML-KEM-768 + X25519 (or ML-KEM-1024 + X448), exact size"],
+ ["Your address is inside the key","{name}@{yourcompany.com}"],
+ ["Every part carries its signature","version 6 signatures in the right places"],
+ ["Made in the past","a key dated in the future is refused"],
+ ["Fingerprint worked out by the server","SHA-256, never taken from the file"]];
+function show(st){
+  document.querySelectorAll("[data-st]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st===st));
+  document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==st);
+  if(st==="check")runChecks();
+}
+let timer;
+function runChecks(){
+  clearTimeout(timer);const ol=document.getElementById("checks");ol.innerHTML="";
+  CHECKS.forEach(([t,s])=>{const li=document.createElement("li");li.innerHTML='<span class="ic">·</span><div>'+t+'<em>'+s+'</em></div>';ol.appendChild(li)});
+  const items=[...ol.children];let i=0;
+  const step=()=>{if(i>0)items[i-1].firstChild.className="ic ok",items[i-1].firstChild.textContent="✓";
+    if(i<items.length){items[i].firstChild.className="ic run";items[i].firstChild.textContent="…";i++;timer=setTimeout(step,420)}
+    else timer=setTimeout(()=>show("active"),700)};
+  step();
+}
+document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>show(b.dataset.st));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+const sel=document.getElementById("why2");
+Object.keys(REASONS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k.replace(/_/g," ");sel.appendChild(o)});
+const ref=()=>document.getElementById("refMsg").textContent=REASONS[sel.value];sel.onchange=ref;ref();
+const rb=document.getElementById("revokeBox"),why=document.getElementById("why"),yes=document.getElementById("revokeYes");
+document.getElementById("revokeBtn").onclick=()=>{rb.hidden=false;why.focus()};
+document.getElementById("revokeNo").onclick=()=>{rb.hidden=true;why.value="";yes.disabled=true};
+why.oninput=()=>{const n=why.value.trim().length;yes.disabled=n<3||n>200};
+yes.onclick=()=>{rb.hidden=true;why.value="";yes.disabled=true;show("revoked")};
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));
+  R.dataset.pk=c.dataset.pk;});
+
+const LV={3:["ML-DSA-65 + Ed25519","ML-KEM-768 + X25519","Everyday company mail. Fast on every device."],5:["ML-DSA-87 + Ed448","ML-KEM-1024 + X448","Boards, legal and government work. Larger key, strongest setting."]};
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-lv]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const v=LV[b.dataset.lv];lvS.textContent=v[0];lvE.textContent=v[1];lvF.textContent=v[2];sgn.textContent=v[0];enc.textContent=v[1]});
+document.querySelectorAll("[data-kw]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-kw]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  kwOk.hidden=b.dataset.kw!=="ok";kwBad.hidden=b.dataset.kw!=="bad"});
+const PROOF=[["The line follows the line before it","SHA-256 and SHA-512 chain"],["The line is inside the signed record","inclusion proof, RFC 9162"],["First signature","Ed25519"],["Second signature","ML-DSA-65, post-quantum"],["Witnesses","2 of 2, our own server and storage box"]];
+let pt;function runProof(failAt){clearTimeout(pt);const ol=document.getElementById("proof");ol.innerHTML="";proofOk.hidden=true;proofNo.hidden=true;
+  PROOF.forEach(([t,x])=>{const li=document.createElement("li");li.innerHTML='<span class="ic">·</span><div>'+t+'<em>'+x+'</em></div>';ol.appendChild(li)});
+  const it=[...ol.children];let i=0;const st=()=>{if(i>0){const d=it[i-1].firstChild;if(failAt===i-1){d.className="ic no";d.textContent="×";proofNo.hidden=false;
+      it.slice(i).forEach(l=>l.querySelector("em").textContent="Not checked");return}d.className="ic ok";d.textContent="✓"}
+    if(i<it.length){it[i].firstChild.className="ic run";it[i].firstChild.textContent="…";i++;pt=setTimeout(st,450)}else proofOk.hidden=false};st()}
+proofBtn.onclick=()=>runProof(-1);proofBad.onclick=()=>runProof(2);
+</script>

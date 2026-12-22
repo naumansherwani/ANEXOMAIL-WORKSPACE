@@ -25,3 +25,16 @@ PQC-N2 Make the key in the browser: a SEPARATE lazy Rust WASM file loaded only o
 PQC-N3 Check the key's own signatures cryptographically on the server (today place and version only).
 PQC-N4 Lock outgoing mail with the recipient's key (RFC 9980 PKESK v6 with ML-KEM + X25519, SEIPD v2) and open incoming mail on the device.
 PQC-N5 Business Max: publish keys at the standard web address for other mail systems (WKD).
+
+## 22 Dec 2026 19:xx PKT: demo v2, his word on the demo, and the two practical checks (decision: Claude, final by his word)
+
+His words: no need to write on the screen that the other Business packages do not get it; keep the v1 demo code intact and preserved; web search the top security products (Australia, Europe, China, Japan, South Korea, Taiwan), take inspiration, then a v2 demo on top of v1 that only Anexomail has.
+V1 preserved, never edited: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V1-PRESERVE-22DEC.html. V2: AWAM-PQC-MAIL-KEY-DEMO-V2-22DEC.html (the Business switch, the locked card and the plan sentence are removed from the screen; the server refusal stays in E260).
+HONEST COUNT: 4 searches, 5 pages read (Proton key transparency whitepaper, Tuta post-quantum page, Apple iMessage Contact Key Verification, IETF key transparency architecture draft 13, GSMA country list). Not 100 websites.
+PQC-N6 (proposed, not built) Proof on this device: the device checks the ledger line of its key: SHA-256 AND SHA-512 chain, RFC 9162 inclusion proof, Ed25519, ML-DSA-65, witnesses 2 of 2; a failed check shows no tick. Inspiration: Proton self audit, Apple inclusion proofs. Anexomail-only part: both signatures, one post-quantum.
+PQC-N7 (proposed, not built) Key watch: the device remembers its own fingerprint and at every sign-in compares it with what mail.pqc.lookup hands the world; a difference is a red alert with Revoke. Inspiration: Proton self audit, Apple account alerts, IETF owner monitoring.
+PQC-N8 (proposed, not built) Fresh answers: mail.pqc.lookup adds as_of and max_age 600 seconds inside the signed answer; sender code (N4) must ask again before every send and never store a key; WKD (N5) files get the same short life.
+In code already, shown in v2: two strengths (30+35 and 31+36, exact sizes checked by E260) and the key history (replaced and revoked keys are kept).
+
+CHECK 1, WIMSE observe to enforce: NOT A LOOPHOLE today. The checkout call is still guarded by the unchanged HMAC; WIMSE is a second lock in observe mode (logged, never refused). Clock: both programs run on the same server, the code allows 60 seconds, the token is renewed after 50 of its 60 minutes. RULE WRITTEN: enforce only after at least 20 proven calls and 0 failed in the log, and only on his word. Tool: docs/cursor-work/server/wimse-look.sh (read only).
+CHECK 2, revoke and plan end reaching senders: NOT A LOOPHOLE today. pqc_key_lookup260 reads the table live on every ask and the signed answers go out no-store, so the first ask after a revoke or a plan end says not_found. No code of ours keeps a key (sending with these keys, N4, is not built). It becomes a rule for N4 and N5: PQC-N8 above.
