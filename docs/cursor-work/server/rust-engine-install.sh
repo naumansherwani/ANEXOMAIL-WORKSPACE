@@ -69,7 +69,7 @@ BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
 ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
+extras_of() { case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -149,7 +149,7 @@ CFG={
  # device: procs khaali JAAN-BOOJH kar — chat arm mein wohi naam hain (dead fallback rehta hai); yeh module unhein chat gate se PEHLE har plan ke liye pakadta hai.
  "device": {"public": False, "label": "device",    "procs": []},
  # dnsauth (D2): `mail.domains.verify` ko mail dispatch se PEHLE pakadta hai (authoritative NS); main.rs wala DoH arm dead fallback.
- "dnsauth": {"public": False, "label": "dnsauth",   "procs": [], "need_mods": ["pqcsig_core"]},
+ "dnsauth": {"public": False, "label": "dnsauth",   "procs": [], "need_mods": ["pqcsig_core", "pqclock_core"]},
  # security (E39): Security page sach — auth.sessions / device_vault / audit log / live TLS. Pehle E39 SQL chalayen.
  "security": {"public": False, "label": "security",  "procs": ['"security.dashboard"','"security.sessions"']},
  # export (G36): asli data export (ZIP stream) + apni integrity halat. Extra HTTP route: GET /file/account-export?t=<ticket> (/file/download ke baad). SQL E44 PEHLE.
@@ -468,6 +468,8 @@ if [ "$NEED_CARGO" -eq 1 ]; then
   if [ "$crc" -eq 0 ] && [ "${NEED_ANSIGN:-0}" -eq 1 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" ansign; crc=$?; fi
   # AW-PQC N3 (22 Dec 2026): dnsauth checks the key's own signatures (pqcsig_core.rs): sha3 + ed448 and ML-DSA-87 in fips204 (all pure Rust). After ansign, so the fips204 line exists.
   case " $MODS " in *" dnsauth "*) if [ "$crc" -eq 0 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" pqcsig; crc=$?; fi;; esac
+  # AW-PQC N4 (22 Dec 2026): dnsauth locks mail with the recipient's key (pqclock_core.rs): ML-KEM, X25519, X448, AES key wrap, OCB, HKDF (all pure Rust).
+  case " $MODS " in *" dnsauth "*) if [ "$crc" -eq 0 ]; then python3 -I "$T/cargo_migration_deps.py" "$T/Cargo.toml.try" pqclock; crc=$?; fi;; esac
   if [ "$crc" -eq 0 ]; then
     show docs/cursor-work/server/cargo_fast_profile.py >"$T/cargo_fast_profile.py"
     [ -s "$T/cargo_fast_profile.py" ] || { echo "FAIL: repo (origin/main) mein docs/cursor-work/server/cargo_fast_profile.py nahi — git fetch hua?"; exit 2; }

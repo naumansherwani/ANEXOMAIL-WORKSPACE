@@ -273,6 +273,26 @@
           "must": "pqc_key_signature_refusal(input)"
         }
       ]
+    },
+    {
+      "id": "mail-lock",
+      "name": "Mail locked with the recipient's own post-quantum key (RFC 9980: ML-KEM-768+X25519 or ML-KEM-1024+X448, AES-256 key wrap, AES-256-OCB), every lock a chained line",
+      "status": "engine",
+      "note": "In the engine and the database (door mail.pqc.lock, SQL E262). It turns live, with its footer, card and pricing lines, when the compose screen has its lock button (UI law: his demo and word first). Until then the pricing row stays Coming soon (website promises law).",
+      "rule52_entry": "FIFTY-FIFTH",
+      "e_files": [
+        262
+      ],
+      "code": [
+        {
+          "file": "server/rust/pqclock_core.rs",
+          "must": "pub fn lock(recipients: &[Recipient], content: &[u8])"
+        },
+        {
+          "file": "server/rust/dnsauth_glue.rs",
+          "must": "pqc_lock_record262"
+        }
+      ]
     }
   ],
   "pricing_heading": "Feature Matrix by Plan",

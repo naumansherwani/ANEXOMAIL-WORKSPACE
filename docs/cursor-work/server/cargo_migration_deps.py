@@ -29,6 +29,17 @@ NEED_PQCSIG = [   # AW-PQC N3 (his 22 Dec 2026 word): the key's own post-quantum
     ("sha3", 'sha3 = "0.10"'),
     ("ed448-goldilocks-plus", 'ed448-goldilocks-plus = "0.16"'),
 ]
+NEED_PQCLOCK = [   # AW-PQC N4 (his 22 Dec 2026 word): mail locked with the recipient's post-quantum key (RFC 9980), pure Rust, no C
+    ("fips203", 'fips203 = { version = "0.4", default-features = false, features = ["ml-kem-768", "ml-kem-1024", "default-rng"] }'),
+    ("x25519-dalek", 'x25519-dalek = { version = "2", features = ["static_secrets"] }'),
+    ("x448", 'x448 = "0.6"'),
+    ("aes", 'aes = "0.8"'),
+    ("aes-kw", 'aes-kw = "0.2"'),
+    ("ocb3", 'ocb3 = "0.1"'),
+    ("hkdf", 'hkdf = "0.12"'),
+    ("sha3", 'sha3 = "0.10"'),
+    ("getrandom", 'getrandom = "0.2"'),
+]
 NEED = [
     ("rustls", 'rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }'),
     ("webpki-roots", 'webpki-roots = "0.26"'),
@@ -84,7 +95,7 @@ def main(argv):
         return 4
     try:
         kind = argv[2] if len(argv) > 2 else ''
-        new, added, present = patch(text, {'emoji': NEED_EMOJI, 'ansign': NEED_ANSIGN, 'pqcsig': NEED_PQCSIG}.get(kind))
+        new, added, present = patch(text, {'emoji': NEED_EMOJI, 'ansign': NEED_ANSIGN, 'pqcsig': NEED_PQCSIG, 'pqclock': NEED_PQCLOCK}.get(kind))
         if kind == 'pqcsig':
             wider = add_ml_dsa_87(new)
             if wider != new:

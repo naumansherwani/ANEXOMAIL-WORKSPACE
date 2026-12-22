@@ -46,6 +46,206 @@ pub fn owns(proc: &str) -> bool {
         || pqc_owns(proc)
         // 22 Dec 2026 (SQL E261, his demo v2 approval): the key record on the person's own device, key watch, fresh answers.
         || pqc_watch_owns(proc)
+        // 22 Dec 2026 (SQL E262, AW-PQC N4): mail locked with the recipient's own post-quantum key (RFC 9980), Business Premium and Business Max only.
+        || pqc_lock_owns(proc)
+}
+
+/// The four doors of the mail lock (SQL E262). Exact names only.
+pub fn pqc_lock_owns(proc: &str) -> bool {
+    matches!(proc, "mail.pqc.lock" | "mail.pqc.lock.mode" | "mail.pqc.lock.mode.set" | "mail.pqc.lock.receipt")
+}
+
+/// The HTTP status of a lock refusal (pure, tested). A changed key or keys looked up too long ago is a conflict: the sender sends again.
+pub(crate) fn pqc_lock_status(reason: &str) -> u16 {
+    match reason {
+        "not_allowed" | "not_member" | "not_manager" => 403,
+        "not_found" => 404,
+        "key_changed" | "plan_old" | "lock_key_changed" => 409,
+        "busy" => 429,
+        "off" | "lock_random" => 503,
+        "lock_too_large" => 413,
+        _ => 422,
+    }
+}
+
+/// What one lock request asks for (pure, tested): the people to lock for (lower case, no doubles, at most 100), the sender's own address (optional: his key is
+/// added so his Sent copy stays readable; it is never counted as missing) and the bytes to lock (text, or standard base64 in content_b64). None = unreadable.
+pub(crate) struct LockAsk {
+    pub to: Vec<String>,
+    pub from: Option<String>,
+    pub content: Vec<u8>,
+}
+pub(crate) const PQC_LOCK_MAX_REQUEST: usize = 24 * 1024 * 1024;
+pub(crate) fn pqc_lock_ask(input: &Value) -> Result<LockAsk, &'static str> {
+    use base64::Engine as _;
+    let norm = |v: &Value| v.as_str().map(|x| x.trim().to_ascii_lowercase()).filter(|x| !x.is_empty());
+    let mut to: Vec<String> = Vec::new();
+    for v in input.get("to").and_then(|v| v.as_array()).cloned().unwrap_or_default() {
+        let Some(a) = norm(&v) else { return Err("bad_address") };
+        if !to.contains(&a) {
+            to.push(a);
+        }
+    }
+    if to.is_empty() {
+        return Err("no_recipient");
+    }
+    if to.len() > crate::pqclock_core::MAX_RECIPIENTS {
+        return Err("too_many");
+    }
+    let from = input.get("from").and_then(norm).filter(|f| !to.contains(f));
+    let content = match (input.get("text").and_then(|v| v.as_str()), input.get("content_b64").and_then(|v| v.as_str())) {
+        (Some(t), None) => t.as_bytes().to_vec(),
+        (None, Some(b)) => {
+            let raw: String = b.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+            if raw.len() > PQC_LOCK_MAX_REQUEST * 4 / 3 + 8 {
+                return Err("lock_too_large");
+            }
+            base64::engine::general_purpose::STANDARD.decode(raw.as_bytes()).map_err(|_| "bad_lock")?
+        }
+        _ => return Err("bad_lock"),
+    };
+    if content.is_empty() {
+        return Err("bad_lock");
+    }
+    if content.len() > PQC_LOCK_MAX_REQUEST {
+        return Err("lock_too_large");
+    }
+    Ok(LockAsk { to, from, content })
+}
+
+/// One key the plan handed out, checked by the engine itself before it is used (pure, tested): the bytes must be the bytes the database hashed (SHA-512), the key's
+/// own signatures must hold NOW (N3: ML-DSA AND EdDSA, both), and it must carry a part that can lock mail. Returns the recipient and the algorithm.
+pub(crate) fn pqc_lock_recipient(item: &Value, now_s: u64) -> Result<crate::pqclock_core::Recipient, &'static str> {
+    use base64::Engine as _;
+    use sha2::{Digest, Sha512};
+    let key = item.get("key").and_then(|v| v.as_str()).unwrap_or("");
+    let bytes = base64::engine::general_purpose::STANDARD.decode(key.as_bytes()).map_err(|_| "lock_key_shape")?;
+    if bytes.len() < 64 || bytes.len() > 65_536 {
+        return Err("lock_key_shape");
+    }
+    let want = item.get("key512").and_then(|v| v.as_str()).unwrap_or("");
+    if want.len() != 128 || hex(&Sha512::digest(&bytes)) != want {
+        return Err("lock_key_changed");
+    }
+    crate::pqcsig_core::verify_key(&bytes, now_s).map_err(|_| "lock_key_shape")?;
+    crate::pqclock_core::recipient_from_key(&bytes)
+}
+
+/// The words of a lock refusal: the database's own sentence for its reasons, the engine's for its own (lock_*). No technology word reaches the customer.
+async fn pqc_lock_refusal(reason: &str, extra: Option<Value>) -> Resp {
+    let words = if reason.starts_with("lock_") {
+        crate::pqclock_core::words(reason).to_string()
+    } else {
+        match crate::sb_rpc("pqc_lock_words262", json!({ "p_reason": reason })).await {
+            Ok(Value::String(w)) => w,
+            _ => "The mail could not be locked. Nothing was sent.".to_string(),
+        }
+    };
+    let status = StatusCode::from_u16(pqc_lock_status(reason)).unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);
+    let mut body = json!({ "error": { "code": reason, "message": words }, "locked": false, "sent": false });
+    if let Some(Value::Object(m)) = extra {
+        for (k, v) in m {
+            body[k] = v;
+        }
+    }
+    (status, [(axum::http::header::CACHE_CONTROL, "no-store")], axum::Json(body)).into_response()
+}
+
+/// AW-PQC N4: lock ONE mail for its recipients with their own post-quantum keys (RFC 9980). The order is fixed:
+///   1 the database plans (every key from the key log, never older than the sender's package allows: Max 30 s, Premium 120 s);
+///   2 anybody without a key = nothing is locked and nothing is sent locked for only some (a half-locked mail would leak);
+///   3 the engine checks every key itself (bytes, both signatures, a part that locks) and locks the mail in memory;
+///   4 the database asks every key again THIS second and writes one chained line (SHA-256 AND SHA-512); a refusal there drops the locked bytes.
+/// The plain words of the mail are never written to disk, a log or the database by this door.
+async fn pqc_lock(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let simple = match proc {
+        "mail.pqc.lock.mode" => Some(("pqc_lock_mode262", json!({ "p_org": org }))),
+        "mail.pqc.lock.mode.set" => Some(("pqc_lock_mode_set262", json!({ "p_org": org, "p_actor": me, "p_mode": g("mode") }))),
+        "mail.pqc.lock.receipt" => Some(("pqc_lock_receipt262", json!({ "p_org": org, "p_actor": me, "p_n": input.get("line").and_then(|v| v.as_i64()).unwrap_or(0) }))),
+        _ => None,
+    };
+    if let Some((door, body)) = simple {
+        return match crate::sb_rpc(door, body).await {
+            Ok(Value::String(mode)) => crate::ok(json!({ "ok": true, "mode": mode })).into_response(),
+            Ok(Value::Null) => pqc_lock_refusal("not_allowed", None).await,
+            Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+            Ok(v) => pqc_lock_refusal(v.get("reason").and_then(|x| x.as_str()).unwrap_or("refused"), None).await,
+            Err(e) => company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
+        };
+    }
+    let ask = match pqc_lock_ask(input) {
+        Ok(a) => a,
+        Err(reason) => return pqc_lock_refusal(reason, None).await,
+    };
+    let mut addrs = ask.to.clone();
+    if let Some(f) = &ask.from {
+        addrs.push(f.clone());
+    }
+    // the key log head is signed before the plan, so every key handed out sits under a signed head
+    let _ = pqc_sign_log().await;
+    let plan = match crate::sb_rpc("pqc_lock_plan262", json!({ "p_org": org, "p_actor": me, "p_addresses": addrs })).await {
+        Ok(v) => v,
+        Err(e) => return company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
+    };
+    if plan.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        return pqc_lock_refusal(plan.get("reason").and_then(|x| x.as_str()).unwrap_or("refused"), None).await;
+    }
+    let missing: Vec<String> = plan.get("missing").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+    let missing_to: Vec<&String> = missing.iter().filter(|m| ask.to.contains(m)).collect();
+    if !missing_to.is_empty() {
+        let unlocked = plan.get("send_unlocked_allowed").and_then(|v| v.as_bool()).unwrap_or(false);
+        return pqc_lock_refusal("key_missing", Some(json!({ "missing": missing_to, "send_unlocked_allowed": unlocked }))).await;
+    }
+    let items: Vec<Value> = plan.get("recipients").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let as_of = plan.get("as_of").and_then(|v| v.as_i64()).unwrap_or(0);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let content = ask.content;
+    let work = items.clone();
+    // the locking is CPU work: off the async threads
+    let locked = tokio::task::spawn_blocking(move || -> Result<(Vec<u8>, Vec<u8>), &'static str> {
+        let mut rcpts = Vec::with_capacity(work.len());
+        let mut algs: Vec<u8> = Vec::new();
+        for it in &work {
+            let r = pqc_lock_recipient(it, now)?;
+            if !algs.contains(&r.alg) {
+                algs.push(r.alg);
+            }
+            rcpts.push(r);
+        }
+        algs.sort_unstable();
+        Ok((crate::pqclock_core::lock(&rcpts, &content)?, algs))
+    })
+    .await;
+    let (bin, algs) = match locked {
+        Ok(Ok(x)) => x,
+        Ok(Err(reason)) => return pqc_lock_refusal(reason, None).await,
+        Err(_) => return pqc_lock_refusal("lock_failed", None).await,
+    };
+    let (m256, m512) = {
+        use sha2::{Digest, Sha256, Sha512};
+        (hex(&Sha256::digest(&bin)), hex(&Sha512::digest(&bin)))
+    };
+    let rec_items: Vec<Value> = items.iter().map(|it| json!({ "address": it.get("address"), "fp": it.get("fp"), "ver": it.get("ver") })).collect();
+    let rec = match crate::sb_rpc(
+        "pqc_lock_record262",
+        json!({ "p_org": org, "p_actor": me, "p_items": rec_items, "p_as_of": as_of, "p_msg256": m256, "p_msg512": m512, "p_size": bin.len(), "p_algs": algs }),
+    )
+    .await
+    {
+        Ok(v) => v,
+        Err(e) => return company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
+    };
+    if rec.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        // the locked bytes are dropped here: a key changed between the plan and this second, so nothing may leave
+        return pqc_lock_refusal(rec.get("reason").and_then(|x| x.as_str()).unwrap_or("refused"), None).await;
+    }
+    crate::ok(json!({
+        "ok": true, "locked": true, "armored": crate::pqclock_core::armor(&bin), "size": bin.len(), "msg256": m256, "msg512": m512,
+        "locked_for": rec.get("locked_for"), "own_copy": ask.from.as_ref().map(|f| !missing.contains(f)).unwrap_or(false),
+        "line": rec.get("line"), "h256": rec.get("h256"), "h512": rec.get("h512"), "at": rec.get("at"), "algs": algs,
+    }))
+    .into_response()
 }
 
 /// The four doors of the key log (SQL E261). Exact names only.
@@ -440,6 +640,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     }
     if pqc_owns(proc) {
         return pqc(proc, &me.org_id, &me.id, input).await;
+    }
+    // SQL E262: a member locks his own mail; the database checks the package, the membership and every key itself.
+    if pqc_lock_owns(proc) {
+        return pqc_lock(proc, &me.org_id, &me.id, input).await;
     }
     if !crate::mail_can_manage(&me.org_id, &me.id).await {
         return crate::forbidden();
@@ -1259,5 +1463,81 @@ mod tests {
         let v = company_public(json!({ "ok": true, "address": "a@b.example", "welcome_mid": "setup.x@anexomail.com", "welcome_state": "sent" }));
         assert!(v.get("welcome_mid").is_none() && v["welcome_state"] == "sent" && v["address"] == "a@b.example");
         assert_eq!(company_public(Value::Null), Value::Null);
+    }
+
+    #[test]
+    fn e262_lock_doors_by_exact_name_and_their_statuses() {
+        for p in ["mail.pqc.lock", "mail.pqc.lock.mode", "mail.pqc.lock.mode.set", "mail.pqc.lock.receipt"] {
+            assert!(owns(p) && pqc_lock_owns(p), "{p}");
+        }
+        for p in ["mail.pqc.lockx", "mail.pqc.lock.", "mail.pqc.unlock", "mail.pqc.lock.mode.setx", "team.pqc.lock", "mail.pqc.lock.delete"] {
+            assert!(!pqc_lock_owns(p), "{p}");
+        }
+        assert_eq!(pqc_lock_status("key_changed"), 409);
+        assert_eq!(pqc_lock_status("plan_old"), 409);
+        assert_eq!(pqc_lock_status("not_member"), 403);
+        assert_eq!(pqc_lock_status("busy"), 429);
+        assert_eq!(pqc_lock_status("off"), 503);
+        assert_eq!(pqc_lock_status("key_missing"), 422);
+        assert_eq!(pqc_lock_status("lock_too_large"), 413);
+    }
+
+    #[test]
+    fn e262_the_lock_request_is_read_strictly() {
+        let a = pqc_lock_ask(&json!({ "to": [" A@x.example ", "a@x.example", "b@x.example"], "from": "Me@x.example", "text": "hello" })).ok().unwrap();
+        assert_eq!(a.to, vec!["a@x.example", "b@x.example"], "lower case, no doubles");
+        assert_eq!(a.from.as_deref(), Some("me@x.example"));
+        assert_eq!(a.content, b"hello");
+        let own = pqc_lock_ask(&json!({ "to": ["a@x.example"], "from": "a@x.example", "text": "x" })).ok().unwrap();
+        assert!(own.from.is_none(), "a sender who is also a recipient is one person");
+        assert_eq!(pqc_lock_ask(&json!({ "to": [], "text": "x" })).err(), Some("no_recipient"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example", 7], "text": "x" })).err(), Some("bad_address"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"] })).err(), Some("bad_lock"), "REFUSED: nothing to lock");
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "" })).err(), Some("bad_lock"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "x", "content_b64": "eA==" })).err(), Some("bad_lock"), "REFUSED: two bodies");
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "content_b64": "not base64!" })).err(), Some("bad_lock"));
+        let many: Vec<String> = (0..101).map(|i| format!("p{i}@x.example")).collect();
+        assert_eq!(pqc_lock_ask(&json!({ "to": many, "text": "x" })).err(), Some("too_many"));
+        let b = pqc_lock_ask(&json!({ "to": ["a@x.example"], "content_b64": "aGk=" })).ok().unwrap();
+        assert_eq!(b.content, b"hi");
+    }
+
+    #[test]
+    fn e262_the_engine_checks_a_key_itself_then_locks_and_only_the_right_key_opens() {
+        use base64::Engine as _;
+        use sha2::{Digest, Sha512};
+        const NOW: u64 = 1_800_000_000;
+        let k65: &[u8] = include_bytes!("pqcsig_vector_65.bin");
+        let k87: &[u8] = include_bytes!("pqcsig_vector_87.bin");
+        let s65: &[u8] = include_bytes!("pqclock_vector_65_sk.bin");
+        let s87: &[u8] = include_bytes!("pqclock_vector_87_sk.bin");
+        let item = |k: &[u8]| json!({ "key": base64::engine::general_purpose::STANDARD.encode(k), "key512": hex(&Sha512::digest(k)) });
+        let r65 = pqc_lock_recipient(&item(k65), NOW).expect("the official ML-KEM-768 + X25519 key");
+        let r87 = pqc_lock_recipient(&item(k87), NOW).expect("the official ML-KEM-1024 + X448 key");
+        assert_eq!((r65.alg, r87.alg), (35, 36));
+        // REFUSED: bytes that are not the bytes the database hashed; a key with one changed byte; a key from before its own time; rubbish
+        let mut wrong = item(k65);
+        wrong["key512"] = json!(hex(&Sha512::digest(k87)));
+        assert_eq!(pqc_lock_recipient(&wrong, NOW).err(), Some("lock_key_changed"));
+        let mut bad = k65.to_vec();
+        let n = bad.len() - 40;
+        bad[n] ^= 1;
+        assert_eq!(pqc_lock_recipient(&item(&bad), NOW).err(), Some("lock_key_shape"), "REFUSED: the key's own signatures no longer hold");
+        assert_eq!(pqc_lock_recipient(&item(k65), 1_000).err(), Some("lock_key_shape"), "REFUSED: a clock before the key was made");
+        assert_eq!(pqc_lock_recipient(&json!({ "key": "AAAA", "key512": "" }), NOW).err(), Some("lock_key_shape"));
+        // ONE mail for both people: each opens it with his own secret key, nobody else's key helps
+        let words = "Board pack: the figures stay between us.".as_bytes();
+        let bin = crate::pqclock_core::lock(&[r65, r87], words).expect("locked");
+        assert!(!bin.windows(words.len()).any(|w| w == words), "the words are not readable in the locked bytes");
+        for sk in [s65, s87] {
+            let sec = crate::pqclock_core::secret_from_key(sk).expect("secret key");
+            let open = crate::pqclock_core::open_message(&bin, &sec).expect("opens");
+            assert_eq!(crate::pqclock_core::literal_content(&open).expect("literal"), words);
+        }
+        let only65 = crate::pqclock_core::lock(&[pqc_lock_recipient(&item(k65), NOW).unwrap()], words).unwrap();
+        let sec87 = crate::pqclock_core::secret_from_key(s87).unwrap();
+        assert_eq!(crate::pqclock_core::open_message(&only65, &sec87).err(), Some("open_not_for_this_key"), "REFUSED: a person the mail was not locked for");
+        let armored = crate::pqclock_core::armor(&only65);
+        assert!(armored.starts_with("-----BEGIN PGP MESSAGE-----") && armored.trim_end().ends_with("-----END PGP MESSAGE-----"));
     }
 }
