@@ -193,6 +193,167 @@ pub fn parse_header(h: &str) -> Option<(String, i64, Vec<u8>, Vec<u8>)> {
     Some((p[1].to_string(), ts, ed, pq))
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+// AW-HTTPSIG (22 Dec 2026, his word: the footer promise "HTTP Message Signatures (RFC 9421)" must be real on the awam doors): LITERAL RFC 9421 response
+// signatures with RFC 9530 Content-Digest on every signed awam answer that asks for them. Pure rules, std only. The older proofs (x-ax-sig, x-ax-mac,
+// x-ax-seal) are untouched; these three standard fields ride beside them.
+//   Content-Digest:  sha-256=:<base64>:, sha-512=:<base64>:                                   (RFC 9530, both digests of the exact answer bytes)
+//   Signature-Input: ax=<params>, axpq=<params>                                               (RFC 9421, two labels: Ed25519 AND ML-DSA-65)
+//   Signature:       ax=:<base64 64 bytes>:, axpq=:<base64 3309 bytes>:
+// Covered components (the response-binding shape of draft-ietf-wimse-http-signature-09: the status, the content fields and the request line of the call
+// the answer belongs to): "@status" "content-type" "content-digest" "@method";req "@path";req. Parameters: created, expires (created + 120 s), nonce (the
+// one-call nonce the browser chose), keyid (the id of the published key pair), tag. The Ed25519 member names alg="ed25519" (IANA registered); the
+// ML-DSA-65 member names NO alg, because RFC 9421 has no registered ML-DSA identifier: the key id and the tag fix the algorithm.
+// The browser asks with the request field Accept-Signature (RFC 9421 section 5.1); an answer that was not asked carries none of the three fields.
+pub const H9421_ACCEPT_HEADER: &str = "accept-signature";
+pub const H9421_DIGEST_HEADER: &str = "content-digest";
+pub const H9421_INPUT_HEADER: &str = "signature-input";
+pub const H9421_SIG_HEADER: &str = "signature";
+pub const H9421_COVERED: &str = "(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@path\";req)";
+pub const H9421_LABEL_ED: &str = "ax";
+pub const H9421_LABEL_PQ: &str = "axpq";
+pub const H9421_TAG_ED: &str = "anexo-awam-answer";
+pub const H9421_TAG_PQ: &str = "anexo-awam-answer-pq";
+pub const H9421_LIFE_S: i64 = 120;
+pub const H9421_CT: &str = "application/json";
+/// FIPS 204 context of the ML-DSA-65 member (its own, so a signature of the x-ax-sig header can never be replayed as an RFC 9421 member or the other way).
+pub const H9421_PQ_CTX: &[u8] = b"anexo-awam-answer-9421-v1";
+
+/// The exact Accept-Signature value the browser sends to ask for both members (RFC 9421 section 5.1).
+pub fn h9421_accept() -> String {
+    format!("{H9421_LABEL_ED}={H9421_COVERED};tag=\"{H9421_TAG_ED}\", {H9421_LABEL_PQ}={H9421_COVERED};tag=\"{H9421_TAG_PQ}\"")
+}
+
+/// True only for exactly that value: anything else is not an ask (no partial set, no other component list).
+pub fn h9421_asked(v: &str) -> bool {
+    v == h9421_accept()
+}
+
+const B64STD: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/// Standard base64 WITH padding (RFC 4648 section 4), the byte-sequence encoding of RFC 8941 structured fields.
+pub fn b64std_encode(b: &[u8]) -> String {
+    let mut out = String::with_capacity(b.len().div_ceil(3) * 4);
+    for c in b.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        out.push(B64STD[(n >> 18) as usize & 63] as char);
+        out.push(B64STD[(n >> 12) as usize & 63] as char);
+        out.push(if c.len() > 1 { B64STD[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if c.len() > 2 { B64STD[n as usize & 63] as char } else { '=' });
+    }
+    out
+}
+
+/// RFC 9530 Content-Digest with BOTH digests of the answer bytes (32 and 64 bytes); None for any other length.
+pub fn h9421_content_digest(sha256: &[u8], sha512: &[u8]) -> Option<String> {
+    if sha256.len() != 32 || sha512.len() != 64 {
+        return None;
+    }
+    Some(format!("sha-256=:{}:, sha-512=:{}:", b64std_encode(sha256), b64std_encode(sha512)))
+}
+
+/// The signature parameters of one member. None unless the nonce and the key id have their one exact shape and the time is a real time.
+pub fn h9421_params(pq: bool, created: i64, nonce: &str, kid: &str) -> Option<String> {
+    if !valid_nonce(nonce) || !valid_kid(kid) || created < 1 {
+        return None;
+    }
+    let head = format!("{H9421_COVERED};created={created};expires={};nonce=\"{nonce}\";keyid=\"{kid}\"", created + H9421_LIFE_S);
+    Some(if pq { format!("{head};tag=\"{H9421_TAG_PQ}\"") } else { format!("{head};alg=\"ed25519\";tag=\"{H9421_TAG_ED}\"") })
+}
+
+/// The door path as it may stand in a signature base: one of the signed doors, printable ASCII, no quote, no backslash, no query.
+pub fn h9421_path_ok(path: &str) -> bool {
+    is_signed_path(path) && path.len() <= 200 && path.bytes().all(|b| b.is_ascii_graphic() && b != b'"' && b != b'\\' && b != b'?')
+}
+
+/// The RFC 9421 signature base of one member (section 2.5): one line per covered component in the covered order, then "@signature-params".
+pub fn h9421_base(status: u16, digest: &str, path: &str, params: &str) -> Option<String> {
+    if !(100..=599).contains(&status) || !h9421_path_ok(path) || digest.contains('\n') || params.contains('\n') {
+        return None;
+    }
+    Some(format!("\"@status\": {status}\n\"content-type\": {H9421_CT}\n\"content-digest\": {digest}\n\"@method\";req: POST\n\"@path\";req: {path}\n\"@signature-params\": {params}"))
+}
+
+/// Signature-Input: the two members in the fixed order.
+pub fn h9421_signature_input(ed_params: &str, pq_params: &str) -> String {
+    format!("{H9421_LABEL_ED}={ed_params}, {H9421_LABEL_PQ}={pq_params}")
+}
+
+/// Signature: the two members as byte sequences. None unless the Ed25519 signature is 64 bytes and the ML-DSA-65 signature 3309 bytes.
+pub fn h9421_signature(ed_sig: &[u8], pq_sig: &[u8]) -> Option<String> {
+    if ed_sig.len() != 64 || pq_sig.len() != 3309 {
+        return None;
+    }
+    Some(format!("{H9421_LABEL_ED}=:{}:, {H9421_LABEL_PQ}=:{}:", b64std_encode(ed_sig), b64std_encode(pq_sig)))
+}
+
+/// A field value that may travel inside a WebTransport frame: printable ASCII or a space, no backslash, at most 8 KiB (the quote is escaped by the frame writer).
+pub fn h9421_frame_value_ok(v: &str) -> bool {
+    !v.is_empty() && v.len() <= 8192 && v.bytes().all(|b| (b.is_ascii_graphic() || b == b' ') && b != b'\\')
+}
+
+#[cfg(test)]
+mod h9421_tests {
+    use super::*;
+
+    const NONCE: &str = "00112233445566778899aabbccddeeff";
+    const KID: &str = "0123456789abcdef";
+
+    #[test]
+    fn base64_standard_has_padding_and_the_rfc_4648_vectors() {
+        for (i, o) in [("", ""), ("f", "Zg=="), ("fo", "Zm8="), ("foo", "Zm9v"), ("foob", "Zm9vYg=="), ("fooba", "Zm9vYmE="), ("foobar", "Zm9vYmFy")] {
+            assert_eq!(b64std_encode(i.as_bytes()), o);
+        }
+        assert_eq!(b64std_encode(&[0xfb, 0xff]), "+/8=", "the standard alphabet, not base64url");
+    }
+
+    #[test]
+    fn content_digest_is_the_rfc_9530_shape_with_both_digests() {
+        let d = h9421_content_digest(&[0u8; 32], &[0u8; 64]).unwrap();
+        assert!(d.starts_with("sha-256=:AAAA") && d.contains(":, sha-512=:AAAA") && d.ends_with("=:"));
+        assert!(h9421_content_digest(&[0u8; 31], &[0u8; 64]).is_none() && h9421_content_digest(&[0u8; 32], &[0u8; 32]).is_none());
+    }
+
+    #[test]
+    fn params_base_and_fields_have_one_exact_shape() {
+        let ed = h9421_params(false, 1_800_000_000, NONCE, KID).unwrap();
+        let pq = h9421_params(true, 1_800_000_000, NONCE, KID).unwrap();
+        assert_eq!(ed, format!("{H9421_COVERED};created=1800000000;expires=1800000120;nonce=\"{NONCE}\";keyid=\"{KID}\";alg=\"ed25519\";tag=\"anexo-awam-answer\""));
+        assert_eq!(pq, format!("{H9421_COVERED};created=1800000000;expires=1800000120;nonce=\"{NONCE}\";keyid=\"{KID}\";tag=\"anexo-awam-answer-pq\""));
+        assert!(!pq.contains("alg="), "no unregistered algorithm name is written");
+        for (n, k, t) in [("short", KID, 5), (NONCE, "xyz", 5), (NONCE, KID, 0), ("00112233445566778899AABBCCDDEEFF", KID, 5)] {
+            assert!(h9421_params(false, t, n, k).is_none(), "{n} {k} {t}");
+        }
+        let d = h9421_content_digest(&[1u8; 32], &[2u8; 64]).unwrap();
+        let base = h9421_base(200, &d, "/rpc/org.overview", &ed).unwrap();
+        let lines: Vec<&str> = base.split('\n').collect();
+        assert_eq!(lines.len(), 6);
+        assert_eq!(lines[0], "\"@status\": 200");
+        assert_eq!(lines[1], "\"content-type\": application/json");
+        assert_eq!(lines[3], "\"@method\";req: POST");
+        assert_eq!(lines[4], "\"@path\";req: /rpc/org.overview");
+        assert_eq!(lines[5], format!("\"@signature-params\": {ed}"));
+        assert!(h9421_base(200, &d, "/rpc/organisation.overview", &ed).is_none(), "not a signed door");
+        assert!(h9421_base(200, &d, "/rpc/org.over\"view", &ed).is_none() && h9421_base(99, &d, "/rpc/org.overview", &ed).is_none());
+        assert!(h9421_base(200, "a\nb", "/rpc/org.overview", &ed).is_none(), "a line break can not enter the base");
+        assert_eq!(h9421_signature_input(&ed, &pq), format!("ax={ed}, axpq={pq}"));
+        let s = h9421_signature(&[7u8; 64], &[9u8; 3309]).unwrap();
+        assert!(s.starts_with("ax=:BwcH") && s.contains(":, axpq=:CQkJ") && s.ends_with(':'));
+        assert!(h9421_signature(&[7u8; 63], &[9u8; 3309]).is_none() && h9421_signature(&[7u8; 64], &[9u8; 3308]).is_none());
+    }
+
+    #[test]
+    fn the_ask_is_exact_and_frame_values_are_closed() {
+        let a = h9421_accept();
+        assert!(h9421_asked(&a));
+        assert!(a.contains("\"@method\";req") && a.contains("tag=\"anexo-awam-answer-pq\""));
+        for bad in ["", "ax=()", &a[..a.len() - 1], &format!("{a} "), &a.replace("axpq", "axp")] {
+            assert!(!h9421_asked(bad), "{bad}");
+        }
+        assert!(h9421_frame_value_ok(&a) && !h9421_frame_value_ok("a\\b") && !h9421_frame_value_ok("a\nb") && !h9421_frame_value_ok(""));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -164,7 +164,7 @@ export async function answerSession(): Promise<{ ticket: string; key: Uint8Array
 }
 
 /** The request envelope of one call on the kernel's WebTransport session (token, proc, the E90 request tag, the input text exactly as hashed). */
-async function buildEnvelope(k: Kernel, token: string, proc: string, input: unknown, nonce?: string): Promise<Uint8Array> {
+async function buildEnvelope(k: Kernel, token: string, proc: string, input: unknown, nonce?: string, h9421 = false): Promise<Uint8Array> {
   const inputText = JSON.stringify(input ?? null);
   const env: Record<string, unknown> = { token, proc };
   if (proc !== "kernel.ticket" && proc !== "kernel.report") await ensureTicket();
@@ -179,6 +179,8 @@ async function buildEnvelope(k: Kernel, token: string, proc: string, input: unkn
     stats.untagged++;
   }
   if (nonce) env["nonce"] = nonce;
+  // AW-HTTPSIG: the Accept-Signature of the WebTransport road (the engine then puts the three RFC 9421 fields into the signed frame)
+  if (nonce && h9421) env["h9421"] = "1";
   // input ka text wahi jo hash hua (server input_raw ka hash isi se match karta hai)
   return enc.encode(JSON.stringify(env).slice(0, -1) + `,"input":${inputText}}`);
 }
@@ -206,11 +208,11 @@ export async function kernelRpc(proc: string, input: unknown): Promise<KernelRep
 }
 
 /** ORG-S3W: a SIGNED answer that came over WebTransport: the exact answer bytes, the signature text (same as header x-ax-sig) and the mac text (same as x-ax-mac). */
-export type SignedWtReply = { status: number; raw: Uint8Array; sig: string; mac: string; /** "v2.<128 hex>" or "" */ seal: string };
+export type SignedWtReply = { status: number; raw: Uint8Array; sig: string; mac: string; /** "v2.<128 hex>" or "" */ seal: string; /** AW-HTTPSIG: Content-Digest, Signature-Input, Signature as the engine wrote them ("" when the frame has none) */ digest: string; sigInput: string; signature: string };
 
 /** Pure: reads the signed frame of server/rust/wtrpc_core.rs signed_frame. Anything that is not exactly that shape gives null (the caller then uses the signed HTTP/3 call). */
 export function parseSignedFrame(text: string): SignedWtReply | null {
-  let f: { status?: unknown; signed?: unknown; sig?: unknown; mac?: unknown; seal?: unknown; raw?: unknown };
+  let f: { status?: unknown; signed?: unknown; sig?: unknown; mac?: unknown; seal?: unknown; raw?: unknown; cd?: unknown; si?: unknown; sg?: unknown };
   try {
     f = JSON.parse(text) as typeof f;
   } catch {
@@ -227,7 +229,11 @@ export function parseSignedFrame(text: string): SignedWtReply | null {
   } catch {
     return null;
   }
-  return { status: f.status, raw, sig: f.sig, mac, seal };
+  // AW-HTTPSIG: all three fields or none; printable ASCII only (the kernel compares them with the text it rebuilds itself)
+  const fld = (v: unknown) => (typeof v === "string" && v.length <= 8192 && /^[\x20-\x7e]+$/.test(v) ? v : "");
+  const [digest, sigInput, signature] = [fld(f.cd), fld(f.si), fld(f.sg)];
+  const all = digest !== "" && sigInput !== "" && signature !== "";
+  return { status: f.status, raw, sig: f.sig, mac, seal, digest: all ? digest : "", sigInput: all ? sigInput : "", signature: all ? signature : "" };
 }
 
 /** Refusals the engine sends BEFORE it runs a door (server/rust/wtrpc_glue.rs status_of and the request tag check): nothing was executed, so asking again over HTTP/3 is safe. */
@@ -254,14 +260,14 @@ export function classifyFrame(text: string): { kind: "signed"; reply: SignedWtRe
 /** ORG-S3W + WT-ALL (his words 13 Dec 2026: the footer promise is WebTransport, joined with HTTP/3, for the whole Business website): one verified call over the kernel's
  *  WebTransport/QUIC session. `null` = no session, no WebTransport, or the engine refused before running the door: the caller makes the signed HTTP/3 call.
  *  "unsigned" = the door ran and the answer has no proof: refused, never repeated. The answer is NOT trusted here: answer-verify.ts runs the three kernel checks. */
-export async function kernelRpcSigned(proc: string, input: unknown, nonce: string): Promise<SignedWtReply | "unsigned" | null> {
+export async function kernelRpcSigned(proc: string, input: unknown, nonce: string, h9421 = false): Promise<SignedWtReply | "unsigned" | null> {
   const token = sessionToken.get();
   if (!token) return null;
   const k = await kernelForCall();
   if (!k) return null;
   let r: { status: number; body: Uint8Array };
   try {
-    r = await k.rpcCall(await buildEnvelope(k, token, proc, input, nonce));
+    r = await k.rpcCall(await buildEnvelope(k, token, proc, input, nonce, h9421));
   } catch {
     return null;
   }

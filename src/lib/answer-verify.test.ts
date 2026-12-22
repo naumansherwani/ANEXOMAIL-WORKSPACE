@@ -273,7 +273,7 @@ describe("ORG-S3W: a verified door travels over WebTransport first, with the sam
 
   test("wiring: the real call uses the kernel WebTransport road, the engine signs the frame, and the installer keeps both modules together", () => {
     const av = readFileSync("src/lib/answer-verify.ts", "utf8");
-    expect(av).toContain("wt: (p, i, n) => kernelRpcSigned(p, i, n)");
+    expect(av).toContain("wt: (p, i, n, h) => kernelRpcSigned(p, i, n, h === true)");
     const boot = readFileSync("src/lib/kernel/boot.ts", "utf8");
     expect(boot).toContain('if (nonce) env["nonce"] = nonce;');
     const glue = readFileSync("server/rust/wtrpc_glue.rs", "utf8");
@@ -430,5 +430,142 @@ describe("THE SEAL: SHA-256 AND SHA-512 of the answer under HMAC-SHA512, beside 
     expect(glue).toContain("Hmac<Sha512>");
     expect(readFileSync("server/rust/wtrpc_glue.rs", "utf8")).toContain("c::signed_frame_sealed(");
     expect(readFileSync("web-wasm/src/hash.rs", "utf8")).toContain("pub fn hmac512_verify(");
+  });
+});
+
+// AW-HTTPSIG (22 Dec 2026): the LITERAL RFC 9421 response signature (two members: Ed25519 AND ML-DSA-65) with the RFC 9530 Content-Digest (SHA-256 AND SHA-512),
+// asked by the Business packages and checked by the Rust WASM kernel. The vector is made by the SERVER code (ansign_glue.rs print_9421_vector_for_the_kernel).
+describe("AW-HTTPSIG: RFC 9421 + RFC 9530 on the awam answer, for the Business packages", () => {
+  const v9 = Object.fromEntries(readFileSync("web-wasm/src/answer9421_vector.txt", "utf8").trim().split("\n").map((l) => [l.slice(7, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])) as Record<string, string>;
+  const door = (orgVec["PATH"] ?? "").replace("/rpc/", "");
+  const b64url = (s: string) => Buffer.from(s, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  type O = Partial<{ digest: string | null; input: string | null; signature: string | null; body: string; status: number; want: boolean; engine: boolean; now: number }>;
+  // the HTTP/3 road: the answer of the SERVER vector with the three standard fields beside the older proofs
+  const http = (o: O = {}) => {
+    const seen: Record<string, string | null> = {};
+    const fetchFn = (async (u: string, i?: RequestInit) => {
+      if (u.endsWith("/rpc/answer-keys")) return new Response(JSON.stringify({ alg: "ed25519+ml-dsa-65", kid: "x", ed25519: orgVec["ED_PUB"], ml_dsa_65: orgVec["PQ_PUB"], wt: 1, seal: SEAL_ALG, ...(o.engine === false ? {} : { h9421: 1 }) }));
+      seen["accept"] = new Headers(i?.headers).get("accept-signature");
+      const h: Record<string, string> = { "x-ax-sig": orgVec["HEADER"] ?? "", "x-ax-mac": orgVec["MAC"] ?? "", "x-ax-seal": orgVec["SEAL"] ?? "" };
+      if (o.digest !== null) h["content-digest"] = o.digest ?? v9["DIGEST"] ?? "";
+      if (o.input !== null) h["signature-input"] = o.input ?? v9["INPUT"] ?? "";
+      if (o.signature !== null) h["signature"] = o.signature ?? v9["SIGNATURE"] ?? "";
+      return new Response(o.body ?? orgVec["BODY"], { status: o.status ?? 200, headers: h });
+    }) as unknown as typeof fetch;
+    const d: VerifyDeps = { fetchFn, kernel: async () => kernel, nonce: () => orgVec["NONCE"] ?? "", nowS: () => o.now ?? 1_700_000_005, base: "", token: () => "tok", session: async () => ({ ticket: "v1.t", key: new TextEncoder().encode(orgVec["SESSION_KEY"]) }), want9421: () => o.want !== false };
+    return { d, seen };
+  };
+
+  test("the texts equal the server: the ask, the covered components, the plans", async () => {
+    const rs = readFileSync("server/rust/ansign_core.rs", "utf8");
+    const { ACCEPT_SIGNATURE, H9421_COVERED } = await import("./answer-verify");
+    expect(rs).toContain(`pub const H9421_COVERED: &str = ${JSON.stringify(H9421_COVERED)};`);
+    expect(ACCEPT_SIGNATURE).toBe(`ax=${H9421_COVERED};tag="anexo-awam-answer", axpq=${H9421_COVERED};tag="anexo-awam-answer-pq"`);
+    expect(v9["INPUT"]?.startsWith(`ax=${H9421_COVERED};created=1700000000;expires=1700000120;nonce="${orgVec["NONCE"]}"`)).toBe(true);
+    expect((v9["INPUT"] ?? "").match(/alg=/g)?.length).toBe(1); // only the registered Ed25519 name; ML-DSA-65 has no RFC 9421 identifier
+    const { MESSAGE_SIGNATURE_PLANS } = await import("./sig-mode");
+    const { hasBusinessPlan } = await import("./plan-surface");
+    for (const p of ["basic", "pro", "business", "business_pro", "business_premium", "business_max"]) expect(MESSAGE_SIGNATURE_PLANS.includes(p)).toBe(hasBusinessPlan(p));
+    expect(MESSAGE_SIGNATURE_PLANS.includes("basic") || MESSAGE_SIGNATURE_PLANS.includes("pro")).toBe(false);
+  });
+
+  test("a Business session asks with Accept-Signature and the genuine answer of the server code is shown", async () => {
+    const { d, seen } = http();
+    expect(await rpcVerifiedWith<{ ok: boolean; org: number }>(d, door)).toEqual({ ok: true, org: 1 });
+    expect(seen["accept"]).toBe('ax=("@status" "content-type" "content-digest" "@method";req "@path";req);tag="anexo-awam-answer", axpq=("@status" "content-type" "content-digest" "@method";req "@path";req);tag="anexo-awam-answer-pq"');
+  });
+
+  test("Basic and Pro (not asked) and an older engine (no h9421) keep the four older proofs and send no ask", async () => {
+    for (const o of [{ want: false }, { engine: false }] as O[]) {
+      resetAnswerKeys();
+      const { d, seen } = http({ ...o, digest: null, input: null, signature: null });
+      expect(await rpcVerifiedWith<{ ok: boolean }>(d, door)).toMatchObject({ ok: true });
+      expect(seen["accept"]).toBeNull();
+    }
+  });
+
+  test("no downgrade inside a page: after the engine has answered the ask, a later key page without h9421 still asks and requires", async () => {
+    resetAnswerKeys();
+    expect(await rpcVerifiedWith<{ ok: boolean }>(http().d, door)).toMatchObject({ ok: true });
+    // the keys are fetched again (a new key id on the server sends a code 3 refusal) and the new page no longer says h9421
+    const changed = http();
+    const raw = changed.d.fetchFn;
+    changed.d.fetchFn = (async (u: string, i?: RequestInit) => {
+      const r = await raw(u, i);
+      if (u.endsWith("/rpc/answer-keys")) return r;
+      const h = new Headers(r.headers);
+      h.set("x-ax-sig", (h.get("x-ax-sig") ?? "").replace(/^v1\.[0-9a-f]+\./, "v1.0000000000000000."));
+      return new Response(await r.arrayBuffer(), { status: r.status, headers: h });
+    }) as unknown as typeof fetch;
+    await rpcVerifiedWith(changed.d, door).catch(() => null);
+    const later = http({ engine: false, digest: null, input: null, signature: null });
+    const e = (await rpcVerifiedWith(later.d, door).catch((x) => x)) as ApiError;
+    expect(later.seen["accept"]).not.toBeNull();
+    expect(e.code?.includes("h9421_")).toBe(true);
+    resetAnswerKeys();
+  });
+
+  test("asked = required: a missing field, a changed field, one member alone, another status or an old answer is Data unavailable", async () => {
+    const sig = v9["SIGNATURE"] ?? "";
+    const edOnly = sig.split(", ")[0] ?? "";
+    const flip = (s: string, at: number) => s.slice(0, at) + (s[at] === "A" ? "B" : "A") + s.slice(at + 1);
+    const cases: [string, O][] = [
+      ["no digest", { digest: null }],
+      ["no input", { input: null }],
+      ["no signature", { signature: null }],
+      ["digest of other bytes", { digest: "sha-256=:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=:, sha-512=:AAAA:" }],
+      ["a longer life", { input: (v9["INPUT"] ?? "").replace("expires=1700000120", "expires=1900000000") }],
+      ["another tag", { input: (v9["INPUT"] ?? "").replace("anexo-awam-answer-pq", "anexo-awam-answer") }],
+      ["the Ed25519 member alone", { signature: edOnly }],
+      ["a changed Ed25519 member", { signature: flip(sig, 10) }],
+      ["a changed ML-DSA-65 member", { signature: flip(sig, sig.indexOf("axpq=:") + 200) }],
+    ];
+    for (const [name, o] of cases) {
+      resetAnswerKeys();
+      const e = (await rpcVerifiedWith(http(o).d, door).catch((x) => x)) as ApiError;
+      expect(e instanceof ApiError ? e.message : name).toBe(DATA_UNAVAILABLE);
+      expect(e.code?.includes("h9421_")).toBe(true);
+      expect(FALLBACKABLE_STATUSES).not.toContain(e.status);
+    }
+  });
+
+  test("the kernel itself: genuine 0, another door 5, another call 3, changed bytes 6, a kernel without the module refuses", () => {
+    const b = (s: string) => Uint8Array.from(Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64"));
+    const base = { edPub: b(orgVec["ED_PUB"] ?? ""), pqPub: b(orgVec["PQ_PUB"] ?? ""), status: 200, path: v9["PATH"] ?? "", nonce: v9["NONCE"] ?? "", nowS: 1_700_000_005, skewS: 120, body: new TextEncoder().encode(v9["BODY"]), digest: v9["DIGEST"] ?? "", input: v9["INPUT"] ?? "", signature: v9["SIGNATURE"] ?? "" };
+    expect(kernel.answer9421Verify(base)).toBe(0);
+    expect(kernel.answer9421Verify({ ...base, path: "/rpc/org.overview" })).toBe(5);
+    expect(kernel.answer9421Verify({ ...base, status: 409 })).toBe(5);
+    expect(kernel.answer9421Verify({ ...base, nonce: "ffeeddccbbaa99887766554433221100" })).toBe(3);
+    expect(kernel.answer9421Verify({ ...base, body: new TextEncoder().encode("{}") })).toBe(6);
+    expect(kernel.answer9421Verify({ ...base, nowS: 1_700_000_900 })).toBe(4);
+    expect(kernel.info.modules).toContain("answer9421@1");
+  });
+
+  test("the WebTransport road: the frame carries the three fields (cd, si, sg), all or none, and the same kernel check decides", async () => {
+    const esc = (s: string) => s.replace(/"/g, '\\"');
+    const frame = (o: Partial<{ cd: string | null; si: string; sg: string }> = {}) =>
+      `{"status":200,"signed":1,"sig":"${orgVec["HEADER"]}","mac":"${orgVec["MAC"]}","seal":"${orgVec["SEAL"]}",${o.cd === null ? "" : `"cd":"${o.cd ?? v9["DIGEST"]}",`}"si":"${esc(o.si ?? v9["INPUT"] ?? "")}","sg":"${o.sg ?? v9["SIGNATURE"]}","raw":"${b64url(orgVec["BODY"] ?? "")}"}`;
+    const p = parseSignedFrame(frame());
+    expect(p?.digest).toBe(v9["DIGEST"]);
+    expect(p?.sigInput).toBe(v9["INPUT"]);
+    expect(parseSignedFrame(frame({ cd: null }))?.sigInput).toBe(""); // one field missing = none
+    const run = async (text: string) => {
+      resetAnswerKeys();
+      const x = http();
+      let asked: boolean | undefined;
+      x.d.wt = async (_p, _i, _n, h) => {
+        asked = h;
+        const c = classifyFrame(text);
+        return c.kind === "signed" ? c.reply : null;
+      };
+      const r = await rpcVerifiedWith<{ ok: boolean }>(x.d, door).catch((e) => e as ApiError);
+      return { r, asked };
+    };
+    const good = await run(frame());
+    expect(good.asked).toBe(true);
+    expect(good.r).toMatchObject({ ok: true });
+    const bad = await run(frame({ cd: null }));
+    expect((bad.r as ApiError).message).toBe(DATA_UNAVAILABLE);
+    expect((bad.r as ApiError).code?.includes("h9421_9")).toBe(true);
   });
 });

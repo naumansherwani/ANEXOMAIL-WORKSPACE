@@ -1,4 +1,5 @@
 import { setMaxMode } from "@/lib/max-mode";
+import { setMessageSignatures, MESSAGE_SIGNATURE_PLANS } from "@/lib/sig-mode";
 import { rememberWorkPage } from "@/lib/return-context";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PullRefresh } from "@/components/app/PullRefresh";
@@ -147,6 +148,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { billed, kind, copyName } = surfaceFromSession(session?.user, organisation?.slug);
   // Business Max: no Bun fallback. Set while rendering so the children's first queries already see it.
   setMaxMode(billed === "business_max");
+  // AW-HTTPSIG: the Business packages ask for and require the literal RFC 9421 response signature on every verified answer
+  setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));
   const isMax = isMaxSkin(billed);
   // His 16 Dec 2026 03:06 word: the widgets and the rail icon tiles of Business and Business Pro get colours too, like Max.
   const tiled = isMax || isBusinessSkin(billed);

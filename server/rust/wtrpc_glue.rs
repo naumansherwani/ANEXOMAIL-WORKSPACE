@@ -260,6 +260,7 @@ async fn handle_stream(mut send: wtransport::SendStream, mut recv: wtransport::R
                         headers.insert("x-anexo-transport", HeaderValue::from_static("webtransport"));
                         let body = Bytes::from(c::dispatcher_body(req.input_raw));
                         let (proc_for_sig, nonce, ticket) = (req.proc_name.clone(), req.nonce.clone(), req.ticket.clone());
+                        let want_9421 = req.h9421;
                         let resp = crate::dispatch(Path(req.proc_name), headers, Ok(body)).await;
                         let status = resp.status().as_u16();
                         match to_bytes(resp.into_body(), c::MAX_RESPONSE).await {
@@ -268,7 +269,14 @@ async fn handle_stream(mut send: wtransport::SendStream, mut recv: wtransport::R
                                 // HMAC with the session key), the same proofs as the HTTP/3 road. Any reason not to sign gives the plain frame.
                                 let signed = match nonce.as_deref() {
                                     Some(n) => match crate::ansign_glue::sign_for_wt(&proc_for_sig, n, ticket.as_deref(), host, &b).await {
-                                        Some((sig, mac, seal)) => c::signed_frame_sealed(status, &crate::ansign_core::b64url_encode(&b), &sig, mac.as_deref(), seal.as_deref()),
+                                        Some((sig, mac, seal)) => {
+                                            let f = c::signed_frame_sealed(status, &crate::ansign_core::b64url_encode(&b), &sig, mac.as_deref(), seal.as_deref());
+                                            // AW-HTTPSIG: the browser asked for the LITERAL RFC 9421 fields ("h9421":"1"): they ride in the same frame.
+                                            match (f, want_9421) {
+                                                (Some(f), true) => Some(crate::ansign_glue::sign_9421_for_wt(&proc_for_sig, n, status, &b).and_then(|h| c::signed_frame_9421(&f, &h.digest, &h.input, &h.signature)).unwrap_or(f)),
+                                                (f, _) => f,
+                                            }
+                                        }
                                         None => None,
                                     },
                                     None => None,

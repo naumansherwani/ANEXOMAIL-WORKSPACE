@@ -36,6 +36,8 @@ pub struct Request<'a> {
     pub tag: Option<String>,
     /// ORG-S3W (13 Dec 2026): the one-call nonce of a verified door (32 lowercase hex). With it the answer comes back SIGNED inside the frame (signed_frame).
     pub nonce: Option<String>,
+    /// AW-HTTPSIG (22 Dec 2026): the browser asks for the LITERAL RFC 9421 fields in the signed frame ("h9421":"1"; the Accept-Signature of the WebTransport road).
+    pub h9421: bool,
 }
 
 /// ANEXO_TAG_MODE: observe (default) = sirf ginti, kabhi block nahi; enforce = WebTransport par bina sahi tag ke 401.
@@ -191,6 +193,7 @@ pub fn parse_request(bytes: &[u8]) -> Result<Request<'_>, &'static str> {
     let (mut token, mut proc_name, mut input_raw): (Option<String>, Option<String>, Option<&str>) = (None, None, None);
     let (mut ticket, mut ts, mut tag): (Option<String>, Option<String>, Option<String>) = (None, None, None);
     let mut nonce: Option<String> = None;
+    let mut h9421 = false;
     loop {
         skip_ws(b, &mut i);
         match b.get(i) {
@@ -221,13 +224,14 @@ pub fn parse_request(bytes: &[u8]) -> Result<Request<'_>, &'static str> {
             "ts" => ts = unescape(raw).filter(|t| t.len() <= 20),
             "tag" => tag = unescape(raw).filter(|t| t.len() <= 128),
             "nonce" => nonce = unescape(raw).filter(|n| nonce_shape_ok(n)),
+            "h9421" => h9421 = unescape(raw).as_deref() == Some("1"),
             _ => {}
         }
         i = vend;
     }
     let token = token.filter(|t| !t.is_empty() && t.len() <= 8192).ok_or("token_required")?;
     let proc_name = proc_name.filter(|p| valid_proc(p)).ok_or("bad_proc")?;
-    Ok(Request { token, proc_name, input_raw: input_raw.unwrap_or("null"), ticket, ts, tag, nonce })
+    Ok(Request { token, proc_name, input_raw: input_raw.unwrap_or("null"), ticket, ts, tag, nonce, h9421 })
 }
 
 /// Dispatcher ko dene wali body: {"input": <raw>}.
@@ -295,6 +299,17 @@ pub fn signed_frame_sealed(status: u16, raw_b64url: &str, sig: &str, mac: Option
     Some(format!("{},\"seal\":\"{s}\"{}", &f[..cut], &f[cut..]))
 }
 
+/// AW-HTTPSIG (22 Dec 2026): the three RFC 9421 / RFC 9530 fields inside a signed frame, as the keys "cd" (Content-Digest), "si" (Signature-Input) and "sg"
+/// (Signature), placed before "raw". The values are printable ASCII (or a space) with no backslash; the quote, which Signature-Input needs, is escaped.
+/// Anything else gives None (the caller sends the frame without them and a browser that asked refuses the answer).
+pub fn signed_frame_9421(frame: &str, digest: &str, input: &str, signature: &str) -> Option<String> {
+    let ok = |v: &str| !v.is_empty() && v.len() <= 8192 && v.bytes().all(|b| (b.is_ascii_graphic() || b == b' ') && b != b'\\');
+    if !ok(digest) || !ok(input) || !ok(signature) || digest.contains('"') || signature.contains('"') {
+        return None;
+    }
+    let cut = frame.rfind(",\"raw\":")?;
+    Some(format!("{},\"cd\":\"{digest}\",\"si\":\"{}\",\"sg\":\"{signature}\"{}", &frame[..cut], input.replace('"', "\\\""), &frame[cut..]))
+}
 
 pub fn error_frame(status: u16, code: &str) -> String {
     format!("{{\"status\":{status},\"body\":{{\"error\":{{\"code\":\"{code}\",\"message\":\"{code}\"}}}}}}")
@@ -452,5 +467,21 @@ mod tests {
             assert!(signed_frame_sealed(200, "e30", "v1.k.1.a.b", Some("v1.00"), Some(bad)).is_none(), "{bad}");
         }
         assert!(signed_frame_sealed(200, "e30", "", None, Some(&seal)).is_none(), "no signature, no frame");
+    }
+
+    #[test]
+    fn h9421_ask_is_parsed_only_as_the_exact_one_and_the_frame_keeps_valid_json() {
+        assert!(parse_request(br#"{"token":"t","proc":"org.overview","nonce":"00112233445566778899aabbccddeeff","h9421":"1","input":null}"#).unwrap().h9421);
+        for body in [r#"{"token":"t","proc":"org.overview","input":null}"#, r#"{"token":"t","proc":"org.overview","h9421":"yes","input":null}"#, r#"{"token":"t","proc":"org.overview","h9421":1,"input":null}"#] {
+            assert!(!parse_request(body.as_bytes()).unwrap().h9421, "{body}");
+        }
+        let f = signed_frame(200, "e30", "v1.k.1.a.b", Some("v1.00")).unwrap();
+        let si = "ax=(\"@status\" \"@path\";req);created=1;nonce=\"00\", axpq=(\"@status\")";
+        let g = signed_frame_9421(&f, "sha-256=:AA==:, sha-512=:BB==:", si, "ax=:AA+/:, axpq=:BB==:").unwrap();
+        assert!(g.ends_with(",\"raw\":\"e30\"}") && g.contains(",\"cd\":\"sha-256=:AA==:, sha-512=:BB==:\",\"si\":\"ax=(\\\"@status\\\" "), "{g}");
+        assert!(g.contains("\"sg\":\"ax=:AA+/:, axpq=:BB==:\""));
+        for (d, i, s) in [("a\\b", si, "x"), ("a", "b\nc", "x"), ("", si, "x"), ("a\"b", si, "x"), ("a", si, "x\"y")] {
+            assert!(signed_frame_9421(&f, d, i, s).is_none(), "{d} {i} {s}");
+        }
     }
 }

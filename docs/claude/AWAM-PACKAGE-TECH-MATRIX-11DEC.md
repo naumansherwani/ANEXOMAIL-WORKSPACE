@@ -6,6 +6,27 @@
 >
 > Written from the repo (prices, caps, promises, honest states) and from his pasted split of 11 Dec 00:32. Where his paste and the repo differ, the difference is listed in section 5 and waits for his word; nothing is silently changed.
 
+## 0. WHO GETS WHICH TECHNOLOGY (his 22 Dec 2026 08:35 word; NEWEST, wins over an older line below)
+
+His words: "JITNI BHI ADVANCE TECHNOLOGY HAI BUSINESS WALAY KO MILE GI LEKIN JO DUNIYA KI ADVANCE HAI WOH SIRF PREMIUM AUR MAX KO MILE GI ... BASIC AUR PRO IS SE BAHAR HAI."
+Y = the package gets it. - = it does not.
+
+| Technology / feature | Basic | Pro | Business | Business Pro | Premium | Max | State 22 Dec |
+|---|---|---|---|---|---|---|---|
+| TLS 1.3 AES-256-GCM + X25519MLKEM768, HTTP/3, WebTransport (footer promise to everyone) | Y | Y | Y | Y | Y | Y | live |
+| Passkeys, Ed25519 + ML-DSA-65 answers checked by the Rust WASM kernel (footer promise to everyone) | Y | Y | Y | Y | Y | Y | live |
+| RFC 9421 message signatures + RFC 9530 Content-Digest on signed answers | - | - | Y | Y | Y | Y | code written and tested, not installed |
+| Service-to-service WIMSE signatures (between our own programs, not a per-customer switch) | - | - | Y | Y | Y | Y | not built |
+| Signed company account receipt and witness (E258, E259) | - | - | Y | Y | Y | Y | live, no receipt seen yet |
+| Hash-chained company audit with Merkle head (RFC 9162) | - | - | Y | Y | Y | Y | partly (Org chain live) |
+| ANEXOChat with MoQ | - | - | Y | Y | Y | Y | not built |
+| World's most advanced: post-quantum OpenPGP mail (RFC 9980) | - | - | - | - | Y | Y | not built (mail keys) |
+| World's most advanced: dual-signed export receipts, Time Machine, Consent Timer | - | - | - | - | Y | Y | not built |
+| World's most advanced: key directory (WKD), two-copy Merkle vault, Shadow Simulation, own machines | - | - | - | - | - | Y | not built |
+
+Enforced today: the browser asks for and requires the RFC 9421 layer only for the four Business packages (src/lib/sig-mode.ts). The server-side plan gate of every door stays in P10 (restrictions come last).
+Footer check: the footer names these technologies on every page, also to a Basic or Pro visitor. Nothing a footer line already gives Basic or Pro was taken away.
+
 ## 1. The three rules he locked (11 Dec 2026 00:32 PKT)
 
 1. **IETF SCOPE IS NOT LOCKED (corrected 11 Dec 2026 00:55 PKT).** The sentence that `draft-hardt-httpbis-signature-key-09` runs ONLY on ANEXOChat came from the text he pasted from another assistant; it was NEVER his word, and my earlier line calling it his locked rule was my mistake. His word: the MAIL technology stays the most advanced in the world. So nothing is locked: ANEXOChat is where the draft is planned first (P11), and Mail, Calendar and CRM doors may take it too when he says so and the draft is stable. Today no awam door carries a Signature-Key header; the P4 answer header `x-ax-sig` stays as it is.
@@ -21,8 +42,8 @@ Price and user cap are from the repo (AWAM-PACKAGES-PROPOSAL-07NOV.md and SQL E2
 | Basic | £40 | 5 | L1 Core engine for everyone: Rust + Tokio + Axum, Rust WebAssembly kernel, HTTP/3 + WebTransport/QUIC, TLS 1.3 AES-256-GCM, Passkeys (2 trusted devices), SPF/DKIM/DMARC, ClamAV, PostgreSQL row-level security | DBSC, hash-chained audit and Merkle logs, post-quantum mail layer, dual-signed receipts, Time Machine |
 | Pro | £105 | 20 | L2 4 trusted devices, Collision Guard, CRM, Web Forms, classical Ed25519 request verification | DBSC, audit ledgers, post-quantum layer, dual signatures, Time Machine |
 | Business | £360 | 60 | L3 DBSC device-bound sessions, Device Safety Vault, hash-chained audit ledger with Merkle head (RFC 9162 in code, footer says 6962), File Evidence Chain, ANEXOChat (MoQ + Signature-Key, ANEXOChat doors only) | OpenPGP PQC, MTA-STS and DANE, whole-chain decision audit, dual-signed receipts, Time Machine |
-| Business Pro | £2,850 | 570 | L4 OpenPGP PQC (RFC 9980) mail layer, MTA-STS and DANE, whole-chain conversation and decision audit, relay calls (size from his paste, to be verified), **ORG-S3 (12 Dec 2026): End access now, who was who, Anexomail staff access list with a chain line for every look, export CSV and JSON with expiring links, result and network address per line** | Ed25519 + ML-DSA-65 dual-signed export receipts, Signature-Key-Cache, Time Machine, Consent Timer |
-| Business Premium | £21,000 | 7,000 | L5 Full Ed25519 + ML-DSA-65 dual signatures on exports and receipts, ANEXOChat Signature-Key-Cache, **Time Machine (state replay + 60-second try)**, Zero-Knowledge Customer Consent Timer, **ORG-S3 (12 Dec 2026): signed head with witnesses and receipts, since your last visit, late state, key fingerprints, evidence pack, password and repeated export, auditor view** | Key Transparency Directory (WKD), Dual-Vault Merkle copies, Shadow Simulation, dedicated infrastructure |
+| Business Pro | £2,850 | 570 | L4 MTA-STS and DANE (OpenPGP PQC moved up to Business Premium by his 22 Dec word), whole-chain conversation and decision audit, relay calls (size from his paste, to be verified), **ORG-S3 (12 Dec 2026): End access now, who was who, Anexomail staff access list with a chain line for every look, export CSV and JSON with expiring links, result and network address per line** | Ed25519 + ML-DSA-65 dual-signed export receipts, Signature-Key-Cache, Time Machine, Consent Timer |
+| Business Premium | £21,000 | 7,000 | L5 OpenPGP PQC (RFC 9980) mail layer (his 22 Dec word: Premium and Max only), Full Ed25519 + ML-DSA-65 dual signatures on exports and receipts, ANEXOChat Signature-Key-Cache, **Time Machine (state replay + 60-second try)**, Zero-Knowledge Customer Consent Timer, **ORG-S3 (12 Dec 2026): signed head with witnesses and receipts, since your last visit, late state, key fingerprints, evidence pack, password and repeated export, auditor view** | Key Transparency Directory (WKD), Dual-Vault Merkle copies, Shadow Simulation, dedicated infrastructure |
 | Business Max | £125,000 (card says Unlimited users, strict 125,000 only in backend and SQL) | 125,000 | L6 everything unlocked: Company Key Transparency Directory (WKD), Dual-Vault "Saved in 2 of 2 places" Storage Box Merkle copies, **Shadow Simulation Time Machine**, dedicated infrastructure | nothing held back |
 
 Reading rule: a row is cumulative. Basic = L1; Pro = L1+L2; Business = L1..L3; Business Pro = L1..L4; Premium = L1..L5; Max = L1..L6.

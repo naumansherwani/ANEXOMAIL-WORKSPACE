@@ -8,6 +8,7 @@
 //!   JS imports  : env.host_wake / env.host_call / env.host_emit (sys.rs)
 #![allow(async_fn_in_trait)] // Transport/Host/Sink sirf is crate ke andar, ek thread (LocalSet) — Send bound ki zaroorat nahi
 pub mod answer;
+pub mod answer9421;
 pub mod ed;
 pub mod exec;
 pub mod filectx;
@@ -65,12 +66,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 pub const ABI: u32 = 1;
-pub const VERSION: (u32, u32, u32) = (0, 29, 0);
+pub const VERSION: (u32, u32, u32) = (0, 30, 0);
 /// Naam@module-version. Naya module ya badla hua module => yahan entry + VERSION bump (Cargo.toml bhi).
 #[cfg(feature = "founder")]
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "answer9421@1", "envelope@1", "envelope@2", "mldsa@1", "merkle@1", "merkle@2", "checkpoint@1", "anchor@1", "portable@1", "contacts@1", "mailledger@1", "kemopen@1", "vault@1", "keylog@1", "httpsig@1", "receipt@1", "mailparse@1", "auditproof@1", "action@1", "lease@1", "flive@1", "mailledger@1"];
 #[cfg(not(feature = "founder"))]
-pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"];
+pub const MODULES: &[&str] = &["sha256@1", "hmac@1", "sha512@1", "sniff@1", "rank@1", "live@1", "rpc@1", "intent@1", "filectx@1", "ed25519@1", "answer@1", "answer9421@1", "envelope@1", "envelope@2", "mldsa@1", "flive@1"];
 
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -206,6 +207,26 @@ pub extern "C" fn checkpoint_verify(note: u32, nl: u32, name: u32, nnl: u32, pk:
 #[unsafe(no_mangle)]
 pub extern "C" fn anchor_inspect(kind: u32, ev: u32, evl: u32, dg: u32, dgl: u32) -> u32 {
     match anchor::inspect(kind, unsafe { text(ev, evl) }, unsafe { text(dg, dgl) }) { Some(o) => { set_out(o.into_bytes()); 1 } None => { set_out(Vec::new()); 0 } }
+}
+
+/* ------------------------------------------------- answer9421@1 (AW-HTTPSIG, 22 Dec 2026): the LITERAL RFC 9421 response signature of an awam answer */
+/// One packed input: 9 fields, each u32 LE length then bytes: ed_pub, pq_pub, path, nonce, body, content-digest, signature-input, signature, status (ASCII digits).
+/// Returns answer9421::OK (0) or the reason code. Both members (Ed25519 AND ML-DSA-65) and both digests (SHA-256 AND SHA-512) are always checked.
+#[unsafe(no_mangle)]
+pub extern "C" fn answer9421_verify(ptr: u32, len: u32, now_s: u32, skew_s: u32) -> u32 {
+    let b = unsafe { bytes(ptr, len) };
+    let mut f: Vec<&[u8]> = Vec::with_capacity(9);
+    let mut i = 0usize;
+    while f.len() < 9 {
+        let Some(l) = b.get(i..i + 4).map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]]) as usize) else { return answer9421::MALFORMED };
+        let Some(v) = b.get(i + 4..i + 4 + l) else { return answer9421::MALFORMED };
+        f.push(v);
+        i += 4 + l;
+    }
+    if i != b.len() { return answer9421::MALFORMED; }
+    fn s(x: &[u8]) -> Option<&str> { std::str::from_utf8(x).ok() }
+    let (Some(path), Some(nonce), Some(digest), Some(input), Some(signature), Some(status)) = (s(f[2]), s(f[3]), s(f[5]), s(f[6]), s(f[7]), s(f[8]).and_then(|t| t.parse::<u32>().ok())) else { return answer9421::MALFORMED };
+    answer9421::verify(f[0], f[1], status, path, nonce, now_s as i64, skew_s as i64, f[4], digest, input, signature)
 }
 
 /* ------------------------------------------------- answer@1 (P4 AW-R52-A): the awam answer, Ed25519 AND ML-DSA-65 */

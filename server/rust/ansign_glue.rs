@@ -163,6 +163,38 @@ async fn resolve_key(ticket: &str, host: &str) -> Option<Vec<u8>> {
     crate::wtrpc_glue::session_key(ticket, host).await
 }
 
+/// AW-HTTPSIG (22 Dec 2026): the three RFC 9421 / RFC 9530 fields of one answer (Content-Digest, Signature-Input, Signature).
+pub struct H9421 {
+    pub digest: String,
+    pub input: String,
+    pub signature: String,
+}
+
+/// LITERAL RFC 9421 response signature of one answer, twice: label ax = Ed25519, label axpq = ML-DSA-65 (FIPS 204, hedged, own context), both over the RFC 9421
+/// signature base of ansign_core::h9421_base (status, content type, RFC 9530 digest with SHA-256 AND SHA-512 of the exact bytes, and the request line of the call).
+/// `rnd` = None gives the normal hedged ML-DSA signature; Some(seed) is for tests only. None = anything not in its exact shape: the answer then carries none of the fields.
+pub fn sign_9421(k: &Keys, status: u16, path: &str, nonce: &str, created: i64, body: &[u8], rnd: Option<[u8; 32]>) -> Option<H9421> {
+    let digest = c::h9421_content_digest(&Sha256::digest(body), &Sha512::digest(body))?;
+    let (ed_params, pq_params) = (c::h9421_params(false, created, nonce, &k.kid)?, c::h9421_params(true, created, nonce, &k.kid)?);
+    let (ed_base, pq_base) = (c::h9421_base(status, &digest, path, &ed_params)?, c::h9421_base(status, &digest, path, &pq_params)?);
+    let ed_sig = k.ed.sign(ed_base.as_bytes()).to_bytes();
+    let pq_sig: [u8; m::SIG_LEN] = match rnd {
+        None => k.pq.try_sign(pq_base.as_bytes(), c::H9421_PQ_CTX).ok()?,
+        Some(r) => k.pq.try_sign_with_seed(&r, pq_base.as_bytes(), c::H9421_PQ_CTX).ok()?,
+    };
+    Some(H9421 { digest, input: c::h9421_signature_input(&ed_params, &pq_params), signature: c::h9421_signature(&ed_sig, &pq_sig)? })
+}
+
+/// The same three fields for an answer that travels over WebTransport (the frame carries them as text). None = not a signed door, a malformed nonce, a too large
+/// answer or signing off: the frame then goes without them and a browser that asked refuses the answer.
+pub(crate) fn sign_9421_for_wt(proc_name: &str, nonce: &str, status: u16, body: &[u8]) -> Option<H9421> {
+    let path = format!("/rpc/{proc_name}");
+    if !c::is_signed_path(&path) || !c::valid_nonce(nonce) || body.len() > c::MAX_BODY {
+        return None;
+    }
+    sign_9421(keys()?, status, &path, nonce, now_s(), body, None)
+}
+
 fn now_s() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
@@ -172,13 +204,13 @@ fn keys_page() -> Response {
         return (StatusCode::SERVICE_UNAVAILABLE, [(header::CACHE_CONTROL, "no-store")], "{\"error\":\"answer_signing_off\"}").into_response();
     };
     let body = format!(
-        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"acct\":1,\"price\":1,\"movein\":1,\"seal\":\"{}\"}}",
+        "{{\"alg\":\"{}\",\"kid\":\"{}\",\"ed25519\":\"{}\",\"ml_dsa_65\":\"{}\",\"ctx\":\"{}\",\"header\":\"{}\",\"wt\":1,\"pre\":1,\"acct\":1,\"price\":1,\"movein\":1,\"seal\":\"{}\",\"h9421\":1}}",
         c::ALG, k.kid, c::b64url_encode(&k.ed_pub), c::b64url_encode(&k.pq_pub), c::DOMAIN, c::SIG_HEADER, c::SEAL_ALG
     );
     ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], body).into_response()
 }
 
-async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u8>>) -> Response {
+async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u8>>, want_9421: bool) -> Response {
     let Some(k) = keys() else { return res };
     let (mut parts, body) = res.into_parts();
     let Ok(bytes) = to_bytes(body, c::MAX_BODY).await else {
@@ -205,7 +237,31 @@ async fn sign_response(res: Response, path: &str, nonce: &str, key: Option<Vec<u
             parts.headers.insert(c::SIG_HEADER, v);
         }
     }
-    parts.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    // AW-HTTPSIG: the browser asked with Accept-Signature (RFC 9421 section 5.1): the answer also carries Content-Digest, Signature-Input and Signature.
+    // Only a JSON answer is signed this way (the covered content type is fixed); a missing content type is the JSON one every door sends.
+    // REVIEW FIX: an answer that carries a Content-Digest must reach the browser as the same bytes, so it also says no-transform (RFC 9111);
+    // the front server then does not compress it (RFC 9530: the digest covers the content as it is sent).
+    let mut signed_9421 = false;
+    if want_9421 {
+        let ct_ok = match parts.headers.get(header::CONTENT_TYPE).map(|v| v.to_str().unwrap_or("")) {
+            None => {
+                parts.headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(c::H9421_CT));
+                true
+            }
+            Some(v) => v == c::H9421_CT,
+        };
+        if ct_ok {
+            if let Some(h) = sign_9421(k, parts.status.as_u16(), path, nonce, ts, &bytes, None) {
+                if let (Ok(d), Ok(i), Ok(s)) = (HeaderValue::from_str(&h.digest), HeaderValue::from_str(&h.input), HeaderValue::from_str(&h.signature)) {
+                    parts.headers.insert(c::H9421_DIGEST_HEADER, d);
+                    parts.headers.insert(c::H9421_INPUT_HEADER, i);
+                    parts.headers.insert(c::H9421_SIG_HEADER, s);
+                    signed_9421 = true;
+                }
+            }
+        }
+    }
+    parts.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(if signed_9421 { "no-store, no-transform" } else { "no-store" }));
     Response::from_parts(parts, Body::from(bytes))
 }
 
@@ -268,9 +324,11 @@ pub async fn mw(req: Request, next: Next) -> Response {
         }
         None => None,
     };
+    // AW-HTTPSIG: the exact Accept-Signature ask (anything else is not an ask).
+    let want_9421 = nonce.is_some() && req.headers().get(c::H9421_ACCEPT_HEADER).and_then(|v| v.to_str().ok()).is_some_and(c::h9421_asked);
     let res = next.run(req).await;
     match nonce {
-        Some(n) => sign_response(res, &path, &n, key).await,
+        Some(n) => sign_response(res, &path, &n, key, want_9421).await,
         None => res,
     }
 }
@@ -556,5 +614,104 @@ mod tests {
         assert!(!sig.is_empty() && mac.is_none() && seal.is_none());
         let (_, mac, seal) = sign_for_wt("org.overview", NONCE, Some(TEST_TICKET), "anexomail.com", b"{}").await.unwrap();
         assert!(mac.is_some() && seal.as_deref().and_then(c::parse_seal).is_some());
+    }
+
+    /// AW-HTTPSIG: an independent check of the three RFC 9421 fields (rebuilds the base from the fields, verifies BOTH members). Used by the tests below.
+    fn check_9421(k: &Keys, status: u16, path: &str, nonce: &str, body: &[u8], h: &H9421) -> bool {
+        let want = c::h9421_content_digest(&Sha256::digest(body), &Sha512::digest(body)).unwrap();
+        if h.digest != want { return false; }
+        let Some((ed_m, pq_m)) = h.input.split_once(", axpq=") else { return false };
+        let Some(ed_params) = ed_m.strip_prefix("ax=") else { return false };
+        let created: i64 = match ed_params.split(";created=").nth(1).and_then(|r| r.split(';').next()).and_then(|v| v.parse().ok()) { Some(v) => v, None => return false };
+        if ed_params != c::h9421_params(false, created, nonce, &k.kid).unwrap() || pq_m != c::h9421_params(true, created, nonce, &k.kid).unwrap() { return false; }
+        let Some((ed_s, pq_s)) = h.signature.split_once(", axpq=:") else { return false };
+        let (Some(ed_b), Some(pq_b)) = (ed_s.strip_prefix("ax=:").and_then(|x| x.strip_suffix(':')), pq_s.strip_suffix(':')) else { return false };
+        let std = |t: &str| c::b64url_decode(&t.trim_end_matches('=').replace('+', "-").replace('/', "_"));
+        let (Some(ed), Some(pq)) = (std(ed_b), std(pq_b)) else { return false };
+        let (eb, pb) = (c::h9421_base(status, &h.digest, path, ed_params).unwrap(), c::h9421_base(status, &h.digest, path, pq_m).unwrap());
+        let ed_ok = <[u8; 64]>::try_from(ed.as_slice()).ok().is_some_and(|s| VerifyingKey::from_bytes(&k.ed_pub).unwrap().verify_strict(eb.as_bytes(), &Signature::from_bytes(&s)).is_ok());
+        let pq_ok = <[u8; m::SIG_LEN]>::try_from(pq.as_slice()).ok().is_some_and(|s| m::PublicKey::try_from_bytes(k.pq_pub).unwrap().verify(pb.as_bytes(), &s, c::H9421_PQ_CTX));
+        ed_ok && pq_ok
+    }
+
+    /// AW-HTTPSIG: the cross vector for the browser kernel (web-wasm/src/answer9421_vector.txt), made by THIS server code with fixed seeds.
+    #[test]
+    fn print_9421_vector_for_the_kernel() {
+        let k = fixed();
+        let path = "/rpc/org.members.blastRadius";
+        let body = b"{\"result\":{\"data\":{\"ok\":true,\"org\":1}}}";
+        let h = sign_9421(&k, 200, path, NONCE, 1_700_000_000, body, Some([11u8; 32])).unwrap();
+        println!("VECTOR_ED_PUB={}", c::b64url_encode(&k.ed_pub));
+        println!("VECTOR_PQ_PUB={}", c::b64url_encode(&k.pq_pub));
+        println!("VECTOR_PATH={path}");
+        println!("VECTOR_NONCE={NONCE}");
+        println!("VECTOR_BODY={}", String::from_utf8_lossy(body));
+        println!("VECTOR_DIGEST={}", h.digest);
+        println!("VECTOR_INPUT={}", h.input);
+        println!("VECTOR_SIGNATURE={}", h.signature);
+        assert!(check_9421(&k, 200, path, NONCE, body, &h));
+    }
+
+    #[test]
+    fn rfc9421_members_verify_and_every_change_is_refused() {
+        let k = fixed();
+        let (path, body) = ("/rpc/dashboard.summary", b"{\"result\":{\"data\":{\"n\":7}}}".as_slice());
+        let h = sign_9421(&k, 200, path, NONCE, 1_800_000_000, body, Some([1u8; 32])).unwrap();
+        assert!(check_9421(&k, 200, path, NONCE, body, &h), "the genuine answer");
+        assert!(h.input.contains("alg=\"ed25519\"") && h.input.matches("alg=").count() == 1, "only the registered algorithm is named");
+        assert!(h.digest.starts_with("sha-256=:") && h.digest.contains(", sha-512=:"));
+        assert!(!check_9421(&k, 200, path, NONCE, b"{\"result\":{\"data\":{\"n\":8}}}", &h), "a changed number");
+        assert!(!check_9421(&k, 409, path, NONCE, body, &h), "another status");
+        assert!(!check_9421(&k, 200, "/rpc/dashboard.calendar", NONCE, body, &h), "another door");
+        assert!(!check_9421(&k, 200, path, "ffeeddccbbaa99887766554433221100", body, &h), "another call");
+        let other = keys_from_seeds(&[8u8; 32], &[9u8; 32]);
+        assert!(!check_9421(&other, 200, path, NONCE, body, &h), "another key");
+        // one member alone is never enough: swap each half with a signature made for another answer
+        let h2 = sign_9421(&k, 200, path, NONCE, 1_800_000_000, b"{}", Some([1u8; 32])).unwrap();
+        let (a_ed, a_pq) = h.signature.split_once(", ").unwrap();
+        let (b_ed, b_pq) = h2.signature.split_once(", ").unwrap();
+        for sig in [format!("{b_ed}, {a_pq}"), format!("{a_ed}, {b_pq}")] {
+            assert!(!check_9421(&k, 200, path, NONCE, body, &H9421 { digest: h.digest.clone(), input: h.input.clone(), signature: sig }), "one forged member");
+        }
+        // the x-ax-sig ML-DSA signature can not stand in for the RFC 9421 member (own FIPS 204 context)
+        assert_ne!(c::H9421_PQ_CTX, c::PQ_CTX);
+        // not a signed door, a bad nonce, a bad status: nothing is made
+        assert!(sign_9421(&k, 200, "/rpc/organisation.x", NONCE, 5, body, None).is_none());
+        assert!(sign_9421(&k, 200, path, "short", 5, body, None).is_none() && sign_9421(&k, 42, path, NONCE, 5, body, None).is_none());
+    }
+
+    #[tokio::test]
+    async fn rfc9421_fields_ride_only_when_asked_with_the_exact_accept_signature() {
+        // the same key folder as the layer test (same process id), set before the keys are first loaded whichever test runs first
+        let dir = std::env::temp_dir().join(format!("ansign-mw-{}", std::process::id()));
+        unsafe { std::env::set_var("ANEXO_ANSWER_KEY_DIR", &dir) };
+        let app = axum::Router::new()
+            .route("/rpc/{proc}", axum::routing::post(|| async { ([(header::CONTENT_TYPE, "application/json")], "{\"result\":{\"data\":{\"n\":1}}}") }))
+            .layer(axum::middleware::from_fn(mw));
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+        let cli = reqwest::Client::new();
+        let ask = c::h9421_accept();
+        let k = keys().expect("keys");
+        let r = cli.post(format!("{base}/rpc/dashboard.summary")).header(c::NONCE_HEADER, NONCE).header(c::H9421_ACCEPT_HEADER, &ask).body("{}").send().await.unwrap();
+        let status = r.status().as_u16();
+        assert_eq!(r.headers().get(header::CACHE_CONTROL).unwrap(), "no-store, no-transform", "the front server must not compress what a digest covers");
+        let g = |n: &str| r.headers().get(n).map(|v| v.to_str().unwrap().to_string());
+        let (d, i, s) = (g("content-digest").expect("digest"), g("signature-input").expect("input"), g("signature").expect("signature"));
+        assert!(r.headers().get(c::SIG_HEADER).is_some(), "the older proof stays beside it");
+        let body = r.bytes().await.unwrap();
+        assert!(check_9421(k, status, "/rpc/dashboard.summary", NONCE, &body, &H9421 { digest: d, input: i, signature: s }), "both members verify over the bytes that arrived");
+        // not asked, asked with another text, or no nonce: none of the three fields
+        for (nonce, accept) in [(Some(NONCE), None), (Some(NONCE), Some("ax=()")), (None, Some(ask.as_str()))] {
+            let mut rq = cli.post(format!("{base}/rpc/dashboard.summary")).body("{}");
+            if let Some(n) = nonce { rq = rq.header(c::NONCE_HEADER, n); }
+            if let Some(a) = accept { rq = rq.header(c::H9421_ACCEPT_HEADER, a); }
+            let r = rq.send().await.unwrap();
+            assert!(r.headers().get("signature-input").is_none() && r.headers().get("signature").is_none() && r.headers().get("content-digest").is_none(), "{nonce:?} {accept:?}");
+        }
+        // a door that is not signed never gets them, even when asked
+        let r = cli.post(format!("{base}/rpc/organisation.overview")).header(c::NONCE_HEADER, NONCE).header(c::H9421_ACCEPT_HEADER, &ask).body("{}").send().await.unwrap();
+        assert!(r.headers().get("signature").is_none());
     }
 }

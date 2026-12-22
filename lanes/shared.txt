@@ -833,7 +833,7 @@ public/favicon.svg
 public/icon-192.png
 public/icon-512.png
 public/kernel/READ-FIRST-FOUNDER-LAW.md
-public/kernel/anexo-kernel-0.29.0.wasm
+public/kernel/anexo-kernel-0.30.0.wasm
 public/manifest.webmanifest
 public/robots.txt
 public/sw.js
@@ -888,6 +888,8 @@ web-wasm/src/00-FOUNDER-TECH-RULE.md
 web-wasm/src/READ-FIRST-FOUNDER-LAW.md
 web-wasm/src/action.rs
 web-wasm/src/answer.rs
+web-wasm/src/answer9421.rs
+web-wasm/src/answer9421_vector.txt
 web-wasm/src/answer_vector.txt
 web-wasm/src/answer_vector_org.txt
 web-wasm/src/answer_vector_signin.txt

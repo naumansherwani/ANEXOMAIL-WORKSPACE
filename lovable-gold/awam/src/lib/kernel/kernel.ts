@@ -64,6 +64,8 @@ type Exports = {
   hmac_sha512(kp: number, kl: number, mp: number, ml: number): number;
   hmac512_verify(kp: number, kl: number, mp: number, ml: number, tp: number, tl: number): number;
   answer_verify(ptr: number, len: number, nowS: number, skewS: number): number;
+  /** answer9421@1 (0.30.0): absent in an older kernel file. */
+  answer9421_verify?(ptr: number, len: number, nowS: number, skewS: number): number;
   sniff_check(np: number, nl: number, hp: number, hl: number): number;
   rank_run(qp: number, ql: number, ip: number, il: number, limit: number): number;
   intent_scan(tp: number, tl: number, nowUnix: bigint, tzMin: number): number;
@@ -358,6 +360,26 @@ export class Kernel {
       at += 4 + p.length;
     }
     return this.withBytes(packed, (p) => this.x.answer_verify(p.ptr, p.len, Math.floor(a.nowS), Math.floor(a.skewS)));
+  }
+
+  /**
+   * AW-HTTPSIG (answer9421@1): checks the LITERAL RFC 9421 response signature of one awam answer. The kernel recomputes both digests (SHA-256 AND SHA-512),
+   * the key id, both parameter lists and both signature bases; BOTH members (Ed25519 AND ML-DSA-65) must verify. 0 = genuine, else the reason code
+   * (web-wasm/src/answer9421.rs); 1 when this kernel file has no such module.
+   */
+  answer9421Verify(a: { edPub: Uint8Array; pqPub: Uint8Array; status: number; path: string; nonce: string; nowS: number; skewS: number; body: Uint8Array; digest: string; input: string; signature: string }): number {
+    const fn = this.x.answer9421_verify;
+    if (!fn) return 1;
+    const parts = [a.edPub, a.pqPub, enc.encode(a.path), enc.encode(a.nonce), a.body, enc.encode(a.digest), enc.encode(a.input), enc.encode(a.signature), enc.encode(String(Math.floor(a.status)))];
+    const packed = new Uint8Array(parts.reduce((n, p) => n + 4 + p.length, 0));
+    const dv = new DataView(packed.buffer);
+    let at = 0;
+    for (const p of parts) {
+      dv.setUint32(at, p.length, true);
+      packed.set(p, at + 4);
+      at += 4 + p.length;
+    }
+    return this.withBytes(packed, (p) => fn(p.ptr, p.len, Math.floor(a.nowS), Math.floor(a.skewS)));
   }
 
   /** 0 ok · 1 naam/bytes mismatch · 2 executable · 3 anjaan type (server dekhega). */

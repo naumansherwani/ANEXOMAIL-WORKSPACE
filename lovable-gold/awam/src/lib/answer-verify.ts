@@ -17,6 +17,7 @@
  * Honest limits: only the doors in VERIFIED_PREFIXES are verified (they match ansign_core.rs, a test keeps both lists equal); the keys are fetched from
  * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet).
  */
+import { wantsMessageSignatures } from "./sig-mode";
 import { ApiError, sessionToken } from "./api";
 import { answerSession, getKernel, kernelRpcSigned, noteSignedHttp } from "./kernel/boot";
 import type { Kernel } from "./kernel/kernel";
@@ -56,6 +57,10 @@ export const MAC_HEADER = "x-ax-mac";
 export const SEAL_DOMAIN = "anexo-awam-answer-seal-v2";
 export const SEAL_HEADER = "x-ax-seal";
 export const SEAL_ALG = "hmac-sha512(sha-256+sha-512)";
+/** AW-HTTPSIG: the request field that asks for the RFC 9421 members (RFC 9421 section 5.1) and its one exact value. Equal to h9421_accept in server/rust/ansign_core.rs (a test keeps them equal). */
+export const ACCEPT_SIGNATURE_HEADER = "accept-signature";
+export const H9421_COVERED = '("@status" "content-type" "content-digest" "@method";req "@path";req)';
+export const ACCEPT_SIGNATURE = `ax=${H9421_COVERED};tag="anexo-awam-answer", axpq=${H9421_COVERED};tag="anexo-awam-answer-pq"`;
 
 export function isVerifiedProcedure(procedure: string): boolean {
   const p = procedure.replace(/^\//, "");
@@ -68,7 +73,7 @@ export function newNonce(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean; /** F6: the engine signs the plan and price answer (key page "price":1). */ price: boolean; /** M3: the engine signs the customer Move-In doors (key page "movein":1). */ movein: boolean };
+export type AnswerKeys = { kid: string; edPub: Uint8Array; pqPub: Uint8Array; /** the engine signs WebTransport frames (keys page "wt":1); an older engine does not, so the WebTransport road is not used with it */ wt: boolean; /** the engine seals its answers (key page "seal"): the browser then REQUIRES the seal on every verified answer */ seal: boolean; /** S1b: the engine signs the two sign-in doors (key page "pre":1). An engine without it is never asked for them: the old road answers. */ pre: boolean; /** S2 and S3: the engine has the account doors (key page "acct":1): sign-up, forgot, reset, sign-in link, signed passkey doors and me.*. */ acct: boolean; /** F6: the engine signs the plan and price answer (key page "price":1). */ price: boolean; /** M3: the engine signs the customer Move-In doors (key page "movein":1). */ movein: boolean; /** AW-HTTPSIG: the engine answers an Accept-Signature ask with the literal RFC 9421 fields (key page "h9421":1). */ h9421?: boolean };
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -78,7 +83,7 @@ function b64urlToBytes(s: string): Uint8Array {
 
 export type VerifyDeps = {
   fetchFn: typeof fetch;
-  kernel: () => Promise<(Pick<Kernel, "answerVerify" | "sha256Bytes" | "hmacVerify"> & Partial<Pick<Kernel, "sha512Bytes" | "hmac512Verify">>) | null>;
+  kernel: () => Promise<(Pick<Kernel, "answerVerify" | "sha256Bytes" | "hmacVerify"> & Partial<Pick<Kernel, "sha512Bytes" | "hmac512Verify" | "answer9421Verify">>) | null>;
   /** The E90 session ticket and key (P4-4). null = none: the answer is refused. */
   session: () => Promise<{ ticket: string; key: Uint8Array } | null>;
   nonce: () => string;
@@ -86,7 +91,9 @@ export type VerifyDeps = {
   base: string;
   token: () => string | null;
   /** ORG-S3W: the WebTransport road. null = not available for this call (the signed HTTP/3 call is made). Absent in old tests = HTTP only. */
-  wt?: (proc: string, input: unknown, nonce: string) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string; seal?: string } | "unsigned" | null>;
+  wt?: (proc: string, input: unknown, nonce: string, h9421?: boolean) => Promise<{ status: number; raw: Uint8Array; sig: string; mac: string; seal?: string; digest?: string; sigInput?: string; signature?: string } | "unsigned" | null>;
+  /** AW-HTTPSIG: true = this session's package gets the RFC 9421 layer (Business and above). Absent = no (Basic, Pro, old tests). */
+  want9421?: () => boolean;
   /** Counts a verified call that used the HTTP/3 road (diagnostics only). */
   onHttp?: () => void;
 };
@@ -96,13 +103,17 @@ let keysPromise: Promise<AnswerKeys> | null = null;
 async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const res = await d.fetchFn(`${d.base}/rpc/answer-keys`, { method: "GET", cache: "no-store" });
   if (!res.ok) throw new Error("keys");
-  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number; movein?: number };
+  const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number; movein?: number; h9421?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1 };
+  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1, h9421: j.h9421 === 1 };
 }
+
+/** REVIEW FIX (no downgrade): once this page has seen an engine that answers the RFC 9421 ask, a later key page without it does not switch the layer off. */
+let seen9421 = false;
 
 export function resetAnswerKeys(): void {
   keysPromise = null;
+  seen9421 = false;
 }
 
 /** C4 (17 Dec 2026): the published answer keys for a STATEMENT of the engine (the signed head of the meeting record). Fetched once per page, the same
@@ -160,8 +171,12 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   let header: string;
   let macHeader: string;
   let sealHeader: string;
+  // AW-HTTPSIG: asked only for a package that gets the layer AND an engine that says it answers the ask; then the three fields are REQUIRED below.
+  if (keys.h9421 === true) seen9421 = true;
+  const ask9421 = d.want9421?.() === true && seen9421;
+  let h9421 = { digest: "", input: "", signature: "" };
   // WebTransport first. The answer is only carried here; the checks below are the same for both roads.
-  const viaWt = d.wt && keys.wt ? await d.wt(proc, input, nonce).catch(() => null) : null;
+  const viaWt = d.wt && keys.wt ? await d.wt(proc, input, nonce, ask9421).catch(() => null) : null;
   // The door ran but its answer came without a proof: refused, and NOT asked again over HTTP (a write must never run twice).
   if (viaWt === "unsigned") throw unavailable("wt_unsigned");
   if (viaWt) {
@@ -170,10 +185,12 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     header = viaWt.sig;
     macHeader = viaWt.mac;
     sealHeader = viaWt.seal ?? "";
+    h9421 = { digest: viaWt.digest ?? "", input: viaWt.sigInput ?? "", signature: viaWt.signature ?? "" };
   } else {
     d.onHttp?.();
     const headers = new Headers({ "content-type": "application/json", "x-ax-nonce": nonce });
     headers.set(TICKET_HEADER, session.ticket);
+    if (ask9421) headers.set(ACCEPT_SIGNATURE_HEADER, ACCEPT_SIGNATURE);
     const token = d.token();
     if (token) headers.set("authorization", `Bearer ${token}`);
     let res: Response;
@@ -187,6 +204,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     header = res.headers.get("x-ax-sig") ?? "";
     macHeader = res.headers.get(MAC_HEADER) ?? "";
     sealHeader = res.headers.get(SEAL_HEADER) ?? "";
+    h9421 = { digest: res.headers.get("content-digest") ?? "", input: res.headers.get("signature-input") ?? "", signature: res.headers.get("signature") ?? "" };
     // The gateway says the engine is down (502 or 503 with no signature at all): the door did not run. That is "engine unreachable", the same as a failed connection,
     // so a package that still has its old path keeps working while the engine restarts; Business Max shows Not available yet. Any other unsigned answer is refused below.
     if ((status === 502 || status === 503) && !header) throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
@@ -216,6 +234,14 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     const sealTag = Uint8Array.from(sealHex.match(/../g) ?? [], (x) => parseInt(x, 16));
     const sealMsg = new TextEncoder().encode(sealMessage(path, nonce, ts, k.sha256Bytes(body), k.sha512Bytes(body), header, macHeader));
     if (!k.hmac512Verify(session.key, sealMsg, sealTag)) throw unavailable("seal_bad");
+  }
+  // Fifth proof (AW-HTTPSIG, 22 Dec 2026): the LITERAL RFC 9421 response signature with the RFC 9530 Content-Digest, for the Business packages. The kernel rebuilds
+  // the digest (SHA-256 AND SHA-512), both parameter lists and both signature bases and checks BOTH members (Ed25519 AND ML-DSA-65). Asked = required:
+  // a missing field, a kernel without the module or any failed check is Data unavailable, never a second try and never the old path.
+  if (ask9421) {
+    if (!k.answer9421Verify) throw unavailable("h9421_kernel");
+    const c9421 = k.answer9421Verify({ edPub: keys.edPub, pqPub: keys.pqPub, status, path, nonce, nowS: d.nowS(), skewS: SKEW_S, body, digest: h9421.digest, input: h9421.input, signature: h9421.signature });
+    if (c9421 !== 0) throw unavailable(`h9421_${c9421}`);
   }
 
   const text = new TextDecoder().decode(body);
@@ -302,7 +328,7 @@ const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\
 
 export function rpcVerified<T>(procedure: string, input?: unknown): Promise<T> {
   return rpcVerifiedWith<T>(
-    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get(), wt: (p, i, n) => kernelRpcSigned(p, i, n), onHttp: noteSignedHttp },
+    { fetchFn: (u, i) => fetch(u, i), kernel: () => getKernel(), session: () => answerSession(), nonce: newNonce, nowS: () => Math.floor(Date.now() / 1000), base: BASE, token: () => sessionToken.get(), wt: (p, i, n, h) => kernelRpcSigned(p, i, n, h === true), onHttp: noteSignedHttp, want9421: () => wantsMessageSignatures() },
     procedure,
     input,
   );

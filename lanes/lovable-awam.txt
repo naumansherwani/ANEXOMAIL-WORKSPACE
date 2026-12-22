@@ -779,6 +779,7 @@ src/lib/rpc.ts
 src/lib/safety-plan-label.test.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
+src/lib/sig-mode.ts
 src/lib/signin-names-pure.test.ts
 src/lib/signin-names-pure.ts
 src/lib/signin.test.ts

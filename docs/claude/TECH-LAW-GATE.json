@@ -11687,9 +11687,9 @@
   {
    "id": "BL-AWAM-MX-110",
    "file": "src/lib/kernel/pin.gen.ts",
-   "must": "0.29.0",
+   "must": "0.30.0",
    "status": "ok",
-   "why": "awam slim kernel pin (0.29.0 since 13 Dec 2026: module sha512@1 for the answer seal; the version moved up, the check is as strict as before); supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
+   "why": "awam slim kernel pin (0.30.0 since 22 Dec 2026 for module answer9421@1; 0.29.0 since 13 Dec 2026: module sha512@1 for the answer seal; the version moved up, the check is as strict as before); supersedes the one-kernel step by his 11 Dec word (three separate kernels)",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01"
   },
@@ -13730,9 +13730,9 @@
   {
    "id": "BL-AWAM-ORG-171",
    "file": "src/lib/answer-verify.ts",
-   "must": "wt: (p, i, n) => kernelRpcSigned(p, i, n)",
+   "must": "wt: (p, i, n, h) => kernelRpcSigned(p, i, n, h === true)",
    "status": "ok",
-   "why": "ORG-171: verified doors travel over WebTransport first, signed HTTP/3 is the fallback",
+   "why": "ORG-171: verified doors travel over WebTransport first, signed HTTP/3 is the fallback (re-pointed 22 Dec 2026: the same call now also passes the RFC 9421 ask, as strict as before)",
    "deadline": "2026-12-16",
    "fail_after": "2099-01-01"
   },
@@ -20733,6 +20733,20 @@
    "must": "return c.ok && !seen && c.witness !== \"sealed\" ? { ok: false, reason: \"unsealed\", witness: null } : c;",
    "status": "ok",
    "why": "AUTH-S1-R25: no downgrade, a new device without a seal shows no tick"
-  }
+  },
+  {"id": "BL-AWAM-AUTH-171", "file": "server/rust/ansign_core.rs", "must": "pub const H9421_COVERED", "status": "ok", "why": "AW-HTTPSIG: covered components: @status, content-type, content-digest, @method;req, @path;req"},
+  {"id": "BL-AWAM-AUTH-172", "file": "server/rust/ansign_core.rs", "must": "pub fn h9421_content_digest", "status": "ok", "why": "AW-HTTPSIG: RFC 9530 Content-Digest with SHA-256 AND SHA-512"},
+  {"id": "BL-AWAM-AUTH-173", "file": "server/rust/ansign_core.rs", "must": "pub fn h9421_params", "status": "ok", "why": "AW-HTTPSIG: two members, Ed25519 names its alg, ML-DSA-65 carries none"},
+  {"id": "BL-AWAM-AUTH-174", "file": "server/rust/ansign_glue.rs", "must": "pub fn sign_9421", "status": "ok", "why": "AW-HTTPSIG: the engine signs both members"},
+  {"id": "BL-AWAM-AUTH-175", "file": "server/rust/ansign_glue.rs", "must": "\"no-store, no-transform\"", "status": "ok", "why": "AW-HTTPSIG: a signed digest answer is never compressed on the way"},
+  {"id": "BL-AWAM-AUTH-176", "file": "server/rust/wtrpc_core.rs", "must": "pub fn signed_frame_9421", "status": "ok", "why": "AW-HTTPSIG: the WebTransport frame carries the three fields"},
+  {"id": "BL-AWAM-AUTH-177", "file": "server/rust/wtrpc_glue.rs", "must": "sign_9421_for_wt", "status": "ok", "why": "AW-HTTPSIG: the WebTransport road signs them when asked"},
+  {"id": "BL-AWAM-AUTH-178", "file": "web-wasm/src/answer9421.rs", "must": "pub fn verify", "status": "ok", "why": "AW-HTTPSIG: the Rust WASM kernel rebuilds and checks everything"},
+  {"id": "BL-AWAM-AUTH-179", "file": "web-wasm/src/lib.rs", "must": "answer9421_verify", "status": "ok", "why": "AW-HTTPSIG: kernel export"},
+  {"id": "BL-AWAM-AUTH-180", "file": "src/lib/sig-mode.ts", "must": "MESSAGE_SIGNATURE_PLANS", "status": "ok", "why": "AW-HTTPSIG: Business packages only; Basic and Pro outside"},
+  {"id": "BL-AWAM-AUTH-181", "file": "src/lib/answer-verify.ts", "must": "headers.set(ACCEPT_SIGNATURE_HEADER, ACCEPT_SIGNATURE)", "status": "ok", "why": "AW-HTTPSIG: the browser asks with Accept-Signature"},
+  {"id": "BL-AWAM-AUTH-182", "file": "src/lib/answer-verify.ts", "must": "throw unavailable(`h9421_${c9421}`)", "status": "ok", "why": "AW-HTTPSIG: asked = required"},
+  {"id": "BL-AWAM-AUTH-183", "file": "src/lib/answer-verify.ts", "must": "const ask9421 = d.want9421?.() === true && seen9421;", "status": "ok", "why": "AW-HTTPSIG: no downgrade inside a page"},
+  {"id": "BL-AWAM-AUTH-184", "file": "src/components/app/AppShell.tsx", "must": "setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));", "status": "ok", "why": "AW-HTTPSIG: the workspace switches the layer on by package"}
  ]
 }

@@ -239,7 +239,7 @@ a88c03fdb0a07758a04fb8316b38503e24870698c49be972b8e50c5b02a1a63e  awam/sql/verif
 06110b1dec7be2098b5828c600a348f23e010f80eae8506bdb830ff3e5f4e966  awam/src/assets/land-110m.json
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/00-FOUNDER-TECH-RULE.md
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/00-FOUNDER-TECH-RULE.md
-8f5f8f749b9fb275945111c23bb8be9e45c7ddffd15b755edc7fc13d04325f53  awam/src/components/app/AppShell.tsx
+ff61a72700ee7244a4f25eb01f8c0c74ce646933b816b37acd6a27be1edc9951  awam/src/components/app/AppShell.tsx
 8d5c662279c6202c3121575a0c9f28ffcbb6ccd0201b486c2c83de62b1d49d13  awam/src/components/app/AwamKeys.tsx
 37bac4eb7bc94e349a490c2ef9fb93df9e354202028dd6cf886fa38639497ad5  awam/src/components/app/BasicProSkin.tsx
 fd4bc255878a77f65871d5708473e04a9953046cf89b262cef616ed4630bca0f  awam/src/components/app/BusinessSkin.tsx
@@ -585,8 +585,8 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 7307acb5154ada65d9eeb678f2dc88bab221ce10b0b191b006fcd707be629196  awam/src/lib/analytics.ts
 2543c450314a900de22e9c9d9b5386fdf6033d3b6cac3b56d7ca407481182328  awam/src/lib/anexomail-address.test.ts
 6e89c2a6db0536aac716ef4a7f9c3dbf3acf9b0152c470e4d03fb2c72e5174d9  awam/src/lib/anexomail-address.ts
-4a1ce42e68ef759e647d3bf12ad0833f316741bdc1186b51907fd08c56e397d0  awam/src/lib/answer-verify.test.ts
-85207772cf85fe79e8944bd9f02616b63003f9004a88b13cc68d8b9be77adc3a  awam/src/lib/answer-verify.ts
+3f4ccfe557c6246bf4f9bc037f177155b9067375682653c492eaaa68966cfeab  awam/src/lib/answer-verify.test.ts
+97682c097846442372615dad231061b739d26f7b81483263ff19c1cb2d90d8ac  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 4144b1e6a06122ca5109ee6f9c4b57920b06eefa266bc17a4a08c63495198414  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
@@ -701,10 +701,10 @@ da79a8e10a34830b4eab5190195def15a315f3bcfcf75ab61b9ca9a1335bc6da  awam/src/lib/i
 e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/ics.ts
 3a5925950c2b5547c62c02a5e0a242538ad3524af17cfdef74392907926777c3  awam/src/lib/integrations.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/lib/kernel/00-FOUNDER-TECH-RULE.md
-b76e84ec6bc204527b9fa5f3df685c090d30ee283398215171b9f3cdf35936fb  awam/src/lib/kernel/boot.ts
-efa6dc805542a38d3417564671396caf5f73166d605a69cbfd77cb6549f566b9  awam/src/lib/kernel/kernel.test.ts
-0b9ba1c10700eef95713218d856e6503234f0a4144e096d3d9b23cc2551dbd6d  awam/src/lib/kernel/kernel.ts
-32a41b534e428d916b61355a87be370b522a81daa1c35e233fe7f41bcc7fd3e4  awam/src/lib/kernel/pin.gen.ts
+562c6e9a5dc66dc44527438e661e02cfa33e6467f1f35f50b9f949275350e9fd  awam/src/lib/kernel/boot.ts
+001fc91c5921a840165dfdfd0c6dae9573ad441ae51969d69281e24dd8938a92  awam/src/lib/kernel/kernel.test.ts
+e3f87380164af607c9f38391f23d47fea4c4e2b3922f093f571017d2e1b183b1  awam/src/lib/kernel/kernel.ts
+76d82ea43a1344093ee916bcb48bb58334864be88761089bdd215b635d05b8dc  awam/src/lib/kernel/pin.gen.ts
 60ace6e83788204a2ef93d90f6b081c720b1dbad903b2903e08107e95e9be4f5  awam/src/lib/kernel/rule52.test.ts
 f581c3bb16b5163449eae4a3f43055938d5f4499af3b658640a45b1ac837ea99  awam/src/lib/knowledge.ts
 836a79e2c4d846ec849adae8ff004ba1a7a8f00ec1fb672acd1929a8f19e0d06  awam/src/lib/live-core.test.ts
@@ -799,6 +799,7 @@ ffc9c1bd3ee846f004b695e132afe8edd6aca5f333ee4a6f3b7084523de45b68  awam/src/lib/r
 52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
 07ac92a17bb72b47c959a2867163fc2a7883b992c5e73de7173784c263844987  awam/src/lib/security-platform.ts
 b6ed27fd6d2c994a8eeb0816f041794ab54ee668cb02645503901dc063d6969b  awam/src/lib/settings.ts
+410d96c80d7dbb20bd6b65ade898195aab90abd8f1215d88cc5641db93c83517  awam/src/lib/sig-mode.ts
 6f235e7f2668ff5f66dbe5e48b4c6a3dca9c1216a9aeeb841509755b61acba90  awam/src/lib/signin-names-pure.test.ts
 b225ec9a7d1647063d805c62cc141925668cef6a555ddf208cbd072d012f721c  awam/src/lib/signin-names-pure.ts
 27f85666459e3a9a5fcbef216393ac8133a7ee3fff9afd7a71ec21e36ef20333  awam/src/lib/signin.test.ts

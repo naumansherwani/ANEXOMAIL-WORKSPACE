@@ -31,3 +31,5 @@ When a new line is added to any page, add its row here in the same commit.
 - Compliance strip "Signed answers": PROOF = P4 and WT-ALL GREEN (Ed25519 AND ML-DSA-65 checked by the browser kernel on the verified areas).
 - Audit trail card now names only what the tamper-evident ledger records (access changes, exports, ended sessions): PROOF = E224, E231 GREEN. The old "who read" line was removed (not proven).
 - Hero and page description no longer promise that the team moves the company across (Managed Move-In parked, MMI-PRODUCT, April or May 2027).
+
+22 Dec 2026 (AW-HTTPSIG): the footer line "HTTP Message Signatures (RFC 9421)" has code on the awam answer doors (Business packages), written and tested, NOT installed. "IETF WIMSE" and "OpenPGP PQC (RFC 9980)" stay OPEN on awam.

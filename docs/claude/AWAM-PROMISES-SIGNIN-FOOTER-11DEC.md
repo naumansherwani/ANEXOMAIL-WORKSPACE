@@ -72,3 +72,11 @@ UPDATE 22 Dec 2026 08:1x PKT (his word: "MERE VAADA EK BHI NAHI TOOTAY. YEH DEEP
 | DBSC device-bound sessions | PARTLY: observe mode live (T7), enforce not yet |
 | PostgreSQL 16 row-level security | RLS DELIVERED (forced); the number 16 needs one read-only look on his server |
 | Hash chains, Merkle logs (RFC 9162) | DELIVERED; footer number corrected to RFC 9162 by his order 22 Dec 08:14 |
+
+## UPDATE 22 Dec 2026 (his 08:35 word: the footer promises come first)
+
+| Line | State |
+|---|---|
+| HTTP Message Signatures (RFC 9421) | IN CODE, TESTED, NOT INSTALLED: literal response signatures (Ed25519 and ML-DSA-65) with RFC 9530 Content-Digest on signed answers, for the Business packages, checked by the Rust WASM kernel |
+| IETF WIMSE | NOT BUILT: it is a standard between services (our own programs), needs an identity token design first |
+| OpenPGP PQC (RFC 9980) | FOOTER LINE ALREADY LIVE; the awam mail keys are NOT BUILT (Premium and Max; needs storage and a screen demo) |
