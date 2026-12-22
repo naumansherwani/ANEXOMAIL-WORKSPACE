@@ -20,3 +20,9 @@ describe("send-later presets of the Business Max compose", () => {
     expect(p.some((x) => x.key === "tomorrow")).toBe(true);
   });
 });
+
+import { zoneLabel } from "./schedule-presets";
+test("time zone label names the zone and its offset", () => {
+  expect(zoneLabel(new Date("2026-12-23T00:00:00Z"), "Asia/Karachi")).toBe("Asia/Karachi (GMT+5)");
+  expect(zoneLabel(new Date("2026-12-23T00:00:00Z"), "UTC")).toContain("UTC");
+});

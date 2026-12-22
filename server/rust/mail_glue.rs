@@ -23,7 +23,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 type Resp = axum::response::Response;
 
 pub fn owns(proc: &str) -> bool {
-    matches!(proc, "mail.send" | "mail.schedule" | "mail.schedule.cancel" | "org.mailboxes.list" | "org.mailboxes.create")
+    matches!(proc, "mail.send" | "mail.schedule" | "mail.schedule.cancel" | "mail.footer.get" | "org.mailboxes.list" | "org.mailboxes.create")
 }
 
 fn fail(status: StatusCode, code: &str) -> Resp {
@@ -154,6 +154,29 @@ fn first(v: &Value) -> Option<&Value> {
     v.as_array().and_then(|a| a.first())
 }
 
+// His 23 Dec 2026 02:18 list (P1): the company footer is added by the server after the hold, so a sender can not remove it.
+// A locked mail (the words are inside the lock) gets no footer inside its locked text; plain text only, never markup.
+pub(crate) fn with_footer(body: &str, footer: &str) -> String {
+    let f = footer.trim();
+    if f.is_empty() || body.trim_start().starts_with("-----BEGIN PGP MESSAGE-----") || body.contains(f) {
+        return body.to_string();
+    }
+    if body.is_empty() { format!("-- \n{f}") } else { format!("{}\n\n-- \n{f}", body.trim_end()) }
+}
+pub(crate) fn html_with_footer(html: &str, footer: &str) -> String {
+    let f = footer.trim();
+    if f.is_empty() || html.is_empty() { return html.to_string(); }
+    let esc = f.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('\n', "<br>");
+    format!("{html}<p>-- <br>{esc}</p>")
+}
+async fn company_footer(me: &crate::MailMe) -> String {
+    crate::sb_rpc("mail_footer_get264", json!({ "_user": me.id }))
+        .await
+        .ok()
+        .and_then(|v| v.get("text").and_then(|t| t.as_str()).map(|t| t.to_string()))
+        .unwrap_or_default()
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value, headers: &HeaderMap) -> Resp {
     let me = match crate::mail_identity(token, &org_hdr(headers)).await {
         Ok(m) => m,
@@ -167,6 +190,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value, headers: &HeaderMa
         "mail.send" => send(&me, input).await,
         "mail.schedule" => schedule(&me, input).await,
         "mail.schedule.cancel" => schedule_cancel(&me, input).await,
+        "mail.footer.get" => match crate::sb_rpc("mail_footer_get264", json!({ "_user": me.id })).await {
+            Ok(v) => crate::ok(v).into_response(),
+            Err(_) => crate::ok(json!({ "ok": false, "reason": "not_ready" })).into_response(),
+        },
         _ => fail(StatusCode::NOT_IMPLEMENTED, "use_bun_fallback"),
     }
 }
@@ -409,8 +436,9 @@ async fn send(me: &crate::MailMe, input: &Value) -> Resp {
     if subject.len() > 998 {
         return fail(StatusCode::BAD_REQUEST, "subject_too_long");
     }
-    let body = st(input, "body");
-    let html = mail_html_clean(&st(input, "html")).unwrap_or_default();
+    let footer = company_footer(me).await;
+    let body = with_footer(&st(input, "body"), &footer);
+    let html = html_with_footer(&mail_html_clean(&st(input, "html")).unwrap_or_default(), &footer);
     let from_name = st(input, "from_name");
     if from_name.len() > 200 {
         return fail(StatusCode::BAD_REQUEST, "from_name_too_long");
@@ -732,9 +760,10 @@ async fn schedule(me: &crate::MailMe, input: &Value) -> Resp {
         }
         json!(t)
     };
-    let body = st(input, "body");
+    let footer = company_footer(me).await;
+    let body = with_footer(&st(input, "body"), &footer);
     // E264: the formatted part rides the undo hold, cleaned by the allow-list; the key is only sent when there is one (plain mail unchanged).
-    let html_clean = mail_html_clean(&st(input, "html"));
+    let html_clean = mail_html_clean(&st(input, "html")).map(|h| html_with_footer(&h, &footer));
     let mut row = json!({ "org_id": me.org_id, "user_id": me.id, "thread_id": thread_v,
                 "identity": if wanted.is_empty() { Value::Null } else { json!(wanted) },
                 "to": to.join(", "), "cc": if cc.is_empty() { Value::Null } else { json!(cc.join(", ")) },
@@ -1005,6 +1034,17 @@ async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc:
 #[cfg(test)]
 mod tests {
     #[test]
+    fn e264_company_footer_is_added_once_and_never_inside_a_lock() {
+        assert_eq!(super::with_footer("Hi", ""), "Hi");
+        assert_eq!(super::with_footer("Hi\n", "Acme Ltd."), "Hi\n\n-- \nAcme Ltd.");
+        let twice = super::with_footer(&super::with_footer("Hi", "Acme Ltd."), "Acme Ltd.");
+        assert_eq!(twice.matches("Acme Ltd.").count(), 1);
+        let armor = "-----BEGIN PGP MESSAGE-----\nabc\n-----END PGP MESSAGE-----";
+        assert_eq!(super::with_footer(armor, "Acme Ltd."), armor);
+        assert_eq!(super::html_with_footer("<p>x</p>", "A <b> & B"), "<p>x</p><p>-- <br>A &lt;b&gt; &amp; B</p>");
+        assert_eq!(super::html_with_footer("", "Acme"), "");
+    }
+    #[test]
     fn e264_the_allow_list_keeps_formatting_and_drops_danger() {
         use super::mail_html_clean as c;
         assert_eq!(c("<p>Hi <strong>team</strong></p>").as_deref(), Some("<p>Hi <strong>team</strong></p>"));
@@ -1026,7 +1066,7 @@ mod tests {
 
     #[test]
     fn owns_only_b3_procs() {
-        assert!(owns("mail.send") && owns("mail.schedule") && owns("mail.schedule.cancel") && owns("org.mailboxes.list") && owns("org.mailboxes.create"));
+        assert!(owns("mail.send") && owns("mail.schedule") && owns("mail.schedule.cancel") && owns("mail.footer.get") && owns("org.mailboxes.list") && owns("org.mailboxes.create"));
         assert!(!owns("mail.addresses.remove") && !owns("auth.passkey.list"));
     }
 

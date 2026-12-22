@@ -64,3 +64,13 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C9 Forgotten attachment reminder (src/lib/compose-checks.ts). Gate id BL-AWAM-AUTH-322.
 - MBX-C10 The formatted part rides the 30 second undo hold: SQL E264 (docs/cursor-work/sql/E264_mail_rich_html_hold.sql, CHECK_E264.sql): column body_html with CHECK and ENABLE ALWAYS wall, SHA-256 AND SHA-512 stamped by the database, per-company formatted-mail ledger (stored, sent, undone, cleaned), receipt for the sender, signed heads door, repair door dry run, drift census, DDL guard. Gate id BL-AWAM-AUTH-323.
 - MBX-C11 Shimmer send: a light runs across the card, then it flies out; the 30 second Undo note stays (ComposeOverlay.tsx, max-skin-pure.ts). Gate id BL-AWAM-AUTH-324.
+
+## His 23 Dec 2026 02:18 list (in code, not installed)
+- MBX-C12 Look-alike (spoof) warning and outside-company banner in the Max compose (compose-checks.ts lookalikeOf, outsideRecipients; MaxComposeGuards.tsx). Gate ids BL-AWAM-AUTH-325, 326.
+- MBX-C13 Internal notes [[note: ...]] removed from the words and the formatted part on send (stripNotes in withHtml and the lock text). Gate id BL-AWAM-AUTH-327.
+- MBX-C14 Lock state for each recipient (key found / no key; "always lock" says it will not be sent), asked from mail.pqc.lookup, at most 20 people. Gate id BL-AWAM-AUTH-328.
+- MBX-C15 The same draft open in another tab of this browser is named (BroadcastChannel); other devices: not covered. Gate id BL-AWAM-AUTH-329.
+- MBX-C16 Company footer (legal words): E264 table mail_company_footer264, door mail_footer_set264 (owner or admin, dry run first), get door, SHA-256 AND SHA-512 history chain; the engine adds it after the hold (with_footer), never inside a lock; shown read-only in compose. Gate ids BL-AWAM-AUTH-330, 331.
+- MBX-C17 Send-later times show the time zone (zoneLabel). Gate id BL-AWAM-AUTH-332.
+- Already in code before: forgotten-attachment reminder, undo send 30 s hold, From row, rich text, send-later presets.
+- NOT in code: the "/" block palette (tables, callouts, checklists), chunked upload above the current limit, S/MIME and PGP badges, a no-reply nudge after 3 days, a screen to set the footer (the door exists).

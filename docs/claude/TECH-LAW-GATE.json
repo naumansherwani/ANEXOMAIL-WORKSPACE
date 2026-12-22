@@ -21811,6 +21811,14 @@
    "must": "@keyframes axmx-shine",
    "status": "ok",
    "why": "shimmer send (his 23 Dec 2026 01:57 / 02:06 words)"
-  }
- ]
+  },
+  {"id": "BL-AWAM-AUTH-325", "file": "src/lib/compose-checks.ts", "must": "export function lookalikeOf(", "status": "ok", "why": "his 02:18 list P0: look-alike (spoof) domain warning"},
+  {"id": "BL-AWAM-AUTH-326", "file": "src/lib/compose-checks.ts", "must": "export function outsideRecipients(", "status": "ok", "why": "his 02:18 list P0: outside-company banner"},
+  {"id": "BL-AWAM-AUTH-327", "file": "src/lib/compose-checks.ts", "must": "export function stripNotes(", "status": "ok", "why": "his 02:18 list P1: internal notes removed on send"},
+  {"id": "BL-AWAM-AUTH-328", "file": "src/components/app/mail/max/MaxComposeGuards.tsx", "must": "fetchFreshKey(a)", "status": "ok", "why": "his 02:18 list P1: lock state for each recipient from the server"},
+  {"id": "BL-AWAM-AUTH-329", "file": "src/components/app/mail/max/MaxComposeGuards.tsx", "must": "new BroadcastChannel(`ax-draft-${draftId}`)", "status": "ok", "why": "his 02:18 list P0: same draft open in another tab"},
+  {"id": "BL-AWAM-AUTH-330", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "create or replace function public.mail_footer_set264(", "status": "ok", "why": "his 02:18 list P1: company footer door, owner or admin, SHA-256 AND SHA-512 history"},
+  {"id": "BL-AWAM-AUTH-331", "file": "server/rust/mail_glue.rs", "must": "pub(crate) fn with_footer(body: &str, footer: &str) -> String {", "status": "ok", "why": "his 02:18 list P1: the server adds the locked footer after the hold"},
+  {"id": "BL-AWAM-AUTH-332", "file": "src/lib/schedule-presets.ts", "must": "export function zoneLabel(", "status": "ok", "why": "his 02:18 list P2: send-later times with the time zone"}
+]
 }

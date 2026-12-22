@@ -41,3 +41,13 @@ export function schedulePresets(now: Date): SchedulePreset[] {
     out.push({ key: "monday", label: "Monday", when: `${DAYS[monday.getDay()]} ${monday.getDate()} ${MONTHS[monday.getMonth()]}, 09:00`, at: monday });
   return out;
 }
+
+/** His 02:18 list (P2): the send-later times are shown with the sender's own time zone, e.g. "Asia/Karachi (GMT+5)". */
+export function zoneLabel(now: Date = new Date(), zone?: string): string {
+  const tz = zone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  let off = "";
+  try {
+    off = new Intl.DateTimeFormat("en-GB", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(now).find((p) => p.type === "timeZoneName")?.value ?? "";
+  } catch { off = ""; }
+  return off ? `${tz} (${off})` : tz;
+}

@@ -1397,6 +1397,7 @@ src/components/app/mail/ThreadList.tsx
 src/components/app/mail/ThreadNote.tsx
 src/components/app/mail/ThreadRescue.tsx
 src/components/app/mail/max/00-FOUNDER-TECH-RULE.md
+src/components/app/mail/max/MaxComposeGuards.tsx
 src/components/app/mail/max/MaxComposeWindow.tsx
 src/components/app/mail/max/MaxMailbox.tsx
 src/components/app/mail/max/MaxRichBody.tsx

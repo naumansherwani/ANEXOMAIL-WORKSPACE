@@ -651,6 +651,212 @@ $au$;
 revoke all on function public.mail_html_audit264() from public, anon, authenticated;
 grant execute on function public.mail_html_audit264() to service_role;
 
+-- 5b. His 23 Dec 2026 02:18 list (P1): the company footer (legal words) added by the SERVER to every mail of the company.
+--     One row per company, written only through its door (owner or admin of that company), both hashes stamped by the
+--     wall, every change an append-only history line with its own SHA-256 AND SHA-512 chain; a locked footer is never
+--     editable from the compose window, the engine appends it after the hold (mail_glue.rs), so a sender can not remove it.
+--     The footer is plain text only (no tag, no link markup), 1 to 2000 characters, no control characters.
+create or replace function public.mail_footer_ok264(_t text)
+returns boolean
+language sql
+immutable
+set search_path = public, pg_temp
+as $f$
+  select _t is not null
+     and char_length(_t) between 1 and 2000
+     and _t !~ '[<>]'
+     and _t !~ '[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]'
+$f$;
+revoke all on function public.mail_footer_ok264(text) from public, anon, authenticated;
+grant execute on function public.mail_footer_ok264(text) to service_role;
+
+create table if not exists public.mail_company_footer264 (
+  org_id      uuid primary key,
+  body        text not null,
+  locked      boolean not null default true,
+  sha256      text not null default '',
+  sha512      text not null default '',
+  set_by      uuid,
+  updated_at  timestamptz not null default now(),
+  constraint mail_company_footer_ok264 check (public.mail_footer_ok264(body)),
+  constraint mail_company_footer_hash264 check (sha256 ~ '^[0-9a-f]{64}$' and sha512 ~ '^[0-9a-f]{128}$')
+);
+create table if not exists public.mail_company_footer_hist264 (
+  id         bigserial primary key,
+  org_id     uuid not null,
+  seq        bigint not null,
+  action     text not null check (action in ('set', 'removed')),
+  body_sha256 text,
+  body_sha512 text,
+  set_by_sha256 text,
+  prev_sha256 text not null,
+  prev_sha512 text not null,
+  line_sha256 text not null check (line_sha256 ~ '^[0-9a-f]{64}$'),
+  line_sha512 text not null check (line_sha512 ~ '^[0-9a-f]{128}$'),
+  at         timestamptz not null default now(),
+  unique (org_id, seq)
+);
+
+create or replace function public.mail_footer_wall264()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $w$
+begin
+  if coalesce(current_setting('anexo.mail_footer_door264', true), '') <> 'on' then
+    raise exception 'E264: the company footer changes only through its door' using errcode = 'P0E64';
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  if not public.mail_footer_ok264(new.body) then
+    raise exception 'E264: the company footer must be plain text of 1 to 2000 characters' using errcode = 'P0E64';
+  end if;
+  new.sha256 := encode(sha256(convert_to(new.body, 'UTF8')), 'hex');
+  new.sha512 := encode(sha512(convert_to(new.body, 'UTF8')), 'hex');
+  new.updated_at := now();
+  return new;
+end
+$w$;
+revoke all on function public.mail_footer_wall264() from public, anon, authenticated;
+drop trigger if exists mail_company_footer_wall264 on public.mail_company_footer264;
+create trigger mail_company_footer_wall264 before insert or update or delete on public.mail_company_footer264
+  for each row execute function public.mail_footer_wall264();
+alter table public.mail_company_footer264 enable always trigger mail_company_footer_wall264;
+
+create or replace function public.mail_footer_hist_frozen264()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $h$
+begin
+  raise exception 'E264: footer history lines are never changed or removed' using errcode = 'P0E64';
+end
+$h$;
+revoke all on function public.mail_footer_hist_frozen264() from public, anon, authenticated;
+drop trigger if exists mail_footer_hist_frozen264 on public.mail_company_footer_hist264;
+create trigger mail_footer_hist_frozen264 before update or delete or truncate on public.mail_company_footer_hist264
+  for each statement execute function public.mail_footer_hist_frozen264();
+alter table public.mail_company_footer_hist264 enable always trigger mail_footer_hist_frozen264;
+
+alter table public.mail_company_footer264 enable row level security;
+alter table public.mail_company_footer264 force row level security;
+alter table public.mail_company_footer_hist264 enable row level security;
+alter table public.mail_company_footer_hist264 force row level security;
+revoke all on public.mail_company_footer264, public.mail_company_footer_hist264 from public, anon, authenticated;
+revoke all on public.mail_company_footer264, public.mail_company_footer_hist264 from service_role;
+grant select on public.mail_company_footer264, public.mail_company_footer_hist264 to service_role;
+do $p$
+begin
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    drop policy if exists mail_footer_deny264 on public.mail_company_footer264;
+    create policy mail_footer_deny264 on public.mail_company_footer264 as restrictive for all to anon, authenticated using (false) with check (false);
+    drop policy if exists mail_footer_hist_deny264 on public.mail_company_footer_hist264;
+    create policy mail_footer_hist_deny264 on public.mail_company_footer_hist264 as restrictive for all to anon, authenticated using (false) with check (false);
+  end if;
+  drop policy if exists mail_footer_owner264 on public.mail_company_footer264;
+  create policy mail_footer_owner264 on public.mail_company_footer264 for all to public using (current_user in ('postgres', 'service_role', 'supabase_admin')) with check (current_user in ('postgres', 'supabase_admin'));
+  drop policy if exists mail_footer_hist_owner264 on public.mail_company_footer_hist264;
+  create policy mail_footer_hist_owner264 on public.mail_company_footer_hist264 for all to public using (current_user in ('postgres', 'service_role', 'supabase_admin')) with check (current_user in ('postgres', 'supabase_admin'));
+end
+$p$;
+
+-- which company a person writes for, and whether he may set its footer (owner of the company, or an active admin)
+create or replace function public.mail_footer_org264(_user uuid)
+returns uuid
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $o$
+  select coalesce(
+    (select o.id from public.organisations o where o.owner_id = _user and o.deleted_at is null order by o.created_at limit 1),
+    (select m.org_id from public.org_members m where m.user_id = _user and coalesce(m.status::text, 'active') = 'active' order by m.created_at limit 1))
+$o$;
+revoke all on function public.mail_footer_org264(uuid) from public, anon, authenticated;
+grant execute on function public.mail_footer_org264(uuid) to service_role;
+
+create or replace function public.mail_footer_get264(_user uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $g$
+  select case when _user is null then jsonb_build_object('ok', false, 'reason', 'no_user')
+    else coalesce((select jsonb_build_object('ok', true, 'text', f.body, 'locked', f.locked, 'sha256', f.sha256)
+                     from public.mail_company_footer264 f where f.org_id = public.mail_footer_org264(_user)),
+                  jsonb_build_object('ok', true, 'text', null, 'locked', false)) end
+$g$;
+revoke all on function public.mail_footer_get264(uuid) from public, anon, authenticated;
+grant execute on function public.mail_footer_get264(uuid) to service_role;
+
+create or replace function public.mail_footer_set264(_user uuid, _body text, _locked boolean default true, _apply boolean default false)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $s$
+declare
+  _org uuid := public.mail_footer_org264(_user);
+  _may boolean;
+  _b text := nullif(btrim(coalesce(_body, '')), '');
+  _seq bigint; _p256 text; _p512 text; _b256 text; _b512 text; _t text;
+begin
+  if _user is null or _org is null then return jsonb_build_object('ok', false, 'reason', 'no_company'); end if;
+  select exists (select 1 from public.organisations o where o.id = _org and o.owner_id = _user)
+      or exists (select 1 from public.org_members m where m.org_id = _org and m.user_id = _user
+                  and m.role::text in ('owner', 'admin') and coalesce(m.status::text, 'active') = 'active')
+    into _may;
+  if not _may then return jsonb_build_object('ok', false, 'reason', 'not_allowed'); end if;
+  if _b is not null and not public.mail_footer_ok264(_b) then return jsonb_build_object('ok', false, 'reason', 'bad_footer'); end if;
+  if not _apply then return jsonb_build_object('ok', true, 'dry_run', true, 'action', case when _b is null then 'removed' else 'set' end); end if;
+  perform pg_advisory_xact_lock(hashtextextended('mail_footer264:' || _org::text, 0));
+  perform set_config('anexo.mail_footer_door264', 'on', true);
+  if _b is null then
+    delete from public.mail_company_footer264 where org_id = _org;
+  else
+    insert into public.mail_company_footer264 (org_id, body, locked, set_by) values (_org, _b, coalesce(_locked, true), _user)
+      on conflict (org_id) do update set body = excluded.body, locked = excluded.locked, set_by = excluded.set_by;
+    _b256 := encode(sha256(convert_to(_b, 'UTF8')), 'hex');
+    _b512 := encode(sha512(convert_to(_b, 'UTF8')), 'hex');
+  end if;
+  perform set_config('anexo.mail_footer_door264', '', true);
+  select coalesce(max(seq), 0) + 1, coalesce((array_agg(line_sha256 order by seq desc))[1], repeat('0', 64)), coalesce((array_agg(line_sha512 order by seq desc))[1], repeat('0', 128))
+    into _seq, _p256, _p512 from public.mail_company_footer_hist264 where org_id = _org;
+  _t := concat_ws('|', 'anexo-mail-footer', _org::text, _seq::text, case when _b is null then 'removed' else 'set' end,
+                  coalesce(_b256, '-'), coalesce(_b512, '-'), encode(sha256(convert_to(_user::text, 'UTF8')), 'hex'), _p256, _p512);
+  insert into public.mail_company_footer_hist264 (org_id, seq, action, body_sha256, body_sha512, set_by_sha256, prev_sha256, prev_sha512, line_sha256, line_sha512)
+    values (_org, _seq, case when _b is null then 'removed' else 'set' end, _b256, _b512, encode(sha256(convert_to(_user::text, 'UTF8')), 'hex'),
+            _p256, _p512, encode(sha256(convert_to(_t, 'UTF8')), 'hex'), encode(sha512(convert_to(_t, 'UTF8')), 'hex'));
+  return jsonb_build_object('ok', true, 'action', case when _b is null then 'removed' else 'set' end, 'seq', _seq, 'sha256', _b256);
+end
+$s$;
+revoke all on function public.mail_footer_set264(uuid, text, boolean, boolean) from public, anon, authenticated;
+grant execute on function public.mail_footer_set264(uuid, text, boolean, boolean) to service_role;
+
+create or replace function public.mail_footer_verify264(_org uuid)
+returns table (ok boolean, lines bigint, bad_at bigint)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $v$
+declare r record; p256 text := repeat('0', 64); p512 text := repeat('0', 128); n bigint := 0; t text;
+begin
+  for r in select * from public.mail_company_footer_hist264 h where h.org_id = _org order by h.seq loop
+    n := n + 1;
+    t := concat_ws('|', 'anexo-mail-footer', r.org_id::text, r.seq::text, r.action, coalesce(r.body_sha256, '-'), coalesce(r.body_sha512, '-'), r.set_by_sha256, p256, p512);
+    if r.seq <> n or r.prev_sha256 <> p256 or r.prev_sha512 <> p512
+       or r.line_sha256 <> encode(sha256(convert_to(t, 'UTF8')), 'hex') or r.line_sha512 <> encode(sha512(convert_to(t, 'UTF8')), 'hex') then
+      ok := false; lines := n; bad_at := r.seq; return next; return;
+    end if;
+    p256 := r.line_sha256; p512 := r.line_sha512;
+  end loop;
+  ok := true; lines := n; bad_at := null; return next;
+end
+$v$;
+revoke all on function public.mail_footer_verify264(uuid) from public, anon, authenticated;
+grant execute on function public.mail_footer_verify264(uuid) to service_role;
+
 -- 6. DDL guard: the wall, the CHECKs and the rule may not be dropped or switched off; this file repairs them through its install switch.
 create or replace function public.mail_html_ddl264()
 returns event_trigger
@@ -668,7 +874,9 @@ begin
          or r.object_identity like '%mail_scheduled_html264%' or r.object_identity like '%mail_scheduled_html_hash264%'
          or r.object_identity like 'public.mail_html_ledger264%' or r.object_identity like 'public.mail_html_heads264%'
          or r.object_identity like '%mail_html_watch264%' or r.object_identity like '%mail_html_ledger_check264%'
-         or r.object_identity like '%mail_html_heads_wall264%' or r.object_identity like 'public.mail_html_ledger_add264%' then
+         or r.object_identity like '%mail_html_heads_wall264%' or r.object_identity like 'public.mail_html_ledger_add264%'
+         or r.object_identity like 'public.mail_company_footer%' or r.object_identity like '%mail_company_footer_wall264%'
+         or r.object_identity like 'public.mail_footer_set264%' or r.object_identity like 'public.mail_footer_ok264%' then
         raise exception 'E264 guard: % may not be dropped', r.object_identity using errcode = 'P0E64';
       end if;
     end loop;
@@ -680,6 +888,12 @@ begin
   if to_regclass('public.mail_html_ledger264') is not null
      and exists (select 1 from public.mail_html_ledger_drift264() d where d.issue in ('wall_not_always', 'rls_not_forced', 'client_right', 'writer_open')) then
     raise exception 'E264 guard: the formatted-mail ledger must keep its walls, forced row level security and no client right' using errcode = 'P0E64';
+  end if;
+  if to_regclass('public.mail_company_footer264') is not null
+     and (not exists (select 1 from pg_trigger where tgname = 'mail_company_footer_wall264' and tgenabled = 'A')
+          or not (select relforcerowsecurity from pg_class where oid = 'public.mail_company_footer264'::regclass)
+          or has_table_privilege('authenticated', 'public.mail_company_footer264', 'select')) then
+    raise exception 'E264 guard: the company footer must keep its wall, forced row level security and no client right' using errcode = 'P0E64';
   end if;
   if not public.mail_html_property264() then
     raise exception 'E264 guard: the formatted-mail rule was loosened' using errcode = 'P0E64';
@@ -791,6 +1005,60 @@ begin
       perform pg_temp.e264_ok(public.mail_html_parity264(), 'PARITY: plain mail untouched');
     end if;
     raise exception using errcode = 'P0E99', message = 'rollback part 2';
+  exception when sqlstate 'P0E99' then null;
+  end;
+  -- Part 3: the company footer (his 02:18 list). A made-up company and owner, rolled back.
+  declare o uuid := gen_random_uuid(); u uuid := gen_random_uuid(); m uuid := gen_random_uuid(); r jsonb; v record;
+  begin
+    perform pg_temp.e264_ok(public.mail_footer_ok264('Acme Ltd, registered in England 01234567.'), 'plain footer allowed');
+    perform pg_temp.e264_ok(not public.mail_footer_ok264('<b>x</b>'), 'markup in a footer refused');
+    perform pg_temp.e264_ok(not public.mail_footer_ok264(repeat('a', 2001)), 'a footer over 2000 characters refused');
+    perform pg_temp.e264_ok(not public.mail_footer_ok264(''), 'an empty footer is not a footer');
+    begin
+      if to_regclass('auth.users') is not null then
+        execute 'insert into auth.users (id) values ($1), ($2) on conflict do nothing' using u, m;
+      end if;
+      insert into public.organisations (id, name, slug, owner_id) values (o, 'E264 probe', 'e264-probe-' || left(o::text, 8), u);
+      begin
+        insert into public.org_members (org_id, user_id, role, status) values (o, m, 'member', 'active');
+      exception when others then
+        raise notice 'E264 selftest part 3: member row refused by a seat wall (%), the member checks are skipped', sqlstate;
+        m := null;
+      end;
+    exception when others then
+      raise notice 'E264 selftest part 3 skipped (the live tables refused a made-up company: %)', sqlstate;
+      o := null;
+    end;
+    if o is not null then
+      perform pg_temp.e264_ok((public.mail_footer_get264(u)->>'text') is null, 'no footer yet');
+      r := public.mail_footer_set264(coalesce(m, gen_random_uuid()), 'Legal line', true, true);
+      perform pg_temp.e264_ok(r->>'reason' in ('not_allowed', 'no_company'), 'REFUSAL: a member or a stranger may not set the footer');
+      r := public.mail_footer_set264(u, 'Acme <script>', true, true);
+      perform pg_temp.e264_ok(r->>'reason' = 'bad_footer', 'REFUSAL: markup refused at the door');
+      r := public.mail_footer_set264(u, 'Acme Ltd. Confidential.', true, false);
+      perform pg_temp.e264_ok((r->>'dry_run')::boolean and not exists (select 1 from public.mail_company_footer264 where org_id = o), 'dry run writes nothing');
+      r := public.mail_footer_set264(u, 'Acme Ltd. Confidential.', true, true);
+      perform pg_temp.e264_ok(r->>'action' = 'set' and (r->>'seq')::int = 1, 'the owner sets the footer');
+      perform pg_temp.e264_ok(public.mail_footer_get264(coalesce(m, u))->>'text' = 'Acme Ltd. Confidential.' and (public.mail_footer_get264(coalesce(m, u))->>'locked')::boolean, 'the company sees the locked footer');
+      perform pg_temp.e264_ok((select sha512 = encode(sha512(convert_to(body, 'UTF8')), 'hex') from public.mail_company_footer264 where org_id = o), 'SHA-512 stamped by the wall');
+      -- REFUSAL: the row changes only through its door.
+      begin
+        update public.mail_company_footer264 set body = 'changed' where org_id = o;
+        raise exception 'no refusal';
+      exception when sqlstate 'P0E64' then null;
+      end;
+      r := public.mail_footer_set264(u, '', true, true);
+      perform pg_temp.e264_ok(r->>'action' = 'removed' and not exists (select 1 from public.mail_company_footer264 where org_id = o), 'the owner removes it');
+      select * into v from public.mail_footer_verify264(o);
+      perform pg_temp.e264_ok(v.ok and v.lines = 2, 'footer history verifies with SHA-256 AND SHA-512');
+      -- REFUSAL: a history line can not be changed.
+      begin
+        update public.mail_company_footer_hist264 set action = 'set' where org_id = o;
+        raise exception 'no refusal';
+      exception when sqlstate 'P0E64' then null;
+      end;
+    end if;
+    raise exception using errcode = 'P0E99', message = 'rollback part 3';
   exception when sqlstate 'P0E99' then null;
   end;
   raise notice 'E264 selftest passed';

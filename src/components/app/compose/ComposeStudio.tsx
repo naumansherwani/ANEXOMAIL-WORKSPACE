@@ -87,8 +87,9 @@ import { showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
 import { cn } from "@/lib/utils";
 import { rpc } from "@/lib/rpc";
 import { MaxRichBody, type MaxRichHandle } from "@/components/app/mail/max/MaxRichBody";
-import { schedulePresets, toLocalInput } from "@/lib/schedule-presets";
-import { forgotAttachment } from "@/lib/compose-checks";
+import { schedulePresets, toLocalInput, zoneLabel } from "@/lib/schedule-presets";
+import { forgotAttachment, stripNotes } from "@/lib/compose-checks";
+import { MaxComposeGuards } from "@/components/app/mail/max/MaxComposeGuards";
 
 const TONES: { id: ComposeTone; label: string }[] = [
   { id: "warm", label: "Warm" },
@@ -427,7 +428,12 @@ export function ComposeStudio({
 
   // AW-PQC N4 (Business Premium and Business Max): words, subject and files are locked together BEFORE the same send and hold as always
   // Business Max rich text: the allow-list HTML goes with a plain send only (a locked mail carries its words inside the lock).
-  const withHtml = (p: DraftPayload): DraftPayload => (maxLook && rich && html ? { ...p, html } : p);
+  // his 02:18 list: internal notes [[note: ...]] are removed from the words and the formatted part before the mail leaves (Business Max).
+  const withHtml = (p: DraftPayload): DraftPayload => {
+    if (!maxLook) return p;
+    const out: DraftPayload = { ...p, body: stripNotes(p.body) };
+    return rich && html ? { ...out, html: stripNotes(html) } : out;
+  };
 
   const finalSend = () => {
     if (!lockShown || lockChoice === "off") {
@@ -452,7 +458,7 @@ export function ComposeStudio({
           to: recipientList(to, cc, bcc),
           from: identity || session?.user?.email || null,
           subject,
-          text: applyVariables(body, variables),
+          text: maxLook ? stripNotes(applyVariables(body, variables)) : applyVariables(body, variables),
           files: lockFiles as LockFileIn[],
         });
         const step = afterLock(lockChoice, res.answer, res.error, subject);
@@ -704,6 +710,20 @@ export function ComposeStudio({
               <Input id="studio-bcc" value={bcc} onChange={(e) => setBcc(e.target.value)} />
             </div>
           </div>
+        ) : null}
+
+        {/* his 23 Dec 02:18 list: outside, look-alike, lock per person, other tab, notes, company footer (Business Max only) */}
+        {maxLook ? (
+          <MaxComposeGuards
+            to={to}
+            cc={cc}
+            bcc={bcc}
+            from={identity || identities.data?.default || session?.user?.email || ""}
+            body={body}
+            draftId={draftId}
+            lockOn={lockShown && lockChoice !== "off"}
+            alwaysLock={lockChoice === "always"}
+          />
         ) : null}
 
         <div className="flex flex-col gap-1.5" data-ax-field="">
@@ -1204,6 +1224,7 @@ export function ComposeStudio({
 
         {maxLook && proMail ? (
           <div data-ax-presets="" role="group" aria-label="Send later">
+            <small data-ax-zone="">Times in {zoneLabel(presetNow)}</small>
             {schedulePresets(presetNow).map((pr) => {
               const v = toLocalInput(pr.at);
               const on = scheduling && sendAt === v;
