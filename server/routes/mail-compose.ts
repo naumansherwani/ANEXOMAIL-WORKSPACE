@@ -220,7 +220,7 @@ mailComposeRouter.post("/send-confidence", async (req, res) => {
   const to = String(b.to || "");
   const issues: { kind: string; severity: string; message: string }[] = [];
 
-  if (!subject.trim()) issues.push({ kind: "empty_subject", severity: "block", message: "Subject khaali hai." });
+  if (!subject.trim()) issues.push({ kind: "empty_subject", severity: "block", message: "The subject is empty." });
   if (!to.trim()) issues.push({ kind: "wrong_identity", severity: "block", message: "Recipient missing." });
 
   const unresolved = [...body.matchAll(/{{\s*([\w.]+)\s*}}/g)].map((m) => m[1]);
@@ -244,7 +244,7 @@ mailComposeRouter.post("/send-confidence", async (req, res) => {
 
   for (const m of body.matchAll(/https?:\/\/\S+/g)) {
     if (/https?:\/\/(\s|$)|\.\.|https?:\/\/[^.\s]+$/.test(m[0])) {
-      issues.push({ kind: "broken_link", severity: "warn", message: `Link toota lagta hai: ${m[0]}` });
+      issues.push({ kind: "broken_link", severity: "warn", message: `This link looks broken: ${m[0]}` });
     }
   }
 

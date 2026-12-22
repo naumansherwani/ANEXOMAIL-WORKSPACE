@@ -111,14 +111,14 @@ function BillingStatePage() {
 
       <section className="space-y-3">
         <h3 className="text-sm font-medium">Purchase intents</h3>
-        {state.isLoading && <p className="text-sm text-muted-foreground">Loading truth…</p>}
+        {state.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {state.isError && (
           <p className="text-sm text-muted-foreground">
             State sync backend abhi reachable nahi — dobara koshish jari hai.
           </p>
         )}
         {state.data?.intents.length === 0 && (
-          <p className="text-sm text-muted-foreground">Ab tak koi purchase intent nahi.</p>
+          <p className="text-sm text-muted-foreground">No purchases yet.</p>
         )}
         <ul className="space-y-2">
           {(state.data?.intents ?? []).map((i) => (

@@ -11,7 +11,7 @@
  * Config: sirf VITE_API_URL (same Caddy gateway origin). Koi secret frontend mein nahi.
  */
 
-import { ApiError, api, sessionToken } from "./api";
+import { ApiError, plainServerMessage, api, sessionToken } from "./api";
 import { kernelRpc, noteFetch } from "./kernel/boot";
 import { engineHasAccountDoors, engineSignsMovein, engineSignsPrice, isAfterVerified, isMoveinVerified, isPriceVerified, isVerifiedProcedure, rpcVerified, verificationNotTried } from "./answer-verify";
 import { MAX_NOT_AVAILABLE_YET, MAX_NO_FALLBACK_CODE, FALLBACKABLE_STATUSES, isMaxMode, mayFallBack } from "./max-mode";
@@ -21,6 +21,7 @@ const BASE = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\
 /** Rust service ka tRPC-compatible endpoint: POST {BASE}/rpc/{procedure} */
 /** Doors a person waits on with a spinner: asked over the direct HTTP/3 call, never after a kernel wait. */
 // HIS 20 Dec 2026 22:47 WORD: the checkout doors travel WebTransport, so none skip the kernel now (the plan button wakes it early).
+
 export const DIRECT_PROCS: ReadonlySet<string> = new Set<string>([]);
 
 export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
@@ -74,7 +75,7 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
     }
     if (![404, 501, 502, 503].includes(viaKernel.status)) {
       const e = (kj as { error?: { code?: string; message?: string } } | null)?.error;
-      throw new ApiError(e?.message ?? `RPC ${procedure} failed`, viaKernel.status, e?.code);
+      throw new ApiError(plainServerMessage(e?.code, e?.message), viaKernel.status, e?.code);
     }
   }
 
@@ -91,7 +92,7 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
       body: JSON.stringify({ input: input ?? null }),
     });
   } catch {
-    throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
+    throw new ApiError("This part is not reachable right now. Please try again in a moment.", 503, "rust_unreachable");
   }
 
   const text = await res.text();
@@ -99,9 +100,7 @@ export async function rpc<T>(procedure: string, input?: unknown): Promise<T> {
 
   if (!res.ok) {
     const code = (json as { error?: { code?: string } } | null)?.error?.code;
-    const message =
-      (json as { error?: { message?: string } } | null)?.error?.message ??
-      `RPC ${procedure} failed`;
+    const message = plainServerMessage(code, (json as { error?: { message?: string } } | null)?.error?.message);
     throw new ApiError(message, res.status, code);
   }
 

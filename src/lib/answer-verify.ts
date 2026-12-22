@@ -18,7 +18,7 @@
  * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet).
  */
 import { wantsMessageSignatures } from "./sig-mode";
-import { ApiError, sessionToken } from "./api";
+import { ApiError, plainServerMessage, sessionToken } from "./api";
 import { answerSession, getKernel, kernelRpcSigned, noteSignedHttp } from "./kernel/boot";
 import type { Kernel } from "./kernel/kernel";
 
@@ -197,7 +197,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     try {
       res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers, body: JSON.stringify({ input: input ?? null }) });
     } catch {
-      throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
+      throw new ApiError("This part is not reachable right now. Please try again in a moment.", 503, "rust_unreachable");
     }
     status = res.status;
     body = new Uint8Array(await res.arrayBuffer());
@@ -207,7 +207,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
     h9421 = { digest: res.headers.get("content-digest") ?? "", input: res.headers.get("signature-input") ?? "", signature: res.headers.get("signature") ?? "" };
     // The gateway says the engine is down (502 or 503 with no signature at all): the door did not run. That is "engine unreachable", the same as a failed connection,
     // so a package that still has its old path keeps working while the engine restarts; Business Max shows Not available yet. Any other unsigned answer is refused below.
-    if ((status === 502 || status === 503) && !header) throw new ApiError("Rust service reachable nahi hai.", 503, "rust_unreachable");
+    if ((status === 502 || status === 503) && !header) throw new ApiError("This part is not reachable right now. Please try again in a moment.", 503, "rust_unreachable");
   }
   const ok = status >= 200 && status < 300;
 
@@ -253,7 +253,7 @@ export async function rpcVerifiedWith<T>(d: VerifyDeps, procedure: string, input
   }
   if (!ok) {
     const e = (json as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new ApiError(e?.message ?? `RPC ${proc} failed`, status, e?.code);
+    throw new ApiError(plainServerMessage(e?.code, e?.message), status, e?.code);
   }
   const shaped = json as { result?: { data?: T } } | null;
   return (shaped?.result?.data ?? (json as T)) as T;
@@ -314,7 +314,7 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
     const e = (json as { error?: { code?: string; message?: string } } | null)?.error;
     // A signed "this door is not here" (an engine that answers but has no sign-in module) also hands over to the old road.
     if (status === 404 && (e?.code === "procedure_not_in_rust" || e?.code === "unknown_proc")) throw new SignInRoadNotReady("door_missing");
-    throw new ApiError(e?.message ?? `RPC ${proc} failed`, status, e?.code);
+    throw new ApiError(plainServerMessage(e?.code, e?.message), status, e?.code);
   }
   const shaped = json as { result?: { data?: T } } | null;
   return (shaped?.result?.data ?? (json as T)) as T;

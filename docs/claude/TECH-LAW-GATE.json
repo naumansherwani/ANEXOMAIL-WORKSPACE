@@ -20818,6 +20818,9 @@
     {"id": "BL-AWAM-AUTH-252", "file": "docs/cursor-work/sql/CHECK_E262.sql", "must": "E262 the record door asks every key again this second and refuses old keys", "status": "ok", "why": "PQC-N4: CHECK_E262"},
     {"id": "BL-AWAM-AUTH-253", "file": "server/rust/wsx_glue.rs", "must": "format!(\"address=ilike.{}\", enc(&c::ilike_literal(email)))", "status": "ok", "why": "AUDIT 22 Dec: a new company attaches only the mailbox of the exact address, never a look-alike through an ILIKE wildcard"},
     {"id": "BL-AWAM-AUTH-254", "file": "server/rust/crmd_glue.rs", "must": "let e = enc(&c::ilike_literal(&email));", "status": "ok", "why": "AUDIT 22 Dec: CRM memory finds the exact contact address only"},
-    {"id": "BL-AWAM-AUTH-255", "file": "server/rust/contx_glue.rs", "must": "enc(&c::ilike_literal(&c::safe_term(&name)))", "status": "ok", "why": "AUDIT 22 Dec: a tag name is matched exactly, an underscore is not a wildcard"}
+    {"id": "BL-AWAM-AUTH-255", "file": "server/rust/contx_glue.rs", "must": "enc(&c::ilike_literal(&c::safe_term(&name)))", "status": "ok", "why": "AUDIT 22 Dec: a tag name is matched exactly, an underscore is not a wildcard"},
+    {"id": "BL-AWAM-AUTH-256", "file": "src/lib/api.ts", "must": "export function plainServerMessage(code: string | undefined, message: string | undefined): string {", "status": "ok", "why": "AUDIT 22 Dec: an internal door-is-not-here answer never shows its internal words to a customer"},
+    {"id": "BL-AWAM-AUTH-257", "file": "src/lib/rpc.ts", "must": "This part is not reachable right now. Please try again in a moment.", "status": "ok", "why": "AUDIT 22 Dec: plain English when the engine can not be reached"},
+    {"id": "BL-AWAM-AUTH-258", "file": "server/routes/mail.ts", "must": ".ilike(\"address\", likeLit(userEmail))", "status": "ok", "why": "AUDIT 22 Dec: the old road finds a workspace by the exact address only"}
   ]
 }

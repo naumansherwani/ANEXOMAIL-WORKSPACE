@@ -38,6 +38,15 @@ export class ApiError extends Error {
   }
 }
 
+/** AUDIT 22 Dec 2026: the engine's own "this door is not here" answers carry internal words (the procedure name, Roman Urdu).
+ *  A customer never sees them: these codes always read as one plain sentence. Every other message is the server's own. */
+const INTERNAL_CODES = new Set(["procedure_not_in_rust", "unknown_proc", "migration_sql_missing"]);
+export const NOT_AVAILABLE_WORDS = "This part is not available yet. Please try again a little later.";
+export function plainServerMessage(code: string | undefined, message: string | undefined): string {
+  if (code && INTERNAL_CODES.has(code)) return NOT_AVAILABLE_WORDS;
+  return message && message.trim() ? message : "Something went wrong. Please try again.";
+}
+
 export const sessionToken = {
   get(): string | null {
     if (typeof window === "undefined") return null;
