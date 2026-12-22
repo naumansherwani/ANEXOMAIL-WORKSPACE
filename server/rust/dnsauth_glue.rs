@@ -136,6 +136,21 @@ pub fn pqc_owns(proc: &str) -> bool {
     matches!(proc, "mail.pqc.list" | "mail.pqc.publish" | "mail.pqc.revoke" | "mail.pqc.lookup")
 }
 
+/// N3: why this upload's own signatures do not hold, or None. An upload that is not readable base64 is left to the body check below (pure, tested).
+pub(crate) fn pqc_key_signature_refusal(input: &Value) -> Option<&'static str> {
+    use base64::Engine as _;
+    let raw = input.get("key").and_then(|v| v.as_str()).unwrap_or("").chars().filter(|c| !c.is_ascii_whitespace()).collect::<String>();
+    if raw.is_empty() || raw.len() > 90_000 {
+        return None;
+    }
+    let bytes = base64::engine::general_purpose::STANDARD.decode(raw.as_bytes()).ok()?;
+    if bytes.len() < 64 || bytes.len() > 65_536 {
+        return None;
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    crate::pqcsig_core::verify_key(&bytes, now).err()
+}
+
 /// The body of pqc_key_publish260 for one request (pure, tested). The key comes as standard base64 of the binary transferable PUBLIC key; the database gets it as
 /// a bytea hex literal. The publisher is always the signed-in person, never a field of the request. A key above 64 KiB or not base64 is refused here already.
 pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value) -> Option<Value> {
@@ -197,7 +212,13 @@ async fn pqc(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
         "mail.pqc.list" => Some(("pqc_keys_list260", json!({ "p_org": org, "p_actor": me }))),
         "mail.pqc.lookup" => return pqc_lookup(&g("address")).await,
         "mail.pqc.revoke" => Some(("pqc_key_revoke260", json!({ "p_org": org, "p_actor": me, "p_key_id": g("key_id"), "p_reason": g("reason") }))),
-        _ => pqc_publish_body(org, me, input).map(|b| ("pqc_key_publish260", b)),
+        _ => {
+            // AW-PQC N3: the key's own signatures (ML-DSA AND EdDSA, both) are checked here, before the database is asked to take the key.
+            if let Some(reason) = pqc_key_signature_refusal(input) {
+                return company_refusal(422, reason, crate::pqcsig_core::words(reason));
+            }
+            pqc_publish_body(org, me, input).map(|b| ("pqc_key_publish260", b))
+        }
     };
     let Some((door, body)) = call else {
         return company_refusal(400, "bad_key", "This key could not be read. Upload the public key file (binary or base64).");
@@ -1069,6 +1090,17 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_publish_is_refused_when_the_keys_own_signatures_do_not_hold() {
+        use base64::Engine as _;
+        let b64 = |b: &[u8]| json!({ "key": base64::engine::general_purpose::STANDARD.encode(b) });
+        let good: &[u8] = include_bytes!("pqcsig_vector_65.bin");
+        assert_eq!(pqc_key_signature_refusal(&b64(good)), None);
+        let mut bad = good.to_vec();
+        *bad.last_mut().unwrap() ^= 1;
+        assert_eq!(pqc_key_signature_refusal(&b64(&bad)), Some("sig_bad"));
+    }
 
     #[test]
     fn the_resolver_is_the_servers_own_and_never_an_outside_dns_service() {

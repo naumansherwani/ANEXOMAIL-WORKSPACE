@@ -306,6 +306,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       // Rule B (his 22 Dec 2026 19:40 word): the mail key record of SQL E260 and E261, the Premium policy (2 minutes)
       "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
       "A revoked mail key stops being handed out within 2 minutes",
+      "Every mail key you upload has both of its own signatures checked before it is accepted",
       ...COMPANY_SIGNIN_LINES,
       "Priority human support — 12h response",
       planHeading(BASIC_CALENDAR_HEADING),
@@ -337,6 +338,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       // Rule B (his 22 Dec 2026 19:40 word): the mail key record of SQL E260 and E261, the Max policy (30 seconds)
       "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
       "A revoked mail key stops being handed out within 30 seconds",
+      "Every mail key you upload has both of its own signatures checked before it is accepted",
       ...COMPANY_SIGNIN_LINES,
       "Priority human support — 12h response",
       planHeading(BASIC_CALENDAR_HEADING),

@@ -62,3 +62,8 @@ L3 with no key in the world a stale active line could pass check 1, and the serv
 L4 the first publish of a mailbox was not remembered on the owner's device (addr256 came from the old answer): now from the device's own hash. Gate 230.
 L6 two requests at once: the second did not ask again after another request signed the head: the engine now asks again either way. Gate 231.
 L7 a revoke that became a gap, then a new key: a later catch-up would have written the old end line after the new key's line (new key refused, customer blocked): the feed now fills the gap first; the selftest proves it and fails without the fix. Gate 232.
+
+## 22 Dec 2026 21:xx PKT: N3 BUILT (his word; written and tested, NOT installed, NOT GREEN)
+PQC-N3 (built) The key's own signatures are checked in the engine before the key is accepted: server/rust/pqcsig_core.rs, wired in server/rust/dnsauth_glue.rs (mail.pqc.publish). ML-DSA-65+Ed25519 and ML-DSA-87+Ed448, both halves, every signature. Tested with the official RFC 9980 sample keys; one changed byte in any packet is refused.
+HONEST LIMITS: the database itself still checks place, version and fingerprint only (only the engine can ask it to store a key); not seen live; a key with a signing subkey is refused.
+STANDING RULE (his 22 Dec 2026 21:04 word): "MATRIX FEATURE AUR PLAN CARD AUR FOOTER TECHNOLOGY HER CODE KE BAAD AUTO TUM UPDATE KERO GAY ... JO CODE MAIN AA GAYA HAI WOH SEEDHA JAYE GA WEBSITE KE PAGE PE TAKAY AWAM UPDATED RAHAY". The lock-mail sentence on the Premium and Max screens STAYS; locking mail (N4) is to be coded.

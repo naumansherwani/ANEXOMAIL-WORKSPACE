@@ -241,6 +241,16 @@ const compare: { group: string; rows: Row[] }[] = [
         business_max: "Included · a revoked key stops within 30 seconds",
       },
       {
+        // PQC-N3 (his 22 Dec 2026 word): server/rust/pqcsig_core.rs, at publish
+        label: "Your mail key's own signatures checked before it is accepted (ML-DSA and EdDSA, both)",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "Included",
+        business_max: "Included",
+      },
+      {
         label: "Post-quantum mail (RFC 9980): mail locked with these keys",
         basic: "—",
         pro: "—",

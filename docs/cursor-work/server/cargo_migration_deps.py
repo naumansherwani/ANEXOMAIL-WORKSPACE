@@ -23,6 +23,12 @@ NEED_ANSIGN = [   # P4 AW-R52-A (his word 11 Dec 2026, Rule 52 hybrid): signing 
     ("ed25519-dalek", 'ed25519-dalek = { version = "2", default-features = false }'),
     ("fips204", 'fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "default-rng"] }'),
 ]
+NEED_PQCSIG = [   # AW-PQC N3 (his 22 Dec 2026 word): the key's own post-quantum signatures are checked in the engine, pure Rust, no C
+    ("fips204", 'fips204 = { version = "0.5", default-features = false, features = ["ml-dsa-65", "ml-dsa-87", "default-rng"] }'),
+    ("ed25519-dalek", 'ed25519-dalek = { version = "2", default-features = false }'),
+    ("sha3", 'sha3 = "0.10"'),
+    ("ed448-goldilocks-plus", 'ed448-goldilocks-plus = "0.16"'),
+]
 NEED = [
     ("rustls", 'rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }'),
     ("webpki-roots", 'webpki-roots = "0.26"'),
@@ -56,6 +62,16 @@ def patch(text, need=None):
     return text[: m.end()] + new_body + text[end:], added, present
 
 
+def add_ml_dsa_87(text):
+    """An engine that already signs has fips204 with ML-DSA-65 only: add the ML-DSA-87 feature to that one line (idempotent)."""
+    m = re.search(r"^[ \t]*fips204[ \t]*=.*$", text, re.M)
+    if not m or '"ml-dsa-87"' in m.group(0):
+        return text
+    if '"ml-dsa-65"' not in m.group(0):
+        raise ValueError("fips204 ki line mein features samajh nahi aaye")
+    return text[: m.start()] + m.group(0).replace('"ml-dsa-65"', '"ml-dsa-65", "ml-dsa-87"') + text[m.end():]
+
+
 def main(argv):
     if len(argv) not in (2, 3):
         print("usage: cargo_migration_deps.py <Cargo.toml>")
@@ -67,7 +83,12 @@ def main(argv):
         print("Cargo.toml padh nahi saka: %s" % e)
         return 4
     try:
-        new, added, present = patch(text, NEED_EMOJI if len(argv) > 2 and argv[2] == 'emoji' else NEED_ANSIGN if len(argv) > 2 and argv[2] == 'ansign' else None)
+        kind = argv[2] if len(argv) > 2 else ''
+        new, added, present = patch(text, {'emoji': NEED_EMOJI, 'ansign': NEED_ANSIGN, 'pqcsig': NEED_PQCSIG}.get(kind))
+        if kind == 'pqcsig':
+            wider = add_ml_dsa_87(new)
+            if wider != new:
+                new, added = wider, added + ["fips204 ml-dsa-87"]
     except ValueError as e:
         print("PATCH FAIL: %s" % e)
         return 4

@@ -1138,6 +1138,9 @@ server/rust/polar-payment/sweep.rs
 server/rust/polar-payment/test-event.sh
 server/rust/polar-payment/walguard.rs
 server/rust/polar-payment/wimse_core.rs
+server/rust/pqcsig_core.rs
+server/rust/pqcsig_vector_65.bin
+server/rust/pqcsig_vector_87.bin
 server/rust/promx_core.rs
 server/rust/promx_glue.rs
 server/rust/q_anchor_vector.json
