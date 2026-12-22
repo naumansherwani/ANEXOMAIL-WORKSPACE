@@ -27,6 +27,8 @@
 --   media fan-out, not for one person's private upload). HERE: the draft's resume model is done per part (a part is an idempotent object keyed by index and
 --   hashes), RFC 9530's two digests are kept for every part and for the file, RFC 9162 gives the file root and the company tree. MoQ is accepted as a road
 --   NAME in the data (road 'moq') so the manifest is ready when the engine gets a MoQ relay; the engine has no MoQ relay today, so no row says moq yet.
+-- JOINED WITH E264 (section 10b): attach_mail_census265, attach_mail_drift265, attach_mail_audit265 read the E264 formatted-mail chain and the E265
+--   attachment chain of each company together; E264 is required and is never changed by this file.
 -- E-SERIES-READ: E264 (append-only company chain with SHA-256 AND SHA-512 checked by the database, signed heads that only grow, drift census, DDL guard with
 --   an install switch, self-audit), E249 (RFC 9162 MTH, PATH and inclusion check, the head signature shape v1.kid.ts.ed25519.mldsa65), E48 (the attach
 --   register: bytes, scan and plan cap stay there, E265 never writes mail_attachments), E238 (package_seat_plan238: the plan of the company's buyer),
@@ -1130,6 +1132,80 @@ end
 $ev$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 10b. E264 AND E265 JOINED (his 23 Dec 2026 03:31 words: "SQL E264 AUR E265 APAS MAIN CONNECT KERO DONO JOD KE PADA JAYE ... REFRENCE DALO E 265 KE
+--      ANDAR"). One mail of a Business company has two proofs: its formatted words (E264 mail_html_ledger264, SHA-256 AND SHA-512 per company) and its big
+--      files (E265 attach_ledger265, SHA-256 AND SHA-512 per company, RFC 9162 root per file). These functions read BOTH chains together, so one broken chain
+--      can never hide behind a healthy one: a company is "whole" only when both of its chains verify. E264 is required; this file stops with a plain line
+--      when E264 is missing (sql-run runs E264 first, by number). Nothing of E264 is changed here; its functions are only called.
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------
+do $need$
+begin
+  if to_regprocedure('public.mail_html_verify264(uuid)') is null or to_regprocedure('public.mail_html_audit264()') is null then
+    raise exception 'E265 needs E264 first (mail_html_verify264 and mail_html_audit264 are missing); run the SQL line again, it runs E264 before E265';
+  end if;
+end
+$need$;
+
+create or replace function public.attach_mail_census265()
+returns table (org_id uuid, attach_ok boolean, attach_lines bigint, html_ok boolean, html_lines bigint, whole boolean, broken text)
+language sql
+stable
+set search_path = public, pg_temp
+as $c$
+  with o as (select distinct l.org_id from public.attach_ledger265 l
+             union select distinct h.org_id from public.mail_html_ledger264 h)
+  select o.org_id,
+         coalesce(a.ok, true), coalesce(a.lines, 0),
+         coalesce(m.ok, true), coalesce(m.lines, 0),
+         coalesce(a.ok, true) and coalesce(m.ok, true),
+         case when not coalesce(a.ok, true) and not coalesce(m.ok, true) then 'both chains'
+              when not coalesce(a.ok, true) then 'attachment chain (E265): ' || coalesce(a.reason, '')
+              when not coalesce(m.ok, true) then 'formatted mail chain (E264): ' || coalesce(m.reason, '')
+              else null end
+    from o
+    left join lateral (select v.ok, v.lines, v.reason from public.attach_verify265(o.org_id) v
+                        where exists (select 1 from public.attach_ledger265 x where x.org_id = o.org_id)) a on true
+    left join lateral (select v.ok, v.lines, v.reason from public.mail_html_verify264(o.org_id) v
+                        where exists (select 1 from public.mail_html_ledger264 x where x.org_id = o.org_id)) m on true;
+$c$;
+revoke all on function public.attach_mail_census265() from public, anon, authenticated;
+grant execute on function public.attach_mail_census265() to service_role;
+
+-- only the companies where one of the two chains is broken (must be EMPTY)
+create or replace function public.attach_mail_drift265()
+returns table (org_id uuid, broken text)
+language sql
+stable
+set search_path = public, pg_temp
+as $d$
+  select c.org_id, c.broken from public.attach_mail_census265() c where not c.whole;
+$d$;
+revoke all on function public.attach_mail_drift265() from public, anon, authenticated;
+grant execute on function public.attach_mail_drift265() to service_role;
+
+-- one self-audit over both files: E264 audit, E265 audit, the joined census, and the two DDL guards armed
+create or replace function public.attach_mail_audit265()
+returns jsonb
+language plpgsql
+stable
+set search_path = public, pg_temp
+as $au$
+declare a264 jsonb := public.mail_html_audit264(); a265 jsonb := public.attach_audit265(); ok264 boolean; ok265 boolean;
+begin
+  select coalesce(bool_and(v::text = 'true'), false) into ok264 from jsonb_each(a264) e(k, v) where jsonb_typeof(v) = 'boolean';
+  select coalesce(bool_and(v::text = 'true'), false) into ok265 from jsonb_each(a265) e(k, v) where jsonb_typeof(v) = 'boolean';
+  return jsonb_build_object(
+    'e264', a264, 'e265', a265, 'e264_ok', ok264, 'e265_ok', ok265,
+    'joined_drift_empty', not exists (select 1 from public.attach_mail_drift265()),
+    'guards_armed', (select count(*) = 2 from pg_event_trigger where evtname in ('mail_html_ddl264', 'attach_ddl265') and evtenabled <> 'D'),
+    'all_ok', ok264 and ok265 and not exists (select 1 from public.attach_mail_drift265())
+              and (select count(*) = 2 from pg_event_trigger where evtname in ('mail_html_ddl264', 'attach_ddl265') and evtenabled <> 'D'));
+end
+$au$;
+revoke all on function public.attach_mail_audit265() from public, anon, authenticated;
+grant execute on function public.attach_mail_audit265() to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 11. SELFTEST: facts asserted, refusals proven, every write rolled back (SQLSTATE P0E99).
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function pg_temp.e265_ok(_c boolean, _what text) returns void language plpgsql as $o$
@@ -1291,6 +1367,12 @@ begin
     raise exception using errcode = 'P0E99', message = 'rollback part 2';
   exception when sqlstate 'P0E99' then null;
   end;
+  -- part 3: E264 and E265 joined (section 10b)
+  perform pg_temp.e265_ok(to_regprocedure('public.mail_html_verify264(uuid)') is not null, 'joined: E264 is present');
+  perform pg_temp.e265_ok(not exists (select 1 from public.attach_mail_drift265()), 'joined: no company has a broken chain in E264 or E265');
+  perform pg_temp.e265_ok((public.attach_mail_audit265()) ? 'e264' and (public.attach_mail_audit265()) ? 'e265', 'joined: one audit reads both files');
+  perform pg_temp.e265_ok(not has_function_privilege('authenticated', 'public.attach_mail_census265()', 'EXECUTE')
+                          and not has_function_privilege('anon', 'public.attach_mail_audit265()', 'EXECUTE'), 'joined: no client may read the joined census or audit');
   raise notice 'E265 selftest passed';
 end
 $t$;

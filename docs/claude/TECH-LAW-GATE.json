@@ -21849,6 +21849,12 @@
 {"id": "BL-AWAM-AUTH-359", "file": "src/lib/attach-manifest.ts", "must": "export function merkleRoot(", "status": "ok", "why": "browser kernel recomputes the root"},
 {"id": "BL-AWAM-AUTH-360", "file": "src/lib/attach-manifest.ts", "must": "method: \"STATEMENT\", path: ATTACH_HEAD_PATH", "status": "ok", "why": "browser checks both head signatures"},
 {"id": "BL-AWAM-AUTH-361", "file": "src/lib/chunked-upload.ts", "must": "verifyManifest(own, done.manifest)", "status": "ok", "why": "upload stops on a manifest mismatch"},
-{"id": "BL-AWAM-AUTH-362", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "module attachup needs module $need", "status": "ok", "why": "attachup needs attach and ansign"}
+{"id": "BL-AWAM-AUTH-362", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "module attachup needs module $need", "status": "ok", "why": "attachup needs attach and ansign"},
+{"id": "BL-AWAM-AUTH-363", "file": "server/rust/attachup_core.rs", "must": "pub struct Sha256 {", "status": "ok", "why": "attachup core is std only (own FIPS 180-4 SHA-256) so the installer's standalone rustc test passes"},
+{"id": "BL-AWAM-AUTH-364", "file": "server/rust/attachup_core.rs", "must": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0", "status": "ok", "why": "FIPS 180-4 one-million-a vector for the std SHA-256"},
+{"id": "BL-AWAM-AUTH-365", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create or replace function public.attach_mail_census265()", "status": "ok", "why": "E264 and E265 joined: one census reads both company chains"},
+{"id": "BL-AWAM-AUTH-366", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "E265 needs E264 first", "status": "ok", "why": "E265 refuses to run without E264"},
+{"id": "BL-AWAM-AUTH-367", "file": "docs/cursor-work/sql/CHECK_E265.sql", "must": "E265 joined audit (E264 + E265 self-audits, joined drift, guards) is all true", "status": "ok", "why": "joined audit row in CHECK_E265"},
+{"id": "BL-AWAM-AUTH-368", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html", "must": "C \u00b7 Proposal: original colours, cinematic", "status": "ok", "why": "Max cinematic demo with original colours"}
 ]
 }

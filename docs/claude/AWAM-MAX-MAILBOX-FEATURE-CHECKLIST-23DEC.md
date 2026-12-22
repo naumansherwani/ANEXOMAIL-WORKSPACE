@@ -106,3 +106,7 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C45 browser checks both head signatures — `src/lib/attach-manifest.ts` (BL-AWAM-AUTH-360)
 - MBX-C46 upload stops on a manifest mismatch — `src/lib/chunked-upload.ts` (BL-AWAM-AUTH-361)
 - MBX-C47 attachup needs attach and ansign — `docs/cursor-work/server/rust-engine-install.sh` (BL-AWAM-AUTH-362)
+- MBX-C48: attachup_core.rs std only (own SHA-256, FIPS 180-4 vectors), passes the installer's standalone rustc test (BL-AWAM-AUTH-363, 364).
+- MBX-C49: E265 joined with E264 inside E265: attach_mail_census265, attach_mail_drift265, attach_mail_audit265; E265 refuses without E264 (BL-AWAM-AUTH-365, 366).
+- MBX-C50: CHECK_E265 rows for the join (BL-AWAM-AUTH-367).
+- MBX-C51: Max cinematic colours demo A/B/C (demo only, code after his word) (BL-AWAM-AUTH-368).

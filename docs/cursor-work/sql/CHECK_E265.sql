@@ -52,5 +52,15 @@ union all
 select 'E265 head door refuses a signature out of shape',
        case when (public.attach_head_store265(gen_random_uuid(), 1, md5('a') || md5('b'), repeat('a', 128), 'v1.x'))->>'error' = 'bad_signature_shape' then 'OK' else 'FAIL' end
 union all
+select 'E265 joined with E264: E264 is present and both DDL guards are armed',
+       case when to_regprocedure('public.mail_html_verify264(uuid)') is not null
+             and (select count(*) = 2 from pg_event_trigger where evtname in ('mail_html_ddl264', 'attach_ddl265') and evtenabled <> 'D') then 'OK' else 'FAIL' end
+union all
+select 'E265 joined census: every company has BOTH chains whole (E264 formatted mail and E265 attachments, SHA-256 AND SHA-512)',
+       case when not exists (select 1 from public.attach_mail_drift265()) then 'OK' else 'FAIL' end
+union all
+select 'E265 joined audit (E264 + E265 self-audits, joined drift, guards) is all true',
+       case when (public.attach_mail_audit265())->>'all_ok' = 'true' then 'OK' else 'FAIL' end
+union all
 select 'E265 info: uploads, done, signed heads', (select count(*) from public.attach_uploads265)::text || ' / '
        || (select count(*) from public.attach_uploads265 where state = 'done')::text || ' / ' || (select count(*) from public.attach_heads265)::text;
