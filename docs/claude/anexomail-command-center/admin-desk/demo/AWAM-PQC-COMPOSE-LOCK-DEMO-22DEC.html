@@ -1,0 +1,208 @@
+<title>Compose lock button</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#0B0C0D;--card:#141518;--panel:#1B1C20;--line:rgba(255,255,255,.09);
+  --fg:#F3EEE8;--mute:#A9A29A;--acc:#CF7A45;--acc2:#F2C2A0;--acc3:#7E4022;
+  --ok:#5FD39A;--bad:#F07A7A;--warn:#F7C98A;color-scheme:dark}
+:root[data-pk="max"]{--bg:#060B19;--card:#0C1428;--panel:#111C36;--acc:#2F6FD0;--acc2:#5FA8FF;--acc3:#FFAA46;--mute:#9FB3D6;--fg:#E8EEF9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.note{font-size:12.5px;line-height:1.6;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:16px}
+.ctl{display:grid;gap:10px;margin-bottom:22px;padding:14px;border:1px dashed var(--line);border-radius:14px}
+.ctl .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl .r>span{font-size:12px;color:var(--mute);min-width:110px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;color:var(--acc2)}
+h1{font:700 clamp(24px,3.6vw,32px)/1.25 "Cormorant Garamond",Georgia,serif;margin:0 0 8px;text-wrap:balance}
+:root[data-pk="max"] h1{font-family:Inter,system-ui,sans-serif;font-size:clamp(21px,3vw,27px)}
+h2{font-size:15px;font-weight:600;margin:0 0 6px}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--acc3),var(--acc),var(--acc2),var(--acc),var(--acc3))}
+.sub{font-size:13px;color:var(--mute);margin:0 0 14px}
+label.f{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px}
+.in{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;padding:10px 12px}
+.to{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px}
+.p{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;max-width:100%}
+.p b{font-weight:500;overflow-wrap:anywhere}
+.k{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.k.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.k.no{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+textarea.in{min-height:150px;resize:vertical}
+.lockedbox{min-height:150px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);background:color-mix(in srgb,var(--ok) 6%,transparent);padding:14px;font-size:13.5px;color:var(--mute);display:grid;place-items:center;text-align:center}
+.state{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;display:flex;gap:10px;align-items:flex-start}
+.state svg{flex:none;margin-top:2px}
+.state.ok{background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+.state.warn{background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent)}
+.state.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.state.plain{background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.state small{display:block;color:var(--mute);margin-top:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--acc2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.lock{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:500 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.lock[aria-pressed="true"]{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.lock[disabled]{cursor:not-allowed;opacity:.9}
+.hint{font-size:12px;color:var(--mute);margin:10px 0 0}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 10px;border-radius:10px;background:var(--panel);font-size:13.5px}
+.ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute)}
+.ic.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border-color:transparent}
+.ic.run{border-color:var(--acc);color:var(--acc2);animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.ic.run{animation:none}}
+.steps em{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);margin-top:8px;cursor:pointer;min-height:44px}
+.opt input{margin:3px 0 0;accent-color:var(--acc)}
+.opt b{display:block;font-size:14px;font-weight:600}
+.opt span{font-size:12.5px;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--acc)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:13.5px}
+dt{color:var(--mute)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}
+</style>
+
+<div class="wrap">
+  <p class="note">Demo only. Nothing here is built into the live site yet. Names, addresses and numbers are shown as {placeholders}; no made-up data. The dashed box below is only for this demo, it is not part of the product.</p>
+
+  <div class="ctl" aria-label="Demo controls">
+    <div class="r"><span>Package</span>
+      <button class="chip" data-g="pk" data-v="premium" aria-pressed="true">Business Premium</button>
+      <button class="chip" data-g="pk" data-v="max" aria-pressed="false">Business Max</button></div>
+    <div class="r"><span>Company setting</span>
+      <button class="chip" data-g="mode" data-v="when" aria-pressed="true">Lock when everyone has a key</button>
+      <button class="chip" data-g="mode" data-v="always" aria-pressed="false">Always lock</button>
+      <button class="chip" data-g="mode" data-v="off" aria-pressed="false">Off</button></div>
+    <div class="r"><span>Recipients</span>
+      <button class="chip" data-g="keys" data-v="all" aria-pressed="true">Everyone has a key</button>
+      <button class="chip" data-g="keys" data-v="one" aria-pressed="false">One person has no key</button></div>
+    <div class="r"><span>Moment</span>
+      <button class="chip" data-g="step" data-v="write" aria-pressed="true">Writing</button>
+      <button class="chip" data-g="step" data-v="run" aria-pressed="false">Sending</button>
+      <button class="chip" data-g="step" data-v="done" aria-pressed="false">Sent</button>
+      <button class="chip" data-g="step" data-v="changed" aria-pressed="false">A key changed</button></div>
+  </div>
+
+  <h1>New email</h1>
+  <p class="lead">The lock sits next to Send. When it is on, only the people you write to can open this mail, even against a quantum computer of the future.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Compose">
+      <label class="f" for="from">From</label>
+      <input class="in" id="from" value="{you@yourcompany.com}" readonly>
+
+      <label class="f">To</label>
+      <div class="to" id="to"></div>
+
+      <label class="f" for="subj">Subject</label>
+      <input class="in" id="subj" value="{subject}" readonly>
+
+      <label class="f" for="body">Message</label>
+      <div id="bodywrap"></div>
+
+      <div id="state"></div>
+      <ol class="steps" id="steps" hidden></ol>
+
+      <div class="bar">
+        <button class="btn" id="send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><span id="sendt">Send</span></button>
+        <button class="lock" id="lock" aria-pressed="true"></button>
+        <button class="btn ghost" id="rcpt" hidden>View receipt</button>
+      </div>
+      <p class="hint">The subject line is not locked, so do not put private words in it. Files can not be locked yet.</p>
+    </section>
+
+    <div style="display:grid;gap:18px;min-width:0">
+      <section class="card" id="receipt" hidden>
+        <h2>Lock receipt</h2>
+        <p class="sub">Your company keeps one line for every locked mail. It never holds the words of the mail or anyone's address.</p>
+        <dl>
+          <dt>Record line</dt><dd>{n}</dd>
+          <dt>Locked for</dt><dd>{count} people</dd>
+          <dt>Time</dt><dd>{date and time}</dd>
+          <dt>Strength</dt><dd id="str"></dd>
+          <dt>Keys checked</dt><dd id="age"></dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Company setting</h2>
+        <p class="sub">Settings, Mail security. Only the owner or an admin can change it. Every change is written in the company record.</p>
+        <label class="opt"><input type="radio" name="m" value="when"><div><b>Lock when everyone has a key</b><span>If one person has no key, the mail goes as a normal mail and you are told before it leaves.</span></div></label>
+        <label class="opt"><input type="radio" name="m" value="always"><div><b>Always lock</b><span>A mail that can not be locked is not sent. Nothing leaves unlocked, by any road.</span></div></label>
+        <label class="opt"><input type="radio" name="m" value="off"><div><b>Off</b><span>Mail is sent as normal mail. The lock button is not shown.</span></div></label>
+      </section>
+
+      <section class="card">
+        <h2>Every answer the screen can give</h2>
+        <div class="scroll"><table>
+          <tr><th>When</th><th>What you read</th></tr>
+          <tr><td>Everyone has a key</td><td>This mail will be locked for {count} people.</td></tr>
+          <tr><td>Someone has no key</td><td>{person} has no mail key yet.</td></tr>
+          <tr><td>Always lock, someone has no key</td><td>Your company sends locked mail only. Remove {person} to send.</td></tr>
+          <tr><td>A key changed while sending</td><td>A mail key changed a moment ago. Nothing was sent; please send again.</td></tr>
+          <tr><td>Always lock, a file is attached</td><td>Files can not be locked yet. Remove the files to send this mail.</td></tr>
+          <tr><td>Sent</td><td>Locked and sent. Record line {n}.</td></tr>
+        </table></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const S={pk:"premium",mode:"when",keys:"all",step:"write",lock:true};
+const $=id=>document.getElementById(id);
+const PAD='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const OPEN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+const STEPS=[["Keys looked up","From your key record, never older than "],["Each key checked","Both signatures of every key"],["Mail locked","On the server, in memory only"],["Keys asked again","This second, just before it leaves"],["Line written","In your company's record"]];
+let timer=null,at=0;
+function draw(){
+  document.documentElement.dataset.pk=S.pk;
+  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(S[b.dataset.g]===b.dataset.v)));
+  document.querySelectorAll('input[name=m]').forEach(r=>r.checked=r.value===S.mode);
+  const life=S.pk==="max"?"30 seconds":"2 minutes", one=S.keys==="one", off=S.mode==="off", always=S.mode==="always";
+  const canLock=!one&&!off, on=!off&&(always||(S.lock&&canLock));
+  $("to").innerHTML='<span class="p"><b>{person@company.com}</b>'+(off?'':'<span class="k ok">Key found</span>')+'</span><span class="p"><b>{person2@company.com}</b>'+(off?'':(one?'<span class="k no">No key yet</span>':'<span class="k ok">Key found</span>'))+'</span>';
+  const lk=$("lock"); lk.hidden=off; lk.setAttribute("aria-pressed",String(on)); lk.disabled=always||!canLock||S.step!=="write";
+  lk.innerHTML=(on?PAD:OPEN)+"<span>"+(on?(always?"Locked, always":"Locked"):"Not locked")+"</span>";
+  lk.title=always?"Your company always locks mail":(!canLock?"Someone has no mail key yet":"");
+  const st=$("state"), sd=$("send"), steps=$("steps"); steps.hidden=true; $("rcpt").hidden=true; $("receipt").hidden=true;
+  $("bodywrap").innerHTML='<textarea class="in" id="body" readonly>{your message}</textarea>'; $("sendt").textContent="Send"; sd.disabled=false;
+  $("str").textContent=S.pk==="max"?"Highest":"Standard or highest, as each key allows"; $("age").textContent="At most "+life+" before the mail left, and again in the same second";
+  const m=(cls,t,sm)=>{st.innerHTML='<div class="state '+cls+'" role="'+(cls==="bad"?"alert":"status")+'">'+(cls==="ok"?PAD:OPEN)+'<div>'+t+(sm?'<small>'+sm+'</small>':'')+'</div></div>'};
+  if(off){st.innerHTML="";return}
+  if(S.step==="changed"){m("bad","A mail key changed a moment ago. Nothing was sent; please send again.","Your message is still here.");return}
+  if(S.step==="done"&&on){$("bodywrap").innerHTML='<div class="lockedbox">'+PAD+'<div>This mail is locked.<br>Only the people it was sent to can open it.</div></div>';
+    m("ok","Locked and sent. Record line {n}.","Locked for {count} people."); sd.disabled=true; $("sendt").textContent="Sent"; $("rcpt").hidden=false; return}
+  if(S.step==="done"&&!on){m("plain","Sent as a normal mail.","It was not locked."); sd.disabled=true; $("sendt").textContent="Sent"; return}
+  if(S.step==="run"&&on){m("ok","Locking and sending…"); sd.disabled=true; steps.hidden=false;
+    steps.innerHTML=STEPS.map((s,i)=>'<li><span class="ic '+(i<at?"ok":i===at?"run":"")+'">'+(i<at?"✓":i+1)+'</span><div>'+s[0]+'<em>'+s[1]+(i===0?life:"")+'</em></div></li>').join(""); return}
+  if(S.step==="run"){m("plain","Sending…"); sd.disabled=true; return}
+  if(one&&always){m("bad","Your company sends locked mail only. Remove {person2@company.com} to send.","{person2@company.com} has no mail key yet."); sd.disabled=true; return}
+  if(one){m("warn","{person2@company.com} has no mail key yet.","This mail will go as a normal mail, not locked. Remove them to send it locked."); return}
+  if(on){m("ok","This mail will be locked for {count} people.","Only they can open it. Your own copy in Sent stays readable to you."); return}
+  m("plain","This mail will go as a normal mail.","Turn the lock on to send it locked.");
+}
+function run(){clearInterval(timer);at=0;S.step="run";draw();
+  const one=S.keys==="one",off=S.mode==="off",on=!off&&(S.mode==="always"||(S.lock&&!one));
+  if(!on){timer=setTimeout(()=>{S.step="done";draw()},700);return}
+  timer=setInterval(()=>{at++;if(at>=STEPS.length){clearInterval(timer);S.step="done"}draw()},650)}
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".chip"); if(c){clearInterval(timer);clearTimeout(timer);S[c.dataset.g]=c.dataset.v;if(c.dataset.g==="step"&&c.dataset.v==="run"){run();return}if(c.dataset.g!=="step"&&c.dataset.g!=="pk")S.step="write";draw();return}
+  if(e.target.closest("#lock")&&!$("lock").disabled){S.lock=!S.lock;draw();return}
+  if(e.target.closest("#send")&&!$("send").disabled){run();return}
+  if(e.target.closest("#rcpt")){$("receipt").hidden=!$("receipt").hidden}
+});
+document.addEventListener("change",e=>{if(e.target.name==="m"){S.mode=e.target.value;S.step="write";draw()}});
+draw();
+</script>

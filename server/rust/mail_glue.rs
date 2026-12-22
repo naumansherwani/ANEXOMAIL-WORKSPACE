@@ -335,6 +335,8 @@ async fn send(me: &crate::MailMe, input: &Value) -> Resp {
     if from_name.len() > 200 {
         return fail(StatusCode::BAD_REQUEST, "from_name_too_long");
     }
+    // AW-PQC N4 send gate (his word 22 Dec 2026 22:36 PKT, the ONLY added lines): a company in the mode "always lock" sends no mail without the lock.
+    if let Some(no) = crate::dnsauth_glue::pqc_send_gate(&me.org_id, &me.id, &to, &cc, &bcc, input).await { return no; }
 
     // ── attachments (G38) ──
     let raw_ids: Vec<String> = match input.get("attachment_ids") {
@@ -613,6 +615,8 @@ async fn schedule(me: &crate::MailMe, input: &Value) -> Resp {
     if subject.len() > 998 {
         return fail(StatusCode::BAD_REQUEST, "subject_too_long");
     }
+    // AW-PQC N4 send gate (his word 22 Dec 2026 22:36 PKT, the ONLY added lines): a company in the mode "always lock" sends no mail without the lock.
+    if let Some(no) = crate::dnsauth_glue::pqc_send_gate(&me.org_id, &me.id, &to, &cc, &bcc, input).await { return no; }
     let raw_ids: Vec<String> = match input.get("attachment_ids") {
         None | Some(Value::Null) => vec![],
         Some(Value::Array(a)) => {

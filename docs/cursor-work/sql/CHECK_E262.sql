@@ -19,5 +19,12 @@ union all select 'E262 no address is written in any line of the lock ledger', no
 union all select 'E262 E261 and E260 still answer as before (their own checks hold)', not exists (select 1 from public.pqc_wall_drift261()) and not exists (select 1 from public.pqc_wall_drift260())
 union all select 'E262 the DDL guard stands (two event triggers, enabled)', (select count(*) from pg_event_trigger where evtname in ('pqc_lock_ddl262', 'pqc_lock_ddl262_drop') and evtenabled <> 'D') = 2
 union all select 'E262 the install line is on the E225 system ledger', exists (select 1 from public.org_system_ledger225 l where l.kind = 'pqc.lock.install')
+union all select 'E262 always means always: the send wall stands on every mail table here, ENABLE ALWAYS', not exists (select 1 from (values ('mail_messages'), ('mail_scheduled')) v(t)
+  where to_regclass('public.' || v.t) is not null and not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.' || v.t) and g.tgname = 'pqc_lock_send_wall262' and g.tgenabled = 'A'))
+union all select 'E262 the send gate refuses a plain body, words around a locked block, and reads one locked block', public.pqc_lock_dearmor262('plain words') is null
+  and public.pqc_lock_dearmor262(E'x\n-----BEGIN PGP MESSAGE-----\n\nYWJj\n-----END PGP MESSAGE-----') is null and public.pqc_lock_dearmor262(E'-----BEGIN PGP MESSAGE-----\n\nYWJj\n-----END PGP MESSAGE-----\n') = '\x616263'::bytea
+union all select 'E262 a company that did not choose always is untouched by the gate (answer as data)', public.pqc_lock_send_check262('00000000-0000-0000-0000-000000000001', null, 'plain', null, array['nobody@example.com'], false, null) = jsonb_build_object('ok', true, 'must', false)
+union all select 'E262 only the service role may ask the send gate; no client role', has_function_privilege('service_role', 'public.pqc_lock_send_gate262(uuid,uuid,text,text,text[],boolean,integer)', 'execute')
+  and not has_function_privilege('authenticated', 'public.pqc_lock_send_gate262(uuid,uuid,text,text,text[],boolean,integer)', 'execute') and not has_function_privilege('anon', 'public.pqc_lock_send_gate262(uuid,uuid,text,text,text[],boolean,integer)', 'execute')
 union all select 'E262 every function of E262 has its search_path pinned (the E65 rule)', not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.proname ~ '^pqc_lock_.*262$' and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%'));

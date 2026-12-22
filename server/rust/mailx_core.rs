@@ -215,7 +215,7 @@ const RISKY: [&str; 6] = ["asap", "urgent", "obviously", "as i said", "clearly y
 pub fn send_confidence(to: &str, subject: &str, body: &str, attachments: i64) -> (i64, Vec<Issue>) {
     let mut issues: Vec<Issue> = Vec::new();
     if subject.trim().is_empty() {
-        issues.push(Issue { kind: "empty_subject", severity: "block", message: "Subject khaali hai.".into() });
+        issues.push(Issue { kind: "empty_subject", severity: "block", message: "The subject is empty.".into() });
     }
     if to.trim().is_empty() {
         issues.push(Issue { kind: "wrong_identity", severity: "block", message: "Recipient missing.".into() });
@@ -250,7 +250,7 @@ pub fn send_confidence(to: &str, subject: &str, body: &str, attachments: i64) ->
                     break;
                 }
                 if link.contains("..") || !rest.contains('.') {
-                    issues.push(Issue { kind: "broken_link", severity: "warn", message: format!("Link toota lagta hai: {link}") });
+                    issues.push(Issue { kind: "broken_link", severity: "warn", message: format!("This link looks broken: {link}") });
                 }
                 break;
             }

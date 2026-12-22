@@ -38,10 +38,10 @@ const errText = (e: unknown) => (e instanceof Error && e.message ? e.message : "
 
 function Card({ title, sub, children, full }: { title: string; sub?: string; children: ReactNode; full?: boolean }) {
   return (
-    <section className={`min-w-0 rounded-2xl border border-border bg-card p-4 ${full ? "lg:col-span-2" : ""}`}>
+    <section className={`min-w-0 rounded-2xl border border-border bg-card p-5 ${full ? "lg:col-span-2" : ""}`}>
       <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
-      {sub ? <p className="mt-1 text-[13px] text-muted-foreground">{sub}</p> : null}
-      <div className="mt-3">{children}</div>
+      {sub ? <p className="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground">{sub}</p> : null}
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -51,7 +51,7 @@ function Pill({ tone, children }: { tone: "ok" | "bad" | "warn"; children: React
 }
 function Msg({ tone, children }: { tone: "ok" | "bad"; children: ReactNode }) {
   return (
-    <div role={tone === "bad" ? "alert" : "status"} className={`mt-3 rounded-xl border px-3 py-2.5 text-[14px] ${tone === "ok" ? "border-emerald-500/30 bg-emerald-500/10" : "border-destructive/40 bg-destructive/10"}`}>
+    <div role={tone === "bad" ? "alert" : "status"} className={`mt-5 rounded-xl border px-4 py-3.5 text-[14.5px] leading-[1.6] ${tone === "ok" ? "border-emerald-500/30 bg-emerald-500/10" : "border-destructive/40 bg-destructive/10"}`}>
       {children}
     </div>
   );
@@ -158,8 +158,9 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-ax-5 py-ax-5" data-testid={policy.testId}>
       <p className="ax-eyebrow">{policy.eyebrow}</p>
-      <h1 className="ax-h2 mt-1 text-foreground">Post-quantum mail key</h1>
-      <p className="mt-1 max-w-[68ch] text-[14px] text-muted-foreground">{policy.lead}</p>
+      {/* his 22 Dec 22:39 word (words sat on top of each other): the global h1 rule is weight 800, tracking -0.042em, line-height 1.0; here the heading gets its own size, normal tracking and room */}
+      <h1 className="mt-3 text-[22px] font-semibold leading-[1.3] tracking-normal text-foreground">Post-quantum mail key</h1>
+      <p className="mt-3 max-w-[68ch] text-[15px] leading-[1.65] text-muted-foreground">{policy.lead}</p>
 
       {list.isError ? <Msg tone="bad">Data unavailable. Please try again in a moment.</Msg> : null}
       {list.isSuccess && boxes.length === 0 ? (
@@ -167,7 +168,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
       ) : null}
 
       {box ? (
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Card title="Your mailbox key" sub="Only the owner of this mailbox or a company admin can change it.">
             <label className="sr-only" htmlFor="mk-box">Mailbox</label>
             <select id="mk-box" className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-[14px]" value={box.address_id}

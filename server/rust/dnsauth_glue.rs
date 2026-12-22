@@ -248,6 +248,38 @@ async fn pqc_lock(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
     .into_response()
 }
 
+/// What the send gate hands the database (pure, tested): every recipient of the mail (to, cc and bcc), the body as typed, the web part, whether a file rides along,
+/// and the age limit of the lock (15 minutes for a mail that leaves now or is put on hold now).
+pub(crate) fn pqc_send_gate_body(org: &str, actor: &str, to: &[String], cc: &[String], bcc: &[String], input: &Value) -> Value {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let files = match input.get("attachment_ids") {
+        Some(Value::Array(a)) => !a.is_empty(),
+        Some(Value::String(x)) => !x.trim().is_empty(),
+        _ => false,
+    };
+    let mut addrs: Vec<String> = Vec::new();
+    for a in to.iter().chain(cc.iter()).chain(bcc.iter()) {
+        let a = a.trim().to_lowercase();
+        if !a.is_empty() && !addrs.contains(&a) {
+            addrs.push(a);
+        }
+    }
+    json!({ "p_org": org, "p_actor": actor, "p_body": g("body"), "p_html": g("html"), "p_addresses": addrs, "p_has_files": files, "p_fresh_s": 900 })
+}
+
+/// AW-PQC N4, THE SEND GATE (his word 22 Dec 2026 22:36 PKT: in the company mode "always lock" a mail without the lock is refused at once). Asked by mail.send and
+/// mail.schedule BEFORE anything is stored or sent. None = the mail may go on (every company that did not choose always, and a locked mail of one that did).
+/// Some = the refusal in plain words; nothing was stored and nothing was sent. The database decides (SQL E262 pqc_lock_send_gate262) and holds the same rule again
+/// as a wall on the mail tables, so the old road is refused too. An engine in front of a database without the gate (E262 not yet run again) lets the mail go on as before.
+pub async fn pqc_send_gate(org: &str, actor: &str, to: &[String], cc: &[String], bcc: &[String], input: &Value) -> Option<Resp> {
+    match crate::sb_rpc("pqc_lock_send_gate262", pqc_send_gate_body(org, actor, to, cc, bcc, input)).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => None,
+        Ok(v) => Some(pqc_lock_refusal(v.get("reason").and_then(|x| x.as_str()).unwrap_or("always_unlocked"), Some(json!({ "must_lock": true }))).await),
+        Err(e) if pqc_door_missing(&e) => None,
+        Err(e) => Some(company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200))),
+    }
+}
+
 /// The four doors of the key log (SQL E261). Exact names only.
 pub fn pqc_watch_owns(proc: &str) -> bool {
     matches!(proc, "mail.pqc.watch" | "mail.pqc.answer" | "mail.pqc.consistency" | "mail.pqc.still")
@@ -1411,6 +1443,23 @@ mod tests {
         assert_eq!(pqc_status("plan_not_entitled"), 402);
         assert_eq!(pqc_status("secret_key_refused"), 422);
     }
+    #[test]
+    fn n4_gate_the_send_gate_hands_every_recipient_and_names_files() {
+        let v = |x: &[&str]| x.iter().map(|s| s.to_string()).collect::<Vec<String>>();
+        let b = pqc_send_gate_body("o", "u", &v(&["A@x.co", "b@x.co"]), &v(&["b@x.co"]), &v(&[" c@x.co "]), &json!({ "body": "hello", "html": "<p>x</p>", "attachment_ids": ["f1"] }));
+        assert_eq!(b["p_addresses"], json!(["a@x.co", "b@x.co", "c@x.co"]), "to, cc and bcc, lower case, no doubles: a bcc person must be locked for too");
+        assert_eq!(b["p_body"], "hello");
+        assert_eq!(b["p_html"], "<p>x</p>");
+        assert_eq!(b["p_has_files"], true);
+        assert_eq!(b["p_fresh_s"], 900);
+        assert_eq!((b["p_org"].as_str(), b["p_actor"].as_str()), (Some("o"), Some("u")));
+        let plain = pqc_send_gate_body("o", "u", &v(&["a@x.co"]), &[], &[], &json!({ "body": "x", "attachment_ids": [] }));
+        assert_eq!(plain["p_has_files"], false);
+        assert_eq!(plain["p_html"], "");
+        assert_eq!(pqc_lock_status("always_unlocked"), 422);
+        assert_eq!(pqc_lock_status("always_files"), 422);
+    }
+
     #[test]
     fn e261_doors_bodies_and_the_head_text() {
         for p in ["mail.pqc.watch", "mail.pqc.answer", "mail.pqc.consistency", "mail.pqc.still"] {

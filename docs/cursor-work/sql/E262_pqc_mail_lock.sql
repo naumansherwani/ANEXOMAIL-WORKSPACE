@@ -10,6 +10,10 @@
 --          sends nothing). A lock is ONE line of the company's own lock ledger: recipients only as SHA-256 of the address, the key fingerprints and log lines used, the SHA-256 AND SHA-512
 --          of the locked bytes (never of the words), with a SHA-256 AND SHA-512 chain checked by the database itself.
 --   MODE   each company chooses off, lock when every recipient has a key, or always lock (refuse to send unlocked). Only the owner or an admin changes it; every change is a ledger line.
+--   GATE   (EDITED 22 Dec 2026 22:36 PKT, his word: "agar company mode 'always_lock' (hamesha lock) ho to bina PQC lock wali mail bhejne se foran inkaar ho") section 8b:
+--          pqc_lock_send_gate262 is asked by the engine before a mail is stored or sent; pqc_lock_send_wall262 is the SAME rule as a wall on mail_messages and mail_scheduled
+--          (ENABLE ALWAYS), so the old road and any direct write are refused too. In the mode always a mail leaves only when its whole body is ONE locked block whose SHA-256 is a
+--          lock line of this company for every recipient of the mail; a web (HTML) part or a file is refused, because it would leave unlocked. Every other company and mode: untouched.
 -- CHECK-FILE: docs/cursor-work/sql/CHECK_E262.sql
 -- REVERSE TEST (22 Dec 2026, scratch PostgreSQL 16 copy with E225, E238, E257 to E261): run twice and once as ONE transaction, selftest passed with the data part, CHECK_E262 all true;
 --   guard ON refused: a grant to authenticated, a disabled wall, a dropped door, a dropped ledger, a Premium policy mixed with Max, a service-role right on the inner writer;
@@ -269,6 +273,11 @@ language sql immutable set search_path = public, pg_temp as $$
     when 'bad_lock' then 'The locked mail could not be recorded. Nothing was sent.'
     when 'bad_mode' then 'This setting does not exist.'
     when 'not_manager' then 'Only the owner or an admin can change this setting.'
+    when 'always_unlocked' then 'Your company sends locked mail only. This mail was not locked, so it was not sent.'
+    when 'always_files' then 'Your company sends locked mail only, and files can not be locked yet. Remove the files to send this mail.'
+    when 'always_other_people' then 'This mail was locked for other people. Lock it again for the people you are sending to.'
+    when 'always_not_recorded' then 'This locked mail is not in the record of your company. Lock it again, then send.'
+    when 'always_old' then 'This mail was locked too long ago. Lock it again, then send.'
     else 'The mail could not be locked. Nothing was sent.' end;
 $$;
 
@@ -443,10 +452,122 @@ begin
   item := 'the drift census is empty'; ok := not exists (select 1 from public.pqc_lock_drift262()); return next;
   item := 'the two package policies stay apart'; ok := public.pqc_lock_policy_premium262() ->> 'plan' = 'business_premium' and public.pqc_lock_policy_max262() ->> 'plan' = 'business_max'; return next;
   item := 'a plan never lives longer than two minutes'; ok := (public.pqc_lock_policy_premium262() ->> 'plan_life_s')::int <= 120 and (public.pqc_lock_policy_max262() ->> 'plan_life_s')::int <= 120; return next;
+  item := 'always means always: an unlocked body is refused, one locked block is read'; ok := public.pqc_lock_dearmor262('hello') is null
+    and public.pqc_lock_dearmor262(E'-----BEGIN PGP MESSAGE-----\n\nYWJj\n-----END PGP MESSAGE-----\n') = '\x616263'::bytea
+    and public.pqc_lock_dearmor262(E'hello\n-----BEGIN PGP MESSAGE-----\n\nYWJj\n-----END PGP MESSAGE-----') is null; return next;
   item := 'the record door asks every key again this second'; ok := (select p.prosrc like '%pqc_key_still261%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                                                                      where n.nspname = 'public' and p.proname = 'pqc_lock_record262'); return next;
 end;
 $$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 8b. THE SEND GATE (his word 22 Dec 2026 22:36 PKT): in the mode "always" nothing leaves unlocked, by any road
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+create index if not exists pqc_lock_ledger262_msg on public.pqc_lock_ledger262 (org_id, msg256) where kind = 'lock';
+
+-- the locked bytes of a body that is EXACTLY one armor block as the engine writes it (no words before or after it, no header lines); anything else answers null
+create or replace function public.pqc_lock_dearmor262(p_text text) returns bytea
+language plpgsql immutable set search_path = public, pg_temp as $$
+declare t text := replace(btrim(coalesce(p_text, ''), E' \t\r\n'), E'\r', ''); b text;
+begin
+  if length(t) > 120000000 or t !~ '^-----BEGIN PGP MESSAGE-----\n\n[A-Za-z0-9+/=\n]+\n-----END PGP MESSAGE-----$' then return null; end if;
+  b := substr(t, 30, length(t) - 29 - 26);
+  if b ~ '=[^=\n]' or b ~ '\n\n' then return null; end if;
+  begin return nullif(decode(b, 'base64'), ''::bytea); exception when others then return null; end;
+end;
+$$;
+
+-- must every mail of this company leave locked? Only a company that CHOSE always and still holds Premium or Max (the kill switch never opens this: with locking off, such a company sends nothing)
+create or replace function public.pqc_lock_must262(p_org uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select p_org is not null and exists (select 1 from public.pqc_lock_settings262 s where s.org_id = p_org and s.mode = 'always') and public.pqc_lock_policy262(p_org) is not null;
+$$;
+
+-- THE RULE (reads only): p_actor null = any sender of the company (the wall), p_fresh_s null = no age limit (a mail scheduled earlier is sent later)
+create or replace function public.pqc_lock_send_check262(p_org uuid, p_actor uuid, p_body text, p_html text, p_addresses text[], p_has_files boolean, p_fresh_s integer)
+returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare bin bytea; m text; want text[]; l record;
+begin
+  if not public.pqc_lock_must262(p_org) then return jsonb_build_object('ok', true, 'must', false); end if;
+  if coalesce(p_has_files, false) then return jsonb_build_object('ok', false, 'must', true, 'reason', 'always_files'); end if;
+  if btrim(coalesce(p_html, ''), E' \t\r\n') <> '' then return jsonb_build_object('ok', false, 'must', true, 'reason', 'always_unlocked'); end if;
+  bin := public.pqc_lock_dearmor262(p_body);
+  if bin is null then return jsonb_build_object('ok', false, 'must', true, 'reason', 'always_unlocked'); end if;
+  select array_agg(distinct public.pqc_addr256_260(a)) into want from unnest(coalesce(p_addresses, '{}')) a where btrim(coalesce(a, '')) <> '';
+  if want is null then return jsonb_build_object('ok', false, 'must', true, 'reason', 'no_recipient'); end if;
+  m := encode(sha256(bin), 'hex');
+  select x.n, x.at, x.actor into l from public.pqc_lock_ledger262 x
+   where x.org_id = p_org and x.kind = 'lock' and x.msg256 = m and x.rcpt256 @> want and (p_actor is null or x.actor = p_actor) order by x.n desc limit 1;
+  if not found then
+    if exists (select 1 from public.pqc_lock_ledger262 x where x.org_id = p_org and x.kind = 'lock' and x.msg256 = m and (p_actor is null or x.actor = p_actor)) then
+      return jsonb_build_object('ok', false, 'must', true, 'reason', 'always_other_people');
+    end if;
+    return jsonb_build_object('ok', false, 'must', true, 'reason', 'always_not_recorded');
+  end if;
+  if p_fresh_s is not null and l.at < clock_timestamp() - make_interval(secs => greatest(p_fresh_s, 1)) then
+    return jsonb_build_object('ok', false, 'must', true, 'reason', 'always_old');
+  end if;
+  return jsonb_build_object('ok', true, 'must', true, 'line', l.n);
+end;
+$$;
+
+-- THE DOOR the engine asks before a mail is stored or sent: the rule, the plain words, and ONE refused line per person and reason in ten minutes
+create or replace function public.pqc_lock_send_gate262(p_org uuid, p_actor uuid, p_body text, p_html text, p_addresses text[], p_has_files boolean, p_fresh_s integer)
+returns jsonb
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare v jsonb := public.pqc_lock_send_check262(p_org, p_actor, p_body, p_html, p_addresses, p_has_files, p_fresh_s);
+begin
+  if (v ->> 'ok')::boolean then return v; end if;
+  return public.pqc_lock_refuse262(p_org, p_actor, v ->> 'reason') || jsonb_build_object('must', true);
+end;
+$$;
+
+-- THE WALL: the same rule on the two tables every road writes an outgoing mail into (the engine, the old road, a direct write). Incoming and imported mail pass untouched.
+create or replace function public.pqc_lock_send_wall262() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare j jsonb := to_jsonb(new); v_org uuid; must boolean := false; addrs text[]; v jsonb; files boolean := false;
+begin
+  if tg_table_name = 'mail_messages' then
+    if coalesce(j ->> 'direction', '') <> 'out' or (j ->> 'mig_session_id') is not null then return new; end if;
+  elsif tg_op = 'UPDATE' and coalesce(j ->> 'status', '') in ('sent', 'cancelled', 'failed') then
+    return new;
+  end if;
+  v_org := nullif(j ->> 'org_id', '')::uuid;
+  if v_org is null then return new; end if;
+  -- the fast path of every other company: one key lookup. A fault of THIS lookup never stops the mail of the world (the census and the DDL guard watch the function).
+  begin must := public.pqc_lock_must262(v_org); exception when others then must := false; raise warning 'E262 send wall: the mode could not be read (%)', sqlerrm; end;
+  if not must then return new; end if;
+  if tg_table_name = 'mail_messages' then
+    select array_agg(a) into addrs from (
+      select jsonb_array_elements_text(case when jsonb_typeof(j -> k) = 'array' then j -> k else '[]'::jsonb end) a
+        from unnest(array['to_addrs', 'cc_addrs', 'bcc_addrs', 'to_addresses', 'cc_addresses', 'bcc_addresses']) k) q;
+    v := public.pqc_lock_send_check262(v_org, null, j ->> 'body_text', j ->> 'body_html', addrs, false, null);
+  else
+    select array_agg(coalesce(substring(a from '<([^<>]+)>'), a)) into addrs
+      from unnest(string_to_array(concat_ws(',', j ->> 'to', j ->> 'cc', j ->> 'bcc'), ',')) a where btrim(a) <> '';
+    files := jsonb_typeof(j -> 'attachment_ids') = 'array' and jsonb_array_length(j -> 'attachment_ids') > 0;
+    v := public.pqc_lock_send_check262(v_org, nullif(j ->> 'user_id', '')::uuid, j ->> 'body', null, addrs, files, null);
+  end if;
+  if not (v ->> 'ok')::boolean then
+    raise exception '%', public.pqc_lock_words262(v ->> 'reason') using errcode = 'P0L62', hint = 'E262 send wall: ' || (v ->> 'reason');
+  end if;
+  return new;
+end;
+$$;
+do $sw262$
+begin
+  if to_regclass('public.mail_messages') is not null then
+    execute 'create or replace trigger pqc_lock_send_wall262 before insert on public.mail_messages for each row execute function public.pqc_lock_send_wall262()';
+    execute 'alter table public.mail_messages enable always trigger pqc_lock_send_wall262';
+  else raise notice 'E262: public.mail_messages is not here; the send wall stands on the engine door only';
+  end if;
+  if to_regclass('public.mail_scheduled') is not null then
+    execute 'create or replace trigger pqc_lock_send_wall262 before insert or update of body, "to", cc, bcc, attachment_ids on public.mail_scheduled for each row execute function public.pqc_lock_send_wall262()';
+    execute 'alter table public.mail_scheduled enable always trigger pqc_lock_send_wall262';
+  end if;
+end
+$sw262$;
 
 create or replace function public.pqc_lock_wall_drift262() returns table (item text)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -471,6 +592,20 @@ begin
     item := 'the record door lost the still check, the age check or the package rule'; return next; end if;
   select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_plan262';
   if pr is null or pr not like '%pqc_key_fresh261%' then item := 'the plan door no longer asks the key log'; return next; end if;
+  -- the send gate (his word 22 Dec 2026 22:36): the wall stands on every mail table that exists here, and still asks the rule
+  foreach t in array array['mail_messages', 'mail_scheduled'] loop
+    if to_regclass('public.' || t) is not null and not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = 'pqc_lock_send_wall262' and g.tgenabled = 'A') then
+      item := t || ': the send wall is missing or not ENABLE ALWAYS'; return next; end if;
+  end loop;
+  select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_send_wall262';
+  if pr is null or pr not like '%pqc_lock_send_check262%' or pr not like '%P0L62%' then item := 'the send wall no longer asks the rule or no longer refuses'; return next; end if;
+  -- REVIEW FIX (found by the reverse test): a body of pqc_lock_must262 that always says no would open every company; it must still read the chosen mode
+  select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_must262';
+  if pr is null or pr not like '%pqc_lock_settings262%' or pr not like '%s.mode = ''always''%' then item := 'the always rule no longer reads the mode the company chose'; return next; end if;
+  select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_dearmor262';
+  if pr is null or pr not like '%^-----BEGIN PGP MESSAGE-----%' or pr not like '%-----END PGP MESSAGE-----$''%' or pr not like '%return null%' then item := 'the whole-body reader no longer demands one locked block and nothing else'; return next; end if;
+  select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_send_check262';
+  if pr is null or pr not like '%pqc_lock_dearmor262%' or pr not like '%rcpt256 @> want%' or pr not like '%always_files%' then item := 'the send rule lost the whole-body check, the recipient check or the file check'; return next; end if;
   select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_policy_premium262';
   if pr is null or pr like '%business_max%' then item := 'the Premium lock policy is mixed with Max'; return next; end if;
   select p.prosrc into pr from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pqc_lock_policy_max262';
@@ -486,7 +621,8 @@ begin
   end loop;
   foreach f in array array['pqc_lock_plan262(uuid,uuid,text[])', 'pqc_lock_record262(uuid,uuid,jsonb,bigint,text,text,bigint,smallint[])', 'pqc_lock_receipt262(uuid,uuid,bigint)',
                            'pqc_lock_mode262(uuid)', 'pqc_lock_mode_set262(uuid,uuid,text)', 'pqc_lock_words262(text)', 'pqc_lock_counts262()', 'pqc_lock_verify262(uuid)',
-                           'pqc_lock_drift262()', 'pqc_lock_audit262()', 'pqc_lock_wall_drift262()'] loop
+                           'pqc_lock_drift262()', 'pqc_lock_audit262()', 'pqc_lock_wall_drift262()',
+                           'pqc_lock_send_gate262(uuid,uuid,text,text,text[],boolean,integer)', 'pqc_lock_must262(uuid)'] loop
     execute 'grant execute on function public.' || f || ' to service_role';
   end loop;
 end
@@ -559,8 +695,10 @@ do $test$
 declare t bigint := extract(epoch from now())::bigint - 100; tag text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10); seeded boolean := true;
         owner_ uuid := gen_random_uuid(); member_ uuid := gen_random_uuid(); stranger_ uuid := gen_random_uuid(); o1 uuid := gen_random_uuid(); o2 uuid := gen_random_uuid();
         d1 uuid := gen_random_uuid(); a1 uuid := gen_random_uuid(); a2 uuid := gen_random_uuid(); addr text; addr2 text; j jsonb; p jsonb; r jsonb; fp1 text; now_s bigint; m256 text := repeat('ab', 32);
-        m512 text := repeat('cd', 64); refused boolean; k2 bytea;
+        m512 text := repeat('cd', 64); refused boolean; k2 bytea; bin bytea; arm text; st_ text; gt jsonb;
 begin
+  bin := convert_to('e262 locked bytes ' || tag, 'UTF8'); m256 := encode(sha256(bin), 'hex');
+  arm := E'-----BEGIN PGP MESSAGE-----\n\n' || encode(bin, 'base64') || E'\n-----END PGP MESSAGE-----\n';
   -- the pure part
   perform pg_temp.e262_ok(public.pqc_lock_policy_premium262() ->> 'plan' = 'business_premium' and public.pqc_lock_policy_max262() ->> 'plan' = 'business_max'
                           and public.pqc_lock_policy_premium262() <> public.pqc_lock_policy_max262(), 'Premium and Max have their own lock policies');
@@ -622,6 +760,59 @@ begin
       perform pg_temp.e262_ok((r ->> 'ok')::boolean and (r ->> 'locked_for')::int = 1, 'a lock is recorded: ' || r::text);
       perform pg_temp.e262_ok((select l.rcpt256[1] = public.pqc_addr256_260(addr) and l.aead = 'ocb' and l.cipher = 'aes256' and l.msg512 = m512 and position(addr in public.pqc_lock_text262(l)) = 0
                                from public.pqc_lock_ledger262 l where l.org_id = o1 and l.n = (r ->> 'line')::bigint), 'the line holds only the hash of the address, never the address');
+      -- THE SEND GATE (his word 22 Dec 2026 22:36): this company chose always
+      perform pg_temp.e262_ok(public.pqc_lock_must262(o1) and not public.pqc_lock_must262(o2) and not coalesce(public.pqc_lock_must262(null), false), 'only the company that chose always must lock');
+      gt := public.pqc_lock_send_check262(o1, member_, arm, null, array[upper(addr)], false, 900);
+      perform pg_temp.e262_ok((gt ->> 'ok')::boolean and (gt ->> 'must')::boolean and (gt ->> 'line')::bigint = (r ->> 'line')::bigint, 'the locked mail passes the gate: ' || gt::text);
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, replace(arm, E'\n', E'\r\n'), '', array[addr], false, null) ->> 'ok' = 'true', 'the same block with other line ends passes');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, 'Dear Sir, the plan is attached.', null, array[addr], false, 900) ->> 'reason' = 'always_unlocked', 'REFUSED: a plain mail in the mode always');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, 'PS: the password is 1234' || E'\n' || arm, null, array[addr], false, 900) ->> 'reason' = 'always_unlocked'
+                              and public.pqc_lock_send_check262(o1, member_, arm || 'PS: the password is 1234', null, array[addr], false, 900) ->> 'reason' = 'always_unlocked',
+                              'REFUSED: plain words before or after the locked block');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, arm, '<p>plain copy</p>', array[addr], false, 900) ->> 'reason' = 'always_unlocked', 'REFUSED: a web part beside the locked block');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, arm, null, array[addr], true, 900) ->> 'reason' = 'always_files', 'REFUSED: a file beside the locked block');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, arm, null, array[addr, addr2], false, 900) ->> 'reason' = 'always_other_people', 'REFUSED: one more person than the mail was locked for');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, E'-----BEGIN PGP MESSAGE-----\n\n' || encode(convert_to('made by somebody else', 'UTF8'), 'base64') || E'\n-----END PGP MESSAGE-----', null,
+                                array[addr], false, 900) ->> 'reason' = 'always_not_recorded', 'REFUSED: a block that looks locked and is not in the record');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, owner_, arm, null, array[addr], false, 900) ->> 'reason' = 'always_not_recorded'
+                              and public.pqc_lock_send_check262(o1, null, arm, null, array[addr], false, null) ->> 'ok' = 'true', 'REFUSED: a mail another person locked; the wall (no sender) reads the company record');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o1, member_, arm, null, '{}', false, 900) ->> 'reason' = 'no_recipient', 'REFUSED: nobody to send to');
+      perform pg_temp.e262_ok(public.pqc_lock_send_check262(o2, stranger_, 'plain', '<p>x</p>', array['a@b.co'], true, 900) = jsonb_build_object('ok', true, 'must', false), 'a company that did not choose always is untouched');
+      gt := public.pqc_lock_send_gate262(o1, member_, 'plain', null, array[addr], false, 900); gt := public.pqc_lock_send_gate262(o1, member_, 'plain again', null, array[addr], false, 900);
+      perform pg_temp.e262_ok(gt ->> 'reason' = 'always_unlocked' and gt ->> 'words' !~* '(rfc|pgp|armor|sha|hash|ocb|aes)' and (gt ->> 'must')::boolean
+                              and (select count(*) from public.pqc_lock_ledger262 l where l.org_id = o1 and l.kind = 'refused' and l.reason = 'always_unlocked') = 1, 'the door answers plain words; two refusals, ONE line');
+      if to_regclass('public.mail_messages') is not null then
+        st_ := null;
+        begin execute 'insert into public.mail_messages (org_id, thread_id, direction, body_text, to_addrs) values ($1, gen_random_uuid(), ''out'', ''plain words'', $2)' using o1, array[addr];
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ = 'P0L62', 'REFUSED BY THE WALL: an unlocked mail written straight into the mail table (got ' || coalesce(st_, 'no refusal') || ')');
+        st_ := null;
+        begin execute 'insert into public.mail_messages (org_id, thread_id, direction, body_text, to_addrs) values ($1, gen_random_uuid(), ''out'', $3, $2)' using o1, array[addr], arm;
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ is distinct from 'P0L62', 'the wall lets the locked mail through');
+        st_ := null;
+        begin execute 'insert into public.mail_messages (org_id, thread_id, direction, body_text, to_addrs) values ($1, gen_random_uuid(), ''in'', ''an incoming plain mail'', $2)' using o1, array[addr];
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ is distinct from 'P0L62', 'the wall never touches incoming mail');
+        st_ := null;
+        begin execute 'insert into public.mail_messages (org_id, thread_id, direction, body_text, to_addrs) values ($1, gen_random_uuid(), ''out'', ''plain words'', $2)' using o2, array[addr];
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ is distinct from 'P0L62', 'the wall never touches a company that did not choose always');
+      end if;
+      if to_regclass('public.mail_scheduled') is not null then
+        st_ := null;
+        begin execute 'insert into public.mail_scheduled (org_id, user_id, "to", body) values ($1, $2, $3, ''plain words'')' using o1, member_, addr;
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ = 'P0L62', 'REFUSED BY THE WALL: an unlocked mail put on hold for later');
+        st_ := null;
+        begin execute 'insert into public.mail_scheduled (org_id, user_id, "to", body, attachment_ids) values ($1, $2, $3, $4, array[gen_random_uuid()])' using o1, member_, addr, arm;
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ = 'P0L62', 'REFUSED BY THE WALL: a locked mail on hold with a file');
+        st_ := null;
+        begin execute 'insert into public.mail_scheduled (org_id, user_id, "to", body) values ($1, $2, $3, $4)' using o1, member_, 'Lock <' || addr || '>', arm;
+        exception when others then get stacked diagnostics st_ = returned_sqlstate; end;
+        perform pg_temp.e262_ok(st_ is distinct from 'P0L62', 'the wall lets a locked mail on hold through');
+      end if;
       perform pg_temp.e262_ok(public.pqc_lock_record262(o1, member_, jsonb_build_array(jsonb_build_object('address', addr, 'fp', repeat('0', 64))), now_s, m256, m512, 1, array[36]::smallint[]) ->> 'reason' = 'key_changed',
                               'REFUSED: a key that is not the key of this address this second');
       perform pg_temp.e262_ok(public.pqc_lock_record262(o1, member_, jsonb_build_array(jsonb_build_object('address', addr, 'fp', fp1)), now_s - 31, m256, m512, 1, array[36]::smallint[]) ->> 'reason' = 'plan_old',
@@ -665,7 +856,7 @@ do $led$
 declare h text; h5 text;
 begin
   select encode(sha256(convert_to(string_agg(p.prosrc, E'\n' order by p.proname), 'UTF8')), 'hex'), encode(sha512(convert_to(string_agg(p.prosrc, E'\n' order by p.proname), 'UTF8')), 'hex') into h, h5
-    from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('pqc_lock_plan262', 'pqc_lock_record262', 'pqc_lock_guard262', 'pqc_lock_append262');
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('pqc_lock_plan262', 'pqc_lock_record262', 'pqc_lock_guard262', 'pqc_lock_append262', 'pqc_lock_send_check262', 'pqc_lock_send_wall262');
   if to_regprocedure('public.org_ledger_append225(text,text,jsonb)') is not null
      and not exists (select 1 from public.org_system_ledger225 l where l.kind = 'pqc.lock.install' and l.payload ->> 'doors_sha256' = h) then
     perform public.org_ledger_append225('pqc.lock.install', 'E262', jsonb_build_object('doors_sha256', h, 'doors_sha512', h5,
