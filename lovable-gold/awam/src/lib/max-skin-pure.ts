@@ -26,7 +26,7 @@ export function isMaxSkin(plan: unknown): boolean {
  * var(--card), var(--border) and so on through Tailwind) wears the Max colours without being edited.
  */
 export const MAX_SKIN_TOKENS: Readonly<Record<string, string>> = {
-  "--background": "#060B19",
+  "--background": "rgba(6,11,25,.58)", // his 23 Dec 04:47 word: every page wears the Max ground (frosted, not flat Pro navy)
   "--foreground": "#E8EEF9",
   "--card": "rgba(9,19,42,.58)",
   "--card-foreground": "#E8EEF9",
@@ -42,7 +42,7 @@ export const MAX_SKIN_TOKENS: Readonly<Record<string, string>> = {
   "--primary-foreground": "#fff",
   "--muted-foreground": "#A9BAD6",
   "--ring": "#5FA8FF",
-  "--sidebar": "#070E20",
+  "--sidebar": "rgba(7,14,32,.62)",
   "--sidebar-border": "rgba(156,203,255,.16)",
   "--sidebar-accent": "rgba(95,168,255,.16)",
   "--sidebar-accent-foreground": "#fff",
@@ -79,6 +79,8 @@ export function maxSkinCss(): string {
     // HIS WORD 10 Dec 20:00: the running light travels ON the line the header already has (the bottom border of the top bar), not along the screen edge.
     // his 23 Dec 04:24 word: the app shell no longer paints a solid colour over the v4 ground and aurora
     `${SCOPE} [data-ax-shell]{background:transparent}`,
+    // dialogs stay solid so nothing shows through them
+    `${SCOPE} [role="dialog"],${SCOPE} [role="alertdialog"]{background-color:#0A1730}`,
     // his 23 Dec 04:36 word: the top bar wears the founder Dual-OS Command Bridge colours (founder-web ui.css .tp and the
     // body spotlight #1a2748, cinema.css aurora #2c4f93 / #4a3a9a): a pattern only, nothing imported
     // his 23 Dec 04:44 word: EXACTLY the founder Dual-OS connection box (founder-web dx.css .dx-card + its ::before spotlight), no violet

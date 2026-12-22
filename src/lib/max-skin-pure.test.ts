@@ -84,9 +84,10 @@ describe("Max look: the switch", () => {
 describe("Max look: colour tokens only, no widget touched, no technology claim", () => {
   test("the token block holds custom properties only and the approved navy values", () => {
     for (const k of Object.keys(MAX_SKIN_TOKENS)) expect(k.startsWith("--")).toBe(true);
-    expect(MAX_SKIN_TOKENS["--background"]).toBe("#060B19");
+    expect(MAX_SKIN_TOKENS["--background"]).toBe("rgba(6,11,25,.58)");
     expect(MAX_SKIN_TOKENS["--primary"]).toBe("#2F6FD0");
-    expect(MAX_SKIN_TOKENS["--sidebar"]).toBe("#070E20");
+    expect(MAX_SKIN_TOKENS["--sidebar"]).toBe("rgba(7,14,32,.62)");
+    expect(maxSkinCss()).toContain('[role="dialog"]');
     expect(MAX_SKIN_TOKENS["--ring"]).toBe("#5FA8FF");
   });
 

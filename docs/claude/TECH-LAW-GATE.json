@@ -21863,6 +21863,7 @@
 {"id": "BL-AWAM-AUTH-373", "file": "server/rust/attachup_glue.rs", "must": "pub fn owns(_proc: &str) -> bool", "status": "ok", "why": "his 04:10 build log: the installer rpc hook needs owns and dispatch in attachup_glue"},
 {"id": "BL-AWAM-AUTH-374", "file": "src/lib/max-skin-pure.ts", "must": "[data-ax-shell]{background:transparent}", "status": "ok", "why": "his 23 Dec 04:24 word: demo v4 ground and aurora visible in the real Max mailbox (shell no longer opaque)"},
 {"id": "BL-AWAM-AUTH-375", "file": "src/lib/max-mailbox.ts", "must": "Math.floor(usedBytes / POOL_STEP_BYTES)", "status": "ok", "why": "his 23 Dec 04:36 word: storage bar in whole 1 percent steps (2.5 TB)"},
-{"id": "BL-AWAM-AUTH-376", "file": "src/lib/max-skin-pure.ts", "must": "radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)", "status": "ok", "why": "his 23 Dec 04:36 word: Max top bar in the founder Dual-OS Command Bridge colours"}
+{"id": "BL-AWAM-AUTH-376", "file": "src/lib/max-skin-pure.ts", "must": "radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)", "status": "ok", "why": "his 23 Dec 04:36 word: Max top bar in the founder Dual-OS Command Bridge colours"},
+{"id": "BL-AWAM-AUTH-377", "file": "src/lib/max-skin-pure.ts", "must": "\"--background\": \"rgba(6,11,25,.58)\"", "status": "ok", "why": "his 23 Dec 04:47 word: every Max page wears the Max ground, never the flat Basic or Pro navy"}
 ]
 }
