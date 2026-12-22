@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import type { ApiError } from "@/lib/api";
 import { rsvpLookup, rsvpRespond, type RsvpResponse, type RsvpView } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * /rsvp?t=<token>[&r=yes|maybe|no] — the page behind the buttons in a calendar invitation e-mail.
@@ -82,6 +83,7 @@ function RsvpPage() {
   });
 
   return (
+    <>
     <main className="min-h-[100dvh] bg-background px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <BrandMark />
@@ -122,6 +124,8 @@ function RsvpPage() {
         </p>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 

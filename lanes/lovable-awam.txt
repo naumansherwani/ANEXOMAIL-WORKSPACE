@@ -760,6 +760,7 @@ src/lib/premium-look.test.ts
 src/lib/premium-skin-pure.test.ts
 src/lib/premium-skin-pure.ts
 src/lib/promise-engine.ts
+src/lib/public-footer.test.ts
 src/lib/public-locale.ts
 src/lib/pull-refresh.test.ts
 src/lib/pull-refresh.ts

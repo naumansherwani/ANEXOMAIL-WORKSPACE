@@ -55,3 +55,20 @@ Sign-in box: Enter The Global Grid; Email; Password; Save password; Sign in; For
 4. The order is his strict phase file (AWAM-PHASE-ORDER-10DEC.md); the promises are WHAT must be true, the phases are WHEN.
 
 UPDATE 13 Dec 2026 19:5x PKT (state of the lines above after the P4 to P6 and Org work; each moved only by his paste and my live Chrome): DELIVERED = kernel verifies every answer (Ed25519 AND ML-DSA-65, HMAC, SHA-256 and SHA-512 seal), live WebTransport primary with the honest 30 second fallback, HTTP/3, TLS 1.3 AES-256-GCM, X25519MLKEM768, hybrid signatures, Passkeys, forced row-level security, hash chains, Merkle signed heads (RFC 9162, the footer number 6962 is his wording to decide). PARTLY = Rust engine 162 + Org 21 + sign-in 17 + wave B 17 of 386. OPEN = DBSC, MoQ, OpenPGP PQC, MTA-STS, DANE, DMARC on awam (not proven), the PostgreSQL 16 sentence. Full ledger: docs/claude/AWAM-DONE-AND-REMAINING-ORDER-13DEC.md.
+
+UPDATE 22 Dec 2026 08:1x PKT (his word: "MERE VAADA EK BHI NAHI TOOTAY. YEH DEEP DEKHO ... FOOTER KE TECHNOLOGY STACK ... HER PAGE"): the footer text is UNCHANGED (his words, Chairman rule). The footer with the stack now stands on every public page (added to the sign-in page, claim, join, onboarding, rsvp, trial-ended, booking, booking manage and public form; never on the founder sign-in). Deep look, line by line, from code (his server not read today):
+| Line | State |
+|---|---|
+| A Rust WebAssembly kernel verifies every answer | DELIVERED (P4, both signatures, seal) |
+| Rust + Tokio + Axum engine | PARTLY: Business still has 153 Bun doors (ANEXOChat 141, files 11, Org export 1) |
+| WebTransport, QUIC, HTTP/3 | DELIVERED (P5, P6) |
+| Media over QUIC (IETF MoQ) for ANEXOCHAT | OPEN: P11 |
+| HTTP Message Signatures (RFC 9421), IETF WIMSE | OPEN ON AWAM: in code on the founder and Hub bridge only (bridge_reader.rs); awam answers use the kernel-checked x-ax-sig header instead |
+| TLS 1.3 AES-256-GCM, X25519MLKEM768 | DELIVERED (P6, awam edge) |
+| Ed25519 + ML-DSA hybrid signatures | DELIVERED (answers, receipts, heads, seals) |
+| OpenPGP PQC (RFC 9980) | OPEN ON AWAM: the pgp crate with pqc lives in the kernel only behind the founder feature (Vault) |
+| MTA-STS, DANE, DMARC (RFC 9989) | OPEN ON AWAM: MTA-STS and DANE outbound are in the founder mail engine only; the awam Postfix sends with smtp_tls_security_level=may (no DANE); the DNS records of anexomail.com need one read-only look on his server |
+| Passkeys | DELIVERED |
+| DBSC device-bound sessions | PARTLY: observe mode live (T7), enforce not yet |
+| PostgreSQL 16 row-level security | RLS DELIVERED (forced); the number 16 needs one read-only look on his server |
+| Hash chains, Merkle logs | DELIVERED (the code uses RFC 9162, which replaces RFC 6962; the footer number is his wording) |

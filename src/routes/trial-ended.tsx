@@ -3,6 +3,7 @@ import { ArrowLeft, LifeBuoy, LogIn, Mail, ShieldCheck } from "lucide-react";
 
 import { BrandMark } from "@/components/site/BrandMark";
 import { useAccountState } from "@/lib/trial";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * Phase 32 — trial ended. Locked shape:
@@ -46,6 +47,7 @@ function TrialEnded() {
   const paidEnded = data?.stop_reason === "paid_until_passed";
 
   return (
+    <>
     <main className="min-h-screen bg-background px-6 py-12">
       <div className="mx-auto w-full max-w-2xl">
         <Link to="/" className="inline-flex">
@@ -151,5 +153,7 @@ function TrialEnded() {
         </Link>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

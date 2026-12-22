@@ -46,7 +46,7 @@ pub fn owns(proc: &str) -> bool {
 
 /// The six doors of "Create your company account" (SQL E257, and the signed receipt of SQL E258). Exact names only.
 pub fn company_owns(proc: &str) -> bool {
-    matches!(proc, "mail.company.offer" | "mail.company.check" | "mail.company.create" | "mail.company.state" | "mail.company.retry" | "mail.company.receipt" | "mail.company.witness")
+    matches!(proc, "mail.company.offer" | "mail.company.check" | "mail.company.create" | "mail.company.state" | "mail.company.retry" | "mail.company.receipt" | "mail.company.witness" | "mail.company.seal")
 }
 
 /// The body of org_address_create (E15 + E243 owner rule) for one request (pure, tested): a mailbox with no owner given gets the
@@ -539,6 +539,7 @@ async fn verify(org: &str, actor: &str, id: &str) -> Result<Value, String> {
 //                            or nothing), then the welcome mail is handed to the local mail server and the four ticks are answered
 //   mail.company.state  {setup_id}                                      -> the ticks; "mail delivered" is true only when the welcome mail is IN the mailbox
 //   mail.company.retry  {setup_id}                                      -> sends the welcome mail again (never makes anything twice)
+//   mail.company.seal   {size}                                          -> SQL E259: the clean start of a new device (signed seal on the E225 ledger + RFC 9162 proof)
 // The request key (IETF draft-ietf-httpapi-idempotency-key-header-09): the browser makes one key per press; it travels in the request body as
 // idempotency_key because the WebTransport road carries no HTTP header; a finished retry gets the first answer, a retry while the first call
 // runs gets 409, the same key with other details gets 422, a missing or malformed key 400.
@@ -696,11 +697,69 @@ async fn company_sign_head(org: &str) -> bool {
         .map(|v| v.get("ok").and_then(|x| x.as_bool()) == Some(true))
         .unwrap_or(false);
     if stored {
+        // SQL E259: the seal of this head on the E225 system ledger, signed by the engine (the clean start of a new device); never undoes the head
+        company_seal(org, size).await;
         // the anchor on the system ledger (at most one in ten minutes, the database decides) and the sweep of old brake rows; neither can undo the head
         let _ = crate::sb_rpc("company_heads_anchor258", json!({ "p_force": false })).await;
         let _ = crate::sb_rpc("company_receipt_sweep258", json!({ "p_dry_run": false })).await;
     }
     stored
+}
+
+/// SQL E259: seals one signed head on the E225 system ledger and signs the seal statement with BOTH keys. The text is rebuilt here from checked parts and must equal
+/// the database's; a seal already signed is left alone. false = no seal signed now (no E259 yet, signing off, or refused).
+async fn company_seal(org: &str, size: i64) -> bool {
+    let Ok(v) = crate::sb_rpc("company_head_seal259", json!({ "p_org": org, "p_size": size })).await else { return false };
+    if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        return false;
+    }
+    if v.get("signed").and_then(|x| x.as_bool()) == Some(true) {
+        return true;
+    }
+    let Some(text) = v.get("text").and_then(|x| x.as_str()) else { return false };
+    let parts: Vec<&str> = text.split('\n').collect();
+    let Some(mine) = (match parts.as_slice() {
+        ["anexo-company-head-seal-v1", o, sz, root, h512, seq, h, h5] if *o == org && sz.parse::<i64>().ok() == Some(size) => {
+            seq.parse::<i64>().ok().and_then(|q| dc::company_seal_text(org, size, root, h512, q, h, h5))
+        }
+        _ => None,
+    }) else {
+        return false;
+    };
+    if mine != text {
+        return false;
+    }
+    let nonce: String = parts[6].chars().take(32).collect();
+    let Some(sig) = crate::ansign_glue::sign_statement("/company-head-seal", &nonce, mine.as_bytes()) else { return false };
+    crate::sb_rpc("company_seal_sign259", json!({ "p_org": org, "p_size": size, "p_sig": sig }))
+        .await
+        .map(|v| v.get("ok").and_then(|x| x.as_bool()) == Some(true))
+        .unwrap_or(false)
+}
+
+/// THE CLEAN START OF A NEW DEVICE (SQL E259): the newest signed seal at or below the head the device was shown, its E225 line and the RFC 9162 proof up to that head.
+/// A head that has no signed seal yet is sealed on the spot, once.
+async fn company_seal_start(org: &str, me: &str, size: &str) -> Resp {
+    let Some(n) = dc::company_seen_size(size) else {
+        return crate::err(StatusCode::BAD_REQUEST, "bad_size", "Something went wrong. Please try again.").into_response();
+    };
+    let ask = || crate::sb_rpc("company_seal_bootstrap259", json!({ "p_org": org, "p_actor": me, "p_size": n }));
+    let db = |e: String| company_refusal(503, "company_not_ready", &dc::one_line(&dc::no_address(&e), 200));
+    let mut v = match ask().await {
+        Ok(v) => v,
+        Err(e) => return db(e),
+    };
+    if v.get("reason").and_then(|x| x.as_str()) == Some("not_sealed_yet") && company_seal(org, n).await {
+        v = match ask().await {
+            Ok(v) => v,
+            Err(e) => return db(e),
+        };
+    }
+    match v.get("reason").and_then(|x| x.as_str()) {
+        Some("not_allowed") => company_refusal(403, "not_allowed", "Only a manager of the company can see this."),
+        Some("too_many") => company_refusal(429, "too_many", "Too many tries. Please wait a moment."),
+        _ => crate::ok(v).into_response(),
+    }
 }
 
 /// THE WITNESS DOOR: the RFC 9162 consistency proof from the head this device saw before to the newest signed head. The device checks it with the kernel.
@@ -759,6 +818,7 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
         },
         "mail.company.receipt" => company_receipt(org, me, &g("setup_id")).await,
         "mail.company.witness" => company_witness(org, me, &g("seen_size")).await,
+        "mail.company.seal" => company_seal_start(org, me, &g("size")).await,
         "mail.company.check" => {
             match crate::sb_rpc("company_account_check257", json!({ "p_org": org, "p_actor": me, "p_domain": g("domain_id"), "p_local": g("local") })).await {
                 Ok(v) => company_answer(v),
@@ -909,10 +969,10 @@ mod tests {
     // ---- 22 Dec 2026, SQL E257 ----
     #[test]
     fn e257_company_doors_are_owned_by_exact_name() {
-        for p in ["mail.company.offer", "mail.company.check", "mail.company.create", "mail.company.state", "mail.company.retry", "mail.company.receipt", "mail.company.witness"] {
+        for p in ["mail.company.offer", "mail.company.check", "mail.company.create", "mail.company.state", "mail.company.retry", "mail.company.receipt", "mail.company.witness", "mail.company.seal"] {
             assert!(owns(p) && company_owns(p), "{p}");
         }
-        for p in ["mail.company", "mail.company.", "mail.company.receiptx", "mail.company.createx", "mail.companyx.create", "mail.company.delete", "team.company.create"] {
+        for p in ["mail.company", "mail.company.", "mail.company.receiptx", "mail.company.createx", "mail.companyx.create", "mail.company.delete", "team.company.create", "mail.company.sealx"] {
             assert!(!company_owns(p), "{p}");
         }
     }

@@ -34,6 +34,7 @@ import { enrolPasskey as createPasskey, passkeyLoginOptions, passkeyLoginVerify,
 import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel";
 import { cn } from "@/lib/utils";
 import { signInRouteKind } from "@/lib/workspace-kind-route";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 const SAVE_PASSWORD_KEY = "anexo.auth.save_password";
 
@@ -1016,6 +1017,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
           </div>
         </div>
       </main>
+      {/* His 22 Dec 2026 word: the technology stack is on every page. Never on the founder sign-in (lanes are not mixed). */}
+      {founderLogin ? null : <SiteFooter />}
 
       {founderLogin ? (
         <FounderProtocolSplash

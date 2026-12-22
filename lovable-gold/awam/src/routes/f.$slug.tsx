@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ApiError } from "@/lib/api";
 import { getPublicForm, submitPublicForm, type FormField } from "@/lib/crm-setup";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * /f/<slug> — a customer's web form. Public on purpose (the visitor has no account).
@@ -37,6 +38,7 @@ function PublicFormPage() {
   });
 
   return (
+    <>
     <main className="min-h-[100dvh] bg-background px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <BrandMark />
@@ -79,6 +81,8 @@ function PublicFormPage() {
         </div>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 

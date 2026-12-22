@@ -12,6 +12,7 @@ import { rpc, rpcOrRest } from "@/lib/rpc";
 import { ANEXOMAIL_DOMAIN, anexomailLocalPart } from "@/lib/anexomail-address";
 import { useAuth } from "@/lib/auth";
 import { signInRouteKind } from "@/lib/workspace-kind-route";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * Identity claim — email/password account ke baad har awam user ko
@@ -170,6 +171,7 @@ function ClaimPage() {
   return status !== "signed-in" ? (
     <ClaimIntro loading={status === "loading"} />
   ) : (
+    <>
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-16">
       <div
         aria-hidden
@@ -260,6 +262,8 @@ function ClaimPage() {
         </p>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 
@@ -285,6 +289,7 @@ const explains = [
 /** Public face of /claim: explains the step instead of showing a bare sign-in. */
 function ClaimIntro({ loading }: { loading: boolean }) {
   return (
+    <>
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-16">
       <div
         aria-hidden
@@ -348,5 +353,7 @@ function ClaimIntro({ loading }: { loading: boolean }) {
         </p>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

@@ -7,6 +7,8 @@ import {
   COMPANY_HEAD_PATH, companyHeadOk, companyHeadText, companyLineOk, companyReceiptCheck, companyReceiptFile, companyReceiptWords, readSeen, witnessOk, writeSeen,
   type CompanyReceipt, type WitnessProof,
 } from "./company-receipt";
+import { COMPANY_SEAL_PATH, companySealOk, companySealText, type SealStart } from "./company-receipt";
+
 
 // THE VECTOR IS REAL: the receipt and the witness proof are the answers of SQL E258 (company_account_receipt258, company_head_consistency258) on a scratch
 // database for a made-up company; the two heads were signed by the ENGINE'S OWN code (ansign_glue::sign_statement, Ed25519 AND ML-DSA-65) and stored through
@@ -102,3 +104,61 @@ describe("the signed receipt of a company account, checked with the real kernel 
 function flipHex(h: string): string {
   return (h[0] === "0" ? "1" : "0") + h.slice(1);
 }
+
+// ---- SQL E259 (his word 22 Dec 2026 08:02): THE CLEAN START OF A NEW DEVICE from the signed seal on the E225 system ledger. THE VECTOR IS REAL: the answers of
+// company_seal_bootstrap259 on a scratch database; heads AND seals were signed by the engine's own code (ansign_glue::sign_statement) with Ed25519 AND ML-DSA-65.
+const sv = JSON.parse(readFileSync("web-wasm/src/company_seal_vector.txt", "utf8")) as { receipt: CompanyReceipt; seal_grown: SealStart; seal_same: SealStart; key: { kid: string; ed25519: string; ml_dsa_65: string } };
+const sr = sv.receipt;
+const skeys = { kid: sv.key.kid, edPub: b64urlBytes(sv.key.ed25519)!, pqPub: b64urlBytes(sv.key.ml_dsa_65)! };
+const sts = Number(sv.seal_grown.seal.sig.split(".")[2]);
+
+describe("a new device starts from the signed seal on the system ledger (E259)", () => {
+  test("a genuine seal of an OLDER head plus the RFC 9162 proof: the receipt is checked against the system ledger", () => {
+    expect(sv.seal_grown.same).toBe(false);
+    expect(sv.seal_grown.seal.tree_size).toBeLessThan(sr.head.tree_size);
+    expect(companySealOk(kernel, skeys, sr, sv.seal_grown, sts)).toBe(true);
+    const c = companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, sv.seal_grown);
+    expect(c).toEqual({ ok: true, reason: null, witness: "sealed" });
+    expect(companyReceiptWords(c)).toBe("Signed receipt checked on this device and against the system ledger");
+  });
+
+  test("the seal text and path are exactly what the engine signs", () => {
+    const { seal, ledger } = sv.seal_grown;
+    expect(seal.path).toBe(COMPANY_SEAL_PATH);
+    expect(companySealText(sr.org_id, seal.tree_size, seal.root, seal.head512, ledger.seq, ledger.hash, ledger.hash512)).toBe(seal.text);
+    expect(seal.nonce).toBe(ledger.hash.slice(0, 32));
+  });
+
+  test("a seal shown for a head of ANOTHER size or root is refused (the same-size answer belongs to the first head only)", () => {
+    expect(companySealOk(kernel, skeys, sr, sv.seal_same, sts)).toBe(false);
+  });
+
+  test("REFUSALS: one signature, a changed half, another key, a future date, a changed ledger line, a missing proof, another company: no tick", () => {
+    const g = sv.seal_grown;
+    const [a, kid, t, ed, pq] = g.seal.sig.split(".");
+    const withSeal = (x: Partial<SealStart["seal"]>): SealStart => ({ ...g, seal: { ...g.seal, ...x } });
+    const withLedger = (x: Partial<SealStart["ledger"]>): SealStart => ({ ...g, ledger: { ...g.ledger, ...x } });
+    expect(companySealOk(kernel, skeys, sr, withSeal({ sig: `${a}.${kid}.${t}.${ed}` }), sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, withSeal({ sig: `${a}.${kid}.${t}.${flip(ed!)}.${pq}` }), sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, withSeal({ sig: `${a}.${kid}.${t}.${ed}.${flip(pq!)}` }), sts)).toBe(false);
+    expect(companySealOk(kernel, { ...skeys, kid: "0".repeat(16) }, sr, g, sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, g, sts - 301)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, withSeal({ root: "0".repeat(64) }), sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, withLedger({ text256: g.ledger.text256.replace("E259", "E258") }), sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, withLedger({ hash512: "0".repeat(128) }), sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, withLedger({ text512: `${g.ledger.text512} ` }), sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, { ...g, proof: [] }, sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, sr, { ...g, proof: [...g.proof].map(() => "1".repeat(64)) }, sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, { ...sr, org_id: "00000000-0000-4000-8000-000000000000" }, { ...g, org_id: "00000000-0000-4000-8000-000000000000" }, sts)).toBe(false);
+    expect(companySealOk(kernel, skeys, { ...sr, head: { ...sr.head, root: "2".repeat(64) } }, g, sts)).toBe(false);
+    expect(companySealOk(kernel, null, sr, g, sts)).toBe(false);
+    // a seal that is shown and fails = no tick (never a silent first look)
+    expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, withSeal({ root: "0".repeat(64) }))).toEqual({ ok: false, reason: "seal", witness: null });
+  });
+
+  test("no seal yet (a server before E259) is an honest first look, never a block; a device with a kept head keeps the witness road", () => {
+    expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, null).witness).toBe("first_look");
+    expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, { ...sv.seal_grown, ok: false, reason: "not_sealed_yet" }).witness).toBe("first_look");
+    expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, { size: sr.head.tree_size, root: sr.head.root }, null, null).witness).toBe("same");
+  });
+});

@@ -21,6 +21,7 @@ import {
   type JoinView,
   type TeamRole,
 } from "@/lib/team";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * /join?t=<token> — the page behind the button in a team invitation e-mail.
@@ -87,6 +88,7 @@ function JoinPage() {
   }, [t]);
 
   return (
+    <>
     <main className="min-h-[100dvh] bg-background px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <BrandMark />
@@ -108,6 +110,8 @@ function JoinPage() {
         </div>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 

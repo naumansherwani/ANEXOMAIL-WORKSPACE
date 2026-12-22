@@ -16,6 +16,7 @@ import { setCountry } from "@/lib/signx";
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
 import { signInRouteKind } from "@/lib/workspace-kind-route";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 export const Route = createFileRoute("/onboarding")({
   ssr: false,
@@ -133,6 +134,7 @@ function OnboardingPage() {
   return status !== "signed-in" ? (
     <OnboardingIntro loading={status === "loading"} />
   ) : (
+    <>
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-16">
       <div
         aria-hidden
@@ -217,12 +219,15 @@ function OnboardingPage() {
         </div>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 
 function OnboardingIntro({ loading }: { loading: boolean }) {
   const { t } = useLocale();
   return (
+    <>
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-16">
       <div className="ax-in relative w-full max-w-[28rem] text-center">
         <BrandMark />
@@ -252,5 +257,7 @@ function OnboardingIntro({ loading }: { loading: boolean }) {
         )}
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

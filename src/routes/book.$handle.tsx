@@ -21,6 +21,7 @@ import {
   type PublicPage,
 } from "@/lib/booking";
 import { cn } from "@/lib/utils";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * /book/<handle> — a person's public booking page. Public on purpose: the visitor needs no account.
@@ -50,6 +51,7 @@ function BookPage() {
   });
 
   return (
+    <>
     <main className="min-h-[100dvh] bg-background px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-4xl">
         <BrandMark />
@@ -83,6 +85,8 @@ function BookPage() {
         </p>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 

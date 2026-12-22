@@ -21,6 +21,7 @@ import {
   type ManageView,
   type PublicPage,
 } from "@/lib/booking";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 /**
  * /book/manage?t=<token> — the page behind "Move or cancel" in a booking confirmation e-mail.
@@ -53,6 +54,7 @@ function ManagePage() {
     staleTime: 0,
   });
   return (
+    <>
     <main className="min-h-[100dvh] bg-background px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-xl">
         <BrandMark />
@@ -79,6 +81,8 @@ function ManagePage() {
         </div>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
 

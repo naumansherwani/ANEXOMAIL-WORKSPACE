@@ -10,6 +10,10 @@
  *      one alone is never enough (the rule of RFC 10073 for this pair), and a signature dated in the future is refused (C2SP tlog-cosignature);
  *   5. THIS DEVICE IS A WITNESS: it keeps the newest head it checked; next time it asks the RFC 9162 consistency proof from that head to the
  *      newer one, so it sees for itself that nothing was removed or rewritten in between. A server that shows a SHORTER chain is refused.
+ *   6. A NEW DEVICE (or a private window) has no kept head. It starts from the SECOND chain (SQL E259, his word 22 Dec 08:02): the signed seal of a head on the
+ *      E225 system ledger. The kernel checks both signatures of the seal, recomputes the ledger line to its SHA-256 AND SHA-512, sees that the line names this
+ *      company, this size, this root and this head, and (when the seal is of an older head) checks the RFC 9162 proof up to the head shown. Only then the head is
+ *      kept. A failed seal = no tick; a server without seals yet (before E259) gives an honest "first look", never a block.
  * One failed check = no tick. The door is engine only (server/rust/dnsauth_glue.rs); the answer itself also travels the signed mail. road.
  */
 import { rpc } from "@/lib/rpc";
@@ -19,6 +23,8 @@ import { statementKeys, type AnswerKeys } from "@/lib/answer-verify";
 import { consistencyOk, inclusionOk } from "@/lib/meeting-record";
 
 export const COMPANY_HEAD_PATH = "/company-account-head";
+export const COMPANY_SEAL_PATH = "/company-head-seal";
+export const COMPANY_SEAL_DOMAIN = "anexo-company-head-seal-v1";
 export const COMPANY_HEAD_DOMAIN = "anexo-company-account-head-v1";
 export const COMPANY_LINE_DOMAIN = "anexo-company-account-ledger-v1";
 /** A signature may be at most this many seconds ahead of this device's clock. */
@@ -31,7 +37,13 @@ export type CompanyReceipt = {
 };
 export type WitnessProof = { ok: boolean; reason?: string; same?: boolean; first: number; second: number; first_root: string; second_root: string; proof: string[] };
 export type SeenHead = { size: number; root: string };
-export type ReceiptCheck = { ok: boolean; reason: string | null; witness: "first_look" | "same" | "grown" | null };
+export type ReceiptCheck = { ok: boolean; reason: string | null; witness: "first_look" | "sealed" | "same" | "grown" | null };
+/** The answer of mail.company.seal (SQL company_seal_bootstrap259). */
+export type SealStart = {
+  ok: boolean; reason?: string; org_id: string; same: boolean; proof: string[]; head: { tree_size: number; root: string };
+  seal: { tree_size: number; root: string; head512: string; org256: string; sig: string; kid: string; nonce: string; path: string; text: string };
+  ledger: { seq: number; kind: string; prev_hash: string | null; hash: string; prev_hash512: string | null; hash512: string; text256: string; text512: string };
+};
 
 const enc = new TextEncoder();
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -71,6 +83,40 @@ export function companyHeadOk(k: FullKernel, keys: Pick<AnswerKeys, "edPub" | "p
   return k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "STATEMENT", path: COMPANY_HEAD_PATH, nonce: h.nonce, nowS: ts, skewS: 1, body: enc.encode(h.text), header: h.sig }) === 0;
 }
 
+/** The seal statement the engine signs (equal to SQL company_seal_text259 and dnsauth_core company_seal_text). */
+export function companySealText(org: string, size: number, root: string, head512: string, seq: number, hash: string, hash512: string): string {
+  return `${COMPANY_SEAL_DOMAIN}\n${org}\n${size}\n${root}\n${head512}\n${seq}\n${hash}\n${hash512}`;
+}
+
+/** Check 6 (a new device): the head shown is tied to a signed seal on the E225 system ledger. Every check, or false. */
+export function companySealOk(k: FullKernel, keys: Pick<AnswerKeys, "edPub" | "pqPub" | "kid"> | null, r: CompanyReceipt, s: SealStart | null, nowS: number): boolean {
+  if (!keys || !s || s.ok !== true || !k.sha512Bytes || !s.seal || !s.ledger || !s.head) return false;
+  const { seal, ledger } = s;
+  const h = r.head;
+  if (s.org_id !== r.org_id || s.head.tree_size !== h.tree_size || s.head.root !== h.root) return false;
+  if (!Number.isInteger(seal.tree_size) || seal.tree_size < 1 || seal.tree_size > h.tree_size || !HEX64.test(seal.root) || !HEX128.test(seal.head512)) return false;
+  if (!Number.isInteger(ledger.seq) || ledger.seq < 1 || ledger.kind !== "company.head.seal" || !HEX64.test(ledger.hash) || !HEX128.test(ledger.hash512)) return false;
+  // the seal statement: fixed text, path, nonce, BOTH signatures of this server's key, never from the future
+  if (seal.path !== COMPANY_SEAL_PATH || seal.nonce !== ledger.hash.slice(0, 32)) return false;
+  if (seal.text !== companySealText(r.org_id, seal.tree_size, seal.root, seal.head512, ledger.seq, ledger.hash, ledger.hash512)) return false;
+  const parts = (seal.sig ?? "").split(".");
+  if (parts.length !== 5 || parts[0] !== "v1" || parts[1] !== keys.kid || parts[1] !== seal.kid || !DEC.test(parts[2] ?? "")) return false;
+  const ts = Number(parts[2]);
+  if (ts > nowS + FUTURE_SKEW_S) return false;
+  if (k.answerVerify({ edPub: keys.edPub, pqPub: keys.pqPub, method: "STATEMENT", path: COMPANY_SEAL_PATH, nonce: seal.nonce, nowS: ts, skewS: 1, body: enc.encode(seal.text), header: seal.sig }) !== 0) return false;
+  // the E225 line itself: SHA-256 AND SHA-512 recomputed here, the same line under both, and it names THIS company, size, root and head
+  const prev = ledger.prev_hash ?? "";
+  if (typeof ledger.text256 !== "string" || !ledger.text256.startsWith(`${prev}|${ledger.seq}|company.head.seal|E259|`)) return false;
+  if (ledger.text512 !== `${ledger.prev_hash512 ?? ""}${ledger.text256.slice(prev.length)}`) return false;
+  if (k.sha256Bytes(enc.encode(ledger.text256)) !== ledger.hash || k.sha512Bytes(enc.encode(ledger.text512)) !== ledger.hash512) return false;
+  const t = ledger.text256;
+  if (!t.includes(`"root": "${seal.root}"`) || !t.includes(`"size": ${seal.tree_size},`) || !t.includes(`"head512": "${seal.head512}"`)) return false;
+  if (!t.includes(`"org256": "${k.sha256Bytes(enc.encode(r.org_id))}"`)) return false;
+  // from the sealed head to the head shown
+  if (seal.tree_size === h.tree_size) return seal.root === h.root && seal.head512 === h.head512;
+  return consistencyOk(k, seal.tree_size, h.tree_size, seal.root, h.root, s.proof);
+}
+
 /** Check 5: the head this device saw before is a prefix of the head it sees now. */
 export function witnessOk(k: FullKernel, seen: SeenHead, r: CompanyReceipt, w: WitnessProof | null): "same" | "grown" | null {
   const h = r.head;
@@ -80,14 +126,20 @@ export function witnessOk(k: FullKernel, seen: SeenHead, r: CompanyReceipt, w: W
 }
 
 /** Every check, or none. `seen` = the head this device kept from last time (null on the first look). */
-export function companyReceiptCheck(k: FullKernel, keys: Pick<AnswerKeys, "edPub" | "pqPub" | "kid"> | null, setupId: string, r: CompanyReceipt, nowS: number, seen: SeenHead | null, w: WitnessProof | null): ReceiptCheck {
+export function companyReceiptCheck(
+  k: FullKernel, keys: Pick<AnswerKeys, "edPub" | "pqPub" | "kid"> | null, setupId: string, r: CompanyReceipt, nowS: number, seen: SeenHead | null, w: WitnessProof | null, seal: SealStart | null = null,
+): ReceiptCheck {
   const fail = (reason: string): ReceiptCheck => ({ ok: false, reason, witness: null });
   if (!r || r.ok !== true) return fail(r?.reason === "not_signed_yet" ? "not_signed_yet" : "line");
   if (!keys) return fail("keys");
   if (!companyLineOk(k, setupId, r)) return fail("hash");
   if (!inclusionOk(k, r.h256, r.index, r.head?.tree_size, r.head?.root, r.path)) return fail("proof");
   if (!companyHeadOk(k, keys, r, nowS)) return fail("signature");
-  if (!seen) return { ok: true, reason: null, witness: "first_look" };
+  if (!seen) {
+    // a new device: a seal that is shown must hold; only a server that has no seal yet (before E259) leaves an honest first look
+    if (seal && seal.ok === true) return companySealOk(k, keys, r, seal, nowS) ? { ok: true, reason: null, witness: "sealed" } : fail("seal");
+    return { ok: true, reason: null, witness: "first_look" };
+  }
   const wit = witnessOk(k, seen, r, w);
   if (!wit) return fail("history");
   return { ok: true, reason: null, witness: wit };
@@ -95,7 +147,9 @@ export function companyReceiptCheck(k: FullKernel, keys: Pick<AnswerKeys, "edPub
 
 export function companyReceiptWords(c: ReceiptCheck | null): string {
   if (!c) return "Checking the signed receipt...";
+  if (c.ok && c.witness === "sealed") return "Signed receipt checked on this device and against the system ledger";
   if (c.ok) return c.witness === "grown" || c.witness === "same" ? "Signed receipt checked on this device. Nothing was changed since your last visit." : "Signed receipt checked on this device";
+  if (c.reason === "seal") return "The receipt does not match the system ledger. No tick is shown. Write to resolved@anexomail.com";
   if (c.reason === "not_signed_yet") return "The receipt is being signed. Please try again in a moment.";
   if (c.reason === "history") return "The record on the server does not continue the one this device saw before. No tick is shown. Write to resolved@anexomail.com";
   return "This receipt could not be checked. No tick is shown.";
@@ -137,6 +191,9 @@ export function fetchCompanyReceipt(setup_id: string): Promise<CompanyReceipt> {
 export function fetchWitness(seen_size: number): Promise<WitnessProof> {
   return rpc<WitnessProof>("mail.company.witness", { seen_size: String(seen_size) });
 }
+export function fetchSealStart(size: number): Promise<SealStart> {
+  return rpc<SealStart>("mail.company.seal", { size: String(size) });
+}
 
 /** Fetch and check one receipt; a passed check moves this device's kept head forward. Any failure on the way = no tick. */
 export async function checkCompanyReceipt(setupId: string): Promise<{ check: ReceiptCheck; receipt: CompanyReceipt | null }> {
@@ -147,7 +204,9 @@ export async function checkCompanyReceipt(setupId: string): Promise<{ check: Rec
     const seen = readSeen(receipt.org_id);
     let w: WitnessProof | null = null;
     if (seen && seen.size < receipt.head.tree_size) w = await fetchWitness(seen.size);
-    const check = companyReceiptCheck(k, keys, setupId, receipt, Math.floor(Date.now() / 1000), seen, w);
+    // a new device starts from the seal on the system ledger; a door that is not there yet (before E259) answers nothing and leaves an honest first look
+    const seal = seen ? null : await fetchSealStart(receipt.head.tree_size).catch(() => null);
+    const check = companyReceiptCheck(k, keys, setupId, receipt, Math.floor(Date.now() / 1000), seen, w, seal);
     if (check.ok) writeSeen(receipt.org_id, { size: receipt.head.tree_size, root: receipt.head.root });
     return { check, receipt };
   } catch {

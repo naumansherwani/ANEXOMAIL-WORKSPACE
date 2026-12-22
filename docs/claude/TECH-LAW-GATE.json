@@ -20436,7 +20436,7 @@
   {
    "id": "BL-AWAM-AUTH-128",
    "file": "server/rust/dnsauth_glue.rs",
-   "must": "matches!(proc, \"mail.company.offer\" | \"mail.company.check\" | \"mail.company.create\" | \"mail.company.state\" | \"mail.company.retry\" | \"mail.company.receipt\" | \"mail.company.witness\")",
+   "must": "matches!(proc, \"mail.company.offer\" | \"mail.company.check\" | \"mail.company.create\" | \"mail.company.state\" | \"mail.company.retry\" | \"mail.company.receipt\" | \"mail.company.witness\" | \"mail.company.seal\")",
    "status": "ok",
    "why": "the five doors live in the installed dnsauth module (the installer never replaces the live main.rs)"
   },
@@ -20635,6 +20635,83 @@
    "must": "perform pg_temp.e258_ok(public.company_signin_pre257(gen_random_uuid(), gen_random_uuid(), null) = 'package_not_business', 'REFUSED BY THE DATABASE: the sign-in switch for a company without a Business package');",
    "status": "ok",
    "why": "AUTH-S1-R15: the package gate is the database's"
+  },
+  {
+   "id": "BL-AWAM-AUTH-157",
+   "file": "docs/cursor-work/sql/E259_company_head_seal_bootstrap.sql",
+   "must": "sq := public.org_ledger_append225('company.head.seal', 'E259', public.company_seal_payload259(p_org, h.tree_size, h.root, h.head512, h.kid));",
+   "status": "ok",
+   "why": "AUTH-S1-R17: every signed head is sealed on the E225 system ledger"
+  },
+  {
+   "id": "BL-AWAM-AUTH-158",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "let Some(sig) = crate::ansign_glue::sign_statement(\"/company-head-seal\", &nonce, mine.as_bytes()) else { return false };",
+   "status": "ok",
+   "why": "AUTH-S1-R18: the engine signs the seal with both keys"
+  },
+  {
+   "id": "BL-AWAM-AUTH-159",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "Some(format!(\"anexo-company-head-seal-v1\\n{org}\\n{size}\\n{root}\\n{head512}\\n{seq}\\n{hash}\\n{hash512}\"))",
+   "status": "ok",
+   "why": "AUTH-S1-R18: the seal text is rebuilt from checked parts"
+  },
+  {
+   "id": "BL-AWAM-AUTH-160",
+   "file": "docs/cursor-work/sql/E259_company_head_seal_bootstrap.sql",
+   "must": "return jsonb_build_object('ok', false, 'reason', 'already_signed', 'tree_size', p_size);",
+   "status": "ok",
+   "why": "AUTH-S1-R19: equivocation refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-161",
+   "file": "docs/cursor-work/sql/E259_company_head_seal_bootstrap.sql",
+   "must": "if l.seq is null or l.kind <> 'company.head.seal' or l.hash <> s.ledger_hash or l.hash512 <> s.ledger_hash512 then return jsonb_build_object('ok', false, 'reason', 'ledger_differs'); end if;",
+   "status": "ok",
+   "why": "AUTH-S1-R20: the clean start fails closed"
+  },
+  {
+   "id": "BL-AWAM-AUTH-162",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "\"mail.company.seal\" => company_seal_start(org, me, &g(\"size\")).await,",
+   "status": "ok",
+   "why": "AUTH-S1-R20: the clean start door"
+  },
+  {
+   "id": "BL-AWAM-AUTH-163",
+   "file": "src/lib/company-receipt.ts",
+   "must": "if (k.sha256Bytes(enc.encode(ledger.text256)) !== ledger.hash || k.sha512Bytes(enc.encode(ledger.text512)) !== ledger.hash512) return false;",
+   "status": "ok",
+   "why": "AUTH-S1-R21: the kernel recomputes the E225 line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-164",
+   "file": "src/lib/company-receipt.ts",
+   "must": "if (seal && seal.ok === true) return companySealOk(k, keys, r, seal, nowS) ? { ok: true, reason: null, witness: \"sealed\" } : fail(\"seal\");",
+   "status": "ok",
+   "why": "AUTH-S1-R22: a failed seal is no tick"
+  },
+  {
+   "id": "BL-AWAM-AUTH-165",
+   "file": "docs/cursor-work/sql/CHECK_E259.sql",
+   "must": "not exists (select 1 from public.company_seal_drift259())",
+   "status": "ok",
+   "why": "AUTH-S1-R23: seal census"
+  },
+  {
+   "id": "BL-AWAM-AUTH-166",
+   "file": "src/routes/auth.tsx",
+   "must": "{founderLogin ? null : <SiteFooter />}",
+   "status": "ok",
+   "why": "AUTH-S1-R24: the stack footer on the sign-in page, never on the founder sign-in"
+  },
+  {
+   "id": "BL-AWAM-AUTH-167",
+   "file": "src/routes/trial-ended.tsx",
+   "must": "<SiteFooter />",
+   "status": "ok",
+   "why": "AUTH-S1-R24: the stack footer on every public page"
   }
  ]
 }
