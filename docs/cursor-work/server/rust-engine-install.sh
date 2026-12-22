@@ -341,6 +341,17 @@ for m in mods:
     have_pub=(not c["public"]) or ((g+"::public_owns(") in s)
     have_route=(not c.get("route_marker")) or (c["route_marker"] in s)
     have_guard=(not c.get("guard_marker")) or (c["guard_marker"] in s)
+    # NEED-MODS ON AN INSTALLED MODULE (22 Dec 2026, root fix of the AW-WIMSE build fail): a module that is already
+    # joined may later need a new helper module (billx -> wimse_core + wimse_glue). Before, the `mod` lines of need_mods
+    # were added ONLY on the first install, so the build broke with "unresolved crate::wimse_glue". Now every missing
+    # need_mods line is added right above `mod <m>_core;` also when the module itself is already joined (idempotent).
+    if have_mod:
+        miss=[n for n in c.get("need_mods", []) if ("mod %s;"%n) not in s]
+        if miss:
+            anc=re.search(r'^mod %s_core;'%re.escape(m), s, re.M) or re.search(r'^mod %s;'%re.escape(g), s, re.M)
+            if not anc: print("PATCH FAIL: `mod %s_core;` nahi mila (need_mods ke liye)"%m); sys.exit(4)
+            s=s[:anc.start()]+"".join("mod %s;\n"%n for n in miss)+s[anc.start():]
+            changed.append(c["label"]+" (need_mods: "+", ".join(miss)+")")
     if have_mod and have_auth and have_pub and have_route and have_guard:
         print("main.rs: %s pehle se judi hai"%c["label"]); continue
     only_extras = have_mod and have_auth and have_pub and (not have_route or not have_guard)

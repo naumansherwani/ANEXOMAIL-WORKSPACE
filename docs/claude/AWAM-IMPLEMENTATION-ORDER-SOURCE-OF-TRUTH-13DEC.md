@@ -573,3 +573,11 @@ His 22 Dec word: update the blueprint until nothing remains, and say what comes 
 Parked by his word, not in this order: Managed Move-In and the migrator (April or May 2027). Receipt and grace mails come with the Hub mailbox phase. ORG-S2 write doors, signed heads, receipts and risk scan are in code, not seen live (needs a second real member). AWL-9 is his legal word.
 
 STANDING RULE (his 22 Dec 2026 06:41 word): the P1..P11 status table of docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md comes in every awam reply; a phase is GREEN only at 100% (nothing remains).
+
+## FOOTER PROMISES, 22 Dec 2026 (his 08:35 word: footer first), STATE AND ORDER (no new number)
+| Promise | Who gets it | State |
+|---|---|---|
+| RFC 9421 + RFC 9530 signed answers | Business and above | GREEN (his paste + my live Chrome, 22 Dec 09:21) |
+| WIMSE between our own programs | every checkout (server side) | Polar engine side installed by his paste (observe mode); awam engine sender waits for the next WEB line (Rust step failed, installer fixed) |
+| RFC 9980 post-quantum mail keys | Business Premium and Business Max only | SQL E260 GREEN (16 of 16); Rust doors with the next WEB line; screen demo shown; then PQC-N1..N5 in docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md (browser key making, signature check, mail locking, WKD for Max) |
+After the footer promises, the order goes on strictly: P9 S2 AW-RENAME, S3, AUTH-76, then ORG-S3, ORG-S4 (his word: TARTEEB STRICTLY FOLLOW).

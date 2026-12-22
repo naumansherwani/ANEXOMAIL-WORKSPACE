@@ -16,3 +16,12 @@ The post-quantum OpenPGP (RFC 9980) public key directory of a company mailbox. O
 
 HONEST LIMITS: no screen yet (UI law: his demo first); making the key in the browser is the next step; the self signatures of the key are checked for place and version, their
 cryptographic check (ML-DSA-65+Ed25519) comes with the key maker; mail is not yet encrypted with these keys (the directory is the first part); a public WKD web address is the Max extra, later.
+
+## 22 Dec 2026 10:2x PKT, his word: "SAB LIKHO REPO MAIN", the RFC 9980 road in order (plan, no gate id until code)
+Installed on his server today: SQL E260 = GREEN (CHECK_E260 16 of 16, his paste). The Rust doors (mail.pqc.*) were NOT installed: the Rust step failed on his server (cause below, fixed in the installer), so they come with the next WEB line.
+Screen demo shown (UI law): docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-22DEC.html (Settings > Mail security > Post-quantum mail key; states no key, checking, active, refused, revoked; Business sees the database's own refusal words). Code only after his word.
+PQC-N1 Screen (after his word on the demo): the Settings page over mail.pqc.list / publish / revoke, Premium and Max only, plain words from pqc_reason_words260.
+PQC-N2 Make the key in the browser: a SEPARATE lazy Rust WASM file loaded only on this page (the slim kernel stays small), ML-DSA-65 + Ed25519 primary, ML-KEM-768 + X25519 subkey, the private key kept on the device only.
+PQC-N3 Check the key's own signatures cryptographically on the server (today place and version only).
+PQC-N4 Lock outgoing mail with the recipient's key (RFC 9980 PKESK v6 with ML-KEM + X25519, SEIPD v2) and open incoming mail on the device.
+PQC-N5 Business Max: publish keys at the standard web address for other mail systems (WKD).
