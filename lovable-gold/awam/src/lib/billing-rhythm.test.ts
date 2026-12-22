@@ -101,7 +101,7 @@ describe("Business Max billing rhythm", () => {
     }
     expect(r("src/routes/app.billing.tsx")).toContain("<BillingDays />");
     expect(r("src/routes/app.settings.appearance.tsx")).toContain("<BillingDaySettings />");
-    expect(r("src/components/site/MaxRhythm.tsx")).toContain("requireSignIn");
+    expect(r("src/components/site/MaxRhythm.tsx")).not.toContain("requireSignIn"); // his 05:12 word: Max goes straight to the Polar checkout
     expect(r("src/routes/app.tsx")).toContain('stop_reason === "paid_until_passed"');
     expect(r("src/routes/trial-ended.tsx")).toContain("Your paid period has ended");
     expect(r("src/routes/app.tsx")).toContain("<BillingAlertBanner />"); // the reminder shows inside the app, on every page

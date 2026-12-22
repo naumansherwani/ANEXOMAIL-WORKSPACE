@@ -182,3 +182,7 @@ Allow plan changes OFF, Allow unit changes OFF, Allow seat management OFF, Allow
 - Billing Policy Max section = only his words: one dropdown, Every 3 months first, Every 6 months second, the card price changes, features the same, only the period line changes. My invented renewal sentence ("the next period is the other length, confirm and pay from Billing") and the "three billing cycles / over twelve months" lines are REMOVED by his word ("YEH LINES FALSE HAI").
 - The original Anexomail logo on every public page (Billing Policy and Privacy now carry the site menu with the logo).
 - Repo note (his "yeh dono add kero"): renewal = monthly renews by itself at Polar; trial = rebuilt last, launch only when everything is ready.
+
+## HIS 22 Dec 05:12 WORD (STANDING)
+- Unpaid (grace days or frozen): the CURRENT plan card shows a GREEN TICK and PAY NOW; packages below show DOWNGRADE, packages above show UPGRADE (Basic gets Upgrade options; Pro and above get Downgrade on smaller ones).
+- The Business Max checkout goes straight to the Polar checkout like every other package, never to the signup page first (the earlier "sign in first" rule is withdrawn). A visitor has no history; when the paid intent is claimed by an account, the switch-on still refuses a broken alternation.

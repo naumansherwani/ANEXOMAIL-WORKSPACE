@@ -216,9 +216,10 @@ function BillingPolicyPage() {
           <li>
             <strong className="text-foreground">While frozen</strong> you can still sign in and nothing is deleted.
             Incoming mail is kept safe for you. Mail and every app stay closed; anything you click shows{" "}
-            <em>&ldquo;Please pay your bill and continue your services.&rdquo;</em> Only Billing opens: your own
-            package shows <strong className="text-foreground">Pay now</strong>, and the smaller packages show{" "}
-            <strong className="text-foreground">Downgrade</strong>. As soon as the bill is paid, everything opens again.
+            <em>&ldquo;Please pay your bill and continue your services.&rdquo;</em> Only Billing opens: your current
+            package shows a green tick and <strong className="text-foreground">Pay now</strong>, smaller packages
+            show <strong className="text-foreground">Downgrade</strong> and bigger ones{" "}
+            <strong className="text-foreground">Upgrade</strong>. As soon as the bill is paid, everything opens again.
           </li>
         </ul>
       </section>

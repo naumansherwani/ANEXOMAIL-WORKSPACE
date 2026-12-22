@@ -93,8 +93,8 @@ export function MaxRhythmCheckout({
   }
   return (
     <div className={className}>
-      {/* A rhythm needs a signed-in account (the server refuses a visitor), so a visitor is sent to create an account first. */}
-      <CheckoutButton productKey={rhythmById(rhythm).productKey} source={`${source}:business_max:${rhythm}`} requireSignIn />
+      {/* His 22 Dec 05:12 word: a visitor goes straight to the Polar checkout like every package. */}
+      <CheckoutButton productKey={rhythmById(rhythm).productKey} source={`${source}:business_max:${rhythm}`} />
     </div>
   );
 }

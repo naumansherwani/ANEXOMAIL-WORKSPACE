@@ -152,7 +152,7 @@ begin
     return;
   end if;
   if _user is null then
-    raise exception 'rhythm_blocked: a Business Max 3-month or 6-month period needs a signed-in account' using errcode = 'P0E56';
+    return;   -- his 22 Dec 05:12 word: a visitor goes straight to the Polar checkout like every package; a new buyer has no history, the switch-on checks the alternation
   end if;
   v_last := public.max_rhythm_last256(_user);
   if not public.max_rhythm_next_ok256(v_last, _cycle) then
@@ -519,12 +519,17 @@ begin
   if tg_op = 'UPDATE' and (new.user_id, new.product_key, new.product_id, new.billing_cycle, new.plan) is not distinct from (old.user_id, old.product_key, old.product_id, old.billing_cycle, old.plan) then
     return new;
   end if;
-  if new.user_id is null then
-    raise exception 'rhythm_blocked: a Business Max 3-month or 6-month period needs a signed-in account' using errcode = 'P0E56';
-  end if;
   v_want := case v_key when 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH' then 'quarterly' else 'six_monthly' end;
+  if new.user_id is null and tg_op = 'INSERT' and new.product_key is not distinct from v_key and new.billing_cycle is distinct from v_want then
+    new.billing_cycle := v_want;   -- the old guest door (billing_guest_intent_open) writes no cycle: the product itself says how long the period is
+  end if;
   if new.product_key is distinct from v_key or new.billing_cycle is distinct from v_want or new.plan is distinct from 'business_max' or new.kind is distinct from 'plan' then
     raise exception 'rhythm_blocked: the key, the plan and the cycle of this product must agree' using errcode = 'P0E56';
+  end if;
+  -- his 22 Dec 05:12 word: a visitor's Max checkout goes straight to Polar like every other package (no signup page first).
+  -- A visitor has no history, and when his paid intent is claimed by an account the switch-on (max_rhythm_apply256) still refuses a broken alternation.
+  if new.user_id is null or (tg_op = 'UPDATE' and old.user_id is null) then
+    return new;
   end if;
   v_last := public.max_rhythm_last256(new.user_id);
   if not public.max_rhythm_next_ok256(v_last, new.billing_cycle) then
@@ -1349,7 +1354,7 @@ begin
     -- side doors: the product id under a wrong key, a guest, a cycle that belongs to nobody
     foreach v_t in array array[
       format($f$insert into public.billing_intents (user_id, kind, plan, product_key, product_id, amount_expected, billing_cycle) values (%L, 'plan', 'business_max', null, 'ca01ff21-45fb-4293-bbbc-0ad8026a9ae4', 1, 'monthly')$f$, u),
-      $f$insert into public.billing_intents (user_id, kind, plan, product_key, product_id, amount_expected, billing_cycle) values (null, 'plan', 'business_max', 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH', '5463349a-5ac6-4f41-8247-6fcba43b75c7', 1, 'six_monthly')$f$,
+      $f$insert into public.billing_intents (user_id, kind, plan, product_key, product_id, amount_expected, billing_cycle) values (null, 'plan', 'pro', 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH', '5463349a-5ac6-4f41-8247-6fcba43b75c7', 1, 'six_monthly')$f$,
       format($f$insert into public.billing_intents (user_id, kind, plan, product_key, product_id, amount_expected, billing_cycle) values (%L, 'plan', 'basic', 'POLAR_PRODUCT_PLAN_BASIC_MONTHLY', 'x', 1, 'quarterly')$f$, u)] loop
       begin
         execute v_t;
@@ -1358,6 +1363,14 @@ begin
       end;
       perform pg_temp.e256_ok(got like 'rhythm_blocked%', 'REFUSAL: side door: ' || got);
     end loop;
+    -- a visitor (no account yet) may open a Max 3-month checkout like every package; only the wall's own refusal would stop it
+    begin
+      insert into public.billing_intents (user_id, kind, plan, product_key, product_id, amount_expected, billing_cycle)
+      values (null, 'plan', 'business_max', 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH', 'ca01ff21-45fb-4293-bbbc-0ad8026a9ae4', 1, 'quarterly');
+      got := 'opened';
+    exception when others then got := sqlerrm;
+    end;
+    perform pg_temp.e256_ok(got not like 'rhythm_blocked%', 'a visitor goes straight to the checkout: ' || got);
     -- ten refusals, one line
     select count(*) into tot from public.max_billing_events256 where kind = 'refused';
     for n in 1 .. 10 loop

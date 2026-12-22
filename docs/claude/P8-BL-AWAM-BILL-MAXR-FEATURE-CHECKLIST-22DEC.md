@@ -80,3 +80,6 @@ P8-71 app.billing.tsx frozen Billing: smaller packages Downgrade. (gate id BL-AW
 P8-72 billing-policy.tsx the original Anexomail logo and menu on the Billing Policy page (his 05:00 word: logo on every page). (gate id BL-AWAM-BILL-MAXR-72)
 P8-73 privacy.tsx the original Anexomail logo and menu on the Privacy page. (gate id BL-AWAM-BILL-MAXR-73)
 P8-74 billing-policy.tsx the policy says his grace and freeze rule. (gate id BL-AWAM-BILL-MAXR-74)
+P8-75 app.billing.tsx unpaid (grace or frozen): green tick on the current plan and Pay now; smaller Downgrade, bigger Upgrade. (gate id BL-AWAM-BILL-MAXR-75)
+P8-76 billpub_glue.rs a visitor's Max checkout goes to Polar like every package, never to the signup page. (gate id BL-AWAM-BILL-MAXR-76)
+P8-77 E256_max_billing_rhythm.sql a visitor's Max intent opens (cycle taken from the product); the switch-on still checks the alternation. (gate id BL-AWAM-BILL-MAXR-77)

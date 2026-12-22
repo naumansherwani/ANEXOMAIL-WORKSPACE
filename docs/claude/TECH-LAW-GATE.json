@@ -19960,9 +19960,9 @@
   {
    "id": "BL-AWAM-BILL-MAXR-31",
    "file": "server/rust/billpub_glue.rs",
-   "must": "return fail(409, \"sign_in_first\", \"Please create your account or sign in first, then choose your Business Max billing period.\");",
+   "must": "a visitor's Business Max checkout goes straight to Polar",
    "status": "ok",
-   "why": "MAXR a visitor without an account can not buy a rhythm (the period is tied to a company from the first second)"
+   "why": "his 22 Dec 05:12 word: a visitor's Max checkout goes to Polar like every package; the switch-on still checks the alternation (re-pointed openly; the earlier sign-in-first rule is withdrawn by his word)"
   },
   {
    "id": "BL-AWAM-BILL-MAXR-32",
@@ -20240,9 +20240,9 @@
   {
    "id": "BL-AWAM-BILL-MAXR-71",
    "file": "src/routes/app.billing.tsx",
-   "must": "label=\"Downgrade\"",
+   "must": "smaller packages Downgrade, bigger ones Upgrade",
    "status": "ok",
-   "why": "frozen Billing: smaller packages Downgrade"
+   "why": "his 05:12 word: unpaid Billing: current plan green tick and Pay now, smaller Downgrade, bigger Upgrade (re-pointed openly)"
   },
   {
    "id": "BL-AWAM-BILL-MAXR-72",
@@ -20264,6 +20264,27 @@
    "must": "If a payment is late: 3 grace days, never closed",
    "status": "ok",
    "why": "the policy says his grace and freeze rule"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-75",
+   "file": "src/routes/app.billing.tsx",
+   "must": "<Check className=\"size-4\" aria-hidden=\"true\" />",
+   "status": "ok",
+   "why": "unpaid: green tick on the current plan"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-76",
+   "file": "server/rust/billpub_glue.rs",
+   "must": "a visitor's Business Max checkout goes straight to Polar",
+   "status": "ok",
+   "why": "Max checkout goes to Polar like every package, not to the signup page"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-77",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "if new.user_id is null or (tg_op = 'UPDATE' and old.user_id is null) then",
+   "status": "ok",
+   "why": "a visitor's Max intent opens; the switch-on still checks the alternation"
   }
  ]
 }

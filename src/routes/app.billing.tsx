@@ -18,7 +18,6 @@ import { ComingSoonChip } from "@/components/site/ComingSoon";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Ban,
   Check,
   ChevronDown,
   ChevronUp,
@@ -35,6 +34,7 @@ import { ManageBilling } from "@/components/app/billing/ManageBilling";
 import { PaymentReceipts } from "@/components/app/billing/PaymentReceipts";
 import { BillingDays } from "@/components/app/billing/BillingDays";
 import { useAccountState } from "@/lib/trial";
+import { useBillingRhythm } from "@/lib/billing-rhythm";
 import { CheckoutButton } from "@/components/site/PlanCheckoutButton";
 import { Button } from "@/components/ui/button";
 import { gbp, useInvoices, useSubscription } from "@/lib/billing-platform";
@@ -180,7 +180,7 @@ function PlanCard({
    * a checkout.
    */
   onConvert?: (planId: string, name: string) => void;
-  /** His 22 Dec 2026 04:49 word: a frozen workspace shows Pay now on its own package and Downgrade on the others. */
+  /** His 22 Dec 2026 words (04:49, 05:12): unpaid = the current plan shows a green tick and Pay now; smaller packages Downgrade, bigger ones Upgrade. */
   frozen?: boolean;
 }) {
   const isCurrent = !onConvert && currentPlanId === planId;
@@ -246,27 +246,17 @@ function PlanCard({
       {/* CTA */}
       <div className="mt-5">
         {frozen && isCurrent ? (
-          <CheckoutButton
-            productKey={productKey}
-            label="Pay now"
-            source={`billing:paynow:${planId}`}
-            className="h-9 rounded-xl py-0 text-[12px]"
-          />
-        ) : frozen && label === "Downgrade" ? (
-          <CheckoutButton
-            productKey={productKey}
-            label="Downgrade"
-            source={`billing:frozen-downgrade:${planId}`}
-            className="h-9 rounded-xl py-0 text-[12px]"
-            changePlan
-          />
-        ) : frozen ? (
-          <div
-            className="flex h-9 cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-border text-[12px] font-semibold text-muted-foreground"
-            aria-disabled="true"
-          >
-            <Ban className="size-3.5" aria-hidden="true" />
-            Pay your bill first
+          <div className="space-y-2">
+            <div className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 text-[12px] font-semibold text-emerald-400">
+              <Check className="size-4" aria-hidden="true" />
+              Current plan
+            </div>
+            <CheckoutButton
+              productKey={productKey}
+              label="Pay now"
+              source={`billing:paynow:${planId}`}
+              className="h-9 rounded-xl py-0 text-[12px]"
+            />
           </div>
         ) : isCurrent ? (
           <div className="flex h-9 items-center justify-center rounded-xl border border-border text-[12px] font-semibold text-muted-foreground">
@@ -317,7 +307,11 @@ function WorkspaceBilling() {
   const sub = useSubscription();
   // His 22 Dec 2026 04:49 word: after the 3 grace days the workspace is frozen; Billing stays open with Pay now and Downgrade.
   const accountState = useAccountState();
-  const frozen = accountState.data?.state === "expired" && accountState.data?.stop_reason === "paid_until_passed";
+  const rhythm = useBillingRhythm(true);
+  const graceLevel = rhythm.data?.ok ? (rhythm.data.alert ?? "none") : "none";
+  // unpaid = in the 3 grace days or frozen: the current plan shows a green tick and Pay now (his 05:12 word)
+  const frozen =
+    (accountState.data?.state === "expired" && accountState.data?.stop_reason === "paid_until_passed") || graceLevel.startsWith("grace");
   const invoices = useInvoices();
 
   // Current plan display name for the header card (Personal packages are retired: only the Business ladder names exist)
