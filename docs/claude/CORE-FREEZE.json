@@ -16,7 +16,7 @@
   "server/rust/mailx_core.rs": "db6f3fabb41d2aae28f8f05a6a26e00ffd1ade3434ea4d458b2c9ce478e17e5e",
   "server/rust/mailx_glue.rs": "a0b889cf231d1f851cf861eea5571554808694c03e76d0a855a49f06ed202cc1",
   "server/storage/mount-box.sh": "b5fb419dbd77dc1ca3f6ce746ad410380d9aa71da3af65bdfe6792ee66e7ffc2",
-  "src/components/app/compose/ComposeStudio.tsx": "0d3e353916689ef875e3847c6bd2cafee3f38cc8fb8016c697a6a39807b464cc",
+  "src/components/app/compose/ComposeStudio.tsx": "ae161eeec7ecc41fc69cae9d2dc991dc66b7ffe1514ad728e9d1c5d46ae86cfb",
   "src/components/app/compose/FileContextCard.tsx": "933ddd2500f6648b6dcc6a54a7e2d8a877708957a7b4ca2465dc4b237f4753af",
   "src/components/app/compose/GhostTextArea.tsx": "334813a5117f97ee16ac562b78467400af68aad76540c5f2cfe1d3f830889225",
   "src/components/app/compose/OutcomesBar.tsx": "7bc378b478e7ba7787ed67ca64ca62adf585e1e836e67573aba9b637af461d77",

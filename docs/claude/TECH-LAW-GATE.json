@@ -21734,6 +21734,34 @@
    "must": "create or replace function public.mail_max_property263",
    "status": "ok",
    "why": "property sweep of the pure rules (his 23 Dec 2026 00:37 and 01:12 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-314",
+   "file": "src/components/app/ComposeOverlay.tsx",
+   "must": "fixed z-50 flex flex-col overflow-y-auto border-border bg-popover shadow-2xl",
+   "status": "ok",
+   "why": "compose window is a solid colour on every package (his 23 Dec 2026 01:46 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-315",
+   "file": "src/components/app/compose/ComposeStudio.tsx",
+   "must": "sticky bottom-0 z-10 -mx-ax-4 border-t border-border bg-popover px-ax-4 py-2.5",
+   "status": "ok",
+   "why": "compose send bar solid, no glass, every package (his 23 Dec 2026 01:46 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-316",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "[data-ax-field]{flex-direction:row;align-items:center",
+   "status": "ok",
+   "why": "Business Max compose clean rows like the founder compose, pattern only (his 23 Dec 2026 01:46 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-317",
+   "file": "src/lib/compose-look.test.ts",
+   "must": "every feature of the compose stays",
+   "status": "ok",
+   "why": "compose look test keeps every compose feature (his 23 Dec 2026 01:46 word)"
   }
  ]
 }

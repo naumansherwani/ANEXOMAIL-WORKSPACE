@@ -49,3 +49,9 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MAX CARD PROMISES: mail_max_promise263 reads every Max card line from the data that keeps it; CHECK_E263 fails if one has no data. Gate 311. Signed heads 312, property sweep 313.
 - NEW SQL FILE OF THIS PHASE: docs/cursor-work/sql/E263_max_mailbox_views.sql with docs/cursor-work/sql/CHECK_E263.sql (MBX-P3..P6, the Max card promises, signed heads).
 - NEW KERNEL MODULE OF THIS PHASE: web-wasm/src/mailkey.rs (mailkey@1, MBX-P2).
+
+## Compose window look (his 23 Dec 2026 01:46 word): IN CODE
+- MBX-C1 Every package: the compose window is a solid colour (ComposeOverlay bg-popover); the page behind no longer shows through. Gate id BL-AWAM-AUTH-314.
+- MBX-C2 Every package: the send bar is solid, no glass (ComposeStudio bg-popover). Gate id BL-AWAM-AUTH-315.
+- MBX-C3 Business Max: the compose takes the clean founder pattern (rows with the label on the left, borderless fields, message without a box, solid footer, blue Send), CSS in max-skin-pure.ts maxComposeCss. Gate id BL-AWAM-AUTH-316.
+- MBX-C4 Every compose feature stays (test compose-look.test.ts). Gate id BL-AWAM-AUTH-317.

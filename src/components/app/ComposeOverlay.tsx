@@ -34,8 +34,11 @@ export function ComposeOverlay({
   return (
     <aside
       aria-label="New email"
+      data-ax-compose="overlay"
       className={cn(
-        "ax-in fixed z-50 flex flex-col overflow-y-auto border-border bg-card shadow-2xl",
+        // his 23 Dec 01:46 word: the text of the page behind showed through the compose window on every package
+        // (bg-card is see-through glass in the package looks). bg-popover is a solid colour in every look.
+        "ax-in fixed z-50 flex flex-col overflow-y-auto border-border bg-popover shadow-2xl",
         // Phone (Rule 19): poori screen (dvh + safe-area), keyboard khule to bhi Send nazar aaye. Minimise = nav ke upar patti.
         "inset-x-0 w-full pb-[env(safe-area-inset-bottom,0px)] sm:inset-x-auto sm:bottom-6 sm:right-4 sm:w-[min(34rem,calc(100vw-2rem))] sm:rounded-2xl sm:border sm:pb-0",
         minimised

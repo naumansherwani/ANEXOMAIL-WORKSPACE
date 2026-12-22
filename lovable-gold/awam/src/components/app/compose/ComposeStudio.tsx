@@ -571,7 +571,7 @@ export function ComposeStudio({
     >
       <div className={cn("mx-auto flex w-full flex-col gap-ax-3", zen && "max-w-3xl")}>
         {/* identity + language */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-ax-meta="">
           {(identities.data?.identities.length ?? 0) > 1 ? (
             <div className="flex items-center gap-1.5">
               <span
@@ -622,7 +622,7 @@ export function ComposeStudio({
           </button>
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5" data-ax-field="">
           <Label htmlFor="studio-to">To</Label>
           <Input
             id="studio-to"
@@ -637,30 +637,33 @@ export function ComposeStudio({
             onChange={(e) => setTo(e.target.value)}
             placeholder="name@company.com"
           />
+          {/* his 23 Dec 01:46 word: the compose window looks clean; the Cc / Bcc link sits in the To row (same place for every package, below the field; Business Max shows it at the right of the row). */}
+          {!showMore ? (
+            <button
+              type="button"
+              onClick={() => setShowMore(true)}
+              data-ax-ccbtn=""
+              className="ax-press ax-hit self-start text-[11px] font-semibold text-steel underline-offset-4 hover:underline"
+            >
+              Add Cc / Bcc
+            </button>
+          ) : null}
         </div>
 
         {showMore ? (
-          <div className="grid gap-ax-2 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
+          <div className="grid gap-ax-2 sm:grid-cols-2" data-ax-cc="">
+            <div className="flex flex-col gap-1.5" data-ax-field="">
               <Label htmlFor="studio-cc">Cc</Label>
               <Input id="studio-cc" value={cc} onChange={(e) => setCc(e.target.value)} />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5" data-ax-field="">
               <Label htmlFor="studio-bcc">Bcc</Label>
               <Input id="studio-bcc" value={bcc} onChange={(e) => setBcc(e.target.value)} />
             </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowMore(true)}
-            className="ax-press ax-hit self-start text-[11px] font-semibold text-steel underline-offset-4 hover:underline"
-          >
-            Add Cc / Bcc
-          </button>
-        )}
+        ) : null}
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5" data-ax-field="">
           <Label htmlFor="studio-subject">Subject</Label>
           <div className="flex gap-2">
             <Input
@@ -818,7 +821,7 @@ export function ComposeStudio({
         ) : null}
 
         {/* Phase 12A — inline word prediction (ghost text). Composer wahi hai. */}
-        <div className="emo-over">
+        <div className="emo-over" data-ax-body="">
         <GhostTextArea
           id="studio-body"
           ref={bodyRef}
@@ -1123,7 +1126,7 @@ export function ComposeStudio({
           </ul>
         )}
 
-        <p className="text-[10px] text-steel">
+        <p className="text-[10px] text-steel" data-ax-hint="">
           <span className="sm:hidden">{stats.words} words · </span>
           <span className="[@media(pointer:coarse)]:hidden">⌘↵ send · </span>
           held {UNDO_HOLD_SECONDS}s on the server so you can still stop it
@@ -1131,12 +1134,14 @@ export function ComposeStudio({
 
         {/* Phone par Send hamesha nazar aaye (keyboard khulne par bhi): overlay mein neeche chipki patti. */}
         <div
+          data-ax-sendbar=""
           className={cn(
             "flex flex-wrap items-center gap-ax-2",
             variant === "overlay" &&
               !zen &&
               // his 19 Nov 14:21: the Send bar stays visible on EVERY width (it used to go static on sm+ and fell below the panel fold, cut off)
-              "sticky bottom-0 z-10 -mx-ax-4 border-t border-border bg-card/95 px-ax-4 py-2.5 backdrop-blur",
+              // his 23 Dec 01:46 word: nothing behind may show through (every package): a solid panel colour, no glass.
+              "sticky bottom-0 z-10 -mx-ax-4 border-t border-border bg-popover px-ax-4 py-2.5",
           )}
         >
           <Button type="submit" className="ax-press ax-tap" disabled={busy}>

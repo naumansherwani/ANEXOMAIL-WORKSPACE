@@ -90,7 +90,42 @@ export function maxSkinCss(): string {
     `${SCOPE} .axmx-tile svg{width:17px;height:17px;stroke-width:1.7}`,
     `${SCOPE} .axmx-tile-lg{width:32px;height:32px;border-radius:9px}`,
     `${SCOPE} .axmx-tile-lg svg{width:20px;height:20px}`,
+    // HIS WORD 23 Dec 2026 01:46: the Max compose window takes the clean look of the founder compose (pattern only, nothing imported):
+    // one solid panel, From/To/Subject as single rows with the label on the left and a borderless field, the message area without a box,
+    // a solid footer with the blue Send button. Every compose feature stays exactly as it is; only the look changes.
+    ...maxComposeCss(),
   ].join("\n");
+}
+
+/** The Business Max compose window, clean rows like the founder compose (pattern only). Attribute selectors only, Max scope only. */
+export const MAX_COMPOSE = '[data-ax-compose="overlay"]';
+export function maxComposeCss(): string[] {
+  const C = `${SCOPE} ${MAX_COMPOSE}`;
+  const line = "rgba(143,184,255,.13)";
+  return [
+    `${C}{background:#0B1630;border-color:rgba(143,184,255,.24);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 3px rgba(95,168,255,.07)}`,
+    `${C} > header{position:sticky;top:0;z-index:20;background:#0B1630;padding:12px 14px 12px 18px;border-bottom-color:${line}}`,
+    `${C} form{padding:0;gap:0;background:#0B1630}`,
+    `${C} form > div{gap:0}`,
+    `${C} [data-ax-meta]{padding:10px 18px;border-bottom:1px solid ${line}}`,
+    `${C} [data-ax-field]{flex-direction:row;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-bottom:1px solid ${line};transition:background .15s}`,
+    `${C} [data-ax-field]:focus-within{background:rgba(95,168,255,.06)}`,
+    `${C} [data-ax-field] > label{width:64px;flex:none;margin:0;font-size:13px;font-weight:600;color:#9FB3D6}`,
+    `${C} [data-ax-field]:focus-within > label{color:#8FB8FF}`,
+    `${C} [data-ax-field] > div{flex:1;min-width:0;align-items:center}`,
+    `${C} [data-ax-field] input{flex:1;min-width:0;height:46px;border-color:transparent;background:transparent;box-shadow:none;padding-left:0;font-size:15px;color:#E8EEF9}`,
+    `${C} [data-ax-field] input:focus,${C} [data-ax-field] input:focus-visible{outline:none;box-shadow:none;border-color:transparent}`,
+    `${C} [data-ax-ccbtn]{align-self:center;margin-left:auto;flex:none;color:#8FB8FF}`,
+    `${C} [data-ax-cc]{gap:0;grid-template-columns:1fr}`,
+    `${C} form > div > :not([data-ax-field]):not([data-ax-cc]):not([data-ax-meta]):not([data-ax-sendbar]){margin-left:18px;margin-right:18px}`,
+    `${C} form > div > :not([data-ax-field]):not([data-ax-cc]):not([data-ax-meta]):not([data-ax-sendbar]):not([data-ax-body]){margin-top:10px}`,
+    `${C} [data-ax-body]{margin-top:4px}`,
+    `${C} [data-ax-body] textarea{min-height:220px;border-color:transparent;background:transparent;box-shadow:none;font-size:15px;line-height:1.65;resize:vertical}`,
+    `${C} [data-ax-body] textarea:focus,${C} [data-ax-body] textarea:focus-visible{outline:none;box-shadow:none;border-color:transparent}`,
+    `${C} [data-ax-hint]{margin-top:8px;margin-bottom:8px}`,
+    `${C} [data-ax-sendbar]{margin:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));background:#0B1630;border-top-color:${line};backdrop-filter:none}`,
+    `${C} [data-ax-sendbar] button[type="submit"]{min-height:44px;padding:0 22px;border-radius:12px;font-weight:600;color:#04101e;background:linear-gradient(180deg,#5FA8FF,#2F6FD0);box-shadow:0 8px 24px rgba(47,111,208,.35)}`,
+  ];
 }
 
 /** [from, to] gradient colours of one rail tile. */

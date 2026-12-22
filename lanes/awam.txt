@@ -1683,6 +1683,7 @@ src/lib/company-account.ts
 src/lib/company-receipt.test.ts
 src/lib/company-receipt.ts
 src/lib/compose-lock.ts
+src/lib/compose-look.test.ts
 src/lib/compose.ts
 src/lib/contacts-import.ts
 src/lib/contacts.ts
