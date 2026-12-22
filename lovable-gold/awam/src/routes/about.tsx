@@ -140,7 +140,7 @@ const differences = [
   ],
   [
     "Move-in with proof",
-    "Moving your company from another provider shouldn't mean hoping everything arrived. ANEXOMAIL's move-in process is designed around staged migration, verification, DNS proof, scheduled cut-over and rollback points with evidence along the way. Managed move-in is coming soon.",
+    "Moving your company from another provider shouldn't mean hoping everything arrived. ANEXOMAIL's move-in process is designed around staged migration, verification, DNS proof, scheduled cut-over and rollback points with evidence along the way. Managed Migration to Anexomail is coming soon.",
   ],
   [
     "A door out on day one",
