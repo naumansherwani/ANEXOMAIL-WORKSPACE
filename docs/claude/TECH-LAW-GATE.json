@@ -20803,6 +20803,7 @@
     {"id": "BL-AWAM-AUTH-237", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(reason) = pqc_key_signature_refusal(input) {", "status": "ok", "why": "PQC-N3: the publish door refuses a key whose own signatures do not hold"},
     {"id": "BL-AWAM-AUTH-238", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "dnsauth) echo \"pqcsig_core.rs\";;", "status": "ok", "why": "PQC-N3: the installer brings pqcsig_core.rs with dnsauth"},
     {"id": "BL-AWAM-AUTH-239", "file": "docs/cursor-work/server/cargo_migration_deps.py", "must": "NEED_PQCSIG", "status": "ok", "why": "PQC-N3: the engine gets ML-DSA-87, SHA-3 and Ed448"},
-    {"id": "BL-AWAM-AUTH-240", "file": "src/routes/plans.tsx", "must": "Your mail key's own signatures checked before it is accepted", "status": "ok", "why": "His 22 Dec 21:04 rule: what is in code goes on the pricing page"}
+    {"id": "BL-AWAM-AUTH-240", "file": "src/routes/plans.tsx", "must": "Your mail key's own signatures checked before it is accepted", "status": "ok", "why": "His 22 Dec 21:04 rule: what is in code goes on the pricing page"},
+    {"id": "BL-AWAM-AUTH-241", "file": "server/rust/pqcsig_core.rs", "must": "if sig.alg != alg || named_other {", "status": "ok", "why": "PQC-N3 review: a signature that names another key as its maker is refused; one date and one maker only"}
   ]
 }

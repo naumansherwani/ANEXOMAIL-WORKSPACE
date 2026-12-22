@@ -65,6 +65,8 @@ struct Sig<'a> {
     created: u32,
     sig_life: u32,
     key_life: u32,
+    /// the fingerprint the signature names as its maker (subpacket 33), when it names one
+    issuer: Option<&'a [u8]>,
 }
 
 /// Signature subpackets this check understands; a CRITICAL one outside this list refuses the key (RFC 9580 section 5.2.3.7).
@@ -85,7 +87,7 @@ fn signature(b: &[u8]) -> Result<Sig<'_>, &'static str> {
     let salt = b.get(after + 3..after + 3 + salt_len).ok_or(shape)?;
     let material = b.get(after + 3 + salt_len..).ok_or(shape)?;
 
-    let (mut created, mut sig_life, mut key_life) = (None, 0u32, 0u32);
+    let (mut created, mut sig_life, mut key_life, mut issuer) = (None, 0u32, 0u32, None);
     let mut d = hashed;
     while !d.is_empty() {
         let a = d[0] as usize;
@@ -100,7 +102,11 @@ fn signature(b: &[u8]) -> Result<Sig<'_>, &'static str> {
         let sub = d.get(at..at.checked_add(len).ok_or(shape)?).ok_or(shape)?;
         let (kind, critical, value) = (sub[0] & 0x7F, sub[0] & 0x80 != 0, &sub[1..]);
         match kind {
+            // one date and one maker only: a second one could be read differently by another program
+            2 if created.is_some() => return Err(shape),
+            33 if issuer.is_some() => return Err(shape),
             2 => created = Some(be32(value).ok_or(shape)?),
+            33 => issuer = Some(value),
             3 => sig_life = be32(value).ok_or(shape)?,
             9 => key_life = be32(value).ok_or(shape)?,
             _ if critical && !KNOWN.contains(&kind) => return Err("sig_unknown_rule"),
@@ -108,7 +114,7 @@ fn signature(b: &[u8]) -> Result<Sig<'_>, &'static str> {
         }
         d = &d[at + len..];
     }
-    Ok(Sig { kind: b[1], alg: b[2], hash: b[3], signed: &b[..end], left16, salt, material, created: created.ok_or(shape)?, sig_life, key_life })
+    Ok(Sig { kind: b[1], alg: b[2], hash: b[3], signed: &b[..end], left16, salt, material, created: created.ok_or(shape)?, sig_life, key_life, issuer })
 }
 
 /// salt || what is signed || the signature's own hashed part || the version 6 trailer (RFC 9580 section 5.2.4).
@@ -152,8 +158,20 @@ fn both_halves(alg: u8, material: &[u8], digest: &[u8], sig: &[u8]) -> bool {
     }
 }
 
+/// The version 6 fingerprint of a key body: SHA-256 over 0x9B, the length and the body.
+fn fingerprint(body: &[u8]) -> [u8; 32] {
+    let mut h = Sha256::new();
+    h.update([0x9B]);
+    h.update((body.len() as u32).to_be_bytes());
+    h.update(body);
+    h.finalize().into()
+}
+
 fn check_one(sig: &Sig<'_>, alg: u8, material: &[u8], parts: &[(&[u8], &[u8])], now_s: u64, key_created: u32) -> Result<(), &'static str> {
-    if sig.alg != alg {
+    // a signature made by another key (a certification by somebody else) does not belong in a mailbox key
+    let own = parts.first().map(|(_, primary)| fingerprint(primary));
+    let named_other = sig.issuer.is_some_and(|i| i.first() != Some(&6) || own.is_none_or(|f| i.get(1..) != Some(&f[..])));
+    if sig.alg != alg || named_other {
         return Err("sig_other_key");
     }
     // RFC 9980: a digest of at least 256 bits; RFC 9580: the salt length belongs to the hash.
@@ -325,6 +343,15 @@ mod tests {
         assert_eq!(verify_key(K65, 1_000_000_000), Err("sig_time"));
         assert_eq!(verify_key(b"", NOW), Err("sig_shape"));
         assert_eq!(verify_key(&K65[..100], NOW), Err("sig_shape"));
+        // every signature of the official keys names its maker, and the name is the key's own fingerprint
+        let s65 = starts(K65);
+        let sig = signature(&K65[s65[1].1..s65[1].1 + s65[1].2]).unwrap();
+        assert_eq!(sig.issuer.map(|i| &i[1..]), Some(&fingerprint(&K65[s65[0].1..s65[0].1 + s65[0].2])[..]));
+        // a signature taken from ANOTHER key (the 87 key's name signature put under the 65 key's name) is not accepted
+        let s87 = starts(K87);
+        let mut mixed = K65[..s65[2].1 + s65[2].2].to_vec();
+        mixed.extend_from_slice(&K87[s87[3].1 - 3..s87[3].1 + s87[3].2]);
+        assert_eq!(verify_key(&mixed, NOW), Err("sig_other_key"));
         // a private key packet is named for what it is, and the words say so
         assert_eq!(verify_key(&[0xC5, 2, 6, 0], NOW), Err("sig_private"));
         assert!(words("sig_private").contains("PRIVATE"));
