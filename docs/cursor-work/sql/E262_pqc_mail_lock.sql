@@ -274,7 +274,7 @@ language sql immutable set search_path = public, pg_temp as $$
     when 'bad_mode' then 'This setting does not exist.'
     when 'not_manager' then 'Only the owner or an admin can change this setting.'
     when 'always_unlocked' then 'Your company sends locked mail only. This mail was not locked, so it was not sent.'
-    when 'always_files' then 'Your company sends locked mail only, and files can not be locked yet. Remove the files to send this mail.'
+    when 'always_files' then 'Your company sends locked mail only. Lock the files together with the mail (the lock does this) and send again; a file beside a locked mail is not sent.'
     when 'always_other_people' then 'This mail was locked for other people. Lock it again for the people you are sending to.'
     when 'always_not_recorded' then 'This locked mail is not in the record of your company. Lock it again, then send.'
     when 'always_old' then 'This mail was locked too long ago. Lock it again, then send.'

@@ -74,6 +74,8 @@ pub(crate) struct LockAsk {
     pub to: Vec<String>,
     pub from: Option<String>,
     pub content: Vec<u8>,
+    /// true when the subject and the files are locked INSIDE the mail (RFC 9788 protected entity)
+    pub protected: bool,
 }
 pub(crate) const PQC_LOCK_MAX_REQUEST: usize = 24 * 1024 * 1024;
 pub(crate) fn pqc_lock_ask(input: &Value) -> Result<LockAsk, &'static str> {
@@ -93,6 +95,40 @@ pub(crate) fn pqc_lock_ask(input: &Value) -> Result<LockAsk, &'static str> {
         return Err("too_many");
     }
     let from = input.get("from").and_then(norm).filter(|f| !to.contains(f));
+    // subject and files, when given, are locked INSIDE the mail together with the text: nothing of them is readable on the road
+    let subject = input.get("subject").and_then(|v| v.as_str()).map(|x| x.trim()).filter(|x| !x.is_empty());
+    let file_items: Vec<Value> = match input.get("files") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(a)) => a.clone(),
+        Some(_) => return Err("lock_file"),
+    };
+    let protected = subject.is_some() || !file_items.is_empty();
+    if protected {
+        if input.get("content_b64").is_some() {
+            return Err("bad_lock");
+        }
+        if file_items.len() > crate::pqclock_core::MAX_LOCK_FILES {
+            return Err("lock_files_many");
+        }
+        let mut files = Vec::with_capacity(file_items.len());
+        let mut total = 0usize;
+        for f in &file_items {
+            let name = f.get("name").and_then(|v| v.as_str()).ok_or("lock_file_name")?;
+            let raw: String = f.get("data_b64").and_then(|v| v.as_str()).ok_or("lock_file")?.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+            total += raw.len() / 4 * 3;
+            if total > PQC_LOCK_MAX_REQUEST {
+                return Err("lock_too_large");
+            }
+            let data = base64::engine::general_purpose::STANDARD.decode(raw.as_bytes()).map_err(|_| "lock_file")?;
+            files.push(crate::pqclock_core::LockFile { name: name.to_string(), mime: f.get("type").and_then(|v| v.as_str()).unwrap_or("").to_string(), data });
+        }
+        let text = input.get("text").and_then(|v| v.as_str()).unwrap_or("");
+        let content = crate::pqclock_core::protected_entity(subject, text, &files)?;
+        if content.len() > PQC_LOCK_MAX_REQUEST * 4 / 3 + 65536 {
+            return Err("lock_too_large");
+        }
+        return Ok(LockAsk { to, from, content, protected: true });
+    }
     let content = match (input.get("text").and_then(|v| v.as_str()), input.get("content_b64").and_then(|v| v.as_str())) {
         (Some(t), None) => t.as_bytes().to_vec(),
         (None, Some(b)) => {
@@ -110,7 +146,7 @@ pub(crate) fn pqc_lock_ask(input: &Value) -> Result<LockAsk, &'static str> {
     if content.len() > PQC_LOCK_MAX_REQUEST {
         return Err("lock_too_large");
     }
-    Ok(LockAsk { to, from, content })
+    Ok(LockAsk { to, from, content, protected: false })
 }
 
 /// One key the plan handed out, checked by the engine itself before it is used (pure, tested): the bytes must be the bytes the database hashed (SHA-512), the key's
@@ -200,6 +236,7 @@ async fn pqc_lock(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
     let items: Vec<Value> = plan.get("recipients").and_then(|v| v.as_array()).cloned().unwrap_or_default();
     let as_of = plan.get("as_of").and_then(|v| v.as_i64()).unwrap_or(0);
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let protected = ask.protected;
     let content = ask.content;
     let work = items.clone();
     // the locking is CPU work: off the async threads
@@ -244,6 +281,8 @@ async fn pqc_lock(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
         "ok": true, "locked": true, "armored": crate::pqclock_core::armor(&bin), "size": bin.len(), "msg256": m256, "msg512": m512,
         "locked_for": rec.get("locked_for"), "own_copy": ask.from.as_ref().map(|f| !missing.contains(f)).unwrap_or(false),
         "line": rec.get("line"), "h256": rec.get("h256"), "h512": rec.get("h512"), "at": rec.get("at"), "algs": algs,
+        // subject and files locked inside: the mail is then sent with this outer subject and NO separate file
+        "protected": protected, "outer_subject": if protected { Value::String(crate::pqclock_core::OUTER_SUBJECT.to_string()) } else { Value::Null },
     }))
     .into_response()
 }
@@ -1539,6 +1578,16 @@ mod tests {
         assert_eq!(a.content, b"hello");
         let own = pqc_lock_ask(&json!({ "to": ["a@x.example"], "from": "a@x.example", "text": "x" })).ok().unwrap();
         assert!(own.from.is_none(), "a sender who is also a recipient is one person");
+        // subject and files are locked inside the mail
+        let pr = pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "body", "subject": "Secret price", "files": [{ "name": "a.pdf", "type": "application/pdf", "data_b64": "AAEC\nAwQ=" }] })).ok().unwrap();
+        assert!(pr.protected && String::from_utf8_lossy(&pr.content).contains("hp=\"cipher\"") && String::from_utf8_lossy(&pr.content).contains("filename=\"a.pdf\""));
+        assert!(!pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "body" })).ok().unwrap().protected);
+        assert!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "files": [{ "name": "a.pdf", "data_b64": "AAEC" }] })).ok().unwrap().protected);
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "b", "files": [{ "name": "a.pdf", "data_b64": "***" }] })).err(), Some("lock_file"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "b", "files": "x" })).err(), Some("lock_file"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "b", "files": [{ "name": "../x", "data_b64": "AAEC" }] })).err(), Some("lock_file_name"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "content_b64": "AAEC", "subject": "s" })).err(), Some("bad_lock"));
+        assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"], "text": "b", "subject": "a\nb" })).err(), Some("lock_subject"));
         assert_eq!(pqc_lock_ask(&json!({ "to": [], "text": "x" })).err(), Some("no_recipient"));
         assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example", 7], "text": "x" })).err(), Some("bad_address"));
         assert_eq!(pqc_lock_ask(&json!({ "to": ["a@x.example"] })).err(), Some("bad_lock"), "REFUSED: nothing to lock");

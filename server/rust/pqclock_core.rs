@@ -437,6 +437,89 @@ pub fn literal_content(stream: &[u8]) -> Result<Vec<u8>, &'static str> {
     Err("open_no_literal")
 }
 
+/// One file that rides INSIDE the locked mail.
+pub struct LockFile {
+    pub name: String,
+    pub mime: String,
+    pub data: Vec<u8>,
+}
+pub const MAX_LOCK_FILES: usize = 20;
+pub const MAX_LOCK_SUBJECT: usize = 400;
+
+fn b64_lines(d: &[u8], out: &mut Vec<u8>) {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut col = 0usize;
+    for c in d.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        let q = [T[(n >> 18) as usize & 63], T[(n >> 12) as usize & 63], if c.len() > 1 { T[(n >> 6) as usize & 63] } else { b'=' }, if c.len() > 2 { T[n as usize & 63] } else { b'=' }];
+        out.extend_from_slice(&q);
+        col += 4;
+        if col >= 76 { out.extend_from_slice(b"\r\n"); col = 0; }
+    }
+    if col > 0 { out.extend_from_slice(b"\r\n"); }
+}
+fn b64_word(d: &[u8]) -> String {
+    let mut v = Vec::new();
+    b64_lines(d, &mut v);
+    String::from_utf8(v).unwrap_or_default().replace("\r\n", "")
+}
+/// A header value that carries any language safely (RFC 2047 B words, cut at character borders). A line break or control character is refused.
+fn header_words(text: &str) -> Result<String, &'static str> {
+    if text.chars().any(|c| c.is_control()) { return Err("lock_subject"); }
+    if text.is_ascii() && text.len() <= 60 && !text.contains("=?") { return Ok(text.to_string()); }
+    let mut words: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for ch in text.chars() {
+        if cur.len() + ch.len_utf8() > 39 { words.push(format!("=?UTF-8?B?{}?=", b64_word(cur.as_bytes()))); cur.clear(); }
+        cur.push(ch);
+    }
+    if !cur.is_empty() { words.push(format!("=?UTF-8?B?{}?=", b64_word(cur.as_bytes()))); }
+    Ok(words.join("\r\n "))
+}
+fn mime_type_ok(t: &str) -> bool {
+    let tok = |x: &str| !x.is_empty() && x.len() <= 80 && x.bytes().all(|b| b.is_ascii_alphanumeric() || b"!#$&-^_.+".contains(&b));
+    matches!(t.split_once('/'), Some((a, b)) if tok(a) && tok(b))
+}
+/// The file name for a header: a plain ASCII fallback and the full name percent-encoded (RFC 2231). A path, a control character or an empty name is refused.
+fn file_name_params(name: &str) -> Result<(String, String), &'static str> {
+    let n = name.trim();
+    if n.is_empty() || n.len() > 255 || n.chars().any(|c| c.is_control() || c == '/' || c == '\\') || n == "." || n == ".." { return Err("lock_file_name"); }
+    let ascii: String = n.chars().map(|c| if c.is_ascii_alphanumeric() || " .-_()".contains(c) { c } else { '_' }).collect();
+    let mut pct = String::new();
+    for b in n.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._".contains(&b) { pct.push(b as char); } else { pct.push_str(&format!("%{:02X}", b)); }
+    }
+    Ok((ascii, pct))
+}
+/// The whole mail as ONE entity that is locked together (pure, tested): the real Subject as a protected header (RFC 9788, hp="cipher"), the text, and every
+/// file. After the lock nothing of it is readable on the road: not the subject, not a file name, not a file. The outer mail carries only OUTER_SUBJECT.
+pub const OUTER_SUBJECT: &str = "[...]";
+pub fn protected_entity(subject: Option<&str>, text: &str, files: &[LockFile]) -> Result<Vec<u8>, &'static str> {
+    if files.len() > MAX_LOCK_FILES { return Err("lock_files_many"); }
+    let subject = subject.map(|x| x.trim()).filter(|x| !x.is_empty());
+    if let Some(sj) = subject { if sj.chars().count() > MAX_LOCK_SUBJECT { return Err("lock_subject"); } }
+    if text.is_empty() && files.is_empty() { return Err("bad_lock"); }
+    let total: usize = files.iter().map(|f| f.data.len()).sum::<usize>() + text.len();
+    if total > MAX_PLAINTEXT / 2 { return Err("lock_too_large"); }
+    let rnd = rand_bytes::<16>()?;
+    let boundary: String = format!("anexo-{}", rnd.iter().map(|b| format!("{:02x}", b)).collect::<String>());
+    let mut out: Vec<u8> = Vec::with_capacity(total * 4 / 3 + 2048);
+    out.extend_from_slice(b"MIME-Version: 1.0\r\n");
+    if let Some(sj) = subject { out.extend_from_slice(format!("Subject: {}\r\n", header_words(sj)?).as_bytes()); }
+    out.extend_from_slice(format!("Content-Type: multipart/mixed; boundary=\"{}\"; hp=\"cipher\"\r\n\r\n", boundary).as_bytes());
+    out.extend_from_slice(format!("--{}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n", boundary).as_bytes());
+    b64_lines(text.as_bytes(), &mut out);
+    for f in files {
+        if f.data.is_empty() { return Err("lock_file_empty"); }
+        let (ascii, pct) = file_name_params(&f.name)?;
+        let mime = if mime_type_ok(&f.mime) { f.mime.to_ascii_lowercase() } else { "application/octet-stream".to_string() };
+        out.extend_from_slice(format!("--{}\r\nContent-Type: {}\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{}\";\r\n filename*=UTF-8''{}\r\n\r\n", boundary, mime, ascii, pct).as_bytes());
+        b64_lines(&f.data, &mut out);
+    }
+    out.extend_from_slice(format!("--{}--\r\n", boundary).as_bytes());
+    Ok(out)
+}
+
 /// ASCII armor (RFC 9580 section 6, no CRC as v6 asks).
 pub fn armor(bin: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -457,6 +540,11 @@ pub fn armor(bin: &[u8]) -> String {
 
 pub fn words(reason: &str) -> &'static str {
     match reason {
+        "lock_subject" => "The subject could not be locked. Remove line breaks or shorten it.",
+        "lock_file_name" => "A file name could not be used. Rename the file and try again.",
+        "lock_files_many" => "A locked mail can carry at most 20 files.",
+        "lock_file_empty" => "One of the files is empty. Remove it and try again.",
+        "lock_file" => "A file could not be read. Attach it again.",
         "lock_no_recipient" => "There is nobody to lock this mail for.",
         "lock_no_encryption_key" => "This person's mail key has no part that can lock mail.",
         "lock_key_shape" => "This person's mail key could not be read.",
@@ -516,6 +604,54 @@ mod tests {
             let mut cut = msg.clone();
             cut.truncate(msg.len() - 20);
             assert!(open_message(&cut, &sec).is_err());
+        }
+        // the subject and a file locked INSIDE the mail: both come back whole, and nothing of them shows in the locked bytes
+        {
+            let sec = secret_from_key(S65).unwrap();
+            let pkt = read_packets(S65).unwrap().into_iter().find(|(t, _)| *t == 7).unwrap().1;
+            let n = u32::from_be_bytes([pkt[6], pkt[7], pkt[8], pkt[9]]) as usize;
+            let mut key = Vec::new();
+            write_packet(&mut key, 14, &pkt[..10 + n]);
+            let r = recipient_from_key(&key).unwrap();
+            let file = LockFile { name: "Tender قیمت 2027.pdf".into(), mime: "application/pdf".into(), data: (0..200_000u32).map(|i| (i % 251) as u8).collect() };
+            let ent = protected_entity(Some("Merger price: 4,100,000 راز"), "The offer is attached.", std::slice::from_ref(&file)).unwrap();
+            let head = String::from_utf8_lossy(&ent[..400]).to_string();
+            assert!(head.contains("hp=\"cipher\"") && head.contains("Subject: =?UTF-8?B?") && !head.contains("Merger"));
+            let msg = lock(&[r], &ent).unwrap();
+            let arm = armor(&msg);
+            for secret in ["Merger", "Tender", "offer is attached", "application/pdf", "Subject"] {
+                assert!(!arm.contains(secret) && !msg.windows(secret.len()).any(|w| w == secret.as_bytes()), "{secret} is readable in the locked mail");
+            }
+            let back = literal_content(&open_message(&msg, &sec).unwrap()).unwrap();
+            assert_eq!(back, ent);
+            let txt = String::from_utf8_lossy(&back).to_string();
+            assert!(txt.contains("filename*=UTF-8''Tender%20%D9%82") && txt.contains("Content-Disposition: attachment"));
+            // the file bytes come back exactly (base64 part after the last blank line)
+            let part = txt.rsplit("\r\n\r\n").next().unwrap().split("\r\n--anexo-").next().unwrap().replace("\r\n", "");
+            let mut dec = Vec::new();
+            let v = |c: u8| b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".iter().position(|x| *x == c).unwrap() as u32;
+            for q in part.as_bytes().chunks(4) {
+                let pad = q.iter().filter(|c| **c == b'=').count();
+                let n = q.iter().fold(0u32, |a, c| a << 6 | if *c == b'=' { 0 } else { v(*c) });
+                dec.extend_from_slice(&[(n >> 16) as u8, (n >> 8) as u8, n as u8][..3 - pad]);
+            }
+            assert_eq!(dec, file.data);
+            // refusals: a line break in the subject (header injection), a path as a file name, an empty file, too many files, nothing to lock
+            assert_eq!(protected_entity(Some("a\r\nBcc: x@y.z"), "t", &[]).err(), Some("lock_subject"));
+            assert_eq!(protected_entity(Some(&"x".repeat(401)), "t", &[]).err(), Some("lock_subject"));
+            for bad in ["../etc/passwd", "a\\b", "", "x\ny"] {
+                assert_eq!(protected_entity(None, "t", &[LockFile { name: bad.into(), mime: String::new(), data: vec![1] }]).err(), Some("lock_file_name"), "{bad}");
+            }
+            assert_eq!(protected_entity(None, "t", &[LockFile { name: "a.txt".into(), mime: String::new(), data: vec![] }]).err(), Some("lock_file_empty"));
+            let many: Vec<LockFile> = (0..21).map(|i| LockFile { name: format!("{i}.txt"), mime: String::new(), data: vec![1] }).collect();
+            assert_eq!(protected_entity(None, "t", &many).err(), Some("lock_files_many"));
+            assert_eq!(protected_entity(Some("s"), "", &[]).err(), Some("bad_lock"));
+            // an odd type falls back to a safe one; a plain short subject stays plain
+            let e2 = String::from_utf8(protected_entity(Some("Hello"), "t", &[LockFile { name: "a.bin".into(), mime: "x\r\ny".into(), data: vec![1] }]).unwrap()).unwrap();
+            assert!(e2.contains("Subject: Hello\r\n") && e2.contains("Content-Type: application/octet-stream\r\n"));
+            for w in ["lock_subject", "lock_file_name", "lock_files_many", "lock_file_empty", "lock_file"] {
+                assert!(!words(w).is_empty() && words(w) != words("lock_unknown_reason_x"), "{w} has no words");
+            }
         }
         // the 65 key can not open a mail locked for the 87 key
         let s87 = secret_from_key(S87).unwrap();
