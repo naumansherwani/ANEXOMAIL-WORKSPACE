@@ -179,4 +179,4 @@ Approved and preserved: docs/claude/anexomail-command-center/admin-desk/demo/HUB
 - His 390 and 820 looks; Firefox and Safari.
 - Hub mailbox (hello@, billing@ mails) in the Hub mailbox phase.
 - Trusted devices extra parts O-71, O-72 (later by his word).
-- 22 Dec 06:1x found live and fixed in code: the public top menu spilled sideways on every computer (needs about 1,400 px, the page column is 1,248 px); now the full menu shows from 1536 px in a wider header column, below that the menu button (BL-AWAM-NAV-1, 2).
+- 22 Dec 06:1x found live and fixed in code: the public top menu spilled sideways on every computer (needs about 1,400 px, the page column is 1,248 px); now the full menu shows from 1536 px in a wider header column, below that the menu button (BL-AWAM-NAV-1, 2). GREEN 22 Dec 06:3x (his paste src same=746, my live Chrome).

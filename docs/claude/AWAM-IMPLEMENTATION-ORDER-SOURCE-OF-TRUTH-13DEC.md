@@ -549,3 +549,25 @@ State: PARKED. E251, E252, E253, E255 and the Rust Move-In and migrator code sta
 Done now (the small step): Coming soon with a blocked cursor on every customer surface of Managed Move-In and ANEXOChat (landing page, top menu, footer by his verbatim order, Plans, /move-in, /migration, /anexochat, /anexovideocall, every Business package card on landing, Plans and Billing, workspace sidebar ANEXOChat, /app/chat, /app/movein); the Polar checkout of the four Move-In bands is closed. Switch = PARKED_PRODUCTS in src/lib/coming-soon-pure.ts, back only on his word.
 Awam list A1..A16 in docs/claude/managed-move-in/AWAM.md (sidebar item in every package, bring in, 8 mailbox states, folder table, receipts, export = same engine, Rust worker part 2, attachments with ClamAV and pool check, Google, Microsoft, any IMAP, file import, contacts and calendars, post-switch window and Article 28, reopen booking and ANEXOChat on his word).
 NEXT AFTER THIS STEP (his word): discuss the small P-series items, the Microsoft (Entra) app registration first; then P8 closing items; then row 12 domain work; then ORG-S3 and ORG-S4.
+
+## STATUS 22 Dec 2026 06:4x PKT: ONE LIST OF EVERYTHING THAT REMAINS (no new number; where older order text differs, this list is the newest)
+
+His 22 Dec word: update the blueprint until nothing remains, and say what comes first. This list replaces the "next" lines of 13 to 17 Dec, which stay above as history. Row = row of the table above.
+
+| Order | Row, original number | Work | State today | Needs from him |
+|---|---|---|---|---|
+| 1 | 12, P9 S1 AW-DOMAIN-SETUP | Domains step 3 (one button, one transaction: mailbox, sign-in name, welcome mail, test delivery, four ticks, Retry) and step 4 (team invitation, own passkey); AUTH-65..72, 77 | no code (demo approved 16 Dec) | a real domain for the live proof |
+| 2 | 12, P9 S2 AW-RENAME | company and company address rename; AUTH-78..88, 90 | no code | - |
+| 3 | 12, P9 S3 | Hub option (a), help, short addresses; AUTH-73, 74, 75, 89 | no code | - |
+| 4 | 1, P7-AUTH AUTH-76 | his own sign-in with a company address | parked | a real domain |
+| 5 | 7, ORG-S3 | ROLE BUTTON (Business Pro and above: role door SQL E232 GREEN; Rust procedure and screen button not built), then ORG-138..146 one by one | no code | demo first, his haan |
+| 6 | 8, ORG-S4 (ORG-147) | Hub staff access, Hub lane, own install | no code | Hub unfreeze words |
+| 7 | 12, P9 rest | name label ("Full legal name" + "Last name"), password cap 6 to 15, people phases AW-PEOPLE-A, C, D, AW-RECEIPT, AW-DOMAIN-B (AW-DOMAIN-C parked) | no code | demo first |
+| 8 | 4 and 5, P7 wave D + AW-DX | Files 11, export and delete, bring-in, Org one-click export 1 | demo only | demo first |
+| 9 | 6, P7 wave E (AW4) | mail areas and the new mailbox | no code | demo first |
+| 10 | 9, P11 | ANEXOChat with MoQ, 141 | no code, shows Coming soon | his long slot |
+| 11 | 10, 14, 15 | Bun zero end (old trial 1), 100% transfer slow-down, DBSC lock, P4-6 pinned key, O-11, O-48, AW-TIMEMACHINE, open items of AWAM-OPEN-GAPS-BUG-LIST-11DEC.md | open | his word where the list says so |
+| 12 | all | package by package walk, Basic first, then Pro, Business, Business Pro, Premium, Max; 390, 820, Firefox, Safari before launch | not started | his phone and tablet |
+| 13 | 16 | TRIAL from zero | last | - |
+
+Parked by his word, not in this order: Managed Move-In and the migrator (April or May 2027). Receipt and grace mails come with the Hub mailbox phase. ORG-S2 write doors, signed heads, receipts and risk scan are in code, not seen live (needs a second real member). AWL-9 is his legal word.
