@@ -39,6 +39,8 @@ describe("Max look: the switch", () => {
         sel === `html:has(${scope})` ||
         /^@keyframes axmx-(run|drift)$/.test(sel) ||
         sel === "@media (prefers-reduced-motion:reduce)" ||
+        // his 23 Dec 01:53 word: the Max compose opens in the middle on tablet and computer (the rule inside is still Max scope only)
+        (sel === "@media (min-width:640px)" && rule.includes(`{${scope} [data-ax-compose="overlay"]`)) ||
         ((sel.startsWith("html[data-ax-") || sel.startsWith("html[data-axmx-")) && sel.includes(` ${scope}`));
       expect(ok).toBe(true);
     }

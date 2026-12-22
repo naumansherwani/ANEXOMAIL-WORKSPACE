@@ -35,6 +35,7 @@ export function ComposeOverlay({
     <aside
       aria-label="New email"
       data-ax-compose="overlay"
+      data-ax-min={minimised ? "1" : "0"}
       className={cn(
         // his 23 Dec 01:46 word: the text of the page behind showed through the compose window on every package
         // (bg-card is see-through glass in the package looks). bg-popover is a solid colour in every look.

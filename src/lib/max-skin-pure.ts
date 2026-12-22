@@ -124,6 +124,11 @@ export function maxComposeCss(): string[] {
     `${C} [data-ax-body] textarea:focus,${C} [data-ax-body] textarea:focus-visible{outline:none;box-shadow:none;border-color:transparent}`,
     `${C} [data-ax-hint]{margin-top:8px;margin-bottom:8px}`,
     `${C} [data-ax-sendbar]{margin:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));background:#0B1630;border-top-color:${line};backdrop-filter:none}`,
+    // HIS WORD 23 Dec 2026 01:53: on Business Max the compose opens as its own window in the middle of the screen, like the founder compose
+    // (tablet and computer; the phone keeps the full screen). The page behind is dimmed, the window has the blue glowing edge.
+    // Minimised it goes back to the small bar at the bottom right.
+    `@media (min-width:640px){${C}:not([data-ax-min="1"]){top:0;bottom:0;left:0;right:0;margin:auto;width:min(780px,calc(100vw - 48px));height:max-content;max-height:min(88dvh,880px);border:1.5px solid #4D8FE0;border-radius:18px;box-shadow:0 0 0 100vmax rgba(2,6,16,.62),0 0 0 4px rgba(95,168,255,.12),0 0 30px rgba(95,168,255,.28),0 30px 90px rgba(0,0,0,.6)}}`,
+    `@media (min-width:640px){${C}[data-ax-min="1"]{border:1.5px solid #4D8FE0;border-radius:14px}}`,
     `${C} [data-ax-sendbar] button[type="submit"]{min-height:44px;padding:0 22px;border-radius:12px;font-weight:600;color:#04101e;background:linear-gradient(180deg,#5FA8FF,#2F6FD0);box-shadow:0 8px 24px rgba(47,111,208,.35)}`,
   ];
 }

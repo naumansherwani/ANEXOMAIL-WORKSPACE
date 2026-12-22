@@ -24,7 +24,11 @@ describe("compose window look", () => {
 
   test("Business Max: clean rows like the founder compose, Max scope only, solid panel", () => {
     const css = maxComposeCss().join("\n");
-    for (const r of maxComposeCss()) expect(r.startsWith(`body[data-axplan="business_max"] ${MAX_COMPOSE}`)).toBe(true);
+    for (const r of maxComposeCss()) expect(r.startsWith(`body[data-axplan="business_max"] ${MAX_COMPOSE}`) || r.startsWith(`@media (min-width:640px){body[data-axplan="business_max"] ${MAX_COMPOSE}`)).toBe(true);
+    // his 23 Dec 01:53 word: its own window in the middle like the founder compose, the page behind dimmed, minimised back to the corner
+    expect(css).toContain(`[data-ax-compose="overlay"]:not([data-ax-min="1"]){top:0;bottom:0;left:0;right:0;margin:auto;width:min(780px`);
+    expect(css).toContain("0 0 0 100vmax rgba(2,6,16,.62)");
+    expect(overlay).toContain('data-ax-min={minimised ? "1" : "0"}');
     expect(css).toContain("{background:#0B1630;");
     expect(css).toContain("[data-ax-field]{flex-direction:row;align-items:center");
     expect(css).toContain("[data-ax-field] > label{width:64px");
