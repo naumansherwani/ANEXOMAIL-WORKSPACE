@@ -55,3 +55,12 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C2 Every package: the send bar is solid, no glass (ComposeStudio bg-popover). Gate id BL-AWAM-AUTH-315.
 - MBX-C3 Business Max: the compose takes the clean founder pattern (rows with the label on the left, borderless fields, message without a box, solid footer, blue Send), CSS in max-skin-pure.ts maxComposeCss. Gate id BL-AWAM-AUTH-316.
 - MBX-C4 Every compose feature stays (test compose-look.test.ts). Gate id BL-AWAM-AUTH-317.
+
+## Business Max compose, founder-inspired window and world compose features (his 23 Dec 2026 01:55, 01:57, 01:59, 02:06 words)
+- MBX-C5 The compose is its own window: drag by the title, resize from the edges and corners, minimise, maximise, the size is remembered (src/components/app/mail/max/MaxComposeWindow.tsx, src/lib/max-compose-window.ts). Gate id BL-AWAM-AUTH-318.
+- MBX-C6 Rich text with bold, italic, underline, lists, code, quote and links, through an allow-list in the browser (src/lib/rich-mail-pure.ts, MaxRichBody.tsx) and again on the server (mail_html_clean in server/rust/mail_glue.rs). Gate id BL-AWAM-AUTH-319.
+- MBX-C7 Send later in one press: Later today, Tonight, Tomorrow, Monday, Custom (src/lib/schedule-presets.ts). Gate id BL-AWAM-AUTH-320.
+- MBX-C8 Discard asks once more and removes the saved draft (mail.drafts.delete). Gate id BL-AWAM-AUTH-321.
+- MBX-C9 Forgotten attachment reminder (src/lib/compose-checks.ts). Gate id BL-AWAM-AUTH-322.
+- MBX-C10 The formatted part rides the 30 second undo hold: SQL E264 (docs/cursor-work/sql/E264_mail_rich_html_hold.sql, CHECK_E264.sql): column body_html with CHECK and ENABLE ALWAYS wall, SHA-256 AND SHA-512 stamped by the database, per-company formatted-mail ledger (stored, sent, undone, cleaned), receipt for the sender, signed heads door, repair door dry run, drift census, DDL guard. Gate id BL-AWAM-AUTH-323.
+- MBX-C11 Shimmer send: a light runs across the card, then it flies out; the 30 second Undo note stays (ComposeOverlay.tsx, max-skin-pure.ts). Gate id BL-AWAM-AUTH-324.

@@ -244,7 +244,7 @@ a88c03fdb0a07758a04fb8316b38503e24870698c49be972b8e50c5b02a1a63e  awam/sql/verif
 37bac4eb7bc94e349a490c2ef9fb93df9e354202028dd6cf886fa38639497ad5  awam/src/components/app/BasicProSkin.tsx
 fd4bc255878a77f65871d5708473e04a9953046cf89b262cef616ed4630bca0f  awam/src/components/app/BusinessSkin.tsx
 3a7332f2e6676ff9ffaedefadf185dea468c0dc5cf92b091eb320bc84ef396c0  awam/src/components/app/CommandPalette.tsx
-f0ad07571d2fa41dbcd1a6ab6602ba04e33af9719def6ca6cbbde01b3d827e76  awam/src/components/app/ComposeOverlay.tsx
+f2415ca37d8925e34efe7afdf9e94f90df7adf559b81c628b14d23bf955d1a90  awam/src/components/app/ComposeOverlay.tsx
 1f49b8cb3ecbf49ebdfc657658341fb604a594b4e392377a1cc341641a3ca693  awam/src/components/app/ConfirmButton.tsx
 6ee0ccfe870f104d77ce9890507e2d3020eb5b8420ab34115aec1c37d9fc0bba  awam/src/components/app/CrossPlatformBar.tsx
 e5e12bb7638623a31a9e4094b595d00b37bc053ccb6b49bdcc0395047b1dd4d4  awam/src/components/app/FeatureGate.tsx
@@ -324,7 +324,7 @@ c900de7b71dd551466c50fbae579c4b067edbb2f28a414c86f33ee204db64aa2  awam/src/compo
 5da9500d1617dabc90831b2772dfa3c6bf24b6fe6da7d7fb016e9586f1fea802  awam/src/components/app/chat/cinema/Scene.tsx
 fef3186686b9b148ab30a310160291d4c8c3f5ceb07f76578123c4bccf9a0233  awam/src/components/app/chat/send-sweep.css
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/compose/00-FOUNDER-TECH-RULE.md
-ae161eeec7ecc41fc69cae9d2dc991dc66b7ffe1514ad728e9d1c5d46ae86cfb  awam/src/components/app/compose/ComposeStudio.tsx
+dd7bc2c877bdfd87c138822e5f7627d1f2d7299fbd094cb54ac4885c3c523a71  awam/src/components/app/compose/ComposeStudio.tsx
 933ddd2500f6648b6dcc6a54a7e2d8a877708957a7b4ca2465dc4b237f4753af  awam/src/components/app/compose/FileContextCard.tsx
 334813a5117f97ee16ac562b78467400af68aad76540c5f2cfe1d3f830889225  awam/src/components/app/compose/GhostTextArea.tsx
 475085af2de2b263bf683726cc1c66bb0cdfcc439d9944bf032f8192df484e39  awam/src/components/app/compose/LockSwitch.tsx
@@ -382,7 +382,9 @@ cad0579972f0d2bdb0a75fba0da0f70f8dd782919ad532a172afc60ce01e73e9  awam/src/compo
 63c294860d01d3954328738e83ea757ec2e4eb6c4783500301b708d3a57c77fb  awam/src/components/app/mail/ThreadNote.tsx
 a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/components/app/mail/ThreadRescue.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mail/max/00-FOUNDER-TECH-RULE.md
+90148c19fb477881ab2c2bd7225c21a94f6bbf043aa47060ee51317c1e73aa8f  awam/src/components/app/mail/max/MaxComposeWindow.tsx
 0caaaf84c7db910466a96b862b422d73e8a182d36251ef77619480b591d67a6f  awam/src/components/app/mail/max/MaxMailbox.tsx
+f33b174e36aa7aed8c13ce6da7d042df2f6b45402c334ac99ef210154853f71e  awam/src/components/app/mail/max/MaxRichBody.tsx
 8fedef046abc5d786ddc6b5fccf8c73692cf252c6f80164dd44c80081b46a5f0  awam/src/components/app/mail/max/MaxSubscriptions.tsx
 9bbb20adc397c3d41100caaa4aff7ad7c4c9a1fc79d0ec20b81a7d84ad6dc137  awam/src/components/app/mail/max/max-mailbox-css.ts
 d6b3689e0ec2abeb1df7d197abd978198963222e3dd999616f662858ed8c6355  awam/src/components/app/mail/max/max-mailbox-screen.test.ts
@@ -670,9 +672,11 @@ c9402c27a223b60ac7906e44c4eb3a4a86793241fb71d7e4a1bfd74fb499017f  awam/src/lib/c
 ea58ab40cfddadf8bebdbebc1cf98a45ba9d8fc5460b80d5836ed7afd8411d25  awam/src/lib/company-account.ts
 93602302ec2b95985e32fd7fa205d85d1498b01dd003fd21f6b2a881dfdcd882  awam/src/lib/company-receipt.test.ts
 9961155130108dcce3242ef2aae62c620c4f1474236b833707aa123b81a28741  awam/src/lib/company-receipt.ts
+86eeeea52e47bdd9e6a25454928ad4c23752d162beafb357d536295bb7192a84  awam/src/lib/compose-checks.test.ts
+252447adf13687a46e37adefd0680ef7ecece630739f5d776f66af050e4ec1c5  awam/src/lib/compose-checks.ts
 dc4f9a3443229519fbb0534e187a055ed8c4d3027cde15ff3ccfb903f6ee1146  awam/src/lib/compose-lock.ts
-55fd7055be9a6a7cced0a8b787ef4ad65ea0fd47158b1aaf0103a150fa651134  awam/src/lib/compose-look.test.ts
-520932e296eb2a8c78d8cc5e6e16da33314d3b1bb028ce1d163ae163e685182d  awam/src/lib/compose.ts
+c955b2897755d2043ef8c1610fc84c33f9c675117824cc123173a6eb2f6be26c  awam/src/lib/compose-look.test.ts
+1cce67b88702d4e4303cac69e7647071050eecf97b702439dea4d88bc144531d  awam/src/lib/compose.ts
 b0615264d021d4f1fa4f793731a0a461f63c2dbf6a8bdede26e9ff25aebbbd16  awam/src/lib/contacts-import.ts
 1921f286f06462693b7c268813194b0b4446c86c2960a657444b4cc206585c9d  awam/src/lib/contacts.ts
 8cd78e30a2d603546329557865b4cd6b1f5723e9586b6f95cd3d7e4d5080a51b  awam/src/lib/copy-guard.test.ts
@@ -742,6 +746,8 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 968c376bc4466005e09d27a32dec43f7d4e9168be7239308c3a0990aca2af391  awam/src/lib/mail.ts
 9e4a032592ee07dfb613c91458b388ed07ef29c267a6670e41dedc6860a3f3e9  awam/src/lib/markets.test.ts
 2ade39953decaadca7e247e0fa79106ce217dc90f6a01d65e93b5b18ec733786  awam/src/lib/markets.ts
+64702397ff461b93dff7ac5a6d9d863dbe9abdf5e52ac75c5c53386aa94ebaf9  awam/src/lib/max-compose-window.test.ts
+c339d3e0f7a35fa443e4f7080258c4682907cb2656f42b5aa02de9f232263f7f  awam/src/lib/max-compose-window.ts
 2b2cf77bd04ddce3183d0199cfb0566e14e2c082180e1b677c832c8d364b9a63  awam/src/lib/max-dashboard-pure.test.ts
 ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
 a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/max-look-prefs.test.ts
@@ -749,8 +755,8 @@ a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/m
 bddb6cc132c398e6cb47ccfb27ee21dd53230016c5e403521ff01a990365140f  awam/src/lib/max-mailbox.test.ts
 457cfa3c74fdcde80c123bb1511597cf6bbffc7a08a8550011fc62d433d5d769  awam/src/lib/max-mailbox.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-6b7b2baca6068b29b08a7f19258d111384800b8315d695016eb62133073ef296  awam/src/lib/max-skin-pure.test.ts
-4df6974b73b11780ac7b50ff226994b64897d9c7613a6534d5a10cb164153ae5  awam/src/lib/max-skin-pure.ts
+fb3cca5c62da7001de099491c341c9c9cee1ddda96f96316db2763e39324d64c  awam/src/lib/max-skin-pure.test.ts
+cc5c1acb58f32b10362e58b534cd8fc879713cfda43619b4c5a612b484c78da4  awam/src/lib/max-skin-pure.ts
 0d4af9dd20e9eb019a2d1effc7b376a5f0b25458802d34b6e04e985637a81c63  awam/src/lib/meeting-record.test.ts
 7c95ea10a371339bbb43a1f37d1d600543d5033459573aaeb97e81961e96d93a  awam/src/lib/meeting-record.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
@@ -813,6 +819,8 @@ b881e3edb41ec2029c051113c3e663de02b2ee0181113825cae6865270e4758e  awam/src/lib/r
 21b05c7f52004220c0d783158c05eaa36126c9bf953f17d8d832adfdd4693f5a  awam/src/lib/report-figures.ts
 d5ff29c69418249c2b75a09ecbf5516011b1012c2c8009e437956ac33a2f50b0  awam/src/lib/return-context.ts
 c6fd6c84a79fe59fb3caf8c2a511748ec1c91f51052f6f4cee8705f1f2ccec60  awam/src/lib/revenue.ts
+c57bed0f0d2d057d0b017e4fbfe0eef3a12d746201f39470323f44eca603ad20  awam/src/lib/rich-mail-pure.test.ts
+0a5fd9d1dcbdd5a488efeb55c64db1e5608b89e924b08b4b26eb7f362ac45bda  awam/src/lib/rich-mail-pure.ts
 be4189a43830b343b98c67144079f67b443d0a5c5aebe8de5748272163937f8e  awam/src/lib/rooms.test.ts
 40f078f91f5efb459780c9f3c285cbec596f14fd23378aeaee9633f0a76aa1ba  awam/src/lib/rooms.ts
 00580f8dc36581356cb4afa1a7ef1a82295923e1e7fa54885e2acb81504fd606  awam/src/lib/rpc-contract.test.ts
@@ -820,6 +828,8 @@ ffc9c1bd3ee846f004b695e132afe8edd6aca5f333ee4a6f3b7084523de45b68  awam/src/lib/r
 93c9ee70fd45028b0d73cd06582dbb2c371f5f422b106e2c7f8a1c1c4a95e5e8  awam/src/lib/rpc.test.ts
 d0ce7124001770ec647a6cdc9ffdeaeb168579ba8bb28cce22f030d6b16ab5b3  awam/src/lib/rpc.ts
 52998ad57fb1685e5a1555c8b10dacd71f3f44babb087347a8981fb5978a447b  awam/src/lib/safety-plan-label.test.ts
+b09c9d189cb7f7e17631f80e8a729452cc11c85f8efd8c2935d2cfd2d236e296  awam/src/lib/schedule-presets.test.ts
+e61d356135a3fc42de96ab36a7d7890ff8c8aac833c4f4d704ef99aa3a33b2d2  awam/src/lib/schedule-presets.ts
 07ac92a17bb72b47c959a2867163fc2a7883b992c5e73de7173784c263844987  awam/src/lib/security-platform.ts
 b6ed27fd6d2c994a8eeb0816f041794ab54ee668cb02645503901dc063d6969b  awam/src/lib/settings.ts
 410d96c80d7dbb20bd6b65ade898195aab90abd8f1215d88cc5641db93c83517  awam/src/lib/sig-mode.ts

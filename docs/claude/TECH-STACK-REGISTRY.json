@@ -355,5 +355,7 @@
     "src/components/app/mailkey/PremiumMailKey.tsx",
     "src/components/app/mailkey/MaxMailKey.tsx"
   ],
-  "no_new_technology": {}
+  "no_new_technology": {
+    "264": "E264_mail_rich_html_hold.sql. No new technology: the formatted part of a mail rides the existing 30 second undo hold; SHA-256 AND SHA-512 ledger, forced row level security and the signed engine road are technologies already in the registry and the footer (his 23 Dec 2026 01:57 word)."
+  }
 }

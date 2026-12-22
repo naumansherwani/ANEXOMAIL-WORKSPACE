@@ -21762,6 +21762,55 @@
    "must": "every feature of the compose stays",
    "status": "ok",
    "why": "compose look test keeps every compose feature (his 23 Dec 2026 01:46 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-318",
+   "file": "src/components/app/mail/max/MaxComposeWindow.tsx",
+   "must": "data-ax-rz",
+   "status": "ok",
+   "why": "Max compose window drags, resizes, minimises, maximises (his 23 Dec 2026 01:57 / 02:06 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-319",
+   "file": "server/rust/mail_glue.rs",
+   "must": "fn mail_html_clean",
+   "status": "ok",
+   "why": "server allow-list of the formatted part (his 23 Dec 2026 01:57 / 02:06 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-320",
+   "file": "src/lib/schedule-presets.ts",
+   "must": "export function schedulePresets",
+   "status": "ok",
+   "why": "send later presets (his 23 Dec 2026 01:57 / 02:06 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-321",
+   "file": "src/components/app/compose/ComposeStudio.tsx",
+   "must": "rpc(\"mail.drafts.delete\"",
+   "status": "ok",
+   "why": "discard removes the saved draft (his 23 Dec 2026 01:57 / 02:06 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-322",
+   "file": "src/lib/compose-checks.ts",
+   "must": "export function forgotAttachment",
+   "status": "ok",
+   "why": "forgotten attachment reminder (his 23 Dec 2026 01:57 / 02:06 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-323",
+   "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql",
+   "must": "create or replace function public.mail_html_ledger_add264",
+   "status": "ok",
+   "why": "formatted mail rides the undo hold with a SHA-256 AND SHA-512 ledger (his 23 Dec 2026 01:57 / 02:06 words)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-324",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "@keyframes axmx-shine",
+   "status": "ok",
+   "why": "shimmer send (his 23 Dec 2026 01:57 / 02:06 words)"
   }
  ]
 }

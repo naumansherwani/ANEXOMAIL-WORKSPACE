@@ -1,0 +1,20 @@
+
+-- CHECK_E264: the formatted-mail column of the undo hold (E264). Every row must say OK.
+select 'rule: property table holds' as check, case when public.mail_html_property264() then 'OK' else 'FAIL' end as result
+union all select 'rule: a script tag is refused', case when not public.mail_html_safe264('<script>x</script>') then 'OK' else 'FAIL' end
+union all select 'rule: plain formatting is allowed', case when public.mail_html_safe264('<p><strong>a</strong></p>') then 'OK' else 'FAIL' end
+union all select 'column body_html and both hashes exist', case when (select count(*) from information_schema.columns where table_schema='public' and table_name='mail_scheduled' and column_name in ('body_html','body_html_sha256','body_html_sha512')) = 3 then 'OK' else 'FAIL' end
+union all select 'CHECK constraints on the column', case when (select count(*) from pg_constraint where conrelid='public.mail_scheduled'::regclass and conname in ('mail_scheduled_html264','mail_scheduled_html_hash264')) = 2 then 'OK' else 'FAIL' end
+union all select 'wall trigger is ENABLE ALWAYS', case when exists (select 1 from pg_trigger where tgname='mail_scheduled_html_wall264' and tgenabled='A') then 'OK' else 'FAIL' end
+union all select 'drift census is EMPTY', case when not exists (select 1 from public.mail_html_drift264()) then 'OK' else 'FAIL' end
+union all select 'no client may run the E264 functions', case when not has_function_privilege('authenticated','public.mail_html_drift264()','execute') and not has_function_privilege('anon','public.mail_html_safe264(text)','execute') then 'OK' else 'FAIL' end
+union all select 'search_path pinned on every E264 function', case when not exists (select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'mail_html%264' and not exists (select 1 from unnest(coalesce(p.proconfig,'{}')) c where c like 'search_path=%')) then 'OK' else 'FAIL' end
+union all select 'DDL guard is armed', case when exists (select 1 from pg_event_trigger where evtname='mail_html_ddl264' and evtenabled <> 'D') then 'OK' else 'FAIL' end
+union all select 'old rows untouched (rows with no html carry no hash)', case when not exists (select 1 from public.mail_scheduled where body_html is null and (body_html_sha256 is not null or body_html_sha512 is not null)) then 'OK' else 'FAIL' end
+union all select 'ledger: forced row level security on ledger, gaps and heads', case when (select bool_and(relforcerowsecurity) from pg_class where oid in ('public.mail_html_ledger264'::regclass,'public.mail_html_gaps264'::regclass,'public.mail_html_heads264'::regclass)) then 'OK' else 'FAIL' end
+union all select 'ledger: walls and watcher ENABLE ALWAYS', case when (select count(*) from pg_trigger where tgname in ('mail_html_watch264','mail_html_ledger_check264','mail_html_ledger_notruncate264','mail_html_heads_wall264') and tgenabled='A') = 4 then 'OK' else 'FAIL' end
+union all select 'ledger: drift census is EMPTY', case when not exists (select 1 from public.mail_html_ledger_drift264()) then 'OK' else 'FAIL' end
+union all select 'ledger: every company chain verifies (SHA-256 AND SHA-512)', case when coalesce((select bool_and(v.ok) from (select distinct org_id from public.mail_html_ledger264) o, lateral public.mail_html_verify264(o.org_id) v), true) then 'OK' else 'FAIL' end
+union all select 'ledger: the writer is not callable by any client or the service role', case when not has_function_privilege('service_role','public.mail_html_ledger_add264(uuid,uuid,text,text)','execute') and not has_function_privilege('authenticated','public.mail_html_ledger_add264(uuid,uuid,text,text)','execute') then 'OK' else 'FAIL' end
+union all select 'self-audit is all true', case when (select (a->>'property')::boolean and (a->>'drift_empty')::boolean and (a->>'parity')::boolean and (a->>'chains_ok')::boolean and (a->>'walls_always')::boolean from (select public.mail_html_audit264() a) x) then 'OK' else 'FAIL' end
+union all select 'info: formatted holds 30 days / open gaps', 'INFO ' || (select formatted_holds_30d::text || ' / ' || open_gaps::text from public.mail_html_counts264());

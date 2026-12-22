@@ -24,9 +24,9 @@ describe("compose window look", () => {
 
   test("Business Max: clean rows like the founder compose, Max scope only, solid panel", () => {
     const css = maxComposeCss().join("\n");
-    for (const r of maxComposeCss()) expect(r.startsWith(`body[data-axplan="business_max"] ${MAX_COMPOSE}`) || r.startsWith(`@media (min-width:640px){body[data-axplan="business_max"] ${MAX_COMPOSE}`)).toBe(true);
+    for (const r of maxComposeCss()) expect(r.startsWith(`body[data-axplan="business_max"] ${MAX_COMPOSE}`) || r.startsWith(`@media (min-width:640px){body[data-axplan="business_max"] ${MAX_COMPOSE}`) || r.startsWith(`@media (max-width:639px){body[data-axplan="business_max"] ${MAX_COMPOSE}`) || r.startsWith(`body[data-axplan="business_max"] [data-ax-mcwrap]`) || /^@keyframes axmx-(shine|fly)\{/.test(r) || r.startsWith(`@media (prefers-reduced-motion:reduce){body[data-axplan="business_max"] ${MAX_COMPOSE}`) || r.startsWith(`html[data-ax-motion="none"] body[data-axplan="business_max"] ${MAX_COMPOSE}`)).toBe(true);
     // his 23 Dec 01:53 word: its own window in the middle like the founder compose, the page behind dimmed, minimised back to the corner
-    expect(css).toContain(`[data-ax-compose="overlay"]:not([data-ax-min="1"]){top:0;bottom:0;left:0;right:0;margin:auto;width:min(780px`);
+    expect(css).toContain(`[data-ax-compose="overlay"]:not([data-ax-min="1"]):not([data-ax-window]){top:0;bottom:0;left:0;right:0;margin:auto;width:min(780px`);
     expect(css).toContain("0 0 0 100vmax rgba(2,6,16,.62)");
     expect(overlay).toContain('data-ax-min={minimised ? "1" : "0"}');
     expect(css).toContain("{background:#0B1630;");
@@ -36,5 +36,32 @@ describe("compose window look", () => {
     expect(css).toContain("[data-ax-sendbar]{margin:0;");
     expect(css).not.toContain("backdrop-filter:blur");
     expect(maxSkinCss()).toContain(maxComposeCss()[0]);
+  });
+});
+
+describe("Business Max compose window (his 23 Dec 01:55 / 01:57 words)", () => {
+  test("only Business Max gets the window; drag, resize, minimise, maximise are in the code", () => {
+    const ov = readFileSync("src/components/app/ComposeOverlay.tsx", "utf8");
+    expect(ov).toContain("isMaxPlan(surfaceFromSession(session?.user, organisation?.slug).billed)");
+    const w = readFileSync("src/components/app/mail/max/MaxComposeWindow.tsx", "utf8");
+    for (const k of ["data-ax-titlebar", "data-ax-rz", "Minimise", "Maximise", "SIZE_KEY"]) expect(w).toContain(k);
+    const css = maxComposeCss().join("\n");
+    expect(css).toContain('[data-ax-rz="se"]');
+    expect(css).toContain("cursor:move");
+  });
+});
+
+describe("shimmer send (his 23 Dec 02:06 word)", () => {
+  test("light across the card, then fly-out; undo note stays 30 s; still for reduced motion", () => {
+    const css = maxComposeCss().join("\n");
+    expect(css).toContain("@keyframes axmx-shine");
+    expect(css).toContain("@keyframes axmx-fly");
+    expect(css).toContain('[data-ax-sent="1"]{animation:axmx-fly');
+    expect(css).toContain("@media (prefers-reduced-motion:reduce)");
+    const ov = readFileSync("src/components/app/ComposeOverlay.tsx", "utf8");
+    expect(ov).toContain("setSent(true)");
+    expect(ov).toContain("prefers-reduced-motion: reduce");
+    const st = readFileSync("src/components/app/compose/ComposeStudio.tsx", "utf8");
+    expect(st).toContain("const UNDO_HOLD_SECONDS = 30;");
   });
 });

@@ -41,6 +41,86 @@ fn fail_with(status: StatusCode, code: &str, extra: Value) -> Resp {
 fn now_secs() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
+// ── Business Max rich compose (his 23 Dec 2026 01:57 word "IJAZAT HAI HER BAAT KI HAAN HAI"; SQL E264): the formatted part of a mail is
+// cleaned here with an ALLOW-LIST before it is stored or sent. Only these tags stay: strong b em i u code a ul ol li blockquote p br div span.
+// No attribute stays except href on a, and only an https: or mailto: address. The content of script, style, iframe, object, svg, math,
+// template, noscript, form and textarea is dropped with the tag. Any other tag is dropped and its text kept. Text keeps its entities;
+// a stray < or > becomes &lt; or &gt;. Above 1 MiB the formatted part is dropped and the plain text is sent (it is always there).
+const HTML_MAX: usize = 1_048_576;
+const HTML_KEEP: &[&str] = &["strong", "b", "em", "i", "u", "code", "a", "ul", "ol", "li", "blockquote", "p", "br", "div", "span"];
+const HTML_DROP_ALL: &[&str] = &["script", "style", "iframe", "object", "embed", "svg", "math", "template", "noscript", "form", "textarea", "title", "head"];
+
+fn html_attr_href(tag: &str) -> Option<String> {
+    let low = tag.to_ascii_lowercase();
+    let i = low.find("href")?;
+    let rest = tag[i + 4..].trim_start();
+    let rest = rest.strip_prefix('=')?.trim_start();
+    let (val, _) = match rest.chars().next()? {
+        q @ ('"' | '\'') => { let r = &rest[1..]; let e = r.find(q)?; (&r[..e], ()) }
+        _ => { let e = rest.find(|c: char| c.is_whitespace() || c == '>').unwrap_or(rest.len()); (&rest[..e], ()) }
+    };
+    let v = val.trim();
+    let vl = v.to_ascii_lowercase();
+    if !(vl.starts_with("https://") || vl.starts_with("mailto:")) || v.len() > 2048 { return None; }
+    if v.chars().any(|c| c.is_control() || c == '"' || c == '<' || c == '>' || c == '\'' || c == '`') { return None; }
+    Some(v.to_string())
+}
+
+pub(crate) fn mail_html_clean(input: &str) -> Option<String> {
+    if input.trim().is_empty() || input.len() > HTML_MAX { return None; }
+    let mut out = String::with_capacity(input.len());
+    let mut drop_until: Option<String> = None;
+    let mut rest = input;
+    while !rest.is_empty() {
+        match rest.find('<') {
+            None => { if drop_until.is_none() { out.push_str(&rest.replace('>', "&gt;")); } break; }
+            Some(lt) => {
+                if drop_until.is_none() { out.push_str(&rest[..lt].replace('>', "&gt;")); }
+                let after = &rest[lt + 1..];
+                let first = after.chars().next().unwrap_or(' ');
+                if !(first.is_ascii_alphabetic() || first == '/' || first == '!' || first == '?') {
+                    if drop_until.is_none() { out.push_str("&lt;"); }
+                    rest = after;
+                    continue;
+                }
+                let Some(gt) = after.find('>') else {
+                    if drop_until.is_none() { out.push_str("&lt;"); out.push_str(&after.replace('>', "&gt;")); }
+                    break;
+                };
+                let tag = &after[..gt];
+                rest = &after[gt + 1..];
+                let t = tag.trim();
+                if t.starts_with('!') || t.starts_with('?') { continue; }
+                let closing = t.starts_with('/');
+                let name: String = t.trim_start_matches('/').trim_start().chars().take_while(|c| c.is_ascii_alphanumeric()).collect::<String>().to_ascii_lowercase();
+                if let Some(d) = &drop_until {
+                    if closing && &name == d { drop_until = None; }
+                    continue;
+                }
+                if name.is_empty() { out.push_str("&lt;"); out.push_str(&tag.replace('>', "&gt;").replace('<', "&lt;")); out.push_str("&gt;"); continue; }
+                if HTML_DROP_ALL.contains(&name.as_str()) {
+                    if !closing && !t.ends_with('/') { drop_until = Some(name); }
+                    continue;
+                }
+                if !HTML_KEEP.contains(&name.as_str()) { continue; }
+                if closing { if name != "br" { out.push_str(&format!("</{name}>")); } continue; }
+                if name == "a" {
+                    match html_attr_href(t) {
+                        Some(h) => out.push_str(&format!("<a href=\"{h}\" rel=\"noopener noreferrer\">")),
+                        None => out.push_str("<a>"),
+                    }
+                } else if name == "br" {
+                    out.push_str("<br>");
+                } else {
+                    out.push_str(&format!("<{name}>"));
+                }
+            }
+        }
+    }
+    let o = out.trim().to_string();
+    if o.is_empty() || o.len() > HTML_MAX { None } else { Some(o) }
+}
+
 fn st(v: &Value, k: &str) -> String {
     v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string()
 }
@@ -330,7 +410,7 @@ async fn send(me: &crate::MailMe, input: &Value) -> Resp {
         return fail(StatusCode::BAD_REQUEST, "subject_too_long");
     }
     let body = st(input, "body");
-    let html = st(input, "html");
+    let html = mail_html_clean(&st(input, "html")).unwrap_or_default();
     let from_name = st(input, "from_name");
     if from_name.len() > 200 {
         return fail(StatusCode::BAD_REQUEST, "from_name_too_long");
@@ -653,9 +733,9 @@ async fn schedule(me: &crate::MailMe, input: &Value) -> Resp {
         json!(t)
     };
     let body = st(input, "body");
-    let ins = crate::sb_insert(
-        "mail_scheduled?select=id,status",
-        json!({ "org_id": me.org_id, "user_id": me.id, "thread_id": thread_v,
+    // E264: the formatted part rides the undo hold, cleaned by the allow-list; the key is only sent when there is one (plain mail unchanged).
+    let html_clean = mail_html_clean(&st(input, "html"));
+    let mut row = json!({ "org_id": me.org_id, "user_id": me.id, "thread_id": thread_v,
                 "identity": if wanted.is_empty() { Value::Null } else { json!(wanted) },
                 "to": to.join(", "), "cc": if cc.is_empty() { Value::Null } else { json!(cc.join(", ")) },
                 "bcc": if bcc.is_empty() { Value::Null } else { json!(bcc.join(", ")) },
@@ -663,7 +743,11 @@ async fn schedule(me: &crate::MailMe, input: &Value) -> Resp {
                 "body": if body.is_empty() { Value::Null } else { json!(body) },
                 "status": "holding",
                 "attachment_ids": if staged.is_empty() { Value::Null } else { json!(staged.iter().map(|s| s.id.clone()).collect::<Vec<_>>()) },
-                "send_at": send_iso }),
+                "send_at": send_iso });
+    if let (Some(h), Some(o)) = (html_clean, row.as_object_mut()) { o.insert("body_html".into(), json!(h)); }
+    let ins = crate::sb_insert(
+        "mail_scheduled?select=id,status",
+        row,
     )
     .await;
     match ins.ok().as_ref().and_then(first) {
@@ -789,6 +873,8 @@ async fn process_row(row: &Value) {
     }
     let subject = { let s = st(row, "subject"); if s.is_empty() { "(no subject)".to_string() } else { s } };
     let body = st(row, "body");
+    // E264: the formatted part stored with the hold is cleaned again before it is sent (a row changed behind the engine stays safe).
+    let html_row = mail_html_clean(&st(row, "body_html"));
     let bytes = mc::estimate_bytes(&subject, &body);
 
     // ── storage preflight + reserve (same RPCs as /api/storage/preflight) ──
@@ -829,7 +915,7 @@ async fn process_row(row: &Value) {
     let message_id = format!("{}@{}", uuid_v4(), mc::DOMAIN);
     let date = mc::rfc_date(now_secs());
     let boundary = format!("ax_{}", uuid_v4().replace('-', ""));
-    let m = mc::Msg { from: &from, from_name: None, to: &to, cc: &cc, reply_to: None, subject: &subject, text: &body, html: None,
+    let m = mc::Msg { from: &from, from_name: None, to: &to, cc: &cc, reply_to: None, subject: &subject, text: &body, html: html_row.as_deref(),
                       message_id: &message_id, date: &date, boundary: &boundary };
     let built = mc::wrap_with_attachments(&mc::build_message(&m), &files, &format!("mx_{}", uuid_v4().replace('-', "")));
     let all: Vec<String> = to.iter().chain(cc.iter()).chain(bcc.iter()).cloned().collect();
@@ -918,6 +1004,24 @@ async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc:
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn e264_the_allow_list_keeps_formatting_and_drops_danger() {
+        use super::mail_html_clean as c;
+        assert_eq!(c("<p>Hi <strong>team</strong></p>").as_deref(), Some("<p>Hi <strong>team</strong></p>"));
+        assert_eq!(c("<p onclick=\"x()\" class=a>x</p>").as_deref(), Some("<p>x</p>"));
+        assert_eq!(c("a<script>alert(1)</script>b").as_deref(), Some("ab"));
+        assert_eq!(c("<a href=\"https://x.example/a?b=1\">x</a>").as_deref(), Some("<a href=\"https://x.example/a?b=1\" rel=\"noopener noreferrer\">x</a>"));
+        assert_eq!(c("<a href=\"javascript:alert(1)\">x</a>").as_deref(), Some("<a>x</a>"));
+        assert_eq!(c("<a href=mailto:a@b.example>m</a>").as_deref(), Some("<a href=\"mailto:a@b.example\" rel=\"noopener noreferrer\">m</a>"));
+        assert_eq!(c("<img src=x onerror=alert(1)>ok").as_deref(), Some("ok"));
+        assert_eq!(c("<STYLE>p{}</STYLE><u>u</u>").as_deref(), Some("<u>u</u>"));
+        assert_eq!(c("1 < 2 and 3 > 2").as_deref(), Some("1 &lt; 2 and 3 &gt; 2"));
+        assert_eq!(c("<iframe src=x>inside</iframe>after").as_deref(), Some("after"));
+        assert_eq!(c("   ").as_deref(), None);
+        assert_eq!(c(&"a".repeat(1_048_577)), None);
+        assert_eq!(c("<br/>x<br>").as_deref(), Some("<br>x<br>"));
+    }
+
     use super::*;
 
     #[test]

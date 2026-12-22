@@ -50,6 +50,7 @@ import {
   useSendConfidence,
   useDeleteSnippet,
   useSnippets,
+  useSignatures,
   useTemplates,
   useSaveTemplate,
   useDeleteTemplate,
@@ -84,6 +85,10 @@ import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
 import { showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
 import { cn } from "@/lib/utils";
+import { rpc } from "@/lib/rpc";
+import { MaxRichBody, type MaxRichHandle } from "@/components/app/mail/max/MaxRichBody";
+import { schedulePresets, toLocalInput } from "@/lib/schedule-presets";
+import { forgotAttachment } from "@/lib/compose-checks";
 
 const TONES: { id: ComposeTone; label: string }[] = [
   { id: "warm", label: "Warm" },
@@ -113,6 +118,10 @@ type StudioProps = {
   onSent?: () => void;
   /** Compact = inline reply inside a thread; overlay passes the same. */
   variant?: "inline" | "overlay";
+  /** Business Max (his 23 Dec 2026 01:55 word): the founder compose pattern, moulded for the awam. Every feature stays. */
+  look?: "max";
+  /** Business Max: Discard (pressed twice) closes the window after the draft is removed. */
+  onDiscard?: () => void;
 };
 
 /**
@@ -134,6 +143,8 @@ export function ComposeStudio({
   inReplyTo,
   onSent,
   variant = "overlay",
+  look,
+  onDiscard,
 }: StudioProps) {
   const { session, organisation } = useAuth();
   const [aiHost] = useState(isAiHost);
@@ -158,6 +169,20 @@ export function ComposeStudio({
   const [showVersions, setShowVersions] = useState(false);
   const [followUpDays, setFollowUpDays] = useState(0);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  // Business Max compose (his 23 Dec 2026 01:55 / 01:57 / 01:59 words): founder pattern, every awam feature kept.
+  const maxLook = look === "max";
+  const [rich, setRich] = useState(maxLook);
+  const [html, setHtml] = useState("");
+  const [askPlain, setAskPlain] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [sureDiscard, setSureDiscard] = useState(false);
+  const [attachOk, setAttachOk] = useState(false);
+  const [richKey, setRichKey] = useState(0);
+  const richRef = useRef<MaxRichHandle | null>(null);
+  const noArea = useRef<HTMLTextAreaElement | null>(null);
+  const signatures = useSignatures();
+  const sigDone = useRef(false);
+  const [presetNow, setPresetNow] = useState(() => new Date());
   const emo = useEmojiDock(); // QC1e emoji: button beside Send, picker docked under the box
   const sc = useShortcode({ area: bodyRef, value: body, onChange: setBody }); // QC1e-D2 ":" shortcode (plan docs/claude/QC1E-D2-PLAN-20NOV.md)
   useShortcodeNative(bodyRef, sc);
@@ -401,9 +426,12 @@ export function ComposeStudio({
   };
 
   // AW-PQC N4 (Business Premium and Business Max): words, subject and files are locked together BEFORE the same send and hold as always
+  // Business Max rich text: the allow-list HTML goes with a plain send only (a locked mail carries its words inside the lock).
+  const withHtml = (p: DraftPayload): DraftPayload => (maxLook && rich && html ? { ...p, html } : p);
+
   const finalSend = () => {
     if (!lockShown || lockChoice === "off") {
-      dispatchSend(payload, readyIds(files));
+      dispatchSend(withHtml(payload), readyIds(files));
       return;
     }
     void (async () => {
@@ -434,7 +462,7 @@ export function ComposeStudio({
         }
         if (step.kind === "send_plain") {
           if (step.note) notify.done("Sent without the lock", step.note);
-          dispatchSend(payload, readyIds(files));
+          dispatchSend(withHtml(payload), readyIds(files));
           return;
         }
         notify.done("Locked", "Only the people you wrote to can open it.");
@@ -497,6 +525,12 @@ export function ComposeStudio({
       notify.failed("Still uploading", {
         description: "Wait for your attachments to finish, or remove them.",
       });
+      return;
+    }
+    // Business Max: the words say a file is attached but none is (Gmail-style reminder); a second Send goes ahead.
+    if (maxLook && !attachOk && forgotAttachment(`${subject}\n${body}`, files.length)) {
+      setAttachOk(true);
+      notify.info("No file attached", "Your message mentions an attachment. Attach it, or press Send again to send without it.");
       return;
     }
     // Pre-send confidence scan runs server-side first.
@@ -622,6 +656,15 @@ export function ComposeStudio({
           </button>
         </div>
 
+        {maxLook ? (
+          <div className="flex flex-col gap-1.5" data-ax-field="" data-ax-from="">
+            <Label htmlFor="studio-from">From</Label>
+            <b id="studio-from" className="truncate text-sm text-foreground">
+              {identity || identities.data?.default || session?.user?.email || ""}
+            </b>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-1.5" data-ax-field="">
           <Label htmlFor="studio-to">To</Label>
           <Input
@@ -645,7 +688,7 @@ export function ComposeStudio({
               data-ax-ccbtn=""
               className="ax-press ax-hit self-start text-[11px] font-semibold text-steel underline-offset-4 hover:underline"
             >
-              Add Cc / Bcc
+              {maxLook ? "Cc / Bcc" : "Add Cc / Bcc"}
             </button>
           ) : null}
         </div>
@@ -687,6 +730,50 @@ export function ComposeStudio({
           </div>
         </div>
 
+        {maxLook ? (
+          <div className="flex flex-wrap items-center gap-2" data-ax-modes="">
+            {rich ? (
+              <button type="button" data-ax-chip="" onClick={() => (html ? setAskPlain(true) : setRich(false))}>
+                Plain text
+              </button>
+            ) : (
+              <button type="button" data-ax-chip="" onClick={() => { setHtml(""); setRichKey((k) => k + 1); setRich(true); }}>
+                Rich text
+              </button>
+            )}
+            <button type="button" data-ax-chip="" aria-expanded={toolsOpen} onClick={() => setToolsOpen((v) => !v)}>
+              Signature &amp; snippets
+            </button>
+          </div>
+        ) : null}
+        {maxLook && askPlain ? (
+          <div className="flex flex-wrap items-center gap-2 text-[12px]" role="alert" data-ax-ask="">
+            <span>Plain text removes all formatting from this mail. Switch?</span>
+            <button type="button" data-ax-chip="" onClick={() => { setHtml(""); setRich(false); setAskPlain(false); }}>Remove formatting</button>
+            <button type="button" data-ax-chip="" onClick={() => setAskPlain(false)}>Keep it</button>
+          </div>
+        ) : null}
+        {maxLook && toolsOpen && (signatures.data?.signatures.length ?? 0) > 0 ? (
+          <div className="flex flex-wrap items-center gap-2" data-ax-sigs="">
+            <span className="text-[11px] text-muted-foreground">Signatures</span>
+            {signatures.data?.signatures.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                data-ax-chip=""
+                onClick={() => {
+                  const add = `\n\n-- \n${g.body}`;
+                  if (rich) richRef.current?.insertText(add);
+                  else setBody((b) => `${b}${add}`);
+                }}
+              >
+                {g.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {!maxLook || toolsOpen ? (<>
         {/* templates — Pro card. Snippets stay for every package. */}
         <div className="flex flex-wrap items-center gap-2">
           {proMail ? (
@@ -820,8 +907,25 @@ export function ComposeStudio({
           </div>
         ) : null}
 
+        </>) : null}
+
         {/* Phase 12A — inline word prediction (ghost text). Composer wahi hai. */}
         <div className="emo-over" data-ax-body="">
+        {maxLook && rich ? (
+          <>
+            <MaxRichBody
+              key={richKey}
+              ref={richRef}
+              initialText={body}
+              placeholder="Write your message…"
+              onChange={(h, t) => {
+                setHtml(h);
+                setBody(t);
+              }}
+            />
+            <EmojiDock dock={emo} area={noArea} value="" onChange={(v) => richRef.current?.insertText(v)} />
+          </>
+        ) : (<>
         <GhostTextArea
           id="studio-body"
           ref={bodyRef}
@@ -841,6 +945,7 @@ export function ComposeStudio({
         />
         <EmojiShortcodeList sc={sc} />
         <EmojiDock dock={emo} area={bodyRef} value={body} onChange={setBody} />
+        </>)}
         </div>
         {/* QC1e emoji (his order 19 Nov 13:34 + 14:16): same pure module as the founder, awam glue. WhatsApp-style: smiley inside the box, picker docked below. Additive only. */}
         <EmojiSafety text={body} onChange={setBody} />
@@ -1097,7 +1202,41 @@ export function ComposeStudio({
           </div>
         )}
 
-        {proMail && scheduling && (
+        {maxLook && proMail ? (
+          <div data-ax-presets="" role="group" aria-label="Send later">
+            {schedulePresets(presetNow).map((pr) => {
+              const v = toLocalInput(pr.at);
+              const on = scheduling && sendAt === v;
+              return (
+                <button
+                  key={pr.key}
+                  type="button"
+                  data-ax-preset=""
+                  aria-pressed={on}
+                  onClick={() => {
+                    setPresetNow(new Date());
+                    if (on) { setScheduling(false); setSendAt(""); }
+                    else { setScheduling(true); setSendAt(v); }
+                  }}
+                >
+                  <b>{pr.label}</b>
+                  <span>{pr.when}</span>
+                </button>
+              );
+            })}
+            <label data-ax-preset="" aria-pressed={scheduling && !!sendAt && !schedulePresets(presetNow).some((pr) => toLocalInput(pr.at) === sendAt)}>
+              <b>Custom</b>
+              <input
+                type="datetime-local"
+                value={scheduling ? sendAt : ""}
+                aria-label="Pick a date and time"
+                onChange={(e) => { setSendAt(e.target.value); setScheduling(Boolean(e.target.value)); }}
+              />
+            </label>
+          </div>
+        ) : null}
+
+        {proMail && scheduling && !maxLook && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="studio-schedule">Send at</Label>
             <Input
@@ -1126,7 +1265,7 @@ export function ComposeStudio({
           </ul>
         )}
 
-        <p className="text-[10px] text-steel" data-ax-hint="">
+        <p className="text-[10px] text-steel" data-ax-hint="" hidden={maxLook}>
           <span className="sm:hidden">{stats.words} words · </span>
           <span className="[@media(pointer:coarse)]:hidden">⌘↵ send · </span>
           held {UNDO_HOLD_SECONDS}s on the server so you can still stop it
@@ -1149,7 +1288,26 @@ export function ComposeStudio({
             <span>{proMail && scheduling ? "Schedule" : "Send"}</span>
           </Button>
           <EmojiToggle sticker dock={emo} className="ax-press ax-tap inline-flex items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground" />
-          {proMail ? (
+          {maxLook ? (
+            <button
+              type="button"
+              data-ax-chip=""
+              data-ax-discard=""
+              onClick={() => {
+                if (!sureDiscard) {
+                  setSureDiscard(true);
+                  window.setTimeout(() => setSureDiscard(false), 4000);
+                  return;
+                }
+                if (draftId) void rpc("mail.drafts.delete", { id: draftId }).catch(() => undefined);
+                onDiscard?.();
+              }}
+            >
+              {sureDiscard ? "Discard this draft? Press again" : "Discard"}
+            </button>
+          ) : null}
+          {maxLook ? <span className="ml-auto text-[11px] text-steel" data-ax-wordhint="">Ctrl+Enter sends · held {UNDO_HOLD_SECONDS} s, you can undo</span> : null}
+          {proMail && !maxLook ? (
             <Button
               type="button"
               variant="ghost"
@@ -1166,7 +1324,7 @@ export function ComposeStudio({
               follow-up in {followUpDays}d
             </span>
           )}
-          <span className="ml-auto hidden items-center gap-2 text-[10px] text-steel sm:flex">
+          <span className={cn("ml-auto hidden items-center gap-2 text-[10px] text-steel", !maxLook && "sm:flex")}>
             <FileText className="size-3" />
             {stats.words} words{proMail ? ` · ${stats.seconds}s read · ${stats.level}` : ""}
             {savedAt ? ` · saved ${new Date(savedAt).toLocaleTimeString()}` : ""}

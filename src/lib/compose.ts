@@ -29,6 +29,8 @@ export type DraftPayload = {
   language?: string;
   /** G38: Rust upload se mile file ids (sirf bhejte/schedule karte waqt; draft autosave mein nahi) */
   attachment_ids?: string[];
+  /** Business Max rich compose (his 23 Dec 2026 01:55 word): allow-list mail HTML, cleaned again by the server. Only on send / schedule. */
+  html?: string;
 };
 
 export type DraftRecord = { id: string; version: number; saved_at: string };

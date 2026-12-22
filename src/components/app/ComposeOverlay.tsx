@@ -2,6 +2,9 @@ import { Minus, X } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { isMaxPlan, surfaceFromSession } from "@/lib/plan-surface";
+import { MaxComposeWindow } from "@/components/app/mail/max/MaxComposeWindow";
 
 import { ComposeStudio } from "@/components/app/compose/ComposeStudio";
 
@@ -30,6 +33,32 @@ export function ComposeOverlay({
   initialIdentity?: string;
 }) {
   const [minimised, setMinimised] = useState(false);
+  // HIS WORD 23 Dec 2026 02:06: the shimmer send. Once the mail is accepted a light runs across the card, then it flies out.
+  const [sent, setSent] = useState(false);
+  const { session, organisation } = useAuth();
+  // HIS WORD 23 Dec 2026 01:55 / 01:57: Business Max opens compose as its own window (drag, resize, minimise, maximise),
+  // founder-inspired, every Max compose feature inside. Every other package keeps this overlay exactly as it was.
+  if (isMaxPlan(surfaceFromSession(session?.user, organisation?.slug).billed)) {
+    return (
+      <MaxComposeWindow title="New email" onClose={onClose} sent={sent}>
+        <ComposeStudio
+          variant="overlay"
+          look="max"
+          onDiscard={onClose}
+          initialTo={initialTo}
+          initialSubject={initialSubject}
+          initialBody={initialBody}
+          initialIdentity={initialIdentity}
+          onSent={() => {
+            onSent?.();
+            setSent(true);
+            const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+            window.setTimeout(onClose, still ? 0 : 950);
+          }}
+        />
+      </MaxComposeWindow>
+    );
+  }
 
   return (
     <aside
