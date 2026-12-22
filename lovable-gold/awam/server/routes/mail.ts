@@ -10,6 +10,7 @@ import { resolvePlan, hasFeature } from "../lib/plan";
 import { leoSupportPipeline } from "../lib/leo-brain";
 import { sendMail } from "../mail/sendmail";
 import { loadStaged, toOutAttachments, commitAttached } from "../mail/attachments"; // G38
+const likeLit = (v: string) => v.replace(/[\\%_]/g, "\\$&"); // AUDIT 22 Dec 2026: ILIKE wildcards (_ %) escaped, exact address only
 
 export const mailRouter = Router();
 
@@ -38,7 +39,7 @@ async function ctx(req: any, res: any): Promise<Ctx | null> {
     const { data: ma } = await supa
       .from("mail_accounts")
       .select("org_id")
-      .ilike("address", userEmail)
+      .ilike("address", likeLit(userEmail))
       .limit(1)
       .maybeSingle();
     if (ma?.org_id) return { userId, orgId: ma.org_id, userEmail };

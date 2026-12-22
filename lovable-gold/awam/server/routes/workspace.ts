@@ -6,6 +6,7 @@
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+const likeLit = (v: string) => v.replace(/[\\%_]/g, "\\$&"); // AUDIT 22 Dec 2026: ILIKE wildcards (_ %) escaped, exact address only
 
 const URL = process.env.SUPABASE4_URL || process.env.SUPABASE_URL || "";
 const KEY = process.env.SUPABASE4_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -139,10 +140,10 @@ async function createOperationalOrg(opts: {
     const { data: existingMail } = await db
       .from("mail_accounts")
       .select("address")
-      .ilike("address", opts.email)
+      .ilike("address", likeLit(opts.email))
       .maybeSingle();
     if (existingMail) {
-      await db.from("mail_accounts").update({ org_id: id }).ilike("address", opts.email);
+      await db.from("mail_accounts").update({ org_id: id }).ilike("address", likeLit(opts.email));
     } else {
       await db.from("mail_accounts").insert({ org_id: id, address: opts.email });
     }
