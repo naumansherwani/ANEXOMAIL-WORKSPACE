@@ -7,7 +7,7 @@ import {
   COMPANY_HEAD_PATH, companyHeadOk, companyHeadText, companyLineOk, companyReceiptCheck, companyReceiptFile, companyReceiptWords, readSeen, witnessOk, writeSeen,
   type CompanyReceipt, type WitnessProof,
 } from "./company-receipt";
-import { COMPANY_SEAL_PATH, companySealOk, companySealText, type SealStart } from "./company-receipt";
+import { COMPANY_SEAL_PATH, companySealOk, companySealText, requireSeal, type SealStart } from "./company-receipt";
 
 
 // THE VECTOR IS REAL: the receipt and the witness proof are the answers of SQL E258 (company_account_receipt258, company_head_consistency258) on a scratch
@@ -160,5 +160,16 @@ describe("a new device starts from the signed seal on the system ledger (E259)",
     expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, null).witness).toBe("first_look");
     expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, { ...sv.seal_grown, ok: false, reason: "not_sealed_yet" }).witness).toBe("first_look");
     expect(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, { size: sr.head.tree_size, root: sr.head.root }, null, null).witness).toBe("same");
+  });
+
+  test("NO DOWNGRADE: a new device that gets no seal shows no tick; a sealed start and a device with a kept head pass", () => {
+    const first = companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, null);
+    expect(requireSeal(first, null)).toEqual({ ok: false, reason: "unsealed", witness: null });
+    expect(companyReceiptWords(requireSeal(first, null))).toBe("The receipt is being checked against the system ledger. Please try again in a moment.");
+    const sealed = companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, null, null, sv.seal_grown);
+    expect(requireSeal(sealed, null).witness).toBe("sealed");
+    const seen = { size: sr.head.tree_size, root: sr.head.root };
+    expect(requireSeal(companyReceiptCheck(kernel, skeys, sr.setup_id, sr, sts, seen, null, null), seen).witness).toBe("same");
+    expect(read("src/lib/company-receipt.ts")).toContain("requireSeal(companyReceiptCheck(");
   });
 });

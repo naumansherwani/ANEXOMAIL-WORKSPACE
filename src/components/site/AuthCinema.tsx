@@ -27,7 +27,7 @@ const stack: string[] = [
   "MTA-STS · DANE · DMARC (RFC 9989)",
   "Passkeys · DBSC device-bound sessions",
   "PostgreSQL 16 row-level security",
-  "Hash chains · Merkle logs (RFC 6962)",
+  "Hash chains · Merkle logs (RFC 9162)",
 ];
 
 /**

@@ -68,7 +68,7 @@ const stack = [
   { where: "Sessions", what: "Passkeys · DBSC device-bound sessions" },
   {
     where: "Data",
-    what: "PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 6962)",
+    what: "PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 9162)",
   },
   {
     where: "Website",

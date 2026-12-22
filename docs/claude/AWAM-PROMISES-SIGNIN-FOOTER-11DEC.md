@@ -71,4 +71,4 @@ UPDATE 22 Dec 2026 08:1x PKT (his word: "MERE VAADA EK BHI NAHI TOOTAY. YEH DEEP
 | Passkeys | DELIVERED |
 | DBSC device-bound sessions | PARTLY: observe mode live (T7), enforce not yet |
 | PostgreSQL 16 row-level security | RLS DELIVERED (forced); the number 16 needs one read-only look on his server |
-| Hash chains, Merkle logs | DELIVERED (the code uses RFC 9162, which replaces RFC 6962; the footer number is his wording) |
+| Hash chains, Merkle logs (RFC 9162) | DELIVERED; footer number corrected to RFC 9162 by his order 22 Dec 08:14 |

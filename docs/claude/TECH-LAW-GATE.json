@@ -20712,6 +20712,27 @@
    "must": "<SiteFooter />",
    "status": "ok",
    "why": "AUTH-S1-R24: the stack footer on every public page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-168",
+   "file": "src/components/site/SiteFooter.tsx",
+   "must": "what: \"PostgreSQL 16 row-level security · Hash chains · Merkle logs (RFC 9162)\",",
+   "status": "ok",
+   "why": "his order 22 Dec 08:14: the footer says RFC 9162, as the code does"
+  },
+  {
+   "id": "BL-AWAM-AUTH-169",
+   "file": "src/components/site/AuthCinema.tsx",
+   "must": "\"Hash chains · Merkle logs (RFC 9162)\",",
+   "status": "ok",
+   "why": "his order 22 Dec 08:14: the sign-in panel says RFC 9162"
+  },
+  {
+   "id": "BL-AWAM-AUTH-170",
+   "file": "src/lib/company-receipt.ts",
+   "must": "return c.ok && !seen && c.witness !== \"sealed\" ? { ok: false, reason: \"unsealed\", witness: null } : c;",
+   "status": "ok",
+   "why": "AUTH-S1-R25: no downgrade, a new device without a seal shows no tick"
   }
  ]
 }

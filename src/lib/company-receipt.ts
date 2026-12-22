@@ -13,7 +13,8 @@
  *   6. A NEW DEVICE (or a private window) has no kept head. It starts from the SECOND chain (SQL E259, his word 22 Dec 08:02): the signed seal of a head on the
  *      E225 system ledger. The kernel checks both signatures of the seal, recomputes the ledger line to its SHA-256 AND SHA-512, sees that the line names this
  *      company, this size, this root and this head, and (when the seal is of an older head) checks the RFC 9162 proof up to the head shown. Only then the head is
- *      kept. A failed seal = no tick; a server without seals yet (before E259) gives an honest "first look", never a block.
+ *      kept. A failed seal = no tick. NO DOWNGRADE: a new device that is given no seal at all shows no tick either ("being checked, try again"), so a server
+ *      can not skip the second chain by simply not answering; the engine seals a head on the spot, so the wait is one more look.
  * One failed check = no tick. The door is engine only (server/rust/dnsauth_glue.rs); the answer itself also travels the signed mail. road.
  */
 import { rpc } from "@/lib/rpc";
@@ -145,10 +146,16 @@ export function companyReceiptCheck(
   return { ok: true, reason: null, witness: wit };
 }
 
+/** NO DOWNGRADE (his word 22 Dec 08:14: every loophole fixed): on a device without a kept head, a receipt counts only when the seal on the system ledger held. */
+export function requireSeal(c: ReceiptCheck, seen: SeenHead | null): ReceiptCheck {
+  return c.ok && !seen && c.witness !== "sealed" ? { ok: false, reason: "unsealed", witness: null } : c;
+}
+
 export function companyReceiptWords(c: ReceiptCheck | null): string {
   if (!c) return "Checking the signed receipt...";
   if (c.ok && c.witness === "sealed") return "Signed receipt checked on this device and against the system ledger";
   if (c.ok) return c.witness === "grown" || c.witness === "same" ? "Signed receipt checked on this device. Nothing was changed since your last visit." : "Signed receipt checked on this device";
+  if (c.reason === "unsealed") return "The receipt is being checked against the system ledger. Please try again in a moment.";
   if (c.reason === "seal") return "The receipt does not match the system ledger. No tick is shown. Write to resolved@anexomail.com";
   if (c.reason === "not_signed_yet") return "The receipt is being signed. Please try again in a moment.";
   if (c.reason === "history") return "The record on the server does not continue the one this device saw before. No tick is shown. Write to resolved@anexomail.com";
@@ -204,9 +211,9 @@ export async function checkCompanyReceipt(setupId: string): Promise<{ check: Rec
     const seen = readSeen(receipt.org_id);
     let w: WitnessProof | null = null;
     if (seen && seen.size < receipt.head.tree_size) w = await fetchWitness(seen.size);
-    // a new device starts from the seal on the system ledger; a door that is not there yet (before E259) answers nothing and leaves an honest first look
+    // a new device starts from the seal on the system ledger; no seal = no tick (requireSeal), never a silent first look
     const seal = seen ? null : await fetchSealStart(receipt.head.tree_size).catch(() => null);
-    const check = companyReceiptCheck(k, keys, setupId, receipt, Math.floor(Date.now() / 1000), seen, w, seal);
+    const check = requireSeal(companyReceiptCheck(k, keys, setupId, receipt, Math.floor(Date.now() / 1000), seen, w, seal), seen);
     if (check.ok) writeSeen(receipt.org_id, { size: receipt.head.tree_size, root: receipt.head.root });
     return { check, receipt };
   } catch {
