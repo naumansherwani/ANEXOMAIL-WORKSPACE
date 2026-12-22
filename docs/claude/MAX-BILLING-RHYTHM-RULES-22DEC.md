@@ -171,3 +171,14 @@ Allow plan changes OFF, Allow unit changes OFF, Allow seat management OFF, Allow
 - FINAL: never two 3-month periods in a row, never two 6-month periods in a row (written on the page, enforced by E256).
 - Renewal: monthly renews automatically; a 3-month or 6-month period is followed by the other length, paid from the Billing page, reminders 14, 7, 3, 1 days.
 - Still later by his own word (R5 BAAD MAIN): the payment mail from billing@anexomail.com, with the Hub mailbox.
+
+## HIS 22 Dec 04:49 AND 05:00 WORDS (STANDING)
+
+- An account is NEVER closed because of a payment (his old note to the first builder, phase50 "grace 3 din", "block kabhi nahi"). Login always works.
+- Alerts in the app 5, 3, 2, 1 days before the due day. Then 3 grace days: day 1 PURPLE, day 2 YELLOW, day 3 RED. On the red day at 12:00 UTC the workspace FREEZES.
+- Frozen: no mail opens, nothing opens, block cursor; every click shows "Please pay your bill and continue your services."; only Billing opens; the package in use shows Pay now, the others show Downgrade. Nothing is deleted, incoming mail is kept.
+- Holds for every package (Max 3/6-month periods and lapsed Polar package subscriptions).
+- hello@anexomail.com = ENQUIRIES (not "arrangement"); resolved@anexomail.com = support.
+- Billing Policy Max section = only his words: one dropdown, Every 3 months first, Every 6 months second, the card price changes, features the same, only the period line changes. My invented renewal sentence ("the next period is the other length, confirm and pay from Billing") and the "three billing cycles / over twelve months" lines are REMOVED by his word ("YEH LINES FALSE HAI").
+- The original Anexomail logo on every public page (Billing Policy and Privacy now carry the site menu with the logo).
+- Repo note (his "yeh dono add kero"): renewal = monthly renews by itself at Polar; trial = rebuilt last, launch only when everything is ready.

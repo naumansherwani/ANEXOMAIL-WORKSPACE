@@ -1,3 +1,5 @@
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteNav } from "@/components/site/SiteNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
@@ -24,7 +26,9 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <main className="ax-container py-16">
+    <div className="min-h-screen bg-background">
+    <SiteNav />
+    <main className="ax-container pt-24 pb-16">
       <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Policy</p>
       <h1 className="ax-display mt-3 text-foreground">Privacy &amp; account integrity</h1>
 
@@ -148,5 +152,7 @@ function PrivacyPage() {
         </Link>
       </p>
     </main>
+    <SiteFooter />
+    </div>
   );
 }

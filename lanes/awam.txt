@@ -1255,6 +1255,7 @@ src/components/app/analytics/AnalyticsBits.tsx
 src/components/app/billing/00-FOUNDER-TECH-RULE.md
 src/components/app/billing/BillingAlertBanner.tsx
 src/components/app/billing/BillingDays.tsx
+src/components/app/billing/FreezeLayer.tsx
 src/components/app/billing/ManageBilling.tsx
 src/components/app/billing/PaymentReceipts.tsx
 src/components/app/calendar/00-FOUNDER-TECH-RULE.md

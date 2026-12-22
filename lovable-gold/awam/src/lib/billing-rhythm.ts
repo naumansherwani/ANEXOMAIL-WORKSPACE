@@ -80,7 +80,11 @@ export type RhythmAnswer = {
     paid_until?: string | null;
   } | null;
   stopped?: boolean;
-  alert?: "none" | "days_14" | "days_7" | "days_3" | "day_1" | "stopped";
+  /** His 22 Dec 2026 04:49 word: 5, 3, 2, 1 days before; then 3 grace days (purple, yellow, red); "stopped" = frozen from 12:00 UTC of day 3. Never closed. */
+  alert?: AlertLevel;
+  due_at?: string | null;
+  freeze_at?: string | null;
+  plan?: string | null;
   plan_ahead?: { rows: { cycle: MaxRhythm; starts: string; ends: string; amount_gbp: number; paid: boolean }[]; total_gbp: number; saving_gbp: number } | null;
   chain_ok?: boolean;
 };
@@ -103,17 +107,55 @@ export function firstAllowed(a: RhythmAnswer | undefined | null): MaxRhythm {
   return "quarterly";
 }
 
+export type AlertLevel = "none" | "days_5" | "days_3" | "days_2" | "day_1" | "grace_1" | "grace_2" | "grace_3" | "stopped";
+
+/** His exact popup line for a frozen workspace (22 Dec 2026 04:49). */
+export const FREEZE_POPUP = "Please pay your bill and continue your services.";
+
 const ALERT_TEXT: Record<string, string> = {
-  days_14: "Your paid period ends in 14 days. Pay the next period to keep working without a break.",
-  days_7: "Your paid period ends in 7 days. Pay the next period to keep working without a break.",
-  days_3: "Your paid period ends in 3 days. Pay the next period to keep working without a break.",
-  day_1: "Your paid period ends tomorrow. Pay the next period to keep working without a break.",
-  stopped: "Your paid period has ended, so your workspace is paused. Your mail is kept safe. Pay the next period to open it again.",
+  days_5: "Your payment is due in 5 days. Pay now to keep working without a break.",
+  days_3: "Your payment is due in 3 days. Pay now to keep working without a break.",
+  days_2: "Your payment is due in 2 days. Pay now to keep working without a break.",
+  day_1: "Your payment is due tomorrow. Pay now to keep working without a break.",
+  grace_1: "Your payment is due. Grace day 1 of 3: your workspace keeps working. Pay now to continue without a break.",
+  grace_2: "Grace day 2 of 3: your payment is still due. Your workspace keeps working. Pay now to continue without a break.",
+  grace_3: "Last grace day: your workspace freezes at 12:00 UTC until your bill is paid. Pay now to continue your services.",
+  stopped: "Your workspace is frozen until your bill is paid. Nothing is deleted and your incoming mail is kept safe. " + FREEZE_POPUP,
 };
 
-export function alertText(alert: string | undefined | null): string | null {
-  return alert && alert !== "none" ? (ALERT_TEXT[alert] ?? null) : null;
+/** The freeze time in plain words, e.g. "12:00 UTC on 24 December" (only from the signed answer). */
+export function freezeWords(freezeAt: string | null | undefined): string | null {
+  if (!freezeAt) return null;
+  const d = new Date(freezeAt);
+  if (Number.isNaN(d.getTime())) return null;
+  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(d);
+  return `12:00 UTC on ${day}`;
 }
+
+export function alertText(alert: string | undefined | null, freezeAt?: string | null): string | null {
+  if (!alert || alert === "none") return null;
+  if (alert === "grace_3") {
+    const w = freezeWords(freezeAt);
+    if (w) return `Last grace day: your workspace freezes at ${w} until your bill is paid. Pay now to continue your services.`;
+  }
+  return ALERT_TEXT[alert] ?? null;
+}
+
+/** His colours: grace day 1 purple, day 2 yellow, day 3 red; frozen red; the days before amber. */
+export function alertTone(alert: string | undefined | null): "purple" | "yellow" | "red" | "amber" | null {
+  if (!alert || alert === "none") return null;
+  if (alert === "grace_1") return "purple";
+  if (alert === "grace_2") return "yellow";
+  if (alert === "grace_3" || alert === "stopped") return "red";
+  return "amber";
+}
+
+export const TONE_CLASS: Record<"purple" | "yellow" | "red" | "amber", string> = {
+  purple: "border-violet-500/50 text-violet-300",
+  yellow: "border-yellow-400/60 text-yellow-300",
+  red: "border-red-500/60 text-red-400",
+  amber: "border-amber-500/40 text-amber-400",
+};
 
 /** "Day 12 of 31 · 19 days left" — only from real numbers; anything missing gives nothing. */
 export function dayLine(p: RhythmAnswer["period"] | undefined | null): string | null {

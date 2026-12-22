@@ -48,9 +48,9 @@
 --          billing_renewal_until256 carries Polar's own period end into active_until (only forward, never backward, never blocks a payment message);
 --       e) a rhythm product id under another or an empty product key would have walked past a wall that reads only the key: the wall reads both.
 --   (8c) max_billing_events256: refusals, price changes, cancel marks and the date guard's saves as one append-only chain (SHA-256 AND SHA-512); the buyer only as a SHA-256.
---   (8d) THE PRICE WALL: the five price rows change only through max_price_set256 (dry run by default), which moves the three Max prices together so 3 months free a year stays true.
+--   (8d) THE PRICE WALL: the five price rows change only through max_price_set256 (dry run by default), which moves the three Max prices together so the 25% saving of each period stays true.
 --   (8e) INTELLIGENCE, no guessing: billing_period_state256 (EVERY package: Day N of M from the purchase day, month N of M, days left, 28 to 31 day months counted as they are) and
---        max_rhythm_plan256 (the next four periods with their dates, prices and running saving), one alert level (14, 7, 3, 1 days), one signed answer billing_rhythm_answer256.
+--        max_rhythm_plan256 (the next four periods with their dates, prices and running saving), one alert level (5, 3, 2, 1 days before; 3 grace days purple, yellow, red; frozen at 12:00 UTC on the third grace day; his 22 Dec 04:49 word: an account is NEVER closed for payment), one signed answer billing_rhythm_answer256.
 --   (9) max_rhythm_state256 (the billing page: last period, next allowed, paid until, day N of M, reminders 14/7/3/1), max_rhythm_check256 (the Rust door),
 --       census, drift census, self-audit, DDL guard, selftest, install line.
 
@@ -432,7 +432,7 @@ $$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 5c. THE PRICE WALL: the five price rows never change by a plain update. ONE door moves them, dry run by default, and it keeps his promise by itself:
---     Business Max 3 months = 2.25 monthly prices, 6 months = 4.5 monthly prices (6 + 3 + 3 = 9 of 12 months, 3 months free); Business Premium yearly = 10 monthly prices.
+--     Business Max 3 months = 2.25 monthly prices, 6 months = 4.5 monthly prices (each period saves 25% against monthly; his word: no 3 + 3 + 3, the periods take turns); Business Premium yearly = 10 monthly prices.
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.max_price_key256(_k text)
 returns boolean language sql immutable parallel safe set search_path = public, pg_temp as $$
@@ -649,29 +649,67 @@ end $$;
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 7c. THE REAL STOP: when the paid-until day has passed the account is closed until the next payment. Nothing is deleted, incoming mail is not touched, billing stays open.
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
--- the buyer himself: he has long periods, the last one is over, the plan is still Business Max, and no live Max monthly subscription carries it
-create or replace function public.max_rhythm_buyer_stopped256(_user uuid, _now timestamptz default now())
-returns boolean language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare v_until timestamptz; e record;
+-- HIS RULE (22 Dec 2026 04:49, written long ago for the first builder, phase50 "grace 3 din", "block kabhi nahi"): an account is NEVER closed for a payment.
+-- After the due moment come 3 grace days (day 1 purple, day 2 yellow, day 3 red); on the third day at 12:00 UTC the workspace FREEZES:
+-- sign-in still works, nothing is deleted, incoming mail is kept, every app is frozen and only Billing opens (the current package shows Pay now).
+-- pure: the freeze moment = the first 12:00 UTC at or after (due + 2 days), so it always falls on the third grace day
+create or replace function public.billing_freeze_at256(_due timestamptz)
+returns timestamptz language sql immutable parallel safe set search_path = public, pg_temp as $$
+  select case when _due is null then null else
+    (select case when n >= _due + interval '2 days' then n else n + interval '1 day' end
+       from (select (date_trunc('day', (_due + interval '2 days') at time zone 'UTC') + interval '12 hours') at time zone 'UTC' as n) x) end
+$$;
+
+-- the due moment of a buyer (null = nothing is owed): (a) his last Business Max 3 or 6-month period is over and nothing carries the plan,
+-- (b) his package subscription at Polar is past due, in grace or revoked, no live package subscription carries him and his paid time is over
+create or replace function public.billing_due256(_user uuid, _now timestamptz default now())
+returns timestamptz language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_until timestamptz; e record; r record;
 begin
   if _user is null then
-    return false;
-  end if;
-  select max(ends_at) into v_until from public.max_rhythm_periods256 where user_id = _user;
-  if v_until is null or v_until > _now then
-    return false;
+    return null;
   end if;
   select plan, active_until into e from public.entitlement_state where user_id = _user;
-  if not found or e.plan is distinct from 'business_max' or e.active_until is null or e.active_until > _now then
-    return false;
+  if not found or e.plan is null or (e.active_until is not null and e.active_until > _now) then
+    return null;
   end if;
   if to_regclass('public.polar_subscriptions') is not null and exists (
        select 1 from public.polar_subscriptions s join public.billing_price_book b on b.polar_product_id = s.product_id
-        where s.user_id = _user and b.kind = 'plan' and not public.max_rhythm_key256(b.product_key)
-          and (s.status = 'active' or (s.status in ('past_due', 'grace') and s.grace_until > _now))) then
-    return false;
+        where s.user_id = _user and b.kind = 'plan' and not public.max_rhythm_key256(b.product_key) and s.status = 'active') then
+    return null;   -- a live package subscription carries him (Polar renews it; past due is handled below)
   end if;
-  return true;
+  select max(ends_at) into v_until from public.max_rhythm_periods256 where user_id = _user;
+  if v_until is not null and v_until <= _now and e.plan = 'business_max' then
+    return v_until;
+  end if;
+  if v_until is not null and v_until > _now then
+    return null;
+  end if;
+  if to_regclass('public.polar_subscriptions') is null then
+    return null;
+  end if;
+  select s.status, s.grace_until, s.current_period_end into r
+    from public.polar_subscriptions s join public.billing_price_book b on b.polar_product_id = s.product_id
+   where s.user_id = _user and b.kind = 'plan' and not public.max_rhythm_key256(b.product_key) and s.status in ('past_due', 'grace', 'revoked')
+   order by s.updated_at desc limit 1;
+  if not found then
+    return null;
+  end if;
+  v_until := coalesce(e.active_until, r.grace_until - interval '3 days', r.current_period_end);
+  if v_until is null or v_until > _now then
+    return null;
+  end if;
+  return v_until;
+end;
+$$;
+
+-- the buyer himself is frozen only from the freeze moment on (never at the due moment, never before)
+create or replace function public.max_rhythm_buyer_stopped256(_user uuid, _now timestamptz default now())
+returns boolean language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_due timestamptz;
+begin
+  v_due := public.billing_due256(_user, _now);
+  return v_due is not null and _now >= public.billing_freeze_at256(v_due);
 end;
 $$;
 
@@ -680,8 +718,13 @@ create or replace function public.max_rhythm_stopped256(_user uuid, _now timesta
 returns boolean language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v boolean;
 begin
-  if _user is null or not exists (select 1 from public.max_rhythm_periods256) then
-    return false;   -- no long period was ever paid anywhere: the common case costs one index look
+  if _user is null then
+    return false;
+  end if;
+  if not exists (select 1 from public.max_rhythm_periods256)
+     and (to_regclass('public.polar_subscriptions') is null
+          or not exists (select 1 from public.polar_subscriptions where status in ('past_due', 'grace', 'revoked'))) then
+    return false;   -- nothing is owed anywhere: the common case costs two index looks
   end if;
   if public.max_rhythm_buyer_stopped256(_user, _now) then
     return true;
@@ -923,17 +966,21 @@ begin
 end;
 $$;
 
--- pure: one alert level for a date that needs a payment by hand (14, 7, 3 and 1 days before; "stopped" after it)
+-- pure: one alert level (his word): 5, 3, 2 and 1 days before the due moment; then grace day 1 (purple), 2 (yellow), 3 (red); "stopped" = frozen from 12:00 UTC of day 3
 create or replace function public.billing_alert256(_until timestamptz, _now timestamptz)
 returns text language sql immutable parallel safe set search_path = public, pg_temp as $$
-  select case when _until is null or _now is null then 'none' when _until <= _now then 'stopped' when _until - _now <= interval '1 day' then 'day_1'
-              when _until - _now <= interval '3 days' then 'days_3' when _until - _now <= interval '7 days' then 'days_7' when _until - _now <= interval '14 days' then 'days_14' else 'none' end
+  select case when _until is null or _now is null then 'none'
+              when _until <= _now then
+                case when _now >= public.billing_freeze_at256(_until) then 'stopped'
+                     when _now < _until + interval '1 day' then 'grace_1' when _now < _until + interval '2 days' then 'grace_2' else 'grace_3' end
+              when _until - _now <= interval '1 day' then 'day_1' when _until - _now <= interval '2 days' then 'days_2'
+              when _until - _now <= interval '3 days' then 'days_3' when _until - _now <= interval '5 days' then 'days_5' else 'none' end
 $$;
 
 -- THE ONE ANSWER of the billing page: the Rust door billing.rhythm sends it out signed (Ed25519 AND ML-DSA-65) and the WASM kernel checks it before a date is shown
 create or replace function public.billing_rhythm_answer256(_user uuid, _now timestamptz default now(), _tz text default 'UTC')
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare v_state jsonb; v_stop boolean; v_until timestamptz; v_alert text := 'none'; v_chain jsonb; v_plan text; v_tz text;
+declare v_state jsonb; v_stop boolean; v_until timestamptz; v_alert text := 'none'; v_chain jsonb; v_plan text; v_tz text; v_due timestamptz;
 begin
   if _user is null then
     return jsonb_build_object('ok', false, 'error', 'bad_request');
@@ -943,13 +990,17 @@ begin
   v_stop := public.max_rhythm_buyer_stopped256(_user, _now);
   v_until := (v_state ->> 'paid_until')::timestamptz;
   select plan into v_plan from public.entitlement_state where user_id = _user;
+  v_due := public.billing_due256(_user, _now);
   if v_stop then
     v_alert := 'stopped';
+  elsif v_due is not null then
+    v_alert := public.billing_alert256(v_due, _now);   -- grace_1, grace_2, grace_3
   elsif (v_state ->> 'has_periods')::boolean and v_plan = 'business_max' and v_until > _now then
     v_alert := public.billing_alert256(v_until, _now);
   end if;
   v_chain := public.max_rhythm_verify256(_user);
   return jsonb_build_object('ok', true, 'period', public.billing_period_state256(_user, _now, v_tz), 'rhythm', v_state, 'stopped', v_stop, 'alert', v_alert,
+                            'due_at', v_due, 'freeze_at', public.billing_freeze_at256(v_due), 'plan', v_plan,
                             'plan_ahead', case when v_plan = 'business_max' then public.max_rhythm_plan256(_user, _now) end,
                             'chain_ok', v_chain -> 'ok', 'chain_lines', v_chain -> 'lines', 'chain_head_sha512', v_chain -> 'head_sha512');
 end;
@@ -997,7 +1048,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     'periods_6_months', (select count(*) from public.max_rhythm_periods256 where cycle = 'six_monthly'),
     'paid_in_advance', (select count(*) from public.max_rhythm_periods256 where starts_at > now()),
     'stopped_buyers', (select count(*) from (select distinct user_id from public.max_rhythm_periods256) x where public.max_rhythm_buyer_stopped256(x.user_id)),
-    'due_in_14_days', (select count(*) from (select user_id, max(ends_at) m from public.max_rhythm_periods256 group by user_id) x where x.m > now() and x.m <= now() + interval '14 days'),
+    'due_in_5_days', (select count(*) from (select user_id, max(ends_at) m from public.max_rhythm_periods256 group by user_id) x where x.m > now() and x.m <= now() + interval '5 days'),
     'refused', (select count(*) from public.max_billing_events256 where kind = 'refused'),
     'dates_kept', (select count(*) from public.max_billing_events256 where kind = 'date.kept'),
     'renewals_carried', (select count(*) from public.max_billing_events256 where kind = 'renewal.carried'),
@@ -1033,7 +1084,7 @@ begin
     'public.max_billing_event_text256(bigint,timestamptz,text,text,jsonb,text,text)', 'public.max_billing_events_wall256()', 'public.max_billing_event256(text,uuid,jsonb)',
     'public.max_rhythm_open_guard256(uuid,text)', 'public.max_rhythm_verify256(uuid)', 'public.max_billing_events_verify256()', 'public.max_price_key256(text)', 'public.max_price_wall256()', 'public.max_price_rows256(text,numeric)',
     'public.max_price_set256(text,numeric,text,boolean)', 'public.billing_until_pure256(text,text,text,timestamptz,timestamptz)', 'public.billing_until_guard256(uuid,text,text,timestamptz)',
-    'public.billing_renewal_until256()', 'public.max_rhythm_buyer_stopped256(uuid,timestamptz)', 'public.max_rhythm_stopped256(uuid,timestamptz)',
+    'public.billing_renewal_until256()', 'public.max_rhythm_buyer_stopped256(uuid,timestamptz)', 'public.billing_freeze_at256(timestamptz)', 'public.billing_due256(uuid,timestamptz)', 'public.max_rhythm_stopped256(uuid,timestamptz)',
     'public.billing_days256(timestamptz,timestamptz,integer,timestamptz,text)', 'public.billing_period_state256(uuid,timestamptz,text)', 'public.max_rhythm_plan256(uuid,timestamptz)',
     'public.billing_alert256(timestamptz,timestamptz)', 'public.billing_rhythm_answer256(uuid,timestamptz,text)']
   loop
@@ -1139,12 +1190,12 @@ begin
   perform pg_temp.e256_ok(not public.max_rhythm_next_ok256('quarterly', 'quarterly') and not public.max_rhythm_next_ok256('six_monthly', 'six_monthly'), 'REFUSAL: same rhythm twice');
   perform pg_temp.e256_ok(public.max_rhythm_key256('POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH') and not public.max_rhythm_key256('POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY'), 'Max monthly is not a rhythm');
   select amount_gbp into mo from public.billing_price_book where product_key = 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY';
-  -- the price book holds his five products to the penny, and his promise: 6 + 3 + 3 = 9 monthly prices
+  -- the price book holds his five products to the penny, and his promise: each period saves 25% against monthly
   perform pg_temp.e256_ok((select amount_gbp from public.billing_price_book where product_key = 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH') = 2.25 * mo, 'price 3 months');
   perform pg_temp.e256_ok((select amount_gbp from public.billing_price_book where product_key = 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH') = 4.5 * mo, 'price 6 months');
   perform pg_temp.e256_ok(mo = 125000.00 or exists (select 1 from public.max_billing_events256 where kind = 'price.set'), 'Max monthly price intact (or changed through its own door)');
   perform pg_temp.e256_ok((select sum(case product_key when 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH' then amount_gbp else 2 * amount_gbp end) from public.billing_price_book
-                            where product_key in ('POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH', 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH')) = 9 * mo, 'his promise: 3 months free a year');
+                            where product_key in ('POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH', 'POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH')) = 9 * mo, 'his promise: each period 25% below monthly (3 months = 2.25, 6 months = 4.5 monthly prices)');
   perform pg_temp.e256_ok((select count(*) from public.billing_price_book where polar_product_id in ('44ba4f25-03ae-4993-b446-12a3ca855ea6', '49dbf040-e3be-4b12-8ce8-e2dc2ad944e0',
                             'ed0708d6-9772-4991-9dce-8f76b01ea237', '5463349a-5ac6-4f41-8247-6fcba43b75c7', 'ca01ff21-45fb-4293-bbbc-0ad8026a9ae4')) = 5, 'five product ids');
   perform pg_temp.e256_ok(public.max_rhythm_audit256() or exists (select 1 from public.max_rhythm_drift256()), 'self-audit answers');
@@ -1175,8 +1226,17 @@ begin
   perform pg_temp.e256_ok(public.billing_days256(now(), now() - interval '1 day', 1, now()) is null and public.billing_days256(null, now(), 1, now()) is null, 'REFUSAL: no counter for a bad period');
   -- the alert levels at their exact edges
   s0 := timestamptz '2027-03-01 00:00Z';
-  perform pg_temp.e256_ok(public.billing_alert256(s0 + interval '15 days', s0) = 'none' and public.billing_alert256(s0 + interval '14 days', s0) = 'days_14' and public.billing_alert256(s0 + interval '7 days', s0) = 'days_7'
-                          and public.billing_alert256(s0 + interval '3 days', s0) = 'days_3' and public.billing_alert256(s0 + interval '1 day', s0) = 'day_1' and public.billing_alert256(s0, s0) = 'stopped', 'alerts 14, 7, 3, 1');
+  perform pg_temp.e256_ok(public.billing_alert256(s0 + interval '6 days', s0) = 'none' and public.billing_alert256(s0 + interval '5 days', s0) = 'days_5' and public.billing_alert256(s0 + interval '3 days', s0) = 'days_3'
+                          and public.billing_alert256(s0 + interval '2 days', s0) = 'days_2' and public.billing_alert256(s0 + interval '1 day', s0) = 'day_1', 'alerts 5, 3, 2, 1 days before');
+  perform pg_temp.e256_ok(public.billing_alert256(s0, s0) = 'grace_1' and public.billing_alert256(s0, s0 + interval '1 day') = 'grace_2' and public.billing_alert256(s0, s0 + interval '2 days') = 'grace_3'
+                          and public.billing_alert256(s0, timestamptz '2027-03-03 11:59:59Z') = 'grace_3' and public.billing_alert256(s0, timestamptz '2027-03-03 12:00Z') = 'stopped', 'REFUSAL: never closed at the due moment; 3 grace days purple, yellow, red; frozen at 12:00 UTC of day 3');
+  perform pg_temp.e256_ok(public.billing_freeze_at256(timestamptz '2027-03-01 00:00Z') = timestamptz '2027-03-03 12:00Z' and public.billing_freeze_at256(timestamptz '2027-03-01 18:00Z') = timestamptz '2027-03-04 12:00Z'
+                          and public.billing_freeze_at256(timestamptz '2027-03-01 12:00Z') = timestamptz '2027-03-03 12:00Z' and public.billing_freeze_at256(null) is null, 'the freeze moment is always 12:00 UTC on the third grace day');
+  for n in 0 .. 47 loop   -- property sweep: every half hour of a day, the freeze lands on day 3 at 12:00 UTC, never sooner than two days after the due moment
+    perform pg_temp.e256_ok(public.billing_freeze_at256(s0 + make_interval(mins => n * 30)) >= s0 + make_interval(mins => n * 30) + interval '2 days'
+                            and public.billing_freeze_at256(s0 + make_interval(mins => n * 30)) < s0 + make_interval(mins => n * 30) + interval '3 days'
+                            and extract(hour from public.billing_freeze_at256(s0 + make_interval(mins => n * 30)) at time zone 'UTC') = 12, 'freeze sweep ' || n);
+  end loop;
   -- the date guard: an add-on never moves the plan's date, the same plan is never shortened, another plan keeps the old rule
   perform pg_temp.e256_ok(public.billing_until_pure256('support', null, 'basic', s0 + interval '1 year', s0) = s0 + interval '1 year', 'REFUSAL: Priority Support can not cut a paid year');
   perform pg_temp.e256_ok(public.billing_until_pure256('plan', 'business_max', 'business_max', s0 + interval '6 months', s0) = s0 + interval '6 months', 'REFUSAL: the same plan again can not cut paid time');
@@ -1315,7 +1375,9 @@ begin
     perform pg_temp.e256_ok(jsonb_array_length(j->'plan_ahead'->'rows') = 4 and j->'plan_ahead'->'rows'->0->>'cycle' = 'six_monthly' and (j->'plan_ahead'->'rows'->0->>'paid')::boolean
                             and j->'plan_ahead'->'rows'->2->>'cycle' = 'six_monthly' and not (j->'plan_ahead'->'rows'->2->>'paid')::boolean and (j->'plan_ahead'->>'saving_gbp')::numeric = 4.5 * mo, 'the plan ahead');
     perform pg_temp.e256_ok((j->>'chain_ok')::boolean and (j->>'chain_lines')::int = 3 and j->>'chain_head_sha512' = (select hash512 from public.max_rhythm_periods256 where intent_id = i4), 'the chain verifies');
-    perform pg_temp.e256_ok(public.billing_rhythm_answer256(u, e3 - interval '6 days')->>'alert' = 'days_7' and public.billing_rhythm_answer256(u, e3 + interval '1 second')->>'alert' = 'stopped', 'alert 7 days before the end, stopped one second after it');
+    perform pg_temp.e256_ok(public.billing_rhythm_answer256(u, e3 - interval '5 days')->>'alert' = 'days_5' and public.billing_rhythm_answer256(u, e3 + interval '1 second')->>'alert' = 'grace_1'
+                            and public.billing_rhythm_answer256(u, e3 + interval '1 day 1 second')->>'alert' = 'grace_2' and public.billing_rhythm_answer256(u, e3 + interval '4 days')->>'alert' = 'stopped',
+                            'alert 5 days before the end, grace 1 one second after it, grace 2 a day later, frozen after day 3');
     -- THE STOP: a buyer whose period is over, his employee, and the same buyer after paying again
     begin
       if to_regclass('auth.users') is not null then
@@ -1329,8 +1391,10 @@ begin
     values (u2, 1, q, 'quarterly', 3, 281250, s0, e0, repeat('0', 64), encode(sha256(convert_to(v_t, 'UTF8')), 'hex'), repeat('0', 128), encode(sha512(convert_to(v_t, 'UTF8')), 'hex'));
     perform set_config('anexo.e256_door', 'off', true);
     insert into public.entitlement_state (user_id, plan, active_until) values (u2, 'business_max', e0) on conflict (user_id) do update set plan = 'business_max', active_until = e0;
-    perform pg_temp.e256_ok(public.max_rhythm_stopped256(u2) and not public.max_rhythm_stopped256(u2, e0 - interval '1 second') and not public.max_rhythm_stopped256(u) and public.billing_rhythm_answer256(u2)->>'alert' = 'stopped',
-                            'REFUSAL: the account stops the moment the paid-until day has passed, not before');
+    perform pg_temp.e256_ok(public.max_rhythm_stopped256(u2) and not public.max_rhythm_stopped256(u2, e0 - interval '1 second') and not public.max_rhythm_stopped256(u2, e0 + interval '1 second')
+                            and not public.max_rhythm_stopped256(u2, e0 + interval '2 days') and public.max_rhythm_stopped256(u2, public.billing_freeze_at256(e0))
+                            and not public.max_rhythm_stopped256(u) and public.billing_rhythm_answer256(u2)->>'alert' = 'stopped',
+                            'REFUSAL: the account is never closed at the due moment; it freezes only at 12:00 UTC of the third grace day');
     if to_regprocedure('public.account_state(uuid)') is not null and to_regclass('public.trial_accounts') is not null then
       execute 'insert into public.trial_accounts (user_id, status, plan) values ($1, ''active'', ''business_max'') on conflict (user_id) do update set status = ''active'', plan = ''business_max''' using u2;
       execute 'select public.account_state($1)' into j using u2;
@@ -1343,6 +1407,17 @@ begin
         perform pg_temp.e256_ok(public.max_rhythm_stopped256(u3), 'REFUSAL: the company''s people stop with the company');
         insert into public.entitlement_state (user_id, plan, active_until) values (u3, 'basic', now() + interval '10 days') on conflict (user_id) do update set plan = 'basic', active_until = now() + interval '10 days';
         perform pg_temp.e256_ok(not public.max_rhythm_stopped256(u3), 'a person with his own live plan is not stopped');
+        -- the monthly road (every package): a lapsed Polar subscription gets the same 3 grace days, then freezes; a live one never does
+        if to_regclass('public.polar_subscriptions') is not null and exists (select 1 from public.billing_price_book b where b.kind = 'plan' and b.polar_product_id is not null and not public.max_rhythm_key256(b.product_key)) then
+          update public.entitlement_state set active_until = now() - interval '5 days' where user_id = u3;
+          insert into public.polar_subscriptions (polar_subscription_id, user_id, product_key, product_id, status, grace_until)
+          select 'e256test' || replace(u3::text, '-', ''), u3, b.product_key, b.polar_product_id, 'past_due', now() - interval '2 days'
+            from public.billing_price_book b where b.kind = 'plan' and b.polar_product_id is not null and not public.max_rhythm_key256(b.product_key) limit 1;
+          perform pg_temp.e256_ok(public.billing_due256(u3) = (select active_until from public.entitlement_state where user_id = u3) and public.max_rhythm_buyer_stopped256(u3)
+                                  and not public.max_rhythm_buyer_stopped256(u3, now() - interval '4 days'), 'REFUSAL: a lapsed monthly package freezes after its 3 grace days, not before');
+          update public.polar_subscriptions set status = 'active' where polar_subscription_id = 'e256test' || replace(u3::text, '-', '');
+          perform pg_temp.e256_ok(public.billing_due256(u3) is null and not public.max_rhythm_buyer_stopped256(u3), 'a live package subscription never freezes');
+        end if;
       end if;
     exception when others then
       if sqlerrm like 'E256 selftest failed%' then raise; end if;

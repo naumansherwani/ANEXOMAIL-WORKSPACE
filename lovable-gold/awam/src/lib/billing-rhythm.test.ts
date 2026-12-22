@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { MAX_MONTHLY_PRICE, MAX_RHYTHMS, alertText, blockedNote, cycleWords, dayLine, firstAllowed, monthLine, parseDayCounter, rhythmBlocked, rhythmSaving, type RhythmAnswer } from "./billing-rhythm";
+import { MAX_MONTHLY_PRICE, MAX_RHYTHMS, alertText,
+  alertTone, blockedNote, cycleWords, dayLine, firstAllowed, monthLine, parseDayCounter, rhythmBlocked, rhythmSaving, type RhythmAnswer } from "./billing-rhythm";
 import { BILLING_PRODUCTS } from "../../server/config/billing-products";
 import { PRICE_VERIFIED } from "./answer-verify";
 
@@ -74,11 +75,17 @@ describe("Business Max billing rhythm", () => {
     expect([cycleWords("quarterly"), cycleWords("six_monthly"), cycleWords("monthly"), cycleWords("zzz")]).toEqual(["Every 3 months", "Every 6 months", "Monthly", ""]);
   });
 
-  test("alerts 14, 7, 3, 1 days and stopped; none says nothing", () => {
-    for (const k of ["days_14", "days_7", "days_3", "day_1", "stopped"]) expect(alertText(k)).toBeTruthy();
+  test("alerts 5, 3, 2, 1 days, grace purple yellow red, frozen; none says nothing", () => {
+    for (const k of ["days_5", "days_3", "days_2", "day_1", "grace_1", "grace_2", "grace_3", "stopped"]) expect(alertText(k)).toBeTruthy();
+    expect(alertText("days_14")).toBeNull();
+    expect(alertTone("grace_1")).toBe("purple");
+    expect(alertTone("grace_2")).toBe("yellow");
+    expect(alertTone("grace_3")).toBe("red");
+    expect(alertText("grace_3", "2027-03-03T12:00:00Z")).toContain("12:00 UTC on 3 March");
     expect(alertText("none")).toBeNull();
     expect(alertText(undefined)).toBeNull();
     expect(alertText("stopped")).toContain("mail is kept safe");
+    expect(alertText("stopped")).toContain("Please pay your bill and continue your services.");
   });
 
   test("R13: the answer travels the signed road, and the screens are wired", () => {
@@ -98,7 +105,10 @@ describe("Business Max billing rhythm", () => {
     expect(r("src/routes/app.tsx")).toContain('stop_reason === "paid_until_passed"');
     expect(r("src/routes/trial-ended.tsx")).toContain("Your paid period has ended");
     expect(r("src/routes/app.tsx")).toContain("<BillingAlertBanner />"); // the reminder shows inside the app, on every page
-    expect(r("src/components/app/billing/BillingAlertBanner.tsx")).toContain("alertText(level)");
+    expect(r("src/components/app/billing/BillingAlertBanner.tsx")).toContain("alertText(level,");
+    expect(r("src/components/app/billing/FreezeLayer.tsx")).toContain("FREEZE_POPUP");
+    expect(r("src/routes/app.tsx")).toContain("<FreezeLayer");
+    expect(r("src/routes/app.billing.tsx")).toContain('label="Pay now"');
   });
 
   test("R2: Max monthly is untouched; R8: best value is never shown", () => {
@@ -122,10 +132,16 @@ describe("Business Max billing rhythm", () => {
     expect(p).toContain("merchant of record");
     expect(p).toContain("single, predictable payment");
     expect(p).toContain("We give a 3-day trial"); // his own refund reason, first in the list (his 22 Dec 04:32 word)
-    expect(p).toContain("three billing cycles");
+    expect(p).toContain("one\n          dropdown");
+    expect(p).not.toContain("three billing cycles");
+    expect(p).not.toContain("over twelve months");
+    expect(p).toContain("3 grace days");
+    expect(p).toContain("Please pay your bill and continue your services.");
+    expect(p).toContain("For enquiries, write to");
     expect(p).toContain("Two 3-month periods in a row are never possible");
     expect(p).toContain("merchant of record");
-    expect(p).toContain("Need a different arrangement");
+    expect(p).not.toContain("Need a different arrangement");
+    expect(p).toContain("<SiteNav />");
     expect(p.toLowerCase()).not.toContain("money back");
     const link = r("src/components/site/PolicyGuidanceLink.tsx");
     expect(link).toContain("For further questions, please visit our");

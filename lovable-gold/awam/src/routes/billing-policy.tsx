@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { returnTarget, safeReturn } from "@/lib/policy-return";
 import { ALL_PLAN_CARDS, money } from "@/lib/plans";
 import { MAX_RHYTHMS, rhythmSaving } from "@/lib/billing-rhythm";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteNav } from "@/components/site/SiteNav";
 
 export const Route = createFileRoute("/billing-policy")({
   validateSearch: (s: Record<string, unknown>): { from?: string } => {
@@ -54,7 +56,7 @@ const BILLING_FAQ = [
   },
   {
     q: "Does my plan renew by itself?",
-    a: "Monthly and yearly plans renew automatically until you cancel. Business Max 3-month and 6-month periods do not; you pay each period yourself.",
+    a: "Monthly and yearly plans renew automatically until you cancel.",
   },
   {
     q: "I paid Business Max for 3 months. Why can I not choose 3 months again?",
@@ -65,8 +67,8 @@ const BILLING_FAQ = [
     a: "Yes. The new months start when your current period ends, so paying early never shortens what you already paid for.",
   },
   {
-    q: "What happens if my Business Max period ends and I have not paid?",
-    a: "Your workspace is paused until the next period is paid. Nothing is deleted, incoming mail is kept safe, and your Billing page stays open.",
+    q: "What happens if a payment is late?",
+    a: "Your account is never closed for a payment. You get 3 grace days in which everything keeps working. On the third grace day at 12:00 UTC the workspace freezes: you can still sign in, nothing is deleted and incoming mail is kept safe, but only Billing opens until the bill is paid.",
   },
   {
     q: "Can I turn off the day counter?",
@@ -89,7 +91,9 @@ const BILLING_FAQ = [
 function BillingPolicyPage() {
   const { from } = Route.useSearch();
   return (
-    <main className="ax-container py-16">
+    <div className="min-h-screen bg-background">
+    <SiteNav />
+    <main className="ax-container pt-24 pb-16">
       <Link
         to={returnTarget(from)}
         className="mb-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted"
@@ -189,13 +193,32 @@ function BillingPolicyPage() {
             each period, at the same price, until you cancel.
           </li>
           <li>
-            <strong className="text-foreground">Business Max 3-month and 6-month periods do not renew by
-            themselves.</strong> Each one is a single payment for the months it covers. You pay the next period
-            yourself, from your Billing page.
+            Your plan is active for the whole period you have paid for. The app reminds you 5, 3, 2 and 1 days
+            before a payment is due.
+          </li>
+        </ul>
+        <h3 id="late-payment" className="pt-2 text-[15px] font-semibold text-foreground">If a payment is late: 3 grace days, never closed</h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Your account is never closed because of a payment.</strong> If a payment
+          is not made on its due day, you get 3 grace days, and everything keeps working:
+        </p>
+        <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <li>
+            <strong className="text-violet-300">Grace day 1</strong>: a purple reminder in the app.
           </li>
           <li>
-            Your plan is active for the whole period you have paid for. Your Billing page shows a reminder 14, 7, 3
-            and 1 days before a Business Max period ends.
+            <strong className="text-yellow-300">Grace day 2</strong>: a yellow reminder in the app.
+          </li>
+          <li>
+            <strong className="text-red-400">Grace day 3</strong>: a red reminder. At 12:00 UTC on this day the
+            workspace freezes.
+          </li>
+          <li>
+            <strong className="text-foreground">While frozen</strong> you can still sign in and nothing is deleted.
+            Incoming mail is kept safe for you. Mail and every app stay closed; anything you click shows{" "}
+            <em>&ldquo;Please pay your bill and continue your services.&rdquo;</em> Only Billing opens: your own
+            package shows <strong className="text-foreground">Pay now</strong>, and the smaller packages show{" "}
+            <strong className="text-foreground">Downgrade</strong>. As soon as the bill is paid, everything opens again.
           </li>
         </ul>
       </section>
@@ -203,20 +226,20 @@ function BillingPolicyPage() {
       <section id="business-max-periods" className="mt-12 max-w-3xl space-y-4">
         <h2 className="ax-heading text-foreground">Business Max: 3-month and 6-month periods</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Business Max is available on three billing cycles: monthly ({money(125000)}), every 3 months (
-          {money(MAX_RHYTHMS[0]!.price)}) and every 6 months ({money(MAX_RHYTHMS[1]!.price)}).
+          In the yearly view of the plans, the Business Max card has <strong className="text-foreground">one
+          dropdown</strong>: <strong className="text-foreground">Every 3 months</strong> first and{" "}
+          <strong className="text-foreground">Every 6 months</strong> second. The price on the card changes to the
+          period you choose: {money(MAX_RHYTHMS[0]!.price)} for 3 months, {money(MAX_RHYTHMS[1]!.price)} for 6 months.
+          All features stay the same; only the period line changes, 3 months for the 3-month choice and 6 months for
+          the 6-month choice. Business Max monthly ({money(125000)}) stays as it is.
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Each period is one single, predictable payment for the months it covers, so your finance team can plan with
-          confidence. The 3-month and 6-month cycles are priced at a 25% saving against monthly billing (
-          {money(rhythmSaving("quarterly"))} on a 3-month period, {money(rhythmSaving("six_monthly"))} on a 6-month
-          period), equivalent to {money(375000)} over twelve months.
+          confidence. Both periods save 25% against monthly billing: {money(rhythmSaving("quarterly"))} on 3 months
+          and {money(rhythmSaving("six_monthly"))} on 6 months.
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Your plan is active for the full period you have paid for. On the monthly cycle your plan renews
-          automatically at the end of each month. On the 3-month and 6-month cycles the next period is the other
-          length (see below), so you confirm and pay it from your Billing page; we remind you 14, 7, 3 and 1 days
-          before your paid period ends.
+          Your plan is active for the full period you have paid for.
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
           You can cancel at any time. Your plan stays active until the end of the period you have already paid for.
@@ -226,9 +249,9 @@ function BillingPolicyPage() {
           processed by Polar, our merchant of record, so the name Polar may appear on your statement.
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Need a different arrangement, such as invoicing for a specific contract? Contact us at{" "}
-          <span className="select-all text-foreground">hello@anexomail.com</span>. For help with your account, our
-          support team is at <span className="select-all text-foreground">resolved@anexomail.com</span>.
+          For enquiries, write to <span className="select-all text-foreground">hello@anexomail.com</span>. For help
+          with your account, our support team is at{" "}
+          <span className="select-all text-foreground">resolved@anexomail.com</span>.
         </p>
         <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <li>
@@ -241,9 +264,10 @@ function BillingPolicyPage() {
             current one ends. Its months begin when your current period ends, so nothing you paid for is lost.
           </li>
           <li>
-            <strong className="text-foreground">If a period ends and the next one is not paid,</strong> your
-            workspace is paused for everyone in your company until the next period is paid. Nothing is deleted,
-            incoming mail is kept safe for you, and your Billing page stays open so you can pay.
+            <strong className="text-foreground">If a period ends and the next one is not paid,</strong> you get 3
+            grace days (purple, yellow, red) in which everything keeps working. At 12:00 UTC on the third day the
+            workspace freezes for everyone in your company until the next period is paid. Nothing is deleted,
+            incoming mail is kept safe, you can still sign in, and your Billing page stays open so you can pay.
           </li>
           <li>
             You can move to Business Max monthly, or to another plan, at any time (see Changing your package).
@@ -385,7 +409,7 @@ function BillingPolicyPage() {
           </li>
         </ul>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Need a different arrangement, such as an invoice for a specific contract? Write to{" "}
+          For enquiries, write to{" "}
           <span className="font-semibold text-foreground select-all">hello@anexomail.com</span>. For help with your
           account, our support team is at{" "}
           <a href="mailto:resolved@anexomail.com?subject=Billing%20help" className="font-semibold text-foreground underline underline-offset-2">
@@ -407,5 +431,7 @@ function BillingPolicyPage() {
         </dl>
       </section>
     </main>
+    <SiteFooter />
+    </div>
   );
 }

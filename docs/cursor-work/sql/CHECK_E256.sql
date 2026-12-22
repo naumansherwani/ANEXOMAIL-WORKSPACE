@@ -19,7 +19,7 @@ select item, ok from (
             ('POLAR_PRODUCT_PLAN_BUSINESS_MAX_MONTHLY', 'ed0708d6-9772-4991-9dce-8f76b01ea237', 'monthly'), ('POLAR_PRODUCT_PLAN_BUSINESS_MAX_6MONTH', '5463349a-5ac6-4f41-8247-6fcba43b75c7', 'six_monthly'),
             ('POLAR_PRODUCT_PLAN_BUSINESS_MAX_3MONTH', 'ca01ff21-45fb-4293-bbbc-0ad8026a9ae4', 'quarterly')) x(k, i, c)
             join public.billing_price_book b on b.product_key = x.k and b.polar_product_id = x.i and b.billing_cycle = x.c and b.active)
-  union all select 6, 'the promise holds to the penny: 6 + 3 + 3 months cost 9 monthly prices (3 months free), Premium yearly costs 10',
+  union all select 6, 'the promise holds to the penny: 3 months cost 2.25 and 6 months cost 4.5 monthly prices (25% saving each), Premium yearly costs 10',
          not exists (select 1 from public.max_rhythm_drift256() d where d.problem = 'price_promise_broken')
   union all select 7, 'billing_intent_open asks the alternation before a checkout is opened or given back',
          position('max_rhythm_open_guard256' in pg_get_functiondef('public.billing_intent_open(uuid,text,text,text,text,text,integer,numeric,text,text)'::regprocedure)) > 0
@@ -49,5 +49,9 @@ select item, ok from (
   union all select 17, 'the DDL guard is armed (both event triggers)', (select count(*) = 2 from pg_event_trigger e where e.evtname in ('max_rhythm_guard256', 'max_rhythm_guard256_drop') and e.evtenabled <> 'D')
   union all select 18, 'self-audit true', public.max_rhythm_audit256()
   union all select 19, 'install line on the E225 ledger', exists (select 1 from public.org_system_ledger225 l where l.kind = 'sql.install' and l.subject = 'E256')
+  union all select 19.5, 'never closed for a payment: alerts 5, 3, 2, 1 days before; 3 grace days purple, yellow, red; frozen only at 12:00 UTC of day 3',
+         public.billing_alert256(timestamptz '2027-03-01 00:00Z', timestamptz '2027-02-24 00:00Z') = 'days_5' and public.billing_alert256(timestamptz '2027-03-01 00:00Z', timestamptz '2027-03-01 00:00Z') = 'grace_1'
+         and public.billing_alert256(timestamptz '2027-03-01 00:00Z', timestamptz '2027-03-03 11:59Z') = 'grace_3' and public.billing_alert256(timestamptz '2027-03-01 00:00Z', timestamptz '2027-03-03 12:00Z') = 'stopped'
+         and position('billing_freeze_at256' in pg_get_functiondef('public.max_rhythm_buyer_stopped256(uuid,timestamptz)'::regprocedure)) > 0
   union all select 20, 'info: ' || public.max_rhythm_counts256()::text, true
 ) z order by n;

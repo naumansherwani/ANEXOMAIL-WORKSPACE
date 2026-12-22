@@ -10,7 +10,7 @@
 import { AlertTriangle, CalendarClock, Settings2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-import { alertText, cycleWords, dayLine, monthLine, rhythmById, useBillingRhythm, useDayCounter } from "@/lib/billing-rhythm";
+import { alertText, cycleWords, dayLine, monthLine, rhythmById, useBillingRhythm, useDayCounter , alertTone, TONE_CLASS} from "@/lib/billing-rhythm";
 import { MaxRhythmCheckout, MaxRhythmSelect, maxRhythmPrice } from "@/components/site/MaxRhythm";
 import { firstAllowed, rhythmBlocked, type MaxRhythm } from "@/lib/billing-rhythm";
 import { money } from "@/lib/plans";
@@ -26,7 +26,8 @@ export function BillingDays() {
   const a = q.data;
   if (!a?.ok || !a.period?.known) return null;
   const p = a.period;
-  const alert = alertText(a.alert);
+  const alert = alertText(a.alert, a.freeze_at);
+  const tone = alertTone(a.alert);
   const day = on ? dayLine(p) : null;
   const month = on ? monthLine(p) : null;
   const next = a.rhythm?.has_periods ? a.rhythm.next_cycle : null;
@@ -39,7 +40,7 @@ export function BillingDays() {
           role="status"
           className={cn(
             "mb-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-[12px] leading-snug",
-            a.alert === "stopped" ? "border-red-500/40 text-red-400" : "border-amber-500/40 text-amber-400",
+            tone ? TONE_CLASS[tone] : "border-amber-500/40 text-amber-400",
           )}
         >
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

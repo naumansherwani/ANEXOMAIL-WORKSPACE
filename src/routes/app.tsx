@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { PlanSurfaceGate } from "@/components/app/PlanSurfaceGate";
 import { BillingAlertBanner } from "@/components/app/billing/BillingAlertBanner";
+import { FreezeLayer } from "@/components/app/billing/FreezeLayer";
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
 import { ErrorState } from "@/components/state/StateBlock";
 import { sessionToken } from "@/lib/api";
@@ -94,9 +95,9 @@ function AppLayout() {
     if (preview) return;
     const s = account.data?.state;
     if (s === "expired" || s === "frozen" || s === "released") {
-      // E256 (his 22 Dec 2026 word): a company whose PAID PERIOD ended keeps its Billing page open, so it can pay the next period.
-      const onBilling = /^\/app\/billing(\/|$)/.test(window.location.pathname);
-      if (s === "expired" && account.data?.stop_reason === "paid_until_passed" && onBilling) return;
+      // His 22 Dec 2026 04:49 word: an account is NEVER closed for a payment. After the 3 grace days it FREEZES: sign-in stays,
+      // the workspace stays on screen, every app is frozen and only Billing opens (FreezeLayer). No redirect away from /app.
+      if (s === "expired" && account.data?.stop_reason === "paid_until_passed") return;
       void navigate({ to: "/trial-ended", replace: true });
     } else if (s === "pending_plan") {
       // E20 (13 Oct 2026): claim ho gaya, koi plan abhi select/pay nahi
@@ -159,8 +160,12 @@ function AppLayout() {
           </button>
         </div>
       )}
-      {/* His 22 Dec 2026 word: the paid-until reminder (14, 7, 3, 1 days) shows inside the app, on every page. */}
+      {/* His 22 Dec 2026 word: the paid-until reminder (5, 3, 2, 1 days; then 3 grace days) shows inside the app, on every page. */}
       {status === "signed-in" && !preview && <BillingAlertBanner />}
+      {/* His 22 Dec 2026 04:49 word: frozen after the 3 grace days; only Billing opens, every other click shows his popup. */}
+      {status === "signed-in" && !preview && (
+        <FreezeLayer frozen={account.data?.state === "expired" && account.data?.stop_reason === "paid_until_passed"} />
+      )}
       <PlanSurfaceGate>
         <Outlet />
       </PlanSurfaceGate>

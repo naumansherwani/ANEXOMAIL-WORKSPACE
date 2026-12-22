@@ -20086,9 +20086,9 @@
   {
    "id": "BL-AWAM-BILL-MAXR-49",
    "file": "src/routes/app.tsx",
-   "must": "if (s === \"expired\" && account.data?.stop_reason === \"paid_until_passed\" && onBilling) return;",
+   "must": "if (s === \"expired\" && account.data?.stop_reason === \"paid_until_passed\") return;",
    "status": "ok",
-   "why": "MAXR a paused company keeps its Billing page open"
+   "why": "MAXR a paused company keeps its Billing page open (re-pointed openly by his 04:49 word: a frozen account stays in /app with Billing open, never redirected away)"
   },
   {
    "id": "BL-AWAM-BILL-MAXR-50",
@@ -20149,9 +20149,9 @@
   {
    "id": "BL-AWAM-BILL-MAXR-58",
    "file": "src/components/app/billing/BillingAlertBanner.tsx",
-   "must": "const text = alertText(level);",
+   "must": "const text = alertText(level, q.data?.ok ? q.data.freeze_at : null);",
    "status": "ok",
-   "why": "MAXR his line 19: the paid-until reminder 14, 7, 3, 1 days shows INSIDE the app on every page, not only on Billing"
+   "why": "MAXR his line 19: the paid-until reminder 14, 7, 3, 1 days shows INSIDE the app on every page, not only on Billing (re-pointed openly by his 04:49 word: 5, 3, 2, 1 days and coloured grace days)"
   },
   {
    "id": "BL-AWAM-BILL-MAXR-59",
@@ -20170,9 +20170,9 @@
   {
    "id": "BL-AWAM-BILL-MAXR-61",
    "file": "src/routes/billing-policy.tsx",
-   "must": "three billing cycles",
+   "must": "only the period line changes",
    "status": "ok",
-   "why": "R11 his example text: three billing cycles, 25% saving equivalent to 375,000 over twelve months."
+   "why": "R1 his words (22 Dec 05:00): one dropdown, the card price changes, features the same, only the period line changes (re-pointed openly: his 05:00 word called the cycles paragraph false)."
   },
   {
    "id": "BL-AWAM-BILL-MAXR-62",
@@ -20184,9 +20184,86 @@
   {
    "id": "BL-AWAM-BILL-MAXR-63",
    "file": "src/routes/billing-policy.tsx",
-   "must": "Need a different arrangement",
+   "must": "For enquiries, write to",
    "status": "ok",
-   "why": "R11 his example text: cancel any time, GBP excl. taxes, Polar merchant of record, hello@ and resolved@ contacts."
+   "why": "his 04:49 word: hello@ is for enquiries, not arrangements; resolved@ for support (re-pointed openly)."
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-64",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_freeze_at256",
+   "status": "ok",
+   "why": "an account is never closed for a payment: freeze only at 12:00 UTC of the third grace day"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-65",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "when _now < _until + interval '1 day' then 'grace_1'",
+   "status": "ok",
+   "why": "3 grace days: day 1 purple, day 2 yellow, day 3 red"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-66",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "when _until - _now <= interval '5 days' then 'days_5'",
+   "status": "ok",
+   "why": "alerts 5, 3, 2, 1 days before the due day"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-67",
+   "file": "docs/cursor-work/sql/E256_max_billing_rhythm.sql",
+   "must": "create or replace function public.billing_due256",
+   "status": "ok",
+   "why": "the due moment for every package: Max periods and lapsed Polar package subscriptions"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-68",
+   "file": "src/components/app/billing/FreezeLayer.tsx",
+   "must": "FREEZE_POPUP",
+   "status": "ok",
+   "why": "frozen: login stays, block cursor, every click shows his popup, only Billing opens"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-69",
+   "file": "src/lib/billing-rhythm.ts",
+   "must": "\"Please pay your bill and continue your services.\"",
+   "status": "ok",
+   "why": "his popup line word for word"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-70",
+   "file": "src/routes/app.billing.tsx",
+   "must": "label=\"Pay now\"",
+   "status": "ok",
+   "why": "frozen Billing: own package Pay now"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-71",
+   "file": "src/routes/app.billing.tsx",
+   "must": "label=\"Downgrade\"",
+   "status": "ok",
+   "why": "frozen Billing: smaller packages Downgrade"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-72",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "<SiteNav />",
+   "status": "ok",
+   "why": "the original Anexomail logo and menu on the Billing Policy page (his 05:00 word: logo on every page)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-73",
+   "file": "src/routes/privacy.tsx",
+   "must": "<SiteNav />",
+   "status": "ok",
+   "why": "the original Anexomail logo and menu on the Privacy page"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-74",
+   "file": "src/routes/billing-policy.tsx",
+   "must": "If a payment is late: 3 grace days, never closed",
+   "status": "ok",
+   "why": "the policy says his grace and freeze rule"
   }
  ]
 }
