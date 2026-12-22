@@ -130,6 +130,7 @@ His words: "YEH DATABASE MAIN HER KEEMAT PE LIKHE GAY KE DO ACCOUNTS LOGIN KARAY
 | 11 | P8 AW-BILL | Polar | parked, Polar code never touched | he creates the Polar products |
 | 12 | P9 AW-ONB | People and domain | NOT in code | after row 10 |
 | 13 | P10 AW-PREM | Premium skin and the price restrictions | NOT in code | his demo first |
+| 13 P10 AW-PREM | AW-PQC post-quantum mail keys, Premium and Max (name added by his 22 Dec word) | E260 and E261 GREEN, installed 22 Dec; N2 N3 N4 N5 and witnesses NOT in code |
 | 14 | P10 AW-LIMITS (AWL-11) | Max and Premium own numbers | partly (E226 to E230 door is in; his numbers not decided) | last |
 | 15 | P4-6, P5 (O-11), O-48, AW-TIMEMACHINE | Rule 52 leftovers | NOT in code | his word |
 | 16 | TRIAL (O-33) | Trial rebuilt from zero | NOT in code (old trial never migrated) | the very end |

@@ -114,7 +114,7 @@ function pageHeading(pathname: string): string {
   const words = parts
     .slice(1)
     .filter((p) => p !== "founder_" && p !== "revenue_")
-    .map((p) => p.replace(/-/g, " "))
+    .map((p) => (p === "mailkey" ? "mail security" : p.replace(/-/g, " ")))
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1));
   return words.join(" · ") || "Workspace";
 }
