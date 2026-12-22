@@ -20306,6 +20306,41 @@
    "must": "{...(changePlan ? { changePlan: true, className: \"h-9 rounded-xl py-0 text-[12px]\" } : {})}",
    "status": "ok",
    "why": "an existing customer's Max period goes through billing.changePlan (stacks, never cuts paid time)"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-81",
+   "file": "src/lib/plans.ts",
+   "must": "badge: \"Up to 5 people\",",
+   "status": "ok",
+   "why": "Basic card says its user count"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-82",
+   "file": "src/lib/plans.ts",
+   "must": "badge: \"Up to 20 people\",",
+   "status": "ok",
+   "why": "Pro card says its user count"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-83",
+   "file": "src/lib/plans.ts",
+   "must": "badge: \"Up to 60 people\",",
+   "status": "ok",
+   "why": "Business card says its user count"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-84",
+   "file": "src/lib/plans.ts",
+   "must": "badge: \"Up to 7,000 people\",",
+   "status": "ok",
+   "why": "Business Premium card says its user count"
+  },
+  {
+   "id": "BL-AWAM-BILL-MAXR-85",
+   "file": "src/components/app/FeatureGate.tsx",
+   "must": "badge: \"Up to 7,000 people\",",
+   "status": "ok",
+   "why": "the locked-feature panel says the same user counts"
   }
  ]
 }

@@ -87,3 +87,8 @@ P8-77 E256_max_billing_rhythm.sql a visitor's Max intent opens (cycle taken from
 P8-78 (BL-AWAM-BILL-MAXR-78) His 22 Dec 2026 05:36 word: the account Billing page shows all six packages (Basic, Pro, Business, Business Pro, Business Premium, Business Max) from the same list as the Plans page. IN CODE.
 P8-79 (BL-AWAM-BILL-MAXR-79) The Max card on Billing in the yearly view carries the same one dropdown: Every 3 months first, Every 6 months second; price and note change, features stay. IN CODE.
 P8-80 (BL-AWAM-BILL-MAXR-80) A signed-in customer buying Premium or a Max period from Billing goes through billing.changePlan: Upgrade or Downgrade label, a Max rhythm period stacks after paid-until. IN CODE.
+P8-81 (BL-AWAM-BILL-MAXR-81) His 22 Dec 2026 05:50 word: Basic card says its user count. IN CODE.
+P8-82 (BL-AWAM-BILL-MAXR-82) His 22 Dec 2026 05:50 word: Pro card says its user count. IN CODE.
+P8-83 (BL-AWAM-BILL-MAXR-83) His 22 Dec 2026 05:50 word: Business card says its user count. IN CODE.
+P8-84 (BL-AWAM-BILL-MAXR-84) His 22 Dec 2026 05:50 word: Business Premium card says its user count. IN CODE.
+P8-85 (BL-AWAM-BILL-MAXR-85) His 22 Dec 2026 05:50 word: the locked-feature panel says the same user counts. IN CODE.

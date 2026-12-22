@@ -133,6 +133,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "Small teams that want a professional company inbox.",
     annual: "one-month-free",
+    badge: "Up to 5 people",
     userCap: "Up to 5 users · flat price for the whole company, no per-user fees",
     features: [
       "Up to 5 users — no per-user fees",
@@ -160,6 +161,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "Teams answering customers every day.",
     annual: "one-month-free",
+    badge: "Up to 20 people",
     userCap: "Up to 20 users · flat price for the whole company, no per-user fees",
     features: [
       "Everything in Basic",
@@ -195,6 +197,7 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "For growing companies that need governance over their email, not just storage.",
     annual: "two-months-free",
+    badge: "Up to 60 people",
     userCap: "Up to 60 users · flat price for the whole company, no per-user fees",
     features: [
       "Everything in Basic + Pro",
@@ -291,6 +294,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
     unit: "/ month",
     tagline: "For large companies — mailboxes on your own domain, one price for the whole company.",
     annual: "two-months-free",
+    badge: "Up to 7,000 people",
     userCap: "Up to 7,000 users · flat price for the whole company, no per-user fees",
     features: [
       "Everything in Basic + Pro + Business + Business Pro",

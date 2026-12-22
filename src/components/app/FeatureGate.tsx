@@ -31,10 +31,12 @@ const PLAN_META: Record<
 > = {
   pro: {
     label: "Pro",
+    badge: "Up to 20 people",
     tagline: "Snooze, templates, boards & notes, full CRM, ANEXOChat.",
   },
   business: {
     label: "Business",
+    badge: "Up to 60 people",
     tagline: "Roles, departments, governance, audit ledger, ANEXOChat.",
   },
   business_pro: {
@@ -44,12 +46,12 @@ const PLAN_META: Record<
   },
   business_premium: {
     label: "Business Premium",
-    badge: "Premium",
+    badge: "Up to 7,000 people",
     tagline: "The Business Pro workspace with the signed meeting record and the company meeting cost report.",
   },
   business_max: {
     label: "Business Max",
-    badge: "Full workspace",
+    badge: "Unlimited users",
     tagline: "The complete Business Pro workspace for your whole company, with unlimited users.",
   },
 };
