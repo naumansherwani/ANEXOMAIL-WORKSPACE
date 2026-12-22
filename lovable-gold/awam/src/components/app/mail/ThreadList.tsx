@@ -1,7 +1,7 @@
 import { Fx3D } from "@/components/fx/Fx3D";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Archive, Clock, Mail, Paperclip, RefreshCw, Star, UserCheck } from "lucide-react";
+import { Archive, Check, Clock, Mail, Paperclip, RefreshCw, Star, UserCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
@@ -17,6 +17,9 @@ import { useAssigneeName } from "@/lib/assignee-name";
 import { relativeTime, type ThreadListItem } from "@/lib/mail";
 import type { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { isMaxPlan, surfaceFromSession } from "@/lib/plan-surface";
+import { MaxListBar } from "@/components/app/mail/MaxListBar";
 
 // ─── avatar helpers ───────────────────────────────────────────────────────────
 const AVATAR_PALETTES = [
@@ -61,7 +64,59 @@ function getDateGroup(iso: string): string {
  * Column 2 — the thread rail. A thread is the unit of work, so every row
  * carries status, owner and label chips. Rows are draggable onto labels.
  */
-export function ThreadList({
+type MaxSel = { selected: ReadonlySet<string>; toggle: (id: string) => void };
+
+/**
+ * Column 2 — the thread rail. Business Max (approved demo v3, 23 Dec 2026) adds the select menu, refresh, the more menu,
+ * a box on every row and a file chip; every other package renders exactly as before.
+ */
+export function ThreadList(props: ThreadListProps) {
+  const { session, organisation } = useAuth();
+  const isMax = isMaxPlan(surfaceFromSession(session?.user, organisation?.slug).billed);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  useEffect(() => setSelected(new Set()), [props.folder]);
+  if (!isMax) return <ThreadListInner {...props} />;
+  const toggle = (id: string) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  return (
+    <>
+      <MaxListBar
+        folder={props.folder}
+        threads={props.threads ?? []}
+        selected={selected}
+        onSelect={(ids) => setSelected(new Set(ids))}
+        onRefresh={props.onRetry}
+      />
+      <ThreadListInner {...props} maxSel={{ selected, toggle }} />
+    </>
+  );
+}
+
+type ThreadListProps = {
+  folder: MailFolder;
+  threads: ThreadListItem[] | undefined;
+  isPending: boolean;
+  error: ApiError | null;
+  onRetry: () => void;
+  activeId: string | undefined;
+  cursor: number;
+  onCursor: (index: number) => void;
+  onSwipeArchive?: (threadId: string) => void;
+  onSwipeSnooze?: (threadId: string) => void;
+  onLongPress?: (threadId: string) => void;
+  onStar?: (threadId: string, starred: boolean) => void;
+  lowData?: boolean;
+  onCompose?: () => void;
+  filtered?: boolean;
+  maxSel?: MaxSel;
+};
+
+function ThreadListInner({
   folder,
   threads,
   isPending,
@@ -77,6 +132,7 @@ export function ThreadList({
   lowData = false,
   onCompose,
   filtered = false,
+  maxSel,
 }: {
   folder: MailFolder;
   threads: ThreadListItem[] | undefined;
@@ -98,6 +154,8 @@ export function ThreadList({
   onCompose?: () => void;
   /** True when a label, account, category or search is narrowing the list: an empty result is then "nothing matches", not "no mail yet". */
   filtered?: boolean;
+  /** Business Max only: the box on every row. */
+  maxSel?: MaxSel;
 }) {
   const assigneeName = useAssigneeName();
   const listRef = useRef<HTMLDivElement>(null);
@@ -268,6 +326,31 @@ export function ThreadList({
                 className="mx-bar"
                 style={{ background: addressTone(thread.account_address)?.color ?? "transparent" }}
               />
+              {maxSel && (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={maxSel.selected.has(thread.id)}
+                  aria-label={`Select ${thread.subject || "message"}`}
+                  data-max-box
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    maxSel.toggle(thread.id);
+                  }}
+                  className="ax-press mt-0.5 hidden size-7 shrink-0 items-center justify-center rounded-md sm:flex"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "flex size-4 items-center justify-center rounded border border-muted-foreground/60",
+                      maxSel.selected.has(thread.id) && "border-primary bg-primary text-primary-foreground",
+                    )}
+                  >
+                    {maxSel.selected.has(thread.id) && <Check className="size-3" />}
+                  </span>
+                </button>
+              )}
               {/* Sender avatar — initials circle */}
               <div
                 aria-hidden="true"
@@ -344,6 +427,15 @@ export function ThreadList({
                       address={thread.account_address}
                       dir={folder === "sent" ? "out" : "in"}
                     />
+                  </div>
+                )}
+
+                {/* Business Max: a file chip under a mail that carries a file */}
+                {maxSel && thread.has_attachments && (
+                  <div className="mt-1.5 flex">
+                    <span data-max-file className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                      <Paperclip className="size-2.5" aria-hidden="true" /> File attached
+                    </span>
                   </div>
                 )}
 

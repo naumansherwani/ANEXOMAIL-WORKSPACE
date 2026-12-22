@@ -166,6 +166,7 @@ docs/claude/AWAM-MAX-FEATURE-CHECKLIST-10DEC.md
 docs/claude/AWAM-MAX-GETS-EVERYTHING-BUILT-10DEC.md
 docs/claude/AWAM-MAX-GREETING-EMOJI-PREVIEW-10DEC.png
 docs/claude/AWAM-MAX-LOVABLE-PACKAGE-BRIEF-10DEC.md
+docs/claude/AWAM-MAX-MAILBOX-FEATURE-CHECKLIST-23DEC.md
 docs/claude/AWAM-MAX-PHASES-NAMED-10DEC.md
 docs/claude/AWAM-MAX-SIDEBAR-AND-SKIN-PRESERVE-10DEC.md
 docs/claude/AWAM-MAX-TABLE-11DEC.md
@@ -642,6 +643,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DE
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-23DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-APPROVED-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html

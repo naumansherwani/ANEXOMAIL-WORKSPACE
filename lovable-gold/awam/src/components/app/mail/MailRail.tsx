@@ -3,13 +3,17 @@ import {
   AlarmClock,
   Archive,
   AtSign,
+  ChevronDown,
+  ChevronUp,
   Clock,
+  Layers,
   DownloadCloud,
   FileText,
   Inbox,
   PenLine,
   Send,
   ShieldAlert,
+  Star,
   Tag,
   Trash2,
   UserCheck,
@@ -18,9 +22,10 @@ import { useState, type ComponentType } from "react";
 
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
 import { SkeletonLine } from "@/components/state/Skeletons";
-import { mailFoldersFor, type MailFolder } from "@/lib/ia";
+import { mailFoldersFor, maxMailFolders, type MailFolder } from "@/lib/ia";
+import { MaxLabelTools } from "@/components/app/mail/MaxLabelTools";
 import { useAuth } from "@/lib/auth";
-import { showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
+import { isMaxPlan, showProMailTools, surfaceFromSession } from "@/lib/plan-surface";
 import { useLocale } from "@/lib/i18n";
 import { useAccounts, useFolderCounts, useLabels, type MailAccount } from "@/lib/mail";
 import { addressTone } from "@/lib/mail-identity";
@@ -36,6 +41,9 @@ const FOLDER_ICON: Record<MailFolder, ComponentType<{ className?: string }>> = {
   archive: Archive,
   spam: ShieldAlert,
   trash: Trash2,
+  starred: Star,
+  allmail: Layers,
+  scheduled: Clock,
 };
 
 /**
@@ -67,21 +75,13 @@ export function MailRail({
   const { session, organisation } = useAuth();
   const { billed, kind } = surfaceFromSession(session?.user, organisation?.slug);
   const proMail = showProMailTools(billed, null, kind);
+  // Business Max mailbox (demo v3, approved 23 Dec 2026): main folders first, the rest behind "More". Other packages unchanged.
+  const isMax = isMaxPlan(billed);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const inMore = maxMailFolders("more").some((f) => f.id === folder);
+  const maxFolders = [...maxMailFolders("main"), ...(moreOpen || inMore ? maxMailFolders("more") : [])];
 
-  return (
-    <div className="hidden w-[13rem] shrink-0 flex-col gap-ax-4 overflow-y-auto border-r border-border bg-sidebar/60 p-ax-3 lg:flex">
-      {onCompose && (
-        <button
-          type="button"
-          onClick={onCompose}
-          className="mx-bloom flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          <PenLine className="size-3.5 shrink-0" aria-hidden="true" />
-          {t("New email")}
-        </button>
-      )}
-      <nav className="flex flex-col gap-0.5">
-        {mailFoldersFor(proMail).map((f) => {
+  const folderRow = (f: { id: MailFolder; label: string }) => {
           const Icon = FOLDER_ICON[f.id];
           const unread = counts.data?.folders[f.id]?.unread ?? 0;
           const active = f.id === folder;
@@ -112,13 +112,44 @@ export function MailRail({
               )}
             </Link>
           );
+  };
+
+  return (
+    <div className="hidden w-[13rem] shrink-0 flex-col gap-ax-4 overflow-y-auto border-r border-border bg-sidebar/60 p-ax-3 lg:flex">
+      {onCompose && (
+        <button
+          type="button"
+          onClick={onCompose}
+          className="mx-bloom flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <PenLine className="size-3.5 shrink-0" aria-hidden="true" />
+          {t("New email")}
+        </button>
+      )}
+      <nav className="flex flex-col gap-0.5">
+        {isMax && maxFolders.map((f) => folderRow(f))}
+        {mailFoldersFor(proMail).map((f) => {
+          // Every older package: exactly the plan list, as before. Business Max draws its own list above.
+          return isMax ? null : folderRow(f);
         })}
+        {isMax && !inMore && (
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            className="ax-press flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium text-muted-foreground opacity-80 hover:opacity-100"
+          >
+            {moreOpen ? <ChevronUp className="size-3.5 shrink-0" aria-hidden="true" /> : <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />}
+            {moreOpen ? t("Less") : t("More")}
+          </button>
+        )}
       </nav>
 
       <section className="flex flex-col gap-1.5">
         <h3 className="ax-eyebrow flex items-center gap-1.5 px-1">
           <Tag className="size-3" aria-hidden="true" /> {t("Labels")}
         </h3>
+        {isMax && <MaxLabelTools labels={labels.data?.labels ?? []} />}
         {labels.error ? (
           labels.error.isNotImplemented || labels.error.code === "no_api_url" ? (
             <NotWired endpoint="GET /api/mail/labels" />

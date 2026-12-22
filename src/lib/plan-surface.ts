@@ -535,6 +535,14 @@ export function surfaceDenial(pathname: string, opts: SurfaceOpts): SurfaceDenia
     if (showProMailTools(opts.plan, null, kind)) return null;
     return { title: "This page is not part of your plan", body: "" };
   }
+  // Business Max mailbox (demo v3 approved 23 Dec 2026): Starred, All Mail and Scheduled are Max views (the server answers 403 to
+  // every other package), so a typed address on another package gets the one plain line.
+  for (const v of ["starred", "allmail", "scheduled"]) {
+    if (path === `/app/mail/${v}` || path.startsWith(`/app/mail/${v}/`)) {
+      if (isMaxPlan(opts.plan)) return null;
+      return { title: "This page is not part of your plan", body: "" };
+    }
+  }
   if (path.startsWith("/app/chat")) {
     if (showChat(opts.plan, null, kind)) return null;
     return {

@@ -369,12 +369,14 @@ aa2fdac16a9d78aeb71e185bdfb090a43153871a7c883c82e1afb82ed8454d22  awam/src/compo
 59d008f660cada86032989f529eeece9554d4e837f2942308c2be9bfec85e1d8  awam/src/components/app/mail/DiscussInChat.tsx
 52450784b63156ac9212af1a1cdc0d00abe0fdbc666341bde5273b1c8c85692c  awam/src/components/app/mail/InboxWelcome.tsx
 0e7651daf97547dc1a02767d09c82ebb91fd0d6e0dbaadb60823c6eb4232c089  awam/src/components/app/mail/InlineReply.tsx
-c1b1f197228693bdfdcd421d4352ee4a62d724bac0a7c4c9bf7859f30ce6abd6  awam/src/components/app/mail/MailRail.tsx
+921d1c94185f32f7b1ed9dbeb3f23dba0aa100fa332a50cffd6faa9ebe00c15e  awam/src/components/app/mail/MailRail.tsx
+f031bacbc40d503ee7270b17f2693c6f58df37f523bcb0f868a3dcf7cd946f00  awam/src/components/app/mail/MaxLabelTools.tsx
+33fb3fffa521164e854bf53b1fcffed45f06b45077461d3f5549714948a21031  awam/src/components/app/mail/MaxListBar.tsx
 b7b0f204cb98db65ccd6f88c6d0464d013e71b7cc7ab54802d32643220bc6e15  awam/src/components/app/mail/QuoteInChat.tsx
 7a4300d05d51dc7e43d842d32157ddc29a391054a22af013643fe3c33cb64235  awam/src/components/app/mail/SafeMailBody.tsx
 30d14b5968eb26881e18c2526a8c2454782a755f3a9dc9b02bd3221ca1ff104a  awam/src/components/app/mail/ThreadHeaderActions.tsx
 2b368c483e095bdd578d0c73d9132ea587b96c58df6744baa31414550152a737  awam/src/components/app/mail/ThreadInsights.tsx
-81f2820480d53deab271837c502a4492208837fa398b2248c893e26e0fc90382  awam/src/components/app/mail/ThreadList.tsx
+bc81813b006265cacd20fd3997198b75f851d9acbf0781e1ad80d409bff0dca7  awam/src/components/app/mail/ThreadList.tsx
 63c294860d01d3954328738e83ea757ec2e4eb6c4783500301b708d3a57c77fb  awam/src/components/app/mail/ThreadNote.tsx
 a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/components/app/mail/ThreadRescue.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
@@ -702,7 +704,7 @@ d26cdfc56deea483c896ad94157ba35e6727984fe2595d89e02c195e4d5d4b33  awam/src/lib/h
 2cdb988e4b5c295a545b3b3f913a375ad13a4cf8fcfc723071759223f4f194c8  awam/src/lib/history.ts
 76247ab63f3cb94ca9377e662e00f1557521f8f25d1b6ac7a3d71cc1788d3693  awam/src/lib/host.ts
 da79a8e10a34830b4eab5190195def15a315f3bcfcf75ab61b9ca9a1335bc6da  awam/src/lib/i18n.ts
-7380c1bf65b21302019689ceafc313380998fe384c17847c7adc560891f978aa  awam/src/lib/ia.ts
+57626f92a2aed1098b7b0daef45da3f90f36fc8b13a50bb5f0c4d5a7a5c7ac2c  awam/src/lib/ia.ts
 e5b885bb1f9e0ba817e836fb905cee66eae5f30fd702b3770d60d529cc769523  awam/src/lib/ics.ts
 3a5925950c2b5547c62c02a5e0a242538ad3524af17cfdef74392907926777c3  awam/src/lib/integrations.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/lib/kernel/00-FOUNDER-TECH-RULE.md
@@ -733,6 +735,8 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
 a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/max-look-prefs.test.ts
 3b86e7292e9dff400ca594cd4512e726d2a4f9439fcb99d1ccaef236129d4091  awam/src/lib/max-look-prefs.ts
+4ec57f5b69433a0556973740ea016bdc4cbbb8a642db73f968cac9f3fa15c2f6  awam/src/lib/max-mailbox.test.ts
+9ac00533fc25f19393d8e407908084c1cc24a288cd1321ebd8d1a478977ba6ac  awam/src/lib/max-mailbox.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
 153d4a8b9695061cb9edd169527ece4d952256aab1cfe383a6cd9f9c937547e2  awam/src/lib/max-skin-pure.test.ts
 89beab3bf9827cf51d01e04b020eb4e398baf8e4c8d5b21932bb14c8861385d5  awam/src/lib/max-skin-pure.ts
@@ -776,7 +780,7 @@ fc89447bd124494e548eed2d74a201d0792155a13cc7fd2b19d5846ecc622bc6  awam/src/lib/p
 bb086875e7c9c8ac1bcf90132eb60bb33d2c5da028656f4b372921f6d1e1f57e  awam/src/lib/plan-setup.test.ts
 60402612d9864928ee0dd6bf862cb554e85395626efdcd7172bc440848ba4ef5  awam/src/lib/plan-setup.ts
 af595d473141a95424968fbb7d5dd8fa154f88ed0c828847d0c234486c007e72  awam/src/lib/plan-surface.test.ts
-d7a7401dce3e50cdcdf7772e51980ff863b661a2e312c117fab86925e1ba54c2  awam/src/lib/plan-surface.ts
+0af42f9cfe0b6ca722950b344283ede418fc8aaebaa1d7022f7bf2c6dbb6a588  awam/src/lib/plan-surface.ts
 e21de1782a10ccf2209f68927ddf01e4f8cbdcc8b72007d8f211f8cebf201841  awam/src/lib/plan-transfer-pool.test.ts
 7f082595d7c6ed3c8789a85362ed347d996028eeb98a7e7a1f4e49e30305eb69  awam/src/lib/plan-user-badge.test.ts
 5491d46ea0f99ba77aa89a7a2da9cd2845dbf944d54afbc1ffe5ba2d3cd02c79  awam/src/lib/plans.ts

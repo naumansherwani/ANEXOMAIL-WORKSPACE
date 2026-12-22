@@ -461,6 +461,149 @@ pub fn company_seal_text(org: &str, size: i64, root: &str, head512: &str, seq: i
     Some(format!("anexo-company-head-seal-v1\n{org}\n{size}\n{root}\n{head512}\n{seq}\n{hash}\n{hash512}"))
 }
 
+// ── Business Max mailbox (his 23 Dec 2026 00:05 word: demo v3 APPROVED; every older package feature stays intact) ─────────
+// Pure rules of the Max-only mail views and label doors. Every other folder keeps the old road (mailx) word for word.
+
+/// The Max-only views. None = not a Max view, the old road answers.
+pub fn max_view_filter(view: &str) -> Option<&'static str> {
+    match view {
+        "starred" => Some("&starred=is.true&folder=not.in.(trash,spam)"),
+        "allmail" => Some("&folder=not.in.(trash,spam,drafts)"),
+        "scheduled" => Some(""),
+        _ => None,
+    }
+}
+
+/// Only Business Max opens the Max views and doors (Premium and the other packages keep their own mailbox).
+pub fn max_plan_ok(plan: &str) -> bool {
+    plan.trim().eq_ignore_ascii_case("business_max")
+}
+
+/// Search text, the same safe letters the old thread search allows.
+pub fn max_q_safe(raw: &str) -> String {
+    raw.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '@' | '.' | '-' | '_')).take(80).collect()
+}
+
+/// Only the four categories the mailbox knows; anything else is ignored.
+pub fn max_category_ok(c: &str) -> bool {
+    matches!(c, "primary" | "updates" | "people" | "promotions")
+}
+
+pub fn max_uuid_ok(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 36
+        && b.iter().enumerate().all(|(i, ch)| if matches!(i, 8 | 13 | 18 | 23) { *ch == b'-' } else { ch.is_ascii_hexdigit() })
+}
+
+/// A list of thread ids (already read as text by the glue): every one a uuid, no doubles, 1..=max of them.
+pub fn max_ids(raw: &[String], max: usize) -> Option<Vec<String>> {
+    if raw.is_empty() || raw.len() > max {
+        return None;
+    }
+    let mut out: Vec<String> = Vec::new();
+    for x in raw {
+        let s = x.to_ascii_lowercase();
+        if !max_uuid_ok(&s) {
+            return None;
+        }
+        if !out.contains(&s) {
+            out.push(s);
+        }
+    }
+    Some(out)
+}
+
+/// A label name: trimmed, 1..=40 characters, no control character and none of the characters a filter could misread.
+pub fn max_label_name(raw: &str) -> Result<String, &'static str> {
+    let n: String = raw.trim().split_whitespace().collect::<Vec<_>>().join(" ");
+    if n.is_empty() {
+        return Err("Please type a label name.");
+    }
+    if n.chars().count() > 40 {
+        return Err("A label name can be up to 40 characters.");
+    }
+    if n.chars().any(|c| c.is_control() || matches!(c, ',' | '(' | ')' | '*' | '"' | '\\' | '<' | '>')) {
+        return Err("A label name can use letters, numbers, spaces and - _ . & only.");
+    }
+    Ok(n)
+}
+
+/// Percent-encode a value for one PostgREST eq filter.
+pub fn max_pct(s: &str) -> String {
+    let mut o = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+            o.push(b as char);
+        } else {
+            o.push_str(&format!("%{b:02X}"));
+        }
+    }
+    o
+}
+
+/// The thread query of one Max view (pure, tested). The organisation is always in it.
+pub fn max_view_path(org: &str, view: &str, account: &str, category: &str, q: &str, only_ids: Option<&[String]>) -> Option<String> {
+    let f = max_view_filter(view)?;
+    if !max_uuid_ok(org) {
+        return None;
+    }
+    let mut p = format!("mail_threads?select=*&org_id=eq.{org}&order=last_message_at.desc&limit=100{f}");
+    if let Some(ids) = only_ids {
+        if ids.is_empty() || ids.iter().any(|i| !max_uuid_ok(i)) {
+            return None;
+        }
+        p.push_str(&format!("&id=in.({})", ids.join(",")));
+    }
+    if max_uuid_ok(account) {
+        p.push_str(&format!("&account_id=eq.{account}"));
+    }
+    if max_category_ok(category) {
+        p.push_str(&format!("&category=eq.{category}"));
+    }
+    let q = max_q_safe(q);
+    if !q.trim().is_empty() {
+        let enc = q.trim().replace(' ', "%20");
+        p.push_str(&format!("&or=(subject.ilike.*{enc}*,snippet.ilike.*{enc}*,from_address.ilike.*{enc}*)"));
+    }
+    Some(p)
+}
+
+#[cfg(test)]
+mod max_mailbox_tests {
+    use super::*;
+    const ORG: &str = "11111111-2222-3333-4444-555555555555";
+    #[test]
+    fn max_views_and_old_folders() {
+        assert!(max_view_filter("starred").is_some() && max_view_filter("allmail").is_some() && max_view_filter("scheduled").is_some());
+        for old in ["inbox", "snoozed", "assigned", "waiting", "sent", "drafts", "archive", "spam", "trash", "", "x"] {
+            assert!(max_view_filter(old).is_none(), "{old} must keep the old road");
+        }
+        assert!(max_plan_ok("business_max") && !max_plan_ok("business_premium") && !max_plan_ok("business_pro") && !max_plan_ok("basic"));
+    }
+    #[test]
+    fn max_view_paths_are_bound_to_the_org() {
+        let p = max_view_path(ORG, "starred", "", "promotions", "a b", None).unwrap();
+        assert!(p.contains(&format!("org_id=eq.{ORG}")) && p.contains("starred=is.true") && p.contains("category=eq.promotions") && p.contains("a%20b"));
+        assert!(max_view_path(ORG, "allmail", "", "evil", "", None).unwrap().contains("folder=not.in.(trash,spam,drafts)"));
+        assert!(!max_view_path(ORG, "allmail", "", "evil", "", None).unwrap().contains("evil"));
+        assert!(max_view_path("x&org_id=eq.y", "starred", "", "", "", None).is_none());
+        assert!(max_view_path(ORG, "inbox", "", "", "", None).is_none());
+        assert!(max_view_path(ORG, "scheduled", "", "", "", Some(&[])).is_none());
+        let bad = max_view_path(ORG, "starred", "", "", "x)&org_id=eq.z", None).unwrap();
+        assert!(!bad.contains("x)") && !bad.contains("org_id=eq.z") && bad.matches("org_id=eq.").count() == 1);
+    }
+    #[test]
+    fn max_label_names_and_ids() {
+        assert_eq!(max_label_name("  Big   Clients ").unwrap(), "Big Clients");
+        assert!(max_label_name("").is_err() && max_label_name("a,b").is_err() && max_label_name("x)").is_err() && max_label_name(&"a".repeat(41)).is_err());
+        assert!(max_label_name("Contracts & Legal").is_ok() && max_label_name("فروخت").is_ok());
+        assert_eq!(max_ids(&[ORG.to_string(), ORG.to_uppercase()], 200).unwrap().len(), 1);
+        assert!(max_ids(&["x".to_string()], 200).is_none());
+        assert!(max_ids(&[], 200).is_none());
+        assert_eq!(max_pct("a b&c"), "a%20b%26c");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

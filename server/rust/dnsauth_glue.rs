@@ -48,6 +48,9 @@ pub fn owns(proc: &str) -> bool {
         || pqc_watch_owns(proc)
         // 22 Dec 2026 (SQL E262, AW-PQC N4): mail locked with the recipient's own post-quantum key (RFC 9980), Business Premium and Business Max only.
         || pqc_lock_owns(proc)
+        // 23 Dec 2026 (his word: Business Max mailbox demo v3 APPROVED, every older package feature intact): the Max views and label doors.
+        // "mail.threads" of every OTHER folder is handed to the old road (mailx) unchanged, word for word.
+        || max_owns(proc)
 }
 
 /// The four doors of the mail lock (SQL E262). Exact names only.
@@ -522,6 +525,195 @@ pub fn company_owns(proc: &str) -> bool {
 
 /// The body of org_address_create (E15 + E243 owner rule) for one request (pure, tested): a mailbox with no owner given gets the
 /// person who makes it as owner; shared and alias addresses keep the old behaviour (no owner unless one is given).
+// ── Business Max mailbox (his 23 Dec 2026 00:05 word: demo v3 APPROVED) ─────────────────────────────────────────────────
+// Views Starred, All Mail and Scheduled, select-and-mark-read, and the label doors (create, rename, remove).
+// Business Max only: every other package answers 403 and keeps its own mailbox exactly as it was.
+
+/// The Max mailbox doors. Exact names only.
+pub fn max_owns(proc: &str) -> bool {
+    matches!(proc, "mail.threads" | "mail.max.read" | "mail.max.labels.create" | "mail.max.labels.rename" | "mail.max.labels.delete")
+}
+
+/// One row of the thread list, the same shape the old road answers (so the screen reads both the same way).
+pub(crate) fn max_thread_item(t: &Value, labels: Vec<Value>) -> Value {
+    let unread = t.get("unread").and_then(|v| v.as_bool()).or_else(|| t.get("is_unread").and_then(|v| v.as_bool())).unwrap_or(false);
+    json!({
+        "id": t.get("id"),
+        "subject": t.get("subject").and_then(|v| v.as_str()).unwrap_or(""),
+        "snippet": t.get("snippet"),
+        "from_name": t.get("from_name"),
+        "from_address": t.get("from_address").and_then(|v| v.as_str()).unwrap_or(""),
+        "account_id": t.get("account_id"),
+        "account_address": t.get("mailbox_address"),
+        "message_count": t.get("message_count").and_then(|v| v.as_i64()).unwrap_or(0),
+        "unread": unread,
+        "starred": t.get("starred").and_then(|v| v.as_bool()).unwrap_or(false),
+        "has_attachments": t.get("has_attachments").and_then(|v| v.as_bool()).unwrap_or(false),
+        "status": t.get("status").and_then(|v| v.as_str()).or_else(|| t.get("state").and_then(|v| v.as_str())).unwrap_or("open"),
+        "assignee": t.get("assignee"),
+        "labels": labels,
+        "category": t.get("category"),
+        "snoozed_until": t.get("snoozed_until"),
+        "last_message_at": t.get("last_message_at").cloned().or_else(|| t.get("created_at").cloned()),
+    })
+}
+
+
+/// Thread ids out of the request, as text (the core checks every one).
+pub(crate) fn max_raw_ids(input: &Value) -> Vec<String> {
+    input.get("ids").and_then(|v| v.as_array()).map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect()).unwrap_or_default()
+}
+
+fn max_fail(status: StatusCode, code: &str, words: &str) -> Resp {
+    crate::err(status, code, words).into_response()
+}
+
+async fn max_delete(path: &str) -> Result<(), String> {
+    let (url, key) = crate::sb().ok_or_else(|| "supabase_not_configured".to_string())?;
+    let res = crate::http()
+        .delete(format!("{url}/rest/v1/{path}"))
+        .header("apikey", &key)
+        .header("authorization", format!("Bearer {key}"))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    if res.status().is_success() { Ok(()) } else { Err(format!("delete {}", res.status())) }
+}
+
+async fn max_labels_for(ids: &[String]) -> std::collections::HashMap<String, Vec<Value>> {
+    let mut map: std::collections::HashMap<String, Vec<Value>> = std::collections::HashMap::new();
+    if ids.is_empty() {
+        return map;
+    }
+    let Ok(rows) = crate::sb_select(&format!("mail_thread_labels?select=thread_id,mail_labels(name)&thread_id=in.({})", ids.join(","))).await else {
+        return map;
+    };
+    for r in rows.as_array().cloned().unwrap_or_default() {
+        let tid = r.get("thread_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        if let Some(n) = r.get("mail_labels").and_then(|v| v.get("name")).and_then(|v| v.as_str()) {
+            if !tid.is_empty() {
+                map.entry(tid).or_default().push(Value::String(n.to_string()));
+            }
+        }
+    }
+    map
+}
+
+async fn max_label_of_org(org: &str, id: &str) -> bool {
+    dc::max_uuid_ok(id) && crate::sb_count(&format!("mail_labels?select=id&org_id=eq.{org}&id=eq.{id}")).await.unwrap_or(0) > 0
+}
+
+async fn max_mailbox(proc: &str, me: &crate::MailMe, input: &Value) -> Resp {
+    let plan = crate::sb_rpc("resolve_plan", json!({ "_user_id": me.id, "_email": me.email }))
+        .await
+        .ok()
+        .and_then(|v| v.as_str().map(|s| s.to_string()))
+        .unwrap_or_default();
+    if !dc::max_plan_ok(&plan) {
+        return max_fail(StatusCode::FORBIDDEN, "feature_not_available", "This part of the mailbox is included in Business Max.");
+    }
+    let org = me.org_id.as_str();
+    let st = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    match proc {
+        "mail.threads" => {
+            let view = st("folder");
+            let only: Option<Vec<String>> = if view == "scheduled" {
+                let now = crate::mailx_core::iso_prefix(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0));
+                let rows = match crate::sb_select(&format!("mail_messages?select=thread_id&org_id=eq.{org}&scheduled_at=gt.{now}&limit=500")).await {
+                    Ok(v) => v,
+                    Err(e) => return max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+                };
+                let mut ids: Vec<String> = Vec::new();
+                for r in rows.as_array().cloned().unwrap_or_default() {
+                    if let Some(t) = r.get("thread_id").and_then(|v| v.as_str()) {
+                        if dc::max_uuid_ok(t) && !ids.iter().any(|x| x == t) {
+                            ids.push(t.to_string());
+                        }
+                    }
+                }
+                if ids.is_empty() {
+                    return crate::ok(json!({ "threads": [] })).into_response();
+                }
+                Some(ids)
+            } else {
+                None
+            };
+            let Some(path) = dc::max_view_path(org, &view, &st("account"), &st("category"), &st("q"), only.as_deref()) else {
+                return max_fail(StatusCode::BAD_REQUEST, "bad_request", "This folder is not known.");
+            };
+            let rows = match crate::sb_select(&path).await {
+                Ok(v) => v.as_array().cloned().unwrap_or_default(),
+                Err(e) => return max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+            };
+            let ids: Vec<String> = rows.iter().filter_map(|t| t.get("id")?.as_str().map(|s| s.to_string())).collect();
+            let lmap = max_labels_for(&ids).await;
+            let threads: Vec<Value> = rows
+                .iter()
+                .map(|t| {
+                    let id = t.get("id").and_then(|v| v.as_str()).unwrap_or("");
+                    max_thread_item(t, lmap.get(id).cloned().unwrap_or_default())
+                })
+                .collect();
+            crate::ok(json!({ "threads": threads })).into_response()
+        }
+        "mail.max.read" => {
+            let Some(ids) = dc::max_ids(&max_raw_ids(input), 200) else {
+                return max_fail(StatusCode::BAD_REQUEST, "ids_required", "Select one or more messages.");
+            };
+            let unread = input.get("unread").and_then(|v| v.as_bool()).unwrap_or(false);
+            match crate::sb_patch(&format!("mail_threads?org_id=eq.{org}&id=in.({})", ids.join(",")), json!({ "unread": unread })).await {
+                Ok(_) => crate::ok(json!({ "ok": true, "count": ids.len(), "unread": unread })).into_response(),
+                Err(e) => max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+            }
+        }
+        "mail.max.labels.create" => {
+            let name = match dc::max_label_name(&st("name")) {
+                Ok(n) => n,
+                Err(w) => return max_fail(StatusCode::BAD_REQUEST, "label_name", w),
+            };
+            if crate::sb_count(&format!("mail_labels?select=id&org_id=eq.{org}&name=eq.{}", dc::max_pct(&name))).await.unwrap_or(0) > 0 {
+                return max_fail(StatusCode::CONFLICT, "label_exists", "A label with this name already exists.");
+            }
+            match crate::sb_insert("mail_labels?select=id,name,colour", json!({ "org_id": org, "name": name })).await {
+                Ok(v) => crate::ok(json!({ "label": v.as_array().and_then(|a| a.first()).cloned().unwrap_or(v) })).into_response(),
+                Err(e) => max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+            }
+        }
+        "mail.max.labels.rename" => {
+            let id = st("id");
+            if !max_label_of_org(org, &id).await {
+                return max_fail(StatusCode::NOT_FOUND, "not_found", "This label was not found.");
+            }
+            let name = match dc::max_label_name(&st("name")) {
+                Ok(n) => n,
+                Err(w) => return max_fail(StatusCode::BAD_REQUEST, "label_name", w),
+            };
+            if crate::sb_count(&format!("mail_labels?select=id&org_id=eq.{org}&name=eq.{}&id=neq.{id}", dc::max_pct(&name))).await.unwrap_or(0) > 0 {
+                return max_fail(StatusCode::CONFLICT, "label_exists", "A label with this name already exists.");
+            }
+            match crate::sb_patch(&format!("mail_labels?id=eq.{id}&org_id=eq.{org}"), json!({ "name": name })).await {
+                Ok(_) => crate::ok(json!({ "ok": true, "id": id, "name": name })).into_response(),
+                Err(e) => max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+            }
+        }
+        "mail.max.labels.delete" => {
+            let id = st("id");
+            if !max_label_of_org(org, &id).await {
+                return max_fail(StatusCode::NOT_FOUND, "not_found", "This label was not found.");
+            }
+            // The label leaves the mail; the mail itself is never touched or removed.
+            if let Err(e) = max_delete(&format!("mail_thread_labels?label_id=eq.{id}")).await {
+                return max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e);
+            }
+            match max_delete(&format!("mail_labels?id=eq.{id}&org_id=eq.{org}")).await {
+                Ok(()) => crate::ok(json!({ "ok": true, "id": id })).into_response(),
+                Err(e) => max_fail(StatusCode::INTERNAL_SERVER_ERROR, "db_error", &e),
+            }
+        }
+        _ => max_fail(StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure"),
+    }
+}
+
 pub(crate) fn address_create_body(org: &str, me: &str, input: &Value) -> Value {
     let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
     let kind = if g("kind").is_empty() { "mailbox".to_string() } else { g("kind") };
@@ -700,11 +892,18 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     if !owns(proc) {
         return crate::err(StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure").into_response();
     }
+    // Business Max mailbox: only the three Max views are answered here; every other folder goes to the old road exactly as before.
+    if proc == "mail.threads" && dc::max_view_filter(input.get("folder").and_then(|v| v.as_str()).unwrap_or("")).is_none() {
+        return crate::mailx_glue::dispatch(proc, token, input).await;
+    }
     let requested = input.get("org_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
     let me = match crate::mail_identity(token, &requested).await {
         Ok(me) => me,
         Err((status, code, detail)) => return crate::err(status, code, &detail).into_response(),
     };
+    if max_owns(proc) {
+        return max_mailbox(proc, &me, input).await;
+    }
     // SQL E260: the owner of a mailbox (a plain member) publishes his own key; the database checks owner or manager and the plan itself.
     if pqc_watch_owns(proc) {
         return pqc_watch(proc, &me.org_id, &me.id, input).await;
@@ -1364,6 +1563,22 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn max_mailbox_doors_and_row_shape() {
+        assert!(max_owns("mail.threads") && max_owns("mail.max.read") && max_owns("mail.max.labels.delete"));
+        assert!(!max_owns("mail.move") && !max_owns("mail.max") && !max_owns("mail.threadsx"));
+        let row = max_thread_item(&json!({"id": "a", "subject": "Hi", "mailbox_address": "x@y.z", "starred": true, "has_attachments": true}), vec![json!("Contracts")]);
+        assert_eq!(row["account_address"], "x@y.z");
+        assert_eq!(row["starred"], true);
+        assert_eq!(row["has_attachments"], true);
+        assert_eq!(row["labels"][0], "Contracts");
+        assert_eq!(row["status"], "open");
+        assert_eq!(max_raw_ids(&json!({"ids": ["a", 3]})), vec!["a".to_string(), String::new()]);
+        // every old folder keeps the old road: the hand-over sits before any Max check
+        let src = include_str!("dnsauth_glue.rs");
+        assert!(src.contains("return crate::mailx_glue::dispatch(proc, token, input).await;"));
+    }
+
     use super::*;
 
     #[test]

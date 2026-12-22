@@ -1379,6 +1379,8 @@ src/components/app/mail/DiscussInChat.tsx
 src/components/app/mail/InboxWelcome.tsx
 src/components/app/mail/InlineReply.tsx
 src/components/app/mail/MailRail.tsx
+src/components/app/mail/MaxLabelTools.tsx
+src/components/app/mail/MaxListBar.tsx
 src/components/app/mail/QuoteInChat.tsx
 src/components/app/mail/SafeMailBody.tsx
 src/components/app/mail/ThreadHeaderActions.tsx
@@ -1732,6 +1734,8 @@ src/lib/max-dashboard-pure.test.ts
 src/lib/max-dashboard-pure.ts
 src/lib/max-look-prefs.test.ts
 src/lib/max-look-prefs.ts
+src/lib/max-mailbox.test.ts
+src/lib/max-mailbox.ts
 src/lib/max-mode.ts
 src/lib/max-skin-pure.test.ts
 src/lib/max-skin-pure.ts
