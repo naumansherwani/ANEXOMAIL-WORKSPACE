@@ -410,12 +410,18 @@ pub(crate) async fn engine_checkout(intent_id: &str, return_to: Option<&str>, em
     let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(&key) else { return Err(UNAVAILABLE) };
     mac.update(canon.as_bytes());
     let sig = c::hex(&mac.finalize().into_bytes());
-    let sent = crate::http()
+    let mut rq = crate::http()
         .post(format!("{}{}", engine_url(), c::INTENT_PATH))
         .header("content-type", "application/json")
         .header("x-pcp-ts", ts.to_string())
         .header("x-pcp-nonce", &nonce)
-        .header("x-pcp-sig", sig)
+        .header("x-pcp-sig", sig);
+    // WIMSE (22 Dec 2026): which program calls, proven by a Workload Identity Token + RFC 9421 signature.
+    if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {
+        rq = rq.header("workload-identity-token", wh.wit).header("content-digest", wh.digest)
+            .header("signature-input", wh.input).header("signature", wh.signature);
+    }
+    let sent = rq
         .body(body)
         .timeout(std::time::Duration::from_secs(45))
         .send()

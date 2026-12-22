@@ -20747,6 +20747,16 @@
   {"id": "BL-AWAM-AUTH-181", "file": "src/lib/answer-verify.ts", "must": "headers.set(ACCEPT_SIGNATURE_HEADER, ACCEPT_SIGNATURE)", "status": "ok", "why": "AW-HTTPSIG: the browser asks with Accept-Signature"},
   {"id": "BL-AWAM-AUTH-182", "file": "src/lib/answer-verify.ts", "must": "throw unavailable(`h9421_${c9421}`)", "status": "ok", "why": "AW-HTTPSIG: asked = required"},
   {"id": "BL-AWAM-AUTH-183", "file": "src/lib/answer-verify.ts", "must": "const ask9421 = d.want9421?.() === true && seen9421;", "status": "ok", "why": "AW-HTTPSIG: no downgrade inside a page"},
-  {"id": "BL-AWAM-AUTH-184", "file": "src/components/app/AppShell.tsx", "must": "setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));", "status": "ok", "why": "AW-HTTPSIG: the workspace switches the layer on by package"}
+  {"id": "BL-AWAM-AUTH-184", "file": "src/components/app/AppShell.tsx", "must": "setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));", "status": "ok", "why": "AW-HTTPSIG: the workspace switches the layer on by package"},
+  {"id": "BL-AWAM-AUTH-185", "file": "server/rust/wimse_core.rs", "must": "pub const WIT_TYP: &str = \"wit+jwt\";", "status": "ok", "why": "AW-WIMSE: WIT type"},
+  {"id": "BL-AWAM-AUTH-186", "file": "server/rust/wimse_core.rs", "must": "\"cnf\":{\"jwk\":{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":B64U.encode(wl.as_bytes())}}});", "status": "ok", "why": "AW-WIMSE: WIT claims with cnf key"},
+  {"id": "BL-AWAM-AUTH-187", "file": "server/rust/wimse_core.rs", "must": "pub const COVERED: &str = \"(\\\"@method\\\" \\\"@request-target\\\" \\\"content-digest\\\" \\\"workload-identity-token\\\")\";", "status": "ok", "why": "AW-WIMSE: RFC 9421 covered list"},
+  {"id": "BL-AWAM-AUTH-188", "file": "server/rust/wimse_core.rs", "must": "if digest != content_digest(body) { return Err(Fail::DigestWrong); }", "status": "ok", "why": "AW-WIMSE: RFC 9530 digest checked"},
+  {"id": "BL-AWAM-AUTH-189", "file": "server/rust/wimse_core.rs", "must": "if !workload_ok(sub) || !allowed.contains(&sub) { return Err(Fail::NotAllowed); }", "status": "ok", "why": "AW-WIMSE: only listed workloads"},
+  {"id": "BL-AWAM-AUTH-190", "file": "server/rust/wimse_glue.rs", "must": "*g = Some(Held { wl, wit, renew_at: t + 3000 });", "status": "ok", "why": "AW-WIMSE: WIT renewed after 50 minutes"},
+  {"id": "BL-AWAM-AUTH-191", "file": "server/rust/billx_glue.rs", "must": "if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {", "status": "ok", "why": "AW-WIMSE: billx sends WIMSE headers"},
+  {"id": "BL-AWAM-AUTH-192", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "match std::env::var(\"ANEXO_WIMSE\").unwrap_or_default().as_str() { \"off\" => \"off\", \"enforce\" => \"enforce\", _ => \"observe\" }", "status": "ok", "why": "AW-WIMSE: Polar engine checks, observe default"},
+  {"id": "BL-AWAM-AUTH-193", "file": "server/rust/polar-payment/main.rs", "must": "mod wimse_core;", "status": "ok", "why": "AW-WIMSE: module line added"},
+  {"id": "BL-AWAM-AUTH-194", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "billx) echo \"wimse_core.rs wimse_glue.rs\";;", "status": "ok", "why": "AW-WIMSE: installer carries the files"}
  ]
 }

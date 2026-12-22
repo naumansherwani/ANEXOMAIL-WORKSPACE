@@ -69,7 +69,7 @@ BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
 ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; esac; }
+extras_of() { case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -101,6 +101,8 @@ for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth a
 case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module dbscx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
 # calrec (17 Dec 2026, E249) signs the head of the meeting record with the answer keys (ansign_glue::sign_statement) and reads repeating meetings with cal_core.
+# WIMSE (22 Dec 2026): billx signs its Polar engine call with the workload key (wimse_core + wimse_glue, ed25519-dalek from ansign).
+case " $MODS " in *" billx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module billx needs module ansign (ed25519 for the WIMSE workload key); install both"; exit 2;; esac;; esac
 case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
@@ -206,7 +208,7 @@ CFG={
  # wsx (Rule 52/56): onboarding workspace banana (personal/organisations), sab plans (login). Koi SQL nahi. Bun twin fallback.
  "wsx": {"public": False, "label": "wsx", "procs": ['"workspace.personal"','"workspace.organisations"']},
  # billx (Batch C1, Rule 52/56/57): billing padhne wale 3 raaste, Polar ko call nahi. stateHealth founder-only. Koi SQL nahi.
- "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"','"billing.settle"','"billing.intent"','"billing.changePlan"','"billing.receipts"','"billing.receipt"','"billing.rhythm"']},
+ "billx": {"public": False, "label": "billx", "procs": ['"billing.state"','"billing.stateHealth"','"billing.claimGuest"','"billing.settle"','"billing.intent"','"billing.changePlan"','"billing.receipts"','"billing.receipt"','"billing.rhythm"'], "need_mods": ["wimse_core", "wimse_glue"]},
  # billpub (B4, 20 Dec 2026, row 10 P7 AW-MIGRATE): checkout for a VISITOR (no sign-in). PUBLIC; headers for the brake per network address.
  # Uses billx_core (product list) and billx_glue (the signed Polar engine call), so billx comes first in ALL_MODULES. Koi SQL nahi.
  "billpub": {"public": True, "label": "billpub", "procs": ['"billing.guestIntent"'],

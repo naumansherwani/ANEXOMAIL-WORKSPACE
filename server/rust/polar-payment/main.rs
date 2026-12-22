@@ -100,6 +100,8 @@ mod deadretry;
 mod sweep;
 // B3 + B4 (20 Dec 2026, row 10 P7 AW-MIGRATE): open Polar's checkout FOR a billing intent (signed internal door)
 mod intentcheckout;
+// WIMSE between our own programs (22 Dec 2026, his word): the awam engine's workload identity on the checkout call (added line)
+mod wimse_core;
 // Welcome mail from hello@anexomail.com: sends the welcome rows the payment door already queues (added line)
 mod mailout;
 // Business Max every 3 or 6 months never renews by itself (22 Dec 2026, SQL E256; added line)

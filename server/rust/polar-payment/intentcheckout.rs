@@ -21,7 +21,7 @@
 // Added as a NEW file; main.rs gets only added lines (mod + one route). pcp.rs untouched.
 // ============================================================================
 use crate::{pcp, sweep, AppState};
-use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
+use axum::{body::Bytes, extract::State, http::{HeaderMap, StatusCode}, response::IntoResponse, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -138,7 +138,56 @@ fn refuse(status: StatusCode, code: &str) -> axum::response::Response {
 
 type Row = (String, Option<String>, String, Option<String>, Option<String>, Option<String>, Option<String>, i32, Option<String>, String, Option<String>, Option<String>, Option<String>, bool, Option<String>);
 
-pub async fn create(State(s): State<Arc<AppState>>, Json(b): Json<Body>) -> impl IntoResponse {
+// ---------------------------------------------------------------------------
+// WIMSE (22 Dec 2026, his word): the awam engine proves WHICH program calls with a Workload Identity
+// Token and an RFC 9421 signature (wimse_core.rs). ANEXO_WIMSE = off | observe (default) | enforce.
+// observe: checked and logged, never refused; enforce: a missing or failed proof is 401.
+// The pcp HMAC gate stays in front, unchanged.
+// ---------------------------------------------------------------------------
+pub fn wimse_mode() -> &'static str {
+    match std::env::var("ANEXO_WIMSE").unwrap_or_default().as_str() { "off" => "off", "enforce" => "enforce", _ => "observe" }
+}
+fn wimse_issuer() -> Option<ed25519_dalek::VerifyingKey> {
+    let path = std::env::var("WIMSE_ISSUER_PUB").unwrap_or_else(|_| "/var/lib/anexomail/wimse/issuer.pub".into());
+    let t = std::fs::read_to_string(path).ok()?;
+    let b = hex::decode(t.trim()).ok()?;
+    ed25519_dalek::VerifyingKey::from_bytes(&b.try_into().ok()?).ok()
+}
+fn wimse_claim(n: &str, exp: i64) -> bool {
+    use std::sync::{Mutex, OnceLock};
+    static SEEN: OnceLock<Mutex<std::collections::HashMap<String, i64>>> = OnceLock::new();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    let mut m = SEEN.get_or_init(|| Mutex::new(Default::default())).lock().unwrap_or_else(|e| e.into_inner());
+    m.retain(|_, e| *e > now);
+    if m.len() > 50_000 || m.contains_key(n) { return false; }
+    m.insert(n.to_string(), exp);
+    true
+}
+/// Ok(()) = go on; Err(code) = refuse (enforce only).
+pub fn wimse_check(h: &HeaderMap, body: &[u8]) -> Result<(), &'static str> {
+    let mode = wimse_mode();
+    if mode == "off" { return Ok(()); }
+    let g = |k: &str| h.get(k).and_then(|v| v.to_str().ok());
+    let r = match wimse_issuer() {
+        None => Err("wimse_issuer_key_missing"),
+        Some(iss) => crate::wimse_core::verify_request(&iss, &[crate::wimse_core::AWAM_ENGINE], "POST", PATH, body,
+            g("workload-identity-token"), g("content-digest"), g("signature-input"), g("signature"),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0), &mut wimse_claim).map(|_| ()).map_err(|f| f.code()),
+    };
+    match r {
+        Ok(()) => { println!("wimse: checkout call proven ({})", crate::wimse_core::AWAM_ENGINE); Ok(()) }
+        Err(c) => { eprintln!("wimse: {mode}: {c}"); if mode == "enforce" { Err(c) } else { Ok(()) } }
+    }
+}
+
+pub async fn create(State(s): State<Arc<AppState>>, headers: HeaderMap, raw: Bytes) -> impl IntoResponse {
+    if let Err(code) = wimse_check(&headers, &raw) {
+        return refuse(StatusCode::UNAUTHORIZED, code);
+    }
+    let b: Body = match serde_json::from_slice(&raw) {
+        Ok(b) => b,
+        Err(_) => return refuse(StatusCode::BAD_REQUEST, "bad_body"),
+    };
     if pcp::paused(&s.pcp_dir, "checkout") {
         return refuse(StatusCode::SERVICE_UNAVAILABLE, "checkout_paused");
     }

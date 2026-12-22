@@ -68,6 +68,12 @@ for f in maxrhythm.rs; do
   cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
   echo "    synced: $ENGINE_DIR/src/$f"
 done
+# WIMSE between our own programs (22 Dec 2026): the new file, added lines only
+for f in wimse_core.rs; do
+  if [ -f "$ENGINE_DIR/src/$f" ] && ! cmp -s "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"; then cp "$ENGINE_DIR/src/$f" "$ENGINE_DIR/src/$f.bak.$STAMP"; fi
+  cp "$REPO_DIR/$f" "$ENGINE_DIR/src/$f"
+  echo "    synced: $ENGINE_DIR/src/$f"
+done
 envval() { [ -f "$ENGINE_DIR/.env" ] && grep -E "^$1=" "$ENGINE_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '[:space:]' | tr -d '"' || true; }
 WAL_REAL="$(envval WAL_DIR)"; WAL_REAL="${WAL_REAL:-$ENGINE_DIR/wal}"
 KEY_REAL="$(envval ACTIVATION_KEY_DIR)"; KEY_REAL="${KEY_REAL:-$(dirname "$WAL_REAL")/keys}"

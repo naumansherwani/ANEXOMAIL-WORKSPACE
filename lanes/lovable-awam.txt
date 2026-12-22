@@ -816,6 +816,7 @@ src/lib/use-pro-calendar.ts
 src/lib/useClockHealth.ts
 src/lib/utils.ts
 src/lib/visitor-preview.ts
+src/lib/wimse-copies.test.ts
 src/lib/workspace-i18n.ts
 src/lib/workspace-kind-route.test.ts
 src/lib/workspace-kind-route.ts

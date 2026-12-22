@@ -1131,6 +1131,7 @@ server/rust/polar-payment/polarpayments.Caddyfile
 server/rust/polar-payment/sweep.rs
 server/rust/polar-payment/test-event.sh
 server/rust/polar-payment/walguard.rs
+server/rust/polar-payment/wimse_core.rs
 server/rust/promx_core.rs
 server/rust/promx_glue.rs
 server/rust/q_anchor_vector.json
@@ -1154,6 +1155,8 @@ server/rust/trialx_core.rs
 server/rust/trialx_glue.rs
 server/rust/turn-env-sync.sh
 server/rust/vault_core.rs
+server/rust/wimse_core.rs
+server/rust/wimse_glue.rs
 server/rust/workx_core.rs
 server/rust/workx_glue.rs
 server/rust/wsx_core.rs
@@ -1816,6 +1819,7 @@ src/lib/use-pro-calendar.ts
 src/lib/useClockHealth.ts
 src/lib/utils.ts
 src/lib/visitor-preview.ts
+src/lib/wimse-copies.test.ts
 src/lib/workspace-i18n.ts
 src/lib/workspace-kind-route.test.ts
 src/lib/workspace-kind-route.ts

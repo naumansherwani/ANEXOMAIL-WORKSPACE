@@ -836,6 +836,7 @@ e931a191d35701eff1b243dd6e68f8b0b896fba52fec0652ed6350531c572e39  awam/src/lib/u
 2ed165924d149f79936d5b6b77b79fd52b36f72187638f0f21733d7d77a0511f  awam/src/lib/useClockHealth.ts
 d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27  awam/src/lib/utils.ts
 d6f94676fa89e94f73abd79d0cd8be7b50801333a7888ca5463a8797e8397782  awam/src/lib/visitor-preview.ts
+75923986c3fdfe18695cd71cc1dfeb52064d31220a0f83555a67c9ab6fa21444  awam/src/lib/wimse-copies.test.ts
 616c123f5cf62edeeb3ded55ee61f2ba84ad16d270bb9c3084a644f12a78352c  awam/src/lib/workspace-i18n.ts
 1f3db53a6faa3e7844b7aa7fb94caff500442c463de6ebac44535f7787315893  awam/src/lib/workspace-kind-route.test.ts
 555e7c3ef004b28b8e2d81dfcd96125eccf516b6686735a56c8436ef33b48c92  awam/src/lib/workspace-kind-route.ts
