@@ -535,8 +535,16 @@ begin
   end if;
   v_org := nullif(j ->> 'org_id', '')::uuid;
   if v_org is null then return new; end if;
-  -- the fast path of every other company: one key lookup. A fault of THIS lookup never stops the mail of the world (the census and the DDL guard watch the function).
-  begin must := public.pqc_lock_must262(v_org); exception when others then must := false; raise warning 'E262 send wall: the mode could not be read (%)', sqlerrm; end;
+  -- the fast path of every other company: one key lookup. FAIL CLOSED for a locking company: when that lookup is broken, the stored mode is read directly,
+  -- and a company set to "always" is refused. Only a company that never chose "always" keeps sending. An unreadable settings table refuses the row (the error goes up).
+  begin must := public.pqc_lock_must262(v_org);
+  exception when others then
+    raise warning 'E262 send wall: the mode function failed (%)', sqlerrm;
+    if exists (select 1 from public.pqc_lock_settings262 s where s.org_id = v_org and s.mode = 'always') then
+      raise exception 'Your company sends locked mail only, and the lock could not be checked just now. Nothing was sent. Please try again.' using errcode = 'P0L62', hint = 'E262 send wall: mode_check_failed';
+    end if;
+    must := false;
+  end;
   if not must then return new; end if;
   if tg_table_name = 'mail_messages' then
     select array_agg(a) into addrs from (
