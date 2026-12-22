@@ -22,6 +22,16 @@ use tokio_stream::StreamExt;
 
 type Resp = axum::response::Response;
 
+/// The installer joins every module with the same rpc hook (owns + dispatch). attachup has no rpc procedure of its own
+/// (its doors are POST /file/attach/part and /wt/upload), so it owns nothing and the hook never sends a call here.
+pub fn owns(_proc: &str) -> bool {
+    false
+}
+
+pub async fn dispatch(_proc: &str, _token: &str, _input: &serde_json::Value) -> Resp {
+    fail(StatusCode::NOT_FOUND, "unknown_proc", "This door is not here.")
+}
+
 fn fail(status: StatusCode, code: &str, words: &str) -> Resp {
     crate::err(status, code, words).into_response()
 }

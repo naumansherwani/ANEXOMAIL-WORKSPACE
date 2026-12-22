@@ -21859,6 +21859,7 @@
 {"id": "BL-AWAM-AUTH-369", "file": "src/lib/max-skin-pure.ts", "must": "#0A1530 0%,#060B19 46%,#03060F 100%", "status": "ok", "why": "his 23 Dec 04:06 word: the original approved demo v4 ground in the real Max look"},
 {"id": "BL-AWAM-AUTH-370", "file": "src/lib/max-skin-pure.ts", "must": "rgba(255,170,70,.75) 50%", "status": "ok", "why": "demo v4: amber only as the thin rim on the bottom screen edge"},
 {"id": "BL-AWAM-AUTH-371", "file": "src/routes/plans.tsx", "must": "Large attachments sent in checked parts that resume", "status": "ok", "why": "Rule B: the large attachment technology on the pricing matrix (Business packages)"},
-{"id": "BL-AWAM-AUTH-372", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V4-APPROVED-PRESERVE-23DEC.html", "must": "Cinematic v4", "status": "ok", "why": "approved demo v4 preserved word for word"}
+{"id": "BL-AWAM-AUTH-372", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V4-APPROVED-PRESERVE-23DEC.html", "must": "Cinematic v4", "status": "ok", "why": "approved demo v4 preserved word for word"},
+{"id": "BL-AWAM-AUTH-373", "file": "server/rust/attachup_glue.rs", "must": "pub fn owns(_proc: &str) -> bool", "status": "ok", "why": "his 04:10 build log: the installer rpc hook needs owns and dispatch in attachup_glue"}
 ]
 }
