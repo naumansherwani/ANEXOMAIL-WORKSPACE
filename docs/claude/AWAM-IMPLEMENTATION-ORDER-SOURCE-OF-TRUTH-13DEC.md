@@ -571,3 +571,5 @@ His 22 Dec word: update the blueprint until nothing remains, and say what comes 
 | 13 | 16 | TRIAL from zero | last | - |
 
 Parked by his word, not in this order: Managed Move-In and the migrator (April or May 2027). Receipt and grace mails come with the Hub mailbox phase. ORG-S2 write doors, signed heads, receipts and risk scan are in code, not seen live (needs a second real member). AWL-9 is his legal word.
+
+STANDING RULE (his 22 Dec 2026 06:41 word): the P1..P11 status table of docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md comes in every awam reply; a phase is GREEN only at 100% (nothing remains).
