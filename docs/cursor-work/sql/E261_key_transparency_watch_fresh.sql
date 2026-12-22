@@ -289,9 +289,21 @@ $$;
 
 create or replace function public.pqc_log_feed261() returns trigger
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
-declare why text;
+declare why text; o public.pqc_keys260;
 begin
   if tg_op = 'INSERT' then
+    -- LOOPHOLE FIX (review 22 Dec 20:1x): an older key of the SAME address whose end line is still a gap gets that line FIRST; otherwise a later catch-up would write
+    -- the old end line after this key's active line and the newest line of the address would no longer be this key (it would be refused, fail closed, but blocked).
+    for o in select x.* from public.pqc_keys260 x
+              where x.addr256 = new.addr256 and x.id <> new.id and x.state in ('replaced', 'revoked')
+                and not exists (select 1 from public.pqc_log261 l where l.key_id = x.id and l.kind = 'key.' || x.state)
+              order by x.ledger_seq loop
+      if not exists (select 1 from public.pqc_log261 l where l.key_id = o.id and l.kind = 'key.active') then perform public.pqc_log_append261('key.active', o); end if;
+      perform public.pqc_log_append261('key.' || o.state, o);
+      perform set_config('anexo.e261_door', 'catchup', true);
+      update public.pqc_log_gaps261 g set filled_at = clock_timestamp() where g.filled_at is null and g.key_id = o.id;
+      perform set_config('anexo.e261_door', '', true);
+    end loop;
     -- a new key that can not be logged is not published at all (a key outside the log would never be served)
     perform public.pqc_log_append261('key.active', new);
     return null;
@@ -698,7 +710,7 @@ create or replace function pg_temp.e261_sig(p_ts bigint) returns text language s
   select 'v1.' || repeat('a', 16) || '.' || p_ts || '.' || repeat('A', 86) || '.' || repeat('B', 4412);
 $$;
 do $test$
-declare t bigint := extract(epoch from now())::bigint - 100; tag text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10); addr text; addr2 text; k1 bytea; k2 bytea; j jsonb; n jsonb; seeded boolean := true;
+declare t bigint := extract(epoch from now())::bigint - 100; tag text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10); addr text; addr2 text; k1 bytea; k2 bytea; j jsonb; n jsonb; seeded boolean := true; gk uuid;
         owner_ uuid := gen_random_uuid(); member_ uuid := gen_random_uuid(); stranger_ uuid := gen_random_uuid(); o1 uuid := gen_random_uuid(); o2 uuid := gen_random_uuid(); d1 uuid := gen_random_uuid();
         a1 uuid := gen_random_uuid(); a2 uuid := gen_random_uuid(); fp1 text; fp2 text; s0 bigint; s1 bigint; refused boolean; al uuid; ln jsonb; x text; id1 uuid; id2 uuid;
 begin
@@ -810,6 +822,19 @@ begin
       perform pg_temp.e261_ok(public.pqc_key_fresh261(addr2) ->> 'reason' = 'off' and public.pqc_watch261(o2, stranger_, a2) ->> 'reason' = 'off'
                               and not (public.pqc_key_still261(addr2, j ->> 'fp') ->> 'still')::boolean, 'REFUSED: the switch is off');
       perform set_config('anexo.pqc_transparency', 'on', true);
+      -- REVIEW FIX: a revoke whose line became a gap, then a NEW key for the same mailbox: the old end line is written first, the newest line is the new key (served)
+      select x.id into gk from public.pqc_keys260 x where x.addr256 = public.pqc_addr256_260(addr2) and x.state = 'active';
+      alter table public.pqc_keys260 disable trigger pqc_log_feed261;
+      perform public.pqc_key_revoke260(o2, stranger_, gk, 'gap test of the review');
+      alter table public.pqc_keys260 enable always trigger pqc_log_feed261;
+      perform set_config('anexo.e261_door', 'gap', true);
+      insert into public.pqc_log_gaps261 (key_id, kind, fault) values (gk, 'key.revoked', 'made by the selftest');
+      perform set_config('anexo.e261_door', '', true);
+      j := public.pqc_key_publish260(o2, stranger_, a2, pg_temp.e261_key(addr2, 31, 36, t - 150, 'd2'));
+      perform pg_temp.e261_ok((j ->> 'ok')::boolean and (public.pqc_key_fresh261(addr2) ->> 'max_age_s')::int = 30
+                              and exists (select 1 from public.pqc_log261 l where l.kind = 'key.revoked' and l.addr256 = public.pqc_addr256_260(addr2))
+                              and not exists (select 1 from public.pqc_log_gaps261 g where g.filled_at is null),
+                              'REVIEW FIX: the old gap is filled before the new key; the new key is served');
       -- the walls
       foreach x in array array[
         'update public.pqc_log261 set fp = repeat(''0'', 64)', 'delete from public.pqc_log261', 'truncate public.pqc_log261', 'update public.pqc_log_heads261 set root = repeat(''0'', 64)',

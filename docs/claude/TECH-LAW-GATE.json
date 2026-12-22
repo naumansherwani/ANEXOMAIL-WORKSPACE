@@ -20787,6 +20787,14 @@
     {"id": "BL-AWAM-AUTH-221", "file": "src/components/site/SiteFooter.tsx", "must": "Key transparency log, checked on your own device", "status": "ok", "why": "Rule B: the new technology in the footer stack"},
     {"id": "BL-AWAM-AUTH-222", "file": "src/lib/plans.ts", "must": "A revoked mail key stops being handed out within 30 seconds", "status": "ok", "why": "Rule B: the Max card carries its own line"},
     {"id": "BL-AWAM-AUTH-223", "file": "docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md", "must": "PQC-N8 (built, E261) Fresh answers", "status": "ok", "why": "AW-PQC: N8 built with 120 seconds"},
-    {"id": "BL-AWAM-AUTH-224", "file": "src/routes/plans.tsx", "must": "group: \"Security technology\"", "status": "ok", "why": "His 22 Dec 20:05 word: the feature matrix by plan on the pricing page"}
+    {"id": "BL-AWAM-AUTH-224", "file": "src/routes/plans.tsx", "must": "group: \"Security technology\"", "status": "ok", "why": "His 22 Dec 20:05 word: the feature matrix by plan on the pricing page"},
+    {"id": "BL-AWAM-AUTH-225", "file": "src/components/app/mailkey/MailKeyWatcher.tsx", "must": "isMaxPlan(billed) || isPremiumPlan(billed)", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L1 key watch at EVERY sign-in, Premium and Max only (demo v2 line 27)"},
+    {"id": "BL-AWAM-AUTH-226", "file": "src/routes/app.tsx", "must": "<MailKeyWatcher />", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L1 the watcher is mounted on every signed-in page"},
+    {"id": "BL-AWAM-AUTH-227", "file": "src/lib/mail-key-watch.ts", "must": "if (remembered === \"none\") return worldFp === \"none\" ? \"no_key\" : \"changed\";", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L2 a revoked key is remembered; a key appearing later is a change"},
+    {"id": "BL-AWAM-AUTH-228", "file": "src/lib/mail-key-watch.ts", "must": "if (l.kind === \"key.active\") return false;", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L3 world none: a stale active line never passes"},
+    {"id": "BL-AWAM-AUTH-229", "file": "src/lib/mail-key-watch.ts", "must": "watch.log_agrees === false", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L3 the server's log_agrees word is never shown as a tick"},
+    {"id": "BL-AWAM-AUTH-230", "file": "src/components/app/mailkey/MailKeyCards.tsx", "must": "writeKeptFp(look.data.addr256, r.fp)", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L4 the first publish is remembered on the owner's device"},
+    {"id": "BL-AWAM-AUTH-231", "file": "server/rust/dnsauth_glue.rs", "must": "let _ = pqc_sign_log().await;", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L6 ask again after signing either way"},
+    {"id": "BL-AWAM-AUTH-232", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "REVIEW FIX: the old gap is filled before the new key", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L7 the feed fills an old gap before a new key; selftest proves it"}
   ]
 }

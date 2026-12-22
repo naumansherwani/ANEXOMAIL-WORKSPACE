@@ -1378,6 +1378,7 @@ src/components/app/mail/ThreadNote.tsx
 src/components/app/mail/ThreadRescue.tsx
 src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
 src/components/app/mailkey/MailKeyCards.tsx
+src/components/app/mailkey/MailKeyWatcher.tsx
 src/components/app/mailkey/MaxMailKey.tsx
 src/components/app/mailkey/PremiumMailKey.tsx
 src/components/app/migrate/00-FOUNDER-TECH-RULE.md

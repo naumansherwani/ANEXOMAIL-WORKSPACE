@@ -81,7 +81,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
   const boxes = list.data?.mailboxes ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const box: KeyMailbox | null = boxes.find((b) => b.address_id === picked) ?? boxes[0] ?? null;
-  // KEY WATCH: every time this page opens, the device asks what the world is given for this mailbox and compares
+  // KEY WATCH: at every sign-in (MailKeyWatcher) and every time this page opens, the device asks what the world is given for this mailbox and compares
   const look = useQuery({
     queryKey: ["mailkey", "watch", box?.address_id ?? ""],
     queryFn: () => checkMailKey(box!.address_id, box!.address),
@@ -110,7 +110,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
     },
     onSuccess: (r) => {
       // the owner's own device now remembers the key it published
-      if (box?.mine && watch?.line?.addr256) writeKeptFp(watch.line.addr256, r.fp);
+      if (box?.mine && look.data?.addr256) writeKeptFp(look.data.addr256, r.fp);
       setNote({ tone: "ok", text: r.unchanged ? "This key is already published for this mailbox." : "Your key is published. Senders can find it now." });
       refresh();
     },
@@ -123,7 +123,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
       return r;
     },
     onSuccess: () => {
-      if (box?.mine && watch?.line?.addr256) writeKeptFp(watch.line.addr256, "none");
+      if (box?.mine && look.data?.addr256) writeKeptFp(look.data.addr256, "none");
       setRevoking(false);
       setReason("");
       setNote({ tone: "ok", text: "The key is revoked. Senders stop finding it at once." });
@@ -136,7 +136,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
       await Promise.all((watch?.alerts ?? []).map((a) => answerAlert(a.id, "it_was_me")));
     },
     onSuccess: () => {
-      if (watch?.line?.addr256) writeKeptFp(watch.line.addr256, watch.world_fp);
+      if (box?.mine && look.data?.addr256 && watch) writeKeptFp(look.data.addr256, watch.world_fp);
       refresh();
     },
     onError: (e) => setNote({ tone: "bad", text: errText(e) }),
@@ -274,7 +274,7 @@ export function MailKeyScreen({ policy }: { policy: MailKeyPolicy }) {
             ) : null}
           </Card>
 
-          <Card title="Key watch" sub="This device remembers your key. Every time you open this page it asks the directory what the world sees for your mailbox, and compares.">
+          <Card title="Key watch" sub="This device remembers your key. At every sign-in, and every time you open this page, it asks the directory what the world sees for your mailbox, and compares.">
             {look.isLoading ? <p className="text-[13px] text-muted-foreground">Asking the directory...</p> : null}
             {look.isSuccess && !watch ? <Msg tone="bad">Data unavailable. The watch could not ask the directory just now.</Msg> : null}
             {watch && !watch.mine ? <p className="text-[13px] text-muted-foreground">The watch runs on the mailbox owner's own device. As an admin you see the key, not the owner's alert.</p> : null}

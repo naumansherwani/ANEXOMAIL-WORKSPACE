@@ -71,7 +71,10 @@ export function keyLineOk(k: FullKernel, address: string, l: KeyLine | null, wan
   if (!Number.isInteger(l.seq) || l.seq < 1 || l.index !== l.seq - 1 || !Number.isInteger(l.ver) || l.ver < 1) return false;
   if (!HEX64.test(l.fp) || !HEX64.test(l.key256) || !HEX128.test(l.key512)) return false;
   if (l.addr256 !== k.sha256Bytes(enc.encode(address.trim().toLowerCase()))) return false;
-  if (wantFp !== null && (l.fp !== wantFp || l.kind !== "key.active")) return false;
+  // REVIEW FIX: "none" = the world is given no key, so the newest line may NOT say active (a stale active line can never pass as a revoked key)
+  if (wantFp === "none") {
+    if (l.kind === "key.active") return false;
+  } else if (wantFp !== null && (l.fp !== wantFp || l.kind !== "key.active")) return false;
   if (typeof l.text !== "string" || !l.text.startsWith(`${KEY_LOG_LINE_DOMAIN}\n${l.seq}\n${l.kind}\n${l.addr256}\n${l.ver}\n${l.fp}\n${l.key256}\n${l.key512}\n`)) return false;
   if (!/^[0-9]{1,16}$/.test(l.text.split("\n")[8] ?? "") || l.text.split("\n").length !== 9) return false;
   return k.sha256Bytes(enc.encode(`${l.prev256}\n${l.text}`)) === l.h256 && k.sha512Bytes(enc.encode(`${l.prev512}\n${l.text}`)) === l.h512;
@@ -163,6 +166,8 @@ export function freshAnswerOk(k: FullKernel, keys: Keys | null, address: string,
 export type WatchState = "no_key" | "first_look" | "matches" | "changed";
 /** What the watch says: `remembered` = the fingerprint this device kept ("" = nothing kept yet). */
 export function watchState(remembered: string, worldFp: string): WatchState {
+  // REVIEW FIX: a key this device saw REVOKED is remembered as "none"; a key that appears afterwards without the owner is a change, never a silent first look
+  if (remembered === "none") return worldFp === "none" ? "no_key" : "changed";
   if (!HEX64.test(remembered)) return worldFp === "none" ? "no_key" : "first_look";
   return remembered === worldFp ? "matches" : "changed";
 }
@@ -218,14 +223,14 @@ export function writeSeenHead(h: SeenHead, store: Pick<Storage, "setItem"> | nul
 export function readKeptFp(addr256: string, store: Pick<Storage, "getItem"> | null = safeStore()): string {
   try {
     const v = store?.getItem(fpKey(addr256)) ?? "";
-    return HEX64.test(v) ? v : "";
+    return HEX64.test(v) || v === "none" ? v : "";
   } catch {
     return "";
   }
 }
 export function writeKeptFp(addr256: string, fp: string, store: Pick<Storage, "setItem" | "removeItem"> | null = safeStore()): void {
   try {
-    if (HEX64.test(fp)) store?.setItem(fpKey(addr256), fp);
+    if (HEX64.test(fp) || fp === "none") store?.setItem(fpKey(addr256), fp);
     else store?.removeItem(fpKey(addr256));
   } catch {
     /* nothing kept */
@@ -261,27 +266,39 @@ export function keyFileBase64(bytes: Uint8Array): { key: string | null; reason: 
 }
 
 /** One look of the watch and one run of the proof for a mailbox. Any failure on the way = no tick. A passed proof moves this device's kept head forward. */
-export async function checkMailKey(addressId: string, address: string): Promise<{ watch: WatchAnswer | null; proof: ProofResult | null; kept: string; state: WatchState | null }> {
+export type MailKeyLook = { watch: WatchAnswer | null; proof: ProofResult | null; kept: string; state: WatchState | null; addr256: string };
+export async function checkMailKey(addressId: string, address: string): Promise<MailKeyLook> {
   try {
     const k = await getKernel();
-    if (!k) return { watch: null, proof: null, kept: "", state: null };
+    if (!k) return { watch: null, proof: null, kept: "", state: null, addr256: "" };
     const addr256 = k.sha256Bytes(enc.encode(address.trim().toLowerCase()));
     const kept = readKeptFp(addr256);
-    const [keys, watch] = await Promise.all([statementKeys(), fetchWatch(addressId, kept)]);
-    if (watch?.ok !== true) return { watch: null, proof: null, kept, state: null };
+    // the server takes only a fingerprint or nothing; "none" stays on this device and the device itself says changed
+    const [keys, watch] = await Promise.all([statementKeys(), fetchWatch(addressId, kept === "none" ? "" : kept)]);
+    if (watch?.ok !== true) return { watch: null, proof: null, kept, state: null, addr256 };
     const state = watchState(kept, watch.world_fp);
     // the first look of the OWNER's device: it now remembers the key the world is given
     if (state === "first_look" && watch.mine) writeKeptFp(addr256, watch.world_fp);
-    if (!watch.line) return { watch, proof: null, kept, state };
+    if (!watch.line) return { watch, proof: null, kept, state, addr256 };
     const seen = readSeenHead();
     const head = watch.line.head;
     const cons = seen && head && seen.size < head.tree_size ? await fetchLogConsistency(seen.size, head.tree_size).catch(() => null) : null;
-    const proof = keyProof(k, keys, address, watch.line, watch.world_fp === "none" ? null : watch.world_fp, Math.floor(Date.now() / 1000), seen, cons);
+    let proof = keyProof(k, keys, address, watch.line, watch.world_fp, Math.floor(Date.now() / 1000), seen, cons);
+    // REVIEW FIX: the server's own word that the log and the directory disagree is never shown as a tick
+    if (watch.log_agrees === false) proof = { ok: false, steps: ["fail", "skip", "skip", "skip", "skip"], reason: "log", witness: null };
     if (proof.ok && head) writeSeenHead({ size: head.tree_size, root: head.root });
-    return { watch, proof, kept, state };
+    return { watch, proof, kept, state, addr256 };
   } catch {
-    return { watch: null, proof: null, kept: "", state: null };
+    return { watch: null, proof: null, kept: "", state: null, addr256: "" };
   }
+}
+
+/** KEY WATCH AT EVERY SIGN-IN (demo v2 approved, line 27): true when the owner must be told (red alert): the key changed behind his back, an alert is open, or the record failed. */
+export function watchNeedsOwner(look: MailKeyLook): boolean {
+  if (!look.watch || !look.watch.mine) return false;
+  if (look.state === "changed") return true;
+  if (look.watch.alerts.length > 0) return true;
+  return look.proof !== null && !look.proof.ok && look.proof.reason !== "not_signed_yet";
 }
 
 /** The receipt as text the person can keep. */

@@ -113,7 +113,9 @@ async fn pqc_watch(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
         Ok(v) => v,
         Err(e) => return company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
     };
-    if proc == "mail.pqc.watch" && pqc_line_unsigned(&v) && pqc_sign_log().await {
+    // REVIEW FIX: another request may have signed the same head a moment ago (pqc_sign_log then says false); ask again either way
+    if proc == "mail.pqc.watch" && pqc_line_unsigned(&v) {
+        let _ = pqc_sign_log().await;
         if let Ok(again) = crate::sb_rpc(door, body).await {
             v = again;
         }
@@ -174,7 +176,8 @@ fn pqc_status(reason: &str) -> u16 {
 async fn pqc_lookup(address: &str) -> Resp {
     let ask = || crate::sb_rpc("pqc_key_fresh261", json!({ "p_address": address }));
     let mut got = ask().await;
-    if matches!(&got, Ok(v) if pqc_line_unsigned(v)) && pqc_sign_log().await {
+    if matches!(&got, Ok(v) if pqc_line_unsigned(v)) {
+        let _ = pqc_sign_log().await;
         got = ask().await;
     }
     if matches!(&got, Err(e) if pqc_door_missing(e)) {

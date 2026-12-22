@@ -378,7 +378,8 @@ b7b0f204cb98db65ccd6f88c6d0464d013e71b7cc7ab54802d32643220bc6e15  awam/src/compo
 63c294860d01d3954328738e83ea757ec2e4eb6c4783500301b708d3a57c77fb  awam/src/components/app/mail/ThreadNote.tsx
 a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/components/app/mail/ThreadRescue.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
-b9bd1a126212d5fc4484277305b99bec12a4b7b684f74ffe961e7d0a78f900f1  awam/src/components/app/mailkey/MailKeyCards.tsx
+4d98ff4755dca26106d955efb3f8e5952c640e0a1d40ea3b0d05a328ab77f67c  awam/src/components/app/mailkey/MailKeyCards.tsx
+f727f67fd712b0f665dc88e9489b38e62f6490a84e253b988431b45d25eca3c9  awam/src/components/app/mailkey/MailKeyWatcher.tsx
 479a8d50de2549fe03dc96a9aa4bae08d50b07a6aa4765e88c9fe4f676cab16f  awam/src/components/app/mailkey/MaxMailKey.tsx
 22e88fe434e0dc042adb04e0b880a16ffac5805b96e22173f1fe487485732251  awam/src/components/app/mailkey/PremiumMailKey.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/migrate/00-FOUNDER-TECH-RULE.md
@@ -720,8 +721,8 @@ cca3e0bfde88ae0d0bc7d2fcffe089e6461908884688cba3d3924daee38a26f9  awam/src/lib/l
 c3ee672255ba4fee6915143d36b2d1d26d421036a7ef1add74b6040c10d77898  awam/src/lib/mail-attachments-core.ts
 b9bc7e89d056fb193a21472912f8f87dcf90bc2b053b6a589a4bdc6a686017be  awam/src/lib/mail-attachments.ts
 01ed0216e61fb610eb900de5fdb245555ce4dc4230078165cc80b8f979cfd2d5  awam/src/lib/mail-identity.ts
-0ce1667a9e754bab106e8ba91b52474bbbe38f493de9aba4c9c6228f9bc13560  awam/src/lib/mail-key-watch.test.ts
-d79d88662b78e35352f54675031fee14b09887f348f9d687287e4239a3b89354  awam/src/lib/mail-key-watch.ts
+fd264e76a469599b0eae67e0da49d4c60a110f7fccfa6ed0e76d678a1d6ae26f  awam/src/lib/mail-key-watch.test.ts
+3648c9fd621847b6cb623e364a06c2faca597569fada7c988ececf91df3c6491  awam/src/lib/mail-key-watch.ts
 338586f676d5dbe35800c4fb47df8a8ff70b80f6f491c885b95628e10e83c225  awam/src/lib/mail-predict.ts
 d7eb203ea04402f08d14ffa976e788d7ca4fbdd8c76244e4761cf1e876766210  awam/src/lib/mail-rpc.test.ts
 c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/mail-thread.test.ts
@@ -991,7 +992,7 @@ e82b06cb7a9d71c9a3a3bb1b4b722442ca07e586d0e524568c08c2fa9dc2056a  awam/src/route
 c906c3d4f19f90e1616bd3d038569919d4df2606248a6455c39ed645d3589d29  awam/src/routes/app.settings.tsx
 e85133231c7c2e48449325813444deeb920180d007df7a9fd1c6ef2ab09beb12  awam/src/routes/app.settings.workspace.tsx
 78ca91241d265b0f8e329161e8875dc5496c31dc4f7587024cec95fdaf9c8ba7  awam/src/routes/app.storage.tsx
-6614b584ac50cff95e97b424a0129a3daa63f9e3711cbad2af5155dd2227b89a  awam/src/routes/app.tsx
+3a72636b560b9be171ad34df139401d6f672dae8eed1be973cb859585dfb0559  awam/src/routes/app.tsx
 1495e13ba2a1209d52b9433243751f33daf641fabe2066c4dde3038ef22f14bf  awam/src/routes/app.work.tsx
 152e99d1bf27b9487df9131c99d32b0ac5c1f48abb7b9bd7f92f2f9c910eefc4  awam/src/routes/auth.tsx
 fc43d918de6fdc159bb0b6ec253c09c15d3236899393fb0b9f6c1dba0c83f487  awam/src/routes/auth_.callback.tsx

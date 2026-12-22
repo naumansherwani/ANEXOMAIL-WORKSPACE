@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app/AppShell";
 import { PlanSurfaceGate } from "@/components/app/PlanSurfaceGate";
 import { BillingAlertBanner } from "@/components/app/billing/BillingAlertBanner";
 import { FreezeLayer } from "@/components/app/billing/FreezeLayer";
+import { MailKeyWatcher } from "@/components/app/mailkey/MailKeyWatcher";
 import { WorkspaceLoader } from "@/components/app/WorkspaceLoader";
 import { ErrorState } from "@/components/state/StateBlock";
 import { sessionToken } from "@/lib/api";
@@ -162,6 +163,7 @@ function AppLayout() {
       )}
       {/* His 22 Dec 2026 word: the paid-until reminder (5, 3, 2, 1 days; then 3 grace days) shows inside the app, on every page. */}
       {status === "signed-in" && !preview && <BillingAlertBanner />}
+      {status === "signed-in" && !preview && <MailKeyWatcher />}
       {/* His 22 Dec 2026 04:49 word: frozen after the 3 grace days; only Billing opens, every other click shows his popup. */}
       {status === "signed-in" && !preview && (
         <FreezeLayer frozen={account.data?.state === "expired" && account.data?.stop_reason === "paid_until_passed"} />

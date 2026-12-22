@@ -4,7 +4,7 @@ import { Kernel } from "./kernel/kernel";
 import { KERNEL_PIN } from "./kernel/pin.gen";
 import { b64urlBytes } from "./payment-receipt";
 import {
-  ANSWER_LIFE_CAP_S, KEY_LOG_HEAD_PATH, contactCode, freshAnswerOk, freshUsable, keyFileBase64, keyHeadCheck, keyLineOk, keyLogHeadText, keyProof, keyWitness, proofWords,
+  ANSWER_LIFE_CAP_S, KEY_LOG_HEAD_PATH, watchNeedsOwner, contactCode, freshAnswerOk, freshUsable, keyFileBase64, keyHeadCheck, keyLineOk, keyLogHeadText, keyProof, keyWitness, proofWords,
   readKeptFp, readSeenHead, watchState, writeKeptFp, writeSeenHead, type FreshAnswer, type LogConsistency, type WatchAnswer,
 } from "./mail-key-watch";
 
@@ -126,6 +126,8 @@ describe("the mail key record checked on the person's own device (real kernel, t
     writeKeptFp("k", "b".repeat(64), store);
     expect(readKeptFp("k", store)).toBe("b".repeat(64));
     writeKeptFp("k", "none", store);
+    expect(readKeptFp("k", store)).toBe("none");
+    writeKeptFp("k", "junk", store);
     expect(readKeptFp("k", store)).toBe("");
     expect(readSeenHead({ getItem: () => "{bad" })).toBe(null);
     expect(readSeenHead({ getItem: () => { throw new Error("blocked"); } })).toBe(null);
@@ -136,6 +138,42 @@ describe("the mail key record checked on the person's own device (real kernel, t
     expect(keyFileBase64(pub).key).toBe("QUJD".repeat(30));
     expect(keyFileBase64(new Uint8Array(100).fill(0xc6)).key).toBe(btoa(String.fromCharCode(...new Uint8Array(100).fill(0xc6))));
     expect(keyFileBase64(new Uint8Array(10)).key).toBe(null);
+  });
+});
+
+describe("REVIEW FIXES of 22 Dec (before his pull)", () => {
+  test("L2: a key this device saw revoked is remembered; a key that appears afterwards is a change, never a silent first look", () => {
+    expect(watchState("none", "none")).toBe("no_key");
+    expect(watchState("none", w.world_fp)).toBe("changed");
+  });
+  test("L3: when the world is given NO key, a stale active line never passes check 1", () => {
+    expect(keyLineOk(kernel, w.address, l, "none")).toBe(false);
+    const ended = v.watch_changed.line!;
+    if (ended.kind !== "key.active") expect(keyLineOk(kernel, v.watch_changed.address, ended, "none")).toBe(true);
+  });
+  test("L1: the owner is told at sign-in for a change, an open alert or a failed record; never for a record still being signed", () => {
+    const base = { watch: { ...w, mine: true, alerts: [] }, proof: { ok: true, steps: ["ok", "ok", "ok", "ok", "ok"], reason: null, witness: "same" }, kept: w.world_fp, state: "matches", addr256: "a" } as never;
+    expect(watchNeedsOwner(base)).toBe(false);
+    expect(watchNeedsOwner({ ...(base as object), state: "changed" } as never)).toBe(true);
+    expect(watchNeedsOwner({ ...(base as object), watch: { ...w, mine: true, alerts: v.watch_changed.alerts } } as never)).toBe(true);
+    expect(watchNeedsOwner({ ...(base as object), proof: { ok: false, steps: ["fail", "skip", "skip", "skip", "skip"], reason: "log", witness: null } } as never)).toBe(true);
+    expect(watchNeedsOwner({ ...(base as object), proof: { ok: false, steps: ["ok", "fail", "skip", "skip", "skip"], reason: "not_signed_yet", witness: null } } as never)).toBe(false);
+    expect(watchNeedsOwner({ ...(base as object), watch: { ...w, mine: false }, state: "changed" } as never)).toBe(false);
+  });
+  test("L1 wiring: the watcher is mounted for every signed-in page, asks only Premium and Max, and the log_agrees word is used", () => {
+    expect(read("src/routes/app.tsx")).toContain("<MailKeyWatcher />");
+    const wt = read("src/components/app/mailkey/MailKeyWatcher.tsx");
+    expect(wt).toContain("isMaxPlan(billed) || isPremiumPlan(billed)");
+    expect(wt).toContain("checkMailKey(");
+    expect(read("src/lib/mail-key-watch.ts")).toContain("watch.log_agrees === false");
+    expect(read("src/components/app/mailkey/MailKeyCards.tsx")).toContain("At every sign-in");
+    expect(read("src/components/app/mailkey/MailKeyCards.tsx")).not.toContain("watch?.line?.addr256");
+  });
+  test("L6 and L7: the engine asks again after signing either way; the feed fills an old gap before a new key", () => {
+    const rs = read("server/rust/dnsauth_glue.rs");
+    expect(rs).not.toContain("pqc_line_unsigned(&v) && pqc_sign_log().await");
+    expect(rs).not.toContain("pqc_line_unsigned(v)) && pqc_sign_log().await");
+    expect(read("docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql")).toContain("REVIEW FIX: the old gap is filled before the new key");
   });
 });
 
