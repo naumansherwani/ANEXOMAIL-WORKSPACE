@@ -141,7 +141,7 @@ async fn create_org(uid: &str, name: &str, email: &str, kind: &'static str, doma
 
     // mailbox attach
     if !email.is_empty() {
-        let q = format!("address=ilike.{}", enc(email));
+        let q = format!("address=ilike.{}", enc(&c::ilike_literal(email)));
         let existing = first(crate::sb_select(&format!("mail_accounts?select=address&{q}&limit=1")).await);
         if existing.is_some() {
             let _ = patch_only(&format!("mail_accounts?{q}"), json!({ "org_id": id })).await;

@@ -354,7 +354,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             let list = |k: &str| -> Vec<String> { input.get(k).and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default() };
             for raw in list("add") {
                 let name = match c::clean_tag(&raw) { Some(n) => n, None => continue };
-                let found = rows(crate::sb_select(&format!("contact_tags?select=id&org_id=eq.{oq}&name=ilike.{}&limit=1", enc(&c::safe_term(&name)))).await);
+                let found = rows(crate::sb_select(&format!("contact_tags?select=id&org_id=eq.{oq}&name=ilike.{}&limit=1", enc(&c::ilike_literal(&c::safe_term(&name))))).await);
                 let tag_id = match found.first().map(|f| st(f, "id")).filter(|x| !x.is_empty()) {
                     Some(t) => t,
                     None => match crate::sb_insert("contact_tags", json!({ "org_id": org, "name": name, "created_by": me.id })).await {
@@ -367,7 +367,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             for raw in list("remove") {
                 let name = raw.trim().to_string();
                 if name.is_empty() { continue; }
-                let found = rows(crate::sb_select(&format!("contact_tags?select=id&org_id=eq.{oq}&name=ilike.{}&limit=1", enc(&c::safe_term(&name)))).await);
+                let found = rows(crate::sb_select(&format!("contact_tags?select=id&org_id=eq.{oq}&name=ilike.{}&limit=1", enc(&c::ilike_literal(&c::safe_term(&name))))).await);
                 if let Some(t) = found.first().map(|f| st(f, "id")).filter(|x| !x.is_empty()) {
                     let _ = delete(&format!("contact_tag_map?org_id=eq.{oq}&contact_id=eq.{}&tag_id=eq.{}", enc(&id), enc(&t))).await;
                 }

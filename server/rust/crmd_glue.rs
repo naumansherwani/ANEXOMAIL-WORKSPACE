@@ -506,7 +506,7 @@ async fn memory(cx: &Ctx, input: &Value) -> Resp {
     let org = enc(&cx.me.org_id);
     let list = owner_list(&cx.owners);
     let (dq, lq) = (format!("crm_deals?select=*&owner=in.({list})&limit=5000"), format!("crm_leads?select=*&owner=in.({list})&limit=5000"));
-    let e = enc(&email);
+    let e = enc(&c::ilike_literal(&email));
     let pq = format!(
         "contacts?select=id,display_name,primary_address,company_domain,health_score,last_contact_at,stats:contact_stats(messages_in,messages_out,avg_reply_minutes,open_threads,last_contact_at,relationship,health_score)&org_id=eq.{org}&primary_address=ilike.{e}&limit=1"
     );

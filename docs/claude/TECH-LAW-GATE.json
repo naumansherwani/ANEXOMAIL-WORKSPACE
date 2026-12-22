@@ -20815,6 +20815,9 @@
     {"id": "BL-AWAM-AUTH-249", "file": "docs/cursor-work/sql/E262_pqc_mail_lock.sql", "must": "public.pqc_lock_policy262(p_org) is not null and public.pqc_lock_member262(p_org, p_actor)", "status": "ok", "why": "PQC-N4 review: a stranger can never add a line to a company's chain"},
     {"id": "BL-AWAM-AUTH-250", "file": "docs/cursor-work/server/cargo_migration_deps.py", "must": "NEED_PQCLOCK = [", "status": "ok", "why": "PQC-N4: the installer adds the pure Rust crates of the mail lock (idempotent)"},
     {"id": "BL-AWAM-AUTH-251", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "\"need_mods\": [\"pqcsig_core\", \"pqclock_core\"]", "status": "ok", "why": "PQC-N4: dnsauth brings pqclock_core.rs"},
-    {"id": "BL-AWAM-AUTH-252", "file": "docs/cursor-work/sql/CHECK_E262.sql", "must": "E262 the record door asks every key again this second and refuses old keys", "status": "ok", "why": "PQC-N4: CHECK_E262"}
+    {"id": "BL-AWAM-AUTH-252", "file": "docs/cursor-work/sql/CHECK_E262.sql", "must": "E262 the record door asks every key again this second and refuses old keys", "status": "ok", "why": "PQC-N4: CHECK_E262"},
+    {"id": "BL-AWAM-AUTH-253", "file": "server/rust/wsx_glue.rs", "must": "format!(\"address=ilike.{}\", enc(&c::ilike_literal(email)))", "status": "ok", "why": "AUDIT 22 Dec: a new company attaches only the mailbox of the exact address, never a look-alike through an ILIKE wildcard"},
+    {"id": "BL-AWAM-AUTH-254", "file": "server/rust/crmd_glue.rs", "must": "let e = enc(&c::ilike_literal(&email));", "status": "ok", "why": "AUDIT 22 Dec: CRM memory finds the exact contact address only"},
+    {"id": "BL-AWAM-AUTH-255", "file": "server/rust/contx_glue.rs", "must": "enc(&c::ilike_literal(&c::safe_term(&name)))", "status": "ok", "why": "AUDIT 22 Dec: a tag name is matched exactly, an underscore is not a wildcard"}
   ]
 }

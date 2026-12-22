@@ -148,9 +148,24 @@ pub fn build_patch(display_name: Option<&str>, title: Option<&str>, notes: Optio
     }
 }
 
+/// AUDIT 22 Dec 2026: ILIKE mein `_` aur `%` wildcard hain. Exact (case-insensitive) match ke liye in ko aur `\\` ko escape karo,
+/// warna "a_b@x" wala address "axb@x" se bhi match ho jata (doosre ka mailbox / contact / tag).
+pub fn ilike_literal(v: &str) -> String {
+    v.chars().flat_map(|c| if matches!(c, '%' | '_' | '\\') { vec!['\\', c] } else { vec![c] }).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn audit_ilike_literal_escapes_the_wildcards() {
+        assert_eq!(ilike_literal("a_b@x.com"), "a\\_b@x.com");
+        assert_eq!(ilike_literal("50%"), "50\\%");
+        assert_eq!(ilike_literal("a\\b"), "a\\\\b");
+        assert_eq!(ilike_literal("plain@x.com"), "plain@x.com");
+    }
+
     fn p(i: i64, o: i64, open: i64, last: Option<&str>, rel: &str, h: Option<f64>) -> PersonStat {
         PersonStat { messages_in: i, messages_out: o, open_threads: open, last_contact_at: last.map(|s| s.into()), relationship: rel.into(), health: h }
     }
