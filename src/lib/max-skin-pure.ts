@@ -81,7 +81,8 @@ export function maxSkinCss(): string {
     `${SCOPE} [data-ax-shell]{background:transparent}`,
     // his 23 Dec 04:36 word: the top bar wears the founder Dual-OS Command Bridge colours (founder-web ui.css .tp and the
     // body spotlight #1a2748, cinema.css aurora #2c4f93 / #4a3a9a): a pattern only, nothing imported
-    `${SCOPE} ${TOPLINE}{position:relative;background:radial-gradient(60% 160% at 50% -40%,rgba(44,79,147,.34),transparent 70%),radial-gradient(40% 140% at 88% 120%,rgba(74,58,154,.20),transparent 70%),linear-gradient(180deg,#1a2748 0%,rgba(11,13,18,.92) 100%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}`,
+    // his 23 Dec 04:44 word: EXACTLY the founder Dual-OS connection box (founder-web dx.css .dx-card + its ::before spotlight), no violet
+    `${SCOPE} ${TOPLINE}{position:relative;background:radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.058),rgba(255,255,255,.018) 58%),rgba(18,20,27,.55);border-bottom:1px solid rgba(255,255,255,.085);box-shadow:0 1px 0 rgba(255,255,255,.06) inset;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}`,
     `${SCOPE} ${TOPLINE}::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#9CCBFF 50%,transparent) 0 0/36% 100% no-repeat,linear-gradient(90deg,rgba(95,168,255,.38),rgba(255,170,70,.34) 50%,rgba(95,168,255,.38));filter:drop-shadow(0 0 6px rgba(156,203,255,.55));animation:axmx-run 5s linear infinite}`,
     // HIS WORD 23 Dec 2026 02:5x (photo): the bottom colours hurt the eyes. Hub pattern (DeskShell .dsk-glow): the ambient light lies BEHIND
     // the content (z-index -1, no blend over text), the amber is only a soft corner at the bottom right, the violet is quiet; colours unchanged.

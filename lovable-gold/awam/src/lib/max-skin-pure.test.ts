@@ -222,8 +222,9 @@ describe("his 23 Dec 04:24 word: the v4 ground and aurora are not hidden by the 
 describe("his 23 Dec 04:36 word: founder Dual-OS colours on the top bar, storage bar in 1 percent steps", () => {
   test("top bar carries the founder colours on Max only", () => {
     const css = maxSkinCss();
-    expect(css).toContain("rgba(44,79,147,.34)");
-    expect(css).toContain("#1a2748 0%,rgba(11,13,18,.92) 100%");
+    expect(css).toContain("rgba(18,20,27,.55);border-bottom:1px solid rgba(255,255,255,.085)");
+    expect(css).toContain("radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)");
+    expect(css).not.toContain("rgba(74,58,154,.20)");
   });
   test("the storage bar moves only in whole steps of 1 percent (2.5 TB)", () => {
     const { poolPercent, POOL_STEP_BYTES } = require("./max-mailbox");
