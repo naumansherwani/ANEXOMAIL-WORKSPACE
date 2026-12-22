@@ -11,11 +11,11 @@ import { paymentLines, slotLine, stageHeading, stageSegments, stageUsable } from
 
 export const Route = createFileRoute("/app/movein")({
   // Parked until after the awam launch (his 21 Dec 2026 22:42 word): Coming soon; MyMoveIn stays below, unmounted
-  component: () => <ParkedPage product="managed_move_in" heading="Managed Move-In" />,
+  component: () => <ParkedPage product="managed_move_in" heading="Managed Migration to Anexomail" />,
   head: () => ({
     meta: [
       { title: "My move-in · ANEXOMAIL" },
-      { name: "description", content: "Track your managed move-in: progress, proof and payments." },
+      { name: "description", content: "Track your Managed Migration to Anexomail: progress, proof and payments." },
       { property: "og:title", content: "My move-in · ANEXOMAIL" },
       {
         property: "og:description",
@@ -64,7 +64,7 @@ function MyMoveIn() {
       )}
       {q.data && !d && (
         <p className="text-sm text-muted-foreground">
-          No move-in is running on your account yet. Ask us about a managed move-in and it will
+          No move-in is running on your account yet. Ask us about Managed Migration to Anexomail and it will
           appear here.
         </p>
       )}

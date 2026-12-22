@@ -381,7 +381,7 @@ function AboutPage() {
               >
                 See plans
               </Link>
-              <ComingSoonButton label="Book a managed move" />
+              <ComingSoonButton label="Book Managed Migration to Anexomail" />
             </div>
           </div>
         </section>

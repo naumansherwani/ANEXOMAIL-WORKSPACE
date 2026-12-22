@@ -375,7 +375,7 @@ function Index() {
               You do nothing. We move the whole company.
             </h2>
             <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-              A managed move handled end to end by our engineers — planned, proven and signed off
+              Managed Migration to Anexomail, handled end to end by our engineers — planned, proven and signed off
               before a single mailbox switches.
             </p>
           </Reveal>
@@ -486,7 +486,7 @@ function Index() {
                     Need help moving in, or faster support afterwards?
                   </span>
                   <p className="mt-4 text-[15px] leading-relaxed text-foreground">
-                    <strong className="font-extrabold">Managed Move-In (One-Off)</strong>
+                    <strong className="font-extrabold">Managed Migration to Anexomail (One-Off)</strong>
                     <ComingSoonChip />
                     <br />
                     £568 for 1–5 mailboxes, £1,670 for 6–15, £2,210 for 16–29, and £3,350 for 30 or
@@ -576,7 +576,7 @@ function Index() {
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
-              <ComingSoonButton label="Book a managed move" className="mt-14 px-7 py-3.5" />
+              <ComingSoonButton label="Book Managed Migration to Anexomail" className="mt-14 px-7 py-3.5" />
             </Reveal>
           </div>
         </section>

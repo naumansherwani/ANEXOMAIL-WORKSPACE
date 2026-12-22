@@ -35,8 +35,8 @@ export function parkedFor(path: string): ParkedProduct | null {
 /** The plain sentence shown on a parked page. No date is promised to a customer. */
 export const PARKED_WORDS: Record<ParkedProduct, { title: string; body: string }> = {
   managed_move_in: {
-    title: "Managed Move-In is coming soon",
-    body: "We are finishing the move-in service. It cannot be booked yet, and nothing is charged for it.",
+    title: "Managed Migration to Anexomail is coming soon",
+    body: "We are finishing this service. It cannot be booked yet, and nothing is charged for it.",
   },
   anexochat: {
     title: "ANEXOChat is coming soon",

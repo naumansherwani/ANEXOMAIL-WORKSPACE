@@ -19687,7 +19687,7 @@
   {
    "id": "BL-AWAM-MMI-16",
    "file": "src/routes/app.movein.tsx",
-   "must": "<ParkedPage product=\"managed_move_in\" heading=\"Managed Move-In\" />",
+   "must": "<ParkedPage product=\"managed_move_in\" heading=\"Managed Migration to Anexomail\" />",
    "status": "ok",
    "why": "MMI-PRODUCT parked, Coming soon with blocked cursor (his 21 Dec 2026 22:42 word)"
   },
@@ -20795,6 +20795,9 @@
     {"id": "BL-AWAM-AUTH-229", "file": "src/lib/mail-key-watch.ts", "must": "watch.log_agrees === false", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L3 the server's log_agrees word is never shown as a tick"},
     {"id": "BL-AWAM-AUTH-230", "file": "src/components/app/mailkey/MailKeyCards.tsx", "must": "writeKeptFp(look.data.addr256, r.fp)", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L4 the first publish is remembered on the owner's device"},
     {"id": "BL-AWAM-AUTH-231", "file": "server/rust/dnsauth_glue.rs", "must": "let _ = pqc_sign_log().await;", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L6 ask again after signing either way"},
-    {"id": "BL-AWAM-AUTH-232", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "REVIEW FIX: the old gap is filled before the new key", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L7 the feed fills an old gap before a new key; selftest proves it"}
+    {"id": "BL-AWAM-AUTH-232", "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql", "must": "REVIEW FIX: the old gap is filled before the new key", "status": "ok", "why": "Review before his pull, 22 Dec 20:1x: L7 the feed fills an old gap before a new key; selftest proves it"},
+    {"id": "BL-AWAM-AUTH-233", "file": "src/components/site/SiteFooter.tsx", "must": "Managed Migration to Anexomail · Coming soon", "status": "ok", "why": "His 22 Dec 20:49 word: the product is shown as Managed Migration to Anexomail (footer)"},
+    {"id": "BL-AWAM-AUTH-234", "file": "src/routes/plans.tsx", "must": "/move-in|managed migration|anexochat/i.test(f.q)", "status": "ok", "why": "His 22 Dec 20:49 rename: the renamed FAQ questions keep their Coming soon mark"},
+    {"id": "BL-AWAM-AUTH-235", "file": "src/lib/coming-soon-pure.ts", "must": "title: \"Managed Migration to Anexomail is coming soon\"", "status": "ok", "why": "His 22 Dec 20:49 word: parked notice carries the new name"}
   ]
 }

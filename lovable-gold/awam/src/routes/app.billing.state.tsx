@@ -128,7 +128,7 @@ function BillingStatePage() {
                   {i.kind === "plan"
                     ? `Plan · ${i.plan ?? "—"} · ${i.seats} seat${i.seats > 1 ? "s" : ""}`
                     : i.kind === "movein"
-                      ? `Managed Move-In · ${i.band ?? "—"}`
+                      ? `Managed Migration to Anexomail · ${i.band ?? "—"}`
                       : "Priority Support"}
                 </span>
                 <span

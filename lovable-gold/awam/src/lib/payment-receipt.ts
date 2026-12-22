@@ -94,7 +94,7 @@ export function paymentCheckWords(c: PaymentCheck | null): string {
 
 /** Plain words for one payment line (no technology word). */
 export function paymentRowWords(r: PaymentRow): string {
-  const what = r.plan ? r.plan.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : r.purchase === "movein" ? "Managed Move-In" : "Payment";
+  const what = r.plan ? r.plan.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : r.purchase === "movein" ? "Managed Migration to Anexomail" : "Payment";
   if (r.kind === "refund") return `${r.refund_kind === "chargeback" ? "Chargeback" : "Refund"} recorded: ${what}`;
   return `Payment received: ${what}`;
 }

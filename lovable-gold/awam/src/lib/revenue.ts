@@ -65,7 +65,7 @@ export function quoteMigration(input: MigrationInput): MigrationQuote {
   const lines: { label: string; amount: number; detail: string }[] = [];
   const band = migrationBand(mailboxes);
   lines.push({
-    label: `Managed Move-In · ${band.label}`,
+    label: `Managed Migration to Anexomail · ${band.label}`,
     amount: band.price,
     detail: `Fixed band price for ${mailboxes} mailbox${mailboxes === 1 ? "" : "es"} — mapping, dry run, full history, cut-over plan`,
   });

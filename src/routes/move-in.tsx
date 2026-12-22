@@ -7,13 +7,13 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 export const Route = createFileRoute("/move-in")({
   head: () => ({
     meta: [
-      { title: "Managed Move-In — ANEXOMAIL Workspace" },
+      { title: "Managed Migration to Anexomail — ANEXOMAIL Workspace" },
       {
         name: "description",
         content:
-          "A managed move handled by our engineers: planned, proven, signed off. Not one message lost.",
+          "Managed Migration to Anexomail, handled by our engineers: planned, proven, signed off. Not one message lost.",
       },
-      { property: "og:title", content: "Managed Move-In — ANEXOMAIL Workspace" },
+      { property: "og:title", content: "Managed Migration to Anexomail — ANEXOMAIL Workspace" },
       {
         property: "og:description",
         content:
@@ -102,11 +102,11 @@ const facts = [
   },
   {
     q: "What does it cost?",
-    a: "A managed move is a one-off fee in fixed bands by mailbox count: 1–5 mailboxes £568, 6–15 mailboxes £1,670, 16–29 mailboxes £2,210, and £3,350 for large moves of 30 or more. It is separate from your monthly plan, and you see the number before anything starts.",
+    a: "Managed Migration to Anexomail is a one-off fee in fixed bands by mailbox count: 1–5 mailboxes £568, 6–15 mailboxes £1,670, 16–29 mailboxes £2,210, and £3,350 for large moves of 30 or more. It is separate from your monthly plan, and you see the number before anything starts.",
   },
   {
     q: "Can I do it myself instead?",
-    a: "Yes. Self-serve import is part of the workspace on every plan, and you can also bring mail across by connecting your old provider. The managed move exists because most companies would rather it was somebody else's afternoon.",
+    a: "Yes. Self-serve import is part of the workspace on every plan, and you can also bring mail across by connecting your old provider. Managed Migration to Anexomail exists because most companies would rather it was somebody else's afternoon.",
   },
 ];
 
@@ -170,7 +170,7 @@ function MoveInPage() {
                 <p className="ax-platinum-text mt-2 text-3xl font-extrabold tracking-tight">
                   {m.price}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">one-off · managed move</p>
+                <p className="mt-1 text-xs text-muted-foreground">one-off · Managed Migration to Anexomail</p>
                 {/* the Polar checkout of this band is closed while Move-In is parked (CheckoutButton kept in code) */}
                 <ComingSoonButton label="Book this move" className="mt-4 w-full rounded-xl px-3" />
               </article>

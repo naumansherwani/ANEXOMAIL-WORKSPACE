@@ -298,7 +298,7 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       {
         // Managed Move-In parked until after the launch (his 21 Dec 2026 22:42 word)
-        label: "Managed move-in from your old provider",
+        label: "Managed Migration to Anexomail from your old provider",
         basic: "Coming soon",
         pro: "Coming soon",
         business: "Coming soon",
@@ -353,7 +353,7 @@ const faqs = [
     a: "No. Basic, Pro, Business, Business Pro, Business Premium and Business Max are email and workspace only. ANEXOMAIL AI is a separate product that is coming soon. Nothing in your mail is used to train anything.",
   },
   {
-    q: "How is the Managed Move-In paid?",
+    q: "How is Managed Migration to Anexomail paid?",
     a: "The fixed band price for your number of mailboxes is paid once, in full, at secure checkout when you book. Our engineers then start the planning call the same week and send the written plan before any mailbox switches. If you are unsure which band fits, email moveyourbusiness@anexomail.com first.",
   },
   {
@@ -365,7 +365,7 @@ const faqs = [
     a: "Priority Support is included in Business, Business Pro, Business Premium and Business Max at no extra charge. On Basic and Pro it is an optional add-on: monthly, invoiced in advance, and you can stop it at the end of any month from billing. Your workspace plan is untouched; only the support tier changes.",
   },
   {
-    q: "How is the Managed Move-In price decided?",
+    q: "How is the Managed Migration to Anexomail price decided?",
     a: "By mailbox count, in fixed bands: 1–5 mailboxes £568, 6–15 mailboxes £1,670, 16–29 mailboxes £2,210, and £3,350 for large moves of 30 or more. You are told which band you are in before anything starts, and the number does not move afterwards.",
   },
 ];
@@ -460,7 +460,7 @@ const PUBLIC_EMAIL = "moveyourbusiness@anexomail.com";
 /** Services — one-off cash and the monthly retainer, both capacity-capped on purpose. */
 const services = [
   {
-    name: "Managed Move-In",
+    name: "Managed Migration to Anexomail",
     price: "From £568",
     unit: " one-off",
     body: "We move your company off Gmail, Outlook, Zoho or plain IMAP. You keep working while it happens.",
@@ -688,7 +688,7 @@ function PlansPage() {
           <div className="mt-7 grid gap-4 md:grid-cols-2">
             {faqs.map((f) => (
               <article key={f.q} className="ax-plane rounded-3xl p-6">
-                <h3 className="text-base font-bold text-foreground">{f.q}{/move-in|anexochat/i.test(f.q) ? <ComingSoonChip /> : null}</h3>
+                <h3 className="text-base font-bold text-foreground">{f.q}{/move-in|managed migration|anexochat/i.test(f.q) ? <ComingSoonChip /> : null}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
               </article>
             ))}

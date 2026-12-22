@@ -44,7 +44,7 @@ const detail = [
   },
   {
     title: "Migration",
-    body: "Handled as a managed move-in: both providers run in parallel, mail and history are copied with a per-item log, and the switch is one DNS change on a date you choose. The move itself is quoted separately as a one-off — support cover does not hide the cost of the move. Managed move-in is coming soon.",
+    body: "Handled as a Managed Migration to Anexomail: both providers run in parallel, mail and history are copied with a per-item log, and the switch is one DNS change on a date you choose. The move itself is quoted separately as a one-off — support cover does not hide the cost of the move. Managed Migration to Anexomail is coming soon.",
   },
   {
     title: "Implementation timeline",

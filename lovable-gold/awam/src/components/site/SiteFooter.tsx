@@ -10,7 +10,7 @@ const groups = [
       { label: "Workspace", to: "/app" as const },
       { label: "Pricing", to: "/plans" as const },
       // His 21 Dec 2026 22:42 word: Managed Move-In says Coming soon everywhere, the cursor shows the block sign
-      { label: "Managed migration", to: "/migration" as const, soon: true },
+      { label: "Managed Migration to Anexomail", to: "/migration" as const, soon: true },
       { label: "Move in", to: "/move-in" as const, soon: true },
       { label: "Sign in", to: "/auth" as const },
     ],
@@ -111,7 +111,7 @@ export function SiteFooter() {
               className="flex cursor-not-allowed select-none items-center gap-2 text-sm text-muted-foreground/60"
             >
               <Mail className="size-4 shrink-0" aria-hidden="true" />
-              <span>moveyourbusiness@anexomail.com — managed move-in · Coming soon</span>
+              <span>moveyourbusiness@anexomail.com — Managed Migration to Anexomail · Coming soon</span>
             </span>
           </div>
         </div>
