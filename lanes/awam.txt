@@ -570,6 +570,7 @@ docs/cursor-work/sql/CHECK_E256.sql
 docs/cursor-work/sql/CHECK_E257.sql
 docs/cursor-work/sql/CHECK_E258.sql
 docs/cursor-work/sql/CHECK_E259.sql
+docs/cursor-work/sql/CHECK_E260.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -697,6 +698,7 @@ docs/cursor-work/sql/E256_max_billing_rhythm.sql
 docs/cursor-work/sql/E257_company_account_one_transaction.sql
 docs/cursor-work/sql/E258_company_account_signed_receipt.sql
 docs/cursor-work/sql/E259_company_head_seal_bootstrap.sql
+docs/cursor-work/sql/E260_pqc_key_directory.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql

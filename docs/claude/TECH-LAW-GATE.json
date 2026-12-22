@@ -20757,6 +20757,16 @@
   {"id": "BL-AWAM-AUTH-191", "file": "server/rust/billx_glue.rs", "must": "if let Some(wh) = crate::wimse_glue::headers(c::INTENT_PATH, body.as_bytes()) {", "status": "ok", "why": "AW-WIMSE: billx sends WIMSE headers"},
   {"id": "BL-AWAM-AUTH-192", "file": "server/rust/polar-payment/intentcheckout.rs", "must": "match std::env::var(\"ANEXO_WIMSE\").unwrap_or_default().as_str() { \"off\" => \"off\", \"enforce\" => \"enforce\", _ => \"observe\" }", "status": "ok", "why": "AW-WIMSE: Polar engine checks, observe default"},
   {"id": "BL-AWAM-AUTH-193", "file": "server/rust/polar-payment/main.rs", "must": "mod wimse_core;", "status": "ok", "why": "AW-WIMSE: module line added"},
-  {"id": "BL-AWAM-AUTH-194", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "billx) echo \"wimse_core.rs wimse_glue.rs\";;", "status": "ok", "why": "AW-WIMSE: installer carries the files"}
+  {"id": "BL-AWAM-AUTH-194", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "billx) echo \"wimse_core.rs wimse_glue.rs\";;", "status": "ok", "why": "AW-WIMSE: installer carries the files"},
+  {"id": "BL-AWAM-AUTH-195", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "in ('business_premium', 'business_max')", "status": "ok", "why": "AW-PQC: plan rule"},
+  {"id": "BL-AWAM-AUTH-196", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "'secret_key_refused'", "status": "ok", "why": "AW-PQC: secret key refused"},
+  {"id": "BL-AWAM-AUTH-197", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "when 30 then 32 + 1952 when 31 then 57 + 2592 when 35 then 32 + 1184 when 36 then 56 + 1568", "status": "ok", "why": "AW-PQC: RFC 9980 lengths"},
+  {"id": "BL-AWAM-AUTH-198", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "sha256('\\x9b'::bytea || int4send(length(p_body)) || p_body)", "status": "ok", "why": "AW-PQC: v6 fingerprint"},
+  {"id": "BL-AWAM-AUTH-199", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "'address_not_in_key'", "status": "ok", "why": "AW-PQC: address binding"},
+  {"id": "BL-AWAM-AUTH-200", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "public.org_ledger_append225('pqc.key.publish', 'E260'", "status": "ok", "why": "AW-PQC: publish ledger line"},
+  {"id": "BL-AWAM-AUTH-201", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "create or replace function public.pqc_key_lookup260(p_address text)", "status": "ok", "why": "AW-PQC: sender road"},
+  {"id": "BL-AWAM-AUTH-202", "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql", "must": "create event trigger pqc_key_guard260 on ddl_command_end", "status": "ok", "why": "AW-PQC: DDL guard"},
+  {"id": "BL-AWAM-AUTH-203", "file": "server/rust/dnsauth_glue.rs", "must": "matches!(proc, \"mail.pqc.list\" | \"mail.pqc.publish\" | \"mail.pqc.revoke\" | \"mail.pqc.lookup\")", "status": "ok", "why": "AW-PQC: Rust doors"},
+  {"id": "BL-AWAM-AUTH-204", "file": "server/rust/dnsauth_glue.rs", "must": "pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value)", "status": "ok", "why": "AW-PQC: publish body"}
  ]
 }

@@ -42,6 +42,76 @@ pub fn owns(proc: &str) -> bool {
         || proc == "mail.addresses.setOwner"
         // 22 Dec 2026 (SQL E257, P9 AW-ONB S1): "Create your company account" lives here too, for the same installer reason.
         || company_owns(proc)
+        // 22 Dec 2026 (SQL E260, footer promise OpenPGP PQC RFC 9980, Business Premium and Business Max only): the post-quantum key directory.
+        || pqc_owns(proc)
+}
+
+/// The four doors of the RFC 9980 key directory (SQL E260). Exact names only.
+pub fn pqc_owns(proc: &str) -> bool {
+    matches!(proc, "mail.pqc.list" | "mail.pqc.publish" | "mail.pqc.revoke" | "mail.pqc.lookup")
+}
+
+/// The body of pqc_key_publish260 for one request (pure, tested). The key comes as standard base64 of the binary transferable PUBLIC key; the database gets it as
+/// a bytea hex literal. The publisher is always the signed-in person, never a field of the request. A key above 64 KiB or not base64 is refused here already.
+pub(crate) fn pqc_publish_body(org: &str, me: &str, input: &Value) -> Option<Value> {
+    use base64::Engine as _;
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let addr = g("address_id");
+    if addr.len() != 36 || !addr.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
+        return None;
+    }
+    let raw = g("key").chars().filter(|c| !c.is_ascii_whitespace()).collect::<String>();
+    if raw.is_empty() || raw.len() > 90_000 {
+        return None;
+    }
+    let bytes = base64::engine::general_purpose::STANDARD.decode(raw.as_bytes()).ok()?;
+    if bytes.len() < 64 || bytes.len() > 65_536 {
+        return None;
+    }
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    let dry = input.get("dry_run").and_then(|v| v.as_bool()).unwrap_or(false);
+    Some(json!({ "p_org": org, "p_actor": me, "p_address_id": addr, "p_key": format!("\\x{hex}"), "p_dry": dry }))
+}
+
+fn pqc_status(reason: &str) -> u16 {
+    match reason {
+        "ok" => 200,
+        "not_allowed" => 403,
+        "plan_not_entitled" => 402,
+        "not_found" => 404,
+        "key_in_use" | "already_ended" => 409,
+        "too_many" => 429,
+        "off" => 503,
+        _ => 422,
+    }
+}
+
+async fn pqc(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let call = match proc {
+        "mail.pqc.list" => Some(("pqc_keys_list260", json!({ "p_org": org, "p_actor": me }))),
+        "mail.pqc.lookup" => Some(("pqc_key_lookup260", json!({ "p_address": g("address") }))),
+        "mail.pqc.revoke" => Some(("pqc_key_revoke260", json!({ "p_org": org, "p_actor": me, "p_key_id": g("key_id"), "p_reason": g("reason") }))),
+        _ => pqc_publish_body(org, me, input).map(|b| ("pqc_key_publish260", b)),
+    };
+    let Some((door, body)) = call else {
+        return company_refusal(400, "bad_key", "This key could not be read. Upload the public key file (binary or base64).");
+    };
+    let v = match crate::sb_rpc(door, body).await {
+        Ok(v) => v,
+        Err(e) => return company_refusal(503, "pqc_not_ready", &dc::one_line(&dc::no_address(&e), 200)),
+    };
+    let ok = v.get("ok").and_then(|x| x.as_bool()).unwrap_or(false);
+    let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or(if ok { "ok" } else { "refused" }).to_string();
+    let status = if ok { 200 } else { pqc_status(&reason) };
+    if status == 200 {
+        return crate::ok(v).into_response();
+    }
+    let words = match crate::sb_rpc("pqc_reason_words260", json!({ "p_reason": reason })).await {
+        Ok(Value::String(w)) => w,
+        _ => "This key could not be accepted.".to_string(),
+    };
+    company_refusal(status, &reason, &words)
 }
 
 /// The six doors of "Create your company account" (SQL E257, and the signed receipt of SQL E258). Exact names only.
@@ -234,6 +304,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
         Ok(me) => me,
         Err((status, code, detail)) => return crate::err(status, code, &detail).into_response(),
     };
+    // SQL E260: the owner of a mailbox (a plain member) publishes his own key; the database checks owner or manager and the plan itself.
+    if pqc_owns(proc) {
+        return pqc(proc, &me.org_id, &me.id, input).await;
+    }
     if !crate::mail_can_manage(&me.org_id, &me.id).await {
         return crate::forbidden();
     }
@@ -965,6 +1039,29 @@ mod tests {
         assert_eq!(s, json!({"p_org":"o1","p_address":"a1","p_owner":"u1","p_actor":"u1"}));
         let s = owner_set_body("o1", "u1", &json!({"address_id":"a1","owner_user_id":"u3"}));
         assert_eq!(s["p_owner"], json!("u3"));
+    }
+    // ---- 22 Dec 2026, SQL E260 ----
+    #[test]
+    fn e260_pqc_doors_by_exact_name_and_the_publish_body() {
+        use base64::Engine as _;
+        for p in ["mail.pqc.list", "mail.pqc.publish", "mail.pqc.revoke", "mail.pqc.lookup"] {
+            assert!(owns(p) && pqc_owns(p), "{p}");
+        }
+        for p in ["mail.pqc", "mail.pqc.", "mail.pqc.publishx", "mail.pqcx.list", "mail.pqc.delete"] {
+            assert!(!pqc_owns(p), "{p}");
+        }
+        let key = vec![0xc6u8; 100];
+        let b64 = base64::engine::general_purpose::STANDARD.encode(&key);
+        let aid = "00000000-0000-4000-8000-000000000001";
+        let b = pqc_publish_body("o1", "me", &json!({ "address_id": aid, "key": b64, "p_actor": "other" })).unwrap();
+        assert_eq!(b["p_actor"], "me", "the publisher is the signed-in person");
+        assert_eq!(b["p_key"], format!("\\x{}", "c6".repeat(100)));
+        assert_eq!(b["p_dry"], false);
+        assert!(pqc_publish_body("o", "m", &json!({ "address_id": aid, "key": "!!notbase64" })).is_none(), "REFUSED: not base64");
+        assert!(pqc_publish_body("o", "m", &json!({ "address_id": aid, "key": base64::engine::general_purpose::STANDARD.encode([1u8; 10]) })).is_none(), "REFUSED: too small");
+        assert!(pqc_publish_body("o", "m", &json!({ "address_id": "x'; drop", "key": b64 })).is_none(), "REFUSED: a malformed mailbox id");
+        assert_eq!(pqc_status("plan_not_entitled"), 402);
+        assert_eq!(pqc_status("secret_key_refused"), 422);
     }
     // ---- 22 Dec 2026, SQL E257 ----
     #[test]
