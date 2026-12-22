@@ -196,8 +196,11 @@ export function filterMaxTab(threads: ThreadListItem[] | undefined, tab: MaxTab)
 
 /** Demo v3 pool words: what the company used out of its 250 TB (pure). The bar never shows more than full. */
 export const MAX_POOL_BYTES = 250e12;
+/** One step of the storage bar: 1 percent of the 250 TB pool = 2.5 TB (decimal, like the card). */
+export const POOL_STEP_BYTES = MAX_POOL_BYTES / 100;
 
 export function poolPercent(usedBytes: number | undefined): number {
+  // his 23 Dec 04:36 word: the bar moves only in whole steps of 1 percent; 1 percent = 2.5 TB of the 250 TB pool
   if (typeof usedBytes !== "number" || !Number.isFinite(usedBytes) || usedBytes <= 0) return 0;
-  return Math.min(100, (usedBytes / MAX_POOL_BYTES) * 100);
+  return Math.min(100, Math.floor(usedBytes / POOL_STEP_BYTES));
 }

@@ -215,6 +215,23 @@ describe("his 23 Dec 04:24 word: the v4 ground and aurora are not hidden by the 
     expect(css).toContain(`body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"] [data-ax-shell]{background:transparent}`);
     const fs = require("node:fs");
     expect(fs.readFileSync("src/components/app/AppShell.tsx", "utf8")).toContain('data-ax-shell=""');
-    expect(fs.readFileSync("src/components/app/mail/max/max-mailbox-css.ts", "utf8")).toContain("min-width:10px");
+    expect(fs.readFileSync("src/components/app/mail/max/max-mailbox-css.ts", "utf8")).not.toContain("min-width:10px");
+  });
+});
+
+describe("his 23 Dec 04:36 word: founder Dual-OS colours on the top bar, storage bar in 1 percent steps", () => {
+  test("top bar carries the founder colours on Max only", () => {
+    const css = maxSkinCss();
+    expect(css).toContain("rgba(44,79,147,.34)");
+    expect(css).toContain("#1a2748 0%,rgba(11,13,18,.92) 100%");
+  });
+  test("the storage bar moves only in whole steps of 1 percent (2.5 TB)", () => {
+    const { poolPercent, POOL_STEP_BYTES } = require("./max-mailbox");
+    expect(POOL_STEP_BYTES).toBe(2.5e12);
+    expect(poolPercent(0)).toBe(0);
+    expect(poolPercent(2.4e12)).toBe(0);
+    expect(poolPercent(2.5e12)).toBe(1);
+    expect(poolPercent(12.6e12)).toBe(5);
+    expect(poolPercent(999e12)).toBe(100);
   });
 });

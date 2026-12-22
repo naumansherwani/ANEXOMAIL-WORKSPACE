@@ -40,7 +40,7 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 .mxv3 .mxv3-box{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,11,25,.5);font-size:12.5px;color:var(--dim);flex:none}
 .mxv3 .mxv3-box b{color:var(--fg)}
 .mxv3 .mxv3-meter{height:6px;border-radius:6px;background:var(--sec);margin:8px 0 6px;overflow:hidden}
-.mxv3 .mxv3-meter i{display:block;height:100%;width:var(--w,0%);min-width:10px;border-radius:6px;background:linear-gradient(90deg,var(--pri2),var(--amber))}
+.mxv3 .mxv3-meter i{display:block;height:100%;width:var(--w,0%);border-radius:6px;background:linear-gradient(90deg,var(--pri2),var(--amber))}
 .mxv3 .mxv3-tools{margin:4px 0}
 .mxv3 .mxv3-tools button{color:var(--dim)}
 .mxv3 .mxv3-list{display:flex;flex-direction:column;overflow:hidden}

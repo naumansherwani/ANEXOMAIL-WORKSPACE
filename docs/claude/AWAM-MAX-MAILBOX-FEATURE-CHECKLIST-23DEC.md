@@ -114,3 +114,4 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C53: pricing matrix row for the large attachment upload, Business packages, Coming soon until the engine install is seen live (BL-AWAM-AUTH-371).
 - MBX-C54: attachup_glue.rs owns() and dispatch() for the installer's rpc hook (build error E0425 of his 04:10 log) (BL-AWAM-AUTH-373).
 - MBX-C55: the real Max mailbox shows the demo v4 ground and aurora (the app shell no longer paints a solid colour over them), the storage bar always shows its start, the Storage update card shows again (BL-AWAM-AUTH-374).
+- MBX-C56: storage bar moves in whole 1 percent steps (1 percent = 2.5 TB of 250 TB), no fill below 1 percent; Max top bar in the founder Dual-OS Command Bridge colours (#1a2748, #2c4f93, #4a3a9a, rgba(11,13,18,.92), blur) (BL-AWAM-AUTH-375, 376).
