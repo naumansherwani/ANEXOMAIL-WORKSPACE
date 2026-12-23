@@ -57,7 +57,7 @@ select,.in{background:#0B1630;color:var(--fg);border:1px solid var(--line);borde
 @media (max-width:600px){.row{align-items:flex-start}}
 </style>
 <div class="wrap">
-<div class="note">Demo sirf. Asli code aap ki haan ke baad. Har naya sudhaar <span class="new">Naya</span> se dikhaya hai. Rang Business Max ke original hain. Saari ginti aur naam misaal hain.</div>
+<div class="note">Demo sirf. Asli code aap ki haan ke baad. Har naya sudhaar <span class="new">Naya</span> se dikhaya hai. Rang Business Max ke original hain. Saari ginti aur naam misaal hain. <b>v2:</b> naya tab <b>Time &amp; clock</b> (Apple, Android, Huawei, Google Calendar, Outlook, Slack ki khoobiyan mila kar). Dashboard ki ghari ka design nahi chhua.</div>
 <h1>Settings</h1>
 <p class="sub">Business Max · apni aur company ki settings ek jagah.</p>
 <div class="top">
@@ -78,7 +78,14 @@ select,.in{background:#0B1630;color:var(--fg);border:1px solid var(--line);borde
 <tr><td>Patla sidebar</td><td>Appearance</td><td>Hub aur Founder</td></tr>
 <tr><td>Schedule cancel</td><td>Drift &amp; schedule</td><td>Founder (darwaza server par bana hai)</td></tr>
 <tr><td>Kyun badla</td><td>Save se pehle</td><td>Founder</td></tr>
-<tr><td>Reset this tab</td><td>Sab</td><td>Hub</td></tr></table></div></div>
+<tr><td>Reset this tab</td><td>Sab</td><td>Hub</td></tr>
+<tr><td>Device clock check</td><td>Time &amp; clock</td><td>Sirf Anexomail (dastakhat ki jaanch waqt maangti hai)</td></tr>
+<tr><td>Auto time zone, ask on travel</td><td>Time &amp; clock</td><td>Android, iPhone, Slack, Outlook</td></tr>
+<tr><td>Home city aur home clock</td><td>Time &amp; clock</td><td>Huawei, Android</td></tr>
+<tr><td>Teen extra zones, chhote naam</td><td>Time &amp; clock</td><td>Google Calendar (Sep 2026), Outlook</td></tr>
+<tr><td>World clock</td><td>Time &amp; clock</td><td>Android Clock, iPhone</td></tr>
+<tr><td>Date format, week start, working hours</td><td>Time &amp; clock</td><td>Outlook, Google Calendar, Android</td></tr>
+<tr><td>Reminders local time</td><td>Time &amp; clock</td><td>Slack</td></tr></table></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -87,7 +94,21 @@ const T=[
  {t:"Display name",d:"Mail aur chat mein yahi naam dikhta hai.",c:"text",v:"{your name}"},
  {t:"Photo",d:"Account menu se badalti hai.",c:"photo",n:1},
  {t:"Language",d:"Screen ki zubaan.",c:"select",o:["English","اردو","العربية"],n:1},
- {t:"Time zone",d:"Calendar aur ghari isi se chalti hain.",c:"select",o:["Asia/Karachi (GMT+5)","Europe/London","UTC"]}]},
+ {t:"Time zone",d:"Ab Time & clock tab mein.",c:"none"}]},
+{k:"time",l:"Time & clock",m:"Waqt, ghari aur time zone. Calendar, reminders aur ghari sab isi se chalte hain.",rows:[
+ {t:"Device clock check",d:"Aap ke device ka waqt hamare server se milaya: 0 sec farq. Farq 2 minute se zyada ho to yahan laal line aati hai, warna jawab ki jaanch fail hoti hai.",c:"ok",n:1},
+ {t:"Set time zone automatically",d:"Safar mein time zone khud badle (Android, iPhone, Slack jaisa).",c:"sw",v:1,n:1},
+ {t:"Ask before changing when I travel",d:"Naya time zone lagne se pehle poochhe (Outlook jaisa).",c:"sw",v:1,n:1},
+ {t:"Time zone",d:"Auto band ho to yahan se chunein.",c:"select",o:["Asia/Karachi (GMT+5)","Asia/Dubai (GMT+4)","Europe/London (GMT+0)","America/New_York (GMT-5)","Asia/Shanghai (GMT+8)"]},
+ {t:"Home city",d:"Ghar ka shehar.",c:"select",o:["Karachi","Lahore","Dubai","London"],n:1},
+ {t:"Show home clock when away",d:"Doosre time zone mein ho to ghar ki ghari bhi dikhe; ek hi zone ho to ek ghari (Huawei aur Android jaisa).",c:"sw",v:1,n:1},
+ {t:"Extra time zones",d:"Teen tak, har ek ka chhota naam. Calendar aur Find a time mein columns (Google Calendar, Outlook jaisa).",c:"zones",n:1},
+ {t:"World clock",d:"Shehar jorein, upar neeche karein, hatayein (Android Clock jaisa).",c:"world",n:1},
+ {t:"Time format",d:"Auto, 12 ghante ya 24 ghante.",c:"seg",o:["Auto","12h","24h"],v:0},
+ {t:"Date format",d:"Tareekh kaise likhi jaye.",c:"select",o:["24 Dec 2026","12/24/2026","24/12/2026","2026-12-24"],n:1},
+ {t:"Week starts on",d:"Calendar ka pehla din.",c:"select",o:["Monday","Sunday","Saturday"],n:1},
+ {t:"Working hours",d:"In ghanton ke bahar meeting na rakhi jaye; team ko aap ka waqt dikhe.",c:"hours",n:1},
+ {t:"Reminders follow local time",d:"Safar mein reminder wahan ke waqt par bajein (Slack jaisa).",c:"sw",v:1,n:1}]},
 {k:"workspace",l:"Workspace",m:"Poori company par lagti hain. Sirf owner aur admin badal sakte hain.",rows:[
  {t:"Require passkey for every sign-in",d:"Har sign-in passkey se.",c:"sw",v:1},
  {t:"Company footer on outgoing mail",d:"Server har bahar jaane wali mail mein jodta hai.",c:"sw",v:1}]},
@@ -117,6 +138,10 @@ function ctl(r,i){const n=r.n?'<span class="new">Naya</span>':'';let c="";
  else if(r.c=="select")c=`<select aria-label="${r.t}" data-i="${i}">${r.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
  else if(r.c=="text")c=`<input class="in" value="${r.v}" aria-label="${r.t}" data-i="${i}">`;
  else if(r.c=="photo")c=`<div class="ph"><div class="av">Y</div><button class="link" data-photo>Change photo</button></div>`;
+ else if(r.c=="ok")c=`<span style="color:var(--ok);font-weight:600">● Theek hai</span>`;
+ else if(r.c=="zones")c=`<div style="display:flex;flex-direction:column;gap:6px">${[["Asia/Karachi","KHI"],["Europe/London","LON"],["America/New_York","NYC"]].map(z=>`<div style="display:flex;gap:6px"><select aria-label="Zone"><option>${z[0]}</option></select><input class="in" style="width:70px" value="${z[1]}" aria-label="Short name"></div>`).join("")}</div>`;
+ else if(r.c=="world")c=`<div style="display:flex;flex-direction:column;gap:4px;min-width:200px">${[["Karachi","3:25 AM"],["Dubai","2:25 AM"],["London","10:25 PM"]].map(w=>`<div style="display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><span>${w[0]}</span><span style="color:var(--mute)">${w[1]}</span></div>`).join("")}<button class="link" data-photo>+ Add a city</button></div>`;
+ else if(r.c=="hours")c=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select aria-label="From"><option>09:00</option></select><span>to</span><select aria-label="To"><option>18:00</option></select><select aria-label="Days"><option>Mon to Fri</option></select></div>`;
  else if(r.c=="cancel")c=`<button class="btn ghost" data-cancel="${i}">Cancel</button>`;
  return `<div class="row" data-txt="${(r.t+" "+r.d).toLowerCase()}"><div class="t"><b>${r.t}${n}</b><small>${r.d}</small></div>${c}</div>`}
 function tabs(){$("#tabs").innerHTML=T.map(t=>`<button class="tab" role="tab" aria-selected="${t.k==cur}" data-k="${t.k}">${t.l}</button>`).join("")}

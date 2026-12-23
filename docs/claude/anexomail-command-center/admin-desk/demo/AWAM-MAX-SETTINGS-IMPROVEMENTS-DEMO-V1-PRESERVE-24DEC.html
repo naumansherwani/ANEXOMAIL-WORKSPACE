@@ -1,0 +1,144 @@
+<title>Max Settings sudhaar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{--bg:#060B19;--panel:#0F2347;--card:rgba(9,19,42,.78);--fg:#E8EEF9;--mute:#A9BAD6;--line:rgba(156,203,255,.18);--pri:#2F6FD0;--sky:#5FA8FF;--ice:#9CCBFF;--amb:#FFAA46;--ok:#3DD68C;--warn:#FFC879;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#060B19;color-scheme:dark}}
+:root[data-theme="light"]{--bg:#060B19;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(900px 500px at 10% -10%,rgba(47,111,208,.35),transparent 60%),radial-gradient(700px 400px at 100% 110%,rgba(109,91,208,.18),transparent 60%),var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+.note{border:1px dashed var(--amb);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+h1{font:600 24px 'Space Grotesk',Inter,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 16px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px}
+.search input{flex:1;background:none;border:0;color:var(--fg);font:inherit;outline:none;min-width:0}
+.search:focus-within{border-color:rgba(95,168,255,.75);box-shadow:0 0 0 3px rgba(47,111,208,.28)}
+kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;color:var(--mute);font:500 14px Inter;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;position:relative}
+.tab[aria-selected=true]{color:var(--fg)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,#1E3557,#3A5F9A,#C3CCD8,#F5F8FB)}
+.meaning{color:var(--mute);font-size:13px;margin:8px 0 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px;backdrop-filter:blur(10px)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.row .t{min-width:0;flex:1 1 260px}
+.row b{display:block;font-weight:600}
+.row small{color:var(--mute)}
+.new{display:inline-block;font-size:11px;color:#06101f;background:var(--ice);border-radius:999px;padding:1px 8px;margin-left:8px;font-weight:600;vertical-align:middle}
+.sw{width:48px;height:28px;border-radius:999px;border:1px solid var(--line);background:#132648;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:.2s}
+.sw[aria-checked=true]{background:var(--pri)}
+.sw[aria-checked=true]::after{left:23px;background:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mute);font:500 13px Inter;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+select,.in{background:#0B1630;color:var(--fg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px;font:inherit}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 16px;font:600 13px Inter;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--fg)}
+.link{background:none;border:0;color:var(--sky);font:500 13px Inter;cursor:pointer;padding:6px 0;min-height:36px}
+.ph{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2F6FD0,#6d5bd0);display:grid;place-items:center;font-weight:600}
+.savebar{display:none;margin-top:14px;background:#0B1630;border:1px solid rgba(95,168,255,.45);border-radius:14px;padding:12px 14px;gap:10px;flex-wrap:wrap;align-items:center}
+.savebar.on{display:flex}
+.savebar .in{flex:1 1 240px;min-width:0}
+.confirm{display:none;margin-top:10px;background:#1a1220;border:1px solid rgba(255,170,70,.45);border-radius:12px;padding:10px 14px;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0F2347;border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none}
+.toast.on{display:block}
+.legend{margin-top:22px;color:var(--mute);font-size:13px}
+.legend table{width:100%;border-collapse:collapse;margin-top:8px}
+.legend td,.legend th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media (max-width:600px){.row{align-items:flex-start}}
+</style>
+<div class="wrap">
+<div class="note">Demo sirf. Asli code aap ki haan ke baad. Har naya sudhaar <span class="new">Naya</span> se dikhaya hai. Rang Business Max ke original hain. Saari ginti aur naam misaal hain.</div>
+<h1>Settings</h1>
+<p class="sub">Business Max · apni aur company ki settings ek jagah.</p>
+<div class="top">
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Find a setting" aria-label="Find a setting"><kbd>/</kbd></label>
+</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="meaning"><span id="mean"></span><button class="link" id="resetBtn">Reset this tab</button></div>
+<div class="confirm" id="confirm"><span>Is tab ki saari settings pehle jaisi ho jayengi. Pakka?</span><button class="btn" id="yesReset">Haan, reset</button><button class="btn ghost" id="noReset">Rehne do</button></div>
+<div class="card" id="panel"></div>
+<div class="savebar" id="savebar"><span>1 tabdeeli</span><input class="in" id="why" placeholder="Kyun badla? (ek line, Setting history mein likhi jayegi)"><button class="btn" id="save">Save</button><button class="btn ghost" id="undo">Wapas</button></div>
+<div class="legend"><b style="color:var(--fg)">Kya aaya aur kahan se</b><div class="tw"><table><tr><th>Sudhaar</th><th>Tab</th><th>Kahan se</th></tr>
+<tr><td>Find a setting</td><td>Upar</td><td>Hub aur Founder</td></tr>
+<tr><td>Har tab ka ek line matlab</td><td>Sab</td><td>Hub aur Founder</td></tr>
+<tr><td>Photo ka link</td><td>Personal</td><td>Founder</td></tr>
+<tr><td>Nayi mail ki awaaz</td><td>Notifications</td><td>Hub</td></tr>
+<tr><td>Language</td><td>Personal</td><td>Hub</td></tr>
+<tr><td>Animation ki raftaar</td><td>Appearance</td><td>Founder</td></tr>
+<tr><td>Patla sidebar</td><td>Appearance</td><td>Hub aur Founder</td></tr>
+<tr><td>Schedule cancel</td><td>Drift &amp; schedule</td><td>Founder (darwaza server par bana hai)</td></tr>
+<tr><td>Kyun badla</td><td>Save se pehle</td><td>Founder</td></tr>
+<tr><td>Reset this tab</td><td>Sab</td><td>Hub</td></tr></table></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const T=[
+{k:"personal",l:"Personal",m:"Aap ka naam, photo aur zubaan. Sirf aap ke liye.",rows:[
+ {t:"Display name",d:"Mail aur chat mein yahi naam dikhta hai.",c:"text",v:"{your name}"},
+ {t:"Photo",d:"Account menu se badalti hai.",c:"photo",n:1},
+ {t:"Language",d:"Screen ki zubaan.",c:"select",o:["English","اردو","العربية"],n:1},
+ {t:"Time zone",d:"Calendar aur ghari isi se chalti hain.",c:"select",o:["Asia/Karachi (GMT+5)","Europe/London","UTC"]}]},
+{k:"workspace",l:"Workspace",m:"Poori company par lagti hain. Sirf owner aur admin badal sakte hain.",rows:[
+ {t:"Require passkey for every sign-in",d:"Har sign-in passkey se.",c:"sw",v:1},
+ {t:"Company footer on outgoing mail",d:"Server har bahar jaane wali mail mein jodta hai.",c:"sw",v:1}]},
+{k:"appearance",l:"Appearance",m:"Is device par screen kaisi dikhe. Doosre devices par asar nahi.",rows:[
+ {t:"Animation speed",d:"Roshni aur chalte hisse kitni tezi se chalein.",c:"seg",o:["Slow","Normal","Fast"],v:1,n:1},
+ {t:"Slim sidebar",d:"Sidebar sirf icons ke saath, zyada jagah.",c:"sw",v:0,n:1},
+ {t:"Running light on the top line",d:"Business Max look.",c:"sw",v:1},
+ {t:"Coloured icon tiles",d:"Business Max look.",c:"sw",v:1}]},
+{k:"notifications",l:"Notifications",m:"Kab aur kaise aap ko bataya jaye.",rows:[
+ {t:"New mail sound",d:"Nayi mail par halki si awaaz.",c:"sw",v:0,n:1},
+ {t:"Meeting reminders",d:"Meeting se 10 minute pehle.",c:"sw",v:1}]},
+{k:"privacy",l:"Privacy",m:"Kaun aap ka kya dekh sakta hai.",rows:[
+ {t:"Read receipts",d:"Bhejne wale ko pata chale ke mail khuli.",c:"sw",v:0}]},
+{k:"mailkey",l:"Mail security",m:"Mail ko lock karne wali key aur key directory.",rows:[
+ {t:"Key directory",d:"Doosre mail systems aap ki keys dhoond sakein.",c:"sw",v:1}]},
+{k:"ai",l:"AI settings",m:"ANEXOMAIL AI jald aa raha hai. Yeh tab jaisa hai waisa rehta hai.",rows:[]},
+{k:"history",l:"Time machine",m:"Har tabdeeli kis ne, kab aur kyun ki.",rows:[
+ {t:"24 Dec 2026 · Require passkey",d:"Owner · kyun: \"sab ke liye passkey\"",c:"none"}]},
+{k:"health",l:"Drift & schedule",m:"Aage ke liye rakhi tabdeeliyan aur mehfooz defaults.",rows:[
+ {t:"Read receipts → On",d:"25 Dec 2026, 09:00 PKT par lagegi.",c:"cancel",n:1},
+ {t:"Meeting reminders → Off",d:"31 Dec 2026, 18:00 PKT par lagegi.",c:"cancel",n:1}]}];
+let cur="personal",dirty=0;const $=s=>document.querySelector(s);
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),1800)};
+function ctl(r,i){const n=r.n?'<span class="new">Naya</span>':'';let c="";
+ if(r.c=="sw")c=`<button class="sw" role="switch" aria-checked="${!!r.v}" aria-label="${r.t}" data-i="${i}"></button>`;
+ else if(r.c=="seg")c=`<div class="seg">${r.o.map((o,j)=>`<button aria-pressed="${j==r.v}" data-i="${i}" data-j="${j}">${o}</button>`).join("")}</div>`;
+ else if(r.c=="select")c=`<select aria-label="${r.t}" data-i="${i}">${r.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
+ else if(r.c=="text")c=`<input class="in" value="${r.v}" aria-label="${r.t}" data-i="${i}">`;
+ else if(r.c=="photo")c=`<div class="ph"><div class="av">Y</div><button class="link" data-photo>Change photo</button></div>`;
+ else if(r.c=="cancel")c=`<button class="btn ghost" data-cancel="${i}">Cancel</button>`;
+ return `<div class="row" data-txt="${(r.t+" "+r.d).toLowerCase()}"><div class="t"><b>${r.t}${n}</b><small>${r.d}</small></div>${c}</div>`}
+function tabs(){$("#tabs").innerHTML=T.map(t=>`<button class="tab" role="tab" aria-selected="${t.k==cur}" data-k="${t.k}">${t.l}</button>`).join("")}
+function render(){const q=$("#q").value.trim().toLowerCase();let html="";
+ if(q){const hits=[];T.forEach(t=>t.rows.forEach((r,i)=>{if((r.t+" "+r.d+" "+t.l).toLowerCase().includes(q))hits.push(`<div style="color:var(--ice);font-size:12px;padding-top:10px">${t.l}</div>`+ctl(r,i))}));
+  html=hits.join("")||'<div class="empty">Koi setting nahi mili. Doosra lafz likh kar dekhen.</div>';$("#mean").textContent=`"${q}" ke liye nateeje`}
+ else{const t=T.find(x=>x.k==cur);html=t.rows.map(ctl).join("")||'<div class="empty">Kuch schedule nahi.</div>';$("#mean").textContent=t.m}
+ $("#panel").innerHTML=html;tabs()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.k){cur=b.dataset.k;$("#q").value="";$("#confirm").classList.remove("on");render()}
+ else if(b.classList.contains("sw")){b.setAttribute("aria-checked",b.getAttribute("aria-checked")!="true");mark()}
+ else if(b.dataset.j!=null){b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));mark()}
+ else if(b.dataset.cancel!=null){const t=T.find(x=>x.k=="health");t.rows.splice(+b.dataset.cancel,1);render();toast("Schedule ki tabdeeli cancel ho gayi")}
+ else if(b.dataset.photo!=null)toast("Account menu khulega")
+ else if(b.id=="resetBtn")$("#confirm").classList.add("on")
+ else if(b.id=="noReset")$("#confirm").classList.remove("on")
+ else if(b.id=="yesReset"){$("#confirm").classList.remove("on");render();toast("Tab pehle jaisa ho gaya")}
+ else if(b.id=="save"){if(!$("#why").value.trim()){$("#why").focus();toast("Pehle ek line likhen ke kyun badla");return}dirty=0;$("#savebar").classList.remove("on");$("#why").value="";toast("Save ho gaya, Setting history mein likha gaya")}
+ else if(b.id=="undo"){dirty=0;$("#savebar").classList.remove("on");render()}});
+document.addEventListener("change",e=>{if(e.target.matches("select,.in"))mark()});
+function mark(){dirty=1;$("#savebar").classList.add("on")}
+$("#q").addEventListener("input",render);
+document.addEventListener("keydown",e=>{if(e.key=="/"&&document.activeElement.tagName!="INPUT"){e.preventDefault();$("#q").focus()}});
+render();
+</script>
