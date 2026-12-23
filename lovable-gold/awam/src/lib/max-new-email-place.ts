@@ -35,3 +35,19 @@ export function takeMaxComposePending(): boolean {
     return false;
   }
 }
+
+// His 23 Dec 2026 09:29 word with a photo: "FOLDERS KE TOP PE AYE GA INBOX KE UPER FOLDER KE UPER".
+// Inside the mailbox the button stands in the top bar exactly over the folders column
+// (same left edge and width as the folder list); on other pages it stays beside the search.
+export const MAX_OVER_RAIL_ATTR = "data-ax-new-over-rail";
+export const RAIL_INNER_PAD = 10;
+
+export type Box = { left: number; width: number };
+
+/** Where the button goes in the top bar: over the folder list, inside its padding. */
+export function overRailBox(rail: Box, bar: Box, pad = RAIL_INNER_PAD): Box | null {
+  const width = Math.round(rail.width - 2 * pad);
+  const left = Math.round(rail.left - bar.left + pad);
+  if (!(width >= 120) || !(left >= 0) || left + width > bar.width) return null;
+  return { left, width };
+}

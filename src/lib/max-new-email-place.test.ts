@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { isMailPath, MAX_COMPOSE_EVENT } from "./max-new-email-place";
+import { overRailBox } from "./max-new-email-place";
 import { maxSkinCss } from "./max-skin-pure";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -51,5 +52,20 @@ describe("his 23 Dec 08:14 word: phone takes the approved Pro pattern", () => {
     expect(route).toContain("<MailRail");
     expect(route).toContain("<ListPanel");
     expect(route).toMatch(/<PenLine className="size-3\.5" \/>\s*Compose/);
+  });
+});
+
+describe("his 23 Dec 09:29 word: over the folders column", () => {
+  test("box sits over the folder list inside its padding", () => {
+    expect(overRailBox({ left: 232, width: 240 }, { left: 0, width: 1536 })).toEqual({ left: 242, width: 220 });
+    expect(overRailBox({ left: 0, width: 80 }, { left: 0, width: 1536 })).toBeNull();
+    expect(overRailBox({ left: 1500, width: 240 }, { left: 0, width: 1536 })).toBeNull();
+  });
+  test("mailbox measures the rail and the skin places the button over it", () => {
+    const box = read("../components/app/mail/max/MaxMailbox.tsx");
+    expect(box).toContain('<nav ref={railRef} className="mxv3-pane mxv3-rail"');
+    expect(box).toContain("document.body.setAttribute(MAX_OVER_RAIL_ATTR");
+    expect(box).toContain("document.body.removeAttribute(MAX_OVER_RAIL_ATTR)");
+    expect(maxSkinCss()).toContain('body[data-axplan="business_max"][data-ax-new-over-rail] [data-ax-max-new]{position:absolute;left:var(--ax-new-x);width:var(--ax-new-w)');
   });
 });

@@ -42,7 +42,7 @@ import { HandoffBanner } from "@/components/app/CrossPlatformBar";
 import { useSummary } from "@/lib/dashboard";
 import { useLocale } from "@/lib/i18n";
 import { maxMailFolders, type MailFolder } from "@/lib/ia";
-import { MAX_COMPOSE_EVENT, takeMaxComposePending } from "@/lib/max-new-email-place";
+import { MAX_COMPOSE_EVENT, MAX_OVER_RAIL_ATTR, overRailBox, takeMaxComposePending } from "@/lib/max-new-email-place";
 import { THREAD_CATEGORIES, useLabels, type MailAccount, type ThreadCategory, type ThreadListItem } from "@/lib/mail";
 import { addressTone } from "@/lib/mail-identity";
 import { storageUsedWords } from "@/lib/max-dashboard-pure";
@@ -180,12 +180,44 @@ export function MaxMailbox(p: MaxMailboxProps) {
     return () => window.removeEventListener(MAX_COMPOSE_EVENT, open);
   }, []);
 
+  // His 23 Dec 09:29 word: New email stands in the top bar right over the folders column.
+  const railRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail || typeof ResizeObserver === "undefined") return;
+    const place = () => {
+      const btn = document.querySelector<HTMLElement>("[data-ax-max-new]");
+      const bar = btn?.offsetParent as HTMLElement | null;
+      if (!btn || !bar) return;
+      const r = rail.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      const box = overRailBox({ left: r.left, width: r.width }, { left: b.left, width: b.width });
+      if (!box || r.width === 0) {
+        document.body.removeAttribute(MAX_OVER_RAIL_ATTR);
+        return;
+      }
+      bar.style.setProperty("--ax-new-x", `${box.left}px`);
+      bar.style.setProperty("--ax-new-w", `${box.width}px`);
+      document.body.setAttribute(MAX_OVER_RAIL_ATTR, "");
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(rail);
+    ro.observe(document.documentElement);
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+      document.body.removeAttribute(MAX_OVER_RAIL_ATTR);
+    };
+  }, []);
+
   return (
     <div className={cn("mxv3", p.activeId && "mxv3-open")} data-max-mailbox>
       <style dangerouslySetInnerHTML={{ __html: MAX_MAILBOX_CSS }} />
 
       {/* Rail */}
-      <nav className="mxv3-pane mxv3-rail" aria-label="Folders">
+      <nav ref={railRef} className="mxv3-pane mxv3-rail" aria-label="Folders">
         <button type="button" className="mxv3-new" onClick={p.onCompose} aria-label={t("New email")}>
           <PenLine aria-hidden="true" />
           <span>{t("New email")}</span>

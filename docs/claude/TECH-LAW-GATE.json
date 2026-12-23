@@ -22637,6 +22637,13 @@
    "must": "data-ax-beside-search=\"\"",
    "status": "ok",
    "why": "his 23 Dec 2026 09:19 word with a photo: option B, New email in the top bar search row right beside the search box, never next to the logo (MBX-C82)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-443",
+   "file": "src/components/app/mail/max/MaxMailbox.tsx",
+   "must": "<nav ref={railRef} className=\"mxv3-pane mxv3-rail\"",
+   "status": "ok",
+   "why": "his 23 Dec 2026 09:29 word with a photo: inside the mailbox New email stands in the top bar exactly over the folders column (MBX-C83)"
   }
  ]
 }
