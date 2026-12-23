@@ -549,6 +549,8 @@ else:
         _pst = _new.rsplit("P-SERIES:", 1)[1] if "P-SERIES:" in _new else ""
         _miss = [f"P{i}" for i in range(1, 12) if not re.search(rf"\bP{i} (?:HAAN|NAHI)\b", _pst)]
         _nx = re.split(r"SUMMARY:|P-SERIES:|TESTED:", _new.split("NEXT:", 1)[1], maxsplit=1)[0] if "NEXT:" in _new else ""
+        if re.search(r"23 Dec 2026 2[2-3]:|2[4-9] Dec 2026|20[2-9]\d", _new[:40]) and not re.search(r"REVIEW: .{40,}", _new):
+            fail("REPLY DETAIL SUMMARY", "the newest record needs REVIEW: (what the deep review before this commit checked and fixed, at least one sentence); his 23 Dec 22:07 word: review every code before commit, autofix, then a clean push")
         if "NEXT:" not in _new or "DONE:" not in _new:
             fail("REPLY DETAIL SUMMARY", "the newest record needs DONE: (the 2-line summary of what this step completed) and NEXT: (the code work that comes next), his 23 Dec 21:14 word")
         if re.search(r"(?i)\binstall|web line|live look", _nx):

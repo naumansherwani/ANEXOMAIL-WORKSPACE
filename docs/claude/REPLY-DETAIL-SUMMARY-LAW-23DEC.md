@@ -23,3 +23,8 @@ HOW THE GATE ENFORCES IT (rules-gate.py check "REPLY DETAIL SUMMARY", also in GA
 9. Every update names the commit WITH its date and time (PKT) and a 2-line summary of what this phase step completed.
 GATE: the newest record must also carry "NEXT:" (the next code work) and "DONE:" (the 2-line summary); the NEXT part may not name an install,
 a WEB line or a live look as work (those are not code work), else no commit.
+
+## ADDED 23 Dec 2026 22:07 PKT (his word: "JAB TUM 100% CODES LIKH LETE HO AUR COMMIT KERNE WALAY HOTE HO TOH BUS COMMIT SE PEHLE EK BAR DEEP CODES KO REVIEW KERO GAY
+## LOOPHOLE MILE AUTOFIX KER KE EK CLEAN SAAFSUTHRA COMMIT PUSH ... AGAR COMPACT BHI HO JAYE TAB BHI TUM PUSH NAHI KER PAO GAY")
+10. Before every commit: one deep review of all the code of the step, as a user and as an engineer; every loophole found is fixed in the same commit.
+GATE: the newest record (from 23 Dec 2026 22:00) must carry "REVIEW:" with at least one sentence of what was checked and fixed, else no commit.
