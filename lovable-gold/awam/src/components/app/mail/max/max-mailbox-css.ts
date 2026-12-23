@@ -220,4 +220,15 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
    AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html, style 3). The folder name at the top of the list (Inbox, Sent, any folder) in white Sora
    with a still blue halo; nothing moves. The Premium face is not used (Premium and Max never mixed). */
 .mxv3 .mxv3-lh h2{font:600 20px/1.1 Sora,Inter,system-ui,sans-serif;color:#F4F8FF;letter-spacing:0;text-shadow:0 0 14px rgba(95,168,255,.55),0 0 2px rgba(156,203,255,.6)}
+/* His 23 Dec 2026 10:48 and 10:53 words, and 11:02 "IS KE CODES NAHI AYE HAI": the approved royal caps demo
+   (AWAM-MAX-ROYAL-CAPS-UNDERLINE-DEMO-23DEC.html) in real code. Royal Line letters (ivory Sora caps, wide spacing),
+   the two lines on each side in the colours of the original A logo (public/favicon.svg, BrandMark.tsx), option 1
+   Silver over Steel, same distance on both sides; Primary underline = 1 Steel to Silver. Nothing moves.
+   The Sapphire Glow rule above stays intact; these later rules take its place on screen. */
+.mxv3 .mxv3-lh h2{display:flex;align-items:center;gap:12px;text-transform:uppercase;text-shadow:none;font:600 14px/1 Sora,Inter,system-ui,sans-serif;letter-spacing:.38em;color:#FFF1DA}
+.mxv3 .mxv3-lh h2::before,.mxv3 .mxv3-lh h2::after{content:"";flex:none;width:24px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}
+.mxv3 .mxv3-lh h2::before{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+.mxv3 .mxv3-lh h2::after{margin-left:-.38em;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}
+.mxv3 .mxv3-cats button{position:relative;border-bottom-color:transparent!important}
+.mxv3 .mxv3-cats button[aria-pressed=true]::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;pointer-events:none;height:3px;border-radius:3px;background:linear-gradient(90deg,#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%);box-shadow:0 0 8px rgba(195,204,216,.35)}
 `;

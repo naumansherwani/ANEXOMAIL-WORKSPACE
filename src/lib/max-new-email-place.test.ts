@@ -94,3 +94,12 @@ test("his 10:36 word: folder title style 3 Sapphire Glow (white Sora, still blue
   const box = await Bun.file(new URL("../components/app/mail/max/MaxMailbox.tsx", import.meta.url)).text();
   expect(box).toContain("family=Sora:wght@600&display=swap");
 });
+
+test("his 10:53 and 11:02 word: royal caps title, A logo side lines (option 1), Steel to Silver underline", async () => {
+  const css = (await import("../components/app/mail/max/max-mailbox-css")).MAX_MAILBOX_CSS;
+  expect(css).toContain("letter-spacing:.38em;color:#FFF1DA}");
+  expect(css).toContain("linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat");
+  expect(css).toContain("background:linear-gradient(90deg,#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%)");
+  const tail = css.slice(css.indexOf("royal caps demo"));
+  expect(tail).not.toContain("@keyframes");
+});
