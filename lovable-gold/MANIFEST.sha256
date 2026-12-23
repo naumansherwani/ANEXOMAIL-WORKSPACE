@@ -388,11 +388,11 @@ a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/compo
 a9c54b01e812922e462a99d04c9b31dbe20ef92c82b5cec129ffd2adc7dd7988  awam/src/components/app/mail/max/MaxComposeGuards.tsx
 0829c016c163c03560512d668190d4e5a10003e7660218b19ce6a74271fd58b0  awam/src/components/app/mail/max/MaxComposeWindow.tsx
 c69fc315ff7d99f5d15b9e41c8730ceae3126734f4b4cb75e75044cbba077744  awam/src/components/app/mail/max/MaxFooterSettings.tsx
-eaf190a20f285dd33a7c24ec868fab2b648ddaf38b25ab4993290b464900cf4f  awam/src/components/app/mail/max/MaxMailbox.tsx
+e57bb41fc1be809537b10db2d2f88117552ddeb785bf6a7bdb9e45a775addd49  awam/src/components/app/mail/max/MaxMailbox.tsx
 0d0210b21719561bc8905518623e997651f3b77952db2517aa641dee06d3d59b  awam/src/components/app/mail/max/MaxNudges.tsx
 3d45b7945d1bb751f1eb3f2262920d5b56f69ef5990c4fc9a80ea8715bc6b540  awam/src/components/app/mail/max/MaxRichBody.tsx
 8fedef046abc5d786ddc6b5fccf8c73692cf252c6f80164dd44c80081b46a5f0  awam/src/components/app/mail/max/MaxSubscriptions.tsx
-86b201f18075ba7863dbce7a814d16a9a7bb0690965558f90af3a98f14e28984  awam/src/components/app/mail/max/max-mailbox-css.ts
+c5e9792b7fb809469c547ad6e6d982103d564ad91168a600de0402bdc742f6c8  awam/src/components/app/mail/max/max-mailbox-css.ts
 ec102a0919d3abfff3037d2ea6975cc81597a433c47eee04c86707c2986e16f8  awam/src/components/app/mail/max/max-mailbox-screen.test.ts
 eedf7e862019d3a9e2061db5230b0a384102b33bd6e3d6830565338bd8b351fd  awam/src/components/app/mail/max/max-rail-scroll.test.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
@@ -774,7 +774,7 @@ f32113a8a6ca69af2cbfcfdc3b39aa07bf2aa2afcfce541feb376fc3dc7b231e  awam/src/lib/m
 bddb6cc132c398e6cb47ccfb27ee21dd53230016c5e403521ff01a990365140f  awam/src/lib/max-mailbox.test.ts
 fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/max-mailbox.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-8d31f37f319973e44ea70a08146dbfec26875a31971e332137058208bd0f3a81  awam/src/lib/max-new-email-place.test.ts
+e6b2422f33c39f7a937394c6e18a29e053f2c7e360c785d826a3c2a42a01f82d  awam/src/lib/max-new-email-place.test.ts
 1c9c90d16d8787c292c7d9780709f955901c33a87c6bacc04ed7d5ef88ef13e4  awam/src/lib/max-new-email-place.ts
 ad142f059661688a4dc8896d7eb265fd58d82ab3f6bad9b885a644612a7538ba  awam/src/lib/max-skin-pure.test.ts
 bbc40d4bd95f5d88dbddf7aa6f08729f0491d35929edc485fee27b8ea4ad70d2  awam/src/lib/max-skin-pure.ts

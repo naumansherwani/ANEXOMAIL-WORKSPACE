@@ -190,7 +190,7 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
    His 23 Dec 2026 10:34 word: "Sapphire Night ... YEH COMPOSE WALAY KA COLOUR YEH KERO": the colours below are now Sapphire Night
    (deep sapphire, ice light top left, warm amber bottom right, amber hairline); size, corners and place unchanged.
    New email fills the whole top of the folder panel edge to edge, sits over the panel's own border at the two top corners with the same
-   16 px radius (no dark ring at the corners), Midnight Gold light in layers with a soft grain, gold pen and gold hairline; nothing moves.
+   16 px radius (no dark ring at the corners), light in layers with a soft grain, ice pen and amber hairline; nothing moves.
    The folders scroll in their own box under it, so it never moves and no strip is left beside it. The C chip is gone. */
 .mxv3 .mxv3-rail{padding:0;gap:0;overflow:visible!important;-webkit-mask-image:none;mask-image:none}
 .mxv3 .mxv3-rscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:0 10px 28px;scroll-padding-bottom:28px;scrollbar-width:thin;scrollbar-color:rgba(95,168,255,.5) transparent;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
@@ -215,4 +215,9 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 .mxv3 .mxv3-search:focus-within{border-color:#5FA8FF;box-shadow:0 0 0 3px rgba(47,111,208,.38),0 0 0 4px rgba(255,200,121,.35),0 0 28px rgba(95,168,255,.45)}
 .mxv3 .mxv3-search:hover>svg,.mxv3 .mxv3-search:focus-within>svg{color:#FFC879}
 @media (prefers-reduced-motion:reduce){.mxv3 .mxv3-search,.mxv3 .mxv3-search svg{transition:none}}
+
+/* His 23 Dec 2026 10:36 word: "3 Sapphire Glow: Safed harf, gird thehra hua neela halo ... YEH APPROVED HAI" (demo
+   AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html, style 3). The folder name at the top of the list (Inbox, Sent, any folder) in white Sora
+   with a still blue halo; nothing moves. The Premium face is not used (Premium and Max never mixed). */
+.mxv3 .mxv3-lh h2{font:600 20px/1.1 Sora,Inter,system-ui,sans-serif;color:#F4F8FF;letter-spacing:0;text-shadow:0 0 14px rgba(95,168,255,.55),0 0 2px rgba(156,203,255,.6)}
 `;

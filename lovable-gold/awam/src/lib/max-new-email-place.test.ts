@@ -86,3 +86,11 @@ test("his 10:35 word: the approved search glow (sapphire ring on hover, gold inn
   const block = css.slice(css.indexOf("YEH DEMO WALA APPROVED"));
   expect(block).not.toContain("@keyframes");
 });
+
+test("his 10:36 word: folder title style 3 Sapphire Glow (white Sora, still blue halo)", async () => {
+  const { MAX_MAILBOX_CSS: css } = await import("../components/app/mail/max/max-mailbox-css");
+  expect(css).toContain(".mxv3 .mxv3-lh h2{font:600 20px/1.1 Sora,Inter,system-ui,sans-serif;color:#F4F8FF;letter-spacing:0;text-shadow:0 0 14px rgba(95,168,255,.55),0 0 2px rgba(156,203,255,.6)}");
+  expect(css).not.toContain("Cormorant");
+  const box = await Bun.file(new URL("../components/app/mail/max/MaxMailbox.tsx", import.meta.url)).text();
+  expect(box).toContain("family=Sora:wght@600&display=swap");
+});

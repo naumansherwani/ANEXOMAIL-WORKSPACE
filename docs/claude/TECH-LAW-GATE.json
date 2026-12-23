@@ -22651,6 +22651,13 @@
    "must": ".mxv3 .mxv3-search:focus-within{border-color:#5FA8FF;box-shadow:0 0 0 3px rgba(47,111,208,.38),0 0 0 4px rgba(255,200,121,.35)",
    "status": "ok",
    "why": "his 23 Dec 10:35 word: approved search glow in Max colours (sapphire ring on hover, gold inner line on focus, gold icon), checklist MBX-C86"
+  },
+  {
+   "id": "BL-AWAM-AUTH-445",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": ".mxv3 .mxv3-lh h2{font:600 20px/1.1 Sora,Inter,system-ui,sans-serif;color:#F4F8FF;",
+   "status": "ok",
+   "why": "his 23 Dec 10:36 word: folder title style 3 Sapphire Glow approved (white Sora with a still blue halo), checklist MBX-C87"
   }
  ]
 }
