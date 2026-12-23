@@ -168,9 +168,9 @@ import { Route as AppSettingsAiRouteImport } from './routes/app.settings.ai'
 import { Route as AppSettingsAppearanceRouteImport } from './routes/app.settings.appearance'
 import { Route as AppSettingsHealthRouteImport } from './routes/app.settings.health'
 import { Route as AppSettingsHistoryRouteImport } from './routes/app.settings.history'
+import { Route as AppSettingsMailkeyRouteImport } from './routes/app.settings.mailkey'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/app.settings.notifications'
 import { Route as AppSettingsPrivacyRouteImport } from './routes/app.settings.privacy'
-import { Route as AppSettingsMailkeyRouteImport } from './routes/app.settings.mailkey'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/app.settings.workspace'
 import { Route as AppFounderAiIndexRouteImport } from './routes/app.founder_.ai.index'
 import { Route as AppFounderAiArenaRouteImport } from './routes/app.founder_.ai.arena'
@@ -986,6 +986,11 @@ const AppSettingsHistoryRoute = AppSettingsHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsMailkeyRoute = AppSettingsMailkeyRouteImport.update({
+  id: '/mailkey',
+  path: '/mailkey',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsNotificationsRoute =
   AppSettingsNotificationsRouteImport.update({
     id: '/notifications',
@@ -995,11 +1000,6 @@ const AppSettingsNotificationsRoute =
 const AppSettingsPrivacyRoute = AppSettingsPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const AppSettingsMailkeyRoute = AppSettingsMailkeyRouteImport.update({
-  id: '/mailkey',
-  path: '/mailkey',
   getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
@@ -1252,9 +1252,9 @@ export interface FileRoutesByFullPath {
   '/app/settings/appearance': typeof AppSettingsAppearanceRoute
   '/app/settings/health': typeof AppSettingsHealthRoute
   '/app/settings/history': typeof AppSettingsHistoryRoute
+  '/app/settings/mailkey': typeof AppSettingsMailkeyRoute
   '/app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/app/settings/privacy': typeof AppSettingsPrivacyRoute
-  '/app/settings/mailkey': typeof AppSettingsMailkeyRoute
   '/app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/app/admin/': typeof AppAdminIndexRoute
   '/app/ai/': typeof AppAiIndexRoute
@@ -1424,9 +1424,9 @@ export interface FileRoutesByTo {
   '/app/settings/appearance': typeof AppSettingsAppearanceRoute
   '/app/settings/health': typeof AppSettingsHealthRoute
   '/app/settings/history': typeof AppSettingsHistoryRoute
+  '/app/settings/mailkey': typeof AppSettingsMailkeyRoute
   '/app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/app/settings/privacy': typeof AppSettingsPrivacyRoute
-  '/app/settings/mailkey': typeof AppSettingsMailkeyRoute
   '/app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/app/admin': typeof AppAdminIndexRoute
   '/app/ai': typeof AppAiIndexRoute
@@ -1608,9 +1608,9 @@ export interface FileRoutesById {
   '/app/settings/appearance': typeof AppSettingsAppearanceRoute
   '/app/settings/health': typeof AppSettingsHealthRoute
   '/app/settings/history': typeof AppSettingsHistoryRoute
+  '/app/settings/mailkey': typeof AppSettingsMailkeyRoute
   '/app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/app/settings/privacy': typeof AppSettingsPrivacyRoute
-  '/app/settings/mailkey': typeof AppSettingsMailkeyRoute
   '/app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/app/admin/': typeof AppAdminIndexRoute
   '/app/ai/': typeof AppAiIndexRoute
@@ -1793,9 +1793,9 @@ export interface FileRouteTypes {
     | '/app/settings/appearance'
     | '/app/settings/health'
     | '/app/settings/history'
+    | '/app/settings/mailkey'
     | '/app/settings/notifications'
     | '/app/settings/privacy'
-    | '/app/settings/mailkey'
     | '/app/settings/workspace'
     | '/app/admin/'
     | '/app/ai/'
@@ -1965,9 +1965,9 @@ export interface FileRouteTypes {
     | '/app/settings/appearance'
     | '/app/settings/health'
     | '/app/settings/history'
+    | '/app/settings/mailkey'
     | '/app/settings/notifications'
     | '/app/settings/privacy'
-    | '/app/settings/mailkey'
     | '/app/settings/workspace'
     | '/app/admin'
     | '/app/ai'
@@ -2148,9 +2148,9 @@ export interface FileRouteTypes {
     | '/app/settings/appearance'
     | '/app/settings/health'
     | '/app/settings/history'
+    | '/app/settings/mailkey'
     | '/app/settings/notifications'
     | '/app/settings/privacy'
-    | '/app/settings/mailkey'
     | '/app/settings/workspace'
     | '/app/admin/'
     | '/app/ai/'
@@ -3351,6 +3351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsHistoryRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/app/settings/mailkey': {
+      id: '/app/settings/mailkey'
+      path: '/mailkey'
+      fullPath: '/app/settings/mailkey'
+      preLoaderRoute: typeof AppSettingsMailkeyRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/app/settings/notifications': {
       id: '/app/settings/notifications'
       path: '/notifications'
@@ -3363,13 +3370,6 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/app/settings/privacy'
       preLoaderRoute: typeof AppSettingsPrivacyRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/app/settings/mailkey': {
-      id: '/app/settings/mailkey'
-      path: '/mailkey'
-      fullPath: '/app/settings/mailkey'
-      preLoaderRoute: typeof AppSettingsMailkeyRouteImport
       parentRoute: typeof AppSettingsRoute
     }
     '/app/settings/workspace': {
@@ -3690,9 +3690,9 @@ interface AppSettingsRouteChildren {
   AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
   AppSettingsHealthRoute: typeof AppSettingsHealthRoute
   AppSettingsHistoryRoute: typeof AppSettingsHistoryRoute
+  AppSettingsMailkeyRoute: typeof AppSettingsMailkeyRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsPrivacyRoute: typeof AppSettingsPrivacyRoute
-  AppSettingsMailkeyRoute: typeof AppSettingsMailkeyRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
@@ -3702,9 +3702,9 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
   AppSettingsHealthRoute: AppSettingsHealthRoute,
   AppSettingsHistoryRoute: AppSettingsHistoryRoute,
+  AppSettingsMailkeyRoute: AppSettingsMailkeyRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsPrivacyRoute: AppSettingsPrivacyRoute,
-  AppSettingsMailkeyRoute: AppSettingsMailkeyRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
