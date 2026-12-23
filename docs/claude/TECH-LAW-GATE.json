@@ -23218,6 +23218,90 @@
    "must": "const aiAddress = sub === \"ai\";",
    "status": "ok",
    "why": "Max Settings Center v4 V4-34 RE-POINTED by his 24 Dec 2026 04:30 word: AI is never part of the awam workspace, no AI tab, the old AI address opens Personal"
+  },
+  {
+   "id": "BL-AWAM-AUTH-526",
+   "file": "src/lib/max-mail-alerts.ts",
+   "must": "export function decideAlert(",
+   "status": "ok",
+   "why": "O-83 new mail alerts follow Focus, pause, quiet hours, Only VIPs, repeat senders (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-527",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "{isMax ? <MaxMailAlerts /> : null}",
+   "status": "ok",
+   "why": "O-83 alerts mounted on Business Max, refreshed by the live mail event (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-528",
+   "file": "src/lib/max-mail-alerts.ts",
+   "must": "return { show, sound: show && isOnText(i.s[\"notify.sound\"] ?? \"false\") };",
+   "status": "ok",
+   "why": "O-83 new mail sound only when the person turned it on (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-529",
+   "file": "docs/cursor-work/sql/E271_mail_retention_read_receipts.sql",
+   "must": "create or replace function public.mail_retention_sweep271(p_apply boolean default false",
+   "status": "ok",
+   "why": "O-84 retention door, dry run by default, Trash only (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-530",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "pub async fn retention_loop()",
+   "status": "ok",
+   "why": "O-84 retention timer every six hours in the Rust engine (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-531",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "tokio::spawn(dnsauth_glue::retention_loop());",
+   "status": "ok",
+   "why": "O-84 the installer starts the retention timer (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-532",
+   "file": "server/rust/deliver_bin.rs",
+   "must": "\"disposition-notification-to\": hs(\"disposition-notification-to\"),",
+   "status": "ok",
+   "why": "O-85 the incoming mail program keeps the read receipt request (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-533",
+   "file": "docs/cursor-work/sql/E271_mail_retention_read_receipts.sql",
+   "must": "create or replace function public.mail_receipt_allowed271(",
+   "status": "ok",
+   "why": "O-85 a receipt only to the sender and only when on (RFC 8098) (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-534",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "pub fn read_receipt_mail(",
+   "status": "ok",
+   "why": "O-85 the RFC 8098 report built from checked values (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-535",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "async fn receipts_send(",
+   "status": "ok",
+   "why": "O-85 the engine sends due receipts through the local mail server and marks them once (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-536",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "useEffect(() => sendDueReceipts(pathname), [pathname]);",
+   "status": "ok",
+   "why": "O-85 asked once when a conversation is opened, every package (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-537",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "SKIP_MAIL_DELIVER",
+   "status": "ok",
+   "why": "the incoming mail program installs inside the ONE web line (tests, build, test mail, rollback) (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, fix 2 to 4 now)"
   }
  ]
 }

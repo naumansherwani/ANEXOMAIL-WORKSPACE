@@ -46,3 +46,10 @@ STATE: CODE = in code with a gate id; PLANNED = still to write (no gate id until
 ## Web pages read on 24 Dec 2026 (settings seen, own words, nothing copied)
 Google Clock help, Google Workspace Updates 25 Sep 2026 (three time zones in Calendar), Slack time zone help, Huawei dual clocks, Outlook time zone and calendar settings, Apple date and time (HT203483),
 Google Calendar settings, Huawei eye comfort and privacy pages, iPhone notifications and Focus guides, Android Modes and Digital Wellbeing help. 10 searches, 14 useful pages.
+
+## 24 Dec 2026 04:5x, his word "EK BHI LOVBALE KA CODE BUN PE NAHI HOGA ... 2 SE 4 ... FIX CHAIYE": the settings that did nothing get their real effect
+| V4-35 | O-83 Quiet hours, Only VIPs, new mail sound, pause and Focus decide the new mail notice (src/lib/max-mail-alerts.ts, MaxMailAlerts.tsx) | CODE | BL-AWAM-AUTH-526..528 |
+| V4-36 | O-84 Retention window moves old conversations to Trash (SQL docs/cursor-work/sql/E271_mail_retention_read_receipts.sql, Rust retention_loop) | CODE | BL-AWAM-AUTH-529..531 |
+| V4-37 | O-85 Read receipts sent only on request, only to the sender, only when on (E271, deliver_bin, mail.receipts.send) | CODE | BL-AWAM-AUTH-532..536 |
+| V4-38 | The incoming mail program installs inside the one web line | CODE | BL-AWAM-AUTH-537 |
+

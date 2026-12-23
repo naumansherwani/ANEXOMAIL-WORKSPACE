@@ -320,6 +320,35 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     fi
     echo "TIME awam-edge (seconds): $((SECONDS - T_AE_START))"
   fi
+  # E271 MAIL DELIVER (his 24 Dec 2026 04:36 word: no Lovable setting may do nothing, one WEB line for everything): the incoming-mail program (server/rust/deliver_bin.rs) keeps the
+  # read-receipt request header so the Read receipts setting gets its real effect. rust-deliver-install.sh from origin/main runs ONLY when deliver_bin.rs, imip_core.rs or that installer
+  # changed (marker holds one sha1, no secret): unit tests first (a failure changes nothing), one build, two test deliveries to registered test names, Postfix untouched when it is already
+  # on Rust, rollback on failure. It never changes this script's exit code. SKIP_MAIL_DELIVER=1 skips it.
+  if [ -z "${SKIP_MAIL_DELIVER:-}" ]; then
+    DMARK="${MAIL_DELIVER_MARK:-/var/lib/anexomail/mail-deliver-installed.tree}"
+    dtree="$({ for f in server/rust/deliver_bin.rs server/rust/imip_core.rs docs/cursor-work/server/rust-deliver-install.sh; do git -C "$W" rev-parse "origin/main:$f" 2>/dev/null </dev/null; done; } | sha1sum | cut -c1-40)"
+    dhave="$(cat "$DMARK" 2>/dev/null </dev/null)"
+    T_MD_START=$SECONDS
+    if [ "$dtree" = "$dhave" ]; then
+      echo "== MAIL DELIVER: already same (${dtree:0:12}), kuch install nahi karna"
+    else
+      echo "== MAIL DELIVER: aane wali mail ka program badla (${dhave:0:12} -> ${dtree:0:12}), isi line mein update ho raha hai (tests, build, test mail, rollback)"
+      DS="$(mktemp)"
+      if git -C "$W" show "origin/main:docs/cursor-work/server/rust-deliver-install.sh" >"$DS" 2>/dev/null && [ -s "$DS" ]; then
+        dout="$(REPO="$W" bash "$DS" 2>&1 </dev/null)"; drc=$?
+        echo "$dout" | tail -10
+        if [ "$drc" -eq 0 ]; then
+          mkdir -p "$(dirname "$DMARK")" 2>/dev/null; printf '%s\n' "$dtree" >"$DMARK" 2>/dev/null
+        else
+          echo "!! MAIL DELIVER FAIL (rc=$drc): purana program wapas ya chhua nahi gaya, mail chalti rahi; upar ki lines Claude ko bhejein. Web install khud theek hai."
+        fi
+      else
+        echo "!! MAIL DELIVER: installer origin/main se nahi aaya, chhod diya (web install khud theek hai)"
+      fi
+      rm -f "$DS"
+    fi
+    echo "TIME mail-deliver (seconds): $((SECONDS - T_MD_START))"
+  fi
   # ORG-S2 (phase BL-AWAM-ORG, his 11 Dec 2026 words: S2 shuru kero; the head signer is inside the Rust step above, the witness is its own program): org-witness-install.sh from origin/main runs ONLY when the
   # witness sources, the four shared Rust files or the installer changed (marker holds a git tree id, no secret): tests first, one build, own system user, keys and token made once (never printed), registration with
   # PUBLIC values only, hardened systemd unit, proof. It writes NO data into any company (no fake rows, ever). It never changes this script's exit code. SKIP_ORG_WITNESS=1 skips it.

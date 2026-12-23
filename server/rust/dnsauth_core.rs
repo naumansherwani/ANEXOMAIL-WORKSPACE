@@ -388,6 +388,35 @@ pub fn welcome_mail(from: &str, to: &str, display: &str, message_id: &str, epoch
     Some(m)
 }
 
+/// E271 (24 Dec 2026): a read receipt (RFC 8098 Message Disposition Notification, multipart/report). Sent ONLY when the sender asked for it and the
+/// reader turned Read receipts on (SQL mail_receipt_due271 decides both). Headers ASCII only from checked values; the subject is cleaned to one line.
+/// None when an address or a message id has a wrong shape.
+pub fn read_receipt_mail(from: &str, to: &str, orig_msgid: &str, subject: &str, new_msgid: &str, epoch: i64) -> Option<String> {
+    let orig = orig_msgid.trim().trim_start_matches('<').trim_end_matches('>');
+    if !header_addr_ok(from) || !header_addr_ok(to) || !header_addr_ok(new_msgid) || !header_addr_ok(orig) {
+        return None;
+    }
+    let subj: String = one_line(subject, 160).chars().filter(|c| c.is_ascii() && !c.is_ascii_control()).collect();
+    let b = format!("anx-mdn-{}", &new_msgid.split('@').next().unwrap_or("x").chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>());
+    let mut m = String::new();
+    m.push_str(&format!("From: <{}>\r\n", from));
+    m.push_str(&format!("To: <{}>\r\n", to));
+    m.push_str(&format!("Subject: Read: {}\r\n", if subj.is_empty() { "your message".to_string() } else { subj }));
+    m.push_str(&format!("Message-ID: <{}>\r\n", new_msgid));
+    m.push_str(&format!("In-Reply-To: <{}>\r\nReferences: <{}>\r\n", orig, orig));
+    m.push_str(&format!("Date: {}\r\n", rfc5322_date(epoch)));
+    m.push_str("MIME-Version: 1.0\r\nAuto-Submitted: auto-replied\r\n");
+    m.push_str(&format!("Content-Type: multipart/report; report-type=disposition-notification; boundary=\"{}\"\r\n\r\n", b));
+    m.push_str(&format!("--{}\r\nContent-Type: text/plain; charset=\"UTF-8\"\r\n\r\nYour message was opened by {}.\r\n\r\n", b, from));
+    m.push_str(&format!("--{}\r\nContent-Type: message/disposition-notification\r\n\r\n", b));
+    m.push_str("Reporting-UA: anexomail.com; ANEXOMAIL\r\n");
+    m.push_str(&format!("Final-Recipient: rfc822; {}\r\n", from));
+    m.push_str(&format!("Original-Message-ID: <{}>\r\n", orig));
+    m.push_str("Disposition: manual-action/MDN-sent-manually; displayed\r\n\r\n");
+    m.push_str(&format!("--{}--\r\n", b));
+    Some(m)
+}
+
 /// SMTP dot-stuffing (RFC 5321 4.5.2): a body line that starts with a dot gets one more dot; the end mark is added by the sender.
 pub fn dot_stuffed(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len() + 16);
@@ -909,5 +938,20 @@ mod tests {
         assert!(company_seal_text(org, 3, &r, &h, 9, "C", &l5).is_none());
         assert!(company_seal_text(org, 3, &r, &h, 9, &l, &"D".repeat(128)).is_none());
         assert!(company_seal_text("x", 3, &r, &h, 9, &l, &l5).is_none());
+    }
+}
+
+#[cfg(test)]
+mod e271_receipt_tests {
+    use super::*;
+    #[test]
+    fn read_receipt_is_an_rfc8098_report_and_refuses_bad_shapes() {
+        let m = read_receipt_mail("me@co.com", "a@b.com", "<orig1@b.com>", "Hello\r\nBcc: x@y.z", "r1@anexomail.com", 0).unwrap();
+        assert!(m.contains("report-type=disposition-notification"));
+        assert!(m.contains("Original-Message-ID: <orig1@b.com>"));
+        assert!(m.contains("Disposition: manual-action/MDN-sent-manually; displayed"));
+        assert!(!m.contains("\r\nBcc:"), "a header can not be injected through the subject");
+        assert!(read_receipt_mail("me@co.com", "a@b.com", "", "s", "r1@anexomail.com", 0).is_none());
+        assert!(read_receipt_mail("me@co.com", "a<b>@b.com", "o@b.com", "s", "r1@anexomail.com", 0).is_none());
     }
 }

@@ -233,6 +233,7 @@ src/components/app/ConfirmButton.tsx
 src/components/app/CrossPlatformBar.tsx
 src/components/app/FeatureGate.tsx
 src/components/app/HScroll.tsx
+src/components/app/MaxMailAlerts.tsx
 src/components/app/MaxPageFrame.tsx
 src/components/app/MaxSkin.tsx
 src/components/app/MobileNav.tsx
@@ -746,6 +747,7 @@ src/lib/mail-predict.ts
 src/lib/mail-rail-actions-0736.test.ts
 src/lib/mail-read-pure.test.ts
 src/lib/mail-read-pure.ts
+src/lib/mail-receipts.ts
 src/lib/mail-rpc.test.ts
 src/lib/mail-security-badges.ts
 src/lib/mail-thread.test.ts
@@ -763,6 +765,8 @@ src/lib/max-key-directory.test.ts
 src/lib/max-key-directory.ts
 src/lib/max-look-prefs.test.ts
 src/lib/max-look-prefs.ts
+src/lib/max-mail-alerts.test.ts
+src/lib/max-mail-alerts.ts
 src/lib/max-mailbox.test.ts
 src/lib/max-mailbox.ts
 src/lib/max-mode.ts

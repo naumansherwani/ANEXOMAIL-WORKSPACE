@@ -586,6 +586,7 @@ docs/cursor-work/sql/CHECK_E267.sql
 docs/cursor-work/sql/CHECK_E268.sql
 docs/cursor-work/sql/CHECK_E269.sql
 docs/cursor-work/sql/CHECK_E270.sql
+docs/cursor-work/sql/CHECK_E271.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -724,6 +725,7 @@ docs/cursor-work/sql/E267_max_dashboard_top.sql
 docs/cursor-work/sql/E268_settings_lovable_supersede.sql
 docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql
 docs/cursor-work/sql/E270_max_settings_center.sql
+docs/cursor-work/sql/E271_mail_retention_read_receipts.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1285,6 +1287,7 @@ src/components/app/ConfirmButton.tsx
 src/components/app/CrossPlatformBar.tsx
 src/components/app/FeatureGate.tsx
 src/components/app/HScroll.tsx
+src/components/app/MaxMailAlerts.tsx
 src/components/app/MaxPageFrame.tsx
 src/components/app/MaxSkin.tsx
 src/components/app/MobileNav.tsx
@@ -1792,6 +1795,7 @@ src/lib/mail-predict.ts
 src/lib/mail-rail-actions-0736.test.ts
 src/lib/mail-read-pure.test.ts
 src/lib/mail-read-pure.ts
+src/lib/mail-receipts.ts
 src/lib/mail-rpc.test.ts
 src/lib/mail-security-badges.ts
 src/lib/mail-thread.test.ts
@@ -1809,6 +1813,8 @@ src/lib/max-key-directory.test.ts
 src/lib/max-key-directory.ts
 src/lib/max-look-prefs.test.ts
 src/lib/max-look-prefs.ts
+src/lib/max-mail-alerts.test.ts
+src/lib/max-mail-alerts.ts
 src/lib/max-mailbox.test.ts
 src/lib/max-mailbox.ts
 src/lib/max-mode.ts

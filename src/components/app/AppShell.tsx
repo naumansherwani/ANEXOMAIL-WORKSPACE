@@ -42,6 +42,8 @@ import { LanguagePicker } from "@/components/site/LanguagePicker";
 import { ReminderWatcher } from "@/components/app/calendar/ReminderWatcher";
 import { CommandPalette, useCommandPalette } from "@/components/app/CommandPalette";
 import { ChatRailLink } from "@/components/app/chat/ChatRailLink";
+import { MaxMailAlerts } from "@/components/app/MaxMailAlerts";
+import { sendDueReceipts } from "@/lib/mail-receipts";
 import { MaxSkin, MaxTile } from "@/components/app/MaxSkin";
 import { isMaxSkin } from "@/lib/max-skin-pure";
 import { maxFrameFor } from "@/lib/max-page-frame";
@@ -128,6 +130,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // F3 (his 17 Dec 2026 00:38 word): remember the working page, so after an upgrade the person lands back on it.
   useEffect(() => rememberWorkPage(pathname), [pathname]);
+  // SQL E271: a read receipt goes only when the person turned it on and the sender asked for it (the database decides)
+  useEffect(() => sendDueReceipts(pathname), [pathname]);
   const navigate = useNavigate();
   const { session, organisation, refresh, signOut } = useAuth();
   useLiveEvents(); // B4: one shared WebTransport push connection for every plan and account kind
@@ -259,6 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <TouchScrollbar />
       <FxAmbient plan={billed} />
       {isMax ? <MaxSkin /> : null}
+      {isMax ? <MaxMailAlerts /> : null}
       {isBusinessSkin(billed) ? <BusinessSkin plan={billed} /> : null}
       {basicProLook ? <BasicProSkin plan={billed} /> : null}
       {premiumLook ? <PremiumSkin /> : null}

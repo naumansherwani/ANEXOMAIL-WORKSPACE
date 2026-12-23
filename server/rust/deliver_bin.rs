@@ -156,6 +156,8 @@ pub fn build_payload(raw: &[u8], envelope_from: &str, envelope_to: &str) -> Valu
             "to": hs("to"),
             "message-id": hs("message-id"),
             "authentication-results": ar,
+            // E271 (24 Dec 2026): kept so a read receipt can be sent ONLY when the sender asked for one (RFC 8098)
+            "disposition-notification-to": hs("disposition-notification-to"),
         },
     })
 }
@@ -360,6 +362,14 @@ mod tests {
         assert_eq!(v["headers"]["subject"], "=?UTF-8?B?U2FsYW0g8J+Riw==?=");
         assert!(v["body_text"].as_str().unwrap().starts_with("Hi there"));
         assert_eq!(v["body_html"], Value::Null);
+        assert_eq!(v["headers"]["disposition-notification-to"], Value::Null);
+    }
+
+    #[test]
+    fn read_receipt_request_is_kept_for_e271() {
+        let raw = crlf("From: a@x.com\nTo: b@anexomail.com\nDisposition-Notification-To: A <a@x.com>\nSubject: s\n\nbody");
+        let v = build_payload(&raw, "a@x.com", "b@anexomail.com");
+        assert_eq!(v["headers"]["disposition-notification-to"], "A <a@x.com>");
     }
 
     #[test]

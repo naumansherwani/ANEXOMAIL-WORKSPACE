@@ -48,6 +48,8 @@ pub fn owns(proc: &str) -> bool {
         || pqc_watch_owns(proc)
         // 22 Dec 2026 (SQL E262, AW-PQC N4): mail locked with the recipient's own post-quantum key (RFC 9980), Business Premium and Business Max only.
         || pqc_lock_owns(proc)
+        // 24 Dec 2026 (SQL E271, his word: no Lovable setting may do nothing): the read receipt the sender asked for, only when the reader turned it on.
+        || proc == "mail.receipts.send"
         // 23 Dec 2026 (his word: Business Max mailbox demo v3 APPROVED, every older package feature intact): the Max views and label doors.
         // "mail.threads" of every OTHER folder is handed to the old road (mailx) unchanged, word for word.
         || max_owns(proc)
@@ -1250,6 +1252,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     if max_owns(proc) {
         return max_mailbox(proc, &me, input).await;
     }
+    // SQL E271: read receipts. The database decides (the reader's own setting, the sender's own request, once only); the engine sends through the local mail server.
+    if proc == "mail.receipts.send" {
+        return receipts_send(&me.id, &me.email, input).await;
+    }
     // SQL E260: the owner of a mailbox (a plain member) publishes his own key; the database checks owner or manager and the plan itself.
     if pqc_watch_owns(proc) {
         return pqc_watch(proc, &me.org_id, &me.id, input).await;
@@ -1624,6 +1630,62 @@ async fn smtp_cmd(sock: &mut TcpStream, line: &str, want: &[u16]) -> Result<(), 
         Ok(())
     } else {
         Err(format!("{} {}", code, text))
+    }
+}
+
+/// E271: send the read receipts that are due for ONE conversation the reader opened. Never fails the reading: any fault answers sent 0.
+async fn receipts_send(uid: &str, email: &str, input: &Value) -> Resp {
+    let thread = input.get("thread_id").and_then(|v| v.as_str()).unwrap_or("");
+    if thread.len() != 36 || !thread.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
+        return crate::err(StatusCode::BAD_REQUEST, "bad_request", "thread_id is needed").into_response();
+    }
+    let due = match crate::sb_rpc("mail_receipt_due271", json!({ "p_user": uid, "p_thread": thread })).await {
+        Ok(v) => v,
+        Err(_) => return axum::Json(json!({ "ok": true, "sent": 0, "ready": false })).into_response(),
+    };
+    let mut sent = 0;
+    for d in due.get("due").and_then(|v| v.as_array()).cloned().unwrap_or_default() {
+        let row = d.get("message_row").and_then(|v| v.as_str()).unwrap_or("");
+        let to = d.get("to").and_then(|v| v.as_str()).unwrap_or("");
+        let orig = d.get("message_id").and_then(|v| v.as_str()).unwrap_or("");
+        let subj = d.get("subject").and_then(|v| v.as_str()).unwrap_or("");
+        let mid = format!("mdn-{}@anexomail.com", row.replace('-', ""));
+        let Some(raw) = dc::read_receipt_mail(email, to, orig, subj, &mid, std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)) else { continue };
+        if company_smtp_send(email, to, &raw).await.is_ok() {
+            let _ = crate::sb_rpc("mail_receipt_mark271", json!({ "p_user": uid, "p_message_row": row })).await;
+            sent += 1;
+        }
+    }
+    axum::Json(json!({ "ok": true, "sent": sent })).into_response()
+}
+
+/// E271: the retention window the company OWNER chose. Every six hours the engine moves conversations older than the window to Trash
+/// (never deletes, never starred, never Spam, Drafts or Trash) through ONE SQL door. MAIL_RETENTION_TIMER=off switches it off.
+pub async fn retention_loop() {
+    if std::env::var("MAIL_RETENTION_TIMER").map(|v| v == "off").unwrap_or(false) {
+        eprintln!("[mail] retention timer OFF by MAIL_RETENTION_TIMER");
+        return;
+    }
+    let mut tick = tokio::time::interval(Duration::from_secs(6 * 3600));
+    tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut warned = false;
+    loop {
+        tick.tick().await;
+        match crate::sb_rpc("mail_retention_sweep271", json!({ "p_apply": true, "p_limit": 500 })).await {
+            Ok(v) => {
+                warned = false;
+                let n = v.get("moved").and_then(|x| x.as_i64()).unwrap_or(0);
+                if n > 0 {
+                    eprintln!("[mail] retention: moved {} conversations to Trash in {} companies", n, v.get("companies").and_then(|x| x.as_i64()).unwrap_or(0));
+                }
+            }
+            Err(e) => {
+                if !warned {
+                    eprintln!("[mail] retention round failed (SQL E271 installed?): {}", e.chars().take(200).collect::<String>());
+                    warned = true;
+                }
+            }
+        }
     }
 }
 

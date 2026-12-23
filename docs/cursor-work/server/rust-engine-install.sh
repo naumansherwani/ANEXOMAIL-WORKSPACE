@@ -153,7 +153,12 @@ CFG={
  # device: procs khaali JAAN-BOOJH kar — chat arm mein wohi naam hain (dead fallback rehta hai); yeh module unhein chat gate se PEHLE har plan ke liye pakadta hai.
  "device": {"public": False, "label": "device",    "procs": []},
  # dnsauth (D2): `mail.domains.verify` ko mail dispatch se PEHLE pakadta hai (authoritative NS); main.rs wala DoH arm dead fallback.
- "dnsauth": {"public": False, "label": "dnsauth",   "procs": [], "need_mods": ["pqcsig_core", "pqclock_core"]},
+ "dnsauth": {"public": False, "label": "dnsauth",   "procs": [], "need_mods": ["pqcsig_core", "pqclock_core"],
+           # E271 (24 Dec 2026): the mail retention timer (MAIL_RETENTION_TIMER=off switches it off); moves old conversations to Trash through ONE SQL door
+           "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // E271 — mail retention timer: the company owner's window, Trash only, through SQL E271\n    tokio::spawn(dnsauth_glue::retention_loop());\n',
+              'main: mail retention timer', 'dnsauth_glue::retention_loop')]},
  # security (E39): Security page sach — auth.sessions / device_vault / audit log / live TLS. Pehle E39 SQL chalayen.
  "security": {"public": False, "label": "security",  "procs": ['"security.dashboard"','"security.sessions"']},
  # export (G36): asli data export (ZIP stream) + apni integrity halat. Extra HTTP route: GET /file/account-export?t=<ticket> (/file/download ke baad). SQL E44 PEHLE.
