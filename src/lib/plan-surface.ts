@@ -647,3 +647,8 @@ export function showPremiumDashClock(plan: unknown): boolean {
   return plan === "business_premium";
 }
 
+/** The Business Max dashboard clock (his 23 Dec 2026 05:02 word, demo approved): only Business Max, in its own sapphire design. */
+export function showMaxDashClock(plan: unknown): boolean {
+  return plan === "business_max";
+}
+

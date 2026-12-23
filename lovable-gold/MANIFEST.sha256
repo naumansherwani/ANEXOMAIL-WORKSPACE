@@ -354,8 +354,9 @@ b5df10f127e2478568de49a78234865a54964cb3f4289d9cec9d8ac810052987  awam/src/compo
 7900708057ed61e829c3bcabf14eff64a3616a8cbea42b9a52dcad23fa6c1aac  awam/src/components/app/dashboard/DashClock.tsx
 9a4b34aa06181ceab370d9ebe90870ac4237802f7b08bfafc9edae2d5a44a223  awam/src/components/app/dashboard/DashboardCard.tsx
 83420c5510bd551354321a8c8aed2d083b2a072c9e70fe131e3fdcf19058b40e  awam/src/components/app/dashboard/ExpiryWatch.tsx
-d9b8d1afba41f1726af2ed053d5b0dbf9486c9035e38137ca5be5220c5c680ed  awam/src/components/app/dashboard/Greeting.tsx
+829b3740cc70cb67cace264e3148b052b0f53aebb71f825e887ab8b10a5ea3ad  awam/src/components/app/dashboard/Greeting.tsx
 348bffc1d47931c92d70ce608b52d06c1e656f577cd4e16f0fcb8a1ac0943fd8  awam/src/components/app/dashboard/InstallHint.tsx
+fec7738ecbe7cc29990d9574ab5907cbe14ac416f3a135afe3c9d1e0246c74fb  awam/src/components/app/dashboard/MaxDashClock.tsx
 38423b0d1ff0944f29f363a4de8dd4271209261e16a74edc676006752120ded4  awam/src/components/app/dashboard/MaxLauncher.tsx
 2a7d71371f668df4df9438d3fb9dcfeb880b38cfa8a9aae3742396c75fd15586  awam/src/components/app/dashboard/Panels.tsx
 0c163d1689866631aa7bbd6399b31b57ec52a83fbe576dcd122eb35976b244f4  awam/src/components/app/dashboard/PremiumDashClock.tsx
@@ -760,13 +761,13 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 c339d3e0f7a35fa443e4f7080258c4682907cb2656f42b5aa02de9f232263f7f  awam/src/lib/max-compose-window.ts
 2b2cf77bd04ddce3183d0199cfb0566e14e2c082180e1b677c832c8d364b9a63  awam/src/lib/max-dashboard-pure.test.ts
 ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
-a94c417f50eea9077935e8333fd11bf49d21255bb2ca5f0bcc0844235545eb14  awam/src/lib/max-look-prefs.test.ts
-3b86e7292e9dff400ca594cd4512e726d2a4f9439fcb99d1ccaef236129d4091  awam/src/lib/max-look-prefs.ts
+f32113a8a6ca69af2cbfcfdc3b39aa07bf2aa2afcfce541feb376fc3dc7b231e  awam/src/lib/max-look-prefs.test.ts
+0538a4d94cd65ac5d088b9379713e4a187ecfa283109d32789e9e0c1d5e51e87  awam/src/lib/max-look-prefs.ts
 bddb6cc132c398e6cb47ccfb27ee21dd53230016c5e403521ff01a990365140f  awam/src/lib/max-mailbox.test.ts
 fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/max-mailbox.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
-54a3254aeff7d22a903d1500583603207d18f776b1b423f0acf30c15454a494a  awam/src/lib/max-skin-pure.test.ts
-ba0d0273fead18c8002e4c492ab21989fb7aafc0e6e5a498c49694892c25eb50  awam/src/lib/max-skin-pure.ts
+ad142f059661688a4dc8896d7eb265fd58d82ab3f6bad9b885a644612a7538ba  awam/src/lib/max-skin-pure.test.ts
+c130874a42433744d206f95ce0483dbca5cafefb6a7d9d26d90d392f557328b7  awam/src/lib/max-skin-pure.ts
 0d4af9dd20e9eb019a2d1effc7b376a5f0b25458802d34b6e04e985637a81c63  awam/src/lib/meeting-record.test.ts
 7c95ea10a371339bbb43a1f37d1d600543d5033459573aaeb97e81961e96d93a  awam/src/lib/meeting-record.ts
 891244cee18a2821e0dc14e1bd7c38deeb369dafbdf738bacd2075981db19bdf  awam/src/lib/migration-report.ts
@@ -808,7 +809,7 @@ fc89447bd124494e548eed2d74a201d0792155a13cc7fd2b19d5846ecc622bc6  awam/src/lib/p
 bb086875e7c9c8ac1bcf90132eb60bb33d2c5da028656f4b372921f6d1e1f57e  awam/src/lib/plan-setup.test.ts
 60402612d9864928ee0dd6bf862cb554e85395626efdcd7172bc440848ba4ef5  awam/src/lib/plan-setup.ts
 af595d473141a95424968fbb7d5dd8fa154f88ed0c828847d0c234486c007e72  awam/src/lib/plan-surface.test.ts
-b5ce6754586c450a07cf9982cd53061ed4cb8c46f33ccf308bcf597038ab7f95  awam/src/lib/plan-surface.ts
+8a239b74b284fe104b7a74bea027786803d782e7e6847986b56cd75882195486  awam/src/lib/plan-surface.ts
 e21de1782a10ccf2209f68927ddf01e4f8cbdcc8b72007d8f211f8cebf201841  awam/src/lib/plan-transfer-pool.test.ts
 7f082595d7c6ed3c8789a85362ed347d996028eeb98a7e7a1f4e49e30305eb69  awam/src/lib/plan-user-badge.test.ts
 5491d46ea0f99ba77aa89a7a2da9cd2845dbf944d54afbc1ffe5ba2d3cd02c79  awam/src/lib/plans.ts

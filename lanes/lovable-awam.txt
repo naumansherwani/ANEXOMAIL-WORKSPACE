@@ -340,6 +340,7 @@ src/components/app/dashboard/DashboardCard.tsx
 src/components/app/dashboard/ExpiryWatch.tsx
 src/components/app/dashboard/Greeting.tsx
 src/components/app/dashboard/InstallHint.tsx
+src/components/app/dashboard/MaxDashClock.tsx
 src/components/app/dashboard/MaxLauncher.tsx
 src/components/app/dashboard/Panels.tsx
 src/components/app/dashboard/PremiumDashClock.tsx

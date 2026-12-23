@@ -22,7 +22,7 @@ function fakeEl() {
 
 describe("Business Max look switches (Settings > Appearance)", () => {
   test("everything is on by default, and every item has a plain label and a hint", () => {
-    expect(defaultMaxLook()).toEqual({ light: true, glow: true, tiles: true });
+    expect(defaultMaxLook()).toEqual({ light: true, glow: true, tiles: true, rail: true });
     expect(MAX_LOOK_FEATURES.map((f) => f.key).sort()).toEqual([...MAX_LOOK_KEYS].sort());
     for (const f of MAX_LOOK_FEATURES) {
       expect(f.label.length).toBeGreaterThan(5);
@@ -34,18 +34,18 @@ describe("Business Max look switches (Settings > Appearance)", () => {
     expect(parseMaxLook(null)).toEqual(defaultMaxLook());
     expect(parseMaxLook("not json")).toEqual(defaultMaxLook());
     expect(parseMaxLook('{"light":"no","glow":1}')).toEqual(defaultMaxLook());
-    expect(parseMaxLook('{"light":false,"tiles":false}')).toEqual({ light: false, glow: true, tiles: false });
+    expect(parseMaxLook('{"light":false,"tiles":false}')).toEqual({ light: false, glow: true, tiles: false, rail: true });
   });
 
   test("only a switched-off item is painted on <html>, and clearing removes all of them", () => {
     const el = fakeEl();
-    paintMaxLook({ light: false, glow: true, tiles: false }, el);
+    paintMaxLook({ light: false, glow: true, tiles: false, rail: true }, el);
     expect(el.a.get(MAX_LOOK_ATTR.light)).toBe("off");
     expect(el.a.has(MAX_LOOK_ATTR.glow)).toBe(false);
     expect(el.a.get(MAX_LOOK_ATTR.tiles)).toBe("off");
     paintMaxLook(defaultMaxLook(), el);
     expect(el.a.size).toBe(0);
-    paintMaxLook({ light: false, glow: false, tiles: false }, el);
+    paintMaxLook({ light: false, glow: false, tiles: false, rail: false }, el);
     clearMaxLook(el);
     expect(el.a.size).toBe(0);
   });

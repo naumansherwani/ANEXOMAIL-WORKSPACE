@@ -51,7 +51,7 @@ export const MAX_SKIN_TOKENS: Readonly<Record<string, string>> = {
 
 /** The user's own switches (Settings > Appearance: graphics off, calm mode, no motion) stop the moving layers, as they do for the ambient edge. */
 /** The three Max look switches in Settings > Appearance (device only): one attribute each on <html>, value "off" when switched off. */
-export const MAX_LOOK_ATTR = { light: "data-axmx-light", glow: "data-axmx-glow", tiles: "data-axmx-tiles" } as const;
+export const MAX_LOOK_ATTR = { light: "data-axmx-light", glow: "data-axmx-glow", tiles: "data-axmx-tiles", rail: "data-axmx-rail" } as const;
 
 export const MAX_SKIN_OFF_SWITCHES = [`html[data-ax-fx="off"]`, `html[data-ax-calm]`, `html[data-ax-motion="none"]`, `html[data-ax-motion="reduced"]`] as const;
 
@@ -89,7 +89,9 @@ export function maxSkinCss(): string {
     // HIS WORD 23 Dec 2026 02:5x (photo): the bottom colours hurt the eyes. Hub pattern (DeskShell .dsk-glow): the ambient light lies BEHIND
     // the content (z-index -1, no blend over text), the amber is only a soft corner at the bottom right, the violet is quiet; colours unchanged.
     `${SCOPE}{background:transparent}`,
-    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;opacity:1;background:radial-gradient(42% 42% at 18% 22%,rgba(95,168,255,.55),transparent 70%),radial-gradient(34% 34% at 82% 12%,rgba(156,203,255,.30),transparent 70%),radial-gradient(44% 40% at 62% 78%,rgba(109,91,208,.50),transparent 70%),radial-gradient(30% 26% at 8% 88%,rgba(47,111,208,.45),transparent 70%);filter:saturate(1.15);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
+    `${SCOPE}::after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;opacity:1;background:radial-gradient(42% 42% at 18% 22%,rgba(95,168,255,.55),transparent 70%),radial-gradient(34% 34% at 82% 12%,rgba(156,203,255,.30),transparent 70%),radial-gradient(44% 40% at 62% 78%,rgba(109,91,208,.18),transparent 70%),radial-gradient(30% 26% at 8% 88%,rgba(47,111,208,.45),transparent 70%);filter:saturate(1.05);will-change:transform;animation:axmx-drift 22s ease-in-out infinite alternate}`,
+    // his 23 Dec 05:02 word (demo AWAM-MAX-CLOCK-RAIL-VIOLET approved): the violet above is soft (.18), and the sidebar edge carries its light
+    ...maxRailCss(),
     `${SCOPE} .ax-fx-blob{opacity:.14}`,
     `${SCOPE} .ax-fx-edge{opacity:.32}`,
     `@keyframes axmx-run{from{background-position:-56% 0,0 0}to{background-position:156% 0,0 0}}`,
@@ -111,6 +113,29 @@ export function maxSkinCss(): string {
     // a solid footer with the blue Send button. Every compose feature stays exactly as it is; only the look changes.
     ...maxComposeCss(),
   ].join("\n");
+}
+
+/**
+ * The light on the sidebar edge and the pulse of the dashboard clock dot, Business Max colours (approved demo, his 23 Dec 2026 05:02 word).
+ * Max's own values and names (--axmx*, axmx-*); it stops with Reduce motion, the Settings motion switches and its own switch.
+ */
+export const MAX_CLOCK = { ice: "#9CCBFF", sky: "#5FA8FF", core: "#2F6FD0", amber: "#FFAA46" } as const;
+export const MAX_CLOCK_FONT_URL = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&display=swap";
+export function maxRailCss(): string[] {
+  const rail = `${SCOPE} [data-ax-rail]`;
+  return [
+    `@property --axmx1{syntax:'<color>';inherits:true;initial-value:#E6F1FF}`,
+    `@property --axmx2{syntax:'<color>';inherits:true;initial-value:#5FA8FF}`,
+    `@property --axmxg{syntax:'<color>';inherits:true;initial-value:rgba(95,168,255,.32)}`,
+    `@keyframes axmx-rail{0%{background-position:0 0,0 0;--axmx1:#E6F1FF;--axmx2:#9CCBFF;--axmxg:rgba(156,203,255,.30)}35%{--axmx1:#CFE4FF;--axmx2:#5FA8FF;--axmxg:rgba(95,168,255,.34)}65%{--axmx1:#BFD8FF;--axmx2:#2F6FD0;--axmxg:rgba(47,111,208,.34)}100%{background-position:0 100%,0 0;--axmx1:#FFE2BF;--axmx2:#FFAA46;--axmxg:rgba(255,170,70,.30)}}`,
+    `${rail}{position:relative;isolation:isolate}`,
+    `${rail}::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;z-index:2;pointer-events:none;opacity:.62;background:linear-gradient(180deg,transparent,#F4F9FF 30%,var(--axmx1) 45%,var(--axmx2) 70%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#16336B 18%,var(--axmx2) 50%,#16336B 82%,transparent 100%);box-shadow:0 0 8px var(--axmxg),0 0 2px var(--axmx2);animation:axmx-rail 4s ease-in-out infinite alternate}`,
+    `${SCOPE} [data-ax-clock-dot]{animation:axmx-pulse 2s ease-out infinite}`,
+    `@keyframes axmx-pulse{0%{box-shadow:0 0 0 0 rgba(95,168,255,.4)}70%{box-shadow:0 0 0 5px rgba(95,168,255,0)}100%{box-shadow:0 0 0 0 rgba(95,168,255,0)}}`,
+    `@media (prefers-reduced-motion:reduce){${rail}::after,${SCOPE} [data-ax-clock-dot]{animation:none}}`,
+    ...MAX_SKIN_OFF_SWITCHES.map((s) => `${s} ${rail}::after,${s} ${SCOPE} [data-ax-clock-dot]{animation:none}`),
+    `html[${MAX_LOOK_ATTR.rail}="off"] ${rail}::after{display:none}`,
+  ];
 }
 
 /** The Business Max compose window, clean rows like the founder compose (pattern only). Attribute selectors only, Max scope only. */

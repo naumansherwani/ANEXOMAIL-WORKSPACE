@@ -40,7 +40,9 @@ describe("Max look: the switch", () => {
         // his 23 Dec 04:06 word (original demo v4): the thin amber rim on the bottom screen edge, still Max scope only
         sel === `html:has(${scope})::after` ||
         (sel.startsWith(`html:has(${scope})[data-ax-`) && sel.endsWith("::after")) ||
-        /^@keyframes axmx-(run|drift|shine|fly)$/.test(sel) ||
+        /^@keyframes axmx-(run|drift|shine|fly|rail|pulse)$/.test(sel) ||
+        // a custom colour can not be scoped by CSS and paints nothing by itself (his 23 Dec 05:02 word, the sidebar light)
+        /^@property --axmx[12g]$/.test(sel) ||
         sel === "@media (prefers-reduced-motion:reduce)" ||
         // his 23 Dec 01:53 word: the Max compose opens in the middle on tablet and computer (the rule inside is still Max scope only)
         (sel === "@media (min-width:640px)" && rule.includes(`{${scope} [data-ax-compose="overlay"]`)) ||
@@ -235,5 +237,28 @@ describe("his 23 Dec 04:36 word: founder Dual-OS colours on the top bar, storage
     expect(poolPercent(2.5e12)).toBe(1);
     expect(poolPercent(12.6e12)).toBe(5);
     expect(poolPercent(999e12)).toBe(100);
+  });
+});
+
+describe("his 23 Dec 05:02 word: soft violet, Max clock, sidebar light (demo approved)", () => {
+  test("the css carries exactly the approved demo values, stops with every motion switch, and is Max's own", () => {
+    const css = maxSkinCss();
+    for (const v of ["rgba(109,91,208,.18)", "saturate(1.05)", "#F4F9FF 30%", "#16336B 18%", "4s ease-in-out infinite alternate"]) {
+      expect(css).toContain(v);
+    }
+    expect(css).not.toContain("rgba(109,91,208,.50)");
+    expect(css).not.toMatch(/axpm|CF7A45/);
+    const scope = `body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]`;
+    for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} ${scope} [data-ax-rail]::after,`);
+    expect(css).toContain(`html[data-axmx-rail="off"] ${scope} [data-ax-rail]::after{display:none}`);
+  });
+  test("the clock is only for Business Max and is not the Premium one", () => {
+    const { showMaxDashClock } = require("./plan-surface");
+    expect(showMaxDashClock("business_max")).toBe(true);
+    for (const p of ["basic", "pro", "business", "business_pro", "business_premium", null]) expect(showMaxDashClock(p)).toBe(false);
+    expect(read("../components/app/dashboard/Greeting.tsx")).toContain("isMaxSkin(billed) && showMaxDashClock(billed) ?");
+    const c = read("../components/app/dashboard/MaxDashClock.tsx");
+    expect(c).toContain("linear-gradient(160deg, rgba(47,111,208,.20), rgba(7,14,32,.90) 58%)");
+    expect(c).not.toMatch(/premium/i);
   });
 });
