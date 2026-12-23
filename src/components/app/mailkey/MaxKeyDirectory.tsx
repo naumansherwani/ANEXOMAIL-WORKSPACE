@@ -149,7 +149,7 @@ export function MaxKeyDirectory() {
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <small className="text-[12px] text-muted-foreground">{pageWords(s.page, s.page_size, s.rows.length, s.total)}</small>
-          <div className="flex gap-2">
+          <div className={`flex gap-2 ${s.page === 0 && !s.more ? "hidden" : ""}`}>
             <Button variant="outline" className="min-h-11" disabled={s.page === 0 || query.isFetching} onClick={() => setPage((p) => Math.max(0, p - 1))}>Previous</Button>
             <Button variant="outline" className="min-h-11" disabled={!s.more || query.isFetching} onClick={() => setPage((p) => p + 1)}>Next</Button>
           </div>

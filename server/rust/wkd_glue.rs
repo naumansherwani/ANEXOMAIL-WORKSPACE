@@ -160,12 +160,36 @@ pub async fn tls_ask(headers: HeaderMap, uri: Uri) -> Resp {
     if headers.contains_key("x-forwarded-for") {
         return not_found();
     }
+    let host = headers.get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("");
+    if !(host.starts_with("127.0.0.1") || host.starts_with("localhost") || host.starts_with("[::1]")) {
+        return not_found();
+    }
     let q = uri.query().unwrap_or("");
     let name = q.split('&').find_map(|p| p.strip_prefix("domain=")).unwrap_or("");
     let Some(base) = wc::domain_norm(name).and_then(|d| d.strip_prefix("openpgpkey.").map(str::to_string)).and_then(|d| wc::domain_norm(&d)) else { return not_found() };
-    match crate::sb_rpc("wkd_domain_ok266", json!({ "p_domain": base })).await {
-        Ok(Value::Bool(true)) => plain(StatusCode::OK, "text/plain; charset=utf-8", Vec::new()),
-        _ => not_found(),
+    if let Some(yes) = ask_cache_get(&base) {
+        return if yes { plain(StatusCode::OK, "text/plain; charset=utf-8", Vec::new()) } else { not_found() };
+    }
+    if braked("tls-ask") {
+        return not_found();
+    }
+    let yes = matches!(crate::sb_rpc("wkd_domain_ok266", json!({ "p_domain": base })).await, Ok(Value::Bool(true)));
+    ask_cache_put(&base, yes);
+    if yes { plain(StatusCode::OK, "text/plain; charset=utf-8", Vec::new()) } else { not_found() }
+}
+
+fn ask_cache() -> &'static Mutex<std::collections::HashMap<String, (bool, Instant)>> {
+    static C: OnceLock<Mutex<std::collections::HashMap<String, (bool, Instant)>>> = OnceLock::new();
+    C.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
+}
+fn ask_cache_get(d: &str) -> Option<bool> {
+    let m = ask_cache().lock().ok()?;
+    m.get(d).filter(|(_, at)| at.elapsed() < Duration::from_secs(60)).map(|(v, _)| *v)
+}
+fn ask_cache_put(d: &str, v: bool) {
+    if let Ok(mut m) = ask_cache().lock() {
+        if m.len() > 5000 { m.retain(|_, (_, at)| at.elapsed() < Duration::from_secs(60)); }
+        m.insert(d.to_string(), (v, Instant::now()));
     }
 }
 
@@ -228,9 +252,10 @@ pub fn plain_host(h: &str) -> bool {
     !h.is_empty() && h.len() <= 253 && h.contains('.') && !h.starts_with(['.', '-']) && !h.ends_with(['.', '-']) && h.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.' || b == b'-')
 }
 
-async fn resolves_here(name: &str) -> bool {
-    let ours: std::collections::HashSet<std::net::IpAddr> = match tokio::net::lookup_host(("anexomail.com", 443)).await { Ok(a) => a.map(|x| x.ip()).collect(), Err(_) => return false };
-    match tokio::net::lookup_host((name, 443)).await { Ok(a) => a.map(|x| x.ip()).any(|ip| ours.contains(&ip)), Err(_) => false }
+async fn resolves_here(name: &str) -> Option<bool> {
+    let ours: std::collections::HashSet<std::net::IpAddr> = tokio::net::lookup_host(("anexomail.com", 443)).await.ok()?.map(|x| x.ip()).collect();
+    if ours.is_empty() { return None; }
+    Some(match tokio::net::lookup_host((name, 443)).await { Ok(a) => a.map(|x| x.ip()).any(|ip| ours.contains(&ip)), Err(_) => false })
 }
 
 async fn curl_code(args: &[&str]) -> String {
@@ -238,31 +263,51 @@ async fn curl_code(args: &[&str]) -> String {
     match out { Ok(Ok(o)) => String::from_utf8_lossy(&o.stdout).trim().to_string(), _ => "000".into() }
 }
 
-async fn domain_round() -> usize {
-    let Ok(Value::Array(rows)) = crate::sb_select("org_domains?select=domain&status=eq.verified&limit=500").await else { return 0 };
-    let mut ready = 0;
-    for r in rows {
-        let Some(d) = r.get("domain").and_then(|x| x.as_str()).and_then(wc::domain_norm) else { continue };
-        if !matches!(crate::sb_rpc("wkd_domain_ok266", json!({ "p_domain": d })).await, Ok(Value::Bool(true))) { continue; }
-        let name = format!("openpgpkey.{d}");
-        if !plain_host(&name) { continue; }
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|x| x.as_secs() as i64).unwrap_or(0);
-        let state = if !resolves_here(&name).await {
-            DomainState::NoDns
-        } else {
-            let url = format!("https://{name}/.well-known/openpgpkey/policy");
+/// The advanced-form policy URL of one company domain (pure, tested): https://openpgpkey.<d>/.well-known/openpgpkey/<d>/policy
+pub fn policy_url(d: &str, port: Option<u16>) -> String {
+    match port { Some(p) => format!("https://openpgpkey.{d}:{p}/.well-known/openpgpkey/{d}/policy"), None => format!("https://openpgpkey.{d}/.well-known/openpgpkey/{d}/policy") }
+}
+
+async fn domain_one(d: String) -> Option<bool> {
+    if !matches!(crate::sb_rpc("wkd_domain_ok266", json!({ "p_domain": d })).await, Ok(Value::Bool(true))) { return None; }
+    let name = format!("openpgpkey.{d}");
+    if !plain_host(&name) { return None; }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|x| x.as_secs() as i64).unwrap_or(0);
+    let state = match resolves_here(&name).await? {
+        false => DomainState::NoDns,
+        true => {
+            let url = policy_url(&d, None);
             let mut code = curl_code(&["-s", "-m", "15", "-o", "/dev/null", "-w", "%{http_code}", &url]).await;
             if code != "200" {
                 // ask Caddy on its own loopback port; Caddy asks /wkd/tls-ask and fetches the certificate on demand
-                let local = format!("https://{name}:18443/.well-known/openpgpkey/policy");
+                let local = policy_url(&d, Some(18443));
                 let pin = format!("{name}:18443:127.0.0.1");
                 let _ = curl_code(&["-sk", "-m", "35", "-o", "/dev/null", "-w", "%{http_code}", "--resolve", &pin, &local]).await;
                 code = curl_code(&["-s", "-m", "15", "-o", "/dev/null", "-w", "%{http_code}", &url]).await;
             }
-            if code == "200" { ready += 1; DomainState::Ready } else { DomainState::Waiting }
-        };
-        if let Ok(mut m) = domain_map().lock() { m.insert(d, (state, now)); }
+            if code == "200" { DomainState::Ready } else { DomainState::Waiting }
+        }
+    };
+    if let Ok(mut m) = domain_map().lock() { m.insert(d, (state, now)); }
+    Some(state == DomainState::Ready)
+}
+
+async fn domain_round() -> usize {
+    let gate = std::sync::Arc::new(tokio::sync::Semaphore::new(8));
+    let mut set = tokio::task::JoinSet::new();
+    for page in 0..40usize {
+        let q = format!("org_domains?select=domain&status=eq.verified&order=domain.asc&limit=500&offset={}", page * 500);
+        let Ok(Value::Array(rows)) = crate::sb_select(&q).await else { break };
+        let n = rows.len();
+        for r in rows {
+            let Some(d) = r.get("domain").and_then(|x| x.as_str()).and_then(wc::domain_norm) else { continue };
+            let g = gate.clone();
+            set.spawn(async move { let _p = g.acquire_owned().await; domain_one(d).await });
+        }
+        if n < 500 { break; }
     }
+    let mut ready = 0;
+    while let Some(r) = set.join_next().await { if matches!(r, Ok(Some(true))) { ready += 1; } }
     ready
 }
 
@@ -362,6 +407,14 @@ pub fn cosig_text(size: i64, root: &str, ts: i64) -> String {
 mod tests {
     use super::*;
 
+    #[test]
+    fn company_policy_url_is_the_advanced_form() {
+        assert_eq!(policy_url("x.com", None), "https://openpgpkey.x.com/.well-known/openpgpkey/x.com/policy");
+        assert_eq!(policy_url("x.com", Some(18443)), "https://openpgpkey.x.com:18443/.well-known/openpgpkey/x.com/policy");
+        // the engine's own reader accepts exactly this path for the advanced host
+        assert_eq!(wc::parse("openpgpkey.x.com", "x.com/policy"), Some(wc::Ask::Policy { domain: "x.com".into() }));
+        assert_eq!(wc::parse("openpgpkey.x.com", "policy"), None, "the old URL could never answer");
+    }
     #[test]
     fn company_names_are_plain() {
         assert!(plain_host("openpgpkey.axonetis.com"));
