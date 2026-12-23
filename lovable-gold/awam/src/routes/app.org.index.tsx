@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Building2, ShieldCheck, Users } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Building2, ShieldCheck, Users } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Chip, OrgStat, ProofTileCard, SectionTitle } from "@/components/app/org/OrgBits";
@@ -77,15 +77,25 @@ function OrgOverviewPage() {
           endpoint="/api/org/proof"
           skeleton={<StatSkeleton rows={3} />}
         >
-          {(data) => (
-            <>
+          {(data) =>
+            data.tiles.length === 0 ? (
+              // no verified domain yet: one quiet line instead of an empty space (his 24 Dec 2026 01:29 word)
+              <div data-testid="proof-empty" className="flex flex-wrap items-center gap-x-3.5 gap-y-1 rounded-2xl border border-dashed border-border px-ax-4 py-ax-3 text-[13px] text-muted-foreground">
+                <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                <span>No domain verified yet.</span>
+                <Link to="/app/domains" className="ax-focus inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline">
+                  Verify in Domains
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ) : (
               <div className="grid gap-2 sm:grid-cols-3">
                 {data.tiles.map((t) => (
                   <ProofTileCard key={t.key} tile={t} />
                 ))}
               </div>
-            </>
-          )}
+            )
+          }
         </CardBody>
       </section>
 

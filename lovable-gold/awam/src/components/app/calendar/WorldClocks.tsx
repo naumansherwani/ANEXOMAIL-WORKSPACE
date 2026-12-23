@@ -182,10 +182,11 @@ export function WorldClocks({ className }: { className?: string }) {
   }, [tripActive, here, tripPlace]);
 
   const commit = (next: string[]) => save.mutate({ clocks: next });
-  if (!now) return <span className="inline-block h-7 w-7" aria-hidden />;
+  if (!now) return <span className="ml-1 inline-block h-7 w-7" aria-hidden />;
 
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    // ml-1: 4px more room after the live clock, so the globe never touches it (his 24 Dec 2026 01:29 word)
+    <div className={cn("ml-1 flex items-center gap-1.5", className)}>
       {pins.slice(0, 3).map((z) => (
         <span
           key={z}
@@ -202,7 +203,7 @@ export function WorldClocks({ className }: { className?: string }) {
             type="button"
             aria-label="World clocks"
             title="World clocks"
-            className="ax-press ax-focus ax-tap inline-flex items-center justify-center rounded-md border border-border px-1.5 py-1 text-muted-foreground"
+            className="ax-press ax-focus ax-tap inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-border px-1.5 text-muted-foreground"
           >
             {tripActive && tripNow === "transit" ? (
               <Plane className="size-3.5 text-pink-300" aria-hidden="true" />

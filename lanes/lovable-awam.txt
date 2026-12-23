@@ -730,6 +730,7 @@ src/lib/live-core.ts
 src/lib/live.ts
 src/lib/locale-sync.ts
 src/lib/locales.ts
+src/lib/lovable-fix-settings.test.ts
 src/lib/mail-attachments-core.test.ts
 src/lib/mail-attachments-core.ts
 src/lib/mail-attachments.ts

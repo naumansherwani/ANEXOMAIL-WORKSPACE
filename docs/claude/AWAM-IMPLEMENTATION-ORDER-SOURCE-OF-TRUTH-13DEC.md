@@ -592,3 +592,8 @@ After the footer promises, the order goes on strictly: P9 S2 AW-RENAME, S3, AUTH
 | P10 AW-TRANSLATE | Translate on Anexomail's OWN engine, for ever, no outside engine (his word: "humray original engine rahy ga") | NOT in code, next after the menu install |
 | P10 AW-MAILRULES | Filter messages like this as real rules that act on new mail (SQL + Rust) | NOT in code |
 | P10 AW-PQC N5 | Public key directory (WKD) for Max | NOT in code, after the above |
+
+## HIS 24 Dec 2026 01:56 PKT WORD: LOVABLE MISTAKES SUPERSEDED FOR EVERY PACKAGE (no new number, under P10)
+- L-1 (written, tested, not installed): Lovable seeded "Require two-factor for everyone" in the one settings list; his 10 Nov law forbids 2FA in awam. SQL E268 moves it out (kept), "Require passkey for every sign-in" stands in its place, a wall stops it for ever; settings answered only by the Rust setx engine, Bun /api/settings retired (410). Register: docs/claude/AWAM-LOVABLE-FIXES-REGISTER-24DEC.md and public.lovable_fixes268.
+- Micro polish (his 01:29 word, haan 01:56): calendar globe 4px more room and on the clock line; Org "No domain verified yet. Verify in Domains" line.
+- NEXT after these: the Settings improvements of docs/claude/AWAM-MAX-SETTINGS-MATCH-24DEC.md (demo first), then Translate, filter rules, Premium skin (demos exist).

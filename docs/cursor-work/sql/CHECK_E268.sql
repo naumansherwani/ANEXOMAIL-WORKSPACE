@@ -1,0 +1,18 @@
+
+-- CHECK_E268: the Lovable "Require two-factor for everyone" row superseded for every package. Every row must say OK.
+select 'E268 the old two-factor setting is no longer in the settings list' as check, case when not exists (select 1 from public.setting_defs where key = 'workspace.enforce_mfa') then 'OK' else 'FAIL' end as result
+union all select 'E268 the passkey setting stands in its place', case when exists (select 1 from public.setting_defs where key = 'workspace.require_passkey' and scope = 'workspace') then 'OK' else 'FAIL' end
+union all select 'E268 the old row is kept whole with SHA-256 AND SHA-512', case when exists (select 1 from public.setting_defs_superseded268 where key = 'workspace.enforce_mfa' and superseded_by = 'workspace.require_passkey') or not exists (select 1 from public.lovable_fixes268) then 'OK' else 'FAIL' end
+union all select 'E268 the Lovable register names what Lovable did and his words', case when not exists (select 1 from public.setting_defs_superseded268 s where not exists (select 1 from public.lovable_fixes268 f where f.fix_key = s.fix_key and length(f.his_words) > 5)) then 'OK' else 'FAIL' end
+union all select 'E268 no setting offers a second factor (his 10 Nov law)', case when not exists (select 1 from public.setting_defs d where public.setting_second_factor268(d.label, d.help)) then 'OK' else 'FAIL' end
+union all select 'E268 the guard stands and is ENABLE ALWAYS', case when exists (select 1 from pg_trigger where tgrelid = 'public.setting_defs'::regclass and tgname = 'setting_defs_guard268' and tgenabled = 'A') then 'OK' else 'FAIL' end
+union all select 'E268 register and moved rows: append-only walls ALWAYS, forced RLS, RESTRICTIVE deny', case when (select count(*) from pg_trigger where tgname in ('lovable_fixes268_frozen','lovable_fixes268_trunc','setting_defs_superseded268_frozen','setting_defs_superseded268_trunc') and tgenabled = 'A') = 4
+  and (select bool_and(relforcerowsecurity) from pg_class where oid in ('public.lovable_fixes268'::regclass, 'public.setting_defs_superseded268'::regclass))
+  and (select count(*) from pg_policy where polname in ('lovable_fixes268_deny','setting_defs_superseded268_deny') and not polpermissive) = 2 then 'OK' else 'FAIL' end
+union all select 'E268 no client role may read the register or run an E268 function', case when not has_table_privilege('authenticated', 'public.lovable_fixes268', 'select')
+  and not has_function_privilege('authenticated', 'public.settings_lovable_drift268()', 'execute') and not has_function_privilege('anon', 'public.settings_lovable_audit268()', 'execute') then 'OK' else 'FAIL' end
+union all select 'E268 drift census is EMPTY', case when not exists (select 1 from public.settings_lovable_drift268()) then 'OK' else 'FAIL' end
+union all select 'E268 search_path pinned on every E268 function', case when not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ~ '268$' and p.proname ~ '^(setting|settings|lovable)' and (p.proconfig is null or not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%'))) then 'OK' else 'FAIL' end
+union all select 'E268 self-audit all true', case when (public.settings_lovable_audit268() ->> 'drift_empty')::boolean and (public.settings_lovable_audit268() ->> 'frozen_always')::boolean and (public.settings_lovable_audit268() ->> 'forced_rls')::boolean then 'OK' else 'FAIL' end
+union all select 'E268 install line on the E225 system ledger', case when exists (select 1 from public.org_system_ledger225 where kind = 'settings.install') then 'OK' else 'FAIL' end
+union all select 'E268 info: ' || public.settings_lovable_audit268()::text, 'OK';

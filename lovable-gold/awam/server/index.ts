@@ -158,7 +158,9 @@ app.use("/api/integrations", integrationsRouter);
 app.use("/api/founder", founderIntegrationsRouter);
 
 // Phase 23 Settings Center (/api/settings/*, /api/founder/settings/*)
-app.use("/api/settings", settingsRouter);
+// 24 Dec 2026, his word: awam settings live only on the Rust setx engine (signed, WebTransport first); the old Bun router is kept in its file, never run.
+app.use("/api/settings", (_req, res) => { res.status(410).json({ error: "moved_to_rust", message: "Settings are answered by the Rust engine." }); });
+void settingsRouter;
 app.use("/api/founder", founderSettingsRouter);
 
 // Phase 24 Analytics Center (/api/analytics/*, /api/founder/analytics/overview) — Rust PRIMARY, yeh Bun fallback

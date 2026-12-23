@@ -11,7 +11,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ApiError } from "@/lib/api";
-import { rpcOrRest } from "@/lib/rpc";
+import { rpc, rpcOrRest } from "@/lib/rpc";
 
 export type Scope = "personal" | "workspace" | "appearance" | "notifications" | "privacy" | "ai";
 
@@ -90,10 +90,13 @@ export type FounderSettings = {
   pending_scheduled: number;
 };
 
-const get = <T>(procedure: string, path: string, input?: unknown) =>
-  rpcOrRest<T>(procedure, { path }, input);
-const post = <T>(procedure: string, path: string, body: unknown) =>
-  rpcOrRest<T>(procedure, { path, method: "POST", body }, body);
+// 24 Dec 2026 (his word "YEH BUN SE HATA DO RULE 52 KI ADVANCE TECHNOLOGY PE LE JAO"): every awam settings door is answered ONLY by the Rust setx engine
+// (signed settings. area, WebTransport first, signed HTTP/3 fallback, checked by the Rust WASM kernel); the old Bun road is never asked, on any package.
+// The path stays as the name of the screen's request for the error panel only.
+const get = <T>(procedure: string, _path: string, input?: unknown) => rpc<T>(procedure, input);
+const post = <T>(procedure: string, _path: string, body: unknown) => rpc<T>(procedure, body);
+// The founder overview is founder code and keeps its own road (never mixed with awam).
+const founderGet = <T>(procedure: string, path: string, input?: unknown) => rpcOrRest<T>(procedure, { path }, input);
 
 export function useSettings(scope: Scope) {
   return useQuery<{ settings: Setting[] }, ApiError>({
@@ -224,7 +227,7 @@ export function useFounderSettings() {
   return useQuery<FounderSettings, ApiError>({
     queryKey: ["founder", "settings"],
     queryFn: () =>
-      get<FounderSettings>("founderSettings.overview", "/api/founder/settings/overview"),
+      founderGet<FounderSettings>("founderSettings.overview", "/api/founder/settings/overview"),
     retry: false,
   });
 }

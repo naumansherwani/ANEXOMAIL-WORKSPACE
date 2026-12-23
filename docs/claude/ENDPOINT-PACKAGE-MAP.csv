@@ -483,19 +483,19 @@ security.ts,POST,/api/security/encryption/rotate,basic,Security centre,PP1 #31,R
 security.ts,GET,/api/security/proof,business,DNS/TLS hashed proof export,PP1 #32,RUST-FIRST,security.proof
 security.ts,POST,/api/security/proof/run,business,DNS/TLS hashed proof export,PP1 #32,RUST-FIRST,security.runProof
 security.ts,GET,/api/founder/security/overview,founder,founder host only,PP1 #39,RUST-FIRST,founderSecurity.overview
-settings.ts,GET,/api/settings/scoped/:scope,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.list
-settings.ts,GET,/api/settings/blast-radius,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.blastRadius
-settings.ts,GET,/api/settings/explain,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.explain
-settings.ts,POST,/api/settings/simulate,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.simulate
-settings.ts,POST,/api/settings/save,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.save
-settings.ts,GET,/api/settings/history,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.history
-settings.ts,POST,/api/settings/revert,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.revert
-settings.ts,GET,/api/settings/drift,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.drift
-settings.ts,GET,/api/settings/scheduled,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.scheduled
-settings.ts,POST,/api/settings/schedule,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.schedule
-settings.ts,POST,/api/settings/schedule/cancel,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RUST-FIRST,settings.scheduleCancel
+settings.ts,GET,/api/settings/scoped/:scope,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,settings.list
+settings.ts,GET,/api/settings/blast-radius,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RETIRED,settings.blastRadius
+settings.ts,GET,/api/settings/explain,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,settings.explain
+settings.ts,POST,/api/settings/simulate,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RETIRED,settings.simulate
+settings.ts,POST,/api/settings/save,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,settings.save
+settings.ts,GET,/api/settings/history,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,settings.history
+settings.ts,POST,/api/settings/revert,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,settings.revert
+settings.ts,GET,/api/settings/drift,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RETIRED,settings.drift
+settings.ts,GET,/api/settings/scheduled,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RETIRED,settings.scheduled
+settings.ts,POST,/api/settings/schedule,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RETIRED,settings.schedule
+settings.ts,POST,/api/settings/schedule/cancel,business,"Settings governance (simulate, blast-radius, drift, scheduled changes)","CEO DECISION 26 Oct (Google Workspace: basic admin settings+reports at lowest tier, advanced governance higher)",RETIRED,settings.scheduleCancel
 settings.ts,GET,/api/founder/settings/overview,founder,founder host only,PP1 #39,RUST-FIRST,founderSettings.overview
-settings.ts,GET,/api/settings/:scope,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,settings.list
+settings.ts,GET,/api/settings/:scope,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RETIRED,settings.list
 storage.ts,GET,/api/storage/state,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,storage.state
 storage.ts,POST,/api/storage/preflight,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,storage.preflight
 storage.ts,POST,/api/storage/reserve,basic,Account / auth / billing / People / dashboard / storage / settings (all plans),"PP1 #10,#17,#31,#34",RUST-FIRST,storage.reserve
