@@ -22714,6 +22714,20 @@
    "must": "uppercase tracking-[0.14em] text-muted-foreground",
    "status": "ok",
    "why": "N5 key directory screen in the Resolution Hub text system (his 21:17 word), checklist N5-24"
+  },
+  {
+   "id": "BL-AWAM-AUTH-454",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto",
+   "status": "ok",
+   "why": "one scroll bar on every package: the app scroller holds every hidden label (his 23 Dec 22:13 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-455",
+   "file": "src/styles.css",
+   "must": "letter-spacing: -0.012em;",
+   "status": "ok",
+   "why": "open heading text on every package, Hub and Founder pattern (his 23 Dec 22:13 word)"
   }
  ]
 }

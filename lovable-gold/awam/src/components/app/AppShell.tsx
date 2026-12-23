@@ -539,7 +539,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Panels */}
         <main
           ref={mainRef}
-          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden md:flex-row"
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden md:flex-row"
         >
           <h1 className="sr-only">{pageHeading(pathname)}</h1>
           {founderBlocked ? (

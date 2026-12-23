@@ -15,13 +15,15 @@ export const Route = createFileRoute("/app/settings/mailkey")({
 function MailKeyPage() {
   const { session, organisation } = useAuth();
   const { billed } = surfaceFromSession(session?.user, organisation?.slug);
+  // his 23 Dec 2026 22:13 word: a decent gap on both sides, the Hub way (the other Settings pages use the same frame)
+  const frame = "mx-auto grid w-full max-w-5xl gap-6 px-6 py-8 md:px-10";
   if (isMaxPlan(billed))
     return (
-      <>
+      <div className={frame}>
         <MaxMailKey />
         <MaxFooterSettings />
-      </>
+      </div>
     );
-  if (isPremiumPlan(billed)) return <PremiumMailKey />;
+  if (isPremiumPlan(billed)) return <div className={frame}><PremiumMailKey /></div>;
   return <p className="px-6 py-8 text-[15px] font-semibold">This page is not part of your plan</p>;
 }

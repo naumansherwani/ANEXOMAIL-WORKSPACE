@@ -1877,6 +1877,7 @@ src/lib/schedule-presets.test.ts
 src/lib/schedule-presets.ts
 src/lib/security-platform.ts
 src/lib/settings.ts
+src/lib/shell-one-scroll.test.ts
 src/lib/sig-mode.ts
 src/lib/signin-names-pure.test.ts
 src/lib/signin-names-pure.ts

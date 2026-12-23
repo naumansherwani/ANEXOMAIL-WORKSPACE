@@ -205,23 +205,25 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Rule 5 — type as cinematography. */
+  /* Rule 5 — type as cinematography. His 23 Dec 2026 22:13 word: the text was congested on every package; the Resolution Hub and Founder pattern
+     (headings 600-700, a light negative spacing, room between lines) is the base now. The big display and title utilities keep their own tight cut. */
   h1 {
-    font-weight: 800;
-    letter-spacing: -0.042em;
-    line-height: 1.0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 
   h2 {
-    font-weight: 800;
-    letter-spacing: -0.032em;
-    line-height: 1.06;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
   }
 
   h3,
   h4 {
-    font-weight: 700;
-    letter-spacing: -0.018em;
+    font-weight: 600;
+    letter-spacing: -0.004em;
+    line-height: 1.4;
   }
 
   ::selection {
