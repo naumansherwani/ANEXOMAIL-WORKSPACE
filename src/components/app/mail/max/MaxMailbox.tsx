@@ -192,7 +192,7 @@ export function MaxMailbox(p: MaxMailboxProps) {
     <div className={cn("mxv3", p.activeId && "mxv3-open")} data-max-mailbox>
       <style dangerouslySetInnerHTML={{ __html: MAX_MAILBOX_CSS }} />
       {/* His 23 Dec 10:36 word: title style 3 Sapphire Glow approved; its face (Sora 600) loads only with the Max mailbox. */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&display=swap" precedence="default" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Montserrat:wght@600&display=swap" precedence="default" />
 
       {/* Rail */}
       <nav ref={railRef} className="mxv3-pane mxv3-rail" aria-label="Folders">

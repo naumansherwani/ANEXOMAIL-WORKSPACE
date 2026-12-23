@@ -92,14 +92,18 @@ test("his 10:36 word: folder title style 3 Sapphire Glow (white Sora, still blue
   expect(css).toContain(".mxv3 .mxv3-lh h2{font:600 20px/1.1 Sora,Inter,system-ui,sans-serif;color:#F4F8FF;letter-spacing:0;text-shadow:0 0 14px rgba(95,168,255,.55),0 0 2px rgba(156,203,255,.6)}");
   expect(css).not.toContain("Cormorant");
   const box = await Bun.file(new URL("../components/app/mail/max/MaxMailbox.tsx", import.meta.url)).text();
-  expect(box).toContain("family=Sora:wght@600&display=swap");
+  expect(box).toContain("family=Sora:wght@600");
 });
 
-test("his 10:53 and 11:02 word: royal caps title, A logo side lines (option 1), Steel to Silver underline", async () => {
+test("his 11:11 word: INBOX letters = style 6 Ice caps, A logo side lines, live untouched (no underline)", async () => {
   const css = (await import("../components/app/mail/max/max-mailbox-css")).MAX_MAILBOX_CSS;
-  expect(css).toContain("letter-spacing:.38em;color:#FFF1DA}");
+  expect(css).toContain("font:600 15px/1 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.3em;color:#9CCBFF}");
   expect(css).toContain("linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat");
-  expect(css).toContain("background:linear-gradient(90deg,#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%)");
+  expect(css).toContain(".mxv3 .mxv3-lh h2::after{margin-left:-.3em;");
+  expect(css).not.toContain("letter-spacing:.38em;color:#FFF1DA}");
+  expect(css).not.toContain("button[aria-pressed=true]::after");
   const tail = css.slice(css.indexOf("royal caps demo"));
   expect(tail).not.toContain("@keyframes");
+  const tsx = await Bun.file(new URL("../components/app/mail/max/MaxMailbox.tsx", import.meta.url)).text();
+  expect(tsx).toContain("family=Montserrat:wght@600");
 });
