@@ -21869,6 +21869,8 @@
 {"id": "BL-AWAM-AUTH-379", "file": "src/lib/max-skin-pure.ts", "must": "animation:axmx-rail 4s ease-in-out infinite alternate", "status": "ok", "why": "his 23 Dec 05:02 word: the sidebar light on Business Max in its own colours"},
 {"id": "BL-AWAM-AUTH-380", "file": "src/components/app/dashboard/Greeting.tsx", "must": "isMaxSkin(billed) && showMaxDashClock(billed) ?", "status": "ok", "why": "his 23 Dec 05:02 word: the Max clock where New email was, Max only"},
 {"id": "BL-AWAM-AUTH-381", "file": "src/lib/max-look-prefs.ts", "must": "label: \"Sidebar light\"", "status": "ok", "why": "his 23 Dec 05:02 word: the sidebar light has its switch in Settings > Appearance"},
-{"id": "BL-AWAM-AUTH-382", "file": "src/lib/max-skin-pure.ts", "must": "overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin", "status": "ok", "why": "his 23 Dec 05:17 word: the resize grips never sit on the compose scroll bar"}
+{"id": "BL-AWAM-AUTH-382", "file": "src/lib/max-skin-pure.ts", "must": "overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin", "status": "ok", "why": "his 23 Dec 05:17 word: the resize grips never sit on the compose scroll bar"},
+{"id": "BL-AWAM-AUTH-383", "file": "src/components/app/mail/max/MaxRichBody.tsx", "must": "const on = styled(\"BLOCKQUOTE\");", "status": "ok", "why": "his 23 Dec 05:18 word: every button works, Code and Quote switch off again"},
+{"id": "BL-AWAM-AUTH-384", "file": "src/components/app/mail/max/MaxRichBody.tsx", "must": "const href = safeHref(link.value);", "status": "ok", "why": "his 23 Dec 05:18 word: the link address is asked inside the window and checked"}
 ]
 }

@@ -69,3 +69,16 @@ describe("shimmer send (his 23 Dec 02:06 word)", () => {
     expect(st).toContain("const UNDO_HOLD_SECONDS = 30;");
   });
 });
+
+describe("Max compose formatting buttons switch off again (his 23 Dec 05:18 word: every button works)", () => {
+  const src = readFileSync(new URL("../components/app/mail/max/MaxRichBody.tsx", import.meta.url), "utf8");
+  test("Code and Quote take their style off on the second press", () => {
+    expect(src).toContain('const on = styled("CODE");');
+    expect(src).toContain('const on = styled("BLOCKQUOTE");');
+  });
+  test("Link is asked inside the window, checked, and Enter never sends the mail", () => {
+    expect(src).not.toContain("window.prompt");
+    expect(src).toContain("const href = safeHref(link.value);");
+    expect(src).toContain('if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); addLink(); }');
+  });
+});

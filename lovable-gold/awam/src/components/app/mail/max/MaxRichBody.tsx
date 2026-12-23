@@ -47,6 +47,81 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
       emit();
     };
 
+    /** Every element of this tag around the caret or inside the selection, so a second press can take the style off again. */
+    const styled = (tag: "CODE" | "BLOCKQUOTE"): HTMLElement[] => {
+      const el = box.current;
+      const sel = window.getSelection();
+      if (!el || !sel || !sel.rangeCount) return [];
+      const range = sel.getRangeAt(0);
+      for (let n: Node | null = range.commonAncestorContainer; n && n !== el; n = n.parentNode) {
+        if (n.nodeName === tag) return [n as HTMLElement];
+      }
+      return range.collapsed ? [] : Array.from(el.querySelectorAll<HTMLElement>(tag.toLowerCase())).filter((x) => range.intersectsNode(x));
+    };
+    /** Takes the style off and keeps the words selected. A quote keeps its own line (a div); code stays in the line. */
+    const unwrap = (found: HTMLElement[]) => {
+      const kept: Node[] = [];
+      for (const x of found) {
+        if (!x.parentNode) continue;
+        if (x.nodeName === "BLOCKQUOTE") {
+          const line = document.createElement("div");
+          line.append(...Array.from(x.childNodes));
+          x.replaceWith(line);
+          kept.push(line);
+        } else {
+          const words = Array.from(x.childNodes);
+          x.replaceWith(...words);
+          kept.push(...words);
+        }
+      }
+      const sel = window.getSelection();
+      if (sel && kept.length) {
+        const r = document.createRange();
+        r.setStartBefore(kept[0]);
+        r.setEndAfter(kept[kept.length - 1]);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      emit();
+    };
+
+    // the link address is asked inside the window (no browser pop-up); the selection is remembered while he types
+    const [link, setLink] = useState<{ range: Range | null; value: string; bad: boolean } | null>(null);
+    const openLink = () => {
+      const sel = window.getSelection();
+      const el = box.current;
+      const range = sel && sel.rangeCount && el?.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+      setLink({ range, value: "https://", bad: false });
+    };
+    const addLink = () => {
+      if (!link) return;
+      const href = safeHref(link.value);
+      const el = box.current;
+      const sel = window.getSelection();
+      if (!href) { setLink({ ...link, bad: true }); return; }
+      if (el && sel) {
+        el.focus();
+        const range = link.range ?? document.createRange();
+        if (!link.range) { range.selectNodeContents(el); range.collapse(false); }
+        sel.removeAllRanges();
+        sel.addRange(range);
+        if (range.collapsed) {
+          const a = document.createElement("a");
+          a.setAttribute("href", href);
+          a.textContent = href;
+          range.insertNode(a);
+          range.setStartAfter(a);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          emit();
+        } else {
+          exec("createLink", href);
+        }
+      }
+      setLink(null);
+    };
+
     /** Text of the current line before the caret (only inside this box). */
     const lineBeforeCaret = (): string => {
       const sel = window.getSelection();
@@ -142,28 +217,34 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
         label: "Code",
         icon: Code,
         run: () => {
+          const on = styled("CODE");
+          if (on.length) { unwrap(on); return; }
           const sel = window.getSelection();
           const text = sel?.toString() ?? "";
-          if (!text || !sel?.rangeCount) return;
+          if (!text || !sel?.rangeCount || !box.current?.contains(sel.anchorNode)) return;
           const range = sel.getRangeAt(0);
           const code = document.createElement("code");
           code.textContent = text;
           range.deleteContents();
           range.insertNode(code);
+          const all = document.createRange();
+          all.selectNodeContents(code);
+          sel.removeAllRanges();
+          sel.addRange(all);
           emit();
         },
       },
-      { key: "q", label: "Quote", icon: Quote, run: () => exec("formatBlock", "blockquote") },
       {
-        key: "a",
-        label: "Link",
-        icon: Link2,
+        key: "q",
+        label: "Quote",
+        icon: Quote,
         run: () => {
-          const raw = window.prompt ? window.prompt("Link address (https:// or mailto:)") : null;
-          const href = safeHref(raw);
-          if (href) exec("createLink", href);
+          const on = styled("BLOCKQUOTE");
+          if (on.length) unwrap(on);
+          else exec("formatBlock", "blockquote");
         },
       },
+      { key: "a", label: "Link", icon: Link2, run: openLink },
     ];
 
     return (
@@ -175,6 +256,25 @@ export const MaxRichBody = forwardRef<MaxRichHandle, { initialText: string; plac
             </button>
           ))}
         </div>
+        {link ? (
+          <div data-ax-linkrow="">
+            <input
+              type="url"
+              aria-label="Link address"
+              autoFocus
+              value={link.value}
+              onChange={(e) => setLink({ ...link, value: e.target.value, bad: false })}
+              onKeyDown={(e) => {
+                // Enter here adds the link; it must never reach the compose form (that would send the mail)
+                if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); addLink(); }
+                if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setLink(null); }
+              }}
+            />
+            <button type="button" onClick={addLink}>Add link</button>
+            <button type="button" onClick={() => setLink(null)}>Cancel</button>
+            {link.bad ? <p role="alert">Use an address that starts with https:// or mailto:</p> : null}
+          </div>
+        ) : null}
         <div
           ref={setBox}
           id="studio-body"

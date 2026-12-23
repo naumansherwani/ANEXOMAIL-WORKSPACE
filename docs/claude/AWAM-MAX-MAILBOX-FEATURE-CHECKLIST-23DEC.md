@@ -121,3 +121,4 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C60 The sidebar edge light on Business Max (ice, sky, sapphire, amber, 2 px, 4 s), stops with Reduce motion and the Settings motion switches, own switch in Settings > Appearance > Business Max look. Gate ids BL-AWAM-AUTH-379, 381. STATE: seen live 23 Dec 2026 (his WEB paste).
 - MBX-C61 The Max dashboard clock where New email was (its own design, no seconds, follows Auto / 12h / 24h). Gate id BL-AWAM-AUTH-380. STATE: seen live 23 Dec 2026 (his WEB paste).
 - MBX-C62 Max compose window: the scroll bar is inset from the right and bottom resize grips, so dragging the size never catches the scroll bar (his 05:17 photo). STATE: in code, not installed.
+- MBX-C63 (his 23 Dec 05:18 word) Code and Quote switch off on the second press; Link asks inside the window (no browser pop-up), https or mailto only, Enter never sends. Gate ids BL-AWAM-AUTH-383, 384. STATE: in code, not installed.
