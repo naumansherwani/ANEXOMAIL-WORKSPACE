@@ -20,28 +20,28 @@ STATE: CODE = in code with a gate id; PLANNED = still to write (no gate id until
 | V4-10 | Rust doors settings.center, centerSave, centerReset, privacyRecord, privacyTips, tipIgnore, clock, head, receipt | CODE | BL-AWAM-AUTH-503 |
 | V4-11 | A new Max setting is saved only through its own door (old save and schedule doors refuse it) | CODE | BL-AWAM-AUTH-504 |
 | V4-12 | DDL guard, census, forced row level security, selftest with refusals | CODE | BL-AWAM-AUTH-505 |
-| V4-13 | Settings page: ten tabs in one row, group headings, the approved look | PLANNED | |
-| V4-14 | Find a setting, with the / key | PLANNED | |
-| V4-15 | Save bar with Why did you change this, and Undo | PLANNED | |
-| V4-16 | Reset this tab with an in-page confirm | PLANNED | |
-| V4-17 | Personal: display name, photo link, language, undo send, send check | PLANNED | |
-| V4-18 | Time and clock: device clock check with a red line over two minutes | PLANNED | |
-| V4-19 | Time and clock: automatic zone, ask when travelling, manual zone | PLANNED | |
-| V4-20 | Time and clock: home city, home clock when away | PLANNED | |
-| V4-21 | Time and clock: three extra zones with labels, world clock with order | PLANNED | |
-| V4-22 | Time and clock: time format, date format, week start | PLANNED | |
-| V4-23 | Time and clock: working hours, reminders follow local time | PLANNED | |
-| V4-24 | Notifications: Focus, people in Focus, start by itself, mailbox in Focus, repeat senders | PLANNED | |
-| V4-25 | Notifications: pause, quiet hours, VIP only | PLANNED | |
-| V4-26 | Notifications: priority on top, new mail sound, meeting reminders, security always on | PLANNED | |
-| V4-27 | Appearance: eye comfort, level, schedule, greyscale after hours | PLANNED | |
-| V4-28 | Appearance: text size, transitions, slim sidebar, running light, icon tiles | PLANNED | |
-| V4-29 | Privacy: record and tips on the page | PLANNED | |
-| V4-30 | Privacy: location and device details removed from photos sent | PLANNED | |
-| V4-31 | Privacy: read receipts and tracking pixels really followed by the mail reader | PLANNED | |
-| V4-32 | Drift and schedule: Cancel on a scheduled change | PLANNED | |
-| V4-33 | Setting history: Receipt checked on this device by the kernel | PLANNED | |
-| V4-34 | AI settings last, Coming soon | PLANNED | |
+| V4-13 | Settings page: ten tabs in one row, group headings, the approved look | CODE | BL-AWAM-AUTH-506 |
+| V4-14 | Find a setting, with the / key | CODE | BL-AWAM-AUTH-507 |
+| V4-15 | Save bar with Why did you change this, and Undo | CODE | BL-AWAM-AUTH-508 |
+| V4-16 | Reset this tab with an in-page confirm | CODE | BL-AWAM-AUTH-509 |
+| V4-17 | Personal: display name, photo link, language, undo send, send check | CODE | BL-AWAM-AUTH-510 |
+| V4-18 | Time and clock: device clock check with a red line over two minutes | CODE | BL-AWAM-AUTH-511 |
+| V4-19 | Time and clock: automatic zone, ask when travelling, manual zone | CODE | BL-AWAM-AUTH-512 |
+| V4-20 | Time and clock: home city, home clock when away | CODE | BL-AWAM-AUTH-513 |
+| V4-21 | Time and clock: three extra zones with labels, world clock with order | CODE | BL-AWAM-AUTH-514 |
+| V4-22 | Time and clock: time format, date format, week start | CODE | BL-AWAM-AUTH-515 |
+| V4-23 | Time and clock: working hours, reminders follow local time | CODE | BL-AWAM-AUTH-516 |
+| V4-24 | Notifications: Focus, people in Focus, start by itself, mailbox in Focus, repeat senders | CODE | BL-AWAM-AUTH-517 |
+| V4-25 | Notifications: pause, quiet hours, VIP only | CODE | BL-AWAM-AUTH-518 |
+| V4-26 | Notifications: priority on top, new mail sound, meeting reminders, security always on | CODE | BL-AWAM-AUTH-519 |
+| V4-27 | Appearance: eye comfort, level, schedule, greyscale after hours | CODE | BL-AWAM-AUTH-520 |
+| V4-28 | Appearance: text size, transitions, slim sidebar, running light, icon tiles | CODE | BL-AWAM-AUTH-521 |
+| V4-29 | Privacy: record and tips on the page | CODE | BL-AWAM-AUTH-522 |
+| V4-30 | Privacy: location and device details removed from photos sent | PLANNED (the setting saves; the strip itself needs his unfreeze line for the CORE FREEZE file src/lib/mail-attachments.ts) | |
+| V4-31 | Privacy: read receipts and tracking pixels really followed by the mail reader | PLANNED (tracking pixels ARE followed: SafeMailBody reads privacy.link_tracking; read receipts: Anexomail never sends one, so Off is kept; On needs a server door that sends the receipt) | |
+| V4-32 | Drift and schedule: Cancel on a scheduled change | CODE | BL-AWAM-AUTH-523 |
+| V4-33 | Setting history: Receipt checked on this device by the kernel | CODE | BL-AWAM-AUTH-524 |
+| V4-34 | AI settings last, Coming soon | CODE | BL-AWAM-AUTH-525 |
 
 ## Web pages read on 24 Dec 2026 (settings seen, own words, nothing copied)
 Google Clock help, Google Workspace Updates 25 Sep 2026 (three time zones in Calendar), Slack time zone help, Huawei dual clocks, Outlook time zone and calendar settings, Apple date and time (HT203483),

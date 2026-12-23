@@ -3,7 +3,7 @@ import { CalendarClock, Gauge } from "lucide-react";
 
 import { CardBody, StatSkeleton } from "@/components/app/dashboard/DashboardCard";
 import { Stat } from "@/components/app/settings/SettingsBits";
-import { useDrift, useScheduled } from "@/lib/settings";
+import { useDrift, useScheduleCancel, useScheduled } from "@/lib/settings";
 
 export const Route = createFileRoute("/app/settings/health")({
   head: () => ({
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/app/settings/health")({
 function SettingsHealth() {
   const drift = useDrift();
   const scheduled = useScheduled();
+  const cancel = useScheduleCancel();
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
@@ -116,6 +117,16 @@ function SettingsHealth() {
                           {c.state}
                           {c.auto_rollback_minutes ? ` · rollback ${c.auto_rollback_minutes}m` : ""}
                         </span>
+                        {c.state === "scheduled" ? (
+                          <button
+                            type="button"
+                            disabled={cancel.isPending}
+                            onClick={() => cancel.mutate(c.id)}
+                            className="ax-press rounded-lg border border-border px-3 py-1 text-[12px] font-semibold hover:bg-muted/40 disabled:opacity-50 max-lg:min-h-11"
+                          >
+                            Cancel
+                          </button>
+                        ) : null}
                       </li>
                     ))}
                   </ul>

@@ -1,6 +1,8 @@
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 
 import { HScroll } from "@/components/app/HScroll";
+import { CENTER_TABS_STATIC, MaxSettingsCenter } from "@/components/app/settings/MaxSettingsCenter";
+import { OWN_PAGE } from "@/lib/max-settings-center";
 import { useAuth } from "@/lib/auth";
 import { isAiHost } from "@/lib/host";
 import { isMaxPlan, isPremiumPlan, surfaceFromSession } from "@/lib/plan-surface";
@@ -68,6 +70,9 @@ function SettingsLayout() {
   const { session, organisation } = useAuth();
   const { billed } = surfaceFromSession(session?.user, organisation?.slug);
   const mailKey = isPremiumPlan(billed) || isMaxPlan(billed);
+  // Business Max: the approved v4 Settings Center (24 Dec 2026), ten tabs in one order; every other package keeps its tabs exactly as before.
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  if (isMaxPlan(billed)) return <MaxCenterLayout pathname={pathname} hash={hash} />;
   const tabs = (isAiHost() ? TABS : TABS.filter((t) => t.to !== "/app/settings/ai")).filter((t) => mailKey || t.to !== "/app/settings/mailkey");
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -96,6 +101,39 @@ function SettingsLayout() {
         </HScroll>
       </header>
       <Outlet />
+    </div>
+  );
+}
+
+function MaxCenterLayout({ pathname, hash }: { pathname: string; hash: string }) {
+  const onIndex = pathname === "/app/settings" || pathname === "/app/settings/";
+  const own = Object.entries(OWN_PAGE).find(([, to]) => pathname.startsWith(to))?.[0];
+  // An old address (/app/settings/notifications and the like) opens the same tab of the center, never the old Lovable page.
+  const sub = pathname.replace(/^\/app\/settings\/?/, "").split("/")[0] ?? "";
+  const oldTab = !own && CENTER_TABS_STATIC.some((t) => t.tab === sub) ? sub : null;
+  const known = oldTab ?? (CENTER_TABS_STATIC.some((t) => t.tab === hash) ? hash : "personal");
+  const showCenter = onIndex || oldTab !== null;
+  const active = showCenter ? known : own ?? "";
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="shrink-0 border-b border-border px-ax-5 pt-ax-4">
+        <p className="ax-eyebrow">Settings Center</p>
+        <HScroll as="nav" wrapperClassName="mt-ax-3" className="flex gap-1 overflow-x-auto">
+          {CENTER_TABS_STATIC.map((t) => {
+            const cls = cn(
+              "ax-press whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-[13px] font-semibold transition-colors max-lg:min-h-11",
+              active === t.tab ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            );
+            const to = OWN_PAGE[t.tab];
+            return to ? (
+              <Link key={t.tab} to={to} className={cls}>{t.label}</Link>
+            ) : (
+              <Link key={t.tab} to="/app/settings" hash={t.tab} className={cls}>{t.label}</Link>
+            );
+          })}
+        </HScroll>
+      </header>
+      {showCenter ? <MaxSettingsCenter tab={known} /> : <Outlet />}
     </div>
   );
 }

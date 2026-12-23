@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 
 import { clearMaxLook, paintMaxLook, readMaxLook } from "@/lib/max-look-prefs";
+import { DEVICE_CSS, paintDevice, readDevice } from "@/lib/max-settings-center";
 import { MAX_SKIN_ATTR, MAX_SKIN_VALUE, maxSkinCss, tileStyle } from "@/lib/max-skin-pure";
 
 /**
@@ -16,10 +17,18 @@ export function MaxSkin() {
     body.setAttribute(MAX_SKIN_ATTR, MAX_SKIN_VALUE);
     // his own Settings > Appearance switches for the Max look (device only); only a switched-off item is painted
     paintMaxLook(readMaxLook());
-    const repaint = () => paintMaxLook(readMaxLook());
+    // Settings Center device choices (eye comfort, grey after hours, text size, speed, slim sidebar), this browser only, every page
+    paintDevice(readDevice());
+    const tick = window.setInterval(() => paintDevice(readDevice()), 60_000);
+    const repaint = () => {
+      paintMaxLook(readMaxLook());
+      paintDevice(readDevice());
+    };
     window.addEventListener("ax:maxlook", repaint);
     window.addEventListener("storage", repaint);
     return () => {
+      window.clearInterval(tick);
+      for (const a of ["data-ax-eye", "data-ax-grey", "data-ax-textsize", "data-ax-speed", "data-ax-slim"]) document.documentElement.removeAttribute(a);
       window.removeEventListener("ax:maxlook", repaint);
       window.removeEventListener("storage", repaint);
       clearMaxLook();
@@ -27,7 +36,7 @@ export function MaxSkin() {
       else body.setAttribute(MAX_SKIN_ATTR, before);
     };
   }, []);
-  return <style data-max-skin="">{maxSkinCss()}</style>;
+  return <style data-max-skin="">{maxSkinCss() + DEVICE_CSS}</style>;
 }
 
 /**

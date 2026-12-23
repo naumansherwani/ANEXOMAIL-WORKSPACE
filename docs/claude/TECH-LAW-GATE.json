@@ -23078,6 +23078,146 @@
    "must": "create event trigger setting_center_ddl270 on ddl_command_end",
    "status": "ok",
    "why": "24 Dec 2026 Max settings v4: V4-12 DDL guard"
+  },
+  {
+   "id": "BL-AWAM-AUTH-506",
+   "file": "src/routes/app.settings.tsx",
+   "must": "if (isMaxPlan(billed)) return <MaxCenterLayout",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-13 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-507",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "placeholder=\"Find a setting   /\"",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-14 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-508",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "placeholder=\"Why did you change it?\"",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-15 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-509",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "These go back to their default:",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-16 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-510",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "\"place.photo\": { label: \"Your photo\"",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-17 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-511",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "Set it to automatic, or some pages will show Data unavailable.",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-18 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-512",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "<option value=\"\">Use my device</option>",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-19 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-513",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "\"place.home_city\": { label: \"Home city\"",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-20 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-514",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "One per line: Europe/London Office",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-21 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-515",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "\"place.time_format\": { label: \"Time format\"",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-22 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-516",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "\"place.working_hours\": { label: \"Working hours\"",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-23 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-517",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "export function mayInterrupt(",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-24 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-518",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "<option value=\"morning\">Until 8 AM</option>",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-25 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-519",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "Always shown, even in Focus or a pause. You can not turn them off.",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-26 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-520",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "\"data-ax-grey\": p.grey_after_hours && afterHours",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-27 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-521",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "html[data-ax-slim=\"on\"] body[data-axplan=\"business_max\"] [data-ax-rail]{width:3.5rem!important}",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-28 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-522",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "<p className=\"text-sm font-medium\">Who opened your account</p>",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-29 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-523",
+   "file": "src/routes/app.settings.health.tsx",
+   "must": "onClick={() => cancel.mutate(c.id)}",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-32 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-524",
+   "file": "src/lib/max-settings-center.ts",
+   "must": "export function settingHeadOk(",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-33 (his 24 Dec 2026 03:44 haan, page in one go)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-525",
+   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
+   "must": "<h2 className=\"text-sm font-semibold\">AI settings</h2>",
+   "status": "ok",
+   "why": "Max Settings Center v4 V4-34 (his 24 Dec 2026 03:44 haan, page in one go)"
   }
  ]
 }

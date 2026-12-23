@@ -212,6 +212,15 @@ export function useScheduleChange() {
   });
 }
 
+/** Cancel one scheduled change (every package; the Rust door settings.scheduleCancel, owner only, never the old road). */
+export function useScheduleCancel() {
+  const qc = useQueryClient();
+  return useMutation<{ ok: boolean }, ApiError, string>({
+    mutationFn: (id) => rpc<{ ok: boolean }>("settings.scheduleCancel", { id }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings", "scheduled"] }),
+  });
+}
+
 /** Feature 6 — dry run: kuch save karne se pehle simulate karo, koi write nahi. */
 export function useSimulate() {
   return useMutation<
