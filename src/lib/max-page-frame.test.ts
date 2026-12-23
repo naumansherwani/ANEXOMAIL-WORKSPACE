@@ -32,6 +32,15 @@ describe("Business Max page frame (demo v4)", () => {
     expect(css).not.toContain("bottom:-2px");
     for (const r of maxFrameCss()) expect(r.startsWith('body[data-axplan="business_max"]')).toBe(true);
   });
+  test("one clean line (his 22:48 word): name, path and purpose, no tall block", () => {
+    const comp = readFileSync("src/components/app/MaxPageFrame.tsx", "utf8");
+    expect(comp).toContain("flex shrink-0 flex-wrap items-center");
+    expect(comp).not.toContain("<b>What this is for</b>");
+    expect(comp).toContain('<span className="sr-only">What this is for: </span>');
+    const css = maxFrameCss().join("\n");
+    expect(css).toContain("text-overflow:ellipsis");
+    expect(css).toContain("flex-basis:100%");
+  });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");
     expect(shell).toContain("const maxFrame = isMax ? maxFrameFor(pathname) : null;");

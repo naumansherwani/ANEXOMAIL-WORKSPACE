@@ -134,14 +134,14 @@ export function maxFrameCss(): string[] {
   const P = `${SCOPE} [data-ax-max-page]`;
   const T = MAX_FRAME_TEXT;
   return [
-    `${P} [data-ax-max-crumb]{color:${T.quiet}}`,
-    `${P} [data-ax-max-crumb] span{color:${T.fg}}`,
-    `${P} [data-ax-max-title]{display:flex;align-items:center;gap:12px;margin:10px 0 0;font:600 20px/1.3 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:${T.ice}}`,
-    `${P} [data-ax-max-title]::before,${P} [data-ax-max-title]::after{content:"";flex:none;width:28px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}`,
+    // ONE line (his 22:48 word): name, path, purpose; the purpose takes the rest of the line and ends in "..." on a computer, wraps on a phone
+    `${P} [data-ax-max-title]{display:flex;align-items:center;gap:10px;margin:0;font:600 15px/1.3 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:${T.ice};white-space:nowrap}`,
+    `${P} [data-ax-max-title]::before,${P} [data-ax-max-title]::after{content:"";flex:none;width:22px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}`,
     `${P} [data-ax-max-title]::before{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}`,
     `${P} [data-ax-max-title]::after{margin-left:-.3em;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}`,
-    `${P} [data-ax-max-why]{border:1px solid rgba(95,168,255,.28);background:rgba(47,111,208,.10);color:${T.fg};font-size:13.5px;line-height:1.55}`,
-    `${P} [data-ax-max-why] b{display:block;font-size:13px;font-weight:600;color:${T.ice};margin-bottom:1px}`,
+    `${P} [data-ax-max-crumb]{margin:0;font-size:13px;font-weight:500;color:${T.quiet};white-space:nowrap}`,
+    `${P} [data-ax-max-crumb] span{color:${T.fg}}`,
+    `${P} [data-ax-max-why]{margin:0;flex:1 1 18rem;min-width:0;font-size:13.5px;line-height:1.45;color:${T.fg};padding-left:14px;border-left:1px solid rgba(156,203,255,.22);@media (min-width:768px){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:767px){flex-basis:100%;padding-left:0;border-left:0}}`,
     // the folder's own small labels: normal letters, quiet text (the Hub's spaced capitals are not Max's)
     `${P} [class~="ax-eyebrow"]{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:${T.quiet}}`,
     // the folder's own section label repeats the path line above it, so it is not drawn twice
