@@ -1,0 +1,182 @@
+<title>Max key directory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Demo only (23 Dec 2026, his 20:22 word: "Directory ka switch aur mailbox chhupane ki screen ... DEMO SEND KERO").
+   Colours = the approved Business Max skin (src/lib/max-skin-pure.ts). Words plain, no technology word (his 22 Dec 23:41 rule).
+   The real doors behind it: wkd_publish_set266 (owner or admin, dry run first) and wkd_hide_set266 (mailbox owner or manager). Nothing here is real data. */
+:root{--bg:#060B19;--card:rgba(9,19,42,.58);--pop:#0B1630;--line:rgba(156,203,255,.14);--line2:rgba(156,203,255,.26);--fg:#E8EEF9;--mut:#9FB3D6;--pri:#2F6FD0;--pri2:#5FA8FF;--ice:#9CCBFF;--amber:#FFAA46;--ok:#4FD1A1;--bad:#F07A7A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(120% 90% at 50% -10%,#0A1530 0%,#060B19 46%,#03060F 100%);color:var(--fg);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(42% 42% at 18% 22%,rgba(95,168,255,.55),transparent 70%),radial-gradient(34% 34% at 82% 12%,rgba(156,203,255,.30),transparent 70%),radial-gradient(44% 40% at 62% 78%,rgba(109,91,208,.18),transparent 70%),radial-gradient(30% 26% at 8% 88%,rgba(47,111,208,.45),transparent 70%)}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px dashed var(--line2);border-radius:14px;font-size:13px;color:var(--mut)}
+.bar b{color:var(--fg);margin-right:4px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+.card{background:linear-gradient(180deg,rgba(20,38,78,.46),rgba(8,17,38,.40));border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px -28px rgba(0,0,0,.85);min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ice);font-weight:600}
+h1{margin:6px 0 4px;font-size:clamp(20px,3vw,26px);text-wrap:balance}
+h2{margin:0 0 4px;font-size:17px}
+p{margin:0;color:var(--mut);max-width:66ch}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.row>div{min-width:0;flex:1 1 260px}
+.sw{position:relative;width:52px;height:30px;border-radius:999px;border:1px solid var(--line2);background:#13213F;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#C9D6EE;transition:transform .2s}
+.sw[aria-checked=true]{background:linear-gradient(180deg,#5FA8FF,#2F6FD0);border-color:#5FA8FF}
+.sw[aria-checked=true]::after{transform:translateX(22px);background:#fff}
+.sw:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line2);color:var(--fg)}
+.chip.on{border-color:rgba(79,209,161,.5);color:#BDF2D6}
+.chip.off{border-color:rgba(255,170,70,.45);color:#FFD9A8}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.stat{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(8,16,36,.45)}
+.stat small{display:block;color:var(--mut);font-size:12px}
+.stat b{font-size:18px}
+.ticks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.ticks li{display:flex;gap:8px;align-items:flex-start;color:var(--fg)}
+.ticks li::before{content:"✓";color:var(--ok);font-weight:700}
+.ticks.fail li::before{content:"–";color:var(--bad)}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td.addr{font-weight:600;overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:rgba(143,184,255,.10);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:linear-gradient(180deg,#5FA8FF,#2F6FD0);border-color:#5FA8FF;color:#04101e}
+.btn.warn{background:rgba(255,170,70,.14);border-color:rgba(255,170,70,.45);color:#FFD9A8}
+.look{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.look input{flex:1 1 240px;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#0E1C3A;color:var(--fg);font:inherit}
+.answer{margin-top:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,16,36,.5)}
+.confirm{margin-top:14px;padding:14px;border-radius:14px;border:1px solid rgba(255,170,70,.45);background:rgba(255,170,70,.08)}
+.confirm p{color:#FFE2BE}
+.confirm .row{margin-top:10px;justify-content:flex-start}
+.note{font-size:12px;color:var(--mut)}
+.refused{text-align:center;padding:40px 20px}
+.refused h2{margin-bottom:8px}
+.amberline{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,170,70,.8),transparent);margin:14px 0 0}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap">
+  <div class="bar" role="group" aria-label="Demo switches">
+    <b>Demo, Business Max.</b>
+    <span>Who is looking:</span>
+    <div class="seg" id="who">
+      <button aria-pressed="true" data-v="owner">Owner or admin</button>
+      <button aria-pressed="false" data-v="member">Member</button>
+      <button aria-pressed="false" data-v="other">Other package</button>
+    </div>
+    <span>Nothing here is real data.</span>
+  </div>
+
+  <section id="pageOther" class="card refused" hidden>
+    <div class="eyebrow">Settings · Mail security</div>
+    <h2>This page is not part of your plan</h2>
+    <p style="margin:0 auto">or please upgrade your plan</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri">Billing</button><button class="btn">Back to dashboard</button></div>
+  </section>
+
+  <div id="pageMax" class="wrap" style="gap:16px">
+    <section class="card">
+      <div class="eyebrow">Settings · Mail security · Business Max</div>
+      <h1>Key directory</h1>
+      <p>Other mail systems can find the lock key of your company mailboxes here, so they can send you mail that only that mailbox can open. Every change is written in your company's signed record.</p>
+      <div class="amberline"></div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <h2>Let other mail systems find our keys</h2>
+          <p id="pubWords">On. Mailboxes with a key are listed, except the ones you hide below.</p>
+          <p class="note" id="memberNote" hidden>Only the owner or an admin of your company can change this.</p>
+        </div>
+        <button class="sw" id="pub" role="switch" aria-checked="true" aria-label="Let other mail systems find our keys"></button>
+      </div>
+      <div class="confirm" id="confirmOff" hidden>
+        <p><b>Turn the directory off?</b> Other mail systems will stop finding your keys within a minute. Mail that is already locked still opens. You can turn it on again at any time.</p>
+        <div class="row"><button class="btn warn" id="offYes">Turn off</button><button class="btn" id="offNo">Keep it on</button></div>
+      </div>
+      <div class="grid3">
+        <div class="stat"><small>Mailboxes listed</small><b>{n}</b></div>
+        <div class="stat"><small>Looked up this month</small><b>{n}</b></div>
+        <div class="stat"><small>Record last signed</small><b>{time}</b></div>
+      </div>
+      <ul class="ticks" id="ticks">
+        <li>Signed twice, checked on this device</li>
+        <li>Confirmed by our own two witnesses</li>
+        <li>Every change has a line in your company record</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Mailboxes</h2>
+      <p>Hide a mailbox and its key is no longer listed. The mailbox keeps working and keeps its key.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Mailbox</th><th>Key</th><th>In the directory</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="note" id="rowNote">Each person can hide or show their own mailbox. The owner and admins can change every mailbox.</p>
+    </section>
+
+    <section class="card">
+      <h2>Check an address</h2>
+      <p>See what another mail system sees for one of your addresses.</p>
+      <form class="look" id="lookForm">
+        <label for="lookIn" class="note" style="flex-basis:100%">Address</label>
+        <input id="lookIn" type="text" inputmode="email" placeholder="name@yourcompany.com" autocomplete="off">
+        <button class="btn pri" type="submit">Check</button>
+      </form>
+      <div class="answer" id="lookAns" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>Your company domain</h2>
+      <p>For addresses on <b>{yourcompany.com}</b>, other mail systems first ask at <b>openpgpkey.{yourcompany.com}</b>, then at your own domain. Today the answer comes from your own domain.</p>
+      <div class="row" style="margin-top:12px">
+        <span class="chip off"><span class="dot"></span>openpgpkey.{yourcompany.com} not set up yet</span>
+        <button class="btn" disabled title="Comes with its own step">Set up (coming next)</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const rows=[
+  {addr:"{name1}@{yourcompany.com}",key:true,shown:true,mine:true},
+  {addr:"{name2}@{yourcompany.com}",key:true,shown:true,mine:false},
+  {addr:"{name3}@{yourcompany.com}",key:false,shown:true,mine:false},
+];
+let who="owner",pub=true;
+const $=s=>document.querySelector(s);
+function render(){
+  $("#pageOther").hidden=who!=="other"; $("#pageMax").hidden=who==="other";
+  const canAll=who==="owner";
+  const sw=$("#pub"); sw.setAttribute("aria-checked",String(pub)); sw.disabled=!canAll;
+  $("#memberNote").hidden=canAll;
+  $("#pubWords").textContent=pub?"On. Mailboxes with a key are listed, except the ones you hide below.":"Off. No mailbox of your company is listed. Mail that is already locked still opens.";
+  $("#ticks").classList.toggle("fail",!pub);
+  $("#rowNote").textContent=canAll?"Each person can hide or show their own mailbox. The owner and admins can change every mailbox.":"You can hide or show your own mailbox. The other mailboxes are changed by the owner or an admin.";
+  $("#rows").innerHTML=rows.map((r,i)=>{
+    const can=(canAll||r.mine)&&r.key&&pub;
+    const listed=r.key&&r.shown&&pub;
+    const state=!r.key?'<span class="chip">No key yet</span>':!pub?'<span class="chip off"><span class="dot"></span>Directory off</span>':r.shown?'<span class="chip on"><span class="dot"></span>Listed</span>':'<span class="chip off"><span class="dot"></span>Hidden</span>';
+    return `<tr><td class="addr">${r.addr}${r.mine?' <span class="note">(you)</span>':''}</td><td>${r.key?'Ready':'Not made yet'}</td><td>${state}</td><td><button class="btn" data-i="${i}" ${can?'':'disabled'}>${r.shown?'Hide':'Show'}</button></td></tr>`;
+  }).join("");
+  $("#rows").querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{rows[b.dataset.i].shown=!rows[b.dataset.i].shown;render();});
+}
+document.querySelectorAll("#who button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#who button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));who=b.dataset.v;$("#confirmOff").hidden=true;render();});
+$("#pub").onclick=()=>{if(pub){$("#confirmOff").hidden=false;}else{pub=true;render();}};
+$("#offYes").onclick=()=>{pub=false;$("#confirmOff").hidden=true;render();};
+$("#offNo").onclick=()=>{$("#confirmOff").hidden=true;};
+$("#lookForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#lookIn").value.trim().toLowerCase();const a=$("#lookAns");a.hidden=false;
+  const r=rows.find(x=>x.addr.toLowerCase()===v);
+  a.innerHTML=(r&&r.key&&r.shown&&pub)?'<span class="chip on"><span class="dot"></span>Found</span> <span class="note">Other mail systems get this mailbox\'s key and can lock mail for it.</span>':'<span class="chip">Not found</span> <span class="note">Other mail systems get the same answer for a hidden mailbox, a mailbox without a key and an address that does not exist, so nobody can tell them apart.</span>';});
+render();
+</script>
