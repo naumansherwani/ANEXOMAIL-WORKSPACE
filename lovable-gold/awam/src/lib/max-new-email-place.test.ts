@@ -18,6 +18,11 @@ describe("his 23 Dec 08:04 word: option B, New email beside the search (Business
     expect(at).toBeGreaterThan(0);
     expect(shell.lastIndexOf("{isMax ? (", at)).toBeGreaterThan(0);
     expect(at).toBeLessThan(shell.indexOf("Search mail, people, calendar, work"));
+    // his 23 Dec 09:19 word: option B = in the search row, right beside the search box, never next to the logo
+    const row = shell.lastIndexOf('<div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1">', at);
+    expect(row).toBeGreaterThan(0);
+    expect(shell.slice(row, at)).not.toContain("</div>");
+    expect(shell).toContain('data-ax-beside-search=""');
   });
   test("mailbox listens for the event and the rail no longer shows the button", () => {
     const box = read("../components/app/mail/max/MaxMailbox.tsx");

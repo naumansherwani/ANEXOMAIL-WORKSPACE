@@ -319,22 +319,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         )}
 
-        {isMax ? (
-          <button
-            type="button"
-            data-ax-max-new=""
-            className="inline-flex max-[760px]:hidden"
-            aria-label={t("New email")}
-            onClick={() =>
-              requestMaxCompose(pathname, () => void navigate({ to: "/app/mail/$folder", params: { folder: "inbox" } }))
-            }
-          >
-            <PenLine aria-hidden="true" className="size-4" />
-            <span>{t("New email")}</span>
-          </button>
-        ) : null}
-
-        <div className="flex min-w-0 flex-1 justify-center px-1">
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1">
+          {isMax ? (
+            <button
+              type="button"
+              data-ax-max-new=""
+              data-ax-beside-search=""
+              className="inline-flex max-[760px]:hidden"
+              aria-label={t("New email")}
+              onClick={() =>
+                requestMaxCompose(pathname, () => void navigate({ to: "/app/mail/$folder", params: { folder: "inbox" } }))
+              }
+            >
+              <PenLine aria-hidden="true" className="size-4" />
+              <span>{t("New email")}</span>
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => setOpen(true)}
