@@ -225,9 +225,9 @@ describe("his 23 Dec 04:24 word: the v4 ground and aurora are not hidden by the 
 describe("his 23 Dec 04:36 word: founder Dual-OS colours on the top bar, storage bar in 1 percent steps", () => {
   test("top bar carries the founder colours on Max only", () => {
     const css = maxSkinCss();
-    expect(css).toContain("rgba(18,20,27,.55);border-bottom:1px solid rgba(255,255,255,.085)");
-    expect(css).toContain("radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)");
-    expect(css).not.toContain("rgba(74,58,154,.20)");
+    // his 23 Dec 11:2x word: the violet of the top bar is back (the line as before 04:44)
+    expect(css).toContain("radial-gradient(40% 140% at 88% 120%,rgba(74,58,154,.20),transparent 70%)");
+    expect(css).not.toContain("radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)");
   });
   test("the storage bar moves only in whole steps of 1 percent (2.5 TB)", () => {
     const { poolPercent, POOL_STEP_BYTES } = require("./max-mailbox");
@@ -243,10 +243,10 @@ describe("his 23 Dec 04:36 word: founder Dual-OS colours on the top bar, storage
 describe("his 23 Dec 05:02 word: soft violet, Max clock, sidebar light (demo approved)", () => {
   test("the css carries exactly the approved demo values, stops with every motion switch, and is Max's own", () => {
     const css = maxSkinCss();
-    for (const v of ["rgba(109,91,208,.18)", "saturate(1.05)", "#F4F9FF 30%", "#16336B 18%", "4s ease-in-out infinite alternate"]) {
+    for (const v of ["rgba(109,91,208,.50)", "saturate(1.15)", "#F4F9FF 30%", "#16336B 18%", "4s ease-in-out infinite alternate"]) {
       expect(css).toContain(v);
     }
-    expect(css).not.toContain("rgba(109,91,208,.50)");
+    expect(css).not.toContain("rgba(109,91,208,.18)");
     expect(css).not.toMatch(/axpm|CF7A45/);
     const scope = `body[${MAX_SKIN_ATTR}="${MAX_SKIN_VALUE}"]`;
     for (const sw of MAX_SKIN_OFF_SWITCHES) expect(css).toContain(`${sw} ${scope} [data-ax-rail]::after,`);
