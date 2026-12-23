@@ -149,8 +149,6 @@ const GUARDED: [string, string][] = [
   ["calendar events", "/api/calendar/events"],
   ["crm pipeline", "/api/crm/pipeline"],
   ["org members", "/api/org/members"],
-  ["settings list", "/api/settings/list"],
-  ["settings history", "/api/settings/history"],
   ["admin health", "/api/admin/health"],
   ["admin monitoring", "/api/admin/monitoring"],
   ["admin diagnostics", "/api/admin/diagnostics"],
@@ -166,6 +164,11 @@ const GUARDED: [string, string][] = [
   ["founder mailboxes", "/api/founder/mailboxes"],
   ["founder revenue", "/api/founder/revenue/overview"],
   ["founder release", "/api/founder/release/overview"],
+];
+
+const MOVED_TO_RUST: [string, string][] = [
+  ["settings list (moved to Rust)", "/api/settings/list"],
+  ["settings history (moved to Rust)", "/api/settings/history"],
 ];
 
 const TABLES = [
@@ -379,6 +382,8 @@ async function runSuite(suite: string): Promise<Probe[]> {
         httpProbe("routes", "health", "/api/health", [200]),
         httpProbe("routes", "public status", "/api/public/status", [200]),
         ...GUARDED.map(([name, path]) => httpProbe("routes", name, path, [200, 401])),
+        // 24 Dec 2026: awam settings moved to the Rust setx engine; the old Bun road must answer 410 (moved), anything else is a fault
+        ...MOVED_TO_RUST.map(([name, path]) => httpProbe("routes", name, path, [410])),
       ]),
     );
   }

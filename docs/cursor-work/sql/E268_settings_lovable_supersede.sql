@@ -98,7 +98,9 @@ create or replace function public.setting_defs_guard268() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if exists (select 1 from public.setting_defs_superseded268 s where s.key = new.key) then
-    raise exception 'E268: the setting % was a Lovable mistake fixed on the Chairman''s word and can never come back', new.key using errcode = 'P0E68';
+    -- refused quietly, so an old seed script (sql/phase23_settings.sql) that is ever run again keeps its other rows and never brings this one back
+    raise notice 'E268: the setting % was a Lovable mistake fixed on the Chairman''s word and is not written back', new.key;
+    return null;
   end if;
   if public.setting_second_factor268(new.label, new.help) then
     raise exception 'E268: Anexomail asks no second factor (his 10 Nov 2026 law); a passkey on the person''s own device is the sign-in. Setting % refused', new.key using errcode = 'P0E68';
@@ -228,10 +230,9 @@ begin
     if exists (select 1 from public.setting_defs where key = 'workspace.enforce_mfa') then raise exception 'fact 7'; end if; n := n + 1;
     if exists (select 1 from public.settings_lovable_drift268()) then raise exception 'fact 8: %', (select string_agg(problem, '; ') from public.settings_lovable_drift268()); end if; n := n + 1;
     -- refusals
-    begin
-      insert into public.setting_defs (key, scope, label, help, kind) values ('workspace.enforce_mfa', 'workspace', 'Anything', 'Anything at all', 'toggle');
-      raise exception 'fact 9 not refused';
-    exception when sqlstate 'P0E68' then n := n + 1; end;
+    insert into public.setting_defs (key, scope, label, help, kind) values ('workspace.enforce_mfa', 'workspace', 'Anything', 'Anything at all', 'toggle');
+    if exists (select 1 from public.setting_defs where key = 'workspace.enforce_mfa') then raise exception 'fact 9: the old key came back'; end if;
+    n := n + 1;
     begin
       insert into public.setting_defs (key, scope, label, help, kind) values ('selftest268.otp', 'workspace', 'Turn on 2FA', 'Asks a one-time code', 'toggle');
       raise exception 'fact 10 not refused';

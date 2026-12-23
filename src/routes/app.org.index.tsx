@@ -78,7 +78,7 @@ function OrgOverviewPage() {
           skeleton={<StatSkeleton rows={3} />}
         >
           {(data) =>
-            data.tiles.length === 0 ? (
+            (data.tiles ?? []).length === 0 ? (
               // no verified domain yet: one quiet line instead of an empty space (his 24 Dec 2026 01:29 word)
               <div data-testid="proof-empty" className="flex flex-wrap items-center gap-x-3.5 gap-y-1 rounded-2xl border border-dashed border-border px-ax-4 py-ax-3 text-[13px] text-muted-foreground">
                 <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden="true" />
