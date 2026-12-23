@@ -104,3 +104,8 @@ html[data-aurora="still"] .aurora i:nth-child(2)::before{background:var(--au-g2)
 /* Own switches of three older moving parts (this device, default on = exactly as before; off = that part stays still). Animations keeps its say over them as before. */
 html[data-bglights="off"] .aurora i{animation:none!important}
 html[data-ring="off"] .nv-arrow{animation:none!important}
+
+/* Coloured icon tiles in the sidebar (his 23 Dec 2026 23:36 word), the Business Max pattern written for the founder: each icon sits on
+   its own gradient tile; colours come from nav_tiles.ts; the collapse button and the Dual-OS arrow keep their own look */
+.sb .nv[data-tile] > svg:first-child{box-sizing:content-box;width:16px;height:16px;flex:none;padding:4px;border-radius:7px;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff!important;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.sb .nv[data-tile][aria-current="page"] > svg:first-child{filter:none;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 4px 12px -4px rgba(0,0,0,.6)}

@@ -224,10 +224,10 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-B0wHi4uu.css
-founder-web/dist/assets/index-B0wHi4uu.css.gz
-founder-web/dist/assets/index-UMKnYRZu.js
-founder-web/dist/assets/index-UMKnYRZu.js.gz
+founder-web/dist/assets/index--UTe03xz.js
+founder-web/dist/assets/index--UTe03xz.js.gz
+founder-web/dist/assets/index-CjMF72d5.css
+founder-web/dist/assets/index-CjMF72d5.css.gz
 founder-web/dist/assets/kernel.worker-CoqXVf7T.js
 founder-web/dist/assets/kernel.worker-CoqXVf7T.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
@@ -1014,6 +1014,8 @@ founder-web/src/mailbox_icons.tsx
 founder-web/src/mailbox_pure.test.ts
 founder-web/src/mailbox_pure.ts
 founder-web/src/main.tsx
+founder-web/src/nav_tiles.test.ts
+founder-web/src/nav_tiles.ts
 founder-web/src/net.test.ts
 founder-web/src/orbalert_pure.test.ts
 founder-web/src/orbalert_pure.ts

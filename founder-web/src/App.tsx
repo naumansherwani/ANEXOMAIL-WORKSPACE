@@ -17,6 +17,7 @@ import { Brand, Icon, LogoMark } from "./Brand";
 import { BrandMark } from "./signin/BrandMark";
 import { DeckPage } from "./Finance";
 import { DECK_META, ORDER, CATALOG } from "./catalog";
+import { navTileStyle } from "./nav_tiles";
 import { useCity, setHome, fmtTime, fmtHM } from "./city";
 import { BridgeView, DashboardView } from "./Bridge";
 import { Palette, type NavItem } from "./Palette";
@@ -163,7 +164,7 @@ export default function App() {
   const items: (NavItem & { href?: string })[] = [...CC.map(([k, n]) => ({ id: k, name: n, group: ["dashboard", "bridge"].includes(k) ? "Command center" : "Founder Workspace", icon: k, view: k })), { id: "dualos", name: "Dual-OS Command Bridge", group: "Command center", icon: "bridge", view: "dualos" }, { id: "settings", name: "Settings", group: "Account", icon: "settings", view: "settings" }, { id: "profile", name: "Profile & photo", group: "Account", icon: "people", view: "profile" }, { id: "devices", name: "Devices & sessions", group: "Account", icon: "settings", view: "devices" }, { id: "security", name: "Anexo Vault", group: "Security", icon: "settings", view: "security" }];
   const pick = (x: NavItem & { href?: string }) => { setPal(false); if (x.href) window.open(x.href, "_blank", "noopener,noreferrer"); else setView(x.view); };
   const spot = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); };
-  const nvBtn = (k: string, n: string, i = 0) => <button key={k} className="nv" style={{ "--i": i } as React.CSSProperties} onPointerMove={spot} title={n + (founderKeyLabel(k) ? " · " + founderKeyLabel(k) : "")} data-key={k} aria-keyshortcuts={founderKeyLabel(k) || undefined} aria-current={view === k ? "page" : undefined} onClick={() => setView(k)}><Icon k={k} /><span className="lbl">{n}</span></button>;
+  const nvBtn = (k: string, n: string, i = 0) => <button key={k} className="nv" data-tile="" style={{ "--i": i, ...navTileStyle(k) } as React.CSSProperties} onPointerMove={spot} title={n + (founderKeyLabel(k) ? " · " + founderKeyLabel(k) : "")} data-key={k} aria-keyshortcuts={founderKeyLabel(k) || undefined} aria-current={view === k ? "page" : undefined} onClick={() => setView(k)}><Icon k={k} /><span className="lbl">{n}</span></button>;
   const shell: ShellData = { view, d, at, prof, loadProf, fx, setFx, slim, setSlim, err, setView, preview, setPreview };
   return (
     <ShellCtx.Provider value={shell}>
