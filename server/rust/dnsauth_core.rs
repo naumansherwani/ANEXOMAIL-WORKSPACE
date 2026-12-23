@@ -557,6 +557,28 @@ pub fn max_door_refusal(reason: &str) -> (u16, &'static str) {
     }
 }
 
+/// SENT for every package (his 23 Dec 2026 06:30 word, the Gmail way): every conversation the company wrote in, also after a reply moved it back to the
+/// Inbox (SQL E263 6l keeps mail_threads.has_sent), never Spam, Trash or Drafts. Filters are ANDed in one and=(...) so a search never replaces the Sent rule.
+pub fn sent_view_path(org: &str, account: &str, category: &str, q: &str) -> Option<String> {
+    if !max_uuid_ok(org) {
+        return None;
+    }
+    let mut parts: Vec<String> = vec!["or(folder.eq.sent,and(has_sent.is.true,folder.not.in.(trash,spam,drafts)))".to_string()];
+    let q = max_q_safe(q);
+    if !q.trim().is_empty() {
+        let enc = q.trim().replace(' ', "%20");
+        parts.push(format!("or(subject.ilike.*{enc}*,snippet.ilike.*{enc}*,from_address.ilike.*{enc}*)"));
+    }
+    let mut p = format!("mail_threads?select=*&org_id=eq.{org}&order=last_message_at.desc&limit=100&and=({})", parts.join(","));
+    if max_uuid_ok(account) {
+        p.push_str(&format!("&account_id=eq.{account}"));
+    }
+    if max_category_ok(category) {
+        p.push_str(&format!("&category=eq.{category}"));
+    }
+    Some(p)
+}
+
 pub fn max_view_path(org: &str, view: &str, account: &str, category: &str, q: &str, only_ids: Option<&[String]>) -> Option<String> {
     let f = max_view_filter(view)?;
     if !max_uuid_ok(org) {
@@ -596,6 +618,15 @@ mod max_mailbox_tests {
             assert!(max_view_filter(old).is_none(), "{old} must keep the old road");
         }
         assert!(max_plan_ok("business_max") && !max_plan_ok("business_premium") && !max_plan_ok("business_pro") && !max_plan_ok("basic"));
+    }
+    #[test]
+    fn sent_view_keeps_replied_conversations_and_one_org() {
+        let p = sent_view_path(ORG, "", "", "a b").unwrap();
+        assert!(p.contains(&format!("org_id=eq.{ORG}")) && p.contains("has_sent.is.true") && p.contains("folder.eq.sent") && p.contains("folder.not.in.(trash,spam,drafts)") && p.contains("a%20b"));
+        assert_eq!(p.matches("org_id=eq.").count(), 1);
+        assert!(sent_view_path("x&org_id=eq.y", "", "", "").is_none());
+        let bad = sent_view_path(ORG, "x&y", "evil", "x)&org_id=eq.z").unwrap();
+        assert!(!bad.contains("evil") && !bad.contains("x)") && bad.matches("org_id=eq.").count() == 1);
     }
     #[test]
     fn max_view_paths_are_bound_to_the_org() {

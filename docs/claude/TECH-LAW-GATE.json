@@ -21884,6 +21884,9 @@
 {"id": "BL-AWAM-AUTH-394", "file": "server/rust/mail_glue.rs", "must": "bounce_notice(&from, &subject, &refused, false).await;", "status": "ok", "why": "his 23 Dec 05:44 word: the sender gets a delivery notice in his own inbox"},
 {"id": "BL-AWAM-AUTH-395", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 100px);overflow-y:auto", "status": "ok", "why": "his 23 Dec 06:05 word: the folder list has its own scroll bar, the page scroll bar is for the inbox side"},
 {"id": "BL-AWAM-AUTH-396", "file": "src/lib/compose-lock.ts", "must": "if (code === \"bad_lock\" && choice === \"when_possible\") return { kind: \"send_plain\", note: null };", "status": "ok", "why": "found live 23 Dec: an empty mail has nothing to lock and is sent as usual under lock when possible"},
-{"id": "BL-AWAM-AUTH-397", "file": "docs/cursor-work/server/mail-send-look.sh", "must": "== 6. mail server delivery lines for $RCPT (newest 8)", "status": "ok", "why": "his 23 Dec 06:14 word: what the mail server said about one outside address, read only"}
+{"id": "BL-AWAM-AUTH-397", "file": "docs/cursor-work/server/mail-send-look.sh", "must": "== 6. mail server delivery lines for $RCPT (newest 8)", "status": "ok", "why": "his 23 Dec 06:14 word: what the mail server said about one outside address, read only"},
+{"id": "BL-AWAM-AUTH-398", "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql", "must": "create trigger mail_max_conversation263 after insert on public.mail_messages", "status": "ok", "why": "his 23 Dec 06:30 word: a reply brings its conversation back to the Inbox, the Gmail way, every package"},
+{"id": "BL-AWAM-AUTH-399", "file": "server/rust/dnsauth_core.rs", "must": "or(folder.eq.sent,and(has_sent.is.true,folder.not.in.(trash,spam,drafts)))", "status": "ok", "why": "Sent keeps every conversation the company wrote in"},
+{"id": "BL-AWAM-AUTH-400", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = sent_threads(token, input).await", "status": "ok", "why": "Sent wired for every package, the old road answers if anything fails"}
 ]
 }

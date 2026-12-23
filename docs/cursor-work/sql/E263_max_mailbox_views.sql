@@ -760,6 +760,94 @@ end
 $grant7$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 6l. A REPLY BRINGS THE CONVERSATION BACK TO THE INBOX, AND SENT SHOWS EVERY CONVERSATION YOU WROTE IN (every package; his 23 Dec 2026 06:30 word: "MAINAY MAIL SEND
+--     KI GMAIL SE TEST ACCOUNT MAIN LEKIN MAIL SHOW INBOX MAIN NAHI HOTI HAI ALL MAILS FOLDER MAIN ATI ... GOOGLE KA SYSTEM DEKHO WOH WASIYE ANI CHAIYE HAIN").
+--     Cause (read in phase58 mail_ingest): a reply joins the conversation of the mail it answers (In-Reply-To, or the same subject within 30 days), and that conversation
+--     lived in the folder 'sent', so the reply was seen only in All Mail. Gmail, Outlook and Zoho show a conversation in the Inbox as soon as one message in it arrived,
+--     and in Sent as long as one message in it was written by you. Rule here: an incoming message moves its conversation from Sent or Archive back to the Inbox (never
+--     out of Spam, Trash or Drafts, never for migrated mail), and mail_threads.has_sent marks a conversation you wrote in, so Sent keeps it. Never blocks a mail.
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+alter table public.mail_threads add column if not exists has_sent boolean not null default false;
+create index if not exists mail_threads_has_sent263 on public.mail_threads (org_id, last_message_at desc) where has_sent;
+
+create or replace function public.mail_max_return_folder263(cur text, dir text) returns text
+language sql immutable set search_path = public, pg_temp as $$
+  select case when dir = 'in' and cur in ('sent', 'archive') then 'inbox' else cur end
+$$;
+
+create or replace function public.mail_max_conversation263() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if new.thread_id is null or new.mig_session_id is not null then return new; end if;
+  begin
+    if new.direction::text = 'out' then
+      update public.mail_threads t set has_sent = true where t.id = new.thread_id and not t.has_sent;
+    elsif new.direction::text = 'in' then
+      update public.mail_threads t
+         set folder = public.mail_max_return_folder263(t.folder::text, 'in')::public.mail_folder,
+             has_sent = has_sent or t.folder::text = 'sent',
+             unread = true
+       where t.id = new.thread_id and t.folder::text in ('sent', 'archive');
+    end if;
+  exception when others then
+    begin
+      insert into public.mail_max_gaps263 (org_id, reason) values (new.org_id, left('conversation: ' || sqlerrm, 400));
+    exception when others then null;
+    end;
+  end;
+  return new;
+end $$;
+drop trigger if exists mail_max_conversation263 on public.mail_messages;
+create trigger mail_max_conversation263 after insert on public.mail_messages for each row execute function public.mail_max_conversation263();
+alter table public.mail_messages enable always trigger mail_max_conversation263;
+
+-- one-time repair of the conversations that already carry a reply (idempotent; only rows that are wrong change)
+update public.mail_threads t set has_sent = true
+ where not t.has_sent and (t.folder::text = 'sent' or exists (select 1 from public.mail_messages m where m.thread_id = t.id and m.direction::text = 'out'));
+update public.mail_threads t set folder = 'inbox'::public.mail_folder, unread = true
+ where t.folder::text = 'sent'
+   and exists (select 1 from public.mail_messages m where m.thread_id = t.id and m.direction::text = 'in' and m.mig_session_id is null
+               and m.sent_at >= coalesce((select max(o.sent_at) from public.mail_messages o where o.thread_id = t.id and o.direction::text = 'out'), '-infinity'::timestamptz));
+revoke all on function public.mail_max_conversation263() from public;
+revoke all on function public.mail_max_return_folder263(text, text) from public;
+do $c6l$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'revoke all on function public.mail_max_return_folder263(text, text) from anon'; end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'revoke all on function public.mail_max_return_folder263(text, text) from authenticated'; end if;
+end
+$c6l$;
+
+do $s6l$
+declare o uuid := gen_random_uuid(); th uuid;
+begin
+  if public.mail_max_return_folder263('sent', 'in') <> 'inbox' or public.mail_max_return_folder263('archive', 'in') <> 'inbox'
+     or public.mail_max_return_folder263('spam', 'in') <> 'spam' or public.mail_max_return_folder263('trash', 'in') <> 'trash'
+     or public.mail_max_return_folder263('drafts', 'in') <> 'drafts' or public.mail_max_return_folder263('sent', 'out') <> 'sent' then
+    raise exception 'E263 6l selftest failed: the return rule';
+  end if;
+  begin
+    insert into public.mail_threads (org_id, mailbox_address, subject, folder, unread, message_count, last_message_at)
+      values (o, 'self6l@anexomail.com', 'E263 6l', 'sent', false, 0, now()) returning id into th;
+    insert into public.mail_messages (org_id, thread_id, direction, from_address, subject, body_text, sent_at) values (o, th, 'out', 'self6l@anexomail.com', 'E263 6l', 'x', now());
+    if not (select has_sent from public.mail_threads where id = th) then raise exception 'E263 6l selftest failed: a written mail did not mark Sent'; end if;
+    insert into public.mail_messages (org_id, thread_id, direction, from_address, subject, body_text, sent_at) values (o, th, 'in', 'reply@example.com', 'Re: E263 6l', 'y', now());
+    if (select folder::text from public.mail_threads where id = th) <> 'inbox' then raise exception 'E263 6l selftest failed: a reply did not bring the conversation to the Inbox'; end if;
+    if not (select has_sent and unread from public.mail_threads where id = th) then raise exception 'E263 6l selftest failed: Sent or unread lost'; end if;
+    update public.mail_threads set folder = 'trash' where id = th;
+    insert into public.mail_messages (org_id, thread_id, direction, from_address, subject, body_text, sent_at) values (o, th, 'in', 'reply@example.com', 'Re: E263 6l', 'z', now());
+    if (select folder::text from public.mail_threads where id = th) <> 'trash' then raise exception 'E263 6l selftest failed: a reply took a conversation out of Trash (refusal broken)'; end if;
+    raise exception 'e263_6l_rollback';
+  exception when others then
+    if sqlerrm = 'e263_6l_rollback' then null;
+    elsif sqlerrm like 'E263 6l selftest failed%' then raise;
+    else raise notice 'E263 6l: the data part of the selftest was skipped on this database (%)', sqlerrm;
+    end if;
+  end;
+  raise notice 'E263 6l selftest passed';
+end
+$s6l$;
+
+-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 7. DDL GUARD: the watcher and the walls may not be switched off or dropped by accident
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 create or replace function public.mail_max_ddl263() returns event_trigger

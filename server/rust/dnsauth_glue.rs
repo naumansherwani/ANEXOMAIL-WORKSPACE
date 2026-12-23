@@ -942,11 +942,37 @@ fn uniq_txt(rs: &[Reply], name: &str) -> Vec<String> {
     v
 }
 
+async fn sent_threads(token: &str, input: &Value) -> Option<Resp> {
+    let requested = input.get("org_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let me = crate::mail_identity(token, &requested).await.ok()?;
+    let st = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let path = dc::sent_view_path(&me.org_id, &st("account"), &st("category"), &st("q"))?;
+    let rows = crate::sb_select(&path).await.ok()?.as_array().cloned().unwrap_or_default();
+    let ids: Vec<String> = rows.iter().filter_map(|t| t.get("id")?.as_str().map(|s| s.to_string())).collect();
+    let lmap = max_labels_for(&ids).await;
+    let threads: Vec<Value> = rows
+        .iter()
+        .map(|t| {
+            let id = t.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            max_thread_item(t, lmap.get(id).cloned().unwrap_or_default())
+        })
+        .collect();
+    Some(crate::ok(json!({ "threads": threads })).into_response())
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     if !owns(proc) {
         return crate::err(StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure").into_response();
     }
     // Business Max mailbox: only the three Max views are answered here; every other folder goes to the old road exactly as before.
+    // SENT for every package (SQL E263 6l): the conversations you wrote in, also when a reply brought them back to the Inbox. If the column is not
+    // there yet (SQL not run) or anything fails, the old road answers exactly as before.
+    if proc == "mail.threads" && input.get("folder").and_then(|v| v.as_str()) == Some("sent") {
+        if let Some(r) = sent_threads(token, input).await {
+            return r;
+        }
+        return crate::mailx_glue::dispatch(proc, token, input).await;
+    }
     if proc == "mail.threads" && dc::max_view_filter(input.get("folder").and_then(|v| v.as_str()).unwrap_or("")).is_none() {
         return crate::mailx_glue::dispatch(proc, token, input).await;
     }
