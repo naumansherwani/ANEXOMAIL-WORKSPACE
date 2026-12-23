@@ -642,8 +642,10 @@ begin
       if pos = 0 then raise exception 'unknown definition shape'; end if;
       head := substr(src, 1, pos + length(E'\nAS $function$') - 1);
       body := substr(src, pos + length(E'\nAS $function$'));
-      if body !~* E'\n[ \t]*begin[ \t]*\n' then raise exception 'no top begin line'; end if;
-      newsrc := head || regexp_replace(body, E'(\n[ \t]*begin[ \t]*\n)', E'\\1' || replace(line, '\', '\\') || E'\n', 'i');
+      -- a body saved from the Supabase editor carries Windows line ends (begin + CR + LF; found on his live database 24 Dec 2026: 5 doors refused with
+      -- 'no top begin line'), so a CR before the line end is allowed and kept
+      if body !~* E'\n[ \t]*begin[ \t\r]*\n' then raise exception 'no top begin line'; end if;
+      newsrc := head || regexp_replace(body, E'(\n[ \t]*begin[ \t\r]*\n)', E'\\1' || replace(line, '\', '\\') || E'\n', 'i');
       execute newsrc;
       perform public.org_ledger_append225('sql.edit', doors[i][1],
         jsonb_build_object('by', 'E269', 'why', '24-hour cooldown after a recovery (his Golden Rule 3)', 'old_sha256', public.e269_h256(src), 'old_sha512', public.e269_h512(src),

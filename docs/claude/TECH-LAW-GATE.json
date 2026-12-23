@@ -22987,6 +22987,13 @@
    "must": "-- 11b. RIGHTS AGAIN, after the guard functions exist",
    "status": "ok",
    "why": "the guard functions are closed to client roles after they exist"
+  },
+  {
+   "id": "BL-AWAM-AUTH-493",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "if body !~* E'\\n[ \\t]*begin[ \\t\\r]*\\n' then raise exception 'no top begin line'; end if;",
+   "status": "ok",
+   "why": "a door saved from the Supabase editor (Windows line ends) is wired too"
   }
  ]
 }
