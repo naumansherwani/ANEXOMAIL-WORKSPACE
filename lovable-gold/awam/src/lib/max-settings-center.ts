@@ -29,7 +29,9 @@ export type CenterRow = {
 export type CenterPage = { ok: boolean; tabs: CenterTab[]; rows: CenterRow[]; manager: boolean; server_ms: number; clock_allowance_ms: number };
 
 /** The tab order of the approved demo v4 (the server sends the same order; a test keeps both equal). */
-export const CENTER_TAB_ORDER = ["personal", "time", "notifications", "appearance", "privacy", "mailkey", "workspace", "history", "health", "ai"] as const;
+export const CENTER_TAB_ORDER = ["personal", "time", "notifications", "appearance", "privacy", "mailkey", "workspace", "history", "health"] as const;
+/** His 24 Dec 2026 04:30 word: AI is a separate product and NEVER part of the awam workspace; no AI tab, ever. */
+export const NO_AI_IN_AWAM = true;
 
 /** Tabs that keep their own page (the page already exists and is GREEN); the center links to it. */
 export const OWN_PAGE: Record<string, string> = {

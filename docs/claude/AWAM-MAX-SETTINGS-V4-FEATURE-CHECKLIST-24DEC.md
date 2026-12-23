@@ -41,7 +41,7 @@ STATE: CODE = in code with a gate id; PLANNED = still to write (no gate id until
 | V4-31 | Privacy: read receipts and tracking pixels really followed by the mail reader | PLANNED (tracking pixels ARE followed: SafeMailBody reads privacy.link_tracking; read receipts: Anexomail never sends one, so Off is kept; On needs a server door that sends the receipt) | |
 | V4-32 | Drift and schedule: Cancel on a scheduled change | CODE | BL-AWAM-AUTH-523 |
 | V4-33 | Setting history: Receipt checked on this device by the kernel | CODE | BL-AWAM-AUTH-524 |
-| V4-34 | AI settings last, Coming soon | CODE | BL-AWAM-AUTH-525 |
+| V4-34 | NO AI tab, ever (his 24 Dec 2026 04:30 word: AI is a separate product, never in the awam workspace; SQL E270 removes the tab, the old address opens Personal) | CODE | BL-AWAM-AUTH-525 |
 
 ## Web pages read on 24 Dec 2026 (settings seen, own words, nothing copied)
 Google Clock help, Google Workspace Updates 25 Sep 2026 (three time zones in Calendar), Slack time zone help, Huawei dual clocks, Outlook time zone and calendar settings, Apple date and time (HT203483),

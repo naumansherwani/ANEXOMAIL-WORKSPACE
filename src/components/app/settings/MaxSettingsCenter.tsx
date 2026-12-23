@@ -42,7 +42,6 @@ export const CENTER_TABS_STATIC: { tab: string; label: string }[] = [
   { tab: "workspace", label: "Workspace" },
   { tab: "history", label: "Time machine" },
   { tab: "health", label: "Drift & schedule" },
-  { tab: "ai", label: "AI settings" },
 ];
 
 const box = "rounded-xl border border-border bg-card/70 p-4";
@@ -123,7 +122,7 @@ export function MaxSettingsCenter({ tab }: { tab: string }) {
       <div className="min-h-0 flex-1 overflow-y-auto px-ax-5 pb-28 pt-ax-4">
         <div className="mx-auto flex max-w-3xl flex-col gap-ax-4">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="min-w-0 flex-1 text-sm text-muted-foreground">{query ? `Results for “${query}” in every tab` : tabInfo?.meaning ?? "Coming soon."}</p>
+            <p className="min-w-0 flex-1 text-sm text-muted-foreground">{query ? `Results for “${query}” in every tab` : tabInfo?.meaning ?? ""}</p>
             <label className="relative w-full sm:w-64">
               <span className="sr-only">Find a setting</span>
               <input
@@ -135,13 +134,6 @@ export function MaxSettingsCenter({ tab }: { tab: string }) {
               />
             </label>
           </div>
-
-          {tab === "ai" && !query ? (
-            <section className={box}>
-              <h2 className="text-sm font-semibold">AI settings</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Coming soon.</p>
-            </section>
-          ) : null}
 
           {groups.map(([g, list]) => (
             <section key={g} className={box}>

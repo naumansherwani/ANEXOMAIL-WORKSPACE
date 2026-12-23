@@ -23214,10 +23214,10 @@
   },
   {
    "id": "BL-AWAM-AUTH-525",
-   "file": "src/components/app/settings/MaxSettingsCenter.tsx",
-   "must": "<h2 className=\"text-sm font-semibold\">AI settings</h2>",
+   "file": "src/routes/app.settings.tsx",
+   "must": "const aiAddress = sub === \"ai\";",
    "status": "ok",
-   "why": "Max Settings Center v4 V4-34 (his 24 Dec 2026 03:44 haan, page in one go)"
+   "why": "Max Settings Center v4 V4-34 RE-POINTED by his 24 Dec 2026 04:30 word: AI is never part of the awam workspace, no AI tab, the old AI address opens Personal"
   }
  ]
 }

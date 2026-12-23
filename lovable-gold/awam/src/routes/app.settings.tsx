@@ -112,7 +112,9 @@ function MaxCenterLayout({ pathname, hash }: { pathname: string; hash: string })
   const sub = pathname.replace(/^\/app\/settings\/?/, "").split("/")[0] ?? "";
   const oldTab = !own && CENTER_TABS_STATIC.some((t) => t.tab === sub) ? sub : null;
   const known = oldTab ?? (CENTER_TABS_STATIC.some((t) => t.tab === hash) ? hash : "personal");
-  const showCenter = onIndex || oldTab !== null;
+  // His 24 Dec 2026 04:30 word: AI is never part of the awam workspace; the old /app/settings/ai address opens Personal, never an AI page.
+  const aiAddress = sub === "ai";
+  const showCenter = onIndex || oldTab !== null || aiAddress;
   const active = showCenter ? known : own ?? "";
   return (
     <div className="flex min-h-0 flex-1 flex-col">

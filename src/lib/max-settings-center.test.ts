@@ -24,9 +24,17 @@ const row = (k: string, v: string | null, source: CenterRow["source"] = "setting
   ({ key: k, tab: "time", group: 1, group_label: "Time zone", source, rule: "def", is_new: true, label: k, help: "", kind: "toggle", options: null, default_value: "false", value: v, is_default: v === null }) as CenterRow;
 
 describe("Max Settings Center v4", () => {
+  test("no AI tab, ever (his 24 Dec 04:30 word)", () => {
+    expect(CENTER_TAB_ORDER as readonly string[]).not.toContain("ai");
+    const ui = readFileSync("src/components/app/settings/MaxSettingsCenter.tsx", "utf8");
+    expect(ui).not.toContain('tab: "ai"');
+    expect(ui).not.toContain("AI settings");
+    expect(sql).toContain("delete from public.setting_tabs270 where tab = 'ai';");
+    expect(readFileSync("src/routes/app.settings.tsx", "utf8")).toContain('const aiAddress = sub === "ai";');
+  });
   test("tab order equals the database order", () => {
     const tabs = [...sql.matchAll(/^\s+\('(\w+)',\s+(\d+), '/gm)].map((m) => m[1]);
-    expect(tabs.slice(0, 10)).toEqual([...CENTER_TAB_ORDER]);
+    expect(tabs.slice(0, 9)).toEqual([...CENTER_TAB_ORDER]);
   });
   test("only a real difference is a pending change; device and place rows never are", () => {
     const rows = [row("time.auto_zone", "true"), row("device.eye_comfort", null, "device")];

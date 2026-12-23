@@ -1,6 +1,6 @@
 
 -- CHECK E270 the Business Max Settings Center (approved demo v4): read only
-select 'E270 ten tabs in the approved order' as check, case when (select string_agg(tab, ',' order by sort) from public.setting_tabs270) = 'personal,time,notifications,appearance,privacy,mailkey,workspace,history,health,ai' then 'OK' else 'FAIL' end
+select 'E270 nine tabs in the approved order, no AI tab' as check, case when (select string_agg(tab, ',' order by sort) from public.setting_tabs270) = 'personal,time,notifications,appearance,privacy,mailkey,workspace,history,health' then 'OK' else 'FAIL' end
 union all select 'E270 twenty new settings, all in the scope only Business Max reads', case when (select count(*) from public.setting_defs where scope = 'max') = 20 then 'OK' else 'FAIL' end
 union all select 'E270 every row has its setting, every new setting its row (census is EMPTY)', case when not exists (select 1 from public.setting_center_drift270()) then 'OK' else 'FAIL' end
 union all select 'E270 eight walls stand and are ENABLE ALWAYS', case when (select count(*) from pg_trigger where tgname ~ '270_(wall|trunc)$' and tgenabled = 'A') = 8 then 'OK' else 'FAIL' end

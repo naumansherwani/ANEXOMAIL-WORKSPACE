@@ -445,7 +445,7 @@ ac8ed46c20c7229d860bb14066b3b48021a27657fdede6142e9ffa7f63108c36  awam/src/compo
 b2c45572e682d013f0c8718a59283dba611f7ed724f611d4aa7e82e34e5aa68b  awam/src/components/app/settings/BillingDaySettings.tsx
 c72033766d739ff2dff285537d18f206ba21ffed7e86e16d4bf3ce5f5753fa26  awam/src/components/app/settings/HomePlace.tsx
 1f42ce7f614dd34a645f6931b10ac9e19f23dd46e2fe4e9b2dc3b47f12f2a620  awam/src/components/app/settings/MaxLookSettings.tsx
-2c5ab1c8b72e86c477474c912211d16256dad1b2d3f8da06694074d7aa443131  awam/src/components/app/settings/MaxSettingsCenter.tsx
+23035ab2bbd3e8929d0111c6a4291b249c4efa715383cdc8ffa1552139d3d4e1  awam/src/components/app/settings/MaxSettingsCenter.tsx
 5b9d396deacbb3de56bb0293e70521b00d87a907f6e480c3878ee5cb313103fc  awam/src/components/app/settings/PremiumLookSettings.tsx
 34207b0ce33787a96b0e90a5a2d4e27f92d8e1c0d022406c3168bb68667a0acd  awam/src/components/app/settings/SettingsBits.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/trial/00-FOUNDER-TECH-RULE.md
@@ -790,8 +790,8 @@ fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/m
 1c9c90d16d8787c292c7d9780709f955901c33a87c6bacc04ed7d5ef88ef13e4  awam/src/lib/max-new-email-place.ts
 f5e8e2740373417192b36045b7016d1276ff3b9df13bf923d90f8abb0525c73c  awam/src/lib/max-page-frame.test.ts
 eb699c5ef425a5d5f89b807d93bd80e69c43cdcff6c5cc1017ddd44edadcaaa5  awam/src/lib/max-page-frame.ts
-16d84407a5b554cdf6d62465761fc9367738ba5114d79db37668bb3c830e71cc  awam/src/lib/max-settings-center.test.ts
-ce674c0c92305bbaf7f4d1b1b35bb6d5feaa8a340da2e6d4dc539f86de3c8b2b  awam/src/lib/max-settings-center.ts
+fa7484cf2fcd2d444d81d0f46a1130c53ff4863b340665e2c7e55ae36ee69d70  awam/src/lib/max-settings-center.test.ts
+67987df2718daeda15698f212769cadd20270f2d4434bd2af9ed2f8a85472451  awam/src/lib/max-settings-center.ts
 ad142f059661688a4dc8896d7eb265fd58d82ab3f6bad9b885a644612a7538ba  awam/src/lib/max-skin-pure.test.ts
 8cd3916e9454ab3a65fec74c4c6797b6e86165dc20a4ab47a25cc010543d8d03  awam/src/lib/max-skin-pure.ts
 0d4af9dd20e9eb019a2d1effc7b376a5f0b25458802d34b6e04e985637a81c63  awam/src/lib/meeting-record.test.ts
@@ -1062,7 +1062,7 @@ a88c3e19b65accf62af2fe5a4c616e24a215e80c17b908a55ff68110dc8e0448  awam/src/route
 aad035a9323ccd406f2fd38d0d4b314aac1aae9ea701018080dbc0ab79350a7c  awam/src/routes/app.settings.mailkey.tsx
 649e8bfe345f9efafdc76b3b63ee94badc014e321c4845a8c9aae07cd6fcddb4  awam/src/routes/app.settings.notifications.tsx
 e82b06cb7a9d71c9a3a3bb1b4b722442ca07e586d0e524568c08c2fa9dc2056a  awam/src/routes/app.settings.privacy.tsx
-6580c22dde5e51027fbfd187526e5a114048cc8bca89e41d45e91650459ad263  awam/src/routes/app.settings.tsx
+abef008bc8e4a706a5198da79a7b47a80e2a5a6758b2063648c61a78026b7abe  awam/src/routes/app.settings.tsx
 e85133231c7c2e48449325813444deeb920180d007df7a9fd1c6ef2ab09beb12  awam/src/routes/app.settings.workspace.tsx
 78ca91241d265b0f8e329161e8875dc5496c31dc4f7587024cec95fdaf9c8ba7  awam/src/routes/app.storage.tsx
 3a72636b560b9be171ad34df139401d6f672dae8eed1be973cb859585dfb0559  awam/src/routes/app.tsx

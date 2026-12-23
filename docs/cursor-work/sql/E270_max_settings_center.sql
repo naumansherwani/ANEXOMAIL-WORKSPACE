@@ -4,7 +4,7 @@
 --   OLD SQL READ KERO US KA REFRENCE NAYA MAIN DO AUR JODO SQL KO LEKIN NEW WALA UPER HOGA BAKI USE KE SAATH CONNECTED HOGAY".
 -- WHAT THIS FILE DOES (the new layer sits ON TOP; every write still goes through the one old door setting_write234, nothing old is replaced):
 --   1 a new scope 'max' in setting_defs: the new settings live there, so the settings lists of every other package (scope = personal, workspace ...) stay exactly as they are.
---   2 setting_layout270: the approved order as DATA: ten tabs, their groups and every row (which one is a setting, a device choice, a link to another place or a door), walled.
+--   2 setting_layout270: the approved order as DATA: nine tabs (no AI tab, his 24 Dec 04:30 word), their groups and every row (which one is a setting, a device choice, a link to another place or a door), walled.
 --   3 pure rules for each value (time zone, up to three extra zones with labels, world clocks, people in Focus, a mailbox, a pause, a list never doubled).
 --   4 setting_page270: one answer with the tabs, the groups, the rows and the person's own values; only a Business Max person gets it.
 --   5 setting_save270: many changes in ONE transaction with a REASON (asked before Save), all or none, refusals as data; setting_reset270: Reset this tab, dry run first.
@@ -146,11 +146,14 @@ insert into public.setting_tabs270 (tab, sort, label, meaning, owner_only, reset
   ('mailkey',       6, 'Mail security',    'Your mail key and the key directory.', false, false),
   ('workspace',     7, 'Workspace',        'Rules for the whole company, for owners and admins.', true, true),
   ('history',       8, 'Time machine',     'Every change to a setting, and a way back.', false, false),
-  ('health',        9, 'Drift & schedule', 'Safe defaults and changes waiting for their time.', false, false),
-  ('ai',           10, 'AI settings',      'Coming soon.', false, false)
+  ('health',        9, 'Drift & schedule', 'Safe defaults and changes waiting for their time.', false, false)
 on conflict (tab) do update set sort = excluded.sort, label = excluded.label, meaning = excluded.meaning, owner_only = excluded.owner_only, resettable = excluded.resettable
   where (setting_tabs270.sort, setting_tabs270.label, setting_tabs270.meaning, setting_tabs270.owner_only, setting_tabs270.resettable)
         is distinct from (excluded.sort, excluded.label, excluded.meaning, excluded.owner_only, excluded.resettable);
+
+-- HIS 24 Dec 2026 04:30 WORD: AI is a separate product and NEVER part of the awam workspace; the AI tab is removed for good
+-- (the install switch is on here, so the wall lets this one delete through; a later run finds nothing to remove).
+delete from public.setting_tabs270 where tab = 'ai';
 
 insert into public.setting_layout270 (row_key, tab, grp, grp_label, sort, source, rule, is_new) values
   ('personal.display_name',       'personal',      1, 'You',                  1, 'setting', 'def',     false),
@@ -813,7 +816,7 @@ begin
   -- every refusal has its own plain sentence without a technical word
   perform pg_temp.e270_ok((select bool_and(public.setting_words270(w) !~* 'sql|json|server|null|_') from unnest(array['reason_required', 'zone_unknown', 'too_many_zones', 'pause_too_long', 'owner_only', 'anything']) w), 'plain words');
   -- the page
-  perform pg_temp.e270_ok((select string_agg(tab, ',' order by sort) from public.setting_tabs270) = 'personal,time,notifications,appearance,privacy,mailkey,workspace,history,health,ai', 'the approved order');
+  perform pg_temp.e270_ok((select string_agg(tab, ',' order by sort) from public.setting_tabs270) = 'personal,time,notifications,appearance,privacy,mailkey,workspace,history,health', 'the approved order');
   perform pg_temp.e270_ok((select count(*) from public.setting_defs where scope = 'max') = 20, 'twenty new settings');
   perform pg_temp.e270_ok(not exists (select 1 from public.setting_center_drift270()), 'the census is empty: ' || coalesce((select string_agg(problem, '; ') from public.setting_center_drift270()), ''));
   perform pg_temp.e270_ok(not exists (select 1 from public.setting_defs where scope <> 'max' and (key like 'time.%' or key like 'notify.%')), 'no other package sees a new setting');
@@ -822,7 +825,7 @@ begin
     perform set_config('anexo.e270_install', '', true);
     refused := false; begin update public.setting_layout270 set sort = 77 where row_key = 'time.zone'; exception when sqlstate 'P0E70' then refused := true; end;
     perform pg_temp.e270_ok(refused, 'the order can not be changed by hand');
-    refused := false; begin delete from public.setting_tabs270 where tab = 'ai'; exception when sqlstate 'P0E70' then refused := true; end;
+    refused := false; begin delete from public.setting_tabs270 where tab = 'health'; exception when sqlstate 'P0E70' then refused := true; end;
     perform pg_temp.e270_ok(refused, 'a tab can not be removed by hand');
     refused := false; begin insert into public.setting_heads270 (user_id, tree_size, root, last512, sig) values (gen_random_uuid(), 1, repeat('0', 64), repeat('0', 128), 'x'); exception when sqlstate 'P0E70' then refused := true; end;
     perform pg_temp.e270_ok(refused, 'a head is written only by its door');
@@ -852,9 +855,9 @@ begin
     perform pg_temp.e270_ok(public.setting_page270(s_) ->> 'error' = 'not_in_plan' and public.setting_save270(s_, '[{"key":"time.zone","value":"UTC"}]', 'Travelling') ->> 'error' = 'not_in_plan', 'Premium gets neither the page nor the save');
     perform pg_temp.e270_ok(public.setting_page270(null) ->> 'error' = 'unauthorized', 'a stranger gets nothing');
     r := public.setting_page270(a_);
-    perform pg_temp.e270_ok((r ->> 'ok')::boolean and jsonb_array_length(r -> 'tabs') = 10 and (r ->> 'manager')::boolean, 'the owner sees ten tabs');
+    perform pg_temp.e270_ok((r ->> 'ok')::boolean and jsonb_array_length(r -> 'tabs') = 9 and (r ->> 'manager')::boolean, 'the owner sees nine tabs');
     r := public.setting_page270(b_);
-    perform pg_temp.e270_ok(jsonb_array_length(r -> 'tabs') = 9 and not exists (select 1 from jsonb_array_elements(r -> 'rows') x where x ->> 'tab' = 'workspace'), 'a member does not see the company rules');
+    perform pg_temp.e270_ok(jsonb_array_length(r -> 'tabs') = 8 and not exists (select 1 from jsonb_array_elements(r -> 'rows') x where x ->> 'tab' = 'workspace'), 'a member does not see the company rules');
     -- the save
     perform pg_temp.e270_ok(public.setting_save270(a_, '[{"key":"time.zone","value":"Asia/Karachi"}]', '') ->> 'error' = 'reason_required', 'no save without a reason');
     perform pg_temp.e270_ok(public.setting_save270(a_, '[{"key":"time.zone","value":"Asia/Karachi"},{"key":"time.week_start","value":"9"}]', 'Moved house') ->> 'error' = 'value_not_allowed'
