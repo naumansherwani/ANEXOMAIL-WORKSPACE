@@ -226,7 +226,7 @@ fn header(h: &HeaderMap, name: &str) -> String {
 }
 
 /// witness name + token (headers x-witness, x-witness-token). Same "denied" and the same 250 ms for every failure.
-async fn witness_login(headers: &HeaderMap) -> Result<(String, Value), Resp> {
+pub(crate) async fn witness_login(headers: &HeaderMap) -> Result<(String, Value), Resp> {
     let denied = || fail(StatusCode::UNAUTHORIZED, "denied", "denied");
     let who = client_key(headers);
     if too_many_failed_logins(&who) { return Err(fail(StatusCode::TOO_MANY_REQUESTS, "slow_down", "too many failed logins, wait a minute")); }

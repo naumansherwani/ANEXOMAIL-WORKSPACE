@@ -21812,105 +21812,817 @@
    "status": "ok",
    "why": "shimmer send (his 23 Dec 2026 01:57 / 02:06 words)"
   },
-  {"id": "BL-AWAM-AUTH-325", "file": "src/lib/compose-checks.ts", "must": "export function lookalikeOf(", "status": "ok", "why": "his 02:18 list P0: look-alike (spoof) domain warning"},
-  {"id": "BL-AWAM-AUTH-326", "file": "src/lib/compose-checks.ts", "must": "export function outsideRecipients(", "status": "ok", "why": "his 02:18 list P0: outside-company banner"},
-  {"id": "BL-AWAM-AUTH-327", "file": "src/lib/compose-checks.ts", "must": "export function stripNotes(", "status": "ok", "why": "his 02:18 list P1: internal notes removed on send"},
-  {"id": "BL-AWAM-AUTH-328", "file": "src/components/app/mail/max/MaxComposeGuards.tsx", "must": "fetchFreshKey(a)", "status": "ok", "why": "his 02:18 list P1: lock state for each recipient from the server"},
-  {"id": "BL-AWAM-AUTH-329", "file": "src/components/app/mail/max/MaxComposeGuards.tsx", "must": "new BroadcastChannel(`ax-draft-${draftId}`)", "status": "ok", "why": "his 02:18 list P0: same draft open in another tab"},
-  {"id": "BL-AWAM-AUTH-330", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "create or replace function public.mail_footer_set264(", "status": "ok", "why": "his 02:18 list P1: company footer door, owner or admin, SHA-256 AND SHA-512 history"},
-  {"id": "BL-AWAM-AUTH-331", "file": "server/rust/mail_glue.rs", "must": "pub(crate) fn with_footer(body: &str, footer: &str) -> String {", "status": "ok", "why": "his 02:18 list P1: the server adds the locked footer after the hold"},
-  {"id": "BL-AWAM-AUTH-332", "file": "src/lib/schedule-presets.ts", "must": "export function zoneLabel(", "status": "ok", "why": "his 02:18 list P2: send-later times with the time zone"},
-{"id": "BL-AWAM-AUTH-333", "file": "docs/cursor-work/server/sql-run.sh", "must": "' [|] f$| [|] FAIL$'", "status": "ok", "why": "runner stops on a text FAIL row"},
-{"id": "BL-AWAM-AUTH-334", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "revoke insert, update, delete, truncate, references, trigger on table public.mail_scheduled from anon, authenticated", "status": "ok", "why": "no client write right on the scheduled hold"},
-{"id": "BL-AWAM-AUTH-335", "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql", "must": "function public.mail_nudges264", "status": "ok", "why": "3 day no reply door"},
-{"id": "BL-AWAM-AUTH-336", "file": "server/rust/dnsauth_glue.rs", "must": "mail.max.nudges", "status": "ok", "why": "nudge door in the engine"},
-{"id": "BL-AWAM-AUTH-337", "file": "server/rust/mail_glue.rs", "must": "mail.footer.set", "status": "ok", "why": "footer set door, Business Max"},
-{"id": "BL-AWAM-AUTH-338", "file": "src/components/app/mail/max/MaxFooterSettings.tsx", "must": "mail.footer.set", "status": "ok", "why": "footer screen"},
-{"id": "BL-AWAM-AUTH-339", "file": "src/components/app/mail/max/MaxNudges.tsx", "must": "mail.max.nudges", "status": "ok", "why": "nudge strip"},
-{"id": "BL-AWAM-AUTH-340", "file": "src/lib/slash-blocks.ts", "must": "SLASH_BLOCKS", "status": "ok", "why": "slash block menu"},
-{"id": "BL-AWAM-AUTH-341", "file": "src/lib/mail-security-badges.ts", "must": "mailSecurityBadges", "status": "ok", "why": "S/MIME and PGP badges"},
-{"id": "BL-AWAM-AUTH-342", "file": "server/rust/attachup_glue.rs", "must": "pub async fn wt_serve", "status": "ok", "why": "upload over WebTransport"},
-{"id": "BL-AWAM-AUTH-343", "file": "server/rust/attachup_glue.rs", "must": "part_hash_mismatch", "status": "ok", "why": "every part checked with SHA-256"},
-{"id": "BL-AWAM-AUTH-344", "file": "server/rust/attachup_core.rs", "must": "pub fn plan_ok", "status": "ok", "why": "chunked upload from Business only"},
-{"id": "BL-AWAM-AUTH-345", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "attachup_glue::wt_wants", "status": "ok", "why": "installer joins /wt/upload"},
-{"id": "BL-AWAM-AUTH-346", "file": "src/lib/chunked-upload.ts", "must": "/wt/upload", "status": "ok", "why": "browser sends parts over QUIC"},
-{"id": "BL-AWAM-AUTH-347", "file": "src/lib/mail-attachments.ts", "must": "useChunked(limits?.plan, file.size)", "status": "ok", "why": "Basic and Pro keep the single upload"},
-{"id": "BL-AWAM-AUTH-348", "file": "src/lib/max-skin-pure.ts", "must": "inset:-30%;z-index:-1", "status": "ok", "why": "ambient light behind the content"},
-{"id": "BL-AWAM-AUTH-349", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create table if not exists public.attach_upload_parts265", "status": "ok", "why": "per part SHA-256 AND SHA-512 manifest"},
-{"id": "BL-AWAM-AUTH-350", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create or replace function public.attach_mth265(_leaves text[])", "status": "ok", "why": "RFC 9162 root of the parts"},
-{"id": "BL-AWAM-AUTH-351", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create table if not exists public.attach_ledger265", "status": "ok", "why": "company chain of uploads"},
-{"id": "BL-AWAM-AUTH-352", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create table if not exists public.attach_heads265", "status": "ok", "why": "signed heads only grow"},
-{"id": "BL-AWAM-AUTH-353", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "public.attach_plan_ok265", "status": "ok", "why": "Business and above send in parts"},
-{"id": "BL-AWAM-AUTH-354", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create or replace function public.attach_receipt265", "status": "ok", "why": "receipt with inclusion proof"},
-{"id": "BL-AWAM-AUTH-355", "file": "server/rust/attachup_glue.rs", "must": "attach_part_record265", "status": "ok", "why": "engine records each part with both hashes"},
-{"id": "BL-AWAM-AUTH-356", "file": "server/rust/attachup_glue.rs", "must": "crate::ansign_glue::sign_statement(uc::HEAD_PATH", "status": "ok", "why": "head signed Ed25519 AND ML-DSA-65"},
-{"id": "BL-AWAM-AUTH-357", "file": "server/rust/attachup_glue.rs", "must": "uc::mth(&leaves)", "status": "ok", "why": "engine recomputes the root"},
-{"id": "BL-AWAM-AUTH-358", "file": "server/rust/attachup_core.rs", "must": "adfc041dcc3c95f02453787450002613d61c869a9298ced53448e24e16ff7a2b", "status": "ok", "why": "Rust root equals SQL root"},
-{"id": "BL-AWAM-AUTH-359", "file": "src/lib/attach-manifest.ts", "must": "export function merkleRoot(", "status": "ok", "why": "browser kernel recomputes the root"},
-{"id": "BL-AWAM-AUTH-360", "file": "src/lib/attach-manifest.ts", "must": "method: \"STATEMENT\", path: ATTACH_HEAD_PATH", "status": "ok", "why": "browser checks both head signatures"},
-{"id": "BL-AWAM-AUTH-361", "file": "src/lib/chunked-upload.ts", "must": "verifyManifest(own, done.manifest)", "status": "ok", "why": "upload stops on a manifest mismatch"},
-{"id": "BL-AWAM-AUTH-362", "file": "docs/cursor-work/server/rust-engine-install.sh", "must": "module attachup needs module $need", "status": "ok", "why": "attachup needs attach and ansign"},
-{"id": "BL-AWAM-AUTH-363", "file": "server/rust/attachup_core.rs", "must": "pub struct Sha256 {", "status": "ok", "why": "attachup core is std only (own FIPS 180-4 SHA-256) so the installer's standalone rustc test passes"},
-{"id": "BL-AWAM-AUTH-364", "file": "server/rust/attachup_core.rs", "must": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0", "status": "ok", "why": "FIPS 180-4 one-million-a vector for the std SHA-256"},
-{"id": "BL-AWAM-AUTH-365", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "create or replace function public.attach_mail_census265()", "status": "ok", "why": "E264 and E265 joined: one census reads both company chains"},
-{"id": "BL-AWAM-AUTH-366", "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql", "must": "E265 needs E264 first", "status": "ok", "why": "E265 refuses to run without E264"},
-{"id": "BL-AWAM-AUTH-367", "file": "docs/cursor-work/sql/CHECK_E265.sql", "must": "E265 joined audit (E264 + E265 self-audits, joined drift, guards) is all true", "status": "ok", "why": "joined audit row in CHECK_E265"},
-{"id": "BL-AWAM-AUTH-368", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html", "must": "C \u00b7 Proposal: original colours, cinematic", "status": "ok", "why": "Max cinematic demo with original colours"},
-{"id": "BL-AWAM-AUTH-369", "file": "src/lib/max-skin-pure.ts", "must": "#0A1530 0%,#060B19 46%,#03060F 100%", "status": "ok", "why": "his 23 Dec 04:06 word: the original approved demo v4 ground in the real Max look"},
-{"id": "BL-AWAM-AUTH-370", "file": "src/lib/max-skin-pure.ts", "must": "rgba(255,170,70,.75) 50%", "status": "ok", "why": "demo v4: amber only as the thin rim on the bottom screen edge"},
-{"id": "BL-AWAM-AUTH-371", "file": "src/routes/plans.tsx", "must": "His 23 Dec 2026 06:05 word: the pricing page shows only the features that are a moat and a wow", "status": "ok", "why": "re-pointed openly by his 06:05 word: the parts-upload row was taken off the pricing page (technology stays in attachup_core.rs)"},
-{"id": "BL-AWAM-AUTH-372", "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V4-APPROVED-PRESERVE-23DEC.html", "must": "Cinematic v4", "status": "ok", "why": "approved demo v4 preserved word for word"},
-{"id": "BL-AWAM-AUTH-373", "file": "server/rust/attachup_glue.rs", "must": "pub fn owns(_proc: &str) -> bool", "status": "ok", "why": "his 04:10 build log: the installer rpc hook needs owns and dispatch in attachup_glue"},
-{"id": "BL-AWAM-AUTH-374", "file": "src/lib/max-skin-pure.ts", "must": "[data-ax-shell]{background:transparent}", "status": "ok", "why": "his 23 Dec 04:24 word: demo v4 ground and aurora visible in the real Max mailbox (shell no longer opaque)"},
-{"id": "BL-AWAM-AUTH-375", "file": "src/lib/max-mailbox.ts", "must": "Math.floor(usedBytes / POOL_STEP_BYTES)", "status": "ok", "why": "his 23 Dec 04:36 word: storage bar in whole 1 percent steps (2.5 TB)"},
-{"id": "BL-AWAM-AUTH-376", "file": "src/lib/max-skin-pure.ts", "must": "radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)", "status": "ok", "why": "his 23 Dec 04:36 word: Max top bar in the founder Dual-OS Command Bridge colours"},
-{"id": "BL-AWAM-AUTH-377", "file": "src/lib/max-skin-pure.ts", "must": "\"--background\": \"rgba(6,11,25,.58)\"", "status": "ok", "why": "his 23 Dec 04:47 word: every Max page wears the Max ground, never the flat Basic or Pro navy"},
-{"id": "BL-AWAM-AUTH-378", "file": "src/lib/max-skin-pure.ts", "must": "rgba(109,91,208,.18),transparent 70%)", "status": "ok", "why": "his 23 Dec 05:02 word: the violet glow of Max is soft"},
-{"id": "BL-AWAM-AUTH-379", "file": "src/lib/max-skin-pure.ts", "must": "animation:axmx-rail 4s ease-in-out infinite alternate", "status": "ok", "why": "his 23 Dec 05:02 word: the sidebar light on Business Max in its own colours"},
-{"id": "BL-AWAM-AUTH-380", "file": "src/components/app/dashboard/Greeting.tsx", "must": "isMaxSkin(billed) && showMaxDashClock(billed) ?", "status": "ok", "why": "his 23 Dec 05:02 word: the Max clock where New email was, Max only"},
-{"id": "BL-AWAM-AUTH-381", "file": "src/lib/max-look-prefs.ts", "must": "label: \"Sidebar light\"", "status": "ok", "why": "his 23 Dec 05:02 word: the sidebar light has its switch in Settings > Appearance"},
-{"id": "BL-AWAM-AUTH-382", "file": "src/lib/max-skin-pure.ts", "must": "overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin", "status": "ok", "why": "his 23 Dec 05:17 word: the resize grips never sit on the compose scroll bar"},
-{"id": "BL-AWAM-AUTH-383", "file": "src/components/app/mail/max/MaxRichBody.tsx", "must": "const on = styled(\"BLOCKQUOTE\");", "status": "ok", "why": "his 23 Dec 05:18 word: every button works, Code and Quote switch off again"},
-{"id": "BL-AWAM-AUTH-384", "file": "src/components/app/mail/max/MaxRichBody.tsx", "must": "const href = safeHref(link.value);", "status": "ok", "why": "his 23 Dec 05:18 word: the link address is asked inside the window and checked"},
-{"id": "BL-AWAM-AUTH-385", "file": "src/components/app/mail/max/MaxComposeWindow.tsx", "must": "setBox((b) => fitBox(b, view()))", "status": "ok", "why": "his 23 Dec 05:18 word: the compose Send button never goes off a smaller screen"},
-{"id": "BL-AWAM-AUTH-386", "file": "src/routes/plans.tsx", "must": "(the technology itself stays in code: attachup, mail_glue, ComposeStudio)", "status": "ok", "why": "re-pointed openly by his 06:05 word: the rows are off the page, the code stays"},
-{"id": "BL-AWAM-AUTH-387", "file": "docs/cursor-work/server/mail-send-look.sh", "must": "pm2 logs anexomail-rust --lines 400 --nostream", "status": "ok", "why": "his 23 Dec 05:27 word: a sent test mail did not show in Sent, read-only look finds why"},
-{"id": "BL-AWAM-AUTH-388", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": "@media (min-width:761px){.mxv3{min-height:920px}}", "status": "ok", "why": "his 23 Dec 05:31 word: the Max mailbox is open like the founder mailbox, the page scrolls on the side"},
-{"id": "BL-AWAM-AUTH-389", "file": "src/routes/app.import.tsx", "must": "ParkedPage product=\"managed_move_in\"", "status": "ok", "why": "his 23 Dec 05:31 word: import of old mail is part of the parked Managed Migration product, Coming soon"},
-{"id": "BL-AWAM-AUTH-390", "file": "src/routes/plans.tsx", "must": "group: \"Email and attachments\"", "status": "ok", "why": "his 23 Dec 05:36 word: the pricing page names email attachments and who gets which technology"},
-{"id": "BL-AWAM-AUTH-391", "file": "src/lib/plans.ts", "must": "Every attachment is checked for viruses before it is stored", "status": "ok", "why": "his 23 Dec 05:36 word: every package card names its attachment technology"},
-{"id": "BL-AWAM-AUTH-392", "file": "server/rust/mail_core.rs", "must": "pub fn smtp_send_split(", "status": "ok", "why": "his 23 Dec 05:44 word: one unknown address never stops the mail to the others"},
-{"id": "BL-AWAM-AUTH-393", "file": "server/rust/mail_glue.rs", "must": "if let Some(no) = unknown_rcpt_refusal(&to, &cc, &bcc).await { return no; }", "status": "ok", "why": "his 23 Dec 05:44 word: an address that does not exist is refused before the hold, in plain words"},
-{"id": "BL-AWAM-AUTH-394", "file": "server/rust/mail_glue.rs", "must": "bounce_notice(&from, &subject, &refused, false).await;", "status": "ok", "why": "his 23 Dec 05:44 word: the sender gets a delivery notice in his own inbox"},
-{"id": "BL-AWAM-AUTH-395", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 100px);overflow-y:auto", "status": "ok", "why": "his 23 Dec 06:05 word: the folder list has its own scroll bar, the page scroll bar is for the inbox side"},
-{"id": "BL-AWAM-AUTH-396", "file": "src/lib/compose-lock.ts", "must": "if (code === \"bad_lock\" && choice === \"when_possible\") return { kind: \"send_plain\", note: null };", "status": "ok", "why": "found live 23 Dec: an empty mail has nothing to lock and is sent as usual under lock when possible"},
-{"id": "BL-AWAM-AUTH-397", "file": "docs/cursor-work/server/mail-send-look.sh", "must": "== 6. mail server delivery lines for $RCPT (newest 8)", "status": "ok", "why": "his 23 Dec 06:14 word: what the mail server said about one outside address, read only"},
-{"id": "BL-AWAM-AUTH-398", "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql", "must": "create trigger mail_max_conversation263 after insert on public.mail_messages", "status": "ok", "why": "his 23 Dec 06:30 word: a reply brings its conversation back to the Inbox, the Gmail way, every package"},
-{"id": "BL-AWAM-AUTH-399", "file": "server/rust/dnsauth_core.rs", "must": "or(folder.eq.sent,and(has_sent.is.true,folder.not.in.(trash,spam,drafts)))", "status": "ok", "why": "Sent keeps every conversation the company wrote in"},
-{"id": "BL-AWAM-AUTH-400", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = sent_threads(token, input).await", "status": "ok", "why": "Sent wired for every package, the old road answers if anything fails"},
-{"id": "BL-AWAM-AUTH-401", "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql", "must": "lower(new.from_address) <> lower(coalesce(t.mailbox_address, ''))", "status": "ok", "why": "a conversation you started shows the person who answered in the list, as Gmail does (found live 23 Dec)"},
-{"id": "BL-AWAM-AUTH-402", "file": "src/components/app/AppShell.tsx", "must": "? \"conversation\" : p))", "status": "ok", "why": "the page heading never reads an internal record id out loud (found live 23 Dec)"},
-{"id": "BL-AWAM-AUTH-403", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = drafts_threads(token, input).await", "status": "ok", "why": "Drafts lists the drafts you saved, every package (found live 23 Dec)"},
-{"id": "BL-AWAM-AUTH-404", "file": "src/components/app/mail/ThreadList.tsx", "must": "setOpenDraft(thread as DraftRow)", "status": "ok", "why": "a saved draft reopens in the writer"},
-{"id": "BL-AWAM-AUTH-405", "file": "src/components/app/compose/ComposeStudio.tsx", "must": "useState<string | undefined>(initialDraftId)", "status": "ok", "why": "a reopened draft keeps its id and leaves Drafts once sent"},
-{"id": "BL-AWAM-AUTH-406", "file": "src/lib/mail-folder-words.ts", "must": "drafts: \"Anything you start writing is saved here automatically.\"", "status": "ok", "why": "every empty folder says its own purpose in plain words"},
-{"id": "BL-AWAM-AUTH-407", "file": "server/rust/mail_core.rs", "must": "pub fn thread_headers(", "status": "ok", "why": "thread law: a reply carries In-Reply-To and References, every package"},
-{"id": "BL-AWAM-AUTH-408", "file": "server/rust/mail_glue.rs", "must": "thread_refs(&org, &row_thread).await", "status": "ok", "why": "thread law: a reply joins its own conversation, never a new Sent row"},
-{"id": "BL-AWAM-AUTH-409", "file": "src/components/app/mail/DiscussInChat.tsx", "must": "if (isParked(\"anexochat\")) return null;", "status": "ok", "why": "no dead button to the parked chat inside a mail"},
-{"id": "BL-AWAM-AUTH-410", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "conversationRows(messages.length, opened, all)", "status": "ok", "why": "Gmail conversation view: older mails one line, newest open"},
-{"id": "BL-AWAM-AUTH-411", "file": "src/lib/mail-read-pure.ts", "must": "export function splitQuotedText(", "status": "ok", "why": "Show trimmed content: the quoted earlier mail hides behind three dots"},
-{"id": "BL-AWAM-AUTH-412", "file": "src/components/app/mail/SafeMailBody.tsx", "must": "Turn on the lights", "status": "ok", "why": "a simple mail reads on the dark pane, Outlook dark mode way"},
-{"id": "BL-AWAM-AUTH-413", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important", "status": "ok", "why": "open reader: flat messages, calm toolbar, readable subject"},
-{"id": "BL-AWAM-AUTH-414", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail>.mxv3-new{position:sticky;top:0", "status": "ok", "why": "New email stays fixed at the top of the folder list (his 07:36 word)"},
-{"id": "BL-AWAM-AUTH-415", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": "mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)", "status": "ok", "why": "last folder never cut: room and a soft fade (his 07:36 word)"},
-{"id": "BL-AWAM-AUTH-416", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "data-ax-actions=\"\"", "status": "ok", "why": "thread actions wrap, no sideways strip with arrows over the words (his 07:36 word)"},
-    {"id": "BL-AWAM-AUTH-417", "file": "src/components/app/AppShell.tsx", "must": "data-ax-max-new", "status": "ok", "why": "his 08:04 word: option B approved, New email in the top bar left of the search (Business Max)"},
-    {"id": "BL-AWAM-AUTH-418", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail>.mxv3-new{display:none}", "status": "ok", "why": "option B: the folder list no longer carries New email; the phone keeps the round button"},
-    {"id": "BL-AWAM-AUTH-419", "file": "src/components/app/mail/max/MaxMailbox.tsx", "must": "window.addEventListener(MAX_COMPOSE_EVENT, open)", "status": "ok", "why": "the top bar button opens compose in the mailbox, also from another page"},
-    {"id": "BL-AWAM-AUTH-420", "file": "src/components/app/mail/MessageMoreMenu.tsx", "must": "Find mail from this sender", "status": "ok", "why": "AW-MAILMENU: Gmail three-dot menu on every message, every package"},
-    {"id": "BL-AWAM-AUTH-421", "file": "src/lib/message-menu-pure.ts", "must": "export function messageSource(", "status": "ok", "why": "AW-MAILMENU: Message source and Download message as RFC 5322 text, header injection refused"},
-    {"id": "BL-AWAM-AUTH-422", "file": "src/components/app/mail/InlineReply.tsx", "must": "window.addEventListener(MAIL_REPLY_EVENT, onPick)", "status": "ok", "why": "AW-MAILMENU: Reply, Reply all and Forward of the chosen message"},
-    {"id": "BL-AWAM-AUTH-423", "file": "src/styles.css", "must": "body[data-ax-print-msg] [data-ax-printing]", "status": "ok", "why": "AW-MAILMENU: Print prints only the chosen message"},
-    {"id": "BL-AWAM-AUTH-424", "file": "src/components/app/mail/max/MaxMailbox.tsx", "must": "className=\"mxv3-lcompose\" onClick={p.onCompose}", "status": "ok", "why": "his 08:14 word: on the phone Max takes the approved Pro pattern, Compose in the list header, no floating button over the mail"}
-  ]
+  {
+   "id": "BL-AWAM-AUTH-325",
+   "file": "src/lib/compose-checks.ts",
+   "must": "export function lookalikeOf(",
+   "status": "ok",
+   "why": "his 02:18 list P0: look-alike (spoof) domain warning"
+  },
+  {
+   "id": "BL-AWAM-AUTH-326",
+   "file": "src/lib/compose-checks.ts",
+   "must": "export function outsideRecipients(",
+   "status": "ok",
+   "why": "his 02:18 list P0: outside-company banner"
+  },
+  {
+   "id": "BL-AWAM-AUTH-327",
+   "file": "src/lib/compose-checks.ts",
+   "must": "export function stripNotes(",
+   "status": "ok",
+   "why": "his 02:18 list P1: internal notes removed on send"
+  },
+  {
+   "id": "BL-AWAM-AUTH-328",
+   "file": "src/components/app/mail/max/MaxComposeGuards.tsx",
+   "must": "fetchFreshKey(a)",
+   "status": "ok",
+   "why": "his 02:18 list P1: lock state for each recipient from the server"
+  },
+  {
+   "id": "BL-AWAM-AUTH-329",
+   "file": "src/components/app/mail/max/MaxComposeGuards.tsx",
+   "must": "new BroadcastChannel(`ax-draft-${draftId}`)",
+   "status": "ok",
+   "why": "his 02:18 list P0: same draft open in another tab"
+  },
+  {
+   "id": "BL-AWAM-AUTH-330",
+   "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql",
+   "must": "create or replace function public.mail_footer_set264(",
+   "status": "ok",
+   "why": "his 02:18 list P1: company footer door, owner or admin, SHA-256 AND SHA-512 history"
+  },
+  {
+   "id": "BL-AWAM-AUTH-331",
+   "file": "server/rust/mail_glue.rs",
+   "must": "pub(crate) fn with_footer(body: &str, footer: &str) -> String {",
+   "status": "ok",
+   "why": "his 02:18 list P1: the server adds the locked footer after the hold"
+  },
+  {
+   "id": "BL-AWAM-AUTH-332",
+   "file": "src/lib/schedule-presets.ts",
+   "must": "export function zoneLabel(",
+   "status": "ok",
+   "why": "his 02:18 list P2: send-later times with the time zone"
+  },
+  {
+   "id": "BL-AWAM-AUTH-333",
+   "file": "docs/cursor-work/server/sql-run.sh",
+   "must": "' [|] f$| [|] FAIL$'",
+   "status": "ok",
+   "why": "runner stops on a text FAIL row"
+  },
+  {
+   "id": "BL-AWAM-AUTH-334",
+   "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql",
+   "must": "revoke insert, update, delete, truncate, references, trigger on table public.mail_scheduled from anon, authenticated",
+   "status": "ok",
+   "why": "no client write right on the scheduled hold"
+  },
+  {
+   "id": "BL-AWAM-AUTH-335",
+   "file": "docs/cursor-work/sql/E264_mail_rich_html_hold.sql",
+   "must": "function public.mail_nudges264",
+   "status": "ok",
+   "why": "3 day no reply door"
+  },
+  {
+   "id": "BL-AWAM-AUTH-336",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "mail.max.nudges",
+   "status": "ok",
+   "why": "nudge door in the engine"
+  },
+  {
+   "id": "BL-AWAM-AUTH-337",
+   "file": "server/rust/mail_glue.rs",
+   "must": "mail.footer.set",
+   "status": "ok",
+   "why": "footer set door, Business Max"
+  },
+  {
+   "id": "BL-AWAM-AUTH-338",
+   "file": "src/components/app/mail/max/MaxFooterSettings.tsx",
+   "must": "mail.footer.set",
+   "status": "ok",
+   "why": "footer screen"
+  },
+  {
+   "id": "BL-AWAM-AUTH-339",
+   "file": "src/components/app/mail/max/MaxNudges.tsx",
+   "must": "mail.max.nudges",
+   "status": "ok",
+   "why": "nudge strip"
+  },
+  {
+   "id": "BL-AWAM-AUTH-340",
+   "file": "src/lib/slash-blocks.ts",
+   "must": "SLASH_BLOCKS",
+   "status": "ok",
+   "why": "slash block menu"
+  },
+  {
+   "id": "BL-AWAM-AUTH-341",
+   "file": "src/lib/mail-security-badges.ts",
+   "must": "mailSecurityBadges",
+   "status": "ok",
+   "why": "S/MIME and PGP badges"
+  },
+  {
+   "id": "BL-AWAM-AUTH-342",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "pub async fn wt_serve",
+   "status": "ok",
+   "why": "upload over WebTransport"
+  },
+  {
+   "id": "BL-AWAM-AUTH-343",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "part_hash_mismatch",
+   "status": "ok",
+   "why": "every part checked with SHA-256"
+  },
+  {
+   "id": "BL-AWAM-AUTH-344",
+   "file": "server/rust/attachup_core.rs",
+   "must": "pub fn plan_ok",
+   "status": "ok",
+   "why": "chunked upload from Business only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-345",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "attachup_glue::wt_wants",
+   "status": "ok",
+   "why": "installer joins /wt/upload"
+  },
+  {
+   "id": "BL-AWAM-AUTH-346",
+   "file": "src/lib/chunked-upload.ts",
+   "must": "/wt/upload",
+   "status": "ok",
+   "why": "browser sends parts over QUIC"
+  },
+  {
+   "id": "BL-AWAM-AUTH-347",
+   "file": "src/lib/mail-attachments.ts",
+   "must": "useChunked(limits?.plan, file.size)",
+   "status": "ok",
+   "why": "Basic and Pro keep the single upload"
+  },
+  {
+   "id": "BL-AWAM-AUTH-348",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "inset:-30%;z-index:-1",
+   "status": "ok",
+   "why": "ambient light behind the content"
+  },
+  {
+   "id": "BL-AWAM-AUTH-349",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "create table if not exists public.attach_upload_parts265",
+   "status": "ok",
+   "why": "per part SHA-256 AND SHA-512 manifest"
+  },
+  {
+   "id": "BL-AWAM-AUTH-350",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "create or replace function public.attach_mth265(_leaves text[])",
+   "status": "ok",
+   "why": "RFC 9162 root of the parts"
+  },
+  {
+   "id": "BL-AWAM-AUTH-351",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "create table if not exists public.attach_ledger265",
+   "status": "ok",
+   "why": "company chain of uploads"
+  },
+  {
+   "id": "BL-AWAM-AUTH-352",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "create table if not exists public.attach_heads265",
+   "status": "ok",
+   "why": "signed heads only grow"
+  },
+  {
+   "id": "BL-AWAM-AUTH-353",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "public.attach_plan_ok265",
+   "status": "ok",
+   "why": "Business and above send in parts"
+  },
+  {
+   "id": "BL-AWAM-AUTH-354",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "create or replace function public.attach_receipt265",
+   "status": "ok",
+   "why": "receipt with inclusion proof"
+  },
+  {
+   "id": "BL-AWAM-AUTH-355",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "attach_part_record265",
+   "status": "ok",
+   "why": "engine records each part with both hashes"
+  },
+  {
+   "id": "BL-AWAM-AUTH-356",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(uc::HEAD_PATH",
+   "status": "ok",
+   "why": "head signed Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAM-AUTH-357",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "uc::mth(&leaves)",
+   "status": "ok",
+   "why": "engine recomputes the root"
+  },
+  {
+   "id": "BL-AWAM-AUTH-358",
+   "file": "server/rust/attachup_core.rs",
+   "must": "adfc041dcc3c95f02453787450002613d61c869a9298ced53448e24e16ff7a2b",
+   "status": "ok",
+   "why": "Rust root equals SQL root"
+  },
+  {
+   "id": "BL-AWAM-AUTH-359",
+   "file": "src/lib/attach-manifest.ts",
+   "must": "export function merkleRoot(",
+   "status": "ok",
+   "why": "browser kernel recomputes the root"
+  },
+  {
+   "id": "BL-AWAM-AUTH-360",
+   "file": "src/lib/attach-manifest.ts",
+   "must": "method: \"STATEMENT\", path: ATTACH_HEAD_PATH",
+   "status": "ok",
+   "why": "browser checks both head signatures"
+  },
+  {
+   "id": "BL-AWAM-AUTH-361",
+   "file": "src/lib/chunked-upload.ts",
+   "must": "verifyManifest(own, done.manifest)",
+   "status": "ok",
+   "why": "upload stops on a manifest mismatch"
+  },
+  {
+   "id": "BL-AWAM-AUTH-362",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "module attachup needs module $need",
+   "status": "ok",
+   "why": "attachup needs attach and ansign"
+  },
+  {
+   "id": "BL-AWAM-AUTH-363",
+   "file": "server/rust/attachup_core.rs",
+   "must": "pub struct Sha256 {",
+   "status": "ok",
+   "why": "attachup core is std only (own FIPS 180-4 SHA-256) so the installer's standalone rustc test passes"
+  },
+  {
+   "id": "BL-AWAM-AUTH-364",
+   "file": "server/rust/attachup_core.rs",
+   "must": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+   "status": "ok",
+   "why": "FIPS 180-4 one-million-a vector for the std SHA-256"
+  },
+  {
+   "id": "BL-AWAM-AUTH-365",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "create or replace function public.attach_mail_census265()",
+   "status": "ok",
+   "why": "E264 and E265 joined: one census reads both company chains"
+  },
+  {
+   "id": "BL-AWAM-AUTH-366",
+   "file": "docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql",
+   "must": "E265 needs E264 first",
+   "status": "ok",
+   "why": "E265 refuses to run without E264"
+  },
+  {
+   "id": "BL-AWAM-AUTH-367",
+   "file": "docs/cursor-work/sql/CHECK_E265.sql",
+   "must": "E265 joined audit (E264 + E265 self-audits, joined drift, guards) is all true",
+   "status": "ok",
+   "why": "joined audit row in CHECK_E265"
+  },
+  {
+   "id": "BL-AWAM-AUTH-368",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html",
+   "must": "C · Proposal: original colours, cinematic",
+   "status": "ok",
+   "why": "Max cinematic demo with original colours"
+  },
+  {
+   "id": "BL-AWAM-AUTH-369",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "#0A1530 0%,#060B19 46%,#03060F 100%",
+   "status": "ok",
+   "why": "his 23 Dec 04:06 word: the original approved demo v4 ground in the real Max look"
+  },
+  {
+   "id": "BL-AWAM-AUTH-370",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "rgba(255,170,70,.75) 50%",
+   "status": "ok",
+   "why": "demo v4: amber only as the thin rim on the bottom screen edge"
+  },
+  {
+   "id": "BL-AWAM-AUTH-371",
+   "file": "src/routes/plans.tsx",
+   "must": "His 23 Dec 2026 06:05 word: the pricing page shows only the features that are a moat and a wow",
+   "status": "ok",
+   "why": "re-pointed openly by his 06:05 word: the parts-upload row was taken off the pricing page (technology stays in attachup_core.rs)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-372",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V4-APPROVED-PRESERVE-23DEC.html",
+   "must": "Cinematic v4",
+   "status": "ok",
+   "why": "approved demo v4 preserved word for word"
+  },
+  {
+   "id": "BL-AWAM-AUTH-373",
+   "file": "server/rust/attachup_glue.rs",
+   "must": "pub fn owns(_proc: &str) -> bool",
+   "status": "ok",
+   "why": "his 04:10 build log: the installer rpc hook needs owns and dispatch in attachup_glue"
+  },
+  {
+   "id": "BL-AWAM-AUTH-374",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "[data-ax-shell]{background:transparent}",
+   "status": "ok",
+   "why": "his 23 Dec 04:24 word: demo v4 ground and aurora visible in the real Max mailbox (shell no longer opaque)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-375",
+   "file": "src/lib/max-mailbox.ts",
+   "must": "Math.floor(usedBytes / POOL_STEP_BYTES)",
+   "status": "ok",
+   "why": "his 23 Dec 04:36 word: storage bar in whole 1 percent steps (2.5 TB)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-376",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)",
+   "status": "ok",
+   "why": "his 23 Dec 04:36 word: Max top bar in the founder Dual-OS Command Bridge colours"
+  },
+  {
+   "id": "BL-AWAM-AUTH-377",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "\"--background\": \"rgba(6,11,25,.58)\"",
+   "status": "ok",
+   "why": "his 23 Dec 04:47 word: every Max page wears the Max ground, never the flat Basic or Pro navy"
+  },
+  {
+   "id": "BL-AWAM-AUTH-378",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "rgba(109,91,208,.18),transparent 70%)",
+   "status": "ok",
+   "why": "his 23 Dec 05:02 word: the violet glow of Max is soft"
+  },
+  {
+   "id": "BL-AWAM-AUTH-379",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "animation:axmx-rail 4s ease-in-out infinite alternate",
+   "status": "ok",
+   "why": "his 23 Dec 05:02 word: the sidebar light on Business Max in its own colours"
+  },
+  {
+   "id": "BL-AWAM-AUTH-380",
+   "file": "src/components/app/dashboard/Greeting.tsx",
+   "must": "isMaxSkin(billed) && showMaxDashClock(billed) ?",
+   "status": "ok",
+   "why": "his 23 Dec 05:02 word: the Max clock where New email was, Max only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-381",
+   "file": "src/lib/max-look-prefs.ts",
+   "must": "label: \"Sidebar light\"",
+   "status": "ok",
+   "why": "his 23 Dec 05:02 word: the sidebar light has its switch in Settings > Appearance"
+  },
+  {
+   "id": "BL-AWAM-AUTH-382",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin",
+   "status": "ok",
+   "why": "his 23 Dec 05:17 word: the resize grips never sit on the compose scroll bar"
+  },
+  {
+   "id": "BL-AWAM-AUTH-383",
+   "file": "src/components/app/mail/max/MaxRichBody.tsx",
+   "must": "const on = styled(\"BLOCKQUOTE\");",
+   "status": "ok",
+   "why": "his 23 Dec 05:18 word: every button works, Code and Quote switch off again"
+  },
+  {
+   "id": "BL-AWAM-AUTH-384",
+   "file": "src/components/app/mail/max/MaxRichBody.tsx",
+   "must": "const href = safeHref(link.value);",
+   "status": "ok",
+   "why": "his 23 Dec 05:18 word: the link address is asked inside the window and checked"
+  },
+  {
+   "id": "BL-AWAM-AUTH-385",
+   "file": "src/components/app/mail/max/MaxComposeWindow.tsx",
+   "must": "setBox((b) => fitBox(b, view()))",
+   "status": "ok",
+   "why": "his 23 Dec 05:18 word: the compose Send button never goes off a smaller screen"
+  },
+  {
+   "id": "BL-AWAM-AUTH-386",
+   "file": "src/routes/plans.tsx",
+   "must": "(the technology itself stays in code: attachup, mail_glue, ComposeStudio)",
+   "status": "ok",
+   "why": "re-pointed openly by his 06:05 word: the rows are off the page, the code stays"
+  },
+  {
+   "id": "BL-AWAM-AUTH-387",
+   "file": "docs/cursor-work/server/mail-send-look.sh",
+   "must": "pm2 logs anexomail-rust --lines 400 --nostream",
+   "status": "ok",
+   "why": "his 23 Dec 05:27 word: a sent test mail did not show in Sent, read-only look finds why"
+  },
+  {
+   "id": "BL-AWAM-AUTH-388",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": "@media (min-width:761px){.mxv3{min-height:920px}}",
+   "status": "ok",
+   "why": "his 23 Dec 05:31 word: the Max mailbox is open like the founder mailbox, the page scrolls on the side"
+  },
+  {
+   "id": "BL-AWAM-AUTH-389",
+   "file": "src/routes/app.import.tsx",
+   "must": "ParkedPage product=\"managed_move_in\"",
+   "status": "ok",
+   "why": "his 23 Dec 05:31 word: import of old mail is part of the parked Managed Migration product, Coming soon"
+  },
+  {
+   "id": "BL-AWAM-AUTH-390",
+   "file": "src/routes/plans.tsx",
+   "must": "group: \"Email and attachments\"",
+   "status": "ok",
+   "why": "his 23 Dec 05:36 word: the pricing page names email attachments and who gets which technology"
+  },
+  {
+   "id": "BL-AWAM-AUTH-391",
+   "file": "src/lib/plans.ts",
+   "must": "Every attachment is checked for viruses before it is stored",
+   "status": "ok",
+   "why": "his 23 Dec 05:36 word: every package card names its attachment technology"
+  },
+  {
+   "id": "BL-AWAM-AUTH-392",
+   "file": "server/rust/mail_core.rs",
+   "must": "pub fn smtp_send_split(",
+   "status": "ok",
+   "why": "his 23 Dec 05:44 word: one unknown address never stops the mail to the others"
+  },
+  {
+   "id": "BL-AWAM-AUTH-393",
+   "file": "server/rust/mail_glue.rs",
+   "must": "if let Some(no) = unknown_rcpt_refusal(&to, &cc, &bcc).await { return no; }",
+   "status": "ok",
+   "why": "his 23 Dec 05:44 word: an address that does not exist is refused before the hold, in plain words"
+  },
+  {
+   "id": "BL-AWAM-AUTH-394",
+   "file": "server/rust/mail_glue.rs",
+   "must": "bounce_notice(&from, &subject, &refused, false).await;",
+   "status": "ok",
+   "why": "his 23 Dec 05:44 word: the sender gets a delivery notice in his own inbox"
+  },
+  {
+   "id": "BL-AWAM-AUTH-395",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": ".mxv3 .mxv3-rail{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 100px);overflow-y:auto",
+   "status": "ok",
+   "why": "his 23 Dec 06:05 word: the folder list has its own scroll bar, the page scroll bar is for the inbox side"
+  },
+  {
+   "id": "BL-AWAM-AUTH-396",
+   "file": "src/lib/compose-lock.ts",
+   "must": "if (code === \"bad_lock\" && choice === \"when_possible\") return { kind: \"send_plain\", note: null };",
+   "status": "ok",
+   "why": "found live 23 Dec: an empty mail has nothing to lock and is sent as usual under lock when possible"
+  },
+  {
+   "id": "BL-AWAM-AUTH-397",
+   "file": "docs/cursor-work/server/mail-send-look.sh",
+   "must": "== 6. mail server delivery lines for $RCPT (newest 8)",
+   "status": "ok",
+   "why": "his 23 Dec 06:14 word: what the mail server said about one outside address, read only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-398",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "create trigger mail_max_conversation263 after insert on public.mail_messages",
+   "status": "ok",
+   "why": "his 23 Dec 06:30 word: a reply brings its conversation back to the Inbox, the Gmail way, every package"
+  },
+  {
+   "id": "BL-AWAM-AUTH-399",
+   "file": "server/rust/dnsauth_core.rs",
+   "must": "or(folder.eq.sent,and(has_sent.is.true,folder.not.in.(trash,spam,drafts)))",
+   "status": "ok",
+   "why": "Sent keeps every conversation the company wrote in"
+  },
+  {
+   "id": "BL-AWAM-AUTH-400",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "if let Some(r) = sent_threads(token, input).await",
+   "status": "ok",
+   "why": "Sent wired for every package, the old road answers if anything fails"
+  },
+  {
+   "id": "BL-AWAM-AUTH-401",
+   "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+   "must": "lower(new.from_address) <> lower(coalesce(t.mailbox_address, ''))",
+   "status": "ok",
+   "why": "a conversation you started shows the person who answered in the list, as Gmail does (found live 23 Dec)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-402",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "? \"conversation\" : p))",
+   "status": "ok",
+   "why": "the page heading never reads an internal record id out loud (found live 23 Dec)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-403",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "if let Some(r) = drafts_threads(token, input).await",
+   "status": "ok",
+   "why": "Drafts lists the drafts you saved, every package (found live 23 Dec)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-404",
+   "file": "src/components/app/mail/ThreadList.tsx",
+   "must": "setOpenDraft(thread as DraftRow)",
+   "status": "ok",
+   "why": "a saved draft reopens in the writer"
+  },
+  {
+   "id": "BL-AWAM-AUTH-405",
+   "file": "src/components/app/compose/ComposeStudio.tsx",
+   "must": "useState<string | undefined>(initialDraftId)",
+   "status": "ok",
+   "why": "a reopened draft keeps its id and leaves Drafts once sent"
+  },
+  {
+   "id": "BL-AWAM-AUTH-406",
+   "file": "src/lib/mail-folder-words.ts",
+   "must": "drafts: \"Anything you start writing is saved here automatically.\"",
+   "status": "ok",
+   "why": "every empty folder says its own purpose in plain words"
+  },
+  {
+   "id": "BL-AWAM-AUTH-407",
+   "file": "server/rust/mail_core.rs",
+   "must": "pub fn thread_headers(",
+   "status": "ok",
+   "why": "thread law: a reply carries In-Reply-To and References, every package"
+  },
+  {
+   "id": "BL-AWAM-AUTH-408",
+   "file": "server/rust/mail_glue.rs",
+   "must": "thread_refs(&org, &row_thread).await",
+   "status": "ok",
+   "why": "thread law: a reply joins its own conversation, never a new Sent row"
+  },
+  {
+   "id": "BL-AWAM-AUTH-409",
+   "file": "src/components/app/mail/DiscussInChat.tsx",
+   "must": "if (isParked(\"anexochat\")) return null;",
+   "status": "ok",
+   "why": "no dead button to the parked chat inside a mail"
+  },
+  {
+   "id": "BL-AWAM-AUTH-410",
+   "file": "src/routes/app.mail.$folder.$threadId.tsx",
+   "must": "conversationRows(messages.length, opened, all)",
+   "status": "ok",
+   "why": "Gmail conversation view: older mails one line, newest open"
+  },
+  {
+   "id": "BL-AWAM-AUTH-411",
+   "file": "src/lib/mail-read-pure.ts",
+   "must": "export function splitQuotedText(",
+   "status": "ok",
+   "why": "Show trimmed content: the quoted earlier mail hides behind three dots"
+  },
+  {
+   "id": "BL-AWAM-AUTH-412",
+   "file": "src/components/app/mail/SafeMailBody.tsx",
+   "must": "Turn on the lights",
+   "status": "ok",
+   "why": "a simple mail reads on the dark pane, Outlook dark mode way"
+  },
+  {
+   "id": "BL-AWAM-AUTH-413",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": ".mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important",
+   "status": "ok",
+   "why": "open reader: flat messages, calm toolbar, readable subject"
+  },
+  {
+   "id": "BL-AWAM-AUTH-414",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": ".mxv3 .mxv3-rail>.mxv3-new{position:sticky;top:0",
+   "status": "ok",
+   "why": "New email stays fixed at the top of the folder list (his 07:36 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-415",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": "mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)",
+   "status": "ok",
+   "why": "last folder never cut: room and a soft fade (his 07:36 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-416",
+   "file": "src/routes/app.mail.$folder.$threadId.tsx",
+   "must": "data-ax-actions=\"\"",
+   "status": "ok",
+   "why": "thread actions wrap, no sideways strip with arrows over the words (his 07:36 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-417",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "data-ax-max-new",
+   "status": "ok",
+   "why": "his 08:04 word: option B approved, New email in the top bar left of the search (Business Max)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-418",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": ".mxv3 .mxv3-rail>.mxv3-new{display:none}",
+   "status": "ok",
+   "why": "option B: the folder list no longer carries New email; the phone keeps the round button"
+  },
+  {
+   "id": "BL-AWAM-AUTH-419",
+   "file": "src/components/app/mail/max/MaxMailbox.tsx",
+   "must": "window.addEventListener(MAX_COMPOSE_EVENT, open)",
+   "status": "ok",
+   "why": "the top bar button opens compose in the mailbox, also from another page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-420",
+   "file": "src/components/app/mail/MessageMoreMenu.tsx",
+   "must": "Find mail from this sender",
+   "status": "ok",
+   "why": "AW-MAILMENU: Gmail three-dot menu on every message, every package"
+  },
+  {
+   "id": "BL-AWAM-AUTH-421",
+   "file": "src/lib/message-menu-pure.ts",
+   "must": "export function messageSource(",
+   "status": "ok",
+   "why": "AW-MAILMENU: Message source and Download message as RFC 5322 text, header injection refused"
+  },
+  {
+   "id": "BL-AWAM-AUTH-422",
+   "file": "src/components/app/mail/InlineReply.tsx",
+   "must": "window.addEventListener(MAIL_REPLY_EVENT, onPick)",
+   "status": "ok",
+   "why": "AW-MAILMENU: Reply, Reply all and Forward of the chosen message"
+  },
+  {
+   "id": "BL-AWAM-AUTH-423",
+   "file": "src/styles.css",
+   "must": "body[data-ax-print-msg] [data-ax-printing]",
+   "status": "ok",
+   "why": "AW-MAILMENU: Print prints only the chosen message"
+  },
+  {
+   "id": "BL-AWAM-AUTH-424",
+   "file": "src/components/app/mail/max/MaxMailbox.tsx",
+   "must": "className=\"mxv3-lcompose\" onClick={p.onCompose}",
+   "status": "ok",
+   "why": "his 08:14 word: on the phone Max takes the approved Pro pattern, Compose in the list header, no floating button over the mail"
+  },
+  {
+   "id": "BL-AWAM-AUTH-425",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_lookup266(p_domain text, p_hu text, p_local text default null) returns jsonb",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-1 WKD lookup: Max only, verified domain, parity with E260, same not_found"
+  },
+  {
+   "id": "BL-AWAM-AUTH-426",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_hu266(p_local text) returns text",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-2 hu = z-base-32 of SHA-1 of the lowered local part (WKD draft-22)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-427",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_policy266(p_domain text) returns jsonb",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-3 policy file mailbox-only protocol-version 22 only where a directory exists"
+  },
+  {
+   "id": "BL-AWAM-AUTH-428",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_head_store266(p_org uuid, p_size bigint, p_root text, p_ts bigint, p_sig text) returns jsonb",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-4 signed directory heads: size and root recomputed, signature in shape, retired key refused, stale refused, time never goes back"
+  },
+  {
+   "id": "BL-AWAM-AUTH-429",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_receipt266(p_domain text, p_hu text, p_local text) returns jsonb",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-5 receipt: RFC 9162 inclusion proof + signed head"
+  },
+  {
+   "id": "BL-AWAM-AUTH-430",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_witness_cosign266(p_witness text, p_old bigint, p_size bigint, p_root text, p_ts bigint, p_sig_ed text, p_sig_pq text) returns jsonb",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-6 witness cosign (C2SP tlog-witness): 404/400/403/409/422/200, split-view evidence kept"
+  },
+  {
+   "id": "BL-AWAM-AUTH-431",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_heads_due266(p_limit int default 50) returns table(org_id uuid, size bigint, root text)",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-7 companies whose directory needs a new signed head"
+  },
+  {
+   "id": "BL-AWAM-AUTH-432",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "if v is not null then raise exception 'E266 guard: this statement would open a wall of the key directory",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-8 DDL guard refuses every opened wall (review fix 23 Dec: the raise was inside the wrong branch)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-433",
+   "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+   "must": "create or replace function public.wkd_hide_set266(p_org uuid, p_actor uuid, p_address uuid, p_hidden boolean, p_apply boolean default false) returns jsonb",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-9 the company decides: publish switch and hide per mailbox, ledger line SHA-256 AND SHA-512"
+  },
+  {
+   "id": "BL-AWAM-AUTH-434",
+   "file": "server/rust/wkd_core.rs",
+   "must": "pub fn parse(host: &str, rest: &str) -> Option<Ask> {",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-10 direct and advanced WKD paths read strictly"
+  },
+  {
+   "id": "BL-AWAM-AUTH-435",
+   "file": "server/rust/wkd_core.rs",
+   "must": "pub const MAX_AGE_S: u32 = 30;",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-11 a revoked Max key stops within 30 s (cache 30 s)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-436",
+   "file": "server/rust/wkd_glue.rs",
+   "must": "pub async fn serve(headers: HeaderMap, uri: Uri) -> Resp {",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-12 GET/HEAD key, policy, receipt; binary key; same 404; brake; bytes checked against key512"
+  },
+  {
+   "id": "BL-AWAM-AUTH-437",
+   "file": "server/rust/wkd_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(wc::HEAD_PATH, &nonce, text.as_bytes())",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-13 the engine signs directory heads with Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAM-AUTH-438",
+   "file": "server/rust/wkd_glue.rs",
+   "must": "crate::orghead_sig::verify_pair(&st(&keys, \"ed_pub\"), &st(&keys, \"pq_pub\"), &msg, &ed, &pq, COSIG_CTX)",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-14 engine verifies both cosignature signatures with the witness's registered keys before the database"
+  },
+  {
+   "id": "BL-AWAM-AUTH-439",
+   "file": "server/rust/wkd_glue.rs",
+   "must": "pub async fn tls_ask(headers: HeaderMap, uri: Uri) -> Resp {",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-15 on-demand certificate question answers yes only for a domain with a Max directory, local only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-440",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "case \" $MODS \" in *\" wkd \"*) for need in orghead ansign;",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-16 installer: wkd module with its dependencies"
+  }
+ ]
 }

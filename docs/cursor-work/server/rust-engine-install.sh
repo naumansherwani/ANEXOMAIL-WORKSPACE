@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -92,6 +92,8 @@ MODS="${MODS# }"
 [ -n "$MODS" ] || { echo "FAIL: koi module nahi mila"; exit 2; }
 # ansign (P4-4, the answer HMAC) reads the E90 session key through wtrpc_glue (session_key, host_of): the two modules always go together.
 case " $MODS " in *" ansign "*) case " $MODS " in *" wtrpc "*) ;; *) echo "FAIL: module ansign needs module wtrpc (the session key for the answer MAC); install both"; exit 2;; esac;; esac
+# AW-PQC N5 (23 Dec 2026): wkd uses orghead (witness login, signature check) and ansign (head signatures).
+case " $MODS " in *" wkd "*) for need in orghead ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module wkd needs module $need; install both"; exit 2;; esac; done;; esac
 # ORG-S3W (13 Dec 2026): wtrpc signs the answers of verified doors through ansign_glue (sign_for_wt), so the dependency holds both ways.
 case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL: module wtrpc needs module ansign (signed answers over WebTransport); install both"; exit 2;; esac;; esac
 # O-71 (17 Dec 2026): device (chat.device.vault) asks sessx_glue::session_trust, so device needs sessx.
@@ -198,6 +200,17 @@ CFG={
  # orghead (ORG-S2, phase BL-AWAM-ORG, 11 Dec 2026): the Rust head signer of the company audit chains + the three public doors for witnesses and the head keys. SQL E225 PEHLE (needs E224).
  # public doors (the caller is a witness program with its own login, not a person): org.head.keys, org.witness.feed, org.witness.cosign. ONE hook in main(): the signer loop is spawned next to the other workers.
  # merkle_core.rs (RFC 9162) and orghead_journal.rs (SHA-512 journal) come as extra files; no new crate beyond ed25519-dalek + fips204 (same as ansign).
+ # wkd (AW-PQC N5, his 23 Dec 2026 08:35 word): Business Max public key directory (WKD draft-22: GET/HEAD /.well-known/openpgpkey/...) + directory head signer
+ # (Ed25519 AND ML-DSA-65) + witness doors wkd.witness.feed / wkd.witness.cosign of the key log (C2SP tlog-witness). Needs orghead (witness login, verify) and ansign. SQL E266 PEHLE.
+ "wkd":    {"public": True, "label": "wkd", "procs": ['"wkd.witness.feed"','"wkd.witness.cosign"'], "public_call": "public(&proc, &input, &headers)",
+            "route_marker": "wkd_glue::serve",
+            "route_after": '.route("/file/download", get(file_download))',
+            "route_add": '.route("/.well-known/openpgpkey/{*rest}", get(wkd_glue::serve))\n        .route("/wkd/tls-ask", get(wkd_glue::tls_ask))',
+            "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // AW-PQC N5: Business Max key directory head signer (Ed25519 AND ML-DSA-65), WKD_HEAD_SIGNING=off switches it off\n    tokio::spawn(wkd_glue::signer_loop());\n',
+              'main: wkd head signer loop', 'wkd_glue::signer_loop')
+           ]},
  "orghead": {"public": True, "label": "orghead", "procs": ['"org.head.keys"','"org.witness.feed"','"org.witness.cosign"'], "public_call": "public(&proc, &input, &headers)", "need_mods": ["merkle_core", "orghead_journal", "orghead_sig"],
            "late_replace": [
              ('    tokio::spawn(start_safety_worker());\n',

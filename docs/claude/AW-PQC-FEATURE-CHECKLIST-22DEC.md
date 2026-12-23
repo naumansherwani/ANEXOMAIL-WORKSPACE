@@ -88,3 +88,22 @@ N4-G8 SUBJECT AND FILES LOCKED INSIDE THE MAIL (his 23:04 word): server/rust/pqc
 HONEST LIMITS: the engine locks subject and files, but no screen sends them to the lock door yet (the compose lock button waits for his demo approval); a locked mail with files is at most 24 MiB in all and 20 files; opening a locked mail inside Anexomail (N2) is not built; the gate is not tried on the live server yet.
 N4-D2 DEMO V2, WHOLE MAILBOX FOR BUSINESS MAX (his 22 Dec 23:41 word, UI law, not built): docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html: three panes on the founder mailbox layout (drawn again, no founder code used), Max colours and tiles unchanged, the awam folders, New email with ONE lock switch (words, subject and files locked together), undo send 30 seconds, files up to 250MB, 250TB shared storage, phone bar and round New email button; no technology word on the screen; every name and number a placeholder. HIS RULE: no complicated system for the awam in the name of new technology. The compose lock demo N4-D1 stays intact. Gate 272.
 N4-D3 DEMO V3 (his 22 Dec 23:57 word, UI law, not built): docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V3-23DEC.html = demo v2 (its file untouched, sha 3f5cff819f0f6d4f) plus the parts of his Gmail picture: Starred, Purchases, More and Less, Important, Scheduled, All Mail, Manage subscriptions, Manage labels, Create new label, select menu (All, None, Read, Unread, Starred, Unstarred), refresh, more menu (Mark all as read), Primary, Promotions and Updates with new counts, a checkbox and star on every row, file chips under a row, a storage card; and N2 in the demo: a locked mail shows one button "Open this mail" and opens on this device. The page says plainly what is NOT in code (the real Max mailbox and lock switch, N2, the new Gmail parts). Gate 273.
+
+## N5 BUILT IN CODE 23 Dec 2026 (his 08:35, 08:40, 08:51 words), NOT INSTALLED, NOT GREEN
+Web search read 23 Dec 2026: https://datatracker.ietf.org/doc/draft-koch-openpgp-webkey-service/ (revision 22) and https://github.com/C2SP/C2SP/blob/main/tlog-witness.md
+N5-1 wkd_lookup266: Business Max only, domain anexomail.com or verified with five ticks, key = the E260 key now (parity), same not_found for every refusal. BL-AWAM-AUTH-425
+N5-2 hu = z-base-32 SHA-1 of the lowered local part, same in SQL and Rust (vector Joe.Doe). BL-AWAM-AUTH-426
+N5-3 policy file only where a directory exists. BL-AWAM-AUTH-427
+N5-4 signed directory heads (Ed25519 AND ML-DSA-65), size and root recomputed by the database. BL-AWAM-AUTH-428
+N5-5 receipt with RFC 9162 inclusion proof. BL-AWAM-AUTH-429
+N5-6 key-log witness programs (C2SP rules), split-view evidence. BL-AWAM-AUTH-430
+N5-7 due list for the signer. BL-AWAM-AUTH-431
+N5-8 DDL guard (review fix: an enable-trigger and a grant had passed). BL-AWAM-AUTH-432
+N5-9 company publish switch, hide per mailbox, ledger SHA-256 AND SHA-512. BL-AWAM-AUTH-433
+N5-10..15 Rust wkd module: strict paths, 30 s cache, binary key with key512 check, brake, head signer, cosignature check, tls-ask. BL-AWAM-AUTH-434..439
+N5-16 installer dependency (orghead, ansign). BL-AWAM-AUTH-440
+N5-17 Caddy handle for /.well-known/openpgpkey/* (plan by default): written, kept OUT of this commit by the SERVER FIRST law until his fresh read-only paste.
+FILES OF N5: docs/cursor-work/sql/E266_wkd_public_key_directory.sql, CHECK_E266.sql, server/rust/wkd_core.rs, server/rust/wkd_glue.rs.
+WEB SEARCH features: N5-1, N5-2, N5-3 (WKD draft-22), N5-6 (C2SP tlog-witness).
+RULE 52 advance technology: Ed25519 AND ML-DSA-65 heads and cosignatures, SHA-256 AND SHA-512 ledger, RFC 9162 proofs, Rust engine (FIFTY-SEVENTH ENTRY).
+NOT IN CODE: openpgpkey.<company domain> (advanced host) needs on-demand certificates in Caddy (global options and the 443 front): its own step after a fresh ss paste and his word; the door /wkd/tls-ask is ready. No screen for the publish switch and hide (UI law: his demo first); the doors exist.
