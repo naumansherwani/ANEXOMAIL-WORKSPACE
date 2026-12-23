@@ -612,6 +612,15 @@ declare
     array['public.recovery_codes_regenerate(uuid)', '_user']];
   i integer;
 begin
+  -- the doors belong to E234, E242, E260, E262, E264 and E266, whose own DDL guards refuse a changed body unless their install switch is on (found on his live
+  -- database 24 Dec 2026: 5 of 10 doors refused). E269 is a repo install file, so it opens exactly those switches for THIS block only (local = true), then the
+  -- guards are armed again by themselves at the end of the block; nothing else of those files is touched.
+  perform set_config('anexo.e234_install', 'on', true);
+  perform set_config('anexo.e242_install', 'on', true);
+  perform set_config('anexo.e260_install', 'on', true);
+  perform set_config('anexo.e262_install', 'on', true);
+  perform set_config('anexo.e264_install', 'on', true);
+  perform set_config('anexo.e266_install', 'on', true);
   for i in 1 .. array_length(doors, 1) loop
     begin
       fn := to_regprocedure(doors[i][1]);
@@ -647,6 +656,12 @@ begin
       on conflict (door) do update set wired = false, note = excluded.note, at = clock_timestamp();
     end;
   end loop;
+  perform set_config('anexo.e234_install', 'off', true);
+  perform set_config('anexo.e242_install', 'off', true);
+  perform set_config('anexo.e260_install', 'off', true);
+  perform set_config('anexo.e262_install', 'off', true);
+  perform set_config('anexo.e264_install', '', true);
+  perform set_config('anexo.e266_install', '', true);
 end
 $wire$;
 
@@ -877,6 +892,19 @@ exception when insufficient_privilege then
   raise notice 'E269: the DDL guard needs the database owner; the walls stand without it';
 end
 $ev$;
+
+
+-- 11b. RIGHTS AGAIN, after the guard functions exist (found on his live database 24 Dec 2026: the platform's default privileges gave the two guard functions,
+-- made after section 10, to anon and authenticated). Every E269 function is closed again; the grants of section 10 are untouched.
+do $acl2$
+declare f record;
+begin
+  for f in select pr.oid from pg_proc pr join pg_namespace n on n.oid = pr.pronamespace
+            where n.nspname = 'public' and (pr.proname like '%269' or pr.proname like '%269_drop' or pr.proname in ('e269_h256', 'e269_h512')) loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.oid::regprocedure);
+  end loop;
+end
+$acl2$;
 
 -- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 12. SELFTEST (every fact asserted; the data part runs inside a sub-block that is rolled back with SQLSTATE P0E99, so it leaves nothing behind)

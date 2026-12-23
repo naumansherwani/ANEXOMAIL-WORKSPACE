@@ -42,6 +42,11 @@ union all
 select 'E269 the cooldown wall is written into every installed sensitive door',
   case when not exists (select 1 from public.recovery_cooldown_doors269 d where not d.wired and d.note not like 'door not installed%') then 'OK' else 'FAIL' end
 union all
+select 'E269 info: doors not wired (empty when all are): ' || coalesce((select string_agg(d.door || ' = ' || d.note, '; ') from public.recovery_cooldown_doors269 d where not d.wired), 'none'), 'OK'
+union all
+select 'E269 info: E269 functions a client role may still run (empty when none): ' || coalesce((select string_agg(p.proname, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.proname like '%269' and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))), 'none'), 'OK'
+union all
 select 'E269 DDL guard armed', case when exists (select 1 from pg_event_trigger where evtname = 'recovery_vault_guard269' and evtenabled <> 'D') then 'OK' else 'FAIL' end
 union all
 select 'E269 self-audit all true', case when (public.recovery_audit269() ->> 'all_ok')::boolean then 'OK' else 'FAIL' end

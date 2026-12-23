@@ -22973,6 +22973,20 @@
    "must": "data-testid=\"passkey-only-note\"",
    "status": "ok",
    "why": "note shown on the sign-in page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-491",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "perform set_config('anexo.e260_install', 'on', true);",
+   "status": "ok",
+   "why": "the guarded doors are wired with their own install switch, for this block only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-492",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "-- 11b. RIGHTS AGAIN, after the guard functions exist",
+   "status": "ok",
+   "why": "the guard functions are closed to client roles after they exist"
   }
  ]
 }
