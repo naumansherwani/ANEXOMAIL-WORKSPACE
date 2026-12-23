@@ -653,6 +653,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-CINEMATI
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-FILL-DEMO-V3-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-PLACE-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-SIZE-DEMO-23DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html
