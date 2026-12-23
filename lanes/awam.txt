@@ -266,6 +266,7 @@ docs/cursor-work/server/mail-cert/anexomail-mail-cert.timer
 docs/cursor-work/server/mail-cert/install.sh
 docs/cursor-work/server/mail-proof.py
 docs/cursor-work/server/mail-sandbox-proof.py
+docs/cursor-work/server/mail-send-look.sh
 docs/cursor-work/server/mail-size-raise.sh
 docs/cursor-work/server/mail_patch.py
 docs/cursor-work/server/mailbox-facts.sh

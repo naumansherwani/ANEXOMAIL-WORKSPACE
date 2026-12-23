@@ -21872,6 +21872,8 @@
 {"id": "BL-AWAM-AUTH-382", "file": "src/lib/max-skin-pure.ts", "must": "overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin", "status": "ok", "why": "his 23 Dec 05:17 word: the resize grips never sit on the compose scroll bar"},
 {"id": "BL-AWAM-AUTH-383", "file": "src/components/app/mail/max/MaxRichBody.tsx", "must": "const on = styled(\"BLOCKQUOTE\");", "status": "ok", "why": "his 23 Dec 05:18 word: every button works, Code and Quote switch off again"},
 {"id": "BL-AWAM-AUTH-384", "file": "src/components/app/mail/max/MaxRichBody.tsx", "must": "const href = safeHref(link.value);", "status": "ok", "why": "his 23 Dec 05:18 word: the link address is asked inside the window and checked"},
-{"id": "BL-AWAM-AUTH-385", "file": "src/components/app/mail/max/MaxComposeWindow.tsx", "must": "setBox((b) => fitBox(b, view()))", "status": "ok", "why": "his 23 Dec 05:18 word: the compose Send button never goes off a smaller screen"}
+{"id": "BL-AWAM-AUTH-385", "file": "src/components/app/mail/max/MaxComposeWindow.tsx", "must": "setBox((b) => fitBox(b, view()))", "status": "ok", "why": "his 23 Dec 05:18 word: the compose Send button never goes off a smaller screen"},
+{"id": "BL-AWAM-AUTH-386", "file": "src/routes/plans.tsx", "must": "a 20 MB file went up in 3 parts over WebTransport and came back virus-checked", "status": "ok", "why": "his 23 Dec 05:27 word: large attachment row Included after it was seen live"},
+{"id": "BL-AWAM-AUTH-387", "file": "docs/cursor-work/server/mail-send-look.sh", "must": "pm2 logs anexomail-rust --lines 400 --nostream", "status": "ok", "why": "his 23 Dec 05:27 word: a sent test mail did not show in Sent, read-only look finds why"}
 ]
 }

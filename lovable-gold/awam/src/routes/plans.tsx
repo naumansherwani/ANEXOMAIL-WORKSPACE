@@ -252,14 +252,15 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       {
         // His 23 Dec 2026 04:02 word (Rule B): the large attachment upload (server/rust/attachup_core.rs + attachup_glue.rs, SQL E265 joined
-        // with E264). Business packages only; Basic and Pro keep the single upload. Coming soon until the engine install is seen live.
+        // with E264). Business packages only; Basic and Pro keep the single upload. Seen live 23 Dec 2026 05:2x PKT on the Max test account:
+        // a 20 MB file went up in 3 parts over WebTransport and came back virus-checked, so the four Business packages say Included.
         label: "Large attachments sent in checked parts that resume (SHA-256 and SHA-512 per part, signed record)",
         basic: "—",
         pro: "—",
-        business: "Coming soon",
-        business_pro: "Coming soon",
-        business_premium: "Coming soon",
-        business_max: "Coming soon",
+        business: "Included",
+        business_pro: "Included",
+        business_premium: "Included",
+        business_max: "Included",
       },
       {
         label: "Post-quantum mail (RFC 9980): mail locked with these keys",
