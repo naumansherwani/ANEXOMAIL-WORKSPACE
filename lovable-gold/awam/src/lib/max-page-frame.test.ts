@@ -1,0 +1,38 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { MAX_FOLDERS, maxFrameFor } from "./max-page-frame";
+import { maxFrameCss, MAX_FRAME_TEXT } from "./max-skin-pure";
+
+// his 23 Dec 2026 22:41 word: approved demo v4 in real code; every folder and every tab has a clear purpose
+describe("Business Max page frame (demo v4)", () => {
+  test("every sidebar folder and every Org tab has a frame with a real purpose line", () => {
+    for (const f of MAX_FOLDERS) for (const t of f.tabs) {
+      const fr = maxFrameFor(t.path);
+      expect(fr?.name).toBe(f.name);
+      expect(fr?.tab).toBe(t.tab);
+      expect((fr?.purpose ?? "").length).toBeGreaterThan(30);
+    }
+    const org = MAX_FOLDERS.find((f) => f.name === "Org")!;
+    expect(org.tabs.map((t) => t.tab)).toEqual(["Overview", "Members", "Roles", "Departments", "Policies", "Security", "Audit ledger", "Org graph", "Compliance", "Emoji"]);
+  });
+  test("the longest tab wins and unknown pages get no made-up line", () => {
+    expect(maxFrameFor("/app/org/audit")?.tab).toBe("Audit ledger");
+    expect(maxFrameFor("/app/org/")?.tab).toBe("Overview");
+    expect(maxFrameFor("/app/crm/pipeline?x=1")?.tab).toBe("Pipeline");
+    for (const p of ["/app/mail/inbox", "/app/settings", "/app/chat", "/app/billing", "/app/account", "/app/org/unknown"]) expect(maxFrameFor(p)).toBeNull();
+  });
+  test("Max's own text values, never the Hub's", () => {
+    const css = maxFrameCss().join("\n");
+    expect(MAX_FRAME_TEXT).toEqual({ fg: "#E8EEF9", quiet: "#A9BAD6", ice: "#9CCBFF", link: "#5FA8FF" });
+    expect(css).not.toContain("#9FB3D6");
+    expect(css).not.toContain("background-clip:text");
+    expect(css).toContain("text-transform:none");
+    expect(css).toContain("#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%");
+    for (const r of maxFrameCss()) expect(r.startsWith('body[data-axplan="business_max"]')).toBe(true);
+  });
+  test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
+    const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");
+    expect(shell).toContain("const maxFrame = isMax ? maxFrameFor(pathname) : null;");
+    expect(shell).toContain("<MaxPageFrame frame={maxFrame} />");
+  });
+});

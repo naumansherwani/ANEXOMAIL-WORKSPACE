@@ -22728,6 +22728,27 @@
    "must": "letter-spacing: -0.012em;",
    "status": "ok",
    "why": "open heading text on every package, Hub and Founder pattern (his 23 Dec 22:13 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-456",
+   "file": "src/lib/max-page-frame.ts",
+   "must": "{ path: \"/app/org/emoji\", tab: \"Emoji\"",
+   "status": "ok",
+   "why": "every Max folder and every tab has its own purpose line (approved demo v4, his 23 Dec 22:41 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-457",
+   "file": "src/components/app/AppShell.tsx",
+   "must": "<MaxPageFrame frame={maxFrame} />",
+   "status": "ok",
+   "why": "the Max page frame drawn around each sidebar folder on Business Max only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-458",
+   "file": "src/lib/max-skin-pure.ts",
+   "must": "export const MAX_FRAME_TEXT = { fg: \"#E8EEF9\", quiet: \"#A9BAD6\", ice: \"#9CCBFF\", link: \"#5FA8FF\" }",
+   "status": "ok",
+   "why": "Max's own text values from demo v4, never the Hub's"
   }
  ]
 }

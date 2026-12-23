@@ -239,7 +239,7 @@ a88c03fdb0a07758a04fb8316b38503e24870698c49be972b8e50c5b02a1a63e  awam/sql/verif
 06110b1dec7be2098b5828c600a348f23e010f80eae8506bdb830ff3e5f4e966  awam/src/assets/land-110m.json
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/00-FOUNDER-TECH-RULE.md
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/00-FOUNDER-TECH-RULE.md
-937fe56efd3928d2fcefcacef15b77dd09dea54a5538e5da08a68fd81d5faf83  awam/src/components/app/AppShell.tsx
+e34111b14631469d04a2590771f0cda92abe539f48c5945d0fa2d5151eba59ac  awam/src/components/app/AppShell.tsx
 8d5c662279c6202c3121575a0c9f28ffcbb6ccd0201b486c2c83de62b1d49d13  awam/src/components/app/AwamKeys.tsx
 37bac4eb7bc94e349a490c2ef9fb93df9e354202028dd6cf886fa38639497ad5  awam/src/components/app/BasicProSkin.tsx
 fd4bc255878a77f65871d5708473e04a9953046cf89b262cef616ed4630bca0f  awam/src/components/app/BusinessSkin.tsx
@@ -249,6 +249,7 @@ fd4bc255878a77f65871d5708473e04a9953046cf89b262cef616ed4630bca0f  awam/src/compo
 6ee0ccfe870f104d77ce9890507e2d3020eb5b8420ab34115aec1c37d9fc0bba  awam/src/components/app/CrossPlatformBar.tsx
 e5e12bb7638623a31a9e4094b595d00b37bc053ccb6b49bdcc0395047b1dd4d4  awam/src/components/app/FeatureGate.tsx
 e34a9413af2e25dddb270d93cada6ca004a50c8f26611e6db635e4f5c25c8a3c  awam/src/components/app/HScroll.tsx
+caca5f85a5531729de9b485fab0a8aa0d0413d4a89f3eb891a6b9229a6fe5d48  awam/src/components/app/MaxPageFrame.tsx
 704d25e16ea53b4fcbbe38925959e05f2d0d957f402777111b44e7c53e531e90  awam/src/components/app/MaxSkin.tsx
 40082022a276ad411d78015c062a51a3a58279245bf89accb52953deda000c85  awam/src/components/app/MobileNav.tsx
 3d4c4614fbadc34f51f978db6ac122ed8762d17937b4bfa8e4e21525004e57b5  awam/src/components/app/Panel.tsx
@@ -779,8 +780,10 @@ fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/m
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
 9cfe5250a77ce1cb4d5f7f7cfbd334d483f9c9647bc2ee653d4db809e21b8006  awam/src/lib/max-new-email-place.test.ts
 1c9c90d16d8787c292c7d9780709f955901c33a87c6bacc04ed7d5ef88ef13e4  awam/src/lib/max-new-email-place.ts
+ec0a6760d20113bae18b80889f44300a5158a63ea8e5ab8925b76aa04cd3f357  awam/src/lib/max-page-frame.test.ts
+4888bcdcfad554877a8090c67431268676acc34f1e15e93cc64e2cd2834462ac  awam/src/lib/max-page-frame.ts
 ad142f059661688a4dc8896d7eb265fd58d82ab3f6bad9b885a644612a7538ba  awam/src/lib/max-skin-pure.test.ts
-dab4c79504fbc498d2d56fcdb340bfdb86faadb6d6d9f955273c97c273e6f6c7  awam/src/lib/max-skin-pure.ts
+8b6c93964ff84098f2d947cd006a600dad9fbc5572f8ecad0923fda4f9ddc2b3  awam/src/lib/max-skin-pure.ts
 0d4af9dd20e9eb019a2d1effc7b376a5f0b25458802d34b6e04e985637a81c63  awam/src/lib/meeting-record.test.ts
 7c95ea10a371339bbb43a1f37d1d600543d5033459573aaeb97e81961e96d93a  awam/src/lib/meeting-record.ts
 f13b19c7bf064baf98044d8d1d35a81bd8ce357c54b74b9655b626a8f4cd27bc  awam/src/lib/message-menu-pure.test.ts

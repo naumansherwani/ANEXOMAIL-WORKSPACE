@@ -233,6 +233,7 @@ src/components/app/ConfirmButton.tsx
 src/components/app/CrossPlatformBar.tsx
 src/components/app/FeatureGate.tsx
 src/components/app/HScroll.tsx
+src/components/app/MaxPageFrame.tsx
 src/components/app/MaxSkin.tsx
 src/components/app/MobileNav.tsx
 src/components/app/Panel.tsx
@@ -759,6 +760,8 @@ src/lib/max-mailbox.ts
 src/lib/max-mode.ts
 src/lib/max-new-email-place.test.ts
 src/lib/max-new-email-place.ts
+src/lib/max-page-frame.test.ts
+src/lib/max-page-frame.ts
 src/lib/max-skin-pure.test.ts
 src/lib/max-skin-pure.ts
 src/lib/meeting-record.test.ts

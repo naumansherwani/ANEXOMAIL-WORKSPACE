@@ -46,6 +46,8 @@ import { CommandPalette, useCommandPalette } from "@/components/app/CommandPalet
 import { ChatRailLink } from "@/components/app/chat/ChatRailLink";
 import { MaxSkin, MaxTile } from "@/components/app/MaxSkin";
 import { isMaxSkin } from "@/lib/max-skin-pure";
+import { maxFrameFor } from "@/lib/max-page-frame";
+import { MaxPageFrame } from "@/components/app/MaxPageFrame";
 import { BusinessSkin } from "@/components/app/BusinessSkin";
 import { isBusinessSkin } from "@/lib/business-skin-pure";
 import { BasicProSkin } from "@/components/app/BasicProSkin";
@@ -155,6 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // AW-HTTPSIG: the Business packages ask for and require the literal RFC 9421 response signature on every verified answer
   setMessageSignatures(MESSAGE_SIGNATURE_PLANS.includes(billed));
   const isMax = isMaxSkin(billed);
+  const maxFrame = isMax ? maxFrameFor(pathname) : null;
   // His 16 Dec 2026 03:06 word: the widgets and the rail icon tiles of Business and Business Pro get colours too, like Max.
   const tiled = isMax || isBusinessSkin(billed);
   // His 16 Dec 2026 03:44 word: Basic and Pro get the approved demo v2 look in their own colours, with the same coloured tiles.
@@ -559,6 +562,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {t("Back to workspace")}
                 </Link>
               </div>
+            </div>
+          ) : maxFrame ? (
+            // Business Max overhaul, approved demo v4 (his 23 Dec 2026 22:41 word): the folder's page under its Max frame
+            <div data-ax-max-page="" className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <MaxPageFrame frame={maxFrame} />
+              {children}
             </div>
           ) : (
             children

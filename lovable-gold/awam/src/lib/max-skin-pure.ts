@@ -118,7 +118,42 @@ export function maxSkinCss(): string {
     `body[data-axplan="business_max"][data-ax-new-over-rail] [data-ax-max-new]{display:none!important}`,
     `${SCOPE} [data-ax-max-new]:hover{filter:brightness(1.08)}`,
     `${SCOPE} [data-ax-max-new]:focus-visible{outline:2px solid #9CCBFF;outline-offset:2px}`,
+    // HIS WORD 23 Dec 2026 22:41: the approved demo v4 (AWAM-MAX-WORKSPACE-OVERHAUL-DEMO-V4-23DEC.html) in real code
+    ...maxFrameCss(),
   ].join("\n");
+}
+
+/**
+ * Business Max workspace overhaul, approved demo v4 (his 23 Dec 2026 22:41 word). Max's OWN text, never the Hub's:
+ * text #E8EEF9, quiet text #A9BAD6, links #5FA8FF, the folder name in Ice caps #9CCBFF with the A logo side lines
+ * (the same rule as the mailbox title), labels in normal letters, the Steel to Silver line under the open tab.
+ * Only inside [data-ax-max-page] (a sidebar folder on Business Max); the mailbox keeps its own approved look.
+ */
+export const MAX_FRAME_TEXT = { fg: "#E8EEF9", quiet: "#A9BAD6", ice: "#9CCBFF", link: "#5FA8FF" } as const;
+export function maxFrameCss(): string[] {
+  const P = `${SCOPE} [data-ax-max-page]`;
+  const T = MAX_FRAME_TEXT;
+  return [
+    `${P} [data-ax-max-crumb]{color:${T.quiet}}`,
+    `${P} [data-ax-max-crumb] span{color:${T.fg}}`,
+    `${P} [data-ax-max-title]{display:flex;align-items:center;gap:12px;margin:10px 0 0;font:600 20px/1.3 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:${T.ice}}`,
+    `${P} [data-ax-max-title]::before,${P} [data-ax-max-title]::after{content:"";flex:none;width:28px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}`,
+    `${P} [data-ax-max-title]::before{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}`,
+    `${P} [data-ax-max-title]::after{margin-left:-.3em;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}`,
+    `${P} [data-ax-max-why]{border:1px solid rgba(95,168,255,.28);background:rgba(47,111,208,.10);color:${T.fg};font-size:13.5px;line-height:1.55}`,
+    `${P} [data-ax-max-why] b{display:block;font-size:13px;font-weight:600;color:${T.ice};margin-bottom:1px}`,
+    // the folder's own small labels: normal letters, quiet text (the Hub's spaced capitals are not Max's)
+    `${P} [class~="ax-eyebrow"]{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:${T.quiet}}`,
+    // the folder's own section label repeats the path line above it, so it is not drawn twice
+    `${P} > div:not([data-ax-max-frame]) > header > [class~="ax-eyebrow"]:first-child{display:none}`,
+    `${P} > div:not([data-ax-max-frame]) > header > nav{margin-top:12px}`,
+    // tabs: the Steel to Silver line under the open tab (same as the mailbox categories)
+    `${P} header nav a{position:relative;font-weight:500;color:${T.quiet}}`,
+    `${P} header nav a[class~="border-foreground"]{border-bottom-color:transparent;color:#fff;font-weight:600}`,
+    `${P} header nav a[class~="border-foreground"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%);box-shadow:0 0 8px rgba(195,204,216,.35)}`,
+    `${P} h2,${P} h3{color:${T.fg}}`,
+    `${P} a[href]:not([class*="rounded"]):not(header nav a){color:${T.link}}`,
+  ];
 }
 
 /**
