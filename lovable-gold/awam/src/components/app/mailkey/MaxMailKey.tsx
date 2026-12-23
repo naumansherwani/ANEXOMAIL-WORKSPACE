@@ -1,4 +1,5 @@
 import { MailKeyScreen, type MailKeyPolicy } from "@/components/app/mailkey/MailKeyCards";
+import { MaxKeyDirectory } from "@/components/app/mailkey/MaxKeyDirectory";
 
 /**
  * Business Max ONLY (his word 22 Dec 2026 19:40: the codes of the two packages are never mixed). The words and the policy of THIS package live here and nowhere
@@ -16,5 +17,11 @@ export const MAX_MAIL_KEY: MailKeyPolicy & { answerLifeS: 30 } = {
 };
 
 export function MaxMailKey() {
-  return <MailKeyScreen policy={MAX_MAIL_KEY} />;
+  // his 23 Dec 2026 20:38 word: the key directory screen of the approved demo, Business Max only
+  return (
+    <div className="grid gap-4">
+      <MailKeyScreen policy={MAX_MAIL_KEY} />
+      <MaxKeyDirectory />
+    </div>
+  );
 }

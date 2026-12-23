@@ -22665,6 +22665,27 @@
    "must": "font:600 15px/1 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.3em;color:#9CCBFF}",
    "status": "ok",
    "why": "his 23 Dec 10:53 and 11:02 words: royal caps title with A logo side lines (option 1) and Steel to Silver Primary underline in real code, checklist MBX-C88; re-pointed openly by his 11:11 word to style 6 Ice caps letters, underline dropped because live stays untouched (MBX-C89)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-447",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "matches!(proc, \"mail.wkd.state\" | \"mail.wkd.publish\" | \"mail.wkd.hide\" | \"mail.wkd.check\")",
+   "status": "ok",
+   "why": "N5 key directory screen doors (his 23 Dec 20:38 word: decide yourself, auto system), checklist N5-18"
+  },
+  {
+   "id": "BL-AWAM-AUTH-448",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "\"listed\": publish && key && !hid, \"can_change\": key && (manager || mine)",
+   "status": "ok",
+   "why": "N5 rows: listed only when on, keyed and not hidden; a member changes only his own mailbox, checklist N5-19"
+  },
+  {
+   "id": "BL-AWAM-AUTH-449",
+   "file": "src/components/app/mailkey/MaxMailKey.tsx",
+   "must": "<MaxKeyDirectory />",
+   "status": "ok",
+   "why": "N5 key directory screen mounted for Business Max only (demo AWAM-MAX-KEY-DIRECTORY-DEMO-23DEC), checklist N5-20"
   }
  ]
 }

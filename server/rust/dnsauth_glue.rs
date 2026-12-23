@@ -51,6 +51,144 @@ pub fn owns(proc: &str) -> bool {
         // 23 Dec 2026 (his word: Business Max mailbox demo v3 APPROVED, every older package feature intact): the Max views and label doors.
         // "mail.threads" of every OTHER folder is handed to the old road (mailx) unchanged, word for word.
         || max_owns(proc)
+        // 23 Dec 2026 (his 20:38 word: "FASILA AB TUMHAY KHUD KERNA HAI ... AUTO SYSTEM"): the Business Max key directory screen (SQL E266 doors).
+        || wkd_owns(proc)
+}
+
+/// The three doors of the Business Max key directory screen (SQL E266). Exact names only.
+pub fn wkd_owns(proc: &str) -> bool {
+    matches!(proc, "mail.wkd.state" | "mail.wkd.publish" | "mail.wkd.hide" | "mail.wkd.check")
+}
+
+/// Plain words for a refusal of the key directory doors (pure, tested). No technology word.
+pub(crate) fn wkd_words(reason: &str) -> &'static str {
+    match reason {
+        "not_allowed" => "The key directory is part of Business Max.",
+        "not_manager" => "Only the owner or an admin of your company can change this.",
+        "not_found" => "This mailbox could not be found.",
+        "bad_request" => "Something in the request was not right. Please try again.",
+        "off" => "This is paused for a moment. Please try again later.",
+        _ => "This could not be changed. Please try again.",
+    }
+}
+
+fn wkd_ids(v: &Value, key: &str) -> std::collections::HashSet<String> {
+    v.as_array().map(|a| a.iter().filter_map(|r| r.get(key).and_then(|x| x.as_str()).map(|x| x.to_string())).collect()).unwrap_or_default()
+}
+
+/// The mailbox rows of the screen (pure, tested): every company mailbox, whether it has an active key, whether it is hidden,
+/// whether it is listed now, and whether THIS person may change it (his own mailbox, or every mailbox for the owner and admins).
+pub(crate) fn wkd_rows(addresses: &Value, keyed: &std::collections::HashSet<String>, hidden: &std::collections::HashSet<String>, me: &str, manager: bool, publish: bool) -> Vec<Value> {
+    let mut out: Vec<Value> = addresses
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter(|r| r.get("active").and_then(|x| x.as_bool()).unwrap_or(true))
+                .filter_map(|r| {
+                    let id = r.get("id")?.as_str()?.to_string();
+                    let addr = r.get("address")?.as_str()?.to_lowercase();
+                    let mine = r.get("owner_user_id").and_then(|x| x.as_str()) == Some(me);
+                    let key = keyed.contains(&id);
+                    let hid = hidden.contains(&id);
+                    Some(json!({ "id": id, "address": addr, "mine": mine, "key": key, "hidden": hid, "listed": publish && key && !hid, "can_change": key && (manager || mine) }))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    out.sort_by(|a, b| b["mine"].as_bool().cmp(&a["mine"].as_bool()).then(a["address"].as_str().cmp(&b["address"].as_str())));
+    out
+}
+
+/// The first day of the month (UTC) for a unix time, as YYYY-MM-01 (pure, tested; civil calendar, no outside crate).
+pub(crate) fn wkd_month_start_of(unix: i64) -> String {
+    let z = unix.div_euclid(86_400) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!("{y:04}-{m:02}-01")
+}
+
+fn wkd_month_start() -> String {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    wkd_month_start_of(now)
+}
+
+async fn wkd(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
+    let max = matches!(crate::sb_rpc("wkd_max_org266", json!({ "p_org": org })).await, Ok(Value::Bool(true)));
+    if !max {
+        return company_refusal(403, "not_allowed", wkd_words("not_allowed"));
+    }
+    let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    match proc {
+        "mail.wkd.publish" => {
+            let Some(publish) = input.get("publish").and_then(|v| v.as_bool()) else { return company_refusal(400, "bad_request", wkd_words("bad_request")) };
+            wkd_door("wkd_publish_set266", json!({ "p_org": org, "p_actor": me, "p_publish": publish, "p_apply": true })).await
+        }
+        "mail.wkd.hide" => {
+            let id = g("address_id");
+            let Some(hidden) = input.get("hidden").and_then(|v| v.as_bool()) else { return company_refusal(400, "bad_request", wkd_words("bad_request")) };
+            if !dc::max_ids(&[id.clone()], 1).map(|v| v.len() == 1).unwrap_or(false) {
+                return company_refusal(400, "bad_request", wkd_words("bad_request"));
+            }
+            wkd_door("wkd_hide_set266", json!({ "p_org": org, "p_actor": me, "p_address": id, "p_hidden": hidden, "p_apply": true })).await
+        }
+        "mail.wkd.check" => {
+            // what another mail system sees: found only when the address is listed; one answer for every other case
+            let address = g("address").trim().to_lowercase();
+            let Some((local, domain)) = address.rsplit_once('@') else { return crate::ok(json!({ "ok": true, "found": false })).into_response() };
+            if local.is_empty() || local.len() > 64 || domain.is_empty() || domain.len() > 253 {
+                return crate::ok(json!({ "ok": true, "found": false })).into_response();
+            }
+            let hu = match crate::sb_rpc("wkd_hu266", json!({ "p_local": local })).await { Ok(Value::String(h)) => h, _ => return crate::ok(json!({ "ok": true, "found": false })).into_response() };
+            let found = matches!(crate::sb_rpc("wkd_lookup266", json!({ "p_domain": domain, "p_hu": hu, "p_local": local })).await, Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) && v.get("org_id").and_then(|x| x.as_str()) == Some(org));
+            crate::ok(json!({ "ok": true, "found": found })).into_response()
+        }
+        _ => {
+            let manager = crate::mail_can_manage(org, me).await;
+            let q = [
+                format!("wkd_settings266?select=publish&org_id=eq.{org}&limit=1"),
+                format!("org_addresses?select=id,address,owner_user_id,active&org_id=eq.{org}&kind=eq.mailbox&order=address.asc&limit=2000"),
+                format!("pqc_keys260?select=address_id&org_id=eq.{org}&state=eq.active&limit=5000"),
+                format!("wkd_hidden266?select=address_id&org_id=eq.{org}&hidden=eq.true&limit=5000"),
+                format!("wkd_served266?select=served&org_id=eq.{org}&day=gte.{}", wkd_month_start()),
+                format!("wkd_heads266?select=ts,size&org_id=eq.{org}&order=seq.desc&limit=1"),
+                format!("org_domains?select=domain&org_id=eq.{org}&status=eq.verified&limit=50"),
+            ];
+            let (set, addrs, keys, hid, served, head, doms) = tokio::join!(
+                crate::sb_select(&q[0]),
+                crate::sb_select(&q[1]),
+                crate::sb_select(&q[2]),
+                crate::sb_select(&q[3]),
+                crate::sb_select(&q[4]),
+                crate::sb_select(&q[5]),
+                crate::sb_select(&q[6]),
+            );
+            let (Ok(addrs), Ok(keys), Ok(hid)) = (addrs, keys, hid) else { return company_refusal(503, "off", wkd_words("off")) };
+            let publish = set.ok().and_then(|v| v.get(0).and_then(|r| r.get("publish")).and_then(|x| x.as_bool())).unwrap_or(true);
+            let rows = wkd_rows(&addrs, &wkd_ids(&keys, "address_id"), &wkd_ids(&hid, "address_id"), me, manager, publish);
+            let listed = rows.iter().filter(|r| r["listed"].as_bool() == Some(true)).count();
+            let served: i64 = served.ok().and_then(|v| v.as_array().map(|a| a.iter().filter_map(|r| r.get("served").and_then(|x| x.as_i64())).sum())).unwrap_or(0);
+            let head = head.ok().and_then(|v| v.get(0).cloned());
+            let domains: Vec<Value> = doms.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default().into_iter().filter_map(|r| r.get("domain").cloned()).collect();
+            crate::ok(json!({ "ok": true, "manager": manager, "publish": publish, "listed": listed, "served_month": served, "head": head, "domains": domains, "rows": rows })).into_response()
+        }
+    }
+}
+
+async fn wkd_door(door: &str, body: Value) -> Resp {
+    match crate::sb_rpc(door, body).await {
+        Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => crate::ok(v).into_response(),
+        Ok(v) => {
+            let r = v.get("reason").and_then(|x| x.as_str()).unwrap_or("refused").to_string();
+            let st = match r.as_str() { "not_manager" | "not_allowed" => 403, "not_found" => 404, "bad_request" => 400, _ => 409 };
+            company_refusal(st, &r, wkd_words(&r))
+        }
+        Err(_) => company_refusal(503, "off", wkd_words("off")),
+    }
 }
 
 /// The four doors of the mail lock (SQL E262). Exact names only.
@@ -1041,6 +1179,10 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     if pqc_owns(proc) {
         return pqc(proc, &me.org_id, &me.id, input).await;
     }
+    // SQL E266: the key directory screen; a member hides or shows his own mailbox, the database checks owner or manager and the package itself.
+    if wkd_owns(proc) {
+        return wkd(proc, &me.org_id, &me.id, input).await;
+    }
     // SQL E262: a member locks his own mail; the database checks the package, the membership and every key itself.
     if pqc_lock_owns(proc) {
         return pqc_lock(proc, &me.org_id, &me.id, input).await;
@@ -1687,6 +1829,45 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
                 Ok(v) => company_answer(v),
                 Err(e) => db(e),
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod wkd_screen_tests {
+    use super::*;
+    #[test]
+    fn the_key_directory_doors_rows_and_words() {
+        assert!(wkd_owns("mail.wkd.state") && wkd_owns("mail.wkd.publish") && wkd_owns("mail.wkd.hide") && wkd_owns("mail.wkd.check"));
+        assert!(!wkd_owns("mail.wkd") && !wkd_owns("wkd.witness.feed"));
+        let me = "u1";
+        let addrs = json!([
+            {"id":"a1","address":"B@X.COM","owner_user_id":"u2","active":true},
+            {"id":"a2","address":"a@x.com","owner_user_id":"u1","active":true},
+            {"id":"a3","address":"c@x.com","owner_user_id":"u3","active":true},
+            {"id":"a4","address":"old@x.com","owner_user_id":"u1","active":false}
+        ]);
+        let keyed: std::collections::HashSet<String> = ["a1", "a2"].iter().map(|s| s.to_string()).collect();
+        let hidden: std::collections::HashSet<String> = ["a1"].iter().map(|s| s.to_string()).collect();
+        let r = wkd_rows(&addrs, &keyed, &hidden, me, false, true);
+        assert_eq!(r.len(), 3, "an inactive mailbox is not shown");
+        assert_eq!(r[0]["address"], "a@x.com"); // own mailbox first
+        assert_eq!(r[0]["listed"], true);
+        assert_eq!(r[0]["can_change"], true);
+        assert_eq!(r[1]["address"], "b@x.com"); // lower case
+        assert_eq!(r[1]["listed"], false); // hidden
+        assert_eq!(r[1]["can_change"], false); // a member may not change another's mailbox
+        assert_eq!(r[2]["key"], false);
+        assert_eq!(r[2]["can_change"], false); // no key, nothing to list
+        let m = wkd_rows(&addrs, &keyed, &hidden, me, true, false);
+        assert!(m.iter().all(|x| x["listed"] == false), "directory off lists nothing");
+        assert_eq!(m.iter().find(|x| x["address"] == "b@x.com").unwrap()["can_change"], true);
+        assert_eq!(wkd_month_start_of(0), "1970-01-01");
+        assert_eq!(wkd_month_start_of(1_798_000_000), "2026-12-01");
+        assert_eq!(wkd_month_start_of(951_782_400), "2000-02-01"); // 29 Feb 2000
+        for r in ["not_allowed", "not_manager", "not_found", "bad_request", "off", "x"] {
+            let w = wkd_words(r);
+            assert!(!w.is_empty() && !w.contains("WKD") && !w.contains("OpenPGP"));
         }
     }
 }

@@ -398,7 +398,8 @@ eedf7e862019d3a9e2061db5230b0a384102b33bd6e3d6830565338bd8b351fd  awam/src/compo
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
 a39154eda012c0da5091e951f2dd62a36ff3e8d994010233e9a64cdb9072399d  awam/src/components/app/mailkey/MailKeyCards.tsx
 f727f67fd712b0f665dc88e9489b38e62f6490a84e253b988431b45d25eca3c9  awam/src/components/app/mailkey/MailKeyWatcher.tsx
-479a8d50de2549fe03dc96a9aa4bae08d50b07a6aa4765e88c9fe4f676cab16f  awam/src/components/app/mailkey/MaxMailKey.tsx
+809a262a4c1d4ebd90b3ad8039ff48457c2f168607ca4acf99da5d66b45112c4  awam/src/components/app/mailkey/MaxKeyDirectory.tsx
+33fd196d8349bdbf561f88a3e5ee25e4653442b1789a6fedab6ca75a48d2e729  awam/src/components/app/mailkey/MaxMailKey.tsx
 22e88fe434e0dc042adb04e0b880a16ffac5805b96e22173f1fe487485732251  awam/src/components/app/mailkey/PremiumMailKey.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/migrate/00-FOUNDER-TECH-RULE.md
 1142ff3adc903f76f5acb40fc55d168f38c561b5cad538b979e672e98c6d7672  awam/src/components/app/migrate/ImportMailPage.tsx
@@ -769,6 +770,8 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 2d7f04e1854a9a0a5946a156a3d02cda8b08e39f77d4e069698081ec627f31b5  awam/src/lib/max-compose-window.ts
 2b2cf77bd04ddce3183d0199cfb0566e14e2c082180e1b677c832c8d364b9a63  awam/src/lib/max-dashboard-pure.test.ts
 ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
+6283ef7d845e54f329667bffc76c3a4c3a11ee10849c0ce3be80676bfce5600a  awam/src/lib/max-key-directory.test.ts
+e65f8d965aaf0014478c74d8eeab443338203789aed2a892a5860cae417cc664  awam/src/lib/max-key-directory.ts
 f32113a8a6ca69af2cbfcfdc3b39aa07bf2aa2afcfce541feb376fc3dc7b231e  awam/src/lib/max-look-prefs.test.ts
 0538a4d94cd65ac5d088b9379713e4a187ecfa283109d32789e9e0c1d5e51e87  awam/src/lib/max-look-prefs.ts
 bddb6cc132c398e6cb47ccfb27ee21dd53230016c5e403521ff01a990365140f  awam/src/lib/max-mailbox.test.ts

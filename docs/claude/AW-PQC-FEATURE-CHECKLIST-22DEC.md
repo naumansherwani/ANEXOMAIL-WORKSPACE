@@ -103,6 +103,9 @@ N5-9 company publish switch, hide per mailbox, ledger SHA-256 AND SHA-512. BL-AW
 N5-10..15 Rust wkd module: strict paths, 30 s cache, binary key with key512 check, brake, head signer, cosignature check, tls-ask. BL-AWAM-AUTH-434..439
 N5-16 installer dependency (orghead, ansign). BL-AWAM-AUTH-440
 N5-17 Caddy handle for /.well-known/openpgpkey/* in docs/cursor-work/server/caddy-wkd.sh (plan by default, MODE=apply only on his word, log_skip): in the repo after his 23 Dec 09:08 ss paste (server-first receipt 84), gate id BL-AWAM-AUTH-441.
+N5-18 Key directory screen doors mail.wkd.state, mail.wkd.publish, mail.wkd.hide, mail.wkd.check in server/rust/dnsauth_glue.rs (installed module, signed mail. road; SQL E266 doors decide; Max only, 403 otherwise; plain words): gate id BL-AWAM-AUTH-447.
+N5-19 Mailbox rows: listed only when the directory is on, the mailbox has an active key and is not hidden; a member changes only his own mailbox, owner and admins every mailbox: gate id BL-AWAM-AUTH-448.
+N5-20 Screen MaxKeyDirectory.tsx mounted only in MaxMailKey.tsx (Settings > Mail security, Business Max), shape of the demo AWAM-MAX-KEY-DIRECTORY-DEMO-23DEC: gate id BL-AWAM-AUTH-449.
 FILES OF N5: docs/cursor-work/sql/E266_wkd_public_key_directory.sql, CHECK_E266.sql, server/rust/wkd_core.rs, server/rust/wkd_glue.rs.
 WEB SEARCH features: N5-1, N5-2, N5-3 (WKD draft-22), N5-6 (C2SP tlog-witness).
 RULE 52 advance technology: Ed25519 AND ML-DSA-65 heads and cosignatures, SHA-256 AND SHA-512 ledger, RFC 9162 proofs, Rust engine (FIFTY-SEVENTH ENTRY).
