@@ -645,6 +645,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CLOCK-RAIL-VIOLET-
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-DEMO-23DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-INBOX-TEXT-STYLE-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-KEY-DIRECTORY-DEMO-23DEC.html
@@ -663,6 +664,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-ROYAL-CAPS-UNDERLI
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-OVERHAUL-DEMO-V2-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html
