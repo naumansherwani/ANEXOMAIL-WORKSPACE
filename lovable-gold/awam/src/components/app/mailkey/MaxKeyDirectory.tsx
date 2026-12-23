@@ -27,8 +27,8 @@ export function MaxKeyDirectory() {
   const [answer, setAnswer] = useState<boolean | null>(null);
   const refresh = () => void qc.invalidateQueries({ queryKey: ["mailkey", "directory"] });
 
-  const pub = useMutation({ mutationFn: setPublish, onSuccess: () => { setNote(null); setConfirmOff(false); refresh(); }, onError: (e) => setNote(errText(e)) });
-  const hide = useMutation({ mutationFn: (r: KeyDirRow) => setHidden(r.id, !r.hidden), onSuccess: () => { setNote(null); refresh(); }, onError: (e) => setNote(errText(e)) });
+  const pub = useMutation({ mutationFn: setPublish, onSuccess: () => { setNote(null); setAnswer(null); setConfirmOff(false); refresh(); }, onError: (e) => setNote(errText(e)) });
+  const hide = useMutation({ mutationFn: (r: KeyDirRow) => setHidden(r.id, !r.hidden), onSuccess: () => { setNote(null); setAnswer(null); refresh(); }, onError: (e) => setNote(errText(e)) });
   const look = useMutation({ mutationFn: checkAddress, onSuccess: (v) => setAnswer(Boolean(v.found)), onError: () => setAnswer(false) });
   const onCheck = (e: FormEvent) => {
     e.preventDefault();
@@ -106,7 +106,7 @@ export function MaxKeyDirectory() {
                       <td className="py-3 pr-2">{r.key ? "Ready" : "Not made yet"}</td>
                       <td className="py-3 pr-2"><Chip tone={st.tone}>{st.label}</Chip></td>
                       <td className="py-3 text-right">
-                        <Button variant="outline" className="min-h-11" disabled={!r.can_change || !s.publish || hide.isPending} onClick={() => hide.mutate(r)}>
+                        <Button variant="outline" className="min-h-11" disabled={!r.can_change || hide.isPending} onClick={() => hide.mutate(r)}>
                           {r.hidden ? "Show" : "Hide"}
                         </Button>
                       </td>

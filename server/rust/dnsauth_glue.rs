@@ -137,7 +137,11 @@ async fn wkd(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
             wkd_door("wkd_hide_set266", json!({ "p_org": org, "p_actor": me, "p_address": id, "p_hidden": hidden, "p_apply": true })).await
         }
         "mail.wkd.check" => {
-            // what another mail system sees: found only when the address is listed; one answer for every other case
+            // what another mail system sees: found only when the address is listed; one answer for every other case.
+            // Review 23 Dec 20:5x: a brake of 60 checks a minute per person, so the door can not be used to walk through addresses.
+            if wkd_check_braked(me) {
+                return company_refusal(429, "slow_down", "Please wait a moment before checking again.");
+            }
             let address = g("address").trim().to_lowercase();
             let Some((local, domain)) = address.rsplit_once('@') else { return crate::ok(json!({ "ok": true, "found": false })).into_response() };
             if local.is_empty() || local.len() > 64 || domain.is_empty() || domain.len() > 253 {
@@ -177,6 +181,22 @@ async fn wkd(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
             crate::ok(json!({ "ok": true, "manager": manager, "publish": publish, "listed": listed, "served_month": served, "head": head, "domains": domains, "rows": rows })).into_response()
         }
     }
+}
+
+/// 60 checks a minute per person (pure memory brake, resets every minute).
+fn wkd_check_braked(who: &str) -> bool {
+    use std::sync::{Mutex, OnceLock};
+    static B: OnceLock<Mutex<(u64, std::collections::HashMap<String, u32>)>> = OnceLock::new();
+    let m = B.get_or_init(|| Mutex::new((0, std::collections::HashMap::new())));
+    let Ok(mut g) = m.lock() else { return false };
+    let minute = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() / 60).unwrap_or(0);
+    if g.0 != minute {
+        g.0 = minute;
+        g.1.clear();
+    }
+    let n = g.1.entry(who.to_string()).or_insert(0);
+    *n += 1;
+    *n > 60
 }
 
 async fn wkd_door(door: &str, body: Value) -> Resp {
@@ -1862,6 +1882,8 @@ mod wkd_screen_tests {
         let m = wkd_rows(&addrs, &keyed, &hidden, me, true, false);
         assert!(m.iter().all(|x| x["listed"] == false), "directory off lists nothing");
         assert_eq!(m.iter().find(|x| x["address"] == "b@x.com").unwrap()["can_change"], true);
+        for _ in 0..60 { assert!(!wkd_check_braked("brake-test")); }
+        assert!(wkd_check_braked("brake-test"), "the 61st check in a minute is braked");
         assert_eq!(wkd_month_start_of(0), "1970-01-01");
         assert_eq!(wkd_month_start_of(1_798_000_000), "2026-12-01");
         assert_eq!(wkd_month_start_of(951_782_400), "2000-02-01"); // 29 Feb 2000

@@ -534,8 +534,24 @@ if _desk_code and os.path.exists(cur):
                     fail("BILLIONAIRE LIST", "DASHBOARD-FIRST (his 09:33): BL-07 and later start only after the Dashboard order phases 1n and 1o are GREEN in NOW-LIST-23NOV.md")
                 if _next and _next[0] not in _ids and not _is_fix:
                     fail("BILLIONAIRE LIST", f"ORDER-LOCK: the next row to build is {_next[0]}, but the contract heading names {sorted(_ids)}; follow his order and never rebuild a GREEN row")
+# REPLY DETAIL SUMMARY (his 23 Dec 2026 20:51 word, STANDING): the newest record at the top of CLAUDE.md carries the detail summary and the P series P1..P11,
+# so every reply written from it carries them; the law file must exist (docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md).
+_rlaw = "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md"
+if not os.path.exists(_rlaw) or "DETAIL SUMMARY table" not in open(_rlaw, errors="ignore").read():
+    fail("REPLY DETAIL SUMMARY", f"{_rlaw} is missing or changed: his 23 Dec 20:51 law (detail summary and P series in every reply) can never be removed")
+else:
+    _cm = open("CLAUDE.md", errors="ignore").read() if os.path.exists("CLAUDE.md") else ""
+    _recs = re.findall(r"(?m)^(\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d \d\d:\d[\dx]x? PKT .*)$", _cm)
+    _new = _recs[0] if _recs else ""
+    _stamp = re.match(r"(\d{1,2}) (Dec) (2026) (\d\d):", _new or "")
+    _after = bool(_stamp) and (int(_stamp.group(1)), int(_stamp.group(4))) >= (23, 20)
+    if _after:
+        _pst = _new.rsplit("P-SERIES:", 1)[1] if "P-SERIES:" in _new else ""
+        _miss = [f"P{i}" for i in range(1, 12) if not re.search(rf"\bP{i} (?:HAAN|NAHI)\b", _pst)]
+        if _miss or "SUMMARY:" not in _new:
+            fail("REPLY DETAIL SUMMARY", f"the newest record of CLAUDE.md lacks the detail summary or the P series ({', '.join(_miss) or 'SUMMARY:'} missing): his 23 Dec 20:51 law, every reply carries the blueprint P1..P11 table and a detail summary")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

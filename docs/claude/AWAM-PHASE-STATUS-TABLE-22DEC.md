@@ -23,7 +23,7 @@ His words: "YEH MUJHE LIST AB HER DAFA ANI CHAIYE HAIN YEH JAB TAK 100% GREEN NA
 | P7 | Migration (Lovable gold to Rust) | NAHI | ANEXOChat 141, files 11, Org export 1, mail areas |
 | P8 | Billing Max and Premium | NAHI | receipt and grace mails (Hub mailbox phase) |
 | P9 | Sign-up, people and domain | NAHI | S1 = GREEN BY HIS WORD 22 Dec 09:21 (a new account through the form is not practical for him to make; E257, E258, E259 installed and seen live); left: S2, S3, AUTH-76, name label, password length, people phases |
-| P10 | Premium, Business Pro, Business | NAHI | 100% transfer slow-down (his unfreeze line) |
+| P10 | Premium, Business Pro, Business | NAHI | N5 key directory screen (in code 23 Dec, install and live look), company domain path openpgpkey, Translate, filter rules, 100% transfer slow-down (his unfreeze line), Premium skin, AW-LIMITS |
 | P11 | MoQ and ANEXOChat | NAHI | whole phase, after ORG-S4 |
 
 ## P9 sub-table (the four Google and Zoho findings)
