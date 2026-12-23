@@ -21,7 +21,7 @@ export function isParked(p: string): p is ParkedProduct {
 
 /** Public and app paths whose working buttons are closed while the product is parked. */
 export const PARKED_PATHS: Record<ParkedProduct, readonly string[]> = {
-  managed_move_in: ["/move-in", "/migration", "/app/movein"],
+  managed_move_in: ["/move-in", "/migration", "/app/movein", "/app/import"],
   anexochat: ["/anexochat", "/anexovideocall", "/app/chat"],
 };
 

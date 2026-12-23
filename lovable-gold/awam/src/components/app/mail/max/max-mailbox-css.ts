@@ -9,6 +9,9 @@ export const MAX_MAILBOX_CSS = `
   --pri:#2F6FD0;--pri2:#5FA8FF;--pri3:#9CCBFF;--amber:#FFAA46;--ok:#4FD1A1;--warn:#F2B45A;--bad:#F07A7A;--r:16px;
   position:relative;flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:240px minmax(300px,400px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;padding:12px;color:var(--fg);
   font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate;overflow:hidden}
+/* His 23 Dec 2026 05:31 word (founder mailbox pattern, read only: mailbox.css .mbx-body min-height): on tablet and computer the
+   mailbox is never squeezed into one screen height; it is at least 920 px tall and the page scrolls with the scroll bar on the side. */
+@media (min-width:761px){.mxv3{min-height:920px}}
 .mxv3::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.26),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.16),transparent),radial-gradient(50% 30% at 50% 100%,rgba(255,170,70,.10),transparent);animation:mxv3drift 22s ease-in-out infinite alternate}
 @keyframes mxv3drift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
 @keyframes mxv3spin{to{--mxv3a:360deg}}

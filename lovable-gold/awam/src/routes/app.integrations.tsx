@@ -159,12 +159,13 @@ function ProvidersTab() {
                       </p>
                     </div>
                     {importable(p) && (
-                      <Link
-                        to="/app/import"
-                        className="ax-press ml-auto shrink-0 rounded-xl bg-primary px-3 py-2 text-[12px] font-semibold text-primary-foreground"
+                      <span
+                        aria-disabled="true"
+                        title="Coming soon"
+                        className="ml-auto shrink-0 cursor-not-allowed rounded-xl border border-border px-3 py-2 text-[12px] font-semibold text-muted-foreground"
                       >
-                        Copy my mail
-                      </Link>
+                        Coming soon
+                      </span>
                     )}
                   </div>
                 </li>

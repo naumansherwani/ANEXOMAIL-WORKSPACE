@@ -52,7 +52,7 @@ describe("demo v3 Max mailbox", () => {
   });
 
   it("keeps the old mailbox functions and the old screen for other packages", () => {
-    for (const kept of ["<ThreadList", "onSwipeArchive", "onSwipeSnooze", "onLongPress", "onStar", "onDrop", "HandoffBanner", "/app/import", "mail-search"]) {
+    for (const kept of ["<ThreadList", "onSwipeArchive", "onSwipeSnooze", "onLongPress", "onStar", "onDrop", "HandoffBanner", "mail-search"]) {
       expect(screen).toContain(kept);
     }
     expect(route).toContain("if (isMax) {");
@@ -65,5 +65,19 @@ describe("demo v3 Max mailbox", () => {
   it("keeps its style inside the Max screen", () => {
     expect(MAX_MAILBOX_CSS).not.toMatch(/^\s*(button|input|body|html)\s*\{/m);
     expect(MAX_MAILBOX_CSS).toContain("prefers-reduced-motion");
+  });
+});
+
+describe("his 23 Dec 2026 05:31 word: open layout and no import card", () => {
+  const css = readFileSync("src/components/app/mail/max/max-mailbox-css.ts", "utf8");
+  it("the Max mailbox is at least 920 px tall on tablet and computer, so the page scrolls on the side", () => {
+    expect(css).toContain("@media (min-width:761px){.mxv3{min-height:920px}}");
+  });
+  it("no Import old mail or Moving from Gmail link on any mail screen", () => {
+    for (const f of ["src/components/app/mail/InboxWelcome.tsx", "src/components/app/mail/MailRail.tsx", "src/components/app/mail/max/MaxMailbox.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s).not.toContain('to="/app/import"');
+    }
+    expect(readFileSync("src/routes/app.import.tsx", "utf8")).toContain('ParkedPage product="managed_move_in"');
   });
 });

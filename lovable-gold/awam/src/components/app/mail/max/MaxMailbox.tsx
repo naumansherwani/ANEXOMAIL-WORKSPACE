@@ -267,9 +267,7 @@ export function MaxMailbox(p: MaxMailboxProps) {
               <AccountGroups accounts={p.accounts ?? []} active={p.account} onPick={p.onAccount} t={t} />
             </>
           )}
-          <Link to="/app/import" className="mxv3-f mxv3-sub">
-            <span className="mxv3-l">{t("Import old mail")}</span>
-          </Link>
+          {/* Import old mail removed: Managed Migration to Anexomail is parked, a separate product (his 23 Dec 2026 05:31 word). */}
         </div>
 
         <div className="mxv3-box">

@@ -4,8 +4,7 @@
  * can write the first email without a keyboard shortcut, and — if they are switching from Google/Zoho — finds the
  * way in. Nothing here is mock mail; it disappears the moment the first real thread arrives.
  */
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Copy, Mail, PenLine, Share2 } from "lucide-react";
+import { Check, Copy, Mail, PenLine, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -91,18 +90,7 @@ export function InboxWelcome({ onCompose }: { onCompose?: () => void }) {
         </Button>
       )}
 
-      <Link
-        to="/app/import"
-        className="ax-tap ax-focus ax-row flex items-center justify-between gap-2 rounded-xl border border-border px-ax-3 py-ax-2 text-[13px] font-semibold text-foreground"
-      >
-        <span className="min-w-0">
-          Moving from Gmail, Outlook or Zoho?
-          <span className="ax-caption block font-normal">
-            Import your old mail here. We only read the old mailbox — nothing there is changed — and you get a sealed receipt.
-          </span>
-        </span>
-        <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </Link>
+      {/* Import of old mail is part of Managed Migration to Anexomail: parked, a separate product (his 23 Dec 2026 05:31 word). */}
     </section>
   );
 }
