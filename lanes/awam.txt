@@ -582,6 +582,7 @@ docs/cursor-work/sql/CHECK_E263.sql
 docs/cursor-work/sql/CHECK_E264.sql
 docs/cursor-work/sql/CHECK_E265.sql
 docs/cursor-work/sql/CHECK_E266.sql
+docs/cursor-work/sql/CHECK_E267.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -716,6 +717,7 @@ docs/cursor-work/sql/E263_max_mailbox_views.sql
 docs/cursor-work/sql/E264_mail_rich_html_hold.sql
 docs/cursor-work/sql/E265_attach_parts_manifest_merkle.sql
 docs/cursor-work/sql/E266_wkd_public_key_directory.sql
+docs/cursor-work/sql/E267_max_dashboard_top.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1116,6 +1118,8 @@ server/rust/mail_inline_core.rs
 server/rust/mailx_core.rs
 server/rust/mailx_glue.rs
 server/rust/main.rs
+server/rust/maxday_core.rs
+server/rust/maxday_glue.rs
 server/rust/meterx_core.rs
 server/rust/meterx_glue.rs
 server/rust/mig_core.rs
@@ -1384,6 +1388,7 @@ src/components/app/dashboard/ExpiryWatch.tsx
 src/components/app/dashboard/Greeting.tsx
 src/components/app/dashboard/InstallHint.tsx
 src/components/app/dashboard/MaxDashClock.tsx
+src/components/app/dashboard/MaxDashTop.tsx
 src/components/app/dashboard/MaxLauncher.tsx
 src/components/app/dashboard/Panels.tsx
 src/components/app/dashboard/PremiumDashClock.tsx
@@ -1789,6 +1794,9 @@ src/lib/max-compose-window.test.ts
 src/lib/max-compose-window.ts
 src/lib/max-dashboard-pure.test.ts
 src/lib/max-dashboard-pure.ts
+src/lib/max-day-pure.test.ts
+src/lib/max-day-pure.ts
+src/lib/max-day.ts
 src/lib/max-key-directory.test.ts
 src/lib/max-key-directory.ts
 src/lib/max-look-prefs.test.ts

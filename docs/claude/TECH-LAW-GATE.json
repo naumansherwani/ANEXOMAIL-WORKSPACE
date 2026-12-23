@@ -22749,6 +22749,111 @@
    "must": "export const MAX_FRAME_TEXT = { fg: \"#E8EEF9\", quiet: \"#A9BAD6\", ice: \"#9CCBFF\", link: \"#5FA8FF\" }",
    "status": "ok",
    "why": "Max's own text values from demo v4, never the Hub's"
+  },
+  {
+   "id": "BL-AWAM-AUTH-459",
+   "file": "docs/cursor-work/sql/E267_max_dashboard_top.sql",
+   "must": "create or replace function public.maxday_title267(p_name text, p_domain text) returns jsonb",
+   "status": "ok",
+   "why": "the company's own name, then the domain, then Your company; never ANEXOMAIL (demo v2, his 24 Dec 00:17 word)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-460",
+   "file": "src/lib/max-day-pure.ts",
+   "must": "export function crestTitle(name: string | null | undefined, domain: string | null | undefined): string",
+   "status": "ok",
+   "why": "the same name order in the browser while the signed answer is on its way"
+  },
+  {
+   "id": "BL-AWAM-AUTH-461",
+   "file": "src/lib/max-day-pure.ts",
+   "must": "export function crestSize(title: string): CrestSize",
+   "status": "ok",
+   "why": "long names get smaller letters and are never cut"
+  },
+  {
+   "id": "BL-AWAM-AUTH-462",
+   "file": "src/components/app/dashboard/MaxDashTop.tsx",
+   "must": "background: \"linear-gradient(180deg,#F5F8FB,#9CCBFF 70%,#5FA8FF)\"",
+   "status": "ok",
+   "why": "the crest letters of demo v2"
+  },
+  {
+   "id": "BL-AWAM-AUTH-463",
+   "file": "src/components/app/dashboard/Greeting.tsx",
+   "must": "clock={<MaxDashClock />}",
+   "status": "ok",
+   "why": "the approved clock is passed in untouched, in the Max branch only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-464",
+   "file": "src/components/app/dashboard/MaxDashTop.tsx",
+   "must": "data-testid=\"max-day-line\"",
+   "status": "ok",
+   "why": "the Your day line with hours, work band, NOW and chips"
+  },
+  {
+   "id": "BL-AWAM-AUTH-465",
+   "file": "docs/cursor-work/sql/E267_max_dashboard_top.sql",
+   "must": "create or replace function public.maxday_rule_set267(p_key text, p_value integer, p_by text, p_apply boolean default false) returns jsonb",
+   "status": "ok",
+   "why": "the hours of the line are data with one door and an E225 line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-466",
+   "file": "docs/cursor-work/sql/E267_max_dashboard_top.sql",
+   "must": "create or replace function public.maxday_state267(p_org uuid, p_user uuid, p_tz text, p_at timestamptz default now()) returns jsonb",
+   "status": "ok",
+   "why": "the one answer: company, day, meetings, mail waiting, work due"
+  },
+  {
+   "id": "BL-AWAM-AUTH-467",
+   "file": "server/rust/maxday_glue.rs",
+   "must": "crate::sb_rpc(\"maxday_state267\"",
+   "status": "ok",
+   "why": "the Rust door dashboard.max.day asks E267 and expands repeating meetings"
+  },
+  {
+   "id": "BL-AWAM-AUTH-468",
+   "file": "src/lib/max-day-pure.ts",
+   "must": "export function meetingBars(",
+   "status": "ok",
+   "why": "real marks: meetings as bars, mail and work as dots"
+  },
+  {
+   "id": "BL-AWAM-AUTH-469",
+   "file": "src/components/app/dashboard/Panels.tsx",
+   "must": "label: t(\"Meetings today\"), value: day.data?.meetings.total",
+   "status": "ok",
+   "why": "Max cards Meetings today and Work due from the same signed answer"
+  },
+  {
+   "id": "BL-AWAM-AUTH-470",
+   "file": "docs/cursor-work/sql/E267_max_dashboard_top.sql",
+   "must": "when not public.mail_max_company_ok263(p_org) then 'not_business_max'",
+   "status": "ok",
+   "why": "only Business Max, by the one Max rule of E263"
+  },
+  {
+   "id": "BL-AWAM-AUTH-471",
+   "file": "src/lib/max-day.ts",
+   "must": "rpc<MaxDay>(\"dashboard.max.day\", { tz })",
+   "status": "ok",
+   "why": "one signed question, Rust only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-472",
+   "file": "docs/cursor-work/sql/E267_max_dashboard_top.sql",
+   "must": "create event trigger maxday_ddl267 on ddl_command_end",
+   "status": "ok",
+   "why": "DDL guard of E267"
+  },
+  {
+   "id": "BL-AWAM-AUTH-473",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"maxday\": {\"public\": False, \"label\": \"maxday\", \"procs\": ['\"dashboard.max.day\"'], \"need_mods\": [\"cal_core\"]}",
+   "status": "ok",
+   "why": "the installer carries the maxday module"
   }
  ]
 }

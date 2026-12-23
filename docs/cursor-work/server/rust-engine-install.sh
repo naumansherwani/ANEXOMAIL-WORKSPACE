@@ -67,9 +67,9 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
-extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
+extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
 WANT="${MODULES:-$ALL_MODULES}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -230,6 +230,8 @@ CFG={
              "public_call": "public(&proc, &input, &headers)"},
  # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
+ # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
+ "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
  # calrec (SQL E249, his 17 Dec 2026 02:34 word): C4 the signed meeting record (receipt, RFC 9162 inclusion and consistency proofs, the head signed Ed25519 AND
  # ML-DSA-65) and C5 the company meeting cost report. ONLY Business Premium and Business Max (checked here and in SQL). calendar.* = signed, kernel-verified answers.
  "calrec": {"public": False, "label": "calrec", "procs": ['"calendar.record.list"','"calendar.record.receipt"','"calendar.record.consistency"','"calendar.record.verify"','"calendar.cost.report"'],
@@ -857,6 +859,15 @@ for m in $MODS; do
         *'[HTTP 401]'*) echo "   -> attachup: Rust ne /file/attach/part pakda (nakli login 401 = theek).";;
         *) echo "   -> attachup: jawab upar dekhein";;
       esac;;
+    maxday)
+      r="$(probe dashboard.max.day '{"input":{"tz":"UTC"}}')"
+      echo "   dashboard.max.day (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> maxday: Rust ne dashboard.max.day pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> maxday: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> maxday: jawab upar dekhein";;
+      esac
+      ;;
     meterx)
       r="$(probe dashboard.transfer '{"input":{}}')"
       echo "   dashboard.transfer (nakli token): $r"

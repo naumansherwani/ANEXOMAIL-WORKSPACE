@@ -7,6 +7,7 @@ import {
   CheckSquare,
   Clock,
   Inbox,
+  ListChecks,
   Lock,
   MailPlus,
   Search,
@@ -33,6 +34,7 @@ import {
 } from "@/lib/dashboard";
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
+import { useMaxDay } from "@/lib/max-day";
 import { founderSurfaceAllowed } from "@/lib/host";
 import { showDomains, showOrg, surfaceFromSession } from "@/lib/plan-surface";
 
@@ -97,6 +99,7 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
   // verify, no extra mailboxes. Those Business ideas must not show up on a Personal dashboard.
   const personal = surface.kind === "personal";
   const isMax = surface.billed === "business_max";
+  const day = useMaxDay(enabled && isMax); // the same signed answer the "Your day" line draws; asked once
 
   return (
     <CardBody
@@ -122,14 +125,20 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
         const tiles = [
           { icon: Inbox, label: t("Unread"), value: data.unread, to: "inbox" as const },
           ...(personal ? [] : [assignedTile]),
-          { icon: Clock, label: t("Waiting"), value: data.waiting, to: "waiting" as const },
-          {
-            icon: Send,
-            label: t("Sent today"),
-            value: data.sent_today ?? data.done_today,
-            to: "sent" as const,
-          },
+          ...(isMax
+            ? []
+            : [
+                { icon: Clock, label: t("Waiting"), value: data.waiting, to: "waiting" as const },
+                { icon: Send, label: t("Sent today"), value: data.sent_today ?? data.done_today, to: "sent" as const },
+              ]),
         ];
+        // Business Max (demo v2, his 24 Dec 2026 00:17 word): the last two cards are the person's own meetings and work of today; until the answer is checked they show no number.
+        const maxTiles = isMax
+          ? [
+              { icon: CalendarDays, label: t("Meetings today"), value: day.data?.meetings.total, to: "/app/calendar" as const },
+              { icon: ListChecks, label: t("Work due"), value: day.data?.work.total, to: "/app/work" as const },
+            ]
+          : [];
         return (
           <motion.div
             className={`grid grid-cols-2 gap-ax-3 sm:gap-ax-5 ${personal ? "sm:grid-cols-3" : "xl:grid-cols-4"}`}
@@ -154,6 +163,19 @@ export function WidgetGrid({ enabled }: { enabled: boolean }) {
                   </span>
                   <span className="mt-ax-3 text-3xl font-bold tabular-nums text-foreground">
                     <AnimatedNumber value={tile.value} />
+                  </span>
+                </Link>
+              </motion.div>
+            ))}
+            {maxTiles.map((tile) => (
+              <motion.div key={tile.label} variants={tileVariants}>
+                <Link to={tile.to} className="ax-plane ax-lift ax-press flex w-full flex-col rounded-2xl p-ax-4 sm:p-ax-5">
+                  <span className="flex items-center gap-ax-2 text-steel">
+                    <tile.icon aria-hidden="true" className="size-4" />
+                    <span className="ax-caption">{tile.label}</span>
+                  </span>
+                  <span className="mt-ax-3 text-3xl font-bold tabular-nums text-foreground">
+                    {tile.value === undefined ? <span aria-label={t("Not read yet")}>–</span> : <AnimatedNumber value={tile.value} />}
                   </span>
                 </Link>
               </motion.div>

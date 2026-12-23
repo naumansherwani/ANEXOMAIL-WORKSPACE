@@ -162,6 +162,7 @@ docs/claude/AWAM-LOOPHOLE-PHASES-24NOV.md
 docs/claude/AWAM-LOVABLE-MIGRATION-15NOV.md
 docs/claude/AWAM-LOVABLE-MIGRATION-PLAN-13DEC.md
 docs/claude/AWAM-MAILBOX-UI-INHERIT-LAW-16NOV.md
+docs/claude/AWAM-MAX-DASHBOARD-TOP-CHECKLIST-24DEC.md
 docs/claude/AWAM-MAX-FEATURE-CHECKLIST-10DEC.md
 docs/claude/AWAM-MAX-GETS-EVERYTHING-BUILT-10DEC.md
 docs/claude/AWAM-MAX-GREETING-EMOJI-PREVIEW-10DEC.png
@@ -647,6 +648,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEM
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-TOP-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-TOP-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-TOP-DEMO-V2-23DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-TOP-DEMO-V2-APPROVED-PRESERVE-24DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html

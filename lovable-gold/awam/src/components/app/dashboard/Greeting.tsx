@@ -15,6 +15,7 @@ import { hasBusinessPlan, showCrm, showDashClock, showMaxDashClock, showPremiumD
 import { DashClock } from "@/components/app/dashboard/DashClock";
 import { PremiumDashClock } from "@/components/app/dashboard/PremiumDashClock";
 import { MaxDashClock } from "@/components/app/dashboard/MaxDashClock";
+import { MaxDashTop } from "@/components/app/dashboard/MaxDashTop";
 import { formatDuration, useAnalytics, useSummary, useUpcoming } from "@/lib/dashboard";
 
 /**
@@ -132,17 +133,23 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
       : "";
     // Business Max (his 23 Dec 2026 23:08 word "SAAF SUTHRA EK LINE MAIN"): greeting with the person's own first name, the plan and
     // what matters today in one small line under it, and the clock on the same row; no big title, no repeated words.
+    // 24 Dec 2026 00:17 (demo v2 approved): under it the company's own name and the real "Your day" line (MaxDashTop, data-ax-max-greeting).
     return (
-      <header data-ax-max-greeting="" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-[clamp(19px,1.7vw,23px)] font-medium leading-snug tracking-normal text-foreground">
-            <span>{greeting.text}{firstName ? `, ${firstName}` : ""}</span>
-            <GreetingIcon part={part} fallback={greeting.emoji} />
-          </h2>
-          {nextMeeting ? <p className="mt-1 text-[13.5px] text-muted-foreground">{nextMeeting}</p> : null}
-        </div>
-        <MaxDashClock />
-      </header>
+      <MaxDashTop
+        enabled={enabled}
+        name={organisation?.name}
+        domain={organisation?.domain}
+        clock={<MaxDashClock />}
+        greeting={
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-[clamp(19px,1.7vw,23px)] font-medium leading-snug tracking-normal text-foreground">
+              <span>{greeting.text}{firstName ? `, ${firstName}` : ""}</span>
+              <GreetingIcon part={part} fallback={greeting.emoji} />
+            </h2>
+            {nextMeeting ? <p className="mt-1 text-[13.5px] text-muted-foreground">{nextMeeting}</p> : null}
+          </div>
+        }
+      />
     );
   }
 
