@@ -50,6 +50,30 @@ export function signIn<T>(email: string, password: string, founder: boolean): Pr
   return signInWith<T>(roads, email, password, founder);
 }
 
+/** E269: the line shown under the sign-in button (his 24 Dec 2026 word: one professional line on the sign-in page). */
+export const PASSKEY_ONLY_NOTE = "After your first sign-in, you sign in with your passkey. Your password is kept only to recover your account.";
+/** The message after a recovery (plain words, no backend word). */
+export const RECOVERED_NOTE = "Account recovered. Other devices were signed out and your old passkeys removed. Add a new passkey now. Company settings and keys are paused for 24 hours.";
+export const RECOVERY_NOT_READY = "Account recovery is not available right now. Please try again in a minute.";
+
+/** E269 "Lost device / Account recovery": the password opens the account ONLY through this door. Rust road only (never the old road). */
+export async function recoverWith<T>(r: SignInRoads, email: string, password: string): Promise<T> {
+  try {
+    const a = (await r.rust("auth.recovery.password", { email, password })) as SignInAnswer;
+    if (a && typeof a.token === "string" && a.token) {
+      r.keep(a.refresh_token, a.expires_at);
+      return a as unknown as T;
+    }
+  } catch (e) {
+    if (!(e instanceof SignInRoadNotReady)) throw e;
+  }
+  throw new Error(RECOVERY_NOT_READY);
+}
+
+export function recoverAccount<T>(email: string, password: string): Promise<T> {
+  return recoverWith<T>(roads, email, password);
+}
+
 /** The Rust refresh. "not_ready" = the caller uses the old refresh; otherwise the new token pair, or "invalid" (refresh token refused), or "later" (busy). */
 export async function refreshViaRust(rt: string, r: Pick<SignInRoads, "rust"> = roads): Promise<{ token: string; refresh_token?: string; expires_at?: number | null } | "invalid" | "later" | "not_ready"> {
   try {

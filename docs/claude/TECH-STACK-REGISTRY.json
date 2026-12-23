@@ -1,384 +1,385 @@
 {
-  "law": "TECH STACK LAW (his 22 Dec 2026 19:40 PKT word, STANDING). RULE A: every advance technology that a web search brings into code is added to Rule 52 by itself and the old technology it replaces is removed. RULE B: every new technology in code goes straight into the footer stack (every place the footer is), into the package cards of the packages that get it, and into the pricing table. This file is the one list. The gate check TECH STACK REGISTRY reads it and refuses a commit when a live technology is missing from the footer, the sign-in panel, its package cards, the pricing table or its code, when a retired text is still shown, or when a new Rule 52 entry or a new E-file is not written here. The block TECH-STACK in docs/claude/RULE-52-COMBO-LAW-24NOV.md is made from this file by docs/cursor-work/server/tech-stack-sync.py.",
-  "footers": [
-    "src/components/site/SiteFooter.tsx",
-    "src/components/site/AuthCinema.tsx"
-  ],
-  "plan_cards": "src/lib/plans.ts",
-  "pricing": "src/routes/plans.tsx",
-  "first_tracked_rule52_entry": "FIFTY-THIRD",
-  "first_tracked_e_file": 261,
-  "technologies": [
+ "law": "TECH STACK LAW (his 22 Dec 2026 19:40 PKT word, STANDING). RULE A: every advance technology that a web search brings into code is added to Rule 52 by itself and the old technology it replaces is removed. RULE B: every new technology in code goes straight into the footer stack (every place the footer is), into the package cards of the packages that get it, and into the pricing table. This file is the one list. The gate check TECH STACK REGISTRY reads it and refuses a commit when a live technology is missing from the footer, the sign-in panel, its package cards, the pricing table or its code, when a retired text is still shown, or when a new Rule 52 entry or a new E-file is not written here. The block TECH-STACK in docs/claude/RULE-52-COMBO-LAW-24NOV.md is made from this file by docs/cursor-work/server/tech-stack-sync.py.",
+ "footers": [
+  "src/components/site/SiteFooter.tsx",
+  "src/components/site/AuthCinema.tsx"
+ ],
+ "plan_cards": "src/lib/plans.ts",
+ "pricing": "src/routes/plans.tsx",
+ "first_tracked_rule52_entry": "FIFTY-THIRD",
+ "first_tracked_e_file": 261,
+ "technologies": [
+  {
+   "id": "kernel-verify",
+   "name": "Rust WebAssembly kernel verifies every answer",
+   "status": "live",
+   "footer": [
+    "A Rust WebAssembly kernel verifies every answer"
+   ],
+   "code": [
     {
-      "id": "kernel-verify",
-      "name": "Rust WebAssembly kernel verifies every answer",
-      "status": "live",
-      "footer": [
-        "A Rust WebAssembly kernel verifies every answer"
-      ],
-      "code": [
-        {
-          "file": "src/lib/answer-verify.ts",
-          "must": "answerVerify"
-        }
-      ]
-    },
-    {
-      "id": "hybrid-signatures",
-      "name": "Ed25519 + ML-DSA-65 hybrid signatures",
-      "status": "live",
-      "footer": [
-        "Ed25519 + ML-DSA hybrid signatures"
-      ],
-      "pricing": [
-        "Post-quantum connection, passkeys and hybrid signatures"
-      ],
-      "code": [
-        {
-          "file": "server/rust/ansign_glue.rs",
-          "must": "fn sign_statement"
-        }
-      ]
-    },
-    {
-      "id": "webtransport",
-      "name": "WebTransport with signed frames",
-      "status": "live",
-      "footer": [
-        "WebTransport"
-      ],
-      "code": [
-        {
-          "file": "server/rust/wtrpc_glue.rs",
-          "must": "signed_frame"
-        }
-      ]
-    },
-    {
-      "id": "http3-aes256-pq",
-      "name": "HTTP/3, TLS 1.3 AES-256-GCM, X25519MLKEM768",
-      "status": "live",
-      "footer": [
-        "HTTP/3",
-        "TLS 1.3 with AES-256-GCM",
-        "X25519MLKEM768 post-quantum key exchange"
-      ],
-      "code": [
-        {
-          "file": "server/awam-edge/src/main.rs",
-          "must": "X25519MLKEM768"
-        }
-      ]
-    },
-    {
-      "id": "rfc9421",
-      "name": "HTTP Message Signatures (RFC 9421) with RFC 9530 digests",
-      "status": "live",
-      "footer": [
-        "HTTP Message Signatures (RFC 9421)"
-      ],
-      "pricing": [
-        "Signed answers your browser checks (RFC 9421)"
-      ],
-      "code": [
-        {
-          "file": "web-wasm/src/answer9421.rs",
-          "must": "9421"
-        }
-      ]
-    },
-    {
-      "id": "wimse",
-      "name": "IETF WIMSE workload identity between our own programs",
-      "status": "live",
-      "footer": [
-        "IETF WIMSE"
-      ],
-      "pricing": [
-        "Workload identity between our own programs (IETF WIMSE)"
-      ],
-      "code": [
-        {
-          "file": "server/rust/wimse_core.rs",
-          "must": "wit+jwt"
-        }
-      ]
-    },
-    {
-      "id": "rfc9980",
-      "name": "OpenPGP post-quantum key directory (RFC 9980)",
-      "status": "live",
-      "footer": [
-        "OpenPGP PQC (RFC 9980)"
-      ],
-      "pricing": [
-        "Post-quantum mail (RFC 9980): mail locked with these keys"
-      ],
-      "code": [
-        {
-          "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
-          "must": "pqc_key_parse260"
-        }
-      ]
-    },
-    {
-      "id": "dmarc-rfc9989",
-      "name": "DMARC (RFC 9989)",
-      "status": "live",
-      "replaces": "DMARC (RFC 7489)",
-      "footer": [
-        "DMARC (RFC 9989)"
-      ],
-      "code": [
-        {
-          "file": "docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql",
-          "must": "org_dmarc_policy243"
-        }
-      ]
-    },
-    {
-      "id": "merkle-rfc9162",
-      "name": "Merkle logs (RFC 9162)",
-      "status": "live",
-      "replaces": "Merkle logs (RFC 6962)",
-      "footer": [
-        "Merkle logs (RFC 9162)"
-      ],
-      "code": [
-        {
-          "file": "docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql",
-          "must": "org_domain_mth243"
-        }
-      ]
-    },
-    {
-      "id": "passkeys-dbsc",
-      "name": "Passkeys and DBSC device-bound sessions",
-      "status": "live",
-      "footer": [
-        "Passkeys · DBSC device-bound sessions"
-      ],
-      "code": [
-        {
-          "file": "server/rust/dbscx_glue.rs",
-          "must": "dbsc"
-        },
-        {
-          "file": "server/rust/passkey_glue.rs",
-          "must": "residentKey"
-        }
-      ]
-    },
-    {
-      "id": "tanstack-router",
-      "name": "TanStack Router",
-      "status": "live",
-      "replaces": "TanStack Start",
-      "footer_only_in": [
-        "src/components/site/SiteFooter.tsx"
-      ],
-      "footer": [
-        "TanStack Router"
-      ],
-      "code": [
-        {
-          "file": "src/routeTree.gen.ts",
-          "must": "@tanstack/react-router"
-        }
-      ]
-    },
-    {
-      "id": "mail-key-transparency",
-      "name": "Key transparency log for mail keys, checked on the person's own device (RFC 9162 proofs, heads signed Ed25519 AND ML-DSA-65, key watch, answers that live at most 2 minutes)",
-      "status": "live",
-      "rule52_entry": "FIFTY-THIRD",
-      "e_files": [
-        261
-      ],
-      "footer": [
-        "Key transparency log, checked on your own device"
-      ],
-      "plans": {
-        "business_premium": [
-          "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
-          "A revoked mail key stops being handed out within 2 minutes"
-        ],
-        "business_max": [
-          "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
-          "A revoked mail key stops being handed out within 30 seconds"
-        ]
-      },
-      "pricing": [
-        "Post-quantum mail key with a key record you check on your own device",
-        "Included · a revoked key stops within 2 minutes",
-        "Included · a revoked key stops within 30 seconds"
-      ],
-      "code": [
-        {
-          "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
-          "must": "pqc_log261"
-        },
-        {
-          "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
-          "must": "pqc_policy_premium261"
-        },
-        {
-          "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
-          "must": "pqc_policy_max261"
-        },
-        {
-          "file": "server/rust/dnsauth_glue.rs",
-          "must": "pqc_key_fresh261"
-        },
-        {
-          "file": "src/lib/mail-key-watch.ts",
-          "must": "export async function checkMailKey"
-        },
-        {
-          "file": "src/components/app/mailkey/PremiumMailKey.tsx",
-          "must": "answerLifeS: 120"
-        },
-        {
-          "file": "src/components/app/mailkey/MaxMailKey.tsx",
-          "must": "answerLifeS: 30"
-        }
-      ]
-    },
-    {
-      "id": "mail-key-signatures",
-      "name": "The mail key's own composite signatures checked before the key is accepted (RFC 9580 section 5.2.4 and RFC 9980: ML-DSA-65+Ed25519 and ML-DSA-87+Ed448, both halves)",
-      "status": "live",
-      "rule52_entry": "FIFTY-FOURTH",
-      "footer": [
-        "both key signatures checked (ML-DSA + EdDSA)"
-      ],
-      "plans": {
-        "business_premium": [
-          "Every mail key you upload has both of its own signatures checked before it is accepted"
-        ],
-        "business_max": [
-          "Every mail key you upload has both of its own signatures checked before it is accepted"
-        ]
-      },
-      "pricing": [
-        "Your mail key's own signatures checked before it is accepted (ML-DSA and EdDSA, both)"
-      ],
-      "code": [
-        {
-          "file": "server/rust/pqcsig_core.rs",
-          "must": "pub fn verify_key"
-        },
-        {
-          "file": "server/rust/dnsauth_glue.rs",
-          "must": "pqc_key_signature_refusal(input)"
-        }
-      ]
-    },
-    {
-      "id": "mail-lock",
-      "name": "Mail locked with the recipient's own post-quantum key (RFC 9980: ML-KEM-768+X25519 or ML-KEM-1024+X448, AES-256 key wrap, AES-256-OCB), every lock a chained line",
-      "status": "engine",
-      "note": "In the engine and the database (door mail.pqc.lock, SQL E262). It turns live, with its footer, card and pricing lines, when the compose screen has its lock button (UI law: his demo and word first). Until then the pricing row stays Coming soon (website promises law). 23 Dec 2026: the compose lock switch (LockSwitch.tsx) and N2 (open on this device inside kernel module mailkey@1) are in code; live after his WEB line and the live look.",
-      "rule52_entry": "FIFTY-FIFTH",
-      "e_files": [
-        262
-      ],
-      "code": [
-        {
-          "file": "server/rust/pqclock_core.rs",
-          "must": "pub fn lock(recipients: &[Recipient], content: &[u8])"
-        },
-        {
-          "file": "server/rust/dnsauth_glue.rs",
-          "must": "pqc_lock_record262"
-        }
-      ]
-    },
-    {
-      "id": "max-mailbox",
-      "name": "Business Max mailbox of approved demo v3: Purchases, Important, Manage subscriptions, N new, 250TB storage card, every lock and unsubscribe a SHA-256 AND SHA-512 chained line with signed heads (Ed25519 AND ML-DSA-65), the Max card promises read from their data",
-      "status": "engine",
-      "note": "Code (E263, Rust dnsauth doors, MaxMailbox screen). Live after his SQL and WEB lines and the live look; no card or footer line is added (the Max card already promises the mailbox).",
-      "rule52_entry": "FIFTY-SIXTH",
-      "e_files": [
-        263
-      ],
-      "code": [
-        {
-          "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
-          "must": "create or replace function public.mail_max_head_store263"
-        },
-        {
-          "file": "src/components/app/mail/max/MaxMailbox.tsx",
-          "must": "newWords"
-        },
-        {
-          "file": "web-wasm/src/mailkey.rs",
-          "must": "pub fn open("
-        }
-      ]
-    },
-    {
-      "id": "max-key-directory",
-      "name": "Business Max public key directory (OpenPGP Web Key Directory, draft-22) with signed directory heads (Ed25519 AND ML-DSA-65) and key-log witness programs (C2SP tlog-witness)",
-      "status": "engine",
-      "note": "In the database (E266) and the engine (wkd module). Live after his SQL and WEB lines and the Caddy handle (after his fresh read-only paste). No card or footer line is added until it is seen live (website promises law); the Max card already promises mail keys.",
-      "rule52_entry": "FIFTY-SEVENTH",
-      "e_files": [
-        266
-      ],
-      "code": [
-        {
-          "file": "server/rust/wkd_glue.rs",
-          "must": "pub async fn serve(headers: HeaderMap, uri: Uri) -> Resp {"
-        },
-        {
-          "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
-          "must": "create or replace function public.wkd_lookup266("
-        }
-      ]
+     "file": "src/lib/answer-verify.ts",
+     "must": "answerVerify"
     }
-  ],
-  "pricing_heading": "Feature Matrix by Plan",
-  "retired": [
+   ]
+  },
+  {
+   "id": "hybrid-signatures",
+   "name": "Ed25519 + ML-DSA-65 hybrid signatures",
+   "status": "live",
+   "footer": [
+    "Ed25519 + ML-DSA hybrid signatures"
+   ],
+   "pricing": [
+    "Post-quantum connection, passkeys and hybrid signatures"
+   ],
+   "code": [
     {
-      "text": "Merkle logs (RFC 6962)",
-      "replaced_by": "Merkle logs (RFC 9162)",
-      "when": "22 Dec 2026",
-      "why": "the code uses RFC 9162 (E243, E249, E255, E258, E259, E261); RFC 9162 replaces RFC 6962"
-    },
-    {
-      "text": "DMARC (RFC 7489)",
-      "replaced_by": "DMARC (RFC 9989)",
-      "when": "15 Dec 2026",
-      "why": "RFC 9989 (May 2026) replaces RFC 7489; E243 reads the RFC 9989 tags"
-    },
-    {
-      "text": "TanStack Start",
-      "replaced_by": "TanStack Router",
-      "when": "15 Dec 2026",
-      "why": "the site uses TanStack Router"
-    },
-    {
-      "text": "10 minutes, then the sender must ask again",
-      "replaced_by": "2 minutes at most, then the sender must ask again",
-      "when": "22 Dec 2026",
-      "why": "his word: a revoked key stops at once, 2 minutes at most (SQL E261 pqc_life_cap261 = 120)"
+     "file": "server/rust/ansign_glue.rs",
+     "must": "fn sign_statement"
     }
-  ],
-  "retired_scan": [
-    "src/components/site/SiteFooter.tsx",
-    "src/components/site/AuthCinema.tsx",
-    "src/lib/plans.ts",
-    "src/routes/plans.tsx",
-    "src/components/app/mailkey/MailKeyCards.tsx",
-    "src/components/app/mailkey/PremiumMailKey.tsx",
-    "src/components/app/mailkey/MaxMailKey.tsx"
-  ],
-  "no_new_technology": {
-    "267": "E267_max_dashboard_top.sql. No new technology: the top of the Business Max dashboard (company name, Your day) rides the signed dashboard area (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal, WebTransport first), the Rust WASM kernel, forced row level security and the E225 ledger, all already in the registry and the footer (his 24 Dec 2026 00:17 word).",
-    "265": "E265_attach_parts_manifest_merkle.sql. No new technology: the large-file manifest uses SHA-256 AND SHA-512 chains, RFC 9162 Merkle logs, Ed25519 AND ML-DSA-65 signed heads, the Rust WASM kernel and WebTransport / HTTP/3, all already in the registry and the footer (his 23 Dec 2026 03:09 word); MoQ stays the ANEXOChat technology and is not claimed for attachments.",
-    "264": "E264_mail_rich_html_hold.sql. No new technology: the formatted part of a mail rides the existing 30 second undo hold; SHA-256 AND SHA-512 ledger, forced row level security and the signed engine road are technologies already in the registry and the footer (his 23 Dec 2026 01:57 word).",
-    "268": "E268_settings_lovable_supersede.sql. No new technology: a Lovable setting that promised a second factor is moved out and walled (his 24 Dec 2026 01:56 word); passkeys, the signed engine road, SHA-256 AND SHA-512 and forced row level security are already in the registry and the footer."
+   ]
+  },
+  {
+   "id": "webtransport",
+   "name": "WebTransport with signed frames",
+   "status": "live",
+   "footer": [
+    "WebTransport"
+   ],
+   "code": [
+    {
+     "file": "server/rust/wtrpc_glue.rs",
+     "must": "signed_frame"
+    }
+   ]
+  },
+  {
+   "id": "http3-aes256-pq",
+   "name": "HTTP/3, TLS 1.3 AES-256-GCM, X25519MLKEM768",
+   "status": "live",
+   "footer": [
+    "HTTP/3",
+    "TLS 1.3 with AES-256-GCM",
+    "X25519MLKEM768 post-quantum key exchange"
+   ],
+   "code": [
+    {
+     "file": "server/awam-edge/src/main.rs",
+     "must": "X25519MLKEM768"
+    }
+   ]
+  },
+  {
+   "id": "rfc9421",
+   "name": "HTTP Message Signatures (RFC 9421) with RFC 9530 digests",
+   "status": "live",
+   "footer": [
+    "HTTP Message Signatures (RFC 9421)"
+   ],
+   "pricing": [
+    "Signed answers your browser checks (RFC 9421)"
+   ],
+   "code": [
+    {
+     "file": "web-wasm/src/answer9421.rs",
+     "must": "9421"
+    }
+   ]
+  },
+  {
+   "id": "wimse",
+   "name": "IETF WIMSE workload identity between our own programs",
+   "status": "live",
+   "footer": [
+    "IETF WIMSE"
+   ],
+   "pricing": [
+    "Workload identity between our own programs (IETF WIMSE)"
+   ],
+   "code": [
+    {
+     "file": "server/rust/wimse_core.rs",
+     "must": "wit+jwt"
+    }
+   ]
+  },
+  {
+   "id": "rfc9980",
+   "name": "OpenPGP post-quantum key directory (RFC 9980)",
+   "status": "live",
+   "footer": [
+    "OpenPGP PQC (RFC 9980)"
+   ],
+   "pricing": [
+    "Post-quantum mail (RFC 9980): mail locked with these keys"
+   ],
+   "code": [
+    {
+     "file": "docs/cursor-work/sql/E260_pqc_key_directory.sql",
+     "must": "pqc_key_parse260"
+    }
+   ]
+  },
+  {
+   "id": "dmarc-rfc9989",
+   "name": "DMARC (RFC 9989)",
+   "status": "live",
+   "replaces": "DMARC (RFC 7489)",
+   "footer": [
+    "DMARC (RFC 9989)"
+   ],
+   "code": [
+    {
+     "file": "docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql",
+     "must": "org_dmarc_policy243"
+    }
+   ]
+  },
+  {
+   "id": "merkle-rfc9162",
+   "name": "Merkle logs (RFC 9162)",
+   "status": "live",
+   "replaces": "Merkle logs (RFC 6962)",
+   "footer": [
+    "Merkle logs (RFC 9162)"
+   ],
+   "code": [
+    {
+     "file": "docs/cursor-work/sql/E243_domain_proof_mailbox_owner.sql",
+     "must": "org_domain_mth243"
+    }
+   ]
+  },
+  {
+   "id": "passkeys-dbsc",
+   "name": "Passkeys and DBSC device-bound sessions",
+   "status": "live",
+   "footer": [
+    "Passkeys · DBSC device-bound sessions"
+   ],
+   "code": [
+    {
+     "file": "server/rust/dbscx_glue.rs",
+     "must": "dbsc"
+    },
+    {
+     "file": "server/rust/passkey_glue.rs",
+     "must": "residentKey"
+    }
+   ]
+  },
+  {
+   "id": "tanstack-router",
+   "name": "TanStack Router",
+   "status": "live",
+   "replaces": "TanStack Start",
+   "footer_only_in": [
+    "src/components/site/SiteFooter.tsx"
+   ],
+   "footer": [
+    "TanStack Router"
+   ],
+   "code": [
+    {
+     "file": "src/routeTree.gen.ts",
+     "must": "@tanstack/react-router"
+    }
+   ]
+  },
+  {
+   "id": "mail-key-transparency",
+   "name": "Key transparency log for mail keys, checked on the person's own device (RFC 9162 proofs, heads signed Ed25519 AND ML-DSA-65, key watch, answers that live at most 2 minutes)",
+   "status": "live",
+   "rule52_entry": "FIFTY-THIRD",
+   "e_files": [
+    261
+   ],
+   "footer": [
+    "Key transparency log, checked on your own device"
+   ],
+   "plans": {
+    "business_premium": [
+     "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
+     "A revoked mail key stops being handed out within 2 minutes"
+    ],
+    "business_max": [
+     "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
+     "A revoked mail key stops being handed out within 30 seconds"
+    ]
+   },
+   "pricing": [
+    "Post-quantum mail key with a key record you check on your own device",
+    "Included · a revoked key stops within 2 minutes",
+    "Included · a revoked key stops within 30 seconds"
+   ],
+   "code": [
+    {
+     "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+     "must": "pqc_log261"
+    },
+    {
+     "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+     "must": "pqc_policy_premium261"
+    },
+    {
+     "file": "docs/cursor-work/sql/E261_key_transparency_watch_fresh.sql",
+     "must": "pqc_policy_max261"
+    },
+    {
+     "file": "server/rust/dnsauth_glue.rs",
+     "must": "pqc_key_fresh261"
+    },
+    {
+     "file": "src/lib/mail-key-watch.ts",
+     "must": "export async function checkMailKey"
+    },
+    {
+     "file": "src/components/app/mailkey/PremiumMailKey.tsx",
+     "must": "answerLifeS: 120"
+    },
+    {
+     "file": "src/components/app/mailkey/MaxMailKey.tsx",
+     "must": "answerLifeS: 30"
+    }
+   ]
+  },
+  {
+   "id": "mail-key-signatures",
+   "name": "The mail key's own composite signatures checked before the key is accepted (RFC 9580 section 5.2.4 and RFC 9980: ML-DSA-65+Ed25519 and ML-DSA-87+Ed448, both halves)",
+   "status": "live",
+   "rule52_entry": "FIFTY-FOURTH",
+   "footer": [
+    "both key signatures checked (ML-DSA + EdDSA)"
+   ],
+   "plans": {
+    "business_premium": [
+     "Every mail key you upload has both of its own signatures checked before it is accepted"
+    ],
+    "business_max": [
+     "Every mail key you upload has both of its own signatures checked before it is accepted"
+    ]
+   },
+   "pricing": [
+    "Your mail key's own signatures checked before it is accepted (ML-DSA and EdDSA, both)"
+   ],
+   "code": [
+    {
+     "file": "server/rust/pqcsig_core.rs",
+     "must": "pub fn verify_key"
+    },
+    {
+     "file": "server/rust/dnsauth_glue.rs",
+     "must": "pqc_key_signature_refusal(input)"
+    }
+   ]
+  },
+  {
+   "id": "mail-lock",
+   "name": "Mail locked with the recipient's own post-quantum key (RFC 9980: ML-KEM-768+X25519 or ML-KEM-1024+X448, AES-256 key wrap, AES-256-OCB), every lock a chained line",
+   "status": "engine",
+   "note": "In the engine and the database (door mail.pqc.lock, SQL E262). It turns live, with its footer, card and pricing lines, when the compose screen has its lock button (UI law: his demo and word first). Until then the pricing row stays Coming soon (website promises law). 23 Dec 2026: the compose lock switch (LockSwitch.tsx) and N2 (open on this device inside kernel module mailkey@1) are in code; live after his WEB line and the live look.",
+   "rule52_entry": "FIFTY-FIFTH",
+   "e_files": [
+    262
+   ],
+   "code": [
+    {
+     "file": "server/rust/pqclock_core.rs",
+     "must": "pub fn lock(recipients: &[Recipient], content: &[u8])"
+    },
+    {
+     "file": "server/rust/dnsauth_glue.rs",
+     "must": "pqc_lock_record262"
+    }
+   ]
+  },
+  {
+   "id": "max-mailbox",
+   "name": "Business Max mailbox of approved demo v3: Purchases, Important, Manage subscriptions, N new, 250TB storage card, every lock and unsubscribe a SHA-256 AND SHA-512 chained line with signed heads (Ed25519 AND ML-DSA-65), the Max card promises read from their data",
+   "status": "engine",
+   "note": "Code (E263, Rust dnsauth doors, MaxMailbox screen). Live after his SQL and WEB lines and the live look; no card or footer line is added (the Max card already promises the mailbox).",
+   "rule52_entry": "FIFTY-SIXTH",
+   "e_files": [
+    263
+   ],
+   "code": [
+    {
+     "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql",
+     "must": "create or replace function public.mail_max_head_store263"
+    },
+    {
+     "file": "src/components/app/mail/max/MaxMailbox.tsx",
+     "must": "newWords"
+    },
+    {
+     "file": "web-wasm/src/mailkey.rs",
+     "must": "pub fn open("
+    }
+   ]
+  },
+  {
+   "id": "max-key-directory",
+   "name": "Business Max public key directory (OpenPGP Web Key Directory, draft-22) with signed directory heads (Ed25519 AND ML-DSA-65) and key-log witness programs (C2SP tlog-witness)",
+   "status": "engine",
+   "note": "In the database (E266) and the engine (wkd module). Live after his SQL and WEB lines and the Caddy handle (after his fresh read-only paste). No card or footer line is added until it is seen live (website promises law); the Max card already promises mail keys.",
+   "rule52_entry": "FIFTY-SEVENTH",
+   "e_files": [
+    266
+   ],
+   "code": [
+    {
+     "file": "server/rust/wkd_glue.rs",
+     "must": "pub async fn serve(headers: HeaderMap, uri: Uri) -> Resp {"
+    },
+    {
+     "file": "docs/cursor-work/sql/E266_wkd_public_key_directory.sql",
+     "must": "create or replace function public.wkd_lookup266("
+    }
+   ]
   }
+ ],
+ "pricing_heading": "Feature Matrix by Plan",
+ "retired": [
+  {
+   "text": "Merkle logs (RFC 6962)",
+   "replaced_by": "Merkle logs (RFC 9162)",
+   "when": "22 Dec 2026",
+   "why": "the code uses RFC 9162 (E243, E249, E255, E258, E259, E261); RFC 9162 replaces RFC 6962"
+  },
+  {
+   "text": "DMARC (RFC 7489)",
+   "replaced_by": "DMARC (RFC 9989)",
+   "when": "15 Dec 2026",
+   "why": "RFC 9989 (May 2026) replaces RFC 7489; E243 reads the RFC 9989 tags"
+  },
+  {
+   "text": "TanStack Start",
+   "replaced_by": "TanStack Router",
+   "when": "15 Dec 2026",
+   "why": "the site uses TanStack Router"
+  },
+  {
+   "text": "10 minutes, then the sender must ask again",
+   "replaced_by": "2 minutes at most, then the sender must ask again",
+   "when": "22 Dec 2026",
+   "why": "his word: a revoked key stops at once, 2 minutes at most (SQL E261 pqc_life_cap261 = 120)"
+  }
+ ],
+ "retired_scan": [
+  "src/components/site/SiteFooter.tsx",
+  "src/components/site/AuthCinema.tsx",
+  "src/lib/plans.ts",
+  "src/routes/plans.tsx",
+  "src/components/app/mailkey/MailKeyCards.tsx",
+  "src/components/app/mailkey/PremiumMailKey.tsx",
+  "src/components/app/mailkey/MaxMailKey.tsx"
+ ],
+ "no_new_technology": {
+  "267": "E267_max_dashboard_top.sql. No new technology: the top of the Business Max dashboard (company name, Your day) rides the signed dashboard area (Ed25519 AND ML-DSA-65, HMAC, SHA-256 + SHA-512 seal, WebTransport first), the Rust WASM kernel, forced row level security and the E225 ledger, all already in the registry and the footer (his 24 Dec 2026 00:17 word).",
+  "265": "E265_attach_parts_manifest_merkle.sql. No new technology: the large-file manifest uses SHA-256 AND SHA-512 chains, RFC 9162 Merkle logs, Ed25519 AND ML-DSA-65 signed heads, the Rust WASM kernel and WebTransport / HTTP/3, all already in the registry and the footer (his 23 Dec 2026 03:09 word); MoQ stays the ANEXOChat technology and is not claimed for attachments.",
+  "264": "E264_mail_rich_html_hold.sql. No new technology: the formatted part of a mail rides the existing 30 second undo hold; SHA-256 AND SHA-512 ledger, forced row level security and the signed engine road are technologies already in the registry and the footer (his 23 Dec 2026 01:57 word).",
+  "268": "E268_settings_lovable_supersede.sql. No new technology: a Lovable setting that promised a second factor is moved out and walled (his 24 Dec 2026 01:56 word); passkeys, the signed engine road, SHA-256 AND SHA-512 and forced row level security are already in the registry and the footer.",
+  "269": "E269_passkey_only_recovery_vault.sql. No new technology: passkeys, the signed engine road (Ed25519 AND ML-DSA-65), device bound sessions, SHA-256 AND SHA-512 chains and forced row level security are already in the registry and the footer; this file makes the password a recovery-only road after the first passkey sign-in (his 24 Dec 2026 02:17 Golden Rules)."
+ }
 }

@@ -11,7 +11,7 @@
 pub const ANEXOMAIL_DOMAIN: &str = "anexomail.com";
 
 pub fn public_name(proc: &str) -> bool {
-    matches!(proc, "auth.login" | "auth.refresh")
+    matches!(proc, "auth.login" | "auth.refresh" | "auth.recovery.password")
 }
 
 /// The awam sign-in name: whatever was typed, the part before @ (lower case, a-z 0-9 . _ -) at anexomail.com. Empty when nothing is left.
@@ -129,8 +129,65 @@ pub const PENDING_MESSAGE: &str = "This account can't sign in right now. If you 
 pub const FOUNDER_MESSAGE: &str = "This account signs in at the founder portal.";
 pub const TWO_STEP_MESSAGE: &str = "Two-step sign-in is no longer used on ANEXOMAIL. Contact support to sign in.";
 
+// E269 (his 24 Dec 2026 02:17 word, three Golden Rules): once a person has a passkey and has signed in once, the password opens only the recovery road.
+pub const PASSKEY_ONLY_MESSAGE: &str = "This account signs in with its passkey. Lost your device? Use \"Recover my account\" with your password.";
+pub const TOO_MANY_RECOVERIES_MESSAGE: &str = "This account was recovered too often today. Try again tomorrow, or write to resolved@anexomail.com.";
+pub const RECOVERY_ALERT_SUBJECT: &str = "Security alert: your Anexomail account was recovered";
+
+/// The sign-in mode answered by SQL E269 signin_mode269. Only the exact word passkey_only locks the password; anything else (unknown, missing) keeps the old way.
+pub fn passkey_only(mode: Option<&str>) -> bool {
+    mode == Some("passkey_only")
+}
+
+/// The same closed list of recovery roads as SQL recovery_road_ok269.
+pub fn recovery_road_ok(road: &str) -> bool {
+    matches!(road, "password" | "link" | "oauth" | "reset" | "code")
+}
+
+/// The plain mail that tells the person about a recovery (no backend word). The signed alert text is attached below the sentences.
+pub fn recovery_alert_mail(road: &str, cooldown_until: &str, alert_text: &str, key_id: Option<&str>, sha256: &str) -> String {
+    let how = match road {
+        "password" => "with your password on the recovery form",
+        "link" => "with a sign-in link",
+        "oauth" => "with a social sign-in",
+        "reset" => "with a password reset link",
+        _ => "with a recovery code",
+    };
+    let mut t = String::new();
+    t.push_str("Your Anexomail account was just recovered ");
+    t.push_str(how);
+    t.push_str(".\r\n\r\nWhat happened, for your safety:\r\n");
+    t.push_str("- Every other device was signed out.\r\n- Your old passkeys were removed. Add a new passkey on this device now.\r\n");
+    t.push_str("- Company settings, keys, roles and recovery codes are paused until ");
+    t.push_str(cooldown_until);
+    t.push_str(" (UTC).\r\n\r\nIf this was not you, write to resolved@anexomail.com at once.\r\n\r\n-- Signed record --\r\n");
+    t.push_str(&alert_text.replace('\n', "\r\n"));
+    t.push_str("\r\nsha256 ");
+    t.push_str(sha256);
+    if let Some(k) = key_id {
+        t.push_str("\r\nsigned by key ");
+        t.push_str(k);
+        t.push_str(" (Ed25519 and ML-DSA-65)");
+    }
+    t.push_str("\r\n");
+    t
+}
+
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn e269_rules() {
+        assert!(public_name("auth.recovery.password") && !public_name("auth.recovery.passwordx"));
+        assert!(passkey_only(Some("passkey_only")) && !passkey_only(Some("password_ok")) && !passkey_only(Some("exempt")) && !passkey_only(None));
+        for r in ["password", "link", "oauth", "reset", "code"] { assert!(recovery_road_ok(r)); }
+        assert!(!recovery_road_ok("normal") && !recovery_road_ok(""));
+        let m = recovery_alert_mail("password", "2026-12-25 03:00", "anexo-recovery-alert-v1\nroad password", Some("0123456789abcdef"), "ab12");
+        assert!(m.contains("recovery form") && m.contains("signed out") && m.contains("2026-12-25 03:00") && m.contains("road password") && m.contains("ML-DSA-65"));
+        assert!(!m.contains('@') || m.contains("resolved@anexomail.com"));
+        assert!(!m.to_lowercase().contains("sql") && !m.contains("E269"));
+    }
+
     use super::*;
 
     #[test]

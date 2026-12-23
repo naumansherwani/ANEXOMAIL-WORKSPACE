@@ -174,12 +174,151 @@ async fn login(input: &Value, h: &HeaderMap) -> Resp {
             };
         }
     };
-    finish(&j, &email, h).await
+    // E269 Golden Rule 1 (L1): a passkey account that has signed in once does not open with the password on the normal form. The password was right,
+    // so the session the auth service just made is ended at once and one ledger line is written; the person is told to use the recovery road.
+    if let Some(uid) = j.get("user").and_then(|u| u.get("id")).and_then(|x| x.as_str()).filter(|u| sc::is_uuid(u)) {
+        if lc::passkey_only(signin_mode(uid, &email).await.as_deref()) {
+            if let Some((token, _, _)) = token_fields(&j) {
+                auth_logout(&token).await;
+            }
+            let ip = lc::client_ip(hdr(h, "x-forwarded-for"), hdr(h, "x-real-ip"));
+            let _ = crate::sb_rpc("passkey_only_refused269", json!({ "p_user": uid, "p_ip": ip })).await;
+            return fail(StatusCode::FORBIDDEN, "passkey_only", lc::PASSKEY_ONLY_MESSAGE);
+        }
+    }
+    finish_road(&j, &email, h, Road::Checked).await
+}
+
+/// auth.recovery.password (E269 Golden Rules 2 and 3): the "Lost device / Account recovery" form. The same password check as the normal form; for a passkey
+/// account the sign-in becomes a RECOVERY (old passkeys, other sessions and device keys revoked, signed alert mailed, company audit line, 24-hour cooldown,
+/// a new passkey asked at once). An account that is not passkey-only signs in as on the normal form.
+async fn recover(input: &Value, h: &HeaderMap) -> Resp {
+    let password = input.get("password").and_then(|x| x.as_str()).unwrap_or("");
+    let email = match sign_in_identity(input.get("email").and_then(|x| x.as_str()).unwrap_or("")).await {
+        lc::Identity::Email(e) if lc::password_ok(password) => e,
+        lc::Identity::NoSuchName if lc::password_ok(password) => return fail(StatusCode::UNAUTHORIZED, "invalid_credentials", lc::CREDENTIALS_MESSAGE),
+        _ => return fail(StatusCode::BAD_REQUEST, "bad_request", "Email and password are required."),
+    };
+    if is_founder_address(&email).await {
+        return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE);
+    }
+    let j = match token_grant("password", json!({ "email": email, "password": password })).await {
+        Ok(j) => j,
+        Err((st, code, msg)) => {
+            return match lc::classify(st, &code, &msg) {
+                lc::AuthFail::Credentials => fail(StatusCode::UNAUTHORIZED, "invalid_credentials", lc::CREDENTIALS_MESSAGE),
+                lc::AuthFail::Pending => fail(StatusCode::FORBIDDEN, "account_pending", lc::PENDING_MESSAGE),
+                lc::AuthFail::Unavailable => fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment."),
+            };
+        }
+    };
+    finish_road(&j, &email, h, Road::Check("password")).await
+}
+
+/// How a sign-in reached `finish`: Checked = the normal password form already applied the passkey-only rule; Check(road) = a recovery road (the recovery
+/// form, a sign-in link, a social sign-in): for a passkey-only account it opens the recovery vault (E269).
+#[derive(Clone, Copy)]
+pub(crate) enum Road {
+    Checked,
+    Check(&'static str),
+}
+
+/// SQL E269 signin_mode269: the mode word, or None when the door is not installed or can not answer (then nothing changes, never a guess).
+pub(crate) async fn signin_mode(uid: &str, email: &str) -> Option<String> {
+    match crate::sb_rpc("signin_mode269", json!({ "p_user": uid, "p_email": email })).await {
+        Ok(v) => v.get("mode").and_then(|m| m.as_str()).map(str::to_string),
+        Err(why) => {
+            let code = serde_json::from_str::<Value>(&why).ok().and_then(|v| v.get("code").and_then(|c| c.as_str()).map(str::to_string)).unwrap_or_else(|| "-".into());
+            if code != "PGRST202" && code != "42883" {
+                eprintln!("loginx: signin_mode269 failed: code {code}");
+            }
+            None
+        }
+    }
+}
+
+/// Opens the recovery vault (SQL E269 recovery_open269) and, after it, signs and mails the alert in the background. Ok(Some(state)) = a recovery was opened
+/// (state goes into the answer), Ok(None) = exempt or E269 not installed, Err(resp) = refused (the caller ends the new session first).
+pub(crate) async fn open_recovery(uid: &str, sid: Option<&str>, road: &'static str, ip: Option<String>) -> Result<Option<Value>, Resp> {
+    if !lc::recovery_road_ok(road) {
+        return Ok(None);
+    }
+    let r = match crate::sb_rpc("recovery_open269", json!({ "p_user": uid, "p_sid": sid, "p_road": road, "p_ip": ip })).await {
+        Ok(v) => v,
+        Err(why) => {
+            let code = serde_json::from_str::<Value>(&why).ok().and_then(|v| v.get("code").and_then(|c| c.as_str()).map(str::to_string)).unwrap_or_else(|| "-".into());
+            if code == "PGRST202" || code == "42883" {
+                return Ok(None);
+            }
+            eprintln!("loginx: recovery_open269 failed: code {code}");
+            return Err(fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment."));
+        }
+    };
+    if r.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        return match r.get("error").and_then(|x| x.as_str()) {
+            Some("too_many_recoveries") => Err(fail(StatusCode::TOO_MANY_REQUESTS, "too_many_recoveries", lc::TOO_MANY_RECOVERIES_MESSAGE)),
+            _ => Err(fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment.")),
+        };
+    }
+    if r.get("exempt").and_then(|x| x.as_bool()) == Some(true) {
+        return Ok(None);
+    }
+    let until = r.get("cooldown_until").cloned().unwrap_or(Value::Null);
+    let rr = r.clone();
+    tokio::spawn(async move { recovery_alert(rr, road).await });
+    Ok(Some(json!({ "pending": true, "road": road, "cooldown_until": until, "passkey_required": true })))
+}
+
+/// Golden Rule 3: the alert text is signed by the engine with Ed25519 AND ML-DSA-65 (stored once by SQL), then mailed to the account and its recovery inbox
+/// through the local mail server. A mail that can not leave is counted as 0, never faked.
+async fn recovery_alert(r: Value, road: &'static str) {
+    let alert = r.get("alert").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let text = r.get("alert_text").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    if !sc::is_uuid(&alert) || text.is_empty() {
+        return;
+    }
+    let nonce: String = alert.chars().filter(|c| *c != '-').collect();
+    let sig = crate::ansign_glue::sign_statement("/account/recovery-alert", &nonce, text.as_bytes());
+    let key_id = sig.as_deref().and_then(|s| s.split('.').nth(1)).map(str::to_string);
+    if let Some(sig) = &sig {
+        let _ = crate::sb_rpc("recovery_alert_sign269", json!({ "p_alert": alert, "p_sig": sig })).await;
+    }
+    let until = r.get("cooldown_until").and_then(|x| x.as_str()).unwrap_or("").chars().take(16).collect::<String>().replace('T', " ");
+    let sha = {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(text.as_bytes()).iter().map(|b| format!("{b:02x}")).collect::<String>()
+    };
+    let body = lc::recovery_alert_mail(road, &until, &text, key_id.as_deref(), &sha);
+    let to: Vec<String> = r.get("to").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).filter(|a| crate::mail_core::valid_addr(a)).map(str::to_lowercase).collect()).unwrap_or_default();
+    let mut sent = 0;
+    for rcpt in to.iter().take(2) {
+        let one = vec![rcpt.clone()];
+        let message_id = format!("{}@{}", nonce, crate::mail_core::DOMAIN);
+        let date = crate::mail_core::rfc_date(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0));
+        let boundary = format!("ax_{nonce}");
+        let m = crate::mail_core::Msg { from: "security@anexomail.com", from_name: Some("Anexomail Security"), to: &one, cc: &[], reply_to: None,
+                                       subject: lc::RECOVERY_ALERT_SUBJECT, text: &body, html: None, message_id: &message_id, date: &date, boundary: &boundary };
+        let data = crate::mail_core::build_message(&m);
+        let host = std::env::var("MAIL_SMTP_HOST").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "127.0.0.1".into());
+        let port = std::env::var("MAIL_SMTP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(25);
+        let res = tokio::task::spawn_blocking(move || crate::mail_core::smtp_send(&host, port, "security@anexomail.com", &one, &data)).await;
+        if matches!(res, Ok(Ok(_))) {
+            sent += 1;
+        } else {
+            eprintln!("loginx: a recovery alert mail could not be sent");
+        }
+    }
+    let _ = crate::sb_rpc("recovery_alert_mailed269", json!({ "p_alert": alert, "p_count": sent })).await;
 }
 
 /// The common end of every sign-in (password, sign-in link): the token pair of the auth service becomes the session answer.
 /// No second step (an account that still has one is signed out again), the device is named on its ONE session row, the answer equals auth.session + the tokens.
 pub(crate) async fn finish(j: &Value, email_hint: &str, h: &HeaderMap) -> Resp {
+    // a sign-in link or any older caller: for a passkey account it is a recovery road (L2), never a quiet daily door
+    finish_road(j, email_hint, h, Road::Check("link")).await
+}
+
+pub(crate) async fn finish_road(j: &Value, email_hint: &str, h: &HeaderMap, road: Road) -> Resp {
     let Some((token, refresh, expires)) = token_fields(j) else {
         return fail(StatusCode::SERVICE_UNAVAILABLE, "auth_temporarily_unavailable", "Sign-in is busy. Try again in a moment.");
     };
@@ -195,8 +334,24 @@ pub(crate) async fn finish(j: &Value, email_hint: &str, h: &HeaderMap) -> Resp {
         return fail(StatusCode::FORBIDDEN, "two_step_retired", lc::TWO_STEP_MESSAGE);
     }
     touch(&uid, &token, h).await;
+    let mut recovery: Option<Value> = None;
+    if let Road::Check(r) = road {
+        if lc::passkey_only(signin_mode(&uid, &uemail).await.as_deref()) {
+            let ip = lc::client_ip(hdr(h, "x-forwarded-for"), hdr(h, "x-real-ip"));
+            match open_recovery(&uid, sc::token_sid(&token).as_deref(), r, ip).await {
+                Ok(state) => recovery = state,
+                Err(resp) => {
+                    auth_logout(&token).await;
+                    return resp;
+                }
+            }
+        }
+    }
     let mut body = crate::authx_glue::session_body(&uid, &uemail).await;
     if let Some(o) = body.as_object_mut() {
+        if let Some(rs) = recovery {
+            o.insert("recovery".into(), rs);
+        }
         o.insert("token".into(), json!(token));
         if !refresh.is_empty() {
             o.insert("refresh_token".into(), json!(refresh));
@@ -247,6 +402,7 @@ pub async fn public(proc: &str, input: &Value, headers: &HeaderMap) -> Resp {
     match proc {
         "auth.login" => login(input, headers).await,
         "auth.refresh" => refresh(input, headers).await,
+        "auth.recovery.password" => recover(input, headers).await,
         _ => fail(StatusCode::NOT_FOUND, "unknown_proc", "unknown proc"),
     }
 }

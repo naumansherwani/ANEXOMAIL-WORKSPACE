@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpcOrRest } from "@/lib/rpc";
 import { api, ApiError, sessionToken } from "@/lib/api";
-import { signIn } from "@/lib/signin";
+import { PASSKEY_ONLY_NOTE, RECOVERED_NOTE, recoverAccount, signIn } from "@/lib/signin";
 import { useAuth, type Session } from "@/lib/auth";
 import { collectDeviceSignals } from "@/lib/chat-safety";
 import { deviceKeyProof } from "@/lib/device-key";
@@ -262,6 +262,25 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
     setRedirectTo(target);
   };
 
+  // E269 (his 24 Dec 2026 Golden Rules): the password works on the normal form only until the first passkey; after that only through "Recover my account".
+  const [passkeyOnly, setPasskeyOnly] = useState(false);
+  const recover = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const typed = companyNameAllowed ? signInName(email) : null;
+      const mailbox = typed?.kind === "company" ? typed.address : anexomailAddress(email);
+      const res = await recoverAccount<{ token: string } & Session>(mailbox, password);
+      setPasskeyOnly(false);
+      notify.done("Account recovered", RECOVERED_NOTE);
+      await finish(res.token, res);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const fail = (e: unknown) => {
     // Founder host guard (F1a-2): a founder account is recognised by the server on any awam host and sent to the founder portal (founder 1 Nov 05:53: "mujhe auto pehchan le"). No password or token is passed in the URL.
     if (e instanceof ApiError && e.code === "founder_portal_only") {
@@ -281,6 +300,8 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
             ? "That email and password did not match. Use your @anexomail.com address."
             : raw || "Something went wrong.";
     setIdentityBlocked(e instanceof ApiError && e.code === "identity_blocked");
+    // E269: a passkey account does not open with the password on the normal form; the recovery button appears under the message
+    setPasskeyOnly(e instanceof ApiError && e.code === "passkey_only");
     setSigningIn(false);
     if (!redirectTo) setShowSplash(false);
     setError(message);
@@ -885,6 +906,15 @@ export function AuthPage({ founderLogin = false, startMode }: { founderLogin?: b
                                   ? "Sign in with code"
                                   : "Sign in"}
                     </Button>
+                    {mode === "login" && !founderHost && !founderLogin && passkeyOnly && (
+                      <Button type="button" variant="outline" className="ax-press w-full" onClick={recover} disabled={busy} data-testid="recover-account">
+                        <ShieldCheck className="size-4" />
+                        Recover my account with my password
+                      </Button>
+                    )}
+                    {mode === "login" && !founderHost && !founderLogin && (
+                      <p className="ax-caption text-center text-muted-foreground" data-testid="passkey-only-note">{PASSKEY_ONLY_NOTE}</p>
+                    )}
                   </motion.form>
                 </AnimatePresence>
               )}

@@ -96,7 +96,7 @@ const SIGNED_AREAS_B: &[&str] = &["/rpc/settings."];
 /// which a sign-in call cannot have yet (the browser checks both signatures with the kernel and asks for no mac).
 /// S2 and S3 (13 Dec 2026, his word: T1 to T6 in one go): every other door that runs before a session exists is signed the same way: sign-up, the review request,
 /// forgot and reset password, the sign-in link, and the passkey and recovery-code sign-in (SIGNED_EXACT_S2; the two doors of S1b keep their own list).
-pub const SIGNED_EXACT: &[&str] = &["/rpc/auth.login", "/rpc/auth.refresh"];
+pub const SIGNED_EXACT: &[&str] = &["/rpc/auth.login", "/rpc/auth.refresh", "/rpc/auth.recovery.password"];
 pub const SIGNED_EXACT_S2: &[&str] = &["/rpc/auth.signup", "/rpc/auth.signup.appeal", "/rpc/auth.forgot", "/rpc/auth.reset", "/rpc/auth.link.send", "/rpc/auth.link.verify", "/rpc/auth.passkey.options", "/rpc/auth.passkey.verify", "/rpc/auth.recovery.redeem"];
 /// The passkey doors that need a session (status, list, add, remove, new recovery codes): exact paths, four proofs when the call carries its session ticket.
 /// auth.session (the session read of every page load) is NOT here on purpose: it must answer even when a browser has no kernel.

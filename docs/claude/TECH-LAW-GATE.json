@@ -13996,16 +13996,16 @@
   {
    "id": "BL-AWAM-AUTH-21",
    "file": "server/rust/ansign_core.rs",
-   "must": "pub const SIGNED_EXACT: &[&str] = &[\"/rpc/auth.login\", \"/rpc/auth.refresh\"];",
+   "must": "pub const SIGNED_EXACT: &[&str] = &[\"/rpc/auth.login\", \"/rpc/auth.refresh\", \"/rpc/auth.recovery.password\"];",
    "status": "ok",
-   "why": "S1b: the sign-in doors are signed, exact paths"
+   "why": "S1b: the sign-in doors are signed, exact paths (E269 24 Dec 2026: the recovery door joined the same exact list, his word)"
   },
   {
    "id": "BL-AWAM-AUTH-22",
    "file": "src/lib/answer-verify.ts",
-   "must": "export const PUBLIC_VERIFIED: readonly string[] = [\"auth.login\", \"auth.refresh\"];",
+   "must": "export const PUBLIC_VERIFIED: readonly string[] = [\"auth.login\", \"auth.refresh\", \"auth.recovery.password\"];",
    "status": "ok",
-   "why": "S1b: browser list of signed sign-in doors"
+   "why": "S1b: browser list of signed sign-in doors (E269 24 Dec 2026: the recovery door joined the same exact list, his word)"
   },
   {
    "id": "BL-AWAM-AUTH-23",
@@ -22854,6 +22854,125 @@
    "must": "\"maxday\": {\"public\": False, \"label\": \"maxday\", \"procs\": ['\"dashboard.max.day\"'], \"need_mods\": [\"cal_core\"]}",
    "status": "ok",
    "why": "the installer carries the maxday module"
+  },
+  {
+   "id": "BL-AWAM-AUTH-474",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "create or replace function public.signin_mode_pure269",
+   "status": "ok",
+   "why": "Golden Rule 1: passkey and one sign-in = passkey only; test and founder exempt"
+  },
+  {
+   "id": "BL-AWAM-AUTH-475",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "create or replace function public.recovery_open269",
+   "status": "ok",
+   "why": "Golden Rules 2 and 3: one transaction recovery"
+  },
+  {
+   "id": "BL-AWAM-AUTH-476",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "delete from public.webauthn_credentials c where c.id = w.id;",
+   "status": "ok",
+   "why": "old passkeys revoked after archive"
+  },
+  {
+   "id": "BL-AWAM-AUTH-477",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "execute 'select public.dbsc_revoke239($1, ''key_suspect'')' using k.bid;",
+   "status": "ok",
+   "why": "old device keys revoked"
+  },
+  {
+   "id": "BL-AWAM-AUTH-478",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "perform public.org_chain_append(p_user::text, 'account.recovery'",
+   "status": "ok",
+   "why": "company audit ledger line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-479",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "create or replace function public.recovery_cooldown_active269",
+   "status": "ok",
+   "why": "24-hour cooldown reader"
+  },
+  {
+   "id": "BL-AWAM-AUTH-480",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "array['public.setting_write234(uuid,text,text,text,text,text)', 'p_user'],",
+   "status": "ok",
+   "why": "cooldown written into sensitive doors"
+  },
+  {
+   "id": "BL-AWAM-AUTH-481",
+   "file": "docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql",
+   "must": "create trigger recovery_passkey_renewed269 after insert on public.webauthn_credentials",
+   "status": "ok",
+   "why": "new passkey closes the recovery"
+  },
+  {
+   "id": "BL-AWAM-AUTH-482",
+   "file": "docs/cursor-work/sql/CHECK_E269.sql",
+   "must": "E269 drift census is EMPTY",
+   "status": "ok",
+   "why": "CHECK file"
+  },
+  {
+   "id": "BL-AWAM-AUTH-483",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "return fail(StatusCode::FORBIDDEN, \"passkey_only\", lc::PASSKEY_ONLY_MESSAGE);",
+   "status": "ok",
+   "why": "normal form refuses the password for a passkey account"
+  },
+  {
+   "id": "BL-AWAM-AUTH-484",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "\"auth.recovery.password\" => recover(input, headers).await,",
+   "status": "ok",
+   "why": "recovery door"
+  },
+  {
+   "id": "BL-AWAM-AUTH-485",
+   "file": "server/rust/loginx_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(\"/account/recovery-alert\"",
+   "status": "ok",
+   "why": "alert signed Ed25519 AND ML-DSA-65"
+  },
+  {
+   "id": "BL-AWAM-AUTH-486",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "lg::finish_road(&j, &email, h, lg::Road::Check(\"oauth\")).await",
+   "status": "ok",
+   "why": "L2 social sign-in is a recovery road"
+  },
+  {
+   "id": "BL-AWAM-AUTH-487",
+   "file": "server/rust/acctx_glue.rs",
+   "must": "match lg::open_recovery(&uid, None, \"reset\", caller_ip(h)).await {",
+   "status": "ok",
+   "why": "L3 reset is a recovery"
+  },
+  {
+   "id": "BL-AWAM-AUTH-488",
+   "file": "server/rust/ansign_core.rs",
+   "must": "\"/rpc/auth.recovery.password\"",
+   "status": "ok",
+   "why": "recovery door signed"
+  },
+  {
+   "id": "BL-AWAM-AUTH-489",
+   "file": "src/lib/signin.ts",
+   "must": "export const PASSKEY_ONLY_NOTE",
+   "status": "ok",
+   "why": "one professional line on the sign-in page"
+  },
+  {
+   "id": "BL-AWAM-AUTH-490",
+   "file": "src/routes/auth.tsx",
+   "must": "data-testid=\"passkey-only-note\"",
+   "status": "ok",
+   "why": "note shown on the sign-in page"
   }
  ]
 }

@@ -32,7 +32,7 @@ const AREA_VERIFIED: readonly string[] = [...AREA_S1, "me."];
 export const AREA_B1: readonly string[] = ["settings."];
 export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED, ...AREA_B1];
 /** S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact names only; equal to SIGNED_EXACT in server/rust/ansign_core.rs (a test keeps them equal). */
-export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh"];
+export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh", "auth.recovery.password"];
 /** S2 and S3 (13 Dec 2026): every other door before sign-in. Equal to SIGNED_EXACT_S2 in server/rust/ansign_core.rs (a test keeps them equal). They need the key page to say "acct":1. */
 export const PUBLIC_VERIFIED_S2: readonly string[] = ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem"];
 /** S4 (16 Dec 2026): the social / PKCE sign-in callback. Equal to SIGNED_EXACT_S4 in server/rust/ansign_core.rs (a test keeps them equal). */

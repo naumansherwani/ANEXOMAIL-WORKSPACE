@@ -108,7 +108,7 @@ case " $MODS " in *" billx "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL:
 # attachup (23 Dec 2026, E265) signs the head of the attachment chain with the answer keys (ansign_glue::sign_statement) and hands the joined file to attach.
 case " $MODS " in *" attachup "*) for need in attach ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module attachup needs module $need; install both"; exit 2;; esac; done;; esac
 case " $MODS " in *" calrec "*) for need in ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module calrec needs module $need; install both"; exit 2;; esac; done;; esac
-case " $MODS " in *" loginx "*) for need in sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
+case " $MODS " in *" loginx "*) for need in sessx authx ansign dnsauth; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module loginx needs module $need; install both"; exit 2;; esac; done;; esac
 # S2 + S3 (13 Dec 2026): acctx (the account doors) uses loginx_glue (the common end of a sign-in), sessx_glue (forget an ended session) and the answer signer; its
 # device key check needs the ring crate, which the passkey install put into Cargo.toml (no new crate is added here).
 case " $MODS " in *" acctx "*) for need in loginx sessx authx ansign; do case " $MODS " in *" $need "*) ;; *) echo "FAIL: module acctx needs module $need; install both"; exit 2;; esac; done
@@ -290,7 +290,7 @@ CFG={
  # dbsc.start and dbsc.refresh. OFF by default: without AWAM_DBSC=observe both answer unknown_proc and no sign-in answer carries the header.
  "dbscx": {"public": True, "label": "dbscx", "procs": ['"dbsc.start"','"dbsc.refresh"'],
            "public_call": "public(&proc, &input, &headers)"},
- "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"'],
+ "loginx": {"public": True, "label": "loginx", "procs": ['"auth.login"','"auth.refresh"','"auth.recovery.password"'],
             "public_call": "public(&proc, &input, &headers)"},
  # acctx (P7-AUTH AW-SIGNIN S2 + S3, 13 Dec 2026, SQL E233): the account doors. Before sign-in: sign-up, review request, forgot and reset password, sign-in link
  # (signed with Ed25519 AND ML-DSA-65, exact paths in ansign_core.rs). After sign-in: me.* (password change, profile, onboarding, recovery inbox, address claim; four proofs).

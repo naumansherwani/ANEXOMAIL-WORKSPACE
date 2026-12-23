@@ -772,7 +772,17 @@ async fn reset(input: &Value, h: &HeaderMap) -> Resp {
     }
     // a reset means the old password may be known to someone else: every sign-in session of the account ends, and the reset is a ledger line
     let ended = end_other_sessions(&uid, None, "password.reset").await;
-    crate::ok(json!({ "ok": true, "signed_out_everywhere": ended.is_some() })).into_response()
+    // E269 (L3): for a passkey account a reset by email is a recovery: old passkeys and device keys revoked, signed alert mailed, company audit line,
+    // 24-hour cooldown. A refused recovery (too many today) does not undo the new password; it is answered after it.
+    let mut recovery = Value::Null;
+    if lc::passkey_only(lg::signin_mode(&uid, "").await.as_deref()) {
+        match lg::open_recovery(&uid, None, "reset", caller_ip(h)).await {
+            Ok(Some(state)) => recovery = state,
+            Ok(None) => {}
+            Err(resp) => return resp,
+        }
+    }
+    crate::ok(json!({ "ok": true, "signed_out_everywhere": ended.is_some(), "recovery": recovery })).into_response()
 }
 
 async fn link_send(input: &Value, h: &HeaderMap) -> Resp {
@@ -850,7 +860,8 @@ async fn oauth_callback(input: &Value, h: &HeaderMap) -> Resp {
                 lg::auth_logout(s(&j, "access_token")).await;
                 return fail(StatusCode::FORBIDDEN, "founder_portal_only", lc::FOUNDER_MESSAGE);
             }
-            lg::finish(&j, &email, h).await
+            // E269 (L2): for a passkey account a social sign-in is a recovery road, never a quiet daily door
+            lg::finish_road(&j, &email, h, lg::Road::Check("oauth")).await
         }
         Ok((st, j)) => {
             let (code, msg) = gotrue_error(&j);
