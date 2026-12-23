@@ -8,6 +8,7 @@ import { isBusinessSkin } from "@/lib/business-skin-pure";
 import { wearsBasicProSkin } from "@/lib/basic-pro-skin-pure";
 import { useCalPrefs } from "@/lib/calprefs";
 import { dayPart } from "@/lib/greeting";
+import { greetingFirstName } from "@/lib/max-page-frame";
 import { useLocale } from "@/lib/i18n";
 import { isPremiumSkin } from "@/lib/premium-skin-pure";
 import { hasBusinessPlan, showCrm, showDashClock, showMaxDashClock, showPremiumDashClock, surfaceFromSession } from "@/lib/plan-surface";
@@ -63,8 +64,8 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
   const { session, organisation } = useAuth();
   const { t } = useLocale();
   const { copyName, kind, billed } = surfaceFromSession(session?.user, organisation?.slug);
-  const firstName =
-    session?.user.display_name?.split(" ")[0] || session?.user.name?.split(" ")[0] || "";
+  const firstName = greetingFirstName(session?.user.display_name, session?.user.name, session?.user.email);
+  const maxLine = isMaxSkin(billed) && showMaxDashClock(billed);
   // Literal t() calls — extractor (scripts/i18n-extract.mjs) inhe dhoond leta hai.
   // A dashboard left open across 12:00 / sunset / 22:00 must change its words without a reload: re-read the clock every minute.
   const [, setMinute] = useState(0);
@@ -121,6 +122,26 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
 
   if (a?.avg_first_reply_seconds != null) {
     strips.push(`${t("Avg reply")} ${formatDuration(a.avg_first_reply_seconds)}`);
+  }
+
+  if (maxLine) {
+    // Business Max (his 23 Dec 2026 23:08 word "SAAF SUTHRA EK LINE MAIN"): greeting with the person's own first name, the plan and
+    // what matters today in one small line under it, and the clock on the same row; no big title, no repeated words.
+    return (
+      <header data-ax-max-greeting="" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+            <span>{greeting.text}{firstName ? `, ${firstName}` : ""}</span>
+            <GreetingIcon part={part} fallback={greeting.emoji} />
+          </h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            <span className="font-medium text-cyan-accent/90">{t(copyName)}</span>
+            {strips.length > 0 ? `  ·  ${strips.join("  ·  ")}` : ""}
+          </p>
+        </div>
+        <MaxDashClock compact />
+      </header>
+    );
   }
 
   return (

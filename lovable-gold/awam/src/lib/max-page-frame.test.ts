@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { MAX_FOLDERS, maxFrameFor, isRepeatOfFrame } from "./max-page-frame";
+import { MAX_FOLDERS, maxFrameFor, isRepeatOfFrame, greetingFirstName } from "./max-page-frame";
 import { maxFrameCss, MAX_FRAME_TEXT } from "./max-skin-pure";
 
 // his 23 Dec 2026 22:41 word: approved demo v4 in real code; every folder and every tab has a clear purpose
@@ -52,6 +52,17 @@ describe("Business Max page frame (demo v4)", () => {
     expect(isRepeatOfFrame("Response debt", maxFrameFor("/app/analytics")!)).toBe(true);
     expect(maxFrameCss().join("\n")).toContain("[data-ax-max-dup]{display:none!important}");
     expect(maxFrameCss().join("\n")).toContain('[data-ax-max-dup] + p[class~="ax-caption"]{display:none!important}');
+  });
+  test("dashboard top is one clean line (his 23:08 word): no frame, own first name, clock on the same row", () => {
+    expect(maxFrameFor("/app")).toBeNull();
+    expect(greetingFirstName("Business Max", null, "x@y.com")).toBe("Business");
+    expect(greetingFirstName("", "Nauman Sherwani", null)).toBe("Nauman");
+    expect(greetingFirstName(null, null, "ali.khan@company.com")).toBe("Ali");
+    expect(greetingFirstName(null, null, null)).toBe("");
+    const g = readFileSync("src/components/app/dashboard/Greeting.tsx", "utf8");
+    expect(g).toContain("<MaxDashClock compact />");
+    expect(g).toContain("greetingFirstName(session?.user.display_name, session?.user.name, session?.user.email)");
+    expect(readFileSync("src/components/app/dashboard/MaxDashClock.tsx", "utf8")).toContain("data-ax-clock-compact");
   });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");

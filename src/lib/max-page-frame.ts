@@ -16,10 +16,7 @@ type Folder = { base: string; section: string; name: string; tabs: Tab[] };
 
 /** One sentence per folder and per tab, in plain words (no technology word). The words match the approved demo v4. */
 export const MAX_FOLDERS: readonly Folder[] = [
-  {
-    base: "/app", section: "Workspace", name: "Dashboard",
-    tabs: [{ path: "/app", tab: "Today", exact: true, purpose: "What needs you today: mail waiting for your reply, your next meetings and work due." }],
-  },
+  // Dashboard has no frame (his 23:08 word): the greeting line is its title, a frame above it only repeated it.
   {
     base: "/app/people", section: "Contacts", name: "People",
     tabs: [{ path: "/app/people", tab: "All people", purpose: "Everyone your company writes to, in one book, shared with your team." }],
@@ -111,4 +108,14 @@ export function isRepeatOfFrame(text: string, frame: MaxFrame): boolean {
   const t = text.replace(/\s+/g, " ").trim().toLowerCase();
   if (!t || t.length > 40) return false;
   return [frame.name, frame.section, frame.tab].some((w) => w.toLowerCase() === t);
+}
+
+/** His 23:08 word: the greeting takes the person's own first name, read from the account (display name, then name, then the
+ * part of the address before the first dot), never a guessed or fixed name. */
+export function greetingFirstName(displayName?: string | null, name?: string | null, email?: string | null): string {
+  const pick = (v?: string | null) => (v ?? "").trim().split(/\s+/)[0] ?? "";
+  const n = pick(displayName) || pick(name);
+  if (n) return n;
+  const local = (email ?? "").split("@")[0].split(/[._+-]/)[0] ?? "";
+  return local ? local.charAt(0).toUpperCase() + local.slice(1).toLowerCase() : "";
 }

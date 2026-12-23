@@ -9,7 +9,7 @@ import { use12h, useClockPref, zoneCity } from "@/lib/timeFormat";
  * big hour and minute with AM or PM, a pulsing sky dot, date, city and GMT; no seconds. Its own design, shared with no other package.
  * It sits where the New email button was; New email stays in Quick actions and on the Mail page.
  */
-export function MaxDashClock() {
+export function MaxDashClock({ compact = false }: { compact?: boolean }) {
   useClockPref(); // follow Auto / 12h / 24h at once
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -17,10 +17,36 @@ export function MaxDashClock() {
     const id = window.setInterval(() => setNow(new Date()), 5_000);
     return () => window.clearInterval(id);
   }, []);
-  if (!now) return <div className="h-[104px] w-[220px] shrink-0" aria-hidden />;
+  if (!now) return <div className={compact ? "h-[44px] w-[260px] shrink-0" : "h-[104px] w-[220px] shrink-0"} aria-hidden />;
   const { city, iana } = zoneCity();
   const p = dashClockParts(now, use12h(), city);
   const c = MAX_CLOCK;
+  if (compact) {
+    // Business Max dashboard (his 23:08 word "EK LINE MAIN"): time, date and city on one short row beside the greeting.
+    return (
+      <div
+        role="timer"
+        aria-label={`${p.time}${p.period ? ` ${p.period}` : ""}, ${p.date}, ${p.zone}`}
+        title={iana}
+        data-testid="max-dash-clock"
+        data-ax-clock-compact=""
+        className="flex min-w-0 shrink-0 items-center gap-3 rounded-full border px-4 py-2 text-foreground"
+        style={{ borderColor: "rgba(95,168,255,.30)", background: "rgba(7,14,32,.55)" }}
+      >
+        <link rel="stylesheet" href={MAX_CLOCK_FONT_URL} data-max-clock-font="1" />
+        <span data-ax-clock-dot="" className="size-[7px] rounded-full" style={{ background: c.sky }} aria-hidden />
+        <span
+          className="flex items-baseline gap-1 tabular-nums text-[20px] leading-none tracking-[-0.01em]"
+          style={{ fontFamily: '"Space Grotesk", Inter, system-ui, sans-serif', fontWeight: 600, color: "#F2F7FF" }}
+        >
+          {p.time}
+          {p.period ? <span className="font-sans text-[10px] font-bold tracking-[0.16em]" style={{ color: c.ice }}>{p.period}</span> : null}
+        </span>
+        <span className="h-4 w-px bg-border" aria-hidden />
+        <span className="whitespace-nowrap text-[12.5px] text-muted-foreground"><b className="font-semibold text-foreground">{p.date}</b> · {p.zone}</span>
+      </div>
+    );
+  }
   return (
     <div
       role="timer"
