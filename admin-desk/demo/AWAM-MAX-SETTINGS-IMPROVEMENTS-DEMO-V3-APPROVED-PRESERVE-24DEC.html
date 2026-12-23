@@ -1,0 +1,217 @@
+<title>Max Settings sudhaar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{--bg:#060B19;--panel:#0F2347;--card:rgba(9,19,42,.78);--fg:#E8EEF9;--mute:#A9BAD6;--line:rgba(156,203,255,.18);--pri:#2F6FD0;--sky:#5FA8FF;--ice:#9CCBFF;--amb:#FFAA46;--ok:#3DD68C;--warn:#FFC879;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#060B19;color-scheme:dark}}
+:root[data-theme="light"]{--bg:#060B19;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(900px 500px at 10% -10%,rgba(47,111,208,.35),transparent 60%),radial-gradient(700px 400px at 100% 110%,rgba(109,91,208,.18),transparent 60%),var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+.note{border:1px dashed var(--amb);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+h1{font:600 24px 'Space Grotesk',Inter,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 16px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px}
+.search input{flex:1;background:none;border:0;color:var(--fg);font:inherit;outline:none;min-width:0}
+.search:focus-within{border-color:rgba(95,168,255,.75);box-shadow:0 0 0 3px rgba(47,111,208,.28)}
+kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;color:var(--mute);font:500 14px Inter;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;position:relative}
+.tab[aria-selected=true]{color:var(--fg)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,#1E3557,#3A5F9A,#C3CCD8,#F5F8FB)}
+.meaning{color:var(--mute);font-size:13px;margin:8px 0 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px;backdrop-filter:blur(10px)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.row .t{min-width:0;flex:1 1 260px}
+.row b{display:block;font-weight:600}
+.row small{color:var(--mute)}
+.new{display:inline-block;font-size:11px;color:#06101f;background:var(--ice);border-radius:999px;padding:1px 8px;margin-left:8px;font-weight:600;vertical-align:middle}
+.sw{width:48px;height:28px;border-radius:999px;border:1px solid var(--line);background:#132648;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:.2s}
+.sw[aria-checked=true]{background:var(--pri)}
+.sw[aria-checked=true]::after{left:23px;background:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mute);font:500 13px Inter;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+select,.in{background:#0B1630;color:var(--fg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px;font:inherit}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 16px;font:600 13px Inter;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--fg)}
+.link{background:none;border:0;color:var(--sky);font:500 13px Inter;cursor:pointer;padding:6px 0;min-height:36px}
+.ph{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2F6FD0,#6d5bd0);display:grid;place-items:center;font-weight:600}
+.savebar{display:none;margin-top:14px;background:#0B1630;border:1px solid rgba(95,168,255,.45);border-radius:14px;padding:12px 14px;gap:10px;flex-wrap:wrap;align-items:center}
+.savebar.on{display:flex}
+.savebar .in{flex:1 1 240px;min-width:0}
+.confirm{display:none;margin-top:10px;background:#1a1220;border:1px solid rgba(255,170,70,.45);border-radius:12px;padding:10px 14px;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.src{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--ice);border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:500;vertical-align:middle}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;min-height:40px;padding:0 14px;font:500 13px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:transparent}
+#eye{position:fixed;inset:0;pointer-events:none;background:#ff9d2e;mix-blend-mode:multiply;opacity:0;z-index:50}
+input[type=range]{width:180px;min-height:40px;accent-color:var(--sky)}
+.log{display:flex;flex-direction:column;gap:4px;min-width:min(100%,280px)}
+.log div{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.log span+span{color:var(--mute);text-align:right}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0F2347;border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none}
+.toast.on{display:block}
+.legend{margin-top:22px;color:var(--mute);font-size:13px}
+.legend table{width:100%;border-collapse:collapse;margin-top:8px}
+.legend td,.legend th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media (max-width:600px){.row{align-items:flex-start}}
+</style>
+<div class="wrap">
+<div class="note">Demo sirf. Asli code aap ki haan ke baad. Har naya sudhaar <span class="new">Naya</span> se dikhaya hai. Rang Business Max ke original hain. Saari ginti aur naam misaal hain. <b>v3:</b> Huawei, Android aur iPhone ki khoobiyan mail ke kaam ke hisab se jori hain. Har line par likha hai kahan se aayi. Dashboard ki ghari ka design nahi chhua.</div>
+<h1>Settings</h1>
+<p class="sub">Business Max · apni aur company ki settings ek jagah.</p>
+<div class="top">
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Find a setting" aria-label="Find a setting"><kbd>/</kbd></label>
+</div>
+<div class="chips" id="chips" role="group" aria-label="Kahan se aaya"></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="meaning"><span id="mean"></span><button class="link" id="resetBtn">Reset this tab</button></div>
+<div class="confirm" id="confirm"><span>Is tab ki saari settings pehle jaisi ho jayengi. Pakka?</span><button class="btn" id="yesReset">Haan, reset</button><button class="btn ghost" id="noReset">Rehne do</button></div>
+<div class="card" id="panel"></div>
+<div class="savebar" id="savebar"><span>1 tabdeeli</span><input class="in" id="why" placeholder="Kyun badla? (ek line, Setting history mein likhi jayegi)"><button class="btn" id="save">Save</button><button class="btn ghost" id="undo">Wapas</button></div>
+<div class="legend"><b style="color:var(--fg)">Kya aaya aur kahan se</b><div class="tw"><table><tr><th>Sudhaar</th><th>Tab</th><th>Kahan se</th></tr>
+<tr><td>Find a setting</td><td>Upar</td><td>Hub aur Founder</td></tr>
+<tr><td>Har tab ka ek line matlab</td><td>Sab</td><td>Hub aur Founder</td></tr>
+<tr><td>Photo ka link</td><td>Personal</td><td>Founder</td></tr>
+<tr><td>Nayi mail ki awaaz</td><td>Notifications</td><td>Hub</td></tr>
+<tr><td>Language</td><td>Personal</td><td>Hub</td></tr>
+<tr><td>Animation ki raftaar</td><td>Appearance</td><td>Max mein pehle se hai (Transitions), naya nahi</td></tr>
+<tr><td>Patla sidebar</td><td>Appearance</td><td>Hub aur Founder</td></tr>
+<tr><td>Schedule cancel</td><td>Drift &amp; schedule</td><td>Founder (darwaza server par bana hai)</td></tr>
+<tr><td>Kyun badla</td><td>Save se pehle</td><td>Founder</td></tr>
+<tr><td>Reset this tab</td><td>Sab</td><td>Hub</td></tr>
+<tr><td>Device clock check</td><td>Time &amp; clock</td><td>Sirf Anexomail (dastakhat ki jaanch waqt maangti hai)</td></tr>
+<tr><td>Auto time zone, ask on travel</td><td>Time &amp; clock</td><td>Android, iPhone, Slack, Outlook</td></tr>
+<tr><td>Home city aur home clock</td><td>Time &amp; clock</td><td>Huawei dual clocks, Android home clock</td></tr>
+<tr><td>Teen extra zones, chhote naam</td><td>Time &amp; clock</td><td>Google Calendar (Sep 2026), Outlook</td></tr>
+<tr><td>World clock</td><td>Time &amp; clock</td><td>Android Clock, Google Calendar</td></tr>
+<tr><td>Date format, week start, working hours</td><td>Time &amp; clock</td><td>Outlook; hafta Android mein bhi; working hours Google Calendar mein bhi</td></tr>
+<tr><td>Reminders local time</td><td>Time &amp; clock</td><td>Slack</td></tr>
+<tr><td>Eye comfort: on/off, level, schedule</td><td>Appearance</td><td>Huawei</td></tr>
+<tr><td>Privacy record, tips, photo se jagah hatana</td><td>Privacy</td><td>Huawei</td></tr>
+<tr><td>Focus: log, waqt, mailbox, priority</td><td>Notifications</td><td>iPhone</td></tr>
+<tr><td>Pause ka waqt, repeat sender, security alerts</td><td>Notifications</td><td>Android</td></tr>
+<tr><td>Shaam ko greyscale</td><td>Appearance</td><td>Android</td></tr></table></div></div>
+</div>
+<div id="eye"></div>
+<div class="toast" id="toast"></div>
+<script>
+const T=[
+{k:"personal",l:"Personal",m:"Aap ka naam, photo aur zubaan. Sirf aap ke liye.",rows:[
+ {t:"Display name",d:"Mail aur chat mein yahi naam dikhta hai.",c:"text",v:"{your name}"},
+ {t:"Photo",d:"Account menu se badalti hai.",c:"photo",n:1},
+ {t:"Language",d:"Screen ki zubaan.",c:"select",o:["English","اردو","العربية"],n:1},
+ {t:"Time zone",d:"Ab Time & clock tab mein.",c:"none"}]},
+{k:"time",l:"Time & clock",m:"Waqt, ghari aur time zone. Calendar, reminders aur ghari sab isi se chalte hain.",rows:[
+ {t:"Device clock check",d:"Aap ke device ka waqt hamare server se milaya: 0 sec farq. Farq 2 minute se zyada ho to yahan laal line aati hai, warna jawab ki jaanch fail hoti hai.",c:"ok",n:1},
+ {t:"Set time zone automatically",d:"Safar mein time zone khud badle. Android aur Slack mein bhi hai.",c:"sw",v:1,n:1,f:"iPhone"},
+ {t:"Ask before changing when I travel",d:"Naya time zone lagne se pehle poochhe (Outlook jaisa).",c:"sw",v:1,n:1},
+ {t:"Time zone",d:"Auto band ho to yahan se chunein.",c:"select",o:["Asia/Karachi (GMT+5)","Asia/Dubai (GMT+4)","Europe/London (GMT+0)","America/New_York (GMT-5)","Asia/Shanghai (GMT+8)"]},
+ {t:"Home city",d:"Ghar ka shehar.",c:"select",o:["Karachi","Lahore","Dubai","London"],n:1,f:"Huawei"},
+ {t:"Show home clock when away",d:"Doosre time zone mein ho to ghar ki ghari bhi dikhe; ek hi zone ho to ek ghari (Huawei jaisa).",c:"sw",v:1,n:1,f:"Huawei"},
+ {t:"Extra time zones",d:"Teen tak, har ek ka chhota naam. Calendar aur Find a time mein columns (Google Calendar, Outlook jaisa).",c:"zones",n:1},
+ {t:"World clock",d:"Shehar jorein, upar neeche karein, hatayein (Android Clock jaisa).",c:"world",n:1,f:"Android"},
+ {t:"Time format",d:"Auto, 12 ghante ya 24 ghante.",c:"seg",o:["Auto","12h","24h"],v:0},
+ {t:"Date format",d:"Tareekh kaise likhi jaye.",c:"select",o:["24 Dec 2026","12/24/2026","24/12/2026","2026-12-24"],n:1},
+ {t:"Week starts on",d:"Calendar ka pehla din.",c:"select",o:["Monday","Sunday","Saturday"],n:1,f:"Android"},
+ {t:"Working hours",d:"In ghanton ke bahar meeting na rakhi jaye; team ko aap ka waqt dikhe.",c:"hours",n:1},
+ {t:"Reminders follow local time",d:"Safar mein reminder wahan ke waqt par bajein (Slack jaisa).",c:"sw",v:1,n:1}]},
+{k:"workspace",l:"Workspace",m:"Poori company par lagti hain. Sirf owner aur admin badal sakte hain.",rows:[
+ {t:"Require passkey for every sign-in",d:"Har sign-in passkey se.",c:"sw",v:1},
+ {t:"Company footer on outgoing mail",d:"Server har bahar jaane wali mail mein jodta hai.",c:"sw",v:1}]},
+{k:"appearance",l:"Appearance",m:"Is device par screen kaisi dikhe. Doosre devices par asar nahi.",rows:[
+ {t:"Eye comfort",d:"Screen ki neeli roshni kam, halka garam rang. Raat ko mail parhna aasan.",c:"eye",v:0,n:1,f:"Huawei"},
+ {t:"Eye comfort level",d:"Slider hilayein, asar isi page par dikhega.",c:"range",v:35,n:1,f:"Huawei"},
+ {t:"Eye comfort schedule",d:"Khud on aur off ho, ya poora din.",c:"seg",o:["Off","Sunset to 7 AM","All day"],v:1,n:1,f:"Huawei"},
+ {t:"Greyscale in the evening",d:"Kaam ke ghanton ke baad rang halke, taake din khatam lage.",c:"grey",v:0,n:1,f:"Android"},
+ {t:"Text size",d:"Pehle se Max mein hai.",c:"seg",o:["90%","Default","110%","125%"],v:1},
+ {t:"Transitions",d:"Animation ki raftaar. Pehle se Max mein hai.",c:"seg",o:["Slow","Normal","Fast"],v:1},
+ {t:"Slim sidebar",d:"Sidebar sirf icons ke saath, zyada jagah.",c:"sw",v:0,n:1},
+ {t:"Running light on the top line",d:"Business Max look.",c:"sw",v:1},
+ {t:"Coloured icon tiles",d:"Business Max look.",c:"sw",v:1}]},
+{k:"notifications",l:"Notifications",m:"Kab aur kaise aap ko bataya jaye.",rows:[
+ {t:"Focus",d:"Ek button: sirf woh log aur apps bolein jo aap chunein. Baqi mail khamoshi se aati rehti hai.",c:"seg",o:["Off","Deep work","Meetings","Personal"],v:0,n:1,f:"iPhone"},
+ {t:"People who can reach me in Focus",d:"VIP, apni team, ya koi ek naam.",c:"select",o:["VIPs only","VIPs and my team","Nobody"],n:1,f:"iPhone"},
+ {t:"Start Focus by itself",d:"Waqt par, ya jab calendar mein meeting ho.",c:"select",o:["During meetings","Every day 9:00 to 11:00","Never"],n:1,f:"iPhone"},
+ {t:"Mailbox shown in Focus",d:"Focus mein sirf ek mailbox saamne rahe.",c:"select",o:["All mailboxes","My mailbox only","Support only"],n:1,f:"iPhone"},
+ {t:"Priority mail on top",d:"Zaroori mail ka notification sab se upar.",c:"sw",v:1,n:1,f:"iPhone"},
+ {t:"Pause notifications",d:"Kitni der ke liye. Waqt khatam hote hi khud wapas.",c:"seg",o:["15 min","1 hour","2 hours","Until I turn on"],v:1,n:1,f:"Android"},
+ {t:"Let repeat senders through",d:"Koi 15 minute mein dobara likhe to Focus ke andar bhi bataye.",c:"sw",v:1,n:1,f:"Android"},
+ {t:"Security alerts always show",d:"Naya sign-in, recovery, passkey: yeh kabhi khamosh nahi hote.",c:"lock",n:1,f:"Android"},
+ {t:"Quiet hours",d:"Pehle se Max mein hai.",c:"sw",v:1},
+ {t:"Only VIPs interrupt",d:"Pehle se Max mein hai.",c:"sw",v:0},
+ {t:"New mail sound",d:"Nayi mail par halki si awaaz.",c:"sw",v:0,n:1},
+ {t:"Meeting reminders",d:"Meeting se 10 minute pehle.",c:"sw",v:1}]},
+{k:"privacy",l:"Privacy",m:"Kaun aap ka kya dekh sakta hai.",rows:[
+ {t:"Privacy record",d:"Aap ke account ko kis ne, kab, kis kaam ke liye khola. Kuch chhupa nahi.",c:"log",n:1,f:"Huawei"},
+ {t:"Remove location from photos I send",d:"Tasveer bhejne se pehle jagah ka pata hata de.",c:"sw",v:1,n:1,f:"Huawei"},
+ {t:"Remove device details from photos I send",d:"Phone ka model aur waqt bhi hata de.",c:"sw",v:1,n:1,f:"Huawei"},
+ {t:"Privacy tips",d:"Koi setting kamzor ho to ek line mein bataye. Do baar chhor dein to dobara nahi poochhta.",c:"tip",n:1,f:"Huawei"},
+ {t:"Read receipts",d:"Pehle se Max mein hai.",c:"sw",v:0},
+ {t:"Block tracking pixels",d:"Pehle se Max mein hai.",c:"sw",v:1}]},
+{k:"mailkey",l:"Mail security",m:"Mail ko lock karne wali key aur key directory.",rows:[
+ {t:"Key directory",d:"Doosre mail systems aap ki keys dhoond sakein.",c:"sw",v:1}]},
+{k:"ai",l:"AI settings",m:"ANEXOMAIL AI jald aa raha hai. Yeh tab jaisa hai waisa rehta hai.",rows:[]},
+{k:"history",l:"Time machine",m:"Har tabdeeli kis ne, kab aur kyun ki.",rows:[
+ {t:"24 Dec 2026 · Require passkey",d:"Owner · kyun: \"sab ke liye passkey\"",c:"none"}]},
+{k:"health",l:"Drift & schedule",m:"Aage ke liye rakhi tabdeeliyan aur mehfooz defaults.",rows:[
+ {t:"Read receipts → On",d:"25 Dec 2026, 09:00 PKT par lagegi.",c:"cancel",n:1},
+ {t:"Meeting reminders → Off",d:"31 Dec 2026, 18:00 PKT par lagegi.",c:"cancel",n:1}]}];
+let cur="personal",dirty=0,lvl=35,tip=0,src="",eye=0;const $=s=>document.querySelector(s);
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),1800)};
+function ctl(r,i){const n=(r.n?'<span class="new">Naya</span>':'')+(r.f?`<span class="src">${r.f}</span>`:'');let c="";
+ if(r.c=="sw")c=`<button class="sw" role="switch" aria-checked="${!!r.v}" aria-label="${r.t}" data-i="${i}"></button>`;
+ else if(r.c=="seg")c=`<div class="seg">${r.o.map((o,j)=>`<button aria-pressed="${j==r.v}" data-i="${i}" data-j="${j}">${o}</button>`).join("")}</div>`;
+ else if(r.c=="select")c=`<select aria-label="${r.t}" data-i="${i}">${r.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
+ else if(r.c=="text")c=`<input class="in" value="${r.v}" aria-label="${r.t}" data-i="${i}">`;
+ else if(r.c=="photo")c=`<div class="ph"><div class="av">Y</div><button class="link" data-photo>Change photo</button></div>`;
+ else if(r.c=="eye"||r.c=="grey")c=`<button class="sw" role="switch" aria-checked="${!!r.v}" aria-label="${r.t}" data-fx="${r.c}"></button>`;
+ else if(r.c=="range")c=`<input type="range" min="10" max="70" value="${lvl}" aria-label="${r.t}" id="lvl">`;
+ else if(r.c=="lock")c=`<span style="color:var(--ok);font-weight:600">Always on</span>`;
+ else if(r.c=="log")c=`<div class="log">${[["You · this device","signed in"],["{admin}","mailbox rights"],["Anexomail staff","0 times"]].map(x=>`<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join("")}</div>`;
+ else if(r.c=="tip")c=tip>1?`<small>Band. Dobara nahi poochhega.</small>`:`<div style="max-width:300px"><small>Misaal: is account mein recovery codes nahi bane.</small><br><button class="btn" data-tip="go">Fix</button> <button class="btn ghost" data-tip="no">Ignore</button></div>`;
+ else if(r.c=="ok")c=`<span style="color:var(--ok);font-weight:600">● Theek hai</span>`;
+ else if(r.c=="zones")c=`<div style="display:flex;flex-direction:column;gap:6px">${[["Asia/Karachi","KHI"],["Europe/London","LON"],["America/New_York","NYC"]].map(z=>`<div style="display:flex;gap:6px"><select aria-label="Zone"><option>${z[0]}</option></select><input class="in" style="width:70px" value="${z[1]}" aria-label="Short name"></div>`).join("")}</div>`;
+ else if(r.c=="world")c=`<div style="display:flex;flex-direction:column;gap:4px;min-width:200px">${[["Karachi","Asia/Karachi"],["Dubai","Asia/Dubai"],["London","Europe/London"]].map(x=>[x[0],new Date().toLocaleTimeString("en-US",{timeZone:x[1],hour:"numeric",minute:"2-digit"})]).map(w=>`<div style="display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><span>${w[0]}</span><span style="color:var(--mute)">${w[1]}</span></div>`).join("")}<button class="link" data-photo>+ Add a city</button></div>`;
+ else if(r.c=="hours")c=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select aria-label="From"><option>09:00</option></select><span>to</span><select aria-label="To"><option>18:00</option></select><select aria-label="Days"><option>Mon to Fri</option></select></div>`;
+ else if(r.c=="cancel")c=`<button class="btn ghost" data-cancel="${i}">Cancel</button>`;
+ return `<div class="row" data-txt="${(r.t+" "+r.d).toLowerCase()}"><div class="t"><b>${r.t}${n}</b><small>${r.d}</small></div>${c}</div>`}
+function tabs(){$("#tabs").innerHTML=T.map(t=>`<button class="tab" role="tab" aria-selected="${t.k==cur&&!src}" data-k="${t.k}">${t.l}</button>`).join("")}
+function chips(){$("#chips").innerHTML=["","Huawei","Android","iPhone"].map(x=>{const n=T.reduce((a,t)=>a+t.rows.filter(r=>x&&r.f==x).length,0);return `<button data-src="${x}" aria-pressed="${src==x}">${x?x+" · "+n:"Sab settings"}</button>`}).join("")}
+function fx(){$("#eye").style.opacity=eye?lvl/140:0}
+function render(){chips();const q=$("#q").value.trim().toLowerCase();let html="";
+ if(src&&!q){html=T.map((t,ti)=>t.rows.map((r,i)=>r.f==src?`<div style="color:var(--ice);font-size:12px;padding-top:10px">${t.l}</div>`+ctl(r,i):"").join("")).join("");$("#mean").textContent=src+" se li hui settings, sab tabs se"}
+ else if(q){const hits=[];T.forEach(t=>t.rows.forEach((r,i)=>{if((r.t+" "+r.d+" "+t.l).toLowerCase().includes(q))hits.push(`<div style="color:var(--ice);font-size:12px;padding-top:10px">${t.l}</div>`+ctl(r,i))}));
+  html=hits.join("")||'<div class="empty">Koi setting nahi mili. Doosra lafz likh kar dekhen.</div>';$("#mean").textContent=`"${q}" ke liye nateeje`}
+ else{const t=T.find(x=>x.k==cur);html=t.rows.map(ctl).join("")||'<div class="empty">Kuch schedule nahi.</div>';$("#mean").textContent=t.m}
+ $("#panel").innerHTML=html;tabs()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.src!=null){src=b.dataset.src;$("#q").value="";render()}
+ else if(b.dataset.fx){const on=b.getAttribute("aria-checked")!="true";b.setAttribute("aria-checked",on);const row=T.flatMap(t=>t.rows).find(x=>x.c==b.dataset.fx);row.v=on;if(b.dataset.fx=="eye"){eye=on;fx()}else $(".wrap").style.filter=on?"grayscale(1)":"";toast("Is device par foran laga")}
+ else if(b.dataset.tip){if(b.dataset.tip=="no"){tip++;toast(tip>1?"Theek hai, dobara nahi poochhega":"Ek baar aur yaad dilayega")}else{tip=2;toast("Recovery codes ka page khulega")}render()}
+ else if(b.dataset.k){src="";cur=b.dataset.k;$("#q").value="";$("#confirm").classList.remove("on");render()}
+ else if(b.classList.contains("sw")){b.setAttribute("aria-checked",b.getAttribute("aria-checked")!="true");mark()}
+ else if(b.dataset.j!=null){b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));mark()}
+ else if(b.dataset.cancel!=null){const t=T.find(x=>x.k=="health");t.rows.splice(+b.dataset.cancel,1);render();toast("Schedule ki tabdeeli cancel ho gayi")}
+ else if(b.dataset.photo!=null)toast("Account menu khulega")
+ else if(b.id=="resetBtn")$("#confirm").classList.add("on")
+ else if(b.id=="noReset")$("#confirm").classList.remove("on")
+ else if(b.id=="yesReset"){$("#confirm").classList.remove("on");render();toast("Tab pehle jaisa ho gaya")}
+ else if(b.id=="save"){if(!$("#why").value.trim()){$("#why").focus();toast("Pehle ek line likhen ke kyun badla");return}dirty=0;$("#savebar").classList.remove("on");$("#why").value="";toast("Save ho gaya, Setting history mein likha gaya")}
+ else if(b.id=="undo"){dirty=0;$("#savebar").classList.remove("on");render()}});
+document.addEventListener("input",e=>{if(e.target.id=="lvl"){lvl=+e.target.value;eye=1;T.flatMap(t=>t.rows).find(x=>x.c=="eye").v=1;fx();const b=$('[data-fx=eye]');if(b)b.setAttribute("aria-checked",true)}});
+document.addEventListener("change",e=>{if(e.target.matches("select,.in"))mark()});
+function mark(){dirty=1;$("#savebar").classList.add("on")}
+$("#q").addEventListener("input",render);
+document.addEventListener("keydown",e=>{if(e.key=="/"&&document.activeElement.tagName!="INPUT"){e.preventDefault();$("#q").focus()}});
+render();
+</script>
