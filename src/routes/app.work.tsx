@@ -336,14 +336,14 @@ function WorkPage() {
               </WorkSection>
 
               <WorkSection delay={0.09}>
-                <SectionHead icon={GitBranch} label={t("Decision ledger")} delay={0.09} />
+                <SectionHead icon={GitBranch} label={t("Decisions")} delay={0.09} />
                 <div className="mt-3">
                   <DecisionLedger />
                 </div>
               </WorkSection>
 
               <WorkSection delay={0.12}>
-                <SectionHead icon={Link2} label={t("Email → Work bridge")} delay={0.12} />
+                <SectionHead icon={Link2} label={t("Email and work")} delay={0.12} />
                 <div className="mt-3">
                   <EmailBridge />
                 </div>

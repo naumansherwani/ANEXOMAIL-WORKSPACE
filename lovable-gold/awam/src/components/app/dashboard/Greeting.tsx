@@ -125,6 +125,11 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
   }
 
   if (maxLine) {
+    // Only what a person would say (his 23:14 word): the next meeting when there is one. No averages, no plan name (the sidebar has it).
+    const mins = next ? minutesUntil(next.starts_at) : 0;
+    const nextMeeting = next && mins > 0 && mins < 480
+      ? `${next.title}, ${new Date(next.starts_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+      : "";
     // Business Max (his 23 Dec 2026 23:08 word "SAAF SUTHRA EK LINE MAIN"): greeting with the person's own first name, the plan and
     // what matters today in one small line under it, and the clock on the same row; no big title, no repeated words.
     return (
@@ -134,12 +139,9 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
             <span>{greeting.text}{firstName ? `, ${firstName}` : ""}</span>
             <GreetingIcon part={part} fallback={greeting.emoji} />
           </h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            <span className="font-medium text-cyan-accent/90">{t(copyName)}</span>
-            {strips.length > 0 ? `  ·  ${strips.join("  ·  ")}` : ""}
-          </p>
+          {nextMeeting ? <p className="mt-1 text-[13.5px] text-muted-foreground">{nextMeeting}</p> : null}
         </div>
-        <MaxDashClock compact />
+        <MaxDashClock />
       </header>
     );
   }

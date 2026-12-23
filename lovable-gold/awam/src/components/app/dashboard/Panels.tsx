@@ -269,7 +269,7 @@ export function QuickActions({ onCompose }: { onCompose: () => void }) {
   return (
     <DashboardCard
       title={t("Quick actions")}
-      hint={t("One keystroke away from the work.")}
+      hint={t("The things you do most.")}
       icon={<Sparkles className="size-4" />}
     >
       <div className="grid gap-ax-2 sm:grid-cols-2">
@@ -340,7 +340,7 @@ export function ActivityFeed({ enabled }: { enabled: boolean }) {
   return (
     <DashboardCard
       title={t("Recent activity")}
-      hint={t("Every action in this workspace, newest first.")}
+      hint={t("What happened lately.")}
       icon={<Clock className="size-4" />}
     >
       <CardBody
@@ -535,7 +535,7 @@ export function AnalyticsPanel({ enabled, proAccess }: { enabled: boolean; proAc
   return (
     <DashboardCard
       title={t("Email analytics")}
-      hint={proAccess ? t("Volume and response speed.") : personal ? t("Pro feature.") : t("Pro feature.")}
+      hint={proAccess ? t("How much mail came and went.") : personal ? t("Pro feature.") : t("Pro feature.")}
       icon={<ArrowUpRight className="size-4" />}
     >
       {/* Basic — locked ghost panel, no real query fired */}

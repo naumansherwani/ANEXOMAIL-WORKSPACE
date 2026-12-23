@@ -22459,7 +22459,7 @@
   {
    "id": "BL-AWAM-AUTH-417",
    "file": "src/components/app/AppShell.tsx",
-   "must": "data-ax-max-new",
+   "must": "Business Max: no New email in the top bar",
    "status": "ok",
    "why": "his 08:04 word: option B approved, New email in the top bar left of the search (Business Max)"
   },
@@ -22634,7 +22634,7 @@
   {
    "id": "BL-AWAM-AUTH-442",
    "file": "src/components/app/AppShell.tsx",
-   "must": "data-ax-beside-search=\"\"",
+   "must": "Compose lives in the mailbox, at the top of the folders.",
    "status": "ok",
    "why": "his 23 Dec 2026 09:19 word with a photo: option B, New email in the top bar search row right beside the search box, never next to the logo (MBX-C82)"
   },

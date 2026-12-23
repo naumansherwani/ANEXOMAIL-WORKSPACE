@@ -76,12 +76,12 @@ export const WORKSPACE_I18N: Record<string, Record<string, string>> = {
     "No rule fired. Capture a lead or wait for mail.": "कोई नियम नहीं चला। लीड जोड़ें या मेल का इंतज़ार करें।",
     Open: "खोलें",
     "Revenue risk": "राजस्व जोखिम",
-    "No risk rows. Health uses last touch, overdue work and silent deals.":
+    "Nothing needs your attention right now.":
       "कोई जोखिम पंक्ति नहीं। स्वास्थ्य अंतिम स्पर्श, अतिदेय कार्य और चुप डील से आता है।",
     Timeline: "समयरेखा",
     "No mail, meetings or deal events yet.": "अभी कोई मेल, बैठक या डील घटना नहीं।",
     Graph: "ग्राफ़",
-    "Links appear when mail, a deal, a meeting or a work task names the same person.":
+    "People show up here once you have mail, a deal or a meeting with them.":
       "लिंक तब दिखते हैं जब मेल, डील, बैठक या कार्य एक ही व्यक्ति का नाम ले।",
     "People from real mail. Open one to see mail, deals and work together.":
       "असली मेल के लोग। एक खोलें — मेल, डील और कार्य साथ दिखेंगे।",
@@ -265,12 +265,12 @@ export const WORKSPACE_I18N: Record<string, Record<string, string>> = {
     "No rule fired. Capture a lead or wait for mail.": "کوئی قاعدہ نہیں چلا۔ لیڈ شامل کریں یا میل کا انتظار کریں۔",
     Open: "کھولیں",
     "Revenue risk": "آمدنی کا خطرہ",
-    "No risk rows. Health uses last touch, overdue work and silent deals.":
+    "Nothing needs your attention right now.":
       "کوئی خطرے کی قطار نہیں۔ صحت آخری رابطہ، تاخیر شدہ کام اور خاموش ڈیل سے بنتی ہے۔",
     Timeline: "ٹائم لائن",
     "No mail, meetings or deal events yet.": "ابھی کوئی میل، میٹنگ یا ڈیل نہیں۔",
     Graph: "گراف",
-    "Links appear when mail, a deal, a meeting or a work task names the same person.":
+    "People show up here once you have mail, a deal or a meeting with them.":
       "لنک تب بنتے ہیں جب میل، ڈیل، میٹنگ یا کام ایک ہی شخص کا نام لے۔",
     "People from real mail. Open one to see mail, deals and work together.":
       "اصل میل کے لوگ۔ ایک کھولیں — میل، ڈیل اور کام ساتھ دکھیں گے۔",
@@ -454,12 +454,12 @@ export const WORKSPACE_I18N: Record<string, Record<string, string>> = {
     "No rule fired. Capture a lead or wait for mail.": "لم يُفعَّل أي قاعد. أضف عميلاً محتملاً أو انتظر البريد.",
     Open: "فتح",
     "Revenue risk": "خطر الإيراد",
-    "No risk rows. Health uses last touch, overdue work and silent deals.":
+    "Nothing needs your attention right now.":
       "لا صفوف خطر. الصحة من آخر تواصل والعمل المتأخر والصفقات الصامتة.",
     Timeline: "الخط الزمني",
     "No mail, meetings or deal events yet.": "لا بريد ولا اجتماعات ولا أحداث صفقة بعد.",
     Graph: "الرسم",
-    "Links appear when mail, a deal, a meeting or a work task names the same person.":
+    "People show up here once you have mail, a deal or a meeting with them.":
       "تظهر الروابط عندما يسمّي البريد أو الصفقة أو الاجتماع أو المهمة الشخص نفسه.",
     "People from real mail. Open one to see mail, deals and work together.":
       "أشخاص من بريد حقيقي. افتح واحداً لترى البريد والصفقات والعمل معاً.",
@@ -643,12 +643,12 @@ export const WORKSPACE_I18N: Record<string, Record<string, string>> = {
     "No rule fired. Capture a lead or wait for mail.": "هیچ قاعده‌ای اجرا نشد. سرنخ اضافه کنید یا منتظر نامه بمانید.",
     Open: "باز کردن",
     "Revenue risk": "خطر درآمد",
-    "No risk rows. Health uses last touch, overdue work and silent deals.":
+    "Nothing needs your attention right now.":
       "ردیفی از خطر نیست. سلامت از آخرین تماس، کار معوق و معاملات خاموش می‌آید.",
     Timeline: "خط زمان",
     "No mail, meetings or deal events yet.": "هنوز نامه، جلسه یا رویداد معامله‌ای نیست.",
     Graph: "گراف",
-    "Links appear when mail, a deal, a meeting or a work task names the same person.":
+    "People show up here once you have mail, a deal or a meeting with them.":
       "پیوند وقتی ظاهر می‌شود که نامه، معامله، جلسه یا کار همان شخص را نام ببرد.",
     "People from real mail. Open one to see mail, deals and work together.":
       "افراد از نامه واقعی. یکی را باز کنید تا نامه، معامله و کار با هم دیده شود.",

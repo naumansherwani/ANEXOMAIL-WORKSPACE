@@ -7,7 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
@@ -17,6 +17,7 @@ import { BootSplash, BOOT_CSS, BOOT_SCRIPT, useBootRelease } from "@/components/
 import { SiteLock } from "@/components/site/SiteLock";
 import { FounderBar } from "@/components/site/FounderBar";
 import { VisitorBadge } from "@/components/site/VisitorBadge";
+import { errorCure, nextCure } from "@/lib/error-retry";
 import { useLocale } from "@/lib/i18n";
 import { registerServiceWorker } from "@/lib/pwa";
 import { startTelemetry } from "@/lib/telemetry";
@@ -49,20 +50,34 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   const router = useRouter();
   const { t } = useLocale();
 
-  // Naya deploy hone par purane tab ki chunk file server se hat jati hai ("Failed to fetch
-  // dynamically imported module"): ek baar khud reload (loop se bachne ke liye 30s guard).
+  // Errors that cure themselves are cured quietly (src/lib/error-retry.ts); the page below is only for a real fault.
+  const cure = errorCure(error);
+  const [stuck, setStuck] = useState(false);
   useEffect(() => {
-    const msg = error instanceof Error ? error.message : String(error ?? "");
-    if (!/dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(msg)) return;
+    if (cure === "none") return;
     try {
-      const last = Number(sessionStorage.getItem("ax.chunk-reload") ?? "0");
-      if (Date.now() - last < 30_000) return;
-      sessionStorage.setItem("ax.chunk-reload", String(Date.now()));
+      const next = nextCure(JSON.parse(sessionStorage.getItem("ax.page-cure") ?? "[]") as number[], Date.now());
+      if (!next) return setStuck(true);
+      sessionStorage.setItem("ax.page-cure", JSON.stringify(next));
     } catch {
-      return;
+      return setStuck(true);
     }
-    window.location.reload();
-  }, [error]);
+    if (cure === "reload") return window.location.reload();
+    const id = window.setTimeout(() => {
+      void router.invalidate();
+      reset();
+    }, 2_000);
+    return () => window.clearTimeout(id);
+  }, [cure, error, reset, router]);
+
+  if (cure !== "none" && !stuck) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-busy="true">
+        <span className="size-6 animate-spin rounded-full border-2 border-border border-t-primary" aria-hidden />
+        <span className="sr-only">{t("Loading")}</span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">

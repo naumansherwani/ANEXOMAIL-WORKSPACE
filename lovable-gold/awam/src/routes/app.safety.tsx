@@ -103,7 +103,7 @@ function DeviceAppealsPanel() {
       </div>
 
       {appeals.length === 0 ? (
-        <p className="ax-caption text-muted-foreground">{t("No appeals in this state.")}</p>
+        <p className="ax-caption text-muted-foreground">{t("Nothing here.")}</p>
       ) : (
         <ul className="space-y-ax-3">
           {appeals.map((a, i) => (
@@ -200,7 +200,7 @@ function SafetyPage() {
           <h2 className="ax-h2 mt-1 text-foreground">{t("Safety centre")}</h2>
           <p className="ax-caption mt-2 text-muted-foreground">
             {t(
-              "Review queue, sealed evidence and device appeals. Every action is logged with a reason — nothing is silent.",
+              "Reports, and devices that were blocked.",
             )}
           </p>
         </motion.header>
@@ -223,7 +223,7 @@ function SafetyPage() {
         >
           <h3 className="ax-heading text-foreground">{t("Review queue")}</h3>
           <p className="ax-caption text-muted-foreground">
-            {t("New → under review → action → resolved. No step can be skipped.")}
+            {t("Reports your team has sent in.")}
           </p>
           <SafetyReviewQueue />
         </motion.section>
@@ -236,7 +236,7 @@ function SafetyPage() {
         >
           <h3 className="ax-heading text-foreground">{t("Device block appeals")}</h3>
           <p className="ax-caption text-muted-foreground">
-            {t("A ban sits on one device, never the network. Appeals are decided with a logged reason.")}
+            {t("Someone whose device was blocked can ask you to look again.")}
           </p>
           <DeviceAppealsPanel />
         </motion.section>

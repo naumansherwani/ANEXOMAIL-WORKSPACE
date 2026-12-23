@@ -49,6 +49,7 @@ describe("Business Max page frame (demo v4)", () => {
     expect(isRepeatOfFrame(" ORG ", fr)).toBe(true);
     expect(isRepeatOfFrame("Organization Center", fr)).toBe(true);
     expect(isRepeatOfFrame("Who was who", fr)).toBe(false);
+    expect(isRepeatOfFrame("Everything about who works here, what they can do, and the proof that this domain is yours.", maxFrameFor("/app/org")!)).toBe(true);
     expect(isRepeatOfFrame("Response debt", maxFrameFor("/app/analytics")!)).toBe(true);
     expect(maxFrameCss().join("\n")).toContain("[data-ax-max-dup]{display:none!important}");
     expect(maxFrameCss().join("\n")).toContain('[data-ax-max-dup] + p[class~="ax-caption"]{display:none!important}');
@@ -60,9 +61,13 @@ describe("Business Max page frame (demo v4)", () => {
     expect(greetingFirstName(null, null, "ali.khan@company.com")).toBe("Ali");
     expect(greetingFirstName(null, null, null)).toBe("");
     const g = readFileSync("src/components/app/dashboard/Greeting.tsx", "utf8");
-    expect(g).toContain("<MaxDashClock compact />");
+    expect(g).toContain("data-ax-max-greeting");
+    const max = g.slice(g.indexOf("if (maxLine)"), g.indexOf("<motion.header"));
+    expect(max).toContain("<MaxDashClock />");
+    expect(max).not.toContain("strips");
+    expect(max).not.toContain("copyName");
     expect(g).toContain("greetingFirstName(session?.user.display_name, session?.user.name, session?.user.email)");
-    expect(readFileSync("src/components/app/dashboard/MaxDashClock.tsx", "utf8")).toContain("data-ax-clock-compact");
+    expect(readFileSync("src/components/app/dashboard/MaxDashClock.tsx", "utf8")).toContain("text-[clamp(44px,5.4vw,62px)]");
   });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");

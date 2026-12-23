@@ -44,7 +44,7 @@ export function EmailBridge() {
           <Mail className="size-4" aria-hidden="true" /> Email and chat
         </h2>
         <p className="ax-caption text-muted-foreground">
-          {context.data?.badge ?? "The formal record lives in ANEXOMAIL. Chat never replaces it."}
+          {context.data?.badge ?? "Your email stays the official copy."}
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export function EmailBridge() {
 
       <div className="ax-plane rounded-2xl p-ax-4">
         <p className="ax-caption flex items-center gap-2 font-semibold text-foreground">
-          <MailPlus className="size-3.5" aria-hidden="true" /> Formal emails from chat
+          <MailPlus className="size-3.5" aria-hidden="true" /> Emails written from chat
         </p>
         {drafts.data?.error ? (
           <p className="ax-caption mt-ax-2 text-muted-foreground">{drafts.data.error}</p>
@@ -243,7 +243,7 @@ export function EmailBridge() {
           </div>
         )}
         <p className="ax-caption mt-ax-2 text-steel">
-          {draft.data?.formal_record ?? "Formal record: ANEXOMAIL."}
+          {draft.data?.formal_record ?? "Your email is the official copy."}
         </p>
       </div>
     </section>

@@ -12,17 +12,11 @@ describe("his 23 Dec 08:04 word: option B, New email beside the search (Business
     expect(isMailPath("/app/mailbox-x")).toBe(false);
     expect(isMailPath("/app/calendar")).toBe(false);
   });
-  test("top bar carries the button only for Max, before the search", () => {
+  test("no New email in the top bar (his 23 Dec 23:14 word); it stays in the mailbox and in Quick actions", () => {
     const shell = read("../components/app/AppShell.tsx");
-    const at = shell.indexOf("data-ax-max-new");
-    expect(at).toBeGreaterThan(0);
-    expect(shell.lastIndexOf("{isMax ? (", at)).toBeGreaterThan(0);
-    expect(at).toBeLessThan(shell.indexOf("Search mail, people, calendar, work"));
-    // his 23 Dec 09:19 word: option B = in the search row, right beside the search box, never next to the logo
-    const row = shell.lastIndexOf('<div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1">', at);
-    expect(row).toBeGreaterThan(0);
-    expect(shell.slice(row, at)).not.toContain("</div>");
-    expect(shell).toContain('data-ax-beside-search=""');
+    expect(shell).not.toContain("data-ax-max-new");
+    expect(shell).toContain("Business Max: no New email in the top bar");
+    expect(read("../components/app/mail/max/MaxMailbox.tsx")).toContain("mxv3-new");
   });
   test("mailbox listens for the event", () => {
     const box = read("../components/app/mail/max/MaxMailbox.tsx");
@@ -33,7 +27,6 @@ describe("his 23 Dec 08:04 word: option B, New email beside the search (Business
   test("style is Max-scoped and hidden on the phone", () => {
     const css = maxSkinCss();
     expect(css).toContain('body[data-axplan="business_max"] [data-ax-max-new]{');
-    expect(read("../components/app/AppShell.tsx")).toContain('className="inline-flex max-[760px]:hidden"');
   });
 });
 

@@ -171,7 +171,7 @@ function PeoplePage() {
         {!id ? (
           <EmptyState
             title={view === "people" ? "Nobody selected" : "No company selected"}
-            body="Open a record to see every message, meeting and open thread with them — one spine, no digging."
+            body="Choose a person to see all your mail and meetings with them."
           />
         ) : view === "people" ? (
           <ContactProfile id={id} onCompose={setComposeTo} />

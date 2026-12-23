@@ -91,8 +91,8 @@ function OrgOverviewPage() {
 
       <section className="mt-10">
         <SectionTitle
-          title="Least-privilege radar"
-          hint="Admin power nobody is using is the cheapest risk to remove."
+          title="Unused admin access"
+          hint="Admins who have not used their access lately."
         />
         <CardBody
           query={{
@@ -107,7 +107,7 @@ function OrgOverviewPage() {
           {(data) =>
             data.findings.length === 0 ? (
               <p className="ax-caption text-muted-foreground">
-                No unused privilege found. Everyone with power is using it.
+                All admins are using their access.
               </p>
             ) : (
               <ul className="space-y-ax-2">

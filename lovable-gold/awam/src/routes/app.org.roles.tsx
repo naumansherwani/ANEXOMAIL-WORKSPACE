@@ -17,7 +17,7 @@ export const Route = createFileRoute("/app/org/roles")({
       { property: "og:title", content: "Roles — ANEXOMAIL Organization Center" },
       {
         property: "og:description",
-        content: "Capability matrix per role and least-privilege radar.",
+        content: "Capability matrix per role and unused admin access.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -107,7 +107,7 @@ function RolesPage() {
 
       <section className="mt-10">
         <SectionTitle
-          title="Least-privilege radar"
+          title="Unused admin access"
           hint="Power that sits unused for 90 days is the first thing an auditor asks about."
         />
         <CardBody

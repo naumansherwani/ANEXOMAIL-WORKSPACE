@@ -90,28 +90,26 @@ export function DecisionLedger() {
       <header className="flex flex-wrap items-center gap-ax-3">
         <h2 className="ax-heading text-foreground">
           <ScrollText className="mr-2 inline size-4" aria-hidden="true" />
-          Decision ledger
+          Decisions
         </h2>
         <span className="ax-caption text-steel">
-          {summary.total ?? 0} recorded · {summary.active ?? 0} standing · {summary.amended ?? 0}{" "}
-          changed · {summary.superseded ?? 0} replaced · {summary.reversed ?? 0} reversed
+          {summary.total ? `${summary.active ?? 0} of ${summary.total} still stand` : ""}
         </span>
       </header>
 
       <p className="ax-caption text-muted-foreground">
-        <ShieldCheck className="mr-1.5 inline size-3.5" aria-hidden="true" />A decision is never
-        rewritten in place. Changing one writes a new version with a written reason, and every
-        earlier version stays readable.
+        <ShieldCheck className="mr-1.5 inline size-3.5" aria-hidden="true" />What your team decided. Nothing is lost
+        when a decision changes: you can always read the earlier one.
       </p>
 
       {board.isPending ? (
-        <p className="ax-caption text-muted-foreground">Reading the ledger…</p>
+        <p className="ax-caption text-muted-foreground">Loading…</p>
       ) : board.error && isChatEntitlementError(board.error) ? (
         <p className="ax-caption text-muted-foreground">
           {t("The decision ledger sits on Pro, Business and Business Pro. This is not an empty list.")}
         </p>
       ) : board.error ? (
-        <p className="ax-caption text-amber-400">Ledger didn&apos;t load: {board.error.message}</p>
+        <p className="ax-caption text-amber-400">Decisions didn&apos;t load: {board.error.message}</p>
       ) : decisions.length === 0 ? (
         <p className="ax-caption text-muted-foreground">
           No decisions recorded yet. In a conversation, choose &ldquo;Mark as decision&rdquo; on the

@@ -50,7 +50,7 @@ export function CrmGraph({
   if (graph.edges.length === 0) {
     return (
       <p className="ax-caption text-muted-foreground">
-        {t("Links appear when mail, a deal, a meeting or a work task names the same person.")}
+        {t("People show up here once you have mail, a deal or a meeting with them.")}
       </p>
     );
   }

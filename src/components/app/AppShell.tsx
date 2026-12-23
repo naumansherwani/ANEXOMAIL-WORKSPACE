@@ -2,7 +2,6 @@ import { setMaxMode } from "@/lib/max-mode";
 import { setMessageSignatures, MESSAGE_SIGNATURE_PLANS } from "@/lib/sig-mode";
 import { rememberWorkPage } from "@/lib/return-context";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { requestMaxCompose } from "@/lib/max-new-email-place";
 import { PullRefresh } from "@/components/app/PullRefresh";
 import { TouchScrollbar } from "@/components/app/TouchScrollbar";
 import { useTextSize } from "@/lib/text-size";
@@ -31,7 +30,6 @@ import {
   Sparkles,
   UserCircle2,
   Users,
-  PenLine,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -323,21 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
 
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1">
-          {isMax ? (
-            <button
-              type="button"
-              data-ax-max-new=""
-              data-ax-beside-search=""
-              className="inline-flex max-[760px]:hidden"
-              aria-label={t("New email")}
-              onClick={() =>
-                requestMaxCompose(pathname, () => void navigate({ to: "/app/mail/$folder", params: { folder: "inbox" } }))
-              }
-            >
-              <PenLine aria-hidden="true" className="size-4" />
-              <span>{t("New email")}</span>
-            </button>
-          ) : null}
+          {/* Business Max: no New email in the top bar (his 23 Dec 2026 23:14 word). Compose lives in the mailbox, at the top of the folders. */}
           <button
             type="button"
             onClick={() => setOpen(true)}

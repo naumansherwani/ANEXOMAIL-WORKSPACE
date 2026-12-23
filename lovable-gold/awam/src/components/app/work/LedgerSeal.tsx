@@ -23,7 +23,7 @@ export function LedgerSeal() {
         className="ax-press ax-focus ax-tap ax-caption inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-semibold"
       >
         {d && !d.ok ? <ShieldAlert className="size-3.5 text-amber-400" aria-hidden="true" /> : <ShieldCheck className="size-3.5 text-steel" aria-hidden="true" />}
-        {check.isPending ? "Checking…" : "Check promise seal"}
+        {check.isPending ? "Checking…" : "Check my promises"}
       </button>
       <span className="ax-caption text-muted-foreground" role="status" aria-live="polite">
         {d
@@ -32,7 +32,7 @@ export function LedgerSeal() {
             : `Chain broken at entry ${d.bad_seq ?? "?"}`
           : check.error
             ? "Could not check right now"
-            : "Every promise is sealed and cannot be changed or deleted."}
+            : "Promises cannot be changed or deleted by anyone."}
       </span>
     </div>
   );

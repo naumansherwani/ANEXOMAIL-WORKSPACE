@@ -129,7 +129,7 @@ export function MyStanding() {
     <div className="ax-plane rounded-2xl p-ax-4 text-[12px]">
       <h3 className="ax-label text-foreground">Your standing</h3>
       <p className="ax-caption mt-1 text-muted-foreground">
-        {d.reports_filed} report(s) filed · {d.open_reports} still open
+        {d.reports_filed === 0 ? "You have not reported anything." : `You reported ${d.reports_filed}. ${d.open_reports} still open.`}
       </p>
       {d.enforcement.length === 0 ? (
         <p className="ax-caption mt-1 text-emerald-400">
@@ -189,7 +189,7 @@ export function SafetyReviewQueue() {
       </div>
 
       {reports.length === 0 ? (
-        <p className="ax-caption text-muted-foreground">Nothing in this state.</p>
+        <p className="ax-caption text-muted-foreground">Nothing here.</p>
       ) : (
         <ul className="space-y-ax-3">
           {reports.map((r) => {

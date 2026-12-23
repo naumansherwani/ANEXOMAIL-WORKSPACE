@@ -60,7 +60,7 @@ function CrmDashboard() {
     kind === "personal"
       ? "Private intelligence next to your mail — leads, pipeline, activity and every recorded touch."
       : isTopPlan(billed)
-        ? "Leads, pipeline, shared work and every recorded touch."
+        ? "Your leads, deals and customers in one place."
         : billed === "business"
           ? "Leads, pipeline and shared work for the company."
           : "Leads and pipeline that sit next to your mail.";
@@ -114,7 +114,7 @@ function CrmDashboard() {
         <div className={healthOk ? "mt-6 grid gap-6 lg:grid-cols-[65fr_35fr]" : "mt-6"}>
           <DashboardCard
             title={t("Relationship flow")}
-            hint={t("Deal value by stage — the pipeline as a current, not a list.")}
+            hint={t("How much each stage is worth.")}
             icon={<Activity className="size-4" />}
           >
             <CardBody
@@ -160,7 +160,7 @@ function CrmDashboard() {
           {healthOk ? (
           <DashboardCard
             title={t("Next")}
-            hint={t("One step per rule — each carries its why.")}
+            hint={t("What to do next, and why.")}
             icon={<AlertTriangle className="size-4" />}
           >
             <CardBody
@@ -233,7 +233,7 @@ function CrmDashboard() {
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <DashboardCard
             title={t("Risk radar")}
-            hint={t("Every risk carries reason, source and time.")}
+            hint={t("Deals and customers that need you.")}
             icon={<AlertTriangle className="size-4" />}
           >
             <CardBody
@@ -249,7 +249,7 @@ function CrmDashboard() {
               {(data) =>
                 data.radar.length === 0 ? (
                   <p className="ax-caption text-muted-foreground">
-                    {t("No risk rows. Health uses last touch, overdue work and silent deals.")}
+                    {t("Nothing needs your attention right now.")}
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -271,7 +271,7 @@ function CrmDashboard() {
 
           <DashboardCard
             title={t("Timeline")}
-            hint={t("Mail, meetings, deals — one record, UTC.")}
+            hint={t("Your latest mail, meetings and deals.")}
             icon={<Activity className="size-4" />}
           >
             <CardBody
@@ -316,7 +316,7 @@ function CrmDashboard() {
         <div className="mt-6">
           <DashboardCard
             title={t("Graph")}
-            hint={t("Person ↔ company ↔ deal ↔ mail — recorded links only.")}
+            hint={t("Who knows whom, and through which deal.")}
             icon={<GitBranch className="size-4" />}
           >
             <CardBody
@@ -337,7 +337,7 @@ function CrmDashboard() {
 
         <div className="mt-6">
           <SectionTitle
-            title={t("Empty stays empty")}
+            title={t("Nothing here yet")}
             hint={t("Every figure on this page comes from rows you can open.")}
           />
         </div>

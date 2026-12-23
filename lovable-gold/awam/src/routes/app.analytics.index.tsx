@@ -36,7 +36,7 @@ function ResponseDebtPage() {
             </>
           }
           title="How many people are waiting on you"
-          blurb="Not opens, not clicks. Real people, real hours, and what that delay is costing."
+          blurb="Who is still waiting for your answer, and for how long."
         >
           <CardBody
             query={{
@@ -61,11 +61,11 @@ function ResponseDebtPage() {
                   <Stat
                     label="Cost of delay"
                     value={money(d.cost_of_delay, d.currency)}
-                    hint="waiting hours × blended rate"
+                    hint="time people have spent waiting"
                   />
                 </div>
 
-                <h3 className="ax-heading mt-ax-6 text-foreground">Worst debt right now</h3>
+                <h3 className="ax-heading mt-ax-6 text-foreground">Waiting the longest</h3>
                 <ul className="mt-ax-3 space-y-1.5">
                   {d.worst.map((w) => (
                     <Row key={w.thread_id}>

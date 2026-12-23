@@ -56,23 +56,23 @@ export function WorkChainBoard() {
       <header className="flex flex-wrap items-center gap-ax-3">
         <h3 className="ax-label text-foreground">
           <GitBranch className="mr-1.5 inline size-3.5" aria-hidden="true" />
-          Execution chain
+          Work from your mail
         </h3>
         {plan && (
           <span className="ax-caption text-steel">
             {/* PM-LOOK-2: the package name, never the raw plan id */}
-            {planDisplayName(plan.plan) ?? "Your plan"} · {plan.limit ? `${plan.limit} open objects` : "open objects"}
+            {planDisplayName(plan.plan) ?? "Your plan"}
           </span>
         )}
       </header>
 
       {board.isPending ? (
-        <InlineLoading label="Loading work objects…" />
+        <InlineLoading label="Loading…" />
       ) : board.error ? (
         <p className="ax-caption text-amber-400">Board didn&apos;t load: {board.error.message}</p>
       ) : items.length === 0 ? (
         <p className="ax-caption text-muted-foreground">
-          Nothing open. Work objects appear here the moment a conversation creates one.
+          Nothing open. Work from your conversations shows up here.
         </p>
       ) : (
         <ul className="space-y-ax-3">
