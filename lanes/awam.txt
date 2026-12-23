@@ -1822,6 +1822,7 @@ src/lib/plan-surface.test.ts
 src/lib/plan-surface.ts
 src/lib/plan-transfer-pool.test.ts
 src/lib/plan-user-badge.test.ts
+src/lib/plans-email-matrix.test.ts
 src/lib/plans.ts
 src/lib/policy-return.test.ts
 src/lib/policy-return.ts

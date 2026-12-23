@@ -101,15 +101,6 @@ const compare: { group: string; rows: Row[] }[] = [
       },
       { label: "Company domains you can host", basic: "1", pro: "3", business: "Unlimited" },
       {
-        label: "Email attachment size",
-        basic: "25MB",
-        pro: "35MB",
-        business: "45MB",
-        business_pro: "60MB",
-        business_premium: "100MB",
-        business_max: "250MB",
-      },
-      {
         // ANEXOChat parked (his 21 Dec 2026 22:42 word): Coming soon in every package
         label: "ANEXOChat files up to",
         basic: "—",
@@ -147,7 +138,78 @@ const compare: { group: string; rows: Row[] }[] = [
         business_max: "No limit",
       },
       { label: "Free aliases", basic: "Included", pro: "Included", business: "Included" },
+    ],
+  },
+  {
+    // His 23 Dec 2026 05:36 word: "EMAIL ATTACHMENT KA ZIKAR NAHI PRICING PAGE PE ... JITNA BHI CODE MAIN LATEST AYA HAI AWAM KO UPDATE DO".
+    // Every line is in code and was pressed live on the Max test account on 23 Dec 2026 (compose window, formatting, warnings,
+    // 20 MB upload in parts). The company footer is added by the server (server/rust/mail_glue.rs with_footer, SQL E264).
+    group: "Email and attachments",
+    rows: [
+      {
+        label: "Email attachment size",
+        basic: "25MB",
+        pro: "35MB",
+        business: "45MB",
+        business_pro: "60MB",
+        business_premium: "100MB",
+        business_max: "250MB",
+      },
+      {
+        label: "Every attachment checked for viruses before it is stored",
+        basic: "Included",
+        pro: "Included",
+        business: "Included",
+      },
+      {
+        // His 23 Dec 2026 04:02 word (Rule B): the large attachment upload (server/rust/attachup_core.rs + attachup_glue.rs, SQL E265 joined
+        // with E264). Business packages only; Basic and Pro keep the single upload. Seen live 23 Dec 2026 05:2x PKT on the Max test account:
+        // a 20 MB file went up in 3 parts over WebTransport and came back virus-checked, so the four Business packages say Included.
+        label: "Large attachments sent in checked parts that resume (SHA-256 and SHA-512 per part, signed record)",
+        basic: "—",
+        pro: "—",
+        business: "Included",
+        business_pro: "Included",
+        business_premium: "Included",
+        business_max: "Included",
+      },
       { label: "Undo send window", basic: "30 seconds", pro: "30 seconds", business: "30 seconds" },
+      {
+        label: "Compose in its own window: move, resize, minimise, full screen",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "—",
+        business_max: "Included",
+      },
+      {
+        label: "Formatting (bold, lists, code, quote, links) and send-later choices",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "—",
+        business_max: "Included",
+      },
+      {
+        label: "Warnings for outside and look-alike addresses before you send",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "—",
+        business_max: "Included",
+      },
+      {
+        label: "Company footer added to every mail by the server; private notes removed before sending",
+        basic: "—",
+        pro: "—",
+        business: "—",
+        business_pro: "—",
+        business_premium: "—",
+        business_max: "Included",
+      },
     ],
   },
   {
@@ -247,18 +309,6 @@ const compare: { group: string; rows: Row[] }[] = [
         pro: "—",
         business: "—",
         business_pro: "—",
-        business_premium: "Included",
-        business_max: "Included",
-      },
-      {
-        // His 23 Dec 2026 04:02 word (Rule B): the large attachment upload (server/rust/attachup_core.rs + attachup_glue.rs, SQL E265 joined
-        // with E264). Business packages only; Basic and Pro keep the single upload. Seen live 23 Dec 2026 05:2x PKT on the Max test account:
-        // a 20 MB file went up in 3 parts over WebTransport and came back virus-checked, so the four Business packages say Included.
-        label: "Large attachments sent in checked parts that resume (SHA-256 and SHA-512 per part, signed record)",
-        basic: "—",
-        pro: "—",
-        business: "Included",
-        business_pro: "Included",
         business_premium: "Included",
         business_max: "Included",
       },
