@@ -644,6 +644,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10D
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CLOCK-RAIL-VIOLET-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-TOP-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-FOLDERS-HUB-TEXT-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html
