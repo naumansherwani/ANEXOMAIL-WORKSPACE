@@ -405,10 +405,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Workspace navigation"
           data-ax-rail=""
           data-collapsed={collapsed ? "true" : "false"}
-          style={{ width: collapsed ? "3.5rem" : "13.75rem" }}
+          style={{ width: collapsed ? "3.5rem" : "16.25rem" /* every package, his 23 Dec 23:30 word: the founder sidebar room */ }}
           className="hidden min-h-0 shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200 sm:flex"
         >
-          <div data-ax-rail-scroll="" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2.5">
+          <div data-ax-rail-scroll="" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-3.5">
             {visiblePrimary.map((item) => {
               const active = isActive(item);
               // PHASE 6: ANEXOChat naye tab mein khulta hai + real unread badge
@@ -423,7 +423,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-label={t(item.label)}
                   aria-current={active ? "page" : undefined}
                   aria-keyshortcuts={awamKeyLabel(item.to) || undefined}
-                  className={`relative flex items-center gap-2.5 rounded-lg py-2 text-[13px] font-medium transition-opacity ${
+                  className={`relative flex min-h-[42px] items-center gap-3 rounded-lg py-2 text-[14px] font-medium transition-opacity ${
                     collapsed ? "justify-center px-2" : "px-3"
                   } ${railTiled ? "min-h-10" : ""} ${
                     active
@@ -438,7 +438,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {active && !collapsed && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-y-[18%] -left-2.5 w-[3px] rounded-full bg-primary"
+                      className="absolute inset-y-[18%] -left-3 w-[3px] rounded-full bg-primary"
                     />
                   )}
                   {active && collapsed && (

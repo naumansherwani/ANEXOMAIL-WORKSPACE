@@ -72,9 +72,12 @@ describe("Business Max page frame (demo v4)", () => {
   test("his 23:22 word: decent greeting, wider sidebar like the founder's, clock untouched", () => {
     const g = readFileSync("src/components/app/dashboard/Greeting.tsx", "utf8");
     expect(g).toContain("text-[clamp(19px,1.7vw,23px)] font-medium");
-    const css = maxFrameCss().join("\n");
-    expect(css).toContain('[data-ax-rail][data-collapsed="false"]{width:16.25rem!important}');
-    expect(css).toContain("min-height:42px;font-size:14px");
+    // his 23:30 word: the wider sidebar is for EVERY awam package, so it lives in the shared shell, not in the Max skin
+    const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");
+    expect(shell).toContain('width: collapsed ? "3.5rem" : "16.25rem"');
+    expect(shell).toContain("min-h-[42px] items-center gap-3 rounded-lg py-2 text-[14px]");
+    expect(readFileSync("src/components/app/chat/ChatRailLink.tsx", "utf8")).toContain("min-h-[42px] items-center gap-3");
+    expect(maxFrameCss().join("\n")).not.toContain("16.25rem");
   });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");

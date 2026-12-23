@@ -23,7 +23,7 @@ export function ChatRailLinkLive({ collapsed, active, tile = false }: { collapse
       rel="noreferrer"
       title={collapsed ? "ANEXOChat (opens in a new tab)" : undefined}
       aria-label={count > 0 ? `ANEXOChat, ${count} unread` : "ANEXOChat"}
-      className={`flex items-center gap-2.5 rounded-xl py-2.5 text-sm font-medium transition-colors ${
+      className={`flex min-h-[42px] items-center gap-3 rounded-xl py-2.5 text-[14px] font-medium transition-colors ${
         collapsed ? "justify-center px-0" : "px-3"
       } ${
         active
@@ -70,7 +70,7 @@ export function ChatRailLink({ collapsed, active, tile = false }: { collapsed: b
       aria-disabled="true"
       title={COMING_SOON}
       data-coming-soon
-      className={`flex cursor-not-allowed select-none items-center gap-2.5 rounded-xl py-2.5 text-sm font-medium text-muted-foreground/60 ${
+      className={`flex min-h-[42px] cursor-not-allowed select-none items-center gap-3 rounded-xl py-2.5 text-[14px] font-medium text-muted-foreground/60 ${
         collapsed ? "justify-center px-0" : "px-3"
       }`}
     >
