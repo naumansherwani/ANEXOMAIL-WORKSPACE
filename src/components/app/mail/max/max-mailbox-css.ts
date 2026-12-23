@@ -12,6 +12,16 @@ export const MAX_MAILBOX_CSS = `
 /* His 23 Dec 2026 05:31 word (founder mailbox pattern, read only: mailbox.css .mbx-body min-height): on tablet and computer the
    mailbox is never squeezed into one screen height; it is at least 920 px tall and the page scrolls with the scroll bar on the side. */
 @media (min-width:761px){.mxv3{min-height:920px}}
+/* His 23 Dec 2026 06:05 word: the folder list has its OWN scroll bar (its features scroll inside it) and the page scroll bar stays for
+   the inbox side. The rail sticks below the top bar at one screen height; overflow:clip (not hidden) keeps the aurora clipped without
+   making the mailbox a scroll box, so the sticky rail follows the page scroll. */
+@media (min-width:761px){
+  .mxv3{overflow:clip}
+  .mxv3 .mxv3-rail{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(95,168,255,.55) transparent}
+  .mxv3 .mxv3-rail::-webkit-scrollbar{width:8px}
+  .mxv3 .mxv3-rail::-webkit-scrollbar-thumb{background:rgba(95,168,255,.5);border-radius:8px}
+  .mxv3 .mxv3-rail::-webkit-scrollbar-track{background:transparent}
+}
 .mxv3::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(40% 40% at 20% 25%,rgba(95,168,255,.26),transparent),radial-gradient(35% 35% at 80% 15%,rgba(156,203,255,.16),transparent),radial-gradient(50% 30% at 50% 100%,rgba(255,170,70,.10),transparent);animation:mxv3drift 22s ease-in-out infinite alternate}
 @keyframes mxv3drift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
 @keyframes mxv3spin{to{--mxv3a:360deg}}

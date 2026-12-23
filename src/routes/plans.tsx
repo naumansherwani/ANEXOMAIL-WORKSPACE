@@ -161,55 +161,9 @@ const compare: { group: string; rows: Row[] }[] = [
         pro: "Included",
         business: "Included",
       },
-      {
-        // His 23 Dec 2026 04:02 word (Rule B): the large attachment upload (server/rust/attachup_core.rs + attachup_glue.rs, SQL E265 joined
-        // with E264). Business packages only; Basic and Pro keep the single upload. Seen live 23 Dec 2026 05:2x PKT on the Max test account:
-        // a 20 MB file went up in 3 parts over WebTransport and came back virus-checked, so the four Business packages say Included.
-        label: "Large attachments sent in checked parts that resume (SHA-256 and SHA-512 per part, signed record)",
-        basic: "—",
-        pro: "—",
-        business: "Included",
-        business_pro: "Included",
-        business_premium: "Included",
-        business_max: "Included",
-      },
-      { label: "Undo send window", basic: "30 seconds", pro: "30 seconds", business: "30 seconds" },
-      {
-        label: "Compose in its own window: move, resize, minimise, full screen",
-        basic: "—",
-        pro: "—",
-        business: "—",
-        business_pro: "—",
-        business_premium: "—",
-        business_max: "Included",
-      },
-      {
-        label: "Formatting (bold, lists, code, quote, links) and send-later choices",
-        basic: "—",
-        pro: "—",
-        business: "—",
-        business_pro: "—",
-        business_premium: "—",
-        business_max: "Included",
-      },
-      {
-        label: "Warnings for outside and look-alike addresses before you send",
-        basic: "—",
-        pro: "—",
-        business: "—",
-        business_pro: "—",
-        business_premium: "—",
-        business_max: "Included",
-      },
-      {
-        label: "Company footer added to every mail by the server; private notes removed before sending",
-        basic: "—",
-        pro: "—",
-        business: "—",
-        business_pro: "—",
-        business_premium: "—",
-        business_max: "Included",
-      },
+      // His 23 Dec 2026 06:05 word: the pricing page shows only the features that are a moat and a wow for the user; the rows for
+      // parts upload, undo send, compose window, formatting, address warnings and the company footer were taken off this page
+      // (the technology itself stays in code: attachup, mail_glue, ComposeStudio).
     ],
   },
   {

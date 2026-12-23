@@ -31,4 +31,17 @@ if command -v pm2 >/dev/null; then
 else
   echo "   pm2 nahi"
 fi
+# His 23 Dec 2026 06:14 word "MAIL KYUN NAHI JATI HAI": what the mail server itself said about ONE outside address (default his own Gmail).
+# Read only: Postfix status lines of that one address (sent / deferred / bounced with the receiving server's reason) and the waiting queue size.
+RCPT="${RCPT:-hostflowaibuilder@gmail.com}"
+case "$RCPT" in *[!A-Za-z0-9@._+-]*) echo "bad RCPT"; exit 2;; esac
+echo "== 6. mail server delivery lines for $RCPT (newest 8)"
+{ [ -r /var/log/mail.log ] && grep -F "to=<$RCPT>" /var/log/mail.log || journalctl -u postfix -u 'postfix@-' --since "-3 hours" --no-pager 2>/dev/null | grep -F "to=<$RCPT>"; } 2>/dev/null \
+  | sed -E 's/^.*(to=<[^>]*>).*(relay=[^, ]*).*(dsn=[0-9.]*).*(status=.*)$/\1 \2 \3 \4/' | tail -8 | cut -c1-330
+echo "   (no line above = the mail server has not tried this address in its current log)"
+echo "== 7. mail waiting in the server queue (count only)"
+(postqueue -p 2>/dev/null | tail -1) || echo "   postqueue not readable"
+echo "== 8. does this server sign and publish for anexomail.com (SPF, DKIM selector, DMARC; public DNS, read only)"
+for q in "anexomail.com TXT" "_dmarc.anexomail.com TXT"; do set -- $q; printf '   %s: ' "$1"; dig +short "$2" "$1" 2>/dev/null | grep -iE "spf1|DMARC1" | cut -c1-160 || true; echo; done
+printf '   DKIM signer running: '; (systemctl is-active opendkim 2>/dev/null || systemctl is-active rspamd 2>/dev/null || echo "not found")
 echo "==> done (read only)"

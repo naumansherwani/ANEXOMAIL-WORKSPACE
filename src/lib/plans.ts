@@ -207,7 +207,6 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "1.5TB shared storage for the whole company",
       "Email attachments up to 45MB",
       "Every attachment is checked for viruses before it is stored",
-      "Large files are sent in parts and carry on if the connection drops",
       transferPoolLine("business") as string,
       ...COMPANY_SIGNIN_LINES,
       "Roles & departments",
@@ -253,7 +252,6 @@ export const WORKSPACE_PLANS: PricedPlan[] = [
       "10TB shared storage for the whole company",
       "Email attachments up to 60MB",
       "Every attachment is checked for viruses before it is stored",
-      "Large files are sent in parts and carry on if the connection drops",
       transferPoolLine("business_pro") as string,
       ...COMPANY_SIGNIN_LINES,
       "Work dependencies — nothing closes out of order",
@@ -309,7 +307,6 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "70TB shared storage for the whole company",
       "Email attachments up to 100MB",
       "Every attachment is checked for viruses before it is stored",
-      "Large files are sent in parts and carry on if the connection drops",
       transferPoolLine("business_premium") as string,
       // Rule B (his 22 Dec 2026 19:40 word): the mail key record of SQL E260 and E261, the Premium policy (2 minutes)
       "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",
@@ -343,12 +340,7 @@ export const CONTRACT_PLANS: PricedPlan[] = [
       "250TB shared storage for the whole company",
       "Email attachments up to 250MB",
       "Every attachment is checked for viruses before it is stored",
-      "Large files are sent in parts and carry on if the connection drops",
       // His 23 Dec 2026 05:36 word: the Max compose that is in code and was pressed live on 23 Dec 2026
-      "Write mail in its own window: move it, resize it, make it full screen",
-      "Formatting, send-later choices and a 30 second undo",
-      "Warnings for outside and look-alike addresses before you send",
-      "Your company footer added to every mail by the server",
       transferPoolLine("business_max") as string,
       // Rule B (his 22 Dec 2026 19:40 word): the mail key record of SQL E260 and E261, the Max policy (30 seconds)
       "Post-quantum mail keys for your mailboxes, with a key record you can check on your own device",

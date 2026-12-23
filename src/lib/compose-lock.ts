@@ -48,6 +48,10 @@ export function afterLock(choice: LockChoice, answer: LockAnswer | null, error: 
   const code = error?.code ?? "";
   if (code === "key_missing" && choice === "when_possible") return { kind: "send_plain", note: "Sent without the lock: some people have no mail key yet." };
   if (choice === "when_possible" && (code === "off" || code === "not_allowed")) return { kind: "send_plain", note: null };
+  // Found live 23 Dec 2026 06:1x PKT: a mail with an empty message and no file has nothing to lock; "Lock when possible" then sends it as
+  // usual (it was stopped with "could not be recorded"), and "Always lock" asks for a message in plain words.
+  if (code === "bad_lock" && choice === "when_possible") return { kind: "send_plain", note: null };
+  if (code === "bad_lock") return { kind: "stop", words: "Write a message or attach a file first. An empty mail cannot be locked." };
   return { kind: "stop", words: error?.message || "The mail could not be locked. Nothing was sent." };
 }
 

@@ -1413,6 +1413,7 @@ src/components/app/mail/max/MaxRichBody.tsx
 src/components/app/mail/max/MaxSubscriptions.tsx
 src/components/app/mail/max/max-mailbox-css.ts
 src/components/app/mail/max/max-mailbox-screen.test.ts
+src/components/app/mail/max/max-rail-scroll.test.ts
 src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
 src/components/app/mailkey/MailKeyCards.tsx
 src/components/app/mailkey/MailKeyWatcher.tsx
@@ -1702,6 +1703,7 @@ src/lib/company-receipt.test.ts
 src/lib/company-receipt.ts
 src/lib/compose-checks.test.ts
 src/lib/compose-checks.ts
+src/lib/compose-lock-empty.test.ts
 src/lib/compose-lock.ts
 src/lib/compose-look.test.ts
 src/lib/compose.ts
