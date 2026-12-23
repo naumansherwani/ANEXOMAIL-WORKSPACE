@@ -65,7 +65,7 @@ describe("his 23 Dec 09:35 word: Midnight Gold button filling the top of the fol
     expect(css).not.toContain(".mxv3 .mxv3-rail>.mxv3-new{display:none}");
     // his 10:05 word: Midnight Gold, the whole black area, corners over the panel border, nothing moves
     expect(css).toContain("width:calc(100% + 2px);height:62px;min-height:62px;margin:-1px -1px 0;");
-    expect(css).toContain("linear-gradient(165deg,#0A1330 0%,#1B2752 55%,#090F26 100%)");
+    expect(css).toContain("linear-gradient(160deg,#0D2756 0%,#1A4A99 52%,#0A1F47 100%)"); // Sapphire Night, his 10:34 word
     expect(css).toContain(".mxv3 .mxv3-rail>.mxv3-new::before{display:none}");
     const gold = css.slice(css.indexOf("MIDNIGHT GOLD WALA"));
     expect(gold).not.toContain("animation");
