@@ -105,3 +105,10 @@ export function maxFrameFor(pathname: string): MaxFrame | null {
   }
   return null;
 }
+
+/** His 22:54 word "EK JAGA PE LIKHO SIRF": a short label inside the page that only repeats the folder name, its section or the open tab. */
+export function isRepeatOfFrame(text: string, frame: MaxFrame): boolean {
+  const t = text.replace(/\s+/g, " ").trim().toLowerCase();
+  if (!t || t.length > 40) return false;
+  return [frame.name, frame.section, frame.tab].some((w) => w.toLowerCase() === t);
+}

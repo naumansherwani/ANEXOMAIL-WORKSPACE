@@ -249,7 +249,7 @@ fd4bc255878a77f65871d5708473e04a9953046cf89b262cef616ed4630bca0f  awam/src/compo
 6ee0ccfe870f104d77ce9890507e2d3020eb5b8420ab34115aec1c37d9fc0bba  awam/src/components/app/CrossPlatformBar.tsx
 e5e12bb7638623a31a9e4094b595d00b37bc053ccb6b49bdcc0395047b1dd4d4  awam/src/components/app/FeatureGate.tsx
 e34a9413af2e25dddb270d93cada6ca004a50c8f26611e6db635e4f5c25c8a3c  awam/src/components/app/HScroll.tsx
-56a23eb7a94d21d2f1c8eb6c6f531bc1e333dc6b16105bbd644f8f0d33345fe7  awam/src/components/app/MaxPageFrame.tsx
+091bf7b663d860887e4dbaec2ddca989395af9c7253f519074aee82f651efcbe  awam/src/components/app/MaxPageFrame.tsx
 704d25e16ea53b4fcbbe38925959e05f2d0d957f402777111b44e7c53e531e90  awam/src/components/app/MaxSkin.tsx
 40082022a276ad411d78015c062a51a3a58279245bf89accb52953deda000c85  awam/src/components/app/MobileNav.tsx
 3d4c4614fbadc34f51f978db6ac122ed8762d17937b4bfa8e4e21525004e57b5  awam/src/components/app/Panel.tsx
@@ -780,10 +780,10 @@ fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/m
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
 9cfe5250a77ce1cb4d5f7f7cfbd334d483f9c9647bc2ee653d4db809e21b8006  awam/src/lib/max-new-email-place.test.ts
 1c9c90d16d8787c292c7d9780709f955901c33a87c6bacc04ed7d5ef88ef13e4  awam/src/lib/max-new-email-place.ts
-ee2e1d6ab8039a9fffca134f3405577ed2a4006064050914a891ed189e9202dc  awam/src/lib/max-page-frame.test.ts
-4888bcdcfad554877a8090c67431268676acc34f1e15e93cc64e2cd2834462ac  awam/src/lib/max-page-frame.ts
+17e7aabf383f6315a9ee8ce8c9eb4518b7ac072c93d747b79272f3f065117e03  awam/src/lib/max-page-frame.test.ts
+417edb291ffb10eb6ae24ccdff549ab30275c425613f8679972c5d7a7340b2b3  awam/src/lib/max-page-frame.ts
 ad142f059661688a4dc8896d7eb265fd58d82ab3f6bad9b885a644612a7538ba  awam/src/lib/max-skin-pure.test.ts
-bd32a5cd5dcf604c5dec7a7b225c16112712a380869d768414d2169dd1de8153  awam/src/lib/max-skin-pure.ts
+9f483eb88f2be6cbcfb51a9428d1401ec3abbf7ab648db6ccb5c2f2fd59fd609  awam/src/lib/max-skin-pure.ts
 0d4af9dd20e9eb019a2d1effc7b376a5f0b25458802d34b6e04e985637a81c63  awam/src/lib/meeting-record.test.ts
 7c95ea10a371339bbb43a1f37d1d600543d5033459573aaeb97e81961e96d93a  awam/src/lib/meeting-record.ts
 f13b19c7bf064baf98044d8d1d35a81bd8ce357c54b74b9655b626a8f4cd27bc  awam/src/lib/message-menu-pure.test.ts

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { MAX_FOLDERS, maxFrameFor } from "./max-page-frame";
+import { MAX_FOLDERS, maxFrameFor, isRepeatOfFrame } from "./max-page-frame";
 import { maxFrameCss, MAX_FRAME_TEXT } from "./max-skin-pure";
 
 // his 23 Dec 2026 22:41 word: approved demo v4 in real code; every folder and every tab has a clear purpose
@@ -40,6 +40,18 @@ describe("Business Max page frame (demo v4)", () => {
     const css = maxFrameCss().join("\n");
     expect(css).toContain("text-overflow:ellipsis");
     expect(css).toContain("flex-basis:100%");
+  });
+  test("each word once (his 22:54 word): no path line, repeats inside the page are hidden", () => {
+    const comp = readFileSync("src/components/app/MaxPageFrame.tsx", "utf8");
+    expect(comp).not.toContain("data-ax-max-crumb");
+    const fr = maxFrameFor("/app/org/audit")!;
+    expect(isRepeatOfFrame("Audit ledger", fr)).toBe(true);
+    expect(isRepeatOfFrame(" ORG ", fr)).toBe(true);
+    expect(isRepeatOfFrame("Organization Center", fr)).toBe(true);
+    expect(isRepeatOfFrame("Who was who", fr)).toBe(false);
+    expect(isRepeatOfFrame("Response debt", maxFrameFor("/app/analytics")!)).toBe(true);
+    expect(maxFrameCss().join("\n")).toContain("[data-ax-max-dup]{display:none!important}");
+    expect(maxFrameCss().join("\n")).toContain('[data-ax-max-dup] + p[class~="ax-caption"]{display:none!important}');
   });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");

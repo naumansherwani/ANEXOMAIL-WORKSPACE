@@ -139,8 +139,10 @@ export function maxFrameCss(): string[] {
     `${P} [data-ax-max-title]::before,${P} [data-ax-max-title]::after{content:"";flex:none;width:22px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}`,
     `${P} [data-ax-max-title]::before{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}`,
     `${P} [data-ax-max-title]::after{margin-left:-.3em;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}`,
-    `${P} [data-ax-max-crumb]{margin:0;font-size:13px;font-weight:500;color:${T.quiet};white-space:nowrap}`,
-    `${P} [data-ax-max-crumb] span{color:${T.fg}}`,
+    // each word written once (his 22:54 word): a label or heading that only repeats the folder name or the open tab is hidden
+    `${P} [data-ax-max-dup]{display:none!important}`,
+    // the page's own one-line description under a repeated heading says what the frame already says, so it goes too
+    `${P} [data-ax-max-dup] + p[class~="ax-caption"]{display:none!important}`,
     `${P} [data-ax-max-why]{margin:0;flex:1 1 18rem;min-width:0;font-size:13.5px;line-height:1.45;color:${T.fg};padding-left:14px;border-left:1px solid rgba(156,203,255,.22);@media (min-width:768px){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:767px){flex-basis:100%;padding-left:0;border-left:0}}`,
     // the folder's own small labels: normal letters, quiet text (the Hub's spaced capitals are not Max's)
     `${P} [class~="ax-eyebrow"]{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:${T.quiet}}`,
