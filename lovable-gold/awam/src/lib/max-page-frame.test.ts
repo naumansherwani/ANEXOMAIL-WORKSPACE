@@ -75,8 +75,8 @@ describe("Business Max page frame (demo v4)", () => {
     // his 23:30 word: the wider sidebar is for EVERY awam package, so it lives in the shared shell, not in the Max skin
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");
     expect(shell).toContain('width: collapsed ? "3.5rem" : "16.25rem"');
-    expect(shell).toContain("min-h-[42px] items-center gap-3 rounded-lg py-2 text-[14px]");
-    expect(readFileSync("src/components/app/chat/ChatRailLink.tsx", "utf8")).toContain("min-h-[42px] items-center gap-3");
+    expect(shell).toContain("min-h-9 items-center gap-3 rounded-lg py-1.5 text-[14px]");
+    expect(readFileSync("src/components/app/chat/ChatRailLink.tsx", "utf8")).toContain("min-h-9 items-center gap-3");
     expect(maxFrameCss().join("\n")).not.toContain("16.25rem");
   });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
