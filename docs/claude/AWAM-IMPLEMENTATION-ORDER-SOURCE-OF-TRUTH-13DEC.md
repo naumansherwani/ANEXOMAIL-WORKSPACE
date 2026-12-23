@@ -597,3 +597,15 @@ After the footer promises, the order goes on strictly: P9 S2 AW-RENAME, S3, AUTH
 - L-1 (written, tested, not installed): Lovable seeded "Require two-factor for everyone" in the one settings list; his 10 Nov law forbids 2FA in awam. SQL E268 moves it out (kept), "Require passkey for every sign-in" stands in its place, a wall stops it for ever; settings answered only by the Rust setx engine, Bun /api/settings retired (410). Register: docs/claude/AWAM-LOVABLE-FIXES-REGISTER-24DEC.md and public.lovable_fixes268.
 - Micro polish (his 01:29 word, haan 01:56): calendar globe 4px more room and on the clock line; Org "No domain verified yet. Verify in Domains" line.
 - NEXT after these: the Settings improvements of docs/claude/AWAM-MAX-SETTINGS-MATCH-24DEC.md (demo first), then Translate, filter rules, Premium skin (demos exist).
+
+
+## SUB-PHASE AW-PASSKEY-VAULT (E269) under row 1 P7-AUTH AW-SIGNIN, no new number = GREEN 24 Dec 2026 03:09 PKT (his paste and word: "YEH GREEN HAI ... YEH PHASE BLUEPRINT MAIN NAAM DAI KE IS KO GREEN UPDATE REPO MAIN KERO AUR REPATIVE NAHI HO PHIR SE YEH MASLA")
+Every package, not test accounts, after the first sign-in. His three Golden Rules (24 Dec 02:17):
+| # | Rule | In code | Proof |
+|---|---|---|---|
+| 1 | Daily sign-in by passkey only; password only in recovery | SQL signin_mode269; Rust loginx auth.login 403 passkey_only; sign-in page note and Recover button | CHECK_E269 row 1 OK; live bundle carries the note and button |
+| 2 | Recovery revokes old passkeys and device keys; new passkey at once | recovery_open269 (archive SHA-256 + SHA-512, E233 sessions, E239 DBSC); renewal trigger | CHECK_E269 rows 4..8 OK |
+| 3 | Signed alert to the mailbox + company Audit Ledger + 24-hour cooldown | recovery_alerts269 (Ed25519 AND ML-DSA-65 by the engine, mail from security@anexomail.com), org_chain_append, org_anomaly_open224 high, cooldown in 10 doors | CHECK_E269 all OK, doors_wired 10 of 10 |
+Loopholes closed: L1 password opened every passkey account, L2 link and social sign-in opened it quietly, L3 reset left old passkeys, L4 no pause after recovery, L5 recovered session made new recovery codes.
+Live fixes on the way (never again, gate LIVE-TEXT EDIT, law SQL-SUPER-ADVANCE-LAW-12DEC.md section LIVE-TEXT EDIT RULES): guard functions open to client roles (rights pass 11b), owners' DDL guards refused the cooldown (their install switches opened locally), Windows line ends from the Supabase editor (pattern accepts CR).
+Open, never claimed: a real recovery run live (no one has recovered yet; recoveries 0), alert mail seen arriving.

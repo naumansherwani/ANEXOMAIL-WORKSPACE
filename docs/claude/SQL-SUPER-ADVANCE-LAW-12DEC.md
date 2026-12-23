@@ -41,3 +41,11 @@ Every NEW docs/cursor-work/sql/E<n>_*.sql from E228 needs: (1) the `-- E-SERIES-
 
 ## 5. Where it is written (so a compaction never loses it)
 Top of CLAUDE.md (boxed line), this file, pointer lines at the top of SQL-WORLD-CLASS-LAW-23NOV.md and SQL-SCHEMA-FIRST-LAW-20NOV.md, docs/cursor-work/sql/index.md, RESUME-POINT.md, WORKING-NOW.md, the awam blueprints.
+
+## LIVE-TEXT EDIT RULES (his 24 Dec 2026 03:09 word: "REPATIVE NAHI HO PHIR SE YEH MASLA"; learnt from E269, which failed twice on his live database; gate check LIVE-TEXT EDIT, in GATE FOREVER)
+When an E-file changes a function of ANOTHER E-file on its live text (pg_get_functiondef, then execute):
+1. Windows line ends: bodies saved from the Supabase editor end each line with CR + LF. Every pattern on the body accepts a CR (`[ \t\r]*\n`) and keeps it.
+2. The owning file's DDL guard: E234, E242, E260, E262, E264, E266 and later files refuse a changed body unless their install switch is on. Open exactly the owners' switches with `set_config(..., 'on', true)` for that block only, set them back at its end.
+3. Rights after the last function: the platform's default privileges give every NEW function to anon and authenticated. The `revoke all on function ... from public, anon, authenticated` pass runs AFTER the last public function of the file (guard functions included).
+4. Per-door result row with its reason, and a CHECK info row that prints the reason, so a live failure explains itself in one paste.
+5. Test on a scratch copy that carries the live shape: default privileges for anon/authenticated, a guarded door, a door saved with Windows line ends.

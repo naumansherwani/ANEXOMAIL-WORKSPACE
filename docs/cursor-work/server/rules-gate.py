@@ -558,7 +558,7 @@ else:
         if _miss or "SUMMARY:" not in _new:
             fail("REPLY DETAIL SUMMARY", f"the newest record of CLAUDE.md lacks the detail summary or the P series ({', '.join(_miss) or 'SUMMARY:'} missing): his 23 Dec 20:51 law, every reply carries the blueprint P1..P11 table and a detail summary")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -710,6 +710,27 @@ for _sf in _sqlnew:
         fail("E-SERIES ADVANCE DEPTH", f"{_sf}: the selftest asserts {_facts} facts and {'has' if 'REFUS' in _code else 'has NO'} refusal test; at least 10 asserted facts and one REFUSAL test are needed")
     if re.search(r"UNION ALL SELECT '[^']*',\s*0(::\w+)?\s*(\n|$)", _st) or re.search(r"\bOR true,\s*'", _st):
         fail("E-SERIES ADVANCE DEPTH", f"{_sf}: a fake signal (a hard-coded zero as a measured value, or an always-true test); a test must be able to fail")
+
+# LIVE-TEXT EDIT (his 24 Dec 2026 03:09 word "REPATIVE NAHI HO PHIR SE YEH MASLA", after E269 failed twice on his live database): a NEW E-file from E269 that edits
+# another file's function on its LIVE text (pg_get_functiondef + execute) must (1) accept Windows line ends from the Supabase editor (a \r in its pattern) and
+# (2) close its own functions to client roles AFTER the last public function it makes (the platform's default privileges give every new function to anon and
+# authenticated). Adding checks only. docs/claude/SQL-SUPER-ADVANCE-LAW-12DEC.md section LIVE-TEXT EDIT RULES.
+for _sf in _sqlnew:
+    _em = re.search(r"docs/cursor-work/sql/E(\d+)_[^/]*\.sql$", _sf.replace("\\", "/"))
+    if not _em or int(_em.group(1)) < 269:
+        continue
+    try:
+        _lt = open(_sf, errors="ignore").read()
+    except OSError:
+        continue
+    _lc = "\n".join(l for l in _lt.splitlines() if not l.lstrip().startswith("--")).lower()
+    if "pg_get_functiondef" in _lc and "execute" in _lc:
+        if "\\r" not in _lc:
+            fail("LIVE-TEXT EDIT", f"{_sf}: edits a live function text but its pattern does not accept Windows line ends (a \\r); doors saved from the Supabase editor would be refused (E269, 24 Dec 2026)")
+    _lastfn = max([m.start() for m in re.finditer(r"create (or replace )?function public\.", _lc)] or [-1])
+    _lastrv = max([m.start() for m in re.finditer(r"revoke all on function", _lc)] or [-1])
+    if _lastfn >= 0 and _lastrv < _lastfn:
+        fail("LIVE-TEXT EDIT", f"{_sf}: a public function is made after the last 'revoke all on function'; the default privileges of his database would leave it open to anon and authenticated (E269, 24 Dec 2026)")
     _cmm = re.search(r"-- CHECK-FILE: (\S+)", "\n".join(_ls))
     if _cmm and os.path.exists(_cmm.group(1)):
         _ct = open(_cmm.group(1), errors="ignore").read().upper()
