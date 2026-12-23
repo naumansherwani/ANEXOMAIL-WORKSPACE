@@ -22214,7 +22214,7 @@
   {
    "id": "BL-AWAM-AUTH-382",
    "file": "src/lib/max-skin-pure.ts",
-   "must": "overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin",
+   "must": "overflow-y:auto;margin:0 20px 12px 0;scrollbar-width:thin",
    "status": "ok",
    "why": "his 23 Dec 05:17 word: the resize grips never sit on the compose scroll bar"
   },

@@ -191,9 +191,11 @@ export function maxComposeCss(): string[] {
     `${C}[data-ax-window] [data-ax-winbtns] button:hover{background:rgba(143,184,255,.12);color:#fff}`,
     // HIS WORD 23 Dec 2026 05:17 (photo: the resize arrow sat on the scroll bar): the scrolling body is inset from the right and
     // bottom grips, so the scroll bar and the resize edge never share a pixel
-    `${C}[data-ax-window] [data-ax-winbody]{flex:1;min-height:0;overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin;scrollbar-color:rgba(143,184,255,.45) transparent}`,
+    // his 23 Dec 11:38 photo: the right resize arrow still sat beside the scroll bar; the body ends 20px from the edge and the
+    // right grip is 6px, so a clear 14px gap lies between the scroll bar and the resize edge
+    `${C}[data-ax-window] [data-ax-winbody]{flex:1;min-height:0;overflow-y:auto;margin:0 20px 12px 0;scrollbar-width:thin;scrollbar-color:rgba(143,184,255,.45) transparent}`,
     `${C}[data-ax-window] [data-ax-rz]{position:absolute;z-index:30;touch-action:none}`,
-    `${C}[data-ax-window] [data-ax-rz="e"]{top:12px;bottom:12px;right:0;width:8px;cursor:ew-resize}`,
+    `${C}[data-ax-window] [data-ax-rz="e"]{top:12px;bottom:12px;right:0;width:6px;cursor:ew-resize}`,
     `${C}[data-ax-window] [data-ax-rz="w"]{top:12px;bottom:12px;left:0;width:8px;cursor:ew-resize}`,
     `${C}[data-ax-window] [data-ax-rz="s"]{left:12px;right:12px;bottom:0;height:8px;cursor:ns-resize}`,
     `${C}[data-ax-window] [data-ax-rz="se"]{right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize}`,

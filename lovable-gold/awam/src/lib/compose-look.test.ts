@@ -48,8 +48,8 @@ describe("Business Max compose window (his 23 Dec 01:55 / 01:57 words)", () => {
     const css = maxComposeCss().join("\n");
     expect(css).toContain('[data-ax-rz="se"]');
     // his 23 Dec 05:17 word: the scroll bar is inset from the right and bottom grips (12px margin, grips at most 12px)
-    expect(css).toContain("overflow-y:auto;margin:0 12px 12px 0;scrollbar-width:thin");
-    expect(css).toContain('[data-ax-rz="e"]{top:12px;bottom:12px;right:0;width:8px');
+    expect(css).toContain("overflow-y:auto;margin:0 20px 12px 0;scrollbar-width:thin");
+    expect(css).toContain('[data-ax-rz="e"]{top:12px;bottom:12px;right:0;width:6px');
     expect(css).toContain('[data-ax-rz="se"]{right:0;bottom:0;width:12px;height:12px');
     expect(css).toContain("cursor:move");
   });
