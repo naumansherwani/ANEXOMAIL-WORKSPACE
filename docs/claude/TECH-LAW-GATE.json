@@ -22466,9 +22466,9 @@
   {
    "id": "BL-AWAM-AUTH-418",
    "file": "src/components/app/mail/max/max-mailbox-css.ts",
-   "must": ".mxv3 .mxv3-rail>.mxv3-new{display:none}",
+   "must": ".mxv3 .mxv3-rail>.mxv3-new{min-height:56px;",
    "status": "ok",
-   "why": "option B: the folder list no longer carries New email; the phone keeps the round button"
+   "why": "re-pointed openly by his 23 Dec 09:35 word (founder mailbox photo): the big New email button at the top of the folder column above FOLDERS, as strict as before"
   },
   {
    "id": "BL-AWAM-AUTH-419",
@@ -22641,9 +22641,9 @@
   {
    "id": "BL-AWAM-AUTH-443",
    "file": "src/components/app/mail/max/MaxMailbox.tsx",
-   "must": "<nav ref={railRef} className=\"mxv3-pane mxv3-rail\"",
+   "must": "document.body.setAttribute(MAX_OVER_RAIL_ATTR",
    "status": "ok",
-   "why": "his 23 Dec 2026 09:29 word with a photo: inside the mailbox New email stands in the top bar exactly over the folders column (MBX-C83)"
+   "why": "his 23 Dec 09:35 word: inside the mailbox the top bar copy steps aside, the rail carries the big button (MBX-C83)"
   }
  ]
 }
