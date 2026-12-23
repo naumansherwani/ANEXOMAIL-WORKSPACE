@@ -135,7 +135,7 @@ export function Greeting({ enabled, onCompose }: { enabled: boolean; onCompose: 
     return (
       <header data-ax-max-greeting="" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+          <h2 className="flex items-center gap-2 text-[clamp(19px,1.7vw,23px)] font-medium leading-snug tracking-normal text-foreground">
             <span>{greeting.text}{firstName ? `, ${firstName}` : ""}</span>
             <GreetingIcon part={part} fallback={greeting.emoji} />
           </h2>

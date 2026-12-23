@@ -69,6 +69,13 @@ describe("Business Max page frame (demo v4)", () => {
     expect(g).toContain("greetingFirstName(session?.user.display_name, session?.user.name, session?.user.email)");
     expect(readFileSync("src/components/app/dashboard/MaxDashClock.tsx", "utf8")).toContain("text-[clamp(44px,5.4vw,62px)]");
   });
+  test("his 23:22 word: decent greeting, wider sidebar like the founder's, clock untouched", () => {
+    const g = readFileSync("src/components/app/dashboard/Greeting.tsx", "utf8");
+    expect(g).toContain("text-[clamp(19px,1.7vw,23px)] font-medium");
+    const css = maxFrameCss().join("\n");
+    expect(css).toContain('[data-ax-rail][data-collapsed="false"]{width:16.25rem!important}');
+    expect(css).toContain("min-height:42px;font-size:14px");
+  });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {
     const shell = readFileSync("src/components/app/AppShell.tsx", "utf8");
     expect(shell).toContain("const maxFrame = isMax ? maxFrameFor(pathname) : null;");

@@ -139,6 +139,11 @@ export function maxFrameCss(): string[] {
     `${P} [data-ax-max-title]::before,${P} [data-ax-max-title]::after{content:"";flex:none;width:22px;height:4px;background:linear-gradient(#E6EBF1,#E6EBF1) top/100% 1px no-repeat,linear-gradient(#3A5F9A,#3A5F9A) bottom/100% 1px no-repeat}`,
     `${P} [data-ax-max-title]::before{-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}`,
     `${P} [data-ax-max-title]::after{margin-left:-.3em;-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}`,
+    // sidebar with room (his 23:22 word "SIDE BAR KI CHAURAI THORI", the founder sidebar as the pattern: about 262 px, 38 to 42 px rows,
+    // 12 px between icon and word, 14 px words); collapsed stays narrow
+    `${SCOPE} [data-ax-rail][data-collapsed="false"]{width:16.25rem!important}`,
+    `${SCOPE} [data-ax-rail-scroll]{gap:4px;padding:14px 12px}`,
+    `${SCOPE} [data-ax-rail][data-collapsed="false"] [data-ax-rail-scroll] > a{gap:12px;min-height:42px;font-size:14px;letter-spacing:.005em}`,
     // each word written once (his 22:54 word): a label or heading that only repeats the folder name or the open tab is hidden
     `${P} [data-ax-max-dup]{display:none!important}`,
     // the page's own one-line description under a repeated heading says what the frame already says, so it goes too
