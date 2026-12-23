@@ -21893,6 +21893,13 @@
 {"id": "BL-AWAM-AUTH-403", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = drafts_threads(token, input).await", "status": "ok", "why": "Drafts lists the drafts you saved, every package (found live 23 Dec)"},
 {"id": "BL-AWAM-AUTH-404", "file": "src/components/app/mail/ThreadList.tsx", "must": "setOpenDraft(thread as DraftRow)", "status": "ok", "why": "a saved draft reopens in the writer"},
 {"id": "BL-AWAM-AUTH-405", "file": "src/components/app/compose/ComposeStudio.tsx", "must": "useState<string | undefined>(initialDraftId)", "status": "ok", "why": "a reopened draft keeps its id and leaves Drafts once sent"},
-{"id": "BL-AWAM-AUTH-406", "file": "src/lib/mail-folder-words.ts", "must": "drafts: \"Anything you start writing is saved here automatically.\"", "status": "ok", "why": "every empty folder says its own purpose in plain words"}
+{"id": "BL-AWAM-AUTH-406", "file": "src/lib/mail-folder-words.ts", "must": "drafts: \"Anything you start writing is saved here automatically.\"", "status": "ok", "why": "every empty folder says its own purpose in plain words"},
+{"id": "BL-AWAM-AUTH-407", "file": "server/rust/mail_core.rs", "must": "pub fn thread_headers(", "status": "ok", "why": "thread law: a reply carries In-Reply-To and References, every package"},
+{"id": "BL-AWAM-AUTH-408", "file": "server/rust/mail_glue.rs", "must": "thread_refs(&org, &row_thread).await", "status": "ok", "why": "thread law: a reply joins its own conversation, never a new Sent row"},
+{"id": "BL-AWAM-AUTH-409", "file": "src/components/app/mail/DiscussInChat.tsx", "must": "if (isParked(\"anexochat\")) return null;", "status": "ok", "why": "no dead button to the parked chat inside a mail"},
+{"id": "BL-AWAM-AUTH-410", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "conversationRows(messages.length, opened, all)", "status": "ok", "why": "Gmail conversation view: older mails one line, newest open"},
+{"id": "BL-AWAM-AUTH-411", "file": "src/lib/mail-read-pure.ts", "must": "export function splitQuotedText(", "status": "ok", "why": "Show trimmed content: the quoted earlier mail hides behind three dots"},
+{"id": "BL-AWAM-AUTH-412", "file": "src/components/app/mail/SafeMailBody.tsx", "must": "Turn on the lights", "status": "ok", "why": "a simple mail reads on the dark pane, Outlook dark mode way"},
+{"id": "BL-AWAM-AUTH-413", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important", "status": "ok", "why": "open reader: flat messages, calm toolbar, readable subject"}
 ]
 }

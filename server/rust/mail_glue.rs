@@ -632,8 +632,12 @@ async fn send(me: &crate::MailMe, input: &Value) -> Resp {
         date: &date,
         boundary: &boundary,
     };
+    // THREAD LAW: the direct road names the mail it answers too (ids of the thread before this message), and keeps its own id.
+    let (irt_direct, refs_direct) = if created_thread { (None, vec![]) } else { thread_refs(&org, &thread_id).await };
+    let _ = crate::sb_patch(&format!("mail_messages?id=eq.{msg_id}&org_id=eq.{org}"),
+        json!({ "message_id": message_id, "in_reply_to": irt_direct.clone() })).await;
     let built = mc::wrap_with_attachments(
-        &mc::build_message(&m),
+        &mc::thread_headers(&mc::build_message(&m), irt_direct.as_deref(), &refs_direct),
         &files,
         &format!("mx_{}", uuid_v4().replace('-', "")),
     );
@@ -987,7 +991,10 @@ async fn process_row(row: &Value) {
     let boundary = format!("ax_{}", uuid_v4().replace('-', ""));
     let m = mc::Msg { from: &from, from_name: None, to: &to, cc: &cc, reply_to: None, subject: &subject, text: &body, html: html_row.as_deref(),
                       message_id: &message_id, date: &date, boundary: &boundary };
-    let built = mc::wrap_with_attachments(&mc::build_message(&m), &files, &format!("mx_{}", uuid_v4().replace('-', "")));
+    let row_thread = { let t = st(row, "thread_id").to_lowercase(); if mc::is_uuid(&t) { t } else { String::new() } };
+    let (in_reply_to, refs) = thread_refs(&org, &row_thread).await;
+    let base = mc::thread_headers(&mc::build_message(&m), in_reply_to.as_deref(), &refs);
+    let built = mc::wrap_with_attachments(&base, &files, &format!("mx_{}", uuid_v4().replace('-', "")));
     let all: Vec<String> = to.iter().chain(cc.iter()).chain(bcc.iter()).cloned().collect();
     let rcpts: Vec<String> = all.iter().map(|r| r.to_lowercase()).collect();
     let mut refused: Vec<(String, String)> = vec![];
@@ -1028,7 +1035,7 @@ async fn process_row(row: &Value) {
         eprintln!("[mail-worker] sent id={id} with {} refused address(es)", refused.len());
         bounce_notice(&from, &subject, &refused, false).await;
     }
-    record_sent(row, &from, &to, &cc, &bcc, &subject, &body, &staged).await;
+    record_sent(row, &from, &to, &cc, &bcc, &subject, &body, &staged, &row_thread, &message_id, in_reply_to.as_deref()).await;
     if let Some(w) = &ws {
         let _ = crate::sb_rpc("storage_commit", json!({ "_workspace": w, "_mailbox": from, "_bytes": bytes, "_kind": "email", "_was_reserved": true })).await;
     }
@@ -1084,8 +1091,25 @@ async fn bounce_notice(from: &str, subject: &str, refused: &[(String, String)], 
     }
 }
 
+/// THREAD LAW (his 23 Dec 2026 07:06 word, every package): the ids of the conversation a held mail belongs to, oldest first,
+/// for In-Reply-To and References. Own company only; a thread id that is not a uuid or not in the company gives nothing.
+async fn thread_refs(org: &str, thread: &str) -> (Option<String>, Vec<String>) {
+    if !mc::is_uuid(org) || !mc::is_uuid(thread) {
+        return (None, vec![]);
+    }
+    let list = rows(&format!(
+        "mail_messages?select=message_id&thread_id=eq.{}&org_id=eq.{org}&message_id=not.is.null&order=sent_at.asc&limit=200",
+        thread.to_lowercase()
+    ))
+    .await;
+    let ids: Vec<String> = list.iter().filter_map(|r| mc::clean_msg_id(&st(r, "message_id"))).collect();
+    (ids.last().cloned(), ids)
+}
+
 /// Sent-folder copy (thread + message, both address column spellings like the Bun worker) + attachment rows.
-async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc: &[String], subject: &str, body: &str, staged: &[Staged]) {
+#[allow(clippy::too_many_arguments)]
+async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc: &[String], subject: &str, body: &str, staged: &[Staged],
+                     thread: &str, smtp_id: &str, in_reply_to: Option<&str>) {
     let org = st(row, "org_id");
     let user = st(row, "user_id");
     let now_iso = crate::passkey_core::iso_utc(now_secs().max(0) as u64);
@@ -1105,12 +1129,22 @@ async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc:
         }
     }
     let snippet: String = body.chars().take(180).collect();
-    let th = crate::sb_insert(
+    // THREAD LAW: a reply stays in its own conversation (Inbox, Sent and the reader show ONE thread); it never opens a second one.
+    let joined: Option<String> = if mc::is_uuid(thread) && mc::is_uuid(&org) {
+        rows(&format!("mail_threads?select=id&id=eq.{thread}&org_id=eq.{org}&limit=1")).await.first().map(|r| st(r, "id")).filter(|i| !i.is_empty())
+    } else {
+        None
+    };
+    let th_res: Result<Value, String> = match &joined {
+        Some(t) => Ok(json!([{ "id": t }])),
+        None => crate::sb_insert(
         "mail_threads?select=id",
         json!({ "org_id": org, "account_id": acct, "subject": subject, "snippet": snippet, "from_name": Value::Null, "from_address": from,
                 "mailbox_address": from, "folder": "sent", "status": "open", "unread": false, "message_count": 1, "last_message_at": now_iso }),
     )
-    .await;
+    .await,
+    };
+    let th = th_res;
     let Some(tid) = th.ok().as_ref().and_then(first).map(|r| st(r, "id")).filter(|i| !i.is_empty()) else {
         eprintln!("[mail-worker] sent-thread failed");
         return;
@@ -1119,9 +1153,15 @@ async fn record_sent(row: &Value, from: &str, to: &[String], cc: &[String], bcc:
         "mail_messages?select=id",
         json!({ "org_id": org, "thread_id": tid, "direction": "out", "from_address": from,
                 "to_addresses": to, "cc_addresses": cc, "bcc_addresses": bcc, "to_addrs": to, "cc_addrs": cc, "bcc_addrs": bcc,
-                "subject": subject, "body_text": body, "sent_at": now_iso }),
+                "subject": subject, "body_text": body, "sent_at": now_iso,
+                "message_id": mc::clean_msg_id(smtp_id), "in_reply_to": in_reply_to.and_then(mc::clean_msg_id) }),
     )
     .await;
+    if joined.is_some() {
+        let c = crate::sb_count(&format!("mail_messages?select=id&thread_id=eq.{tid}&org_id=eq.{org}")).await.unwrap_or(1).max(1);
+        let _ = crate::sb_patch(&format!("mail_threads?id=eq.{tid}&org_id=eq.{org}"),
+            json!({ "snippet": snippet, "last_message_at": now_iso, "message_count": c, "status": "open" })).await;
+    }
     match msg.ok().as_ref().and_then(first).map(|r| st(r, "id")).filter(|i| !i.is_empty()) {
         None => eprintln!("[mail-worker] sent-message failed"),
         Some(mid) => {

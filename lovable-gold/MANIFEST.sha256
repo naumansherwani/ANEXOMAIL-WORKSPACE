@@ -368,7 +368,7 @@ aa2fdac16a9d78aeb71e185bdfb090a43153871a7c883c82e1afb82ed8454d22  awam/src/compo
 68e1fbdeb8e34251345b4b4ec3a281445e6432e29355d8ac72251d85e42bd591  awam/src/components/app/files/AttachmentChip.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mail/00-FOUNDER-TECH-RULE.md
 9776297fdd9f40416ac8ab4f722de02d55a8ebcc021946fddce89020720bfa44  awam/src/components/app/mail/AddressChip.tsx
-59d008f660cada86032989f529eeece9554d4e837f2942308c2be9bfec85e1d8  awam/src/components/app/mail/DiscussInChat.tsx
+74f0c24a0deb806f9d110506845f08aa879c671319f6689b884d86f2ab834010  awam/src/components/app/mail/DiscussInChat.tsx
 795635c4a520734a9374a403b5424868ecbb120f1572852411a3b965e80d2db7  awam/src/components/app/mail/InboxWelcome.tsx
 0e7651daf97547dc1a02767d09c82ebb91fd0d6e0dbaadb60823c6eb4232c089  awam/src/components/app/mail/InlineReply.tsx
 aa88092474aeecac0cb19f6e1538094b88a2a938534528f808e89f561dc93757  awam/src/components/app/mail/LockedMailBody.tsx
@@ -376,8 +376,8 @@ eda8d0cd4b40e77bf668f1e4fa85d23b73ea95206ac8406f04d3b28b2b475b13  awam/src/compo
 20fc245800b8e622558e279b4aa567645779a17ba531420c30a0d1a2224faad8  awam/src/components/app/mail/MailSecurityBadges.tsx
 f031bacbc40d503ee7270b17f2693c6f58df37f523bcb0f868a3dcf7cd946f00  awam/src/components/app/mail/MaxLabelTools.tsx
 bc73c592495101dcc8545a023d5c5510c5ae8d5370f21fe0df4f940a4d98c6e2  awam/src/components/app/mail/MaxListBar.tsx
-b7b0f204cb98db65ccd6f88c6d0464d013e71b7cc7ab54802d32643220bc6e15  awam/src/components/app/mail/QuoteInChat.tsx
-7a4300d05d51dc7e43d842d32157ddc29a391054a22af013643fe3c33cb64235  awam/src/components/app/mail/SafeMailBody.tsx
+af884b5918f3a459ecef50311eb31b91a89813c4e4150a3deea961596deda419  awam/src/components/app/mail/QuoteInChat.tsx
+f30803f3afb9dd47b08160685d181424d4907bef0703e80f4c5f871d4a81dc35  awam/src/components/app/mail/SafeMailBody.tsx
 30d14b5968eb26881e18c2526a8c2454782a755f3a9dc9b02bd3221ca1ff104a  awam/src/components/app/mail/ThreadHeaderActions.tsx
 2b368c483e095bdd578d0c73d9132ea587b96c58df6744baa31414550152a737  awam/src/components/app/mail/ThreadInsights.tsx
 8903ccf1f49d97ddc9b176aa14de24c900ad45c0f872e40fd4b74187c631d9bb  awam/src/components/app/mail/ThreadList.tsx
@@ -391,7 +391,7 @@ c69fc315ff7d99f5d15b9e41c8730ceae3126734f4b4cb75e75044cbba077744  awam/src/compo
 0d0210b21719561bc8905518623e997651f3b77952db2517aa641dee06d3d59b  awam/src/components/app/mail/max/MaxNudges.tsx
 3d45b7945d1bb751f1eb3f2262920d5b56f69ef5990c4fc9a80ea8715bc6b540  awam/src/components/app/mail/max/MaxRichBody.tsx
 8fedef046abc5d786ddc6b5fccf8c73692cf252c6f80164dd44c80081b46a5f0  awam/src/components/app/mail/max/MaxSubscriptions.tsx
-9155ed801819968542ea0e9fc9152740f2efa3ad89b64279037e832bfdb0f5e8  awam/src/components/app/mail/max/max-mailbox-css.ts
+b9397500eaefe8b29a01740b92b67d87b347d039944da3df7e9ab5179b077430  awam/src/components/app/mail/max/max-mailbox-css.ts
 ec102a0919d3abfff3037d2ea6975cc81597a433c47eee04c86707c2986e16f8  awam/src/components/app/mail/max/max-mailbox-screen.test.ts
 eedf7e862019d3a9e2061db5230b0a384102b33bd6e3d6830565338bd8b351fd  awam/src/components/app/mail/max/max-rail-scroll.test.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
@@ -755,6 +755,8 @@ d8de832eefefc6535fa9f4ba71d5568ff0f077a285b2478005974eeba470ce25  awam/src/lib/m
 fd264e76a469599b0eae67e0da49d4c60a110f7fccfa6ed0e76d678a1d6ae26f  awam/src/lib/mail-key-watch.test.ts
 3648c9fd621847b6cb623e364a06c2faca597569fada7c988ececf91df3c6491  awam/src/lib/mail-key-watch.ts
 338586f676d5dbe35800c4fb47df8a8ff70b80f6f491c885b95628e10e83c225  awam/src/lib/mail-predict.ts
+21628b2ee114f3684ce95e3ee4feeaf5fc84ba392173bb4e03d96ce423003202  awam/src/lib/mail-read-pure.test.ts
+1567f08a84de0009609acb7c39cc2f60f19b04a270ec7fe9ee33f3db916178b6  awam/src/lib/mail-read-pure.ts
 d7eb203ea04402f08d14ffa976e788d7ca4fbdd8c76244e4761cf1e876766210  awam/src/lib/mail-rpc.test.ts
 bb44668349c7ea79e264f30272b8dda9990eeb6f60db0a5e1fec517166526ff4  awam/src/lib/mail-security-badges.ts
 c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/mail-thread.test.ts
@@ -868,6 +870,7 @@ c2e82622aec75438ba35ba471b1d48471313d76caffdea476f8c1f58fae9e993  awam/src/lib/t
 d04c98ab919b8beae2ab3b752a51e1d46a4b03fc8795c6253da330babd4ac520  awam/src/lib/telemetry.ts
 328fb47845e7113d211ddde47d9f21e406c63ff471489fb2d7da5512c42be285  awam/src/lib/text-size.test.ts
 143e43975c7b6ffb0bf3f5ffce157092cccceb638bdf38ca1e60b2b96001741c  awam/src/lib/text-size.ts
+a395aaffb28fae7bd8d7e2f5b2b86254c0467118bb44d86fb0e00f2a01555ef9  awam/src/lib/thread-no-dead-chat.test.ts
 e929ee7e62379e8425d01eb21f4e1814327089318d54783d7a91f6f9e36458db  awam/src/lib/tier-guard.baseline.json
 a16e4b160b6f172a898eee3c04b559fb1db95f09c72fa813ccedacd29074e5aa  awam/src/lib/tier-guard.test.ts
 e56d74d42b79649fea7426b7949371426da6008387db7f03f6e95fa0e36b989c  awam/src/lib/tier-isolation.test.ts
@@ -991,7 +994,7 @@ db4fc416dd90a6c58baeef7d849ce14b433f2263a11f8588532632605fa0b3ab  founder/src/ro
 2e695c0aaa11b67e33f4f52abd20a863458038b4468a9871c1d7602008cf39de  awam/src/routes/app.import.tsx
 6308297aedeb90c49b7ecb01d18f1e1a4f3d04660f428e05b972b970be05d1c2  awam/src/routes/app.index.tsx
 c9b1ed2ec8c5e60287fe0d7c2e48d8b5a99d8fc3b1f98ada4067807fdcdf1b95  awam/src/routes/app.integrations.tsx
-59c61ab009b005eae1de4ebef160f7a101403e9db81f11194e0fc4c10a6aaeb9  awam/src/routes/app.mail.$folder.$threadId.tsx
+e188e8d8039865855ad87d90bbdfca26f4574259a5b403d47c3b4a81671f54b8  awam/src/routes/app.mail.$folder.$threadId.tsx
 c9ee76cdaeba078e740eeb63e412c6cb5af0534fd6770cb7b44a36d8e6394733  awam/src/routes/app.mail.$folder.index.tsx
 f21adcce5a1b1e1a4153331269b2c06d5c6870715cc99dfc1227cf130cf70f50  awam/src/routes/app.mail.$folder.tsx
 ecb5467a811097e049c7f1373258956f70df3145ed3723abe7ddb20268215625  awam/src/routes/app.mail.index.tsx

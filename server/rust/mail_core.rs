@@ -252,6 +252,47 @@ pub struct Msg<'a> {
 }
 
 /// Mirrors sendmail.ts buildMessage() byte for byte (ASCII names), so Brain's fallback and Rust give identical mail.
+/// THREAD LAW (his 23 Dec 2026 07:06 word, every package): a reply names the mail it answers (RFC 5322 section 3.6.4), so the other
+/// side (Gmail, Outlook, Zoho) keeps it in the SAME conversation. A stored id is the bare form (no angle brackets, like the deliver code);
+/// anything with a space, a line break or angle brackets inside is refused, so a header can never be injected.
+pub fn clean_msg_id(s: &str) -> Option<String> {
+    let t = s.trim().trim_start_matches('<').trim_end_matches('>').trim();
+    if t.is_empty() || t.len() > 250 || !t.contains('@') {
+        return None;
+    }
+    if t.chars().any(|c| c.is_whitespace() || c.is_control() || c == '<' || c == '>' || c == '"' || c == ',') {
+        return None;
+    }
+    Some(t.to_string())
+}
+
+/// Puts In-Reply-To and References right under the Message-ID line of a built message. References keeps the first id and the
+/// newest ones (at most 20 in all, as mail programs do); a message with no thread ids comes back byte for byte.
+pub fn thread_headers(data: &str, in_reply_to: Option<&str>, references: &[String]) -> String {
+    let irt = in_reply_to.and_then(clean_msg_id);
+    let mut refs: Vec<String> = references.iter().filter_map(|r| clean_msg_id(r)).collect();
+    refs.dedup();
+    if refs.len() > 20 {
+        let first = refs[0].clone();
+        let tail: Vec<String> = refs[refs.len() - 19..].to_vec();
+        refs = std::iter::once(first).chain(tail).collect();
+    }
+    if irt.is_none() && refs.is_empty() {
+        return data.to_string();
+    }
+    let head_end = data.find("\r\n\r\n").unwrap_or(data.len());
+    let Some(pos) = data[..head_end].find("Message-ID: <") else { return data.to_string() };
+    let line_end = match data[pos..head_end].find("\r\n") { Some(e) => pos + e, None => head_end };
+    let mut add = String::new();
+    if let Some(i) = &irt {
+        add.push_str(&format!("\r\nIn-Reply-To: <{i}>"));
+    }
+    if !refs.is_empty() {
+        add.push_str(&format!("\r\nReferences: {}", refs.iter().map(|r| format!("<{r}>")).collect::<Vec<_>>().join(" ")));
+    }
+    format!("{}{}{}", &data[..line_end], add, &data[line_end..])
+}
+
 pub fn build_message(m: &Msg) -> String {
     let from_h = match m.from_name.filter(|n| !n.trim().is_empty()) {
         Some(n) => format!("{} <{}>", display_name(n), m.from),
@@ -946,5 +987,26 @@ mod tests {
         assert_eq!(unknown_rcpt_words(&rf), "This address does not exist: x@anexomail.com. Check the spelling and try again.");
         assert_eq!(bounce_reason("552 5.2.2 mailbox full"), "This mailbox is full.");
         assert_eq!(bounce_reason("554 5.7.1 nope"), "The receiving server refused it.");
+    }
+
+    #[test]
+    fn thread_law_reply_names_the_mail_it_answers() {
+        let to = vec!["a@b.com".to_string()];
+        let m = Msg { from: "x@anexomail.com", from_name: None, to: &to, cc: &[], reply_to: None, subject: "Re: Hi", text: "ok", html: None,
+                      message_id: "new1@anexomail.com", date: "Wed, 23 Dec 2026 01:02:03 GMT", boundary: "b" };
+        let base = build_message(&m);
+        assert_eq!(thread_headers(&base, None, &[]), base);
+        let refs = vec!["<root@gmail.com>".to_string(), "mid@anexomail.com".to_string()];
+        let out = thread_headers(&base, Some("<mid@anexomail.com>"), &refs);
+        assert!(out.contains("Message-ID: <new1@anexomail.com>\r\nIn-Reply-To: <mid@anexomail.com>\r\nReferences: <root@gmail.com> <mid@anexomail.com>\r\nDate:"));
+        assert!(thread_headers(&base, Some("evil@x.com>\r\nBcc: z@z.com"), &[]) == base);
+        assert_eq!(clean_msg_id("<a b@c>"), None);
+        assert_eq!(clean_msg_id(" <id@x.com> "), Some("id@x.com".to_string()));
+        let many: Vec<String> = (0..30).map(|i| format!("m{i}@x.com")).collect();
+        let o = thread_headers(&base, None, &many);
+        assert!(o.contains("References: <m0@x.com> <m11@x.com>") && o.contains("<m29@x.com>\r\nDate:"));
+        assert!(!o.contains("<m10@x.com>"));
+        let body_part = &o[o.find("\r\n\r\n").unwrap()..];
+        assert_eq!(body_part, &base[base.find("\r\n\r\n").unwrap()..]);
     }
 }

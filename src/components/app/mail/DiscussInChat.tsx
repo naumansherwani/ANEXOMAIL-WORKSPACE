@@ -1,3 +1,4 @@
+import { isParked } from "@/lib/coming-soon-pure";
 import { useNavigate } from "@tanstack/react-router";
 import { MessageSquare, Users } from "lucide-react";
 import { useState } from "react";
@@ -14,7 +15,7 @@ import { notify } from "@/lib/notify";
  * conversation (existing link is reused, never duplicated). Presence check
  * tells the truth about who on the thread can actually be reached in chat.
  */
-export function DiscussInChat({
+function DiscussInChatLive({
   threadId,
   subject,
   participants,
@@ -92,4 +93,11 @@ export function DiscussInChat({
       {people ? <span className="text-[11px] text-muted-foreground">{people}</span> : null}
     </span>
   );
+}
+
+/** While ANEXOChat is parked (Coming soon) a mail thread shows no chat button: a button that leaves the mail for a page that says
+ *  "coming soon" is a dead end (found live 23 Dec 2026). The working component above comes back by itself when the product is un-parked. */
+export function DiscussInChat(props: Parameters<typeof DiscussInChatLive>[0]) {
+  if (isParked("anexochat")) return null;
+  return <DiscussInChatLive {...props} />;
 }

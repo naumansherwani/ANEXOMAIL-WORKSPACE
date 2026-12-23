@@ -96,6 +96,33 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 .mxv3 .mxv3-rows .sticky{background:rgba(10,23,48,.92)}
 .mxv3 .mxv3-read{display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .mxv3 .mxv3-read>*{min-height:0}
+/* the subject of an open mail is always readable (found live 23 Dec 2026: the action buttons squeezed it to "A..."): the subject takes its own line, the actions the next */
+.mxv3 .mxv3-read .sticky.top-0>.min-w-0.flex-1{flex:1 1 60%;min-width:min(100%,260px)}
+.mxv3 .mxv3-read .sticky.top-0>.min-w-0.flex-1>h2{white-space:normal;overflow:visible;text-wrap:balance;font-size:15px;line-height:1.3}
+.mxv3 .mxv3-read .sticky.top-0>.order-last{order:9;flex:1 1 100%;width:100%;max-width:100%;margin-left:0}
+/* OPEN READER (his 23 Dec 2026 07:13 word: "Microsoft jaisa khula khula, ghuta huwa nahi"): one calm toolbar line, flat messages
+   divided by a thin line instead of boxes inside boxes, more air, the newest mail open and the rest one line (Gmail view). */
+.mxv3 .mxv3-read .sticky.top-0{padding:14px 22px 10px;gap:8px 12px;background:rgba(8,16,36,.92)}
+.mxv3 .mxv3-read .sticky.top-0>.order-last button{border-color:transparent!important;background:transparent!important;
+  min-height:34px;padding:6px 10px!important;border-radius:9px;font-size:12px!important;font-weight:550!important;color:var(--dim)!important;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mxv3 .mxv3-read .sticky.top-0>.order-last button:hover{background:rgba(95,168,255,.1)!important;color:var(--fg)!important}
+.mxv3 .mxv3-read .sticky.top-0>.order-last button svg{margin:0!important;width:15px;height:15px}
+.mxv3 .mxv3-read .sticky.top-0>.order-last button br{display:none}
+.mxv3 .mxv3-read>div>div.flex.flex-col.gap-ax-4{padding:18px 26px 28px;gap:10px;max-width:980px}
+.mxv3 .mxv3-read section.ax-plane{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 0 6px!important;
+  border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:18px 2px 20px!important;border-bottom:1px solid var(--line)!important;backdrop-filter:none!important}
+.mxv3 .mxv3-read article[data-ax-msg] header{align-items:center}
+.mxv3 .mxv3-read article[data-ax-msg] header>div:first-child{width:38px;height:38px;font-size:14px}
+.mxv3 .mxv3-read article[data-ax-msg] header span.text-\[13px\]{font-size:14.5px}
+.mxv3 .mxv3-read article[data-ax-msg] p.ml-11{margin-left:50px}
+.mxv3 .mxv3-read article[data-ax-msg] p.whitespace-pre-wrap{font-size:14.5px;line-height:1.65;max-width:72ch}
+.mxv3 .mxv3-read [data-ax-msg-line]{padding:12px 4px;border-color:var(--line)}
+.mxv3 .mxv3-read [data-ax-msg-line]:hover{background:rgba(95,168,255,.06)}
+.mxv3 .mxv3-read [data-ax-older]{color:var(--pri3);border-color:var(--line)}
+.mxv3 .mxv3-read iframe[data-ax-mail-dark="0"]{border-radius:12px;border:1px solid var(--line)}
 .mxv3 .mxv3-idle{margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px;text-align:center;color:var(--dim)}
 .mxv3 .mxv3-idle b{color:var(--fg);font-size:15px}
 .mxv3 .mxv3-idle svg{width:28px;height:28px;color:var(--pri2)}

@@ -12,7 +12,7 @@ src/components/ui/sheet.tsx bcde440d4e49c1cf
 src/routes/__root.tsx 5d470e3e4f5fec24
 src/styles.css 0eb65584375745df
 src/routes/app.mail.$folder.tsx f21adcce5a1b1e1a
-src/routes/app.mail.$folder.$threadId.tsx 59c61ab009b005ea
+src/routes/app.mail.$folder.$threadId.tsx e188e8d803986585
 src/components/app/dashboard/InstallHint.tsx 348bffc1d47931c9
 src/components/ui/button.tsx 4d345b4c863b01a2
 src/routes/app.calendar.tsx c5b7a5a9e8673c44
@@ -101,7 +101,7 @@ src/components/app/migrate/ImportMailPage.tsx 1142ff3adc903f76
 src/routes/app.import.tsx 2e695c0aaa11b67e
 src/components/app/mail/MailRail.tsx eda8d0cd4b40e77b
 src/components/app/mail/InlineReply.tsx 0e7651daf97547dc
-src/components/app/mail/SafeMailBody.tsx 7a4300d05d51dc7e
+src/components/app/mail/SafeMailBody.tsx f30803f3afb9dd47
 src/lib/domains.ts 052e23e095640358
 public/sw.js 048374b66d00be5f
 src/lib/auth.tsx d877b5e41b7fb816
@@ -125,7 +125,7 @@ docs/cursor-work/server/manifest-verify.py f6fa4b721cbac19a
 src/components/app/HScroll.tsx e34a9413af2e25dd
 docs/cursor-work/BASIC-AUDIT-DONE.md 7259bb42cd3a136a
 docs/cursor-work/PROMISES.md 5684f6a751539c8b
-docs/cursor-work/founder/founder-commands.md d1b3fc5756c4605c
+docs/cursor-work/founder/founder-commands.md 2c986f570700cc78
 docs/anexomail-blueprint.md 97689fb3af84ce36
 docs/cursor-work/sql/E41_family_real_buyer.sql 873a7d13e52dc033
 docs/cursor-work/sql/E42_device_hash_hmac.sql 892a20721ba0de61
@@ -152,7 +152,7 @@ server/lib/integrity-gate.ts 75eb8055b4ecea7a
 server/lib/integrity-gate.test.ts 8f81747a891799a5
 server/index.ts 568f1199cdd0e155
 docs/cursor-work/HASHING.md 7e3f58397354e64d
-docs/cursor-work/DONE-DO-NOT-REPEAT.md 06396d2c797fec03
+docs/cursor-work/DONE-DO-NOT-REPEAT.md 95ad3388ea6c1c6d
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.py c660dca5d11b2ee2
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.service b29bc51a08f2447c
 docs/cursor-work/server/integrity-purge/anexomail-integrity-notify.timer 9afdcdbbb8f78ff9
@@ -245,7 +245,7 @@ src/routes/app.tsx 3a72636b560b9be1
 docs/cursor-work/server/login-probe.sh a320f864fb1fa0cd
 server/rust/main.rs 60374b4258f93268
 docs/cursor-work/server/rust-auth-harden.sh 85ba95f7e15967be
-docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md f9efcf1af693f45e
+docs/cursor-work/CLAUDE-CHAT-CONTEXT-WITH-FOUNDER-NAUMAN-SHERWANI.md 6a68bc8d35b28c96
 docs/cursor-work/server/jwt-life-probe.sh 5d7822d754849e83
 src/lib/time-grid.ts 67225ce68bd76f30
 src/lib/time-grid.test.ts 27f58c1aac704716
@@ -268,8 +268,8 @@ docs/cursor-work/server/rust-passkey-install.sh 04d5d4860c177142
 server/routes/auth-passkey.test.ts 9c5227558359a871
 docs/cursor-work/server/brain_passkey_harden.py 6a26723d89bacc63
 docs/cursor-work/server/brain-passkey-harden-install.sh b1b5af51f20048a3
-server/rust/mail_core.rs 9ee817d0d833d8fa
-server/rust/mail_glue.rs 33691891f62fb7be
+server/rust/mail_core.rs 80a3e6155df8b851
+server/rust/mail_glue.rs 64683e2c1fdaaeb5
 docs/cursor-work/server/mail_patch.py 56f903f646d0bb9a
 docs/cursor-work/server/rust-mail-install.sh cca592fe723c5f4e
 docs/cursor-work/server/mail-proof.py 66c85ca34b19741e
@@ -913,7 +913,7 @@ docs/claude/founder/FOUNDER-CRYPTO-FINAL-28OCT.md 5e01d40d67b68003
 docs/cursor-work/sql/CHECK_E103.sql 9bd95a45d1ed000c
 docs/cursor-work/sql/E103_founder_actions_english.sql 935321111246e369
 src/components/site/FounderBar.tsx 106c2790be9d0958
-docs/claude/founder/PULL-COMMANDS.md d566e7eac5e55357
+docs/claude/founder/PULL-COMMANDS.md 09c77d2667f1fb92
 src/routes/founderlogin.tsx 2146604b56bdedaf
 docs/claude/FOUNDER-FEATURE-MAP-28OCT.md 62746301d78c6cd5
 docs/claude/FOUNDER-ADVANCED-FEATURES-28OCT.md ec4d51424905581d
@@ -946,7 +946,7 @@ founder-web/src/fonts/Inter-Medium.woff2 c8f84bf00cbd6136
 founder-web/src/fonts/Inter-Regular.woff2 21d73733fb1fbfe6
 founder-web/src/fonts/Inter-SemiBold.woff2 43443e801ec3cb75
 docs/cursor-work/server/rules-gate.py c213d6459abd9548
-CLAUDE.md 43b3638676512303
+CLAUDE.md 80593b96dd6b77ca
 docs/claude/FOUNDER-KILLER-FEATURES-28OCT.md 9273a2bfb9183f48
 founder-web/src/cinema.css 9c40a5762890522b
 docs/claude/FOUNDER-BRIDGE-VS-DASHBOARD-28OCT.md 9dbae25b3c61c93d
@@ -1028,7 +1028,7 @@ server/founder/src/ledger.rs 7b089b4c149de768
 server/rust/merkle_core.rs 10a8a9caa5aa4b73
 anexochat/docs/anexochat-blueprint-original.md ba6c31517ce290e1
 docs/claude/TECH-CHART-01NOV.md 2aa5e895be35f234
-docs/claude/DONE-DO-NOT-REPEAT.md d568c07a22e5571c
+docs/claude/DONE-DO-NOT-REPEAT.md 32a1488f53f13f11
 docs/cursor-work/sql/CHECK_E113.sql ac2a10b397d6d386
 docs/cursor-work/sql/E113_founder_settings_timemachine.sql f685f2dd91178faf
 docs/claude/FOUNDER-SETTINGS-CENTER-DECISION-01NOV.md 85e4f353d235720f
@@ -1063,7 +1063,7 @@ docs/cursor-work/sql/CHECK_E119.sql 8a79e357ded727d0
 src/components/app/CommandPalette.tsx 3a7332f2e6676ff9
 src/lib/dashboard.ts 66e8a7d64fa8e599
 src/routes/app.admin.addresses.tsx cb8efe1f397d00f0
-docs/claude/BLUEPRINT-ABC-01NOV.md 5a02397d4c270838
+docs/claude/BLUEPRINT-ABC-01NOV.md 2c884ee3f4ec9107
 docs/cursor-work/sql/E122_founder_seal_interval.sql be0edb2538f82051
 docs/cursor-work/sql/CHECK_E122.sql d10212a8dfda8472
 founder-web/src/routes.test.ts 0362c3362d282a60
@@ -1114,8 +1114,8 @@ src/components/app/chat/ConversationTruthBar.tsx b7b441822de6d0f4
 src/components/app/chat/MessageTruth.tsx d5502068f3de0d66
 src/components/app/crm/CrmCapture.tsx efcfd6ae5ca00ac3
 src/components/app/dashboard/DashboardCard.tsx 9a4b34aa06181cea
-src/components/app/mail/DiscussInChat.tsx 59d008f660cada86
-src/components/app/mail/QuoteInChat.tsx b7b0f204cb98db65
+src/components/app/mail/DiscussInChat.tsx 74f0c24a0deb806f
+src/components/app/mail/QuoteInChat.tsx af884b5918f3a459
 src/components/app/mail/ThreadRescue.tsx a4d6b233125e038e
 src/components/app/work/PromiseInbox.tsx bfd56f38856dfafd
 src/lib/copy-guard.test.ts 8cd78e30a2d60354
@@ -1173,7 +1173,7 @@ eslint.config.js 7880b13681af1ac1
 bunfig.toml 95aa208a2e288cb8
 .prettierignore d139089165db2bf8
 lanes/FOUNDER-INDEX.md 7ad0448ed409c76f
-lovable-gold/MANIFEST.sha256 8e4100f324aa6a2d
+lovable-gold/MANIFEST.sha256 43713f0ad6970268
 lovable-gold/awam/server/routes/auth.ts 6d3f02858729d31e
 lovable-gold/awam/src/lib/kernel/kernel.test.ts 15ef13d655f4121f
 lovable-gold/awam/src/lib/kernel/pin.gen.ts 21f0c9d1639ddf48
@@ -1187,12 +1187,12 @@ founder-web/src/passkey_pure.ts 18c84406d0b26eb9
 server/founder/src/passkey.rs 65df0164630cedb2
 server/rust/j3_action_vectors.json d90c898ebb69d9ea
 web-wasm/src/action.rs eda7722b529a2887
-lanes/ALL-FILES.csv 188304b3390b50d6
-lanes/awam.txt bdbbaafa039adfc2
+lanes/ALL-FILES.csv 1796bceb84d5c419
+lanes/awam.txt f21913151f95b200
 lanes/docs.txt ac89cf4876b92a09
 lanes/founder.txt f94829243d49c259
 lanes/shared.txt 95d85b8336853732
-lovable-gold/README.md 21134fa5acb3c514
+lovable-gold/README.md 34cb2026fe98cb3c
 docs/claude/FOUNDER-FLARE-J6-RESEARCH-03NOV.md 5e65d9f84cbbc643
 docs/cursor-work/sql/CHECK_E140.sql 0aa343c84820214f
 docs/cursor-work/sql/E140_founder_flare_push.sql 3c95ae9963ebd5bf
@@ -1255,10 +1255,10 @@ docs/cursor-work/sql/E162_founder_dbsc_hybrid_pq.sql 33cb2dc2244947e1
 docs/cursor-work/sql/CHECK_E162.sql 580f0ee0bd152f1f
 server/founder/src/mldsa.rs 4f64ed54eebca2aa
 server/founder/src/dbsc.rs be6b0642f9e0d42d
-docs/claude/tech-contracts/CURRENT.md 3dcfd887f7c15019
-docs/claude/RESUME-POINT.md 8282c71a9c8a6521
+docs/claude/tech-contracts/CURRENT.md 09ea2c92d5978b86
+docs/claude/RESUME-POINT.md 3ad54526a5c6f6cb
 docs/claude/SQL-ORDER-E1-E160.md a22f85baaf08e344
-docs/claude/TECH-LAW-GATE.json b1f4903e3f708e40
+docs/claude/TECH-LAW-GATE.json 4b93bb3b5692d743
 docs/cursor-work/sql/CHECK_E164.sql ee63c38fb8533b78
 docs/cursor-work/sql/E164_founder_device_proofkeys.sql 60ed810ecd40fac1
 founder-web/src/devicekey.ts 874b48f2572e3ac1
@@ -1303,7 +1303,7 @@ src/routes/app.org.tsx c3a1f12a640bb274
 src/routes/app.org.emoji.tsx 5e67debe0e952f25
 docs/claude/AWAM-D4-CLOSE-AND-ORDER-20NOV.md 8d26521fef810323
 docs/claude/QC2-PLAN-20NOV.md 963486e05ceb310e
-docs/claude/state/WORKING-NOW.md f0696f3e8c416416
+docs/claude/state/WORKING-NOW.md 06770b75a4d8eba6
 docs/claude/PHASE-NOW.md 54798ad777c387dc
 docs/cursor-work/sql/E194_founder_mail_signatures_snippets.sql 77d359c553335cc3
 docs/cursor-work/sql/CHECK_E194.sql 677ed0aa9fed057f
@@ -1312,7 +1312,7 @@ server/founder/src/fmail_rich_ep.rs ad8e7243fdc1cbb3
 server/founder/src/fmail_mime.rs 1dc561dbd4284236
 docs/claude/QC3-PLAN-20NOV.md 36e90328e2420dae
 src/components/app/compose/emoji/sticker_toggle.test.ts d7f01cfe9262756b
-lanes/lovable-awam.txt c0108d3ecb266e1a
+lanes/lovable-awam.txt 2f1bc780e57be72f
 lanes/lovable-founder.txt fed4cf55e1a215b6
 docs/claude/anexomail-command-center/admin-desk/state/WORKING-NOW.md 6795487786c7aab5
 docs/claude/anexomail-command-center/admin-desk/state/REMINDERS.md 7779167a721c53ba
@@ -1432,9 +1432,9 @@ founder-web/src/desk/kernel/anexomail_desk_kernel_bg.wasm.d.ts 1f9ca8b81b9b11ac
 docs/claude/VAULT-CARBON-COPY-MAP.md 783d503efe519371
 server/founder/src/keylog_pq.rs a4523a542bff0da3
 docs/claude/anexomail-command-center/admin-desk/scripts/desk-vault-look.sh bf595a1c6ea2254d
-docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md c5d9ad6dfc20d50b
-docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md e91ee3000201b1ef
-admin-desk/ALL-PHASES-IN-ORDER-24NOV.md e91ee3000201b1ef
+docs/claude/BLUEPRINT-SOURCE-OF-TRUTH-LAW-01DEC.md bc9fc6cef7f7f989
+docs/claude/anexomail-command-center/admin-desk/ALL-PHASES-IN-ORDER-24NOV.md 21adcd7f8df94c0e
+admin-desk/ALL-PHASES-IN-ORDER-24NOV.md 21adcd7f8df94c0e
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-timing.sh a13f917cf787bf4c
 docs/cursor-work/server/ckpt.sh 3ae31bda4438f5ca
 docs/cursor-work/server/hooks/post-commit 279fcaebd6c1acb6
@@ -1455,7 +1455,7 @@ docs/claude/anexomail-command-center/admin-desk/sql/AD06d.sql 412f0dc403a84c7a
 admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
 docs/claude/anexomail-command-center/admin-desk/scripts/y6-cleanup.sh ace8c050053c3ea3
 founder-web/dist/kernel/anexo-kernel-0.26.0.wasm a8c2ab2760910cfc
-docs/claude/WORKING-NOW.md 0c2fd4ea64734103
+docs/claude/WORKING-NOW.md adcfd36edef60c19
 docs/cursor-work/server/livewire-facts.sh 1e8541da952126ef
 docs/cursor-work/server/livewire-1-prepare.sh 649d2c71818e1f37
 docs/cursor-work/server/livewire-2-register.sh fc6e617793aa653c
@@ -1662,7 +1662,7 @@ src/components/app/compose/LockSwitch.tsx 475085af2de2b263
 src/components/app/mail/LockedMailBody.tsx aa88092474aeecac
 src/components/app/mail/max/MaxMailbox.tsx 9796c3a4a91053c3
 src/components/app/mail/max/MaxSubscriptions.tsx 8fedef046abc5d78
-src/components/app/mail/max/max-mailbox-css.ts 9155ed8018199685
+src/components/app/mail/max/max-mailbox-css.ts b9397500eaefe8b2
 src/components/app/mail/max/max-mailbox-screen.test.ts ec102a0919d3abff
 src/lib/compose-lock.ts d7a7d5f38074d5cb
 src/lib/mail-device-key.ts 5c0d10fe2c1612c8
@@ -1699,3 +1699,6 @@ src/lib/compose-lock-empty.test.ts 603928bfa97fed8f
 src/lib/page-heading-ids.test.ts c83046011e88d640
 src/lib/mail-folder-words.ts d8de832eefefc653
 src/lib/mail-folder-words.test.ts a590a8a892365f45
+src/lib/mail-read-pure.ts 1567f08a84de0009
+src/lib/mail-read-pure.test.ts 21628b2ee114f368
+src/lib/thread-no-dead-chat.test.ts a395aaffb28fae7b

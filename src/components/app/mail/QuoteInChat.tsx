@@ -1,3 +1,4 @@
+import { isParked } from "@/lib/coming-soon-pure";
 import { Quote } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ import { notify } from "@/lib/notify";
  * usi message id + mail thread + selected text ka SHA256 seal likhta hai.
  * Selection na ho to button disabled — koi text invent nahi hota.
  */
-export function QuoteInChat({
+function QuoteInChatLive({
   threadId,
   mailMessageId,
   containerRef,
@@ -126,4 +127,11 @@ export function QuoteInChat({
       {busy ? "Quoting…" : selected ? `Quote in chat (${selected.length})` : "Quote in chat"}
     </button>
   );
+}
+
+/** While ANEXOChat is parked (Coming soon) a mail thread shows no chat button: a button that leaves the mail for a page that says
+ *  "coming soon" is a dead end (found live 23 Dec 2026). The working component above comes back by itself when the product is un-parked. */
+export function QuoteInChat(props: Parameters<typeof QuoteInChatLive>[0]) {
+  if (isParked("anexochat")) return null;
+  return <QuoteInChatLive {...props} />;
 }

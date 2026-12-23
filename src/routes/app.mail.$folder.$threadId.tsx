@@ -1,7 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
-import { ArrowLeft, MailOpen, Paperclip, X } from "lucide-react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ChevronsUpDown, MailOpen, MoreHorizontal, Paperclip, X } from "lucide-react";
 
 import { HScroll } from "@/components/app/HScroll";
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
@@ -24,6 +24,7 @@ import { useCancelScheduled } from "@/lib/compose";
 import { AttachmentChip } from "@/components/app/files/AttachmentChip";
 import { notify } from "@/lib/notify";
 import { ZoomButtons } from "@/components/app/ZoomButtons";
+import { collapsedPreview, conversationRows, splitQuotedText } from "@/lib/mail-read-pure";
 import { READ_ZOOM, useStoredStep } from "@/lib/zoom-prefs";
 
 export const Route = createFileRoute("/app/mail/$folder/$threadId")({
@@ -167,9 +168,8 @@ function ThreadPage() {
 
       <div className="flex flex-col gap-ax-4 p-ax-5">
         <ThreadInsights threadId={thread.id} />
-        {thread.messages.map((message) => (
-          <MailMessage key={message.id} message={message} threadId={thread.id} />
-        ))}
+        {/* THREAD LAW (his 23 Dec 2026 07:06 + 07:13 words): Gmail conversation view, every package. */}
+        <Conversation messages={thread.messages} threadId={thread.id} />
 
         <ThreadNote threadId={thread.id} />
 
@@ -230,21 +230,144 @@ function msgInitial(name: string | null | undefined, addr: string | null | undef
   return ((name ?? addr ?? "?").trim()[0] ?? "?").toUpperCase();
 }
 
+/** Gmail conversation view: the newest mail open, the earlier ones one line each, a long middle folded, Expand all. */
+function Conversation({ messages, threadId }: { messages: MailThread["messages"]; threadId: string }) {
+  const [opened, setOpened] = useState<ReadonlySet<number>>(() => new Set());
+  const [all, setAll] = useState(false);
+  const toggle = (i: number) =>
+    setOpened((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  const rows = conversationRows(messages.length, opened, all);
+  return (
+    <section className="flex flex-col" data-ax-conversation="1" aria-label="Conversation">
+      {messages.length > 1 ? (
+        <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <span>
+            {messages.length} messages in this conversation
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setAll((v) => !v);
+              setOpened(new Set());
+            }}
+            className="ax-focus ax-press inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium hover:bg-muted hover:text-foreground"
+          >
+            <ChevronsUpDown className="size-3.5" aria-hidden="true" />
+            {all ? "Collapse all" : "Expand all"}
+          </button>
+        </div>
+      ) : null}
+      {rows.map((row) => {
+        if (row.kind === "older") {
+          return (
+            <button
+              key={`older-${row.from}`}
+              type="button"
+              data-ax-older="1"
+              onClick={() => setAll(true)}
+              className="ax-focus my-1 flex items-center gap-3 border-y border-border/60 px-1 py-2 text-left text-[12px] font-semibold text-primary hover:bg-muted/40"
+            >
+              <span className="grid size-7 place-items-center rounded-full border border-border text-[11px]">{row.count}</span>
+              {row.count} older messages
+            </button>
+          );
+        }
+        const message = messages[row.index]!;
+        if (row.kind === "line") {
+          return (
+            <button
+              key={message.id}
+              type="button"
+              data-ax-msg-line="1"
+              onClick={() => toggle(row.index)}
+              className="ax-focus group flex w-full items-center gap-3 border-b border-border/60 px-1 py-2.5 text-left hover:bg-muted/30"
+            >
+              <span
+                aria-hidden="true"
+                className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${msgAvatarPalette(message.from_address)}`}
+              >
+                {msgInitial(message.from_name, message.from_address)}
+              </span>
+              <span className="w-40 shrink-0 truncate text-[13px] font-semibold text-foreground">
+                {message.from_name ?? message.from_address}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">
+                {collapsedPreview(message.body_text, message.body_html)}
+              </span>
+              <span className="shrink-0 text-[11px] text-muted-foreground/70">{mailWhen(message.sent_at).split(" (")[0]}</span>
+            </button>
+          );
+        }
+        const canClose = !all && row.index !== messages.length - 1;
+        return (
+          <MailMessage
+            key={message.id}
+            message={message}
+            threadId={threadId}
+            {...(canClose ? { onCollapse: () => toggle(row.index) } : {})}
+          />
+        );
+      })}
+    </section>
+  );
+}
+
+/** Plain text with Gmail "Show trimmed content": the quoted earlier mail stays behind three dots until pressed. */
+function TrimmedText({ text }: { text: string | null }) {
+  const [show, setShow] = useState(false);
+  const { main, quoted } = splitQuotedText(text);
+  return (
+    <div className="mt-ax-3">
+      <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-foreground">{main}</p>
+      {quoted ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            aria-expanded={show}
+            title={show ? "Hide trimmed content" : "Show trimmed content"}
+            className="ax-focus ax-press mt-2 inline-grid h-6 w-9 place-items-center rounded-md bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <MoreHorizontal className="size-4" aria-hidden="true" />
+            <span className="sr-only">{show ? "Hide trimmed content" : "Show trimmed content"}</span>
+          </button>
+          {show ? (
+            <p className="mt-2 whitespace-pre-wrap border-l-2 border-border pl-3 text-[12.5px] leading-relaxed text-muted-foreground">
+              {quoted}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /** Ek mail message — body + Phase 29 "Quote in chat" (selected text par). */
 function MailMessage({
   message,
   threadId,
+  onCollapse,
 }: {
   message: MailThread["messages"][number];
   threadId: string;
+  /** Gmail: click the header of an open earlier mail to fold it back into one line. */
+  onCollapse?: () => void;
 }) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const cancel = useCancelScheduled();
   // Lambi schedule ki hui mail (abhi nikli nahi) ko roka ja sake: pehle sirf 30s ke Undo toast se hota tha.
   const pending = Boolean(message.scheduled_at && new Date(message.scheduled_at).getTime() > Date.now());
   return (
-    <article className="ax-plane rounded-2xl p-ax-5">
-      <header className="flex items-start gap-3">
+    <article className="ax-plane rounded-2xl p-ax-5" data-ax-msg="1">
+      <header
+        className={`flex items-start gap-3${onCollapse ? " cursor-pointer" : ""}`}
+        {...(onCollapse ? { onClick: (e: MouseEvent) => { if (!(e.target as HTMLElement).closest("button,a")) onCollapse(); }, title: "Collapse this message" } : {})}
+      >
         {/* Sender avatar */}
         <div
           aria-hidden="true"
@@ -301,9 +424,7 @@ function MailMessage({
           // Bahar ki HTML kabhi app ke page mein seedha nahi: band dabba (koi script nahi, tracking images default band).
           <SafeMailBody html={message.body_html} />
         ) : (
-          <p className="mt-ax-3 whitespace-pre-wrap text-[13px] leading-relaxed text-foreground">
-            {message.body_text}
-          </p>
+          <TrimmedText text={message.body_text} />
         )}
       </div>
 
