@@ -1,0 +1,84 @@
+<title>Max micro polish</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600&display=swap">
+<style>
+:root{--ground:#060B19;--ground2:#0A1530;--pane:rgba(10,23,48,.66);--line:rgba(143,184,255,.13);--line2:rgba(143,184,255,.24);
+--fg:#E8EEF9;--mute:#A9BAD6;--faint:#6F86AE;--sky:#5FA8FF;--ice:#9CCBFF;--amber:#FFAA46;--ok:#5FD3A2;--warn:#FFB65C;--bad:#FF7A7A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 15% -10%,#0F3460 0,transparent 60%),radial-gradient(700px 400px at 100% 110%,rgba(74,58,154,.18),transparent 60%),var(--ground);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:600 15px Montserrat,Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--ice);margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 28px;max-width:70ch}
+h2{font-size:17px;font-weight:600;margin:32px 0 6px;letter-spacing:-.01em}
+.why{color:var(--mute);font-size:13px;margin:0 0 14px;max-width:70ch}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--pane);backdrop-filter:blur(10px);overflow:hidden;min-width:0}
+.cap{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.tag{font:600 10px Inter;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 8px;border:1px solid var(--line2)}
+.tag.old{color:var(--faint)}.tag.new{color:var(--amber);border-color:rgba(255,170,70,.45)}
+.body{padding:16px}
+/* calendar bar, copied from TimeBar.tsx classes */
+.bar{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 12px;min-width:0}
+.bar.old{gap:8px}.bar.new{gap:12px}
+.clock{display:inline-flex;height:28px;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;border:1px solid var(--line2);background:rgba(15,35,71,.6);padding:0 10px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.clock i{width:6px;height:6px;border-radius:50%;background:#ef4444;animation:p 1.6s infinite}
+.clock span{font-weight:400;color:var(--mute)}
+@keyframes p{50%{opacity:.35}}
+.globe{display:inline-grid;place-items:center;border-radius:999px;color:var(--mute);border:1px solid transparent}
+.bar.old .globe{width:24px;height:24px;margin-top:3px;box-shadow:0 0 0 3px rgba(95,168,255,.18)}
+.bar.new .globe{width:28px;height:28px;border-color:var(--line2);background:rgba(15,35,71,.4)}
+.bar.new .globe:hover{color:var(--fg);border-color:var(--sky)}
+.fmt{margin-left:auto;display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;font-size:11px}
+.fmt b{padding:3px 9px;font-weight:600;color:var(--mute)}.fmt b.on{background:rgba(95,168,255,.18);color:var(--fg)}
+.grid{height:120px;background:repeating-linear-gradient(180deg,transparent 0 29px,var(--line) 29px 30px)}
+.measure{font-size:12px;color:var(--faint);padding:10px 16px}
+/* ownership proof */
+.sec-t{font-size:15px;font-weight:600;margin:0 0 10px}
+.blank{height:88px}
+.empty{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:1px dashed var(--line2);border-radius:16px;padding:16px 18px;color:var(--mute);font-size:13px}
+.empty svg{flex:none;color:var(--ice)}
+.empty a{color:var(--sky);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.empty a:hover{text-decoration:underline}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{border-radius:16px;border:1px solid rgba(95,211,162,.4);background:rgba(95,211,162,.05);padding:14px}
+.tile b{font-size:13px}.tile em{font-style:normal;font-size:11px;color:var(--ok);margin-left:6px}
+.tile p{margin:6px 0 0;color:var(--mute);font-size:12px}
+.note{margin-top:28px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--mute);font-size:13px}
+.note b{color:var(--fg)}
+</style>
+<div class="wrap">
+<h1>Business Max</h1>
+<p class="lead">Do chhote sudhaar, aap ke Max ke asli rangon mein. Har jagah baayein "Aaj" (jaisa live hai), daayein "Naya". Baqi kuch nahi badla.</p>
+
+<h2>1. Calendar: ghari ke saath globe button</h2>
+<p class="why">Live naap: ghari aur globe ke beech 8px tha, aur globe 24px ka ho kar 3px neeche baitha tha, is liye us ka ghera ghari se takrata dikhta tha. Naya: faasla 12px (4px zyada), globe bhi 28px ka, ghari ki seedh mein.</p>
+<div class="pair">
+ <div class="card"><div class="cap"><span class="tag old">Aaj</span> Calendar ka upar wala hissa</div>
+  <div class="bar old"><span class="clock"><i></i>1:30:35 AM <span>Karachi</span></span>
+   <span class="globe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+   <span class="fmt"><b>Auto</b><b class="on">12h</b><b>24h</b></span></div>
+  <div class="grid"></div><div class="measure">Faasla 8px, globe 24px, 3px neeche</div></div>
+ <div class="card"><div class="cap"><span class="tag new">Naya</span> Calendar ka upar wala hissa</div>
+  <div class="bar new"><span class="clock"><i></i>1:30:35 AM <span>Karachi</span></span>
+   <span class="globe" title="Time zone"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+   <span class="fmt"><b>Auto</b><b class="on">12h</b><b>24h</b></span></div>
+  <div class="grid"></div><div class="measure">Faasla 12px, globe 28px, ek seedh mein</div></div>
+</div>
+
+<h2>2. Org: "Ownership proof" jab domain tasdeeq nahi hua</h2>
+<p class="why">Live: domain na ho to heading ke neeche bilkul khaali jagah. Naya: ek halki si line jo batati hai ke abhi kya hai aur kahan jaana hai. Jab domain tasdeeq ho jaye to yeh line hat kar asli tiles aa jaate hain (teesra dabba).</p>
+<div class="pair">
+ <div class="card"><div class="cap"><span class="tag old">Aaj</span> Domain tasdeeq nahi</div>
+  <div class="body"><p class="sec-t">Ownership proof</p><div class="blank"></div></div></div>
+ <div class="card"><div class="cap"><span class="tag new">Naya</span> Domain tasdeeq nahi</div>
+  <div class="body"><p class="sec-t">Ownership proof</p>
+   <div class="empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9.5 12.5l1.8 1.8 3.4-3.6"/></svg>
+    <span>No domain verified yet.</span>
+    <a href="#domains">Verify in Domains <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div></div>
+</div>
+<div class="card" style="margin-top:16px"><div class="cap"><span class="tag new">Naya</span> Domain tasdeeq hone ke baad (asli tiles, jaise aaj bante hain)</div>
+ <div class="body"><p class="sec-t">Ownership proof</p>
+  <div class="tiles"><div class="tile"><b>SPF</b><em>Found</em><p>{record}</p></div><div class="tile"><b>DKIM</b><em>Found</em><p>{record}</p></div><div class="tile"><b>DMARC</b><em>Found</em><p>{record}</p></div></div></div></div>
+
+<div class="note"><b>Kya badlega, kya nahi:</b> sirf calendar ki ek line ka faasla aur globe ka size, aur Org mein khaali haalat ki ek line. Link Domains page par jaata hai (same tab). Clock, rang, baqi screens: kuch nahi. Yeh sudhaar har package par lagega kyunki calendar aur Org ki screen sab ki ek hai; rang har package ke apne rahenge. Tiles ke andar {record} wahan asli data aayega, yeh demo hai.</div>
+</div>

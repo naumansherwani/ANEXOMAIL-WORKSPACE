@@ -187,12 +187,18 @@ function DayLine({ data, failed }: { data: MaxDay | undefined; failed: boolean }
           <span
             data-mark="now"
             className="absolute inset-y-0 w-0.5"
-            style={{ left: `clamp(10px, calc(${at}% - 1px), calc(100% - 12px))`, background: "linear-gradient(180deg,#FFAA46,rgba(255,170,70,.2))", boxShadow: "0 0 14px rgba(255,170,70,.6)" }}
+            style={{ left: `calc(${at}% - 1px)`, background: "linear-gradient(180deg,#FFAA46,rgba(255,170,70,.2))", boxShadow: "0 0 14px rgba(255,170,70,.6)" }}
+          />
+        )}
+        {/* the yellow line stays where it always was; only the NOW word keeps its place inside the track (his 24 Dec 2026 01:31 word) */}
+        {at === null ? null : (
+          <b
+            data-mark="now-label"
+            className="absolute top-2 whitespace-nowrap text-[10px] font-bold leading-none tracking-[.1em] text-[#FFAA46]"
+            style={at > 85 ? { right: `calc(100% - clamp(10px, calc(${at}% - 1px), calc(100% - 12px)) + 7px)` } : { left: `calc(clamp(10px, calc(${at}% - 1px), calc(100% - 12px)) + 7px)` }}
           >
-            <b className="absolute top-2 whitespace-nowrap text-[10px] font-bold leading-none tracking-[.1em] text-[#FFAA46]" style={at > 85 ? { right: 7 } : { left: 7 }}>
-              {t("NOW")}
-            </b>
-          </span>
+            {t("NOW")}
+          </b>
         )}
       </div>
       {/* the same day for a screen reader */}
