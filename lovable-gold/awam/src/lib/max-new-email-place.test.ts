@@ -77,3 +77,12 @@ describe("his 23 Dec 09:35 word: Midnight Gold button filling the top of the fol
     expect(maxSkinCss()).toContain('body[data-axplan="business_max"][data-ax-new-over-rail] [data-ax-max-new]{display:none!important}');
   });
 });
+
+test("his 10:35 word: the approved search glow (sapphire ring on hover, gold inner line on focus, gold icon)", async () => {
+  const { MAX_MAILBOX_CSS: css } = await import("../components/app/mail/max/max-mailbox-css");
+  expect(css).toContain(".mxv3 .mxv3-search:hover{border-color:rgba(95,168,255,.75);box-shadow:0 0 0 3px rgba(47,111,208,.28),0 0 22px rgba(95,168,255,.35)");
+  expect(css).toContain(".mxv3 .mxv3-search:focus-within{border-color:#5FA8FF;box-shadow:0 0 0 3px rgba(47,111,208,.38),0 0 0 4px rgba(255,200,121,.35)");
+  expect(css).toContain(".mxv3 .mxv3-search:hover>svg,.mxv3 .mxv3-search:focus-within>svg{color:#FFC879}");
+  const block = css.slice(css.indexOf("YEH DEMO WALA APPROVED"));
+  expect(block).not.toContain("@keyframes");
+});

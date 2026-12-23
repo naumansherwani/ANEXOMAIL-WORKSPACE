@@ -205,4 +205,14 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 .mxv3 .mxv3-rail>.mxv3-new svg{width:18px;height:18px;margin:0 4px;color:#CFE3FF}
 .mxv3 .mxv3-rail>.mxv3-new span{flex:1;text-align:left}
 @media (max-width:1100px){.mxv3 .mxv3-rail>.mxv3-new{justify-content:center;padding:0}.mxv3 .mxv3-rail>.mxv3-new svg{margin:0}.mxv3 .mxv3-rscroll{padding:0 6px 28px}}
+
+/* His 23 Dec 2026 10:35 word: "Search: Cursor jaye: neela roshan ghera aata hai ... aur icon sunehri ho jata hai. Click karein: andar ek
+   patli sunehri lakeer bhi aa jati hai YEH DEMO WALA APPROVED HAI" (demo AWAM-MAX-INBOX-HEADER-DEMO-23DEC.html). Only the search part of
+   that demo is approved; nothing else of it is built. Max colours, the ring appears only on hover and focus, nothing travels. */
+.mxv3 .mxv3-search{transition:border-color .18s,box-shadow .18s}
+.mxv3 .mxv3-search svg{transition:color .18s}
+.mxv3 .mxv3-search:hover{border-color:rgba(95,168,255,.75);box-shadow:0 0 0 3px rgba(47,111,208,.28),0 0 22px rgba(95,168,255,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.mxv3 .mxv3-search:focus-within{border-color:#5FA8FF;box-shadow:0 0 0 3px rgba(47,111,208,.38),0 0 0 4px rgba(255,200,121,.35),0 0 28px rgba(95,168,255,.45)}
+.mxv3 .mxv3-search:hover>svg,.mxv3 .mxv3-search:focus-within>svg{color:#FFC879}
+@media (prefers-reduced-motion:reduce){.mxv3 .mxv3-search,.mxv3 .mxv3-search svg{transition:none}}
 `;
