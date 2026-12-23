@@ -21903,6 +21903,13 @@
 {"id": "BL-AWAM-AUTH-413", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important", "status": "ok", "why": "open reader: flat messages, calm toolbar, readable subject"},
 {"id": "BL-AWAM-AUTH-414", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail>.mxv3-new{position:sticky;top:0", "status": "ok", "why": "New email stays fixed at the top of the folder list (his 07:36 word)"},
 {"id": "BL-AWAM-AUTH-415", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": "mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)", "status": "ok", "why": "last folder never cut: room and a soft fade (his 07:36 word)"},
-{"id": "BL-AWAM-AUTH-416", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "data-ax-actions=\"\"", "status": "ok", "why": "thread actions wrap, no sideways strip with arrows over the words (his 07:36 word)"}
-]
+{"id": "BL-AWAM-AUTH-416", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "data-ax-actions=\"\"", "status": "ok", "why": "thread actions wrap, no sideways strip with arrows over the words (his 07:36 word)"},
+    {"id": "BL-AWAM-AUTH-417", "file": "src/components/app/AppShell.tsx", "must": "data-ax-max-new", "status": "ok", "why": "his 08:04 word: option B approved, New email in the top bar left of the search (Business Max)"},
+    {"id": "BL-AWAM-AUTH-418", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail>.mxv3-new{display:none}", "status": "ok", "why": "option B: the folder list no longer carries New email; the phone keeps the round button"},
+    {"id": "BL-AWAM-AUTH-419", "file": "src/components/app/mail/max/MaxMailbox.tsx", "must": "window.addEventListener(MAX_COMPOSE_EVENT, open)", "status": "ok", "why": "the top bar button opens compose in the mailbox, also from another page"},
+    {"id": "BL-AWAM-AUTH-420", "file": "src/components/app/mail/MessageMoreMenu.tsx", "must": "Find mail from this sender", "status": "ok", "why": "AW-MAILMENU: Gmail three-dot menu on every message, every package"},
+    {"id": "BL-AWAM-AUTH-421", "file": "src/lib/message-menu-pure.ts", "must": "export function messageSource(", "status": "ok", "why": "AW-MAILMENU: Message source and Download message as RFC 5322 text, header injection refused"},
+    {"id": "BL-AWAM-AUTH-422", "file": "src/components/app/mail/InlineReply.tsx", "must": "window.addEventListener(MAIL_REPLY_EVENT, onPick)", "status": "ok", "why": "AW-MAILMENU: Reply, Reply all and Forward of the chosen message"},
+    {"id": "BL-AWAM-AUTH-423", "file": "src/styles.css", "must": "body[data-ax-print-msg] [data-ax-printing]", "status": "ok", "why": "AW-MAILMENU: Print prints only the chosen message"}
+  ]
 }

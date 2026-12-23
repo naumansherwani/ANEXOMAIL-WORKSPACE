@@ -1396,6 +1396,7 @@ src/components/app/mail/MailRail.tsx
 src/components/app/mail/MailSecurityBadges.tsx
 src/components/app/mail/MaxLabelTools.tsx
 src/components/app/mail/MaxListBar.tsx
+src/components/app/mail/MessageMoreMenu.tsx
 src/components/app/mail/QuoteInChat.tsx
 src/components/app/mail/SafeMailBody.tsx
 src/components/app/mail/ThreadHeaderActions.tsx
@@ -1783,10 +1784,14 @@ src/lib/max-look-prefs.ts
 src/lib/max-mailbox.test.ts
 src/lib/max-mailbox.ts
 src/lib/max-mode.ts
+src/lib/max-new-email-place.test.ts
+src/lib/max-new-email-place.ts
 src/lib/max-skin-pure.test.ts
 src/lib/max-skin-pure.ts
 src/lib/meeting-record.test.ts
 src/lib/meeting-record.ts
+src/lib/message-menu-pure.test.ts
+src/lib/message-menu-pure.ts
 src/lib/migration-report.ts
 src/lib/migration.ts
 src/lib/movein-m3.test.ts

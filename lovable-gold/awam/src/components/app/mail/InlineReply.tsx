@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ComposeStudio } from "@/components/app/compose/ComposeStudio";
 import { Button } from "@/components/ui/button";
 import { type MailThread, useIdentities } from "@/lib/mail";
+import { MAIL_REPLY_EVENT, type ReplyRequest } from "@/lib/message-menu-pure";
 
 /**
  * Reading first, writing on request (founder, 20 Oct 2026: "mail pe click karay sirf mail open ho, compose open nahi").
@@ -51,7 +52,9 @@ export function InlineReply({ thread }: { thread: MailThread }) {
   const identities = useIdentities(true);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
-  const last = thread.messages[thread.messages.length - 1];
+  const [pickId, setPickId] = useState<string | null>(null);
+  // His 07:52 word: the three-dot menu of one message replies to or forwards THAT message; otherwise the latest one.
+  const last = thread.messages.find((m) => m.id === pickId) ?? thread.messages[thread.messages.length - 1];
   // "Reply" us ko jata hai jis ne aakhri mail bheji — agar aakhri mail meri hi thi, to us ko jis ko maine bheji thi.
   const mine = useMemo(() => {
     const own = new Set((identities.data?.identities ?? []).map((i) => i.address.toLowerCase()));
@@ -70,7 +73,8 @@ export function InlineReply({ thread }: { thread: MailThread }) {
     return { to: replyTo.join(", "), all: (everyone.length ? everyone : replyTo).join(", ") };
   }, [last, mine, thread.messages]);
 
-  const open = (m: Mode) => {
+  const open = (m: Mode, id: string | null = null) => {
+    setPickId(id);
     setMode(m);
     setRound((r) => r + 1);
   };
@@ -79,6 +83,15 @@ export function InlineReply({ thread }: { thread: MailThread }) {
   useEffect(() => {
     if (mode) boxRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [mode, round]);
+
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const d = (e as CustomEvent<ReplyRequest>).detail;
+      if (d && (d.mode === "reply" || d.mode === "all" || d.mode === "forward")) open(d.mode, d.messageId);
+    };
+    window.addEventListener(MAIL_REPLY_EVENT, onPick);
+    return () => window.removeEventListener(MAIL_REPLY_EVENT, onPick);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

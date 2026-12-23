@@ -583,3 +583,12 @@ STANDING RULE (his 22 Dec 2026 06:41 word): the P1..P11 status table of docs/cla
 | RFC 9980 post-quantum mail keys | Business Premium and Business Max only | SQL E260 GREEN (16 of 16); Rust doors with the next WEB line; screen demo shown; then PQC-N1..N5 in docs/claude/AW-PQC-FEATURE-CHECKLIST-22DEC.md (browser key making, signature check, mail locking, WKD for Max) |
 UPDATE 22 Dec 2026 19:5x PKT (his 19:40 word and his PROOF rust paste): WIMSE awam sender and the RFC 9980 Rust doors (mail.pqc.*) = INSTALLED, GREEN for the install (PROOF rust: engine installed = origin/main server/rust tree af4c04726dc4, /rpc/health 200); the first real WIMSE proof line comes at the first checkout. Demo v2 APPROVED: screen (N1), proof on this device (N6), key watch (N7), fresh answers 2 minutes at most (N8) = SQL E261 + Rust + browser + two separate package screens, WRITTEN AND TESTED, NOT INSTALLED. TECH STACK LAW (Rule A and Rule B) = docs/claude/TECH-STACK-REGISTRY.json + gate check TECH STACK REGISTRY: a new technology in code goes by itself into Rule 52, the footer, the sign-in panel, the package cards and the pricing table; an old technology text is removed.
 After the footer promises, the order goes on strictly: P9 S2 AW-RENAME, S3, AUTH-76, then ORG-S3, ORG-S4 (his word: TARTEEB STRICTLY FOLLOW).
+
+## HIS 23 Dec 2026 08:04 PKT WORD: NEW SUB-PHASES UNDER P10 (no new number)
+| Sub-phase | What | State |
+|---|---|---|
+| P10 AW-MAILMENU | Gmail three-dot menu on every message, every package (Reply, Reply all, Forward, Delete conversation, Mark unread from here, Report spam, Report phishing, Find mail from this sender, Print, Message source, Download message) | Code, tested, not installed (MBX-C80) |
+| P10 AW-NEWPLACE | New email beside the search in the top bar, option B approved | Code, tested, not installed (MBX-C79) |
+| P10 AW-TRANSLATE | Translate on Anexomail's OWN engine, for ever, no outside engine (his word: "humray original engine rahy ga") | NOT in code, next after the menu install |
+| P10 AW-MAILRULES | Filter messages like this as real rules that act on new mail (SQL + Rust) | NOT in code |
+| P10 AW-PQC N5 | Public key directory (WKD) for Max | NOT in code, after the above |

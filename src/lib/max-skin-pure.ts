@@ -112,6 +112,11 @@ export function maxSkinCss(): string {
     // one solid panel, From/To/Subject as single rows with the label on the left and a borderless field, the message area without a box,
     // a solid footer with the blue Send button. Every compose feature stays exactly as it is; only the look changes.
     ...maxComposeCss(),
+    // HIS WORD 23 Dec 2026 08:04: option B of the approved demo AWAM-MAX-NEW-EMAIL-PLACE-DEMO-23DEC: New email sits in the
+    // top bar, left of the search, always in view; the phone keeps the round button of the mailbox.
+    `${SCOPE} [data-ax-max-new]{position:relative;isolation:isolate;align-items:center;gap:8px;flex:none;min-height:40px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-weight:600;font-size:13.5px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#4b8fe8,#2F6FD0);box-shadow:0 8px 22px rgba(47,111,208,.42),inset 0 1px 0 rgba(255,255,255,.3)}`,
+    `${SCOPE} [data-ax-max-new]:hover{filter:brightness(1.08)}`,
+    `${SCOPE} [data-ax-max-new]:focus-visible{outline:2px solid #9CCBFF;outline-offset:2px}`,
   ].join("\n");
 }
 

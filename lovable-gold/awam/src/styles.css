@@ -1686,3 +1686,12 @@ html[data-ax-ts] [class*="text-[19px]"] { font-size: calc(19px * var(--ax-ts, 1)
 @media (prefers-reduced-motion: reduce) {
   .ax-setup-arc, .ax-setup-mark, .ax-setup-step[data-state="now"] .ax-setup-dot::after { animation: none !important; }
 }
+
+/* His 23 Dec 2026 07:52 word (Gmail three-dot menu): Print prints only the chosen message, every package. */
+@media print {
+  body[data-ax-print-msg] * { visibility: hidden !important; }
+  body[data-ax-print-msg] [data-ax-printing],
+  body[data-ax-print-msg] [data-ax-printing] * { visibility: visible !important; }
+  body[data-ax-print-msg] [data-ax-printing] { position: absolute; inset: 0 0 auto 0; width: 100%; }
+  body[data-ax-print-msg] [data-ax-printing] [data-ax-msg-menu] { display: none !important; }
+}

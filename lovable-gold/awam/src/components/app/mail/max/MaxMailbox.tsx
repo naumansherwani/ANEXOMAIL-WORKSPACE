@@ -42,6 +42,7 @@ import { HandoffBanner } from "@/components/app/CrossPlatformBar";
 import { useSummary } from "@/lib/dashboard";
 import { useLocale } from "@/lib/i18n";
 import { maxMailFolders, type MailFolder } from "@/lib/ia";
+import { MAX_COMPOSE_EVENT, takeMaxComposePending } from "@/lib/max-new-email-place";
 import { THREAD_CATEGORIES, useLabels, type MailAccount, type ThreadCategory, type ThreadListItem } from "@/lib/mail";
 import { addressTone } from "@/lib/mail-identity";
 import { storageUsedWords } from "@/lib/max-dashboard-pure";
@@ -168,6 +169,15 @@ export function MaxMailbox(p: MaxMailboxProps) {
       </span>
     );
   };
+
+  // His 08:04 word, option B: the top bar New email (and a press made on another page) opens compose here.
+  const onCompose = p.onCompose;
+  useEffect(() => {
+    if (takeMaxComposePending()) onCompose();
+    const open = () => onCompose();
+    window.addEventListener(MAX_COMPOSE_EVENT, open);
+    return () => window.removeEventListener(MAX_COMPOSE_EVENT, open);
+  }, [onCompose]);
 
   return (
     <div className={cn("mxv3", p.activeId && "mxv3-open")} data-max-mailbox>

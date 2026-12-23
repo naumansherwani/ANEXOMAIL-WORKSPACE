@@ -156,6 +156,9 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 /* His 07:36 words: "DONO TARF SE BACKGROUD TEXT CUTA CUTA SA". The thread actions wrap onto a second line
    (Outlook's open look) instead of a sideways strip with arrows over the words. */
 .mxv3 [data-ax-actions]{flex-wrap:wrap;row-gap:6px}
+/* His 23 Dec 2026 08:04 word, option B approved: New email lives in the top bar beside the search,
+   so the folder list no longer carries it; the phone keeps the round button. */
+.mxv3 .mxv3-rail>.mxv3-new{display:none}
 @media (max-width:760px){
   .mxv3{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
   .mxv3 .mxv3-rail{display:none}

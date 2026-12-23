@@ -10,6 +10,7 @@ import { QuoteInChat } from "@/components/app/mail/QuoteInChat";
 import { SafeMailBody } from "@/components/app/mail/SafeMailBody";
 import { LockedMailBody } from "@/components/app/mail/LockedMailBody";
 import { MailSecurityBadges } from "@/components/app/mail/MailSecurityBadges";
+import { MessageMoreMenu } from "@/components/app/mail/MessageMoreMenu";
 import { isLockedBody } from "@/lib/mail-device-key";
 import { ThreadHeaderActions } from "@/components/app/mail/ThreadHeaderActions";
 import { ThreadInsights } from "@/components/app/mail/ThreadInsights";
@@ -166,7 +167,7 @@ function ThreadPage() {
       <div className="flex flex-col gap-ax-4 p-ax-5">
         <ThreadInsights threadId={thread.id} />
         {/* THREAD LAW (his 23 Dec 2026 07:06 + 07:13 words): Gmail conversation view, every package. */}
-        <Conversation messages={thread.messages} threadId={thread.id} />
+        <Conversation messages={thread.messages} threadId={thread.id} subject={thread.subject} />
 
         <ThreadNote threadId={thread.id} />
 
@@ -228,7 +229,7 @@ function msgInitial(name: string | null | undefined, addr: string | null | undef
 }
 
 /** Gmail conversation view: the newest mail open, the earlier ones one line each, a long middle folded, Expand all. */
-function Conversation({ messages, threadId }: { messages: MailThread["messages"]; threadId: string }) {
+function Conversation({ messages, threadId, subject }: { messages: MailThread["messages"]; threadId: string; subject: string }) {
   const [opened, setOpened] = useState<ReadonlySet<number>>(() => new Set());
   const [all, setAll] = useState(false);
   const toggle = (i: number) =>
@@ -306,6 +307,7 @@ function Conversation({ messages, threadId }: { messages: MailThread["messages"]
             key={message.id}
             message={message}
             threadId={threadId}
+            threadSubject={subject}
             {...(canClose ? { onCollapse: () => toggle(row.index) } : {})}
           />
         );
@@ -348,10 +350,12 @@ function TrimmedText({ text }: { text: string | null }) {
 function MailMessage({
   message,
   threadId,
+  threadSubject,
   onCollapse,
 }: {
   message: MailThread["messages"][number];
   threadId: string;
+  threadSubject: string;
   /** Gmail: click the header of an open earlier mail to fold it back into one line. */
   onCollapse?: () => void;
 }) {
@@ -360,7 +364,7 @@ function MailMessage({
   // Lambi schedule ki hui mail (abhi nikli nahi) ko roka ja sake: pehle sirf 30s ke Undo toast se hota tha.
   const pending = Boolean(message.scheduled_at && new Date(message.scheduled_at).getTime() > Date.now());
   return (
-    <article className="ax-plane rounded-2xl p-ax-5" data-ax-msg="1">
+    <article className="ax-plane rounded-2xl p-ax-5" data-ax-msg="1" data-ax-msg-id={message.id}>
       <header
         className={`flex items-start gap-3${onCollapse ? " cursor-pointer" : ""}`}
         {...(onCollapse ? { onClick: (e: MouseEvent) => { if (!(e.target as HTMLElement).closest("button,a")) onCollapse(); }, title: "Collapse this message" } : {})}
@@ -404,6 +408,7 @@ function MailMessage({
             </button>
           ) : null}
         </div>
+        <MessageMoreMenu message={message} threadId={threadId} threadSubject={threadSubject} />
       </header>
       {message.to.length > 0 && (
         <p className="ml-11 mt-1 text-[11px] text-muted-foreground/70">
