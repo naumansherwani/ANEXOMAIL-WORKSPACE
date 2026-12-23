@@ -11,7 +11,7 @@ import { route, cardById } from "./desk_cards";
 import type { Bar } from "./desk_bridge_pure";
 import { DeskKeys, type KeyItem } from "./DeskKeys";
 import { keyLabel } from "./desk_keys";
-import { useEffect, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type CSSProperties } from "react";
 import { BrandMark } from "../signin/BrandMark";
 import { MODULES } from "./modules/registry";
 import { DeskTitle, TITLE_CSS } from "./DeskTitle";
@@ -40,6 +40,7 @@ import { startSettingsSync } from "./desk_settings_sync";
 import "./desk_account_pure";
 import { SETTINGS_CSS } from "./desk_settings_pure";
 import { SIDEBAR_CSS } from "./desk_sidebar_pure";
+import { hubTileStyle } from "./desk_tile_colors";
 import { badgeText, parseBadge, type BadgeView } from "./desk_bridge_screen_pure";
 import { DeskAvatar, PHOTO_AV_CSS } from "./DeskAvatar";
 import { DeskPhotoDialog, openPhotoDialog } from "./DeskPhoto";
@@ -202,7 +203,7 @@ export function DeskShell({ me, err, out, onSignOut, live = "live", bar, snap, s
               {g.label && <p className="dsk-grp">{groupWord(g.label)}</p>}
               {g.items.map((n) => (
                 <div className="dsk-row" key={n.key}>
-                  <button type="button" className="dsk-nav" data-here={n.key === (sub || "dashboard") ? "1" : undefined} data-key={n.key} aria-keyshortcuts={keyLabel(n.key) ? keyLabel(n.key) : undefined} aria-current={n.live && n.key === (sub || "dashboard") ? "page" : undefined} aria-disabled={n.live ? undefined : true} title={keyLabel(n.key) || undefined} onClick={(e) => { if (!n.live) e.preventDefault(); else if (n.key === "dashboard") nav("/dashboard"); else nav(route(n.key)); }}>{n.glyph}<span>{n.label}</span>{n.key === "bridge" && badgeText(bb) && <b className="dsk-bdg" data-t={badgeText(bb)?.tone} role="status" aria-label={badgeText(bb)?.aria}>{badgeText(bb)?.text}</b>}</button>
+                  <button type="button" className="dsk-nav" data-tile="" style={hubTileStyle(navList.findIndex((x) => x.key === n.key)) as CSSProperties} data-here={n.key === (sub || "dashboard") ? "1" : undefined} data-key={n.key} aria-keyshortcuts={keyLabel(n.key) ? keyLabel(n.key) : undefined} aria-current={n.live && n.key === (sub || "dashboard") ? "page" : undefined} aria-disabled={n.live ? undefined : true} title={keyLabel(n.key) || undefined} onClick={(e) => { if (!n.live) e.preventDefault(); else if (n.key === "dashboard") nav("/dashboard"); else nav(route(n.key)); }}>{n.glyph}<span>{n.label}</span>{n.key === "bridge" && badgeText(bb) && <b className="dsk-bdg" data-t={badgeText(bb)?.tone} role="status" aria-label={badgeText(bb)?.aria}>{badgeText(bb)?.text}</b>}</button>
                   {n.key !== "dashboard" && <button type="button" className="dsk-pin" aria-pressed={pins.includes(n.key)} aria-label={(pins.includes(n.key) ? "Unpin " : "Pin ") + n.label} onClick={() => toggle(n.key)}>{ico("M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5")}</button>}
                 </div>
               ))}

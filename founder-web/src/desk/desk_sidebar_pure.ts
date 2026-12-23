@@ -1,6 +1,7 @@
 // HUB SIDEBAR = THE FOUNDER SIDEBAR LOOK + A LIGHT THAT CHANGES COLOUR (his 8 Dec 2026 word: demo column 2 is FINAL, wow factor, REAL CODES). Copy, never import: the founder cinema.css (read only) gave the values.
 // Its own switch (Settings > Appearance > Sidebar light, default on), apart from every other animation setting. Hub palette only: navy, blues, platinum, violet. No green.
 export const SIDEBAR_CSS = `
+.dsk .dsk-nav[data-tile] > svg:first-child{box-sizing:content-box;width:16px;height:16px;flex:none;padding:4px;border-radius:7px;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff!important;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
 @property --sb1{syntax:'<color>';inherits:true;initial-value:#f5f8fb}
 @property --sb2{syntax:'<color>';inherits:true;initial-value:#9db8ea}
 @property --sbg{syntax:'<color>';inherits:true;initial-value:rgba(157,184,234,.65)}
