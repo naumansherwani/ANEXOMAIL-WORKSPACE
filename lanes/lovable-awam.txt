@@ -735,6 +735,7 @@ src/lib/mail-identity.ts
 src/lib/mail-key-watch.test.ts
 src/lib/mail-key-watch.ts
 src/lib/mail-predict.ts
+src/lib/mail-rail-actions-0736.test.ts
 src/lib/mail-read-pure.test.ts
 src/lib/mail-read-pure.ts
 src/lib/mail-rpc.test.ts

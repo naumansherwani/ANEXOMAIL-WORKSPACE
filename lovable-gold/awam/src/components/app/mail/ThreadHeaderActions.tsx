@@ -67,7 +67,7 @@ export function ThreadHeaderActions({
     );
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       <button
         type="button"
         className="ax-press ax-tap rounded-lg border border-border bg-secondary px-2 py-1 text-[11px] font-semibold text-foreground"

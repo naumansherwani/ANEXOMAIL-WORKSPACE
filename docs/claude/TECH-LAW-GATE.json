@@ -21900,6 +21900,9 @@
 {"id": "BL-AWAM-AUTH-410", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "conversationRows(messages.length, opened, all)", "status": "ok", "why": "Gmail conversation view: older mails one line, newest open"},
 {"id": "BL-AWAM-AUTH-411", "file": "src/lib/mail-read-pure.ts", "must": "export function splitQuotedText(", "status": "ok", "why": "Show trimmed content: the quoted earlier mail hides behind three dots"},
 {"id": "BL-AWAM-AUTH-412", "file": "src/components/app/mail/SafeMailBody.tsx", "must": "Turn on the lights", "status": "ok", "why": "a simple mail reads on the dark pane, Outlook dark mode way"},
-{"id": "BL-AWAM-AUTH-413", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important", "status": "ok", "why": "open reader: flat messages, calm toolbar, readable subject"}
+{"id": "BL-AWAM-AUTH-413", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-read article[data-ax-msg]{background:transparent!important", "status": "ok", "why": "open reader: flat messages, calm toolbar, readable subject"},
+{"id": "BL-AWAM-AUTH-414", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": ".mxv3 .mxv3-rail>.mxv3-new{position:sticky;top:0", "status": "ok", "why": "New email stays fixed at the top of the folder list (his 07:36 word)"},
+{"id": "BL-AWAM-AUTH-415", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": "mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)", "status": "ok", "why": "last folder never cut: room and a soft fade (his 07:36 word)"},
+{"id": "BL-AWAM-AUTH-416", "file": "src/routes/app.mail.$folder.$threadId.tsx", "must": "data-ax-actions=\"\"", "status": "ok", "why": "thread actions wrap, no sideways strip with arrows over the words (his 07:36 word)"}
 ]
 }

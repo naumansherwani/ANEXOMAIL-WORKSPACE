@@ -148,6 +148,14 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
   .mxv3 .mxv3-rail .mxv3-l,.mxv3 .mxv3-rail .mxv3-n,.mxv3 .mxv3-rail .mxv3-cap,.mxv3 .mxv3-rail .mxv3-box,.mxv3 .mxv3-rail .mxv3-tools,.mxv3 .mxv3-rail .mxv3-acct,.mxv3 .mxv3-new span{display:none}
   .mxv3 .mxv3-f{justify-content:center;padding:0}
 }
+/* His 23 Dec 2026 07:36 words: "NEW EMAIL ... CONTANT STEADY RAKHO" and "NEECHAY SE CUT JATA HAI".
+   New email stays fixed at the top of the folder list while the folders scroll under it;
+   the last folder is never cut: room at the bottom and a soft fade instead of a hard edge. */
+.mxv3 .mxv3-rail>.mxv3-new{position:sticky;top:0;z-index:3;flex:none;box-shadow:0 -10px 0 10px rgba(7,14,32,.97),0 10px 14px -6px rgba(3,6,15,.85)}
+.mxv3 .mxv3-rail{padding-bottom:28px;scroll-padding-bottom:28px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+/* His 07:36 words: "DONO TARF SE BACKGROUD TEXT CUTA CUTA SA". The thread actions wrap onto a second line
+   (Outlook's open look) instead of a sideways strip with arrows over the words. */
+.mxv3 [data-ax-actions]{flex-wrap:wrap;row-gap:6px}
 @media (max-width:760px){
   .mxv3{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
   .mxv3 .mxv3-rail{display:none}

@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronsUpDown, MailOpen, MoreHorizontal, Paperclip, X } from "lucide-react";
 
-import { HScroll } from "@/components/app/HScroll";
 import { NotWired } from "@/components/app/dashboard/DashboardCard";
 import { EmptyState } from "@/components/app/Panel";
 import { InlineReply } from "@/components/app/mail/InlineReply";
@@ -135,12 +134,10 @@ function ThreadPage() {
           className="shrink-0"
         />
         {/* Phone par actions apni line mein (subject kat-ta nahi), desktop par dayein. */}
-        {/* Pane tang ho (laptop) to buttons katte nahi: HScroll = ‹ › + mouse drag + grab cursor (use-drag-scroll). */}
-        <div className="order-last flex w-full items-center gap-1 md:order-none md:ml-auto md:w-auto md:min-w-0 md:max-w-[72%]">
-          <HScroll
-            wrapperClassName="min-w-0 flex-1"
-            className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
+        {/* Pane tang ho (laptop) to buttons katte nahi: they wrap to a second line (his 23 Dec 2026 07:36 word). */}
+        <div className="order-last flex w-full items-center gap-1 md:order-none md:ml-auto md:w-auto md:min-w-0 md:max-w-full">
+          {/* His 23 Dec 2026 07:36 words: no sideways strip with arrows over the words; the actions wrap (Outlook way). */}
+          <div data-ax-actions="" className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             <ThreadHeaderActions
               threadId={thread.id}
               status={thread.status}
@@ -152,7 +149,7 @@ function ThreadPage() {
                 .filter((a): a is string => Boolean(a))
                 .filter((a, i, arr) => arr.indexOf(a) === i)}
             />
-          </HScroll>
+          </div>
           {/* Desktop/tablet par band karne ka button (phone par upar wala ← hai). Esc bhi yahi karta hai. */}
           <Link
             to="/app/mail/$folder"
