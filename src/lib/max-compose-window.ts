@@ -19,6 +19,15 @@ export function clampNum(n: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, n));
 }
 
+/** The browser got smaller: the window shrinks and moves so its bottom (the Send button) stays on the screen. */
+export function fitBox(b: Box, v: View): Box {
+  const w = Math.min(b.w, Math.max(MIN_W, v.w - EDGE * 2));
+  const h = Math.min(b.h, Math.max(MIN_H, v.h - EDGE * 2));
+  const x = clampNum(b.x, EDGE, Math.max(EDGE, v.w - w - EDGE));
+  const y = clampNum(b.y, EDGE, Math.max(EDGE, v.h - h - EDGE));
+  return { x, y, w, h };
+}
+
 /** Move by a pointer delta; the title bar always stays reachable. */
 export function moveBox(b: Box, dx: number, dy: number, v: View): Box {
   const x = clampNum(b.x + dx, EDGE - b.w + 120, v.w - 120);

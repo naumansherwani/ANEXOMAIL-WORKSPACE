@@ -385,7 +385,7 @@ cad0579972f0d2bdb0a75fba0da0f70f8dd782919ad532a172afc60ce01e73e9  awam/src/compo
 a4d6b233125e038e04222d9962a0866c0acbb8cf1c03e4515ad187882f3eaa6a  awam/src/components/app/mail/ThreadRescue.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mail/max/00-FOUNDER-TECH-RULE.md
 a9c54b01e812922e462a99d04c9b31dbe20ef92c82b5cec129ffd2adc7dd7988  awam/src/components/app/mail/max/MaxComposeGuards.tsx
-90148c19fb477881ab2c2bd7225c21a94f6bbf043aa47060ee51317c1e73aa8f  awam/src/components/app/mail/max/MaxComposeWindow.tsx
+0829c016c163c03560512d668190d4e5a10003e7660218b19ce6a74271fd58b0  awam/src/components/app/mail/max/MaxComposeWindow.tsx
 c69fc315ff7d99f5d15b9e41c8730ceae3126734f4b4cb75e75044cbba077744  awam/src/components/app/mail/max/MaxFooterSettings.tsx
 af2f70f349185a69b92942ba46449dfd09597ec29c3c2f5ec33bb9b2890f6427  awam/src/components/app/mail/max/MaxMailbox.tsx
 0d0210b21719561bc8905518623e997651f3b77952db2517aa641dee06d3d59b  awam/src/components/app/mail/max/MaxNudges.tsx
@@ -757,8 +757,8 @@ c15bc273a044108625e0e6fccc00e5433508e3906c1dfd1442be7a1ea2bc3904  awam/src/lib/m
 968c376bc4466005e09d27a32dec43f7d4e9168be7239308c3a0990aca2af391  awam/src/lib/mail.ts
 9e4a032592ee07dfb613c91458b388ed07ef29c267a6670e41dedc6860a3f3e9  awam/src/lib/markets.test.ts
 2ade39953decaadca7e247e0fa79106ce217dc90f6a01d65e93b5b18ec733786  awam/src/lib/markets.ts
-64702397ff461b93dff7ac5a6d9d863dbe9abdf5e52ac75c5c53386aa94ebaf9  awam/src/lib/max-compose-window.test.ts
-c339d3e0f7a35fa443e4f7080258c4682907cb2656f42b5aa02de9f232263f7f  awam/src/lib/max-compose-window.ts
+1ddf64ae0acdc278dbbbe8fd0b02f33f82f2f70235a2f5fe5329e31da603bdb4  awam/src/lib/max-compose-window.test.ts
+2d7f04e1854a9a0a5946a156a3d02cda8b08e39f77d4e069698081ec627f31b5  awam/src/lib/max-compose-window.ts
 2b2cf77bd04ddce3183d0199cfb0566e14e2c082180e1b677c832c8d364b9a63  awam/src/lib/max-dashboard-pure.test.ts
 ef2a6755735c838bd6102b4248616d952a1455551d0f13212d54c2e9626802ce  awam/src/lib/max-dashboard-pure.ts
 f32113a8a6ca69af2cbfcfdc3b39aa07bf2aa2afcfce541feb376fc3dc7b231e  awam/src/lib/max-look-prefs.test.ts

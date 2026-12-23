@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { initialBox, moveBox, readSize, resizeBox, MIN_H, MIN_W } from "./max-compose-window";
+import { fitBox, initialBox, moveBox, readSize, resizeBox, MIN_H, MIN_W } from "./max-compose-window";
 
 const V = { w: 1536, h: 864 };
 describe("Business Max compose window geometry", () => {
@@ -28,5 +28,16 @@ describe("Business Max compose window geometry", () => {
   test("a saved size is read only when it makes sense", () => {
     expect(readSize('{"w":800,"h":600}')).toEqual({ w: 800, h: 600 });
     for (const bad of [null, "x", '{"w":10,"h":600}', '{"w":"800","h":600}']) expect(readSize(bad)).toBeNull();
+  });
+});
+
+describe("the browser gets smaller (his 23 Dec 05:18 word: every inch)", () => {
+  test("the whole window, Send included, stays on the screen", () => {
+    const b = fitBox({ x: 408, y: 48, w: 720, h: 650 }, { w: 1536, h: 674 });
+    expect(b.y + b.h).toBeLessThanOrEqual(674);
+    expect(b).toEqual({ x: 408, y: 12, w: 720, h: 650 });
+    const small = fitBox({ x: 900, y: 300, w: 760, h: 680 }, { w: 800, h: 500 });
+    expect(small.x + small.w).toBeLessThanOrEqual(800);
+    expect(small.y + small.h).toBeLessThanOrEqual(500);
   });
 });

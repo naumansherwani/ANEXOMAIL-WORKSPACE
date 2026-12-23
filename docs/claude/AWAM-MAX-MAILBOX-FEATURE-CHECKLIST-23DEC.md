@@ -122,3 +122,4 @@ Rule of this list: one line per part of demo v3. IN CODE lines carry a gate id t
 - MBX-C61 The Max dashboard clock where New email was (its own design, no seconds, follows Auto / 12h / 24h). Gate id BL-AWAM-AUTH-380. STATE: seen live 23 Dec 2026 (his WEB paste).
 - MBX-C62 Max compose window: the scroll bar is inset from the right and bottom resize grips, so dragging the size never catches the scroll bar (his 05:17 photo). STATE: in code, not installed.
 - MBX-C63 (his 23 Dec 05:18 word) Code and Quote switch off on the second press; Link asks inside the window (no browser pop-up), https or mailto only, Enter never sends. Gate ids BL-AWAM-AUTH-383, 384. STATE: in code, not installed.
+- MBX-C64 A smaller browser window shrinks and moves the compose so Send stays visible. Gate id BL-AWAM-AUTH-385. STATE: in code, not installed.

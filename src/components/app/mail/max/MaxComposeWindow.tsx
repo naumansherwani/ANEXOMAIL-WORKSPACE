@@ -4,7 +4,7 @@
 // the corners, double-click the title to maximise. The compose itself (every feature) is the same ComposeStudio inside.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Maximize2, Minimize2, Minus, X } from "lucide-react";
-import { initialBox, moveBox, readSize, resizeBox, SIZE_KEY, type Box, type Edge } from "@/lib/max-compose-window";
+import { fitBox, initialBox, moveBox, readSize, resizeBox, SIZE_KEY, type Box, type Edge } from "@/lib/max-compose-window";
 
 type Mode = "normal" | "large" | "min";
 const view = () => ({ w: window.innerWidth, h: window.innerHeight });
@@ -24,7 +24,7 @@ export function MaxComposeWindow({ title, onClose, children, sent = false }: { t
   const drag = useRef<{ kind: "move" | Edge; x: number; y: number; start: Box } | null>(null);
 
   useEffect(() => {
-    const onResize = () => setBox((b) => moveBox(b, 0, 0, view()));
+    const onResize = () => setBox((b) => fitBox(b, view()));
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
