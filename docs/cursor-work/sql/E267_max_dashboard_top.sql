@@ -749,6 +749,8 @@ begin
   insert into public.mail_threads (id, org_id, subject, from_name, from_address, folder, category, assignee, mailbox_address, last_message_at)
     values (t, p_org, p_subject, 'Sender', p_from, p_folder::public.mail_folder, p_cat::public.thread_category, p_who, p_box, p_at);
   insert into public.mail_messages (org_id, thread_id, direction, from_address, sent_at, created_at) values (p_org, t, p_dir::public.mail_direction, p_from, p_at, p_at);
+  -- E263 (6l) brings an archived conversation back to the Inbox when a new message comes in, as Gmail does; a person who archives it AFTER the message puts it back here
+  update public.mail_threads set folder = p_folder::public.mail_folder where id = t and folder::text is distinct from p_folder;
   return t;
 end;
 $$;
