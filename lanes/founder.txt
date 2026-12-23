@@ -224,12 +224,12 @@ founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js
 founder-web/dist/assets/emoji_ur_data-UqyhmUiF.js.gz
 founder-web/dist/assets/gsap-OWHkPl-m.js
 founder-web/dist/assets/gsap-OWHkPl-m.js.gz
-founder-web/dist/assets/index-BphZhmuS.js
-founder-web/dist/assets/index-BphZhmuS.js.gz
-founder-web/dist/assets/index-DtOMIrBb.css
-founder-web/dist/assets/index-DtOMIrBb.css.gz
-founder-web/dist/assets/kernel.worker-BBbvh1gZ.js
-founder-web/dist/assets/kernel.worker-BBbvh1gZ.js.gz
+founder-web/dist/assets/index-B0wHi4uu.css
+founder-web/dist/assets/index-B0wHi4uu.css.gz
+founder-web/dist/assets/index-UMKnYRZu.js
+founder-web/dist/assets/index-UMKnYRZu.js.gz
+founder-web/dist/assets/kernel.worker-CoqXVf7T.js
+founder-web/dist/assets/kernel.worker-CoqXVf7T.js.gz
 founder-web/dist/assets/messages-DJ_oHCt2.js
 founder-web/dist/assets/messages-DJ_oHCt2.js.gz
 founder-web/dist/assets/three.core-BkCwB-2w.js
@@ -248,7 +248,7 @@ founder-web/dist/icon-180.png
 founder-web/dist/icon-192.png
 founder-web/dist/icon-512.png
 founder-web/dist/index.html
-founder-web/dist/kernel/anexo-kernel-0.26.0.wasm
+founder-web/dist/kernel/anexo-kernel-0.27.0.wasm
 founder-web/dist/manifest.webmanifest
 founder-web/forced.png
 founder-web/index.html
