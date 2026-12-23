@@ -776,6 +776,7 @@ src/lib/outcomes.test.ts
 src/lib/outcomes.ts
 src/lib/overlap-focus.test.ts
 src/lib/overlap.ts
+src/lib/page-heading-ids.test.ts
 src/lib/passkey-login.test.ts
 src/lib/passkey-signal.test.ts
 src/lib/passkey-signal.ts

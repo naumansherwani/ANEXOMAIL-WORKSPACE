@@ -108,12 +108,14 @@ const primary: RailItem[] = [
  * outline. Panels use <h2>/<h3> for their own sections, so the shell owns the
  * page-level heading and derives it from the route path — one place, all pages.
  */
-function pageHeading(pathname: string): string {
+export function pageHeading(pathname: string): string {
   const parts = pathname.replace(/\/+$/, "").split("/").filter(Boolean);
   if (parts.length <= 1) return "Workspace dashboard";
   const words = parts
     .slice(1)
     .filter((p) => p !== "founder_" && p !== "revenue_")
+    // an internal record id (a uuid or a long number) is never read out; the screen reader hears "Conversation" instead
+    .map((p) => (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p) || /^\d{6,}$/.test(p) ? "conversation" : p))
     .map((p) => (p === "mailkey" ? "mail security" : p.replace(/-/g, " ")))
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1));
   return words.join(" · ") || "Workspace";

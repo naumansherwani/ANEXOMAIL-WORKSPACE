@@ -21887,6 +21887,8 @@
 {"id": "BL-AWAM-AUTH-397", "file": "docs/cursor-work/server/mail-send-look.sh", "must": "== 6. mail server delivery lines for $RCPT (newest 8)", "status": "ok", "why": "his 23 Dec 06:14 word: what the mail server said about one outside address, read only"},
 {"id": "BL-AWAM-AUTH-398", "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql", "must": "create trigger mail_max_conversation263 after insert on public.mail_messages", "status": "ok", "why": "his 23 Dec 06:30 word: a reply brings its conversation back to the Inbox, the Gmail way, every package"},
 {"id": "BL-AWAM-AUTH-399", "file": "server/rust/dnsauth_core.rs", "must": "or(folder.eq.sent,and(has_sent.is.true,folder.not.in.(trash,spam,drafts)))", "status": "ok", "why": "Sent keeps every conversation the company wrote in"},
-{"id": "BL-AWAM-AUTH-400", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = sent_threads(token, input).await", "status": "ok", "why": "Sent wired for every package, the old road answers if anything fails"}
+{"id": "BL-AWAM-AUTH-400", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = sent_threads(token, input).await", "status": "ok", "why": "Sent wired for every package, the old road answers if anything fails"},
+{"id": "BL-AWAM-AUTH-401", "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql", "must": "lower(new.from_address) <> lower(coalesce(t.mailbox_address, ''))", "status": "ok", "why": "a conversation you started shows the person who answered in the list, as Gmail does (found live 23 Dec)"},
+{"id": "BL-AWAM-AUTH-402", "file": "src/components/app/AppShell.tsx", "must": "? \"conversation\" : p))", "status": "ok", "why": "the page heading never reads an internal record id out loud (found live 23 Dec)"}
 ]
 }

@@ -239,7 +239,7 @@ a88c03fdb0a07758a04fb8316b38503e24870698c49be972b8e50c5b02a1a63e  awam/sql/verif
 06110b1dec7be2098b5828c600a348f23e010f80eae8506bdb830ff3e5f4e966  awam/src/assets/land-110m.json
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/00-FOUNDER-TECH-RULE.md
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/00-FOUNDER-TECH-RULE.md
-e87acc9e9ed2b6d638856c3991a2a34e7597bce1cb39f5240a14969e6c8545d7  awam/src/components/app/AppShell.tsx
+d80c465fdfc69c9f518abf15d6848e1c896192305bd43239179fb6489c0fe5b1  awam/src/components/app/AppShell.tsx
 8d5c662279c6202c3121575a0c9f28ffcbb6ccd0201b486c2c83de62b1d49d13  awam/src/components/app/AwamKeys.tsx
 37bac4eb7bc94e349a490c2ef9fb93df9e354202028dd6cf886fa38639497ad5  awam/src/components/app/BasicProSkin.tsx
 fd4bc255878a77f65871d5708473e04a9953046cf89b262cef616ed4630bca0f  awam/src/components/app/BusinessSkin.tsx
@@ -796,6 +796,7 @@ e057de6fce5230670ad270ce66acdf01bbaf891e7ae94c24b3669fe2d1dee18a  awam/src/lib/o
 f4f9a63456d0242654d83d6957dc234d5555518372eccf345c94397f1bd8ea79  awam/src/lib/outcomes.ts
 233e842b65a6b645214346ef2a47de62dd62099fbade14d56368117dfa2f219a  awam/src/lib/overlap-focus.test.ts
 654faba294fea45cb9edf5ceb418187dbf42496f3daf8ade357a25e54d49b671  awam/src/lib/overlap.ts
+faef5317532b7664b1fcacf37296f37aa8026012a20544db58b63084c8fc4e1e  awam/src/lib/page-heading-ids.test.ts
 0b0d0113dcfb2cff30c22efac13a303a3eb8bfb979fbce5ad3b02b332560c77b  awam/src/lib/passkey-login.test.ts
 87d7072ae882ef092edc3a5753354c2468e84271518b876b4ae1b2fa95a21d20  awam/src/lib/passkey-signal.test.ts
 35e33eed4b47585c7459a7e42772f18c27136d25374290ab4cb560f4bb94aa31  awam/src/lib/passkey-signal.ts

@@ -788,6 +788,13 @@ begin
              has_sent = has_sent or t.folder::text = 'sent',
              unread = true
        where t.id = new.thread_id and t.folder::text in ('sent', 'archive');
+      -- the row names the other person, as Gmail does: a conversation you started shows who answered, never your own address
+      update public.mail_threads t
+         set from_name = coalesce(nullif(new.from_name, ''), t.from_name),
+             from_address = lower(new.from_address)
+       where t.id = new.thread_id and new.from_address is not null and new.from_address <> ''
+         and lower(new.from_address) <> lower(coalesce(t.mailbox_address, ''))
+         and lower(coalesce(t.from_address, '')) = lower(coalesce(t.mailbox_address, ''));
     end if;
   exception when others then
     begin
@@ -808,6 +815,16 @@ update public.mail_threads t set folder = 'inbox'::public.mail_folder, unread = 
  where t.folder::text = 'sent'
    and exists (select 1 from public.mail_messages m where m.thread_id = t.id and m.direction::text = 'in' and m.mig_session_id is null
                and m.sent_at >= coalesce((select max(o.sent_at) from public.mail_messages o where o.thread_id = t.id and o.direction::text = 'out'), '-infinity'::timestamptz));
+-- one-time repair: a conversation you started that already has an answer names the person who answered (latest incoming sender)
+with x as (
+  select distinct on (t.id) t.id, m.from_name, lower(m.from_address) as from_address
+    from public.mail_threads t join public.mail_messages m on m.thread_id = t.id
+   where m.direction::text = 'in' and m.mig_session_id is null and coalesce(m.from_address, '') <> ''
+     and lower(m.from_address) <> lower(coalesce(t.mailbox_address, ''))
+     and lower(coalesce(t.from_address, '')) = lower(coalesce(t.mailbox_address, ''))
+   order by t.id, m.sent_at desc nulls last)
+update public.mail_threads t set from_name = coalesce(nullif(x.from_name, ''), t.from_name), from_address = x.from_address
+  from x where x.id = t.id;
 revoke all on function public.mail_max_conversation263() from public;
 revoke all on function public.mail_max_return_folder263(text, text) from public;
 do $c6l$
@@ -826,13 +843,14 @@ begin
     raise exception 'E263 6l selftest failed: the return rule';
   end if;
   begin
-    insert into public.mail_threads (org_id, mailbox_address, subject, folder, unread, message_count, last_message_at)
-      values (o, 'self6l@anexomail.com', 'E263 6l', 'sent', false, 0, now()) returning id into th;
+    insert into public.mail_threads (org_id, mailbox_address, from_address, subject, folder, unread, message_count, last_message_at)
+      values (o, 'self6l@anexomail.com', 'self6l@anexomail.com', 'E263 6l', 'sent', false, 0, now()) returning id into th;
     insert into public.mail_messages (org_id, thread_id, direction, from_address, subject, body_text, sent_at) values (o, th, 'out', 'self6l@anexomail.com', 'E263 6l', 'x', now());
     if not (select has_sent from public.mail_threads where id = th) then raise exception 'E263 6l selftest failed: a written mail did not mark Sent'; end if;
     insert into public.mail_messages (org_id, thread_id, direction, from_address, subject, body_text, sent_at) values (o, th, 'in', 'reply@example.com', 'Re: E263 6l', 'y', now());
     if (select folder::text from public.mail_threads where id = th) <> 'inbox' then raise exception 'E263 6l selftest failed: a reply did not bring the conversation to the Inbox'; end if;
     if not (select has_sent and unread from public.mail_threads where id = th) then raise exception 'E263 6l selftest failed: Sent or unread lost'; end if;
+    if (select from_address from public.mail_threads where id = th) <> 'reply@example.com' then raise exception 'E263 6l selftest failed: the row does not name the person who answered'; end if;
     update public.mail_threads set folder = 'trash' where id = th;
     insert into public.mail_messages (org_id, thread_id, direction, from_address, subject, body_text, sent_at) values (o, th, 'in', 'reply@example.com', 'Re: E263 6l', 'z', now());
     if (select folder::text from public.mail_threads where id = th) <> 'trash' then raise exception 'E263 6l selftest failed: a reply took a conversation out of Trash (refusal broken)'; end if;
