@@ -53,17 +53,22 @@ describe("his 23 Dec 08:14 word: phone takes the approved Pro pattern", () => {
   });
 });
 
-describe("his 23 Dec 09:35 word: the founder pattern, big button above FOLDERS", () => {
+describe("his 23 Dec 09:35 word: Midnight Gold button filling the top of the folder panel", () => {
   test("the rail carries the big button with the C key above the Folders heading", () => {
     const box = read("../components/app/mail/max/MaxMailbox.tsx");
     const btn = box.indexOf('className="mxv3-new"');
     expect(btn).toBeGreaterThan(0);
     expect(btn).toBeLessThan(box.indexOf('<div className="mxv3-cap">{t("Folders")}</div>'));
-    expect(box).toContain('<kbd className="mxv3-key" aria-hidden="true">C</kbd>');
+    expect(box).not.toContain("mxv3-key");
+    expect(box).toContain('<div className="mxv3-rscroll">');
     const css = read("../components/app/mail/max/max-mailbox-css.ts");
     expect(css).not.toContain(".mxv3 .mxv3-rail>.mxv3-new{display:none}");
-    expect(css).toContain(".mxv3 .mxv3-rail>.mxv3-new{min-height:48px;margin-bottom:10px;border-radius:12px;font-size:14.5px;");
-    expect(css).not.toContain("min-height:56px");
+    // his 10:05 word: Midnight Gold, the whole black area, corners over the panel border, nothing moves
+    expect(css).toContain("width:calc(100% + 2px);height:62px;min-height:62px;margin:-1px -1px 0;");
+    expect(css).toContain("linear-gradient(165deg,#0A1330 0%,#1B2752 55%,#090F26 100%)");
+    expect(css).toContain(".mxv3 .mxv3-rail>.mxv3-new::before{display:none}");
+    const gold = css.slice(css.indexOf("MIDNIGHT GOLD WALA"));
+    expect(gold).not.toContain("animation");
   });
   test("inside the mailbox the top bar copy steps aside", () => {
     const box = read("../components/app/mail/max/MaxMailbox.tsx");

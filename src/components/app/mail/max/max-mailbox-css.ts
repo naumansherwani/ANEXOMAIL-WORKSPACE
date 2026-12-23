@@ -184,4 +184,23 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
   .mxv3 .mxv3-lcompose{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(15,35,71,.85);color:#E8EEF9;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .mxv3 .mxv3-lcompose svg{width:15px;height:15px}
 }
+
+/* His 23 Dec 2026 10:05 word: "MIDNIGHT GOLD WALA ... CODES LIKHO ... COMPOSE KE CORNER DEKHO" (approved cinematic demo v4,
+   AWAM-MAX-NEW-EMAIL-CINEMATIC-DEMO-V4-PRESERVE-23DEC.html; his 09:57 word: the size of the black area; 09:56: nothing passes over it).
+   New email fills the whole top of the folder panel edge to edge, sits over the panel's own border at the two top corners with the same
+   16 px radius (no dark ring at the corners), Midnight Gold light in layers with a soft grain, gold pen and gold hairline; nothing moves.
+   The folders scroll in their own box under it, so it never moves and no strip is left beside it. The C chip is gone. */
+.mxv3 .mxv3-rail{padding:0;gap:0;overflow:visible!important;-webkit-mask-image:none;mask-image:none}
+.mxv3 .mxv3-rscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:0 10px 28px;scroll-padding-bottom:28px;scrollbar-width:thin;scrollbar-color:rgba(95,168,255,.5) transparent;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+.mxv3 .mxv3-rscroll::-webkit-scrollbar{width:8px}
+.mxv3 .mxv3-rscroll::-webkit-scrollbar-thumb{background:rgba(95,168,255,.5);border-radius:8px}
+.mxv3 .mxv3-rscroll>.mxv3-cap{margin-top:12px}
+.mxv3 .mxv3-rail>.mxv3-new{position:relative;top:auto;z-index:2;isolation:isolate;overflow:hidden;flex:none;box-sizing:border-box;width:calc(100% + 2px);height:62px;min-height:62px;margin:-1px -1px 0;padding:0 19px;border:0;border-radius:var(--r) var(--r) 0 0;justify-content:flex-start;gap:11px;font-size:14px;font-weight:600;color:#FFF4E2;text-shadow:0 1px 2px rgba(0,0,0,.45);background:radial-gradient(120% 160% at 90% -20%,rgba(255,196,110,.34),transparent 55%),radial-gradient(70% 120% at 0% 120%,rgba(95,168,255,.22),transparent 60%),linear-gradient(165deg,#0A1330 0%,#1B2752 55%,#090F26 100%);box-shadow:inset 0 0 0 1px rgba(255,214,150,.22),inset 0 1px 0 rgba(255,214,150,.38),inset 0 -1px 0 rgba(255,170,70,.8),inset 0 -18px 28px -18px rgba(0,0,0,.65)}
+.mxv3 .mxv3-rail>.mxv3-new::before{display:none}
+.mxv3 .mxv3-rail>.mxv3-new::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mxv3 .mxv3-rail>.mxv3-new:hover{filter:brightness(1.08)}
+.mxv3 .mxv3-rail>.mxv3-new:focus-visible{outline:2px solid #FFC879;outline-offset:-4px}
+.mxv3 .mxv3-rail>.mxv3-new svg{width:18px;height:18px;margin:0 4px;color:#FFC879}
+.mxv3 .mxv3-rail>.mxv3-new span{flex:1;text-align:left}
+@media (max-width:1100px){.mxv3 .mxv3-rail>.mxv3-new{justify-content:center;padding:0}.mxv3 .mxv3-rail>.mxv3-new svg{margin:0}.mxv3 .mxv3-rscroll{padding:0 6px 28px}}
 `;

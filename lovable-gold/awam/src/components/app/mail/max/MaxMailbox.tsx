@@ -197,8 +197,8 @@ export function MaxMailbox(p: MaxMailboxProps) {
         <button type="button" className="mxv3-new" onClick={p.onCompose} aria-label={t("New email")}>
           <PenLine aria-hidden="true" />
           <span>{t("New email")}</span>
-          <kbd className="mxv3-key" aria-hidden="true">C</kbd>
         </button>
+        <div className="mxv3-rscroll">
         <div className="mxv3-cap">{t("Folders")}</div>
         {folders.map((f) => {
           const n = countFor(f.id);
@@ -296,6 +296,7 @@ export function MaxMailbox(p: MaxMailboxProps) {
             <i style={{ "--w": `${poolPercent(used)}%` } as CSSProperties} />
           </div>
           {usedWords ? `${usedWords.replace(/ used$/, "")} of 250 TB for the whole company` : "250 TB for the whole company"}
+        </div>
         </div>
       </nav>
 
