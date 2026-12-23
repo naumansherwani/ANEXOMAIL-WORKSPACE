@@ -1,0 +1,119 @@
+<title>New email ki jagah</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#060B19;--card:rgba(10,23,48,.78);--rail:rgba(7,14,32,.86);--line:rgba(143,184,255,.14);--fg:#E6EEFF;--dim:#9FB3D6;--faint:#6F84AA;--pri:#2F6FD0;--pri2:#5FA8FF;--ice:#9CCBFF;--amb:#FFAA46;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#060B19;color-scheme:dark}}
+:root[data-theme="light"]{--bg:#060B19;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(47,111,208,.35),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(255,170,70,.12),transparent 60%),var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:14px;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));min-height:100vh}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--dim);margin:0 0 14px;max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(10,23,48,.7);color:var(--dim);font:600 13.5px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:rgba(47,111,208,.35);color:#fff;border-color:rgba(95,168,255,.6)}
+.note{background:rgba(10,23,48,.7);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;color:var(--dim);max-width:900px}
+.note b{color:var(--fg)}
+.shell{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(5,10,24,.6)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(11,13,18,.6)}
+.brand{font-weight:700;letter-spacing:.04em;font-size:13px}
+.search{flex:1;min-width:0;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(10,23,48,.7);display:flex;align-items:center;padding:0 12px;color:var(--faint)}
+.ribbon{display:none;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:rgba(10,23,48,.55);flex-wrap:wrap}
+.ribbon .tool{min-height:36px;padding:0 10px;border-radius:9px;color:var(--dim);display:flex;align-items:center;gap:6px;font-size:13px}
+.grid{display:grid;grid-template-columns:220px minmax(0,320px) minmax(0,1fr);gap:10px;padding:10px;min-height:440px}
+.pane{border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0;overflow:hidden}
+.rail{background:var(--rail);padding:10px;display:flex;flex-direction:column;gap:2px}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:6px 8px 4px}
+.f{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:10px;color:var(--dim)}
+.f.on{background:rgba(95,168,255,.16);color:#fff;font-weight:600}
+.ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:#fff}
+.new{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:12px;font:600 14px Inter,sans-serif;color:#fff;background:linear-gradient(180deg,#4b8ef0,#2F6FD0);box-shadow:0 8px 22px -8px rgba(47,111,208,.9),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer;white-space:nowrap}
+.new.small{min-height:38px;padding:0 14px;font-size:13.5px}
+.lhead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lhead b{font-size:16px;flex:1}
+.row{padding:12px 14px;border-bottom:1px solid var(--line)}
+.row .s{font-weight:600}.row .p{color:var(--faint);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.read{padding:16px}
+.read h2{font-size:17px;margin:0 0 4px}
+.read .m{color:var(--faint);font-size:12.5px}
+.read p{color:var(--dim);max-width:60ch}
+.fab{display:none;position:absolute;right:24px;bottom:24px;width:58px;height:58px;border-radius:18px;border:0;background:linear-gradient(180deg,#4b8ef0,#2F6FD0);color:#fff;font-size:22px;box-shadow:0 14px 30px -10px rgba(47,111,208,.95);cursor:pointer}
+.stage{position:relative}
+.mark{outline:2px dashed var(--amb);outline-offset:4px}
+/* options */
+[data-opt=A] .rail .new{display:none}
+[data-opt=A] .ribbon{display:flex}
+[data-opt=B] .rail .new,[data-opt=B] .ribbon{display:none}
+[data-opt=B] .lhead .new{display:flex}
+.lhead .new{display:none}
+[data-opt=C] .rail .new{display:none}
+[data-opt=C] .fab{display:grid;place-items:center}
+[data-opt=D] .rail .new{display:none}
+[data-opt=D] .top .new{display:flex}
+.top .new{display:none}
+[data-opt=Z] .rail .new{display:flex;margin-bottom:8px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.rail,.read{display:none}.fab{display:grid!important;place-items:center}}
+</style>
+
+<h1>New email ki jagah: folders se bahar</h1>
+<p class="lead">Aap ka hukm: compose ka button folder wali patti se bahar jaye. Neeche chaar jagahein hain; kisi par dabayein, naqsha wahin badal jata hai. Peela dotted ghera = button ki nayi jagah. Rang Max ke wahi hain jo approve hue.</p>
+
+<div class="tabs" role="group" aria-label="Options">
+  <button type="button" data-o="Z">Aaj (folders ke andar)</button>
+  <button type="button" data-o="A" aria-pressed="true">A · Outlook: upar ki patti</button>
+  <button type="button" data-o="D">B · Search ke saath</button>
+  <button type="button" data-o="B">C · Inbox list ke upar</button>
+  <button type="button" data-o="C">D · Tairta gol button</button>
+</div>
+
+<div class="note" id="note"></div>
+
+<div class="shell stage" id="stage" data-opt="A">
+  <div class="top">
+    <span class="brand">ANEXOMAIL</span>
+    <button class="new small mark" type="button">✎ New email</button>
+    <div class="search">⌕ Search mail, people, calendar, work…</div>
+  </div>
+  <div class="ribbon">
+    <button class="new small mark" type="button">✎ New email</button>
+    <span class="tool">🗑 Delete</span><span class="tool">▤ Archive</span><span class="tool">✉ Read / Unread</span><span class="tool">⏰ Snooze</span><span class="tool">🏷 Label</span>
+  </div>
+  <div class="grid">
+    <nav class="pane rail" aria-label="Folders">
+      <button class="new" type="button">✎ New email</button>
+      <div class="cap">Folders</div>
+      <div class="f on"><span class="ic" style="background:#F2994A">✉</span>Inbox</div>
+      <div class="f"><span class="ic" style="background:#E8B33A">★</span>Starred</div>
+      <div class="f"><span class="ic" style="background:#E8A23A">⏱</span>Snoozed</div>
+      <div class="f"><span class="ic" style="background:#2FA7E0">➤</span>Sent</div>
+      <div class="f"><span class="ic" style="background:#A78BFA">✎</span>Drafts</div>
+      <div class="f"><span class="ic" style="background:#2BB673">🛍</span>Purchases</div>
+      <div class="f"><span class="ic" style="background:#F2994A">◆</span>Important</div>
+    </nav>
+    <section class="pane">
+      <div class="lhead"><b>Inbox</b><button class="new small mark" type="button">✎ New email</button></div>
+      <div class="row"><div class="s">Muhammad Nauman Sherwani</div><div class="p">HELLO THIS IS FOUNDER MHAMMAD NAUMAN SHERWANI</div></div>
+      <div class="row"><div class="s">Your sender</div><div class="p">Example line of a mail in the list</div></div>
+    </section>
+    <section class="pane read">
+      <h2>Anexomail Business Max test mail</h2>
+      <div class="m">2 messages in this conversation</div>
+      <p>Reader yahan rehta hai. Button ki jagah badalne se reader ka koi hissa nahi badalta.</p>
+    </section>
+  </div>
+  <button class="fab mark" type="button" aria-label="New email">✎</button>
+</div>
+
+<script>
+const words={
+ Z:"<b>Aaj:</b> button folders ke andar sab se upar hai, folders ke saath dikhta hai.",
+ A:"<b>A · Outlook ka tareeqa (meri salah):</b> button mailbox ke upar ki patti mein sab se baayein, us ke saath Delete, Archive, Read/Unread, Snooze, Label. Folder patti sirf folders ke liye. Phone par gol button.",
+ D:"<b>B · Search ke saath:</b> sab se upar wali line mein, search box ke baayein. Har waqt nazar aata hai, scroll se kabhi nahi hilta.",
+ B:"<b>C · Inbox list ke upar:</b> list ki heading (Inbox) ke saath dayein. Button wahin jahan mail parhte hain.",
+ C:"<b>D · Tairta gol button:</b> neeche dayein kone mein, har screen par (Gmail ki app ki tarah). Kuch jagah nahi leta."
+};
+const st=document.getElementById('stage'),note=document.getElementById('note');
+function set(o){st.dataset.opt=o;note.innerHTML=words[o];document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o))}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.o)));
+set('A');
+</script>
