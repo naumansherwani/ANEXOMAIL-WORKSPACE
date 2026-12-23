@@ -21910,6 +21910,7 @@
     {"id": "BL-AWAM-AUTH-420", "file": "src/components/app/mail/MessageMoreMenu.tsx", "must": "Find mail from this sender", "status": "ok", "why": "AW-MAILMENU: Gmail three-dot menu on every message, every package"},
     {"id": "BL-AWAM-AUTH-421", "file": "src/lib/message-menu-pure.ts", "must": "export function messageSource(", "status": "ok", "why": "AW-MAILMENU: Message source and Download message as RFC 5322 text, header injection refused"},
     {"id": "BL-AWAM-AUTH-422", "file": "src/components/app/mail/InlineReply.tsx", "must": "window.addEventListener(MAIL_REPLY_EVENT, onPick)", "status": "ok", "why": "AW-MAILMENU: Reply, Reply all and Forward of the chosen message"},
-    {"id": "BL-AWAM-AUTH-423", "file": "src/styles.css", "must": "body[data-ax-print-msg] [data-ax-printing]", "status": "ok", "why": "AW-MAILMENU: Print prints only the chosen message"}
+    {"id": "BL-AWAM-AUTH-423", "file": "src/styles.css", "must": "body[data-ax-print-msg] [data-ax-printing]", "status": "ok", "why": "AW-MAILMENU: Print prints only the chosen message"},
+    {"id": "BL-AWAM-AUTH-424", "file": "src/components/app/mail/max/MaxMailbox.tsx", "must": "className=\"mxv3-lcompose\" onClick={p.onCompose}", "status": "ok", "why": "his 08:14 word: on the phone Max takes the approved Pro pattern, Compose in the list header, no floating button over the mail"}
   ]
 }

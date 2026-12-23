@@ -30,7 +30,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 
 import { AccountGroups } from "@/components/app/mail/MailRail";
 import { MaxLabelTools } from "@/components/app/mail/MaxLabelTools";
@@ -171,13 +171,14 @@ export function MaxMailbox(p: MaxMailboxProps) {
   };
 
   // His 08:04 word, option B: the top bar New email (and a press made on another page) opens compose here.
-  const onCompose = p.onCompose;
+  const composeRef = useRef(p.onCompose);
+  composeRef.current = p.onCompose;
   useEffect(() => {
-    if (takeMaxComposePending()) onCompose();
-    const open = () => onCompose();
+    if (takeMaxComposePending()) composeRef.current();
+    const open = () => composeRef.current();
     window.addEventListener(MAX_COMPOSE_EVENT, open);
     return () => window.removeEventListener(MAX_COMPOSE_EVENT, open);
-  }, [onCompose]);
+  }, []);
 
   return (
     <div className={cn("mxv3", p.activeId && "mxv3-open")} data-max-mailbox>
@@ -307,6 +308,12 @@ export function MaxMailbox(p: MaxMailboxProps) {
           <h2>{t(p.folderLabel)}</h2>
           <small>{p.unreadByFolder(p.folder) > 0 ? `${p.unreadByFolder(p.folder)} unread` : ""}</small>
           <span className="mxv3-sp" />
+          {/* His 23 Dec 08:14 word: on the phone the approved mobile layout of the other packages (Pro): a Compose
+              button in the list header, never a floating button over the mail being read. */}
+          <button type="button" className="mxv3-lcompose" onClick={p.onCompose} aria-label={t("New email")}>
+            <PenLine aria-hidden="true" />
+            <span>Compose</span>
+          </button>
           <button type="button" className="mxv3-ib" aria-label="Archive" title="Archive" disabled={none} onClick={() => each(p.onArchive)}>
             <Archive />
           </button>

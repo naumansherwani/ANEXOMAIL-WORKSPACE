@@ -159,6 +159,9 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 /* His 23 Dec 2026 08:04 word, option B approved: New email lives in the top bar beside the search,
    so the folder list no longer carries it; the phone keeps the round button. */
 .mxv3 .mxv3-rail>.mxv3-new{display:none}
+/* His 23 Dec 2026 08:14 word: the floating button covered the mail on the phone; the phone takes the approved
+   mobile pattern of the other packages (Pro): Compose sits in the list header, nothing floats over the mail. */
+.mxv3 .mxv3-lcompose{display:none}
 @media (max-width:760px){
   .mxv3{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
   .mxv3 .mxv3-rail{display:none}
@@ -169,5 +172,12 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
   .mxv3 .mxv3-store{margin:8px}
   .mxv3 .mxv3-fab{display:grid;place-items:center;position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border:0;border-radius:18px;color:#fff;background:linear-gradient(180deg,#4b8fe8,#2F6FD0);box-shadow:0 14px 34px rgba(47,111,208,.55)}
   .mxv3.mxv3-open .mxv3-fab{display:none}
+}
+/* His 23 Dec 08:14 word: phone = the approved Pro pattern, Compose in the header, the floating button is not shown. */
+@media (max-width:760px){
+  .mxv3 .mxv3-fab{display:none}
+  .mxv3 .mxv3-lh{flex-wrap:wrap;row-gap:6px}
+  .mxv3 .mxv3-lcompose{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(15,35,71,.85);color:#E8EEF9;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .mxv3 .mxv3-lcompose svg{width:15px;height:15px}
 }
 `;

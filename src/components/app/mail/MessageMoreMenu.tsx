@@ -91,7 +91,8 @@ export function MessageMoreMenu({ message, threadId, threadSubject }: { message:
   };
 
   const findLikeThis = () => {
-    const q = `from:${message.from_address}`;
+    // the search matches the sender address itself (main.rs mail_q_safe keeps letters, digits, @ . - _)
+    const q = message.from_address;
     if (!fillMailSearch(q)) {
       void navigate({ to: "/app/mail/$folder", params: { folder: params.folder ?? "inbox" } });
       setTimeout(() => fillMailSearch(q), 400);

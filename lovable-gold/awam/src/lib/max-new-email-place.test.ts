@@ -32,3 +32,19 @@ describe("his 23 Dec 08:04 word: option B, New email beside the search (Business
     expect(read("../components/app/AppShell.tsx")).toContain('className="inline-flex max-[760px]:hidden"');
   });
 });
+
+describe("his 23 Dec 08:14 word: phone takes the approved Pro pattern", () => {
+  test("Compose button in the list header, the floating button hidden on the phone", () => {
+    const css = read("../components/app/mail/max/max-mailbox-css.ts");
+    expect(css).toContain(".mxv3 .mxv3-lcompose{display:none}");
+    expect(css).toMatch(/@media \(max-width:760px\)\{\n  \.mxv3 \.mxv3-fab\{display:none\}/);
+    const box = read("../components/app/mail/max/MaxMailbox.tsx");
+    expect(box).toContain('className="mxv3-lcompose" onClick={p.onCompose}');
+  });
+  test("the approved Pro mailbox layout is untouched (its Compose button in the list header)", () => {
+    const route = read("../routes/app.mail.$folder.tsx");
+    expect(route).toContain("<MailRail");
+    expect(route).toContain("<ListPanel");
+    expect(route).toMatch(/<PenLine className="size-3\.5" \/>\s*Compose/);
+  });
+});
