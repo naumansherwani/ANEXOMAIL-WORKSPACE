@@ -113,6 +113,8 @@ type StudioProps = {
   initialBody?: string;
   /** Start "From" on this address (must be one of the workspace's own addresses; the server re-checks). */
   initialIdentity?: string;
+  /** Reopen a saved draft (Drafts folder): later saves update this same draft, and a sent draft leaves Drafts. */
+  initialDraftId?: string;
   /** Language detected from the sender — reply starts here (feature 22). */
   detectedLanguage?: string | null;
   inReplyTo?: string;
@@ -140,6 +142,7 @@ export function ComposeStudio({
   initialSubject = "",
   initialBody = "",
   initialIdentity = "",
+  initialDraftId,
   detectedLanguage,
   inReplyTo,
   onSent,
@@ -165,7 +168,7 @@ export function ComposeStudio({
   const [identity, setIdentity] = useState<string>(initialIdentity);
   const [language, setLanguage] = useState(detectedLanguage ?? "English");
   const [variables, setVariables] = useState<Record<string, string>>({});
-  const [draftId, setDraftId] = useState<string | undefined>();
+  const [draftId, setDraftId] = useState<string | undefined>(initialDraftId);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [showVersions, setShowVersions] = useState(false);
   const [followUpDays, setFollowUpDays] = useState(0);
@@ -362,6 +365,7 @@ export function ComposeStudio({
         {
           onSuccess: () => {
             notify.done("Scheduled", `Leaves at ${new Date(sendAt).toLocaleString()}.`);
+            if (draftId) void rpc("mail.drafts.delete", { id: draftId }).catch(() => undefined);
             onSent?.();
           },
           onError: (error) =>
@@ -481,6 +485,8 @@ export function ComposeStudio({
 
   /** Phase 12A: send ke baad user ke apne likhe se pattern seekha jata hai. */
   const afterSent = () => {
+    // a sent mail is no longer a draft (found live 23 Dec 2026: drafts stayed in Drafts after sending)
+    if (draftId) void rpc("mail.drafts.delete", { id: draftId }).catch(() => undefined);
     void learnWritingPattern(applyVariables(body, variables)).catch(() => undefined);
     if (proMail) {
       const chosen = outcomes.promises

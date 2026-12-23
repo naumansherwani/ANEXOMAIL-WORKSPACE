@@ -116,7 +116,7 @@ export function pageHeading(pathname: string): string {
     .filter((p) => p !== "founder_" && p !== "revenue_")
     // an internal record id (a uuid or a long number) is never read out; the screen reader hears "Conversation" instead
     .map((p) => (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p) || /^\d{6,}$/.test(p) ? "conversation" : p))
-    .map((p) => (p === "mailkey" ? "mail security" : p.replace(/-/g, " ")))
+    .map((p) => (p === "mailkey" ? "mail security" : p === "crm" ? "CRM" : p.replace(/-/g, " ")))
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1));
   return words.join(" · ") || "Workspace";
 }

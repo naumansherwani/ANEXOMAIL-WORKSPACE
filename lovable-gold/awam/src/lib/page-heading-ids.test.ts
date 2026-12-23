@@ -14,5 +14,6 @@ describe("page heading", () => {
     expect(pageHeading("/app")).toBe("Workspace dashboard");
     expect(pageHeading("/app/settings/mailkey")).toBe("Settings · Mail security");
     expect(pageHeading("/app/mail/sent")).toBe("Mail · Sent");
+    expect(pageHeading("/app/crm")).toBe("CRM");
   });
 });

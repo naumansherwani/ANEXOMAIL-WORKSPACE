@@ -960,6 +960,49 @@ async fn sent_threads(token: &str, input: &Value) -> Option<Resp> {
     Some(crate::ok(json!({ "threads": threads })).into_response())
 }
 
+/// One list item per draft: the newest version only, newest draft first, at most 100; a search matches subject, recipient or text.
+pub(crate) fn drafts_items(rows: &[Value], q: &str) -> Vec<Value> {
+    let needle = q.trim().to_lowercase();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for r in rows {
+        let id = r.get("draft_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        if !dc::max_uuid_ok(&id) || !seen.insert(id.clone()) {
+            continue;
+        }
+        let g = |k: &str| r.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let (subject, body, to) = (g("subject"), g("body"), g("to"));
+        if subject.trim().is_empty() && body.trim().is_empty() && to.trim().is_empty() {
+            continue;
+        }
+        if !needle.is_empty() && ![&subject, &body, &to].iter().any(|t| t.to_lowercase().contains(&needle)) {
+            continue;
+        }
+        let snippet: String = body.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(180).collect();
+        out.push(json!({
+            "id": id, "draft": true, "subject": subject, "snippet": snippet,
+            "from_name": Value::Null, "from_address": if to.is_empty() { "No recipient yet".to_string() } else { format!("To: {to}") },
+            "draft_to": to, "draft_cc": g("cc"), "draft_body": body,
+            "message_count": 1, "unread": false, "starred": false, "has_attachments": false, "important": false, "purchase": false,
+            "status": "open", "labels": [], "category": "primary", "snoozed_until": Value::Null,
+            "last_message_at": r.get("saved_at").cloned().unwrap_or(Value::Null),
+        }));
+        if out.len() >= 100 {
+            break;
+        }
+    }
+    out
+}
+
+async fn drafts_threads(token: &str, input: &Value) -> Option<Resp> {
+    let requested = input.get("org_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let me = crate::mail_identity(token, &requested).await.ok()?;
+    let path = dc::drafts_view_path(&me.org_id, &me.id)?;
+    let rows = crate::sb_select(&path).await.ok()?.as_array().cloned().unwrap_or_default();
+    let q = input.get("q").and_then(|v| v.as_str()).unwrap_or("");
+    Some(crate::ok(json!({ "threads": drafts_items(&rows, q) })).into_response())
+}
+
 pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     if !owns(proc) {
         return crate::err(StatusCode::NOT_FOUND, "procedure_not_in_rust", "Unknown procedure").into_response();
@@ -969,6 +1012,13 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
     // there yet (SQL not run) or anything fails, the old road answers exactly as before.
     if proc == "mail.threads" && input.get("folder").and_then(|v| v.as_str()) == Some("sent") {
         if let Some(r) = sent_threads(token, input).await {
+            return r;
+        }
+        return crate::mailx_glue::dispatch(proc, token, input).await;
+    }
+    // DRAFTS for every package: the drafts you saved (mail_drafts_versions), newest first; the old road answers if anything fails.
+    if proc == "mail.threads" && input.get("folder").and_then(|v| v.as_str()) == Some("drafts") {
+        if let Some(r) = drafts_threads(token, input).await {
             return r;
         }
         return crate::mailx_glue::dispatch(proc, token, input).await;
@@ -1643,6 +1693,20 @@ async fn company(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn drafts_list_newest_version_once() {
+        let d = "33333333-3333-3333-3333-333333333333";
+        let rows = vec![
+            json!({"draft_id": d, "version": 2, "saved_at": "2026-12-23T01:00:00Z", "to": "a@b.com", "subject": "New", "body": "hello  there"}),
+            json!({"draft_id": d, "version": 1, "saved_at": "2026-12-23T00:00:00Z", "to": "a@b.com", "subject": "Old", "body": "x"}),
+            json!({"draft_id": "44444444-4444-4444-4444-444444444444", "version": 1, "saved_at": "2026-12-22T00:00:00Z", "to": "", "subject": "", "body": ""}),
+        ];
+        let it = drafts_items(&rows, "");
+        assert_eq!(it.len(), 1);
+        assert_eq!(it[0]["subject"], "New"); assert_eq!(it[0]["snippet"], "hello there"); assert_eq!(it[0]["draft"], true);
+        assert_eq!(drafts_items(&rows, "zzz").len(), 0); assert_eq!(drafts_items(&rows, "A@B").len(), 1);
+    }
+
     #[test]
     fn max_mailbox_doors_and_row_shape() {
         assert!(max_owns("mail.threads") && max_owns("mail.max.read") && max_owns("mail.max.labels.delete") && max_owns("mail.max.counts") && max_owns("mail.max.subs") && max_owns("mail.max.unsubscribe") && max_owns("mail.max.flag") && max_owns("mail.max.nudges"));

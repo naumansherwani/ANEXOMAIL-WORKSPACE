@@ -21889,6 +21889,10 @@
 {"id": "BL-AWAM-AUTH-399", "file": "server/rust/dnsauth_core.rs", "must": "or(folder.eq.sent,and(has_sent.is.true,folder.not.in.(trash,spam,drafts)))", "status": "ok", "why": "Sent keeps every conversation the company wrote in"},
 {"id": "BL-AWAM-AUTH-400", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = sent_threads(token, input).await", "status": "ok", "why": "Sent wired for every package, the old road answers if anything fails"},
 {"id": "BL-AWAM-AUTH-401", "file": "docs/cursor-work/sql/E263_max_mailbox_views.sql", "must": "lower(new.from_address) <> lower(coalesce(t.mailbox_address, ''))", "status": "ok", "why": "a conversation you started shows the person who answered in the list, as Gmail does (found live 23 Dec)"},
-{"id": "BL-AWAM-AUTH-402", "file": "src/components/app/AppShell.tsx", "must": "? \"conversation\" : p))", "status": "ok", "why": "the page heading never reads an internal record id out loud (found live 23 Dec)"}
+{"id": "BL-AWAM-AUTH-402", "file": "src/components/app/AppShell.tsx", "must": "? \"conversation\" : p))", "status": "ok", "why": "the page heading never reads an internal record id out loud (found live 23 Dec)"},
+{"id": "BL-AWAM-AUTH-403", "file": "server/rust/dnsauth_glue.rs", "must": "if let Some(r) = drafts_threads(token, input).await", "status": "ok", "why": "Drafts lists the drafts you saved, every package (found live 23 Dec)"},
+{"id": "BL-AWAM-AUTH-404", "file": "src/components/app/mail/ThreadList.tsx", "must": "setOpenDraft(thread as DraftRow)", "status": "ok", "why": "a saved draft reopens in the writer"},
+{"id": "BL-AWAM-AUTH-405", "file": "src/components/app/compose/ComposeStudio.tsx", "must": "useState<string | undefined>(initialDraftId)", "status": "ok", "why": "a reopened draft keeps its id and leaves Drafts once sent"},
+{"id": "BL-AWAM-AUTH-406", "file": "src/lib/mail-folder-words.ts", "must": "drafts: \"Anything you start writing is saved here automatically.\"", "status": "ok", "why": "every empty folder says its own purpose in plain words"}
 ]
 }

@@ -21,6 +21,8 @@ import { useAuth } from "@/lib/auth";
 import { isMaxPlan, surfaceFromSession } from "@/lib/plan-surface";
 import { MaxListBar } from "@/components/app/mail/MaxListBar";
 import { isLockedPreview } from "@/lib/max-mailbox";
+import { ComposeOverlay } from "@/components/app/ComposeOverlay";
+import { draftOpenProps, emptyFolderWords, type DraftRow } from "@/lib/mail-folder-words";
 
 // ─── avatar helpers ───────────────────────────────────────────────────────────
 const AVATAR_PALETTES = [
@@ -163,6 +165,7 @@ function ThreadListInner({
   /** Business Max only: the box on every row. */
   maxSel?: MaxSel;
 }) {
+  const [openDraft, setOpenDraft] = useState<DraftRow | null>(null);
   const assigneeName = useAssigneeName();
   const listRef = useRef<HTMLDivElement>(null);
   // Pull-to-refresh (mobile): only arms at the very top of the rail.
@@ -230,7 +233,7 @@ function ThreadListInner({
           />
         }
         title="Nothing here"
-        body="No thread matches this folder or filter. New mail lands here the moment it is delivered."
+        body={filtered ? "No thread matches this filter." : emptyFolderWords(folder)}
       />
     );
   }
@@ -258,6 +261,8 @@ function ThreadListInner({
   }));
 
   return (
+    <>
+    {openDraft && <ComposeOverlay {...draftOpenProps(openDraft)} onClose={() => setOpenDraft(null)} />}
     <motion.div
       ref={listRef}
       className="divide-y divide-border"
@@ -306,6 +311,13 @@ function ThreadListInner({
               to="/app/mail/$folder/$threadId"
               params={{ folder, threadId: thread.id }}
               data-cursor={index}
+              onClick={(e) => {
+                // a saved draft opens in the writer again, never as an empty conversation page
+                if ((thread as DraftRow).draft) {
+                  e.preventDefault();
+                  setOpenDraft(thread as DraftRow);
+                }
+              }}
               data-active={thread.id === activeId || cursor === index ? "true" : undefined}
               draggable
               onDragStart={(e) => {
@@ -490,6 +502,7 @@ function ThreadListInner({
         </motion.div>
       ))}
     </motion.div>
+    </>
   );
 }
 

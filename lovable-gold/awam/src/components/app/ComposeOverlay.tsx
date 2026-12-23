@@ -23,6 +23,7 @@ export function ComposeOverlay({
   initialSubject = "",
   initialBody = "",
   initialIdentity = "",
+  initialDraftId,
 }: {
   onClose: () => void;
   /** Called once the mail was accepted for sending (before the overlay closes). */
@@ -31,6 +32,8 @@ export function ComposeOverlay({
   initialSubject?: string;
   initialBody?: string;
   initialIdentity?: string;
+  /** Reopen a saved draft from the Drafts folder. */
+  initialDraftId?: string;
 }) {
   const [minimised, setMinimised] = useState(false);
   // HIS WORD 23 Dec 2026 02:06: the shimmer send. Once the mail is accepted a light runs across the card, then it flies out.
@@ -49,6 +52,7 @@ export function ComposeOverlay({
           initialSubject={initialSubject}
           initialBody={initialBody}
           initialIdentity={initialIdentity}
+          {...(initialDraftId ? { initialDraftId } : {})}
           onSent={() => {
             onSent?.();
             setSent(true);
@@ -105,6 +109,7 @@ export function ComposeOverlay({
           initialSubject={initialSubject}
           initialBody={initialBody}
           initialIdentity={initialIdentity}
+          {...(initialDraftId ? { initialDraftId } : {})}
           onSent={() => {
             onSent?.();
             onClose();

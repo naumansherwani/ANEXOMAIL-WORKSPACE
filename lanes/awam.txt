@@ -1759,6 +1759,8 @@ src/lib/mail-attachments-core.ts
 src/lib/mail-attachments.ts
 src/lib/mail-device-key.test.ts
 src/lib/mail-device-key.ts
+src/lib/mail-folder-words.test.ts
+src/lib/mail-folder-words.ts
 src/lib/mail-identity.ts
 src/lib/mail-key-watch.test.ts
 src/lib/mail-key-watch.ts

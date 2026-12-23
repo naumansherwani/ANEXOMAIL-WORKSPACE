@@ -579,6 +579,17 @@ pub fn sent_view_path(org: &str, account: &str, category: &str, q: &str) -> Opti
     Some(p)
 }
 
+/// DRAFTS for every package (found live 23 Dec 2026 as a buyer: a saved draft never showed in Drafts, because drafts are kept in
+/// mail_drafts_versions while the folder listed mail_threads). Only the caller's own drafts in his own company; newest versions first.
+pub fn drafts_view_path(org: &str, user: &str) -> Option<String> {
+    if !max_uuid_ok(org) || !max_uuid_ok(user) {
+        return None;
+    }
+    Some(format!(
+        "mail_drafts_versions?select=draft_id,version,saved_at,to,cc,subject,body,thread_id&org_id=eq.{org}&user_id=eq.{user}&order=saved_at.desc,version.desc&limit=600"
+    ))
+}
+
 pub fn max_view_path(org: &str, view: &str, account: &str, category: &str, q: &str, only_ids: Option<&[String]>) -> Option<String> {
     let f = max_view_filter(view)?;
     if !max_uuid_ok(org) {
@@ -663,6 +674,14 @@ mod max_mailbox_tests {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn drafts_path_is_own_company_and_own_user() {
+        let org = "11111111-1111-1111-1111-111111111111"; let me = "22222222-2222-2222-2222-222222222222";
+        let p = drafts_view_path(org, me).unwrap();
+        assert!(p.contains("org_id=eq.11111111") && p.contains("user_id=eq.22222222"));
+        assert!(drafts_view_path("x", me).is_none() && drafts_view_path(org, "x").is_none());
+    }
+
     use super::*;
 
     /// test ke liye jawab banana (asli server jaisa: question + answers, compression pointer ke saath)
