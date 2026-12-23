@@ -22686,6 +22686,34 @@
    "must": "<MaxKeyDirectory />",
    "status": "ok",
    "why": "N5 key directory screen mounted for Business Max only (demo AWAM-MAX-KEY-DIRECTORY-DEMO-23DEC), checklist N5-20"
+  },
+  {
+   "id": "BL-AWAM-AUTH-450",
+   "file": "server/rust/wkd_glue.rs",
+   "must": "pub fn domain_state(domain: &str) -> Option<(DomainState, i64)>",
+   "status": "ok",
+   "why": "N5 company domain path: the engine asks Caddy for openpgpkey.<domain> and checks the public answer end to end, checklist N5-21"
+  },
+  {
+   "id": "BL-AWAM-AUTH-451",
+   "file": "docs/cursor-work/server/caddy-wkd-domains.sh",
+   "must": "ask http://127.0.0.1:3200/wkd/tls-ask",
+   "status": "ok",
+   "why": "N5 company domain path: Caddy on-demand certificate only after the engine says yes, plan then apply with rollback, checklist N5-22"
+  },
+  {
+   "id": "BL-AWAM-AUTH-452",
+   "file": "server/rust/dnsauth_glue.rs",
+   "must": "pub(crate) const WKD_PAGE: usize = 100;",
+   "status": "ok",
+   "why": "N5 key directory pages: 100 mailboxes a page, search, whole-company counts, checklist N5-23"
+  },
+  {
+   "id": "BL-AWAM-AUTH-453",
+   "file": "src/components/app/mailkey/MaxKeyDirectory.tsx",
+   "must": "uppercase tracking-[0.14em] text-muted-foreground",
+   "status": "ok",
+   "why": "N5 key directory screen in the Resolution Hub text system (his 21:17 word), checklist N5-24"
   }
  ]
 }

@@ -115,6 +115,7 @@ docs/cursor-work/server/buyer-accounts-look.sh
 docs/cursor-work/server/caddy-billingportal.sh
 docs/cursor-work/server/caddy-caldav.sh
 docs/cursor-work/server/caddy-polar-lockdown.sh
+docs/cursor-work/server/caddy-wkd-domains.sh
 docs/cursor-work/server/caddy-wkd.sh
 docs/cursor-work/server/caldav-check.sh
 docs/cursor-work/server/calendar-invite-check.sh

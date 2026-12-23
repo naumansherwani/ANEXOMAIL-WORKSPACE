@@ -106,6 +106,10 @@ N5-17 Caddy handle for /.well-known/openpgpkey/* in docs/cursor-work/server/cadd
 N5-18 Key directory screen doors mail.wkd.state, mail.wkd.publish, mail.wkd.hide, mail.wkd.check in server/rust/dnsauth_glue.rs (installed module, signed mail. road; SQL E266 doors decide; Max only, 403 otherwise; plain words): gate id BL-AWAM-AUTH-447.
 N5-19 Mailbox rows: listed only when the directory is on, the mailbox has an active key and is not hidden; a member changes only his own mailbox, owner and admins every mailbox: gate id BL-AWAM-AUTH-448.
 N5-20 Screen MaxKeyDirectory.tsx mounted only in MaxMailKey.tsx (Settings > Mail security, Business Max), shape of the demo AWAM-MAX-KEY-DIRECTORY-DEMO-23DEC: gate id BL-AWAM-AUTH-449.
+N5-21 Company domain path in the engine (wkd_glue.rs domain_loop, every 10 minutes): openpgpkey.<verified Max domain> resolves here, Caddy asked on loopback 18443 for the on-demand certificate, public answer checked end to end; state Ready / Setting up / Add one DNS record on the screen: gate id BL-AWAM-AUTH-450.
+N5-22 docs/cursor-work/server/caddy-wkd-domains.sh: on_demand_tls ask /wkd/tls-ask, one catch-all block on 18443 (HTTP-01, TLS-ALPN off, log_skip), edge certificate copy every 10 minutes; plan by default, apply with backup and rollback; no new port: gate id BL-AWAM-AUTH-451.
+N5-23 Key directory pages: 100 mailboxes a page, search, counts of the whole company (exact counts, listed = signed record size): gate id BL-AWAM-AUTH-452.
+N5-24 Key directory screen in the Resolution Hub text system (card labels upper case with wide spacing, big numbers over small labels): gate id BL-AWAM-AUTH-453.
 FILES OF N5: docs/cursor-work/sql/E266_wkd_public_key_directory.sql, CHECK_E266.sql, server/rust/wkd_core.rs, server/rust/wkd_glue.rs.
 WEB SEARCH features: N5-1, N5-2, N5-3 (WKD draft-22), N5-6 (C2SP tlog-witness).
 RULE 52 advance technology: Ed25519 AND ML-DSA-65 heads and cosignatures, SHA-256 AND SHA-512 ledger, RFC 9162 proofs, Rust engine (FIFTY-SEVENTH ENTRY).

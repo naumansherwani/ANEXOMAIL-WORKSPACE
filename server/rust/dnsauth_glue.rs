@@ -117,9 +117,28 @@ fn wkd_month_start() -> String {
     wkd_month_start_of(now)
 }
 
+/// Is this company Business Max? Cached for 5 minutes per company (a package change shows within 5 minutes; the database still decides every change).
+async fn wkd_is_max(org: &str) -> bool {
+    use std::sync::{Mutex, OnceLock};
+    static C: OnceLock<Mutex<std::collections::HashMap<String, (bool, std::time::Instant)>>> = OnceLock::new();
+    let c = C.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    if let Some((v, at)) = c.lock().ok().and_then(|m| m.get(org).copied()) {
+        if at.elapsed() < std::time::Duration::from_secs(300) { return v; }
+    }
+    let v = matches!(crate::sb_rpc("wkd_max_org266", json!({ "p_org": org })).await, Ok(Value::Bool(true)));
+    if let Ok(mut m) = c.lock() { m.insert(org.to_string(), (v, std::time::Instant::now())); }
+    v
+}
+
+/// The search text of the mailbox list (pure, tested): letters, digits and @ . - _ only, at most 80, then the LIKE wildcards are not possible.
+pub(crate) fn wkd_q(raw: &str) -> String {
+    raw.trim().to_lowercase().chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '@' | '.' | '-' | '_')).take(80).collect()
+}
+
+pub(crate) const WKD_PAGE: usize = 100;
+
 async fn wkd(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
-    let max = matches!(crate::sb_rpc("wkd_max_org266", json!({ "p_org": org })).await, Ok(Value::Bool(true)));
-    if !max {
+    if !wkd_is_max(org).await {
         return company_refusal(403, "not_allowed", wkd_words("not_allowed"));
     }
     let g = |k: &str| input.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
@@ -144,41 +163,80 @@ async fn wkd(proc: &str, org: &str, me: &str, input: &Value) -> Resp {
             }
             let address = g("address").trim().to_lowercase();
             let Some((local, domain)) = address.rsplit_once('@') else { return crate::ok(json!({ "ok": true, "found": false })).into_response() };
-            if local.is_empty() || local.len() > 64 || domain.is_empty() || domain.len() > 253 {
-                return crate::ok(json!({ "ok": true, "found": false })).into_response();
-            }
-            let hu = match crate::sb_rpc("wkd_hu266", json!({ "p_local": local })).await { Ok(Value::String(h)) => h, _ => return crate::ok(json!({ "ok": true, "found": false })).into_response() };
+            // the name is hashed here (the same z-base-32 SHA-1 the database uses, proven equal by the wkd tests): one database call, not two
+            let (Some(hu), Some(domain)) = (crate::wkd_core::hu_of(local), crate::wkd_core::domain_norm(domain)) else { return crate::ok(json!({ "ok": true, "found": false })).into_response() };
             let found = matches!(crate::sb_rpc("wkd_lookup266", json!({ "p_domain": domain, "p_hu": hu, "p_local": local })).await, Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) && v.get("org_id").and_then(|x| x.as_str()) == Some(org));
             crate::ok(json!({ "ok": true, "found": found })).into_response()
         }
         _ => {
-            let manager = crate::mail_can_manage(org, me).await;
-            let q = [
+            // one page of mailboxes (100), searchable; the counts are for the whole company, so a company of 125,000 people works the same way
+            let page = input.get("page").and_then(|v| v.as_u64()).unwrap_or(0).min(10_000) as usize;
+            let q = wkd_q(&g("q"));
+            let filter = if q.is_empty() { String::new() } else { format!("&address=ilike.*{}*", q.replace('_', "%5C_")) };
+            let base = format!("org_addresses?select=id,address,owner_user_id,active&org_id=eq.{org}&kind=eq.mailbox&active=is.true{filter}");
+            let qs = [
                 format!("wkd_settings266?select=publish&org_id=eq.{org}&limit=1"),
-                format!("org_addresses?select=id,address,owner_user_id,active&org_id=eq.{org}&kind=eq.mailbox&order=address.asc&limit=2000"),
-                format!("pqc_keys260?select=address_id&org_id=eq.{org}&state=eq.active&limit=5000"),
-                format!("wkd_hidden266?select=address_id&org_id=eq.{org}&hidden=eq.true&limit=5000"),
+                format!("{base}&order=address.asc&limit={}&offset={}", WKD_PAGE + 1, page * WKD_PAGE),
                 format!("wkd_served266?select=served&org_id=eq.{org}&day=gte.{}", wkd_month_start()),
                 format!("wkd_heads266?select=ts,size&org_id=eq.{org}&order=seq.desc&limit=1"),
                 format!("org_domains?select=domain&org_id=eq.{org}&status=eq.verified&limit=50"),
             ];
-            let (set, addrs, keys, hid, served, head, doms) = tokio::join!(
-                crate::sb_select(&q[0]),
-                crate::sb_select(&q[1]),
-                crate::sb_select(&q[2]),
-                crate::sb_select(&q[3]),
-                crate::sb_select(&q[4]),
-                crate::sb_select(&q[5]),
-                crate::sb_select(&q[6]),
+            let cq = [
+                format!("org_addresses?select=id&org_id=eq.{org}&kind=eq.mailbox&active=is.true{filter}"),
+                format!("pqc_keys260?select=id&org_id=eq.{org}&state=eq.active"),
+                format!("wkd_hidden266?select=address_id&org_id=eq.{org}&hidden=eq.true"),
+            ];
+            let (manager, set, addrs, served, head, doms, total, keyed_n, hidden_n) = tokio::join!(
+                crate::mail_can_manage(org, me),
+                crate::sb_select(&qs[0]),
+                crate::sb_select(&qs[1]),
+                crate::sb_select(&qs[2]),
+                crate::sb_select(&qs[3]),
+                crate::sb_select(&qs[4]),
+                crate::sb_count(&cq[0]),
+                crate::sb_count(&cq[1]),
+                crate::sb_count(&cq[2]),
             );
-            let (Ok(addrs), Ok(keys), Ok(hid)) = (addrs, keys, hid) else { return company_refusal(503, "off", wkd_words("off")) };
+            let Ok(mut addrs) = addrs else { return company_refusal(503, "off", wkd_words("off")) };
+            let more = addrs.as_array().map(|a| a.len() > WKD_PAGE).unwrap_or(false);
+            if let Some(a) = addrs.as_array_mut() { a.truncate(WKD_PAGE); }
+            let ids: Vec<String> = addrs.as_array().map(|a| a.iter().filter_map(|r| r.get("id").and_then(|x| x.as_str()).map(str::to_string)).collect()).unwrap_or_default();
+            // keys and hidden marks only for the mailboxes of THIS page
+            let (keys, hid) = if ids.is_empty() {
+                (Ok(json!([])), Ok(json!([])))
+            } else {
+                let inn = ids.join(",");
+                let kq = format!("pqc_keys260?select=address_id&org_id=eq.{org}&state=eq.active&address_id=in.({inn})");
+                let hq = format!("wkd_hidden266?select=address_id&org_id=eq.{org}&hidden=eq.true&address_id=in.({inn})");
+                tokio::join!(crate::sb_select(&kq), crate::sb_select(&hq))
+            };
+            let (Ok(keys), Ok(hid)) = (keys, hid) else { return company_refusal(503, "off", wkd_words("off")) };
             let publish = set.ok().and_then(|v| v.get(0).and_then(|r| r.get("publish")).and_then(|x| x.as_bool())).unwrap_or(true);
             let rows = wkd_rows(&addrs, &wkd_ids(&keys, "address_id"), &wkd_ids(&hid, "address_id"), me, manager, publish);
-            let listed = rows.iter().filter(|r| r["listed"].as_bool() == Some(true)).count();
             let served: i64 = served.ok().and_then(|v| v.as_array().map(|a| a.iter().filter_map(|r| r.get("served").and_then(|x| x.as_i64())).sum())).unwrap_or(0);
             let head = head.ok().and_then(|v| v.get(0).cloned());
-            let domains: Vec<Value> = doms.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default().into_iter().filter_map(|r| r.get("domain").cloned()).collect();
-            crate::ok(json!({ "ok": true, "manager": manager, "publish": publish, "listed": listed, "served_month": served, "head": head, "domains": domains, "rows": rows })).into_response()
+            // listed: the size of the last signed directory record (exact, signed); before the first record, keys minus hidden marks
+            let listed = if !publish { 0 } else {
+                head.as_ref().and_then(|h| h.get("size")).and_then(|x| x.as_i64())
+                    .unwrap_or_else(|| (keyed_n.clone().unwrap_or(0) - hidden_n.clone().unwrap_or(0)).max(0))
+            };
+            let domains: Vec<Value> = doms.ok().and_then(|v| v.as_array().cloned()).unwrap_or_default().into_iter()
+                .filter_map(|r| r.get("domain").and_then(|x| x.as_str()).map(str::to_string))
+                .map(|d| {
+                    let st = match crate::wkd_glue::domain_state(&d) {
+                        Some((crate::wkd_glue::DomainState::Ready, _)) => "ready",
+                        Some((crate::wkd_glue::DomainState::Waiting, _)) => "waiting",
+                        Some((crate::wkd_glue::DomainState::NoDns, _)) => "no_dns",
+                        None => "not_checked",
+                    };
+                    let at = crate::wkd_glue::domain_state(&d).map(|x| x.1).unwrap_or(0);
+                    json!({ "domain": d, "state": st, "checked_at": at })
+                })
+                .collect();
+            crate::ok(json!({
+                "ok": true, "manager": manager, "publish": publish, "listed": listed, "served_month": served, "head": head, "domains": domains,
+                "rows": rows, "page": page, "page_size": WKD_PAGE, "more": more, "total": total.unwrap_or(0), "keyed": keyed_n.unwrap_or(0), "q": q
+            })).into_response()
         }
     }
 }
@@ -1882,6 +1940,8 @@ mod wkd_screen_tests {
         let m = wkd_rows(&addrs, &keyed, &hidden, me, true, false);
         assert!(m.iter().all(|x| x["listed"] == false), "directory off lists nothing");
         assert_eq!(m.iter().find(|x| x["address"] == "b@x.com").unwrap()["can_change"], true);
+        assert_eq!(wkd_q("  Ali%_Khan*@X.com\n"), "ali_khan@x.com");
+        assert_eq!(wkd_q(&"a".repeat(200)).len(), 80);
         for _ in 0..60 { assert!(!wkd_check_braked("brake-test")); }
         assert!(wkd_check_braked("brake-test"), "the 61st check in a minute is braked");
         assert_eq!(wkd_month_start_of(0), "1970-01-01");

@@ -206,7 +206,77 @@ async fn sign_round() -> usize {
     stored
 }
 
+// ── Company domains (his 23 Dec 2026 21:14 word: the advance line after the fresh ss) ────────────────────────────────────────────
+// Every 10 minutes: for each verified domain of a Business Max company the engine looks whether openpgpkey.<domain> points at this server
+// (the server's own resolver), asks Caddy on its loopback https port once (Caddy asks /wkd/tls-ask, then fetches the certificate on demand),
+// and then checks the PUBLIC answer end to end (founder front -> AES-256 awam edge -> Caddy -> engine). The Key directory screen shows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DomainState { NoDns, Waiting, Ready }
+
+fn domain_map() -> &'static Mutex<std::collections::HashMap<String, (DomainState, i64)>> {
+    static M: OnceLock<Mutex<std::collections::HashMap<String, (DomainState, i64)>>> = OnceLock::new();
+    M.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
+}
+
+/// The last known state of openpgpkey.<domain> (None = not looked at yet).
+pub fn domain_state(domain: &str) -> Option<(DomainState, i64)> {
+    domain_map().lock().ok()?.get(&domain.to_ascii_lowercase()).copied()
+}
+
+/// A plain host name only (pure, tested): the name goes to curl as one argument, never through a shell.
+pub fn plain_host(h: &str) -> bool {
+    !h.is_empty() && h.len() <= 253 && h.contains('.') && !h.starts_with(['.', '-']) && !h.ends_with(['.', '-']) && h.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.' || b == b'-')
+}
+
+async fn resolves_here(name: &str) -> bool {
+    let ours: std::collections::HashSet<std::net::IpAddr> = match tokio::net::lookup_host(("anexomail.com", 443)).await { Ok(a) => a.map(|x| x.ip()).collect(), Err(_) => return false };
+    match tokio::net::lookup_host((name, 443)).await { Ok(a) => a.map(|x| x.ip()).any(|ip| ours.contains(&ip)), Err(_) => false }
+}
+
+async fn curl_code(args: &[&str]) -> String {
+    let out = tokio::time::timeout(Duration::from_secs(40), tokio::process::Command::new("curl").args(args).kill_on_drop(true).output()).await;
+    match out { Ok(Ok(o)) => String::from_utf8_lossy(&o.stdout).trim().to_string(), _ => "000".into() }
+}
+
+async fn domain_round() -> usize {
+    let Ok(Value::Array(rows)) = crate::sb_select("org_domains?select=domain&status=eq.verified&limit=500").await else { return 0 };
+    let mut ready = 0;
+    for r in rows {
+        let Some(d) = r.get("domain").and_then(|x| x.as_str()).and_then(wc::domain_norm) else { continue };
+        if !matches!(crate::sb_rpc("wkd_domain_ok266", json!({ "p_domain": d })).await, Ok(Value::Bool(true))) { continue; }
+        let name = format!("openpgpkey.{d}");
+        if !plain_host(&name) { continue; }
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|x| x.as_secs() as i64).unwrap_or(0);
+        let state = if !resolves_here(&name).await {
+            DomainState::NoDns
+        } else {
+            let url = format!("https://{name}/.well-known/openpgpkey/policy");
+            let mut code = curl_code(&["-s", "-m", "15", "-o", "/dev/null", "-w", "%{http_code}", &url]).await;
+            if code != "200" {
+                // ask Caddy on its own loopback port; Caddy asks /wkd/tls-ask and fetches the certificate on demand
+                let local = format!("https://{name}:18443/.well-known/openpgpkey/policy");
+                let pin = format!("{name}:18443:127.0.0.1");
+                let _ = curl_code(&["-sk", "-m", "35", "-o", "/dev/null", "-w", "%{http_code}", "--resolve", &pin, &local]).await;
+                code = curl_code(&["-s", "-m", "15", "-o", "/dev/null", "-w", "%{http_code}", &url]).await;
+            }
+            if code == "200" { ready += 1; DomainState::Ready } else { DomainState::Waiting }
+        };
+        if let Ok(mut m) = domain_map().lock() { m.insert(d, (state, now)); }
+    }
+    ready
+}
+
+async fn domain_loop() {
+    tokio::time::sleep(Duration::from_secs(40)).await;
+    loop {
+        let n = domain_round().await;
+        if n > 0 { eprintln!("wkd: {n} company key directory name(s) answer end to end"); }
+        tokio::time::sleep(Duration::from_secs(600)).await;
+    }
+}
+
 pub async fn signer_loop() {
+    tokio::spawn(domain_loop());
     if std::env::var("WKD_HEAD_SIGNING").map(|v| v.eq_ignore_ascii_case("off")).unwrap_or(false) {
         eprintln!("wkd: directory head signing is OFF (WKD_HEAD_SIGNING=off)");
         return;
@@ -292,6 +362,11 @@ pub fn cosig_text(size: i64, root: &str, ts: i64) -> String {
 mod tests {
     use super::*;
 
+    #[test]
+    fn company_names_are_plain() {
+        assert!(plain_host("openpgpkey.axonetis.com"));
+        for bad in ["", "openpgpkey.a b.com", "openpgpkey.x.com;rm", "-x.com", "x.com.", "UPPER.com", "openpgpkey.x.com\n"] { assert!(!plain_host(bad), "{bad}"); }
+    }
     #[test]
     fn doors_and_statuses() {
         assert!(public_owns("wkd.witness.feed") && public_owns("wkd.witness.cosign"));

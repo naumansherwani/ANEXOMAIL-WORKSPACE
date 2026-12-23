@@ -25,3 +25,18 @@ describe("Business Max key directory screen (his 23 Dec 2026 20:38 word)", () =>
     expect(rs).toContain('matches!(proc, "mail.wkd.state" | "mail.wkd.publish" | "mail.wkd.hide" | "mail.wkd.check")');
   });
 });
+
+describe("key directory pages and company domains (his 23 Dec 2026 21:14 word)", () => {
+  test("page words and domain words are plain", async () => {
+    const { pageWords, domainWords } = await import("./max-key-directory");
+    expect(pageWords(0, 100, 100, 2340)).toBe("1–100 of 2,340");
+    expect(pageWords(23, 100, 40, 2340)).toBe("2,301–2,340 of 2,340");
+    expect(pageWords(0, 100, 0, 0)).toBe("No mailboxes");
+    for (const st of ["ready", "waiting", "no_dns", "not_checked"] as const) {
+      const w = domainWords({ domain: "x.com", state: st, checked_at: 0 });
+      expect(w.help).toContain("openpgpkey.x.com");
+      expect(w.help + w.label).not.toMatch(/WKD|OpenPGP|ACME|Caddy|TLS/);
+    }
+    expect(domainWords({ domain: "x.com", state: "no_dns", checked_at: 0 }).help).toContain("CNAME");
+  });
+});

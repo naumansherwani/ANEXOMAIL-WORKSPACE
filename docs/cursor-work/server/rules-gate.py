@@ -548,6 +548,11 @@ else:
     if _after:
         _pst = _new.rsplit("P-SERIES:", 1)[1] if "P-SERIES:" in _new else ""
         _miss = [f"P{i}" for i in range(1, 12) if not re.search(rf"\bP{i} (?:HAAN|NAHI)\b", _pst)]
+        _nx = re.split(r"SUMMARY:|P-SERIES:|TESTED:", _new.split("NEXT:", 1)[1], maxsplit=1)[0] if "NEXT:" in _new else ""
+        if "NEXT:" not in _new or "DONE:" not in _new:
+            fail("REPLY DETAIL SUMMARY", "the newest record needs DONE: (the 2-line summary of what this step completed) and NEXT: (the code work that comes next), his 23 Dec 21:14 word")
+        if re.search(r"(?i)\binstall|web line|live look", _nx):
+            fail("REPLY DETAIL SUMMARY", "the NEXT: part of the newest record names an install, a WEB line or a live look; NEXT lists only the code work that comes next (his 23 Dec 21:14 word)")
         if _miss or "SUMMARY:" not in _new:
             fail("REPLY DETAIL SUMMARY", f"the newest record of CLAUDE.md lacks the detail summary or the P series ({', '.join(_miss) or 'SUMMARY:'} missing): his 23 Dec 20:51 law, every reply carries the blueprint P1..P11 table and a detail summary")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.

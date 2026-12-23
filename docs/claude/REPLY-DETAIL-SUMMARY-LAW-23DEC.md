@@ -16,3 +16,10 @@ HOW THE GATE ENFORCES IT (rules-gate.py check "REPLY DETAIL SUMMARY", also in GA
 - this law file must exist and keep these words;
 - the NEWEST dated record at the top of CLAUDE.md must carry a "P-SERIES:" segment that names all eleven phases P1..P11 with HAAN or NAHI,
   and a "SUMMARY:" segment; a record without them refuses the commit. The record is what the reply is written from, so the reply carries them too.
+
+## ADDED 23 Dec 2026 21:14 PKT (his words: "YEH LINE JO ABHI NAHI HUWA HAI KI KOI BHI SENSE NAHI HAI ... NEXT KAAM KYA ANA HAI YEH SENSE HAI";
+## "UPDATE MEIN COMMIT WALA KE SAATH TIME AND DATE DAL DIYA KERO, 2 LINES KI SUMMARY ... GATES KO BATAYA KERO")
+8. NO "abhi nahi hua" list of waits (install pending, his line pending, a live look pending). Instead a "NEXT" list: only the CODE work that comes next.
+9. Every update names the commit WITH its date and time (PKT) and a 2-line summary of what this phase step completed.
+GATE: the newest record must also carry "NEXT:" (the next code work) and "DONE:" (the 2-line summary); the NEXT part may not name an install,
+a WEB line or a live look as work (those are not code work), else no commit.
