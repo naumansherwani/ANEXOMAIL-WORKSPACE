@@ -654,6 +654,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-FILL-DEM
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-PLACE-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-NEW-EMAIL-SIZE-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-ROYAL-CAPS-UNDERLINE-DEMO-23DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-ROYAL-CAPS-UNDERLINE-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
