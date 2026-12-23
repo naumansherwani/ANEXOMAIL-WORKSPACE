@@ -1,0 +1,147 @@
+<title>Max workspace overhaul</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600&display=swap">
+<style>
+:root{--ground:#060B19;--ground2:#0A1530;--pane:rgba(10,23,48,.66);--pane2:rgba(15,35,71,.5);--line:rgba(143,184,255,.13);--line2:rgba(143,184,255,.24);
+--fg:#E8EEF9;--mute:#9FB3D6;--faint:#6F86AE;--sapphire:#2F6FD0;--sky:#5FA8FF;--ice:#9CCBFF;--amber:#FFAA46;--gold:#FFC879;--ok:#5FD3A2;--warn:#FFB65C;--bad:#FF7A7A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif;background:radial-gradient(1100px 560px at 14% -12%,rgba(47,111,208,.30),transparent 60%),radial-gradient(800px 480px at 108% 112%,rgba(255,170,70,.10),transparent 60%),linear-gradient(180deg,var(--ground2),var(--ground) 42%,#03060F);min-height:100vh}
+.note{max-width:1440px;margin:14px auto 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.note div{border:1px dashed rgba(255,200,121,.45);border-radius:14px;padding:11px 16px;color:var(--gold);background:rgba(255,170,70,.06);font-size:13px}
+.note b{color:#FFE2B5}
+.app{max-width:1440px;margin:12px auto 40px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(6,11,25,.45);min-height:820px}
+@media (max-width:860px){.app{grid-template-columns:1fr;margin-inline:16px}.side{display:none}}
+/* top bar */
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%),rgba(18,20,27,.55);position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--sky),var(--amber),var(--sky),transparent);opacity:.7}
+.brand{font-weight:700;letter-spacing:.06em;font-size:13px}.brand small{display:block;font-size:9px;letter-spacing:.3em;color:var(--faint);font-weight:600}
+.newb{min-height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(156,203,255,.3);background:linear-gradient(160deg,#0D2756,#1A4A99 55%,#0A1F47);color:#fff;font:600 13px Inter;display:flex;align-items:center;gap:8px}
+.gs{flex:1;max-width:520px;min-height:38px;border-radius:11px;border:1px solid var(--line2);background:rgba(6,11,25,.6);color:var(--faint);display:flex;align-items:center;padding:0 12px;gap:8px;font-size:13px}
+.gs kbd{margin-left:auto;font:600 11px Inter;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;color:var(--mute)}
+/* side */
+.side{border-right:1px solid var(--line);padding:12px 10px;background:rgba(7,14,32,.55);display:flex;flex-direction:column;gap:2px}
+.lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:12px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:10px;color:var(--mute);cursor:pointer;border:1px solid transparent;font-weight:500}
+.nav:hover{background:rgba(143,184,255,.06);color:var(--fg)}
+.nav.on{background:rgba(47,111,208,.18);border-color:rgba(95,168,255,.32);color:#fff}
+.tile{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.tile svg{width:15px;height:15px;color:#fff}
+.plan{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mute)}
+.plan b{color:#fff;display:block;font-size:12.5px}
+/* page */
+.page{min-width:0;padding-block:28px 40px;padding-inline:clamp(20px,4vw,48px)}
+.crumb{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.crumb span{color:var(--mute)}
+.ph{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin:6px 0 22px}
+.ph h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.15;font-weight:600;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 0%,#BFD6FF 62%,#6FA6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.ph p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:rgba(10,23,48,.6);color:var(--fg);font:600 13px Inter;cursor:pointer}
+.btn.pri{background:linear-gradient(160deg,#0D2756,#1A4A99);border-color:rgba(156,203,255,.38);color:#fff}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.tabs button{background:none;border:0;color:var(--mute);font:600 13px Inter;padding:0 0 11px;position:relative;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:#fff}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,#1E3557,#3A5F9A,#C3CCD8,#F5F8FB)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:12px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--pane);min-width:0}
+.stat small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.stat b{display:block;font-size:28px;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.stat i{font-style:normal;font-size:12px;color:var(--mute)}
+.stat.warn b{color:var(--warn)}.stat.ok b{color:var(--ok)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--pane);min-width:0;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h3{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.ch a{font-size:12.5px;color:var(--sky);text-decoration:none}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid rgba(143,184,255,.06)}
+.li:first-child{border-top:0}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(160deg,#1A4A99,#0D2756);display:grid;place-items:center;font:600 11px Inter;color:var(--ice)}
+.li b{display:block;font-weight:600;font-size:13.5px}.li span{color:var(--faint);font-size:12.5px}
+.pill{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.pill.ok{border-color:rgba(95,211,162,.4);color:var(--ok)}.pill.warn{border-color:rgba(255,182,92,.45);color:var(--warn)}
+.empty{padding:30px 22px;text-align:center}
+.empty .ico{width:44px;height:44px;border-radius:12px;margin:0 auto 12px;display:grid;place-items:center;background:rgba(47,111,208,.18);border:1px solid rgba(95,168,255,.3);color:var(--ice)}
+.empty h4{margin:0 0 6px;font-size:16px;font-weight:600}
+.empty p{margin:0 auto 14px;max-width:42ch;color:var(--mute);font-size:13.5px}
+.bar{height:6px;border-radius:9px;background:rgba(143,184,255,.12);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sapphire),var(--sky))}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 18px;font-size:13px}.kv span{color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:14px 18px}
+.day{border:1px solid var(--line);border-radius:10px;min-height:88px;padding:8px;font-size:11.5px;color:var(--faint)}
+.day b{display:block;color:var(--mute);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(10rem,1fr));gap:12px;overflow-x:auto;padding:16px 18px}
+.col{border:1px solid var(--line);border-radius:12px;padding:10px;min-height:160px;background:var(--pane2)}
+.col h5{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between}
+.why{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(95,168,255,.28);background:rgba(47,111,208,.10);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;color:var(--mute)}.why b{color:#fff;display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+.chk{display:grid;gap:8px;padding:14px 18px;font-size:13px}.chk div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+</style>
+<div class="note"><div><b>Demo v2, nothing installed.</b> Sidebar ke har folder ka andar ka UI/UX naye sire se: Hub aur Founder ka andaaz (upar raasta, bara chamakta naam, saath mein kaam ke button, tabs, bade number wale card, saaf list aur har khali hisse ka madad wala card), Vercel jaisi saaf tarteeb, lekin Max ke original rang (sapphire, ice, amber) bilkul wahi. Mailbox ka approved demo alag hai, use nahi chhua. Har number {n} hai, koi farzi data nahi. Baayein folder dabayein.</div></div>
+<div class="app">
+  <header class="top">
+    <div class="brand">ANEXOMAIL<small>WORKSPACE</small></div>
+    <span class="newb">✎ New email</span>
+    <div class="gs">⌕ Search mail, people, calendar, work… <kbd>⌘K</kbd></div>
+  </header>
+  <nav class="side" aria-label="Workspace" id="side"></nav>
+  <main class="page" id="page" aria-live="polite"></main>
+</div>
+<script>
+const SV={dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',people:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',crm:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',org:'<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="3" y="17" width="6" height="5" rx="1"/><rect x="15" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M6 17v-2h12v2"/>',ana:'<path d="M3 21h18M7 17V9M12 17V5M17 17v-6"/>',dom:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',safe:'<path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5Z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SV[k]}</svg>`;
+const st=(l,n,i,c='')=>`<div class="stat ${c}"><small>${l}</small><b>${n}</b><i>${i}</i></div>`;
+const card=(t,a,body)=>`<section class="card"><div class="ch"><h3>${t}</h3>${a?`<a href="#">${a}</a>`:''}</div>${body}</section>`;
+const empty=(ic,h,p,b)=>`<div class="empty"><div class="ico">${svg(ic)}</div><h4>${h}</h4><p>${p}</p>${b?`<button class="btn pri">${b}</button>`:''}</div>`;
+const li=(a,t,s,p,pc='')=>`<div class="li"><span class="av">${a}</span><div><b>${t}</b><span>${s}</span></div><span class="pill ${pc}">${p}</span></div>`;
+const P=[
+{k:'dash',n:'Dashboard',g:'#4F46E5,#7C3AED',sec:'Workspace',lead:'{greeting}, {name}. Here is what needs you today.',acts:['Customize'],tabs:['Today','This week'],
+ stats:[st('Unread mail','{n}','{n} waiting for your reply','warn'),st('Meetings today','{n}','next at {time}'),st('Open work','{n}','{n} due today'),st('Shared storage','{used}','of 250 TB')],
+ body:`<div class="grid">${card('Needs you','Open mail',li('{A}','{sender}','{subject}','Reply waiting','warn')+li('{A}','{sender}','{subject}','Locked','ok')+li('{A}','{sender}','{subject}','{time}'))}${card('Upcoming','Open calendar',li('{t}','{meeting}','{time} · {n} people','In 20 min','warn')+li('{t}','{meeting}','{time}','Today'))}</div>`},
+{k:'people',n:'People',g:'#059669,#10B981',sec:'Contacts',lead:'Everyone your company writes to, in one book. Shared with your team.',acts:['Import','Add person'],tabs:['All people','Companies','Shared book','Merges'],
+ stats:[st('People','{n}','{n} added this month'),st('Companies','{n}','grouped by domain'),st('Waiting for a reply','{n}','oldest {time}','warn'),st('Duplicates found','{n}','ready to merge')],
+ body:`<div class="grid">${card('People','',empty('people','No people yet','Add a person, or import your address book. Every person you mail is added for you.','Add person'))}${card('Quick facts','',`<div class="kv"><span>Shared with your team</span><b>On</b><span>Last import</span><b>Not yet</b><span>Imports allowed</span><b>CSV, vCard</b></div>`)}</div>`},
+{k:'cal',n:'Calendar',g:'#D97706,#F59E0B',sec:'Calendar',lead:'Your week, your meetings, and the time you keep for focus.',acts:['Find a time','New meeting'],tabs:['Week','Month','Rooms','Booking links'],
+ stats:[st('Meetings this week','{n}','{n} hours'),st('Focus time kept','{n} h','of {n} h planned','ok'),st('Free today','{n} h','from {time}'),st('Booking links','{n}','unlimited on Max')],
+ body:card('This week','Today',`<div class="week">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="day"><b>${d}</b>{meetings}</div>`).join('')}</div>`)},
+{k:'work',n:'Work',g:'#2563EB,#4F46E5',sec:'Work',lead:'Tasks and promises from your mail, on one board.',acts:['New task'],tabs:['Board','My tasks','Promises','Decisions'],
+ stats:[st('Open tasks','{n}','{n} due today','warn'),st('Promises kept','{n}%','this month','ok'),st('Waiting on others','{n}','oldest {time}'),st('Done this week','{n}','')],
+ body:card('Board','',`<div class="kan">${['To do','Doing','Waiting','Done'].map(c=>`<div class="col"><h5>${c}<span>{n}</span></h5></div>`).join('')}</div>`)},
+{k:'crm',n:'CRM',g:'#7C3AED,#C026D3',sec:'Sales',lead:'Deals, the people behind them, and every mail on the way.',acts:['Export','New deal'],tabs:['Overview','Pipeline','Shared work','Activity','Reports'],
+ stats:[st('Open deals','{n}','worth £{n}'),st('Won this month','£{n}','{n} deals','ok'),st('Need a reply','{n}','oldest {time}','warn'),st('Win rate','{n}%','last 90 days')],
+ body:`<div class="grid">${card('Deal value by stage','Pipeline',`<div class="chk">${['New','Talking','Proposal','Won'].map(s=>`<div><span>${s}</span><span>£{n}</span></div><div class="bar"><i></i></div>`).join('')}</div>`)}${card('Approvals','',empty('crm','Nothing waiting','When a colleague asks for your yes on a deal, it shows here.'))}</div>`},
+{k:'org',n:'Org',g:'#0369A1,#0EA5E9',sec:'Organization Center',lead:'Who works here, what they can do, and the proof that this domain is yours.',acts:['Audit ledger','Invite person'],tabs:['Overview','Members','Roles','Departments','Policies','Security','Audit ledger','Org graph','Compliance','Emoji'],
+ stats:[st('Seats used','{n}','Unlimited users'),st('Active members','{n}','{n} admins'),st('Departments','{n}',''),st('Security score','{n}','{n} open risks','ok')],
+ body:`<div class="grid">${card('Ownership proof','Domains',`<div class="chk">${['Domain verified','Mail records','Signed record','Witnesses'].map(s=>`<div><span>${s}</span><span class="pill">{state}</span></div>`).join('')}</div>`)}${card('Least-privilege radar','',empty('org','Nothing to remove','Admin power nobody uses is the cheapest risk to remove. Everyone with power is using it.'))}</div>`},
+{k:'ana',n:'Analytics',g:'#16A34A,#22C55E',sec:'Analytics',lead:'How fast your company answers, and where mail waits.',acts:['Export CSV'],tabs:['Response time','Volume','Meeting cost','Response debt'],
+ stats:[st('Median first reply','{time}','last 30 days'),st('Mail sent','{n}','last 30 days'),st('Replies late','{n}','over 24 hours','warn'),st('Meeting cost','£{n}','this month')],
+ body:card('Response time, last 30 days','',`<div style="height:220px;margin:16px 18px;border:1px dashed var(--line2);border-radius:12px;display:grid;place-items:center;color:var(--faint)">{chart from real data}</div>`)},
+{k:'dom',n:'Domains',g:'#0D9488,#14B8A6',sec:'Domains',lead:'Your company domains, their checks, and the addresses on them.',acts:['Connect a domain'],tabs:['Domains','Addresses','Sign-in names'],
+ stats:[st('Domains','{n}','unlimited on Max'),st('Verified','{n}','all five checks','ok'),st('Mailboxes','{n}','unlimited'),st('Aliases','{n}','free')],
+ body:card('Domains','',li('{d}','{domain}','Verified · five checks found','Ready','ok')+li('{d}','{domain}','Waiting for DNS','Setting up','warn'))},
+{k:'safe',n:'Safety',g:'#E11D48,#F43F5E',sec:'Safety Center',lead:'Mail we stopped, devices that signed in, and anything that needs a look.',acts:['Review queue'],tabs:['Overview','Review queue','Devices','Appeals'],
+ stats:[st('Stopped this week','{n}','spam and look-alikes'),st('Waiting for review','{n}','','warn'),st('Devices signed in','{n}','{n} trusted','ok'),st('Appeals','{n}','')],
+ body:`<div class="grid">${card('Review queue','',empty('safe','Nothing to review','Mail that needs a person to decide shows here. Our checks found nothing.'))}${card('Devices','All devices',li('{d}','{device}','{place} · {time}','This device','ok'))}</div>`}
+];
+const W={
+dash:{Today:['What needs you today: mail waiting for your reply, your next meetings and work due.'],'This week':['The week ahead: meetings, due work and the mail that is still open.','A quiet week','Nothing is due this week.']},
+people:{'All people':['Everyone your company writes to, with their last mail and open work.'],Companies:['People grouped by company domain, so you see a whole customer at once.','No companies yet','Companies appear by themselves when you mail people from the same domain.'],'Shared book':['The address book your whole team shares. Changes show for everyone.','The shared book is empty','Add a person to the shared book and your team sees them at once.','Add to shared book'],Merges:['Two entries for one person found by us. You decide to merge them.','No duplicates','When the same person appears twice, we show it here for you to merge.']},
+cal:{Week:['Your week at a glance, with meetings and the time you keep for focus.'],Month:['The whole month, to plan ahead.','Nothing planned','Meetings you add show here.'],Rooms:['Meeting rooms of your company, and when each one is free.','No rooms yet','Add your meeting rooms so people can book them with a meeting.','Add a room'],'Booking links':['A link people outside use to book time with you. Unlimited on Max.','No booking links','Make a link and share it; people pick a free time and it lands in your calendar.','New booking link']},
+work:{Board:['All open work as cards you move from To do to Done.'],'My tasks':['Only the work given to you, sorted by when it is due.','Nothing for you','Work given to you shows here.'],Promises:['Things you promised in a mail, found for you, so nothing is forgotten.','No open promises','When you write "I will send it by Friday", it shows here.'],Decisions:['Decisions your team made, with who decided and when, so nobody asks again.','No decisions recorded','Record a decision from a mail or a meeting.','Record a decision']},
+crm:{Overview:['How sales are going: open deals, money won and who needs a reply.'],Pipeline:['Every deal by stage. Move a deal when it moves.','No deals yet','Create a deal from a mail or here.','New deal'],'Shared work':['Mail and deals your team handles together, with drafts and approvals.','Nothing shared','Share a deal with a colleague to work on it together.'],Activity:['Every mail, call and note on your deals, newest first.','No activity yet','Activity appears as you work on deals.'],Reports:['Win rate, deal size and time to close, ready to export.','No report yet','Reports fill in once you have deals.']},
+org:{Overview:['Who works here, what they can do, and the proof that this domain is yours.'],Members:['Everyone in your company, their role and when they joined. Invite or remove people here.','Only you so far','Invite your team; they sign in with a passkey, no password is handed over.','Invite person'],Roles:['What each role may do. Give people only the power they need.','Standard roles','Owner, Admin and Member are ready. Make your own role when you need one.','New role'],Departments:['Teams inside your company, so mail and work go to the right group.','No departments','Make a department and add people to it.','New department'],Policies:['Company rules, like who may send mail outside or share files. Try a rule before you switch it on.','No policies on','Pick a policy, see who it would affect, then switch it on.','Add a policy'],Security:['Who signed in, from where, and access our staff asked for (only with your yes).','All clear','Unusual sign-ins and access requests show here.'],'Audit ledger':['Every admin action in your company, in a signed record nobody can change, Anexomail staff included.','No admin actions yet','The first admin action becomes the first line.'],'Org graph':['A picture of who reports to whom and who works with whom.','Not enough people yet','The picture fills in as your team grows.'],Compliance:['The evidence an auditor asks for, in one place, ready to download.','Ready when you are','Download the evidence pack when an auditor asks.','Download evidence'],Emoji:['Your company\'s own emoji and reactions for mail and chat.','No company emoji','Upload your logo or team icons as emoji.','Add emoji']},
+ana:{'Response time':['How fast your company answers mail, by person and by team.'],Volume:['How much mail comes in and goes out, by day.','No mail yet','Numbers appear once mail flows.'],'Meeting cost':['What your meetings cost in time and money, by department.','No meetings yet','The cost shows once meetings are in the calendar.'],'Response debt':['Mail still waiting for an answer, and how long.','No debt','Every mail has an answer.']},
+dom:{Domains:['Your company domains and their five checks.'],Addresses:['Every mailbox, shared box and alias on your domains.','No addresses','Make a mailbox or an alias on a verified domain.','New address'],'Sign-in names':['Sign in with your company address too, the same account.','Only @anexomail.com','Add your company address as a second sign-in name.','Add sign-in name']},
+safe:{Overview:['Mail we stopped, devices that signed in, and anything that needs a look.'],'Review queue':['Mail our checks were unsure about. A person decides.','Nothing to review','Our checks found nothing uncertain.'],Devices:['Every device signed in to your company, and which are trusted.','One device','Devices appear when people sign in.'],Appeals:['People asking to undo a block, with your answer.','No appeals','When someone asks to undo a block, it shows here.']}
+};
+let cur='dash',tab=0;
+function draw(){
+ document.getElementById('side').innerHTML='<div class="lab">Workspace</div>'+P.map(p=>`<div class="nav${p.k===cur?' on':''}" data-k="${p.k}" role="button" tabindex="0"><span class="tile" style="background:linear-gradient(140deg,${p.g})">${svg(p.k)}</span>${p.n}</div>`).join('')+'<div class="plan"><b>Business Max</b>The whole workspace for your company, unlimited users.</div>';
+ const p=P.find(x=>x.k===cur);
+ document.getElementById('page').innerHTML=`<div class="crumb">${p.sec} <span>/ ${p.tabs[tab]}</span></div>
+ <div class="ph"><div><h1>${p.n}</h1><p>${p.lead}</p></div><div class="acts">${p.acts.map((a,i)=>`<button class="btn${i===p.acts.length-1?' pri':''}">${a}</button>`).join('')}</div></div>
+ <div class="tabs">${p.tabs.map((t,i)=>`<button data-i="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')}</div>
+ ${(()=>{const t=p.tabs[tab];const w=(W[p.k]||{})[t]||['']; const why=`<div class="why"><div><b>What this is for</b>${w[0]}</div></div>`; return tab===0? why+`<div class="stats">${p.stats.join('')}</div>${p.body}` : why+card(t,'',empty(p.k,w[1]||t,w[2]||'',w[3]))})()}`;
+}
+document.addEventListener('click',e=>{const n=e.target.closest('.nav');if(n){cur=n.dataset.k;tab=0;draw();}const t=e.target.closest('.tabs button');if(t){tab=+t.dataset.i;draw();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('nav')){cur=e.target.dataset.k;draw();}});
+draw();
+</script>
