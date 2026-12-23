@@ -481,6 +481,8 @@ async fn send(me: &crate::MailMe, input: &Value) -> Resp {
         return fail(StatusCode::BAD_REQUEST, "from_name_too_long");
     }
     // AW-PQC N4 send gate (his word 22 Dec 2026 22:36 PKT, the ONLY added lines): a company in the mode "always lock" sends no mail without the lock.
+    // his 23 Dec 2026 05:44 word "WAJA ROOT SE FIX KERO": an address the mail server does not know is refused HERE, before the hold, in plain words
+    if let Some(no) = unknown_rcpt_refusal(&to, &cc, &bcc).await { return no; }
     if let Some(no) = crate::dnsauth_glue::pqc_send_gate(&me.org_id, &me.id, &to, &cc, &bcc, input).await { return no; }
 
     // ── attachments (G38) ──
@@ -761,6 +763,8 @@ async fn schedule(me: &crate::MailMe, input: &Value) -> Resp {
         return fail(StatusCode::BAD_REQUEST, "subject_too_long");
     }
     // AW-PQC N4 send gate (his word 22 Dec 2026 22:36 PKT, the ONLY added lines): a company in the mode "always lock" sends no mail without the lock.
+    // his 23 Dec 2026 05:44 word "WAJA ROOT SE FIX KERO": an address the mail server does not know is refused HERE, before the hold, in plain words
+    if let Some(no) = unknown_rcpt_refusal(&to, &cc, &bcc).await { return no; }
     if let Some(no) = crate::dnsauth_glue::pqc_send_gate(&me.org_id, &me.id, &to, &cc, &bcc, input).await { return no; }
     let raw_ids: Vec<String> = match input.get("attachment_ids") {
         None | Some(Value::Null) => vec![],
@@ -986,14 +990,19 @@ async fn process_row(row: &Value) {
     let built = mc::wrap_with_attachments(&mc::build_message(&m), &files, &format!("mx_{}", uuid_v4().replace('-', "")));
     let all: Vec<String> = to.iter().chain(cc.iter()).chain(bcc.iter()).cloned().collect();
     let rcpts: Vec<String> = all.iter().map(|r| r.to_lowercase()).collect();
+    let mut refused: Vec<(String, String)> = vec![];
     let (sent, smtp_resp, error) = match built {
         Err(e) => (false, String::new(), e.to_string()),
         Ok(data) => {
             let host = { let h = crate::env_var("MAIL_SMTP_HOST"); if h.is_empty() { "127.0.0.1".to_string() } else { h } };
             let port = crate::env_var("MAIL_SMTP_PORT").parse::<u16>().unwrap_or(25);
             let env_from = from.clone();
-            match tokio::task::spawn_blocking(move || mc::smtp_send(&host, port, &env_from, &rcpts, &data)).await {
-                Ok(Ok(r)) => (true, r, String::new()),
+            // root fix (his 23 Dec 2026 05:44 word): each address on its own, the right ones get the mail, the wrong ones come back
+            match tokio::task::spawn_blocking(move || mc::smtp_send_split(&host, port, &env_from, &rcpts, &data)).await {
+                Ok(Ok(r)) => {
+                    refused = r.refused;
+                    if r.delivered { (true, r.log, String::new()) } else { (false, String::new(), refused.iter().map(|(a, l)| format!("{a}: {l}")).collect::<Vec<_>>().join(" ; ")) }
+                }
                 Ok(Err(e)) => (false, String::new(), e),
                 Err(e) => (false, String::new(), format!("smtp task: {e}")),
             }
@@ -1009,14 +1018,70 @@ async fn process_row(row: &Value) {
         mark(&id, "failed", Some(if error.is_empty() { "unknown send error" } else { &error })).await;
         storage_release(&ws, &from, bytes).await;
         eprintln!("[mail-worker] FAILED id={id}: {}", error.chars().take(160).collect::<String>());
+        if !refused.is_empty() {
+            bounce_notice(&from, &subject, &refused, true).await;
+        }
         return;
     }
     mark(&id, "sent", None).await;
+    if !refused.is_empty() {
+        eprintln!("[mail-worker] sent id={id} with {} refused address(es)", refused.len());
+        bounce_notice(&from, &subject, &refused, false).await;
+    }
     record_sent(row, &from, &to, &cc, &bcc, &subject, &body, &staged).await;
     if let Some(w) = &ws {
         let _ = crate::sb_rpc("storage_commit", json!({ "_workspace": w, "_mailbox": from, "_bytes": bytes, "_kind": "email", "_was_reserved": true })).await;
     }
     eprintln!("[mail-worker] sent id={id}");
+}
+
+// ── his 23 Dec 2026 05:44 word "WAJA ROOT SE FIX KERO" ─────────────────────────────────────────────────────────────────
+fn smtp_target() -> (String, u16) {
+    let h = crate::env_var("MAIL_SMTP_HOST");
+    (if h.is_empty() { "127.0.0.1".to_string() } else { h }, crate::env_var("MAIL_SMTP_PORT").parse::<u16>().unwrap_or(25))
+}
+
+/// Asks the mail server about every address before the hold. Unknown addresses = 422 with plain words. If the check itself
+/// cannot run (server busy), the mail goes on exactly as before and the worker reports a wrong address afterwards.
+async fn unknown_rcpt_refusal(to: &[String], cc: &[String], bcc: &[String]) -> Option<Resp> {
+    let all: Vec<String> = to.iter().chain(cc.iter()).chain(bcc.iter()).map(|r| r.to_lowercase()).collect();
+    if all.is_empty() {
+        return None;
+    }
+    let (host, port) = smtp_target();
+    let probe = tokio::task::spawn_blocking(move || mc::smtp_probe(&host, port, "postmaster@anexomail.com", &all)).await;
+    match probe {
+        Ok(Ok(refused)) if !refused.is_empty() => {
+            let addrs: Vec<&str> = refused.iter().map(|(a, _)| a.as_str()).collect();
+            Some(fail_with(StatusCode::UNPROCESSABLE_ENTITY, "recipient_unknown", json!({ "message": mc::unknown_rcpt_words(&refused), "addresses": addrs })))
+        }
+        Ok(Err(e)) => {
+            eprintln!("[mail] address check skipped: {}", e.chars().take(120).collect::<String>());
+            None
+        }
+        _ => None,
+    }
+}
+
+/// The delivery notice in the sender's own inbox (like every big mail service): which address, and why, in plain words.
+async fn bounce_notice(from: &str, subject: &str, refused: &[(String, String)], nothing_sent: bool) {
+    if !mc::valid_addr(from) || from.eq_ignore_ascii_case("mailer-daemon@anexomail.com") {
+        return;
+    }
+    let to = vec![from.to_lowercase()];
+    let message_id = format!("{}@{}", uuid_v4(), mc::DOMAIN);
+    let date = mc::rfc_date(now_secs());
+    let boundary = format!("ax_{}", uuid_v4().replace('-', ""));
+    let text = mc::bounce_words(subject, refused, nothing_sent);
+    let subj = format!("Not delivered: {}", subject.chars().take(150).collect::<String>());
+    let m = mc::Msg { from: "mailer-daemon@anexomail.com", from_name: Some("Mail Delivery"), to: &to, cc: &[], reply_to: None, subject: &subj,
+                      text: &text, html: None, message_id: &message_id, date: &date, boundary: &boundary };
+    let data = mc::build_message(&m);
+    let (host, port) = smtp_target();
+    let r = tokio::task::spawn_blocking(move || mc::smtp_send(&host, port, "mailer-daemon@anexomail.com", &to, &data)).await;
+    if !matches!(r, Ok(Ok(_))) {
+        eprintln!("[mail-worker] delivery notice could not be sent");
+    }
 }
 
 /// Sent-folder copy (thread + message, both address column spellings like the Bun worker) + attachment rows.

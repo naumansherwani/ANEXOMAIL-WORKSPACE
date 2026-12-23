@@ -511,6 +511,140 @@ pub fn smtp_send(host: &str, port: u16, env_from: &str, rcpts: &[String], data: 
     Ok(log.join(" | "))
 }
 
+// ── his 23 Dec 2026 05:44 word "WAJA ROOT SE FIX KERO": one unknown address must never stop the whole mail ─────────────────
+// Before: smtp_send stopped at the FIRST refused RCPT, so a mail to one wrong address and a right Cc reached nobody, and
+// the sender saw nothing. Now: (1) smtp_probe asks the local mail server about every address before the hold (no DATA, RSET),
+// (2) smtp_send_split delivers to every accepted address and returns the refused ones, (3) bounce_words names each in plain
+// words for the delivery notice. A 4xx (try later) is never a refusal; only a 5xx is.
+
+fn smtp_open(host: &str, port: u16, env_from: &str) -> Result<TcpStream, String> {
+    let addr = (host, port).to_socket_addrs().map_err(|e| format!("SMTP resolve: {e}"))?.next().ok_or("SMTP resolve: none")?;
+    let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(10)).map_err(|e| format!("SMTP socket: {e}"))?;
+    s.set_read_timeout(Some(Duration::from_secs(30))).ok();
+    s.set_write_timeout(Some(Duration::from_secs(30))).ok();
+    let (c, l) = read_reply(&mut s)?;
+    if c != 220 {
+        return Err(format!("SMTP greeting: {l}"));
+    }
+    for c in [format!("EHLO {DOMAIN}"), format!("MAIL FROM:<{env_from}>")] {
+        s.write_all(format!("{c}\r\n").as_bytes()).map_err(|e| format!("SMTP write: {e}"))?;
+        let (code, l) = read_reply(&mut s)?;
+        if code >= 400 || code == 0 {
+            return Err(format!("{c} → {l}"));
+        }
+    }
+    Ok(s)
+}
+
+fn check_envelope(env_from: &str, rcpts: &[String]) -> Result<(), String> {
+    if rcpts.is_empty() || rcpts.len() > MAX_RCPT {
+        return Err("bad recipient count".to_string());
+    }
+    if !valid_addr(env_from) || rcpts.iter().any(|r| !valid_addr(r)) {
+        return Err("bad envelope address".to_string());
+    }
+    Ok(())
+}
+
+/// Blocking. Asks the mail server about each address, sends nothing (RSET, QUIT). Returns the addresses it refused for good (5xx).
+pub fn smtp_probe(host: &str, port: u16, env_from: &str, rcpts: &[String]) -> Result<Vec<(String, String)>, String> {
+    check_envelope(env_from, rcpts)?;
+    let mut s = smtp_open(host, port, env_from)?;
+    let mut refused = Vec::new();
+    for r in rcpts {
+        s.write_all(format!("RCPT TO:<{r}>\r\n").as_bytes()).map_err(|e| format!("SMTP write: {e}"))?;
+        let (code, l) = read_reply(&mut s)?;
+        if (500..600).contains(&code) {
+            refused.push((r.clone(), l));
+        }
+    }
+    let _ = s.write_all(b"RSET\r\n");
+    let _ = read_reply(&mut s);
+    let _ = s.write_all(b"QUIT\r\n");
+    Ok(refused)
+}
+
+pub struct SendSplit {
+    pub log: String,
+    pub delivered: bool,
+    pub refused: Vec<(String, String)>,
+}
+
+/// Blocking. Like smtp_send, but every address is asked on its own: the mail goes to every accepted address, refused ones come back.
+pub fn smtp_send_split(host: &str, port: u16, env_from: &str, rcpts: &[String], data: &str) -> Result<SendSplit, String> {
+    check_envelope(env_from, rcpts)?;
+    let mut s = smtp_open(host, port, env_from)?;
+    let mut log: Vec<String> = Vec::new();
+    let mut refused = Vec::new();
+    let mut accepted = 0usize;
+    for r in rcpts {
+        s.write_all(format!("RCPT TO:<{r}>\r\n").as_bytes()).map_err(|e| format!("SMTP write: {e}"))?;
+        let (code, l) = read_reply(&mut s)?;
+        if code >= 400 || code == 0 {
+            refused.push((r.clone(), l));
+        } else {
+            accepted += 1;
+            log.push(l);
+        }
+    }
+    if accepted == 0 {
+        let _ = s.write_all(b"QUIT\r\n");
+        return Ok(SendSplit { log: String::new(), delivered: false, refused });
+    }
+    s.write_all(b"DATA\r\n").map_err(|e| format!("SMTP write: {e}"))?;
+    let (code, l) = read_reply(&mut s)?;
+    if code != 354 {
+        return Err(format!("DATA refused: {l}"));
+    }
+    s.write_all(format!("{}\r\n.\r\n", dot_stuff(data)).as_bytes()).map_err(|e| format!("SMTP write: {e}"))?;
+    let (code, l) = read_reply(&mut s)?;
+    if code >= 400 || code == 0 {
+        return Err(format!("message refused: {l}"));
+    }
+    log.push(l);
+    let _ = s.write_all(b"QUIT\r\n");
+    Ok(SendSplit { log: log.join(" | "), delivered: true, refused })
+}
+
+/// Plain words for one refused address (never the raw server line on a screen).
+pub fn bounce_reason(server_line: &str) -> &'static str {
+    let l = server_line.to_ascii_lowercase();
+    if l.contains("5.1.1") || l.contains("user unknown") || l.contains("unknown in") || l.contains("no such user") || l.contains("does not exist") {
+        "This address does not exist."
+    } else if l.contains("5.2.2") || l.contains("over quota") || l.contains("mailbox full") {
+        "This mailbox is full."
+    } else if l.starts_with('4') {
+        "The receiving server asked us to try later."
+    } else {
+        "The receiving server refused it."
+    }
+}
+
+/// The text of the delivery notice that goes to the sender's own inbox.
+pub fn bounce_words(subject: &str, refused: &[(String, String)], nothing_sent: bool) -> String {
+    let mut t = String::new();
+    t.push_str(if nothing_sent {
+        "Your message was not sent to anyone, because no address could take it.\n\n"
+    } else {
+        "Your message was sent, but these addresses could not take it:\n\n"
+    });
+    for (a, l) in refused {
+        t.push_str(&format!("- {a}: {}\n", bounce_reason(l)));
+    }
+    t.push_str(&format!("\nSubject: {}\n\nCheck the spelling of the address, or ask the person for the right one, then send it again.\n", subject.chars().take(200).collect::<String>()));
+    t
+}
+
+/// The refusal sentence shown in compose before the hold.
+pub fn unknown_rcpt_words(refused: &[(String, String)]) -> String {
+    let list: Vec<&str> = refused.iter().map(|(a, _)| a.as_str()).collect();
+    if list.len() == 1 {
+        format!("This address does not exist: {}. Check the spelling and try again.", list[0])
+    } else {
+        format!("These addresses do not exist: {}. Check the spelling and try again.", list.join(", "))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -741,5 +875,76 @@ mod tests {
         drop(h2);
         assert!(smtp_send("127.0.0.1", 1, "a@anexomail.com", &s(&["b@x.com\r\nDATA"]), "x").is_err());
         assert!(smtp_send("127.0.0.1", 1, "a@anexomail.com", &[], "x").is_err());
+    }
+
+    fn fake_smtp_script(replies: Vec<&'static str>) -> (u16, std::thread::JoinHandle<String>) {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let h = std::thread::spawn(move || {
+            let (mut c, _) = l.accept().unwrap();
+            c.write_all(b"220 hi\r\n").unwrap();
+            let mut seen = String::new();
+            let mut buf = [0u8; 4096];
+            let mut i = 0usize;
+            let mut in_data = false;
+            loop {
+                let n = match c.read(&mut buf) { Ok(0) | Err(_) => break, Ok(n) => n };
+                let chunk = String::from_utf8_lossy(&buf[..n]).to_string();
+                seen.push_str(&chunk);
+                if in_data {
+                    if seen.ends_with("\r\n.\r\n") { in_data = false; c.write_all(b"250 2.0.0 queued as XYZ\r\n").unwrap(); }
+                    continue;
+                }
+                for line in chunk.split("\r\n").filter(|x| !x.is_empty()) {
+                    let rep: String = if line.starts_with("EHLO") || line.starts_with("MAIL") || line.starts_with("RSET") { "250 ok".into() }
+                        else if line.starts_with("RCPT") { let r = replies.get(i).copied().unwrap_or("250 ok"); i += 1; r.into() }
+                        else if line == "DATA" { in_data = true; "354 go".into() }
+                        else if line == "QUIT" { "221 bye".into() } else { continue };
+                    c.write_all(format!("{rep}\r\n").as_bytes()).unwrap();
+                }
+                if seen.contains("QUIT\r\n") { break; }
+            }
+            seen
+        });
+        (port, h)
+    }
+
+    #[test]
+    fn one_unknown_address_never_stops_the_others() {
+        // the 23 Dec 2026 live case: To unknown, Cc right. Before: nobody got it. Now: Cc gets it, To is reported.
+        let (port, h) = fake_smtp_script(vec!["550 5.1.1 <x@anexomail.com>: Recipient address rejected: User unknown", "250 2.1.5 Ok"]);
+        let r = smtp_send_split("127.0.0.1", port, "a@anexomail.com", &s(&["x@anexomail.com", "b@anexomail.com"]), "Subject: t\r\n\r\nbody").unwrap();
+        assert!(r.delivered && r.log.contains("queued as XYZ"), "{}", r.log);
+        assert_eq!(r.refused.len(), 1);
+        assert_eq!(r.refused[0].0, "x@anexomail.com");
+        let seen = h.join().unwrap();
+        assert!(seen.contains("DATA\r\n"), "{seen}");
+        let (port2, h2) = fake_smtp_script(vec!["550 5.1.1 User unknown"]);
+        let r2 = smtp_send_split("127.0.0.1", port2, "a@anexomail.com", &s(&["x@anexomail.com"]), "x").unwrap();
+        assert!(!r2.delivered && r2.refused.len() == 1);
+        assert!(!h2.join().unwrap().contains("DATA"));
+    }
+
+    #[test]
+    fn probe_names_only_real_refusals_and_sends_nothing() {
+        let (port, h) = fake_smtp_script(vec!["550 5.1.1 User unknown", "450 4.2.0 try later", "250 ok"]);
+        let r = smtp_probe("127.0.0.1", port, "postmaster@anexomail.com", &s(&["x@anexomail.com", "y@anexomail.com", "z@gmail.com"])).unwrap();
+        assert_eq!(r.len(), 1);
+        assert_eq!(r[0].0, "x@anexomail.com");
+        let seen = h.join().unwrap();
+        assert!(!seen.contains("DATA") && seen.contains("RSET"), "{seen}");
+        assert!(smtp_probe("127.0.0.1", 1, "postmaster@anexomail.com", &s(&["bad\r\nDATA"])).is_err());
+    }
+
+    #[test]
+    fn notice_words_are_plain() {
+        let rf = vec![("x@anexomail.com".to_string(), "550 5.1.1 <x@anexomail.com>: Recipient address rejected: User unknown".to_string())];
+        let t = bounce_words("Hello", &rf, false);
+        assert!(t.contains("x@anexomail.com: This address does not exist.") && t.contains("Subject: Hello"), "{t}");
+        assert!(!t.contains("550") && !t.contains("RCPT"));
+        assert!(bounce_words("H", &rf, true).starts_with("Your message was not sent to anyone"));
+        assert_eq!(unknown_rcpt_words(&rf), "This address does not exist: x@anexomail.com. Check the spelling and try again.");
+        assert_eq!(bounce_reason("552 5.2.2 mailbox full"), "This mailbox is full.");
+        assert_eq!(bounce_reason("554 5.7.1 nope"), "The receiving server refused it.");
     }
 }

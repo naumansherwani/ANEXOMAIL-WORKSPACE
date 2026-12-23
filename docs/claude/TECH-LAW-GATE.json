@@ -21878,6 +21878,9 @@
 {"id": "BL-AWAM-AUTH-388", "file": "src/components/app/mail/max/max-mailbox-css.ts", "must": "@media (min-width:761px){.mxv3{min-height:920px}}", "status": "ok", "why": "his 23 Dec 05:31 word: the Max mailbox is open like the founder mailbox, the page scrolls on the side"},
 {"id": "BL-AWAM-AUTH-389", "file": "src/routes/app.import.tsx", "must": "ParkedPage product=\"managed_move_in\"", "status": "ok", "why": "his 23 Dec 05:31 word: import of old mail is part of the parked Managed Migration product, Coming soon"},
 {"id": "BL-AWAM-AUTH-390", "file": "src/routes/plans.tsx", "must": "group: \"Email and attachments\"", "status": "ok", "why": "his 23 Dec 05:36 word: the pricing page names email attachments and who gets which technology"},
-{"id": "BL-AWAM-AUTH-391", "file": "src/lib/plans.ts", "must": "Every attachment is checked for viruses before it is stored", "status": "ok", "why": "his 23 Dec 05:36 word: every package card names its attachment technology"}
+{"id": "BL-AWAM-AUTH-391", "file": "src/lib/plans.ts", "must": "Every attachment is checked for viruses before it is stored", "status": "ok", "why": "his 23 Dec 05:36 word: every package card names its attachment technology"},
+{"id": "BL-AWAM-AUTH-392", "file": "server/rust/mail_core.rs", "must": "pub fn smtp_send_split(", "status": "ok", "why": "his 23 Dec 05:44 word: one unknown address never stops the mail to the others"},
+{"id": "BL-AWAM-AUTH-393", "file": "server/rust/mail_glue.rs", "must": "if let Some(no) = unknown_rcpt_refusal(&to, &cc, &bcc).await { return no; }", "status": "ok", "why": "his 23 Dec 05:44 word: an address that does not exist is refused before the hold, in plain words"},
+{"id": "BL-AWAM-AUTH-394", "file": "server/rust/mail_glue.rs", "must": "bounce_notice(&from, &subject, &refused, false).await;", "status": "ok", "why": "his 23 Dec 05:44 word: the sender gets a delivery notice in his own inbox"}
 ]
 }
