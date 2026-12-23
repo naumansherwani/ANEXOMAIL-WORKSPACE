@@ -28,6 +28,8 @@ describe("Business Max page frame (demo v4)", () => {
     expect(css).not.toContain("background-clip:text");
     expect(css).toContain("text-transform:none");
     expect(css).toContain("#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%");
+    expect(css).toContain("header nav{overflow-y:hidden;scrollbar-width:none}");
+    expect(css).not.toContain("bottom:-2px");
     for (const r of maxFrameCss()) expect(r.startsWith('body[data-axplan="business_max"]')).toBe(true);
   });
   test("drawn only on Business Max, around the folder page, never on the mailbox", () => {

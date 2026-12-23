@@ -147,10 +147,13 @@ export function maxFrameCss(): string[] {
     // the folder's own section label repeats the path line above it, so it is not drawn twice
     `${P} > div:not([data-ax-max-frame]) > header > [class~="ax-eyebrow"]:first-child{display:none}`,
     `${P} > div:not([data-ax-max-frame]) > header > nav{margin-top:12px}`,
+    // his 22:46 photo: the tab row grew its own small scroll bar; the row never scrolls up and down and the line stays inside it
+    `${P} header nav{overflow-y:hidden;scrollbar-width:none}`,
+    `${P} header nav::-webkit-scrollbar{display:none}`,
     // tabs: the Steel to Silver line under the open tab (same as the mailbox categories)
     `${P} header nav a{position:relative;font-weight:500;color:${T.quiet}}`,
     `${P} header nav a[class~="border-foreground"]{border-bottom-color:transparent;color:#fff;font-weight:600}`,
-    `${P} header nav a[class~="border-foreground"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%);box-shadow:0 0 8px rgba(195,204,216,.35)}`,
+    `${P} header nav a[class~="border-foreground"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,#1E3557 0%,#3A5F9A 35%,#C3CCD8 75%,#F5F8FB 100%);box-shadow:0 0 8px rgba(195,204,216,.35)}`,
     `${P} h2,${P} h3{color:${T.fg}}`,
     `${P} a[href]:not([class*="rounded"]):not(header nav a){color:${T.link}}`,
   ];
