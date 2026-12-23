@@ -9,6 +9,10 @@ def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.e
 def head(p, a, b):
     L = open(p, errors="ignore").read().split("\n"); print(f"\n##### {p} (lines {a}-{b})"); print("\n".join(x[:330] for x in L[a:b]))
 if __name__ == "__main__":
+    # his 24 Dec 2026 03:44 word: the approved Max settings demo v4 is remembered on every run until every line is code
+    _v4 = "docs/claude/AWAM-MAX-SETTINGS-V4-FEATURE-CHECKLIST-24DEC.md"
+    _left = [l for l in open(_v4, errors="ignore").read().split("\n") if l.startswith("| V4-") and "| PLANNED |" in l] if __import__("os").path.exists(_v4) else []
+    print(f"MAX SETTINGS V4 (approved demo, {_v4}): {len(_left)} line(s) still to write as REAL CODE" + ("" if not _left else ":\n  " + "\n  ".join(x[:120] for x in _left)))
     print("RULE 52 AUTO-RESEARCH LAW (HIS HEART, 5 Dec 2026, STANDING FOREVER, AWAM + FOUNDER + HUB): every advance technology a web search finds goes AUTOMATICALLY, same step, into Rule 52 (docs/claude/RULE-52-COMBO-LAW-24NOV.md) + the phase FEATURE-CHECKLIST + the blueprint row, then real code checked by the gate. docs/claude/RULE-52-AUTO-RESEARCH-LAW-05DEC.md\n")
     print("RULE 52 APPLY AT ONCE (his 6 Dec 2026 goal, STANDING FOREVER, one goal for AWAM + FOUNDER + HUB): what a web search finds is APPLIED AT ONCE in REAL CODE in the same piece of work, never left as words. Every new Rule 52 ENTRY says WHERE IT BECAME CODE: with a gate id found in a code file, or NOT APPLIED, TOLD TO HIM: with the reason; the commit gate rule RULE 52 APPLY AT ONCE refuses anything else.\n")
     print("FOUNDER TECHNOLOGY LAW (CLAUDE.md line 18): Rust WASM kernel, Rust Tokio/Axum, WebTransport/QUIC, HTTP/3 primary (H2/H1 fallback only), MoQ, React 19, TS, TanStack Start+Router, Vite 8, Tailwind 4, Radix/shadcn, Framer, GSAP, Three.js, Postgres RLS, Hetzner Storage Box, ClamAV, X25519MLKEM768, AES-256-GCM, ML-DSA hybrid, OpenPGP PQC. NEVER OLDER. A LISTED ITEM MISSING FROM CODE = OPEN GAP = NEVER GREEN = GATE FAILS.")

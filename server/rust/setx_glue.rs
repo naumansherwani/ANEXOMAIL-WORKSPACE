@@ -146,6 +146,58 @@ async fn door(func: &str, body: Value, write: bool) -> Result<Value, Resp> {
     }
 }
 
+/// One Settings Center door: a refusal keeps the plain sentence and the setting the database named; a missing E270 is "not ready", never a made-up answer.
+async fn center_door(func: &str, body: Value) -> Result<Value, Resp> {
+    match crate::sb_rpc(func, body).await {
+        Ok(v) if v.get("ok").and_then(|b| b.as_bool()) == Some(true) => Ok(v),
+        Ok(v) => {
+            let code = v.get("error").and_then(|e| e.as_str()).unwrap_or("refused").to_string();
+            let status = StatusCode::from_u16(c::door_status(&code, true)).unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);
+            let words = v.get("message").and_then(|m| m.as_str()).unwrap_or_else(|| c::door_words(&code)).to_string();
+            Err(fail(status, &code, &words))
+        }
+        Err(e) if e.contains("PGRST202") || e.contains("Could not find the function") => {
+            Err(fail(StatusCode::SERVICE_UNAVAILABLE, "not_ready", "This page is not available yet. Please try again a little later."))
+        }
+        Err(e) => Err(door_fail(func, &e)),
+    }
+}
+
+fn center_answer(r: Result<Value, Resp>) -> Resp {
+    match r {
+        Ok(v) => crate::ok(v).into_response(),
+        Err(r) => r,
+    }
+}
+
+/// The signed head of the person's own setting history: Ed25519 AND ML-DSA-65 over the exact text of the database, kept once per size.
+async fn signed_head(uid: &str) -> Value {
+    let Ok(now) = crate::sb_rpc("setting_head_now270", json!({ "p_user": uid })).await else { return Value::Null };
+    let size = now.get("tree_size").and_then(|x| x.as_i64()).unwrap_or(0);
+    let g = |k: &str| now.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let (root, last512, mut sig) = (g("root"), g("last512"), g("sig"));
+    if size <= 0 || !c::is_hex(&root, 64) || !c::is_hex(&last512, 128) {
+        return Value::Null;
+    }
+    let text = c::head_text(size, &root, &last512);
+    if g("text") != text {
+        eprintln!("[setx] the head text of the database differs from the engine's; no head is signed");
+        return Value::Null;
+    }
+    let nonce = root[..32].to_string();
+    if sig.is_empty() {
+        sig = crate::ansign_glue::sign_statement(c::HEAD_PATH, &nonce, text.as_bytes()).unwrap_or_default();
+        if sig.is_empty() {
+            return Value::Null;
+        }
+        match crate::sb_rpc("setting_head_store270", json!({ "p_user": uid, "p_size": size, "p_root": root, "p_last512": last512, "p_sig": sig })).await {
+            Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {}
+            _ => return Value::Null, // another change came in between; the next look signs the newer head
+        }
+    }
+    json!({ "tree_size": size, "root": root, "last512": last512, "text": text, "sig": sig, "nonce": nonce, "path": c::HEAD_PATH })
+}
+
 /// THE TIMER (finding W4): the engine applies due scheduled changes itself, every 30 seconds, through ONE SQL door that claims each row once.
 /// SETTINGS_TIMER=off switches it off. A failed round is logged and tried again; it never stops the engine.
 pub async fn schedule_loop() {
@@ -235,7 +287,7 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 .and_then(|a| a.as_array())
                 .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
                 .unwrap_or_default();
-            let example = if affects.is_empty() { "Sirf tumhare account par asar hoga.".to_string() } else { format!("Asar yahan hoga: {}.", affects.join(", ")) };
+            let example = if affects.is_empty() { "It changes only your own account.".to_string() } else { format!("It changes: {}.", affects.join(", ")) };
             crate::ok(json!({
                 "key": key, "plain": def.get("help").cloned().unwrap_or(Value::Null), "example": example,
                 "tradeoff": def.get("risk_if_off").cloned().unwrap_or(Value::Null), "source": "server"
@@ -249,6 +301,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             }
             if !c::key_ok(&key) {
                 return fail(StatusCode::UNPROCESSABLE_ENTITY, "unknown_setting", "unknown setting");
+            }
+            if c::center_only(&key) {
+                return fail(StatusCode::UNPROCESSABLE_ENTITY, "use_the_settings_center", c::door_words("use_the_settings_center"));
             }
             let value = match jstr(input.get("value")) {
                 Some(v) => v,
@@ -351,6 +406,9 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
             if key.is_empty() || to.is_none() || at.is_empty() {
                 return fail(StatusCode::BAD_REQUEST, "key_to_value_apply_at_required", c::door_words("key_to_value_apply_at_required"));
             }
+            if c::center_only(&key) {
+                return fail(StatusCode::UNPROCESSABLE_ENTITY, "use_the_settings_center", c::door_words("use_the_settings_center"));
+            }
             if !c::key_ok(&key) {
                 return fail(StatusCode::NOT_FOUND, "unknown_setting", c::door_words("unknown_setting"));
             }
@@ -375,6 +433,38 @@ pub async fn dispatch(proc: &str, token: &str, input: &Value) -> Resp {
                 Ok(v) => crate::ok(v.get("change").cloned().unwrap_or(Value::Null)).into_response(),
                 Err(r) => r,
             }
+        }
+        // ---- 24 Dec 2026, SQL E270: the Business Max Settings Center (approved demo v4) ----
+        "settings.center" => center_answer(center_door("setting_page270", json!({ "p_user": uid })).await),
+        "settings.centerSave" => {
+            let n = input.get("changes").and_then(|x| x.as_array()).map(|a| a.len()).unwrap_or(0);
+            if !c::changes_count_ok(n) {
+                return fail(StatusCode::UNPROCESSABLE_ENTITY, "nothing_to_save", "Nothing has changed yet.");
+            }
+            let r = center_door("setting_save270", json!({ "p_user": uid, "p_changes": input.get("changes"), "p_reason": st(input, "reason") })).await;
+            if r.is_ok() {
+                // the head is signed off the answer path: a slow or failed signature never holds the save
+                let u2 = uid.clone();
+                tokio::spawn(async move { let _ = signed_head(&u2).await; });
+            }
+            center_answer(r)
+        }
+        "settings.centerReset" => {
+            let apply = input.get("apply").and_then(|x| x.as_bool()).unwrap_or(false);
+            center_answer(center_door("setting_reset270", json!({ "p_user": uid, "p_tab": st(input, "tab"), "p_reason": st(input, "reason"), "p_apply": apply })).await)
+        }
+        "settings.privacyRecord" => center_answer(center_door("setting_privacy_record270", json!({ "p_user": uid, "p_limit": 50 })).await),
+        "settings.privacyTips" => center_answer(center_door("setting_privacy_tips270", json!({ "p_user": uid })).await),
+        "settings.tipIgnore" => center_answer(center_door("setting_tip_ignore270", json!({ "p_user": uid, "p_tip": st(input, "tip") })).await),
+        "settings.clock" => {
+            let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+            crate::ok(json!({ "server_ms": ms, "clock_allowance_ms": 120000 })).into_response()
+        }
+        "settings.head" => crate::ok(json!({ "head": signed_head(&uid).await })).into_response(),
+        "settings.receipt" => {
+            let seq = input.get("seq").and_then(|x| x.as_i64()).unwrap_or(0);
+            let _ = signed_head(&uid).await;
+            center_answer(center_door("setting_receipt270", json!({ "p_user": uid, "p_seq": seq })).await)
         }
         "founderSettings.overview" => {
             let now = now_secs();

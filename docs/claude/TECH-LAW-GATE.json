@@ -22994,6 +22994,90 @@
    "must": "if body !~* E'\\n[ \\t]*begin[ \\t\\r]*\\n' then raise exception 'no top begin line'; end if;",
    "status": "ok",
    "why": "a door saved from the Supabase editor (Windows line ends) is wired too"
+  },
+  {
+   "id": "BL-AWAM-AUTH-494",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "('time',          2, 'Time & clock'",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-1 ten tabs in the approved order"
+  },
+  {
+   "id": "BL-AWAM-AUTH-495",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "'privacy.strip_device',    'max'",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-2 new settings only in scope max"
+  },
+  {
+   "id": "BL-AWAM-AUTH-496",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "'meaning', t.meaning",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-3 meaning line"
+  },
+  {
+   "id": "BL-AWAM-AUTH-497",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "w := public.setting_write234(p_user, v_key, v_val, btrim(p_reason), 'self', 'save');",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-4 save with a reason through the one door"
+  },
+  {
+   "id": "BL-AWAM-AUTH-498",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "create or replace function public.setting_reset270(",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-5 reset this tab"
+  },
+  {
+   "id": "BL-AWAM-AUTH-499",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "create or replace function public.setting_privacy_record270(",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-6 privacy record"
+  },
+  {
+   "id": "BL-AWAM-AUTH-500",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "when coalesce(p_ignored, 0) >= 2 then false",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-7 tips stop after two ignores"
+  },
+  {
+   "id": "BL-AWAM-AUTH-501",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "when p_security then 'show:security' when p_paused then 'hide:paused'",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-8 one interrupt rule"
+  },
+  {
+   "id": "BL-AWAM-AUTH-502",
+   "file": "server/rust/setx_glue.rs",
+   "must": "crate::ansign_glue::sign_statement(c::HEAD_PATH",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-9 signed head, both signatures"
+  },
+  {
+   "id": "BL-AWAM-AUTH-503",
+   "file": "server/rust/setx_core.rs",
+   "must": "\"settings.centerSave\",",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-10 Rust doors"
+  },
+  {
+   "id": "BL-AWAM-AUTH-504",
+   "file": "server/rust/setx_glue.rs",
+   "must": "if c::center_only(&key) {",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-11 only through its own door"
+  },
+  {
+   "id": "BL-AWAM-AUTH-505",
+   "file": "docs/cursor-work/sql/E270_max_settings_center.sql",
+   "must": "create event trigger setting_center_ddl270 on ddl_command_end",
+   "status": "ok",
+   "why": "24 Dec 2026 Max settings v4: V4-12 DDL guard"
   }
  ]
 }

@@ -1086,5 +1086,12 @@ for w in warns:
 for x in fails:
     print(x)
 
+# his 24 Dec 2026 03:44 word: every commit reminds of the approved Max settings demo v4 lines that are not code yet (a reminder, it never loosens a check)
+_v4p = "docs/claude/AWAM-MAX-SETTINGS-V4-FEATURE-CHECKLIST-24DEC.md"
+if os.path.exists(_v4p):
+    _v4l = [l.split("|")[1].strip() for l in open(_v4p, errors="ignore") if l.startswith("| V4-") and "| PLANNED |" in l]
+    if _v4l: print(f"REMINDER MAX SETTINGS V4: {len(_v4l)} approved line(s) still to write as real code: " + ", ".join(_v4l))
+else:
+    fails.append("MAX SETTINGS V4: the approved list docs/claude/AWAM-MAX-SETTINGS-V4-FEATURE-CHECKLIST-24DEC.md is missing (his 24 Dec 2026 03:44 word)")
 print(f"rules-gate: {len(fails)} fail, {len(warns)} warn, {len(staged)} staged file(s)")
 sys.exit(1 if fails else 0)

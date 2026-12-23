@@ -172,6 +172,7 @@ docs/claude/AWAM-MAX-LOVABLE-PACKAGE-BRIEF-10DEC.md
 docs/claude/AWAM-MAX-MAILBOX-FEATURE-CHECKLIST-23DEC.md
 docs/claude/AWAM-MAX-PHASES-NAMED-10DEC.md
 docs/claude/AWAM-MAX-SETTINGS-MATCH-24DEC.md
+docs/claude/AWAM-MAX-SETTINGS-V4-FEATURE-CHECKLIST-24DEC.md
 docs/claude/AWAM-MAX-SIDEBAR-AND-SKIN-PRESERVE-10DEC.md
 docs/claude/AWAM-MAX-TABLE-11DEC.md
 docs/claude/AWAM-MEETING-RECORD-COST-FEATURE-CHECKLIST-17DEC.md
@@ -674,6 +675,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEME
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V1-PRESERVE-24DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V2-PRESERVE-24DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V3-APPROVED-PRESERVE-24DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V4-APPROVED-PRESERVE-24DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html

@@ -3,7 +3,7 @@
 // Wave B1 (13 Dec 2026, SQL E234): the six Business settings doors (blastRadius, simulate, drift, scheduled, schedule, scheduleCancel) are Rust doors now;
 // every write goes through one SQL door. Leo actions (ai_soon) stay out on purpose.
 
-pub const PROCS: [&str; 24] = [
+pub const PROCS: [&str; 33] = [
     "settings.list",
     "settings.explain",
     "settings.save",
@@ -16,6 +16,16 @@ pub const PROCS: [&str; 24] = [
     "settings.scheduled",
     "settings.schedule",
     "settings.scheduleCancel",
+    // 24 Dec 2026, SQL E270: the Business Max Settings Center (approved demo v4)
+    "settings.center",
+    "settings.centerSave",
+    "settings.centerReset",
+    "settings.privacyRecord",
+    "settings.privacyTips",
+    "settings.tipIgnore",
+    "settings.clock",
+    "settings.head",
+    "settings.receipt",
     "founderSettings.overview",
     "integrations.providers",
     "integrations.connections",
@@ -48,6 +58,27 @@ pub fn scope_ok(s: &str) -> bool {
 /// Setting key: 1..=120, sirf a-z A-Z 0-9 _ . : -
 pub fn key_ok(k: &str) -> bool {
     !k.is_empty() && k.len() <= 120 && k.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | ':' | '-'))
+}
+
+/// The new Business Max settings (SQL E270, scope max) are saved only through settings.centerSave, which asks a reason and checks the value's own rule.
+pub fn center_only(k: &str) -> bool {
+    k.starts_with("time.") || k.starts_with("notify.") || k.starts_with("privacy.strip_")
+}
+
+pub const HEAD_PATH: &str = "/settings/head";
+
+/// The text of a signed head of one person's setting history: the same line the database builds (setting_head_text270).
+pub fn head_text(size: i64, root: &str, last512: &str) -> String {
+    format!("anexomail-setting-head-v1\n{size}\n{root}\n{last512}")
+}
+
+pub fn is_hex(s: &str, n: usize) -> bool {
+    s.len() == n && s.chars().all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+}
+
+/// The changes the screen sends, before the database is asked: 1..=40, each {key, value: text or null}. None = refuse.
+pub fn changes_count_ok(n: usize) -> bool {
+    (1..=40).contains(&n)
 }
 
 /// uuid shakal (8-4-4-4-12 hex) — PostgREST ko galat id jane se pehle hi rok do.
@@ -169,7 +200,9 @@ pub fn door_status(error: &str, write: bool) -> u16 {
             }
         }
         "not_scheduled" => 404,
-        "too_many_scheduled" => 429,
+        "too_many_scheduled" | "too_many_tries" => 429,
+        "not_in_plan" | "owner_only" => 403,
+        "not_signed_yet" => 409,
         _ => 422,
     }
 }
@@ -183,6 +216,8 @@ pub fn door_words(error: &str) -> &'static str {
         "value_required" => "A value is needed.",
         "key_to_value_apply_at_required" => "A setting, a value and a time are needed.",
         "unknown_setting" => "This setting does not exist.",
+        "use_the_settings_center" => "Please change this on its own Settings page.",
+        "not_signed_yet" => "The receipt is not ready yet. Please try again in a moment.",
         "toggle_needs_true_or_false" => "A switch takes only on or off.",
         "number_required" => "A number is needed.",
         "value_not_allowed" => "This value is not one of the allowed choices.",
@@ -213,7 +248,7 @@ mod tests {
 
     #[test]
     fn names() {
-        assert_eq!(PROCS.len(), 24);
+        assert_eq!(PROCS.len(), 33);
         assert!(owns_name("settings.save"));
         assert!(owns_name("integrations.delivery"));
         assert!(owns_name("settings.drift"));
@@ -314,5 +349,23 @@ mod tests {
         assert_eq!(iso_utc(0), "1970-01-01T00:00:00Z");
         assert_eq!(iso_utc(1_700_000_000), "2023-11-14T22:13:20Z");
         assert_eq!(iso_utc(951_782_400), "2000-02-29T00:00:00Z");
+    }
+
+    #[test]
+    fn e270_center_rules() {
+        for k in ["time.zone", "notify.focus", "privacy.strip_location"] {
+            assert!(center_only(k) && key_ok(k));
+        }
+        for k in ["notifications.quiet_hours", "privacy.read_receipts", "personal.display_name", "timezone", "workspace.time."] {
+            assert!(!center_only(k));
+        }
+        assert_eq!(head_text(3, "aa", "bb"), "anexomail-setting-head-v1\n3\naa\nbb");
+        assert!(is_hex("0af", 3) && !is_hex("0AF", 3) && !is_hex("0a", 3));
+        assert!(!changes_count_ok(0) && changes_count_ok(1) && changes_count_ok(40) && !changes_count_ok(41));
+        assert_eq!(door_status("not_in_plan", true), 403);
+        assert_eq!(door_status("too_many_tries", true), 429);
+        for p in ["settings.center", "settings.centerSave", "settings.centerReset", "settings.privacyRecord", "settings.privacyTips", "settings.tipIgnore", "settings.clock", "settings.head", "settings.receipt"] {
+            assert!(owns_name(p) && !founder_only(p));
+        }
     }
 }

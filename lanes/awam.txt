@@ -585,6 +585,7 @@ docs/cursor-work/sql/CHECK_E266.sql
 docs/cursor-work/sql/CHECK_E267.sql
 docs/cursor-work/sql/CHECK_E268.sql
 docs/cursor-work/sql/CHECK_E269.sql
+docs/cursor-work/sql/CHECK_E270.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -722,6 +723,7 @@ docs/cursor-work/sql/E266_wkd_public_key_directory.sql
 docs/cursor-work/sql/E267_max_dashboard_top.sql
 docs/cursor-work/sql/E268_settings_lovable_supersede.sql
 docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql
+docs/cursor-work/sql/E270_max_settings_center.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
