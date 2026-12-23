@@ -156,11 +156,12 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 /* His 07:36 words: "DONO TARF SE BACKGROUD TEXT CUTA CUTA SA". The thread actions wrap onto a second line
    (Outlook's open look) instead of a sideways strip with arrows over the words. */
 .mxv3 [data-ax-actions]{flex-wrap:wrap;row-gap:6px}
-/* His 23 Dec 2026 09:35 word with a photo of the founder mailbox: New email is the big button at the top of
-   the folder column, above FOLDERS, full width, glowing edge, the C key shown (the founder pattern, drawn again
+/* His 23 Dec 2026 09:35 word with a photo of the founder mailbox, and his 09:46 word on the size ("SIRF ITNA SIZE
+   ... DEMO CODES DEKHO"): New email at the top of the folder column above FOLDERS at exactly the approved demo v4
+   size (48 px, 12 px corners, 14.5 px), its spinning edge, the C key shown (the founder pattern, drawn again
    in the Max colours, nothing imported); it stays steady while the folders scroll (his 07:36 word). */
-.mxv3 .mxv3-rail>.mxv3-new{min-height:56px;margin-bottom:14px;border-radius:14px;font-size:16px;font-weight:700;letter-spacing:.01em;outline:1.5px solid rgba(156,203,255,.75);outline-offset:-1.5px;box-shadow:0 0 0 4px rgba(95,168,255,.14),0 12px 30px rgba(47,111,208,.5),inset 0 1px 0 rgba(255,255,255,.32),0 -10px 0 10px rgba(7,14,32,.97)}
-.mxv3 .mxv3-new .mxv3-key{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);font:inherit;font-size:12px;font-weight:700;line-height:1}
+.mxv3 .mxv3-rail>.mxv3-new{min-height:48px;margin-bottom:10px;border-radius:12px;font-size:14.5px;font-weight:600;box-shadow:0 10px 26px rgba(47,111,208,.45),inset 0 1px 0 rgba(255,255,255,.3),0 -10px 0 10px rgba(7,14,32,.97)}
+.mxv3 .mxv3-new .mxv3-key{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);font:inherit;font-size:11px;font-weight:700;line-height:1}
 @media (max-width:1100px){.mxv3 .mxv3-new .mxv3-key{display:none}}
 /* His 23 Dec 2026 08:14 word: the floating button covered the mail on the phone; the phone takes the approved
    mobile pattern of the other packages (Pro): Compose sits in the list header, nothing floats over the mail. */

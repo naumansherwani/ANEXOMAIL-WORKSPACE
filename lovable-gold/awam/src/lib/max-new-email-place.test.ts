@@ -62,7 +62,8 @@ describe("his 23 Dec 09:35 word: the founder pattern, big button above FOLDERS",
     expect(box).toContain('<kbd className="mxv3-key" aria-hidden="true">C</kbd>');
     const css = read("../components/app/mail/max/max-mailbox-css.ts");
     expect(css).not.toContain(".mxv3 .mxv3-rail>.mxv3-new{display:none}");
-    expect(css).toContain(".mxv3 .mxv3-rail>.mxv3-new{min-height:56px;");
+    expect(css).toContain(".mxv3 .mxv3-rail>.mxv3-new{min-height:48px;margin-bottom:10px;border-radius:12px;font-size:14.5px;");
+    expect(css).not.toContain("min-height:56px");
   });
   test("inside the mailbox the top bar copy steps aside", () => {
     const box = read("../components/app/mail/max/MaxMailbox.tsx");

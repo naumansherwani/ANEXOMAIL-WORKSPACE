@@ -22466,9 +22466,9 @@
   {
    "id": "BL-AWAM-AUTH-418",
    "file": "src/components/app/mail/max/max-mailbox-css.ts",
-   "must": ".mxv3 .mxv3-rail>.mxv3-new{min-height:56px;",
+   "must": ".mxv3 .mxv3-rail>.mxv3-new{min-height:48px;margin-bottom:10px;border-radius:12px;font-size:14.5px;",
    "status": "ok",
-   "why": "re-pointed openly by his 23 Dec 09:35 word (founder mailbox photo): the big New email button at the top of the folder column above FOLDERS, as strict as before"
+   "why": "re-pointed openly by his 23 Dec 09:35 word (founder mailbox photo): the big New email button at the top of the folder column above FOLDERS, as strict as before; his 09:46 word: exactly the demo v4 size"
   },
   {
    "id": "BL-AWAM-AUTH-419",
