@@ -2339,6 +2339,7 @@ docs/cursor-work/server/buyer-accounts-look.sh,awam,"awam deploy / brain scripts
 docs/cursor-work/server/caddy-billingportal.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/caddy-caldav.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/caddy-polar-lockdown.sh,awam,"awam deploy / brain scripts"
+docs/cursor-work/server/caddy-wkd.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/caldav-check.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/calendar-invite-check.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/calendar-status.sh,awam,"awam deploy / brain scripts"

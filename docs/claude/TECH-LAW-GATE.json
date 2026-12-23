@@ -22623,6 +22623,13 @@
    "must": "case \" $MODS \" in *\" wkd \"*) for need in orghead ansign;",
    "status": "ok",
    "why": "his 23 Dec 2026 08:35/08:40/08:51 words: N5 Max public key directory and key-log witness programs; N5-16 installer: wkd module with its dependencies"
+  },
+  {
+   "id": "BL-AWAM-AUTH-441",
+   "file": "docs/cursor-work/server/caddy-wkd.sh",
+   "must": "@wkd path /.well-known/openpgpkey/*",
+   "status": "ok",
+   "why": "his 23 Dec 2026 08:35 and 09:08 words (ss paste = server-first receipt 84): N5-17 Caddy handle for the public key directory, plan by default, MODE=apply only on his word, log_skip so the local part never reaches the access log"
   }
  ]
 }

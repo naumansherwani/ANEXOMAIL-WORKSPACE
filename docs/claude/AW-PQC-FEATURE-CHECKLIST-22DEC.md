@@ -102,7 +102,7 @@ N5-8 DDL guard (review fix: an enable-trigger and a grant had passed). BL-AWAM-A
 N5-9 company publish switch, hide per mailbox, ledger SHA-256 AND SHA-512. BL-AWAM-AUTH-433
 N5-10..15 Rust wkd module: strict paths, 30 s cache, binary key with key512 check, brake, head signer, cosignature check, tls-ask. BL-AWAM-AUTH-434..439
 N5-16 installer dependency (orghead, ansign). BL-AWAM-AUTH-440
-N5-17 Caddy handle for /.well-known/openpgpkey/* (plan by default): written, kept OUT of this commit by the SERVER FIRST law until his fresh read-only paste.
+N5-17 Caddy handle for /.well-known/openpgpkey/* in docs/cursor-work/server/caddy-wkd.sh (plan by default, MODE=apply only on his word, log_skip): in the repo after his 23 Dec 09:08 ss paste (server-first receipt 84), gate id BL-AWAM-AUTH-441.
 FILES OF N5: docs/cursor-work/sql/E266_wkd_public_key_directory.sql, CHECK_E266.sql, server/rust/wkd_core.rs, server/rust/wkd_glue.rs.
 WEB SEARCH features: N5-1, N5-2, N5-3 (WKD draft-22), N5-6 (C2SP tlog-witness).
 RULE 52 advance technology: Ed25519 AND ML-DSA-65 heads and cosignatures, SHA-256 AND SHA-512 ledger, RFC 9162 proofs, Rust engine (FIFTY-SEVENTH ENTRY).
