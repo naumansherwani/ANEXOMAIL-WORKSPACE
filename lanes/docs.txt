@@ -640,6 +640,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-DOMAIN-SETUP-AND-RENAM
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-G4-PLAN-LOADING-CINEMATIC-DEMO-21DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-COLOURS-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CINEMATIC-DEMO-10DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-CLOCK-RAIL-VIOLET-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-ICONS-DEMO-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-DASHBOARD-SKIN-DEMO-V2-10DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-MAILBOX-DEMO-V2-22DEC.html

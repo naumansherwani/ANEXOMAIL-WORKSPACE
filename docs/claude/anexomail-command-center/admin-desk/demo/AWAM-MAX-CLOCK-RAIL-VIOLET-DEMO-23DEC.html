@@ -1,0 +1,127 @@
+<title>Max clock and sidebar light</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{--bg:#03060F;--fg:#E8EEF9;--mut:#A9BAD6;--line:rgba(255,255,255,.085);--sap:#2F6FD0;--sky:#5FA8FF;--ice:#9CCBFF;--amb:#FFAA46;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+.wrap{padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:600 20px "Space Grotesk",sans-serif;margin:0 0 4px}
+.note{color:var(--mut);font-size:13px;margin:0 0 14px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.bar button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);font:500 13px Inter,sans-serif;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--sap);border-color:var(--sky)}
+.app{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:560px;border-radius:18px;overflow:hidden;border:1px solid var(--line);isolation:isolate;
+ background:radial-gradient(120% 90% at 50% 0%,#0A1530,#060B19 55%,#03060F)}
+.aur{position:absolute;inset:-30%;z-index:-1;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
+.app[data-v=old] .aur{background:radial-gradient(42% 42% at 18% 22%,rgba(95,168,255,.55),transparent 70%),radial-gradient(34% 34% at 82% 12%,rgba(156,203,255,.30),transparent 70%),radial-gradient(44% 40% at 62% 78%,rgba(109,91,208,.50),transparent 70%),radial-gradient(30% 26% at 8% 88%,rgba(47,111,208,.45),transparent 70%);filter:saturate(1.15)}
+.app[data-v=new] .aur{background:radial-gradient(42% 42% at 18% 22%,rgba(95,168,255,.55),transparent 70%),radial-gradient(34% 34% at 82% 12%,rgba(156,203,255,.30),transparent 70%),radial-gradient(44% 40% at 62% 78%,rgba(109,91,208,.18),transparent 70%),radial-gradient(30% 26% at 8% 88%,rgba(47,111,208,.45),transparent 70%);filter:saturate(1.05)}
+@keyframes drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+.rail{position:relative;background:rgba(7,14,32,.62);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px;backdrop-filter:blur(14px)}
+@property --mx1{syntax:'<color>';inherits:true;initial-value:#E6F1FF}
+@property --mx2{syntax:'<color>';inherits:true;initial-value:#5FA8FF}
+@property --mxg{syntax:'<color>';inherits:true;initial-value:rgba(95,168,255,.32)}
+@keyframes mxrail{0%{background-position:0 0,0 0;--mx1:#E6F1FF;--mx2:#9CCBFF;--mxg:rgba(156,203,255,.30)}35%{--mx1:#CFE4FF;--mx2:#5FA8FF;--mxg:rgba(95,168,255,.34)}65%{--mx1:#BFD8FF;--mx2:#2F6FD0;--mxg:rgba(47,111,208,.34)}100%{background-position:0 100%,0 0;--mx1:#FFE2BF;--mx2:#FFAA46;--mxg:rgba(255,170,70,.30)}}
+.app[data-rail=on] .rail::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:.62;
+ background:linear-gradient(180deg,transparent,#F4F9FF 30%,var(--mx1) 45%,var(--mx2) 70%,transparent) 0 0/100% 26% no-repeat,linear-gradient(180deg,transparent 0%,#16336B 18%,var(--mx2) 50%,#16336B 82%,transparent 100%);
+ box-shadow:0 0 8px var(--mxg),0 0 2px var(--mx2);animation:mxrail 4s ease-in-out infinite alternate}
+.item{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:10px;font-size:13px;color:var(--fg)}
+.item.on{background:rgba(47,111,208,.28)}
+.tile{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.main{min-width:0;padding:18px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between}
+.greet h2{font:600 26px "Space Grotesk",sans-serif;margin:0}
+.greet p{margin:4px 0 0;color:var(--mut);font-size:13px}
+.clock{position:relative;display:flex;flex-direction:column;gap:8px;border-radius:18px;border:1px solid rgba(95,168,255,.34);padding:14px 22px 14px 26px;
+ background:linear-gradient(160deg,rgba(47,111,208,.20),rgba(7,14,32,.90) 58%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -22px rgba(95,168,255,.75)}
+.clock .bar3{position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#9CCBFF,#2F6FD0,#FFAA46)}
+.clock .t{display:flex;align-items:baseline;gap:8px;font:600 clamp(44px,5.4vw,62px)/.9 "Space Grotesk",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#F2F7FF}
+.clock .ap{font:700 11px Inter,sans-serif;letter-spacing:.18em;color:var(--ice)}
+.clock .meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
+.clock .meta b{color:var(--fg);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--sky);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,168,255,.4)}70%{box-shadow:0 0 0 5px rgba(95,168,255,0)}100%{box-shadow:0 0 0 0 rgba(95,168,255,0)}}
+.app[data-clock=off] .clock{display:none}
+.app[data-clock=off] .newmail{display:inline-flex}
+.newmail{display:none;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--sap);color:#fff;font-weight:600;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.card{min-width:0;border-radius:16px;border:1px solid var(--line);background:rgba(10,23,48,.55);padding:14px;backdrop-filter:blur(12px)}
+.card h3{margin:0;font:600 15px "Space Grotesk",sans-serif}
+.card p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.empty{margin-top:28px;text-align:center;color:var(--mut);font-size:13px}
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:500}
+@media (max-width:760px){.app{grid-template-columns:1fr}.rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+.app[data-rail=on] .rail::after{top:auto;left:0;right:0;bottom:0;width:auto;height:2px;background:linear-gradient(90deg,transparent,#16336B 18%,var(--mx2) 50%,#16336B 82%,transparent)}
+.item{flex:none}}
+@media (prefers-reduced-motion:reduce){.aur,.rail::after,.dot{animation:none!important}}
+</style>
+<div class="wrap">
+<h1>Business Max: clock, sidebar light, softer violet</h1>
+<p class="note">Demo only. Approved Max colours stay. Three changes: (1) the violet glow at the bottom is softer, (2) a Max clock sits where New email was, built like the Premium clock in Max's own sapphire, ice and amber, (3) the Premium sidebar light, in Max colours, runs along the sidebar edge. Every number is a placeholder; the time is your device clock.</p>
+<div class="bar" role="group" aria-label="Demo switches">
+ <button data-k="v" data-val="new" aria-pressed="true">Violet: softer</button>
+ <button data-k="v" data-val="old" aria-pressed="false">Violet: today</button>
+ <button data-k="clock" data-val="on" aria-pressed="true">Clock on</button>
+ <button data-k="clock" data-val="off" aria-pressed="false">Clock off (today)</button>
+ <button data-k="rail" data-val="on" aria-pressed="true">Sidebar light on</button>
+ <button data-k="rail" data-val="off" aria-pressed="false">Sidebar light off</button>
+</div>
+<div class="app" id="app" data-v="new" data-clock="on" data-rail="on">
+ <div class="aur" aria-hidden="true"></div>
+ <nav class="rail" aria-label="Sidebar">
+  <div class="item on"><span class="tile" style="background:linear-gradient(135deg,#6366F1,#4F46E5)">D</span>Dashboard</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#FB7185,#E11D48)">M</span>Mail</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#34D399,#059669)">P</span>People</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#FBBF24,#D97706)">C</span>Calendar</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#818CF8,#4F46E5)">W</span>Work</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#A78BFA,#7C3AED)">R</span>CRM</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#38BDF8,#0369A1)">O</span>Org</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#4ADE80,#16A34A)">A</span>Analytics</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#2DD4BF,#0D9488)">N</span>Domains</div>
+  <div class="item"><span class="tile" style="background:linear-gradient(135deg,#F472B6,#BE185D)">S</span>Safety</div>
+ </nav>
+ <main class="main">
+  <div class="top">
+   <div class="greet"><h2 id="hi">Good morning, {name}</h2><p>Business Max · {company}</p></div>
+   <div class="clock" role="timer" aria-live="off">
+    <span class="bar3" aria-hidden="true"></span>
+    <span class="t"><span id="tm">--:--</span><span class="ap" id="ap"></span></span>
+    <span class="meta"><span class="dot" aria-hidden="true"></span><b id="dt">—</b><span id="zn">—</span></span>
+   </div>
+   <span class="newmail">New email</span>
+  </div>
+  <div class="cards">
+   <div class="card"><h3>Recent activity</h3><p>Every action in this workspace, newest first.</p></div>
+   <div class="card"><h3>Upcoming</h3><p>Next events on your calendar.</p></div>
+   <div class="card"><h3>Storage</h3><p>{used} used · Unlimited users</p></div>
+  </div>
+  <p class="empty">Nothing scheduled.</p>
+ </main>
+</div>
+<div class="tbl"><table>
+<tr><th>Change</th><th>Today</th><th>Demo</th></tr>
+<tr><td>Violet glow at the bottom</td><td>Strength .50, saturation 1.15</td><td>Strength .18, saturation 1.05; sapphire and ice unchanged</td></tr>
+<tr><td>Clock</td><td>None on Max</td><td>Glass card, sapphire-ice-amber side bar, big time with AM or PM, live dot, date, city and GMT, no seconds, follows Auto / 12h / 24h</td></tr>
+<tr><td>Sidebar light</td><td>None on Max</td><td>2 px light on the sidebar edge, white point moving down and back, colour ice to sapphire to amber, 4 s; stops with Reduce motion and your Settings switches</td></tr>
+</table></div>
+</div>
+<script>
+(function(){
+ var app=document.getElementById('app');
+ document.querySelectorAll('.bar button').forEach(function(b){b.addEventListener('click',function(){
+  var k=b.dataset.k;app.dataset[k]=b.dataset.val;
+  document.querySelectorAll('.bar button[data-k="'+k+'"]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});});});
+ function tick(){var d=new Date();var h=d.getHours(),m=d.getMinutes();
+  var ap=h<12?'AM':'PM';var h12=h%12||12;
+  document.getElementById('tm').textContent=h12+':'+(m<10?'0':'')+m;document.getElementById('ap').textContent=ap;
+  document.getElementById('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' ')}catch(e){}
+  var off=-d.getTimezoneOffset()/60;document.getElementById('zn').textContent=z+' · GMT'+(off>=0?'+':'')+off;
+  document.getElementById('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', {name}';}
+ tick();setInterval(tick,5000);
+})();
+</script>
