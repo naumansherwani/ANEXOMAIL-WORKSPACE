@@ -672,6 +672,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-ROYAL-CAPS-UNDERLI
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-ROYAL-CAPS-UNDERLINE-DEMO-V2-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-24DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V1-PRESERVE-24DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-SETTINGS-IMPROVEMENTS-DEMO-V2-PRESERVE-24DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WIDE-CAPS-DEMO-V1-PRESERVE-23DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-EVERYTHING-DEMO-10DEC.html
