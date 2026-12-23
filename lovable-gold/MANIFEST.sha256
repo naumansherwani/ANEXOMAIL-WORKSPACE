@@ -776,8 +776,8 @@ fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/m
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts
 9cfe5250a77ce1cb4d5f7f7cfbd334d483f9c9647bc2ee653d4db809e21b8006  awam/src/lib/max-new-email-place.test.ts
 1c9c90d16d8787c292c7d9780709f955901c33a87c6bacc04ed7d5ef88ef13e4  awam/src/lib/max-new-email-place.ts
-ed36193c49074a8fe1eafc5cf57275b6660828fc4670f05dc42402ec6ab10cbf  awam/src/lib/max-skin-pure.test.ts
-8860a836dfeaba3578687ade139dc67bddb6f561c551691afeda730728bcc2a3  awam/src/lib/max-skin-pure.ts
+ad142f059661688a4dc8896d7eb265fd58d82ab3f6bad9b885a644612a7538ba  awam/src/lib/max-skin-pure.test.ts
+bbc40d4bd95f5d88dbddf7aa6f08729f0491d35929edc485fee27b8ea4ad70d2  awam/src/lib/max-skin-pure.ts
 0d4af9dd20e9eb019a2d1effc7b376a5f0b25458802d34b6e04e985637a81c63  awam/src/lib/meeting-record.test.ts
 7c95ea10a371339bbb43a1f37d1d600543d5033459573aaeb97e81961e96d93a  awam/src/lib/meeting-record.ts
 f13b19c7bf064baf98044d8d1d35a81bd8ce357c54b74b9655b626a8f4cd27bc  awam/src/lib/message-menu-pure.test.ts

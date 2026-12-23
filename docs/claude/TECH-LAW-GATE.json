@@ -22172,7 +22172,7 @@
   {
    "id": "BL-AWAM-AUTH-376",
    "file": "src/lib/max-skin-pure.ts",
-   "must": "radial-gradient(40% 140% at 88% 120%,rgba(74,58,154,.20),transparent 70%)",
+   "must": "radial-gradient(420px circle at 50% -20%,rgba(107,155,242,.16),transparent 60%)",
    "status": "ok",
    "why": "his 23 Dec 04:36 word: Max top bar in the founder Dual-OS Command Bridge colours"
   },
@@ -22186,7 +22186,7 @@
   {
    "id": "BL-AWAM-AUTH-378",
    "file": "src/lib/max-skin-pure.ts",
-   "must": "rgba(109,91,208,.50),transparent 70%)",
+   "must": "rgba(109,91,208,.18),transparent 70%)",
    "status": "ok",
    "why": "his 23 Dec 05:02 word: the violet glow of Max is soft"
   },
