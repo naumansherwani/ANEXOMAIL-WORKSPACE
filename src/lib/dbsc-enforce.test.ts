@@ -30,10 +30,11 @@ describe("device-bound sessions, enforced", () => {
     const s = read("src/lib/signin.ts");
     expect(s).toContain('status === 401 || status === 400 ? "invalid"');
   });
-  // The switch script that turns enforce on (dbsc-mode.sh MODE=enforce) is held out of this commit: the gate line BL-AWAM-AUTH-76 still says the script
-  // never turns the lock on, and a gate line changes only on the chairman's own word (asked 24 Dec 2026). Until then nothing can switch enforce on:
-  test("until the chairman's gate word, the mode script cannot switch enforce on", () => {
+  test("the mode script accepts enforce, checks the door and the page first, and writes when it was switched on (his 07:39 word, gate approved 08:34)", () => {
     const sh = read("docs/cursor-work/server/dbsc-mode.sh");
-    expect(sh).not.toContain("observe|off|enforce");
+    expect(sh).toContain("observe|off|enforce");
+    expect(sh).toContain("AWAM_DBSC_ENFORCE_FROM=");
+    expect(sh).toContain("dbsc_enforce_check273");
+    expect(sh).toContain('his 24 Dec 2026 07:39 word ("ENFORCE IT NOW ... CHAIRMAN ORDER"');
   });
 });

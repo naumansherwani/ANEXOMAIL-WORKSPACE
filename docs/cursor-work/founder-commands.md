@@ -70,3 +70,8 @@
 22 Dec 2026 20:49 PKT (SIDE: AWAM, public pages and public footer) HIS VERBATIM ORDER: "Managed Migration to Anexomail yeh sab jaga pe page pe kero live chorme mein dekho jahan jahanpe managed move in hai use ki jaga pe aye ga Managed Migration to Anexomail". DONE: the name Managed Move-In is shown as Managed Migration to Anexomail on the awam pages, the footer and the workspace pages; SiteFooter.tsx changed for this order only.
 
 22 Dec 2026 21:04 PKT (SIDE: AWAM, public footer, sign-in panel, package cards, pricing table) HIS VERBATIM STANDING ORDER: "RULE HAIN KE MATRIX FEATURE AUR PLAN CARD AUR FOOTER TECHNOLOGY HER CODE KE BAAD AUTO TUM UPDATE KERO GAY SEEDDHA SA RULE HAIN JO CODE MAIN AA GAYA HAI WOH SEEDHA JAYE GA WEBSITE KE PAGE PE TAKAY AWAM UPDATED RAHAY. NEXT PHASE TARTEEB SE SHURU KERO". DONE for PQC-N3: pricing row, two plan cards, footer and sign-in panel Mail keys line.
+
+## 24 Dec 2026 08:34 PKT, his verbatim order on gate line BL-AWAM-AUTH-76 (DBSC enforce)
+"CHAIRMAN YANNI MAIN MERA HUKAM HAAN GATE KO SAMJHA DO MERA ORDER HAI. IJAZAT HAI."
+(answering: "Kya aap ijazat dete hain ke main gate line BL-AWAM-AUTH-76 ko aap ke 07:39 ke hukm ("ENFORCE IT NOW") ke mutabiq badal doon, aur dbsc-mode.sh mein MODE=enforce wala hissa repo mein daal doon?")
+Done: gate line BL-AWAM-AUTH-76 now checks his 07:39 word inside dbsc-mode.sh; MODE=enforce is in the script; the switch itself runs only when he runs the line on his server.

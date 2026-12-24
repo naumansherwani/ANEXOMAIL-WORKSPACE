@@ -4,7 +4,8 @@
 # DMARC, MX), whether its answers are DNSSEC-validated (AD flag), the TLSA record of the mail server and whether it equals the key the mail server really uses,
 # and the policy file as a sending server would fetch it. Never a key, token or password.
 set -uo pipefail
-[ -f /etc/anexomail/sync.env ] && WORKING_URL="$(grep -E '^WORKING_URL=' /etc/anexomail/sync.env | head -1 | cut -d= -f2- | tr -d '"')"
+# the same way sql-run.sh reads it (the file is sourced; a grep missed an export line on 24 Dec 2026)
+[ -r /etc/anexomail/sync.env ] && { set +u; . /etc/anexomail/sync.env 2>/dev/null; set -u; } || true
 D="${DOMAIN:-anexomail.com}"; MX="${MXHOST:-mail.anexomail.com}"
 echo "== 1) database"
 if [ -n "${WORKING_URL:-}" ] && command -v psql >/dev/null; then
@@ -26,4 +27,12 @@ echo "== 4) the policy file, as a sending server fetches it (no redirect)"
 code="$(curl -s -m 10 -o /tmp/mtasts.$$ -w '%{http_code} %{content_type}' --max-redirs 0 "https://mta-sts.$D/.well-known/mta-sts.txt" 2>/dev/null)"; echo "   https://mta-sts.$D/.well-known/mta-sts.txt => ${code:-000}"
 [ -s /tmp/mtasts.$$ ] && sed 's/\r$//; s/^/     /' /tmp/mtasts.$$ | head -8; rm -f /tmp/mtasts.$$
 lc="$(curl -s -m 10 -o /dev/null -w '%{http_code}' -H "Host: mta-sts.$D" http://127.0.0.1:3200/.well-known/mta-sts.txt 2>/dev/null)"; echo "   engine (local) => ${lc:-000}"
+# why a 404: our own door answers 404 with "cache-control: no-store"; a 404 WITHOUT it means the route is not in the installed engine
+cc="$(curl -s -m 10 -D - -o /dev/null -H "Host: mta-sts.$D" http://127.0.0.1:3200/.well-known/mta-sts.txt 2>/dev/null | tr -d '\r' | grep -i '^cache-control:' | head -1)"
+echo "   engine route: $( [ -n "$cc" ] && echo "present ($cc)" || echo "NOT in the installed engine (no cache-control on the 404)")"
+grep -qs 'mtasts_glue::serve' /opt/anexomail-rust/src/main.rs && echo "   installed main.rs carries the mta-sts route: yes" || echo "   installed main.rs carries the mta-sts route: NO"
+if [ -n "${WORKING_URL:-}" ] && command -v psql >/dev/null; then
+  echo "   database answer for $D: $(psql "$WORKING_URL" -X -Atq -c "select (public.mail_trust_policy_for273('$D')) - 'text' - 'sha512'" 2>&1 | cut -c1-200)"
+fi
+command -v pm2 >/dev/null && { echo "   engine log lines (mtasts):"; pm2 logs anexomail-rust --nostream --lines 400 2>/dev/null | grep -a '\[mtasts\]' | tail -5 | cut -c1-200 | sed 's/^/     /'; }
 echo "DONE (read only, nothing changed)"

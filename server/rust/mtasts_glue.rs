@@ -127,8 +127,15 @@ pub async fn serve(headers: HeaderMap, uri: Uri) -> Resp {
     if braked(&who) {
         return (StatusCode::TOO_MANY_REQUESTS, "").into_response();
     }
-    let Ok(v) = crate::sb_rpc("mail_trust_policy_for273", json!({ "p_domain": domain })).await else { return not_found() };
+    let v = match crate::sb_rpc("mail_trust_policy_for273", json!({ "p_domain": domain })).await {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("[mtasts] policy of {domain}: the database door did not answer ({})", e.chars().take(160).collect::<String>());
+            return not_found();
+        }
+    };
     if v.get("ok").and_then(|x| x.as_bool()) != Some(true) {
+        eprintln!("[mtasts] policy of {domain}: refused ({})", sv(&v, "why"));
         return not_found();
     }
     let text = sv(&v, "text").to_string();

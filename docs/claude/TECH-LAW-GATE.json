@@ -14899,9 +14899,9 @@
   {
    "id": "BL-AWAM-AUTH-76",
    "file": "docs/cursor-work/server/dbsc-mode.sh",
-   "must": "enforce only on the chairman's word",
+   "must": "his 24 Dec 2026 07:39 word (\"ENFORCE IT NOW ... CHAIRMAN ORDER\"",
    "status": "ok",
-   "why": "The switch script never turns the lock on."
+   "why": "The switch script turns the lock on ONLY when he runs MODE=enforce himself; the chairman gave the enforce word on 24 Dec 2026 07:39 PKT and approved this gate change in his own words at 08:34 PKT (\"CHAIRMAN YANNI MAIN MERA HUKAM HAAN GATE KO SAMJHA DO MERA ORDER HAI. IJAZAT HAI.\")"
   },
   {
    "id": "BL-AWAM-AUTH-77",
@@ -23680,6 +23680,13 @@
    "must": "KHUDA KE BAAD SAB SE ZEDIA IMPORTANT HAI",
    "status": "ok",
    "why": "the footer promise law in his words"
+  },
+  {
+   "id": "BL-AWAM-AUTH-588",
+   "file": "docs/cursor-work/server/caddy-mtasts.sh",
+   "must": "host mta-sts.*",
+   "status": "in code",
+   "why": "P10-10: the Caddy handle that sends https://mta-sts.<domain>/.well-known/mta-sts.txt to the Rust engine; plan mode by default (his fresh ss paste 24 Dec 08:34, receipt 86)."
   }
  ]
 }

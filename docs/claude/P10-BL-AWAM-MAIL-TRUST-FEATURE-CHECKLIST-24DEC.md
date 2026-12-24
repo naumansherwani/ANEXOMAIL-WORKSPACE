@@ -31,7 +31,7 @@ P10-6 The mail server key is read (TLSA 3 1 1) and the DANE look runs through th
 P10-7 The engine's one tls-ask address also answers for mta-sts.<domain> through mail_trust_domain_ok273 (BL-AWAM-AUTH-585).
 P10-8 The mtasts module is installed with the engine and probed after install; it needs wkd and ansign (BL-AWAM-AUTH-586).
 P10-9 DBSC enforce: a sign-in bound in Chrome renews only from that device; old sessions are protected by the arming rule; the browser sends the bound cookie only to auth.refresh (BL-AWAM-AUTH-587).
-P10-10 Caddy handle for mta-sts.<domain> in plan mode first, applied only on his word (planned: waits for his fresh read-only ss paste, SERVER FIRST law; no gate id until then).
+P10-10 Caddy handle for mta-sts.<domain> in plan mode first, applied only on his word (in code: docs/cursor-work/server/caddy-mtasts.sh, after his fresh ss paste of 24 Dec 2026 08:34, SERVER-FIRST receipt 86; no port, no listener). Gate id BL-AWAM-AUTH-588.
 P10-11 Read-only proof: PostgreSQL version, the package matrix, DNS, DNSSEC, TLSA against the live key, the policy file (BL-AWAM-AUTH-589).
 P10-12 Pricing page Feature Matrix by Plan: MTA-STS, DANE and DBSC rows package by package, Coming soon until seen live (BL-AWAM-AUTH-590).
 P10-13 Colleague list on the Members page: every active colleague with the kernel-checked photo and the designation, every package (BL-AWAM-AUTH-591).
