@@ -587,6 +587,7 @@ docs/cursor-work/sql/CHECK_E268.sql
 docs/cursor-work/sql/CHECK_E269.sql
 docs/cursor-work/sql/CHECK_E270.sql
 docs/cursor-work/sql/CHECK_E271.sql
+docs/cursor-work/sql/CHECK_E272.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -726,6 +727,7 @@ docs/cursor-work/sql/E268_settings_lovable_supersede.sql
 docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql
 docs/cursor-work/sql/E270_max_settings_center.sql
 docs/cursor-work/sql/E271_mail_retention_read_receipts.sql
+docs/cursor-work/sql/E272_profile_photo_vault.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1147,6 +1149,8 @@ server/rust/passkey_core.rs
 server/rust/passkey_glue.rs
 server/rust/people_core.rs
 server/rust/people_glue.rs
+server/rust/photox_core.rs
+server/rust/photox_glue.rs
 server/rust/polar-payment/00-FOUNDER-TECH-RULE.md
 server/rust/polar-payment/Cargo.toml
 server/rust/polar-payment/activate.rs
@@ -1302,6 +1306,7 @@ src/components/app/TouchScrollbar.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
 src/components/app/account/00-FOUNDER-TECH-RULE.md
+src/components/app/account/ProfileHero.tsx
 src/components/app/account/ProfilePhotoDialog.tsx
 src/components/app/account/SignInNames.tsx
 src/components/app/account/TrustedDevicesLine.tsx
@@ -1873,6 +1878,9 @@ src/lib/perf.ts
 src/lib/photo-strip-pure.test.ts
 src/lib/photo-strip-pure.ts
 src/lib/photo-strip.ts
+src/lib/photo-vault-pure.test.ts
+src/lib/photo-vault-pure.ts
+src/lib/photo-vault.ts
 src/lib/places.test.ts
 src/lib/places.ts
 src/lib/plain-words-2314.test.ts

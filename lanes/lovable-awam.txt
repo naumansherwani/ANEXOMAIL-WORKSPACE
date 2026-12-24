@@ -248,6 +248,7 @@ src/components/app/TouchScrollbar.tsx
 src/components/app/WorkspaceLoader.tsx
 src/components/app/ZoomButtons.tsx
 src/components/app/account/00-FOUNDER-TECH-RULE.md
+src/components/app/account/ProfileHero.tsx
 src/components/app/account/ProfilePhotoDialog.tsx
 src/components/app/account/SignInNames.tsx
 src/components/app/account/TrustedDevicesLine.tsx
@@ -825,6 +826,9 @@ src/lib/perf.ts
 src/lib/photo-strip-pure.test.ts
 src/lib/photo-strip-pure.ts
 src/lib/photo-strip.ts
+src/lib/photo-vault-pure.test.ts
+src/lib/photo-vault-pure.ts
+src/lib/photo-vault.ts
 src/lib/places.test.ts
 src/lib/places.ts
 src/lib/plain-words-2314.test.ts

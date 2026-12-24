@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -235,6 +235,9 @@ CFG={
              "public_call": "public(&proc, &input, &headers)"},
  # meterx (SQL E245, his 16 Dec 2026 06:30 word: O-59 close it now): the monthly transfer meter, read only, every package; dashboard.* = a signed and kernel-verified answer.
  "meterx": {"public": False, "label": "meterx", "procs": ['"dashboard.transfer"']},
+ # photox (SQL E272, his 24 Dec 2026 07:00 word): the profile photo vault at Hub level and above, every package and every member: two sizes (720 + 192) read again from their own
+ # bytes, ClamAV on both (fail closed, Tokio join), SHA-256 AND SHA-512, the designation under the photo. me.* = signed, kernel-verified answers.
+ "photox": {"public": False, "label": "photox", "procs": ['"me.photo.put"','"me.photo.remove"','"me.photo.get"','"me.photo.meta"','"me.photo.team"','"me.photo.receipt"','"me.photo.history"','"me.photo.export"','"me.designation.set"','"me.designation.history"']},
  # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
  "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
  # calrec (SQL E249, his 17 Dec 2026 02:34 word): C4 the signed meeting record (receipt, RFC 9162 inclusion and consistency proofs, the head signed Ed25519 AND
@@ -864,6 +867,15 @@ for m in $MODS; do
         *'[HTTP 401]'*) echo "   -> attachup: Rust ne /file/attach/part pakda (nakli login 401 = theek).";;
         *) echo "   -> attachup: jawab upar dekhein";;
       esac;;
+    photox)
+      r="$(probe me.photo.meta '{"input":{}}')"
+      echo "   me.photo.meta (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> photox: Rust ne me.photo.meta pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> photox: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> photox: jawab upar dekhein";;
+      esac
+      ;;
     maxday)
       r="$(probe dashboard.max.day '{"input":{"tz":"UTC"}}')"
       echo "   dashboard.max.day (nakli token): $r"

@@ -23519,6 +23519,76 @@
    "must": "left: l.pos < 3 ? \"calc(3% + 16px)\"",
    "status": "ok",
    "why": "only the first hour word moves 16 px forward under the soft light; the 06:43 inner margin taken back by his 24 Dec 2026 06:45 word (the light had moved too far forward)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-569",
+   "file": "docs/cursor-work/sql/E272_profile_photo_vault.sql",
+   "must": "create table if not exists public.account_photos272",
+   "status": "ok",
+   "why": "SQL E272: the photo vault table, two sizes with SHA-256 AND SHA-512, chained, append-only"
+  },
+  {
+   "id": "BL-AWAM-AUTH-570",
+   "file": "docs/cursor-work/sql/CHECK_E272.sql",
+   "must": "the drift census is EMPTY",
+   "status": "ok",
+   "why": "CHECK_E272 proves walls, chain, drift and audit on the live database"
+  },
+  {
+   "id": "BL-AWAM-AUTH-571",
+   "file": "server/rust/photox_core.rs",
+   "must": "pub fn picture_size(b: &[u8])",
+   "status": "ok",
+   "why": "Rust reads the real picture size from the bytes (WebP VP8/VP8L/VP8X, JPEG SOF); never trusts the browser"
+  },
+  {
+   "id": "BL-AWAM-AUTH-572",
+   "file": "server/rust/photox_glue.rs",
+   "must": "tokio::join!(scan_bytes(&big), scan_bytes(&small))",
+   "status": "ok",
+   "why": "both sizes scanned by ClamAV at the same time; no answer = nothing saved (fail closed)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-573",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"photox\": {\"public\": False",
+   "status": "ok",
+   "why": "the photox module is installed with the engine and probed after install"
+  },
+  {
+   "id": "BL-AWAM-AUTH-574",
+   "file": "src/lib/photo-vault-pure.ts",
+   "must": "export const BIG_PX = 720;",
+   "status": "ok",
+   "why": "two sizes 720 and 192, high quality, equal to Rust and SQL"
+  },
+  {
+   "id": "BL-AWAM-AUTH-575",
+   "file": "src/lib/photo-vault.ts",
+   "must": "sha512: (b) => k.sha512Bytes(b)",
+   "status": "ok",
+   "why": "a picture is drawn only after the Rust WASM kernel recomputed SHA-256 AND SHA-512"
+  },
+  {
+   "id": "BL-AWAM-AUTH-576",
+   "file": "src/components/app/account/ProfileHero.tsx",
+   "must": "sm:size-44",
+   "status": "ok",
+   "why": "the prominent profile photo, 176 px (Facebook desktop size), 144 px on a phone"
+  },
+  {
+   "id": "BL-AWAM-AUTH-577",
+   "file": "src/components/app/account/ProfileHero.tsx",
+   "must": "await setDesignation(t)",
+   "status": "ok",
+   "why": "the designation under the photo, set by the person, through the signed door"
+  },
+  {
+   "id": "BL-AWAM-AUTH-578",
+   "file": "src/components/app/account/ProfilePhotoDialog.tsx",
+   "must": "if ((await putPhoto(b, crop)) === \"old\")",
+   "status": "ok",
+   "why": "the dialog saves to the vault first; an older engine falls back to the old road"
   }
  ]
 }

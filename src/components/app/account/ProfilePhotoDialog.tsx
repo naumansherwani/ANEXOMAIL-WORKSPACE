@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ACCEPT, UPLOAD_WORDS, ZOOM_MAX, ZOOM_MIN, clampZoom, dragCrop, initials, type Crop } from "@/lib/profile-photo-pure";
 import { autoCrop, openPicture, paint, removePhoto, savePhoto, shrinkToDataUrl } from "@/lib/profile-photo";
+import { putPhoto, removeVaultPhoto } from "@/lib/photo-vault";
 
 type View = "start" | "crop" | "saving" | "done" | "error";
 const VIEW = 300;
@@ -29,13 +30,13 @@ export function ProfilePhotoDialog({ open, onOpenChange, name, avatarUrl, onSave
   }, []);
   const save = async () => {
     const b = bmp.current; if (!b || busy) return; setBusy(true); setView("saving"); setStep(1);
-    try { const url = await shrinkToDataUrl(b, crop); setStep(2); await savePhoto(url); setStep(3); await onSaved(); setStep(4); bmp.current?.close(); bmp.current = null; setView("done"); }
+    try { setStep(2); if ((await putPhoto(b, crop)) === "old") await savePhoto(await shrinkToDataUrl(b, crop)); setStep(3); await onSaved(); setStep(4); bmp.current?.close(); bmp.current = null; setView("done"); }
     catch (e) { setMsg(e instanceof Error && e.message ? e.message : "The photo was not saved. Try again."); setView("error"); }
     finally { setBusy(false); }
   };
   const remove = async () => {
     if (busy) return; setBusy(true);
-    try { await removePhoto(); await onSaved(); setMsg(""); setView("start"); }
+    try { if ((await removeVaultPhoto()) === "old") await removePhoto(); await onSaved(); setMsg(""); setView("start"); }
     catch (e) { setMsg(e instanceof Error && e.message ? e.message : "The photo was not removed. Try again."); setView("error"); }
     finally { setBusy(false); }
   };

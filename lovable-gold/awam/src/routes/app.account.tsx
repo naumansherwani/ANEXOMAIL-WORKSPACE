@@ -21,6 +21,7 @@ import { RecoveryCodesPanel } from "@/components/app/security/RecoveryCodesPanel
 import { SignInNamesSection } from "@/components/app/account/SignInNames";
 import { TrustedDevicesLine } from "@/components/app/account/TrustedDevicesLine";
 import { ProfilePhotoDialog } from "@/components/app/account/ProfilePhotoDialog";
+import { ProfileHero } from "@/components/app/account/ProfileHero";
 import { signalAcceptedPasskeys } from "@/lib/passkey-signal";
 
 export const Route = createFileRoute("/app/account")({
@@ -199,24 +200,14 @@ function AccountPage() {
       <div className="mx-auto max-w-2xl space-y-ax-5 p-ax-4">
         <h2 className="ax-heading text-foreground">Profile &amp; sessions</h2>
         <section className="rounded-xl border border-border bg-card p-ax-4">
-          <div className="flex items-start gap-ax-3">
-            <button type="button" aria-label="Change profile photo" onClick={() => setPhotoOpen(true)} className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
-              {session?.user.avatar_url ? (
-                <img src={session.user.avatar_url} alt="" className="size-16 object-cover" />
-              ) : (
-                <span className="flex size-16 items-center justify-center text-lg font-semibold text-muted-foreground">
-                  {(session?.user.display_name || session?.user.email || "?").slice(0, 1).toUpperCase()}
-                </span>
-              )}
-            </button>
-            <div className="min-w-0 flex-1">
-              <h2 className="ax-label text-foreground">Your ANEXOMAIL address</h2>
-              <p className="ax-body mt-1 break-all text-foreground">
-                {session?.user.anexomail_address || session?.user.email || "—"}
-              </p>
-              <p className="ax-caption mt-1">This is your mailbox. It does not change when you add a photo.</p>
-            </div>
-          </div>
+          <ProfileHero
+            name={session?.user.display_name || session?.user.name || session?.user.email?.split("@")[0] || ""}
+            address={session?.user.anexomail_address || session?.user.email || "—"}
+            smallUrl={session?.user.avatar_url}
+            version={session?.user.avatar_url ?? ""}
+            onChangePhoto={() => setPhotoOpen(true)}
+          />
+          <p className="ax-caption mt-ax-2">Your mailbox address does not change when you add a photo. Colleagues in your company see your photo and designation.</p>
           <form
             className="mt-ax-4 space-y-ax-3"
             onSubmit={(event) => {
