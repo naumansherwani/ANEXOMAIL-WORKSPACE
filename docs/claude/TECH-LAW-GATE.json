@@ -24268,6 +24268,41 @@
    "must": "\"org_member_role_set232\"",
    "status": "ok",
    "why": "K6: Team role change only through the E232 door"
+  },
+  {
+   "id": "BL-AWAM-ROLE-17",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Hand the company over",
+   "status": "ok",
+   "why": "P7.3 demo v2: second owner and ownership transfer with 24 hour wait"
+  },
+  {
+   "id": "BL-AWAM-ROLE-18",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Your own roles",
+   "status": "ok",
+   "why": "P7.3 demo v2: custom roles, owner-only rights kept out"
+  },
+  {
+   "id": "BL-AWAM-ROLE-19",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Every 90 days an owner looks at every role",
+   "status": "ok",
+   "why": "P7.3 demo v2: access review"
+  },
+  {
+   "id": "BL-AWAM-ROLE-20",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "out on their other devices now",
+   "status": "ok",
+   "why": "P7.3 demo v2: sign out on demotion"
+  },
+  {
+   "id": "BL-AWAM-ROLE-21",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Give one role to a whole team at once",
+   "status": "ok",
+   "why": "P7.3 demo v2: roles by group"
   }
  ]
 }
