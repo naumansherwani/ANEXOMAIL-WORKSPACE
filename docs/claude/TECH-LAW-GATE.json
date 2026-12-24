@@ -23703,6 +23703,20 @@
    "why": "P4-6: the web line proves the served keys equal the pin"
   },
   {
+   "id": "BL-AWAM-AUTH-596",
+   "file": "src/lib/answer-key-pin.ts",
+   "must": "export const PIN_ENFORCED: boolean = import.meta.env.PROD === true;",
+   "status": "ok",
+   "why": "P4-6 review: the pin switch is the plain text Vite replaces at build (proven: the build prints true)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-597",
+   "file": "src/components/app/mail/max/max-mailbox-css.ts",
+   "must": ":has(> .mxv3){container-type:inline-size}",
+   "status": "ok",
+   "why": "P1 820 look: the Max mailbox follows its own width, the reading pane is never squeezed"
+  },
+  {
    "id": "BL-AWAM-AUTH-588",
    "file": "docs/cursor-work/server/caddy-mtasts.sh",
    "must": "OLD_HOST = \"\\t\\thost mta-sts.*\\n\"",

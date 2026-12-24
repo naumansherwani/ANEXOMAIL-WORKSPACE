@@ -11,18 +11,14 @@
  * 3 after one week remove the old pin. Never remove the live pin first.
  * Test keys (their seeds are in the repo) are NEVER added here.
  */
-export const PINNED_ANSWER_KEYS: readonly string[] = [
+export const PINNED_ANSWER_KEYS: readonly string[] = Object.freeze([
   "2fea2f25ccc4c27cb1da6e82d0a9e495f24f2e4b90b010ce3361894a50dc1c1a",
-];
+]);
 
 /** The pin is enforced in the built site (Vite production). The unit tests that use the repo's test keys run without it, and test the pin itself by passing their own list. */
-export const PIN_ENFORCED: boolean = (() => {
-  try {
-    return (import.meta as unknown as { env?: { PROD?: boolean } }).env?.PROD === true;
-  } catch {
-    return false;
-  }
-})();
+// REVIEW FIX (24 Dec 2026): written as the plain text import.meta.env.PROD so Vite replaces it at build time for sure (a cast or optional
+// chaining could leave the check undecided in the bundle); Bun has import.meta.env too, where PROD is not set, so the tests stay unpinned.
+export const PIN_ENFORCED: boolean = import.meta.env.PROD === true;
 
 function hex(b: ArrayBuffer): string {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -38,6 +34,8 @@ export async function answerKeyFingerprint(edPub: Uint8Array, pqPub: Uint8Array)
 
 /** true = the keys are one of the pins and the published key id is the first 8 bytes of the same hash. Exact sizes only (32 and 1952 bytes). */
 export async function answerKeysPinned(kid: string, edPub: Uint8Array, pqPub: Uint8Array, pins: readonly string[] = PINNED_ANSWER_KEYS): Promise<boolean> {
+  // Chrome's WebCrypto signature guide: the verifier's own trust store decides, never what the message claims (sizes are exact, no guessing).
+  if (typeof kid !== "string" || !/^[0-9a-f]{16}$/i.test(kid)) return false;
   if (edPub.length !== 32 || pqPub.length !== 1952) return false;
   const fp = await answerKeyFingerprint(edPub, pqPub);
   if (!pins.includes(fp)) return false;

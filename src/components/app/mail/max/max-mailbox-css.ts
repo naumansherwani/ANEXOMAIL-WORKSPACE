@@ -163,6 +163,18 @@ html[data-ax-motion="none"] .mxv3 .mxv3-new::before,html[data-ax-graphics="off"]
 .mxv3 .mxv3-rail>.mxv3-new{min-height:48px;margin-bottom:10px;border-radius:12px;font-size:14.5px;font-weight:600;box-shadow:0 10px 26px rgba(47,111,208,.45),inset 0 1px 0 rgba(255,255,255,.3),0 -10px 0 10px rgba(7,14,32,.97)}
 .mxv3 .mxv3-new .mxv3-key{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);font:inherit;font-size:11px;font-weight:700;line-height:1}
 @media (max-width:1100px){.mxv3 .mxv3-new .mxv3-key{display:none}}
+/* P1 390/820 look (24 Dec 2026, my own iframe look): on a tablet the app sidebar takes its room, so the mailbox itself is narrow and the
+   reading pane was squeezed to a column of single words. The rule follows the MAILBOX width (container query), not the screen: below
+   760 px of mailbox the reading pane opens in place of the list (the phone way), rail stays, nothing else changes on wide screens. */
+:has(> .mxv3){container-type:inline-size}
+@container (max-width:760px){
+  .mxv3{grid-template-columns:72px minmax(0,1fr)}
+  .mxv3 .mxv3-read{display:none}
+  .mxv3.mxv3-open .mxv3-list{display:none}
+  .mxv3.mxv3-open .mxv3-read{display:flex}
+  .mxv3 .mxv3-rail .mxv3-l,.mxv3 .mxv3-rail .mxv3-n,.mxv3 .mxv3-rail .mxv3-cap,.mxv3 .mxv3-rail .mxv3-box,.mxv3 .mxv3-rail .mxv3-tools,.mxv3 .mxv3-rail .mxv3-acct,.mxv3 .mxv3-new span{display:none}
+  .mxv3 .mxv3-f{justify-content:center;padding:0}
+}
 /* His 23 Dec 2026 08:14 word: the floating button covered the mail on the phone; the phone takes the approved
    mobile pattern of the other packages (Pro): Compose sits in the list header, nothing floats over the mail. */
 .mxv3 .mxv3-lcompose{display:none}

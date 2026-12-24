@@ -777,6 +777,7 @@ src/lib/max-look-prefs.test.ts
 src/lib/max-look-prefs.ts
 src/lib/max-mail-alerts.test.ts
 src/lib/max-mail-alerts.ts
+src/lib/max-mailbox-tablet.test.ts
 src/lib/max-mailbox.test.ts
 src/lib/max-mailbox.ts
 src/lib/max-mode.ts

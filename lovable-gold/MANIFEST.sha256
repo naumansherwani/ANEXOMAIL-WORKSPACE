@@ -397,7 +397,7 @@ bbd573abff6842551a1e781b3fe1fb0299fd037d6827d89c332122f09fae1586  awam/src/compo
 0d0210b21719561bc8905518623e997651f3b77952db2517aa641dee06d3d59b  awam/src/components/app/mail/max/MaxNudges.tsx
 3d45b7945d1bb751f1eb3f2262920d5b56f69ef5990c4fc9a80ea8715bc6b540  awam/src/components/app/mail/max/MaxRichBody.tsx
 8fedef046abc5d786ddc6b5fccf8c73692cf252c6f80164dd44c80081b46a5f0  awam/src/components/app/mail/max/MaxSubscriptions.tsx
-f59f788f66216b7bfca35849de0fafbcc5c3a366df4cfe3aed7958e6307407ee  awam/src/components/app/mail/max/max-mailbox-css.ts
+c1c650bbf2712e63f47e60b472aa81dfd9c916208fda3e70d144c662e495c621  awam/src/components/app/mail/max/max-mailbox-css.ts
 ec102a0919d3abfff3037d2ea6975cc81597a433c47eee04c86707c2986e16f8  awam/src/components/app/mail/max/max-mailbox-screen.test.ts
 eedf7e862019d3a9e2061db5230b0a384102b33bd6e3d6830565338bd8b351fd  awam/src/components/app/mail/max/max-rail-scroll.test.ts
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/mailkey/00-FOUNDER-TECH-RULE.md
@@ -618,8 +618,8 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 7307acb5154ada65d9eeb678f2dc88bab221ce10b0b191b006fcd707be629196  awam/src/lib/analytics.ts
 2543c450314a900de22e9c9d9b5386fdf6033d3b6cac3b56d7ca407481182328  awam/src/lib/anexomail-address.test.ts
 6e89c2a6db0536aac716ef4a7f9c3dbf3acf9b0152c470e4d03fb2c72e5174d9  awam/src/lib/anexomail-address.ts
-ff601592f3d680a5f23d1715d23dc69c2a076eab12ddcc5d1649a1ef8859b9cd  awam/src/lib/answer-key-pin.test.ts
-d6111b4eca8a164a35cd7f43c407d245b35f342c038fc52f4ac070d2d2a4fa53  awam/src/lib/answer-key-pin.ts
+6e7387c5b6c3a549c290a9050782c33f30f5fc2931d9bc0712e88a031baad371  awam/src/lib/answer-key-pin.test.ts
+5956b1220e3ad2246a7a4eccf5f9f926de86cc7feb574ad7a499fb3631fa463b  awam/src/lib/answer-key-pin.ts
 3f4ccfe557c6246bf4f9bc037f177155b9067375682653c492eaaa68966cfeab  awam/src/lib/answer-verify.test.ts
 6677a17993ad54275e44bbc24af0da1d2c67909d3ea828c097c6e8daeecd4401  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
@@ -797,6 +797,7 @@ f32113a8a6ca69af2cbfcfdc3b39aa07bf2aa2afcfce541feb376fc3dc7b231e  awam/src/lib/m
 0538a4d94cd65ac5d088b9379713e4a187ecfa283109d32789e9e0c1d5e51e87  awam/src/lib/max-look-prefs.ts
 220fe617acb926fd7d753dc9e516f1a9476e32219a8c20d0ae525f41eee034a1  awam/src/lib/max-mail-alerts.test.ts
 46897e6cf7c824f156a55d83bee85007f80634ead12312a560cdf8b08bab049c  awam/src/lib/max-mail-alerts.ts
+2c856a84b0a4510043074e3ee7ffedb0b906a172689bdf69530654a6de42eed4  awam/src/lib/max-mailbox-tablet.test.ts
 bddb6cc132c398e6cb47ccfb27ee21dd53230016c5e403521ff01a990365140f  awam/src/lib/max-mailbox.test.ts
 fa744e8c5d9f83ac0d9da927a431a6ea871ead5120940a0a6da53ca0c2f74ee4  awam/src/lib/max-mailbox.ts
 591276adcc9639fd0343ec0b84d115f5e57dda46583b26f667074c7ab36a868f  awam/src/lib/max-mode.ts

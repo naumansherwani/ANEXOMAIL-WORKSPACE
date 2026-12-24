@@ -43,6 +43,14 @@ describe("P4-6: the awam answer keys are pinned in the page code", () => {
     expect(await answerKeysPinned(fp.slice(0, 16), ed.slice(1), pq, [fp])).toBe(false);
     expect(await answerKeysPinned(fp.slice(0, 16), ed, pq.slice(0, 100), [fp])).toBe(false);
     expect(await answerKeysPinned(fp.slice(0, 16), ed, pq, ["a".repeat(64)])).toBe(false);
+    expect(await answerKeysPinned("x", ed, pq, [fp])).toBe(false);
+  });
+
+  test("review fixes: the pin list cannot be changed at run time, and the switch is the plain import.meta.env.PROD Vite replaces", () => {
+    expect(Object.isFrozen(PINNED_ANSWER_KEYS)).toBe(true);
+    expect(() => (PINNED_ANSWER_KEYS as string[]).push("b".repeat(64))).toThrow();
+    const src = readFileSync("src/lib/answer-key-pin.ts", "utf8");
+    expect(src).toContain("export const PIN_ENFORCED: boolean = import.meta.env.PROD === true;");
   });
 
   test("end to end: a pinned key page lets the genuine answer through; a swapped key page is Data unavailable", async () => {
