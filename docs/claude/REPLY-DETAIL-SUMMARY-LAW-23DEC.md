@@ -33,3 +33,5 @@ GATE: the newest record (from 23 Dec 2026 22:00) must carry "REVIEW:" with at le
 ## P SERIES FORMAT (his 24 Dec 2026 22:13 PKT word, STANDING)
 His words: "YAAD RAKHO PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, JIS MAIN KAAM HONE WALA HAI LOOPHOLE WALA BHI IS MAIN SHAMIL KERO IS SE MALOOM HOTA HAI KE YEH KYA KAAM KERNA HAI BAQI REHTA HAI, YEH MUJHE ANA CHAIYE HAIN GATE KO BATA DO JAB YEH UPDATE HOGA GATE KO BHI UPDATE DO."
 Every awam reply carries the P series with these six columns, P1 to P12, copied from docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md: Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam. Full words, nothing missing. When the table changes, that file changes in the same commit; the gate check P SERIES FORMAT refuses a commit whose table lost a column or a phase.
+
+NAME (his 25 Dec 2026 00:01 word: "HAMESHA P SERIES BLUEPRINT KE NAAM SE MERE PASS SEND KIYA KERO"): in every reply the table carries the heading P SERIES BLUEPRINT.
