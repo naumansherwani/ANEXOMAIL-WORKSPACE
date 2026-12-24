@@ -16,3 +16,6 @@ His words: "EK BAAT YAAD RAKHO MERI WEBSITE BUILTIIN WASM KERNEL HAI JIS MAIN HA
 
 ## His word on SHA-512 and HMAC (24 Dec 2026 19:39, STANDING)
 SHA-512 and HMAC-SHA512 are heavy; they go only where the security is heavy (vault, keys, signed seals, ledgers, pins, recovery, money). Where they go is Claude's decision, applied by itself where needed; everything else of this law stays.
+
+## The roads (his 24 Dec 2026 20:08 word)
+WebTransport primary, HTTP/3 fallback, HTTP/2 only where UDP is blocked, TLS 1.3 AES-256-GCM and X25519MLKEM768 first plus the kernel check on every road; never on the footer. Full law: docs/claude/AWAM-TRANSPORT-ROAD-LAW-24DEC.md; database: SQL E275.

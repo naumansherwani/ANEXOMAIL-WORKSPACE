@@ -616,3 +616,7 @@ The Settings Center features by package (Max built first, P10 restrictions later
 
 ## MAX FIRST, PACKAGE MASTER TABLE (his 24 Dec 2026 07:26 word)
 The one table of every feature built for Business Max with who gets it (D decided, P proposal) and the card and footer line it matches: `docs/claude/AWAM-MAX-FIRST-PACKAGE-TABLE-24DEC.md`. P10 restrictions are applied from it, one package at a time, each row on his word, enforced in SQL, Rust and plan-surface.ts together.
+
+## 24 Dec 2026 20:2x PKT: TRANSPORT ROAD LAW (P6 extended, no new number), SQL E275
+
+His word 20:08: WebTransport PRIMARY, HTTP/3 fallback, HTTP/2 ONLY where UDP is blocked (some countries, strict office networks), high security on every road always; the fallback never on the footer (his 20:02 word). In code: SQL E275 (909 lines) + CHECK_E275 (17 rows), src/lib/transport-law.test.ts, gate check TRANSPORT ROAD LAW (GATE FOREVER), rules-read.py line, law file docs/claude/AWAM-TRANSPORT-ROAD-LAW-24DEC.md, checklist P6-BL-AWAMTR P6-1..12. State: written and tested, waits for his SQL line. A future technology = a new E-file (E276+) through transport_road_add275; E275 is never edited.

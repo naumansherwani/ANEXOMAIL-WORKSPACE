@@ -934,6 +934,7 @@ b18e4cc757fbe349e9b2ac2d92c691a603ba274245d3b19c19946de0dcebb9e2  awam/src/lib/t
 d1eae0de067219825c3ac411ac45ba07564fdd3890c4db295d85fa875c638d15  awam/src/lib/touch-scroll.ts
 cd1dce2ab27aef0c400abcd5547a84807aca21b861a3cb4d0cb3ba443e0542da  awam/src/lib/transfer-meter.test.ts
 37bafa2342bd303910eea9487720702fc3ea41378e984e43881842201a2c3bb7  awam/src/lib/transfer-meter.ts
+0c5202b8de3dd6accab34f874b68cd10df6bd918c5f9ca62bab97c8d1cb6a8e1  awam/src/lib/transport-law.test.ts
 71c0084ac2900421c38de46f7bc5f7f73c24692d45b81f92b5f247d1fa0ff1ad  awam/src/lib/travel.test.ts
 e1808c37d4dfe95187a9eb99a5b7f330e04a0aa1a88d982cf6fa275e8920c7dd  awam/src/lib/travel.ts
 cd5b5bcd7da6991cdd052de8c3d5698187644c49dfe79d2531be47b1e46a8708  awam/src/lib/trial.ts

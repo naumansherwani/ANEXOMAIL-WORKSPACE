@@ -623,7 +623,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
@@ -801,6 +801,28 @@ for _sf in _sqlnew:
         _ct = open(_cmm.group(1), errors="ignore").read().upper()
         if _ct.count("UNION ALL SELECT") + 1 < 8 and _ct.count("SELECT '") < 8:
             fail("E-SERIES ADVANCE DEPTH", f"{_cmm.group(1)}: the CHECK file has fewer than 8 rows")
+
+# TRANSPORT ROAD LAW (his 24 Dec 2026 20:08 PKT word, STANDING, so no compaction can lose it): WebTransport is the primary road of the signed-in awam site, HTTP/3 the
+# fallback when WebTransport is missing, HTTP/2 ONLY where UDP is blocked (some countries and strict office networks), and TLS 1.3 + AES-256-GCM + X25519MLKEM768 first +
+# the Rust WASM kernel check ride on EVERY road, always. The fallback is never written on the footer (his 20:02 word). The law lives in the database (SQL E275) and in
+# docs/claude/AWAM-TRANSPORT-ROAD-LAW-24DEC.md. This check refuses a commit that loses the law file, its lines, the E275 rows, or puts HTTP/2 on the footer. Adding checks only.
+try:
+    _tl = open("docs/claude/AWAM-TRANSPORT-ROAD-LAW-24DEC.md", errors="ignore").read()
+    for _need in ["WEBTRANSPORT PRIMARY", "HTTP/3 FALLBACK", "HTTP/2 ONLY WHERE UDP IS BLOCKED", "HIGH SECURITY ON EVERY ROAD", "NEVER ON THE FOOTER", "E275", "E276"]:
+        if _need not in _tl:
+            fail("TRANSPORT ROAD LAW", f"docs/claude/AWAM-TRANSPORT-ROAD-LAW-24DEC.md lost the line '{_need}' (his 24 Dec 2026 20:08 word)")
+    _te = open("docs/cursor-work/sql/E275_transport_road_law.sql", errors="ignore").read()
+    for _need in ["('webtransport',   1,  'udp', true,  'primary'", "('http3',          2,  'udp', true,  'webtransport_missing'", "('http2',          3,  'tcp', true,  'udp_blocked'",
+                  "constraint transport_roads275_security check (tls_min = '1.3' and cipher = 'TLS_AES_256_GCM_SHA384' and kx_first = 'X25519MLKEM768')",
+                  "constraint transport_surfaces275_desk check (surface <> 'desk' or roads = array['http3'])"]:
+        if _need not in _te:
+            fail("TRANSPORT ROAD LAW", f"E275 lost a line of his road law: {_need[:80]}")
+    if re.search(r"http/2|http2|http/1\.1", open("src/components/site/SiteFooter.tsx", errors="ignore").read(), re.I):
+        fail("TRANSPORT ROAD LAW", "SiteFooter.tsx names HTTP/2 or HTTP/1.1: the fallback is never written on the footer (his 24 Dec 2026 20:02 word)")
+    if "TRANSPORT ROAD LAW" not in open("docs/cursor-work/server/rules-read.py", errors="ignore").read():
+        fail("TRANSPORT ROAD LAW", "rules-read.py no longer prints the transport road law (it must be read after every compaction)")
+except FileNotFoundError as _e:
+    fail("TRANSPORT ROAD LAW", f"a file of the transport road law is missing: {_e}")
 
 # PLAN SITES (his 12 Dec 2026 01:35 PKT, in anger: "MAIN AGAR USER KE LIYE DO PLANS KO INCREASE KERNA CHATHA HOON TOH MAIN NAHI KER SAKTA ... KAISE EXISTING PLANS KO INCREASE KIYA JAYE UN KI LIMITS KO INCREASE KIYA JAYE"): adding a plan or raising a limit must be mechanical.
 # Twice (E227, E228) a closed plan list that did not know business_premium / business_max made a SOLD plan read as basic. The scanner docs/cursor-work/server/plan-sites-scan.py lists every code file that names business_pro (the plan the two top packages
