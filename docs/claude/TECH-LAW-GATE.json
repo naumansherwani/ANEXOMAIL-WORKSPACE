@@ -24359,6 +24359,27 @@
    "must": "matches!(proc, \"mail.send\" | \"mail.schedule\")",
    "status": "ok",
    "why": "K10 send doors named"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K9c",
+   "file": "docs/cursor-work/sql/E278_org_k_series_close.sql",
+   "must": "create table if not exists public.org_k9_cleared278 (",
+   "status": "ok",
+   "why": "K9 evidence vault: every cleared alert archived with SHA-256 AND SHA-512, append-only"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K9d",
+   "file": "docs/cursor-work/sql/E278_org_k_series_close.sql",
+   "must": "E278 parity with the old E231 behaviour",
+   "status": "ok",
+   "why": "K8 parity proof against the old E231 kind function over every chain action"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K9e",
+   "file": "docs/cursor-work/sql/CHECK_E278.sql",
+   "must": "E278 evidence chain verifies (SHA-256 AND SHA-512, per company)",
+   "status": "ok",
+   "why": "CHECK_E278 rows 13..16"
   }
  ]
 }
