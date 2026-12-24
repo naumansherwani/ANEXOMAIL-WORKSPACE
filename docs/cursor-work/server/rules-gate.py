@@ -591,6 +591,26 @@ try:
                         fail("WEBTRANSPORT FIRST", f"{_wf}: a new line names Rust as the road before WebTransport: {_ln[1:120]!r}; write 'WebTransport primary, HTTP/3 fallback; engine Rust + Tokio + Axum'")
 except NameError:
     pass
+# PACKAGE TABLE ROAD WORDS + K11 RATCHET (his 25 Dec 2026 04:30 word, after the table still headed a column "Rust"): the table names the road
+# (WebTransport, HTTP/3 fallback), always prints the old-server count, and that count in the awam code may only go down.
+try:
+    import importlib.util as _ilu
+    _ptsp = _ilu.spec_from_file_location("package_table", "docs/cursor-work/server/package-table.py")
+    _pt = _ilu.module_from_spec(_ptsp); _ptsp.loader.exec_module(_pt)
+    _ptxt = _pt.table()
+    _phead = _ptxt.splitlines()[0]
+    if "WebTransport" not in _phead or "Rust" in _phead or "Bun" in _phead:
+        fail("PACKAGE TABLE ROAD", "the package table heading must name the road (WebTransport, HTTP/3 fallback), never Rust or Bun as a road")
+    if "K11" not in _ptxt:
+        fail("PACKAGE TABLE ROAD", "the package table must print the K11 old-server count")
+    _onow = _pt.old_road()[0]
+    _obase = json.load(open("docs/claude/TECH-RATCHET.json"))["awam_old_road_paths"]
+    if _onow > _obase:
+        fail("OLD ROAD RATCHET", f"old-server paths in the awam browser code rose {_obase} -> {_onow} (K11): a new screen uses WebTransport (HTTP/3 fallback) only")
+    elif _onow < _obase:
+        warn("OLD ROAD RATCHET", f"old-server paths fell {_obase} -> {_onow}: lower awam_old_road_paths in docs/claude/TECH-RATCHET.json")
+except (OSError, KeyError, ValueError) as _e:
+    fail("PACKAGE TABLE ROAD", f"the package table or the ratchet could not be read: {_e}")
 # P SERIES FORMAT (his 24 Dec 2026 22:13 word, STANDING): the one P series table keeps its six columns and P1..P12, and the law names it.
 _pst_file = "docs/claude/AWAM-PHASE-STATUS-TABLE-22DEC.md"
 _pst_head = "| Phase | Kaam | Haalat | GREEN hissa (saboot) | Kya baqi hai (detail) | Loophole aur hone wala kaam |"
@@ -724,7 +744,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
+_forever = ["PACKAGE TABLE ROAD", "OLD ROAD RATCHET", "SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES", "AWAM BLUEPRINT IMPLEMENTATION ORDER", "WEBTRANSPORT FIRST", "CHECKLIST GREEN STATE"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:

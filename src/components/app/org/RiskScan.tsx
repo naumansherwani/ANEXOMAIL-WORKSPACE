@@ -1,5 +1,5 @@
 /**
- * ORG-S3 (12 Dec 2026, checklist ORG-152): Run scan now. Looks for impossible travel, admins without a second check and admins who have gone quiet.
+ * ORG-S3 (12 Dec 2026, checklist ORG-152): Run scan now. Looks for impossible travel and admins who have gone quiet (no second-check signal in awam, K9).
  * The answer is the real count the database gives; nothing is shown as a last-scan time because a scan that finds nothing leaves no line to read it from.
  */
 import { Search } from "lucide-react";
@@ -27,7 +27,7 @@ export function RiskScanSection() {
     <section className="mt-10">
       <SectionTitle
         title="Risk scan"
-        hint="Looks for impossible travel, admins without a second check, and admins who have gone quiet. It runs by itself; run it now if you want an answer today."
+        hint="Looks for impossible travel and admins who have gone quiet. It runs by itself; run it now if you want an answer today."
       />
       <div className="ax-plane rounded-2xl p-ax-5">
         <Button className="ax-tap" disabled={scan.isPending} onClick={run}>

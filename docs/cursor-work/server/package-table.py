@@ -7,7 +7,7 @@ step that gives an endpoint its Rust twin changes its CSV row to RUST-FIRST with
 procedure name in the same commit. Business Premium and Business Max add no endpoint
 of their own, so their two lines are fixed text (his decided wording).
 """
-import csv, os, sys
+import csv, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 CSV = os.path.join(ROOT, "docs", "claude", "ENDPOINT-PACKAGE-MAP.csv")
@@ -48,9 +48,23 @@ def counts(path=CSV):
     counts.names = names
     return c
 
+def old_road():
+    """K11 (25 Dec 2026): how many places in the awam browser code still name an old-server path (/api/...), comments, tests and founder files left out."""
+    total, files_n = 0, 0
+    for d, _, files in os.walk(os.path.join(ROOT, "src")):
+        for f in files:
+            if not f.endswith((".ts", ".tsx")) or ".test." in f or "founder" in f.lower():
+                continue
+            with open(os.path.join(d, f), encoding="utf-8", errors="ignore") as fh:
+                text = re.sub(r"(?m)^\s*//.*$", "", re.sub(r"/\*[\s\S]*?\*/", "", fh.read()))
+            n = len(re.findall(r"""["'`]/api/""", text))
+            total += n
+            files_n += 1 if n else 0
+    return total, files_n
+
 def table(path=CSV):
     c = counts(path)
-    out = ["Package\tTotal\tRust twin\tBun-only"]
+    out = ["Package\tTotal\tWebTransport darwaza (HTTP/3 fallback)\tSirf purana server"]
     for k, name in ORDER:
         t, r, b = c[k]
         # his 21 Dec 2026 word: a small Bun-only number says WHAT it is (e.g. "1 (purana trial)")
@@ -69,10 +83,12 @@ def table(path=CSV):
         out.append(f"ANEXOChat\t{ch[0]}\t{ch[1]}\t{ch[2]} (P11, sab se aakhir mein, MoQ; Business aur upar ke packages mein)")
     total = sum(c[k][0] for k, _ in ORDER) + ch[0]
     # His 13 Dec 19:52 word: Business Max keeps its EXISTING number, no new sum.
-    out.append(f"Business Max\t{total}\t162 + Org 21 + sign-in 17 + wave B 17\tbaqi \"Not available yet\", Bun fallback off")
+    out.append(f"Business Max\t{total}\t162 + Org 21 + sign-in 17 + wave B 17\tbaqi \"Not available yet\", purane server ka fallback band")
     tr = getattr(counts, "trial", 0)
     if tr:
         out.append(f"Trial\t{tr}\t0\t{tr} (purana trial, sab se aakhir mein naye sire se, his word)")
+    n, f = old_road()
+    out.append(f"K11 KHULA: awam code mein purane server ke raaste abhi {n} jagah ({f} files) par likhe hain; footer ka vaada is par poora GREEN nahi jab tak yeh 0 na ho")
     return "\n".join(out)
 
 if __name__ == "__main__":

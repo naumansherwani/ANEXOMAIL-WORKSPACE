@@ -417,7 +417,7 @@ f727f67fd712b0f665dc88e9489b38e62f6490a84e253b988431b45d25eca3c9  awam/src/compo
 57acb8bdb3539f287e2f6a1b9d80f801a6a57ff30be0d3fee0e3577f3aec117f  awam/src/components/app/org/LedgerLineDetails.tsx
 5d52ca83f35a44bb0b4062d198040f04890dabe857cff08aa456441a6ebfc1dd  awam/src/components/app/org/LedgerPanel.tsx
 c492144dbe4853c3d8be186bd2bacb138eafd09e39c8406ffcdbf94d80a3dfd5  awam/src/components/app/org/OrgBits.tsx
-be0e225092003590a87dede12afab5e0564e8e2bfb13c006849de4ff57c2ee17  awam/src/components/app/org/RiskScan.tsx
+2a448f86b816e1ee5d1b5ecc58e5becb27ca2174516f603f988c9001704b03aa  awam/src/components/app/org/RiskScan.tsx
 1fce41d199ae10569833137149db4acec6d6c3db166d479bf5cbd4192d3a2822  awam/src/components/app/org/StaffAccess.tsx
 7a8fe3e27d8d6a94225e2b9f78896b3f15d7f1750b5bd81c9a8378dabd8e63ed  awam/src/components/app/org/WhoWasWho.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/people/00-FOUNDER-TECH-RULE.md
@@ -840,7 +840,7 @@ fd959a8da9f865a37ce9f17d6416ec1ef5fab3f75d54e3c80a3ec3a52f15d000  awam/src/lib/n
 43c4620eb2bf2d6aeb4b770b3d5f0fd8d7c112701b5e0dbbc8e96fd2d670c90e  awam/src/lib/org-export.ts
 98d8005a51a2e2a6c91c2d26498ecdf7ada6038ff6a2c820f46ca4702bf26c3e  awam/src/lib/org-ledger-pure.test.ts
 292e66443b1778f34730ac4565f2386215545475ce96addea1c656735658f265  awam/src/lib/org-ledger-pure.ts
-ece224271ab1285c2f1623c7b791ced37fdf178d88fe6ec668f41f8bf1ffec31  awam/src/lib/org.ts
+c54f99b02e0ace5916d17bb0a34a71329551355f8619e996528fe8a2401429db  awam/src/lib/org.ts
 e057de6fce5230670ad270ce66acdf01bbaf891e7ae94c24b3669fe2d1dee18a  awam/src/lib/outcomes.test.ts
 f4f9a63456d0242654d83d6957dc234d5555518372eccf345c94397f1bd8ea79  awam/src/lib/outcomes.ts
 233e842b65a6b645214346ef2a47de62dd62099fbade14d56368117dfa2f219a  awam/src/lib/overlap-focus.test.ts
