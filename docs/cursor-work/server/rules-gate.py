@@ -451,6 +451,10 @@ if "--staged" in sys.argv:
         _age = _t3.time() - _r["time"]
         import hashlib as _hw
         _wl_sha = _hw.sha256(open("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md", "rb").read()).hexdigest() if os.path.exists("docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md") else ""
+        if not _r.get("footer_stack"):
+            fail("RULES NOT READ", "the receipt does not prove the FOOTER TECHNOLOGY (the awam promise, after God the most important, his 25 Dec 01:30 word) was read: run bash docs/cursor-work/server/tech-first.sh and READ it")
+        elif _r["footer_stack"] != (_hw.sha256(open("src/components/site/SiteFooter.tsx", "rb").read()).hexdigest() if os.path.exists("src/components/site/SiteFooter.tsx") else "") and "src/components/site/SiteFooter.tsx" not in staged:
+            fail("RULES NOT READ", "the footer technology changed after the last read: run bash docs/cursor-work/server/tech-first.sh again and READ it")
         if not _r.get("webtransport_law"):
             fail("RULES NOT READ", "the receipt does not prove the WEBTRANSPORT FIRST law was read (his 25 Dec 01:18 word): run python3 docs/cursor-work/server/rules-read.py and READ it; the system is WebTransport primary, HTTP/3 fallback, Rust is only the engine")
         elif _r["webtransport_law"] != _wl_sha and "docs/claude/REPLY-DETAIL-SUMMARY-LAW-23DEC.md" not in staged:

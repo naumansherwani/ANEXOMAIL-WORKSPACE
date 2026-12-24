@@ -2692,6 +2692,7 @@ docs/cursor-work/server/switch-journey-check.sh,awam,"awam deploy / brain script
 docs/cursor-work/server/t16-accounts-look.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/t7-send-identity-test.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/tag-enforce.sh,awam,"awam deploy / brain scripts"
+docs/cursor-work/server/tech-first.sh,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/tech-proof.py,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/tech-stack-sync.py,awam,"awam deploy / brain scripts"
 docs/cursor-work/server/test-accounts-check.sh,awam,"awam deploy / brain scripts"

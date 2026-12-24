@@ -366,6 +366,7 @@ docs/cursor-work/server/switch-journey-check.sh
 docs/cursor-work/server/t16-accounts-look.sh
 docs/cursor-work/server/t7-send-identity-test.sh
 docs/cursor-work/server/tag-enforce.sh
+docs/cursor-work/server/tech-first.sh
 docs/cursor-work/server/tech-proof.py
 docs/cursor-work/server/tech-stack-sync.py
 docs/cursor-work/server/test-accounts-check.sh

@@ -10,7 +10,7 @@ refresh() {
 }
 remind() {
   echo "##### AUTO REMINDER $(TZ=Asia/Karachi date '+%d %b %H:%M PKT') (refreshed every 5 min): address him ONLY as Aap / Nauman bhai (never tum). Roman Urdu short, ONE server command one line, end with Rule-70 table + 'Abhi code mein NAHI'."
-  echo "TECH LAW: Rust+Tokio+axum, one Rust WASM kernel in the browser, HTTP/3 only + WebTransport (UDP 443), X25519MLKEM768 + AES-256-GCM, PostgreSQL RLS hash chains, React 19 TS + TanStack Router + Vite + Tailwind 4, ClamAV, Hetzner Storage Box; no Node/Bun/WebSocket; a listed technology missing from code = OPEN GAP, never GREEN."
+  echo "FOOTER = AWAM KA VAADA (khuda ke baad sab se zaroori): $(grep -o 'Backend Engine", what: "[^"]*' src/components/site/SiteFooter.tsx | sed 's/.*what: "//'). SYSTEM IS WEBTRANSPORT: WebTransport primary, HTTP/3 fallback; Rust + Tokio + Axum only the engine, never 'X Rust par hai'. Full footer + every rule: bash docs/cursor-work/server/tech-first.sh"
   sed -n 's/^DOING: /DOING: /p;s/^NEXT STEP: /NEXT STEP: /p' "$F" 2>/dev/null | head -2 | cut -c1-400
   python3 docs/cursor-work/server/qstate.py brief 2>/dev/null | grep -m1 "^NOW:" | cut -c1-300
   echo "Read order after compaction: WORKING-NOW.md, RESUME-POINT.md, tech-contracts/CURRENT.md. Commit only via rec.sh."
