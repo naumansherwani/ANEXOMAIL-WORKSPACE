@@ -796,6 +796,9 @@ for _sf in _sqlnew:
     _lastrv = max([m.start() for m in re.finditer(r"revoke all on function", _lc)] or [-1])
     if _lastfn >= 0 and _lastrv < _lastfn:
         fail("LIVE-TEXT EDIT", f"{_sf}: a public function is made after the last 'revoke all on function'; the default privileges of his database would leave it open to anon and authenticated (E269, 24 Dec 2026)")
+    # 24 Dec 2026 20:29 (E275 on his server: "tuple concurrently updated" on a REVOKE): from E276 every rights statement goes through a retry helper.
+    if int(_em.group(1)) >= 276 and re.search(r"\b(revoke|grant)\b[^;]*\bon\b", _lc) and "tuple concurrently updated" not in _lc:
+        fail("LIVE-TEXT EDIT", f"{_sf}: grants or revokes rights without the catalog race retry helper (\"tuple concurrently updated\"); E275 stopped on his server on exactly this (24 Dec 2026)")
     _cmm = re.search(r"-- CHECK-FILE: (\S+)", "\n".join(_ls))
     if _cmm and os.path.exists(_cmm.group(1)):
         _ct = open(_cmm.group(1), errors="ignore").read().upper()

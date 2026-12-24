@@ -32,6 +32,28 @@
 select set_config('anexo.e275_install', 'on', false);
 select set_config('check_function_bodies', 'off', false);
 
+-- 0) ACL RACE GUARD (24 Dec 2026, his server: "tuple concurrently updated" on a REVOKE). Another session may touch the same catalog row
+-- (a grant, a function) at the same moment; that is a passing race, not a fault. Every rights statement of this file goes through this
+-- helper: it runs the statement, and on that one error waits and runs it again (fresh snapshot each time), up to 30 tries; any other error
+-- is raised at once. Session-local (pg_temp), gone when the run ends.
+create or replace function pg_temp.e275_ddl(p_sql text) returns void language plpgsql as $f$
+declare i int;
+begin
+  for i in 1 .. 30 loop
+    begin
+      execute p_sql;
+      return;
+    exception when others then
+      if sqlerrm = 'tuple concurrently updated' and i < 30 then
+        perform pg_sleep(0.2 + random() * 0.3);
+      else
+        raise;
+      end if;
+    end;
+  end loop;
+end
+$f$;
+
 -- 0) PRE-CHECK ---------------------------------------------------------------------------------------------------------------------------------------
 do $pre$
 begin
@@ -330,8 +352,8 @@ do $rls$
 declare t text; r text;
 begin
   foreach t in array array['transport_roads275', 'transport_surfaces275', 'transport_footer275', 'transport_events275'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('alter table public.%I force row level security', t);
+    perform pg_temp.e275_ddl(format('alter table public.%I enable row level security', t));
+    perform pg_temp.e275_ddl(format('alter table public.%I force row level security', t));
     execute format('drop policy if exists %I on public.%I', t || '_owner', t);
     execute format('create policy %I on public.%I for all to current_user using (true) with check (true)', t || '_owner', t);
     foreach r in array array['anon', 'authenticated'] loop
@@ -791,26 +813,26 @@ do $acl$
 declare f regprocedure; t text;
 begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname ~ '^transport_.*275$' loop
-    execute format('revoke all on function %s from public', f);
-    if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f); end if;
-    if exists (select 1 from pg_roles where rolname = 'authenticated') then execute format('revoke all on function %s from authenticated', f); end if;
-    if exists (select 1 from pg_roles where rolname = 'service_role') then execute format('revoke all on function %s from service_role', f); end if;
+    perform pg_temp.e275_ddl(format('revoke all on function %s from public', f));
+    if exists (select 1 from pg_roles where rolname = 'anon') then perform pg_temp.e275_ddl(format('revoke all on function %s from anon', f)); end if;
+    if exists (select 1 from pg_roles where rolname = 'authenticated') then perform pg_temp.e275_ddl(format('revoke all on function %s from authenticated', f)); end if;
+    if exists (select 1 from pg_roles where rolname = 'service_role') then perform pg_temp.e275_ddl(format('revoke all on function %s from service_role', f)); end if;
   end loop;
   foreach t in array array['transport_roads275', 'transport_surfaces275', 'transport_footer275', 'transport_events275'] loop
-    execute format('revoke all on table public.%I from public', t);
-    if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on table public.%I from anon', t); end if;
-    if exists (select 1 from pg_roles where rolname = 'authenticated') then execute format('revoke all on table public.%I from authenticated', t); end if;
+    perform pg_temp.e275_ddl(format('revoke all on table public.%I from public', t));
+    if exists (select 1 from pg_roles where rolname = 'anon') then perform pg_temp.e275_ddl(format('revoke all on table public.%I from anon', t)); end if;
+    if exists (select 1 from pg_roles where rolname = 'authenticated') then perform pg_temp.e275_ddl(format('revoke all on table public.%I from authenticated', t)); end if;
     if exists (select 1 from pg_roles where rolname = 'service_role') then
-      execute format('revoke all on table public.%I from service_role', t);
-      execute format('grant select on table public.%I to service_role', t);
+      perform pg_temp.e275_ddl(format('revoke all on table public.%I from service_role', t));
+      perform pg_temp.e275_ddl(format('grant select on table public.%I to service_role', t));
     end if;
   end loop;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    grant execute on function public.transport_law275() to service_role;
-    grant execute on function public.transport_decide275(text, boolean, boolean, boolean, text, text, text) to service_role;
-    grant execute on function public.transport_drift275() to service_role;
-    grant execute on function public.transport_audit275() to service_role;
-    grant execute on function public.transport_events_verify275() to service_role;
+    perform pg_temp.e275_ddl('grant execute on function public.transport_law275() to service_role');
+    perform pg_temp.e275_ddl('grant execute on function public.transport_decide275(text, boolean, boolean, boolean, text, text, text) to service_role');
+    perform pg_temp.e275_ddl('grant execute on function public.transport_drift275() to service_role');
+    perform pg_temp.e275_ddl('grant execute on function public.transport_audit275() to service_role');
+    perform pg_temp.e275_ddl('grant execute on function public.transport_events_verify275() to service_role');
   end if;
 end
 $acl$;

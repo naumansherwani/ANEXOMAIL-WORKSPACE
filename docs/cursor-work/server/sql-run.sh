@@ -64,6 +64,14 @@ for n in "$@"; do
       if [ "${FORCE:-0}" != 1 ] && { grep -q "^$n	$sha	" "$LEDGER" || { [ -n "$alt" ] && grep -q "^$n	$alt	" "$LEDGER"; }; }; then echo "== $n: pehle se chali hui (sha $sha) — skip (FORCE=1 se dobara)"; continue; fi
       echo "== $n chal rahi hai (sha $sha)"
       out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
+      # 24 Dec 2026: "tuple concurrently updated" is a passing race on a catalog row (another session touched the same grant or function
+      # at that moment), never a fault of the SQL; every E-file is idempotent by law, so the SAME file runs once more after a short wait.
+      for try in 2 3; do
+        if [ $prc -ne 0 ] && echo "$out" | grep -q 'tuple concurrently updated'; then
+          echo "   (catalog race: tuple concurrently updated -- same file once more, try $try)"; sleep 3
+          out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
+        fi
+      done
       echo "$out" | grep -v '^NOTICE\|^psql:.*NOTICE' | tail -12
       if [ $prc -ne 0 ]; then echo "!! $n FAIL (exit $prc) — yahin ruk gaya, baqi nahi chali. Upar ka output Claude ko bhejein."; exit 1; fi
       printf '%s\t%s\t%s\n' "$n" "$sha" "$(date -u +%FT%TZ)" >>"$LEDGER"
@@ -80,6 +88,10 @@ if [ $rc -eq 0 ] && [ -n "$APPLIED" ]; then
     if [ -s "$T" ]; then
       echo "== E65 sweep (RLS + advisor) — is baar ki SQL ke baad dobara"
       out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
+      if [ $prc -ne 0 ] && echo "$out" | grep -q 'tuple concurrently updated'; then
+        echo "   (catalog race in the sweep -- once more)"; sleep 3
+        out="$(psql "$WORKING_URL" -X -v ON_ERROR_STOP=1 -q -f "$T" 2>&1)"; prc=$?
+      fi
       echo "$out" | grep -v '^NOTICE\|^psql:.*NOTICE' | tail -6
       [ $prc -eq 0 ] || { echo "!! E65 sweep FAIL"; rc=1; }
       if [ -n "$SRC_DIR" ]; then cat "$SRC_DIR/CHECK_E65.sql" >"$T"; else git -C "$REPO" show "origin/main:docs/cursor-work/sql/CHECK_E65.sql" >"$T"; fi
