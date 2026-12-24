@@ -133,7 +133,7 @@ $f$;
 create or replace function public.mail_trust_dane_guard274() returns event_trigger language plpgsql security definer set search_path = pg_catalog, public as $f$
 declare o record; v text;
 begin
-  if coalesce(current_setting('anexo.e274_install', true), '') = 'on' then return; end if;
+  if coalesce(current_setting('anexo.e274_install', true), '') = 'on' or coalesce(current_setting('anexo.e273_install', true), '') = 'on' then return; end if;
   if tg_event = 'sql_drop' then
     for o in select * from pg_event_trigger_dropped_objects() loop
       if o.object_identity ~ '(mail_trust_packages274_dane_parked|mail_trust_packages274_dane_wall|mail_trust_dane_wall274|mail_trust_dane_drift274|mail_trust_dane_audit274)' then

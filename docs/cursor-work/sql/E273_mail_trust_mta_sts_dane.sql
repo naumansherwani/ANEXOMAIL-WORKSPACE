@@ -41,9 +41,10 @@ create or replace function public.mail_trust_domain_norm273(p text) returns text
     from (select lower(trim(trailing '.' from btrim(coalesce(p, '')))) d) x
 $f$;
 
--- bootstrap lists (replaced further down by functions that READ the package matrix of section 4i): MTA-STS for every package, DANE from Business Pro
+-- bootstrap lists (replaced further down by functions that READ the package matrix of section 4i): MTA-STS for every package; DANE PARKED for every package
+-- (his 24 Dec 2026 09:30 final word: DANE is never part of Anexomail until his own Swiss server; SQL E274 walls it; this file follows that word when it runs again)
 create or replace function public.mail_trust_dane_plan_ok273(p_plan text) returns boolean language sql immutable set search_path = pg_catalog, public as $f$
-  select coalesce(p_plan, '') in ('business_pro', 'business_premium', 'business_max')
+  select false and p_plan is not null
 $f$;
 create or replace function public.mail_trust_sts_plan_ok273(p_plan text) returns boolean language sql immutable set search_path = pg_catalog, public as $f$
   select coalesce(p_plan, '') in ('basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max')
@@ -607,7 +608,7 @@ create table if not exists public.mail_trust_packages273 (
 create or replace function public.mail_trust_his_word273() returns table (plan text, rank integer, mta_sts boolean, tls_rpt boolean, dane text, dbsc_enforce boolean, pqc_lock boolean)
 language sql immutable set search_path = pg_catalog as $f$
   values ('basic', 1, true, true, 'none', true, false), ('pro', 2, true, true, 'none', true, false), ('business', 3, true, true, 'none', true, false),
-         ('business_pro', 4, true, true, 'automatic', true, false), ('business_premium', 5, true, true, 'automatic', true, true), ('business_max', 6, true, true, 'automatic', true, true)
+         ('business_pro', 4, true, true, 'none', true, false), ('business_premium', 5, true, true, 'none', true, true), ('business_max', 6, true, true, 'none', true, true)   -- DANE parked (his 24 Dec 2026 09:30 word, E274)
 $f$;
 
 -- the ONE writer of the matrix (the walls refuse every other write): dry run by default, one ledger line per changed row
@@ -684,7 +685,7 @@ declare r record; j jsonb;
 begin
   for r in select * from public.mail_trust_his_word273() order by rank loop
     j := public.mail_trust_package_set273(r.plan, r.mta_sts, r.tls_rpt, r.dane, r.dbsc_enforce, r.pqc_lock,
-           'His 24 Dec 2026 07:45 word: MTA-STS for every package, DANE from Business Pro; lock button Premium and Max only', true);
+           'His 24 Dec 2026 07:45 word: MTA-STS for every package, lock button Premium and Max only; DANE parked by his 09:30 word', true);
     if not coalesce((j ->> 'ok')::boolean, false) then raise exception 'E273: the package matrix refused % (%)', r.plan, j; end if;
   end loop;
 end
@@ -893,7 +894,7 @@ begin
   end loop;
   foreach m in array array['basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max', 'trial', ''] loop
     cases := cases + 1;
-    if public.mail_trust_dane_plan_ok273(m) <> (m in ('business_pro', 'business_premium', 'business_max')) then bad := bad + 1; end if;
+    if public.mail_trust_dane_plan_ok273(m) then bad := bad + 1; end if;   -- DANE parked for every package (his 24 Dec 2026 09:30 word, E274)
     if public.mail_trust_dane_plan_ok273(m) and not public.mail_trust_sts_plan_ok273(m) then bad := bad + 1; end if;   -- DANE is never sold without MTA-STS
     if public.mail_trust_pqc_lock_ok273(m) <> (m in ('business_premium', 'business_max')) then bad := bad + 1; end if;      -- the lock button: Premium and Max only
     if public.mail_trust_sts_plan_ok273(m) <> (m in ('basic', 'pro', 'business', 'business_pro', 'business_premium', 'business_max')) then bad := bad + 1; end if;
@@ -997,7 +998,7 @@ begin
   perform pg_temp.e273_ok(public.mail_trust_policy_text273('enforce', 31557601) is null, 'refused: max_age above one year');
   perform pg_temp.e273_ok(public.mail_trust_policy_text273('strict', 604800) is null, 'refused: a mode outside the closed list');
   perform pg_temp.e273_ok(public.mail_trust_policy_id273('a') <> public.mail_trust_policy_id273('b'), 'a changed policy gets a new id');
-  perform pg_temp.e273_ok(public.mail_trust_dane_plan_ok273('business_pro') and not public.mail_trust_dane_plan_ok273('business'), 'DANE starts at Business Pro (his 07:45 word)');
+  perform pg_temp.e273_ok(not public.mail_trust_dane_plan_ok273('business_pro') and not public.mail_trust_dane_plan_ok273('business_max'), 'DANE is parked for every package (his 24 Dec 2026 09:30 word)');
   perform pg_temp.e273_ok(public.mail_trust_sts_plan_ok273('basic'), 'MTA-STS for every package (his 07:45 word)');
   perform pg_temp.e273_ok(public.mail_trust_domain_norm273('Mta-STS.Example.COM.') = 'mta-sts.example.com' and public.mail_trust_domain_norm273('a b.com') is null, 'domain rule');
   perform pg_temp.e273_ok(public.mail_trust_domain_ok273('anexomail.com'), 'the platform domain always has a policy');
@@ -1013,7 +1014,7 @@ begin
   perform pg_temp.e273_ok((public.mail_trust_key_swap_ok273(repeat('b', 64)) ->> 'swap_safe') is not null and public.mail_trust_key_swap_ok273('zz') ->> 'why' = 'bad_input', 'the key swap question answers, a bad key is refused');
   perform pg_temp.e273_ok(public.mail_trust_dane_note273('random-not-ours.example', true, array['3 1 1 ' || repeat('c', 64)]) ->> 'why' = 'not_in_plan', 'refused: DANE note for a domain that is not a Business Pro or above domain');
   perform pg_temp.e273_ok(not exists (select 1 from public.mail_trust_matrix_drift273()) and (select count(*) from public.mail_trust_packages273) = 6, 'the package matrix holds his six rows exactly');
-  perform pg_temp.e273_ok(public.mail_trust_dane_level273('business') = 'none' and public.mail_trust_dane_level273('business_pro') = 'automatic' and public.mail_trust_dane_level273('business_max') = 'automatic', 'DANE: none below Business Pro, automatic for Business Pro, Premium and Max');
+  perform pg_temp.e273_ok(public.mail_trust_dane_level273('business') = 'none' and public.mail_trust_dane_level273('business_pro') = 'none' and public.mail_trust_dane_level273('business_max') = 'none', 'DANE level none for every package (parked, his 24 Dec 2026 09:30 word)');
   perform pg_temp.e273_ok(public.mail_trust_pqc_lock_ok273('business_premium') and public.mail_trust_pqc_lock_ok273('business_max') and not public.mail_trust_pqc_lock_ok273('business_pro'), 'the lock button: Premium and Max only');
   perform pg_temp.e273_ok(public.mail_trust_package_set273('business', true, true, 'none', true, true, 'a test that must be refused by the ladder', true) ->> 'why' = 'ladder_broken', 'refused: Business may not get the lock button that Business Pro does not have');
   perform pg_temp.e273_ok(public.mail_trust_package_set273('business_max', false, false, 'none', true, true, 'a test that must be refused by the ladder', true) ->> 'why' = 'ladder_broken', 'refused: Max may not get less than a cheaper package');
@@ -1068,13 +1069,13 @@ begin
         perform pg_temp.e273_ok((public.mail_trust_report_summary273(o1, u1, 'e273-selftest.example') -> 'failure_types' ->> 'certificate-expired')::int = 2
                              and not (public.mail_trust_report_summary273(o1, u1, 'e273-selftest.example') ->> 'ready_for_enforce')::boolean, 'failures counted; not ready for enforce with failures');
         j := public.mail_trust_records273(o1, u1, 'e273-selftest.example');
-        perform pg_temp.e273_ok((j ->> 'dane')::boolean and j ->> 'plan' = 'business_pro' and jsonb_array_length(j -> 'records') >= 3, 'Business Pro sees the three MTA-STS records and the DNSSEC step and is a DANE package');
+        perform pg_temp.e273_ok(not (j ->> 'dane')::boolean and j ->> 'plan' = 'business_pro' and jsonb_array_length(j -> 'records') >= 3, 'Business Pro sees the three MTA-STS records and is not a DANE package (parked)');
         perform pg_temp.e273_ok((public.mail_trust_tlsa_note273('mail.anexomail.com', repeat('d', 64)) ->> 'changed')::boolean and not (public.mail_trust_tlsa_note273('mail.anexomail.com', repeat('d', 64)) ->> 'changed')::boolean, 'the same server key twice is one reading');
-        perform pg_temp.e273_ok(public.mail_trust_records273(o1, u1, 'e273-selftest.example') -> 'records' @> jsonb_build_array(jsonb_build_object('type', 'TLSA', 'value', '3 1 1 ' || repeat('d', 64), 'by', 'anexomail')), 'the TLSA record carries the server key (3 1 1) and says who publishes it');
-        perform pg_temp.e273_ok((public.mail_trust_dane_note273('e273-selftest.example', true, array['3 1 1 ' || repeat('d', 64), 'junk']) ->> 'tlsa')::int = 1, 'only well-formed 3 1 1 values are kept');
-        perform pg_temp.e273_ok(not (public.mail_trust_key_swap_ok273(repeat('e', 64)) ->> 'swap_safe')::boolean, 'refused: the server key may not change while a DANE domain has not published the new key');
-        perform pg_temp.e273_ok(public.mail_trust_dane_due273(1000) @> jsonb_build_array(jsonb_build_object('domain', 'e273-selftest.example', 'level', 'automatic')), 'the engine is told to look at the DNS of a Business Pro domain');
-        perform pg_temp.e273_ok((public.mail_trust_entitlement273(o1) ->> 'dane') = 'automatic' and not (public.mail_trust_entitlement273(o1) ->> 'pqc_lock')::boolean, 'the entitlement of a Business Pro company');
+        perform pg_temp.e273_ok(not (public.mail_trust_records273(o1, u1, 'e273-selftest.example') -> 'records')::text like '%TLSA%', 'no TLSA record is offered while DANE is parked');
+        perform pg_temp.e273_ok(public.mail_trust_dane_note273('e273-selftest.example', true, array['3 1 1 ' || repeat('d', 64)]) ->> 'why' = 'not_in_plan', 'refused: a DANE reading while DANE is parked');
+        perform pg_temp.e273_ok((public.mail_trust_key_swap_ok273(repeat('e', 64)) ->> 'swap_safe')::boolean, 'the server key may change: no DANE domain waits');
+        perform pg_temp.e273_ok(not public.mail_trust_dane_due273(1000) @> jsonb_build_array(jsonb_build_object('domain', 'e273-selftest.example')), 'the engine is told to look at no DANE domain');
+        perform pg_temp.e273_ok((public.mail_trust_entitlement273(o1) ->> 'dane') = 'none' and not (public.mail_trust_entitlement273(o1) ->> 'pqc_lock')::boolean, 'the entitlement of a Business Pro company (DANE none)');
         update public.entitlement_state set plan = 'business' where user_id = u1;
         perform pg_temp.e273_ok(not (public.mail_trust_records273(o1, u1, 'e273-selftest.example') ->> 'dane')::boolean and not (public.mail_trust_records273(o1, u1, 'e273-selftest.example') -> 'records')::text like '%TLSA%' and not (public.mail_trust_records273(o1, u1, 'e273-selftest.example') -> 'records')::text like '%DNSSEC%', 'refused: Business gets no DANE step');
         perform pg_temp.e273_ok(public.mail_trust_dane_note273('e273-selftest.example', true, array['3 1 1 ' || repeat('d', 64)]) ->> 'why' = 'not_in_plan', 'refused: a DANE reading for a Business domain');
