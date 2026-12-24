@@ -46,3 +46,11 @@ The claim "not found elsewhere" holds only for these pages.
 
 ## Rule 52 advance technology
 - WebTransport primary, HTTP/3 fallback; Ed25519 AND ML-DSA-65 (FIPS 204); SHA-256 AND SHA-512; RFC 9162 Merkle path; WebAuthn passkey bound to the shown sentence; answers checked by the Rust WASM kernel.
+
+## His 03:32 word (25 Dec 2026): demo preserved, feature lists, footer technology
+- Demo v1 preserved word for word: docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-V1-PRESERVE-25DEC.html (sha256 starts b3add2e06dd69c41), never edited.
+- K6..K10 are NOT part of the demo: they are faults found in the OLD code while reading it for P7.3 (K = khami); K6 is fixed in code, K7..K10 close inside the P7.3 real code.
+- Only Anexomail (within the 48 pages read): exact sentence bound to a fresh passkey with a forge test; rights ring before the change; power map with move preview; time slider and Play the history; record with SHA-256 AND SHA-512 plus Ed25519 AND ML-DSA-65 signature checked on the device; RFC 9162 receipt per role change; temporary Admin that ends itself with its own record line; safety checks of how many can manage.
+- Others have and Anexomail has in the demo: role list with rights, change and remove, audit log, filter, second person approval (PIM style), time limited admin (PIM style), insider brake, unused admin warning, undo.
+- Others have and Anexomail does NOT have yet: second owner or ownership transfer; custom roles; periodic access review; sign out on demotion; group based roles. HIS WORD NEEDED for which of these join P7.3.
+- Footer technology in P7.3: Rust WASM kernel verifies answers (Ed25519 AND ML-DSA-65), passkeys, WebTransport primary with HTTP/3 fallback, TLS 1.3 AES-256-GCM X25519MLKEM768, PostgreSQL forced RLS, Merkle logs RFC 9162, SHA-256 + SHA-512, DBSC (session already device bound). Not in P7.3: MoQ (ANEXOChat), OpenPGP PQC, MTA-STS, DMARC (mail), WebCodecs.

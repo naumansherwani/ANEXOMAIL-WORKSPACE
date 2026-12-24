@@ -209,6 +209,7 @@ admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
 admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html
 admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html
 admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html
+admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-V1-PRESERVE-25DEC.html
 admin-desk/demo/AWAM-PQC-COMPOSE-LOCK-DEMO-22DEC.html
 admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-22DEC.html
 admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V1-PRESERVE-22DEC.html
