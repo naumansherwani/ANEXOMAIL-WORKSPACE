@@ -156,6 +156,9 @@ function DayLine({ data, failed }: { data: MaxDay | undefined; failed: boolean }
         className="relative mt-3 h-[72px] overflow-hidden rounded-[14px] border"
         style={{ borderColor: LINE, background: "linear-gradient(90deg,rgba(13,39,86,.45),rgba(10,23,48,.6) 45%,rgba(26,74,153,.35) 70%,rgba(13,39,86,.45))" }}
       >
+        {/* his 24 Dec 2026 06:43 word: every hour word sits exactly under the point where the line and the light pass at that hour, for every hour;
+            the day runs inside a 26 px inner margin, so 6 AM and 12 AM are no longer pushed in from the edge */}
+        <div className="absolute inset-y-0 left-[26px] right-[26px]">
         {labels.map((l) => (
           <span key={l.pos} className="absolute inset-y-0 w-px" style={{ left: `${l.pos}%`, background: "rgba(156,203,255,.08)" }} />
         ))}
@@ -167,7 +170,7 @@ function DayLine({ data, failed }: { data: MaxDay | undefined; failed: boolean }
           <span
             key={l.text + l.pos}
             className={`absolute bottom-1.5 -translate-x-1/2 whitespace-nowrap text-[10.5px] font-medium leading-none text-[#8CA0C2] ${l.edge ? "max-sm:hidden" : ""}`}
-            style={{ left: l.pos < 3 ? "calc(3% + 16px)" : `${Math.min(97, Math.max(3, l.pos))}%` }}
+            style={{ left: `${l.pos}%` }}
           >
             {l.text}
           </span>
@@ -209,6 +212,7 @@ function DayLine({ data, failed }: { data: MaxDay | undefined; failed: boolean }
             {t("NOW")}
           </b>
         )}
+        </div>
       </div>
       {/* the same day for a screen reader */}
       {data ? (
