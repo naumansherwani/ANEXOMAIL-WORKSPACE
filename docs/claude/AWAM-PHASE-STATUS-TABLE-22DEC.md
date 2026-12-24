@@ -43,6 +43,24 @@ ONE table: the P series with the P7 sub-phases inside it, the audit findings (K)
 
 PEHLA KAAM AB (tarteeb 4): P7.3 ORG-S3 role button, demo pehle. K1, K2 GREEN 25 Dec 02:4x; P7.2 GREEN 25 Dec 02:1x.
 
+## AUTH CHECKLIST BY PHASE (his 25 Dec 2026 02:54 PKT word: "YEH AUTH WALA MUJHE AB PHASE MAIN CLEAR NAZR AYE"; source docs/claude/AWAM-AUTH-FEATURE-CHECKLIST-13DEC.md, registry docs/claude/state/CHECKLIST-GREEN.json)
+
+Total 90 lines: 65 GREEN, 25 not GREEN. Every line is in exactly one row below.
+
+| Phase | AUTH lines | GREEN | Not GREEN, and why |
+|---|---|---|---|
+| P7-AUTH S0 | 1, 2, 3 | 0 | 1 look script, 2 Account page lafz, 3 audit kaghaz: likhe hue, live saboot nahi |
+| P7-AUTH S1, S1b | 4 to 24 | 21 | - |
+| P7-AUTH S2, S3 | 25 to 37 | 12 | 34: passkey se sign-in ki row live nahi dekhi |
+| P7-AUTH T7 DBSC | 38 to 44 | 6 | 39: DBSC ka kaghaz (S0), live hone wali cheez nahi |
+| P7-AUTH try, E240, E241 | 45, 46, 47 | 3 | - |
+| P7-AUTH S5 TWO-ID | 48 to 56 | 9 | - |
+| P7-AUTH E243 domain proof | 57 to 64 | 4 | 58, 59, 60, 63: install hain, live tab dikhenge jab koi naya domain check ho |
+| P9.1 S1 company account | 65 to 72, 77 | 9 | - |
+| P9.3 S3 | 73, 74, 75, 89 | 1 | 74, 75, 89: bane nahi (tarteeb 9) |
+| P9.2 S2 AW-RENAME | 78 to 88, 90 | 0 | 12 bane nahi (tarteeb 8) |
+| P9.4 baqi | 76 | 0 | parked aap ke lafz se (tarteeb 11) |
+
 ## THE DETAILED TABLE = THE P SERIES BLUEPRINT, ONE TABLE WITH P7.1..P7.6 AND K1..K5 INSIDE (his 25 Dec 00:15 word: "P7.1 KO IS MAIN ADD KERO AUR KSERIES KO BHI PSERIES MAIN ADD KERO EK BANAO TAKAY MUJHE READ KERNE MAIN EASY HO"; his 25 Dec 00:01 word: "HAMESHA P SERIES BLUEPRINT KE NAAM SE MERE PASS SEND KIYA KERO"; audit docs/claude/AWAM-P7-P8-AUDIT-25DEC.md) (state 24 Dec 2026 22:2x PKT; his 22:13 word: "PSERIES YA AWAM KA BLUEPRINT MUJHE ISI TARAH SEND KERO, JIS MAIN KAAM HONE WALA HAI LOOPHOLE WALA BHI IS MAIN SHAMIL KERO ... GATE KO BATA DO JAB YEH UPDATE HOGA GATE KO BHI UPDATE DO")
 
 THE FORMAT (STANDING, gate check P SERIES FORMAT; his 25 Dec 00:16 word: P7.1..P7.6 aur K1..K5 isi EK table mein, tarteeb ke number aur loophole ke number ke saath): every awam reply carries this table with exactly these six columns, P1 to P12, copied from here; every remaining item and every loophole that is still to be closed is written in full words; an item leaves only with its proof (his paste or my live Chrome) and the date; when the table changes, this file changes in the same commit and the gate reads it.
@@ -72,6 +90,11 @@ THE FORMAT (STANDING, gate check P SERIES FORMAT; his 25 Dec 00:16 word: P7.1..P
 | P8 | Max aur Premium billing | NAHI | Polar engine, payment receipts | Raseed aur grace ki mails (Hub mailbox ke phase mein) | Payment ke baad customer ko abhi mail se raseed nahi jaati (Billing page par raseed hai) |
 | K5 | Khami (loophole): welcome mail hello@ se, hello@ ka mailbox nahi | NAHI | - | P8 mein band hogi | HIS WORD NEEDED: aap ka faisla |
 | P9 | Sign-up, log aur domain | NAHI | S1 company account (aap ke 22 Dec 09:21 lafz par), passkey vault (E269) | S2: company ka naam badalna (AW-RENAME); S3: Hub, madad aur chhote address; AUTH-76: aap ki apni company address se sign-in ki koshish (parked); naam ka label (Full legal name + Last name), demo pehle; password ki lambai 6 se 15, demo pehle; people phases AW-PEOPLE-A se D (banda jodna, CSV, passkey link se pehla sign-in, chhodne par mail sonpna) | Company owner abhi naya banda khud nahi jod sakta (O-L12, AW-PEOPLE-A); pehle sign-in par password diya jata hai, passkey link nahi (O-L10, AW-PEOPLE-B) |
+| P7-AUTH | AW-SIGNIN: sign-in ka poora kaam (AUTH-1 se 64) | NAHI (55 of 64 GREEN) | E233 sessions aur ledger (13 Dec), sign-in aur refresh WebTransport primary, HTTP/3 fallback par, engine Rust + Tokio + Axum (13 Dec), sign-up, forgot, reset, link (S2 S3, 14 Dec signin-try 16 OK), DBSC (14 Dec), E240, E241, do sign-in naam aur ML-DSA passkey (15 Dec), mailbox ka owner (15 Dec) | AUTH-1, 2, 3, 39: kaghaz aur look script likhe, live saboot nahi; AUTH-34: passkey se sign-in ki row live nahi dekhi; AUTH-58, 59, 60, 63: domain proof chain, signed head, DMARC line, Back button: install hain, live tab dikhenge jab koi naya domain check ho | Koi naya loophole nahi |
+| P9.1 | S1: company account ka form (AUTH-65 se 72, 77) | GREEN (22 Dec 09:21 aap ka lafz) | E257, E258, E259 live; form, invite, signed raseed | Kuch nahi | Koi nahi |
+| P9.2 | S2 AW-RENAME: company ka naam badalna (AUTH-78 se 88, 90) | NAHI (0 of 12) | - | Poora kaam: owner, taza passkey, ek transaction, purane address reserved, sab sessions khatam; tarteeb 8 | SQL ka number S2 shuru hone par agla khali (aaj E277 sab se naya) |
+| P9.3 | S3: Hub, madad aur chhote address (AUTH-73, 74, 75, 89) | NAHI (1 of 4) | AUTH-73: Hub tak sirf ginti (21 Dec, AD23 9 of 9) | AUTH-74 help button, AUTH-75 chhote address, AUTH-89; tarteeb 9 | K3 isi mein band hoga |
+| P9.4 | P9 baqi: aap ki company address se sign-in try (AUTH-76) | NAHI (parked aap ke lafz se) | - | AUTH-76, naam ka label, password 6 se 15, people phases; tarteeb 11 | Koi nahi |
 | K1 | Khami: checklist purani (AUTH-65 se 72 "install nahi hua") | GREEN (25 Dec 02:4x) | 63 lines ab GREEN, tareekh aur saboot ke saath; registry docs/claude/state/CHECKLIST-GREEN.json | Kuch nahi | Band; gate CHECKLIST GREEN STATE |
 | K2 | Khami: AUTH-73 "NOT YET" likha tha | GREEN (25 Dec 02:4x) | AUTH-73 GREEN 21 Dec 07:20 (AD23 9/9, Hub code zero) | Kuch nahi | Band |
 | K3 | Khami (loophole): chhote address ulte chalte hain (12 raaste /app par bhejte), /domains, /org, /safety nahi | NAHI | - | P9 S3 (AUTH-75) mein band hogi | Code ka kaam |
