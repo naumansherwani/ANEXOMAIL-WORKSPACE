@@ -23691,14 +23691,14 @@
   {
    "id": "BL-AWAM-AUTH-594",
    "file": "src/lib/answer-verify.ts",
-   "must": "if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins))) throw new Error(\"keys_not_pinned\");",
+   "must": "if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins, pins512))) {",
    "status": "ok",
    "why": "P4-6: a key page whose keys are not pinned is refused (Data unavailable)"
   },
   {
    "id": "BL-AWAM-AUTH-595",
    "file": "docs/cursor-work/server/pull.sh",
-   "must": "PROOF pin: served answer keys = the pin in the page code (SAME)",
+   "must": "PROOF pin: served answer keys = the pin in the page code, SHA-256 AND SHA-512 (SAME)",
    "status": "ok",
    "why": "P4-6: the web line proves the served keys equal the pin"
   },
@@ -23715,6 +23715,13 @@
    "must": ":has(> .mxv3){container-type:inline-size}",
    "status": "ok",
    "why": "P1 820 look: the Max mailbox follows its own width, the reading pane is never squeezed"
+  },
+  {
+   "id": "BL-AWAM-AUTH-598",
+   "file": "src/lib/answer-key-pin.ts",
+   "must": "\"b3b3437421cf14b0a34ffd47116d8f54aa364496533b64cc8d1f959b6302164a1ffb0c81339aecd1df48cecfda05f0e9eccbd2e7f96f28520f8540ff3017a573\",",
+   "status": "ok",
+   "why": "P4-6 after his 20-site research: SHA-512 pin beside SHA-256 (ETSI TS 119 312: SHA-384/512 for hybrid signatures)"
   },
   {
    "id": "BL-AWAM-AUTH-588",

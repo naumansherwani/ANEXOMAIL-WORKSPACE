@@ -17,7 +17,7 @@
  * Honest limits: only the doors in VERIFIED_PREFIXES are verified (they match ansign_core.rs, a test keeps both lists equal); the keys are fetched from
  * GET /rpc/answer-keys over TLS on first use and, in the built site, accepted ONLY when their SHA-256 is pinned (P4-6, src/lib/answer-key-pin.ts).
  */
-import { PINNED_ANSWER_KEYS, PIN_ENFORCED, answerKeysPinned } from "./answer-key-pin";
+import { PINNED_ANSWER_KEYS, PINNED_ANSWER_KEYS_SHA512, PIN_ENFORCED, answerKeysPinned } from "./answer-key-pin";
 import { wantsMessageSignatures } from "./sig-mode";
 import { ApiError, plainServerMessage, sessionToken } from "./api";
 import { answerSession, getKernel, kernelRpcSigned, noteSignedHttp } from "./kernel/boot";
@@ -105,6 +105,8 @@ export type VerifyDeps = {
   onHttp?: () => void;
   /** P4-6: the pinned key fingerprints to enforce. Absent = the built site's list (PINNED_ANSWER_KEYS) when PIN_ENFORCED, none in unit tests. */
   pins?: readonly string[];
+  /** P4-6 review: the SHA-512 pins that must ALSO match when pins is given (absent = SHA-256 only, old tests). */
+  pins512?: readonly string[];
 };
 
 let keysPromise: Promise<AnswerKeys> | null = null;
@@ -118,7 +120,12 @@ async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   const pqPub = b64urlToBytes(j.ml_dsa_65);
   // P4-6: the keys must be the pinned keys (built site); a swapped key page is refused = Data unavailable, never trusted.
   const pins = d.pins ?? (PIN_ENFORCED ? PINNED_ANSWER_KEYS : null);
-  if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins))) throw new Error("keys_not_pinned");
+  const pins512 = d.pins ? d.pins512 : PIN_ENFORCED ? PINNED_ANSWER_KEYS_SHA512 : undefined;
+  if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins, pins512))) {
+    // Key rotation lesson (a 2026 JWKS outage write-up): a refused key must leave a trace, never a silent "signature invalid". Public data only.
+    try { console.warn(`[anexomail] answer keys refused: key id ${String(j.kid).slice(0, 16)} is not pinned in this page; the next call asks the key page again`); } catch { /* no console */ }
+    throw new Error("keys_not_pinned");
+  }
   return { kid: j.kid, edPub, pqPub, wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1, h9421: j.h9421 === 1 };
 }
 

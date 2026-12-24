@@ -29,7 +29,7 @@ short_summary(){  # $1 = OK or FAIL
   sleep 0.5
   echo "================ SHORT SUMMARY ($1) — full log: $PULL_LOG"
   grep -E '^(build       :|web /health :|server==repo:)' "$PULL_LOG" 2>/dev/null | head -3
-  grep -E '^   PROOF (kernel|answers|road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -10
+  grep -E '^   PROOF (kernel|answers|pin|road|webtransport: engine)|^   mail-size: PROOF|^== (RUST ENGINE|AWAM EDGE|ORG WITNESS):|^   test companies|^DONE\. Test accounts|^(ban gaya|.*aap ka password laga diya)' "$PULL_LOG" 2>/dev/null | cut -c1-160 | head -11
   grep -E '!!|FAIL' "$PULL_LOG" 2>/dev/null | grep -v '^================ SHORT' | cut -c1-200 | tail -6
 }
 T_ALL=$SECONDS
@@ -283,12 +283,13 @@ if [ "$fail" -eq 0 ] && [ "${h:-}" = "200" ]; then
     if [ -n "$akid" ] && [ "${ahdr:-0}" -ge 1 ]; then echo "   PROOF answers: dashboard answers signed ($aalg), key id $akid; the browser kernel checks both signatures (Data unavailable if one fails)"
     else echo "   PROOF answers: NOT signed yet (key page: ${akid:-none}, signed header: ${ahdr:-0}); the dashboard shows Data unavailable until the Rust step is installed. Send these lines to Claude."; fi
     # P4-6 (24 Dec 2026, read only): the served answer keys against the pin in the page code (src/lib/answer-key-pin.ts); DIFFERENT = every verified screen says Data unavailable
-    apin="$(git show origin/main:src/lib/answer-key-pin.ts 2>/dev/null </dev/null | grep -o '"[0-9a-f]\{64\}"' | tr -d '"' | tr '\n' ' ')"
+    apin="$(git show origin/main:src/lib/answer-key-pin.ts 2>/dev/null </dev/null | grep -o '"[0-9a-f]\{64\}\([0-9a-f]\{64\}\)\{0,1\}"' | tr -d '"' | tr '\n' ' ')"
     afp="$(printf '%s' "$ak" | python3 -c 'import sys,json,base64,hashlib
 try:
-  j=json.load(sys.stdin); d=lambda s: base64.urlsafe_b64decode(s+"="*(-len(s)%4)); print(hashlib.sha256(d(j["ed25519"])+d(j["ml_dsa_65"])).hexdigest())
+  j=json.load(sys.stdin); d=lambda s: base64.urlsafe_b64decode(s+"="*(-len(s)%4)); b=d(j["ed25519"])+d(j["ml_dsa_65"]); print(hashlib.sha256(b).hexdigest()+" "+hashlib.sha512(b).hexdigest())
 except Exception: print("")' 2>/dev/null)"
-    if [ -n "$afp" ] && printf '%s' " $apin " | grep -q " $afp "; then echo "   PROOF pin: served answer keys = the pin in the page code (SAME)"
+    afp5="${afp#* }"; afp="${afp%% *}"
+    if [ -n "$afp" ] && [ -n "$afp5" ] && printf '%s' " $apin " | grep -q " $afp " && printf '%s' " $apin " | grep -q " $afp5 "; then echo "   PROOF pin: served answer keys = the pin in the page code, SHA-256 AND SHA-512 (SAME)"
     else echo "   !! PROOF pin: served answer keys ${afp:0:16} are NOT in the page pin (${apin:0:16}); verified screens would say Data unavailable. Send this line to Claude."; fi
     # WT-ALL + THE SEAL (13 Dec 2026, read only): what the engine's public key page says about the road and the proofs
     awt="$(printf '%s' "$ak" | grep -c '"wt":1')"; aseal="$(printf '%s' "$ak" | sed -n 's/.*"seal":"\([^"]*\)".*/\1/p')"

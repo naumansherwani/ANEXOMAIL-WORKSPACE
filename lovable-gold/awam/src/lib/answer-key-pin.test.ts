@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach } from "bun:test";
 import { readFileSync } from "node:fs";
-import { PINNED_ANSWER_KEYS, answerKeyFingerprint, answerKeysPinned } from "./answer-key-pin";
+import { PINNED_ANSWER_KEYS, PINNED_ANSWER_KEYS_SHA512, answerKeyFingerprint, answerKeyFingerprint512, answerKeysPinned } from "./answer-key-pin";
 import { Kernel } from "./kernel/kernel";
 import { KERNEL_PIN } from "./kernel/pin.gen";
 import { DATA_UNAVAILABLE, resetAnswerKeys, rpcVerifiedWith, type VerifyDeps } from "./answer-verify";
@@ -46,6 +46,20 @@ describe("P4-6: the awam answer keys are pinned in the page code", () => {
     expect(await answerKeysPinned("x", ed, pq, [fp])).toBe(false);
   });
 
+  test("ETSI TS 119 312: the built site demands the SHA-512 fingerprint too, and the live SHA-512 pin is 128 hex", async () => {
+    expect(PINNED_ANSWER_KEYS_SHA512.length).toBeGreaterThan(0);
+    for (const p of PINNED_ANSWER_KEYS_SHA512) expect(p).toMatch(/^[0-9a-f]{128}$/);
+    expect(Object.isFrozen(PINNED_ANSWER_KEYS_SHA512)).toBe(true);
+    const ed = new Uint8Array(32).fill(7), pq = new Uint8Array(1952).fill(9);
+    const fp = await answerKeyFingerprint(ed, pq), fp5 = await answerKeyFingerprint512(ed, pq);
+    expect(fp5).toMatch(/^[0-9a-f]{128}$/);
+    expect(await answerKeysPinned(fp.slice(0, 16), ed, pq, [fp], [fp5])).toBe(true);
+    expect(await answerKeysPinned(fp.slice(0, 16), ed, pq, [fp], ["c".repeat(128)])).toBe(false);
+    const src = readFileSync("src/lib/answer-verify.ts", "utf8");
+    expect(src).toContain("PIN_ENFORCED ? PINNED_ANSWER_KEYS_SHA512");
+    expect(src).toContain("answer keys refused: key id");
+  });
+
   test("review fixes: the pin list cannot be changed at run time, and the switch is the plain import.meta.env.PROD Vite replaces", () => {
     expect(Object.isFrozen(PINNED_ANSWER_KEYS)).toBe(true);
     expect(() => (PINNED_ANSWER_KEYS as string[]).push("b".repeat(64))).toThrow();
@@ -64,7 +78,8 @@ describe("P4-6: the awam answer keys are pinned in the page code", () => {
 
   test("the pin sits on the one door every verified call uses (loadKeys), so statements, sign-in and price answers are covered too", () => {
     const src = readFileSync("src/lib/answer-verify.ts", "utf8");
-    expect(src).toContain("if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins))) throw new Error(\"keys_not_pinned\");");
+    expect(src).toContain("if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins, pins512))) {");
+    expect(src).toContain('throw new Error("keys_not_pinned");');
     expect((src.match(/\/rpc\/answer-keys`/g) ?? []).length).toBe(1);
   });
 });
