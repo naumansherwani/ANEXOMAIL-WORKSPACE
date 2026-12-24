@@ -601,6 +601,8 @@ src/lib/ai-workspace.ts
 src/lib/analytics.ts
 src/lib/anexomail-address.test.ts
 src/lib/anexomail-address.ts
+src/lib/answer-key-pin.test.ts
+src/lib/answer-key-pin.ts
 src/lib/answer-verify.test.ts
 src/lib/answer-verify.ts
 src/lib/api-refresh.test.ts

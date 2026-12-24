@@ -23682,6 +23682,27 @@
    "why": "the footer promise law in his words"
   },
   {
+   "id": "BL-AWAM-AUTH-593",
+   "file": "src/lib/answer-key-pin.ts",
+   "must": "\"2fea2f25ccc4c27cb1da6e82d0a9e495f24f2e4b90b010ce3361894a50dc1c1a\",",
+   "status": "ok",
+   "why": "P4-6: the live awam answer keys are pinned in the page code"
+  },
+  {
+   "id": "BL-AWAM-AUTH-594",
+   "file": "src/lib/answer-verify.ts",
+   "must": "if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins))) throw new Error(\"keys_not_pinned\");",
+   "status": "ok",
+   "why": "P4-6: a key page whose keys are not pinned is refused (Data unavailable)"
+  },
+  {
+   "id": "BL-AWAM-AUTH-595",
+   "file": "docs/cursor-work/server/pull.sh",
+   "must": "PROOF pin: served answer keys = the pin in the page code (SAME)",
+   "status": "ok",
+   "why": "P4-6: the web line proves the served keys equal the pin"
+  },
+  {
    "id": "BL-AWAM-AUTH-588",
    "file": "docs/cursor-work/server/caddy-mtasts.sh",
    "must": "OLD_HOST = \"\\t\\thost mta-sts.*\\n\"",

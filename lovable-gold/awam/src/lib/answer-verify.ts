@@ -15,8 +15,9 @@
  * A WebTransport answer that FAILS its check is Data unavailable; it is never asked again over another road and never reaches Bun.
  *
  * Honest limits: only the doors in VERIFIED_PREFIXES are verified (they match ansign_core.rs, a test keeps both lists equal); the keys are fetched from
- * GET /rpc/answer-keys over TLS on first use (no pinned awam key inside the kernel yet).
+ * GET /rpc/answer-keys over TLS on first use and, in the built site, accepted ONLY when their SHA-256 is pinned (P4-6, src/lib/answer-key-pin.ts).
  */
+import { PINNED_ANSWER_KEYS, PIN_ENFORCED, answerKeysPinned } from "./answer-key-pin";
 import { wantsMessageSignatures } from "./sig-mode";
 import { ApiError, plainServerMessage, sessionToken } from "./api";
 import { answerSession, getKernel, kernelRpcSigned, noteSignedHttp } from "./kernel/boot";
@@ -102,6 +103,8 @@ export type VerifyDeps = {
   want9421?: () => boolean;
   /** Counts a verified call that used the HTTP/3 road (diagnostics only). */
   onHttp?: () => void;
+  /** P4-6: the pinned key fingerprints to enforce. Absent = the built site's list (PINNED_ANSWER_KEYS) when PIN_ENFORCED, none in unit tests. */
+  pins?: readonly string[];
 };
 
 let keysPromise: Promise<AnswerKeys> | null = null;
@@ -111,7 +114,12 @@ async function loadKeys(d: VerifyDeps): Promise<AnswerKeys> {
   if (!res.ok) throw new Error("keys");
   const j = (await res.json()) as { alg?: string; kid?: string; ed25519?: string; ml_dsa_65?: string; wt?: number; seal?: string; pre?: number; acct?: number; price?: number; movein?: number; h9421?: number };
   if (j.alg !== "ed25519+ml-dsa-65" || !j.kid || !j.ed25519 || !j.ml_dsa_65) throw new Error("keys");
-  return { kid: j.kid, edPub: b64urlToBytes(j.ed25519), pqPub: b64urlToBytes(j.ml_dsa_65), wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1, h9421: j.h9421 === 1 };
+  const edPub = b64urlToBytes(j.ed25519);
+  const pqPub = b64urlToBytes(j.ml_dsa_65);
+  // P4-6: the keys must be the pinned keys (built site); a swapped key page is refused = Data unavailable, never trusted.
+  const pins = d.pins ?? (PIN_ENFORCED ? PINNED_ANSWER_KEYS : null);
+  if (pins && !(await answerKeysPinned(j.kid, edPub, pqPub, pins))) throw new Error("keys_not_pinned");
+  return { kid: j.kid, edPub, pqPub, wt: j.wt === 1, seal: j.seal === SEAL_ALG, pre: j.pre === 1, acct: j.acct === 1, price: j.price === 1, movein: j.movein === 1, h9421: j.h9421 === 1 };
 }
 
 /** REVIEW FIX (no downgrade): once this page has seen an engine that answers the RFC 9421 ask, a later key page without it does not switch the layer off. */

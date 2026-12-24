@@ -17,6 +17,7 @@ def counts(path=CSV):
     c = {k: [0, 0, 0] for k, _ in ORDER}
     names = {k: [] for k, _ in ORDER}
     counts.trial = 0
+    counts.chat = [0, 0, 0]
     with open(path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             k = (r.get("starts_at") or "").strip()
@@ -28,6 +29,14 @@ def counts(path=CSV):
             # his 21 Dec 2026 00:53 word: the old trial's Bun-only route is not Basic's work; it is its own line under Business Max
             if (r.get("bun_file") or "").strip() == "trial.ts" and (r.get("status") or "").strip() == "BUN-ONLY":
                 counts.trial = getattr(counts, "trial", 0) + 1
+                continue
+            # his 24 Dec 2026 10:13 word: ANEXOChat is its own line, separate from Business (P11, MoQ)
+            if (r.get("bun_file") or "").strip() == "chat.ts":
+                ch = counts.chat
+                ch[0] += 1
+                s0 = (r.get("status") or "").strip()
+                if s0 == "RUST-FIRST": ch[1] += 1
+                elif s0 == "BUN-ONLY": ch[2] += 1
                 continue
             c[k][0] += 1
             s = (r.get("status") or "").strip()
@@ -55,7 +64,10 @@ def table(path=CSV):
             label = " (" + ", ".join(parts) + ")"
         out.append(f"{name}\t{t}\t{r}\t{b}{label}")
     out.append("Business Premium\tBusiness Pro jaisa set, apne rang aur UI, exact set P10 mein\t\t")
-    total = sum(c[k][0] for k, _ in ORDER)
+    ch = getattr(counts, "chat", [0, 0, 0])
+    if ch[0]:
+        out.append(f"ANEXOChat\t{ch[0]}\t{ch[1]}\t{ch[2]} (P11, sab se aakhir mein, MoQ; Business aur upar ke packages mein)")
+    total = sum(c[k][0] for k, _ in ORDER) + ch[0]
     # His 13 Dec 19:52 word: Business Max keeps its EXISTING number, no new sum.
     out.append(f"Business Max\t{total}\t162 + Org 21 + sign-in 17 + wave B 17\tbaqi \"Not available yet\", Bun fallback off")
     tr = getattr(counts, "trial", 0)
