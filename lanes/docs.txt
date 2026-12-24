@@ -399,6 +399,7 @@ docs/claude/P6-BL-AWAMTR-FEATURE-CHECKLIST-24DEC.md
 docs/claude/P7-1-BL-AWAM-FILES-FEATURE-CHECKLIST-25DEC.md
 docs/claude/P7-2-AW-DX-ORG-EXPORT-PLAN-25DEC.md
 docs/claude/P7-2-BL-AWAM-DX-FEATURE-CHECKLIST-25DEC.md
+docs/claude/P7-3-BL-AWAM-ROLE-FEATURE-CHECKLIST-25DEC.md
 docs/claude/P8-BL-AWAM-BILL-MAXR-FEATURE-CHECKLIST-22DEC.md
 docs/claude/PAYMENT-RECEIPTS-BL-AWAM-BILL-CHECKLIST-21DEC.md
 docs/claude/PERSONAL-PLANS-REMOVAL-PLAN-02NOV.md
@@ -701,6 +702,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-MAX-WORKSPACE-OVERHAUL
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-BUTTONS-DEMO-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERVE-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-COMPOSE-LOCK-DEMO-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V1-PRESERVE-22DEC.html

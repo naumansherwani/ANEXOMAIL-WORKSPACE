@@ -86,6 +86,26 @@ pub fn check_member_change(
     Ok(())
 }
 
+/// The answer of the E232 role door (org_member_role_set232). Ok(true) = changed, Ok(false) = already that role.
+/// Anything else is a refusal or a fault: (HTTP status, code, plain words). An unknown or missing answer never counts as done.
+pub fn role_door(ok: Option<bool>, changed: i64, error: &str) -> Result<bool, (u16, &'static str, &'static str)> {
+    let failed = (500u16, "role_not_changed", "The role was not changed.");
+    if ok == Some(true) {
+        return Ok(changed > 0);
+    }
+    Err(match error {
+        "org_writes_disabled" => (423, "org_writes_disabled", "Changes are paused for your company right now."),
+        "role_not_offered" => (400, "bad_role", "Choose admin, member or viewer."),
+        "not_a_member" => (404, "not_a_member", "This person is not an active member of your company."),
+        "self" => (403, "cannot_edit_self", "You cannot change or remove yourself here."),
+        "forbidden" => (403, "not_allowed", "You are not allowed to change this person."),
+        "owner_protected" => (403, "owner_is_fixed", "The owner cannot be changed or removed."),
+        "admin_needs_owner" => (403, "not_allowed", "Only the owner can change an admin."),
+        "role_burst" => (429, "role_burst", "Too many role changes in a short time. Please try again in ten minutes."),
+        _ => failed,
+    })
+}
+
 /* ------------------------------------------------------------------ e-mail */
 
 pub fn norm_email(s: &str) -> String {
@@ -1085,5 +1105,16 @@ mod tests {
         assert_eq!(dot_stuff(".hidden\r\nline\r\n"), "..hidden\r\nline\r\n");
         assert_eq!(base64(b"Man"), "TWFu");
         assert_eq!(base64(b"Ma"), "TWE=");
+    }
+
+    #[test]
+    fn role_door_answers() {
+        assert_eq!(role_door(Some(true), 1, ""), Ok(true));
+        assert_eq!(role_door(Some(true), 0, ""), Ok(false));
+        assert_eq!(role_door(Some(false), 0, "role_burst").unwrap_err().0, 429);
+        assert_eq!(role_door(Some(false), 0, "owner_protected").unwrap_err().1, "owner_is_fixed");
+        assert_eq!(role_door(Some(false), 0, "org_writes_disabled").unwrap_err().0, 423);
+        assert_eq!(role_door(Some(false), 0, "something new").unwrap_err().1, "role_not_changed");
+        assert_eq!(role_door(None, 1, "").unwrap_err().1, "role_not_changed");
     }
 }

@@ -825,25 +825,33 @@ async fn members_update(c: &Ctx, input: &Value) -> Resp {
         return crate::ok(json!({ "ok": true, "role": new_role, "changed": false }))
             .into_response();
     }
-    let q = format!(
-        "org_members?org_id=eq.{}&user_id=eq.{}",
-        tc::pct(&c.org_id),
-        tc::pct(&uid)
-    );
-    if rest(
-        "PATCH",
-        &q,
-        Some(json!({ "role": new_role })),
-        "return=minimal",
+    // 25 Dec 2026 (audit K6): the role is changed ONLY through the E232 door, never by a direct write to org_members. The door
+    // checks the kill switch and the rules again, applies the insider brake (10 in 10 minutes), records who did it and
+    // writes the line on the company's own audit chain in the same transaction. A door that cannot be reached changes nothing.
+    let answer = crate::sb_rpc(
+        "org_member_role_set232",
+        json!({ "p_org": c.org_id, "p_actor": c.id, "p_actor_label": c.email, "p_target": uid, "p_role": new_role, "p_ip": Value::Null }),
     )
-    .await
-    .is_err()
-    {
-        return fail(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "role_not_changed",
-            "The role was not changed.",
-        );
+    .await;
+    let v = answer.unwrap_or(Value::Null);
+    match tc::role_door(
+        v.get("ok").and_then(|x| x.as_bool()),
+        v.get("changed").and_then(|x| x.as_i64()).unwrap_or(0),
+        v.get("error").and_then(|x| x.as_str()).unwrap_or(""),
+    ) {
+        Ok(changed) => {
+            if !changed {
+                return crate::ok(json!({ "ok": true, "role": new_role, "changed": false }))
+                    .into_response();
+            }
+        }
+        Err((status, code, text)) => {
+            return fail(
+                StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
+                code,
+                text,
+            )
+        }
     }
     // account layer: best effort (its role check has no 'viewer')
     let _ = rest(

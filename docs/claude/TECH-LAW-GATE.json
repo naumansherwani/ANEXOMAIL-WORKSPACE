@@ -24156,6 +24156,118 @@
    "must": "org.ts,GET,/api/org/export,business,Org centre (Bu+),PP1 #29,RUST-FIRST,org.export.ticket",
    "status": "ok",
    "why": "endpoint map RUST-FIRST"
+  },
+  {
+   "id": "BL-AWAM-ROLE-1",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Only the owner can give or take the Admin role.",
+   "status": "ok",
+   "why": "P7.3 demo line: refusals of E232"
+  },
+  {
+   "id": "BL-AWAM-ROLE-2",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "of 10 rights",
+   "status": "ok",
+   "why": "P7.3 demo line: rights ring"
+  },
+  {
+   "id": "BL-AWAM-ROLE-3",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Who holds power",
+   "status": "ok",
+   "why": "P7.3 demo line: power map"
+  },
+  {
+   "id": "BL-AWAM-ROLE-4",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "You are confirming exactly this",
+   "status": "ok",
+   "why": "P7.3 demo line: passkey over the exact sentence"
+  },
+  {
+   "id": "BL-AWAM-ROLE-5",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Write a reason to give the Admin role.",
+   "status": "ok",
+   "why": "P7.3 demo line: reason"
+  },
+  {
+   "id": "BL-AWAM-ROLE-6",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Admin time ended",
+   "status": "ok",
+   "why": "P7.3 demo line: temporary Admin"
+  },
+  {
+   "id": "BL-AWAM-ROLE-7",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "You cannot approve your own request.",
+   "status": "ok",
+   "why": "P7.3 demo line: second person"
+  },
+  {
+   "id": "BL-AWAM-ROLE-8",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Stopped: too many role changes",
+   "status": "ok",
+   "why": "P7.3 demo line: insider brake"
+  },
+  {
+   "id": "BL-AWAM-ROLE-9",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "crypto.subtle.digest",
+   "status": "ok",
+   "why": "P7.3 demo line: record lock"
+  },
+  {
+   "id": "BL-AWAM-ROLE-10",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "PQ.verify(l.pq",
+   "status": "ok",
+   "why": "P7.3 demo line: post-quantum receipt"
+  },
+  {
+   "id": "BL-AWAM-ROLE-11",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Play the history",
+   "status": "ok",
+   "why": "P7.3 demo line: time travel"
+  },
+  {
+   "id": "BL-AWAM-ROLE-12",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "id=\"undo\"",
+   "status": "ok",
+   "why": "P7.3 demo line: undo"
+  },
+  {
+   "id": "BL-AWAM-ROLE-13",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Safety checks",
+   "status": "ok",
+   "why": "P7.3 demo line: safety checks"
+  },
+  {
+   "id": "BL-AWAM-ROLE-14",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "Lower the role",
+   "status": "ok",
+   "why": "P7.3 demo line: unused admin"
+  },
+  {
+   "id": "BL-AWAM-ROLE-15",
+   "file": "docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html",
+   "must": "and every owner get an email",
+   "status": "ok",
+   "why": "P7.3 demo line: email"
+  },
+  {
+   "id": "BL-AWAM-ROLE-16",
+   "file": "server/rust/team_glue.rs",
+   "must": "\"org_member_role_set232\"",
+   "status": "ok",
+   "why": "K6: Team role change only through the E232 door"
   }
  ]
 }
