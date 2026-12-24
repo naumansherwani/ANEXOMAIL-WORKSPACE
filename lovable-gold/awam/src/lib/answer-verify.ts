@@ -33,6 +33,12 @@ export const AREA_B1: readonly string[] = ["settings."];
 export const VERIFIED_PREFIXES: readonly string[] = [...FIRST_VERIFIED, ...AREA_VERIFIED, ...AREA_B1];
 /** S1b (13 Dec 2026): the two sign-in doors that run BEFORE a session exists. Exact names only; equal to SIGNED_EXACT in server/rust/ansign_core.rs (a test keeps them equal). */
 export const PUBLIC_VERIFIED: readonly string[] = ["auth.login", "auth.refresh", "auth.recovery.password"];
+
+/** Device-bound sessions (SQL E273, his 24 Dec 2026 word: enforce): the renewal of a sign-in is the ONE public call that carries this site's own cookies,
+ *  so a browser that bound the session to this device can show it. Every other public door stays without cookies. */
+export function publicCredentials(proc: string): RequestCredentials {
+  return proc === "auth.refresh" ? "same-origin" : "omit";
+}
 /** S2 and S3 (13 Dec 2026): every other door before sign-in. Equal to SIGNED_EXACT_S2 in server/rust/ansign_core.rs (a test keeps them equal). They need the key page to say "acct":1. */
 export const PUBLIC_VERIFIED_S2: readonly string[] = ["auth.signup", "auth.signup.appeal", "auth.forgot", "auth.reset", "auth.link.send", "auth.link.verify", "auth.passkey.options", "auth.passkey.verify", "auth.recovery.redeem"];
 /** S4 (16 Dec 2026): the social / PKCE sign-in callback. Equal to SIGNED_EXACT_S4 in server/rust/ansign_core.rs (a test keeps them equal). */
@@ -290,7 +296,7 @@ export async function rpcPublicVerifiedWith<T>(d: PublicDeps, procedure: string,
   const nonce = d.nonce();
   let res: Response;
   try {
-    res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-ax-nonce": nonce }, body: JSON.stringify({ input: input ?? null }), credentials: "omit" });
+    res = await d.fetchFn(`${d.base}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-ax-nonce": nonce }, body: JSON.stringify({ input: input ?? null }), credentials: publicCredentials(proc) });
   } catch {
     throw new SignInRoadNotReady("unreachable");
   }

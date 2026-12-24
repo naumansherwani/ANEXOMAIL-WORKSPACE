@@ -261,6 +261,35 @@ pub fn register_status(code: &str) -> u16 {
     }
 }
 
+// ── ENFORCE (his 24 Dec 2026 07:39 word: "ENFORCE IT NOW ... CHAIRMAN ORDER"; SQL E273 section 4j) ─────────────────────────────────────────
+/// The bound cookie out of a Cookie header (exact name, first one wins); None when it is not there or has a shape no cookie of ours has.
+pub fn cookie_from_header(h: &str) -> Option<&str> {
+    h.split(';').map(str::trim).find_map(|kv| kv.strip_prefix(COOKIE).and_then(|r| r.strip_prefix('='))).filter(|v| !v.is_empty() && v.len() <= 256 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-' || b == b'_'))
+}
+
+/// When enforce was switched on (written by dbsc-mode.sh as 2026-12-24T03:10:00Z). Any other shape => None => only sessions that showed their cookie are held.
+pub fn enforce_from_ok(v: &str) -> Option<&str> {
+    let b = v.as_bytes();
+    let digit = |i: usize| b[i].is_ascii_digit();
+    if b.len() == 20 && [0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18].iter().all(|&i| digit(i)) && b[4] == b'-' && b[7] == b'-' && b[10] == b'T' && b[13] == b':' && b[16] == b':' && b[19] == b'Z' {
+        Some(v)
+    } else {
+        None
+    }
+}
+
+/// What the database said about a refresh of a bound session: Some(why) = refuse. Anything unreadable = allow (nobody is signed out on a guess).
+pub fn enforce_refused(verdict: Option<&str>, why: Option<&str>) -> Option<&'static str> {
+    match (verdict, why) {
+        (Some("refuse"), Some("cookie_of_another_binding")) => Some("cookie_of_another_binding"),
+        (Some("refuse"), _) => Some("cookie_missing"),
+        _ => None,
+    }
+}
+
+/// Plain words for the person whose sign-in could not be renewed from this place. No technology word.
+pub const ENFORCE_MESSAGE: &str = "For your safety this sign-in works only on the device where it was made. Please sign in again.";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -386,5 +415,26 @@ mod tests {
         assert_eq!(register_status("session_not_found"), 401);
         assert_eq!(register_status("challenge_replayed"), 400);
         assert_ne!(register_status("anything"), 403, "403 means try again; a refusal never asks the browser to loop");
+    }
+    #[test]
+    fn enforce_rules_e273() {
+        assert_eq!(cookie_from_header("a=1; __Host-anx_dbsc=k1.abc.123.def; b=2"), Some("k1.abc.123.def"));
+        assert_eq!(cookie_from_header("__Host-anx_dbsc=k1.x"), Some("k1.x"));
+        assert_eq!(cookie_from_header("x__Host-anx_dbsc=k1.x"), None, "another cookie whose name only ends like ours");
+        assert_eq!(cookie_from_header("__Host-anx_dbsc2=k1.x"), None);
+        assert_eq!(cookie_from_header("__Host-anx_dbsc="), None);
+        assert_eq!(cookie_from_header("__Host-anx_dbsc=a b"), None);
+        assert_eq!(cookie_from_header(""), None);
+        assert_eq!(enforce_from_ok("2026-12-24T03:10:00Z"), Some("2026-12-24T03:10:00Z"));
+        for bad in ["", "2026-12-24", "2026-12-24T03:10:00+05", "2026-12-24 03:10:00Z", "now()", "2026-12-24T03:10:00Z'; drop"] {
+            assert_eq!(enforce_from_ok(bad), None, "{bad}");
+        }
+        assert_eq!(enforce_refused(Some("refuse"), Some("cookie_missing")), Some("cookie_missing"));
+        assert_eq!(enforce_refused(Some("refuse"), Some("cookie_of_another_binding")), Some("cookie_of_another_binding"));
+        assert_eq!(enforce_refused(Some("allow"), Some("not_bound")), None);
+        assert_eq!(enforce_refused(None, None), None, "an unreadable answer signs nobody out");
+        assert_eq!(mode_of(Some("enforce")), Mode::Enforce);
+        let m = ENFORCE_MESSAGE.to_lowercase();
+        assert!(!m.contains("cookie") && !m.contains("dbsc") && !m.contains("token") && !m.contains("session id"));
     }
 }

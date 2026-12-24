@@ -412,6 +412,7 @@ f727f67fd712b0f665dc88e9489b38e62f6490a84e253b988431b45d25eca3c9  awam/src/compo
 2fd4d7cecc681a9f69fb090724a10b00b93fe7e76a54f71b067f3b1d799fa9cc  awam/src/components/app/movein/MoveInM3Panel.tsx
 3d949e1f2c661a700febefd242d9d690b97eae226cbb9d54926cfdd1541d2610  awam/src/components/app/movein/MoveInReceipts.tsx
 5cf67ef47762e3adf963279f9321df99d07e8595a384fccaf78aba0a23c19c97  awam/src/components/app/org/00-FOUNDER-TECH-RULE.md
+56b5d454ecf74e04973432080d24c370c6a6fceaa51498f087cb6f770e9506f5  awam/src/components/app/org/ColleagueList.tsx
 19e2f4156be8b95b4c57382f21caa045566394690df336fa43cac3755afa1821  awam/src/components/app/org/EndAccess.tsx
 3e8e3854bb0a6c0c5bd6b6a95b4923658674d893166c4cf074e40ca2f01c6051  awam/src/components/app/org/LedgerExport.tsx
 57acb8bdb3539f287e2f6a1b9d80f801a6a57ff30be0d3fee0e3577f3aec117f  awam/src/components/app/org/LedgerLineDetails.tsx
@@ -618,7 +619,7 @@ af525190dd71c716c48ec0aa85f68b7a11462590b02c28439726dfdf39ced65b  awam/src/lib/a
 2543c450314a900de22e9c9d9b5386fdf6033d3b6cac3b56d7ca407481182328  awam/src/lib/anexomail-address.test.ts
 6e89c2a6db0536aac716ef4a7f9c3dbf3acf9b0152c470e4d03fb2c72e5174d9  awam/src/lib/anexomail-address.ts
 3f4ccfe557c6246bf4f9bc037f177155b9067375682653c492eaaa68966cfeab  awam/src/lib/answer-verify.test.ts
-812295fab772c1ce9d3a05fa578c4a34fd07a89afd1a31e90d479a59b52c89c4  awam/src/lib/answer-verify.ts
+c6e2bffd5da9f8afd67d9f1963f678260dff4612232ece2810ef7accecf8f108  awam/src/lib/answer-verify.ts
 4039fb727ec8e788cf3a98bf2262ad0e51afc2b28b16bc859c2c708085fd3adb  awam/src/lib/api-refresh.test.ts
 940f92d67700a706f0baaacf5ef397c80c0d7be15b37714fc28a2964fa2edd71  awam/src/lib/api.ts
 08c83d162507e8a6c64843c83bcf8c202013bd357f51fe9f109acc27f3349dbe  awam/src/lib/appeal-evidence-core.test.ts
@@ -685,6 +686,8 @@ c5b79d3cb878dfb712f5c94f0a62140f5a1269db84a2da500b45003e2672f7fc  awam/src/lib/c
 bc148c2fd15bf8bc4550cdf8f0ee5296c0f7ce6d234b549fbe134b8224418e87  awam/src/lib/chunked-upload.ts
 5521ddfd9248e2ed6657b355713061e50399c3d9aad0369f9d5ece9f3928628d  awam/src/lib/clock-sync.test.ts
 c9402c27a223b60ac7906e44c4eb3a4a86793241fb71d7e4a1bfd74fb499017f  awam/src/lib/clock-sync.ts
+be892c8e43864202f288ab2d33cd30997cdc824dc8dcd208cf8157e22941bc02  awam/src/lib/colleague-list-pure.ts
+78f014877bb7a4b9e9f3dc57cf470905caa8ddee7989fec0eb92655200caccde  awam/src/lib/colleague-list.test.ts
 85686b9ca41467344fa066840c683f89fe21e9f3951c4e36ddab32afac83c128  awam/src/lib/coming-soon-pure.ts
 6b1dfc37d47dc733f7d6794bb3ebc2bde5ac1cda2b5d0ef1d3336e0df2944e1d  awam/src/lib/coming-soon.test.ts
 4d4cba6a24b79dec200b274a9ae88514da6e4baab5d7c9043774eae8d5ae37f7  awam/src/lib/company-account-pure.test.ts
@@ -707,6 +710,7 @@ c36b68dc86af523e1923368f3cc41d0ae1c5337e1485a579b24977a767c64e20  awam/src/lib/c
 1c09aa74ae114d5c3b3e78f12833bb35a7d41e2f88e66d1607b0ec8e890a8971  awam/src/lib/crm.ts
 07db37efcb955145240d2b5dc6de540252b22e465ffedffd1ba4afd9393bcd81  awam/src/lib/dash-clock-pure.ts
 66e8a7d64fa8e5991224de9f57307356fb7eb97b554febce21310e2e053e4ec1  awam/src/lib/dashboard.ts
+245c9b8314cd4751b532a729c396c031717d68ee5ead41361163a0cbf04316e2  awam/src/lib/dbsc-enforce.test.ts
 431b79a063aaabfaf5323530c08b900e4c5e4641f37754a33de3d8634ccebdbb  awam/src/lib/deadline.test.ts
 71f0ed9b796ac6899d15828e743ca09706bdd84d82996374f783e3b36155efad  awam/src/lib/deadline.ts
 2a19ebeec40fc6d289a1c06441f145c02a054ff2ddb273b5bda1c5676d0d7798  awam/src/lib/device-fingerprint.test.ts
@@ -1052,7 +1056,7 @@ c569c113d0f30c8c3ff71f7a9a8899067a834ef7550f1e321bf33f0297b978ea  awam/src/route
 5e67debe0e952f250922d2fa62e85a44a0e1e8ff925b5610413183aa831c6050  awam/src/routes/app.org.emoji.tsx
 962948e8b455549ac40dceaa996063fbc990e9f8fffcd935ab2a9efef979fd2d  awam/src/routes/app.org.graph.tsx
 5abab444e6bdec930ace9bcd5bff74cc8144fc0c4a162fe87c7a5286eef96c3a  awam/src/routes/app.org.index.tsx
-a3ff843d13915c0f8f907010e812f8f7cd3fdd0efd4829acd2d7e3a7e053aa16  awam/src/routes/app.org.members.tsx
+2b3aa528a7c01d8d0508e19818fcea66ee0d04819e3266b6c46603e15f3ef5c2  awam/src/routes/app.org.members.tsx
 c1766a4e88ae6bf3f416a7dbf040cfaaf0a47d0977738b397903e7bf06d4e4ab  awam/src/routes/app.org.policies.tsx
 2918ffab13a9c079d7bcf4b1fa58601d86d6c6c6f2b19135cb42be4e2e594f81  awam/src/routes/app.org.roles.tsx
 a5de381a8d2e0e27ecdba9228e1b087315f43b3a807ee8e4915c4684df0f5ad0  awam/src/routes/app.org.security.tsx
@@ -1120,7 +1124,7 @@ e397e00f1ae38c8c3ed19868ca43e14e9960209c6aa7483916e6820ad96e050e  awam/src/route
 9dd19f6a2dd83d9cd34df9056707de7ae42d442ac561104b110f8c2b3c7cf1d3  awam/src/routes/pages.tsx
 2b1160e6c7150e49d4da66c7d8be19b0b68665099e6370dca39ef92e4731304f  awam/src/routes/partners.tsx
 aa5465a3d0c33053fd14add36a37b631b30e02ef787e771cadb42e431172e416  awam/src/routes/people.tsx
-6d02090d03f158eae5386c7f057f7efb6e744190a2aea31b8f70487693faccb8  awam/src/routes/plans.tsx
+1e5f1b930a4893490486aa6fcfc7ba8c56d6fcb5d4dcf901ac531e0dc6055a91  awam/src/routes/plans.tsx
 e974b2cbd3235d72bda567533cf1ffcc268a8d2c623d294889d011b0d3108b51  awam/src/routes/privacy.tsx
 3405ca2f8c827f6bcb62c1a728e0a678af551596c63300c55cb33883c0a0661a  awam/src/routes/rsvp.tsx
 65927c378df050c6405149360c3116b8f8d698a27ebe049028c80d042d59e02b  awam/src/routes/search.tsx

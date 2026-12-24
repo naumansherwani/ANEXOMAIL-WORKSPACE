@@ -422,6 +422,22 @@ pub(crate) async fn bound_sids(uid: &str) -> Vec<String> {
     }
 }
 
+/// ENFORCE (SQL E273 4j): may this sign-in session renew its sign-in from the place this request came from? Some(why) = refuse.
+/// Only in Mode::Enforce; only a session Chrome bound to a device can ever be refused; the database decides and counts. An engine without E273, a database
+/// that does not answer or an unreadable answer => None (nobody is signed out on a guess).
+pub(crate) async fn enforce_refresh(sid: &str, headers: &HeaderMap) -> Option<&'static str> {
+    if mode() != dc::Mode::Enforce || !dc::is_uuid(sid) {
+        return None;
+    }
+    let cookie_bid = key().and_then(|k| {
+        headers.get_all(axum::http::header::COOKIE).iter().filter_map(|v| v.to_str().ok()).find_map(dc::cookie_from_header).and_then(|v| cookie_check(k, v, now_s()))
+    });
+    let from = std::env::var("AWAM_DBSC_ENFORCE_FROM").ok();
+    let from = from.as_deref().and_then(dc::enforce_from_ok);
+    let v = crate::sb_rpc("dbsc_enforce_check273", json!({ "p_sid": sid, "p_cookie_bid": cookie_bid, "p_from": from })).await.ok()?;
+    dc::enforce_refused(v.get("verdict").and_then(|x| x.as_str()), v.get("why").and_then(|x| x.as_str()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -23589,6 +23589,97 @@
    "must": "if ((await putPhoto(b, crop)) === \"old\")",
    "status": "ok",
    "why": "the dialog saves to the vault first; an older engine falls back to the old road"
+  },
+  {
+   "id": "BL-AWAM-AUTH-579",
+   "file": "docs/cursor-work/sql/E273_mail_trust_mta_sts_dane.sql",
+   "must": "create table if not exists public.mail_trust_packages273",
+   "status": "ok",
+   "why": "his package table of MTA-STS and DANE as data, never mixed"
+  },
+  {
+   "id": "BL-AWAM-AUTH-580",
+   "file": "docs/cursor-work/sql/CHECK_E273.sql",
+   "must": "server_version_num",
+   "status": "ok",
+   "why": "the CHECK proves PostgreSQL 16 on the live database"
+  },
+  {
+   "id": "BL-AWAM-AUTH-581",
+   "file": "server/rust/mtasts_core.rs",
+   "must": "pub fn policy_read",
+   "status": "ok",
+   "why": "the policy is read strictly as RFC 8461 says"
+  },
+  {
+   "id": "BL-AWAM-AUTH-582",
+   "file": "server/rust/mtasts_glue.rs",
+   "must": "pub async fn serve",
+   "status": "ok",
+   "why": "the engine serves the MTA-STS policy by Host mta-sts.<domain>"
+  },
+  {
+   "id": "BL-AWAM-AUTH-583",
+   "file": "server/rust/mtasts_glue.rs",
+   "must": "if sv(&due, \"text\") != text {",
+   "status": "ok",
+   "why": "a head is signed only when the database head text equals the engine's"
+  },
+  {
+   "id": "BL-AWAM-AUTH-584",
+   "file": "server/rust/mtasts_glue.rs",
+   "must": "async fn dane_round",
+   "status": "ok",
+   "why": "the DANE look through the server's own resolver with the DNSSEC bit"
+  },
+  {
+   "id": "BL-AWAM-AUTH-585",
+   "file": "server/rust/wkd_glue.rs",
+   "must": "crate::mtasts_glue::tls_ask_ok(&mbase)",
+   "status": "ok",
+   "why": "the one tls-ask address also answers for mta-sts.<domain>"
+  },
+  {
+   "id": "BL-AWAM-AUTH-586",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "\"wkd mtasts\" \"mtasts ansign\" \"mtasts wkd\"",
+   "status": "ok",
+   "why": "the mtasts module installs with wkd and ansign"
+  },
+  {
+   "id": "BL-AWAM-AUTH-587",
+   "file": "server/rust/dbscx_glue.rs",
+   "must": "pub(crate) async fn enforce_refresh",
+   "status": "ok",
+   "why": "DBSC enforce: a bound sign-in renews only from its own device"
+  },
+  {
+   "id": "BL-AWAM-AUTH-589",
+   "file": "docs/cursor-work/server/mail-trust-look.sh",
+   "must": "footer promise 16",
+   "status": "ok",
+   "why": "the read-only proof of PostgreSQL 16 and the mail trust records"
+  },
+  {
+   "id": "BL-AWAM-AUTH-590",
+   "file": "src/routes/plans.tsx",
+   "must": "Mail trust: DANE (DNSSEC and TLSA) for your mail server's key",
+   "status": "ok",
+   "why": "the pricing matrix rows package by package"
+  },
+  {
+   "id": "BL-AWAM-AUTH-591",
+   "file": "src/components/app/org/ColleagueList.tsx",
+   "must": "rpc(\"me.photo.team\"",
+   "status": "ok",
+   "why": "the colleague list with photo and designation"
+  },
+  {
+   "id": "BL-AWAM-AUTH-592",
+   "file": "docs/claude/AWAM-FOOTER-PROMISE-LAW-24DEC.md",
+   "must": "KHUDA KE BAAD SAB SE ZEDIA IMPORTANT HAI",
+   "status": "ok",
+   "why": "the footer promise law in his words"
   }
  ]
 }

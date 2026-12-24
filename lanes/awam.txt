@@ -270,6 +270,7 @@ docs/cursor-work/server/mail-proof.py
 docs/cursor-work/server/mail-sandbox-proof.py
 docs/cursor-work/server/mail-send-look.sh
 docs/cursor-work/server/mail-size-raise.sh
+docs/cursor-work/server/mail-trust-look.sh
 docs/cursor-work/server/mail_patch.py
 docs/cursor-work/server/mailbox-facts.sh
 docs/cursor-work/server/mailbox-retire.sh
@@ -588,6 +589,7 @@ docs/cursor-work/sql/CHECK_E269.sql
 docs/cursor-work/sql/CHECK_E270.sql
 docs/cursor-work/sql/CHECK_E271.sql
 docs/cursor-work/sql/CHECK_E272.sql
+docs/cursor-work/sql/CHECK_E273.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -728,6 +730,7 @@ docs/cursor-work/sql/E269_passkey_only_recovery_vault.sql
 docs/cursor-work/sql/E270_max_settings_center.sql
 docs/cursor-work/sql/E271_mail_retention_read_receipts.sql
 docs/cursor-work/sql/E272_profile_photo_vault.sql
+docs/cursor-work/sql/E273_mail_trust_mta_sts_dane.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql
@@ -1137,6 +1140,8 @@ server/rust/mig_glue.rs
 server/rust/mig_imap.rs
 server/rust/mig_mime.rs
 server/rust/mig_run.rs
+server/rust/mtasts_core.rs
+server/rust/mtasts_glue.rs
 server/rust/orghead_core.rs
 server/rust/orghead_glue.rs
 server/rust/orghead_journal.rs
@@ -1454,6 +1459,7 @@ src/components/app/movein/00-FOUNDER-TECH-RULE.md
 src/components/app/movein/MoveInM3Panel.tsx
 src/components/app/movein/MoveInReceipts.tsx
 src/components/app/org/00-FOUNDER-TECH-RULE.md
+src/components/app/org/ColleagueList.tsx
 src/components/app/org/EndAccess.tsx
 src/components/app/org/LedgerExport.tsx
 src/components/app/org/LedgerLineDetails.tsx
@@ -1726,6 +1732,8 @@ src/lib/chunked-upload-pure.ts
 src/lib/chunked-upload.ts
 src/lib/clock-sync.test.ts
 src/lib/clock-sync.ts
+src/lib/colleague-list-pure.ts
+src/lib/colleague-list.test.ts
 src/lib/coming-soon-pure.ts
 src/lib/coming-soon.test.ts
 src/lib/company-account-pure.test.ts
@@ -1748,6 +1756,7 @@ src/lib/crm-setup.ts
 src/lib/crm.ts
 src/lib/dash-clock-pure.ts
 src/lib/dashboard.ts
+src/lib/dbsc-enforce.test.ts
 src/lib/deadline.test.ts
 src/lib/deadline.ts
 src/lib/device-fingerprint.test.ts

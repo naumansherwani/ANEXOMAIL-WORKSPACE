@@ -396,6 +396,7 @@ src/components/app/movein/00-FOUNDER-TECH-RULE.md
 src/components/app/movein/MoveInM3Panel.tsx
 src/components/app/movein/MoveInReceipts.tsx
 src/components/app/org/00-FOUNDER-TECH-RULE.md
+src/components/app/org/ColleagueList.tsx
 src/components/app/org/EndAccess.tsx
 src/components/app/org/LedgerExport.tsx
 src/components/app/org/LedgerLineDetails.tsx
@@ -668,6 +669,8 @@ src/lib/chunked-upload-pure.ts
 src/lib/chunked-upload.ts
 src/lib/clock-sync.test.ts
 src/lib/clock-sync.ts
+src/lib/colleague-list-pure.ts
+src/lib/colleague-list.test.ts
 src/lib/coming-soon-pure.ts
 src/lib/coming-soon.test.ts
 src/lib/company-account-pure.test.ts
@@ -690,6 +693,7 @@ src/lib/crm-setup.ts
 src/lib/crm.ts
 src/lib/dash-clock-pure.ts
 src/lib/dashboard.ts
+src/lib/dbsc-enforce.test.ts
 src/lib/deadline.test.ts
 src/lib/deadline.ts
 src/lib/device-fingerprint.test.ts

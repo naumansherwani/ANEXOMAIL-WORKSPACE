@@ -132,3 +132,20 @@ All 30 rows are in `docs/claude/AWAM-SETTINGS-CENTER-PACKAGE-TABLE-24DEC.md`. Su
 2. Does Business Premium get the Max dashboard crest and "Your day" (A3) and the Max mailbox (B1) in its own colours? My advice: yes.
 3. Does Business get the ledger export and who-was-who (D2)? My advice: yes; today the card says "Policies & audit ledger".
 4. Photo cleaning (B8), read receipts and retention (B9): every package? My advice: yes, privacy is for everyone.
+
+## His decisions of 24 Dec 2026 07:39 and 07:45 (D = decided by his word, written into the code)
+
+The four questions: "SAB PE HAAN HAI REPO MAIN LIKH DO".
+
+| # | Feature | Basic | Pro | Business | Business Pro | Business Premium | Business Max | Code |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Sharp photo and designation | D | D | D | D | D | D | SQL E272, photox, ProfileHero, colleague list on Members |
+| 2 | Max dashboard crest and Max mailbox look | – | – | – | – | D (own colours) | D | E267, E263; Premium skin step later (P10) |
+| 3 | Audit ledger export and who-was-who | – | – | D | D | D | D | E231, E232 (already for Business and above) |
+| 4 | Photo cleaning, read receipts, retention | D | D | D | D | D | D | O-86 (photo strip today Max only, widened in P10), E271 |
+| 5 | MTA-STS (07:45) | D | D | D | D | D | D | SQL E273 matrix, Rust mtasts |
+| 6 | DANE (07:45) | – | – | – | D automatic rollover (08:17) | D automatic rollover | D automatic rollover | SQL E273 matrix, rollover guard |
+| 7 | OpenPGP PQC compose lock button (07:39) | – | – | – | – | D | D | compose-lock.ts, E262 |
+| 8 | DBSC enforce (07:39) | D | D | D | D | D | D | E239 + E273 4j, dbscx enforce |
+
+The matrix of rows 5 to 8 is data in public.mail_trust_packages273 (E273), changed only through its one door with a ledger line; CHECK_E273 proves it equals his word.

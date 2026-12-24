@@ -67,7 +67,7 @@ RPC="${RPC:-http://127.0.0.1:3200}"
 STAMP="$(date +%s)"
 BIN="$TARGET/target/release/anexomail-rust"
 LOG="/tmp/anexomail-rust-engine-build-$STAMP.log"
-ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
+ALL_MODULES="cal book overlap ics calfile rooms people team locale device dnsauth security export attach attachup evidence dav b5 b6 mailx analytics workx crmx livex crmd trialx authx contx basx wsx billx billpub setx calexp promx signx wtrpc latency ansign orgx orghead sessx loginx acctx secpx crmw dbscx meterx calrec wkd maxday photox mtasts"   # default. "mig" opt-in hai (MODULES=mig) kyunki woh Cargo.toml mein crate jodta hai.
 # extra files jo kisi module ke core ke saath jaati hain (core unki #[path] se leta hai)
 extras_of() { [ "$1" = dnsauth ] && echo "mail_core.rs mail_glue.rs"; case "$1" in calrec) echo "cal_core.rs";; maxday) echo "cal_core.rs";; mig) echo "mig_imap.rs mig_mime.rs mig_run.rs";; dnsauth) echo "pqcsig_core.rs pqclock_core.rs";; emoji) echo "emoji_img.rs mail_inline_core.rs";; book) echo "cal_core.rs";; overlap) echo "cal_core.rs";; ics) echo "cal_core.rs";; evidence) echo "attach_core.rs";; orgx) echo "merkle_core.rs";; orghead) echo "merkle_core.rs orghead_journal.rs orghead_sig.rs";; signx) echo "vault_core.rs";; acctx) echo "vault_core.rs passkey_core.rs passkey_glue.rs";; billx) echo "wimse_core.rs wimse_glue.rs";; esac; }
 EXPLICIT="${MODULES:-}"
@@ -99,7 +99,7 @@ case " $MODS " in *" wtrpc "*) case " $MODS " in *" ansign "*) ;; *) echo "FAIL:
 # O-71 (17 Dec 2026): device (chat.device.vault) asks sessx_glue::session_trust, so device needs sessx.
 # T7 (14 Dec 2026): dbscx (device bound sessions). The sign-in answers (loginx, acctx, the passkey doors) call dbscx_glue::offer and the Devices list (sessx) asks
 # dbscx_glue::bound_sids, so these modules travel together; dbscx itself uses sessx_core, the answer signer (the receipt) and the ring crate (ES256).
-for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign" "dnsauth mailx" "dnsauth wkd" "device sessx"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
+for pair in "loginx dbscx" "sessx dbscx" "dbscx sessx" "dbscx ansign" "dnsauth ansign" "dnsauth mailx" "dnsauth wkd" "device sessx" "wkd mtasts" "mtasts ansign" "mtasts wkd"; do set -- $pair; case " $MODS " in *" $1 "*) case " $MODS " in *" $2 "*) ;; *) echo "FAIL: module $1 needs module $2; install both"; exit 2;; esac;; esac; done
 case " $MODS " in *" dbscx "*) grep -qE '^ring *=' "$TARGET/Cargo.toml" || { echo "FAIL: module dbscx needs the ring crate in Cargo.toml (the passkey install adds it); nothing was changed"; exit 2; };; esac
 # S1b (13 Dec 2026): loginx (the Rust sign-in doors) uses sessx_core (session id, device names) and authx_glue::session_body (the sign-in answer).
 # calrec (17 Dec 2026, E249) signs the head of the meeting record with the answer keys (ansign_glue::sign_statement) and reads repeating meetings with cal_core.
@@ -240,6 +240,18 @@ CFG={
  "photox": {"public": False, "label": "photox", "procs": ['"me.photo.put"','"me.photo.remove"','"me.photo.get"','"me.photo.meta"','"me.photo.team"','"me.photo.receipt"','"me.photo.history"','"me.photo.export"','"me.designation.set"','"me.designation.history"']},
  # maxday (SQL E267, his 24 Dec 2026 00:17 word): the top of the Business Max dashboard: the company's own name and the real "Your day" line. dashboard.* = signed, kernel-verified.
  "maxday": {"public": False, "label": "maxday", "procs": ['"dashboard.max.day"'], "need_mods": ["cal_core"]},
+ # mtasts (SQL E273, his 24 Dec 2026 07:39 + 07:45 words): MTA-STS for every package, DANE for Business Pro and above. GET /.well-known/mta-sts.txt by Host
+ # mta-sts.<domain>; doors mail.trust.state / set / receipt / packages on the signed mail. area; the head signer (Ed25519 AND ML-DSA-65), the mail server key
+ # reader (TLSA 3 1 1) and the DANE look run in ONE Tokio loop next to the other workers. wkd_glue::tls_ask asks it for mta-sts.<domain>. Needs ansign. SQL E273 PEHLE.
+ "mtasts": {"public": False, "label": "mtasts", "procs": ['"mail.trust.state"','"mail.trust.set"','"mail.trust.receipt"','"mail.trust.packages"'],
+            "route_marker": "mtasts_glue::serve",
+            "route_after": '.route("/file/download", get(file_download))',
+            "route_add": '.route("/.well-known/mta-sts.txt", get(mtasts_glue::serve))',
+            "late_replace": [
+             ('    tokio::spawn(start_safety_worker());\n',
+              '    tokio::spawn(start_safety_worker());\n    // SQL E273 mail trust: head signer + mail server key (TLSA 3 1 1) + DANE look; MAIL_TRUST_HEADS=off / MAIL_TRUST_WATCH=off\n    tokio::spawn(mtasts_glue::watch_loop());\n',
+              'main: mail trust loop', 'mtasts_glue::watch_loop')
+           ]},
  # calrec (SQL E249, his 17 Dec 2026 02:34 word): C4 the signed meeting record (receipt, RFC 9162 inclusion and consistency proofs, the head signed Ed25519 AND
  # ML-DSA-65) and C5 the company meeting cost report. ONLY Business Premium and Business Max (checked here and in SQL). calendar.* = signed, kernel-verified answers.
  "calrec": {"public": False, "label": "calrec", "procs": ['"calendar.record.list"','"calendar.record.receipt"','"calendar.record.consistency"','"calendar.record.verify"','"calendar.cost.report"'],
@@ -866,6 +878,14 @@ for m in $MODS; do
       case "$r3" in
         *'[HTTP 401]'*) echo "   -> attachup: Rust ne /file/attach/part pakda (nakli login 401 = theek).";;
         *) echo "   -> attachup: jawab upar dekhein";;
+      esac;;
+    mtasts)
+      r="$(probe mail.trust.packages '{"input":{}}')"
+      echo "   mail.trust.packages (nakli token): $r"
+      case "$r" in
+        *'"unauthorized"'*) echo "   -> mtasts: Rust ne mail.trust.packages pakda (nakli login 401 = theek).";;
+        *procedure_not_in_rust*|*unknown_proc*) echo "   -> mtasts: Rust ne proc NAHI pakda, patch/build dobara dekhein";;
+        *) echo "   -> mtasts: jawab upar dekhein";;
       esac;;
     photox)
       r="$(probe me.photo.meta '{"input":{}}')"

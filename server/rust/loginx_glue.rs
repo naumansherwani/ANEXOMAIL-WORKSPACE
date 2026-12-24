@@ -385,6 +385,14 @@ async fn refresh(input: &Value, h: &HeaderMap) -> Resp {
         // Anything unknown (list unreadable, start time unknown, plan unknown) changes nothing.
         let email = j.get("user").and_then(|u| u.get("email")).and_then(|x| x.as_str()).unwrap_or("");
         if let Some(sid) = sc::token_sid(&token) {
+            // DBSC ENFORCE (his 24 Dec 2026 07:39 word, SQL E273 4j): a sign-in session that Chrome bound to a device renews its sign-in ONLY from that device.
+            // A renewal without the bound cookie of its own binding (a copied refresh token used elsewhere) is refused: the new token pair is thrown away,
+            // the real sign-in session ends, the database counts it. Firefox and Safari do not bind, so they are never asked.
+            if crate::dbscx_glue::enforce_refresh(&sid, h).await.is_some() {
+                let _ = crate::sb_rpc("session_end233", json!({ "p_user": uid, "p_target": sid, "p_actor_sid": sid })).await;
+                crate::sessx_glue::forget_session(&sid);
+                return fail(StatusCode::UNAUTHORIZED, "device_binding_required", crate::dbscx_core::ENFORCE_MESSAGE);
+            }
             if let Some((false, created)) = crate::sessx_glue::session_trust(uid, email, &sid).await {
                 let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
                 if sc::untrusted_session_over(created, now_ms) {

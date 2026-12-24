@@ -166,6 +166,20 @@ pub async fn tls_ask(headers: HeaderMap, uri: Uri) -> Resp {
     }
     let q = uri.query().unwrap_or("");
     let name = q.split('&').find_map(|p| p.strip_prefix("domain=")).unwrap_or("");
+    // SQL E273 (his 24 Dec 2026 word: MTA-STS for every package): the ONE ask address Caddy has also answers for mta-sts.<domain>, and only for a verified
+    // company domain whose package includes it (mail_trust_domain_ok273). Same local-only rule, same brake, its own cache key.
+    if let Some(mbase) = crate::mtasts_core::ask_domain(name) {
+        let key = format!("mta-sts:{mbase}");
+        if let Some(yes) = ask_cache_get(&key) {
+            return if yes { plain(StatusCode::OK, "text/plain; charset=utf-8", Vec::new()) } else { not_found() };
+        }
+        if braked("tls-ask") {
+            return not_found();
+        }
+        let yes = crate::mtasts_glue::tls_ask_ok(&mbase).await;
+        ask_cache_put(&key, yes);
+        return if yes { plain(StatusCode::OK, "text/plain; charset=utf-8", Vec::new()) } else { not_found() };
+    }
     let Some(base) = wc::domain_norm(name).and_then(|d| d.strip_prefix("openpgpkey.").map(str::to_string)).and_then(|d| wc::domain_norm(&d)) else { return not_found() };
     if let Some(yes) = ask_cache_get(&base) {
         return if yes { plain(StatusCode::OK, "text/plain; charset=utf-8", Vec::new()) } else { not_found() };
