@@ -570,6 +570,14 @@ else:
         fail("P SERIES FORMAT", f"the P series table lacks a full six-column row for {', '.join(_pst_miss)}: his 24 Dec 22:13 word, every phase with its remaining work and its loopholes")
 if "P SERIES FORMAT" not in (open(_rlaw, errors="ignore").read() if os.path.exists(_rlaw) else ""):
     fail("P SERIES FORMAT", f"{_rlaw} lost the P SERIES FORMAT section (his 24 Dec 22:13 word)")
+# P7 SUB-PHASES (his 25 Dec 2026 00:12 word, STANDING): the P SERIES BLUEPRINT keeps the P7 sub-phase table P7.1..P7.6 with their original names and the audit findings K1..K5.
+if "## P7 SUB-PHASES AND THE AUDIT FINDINGS" not in _pst_txt:
+    fail("P7 SUB-PHASES", f"{_pst_file} lost the P7 SUB-PHASES section (his 25 Dec 00:12 word)")
+else:
+    _p7 = _pst_txt.split("## P7 SUB-PHASES AND THE AUDIT FINDINGS", 1)[1].split("\n## ", 1)[0]
+    _p7m = [k for k in ["P7.1 | P7 wave D", "P7.2 | AW-DX", "P7.3 | ORG-S3 role button", "P7.4 | ORG-S3 P-lines", "P7.5 | P7 wave E", "P7.6 | ORG-S4", "| K1 |", "| K2 |", "| K3 |", "| K4 |", "| K5 |", "Role button aadha bana"] if k not in _p7]
+    if _p7m:
+        fail("P7 SUB-PHASES", f"the P7 sub-phase table or the audit findings lost: {', '.join(_p7m)} (his 25 Dec 00:12 word)")
 # LOOPHOLE ZERO (his 24 Dec 2026 05:39 word, STANDING: "GATES KO SUPER DUPER ADVANCE LEVEL STRICT KERO TUMHAY COMMIT NAHI KERNE DAI JAB TAK LOOPHOLE FIX NAHI HO JAYE"):
 # (1) every awam test that belongs to a staged src file is RUN by the gate and must pass; (2) a NEW src/lib file needs a test that names it;
 # (3) from 24 Dec 05:00 the newest record carries LOOPHOLES: and it may not leave one open unless it says HIS WORD NEEDED. No commit otherwise.
@@ -636,7 +644,7 @@ if os.path.exists(_ps):
         if _need not in _pstx:
             fail("LOOPHOLE ZERO", f"{_pst} lacks {_need}: a real photo of every kind is tested for both switches (his 24 Dec 05:41 word)")
 # GATE FOREVER (his 09:55 / 10:20 law): the checks that make a Desk commit impossible without advance SQL, advance code and advance technology can never be deleted from this file.
-_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT"]
+_forever = ["SQL RECEIPT", "SQL TEST QUALITY", "SQL ADVANCE DEPTH", "PHASE FILES", "INCOMPLETE ADVANCE", "BILLIONAIRE LIST", "SQL WORLD-CLASS", "RESEARCH IN BLUEPRINT", "FUTURE-PROOF", "NO TEST NO COMMIT", "DECISION READ", "IDEMPOTENT WRITER", "GATE AUTHORITY", "RULE 52 COMBO", "E-SERIES ADVANCE DEPTH", "PLAN SITES", "POLAR ENGINE INTACT", "TECH STACK REGISTRY", "REPLY DETAIL SUMMARY", "LIVE-TEXT EDIT", "LOOPHOLE ZERO", "TRANSPORT ROAD LAW", "P SERIES FORMAT", "P7 SUB-PHASES"]
 _src = open(__file__, errors="ignore").read()
 for _k in _forever:
     if _src.count('fail("' + _k + '"') < 1:
