@@ -659,6 +659,40 @@ async fn invites_mine(token: &str) -> Resp {
 
 /* ---------------------------------------------------------- members */
 
+/// 25 Dec 2026 (audit K10): a Viewer reads mail but does not send it (the Roles table, orgx_core CAPS "Send mail").
+/// Called by the guard the installer puts right after the sign-in check, before every module hook, so it also holds in front of the
+/// frozen mail door. Only mail.send and mail.schedule are looked at; a lookup that fails lets the request go on to the mail door,
+/// which checks the session itself.
+pub async fn viewer_block(proc: &str, token: &str, input: &Value) -> Option<Resp> {
+    if !tc::is_send_proc(proc) {
+        return None;
+    }
+    let requested = st(input, "org_id");
+    let me = crate::mail_identity(token, &requested).await.ok()?;
+    if !tc::is_uuid(&me.id) || !tc::is_uuid(&me.org_id) {
+        return None;
+    }
+    let found = rest(
+        "GET",
+        &format!(
+            "org_members?select=role,status&org_id=eq.{}&user_id=eq.{}",
+            tc::pct(&me.org_id),
+            tc::pct(&me.id)
+        ),
+        None,
+        "",
+    )
+    .await
+    .ok()?;
+    let viewer = rows(&found)
+        .iter()
+        .any(|m| st(m, "status") != "revoked" && tc::viewer_may_not_send(&st(m, "role")));
+    if viewer {
+        return Some(fail(StatusCode::FORBIDDEN, "viewer_cannot_send", tc::VIEWER_SEND_WORDS));
+    }
+    None
+}
+
 async fn members_list(c: &Ctx) -> Resp {
     let found = match rest(
         "GET",
@@ -886,31 +920,27 @@ async fn members_remove(c: &Ctx, input: &Value) -> Resp {
     if let Err(code) = tc::check_member_change(&c.role, &c.id, &target_role, &uid, None) {
         return change_refused(code);
     }
-    let q = format!(
-        "org_members?org_id=eq.{}&user_id=eq.{}",
-        tc::pct(&c.org_id),
-        tc::pct(&uid)
-    );
-    let mut soft = false;
-    if rest("DELETE", &q, None, "return=minimal").await.is_err() {
-        // a table that references the row: keep it, but end the access
-        if rest(
-            "PATCH",
-            &q,
-            Some(json!({ "status": "revoked" })),
-            "return=minimal",
-        )
-        .await
-        .is_err()
-        {
-            return fail(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "member_not_removed",
-                "The member was not removed.",
-            );
-        }
-        soft = true;
+    // 25 Dec 2026 (audit K7): the member leaves ONLY through the E224 door org_member_revoke224, never by a direct write to org_members.
+    // The door checks the kill switch and the rules again, applies the insider brake (five in ten minutes, an alert on the sixth), ends
+    // the person's company sessions and writes the line member.revoke on the company's own audit chain in the same transaction.
+    // The member row is kept with status revoked (the history of who was who stays whole); a door that cannot be reached changes nothing.
+    let answer = crate::sb_rpc(
+        "org_member_revoke224",
+        json!({ "p_org": c.org_id, "p_actor": c.id, "p_actor_label": c.email, "p_target": uid, "p_ip": Value::Null }),
+    )
+    .await;
+    let v = answer.unwrap_or(Value::Null);
+    if let Err((status, code, text)) = tc::revoke_door(
+        v.get("ok").and_then(|x| x.as_bool()),
+        v.get("error").and_then(|x| x.as_str()).unwrap_or(""),
+    ) {
+        return fail(
+            StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
+            code,
+            text,
+        );
     }
+    let soft = true;
     let _ = rest(
         "DELETE",
         &format!(

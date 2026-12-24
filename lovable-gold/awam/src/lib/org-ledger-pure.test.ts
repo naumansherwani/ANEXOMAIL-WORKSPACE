@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { EMPTY_FILTER, exportAvailability, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords, setByWords } from "./org-ledger-pure";
+import { personLabel, EMPTY_FILTER, exportAvailability, exportFilter, exportWords, filterIsOn, filterLines, kindOf, LEDGER_KINDS, resultOf, scanWords, setByWords } from "./org-ledger-pure";
 
 const lines = [
   { seq: 1, actor: "own@co.test", action: "policy.enable", target: "p1", created_at: "2026-12-10T10:00:00Z" },
@@ -22,7 +22,13 @@ describe("ORG-S3 ledger rules (parity with SQL E231)", () => {
     expect(kindOf("staff.access:billing")).toBe("staff_access");
     expect(kindOf("risk.scan")).toBe("scans");
     expect(kindOf("anything")).toBe("other");
-    const sql = readFileSync(new URL("../../docs/cursor-work/sql/E231_org_export_and_refused.sql", import.meta.url), "utf8");
+    expect(kindOf("member.role")).toBe("role_changes");
+    expect(kindOf("refused:member.role")).toBe("role_changes");
+    expect(LEDGER_KINDS.map((k) => k[0])).toContain("role_changes");
+    expect(personLabel("u1", { u1: "ali@company.com" })).toBe("ali@company.com");
+    expect(personLabel("u9", { u1: "ali@company.com" })).toBe("u9");
+    expect(personLabel(null, {})).toBe("");
+    const sql = readFileSync(new URL("../../docs/cursor-work/sql/E278_org_k_series_close.sql", import.meta.url), "utf8");
     for (const [k] of LEDGER_KINDS) expect(sql).toContain(`'${k}'`);
   });
   test("Success or Refused", () => {

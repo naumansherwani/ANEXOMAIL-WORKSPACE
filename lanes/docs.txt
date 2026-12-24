@@ -704,6 +704,7 @@ docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V3-PRESERV
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-DEMO-V4-PRESERVE-12DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-25DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-V1-PRESERVE-25DEC.html
+docs/claude/anexomail-command-center/admin-desk/demo/AWAM-ORG-S3-ROLE-BUTTON-DEMO-V2-PRESERVE-25DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-COMPOSE-LOCK-DEMO-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-22DEC.html
 docs/claude/anexomail-command-center/admin-desk/demo/AWAM-PQC-MAIL-KEY-DEMO-V1-PRESERVE-22DEC.html

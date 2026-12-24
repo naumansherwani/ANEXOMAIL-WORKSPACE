@@ -145,7 +145,10 @@ CFG={
  "rooms":  {"public": False, "label": "rooms",     "procs": ['"calendar.rooms.list"','"calendar.rooms.create"','"calendar.rooms.archive"','"calendar.rooms.state"','"calendar.rooms.book"','"calendar.rooms.release"','"calendar.rooms.schedule"'],
             "need_mods": ["cal_core", "cal_glue"]},
  "people": {"public": False, "label": "people",    "procs": ['"people.import"','"crm.leadsImport"','"crm.leadsMoveToPeople"']},
- "team":   {"public": True,  "label": "team",      "procs": ['"team.members.list"','"team.invites.create"','"team.invite.accept"']},
+ "team":   {"public": True,  "label": "team",      "procs": ['"team.members.list"','"team.invites.create"','"team.invite.accept"'],
+            # K10 (25 Dec 2026): a Viewer reads mail but does not send it. Guard right after the token, before EVERY module hook (also the frozen mail door).
+            "guard_marker": "team_glue::viewer_block(",
+            "guard_code": '    // K10 — a Viewer does not send mail (team_glue::viewer_block)\n    if let Some(r) = team_glue::viewer_block(&proc, &token, &input).await {\n        return r;\n    }\n\n'},
  # emoji (QC1e D4A, AWAM ONLY): Company emoji pack `emoji.pack.*`. SQL E193 PEHLE. OPT-IN (2 pure-Rust crates: image-webp + png). emoji_img.rs glue ke andar #[path] se judti hai.
  "emoji":  {"public": False, "label": "emoji",     "procs": ['"emoji.pack.list"','"emoji.pack.add"','"emoji.pack.quota"']},
  "mig":    {"public": False, "label": "migration", "procs": ['"migration.start"','"migration.providers"','"migration.verify"']},

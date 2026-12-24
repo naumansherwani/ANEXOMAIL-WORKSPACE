@@ -12,11 +12,14 @@ import { Chip, SectionTitle } from "@/components/app/org/OrgBits";
 import { Button } from "@/components/ui/button";
 import { relativeTime } from "@/lib/mail";
 import { notify } from "@/lib/notify";
-import { useOrgLedger, useVerifyLedger, type LedgerVerdict } from "@/lib/org";
-import { EMPTY_FILTER, exportAvailability, filterIsOn, filterLines, LEDGER_KINDS, type LedgerFilter, type LedgerResult, resultOf } from "@/lib/org-ledger-pure";
+import { useOrgLedger, useOrgMembers, useVerifyLedger, type LedgerVerdict } from "@/lib/org";
+import { EMPTY_FILTER, exportAvailability, filterIsOn, filterLines, LEDGER_KINDS, personLabel, type LedgerFilter, type LedgerResult, resultOf } from "@/lib/org-ledger-pure";
 
 export function LedgerPanel({ title, hint, empty }: { title: string; hint: string; empty?: string }) {
   const ledger = useOrgLedger();
+  // 25 Dec 2026 (audit K8): the person's address in place of the id the chain keeps (members of this company only; an unknown id stays as it is).
+  const people = useOrgMembers("all");
+  const names: Record<string, string> = Object.fromEntries((people.data?.members ?? []).map((m) => [m.user_id, m.email]));
   const verify = useVerifyLedger();
   const [verdict, setVerdict] = useState<LedgerVerdict | null>(null);
   // ORG-S3 (12 Dec 2026, ORG-136 and ORG-137): search, days, kinds, result, export
@@ -196,7 +199,7 @@ export function LedgerPanel({ title, hint, empty }: { title: string; hint: strin
                       <Chip tone={resultOf(e.action) === "refused" ? "bad" : "good"}>{resultOf(e.action) === "refused" ? "Refused" : "Success"}</Chip>
                       <span className="ax-caption min-w-0 break-words text-muted-foreground">
                         {e.actor}
-                        {e.target ? ` → ${e.target}` : ""}
+                        {e.target ? ` → ${personLabel(e.target, names)}` : ""}
                         {e.ip ? ` · ${e.ip}` : ""}
                       </span>
                       <span className="ax-caption ml-auto text-muted-foreground">

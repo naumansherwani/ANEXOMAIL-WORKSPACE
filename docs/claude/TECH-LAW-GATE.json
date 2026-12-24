@@ -24303,6 +24303,62 @@
    "must": "Give one role to a whole team at once",
    "status": "ok",
    "why": "P7.3 demo v2: roles by group"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K7",
+   "file": "server/rust/team_glue.rs",
+   "must": "\"org_member_revoke224\",",
+   "status": "ok",
+   "why": "K7 revoke through the E224 door"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K7b",
+   "file": "server/rust/team_core.rs",
+   "must": "pub fn revoke_door(",
+   "status": "ok",
+   "why": "K7 plain words for every revoke answer"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K8",
+   "file": "src/lib/org-ledger-pure.ts",
+   "must": "[\"role_changes\", \"Role changes\"]",
+   "status": "ok",
+   "why": "K8 role changes kind on screen"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K8b",
+   "file": "docs/cursor-work/sql/E278_org_k_series_close.sql",
+   "must": "when p_action in ('member.role', 'refused:member.role') then 'role_changes'",
+   "status": "ok",
+   "why": "K8 role changes kind in SQL"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K8c",
+   "file": "src/components/app/org/LedgerPanel.tsx",
+   "must": "personLabel(e.target, names)",
+   "status": "ok",
+   "why": "K8 person instead of id"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K9",
+   "file": "docs/cursor-work/sql/E278_org_k_series_close.sql",
+   "must": "org_risk_scan224 may not open admin_no_mfa again",
+   "status": "ok",
+   "why": "K9 no MFA signal, guard"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K10",
+   "file": "docs/cursor-work/server/rust-engine-install.sh",
+   "must": "team_glue::viewer_block(",
+   "status": "ok",
+   "why": "K10 viewer send guard wired"
+  },
+  {
+   "id": "BL-AWAM-ROLE-K10b",
+   "file": "server/rust/team_core.rs",
+   "must": "matches!(proc, \"mail.send\" | \"mail.schedule\")",
+   "status": "ok",
+   "why": "K10 send doors named"
   }
  ]
 }

@@ -106,6 +106,36 @@ pub fn role_door(ok: Option<bool>, changed: i64, error: &str) -> Result<bool, (u
     })
 }
 
+/// 25 Dec 2026 (audit K7): removing a member goes ONLY through the E224 door org_member_revoke224 (kill switch, rules, insider
+/// brake of five in ten minutes, the line member.revoke on the company's own audit chain, one transaction). Plain words for every answer.
+pub fn revoke_door(ok: Option<bool>, error: &str) -> Result<(), (u16, &'static str, &'static str)> {
+    if ok == Some(true) {
+        return Ok(());
+    }
+    Err(match error {
+        "org_writes_disabled" => (423, "org_writes_disabled", "Changes are paused for your company right now."),
+        "not_a_member" => (404, "not_a_member", "This person is not an active member of your company."),
+        "self" => (403, "cannot_edit_self", "You cannot change or remove yourself here."),
+        "forbidden" => (403, "not_allowed", "You are not allowed to change this person."),
+        "owner_protected" => (403, "owner_is_fixed", "The owner cannot be changed or removed."),
+        "admin_needs_owner" => (403, "not_allowed", "Only the owner can remove an admin."),
+        "revoke_burst" => (429, "revoke_burst", "Too many people were removed in a short time. Please try again in ten minutes."),
+        _ => (500, "member_not_removed", "The member was not removed."),
+    })
+}
+
+/// 25 Dec 2026 (audit K10): the Roles table says a Viewer reads but does not send mail; the engine now holds that line.
+/// Only these doors send or schedule mail; only the role viewer is stopped (owner, admin, manager, member send as before).
+pub fn is_send_proc(proc: &str) -> bool {
+    matches!(proc, "mail.send" | "mail.schedule")
+}
+
+pub fn viewer_may_not_send(role: &str) -> bool {
+    role.trim().eq_ignore_ascii_case("viewer")
+}
+
+pub const VIEWER_SEND_WORDS: &str = "Your role in this company is Viewer. A Viewer can read mail but not send it. Ask an owner or admin to change your role.";
+
 /* ------------------------------------------------------------------ e-mail */
 
 pub fn norm_email(s: &str) -> String {
@@ -1117,4 +1147,17 @@ mod tests {
         assert_eq!(role_door(Some(false), 0, "something new").unwrap_err().1, "role_not_changed");
         assert_eq!(role_door(None, 1, "").unwrap_err().1, "role_not_changed");
     }
+    #[test]
+    fn k7_revoke_door_and_k10_viewer_rule() {
+        assert_eq!(revoke_door(Some(true), ""), Ok(()));
+        assert_eq!(revoke_door(Some(false), "revoke_burst").unwrap_err().0, 429);
+        assert_eq!(revoke_door(Some(false), "owner_protected").unwrap_err().1, "owner_is_fixed");
+        assert_eq!(revoke_door(None, "").unwrap_err().1, "member_not_removed");
+        assert!(is_send_proc("mail.send") && is_send_proc("mail.schedule"));
+        assert!(!is_send_proc("mail.threads") && !is_send_proc("mail.schedule.cancel") && !is_send_proc("mail.sendx"));
+        assert!(viewer_may_not_send("viewer") && viewer_may_not_send(" Viewer "));
+        for r in ["owner", "admin", "manager", "member", ""] { assert!(!viewer_may_not_send(r)); }
+        assert!(!VIEWER_SEND_WORDS.to_lowercase().contains("rust"));
+    }
+
 }

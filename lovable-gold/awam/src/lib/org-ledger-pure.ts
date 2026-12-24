@@ -5,6 +5,7 @@
 
 export const LEDGER_KINDS = [
   ["member_revokes", "Member revokes"],
+  ["role_changes", "Role changes"],
   ["policy_changes", "Policy changes"],
   ["session_kills", "Session kills"],
   ["break_glass", "Break-glass"],
@@ -19,6 +20,8 @@ export type LedgerResult = "all" | "ok" | "refused";
 /** The kind of a chain line, the same rule as org_export_kind231 in SQL. */
 export function kindOf(action: string): LedgerKind {
   if (action === "member.revoke" || action === "refused:member.revoke") return "member_revokes";
+  // 25 Dec 2026 (audit K8, SQL E278): role changes of the E232 door get their own kind, the same rule as org_export_kind231 after E278.
+  if (action === "member.role" || action === "refused:member.role") return "role_changes";
   if (action.startsWith("policy.")) return "policy_changes";
   if (action.startsWith("session.")) return "session_kills";
   if (action.startsWith("break_glass.")) return "break_glass";
@@ -122,4 +125,15 @@ export function setByWords(m: { set_by?: string | null; set_by_known?: boolean; 
   if (m.set_by_known && m.set_by) return `Set by ${m.set_by}`;
   if (m.op === "snapshot") return "In place when history began";
   return "Who set this was not recorded";
+}
+
+/**
+ * 25 Dec 2026 (audit K8): a ledger line names a person by the id the chain keeps. The screen shows the person's address when that id
+ * belongs to a member of this company (the list the page already has); an unknown id stays as it is, nothing is invented.
+ */
+export function personLabel(target: string | null | undefined, names: Record<string, string>): string {
+  const t = (target ?? "").trim();
+  if (!t) return "";
+  const n = names[t];
+  return n && n.trim() ? n.trim() : t;
 }

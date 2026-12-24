@@ -31,11 +31,11 @@ Base of the demo = the real code: app.org.members.tsx, app.org.roles.tsx, orgx_c
 5. His one install, my live look, then GREEN.
 
 ## Findings while reading the code (K6 to K10)
-- K6 CLOSED IN CODE (not installed): team.members.update wrote org_members directly, so a role change from Settings, Workspace never reached the audit ledger, had no brake, no kill switch and no recorded actor.
-- K7 team.members.remove deletes the member without a line on the audit ledger.
-- K8 the audit ledger has no filter for role changes (they fall under "other") and the line shows an id instead of the person.
-- K9 the Members page shows "MFA on / no MFA" although Anexomail has no two-step sign-in (his 10 Nov law).
-- K10 the Roles table says a Viewer cannot send mail; no such check was found in the engine's mail.send. Needs a check in the engine.
+- K6 GREEN 25 Dec 2026 03:53 PKT (his WEB paste, engine 9fb46d9aeb5b): team.members.update wrote org_members directly, so a role change from Settings, Workspace never reached the audit ledger, had no brake, no kill switch and no recorded actor.
+- K7 CLOSED IN CODE (gate id BL-AWAM-ROLE-K7): team.members.remove goes through E224 org_member_revoke224 (ledger line, brake, owner protection, sessions ended); team_core.rs revoke_door maps every answer to plain words.
+- K8 CLOSED IN CODE (gate ids BL-AWAM-ROLE-K8, K8b): kind role_changes in src/lib/org-ledger-pure.ts and in SQL docs/cursor-work/sql/E278_org_k_series_close.sql (org_export_kind231, org_export_filter231); the ledger line shows the member email (personLabel).
+- K9 CLOSED IN CODE (gate ids BL-AWAM-ROLE-K9, K9b): MFA words gone from the Members page; E278 removes the admin_no_mfa signal of org_risk_scan224, clears old open alerts, a DDL guard refuses it coming back.
+- K10 CLOSED IN CODE (gate id BL-AWAM-ROLE-K10): team_glue.rs viewer_block refuses mail.send and mail.schedule for a Viewer, wired by the installer guard before every module hook (mail_glue.rs untouched).
 
 ## Web search (25 Dec 2026): 55 pages opened, 48 useful, 7 without the needed text
 The claim "not found elsewhere" holds only for these pages.

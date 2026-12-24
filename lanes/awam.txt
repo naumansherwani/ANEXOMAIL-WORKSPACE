@@ -596,6 +596,7 @@ docs/cursor-work/sql/CHECK_E274.sql
 docs/cursor-work/sql/CHECK_E275.sql
 docs/cursor-work/sql/CHECK_E276.sql
 docs/cursor-work/sql/CHECK_E277.sql
+docs/cursor-work/sql/CHECK_E278.sql
 docs/cursor-work/sql/CHECK_E42_E47.sql
 docs/cursor-work/sql/CHECK_E48.sql
 docs/cursor-work/sql/CHECK_E50.sql
@@ -741,6 +742,7 @@ docs/cursor-work/sql/E274_dane_parked_every_package.sql
 docs/cursor-work/sql/E275_transport_road_law.sql
 docs/cursor-work/sql/E276_footer_engine_line_webtransport.sql
 docs/cursor-work/sql/E277_org_full_export.sql
+docs/cursor-work/sql/E278_org_k_series_close.sql
 docs/cursor-work/sql/E27_business_pro_mailboxes_unlimited.sql
 docs/cursor-work/sql/E28_seed_buyer_test_account.sql
 docs/cursor-work/sql/E2_personal_polar.sql

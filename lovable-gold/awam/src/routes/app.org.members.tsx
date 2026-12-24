@@ -25,12 +25,12 @@ export const Route = createFileRoute("/app/org/members")({
       {
         name: "description",
         content:
-          "Every member, their role, device count and MFA state — with one-click revoke that shows the blast radius first.",
+          "Every member, their role and device count — with one-click revoke that shows the blast radius first.",
       },
       { property: "og:title", content: "Members — ANEXOMAIL Organization Center" },
       {
         property: "og:description",
-        content: "Members, roles, MFA and instant revoke with handover.",
+        content: "Members, roles and instant revoke with handover.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -178,7 +178,6 @@ function MembersPage() {
                       </div>
                       <Chip>{m.role}</Chip>
                       {m.department && <Chip>{m.department}</Chip>}
-                      <Chip tone={m.mfa ? "good" : "warn"}>{m.mfa ? "MFA on" : "no MFA"}</Chip>
                       <Chip
                         tone={
                           m.status === "active" ? "good" : m.status === "revoked" ? "bad" : "quiet"
